@@ -12,6 +12,7 @@ import {
 } from '@/components/settings/SettingsDialogs';
 import { SettingsForm } from '@/components/settings/SettingsForm';
 import { SettingsNav, type SettingsNavItem } from '@/components/settings/SettingsNav';
+import { WindowRulesEditor } from '@/components/settings/WindowRulesEditor';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -21,6 +22,7 @@ import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
+
   consumePendingSettingsField,
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
@@ -41,11 +43,12 @@ import {
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
-import { validateSettings } from '@/lib/settings-validation';
 import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
+import { validateSettings } from '@/lib/settings-validation';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -432,6 +435,7 @@ export function SettingsPanel() {
         { id: 'theme', label: 'Theme variables' },
         { id: 'pinned', label: 'Pinned panels' },
         { id: 'keybindings', label: 'Keybindings' },
+        { id: 'window-rules', label: 'Window rules' },
         { id: 'context-menu', label: 'Context menu' },
         { id: 'json', label: 'JSON values' },
       ]
@@ -544,6 +548,12 @@ export function SettingsPanel() {
               label: 'Keybindings',
               checked: tab === 'keybindings',
               onSelect: () => setTab('keybindings'),
+            },
+            {
+              id: 'settings.view.window-rules',
+              label: 'Window rules',
+              checked: tab === 'window-rules',
+              onSelect: () => setTab('window-rules'),
             },
             {
               id: 'settings.view.context-menu',
@@ -669,6 +679,13 @@ export function SettingsPanel() {
       onSelect: () => setTab('keybindings'),
     },
     {
+      id: 'view-window-rules',
+      group: 'Customise',
+      label: 'Window rules',
+      active: tab === 'window-rules',
+      onSelect: () => setTab('window-rules'),
+    },
+    {
       id: 'view-context-menu',
       group: 'Customise',
       label: 'Context menu',
@@ -766,6 +783,10 @@ export function SettingsPanel() {
         ) : tab === 'pinned' ? (
           <ScrollArea className="min-h-0 flex-1">
             <PinnedPanelsEditor />
+          </ScrollArea>
+        ) : tab === 'window-rules' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <WindowRulesEditor />
           </ScrollArea>
         ) : tab === 'keybindings' ? (
           <ScrollArea className="min-h-0 flex-1">

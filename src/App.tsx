@@ -14,7 +14,6 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
-import { WindowOverview } from '@/components/WindowOverview';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -32,9 +31,11 @@ import {
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { WindowOverview } from '@/components/WindowOverview';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import {
+
   installClipboardCapture,
   openClipboardManager,
   useClipboardManagerOpen,
@@ -69,18 +70,34 @@ import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
+
   applyEditorGroupLayout,
   applyTilingLayout,
+  arrangeFloatingGrid,
+  cascadeFloatingWindows,
+  centreActiveFloatingWindow,
+  duplicateActiveWorkspace,
+  clearWindowRule,
   createWorkspace,
+  cycleFloatingWindow,
+  removePanelFromScratchpad,
+  sendPanelToScratchpad,
+  toggleScratchpad,
+  toggleShowDesktop,
+  toggleStickyPanelById,
   cycleTilingLayout,
   equalizeSplits,
   focusWindowDirection,
   getWindowsMeta,
   minimizePanelById,
+  moveActiveWindow,
+  movePanelToAdjacentWorkspace,
   movePanelToWorkspace,
   pictureInPicturePanelById,
   resizeActiveWindow,
+  setWindowRule,
   snapActivePanel,
+  switchAdjacentWorkspace,
   switchWorkspaceByIndex,
   swapWindowDirection,
   TILING_LAYOUTS,
@@ -117,9 +134,11 @@ import {
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
+
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
+
   applySettings,
   getSettingsValues,
   loadLocalSettings,
@@ -132,6 +151,7 @@ import {
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import {
@@ -148,6 +168,7 @@ import { useFileWatch } from '@/lib/watch';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
+import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -807,6 +828,36 @@ function DockflowShell() {
         },
       }),
       registerCommand({
+        id: 'window.rule-float-active',
+        label: 'Window rule: always open this panel floating',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) setWindowRule({ match: id, mode: 'floating' });
+        },
+      }),
+      registerCommand({
+        id: 'window.rule-tile-active',
+        label: 'Window rule: always open this panel tiled',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) setWindowRule({ match: id, mode: 'tiled' });
+        },
+      }),
+      registerCommand({
+        id: 'window.rule-clear-active',
+        label: 'Window rule: clear rule for this panel',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) clearWindowRule(id);
+        },
+      }),
+      registerCommand({
         id: 'window.overview',
         label: 'Window overview',
         category: 'Window',
@@ -841,6 +892,13 @@ function DockflowShell() {
           category: 'Window',
           defaultBinding: binding.replace('mod+alt+', 'mod+alt+ctrl+'),
           handler: () => resizeActiveWindow(direction),
+        }),
+        registerCommand({
+          id: `window.move-${direction}`,
+          label: `Move floating window ${direction}`,
+          category: 'Window',
+          defaultBinding: '',
+          handler: () => moveActiveWindow(direction),
         }),
       ]),
       ...(
@@ -891,6 +949,126 @@ function DockflowShell() {
           },
         }),
       ]),
+      registerCommand({
+        id: 'window.cascade-floating',
+        label: 'Cascade floating windows',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cascadeFloatingWindows(),
+      }),
+      registerCommand({
+        id: 'window.centre-floating',
+        label: 'Centre floating window',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => centreActiveFloatingWindow(),
+      }),
+      registerCommand({
+        id: 'window.cycle-floating',
+        label: 'Cycle floating windows',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cycleFloatingWindow(1),
+      }),
+      registerCommand({
+        id: 'window.cycle-floating-reverse',
+        label: 'Cycle floating windows (reverse)',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cycleFloatingWindow(-1),
+      }),
+      registerCommand({
+        id: 'window.toggle-sticky',
+        label: 'Toggle sticky window (all workspaces)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+s',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) toggleStickyPanelById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.show-desktop',
+        label: 'Show desktop (minimize/restore all)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+d',
+        handler: () => toggleShowDesktop(),
+      }),
+      registerCommand({
+        id: 'window.scratchpad-send',
+        label: 'Send window to scratchpad',
+        category: 'Window',
+        defaultBinding: 'mod+alt+shift+s',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) sendPanelToScratchpad(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.scratchpad-toggle',
+        label: 'Toggle scratchpad window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+`',
+        handler: () => toggleScratchpad(),
+      }),
+      registerCommand({
+        id: 'window.scratchpad-remove',
+        label: 'Remove window from scratchpad',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) removePanelFromScratchpad(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.arrange-floating-grid',
+        label: 'Arrange floating windows in grid',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => arrangeFloatingGrid(),
+      }),
+      registerCommand({
+        id: 'workspace.duplicate',
+        label: 'Duplicate workspace',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => duplicateActiveWorkspace(),
+      }),
+      registerCommand({
+        id: 'workspace.next',
+        label: 'Next workspace',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+right',
+        handler: () => switchAdjacentWorkspace(1),
+      }),
+      registerCommand({
+        id: 'workspace.previous',
+        label: 'Previous workspace',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+left',
+        handler: () => switchAdjacentWorkspace(-1),
+      }),
+      registerCommand({
+        id: 'workspace.move-window-next',
+        label: 'Move window to next workspace and follow',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+shift+right',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) movePanelToAdjacentWorkspace(id, 1);
+        },
+      }),
+      registerCommand({
+        id: 'workspace.move-window-previous',
+        label: 'Move window to previous workspace and follow',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+shift+left',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) movePanelToAdjacentWorkspace(id, -1);
+        },
+      }),
       registerCommand({
         id: 'view.split-right',
         label: 'Split right',

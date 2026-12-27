@@ -1,12 +1,43 @@
 import { describe, expect, test } from 'bun:test';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
+import {
+  duplicateWorkspaceSlot,
+  floatingGridRects,
+  showDesktopPlan,
+  stickyPanelsToCarry,
+  toggleStickyPanel,
+} from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
+import {
+  parseScratchpad,
+  removeFromScratchpad,
+  scratchpadRect,
+  scratchpadTogglePlan,
+  sendToScratchpad,
+  setScratchpadShown,
+} from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
+import {
+  matchWindowRule,
+  moveWindowRule,
+  normalizeWindowRule,
+  replaceWindowRule,
+  validateWindowRule,
+} from '@/lib/window-manager/window-rules';
 import {
   defaultWindowsMeta,
   nextWorkspace,
   parseWindowsMeta,
 } from '@/lib/window-manager/workspace-model';
+import {
+  adjacentWorkspaceId,
+  canDeleteWorkspace,
+  isEmptyWorkspace,
+  moveWorkspaceSlot,
+  normalizeWorkspaceName,
+  renameWorkspaceSlot,
+} from '@/lib/window-manager/workspace-ops';
 
 const area = { x: 0, y: 0, width: 1000, height: 800 };
 
@@ -101,5 +132,324 @@ describe('workspace model', () => {
   test('next workspace picks free number', () => {
     const meta = defaultWindowsMeta();
     expect(nextWorkspace(meta).id).toBe('ws-2');
+  });
+});
+
+import {
+  moveWindowRect,
+  resizeWindowRect,
+  windowIndexAtPoint,
+} from '@/lib/window-manager/resize-window-rect';
+import { parseWindowRules, upsertWindowRule } from '@/lib/window-manager/window-rules';
+import { liveMinimap, workspaceMinimap } from '@/lib/window-manager/workspace-minimap';
+
+describe('window rules', () => {
+  test('exact beats glob, longer literal beats shorter, ties keep order', () => {
+    const rules = [
+      { match: 'editor:*', mode: 'tiled' as const },
+      { match: '*', mode: 'floating' as const },
+      { match: 'editor:src/*', mode: 'floating' as const, snapZone: 'right-half' as const },
+      { match: 'chat', mode: 'floating' as const },
+    ];
+    expect(matchWindowRule(rules, 'chat')?.mode).toBe('floating');
+    expect(matchWindowRule(rules, 'editor:README.md')?.match).toBe('editor:*');
+    expect(matchWindowRule(rules, 'editor:src/App.tsx')?.snapZone).toBe('right-half');
+    expect(matchWindowRule(rules, 'files')?.match).toBe('*');
+    expect(matchWindowRule([], 'files')).toBeNull();
+  });
+  test('parse drops junk, upsert replaces by match', () => {
+    const parsed = parseWindowRules([
+      { match: 'chat', mode: 'floating', snapZone: 'nope', alwaysOnTop: true },
+      { match: '', mode: 'floating' },
+      { match: 'x', mode: 'sideways' },
+      'junk',
+    ]);
+    expect(parsed).toEqual([{ match: 'chat', mode: 'floating', alwaysOnTop: true }]);
+    const next = upsertWindowRule(parsed, { match: 'chat', mode: 'tiled' });
+    expect(next).toEqual([{ match: 'chat', mode: 'tiled' }]);
+  });
+  test('meta round-trips rules + per-workspace tiling, legacy seeds slots', () => {
+    const meta = defaultWindowsMeta();
+    meta.rules = [{ match: 'browser:*', mode: 'floating', workspaceId: 'ws-2' }];
+    meta.workspaces[0].tilingLayout = 'spiral';
+    const parsed = parseWindowsMeta(JSON.parse(JSON.stringify(meta)));
+    expect(parsed.rules[0].workspaceId).toBe('ws-2');
+    expect(parsed.workspaces[0].tilingLayout).toBe('spiral');
+    const legacy = parseWindowsMeta({
+      tilingLayout: 'columns',
+      workspaces: [{ id: 'ws-1', name: '1', blob: null, pendingPanels: [] }],
+    });
+    expect(legacy.workspaces[0].tilingLayout).toBe('columns');
+    expect(nextWorkspace(parsed).tilingLayout).toBe(parsed.tilingLayout);
+  });
+});
+
+describe('workspace minimap', () => {
+  test('grid splits proportionally, floating + edge included, junk empty', () => {
+    const layout = {
+      grid: {
+        width: 1000,
+        height: 800,
+        orientation: 'HORIZONTAL',
+        root: {
+          type: 'branch',
+          data: [
+            { type: 'leaf', size: 300, data: { views: ['files'] } },
+            {
+              type: 'branch',
+              size: 700,
+              data: [
+                { type: 'leaf', size: 400, data: { views: ['chat'] } },
+                { type: 'leaf', size: 400, data: { views: ['terminal'] } },
+              ],
+            },
+          ],
+        },
+      },
+      floatingGroups: [
+        { data: { views: ['music'] }, position: { left: 500, top: 400, width: 250, height: 200 } },
+      ],
+      edgeGroups: { right: { group: { views: ['settings'] } } },
+    };
+    const windows = workspaceMinimap(layout);
+    expect(windows.map((w) => w.panelIds[0])).toEqual([
+      'files',
+      'chat',
+      'terminal',
+      'music',
+      'settings',
+    ]);
+    expect(windows[0].rect.width).toBeCloseTo(0.3);
+    expect(windows[1].rect).toEqual({ x: 0.3, y: 0, width: 0.7, height: 0.5 });
+    expect(windows[3].rect).toEqual({ x: 0.5, y: 0.5, width: 0.25, height: 0.25 });
+    expect(workspaceMinimap(null)).toEqual([]);
+    expect(workspaceMinimap({ grid: 'no' })).toEqual([]);
+  });
+  test('live minimap normalises and skips minimized', () => {
+    const out = liveMinimap(
+      [
+        { panelIds: ['a'], mode: 'tiled', rect: { x: 100, y: 0, width: 400, height: 800 } },
+        { panelIds: ['b'], mode: 'minimized', rect: { x: 0, y: 0, width: 10, height: 10 } },
+      ],
+      { x: 100, y: 0, width: 800, height: 800 },
+    );
+    expect(out).toEqual([
+      { panelIds: ['a'], mode: 'tiled', rect: { x: 0, y: 0, width: 0.5, height: 1 } },
+    ]);
+  });
+});
+
+describe('floating keyboard geometry', () => {
+  const rect = { x: 100, y: 100, width: 400, height: 300 };
+  test('resize grows right/down, shrinks left/up, clamps on-screen', () => {
+    expect(resizeWindowRect(rect, 'right', 48, area).width).toBe(448);
+    expect(resizeWindowRect(rect, 'left', 48, area).width).toBe(352);
+    expect(resizeWindowRect(rect, 'down', 48, area).height).toBe(348);
+    expect(resizeWindowRect({ x: 900, y: 700, width: 400, height: 300 }, 'right', 48, area).x).toBe(
+      552,
+    );
+  });
+  test('move shifts and clamps; hit-test picks topmost', () => {
+    expect(moveWindowRect(rect, 'right', 48, area).x).toBe(148);
+    expect(moveWindowRect(rect, 'up', 48, area).y).toBe(52);
+    expect(moveWindowRect({ ...rect, x: 0 }, 'left', 48, area).x).toBe(0);
+    expect(windowIndexAtPoint([rect, { ...rect, x: 120 }], 150, 150)).toBe(1);
+    expect(windowIndexAtPoint([rect], 10, 10)).toBe(-1);
+  });
+});
+
+describe('window rules editor helpers', () => {
+  const rules = [
+    { match: 'editor:*', mode: 'floating' as const },
+    { match: 'editor:src/App.tsx', mode: 'tiled' as const },
+  ];
+  test('validate: required, duplicate, snap needs floating; editing self ok', () => {
+    expect(validateWindowRule({ match: ' ', mode: 'floating' }, rules)).toEqual(['match-required']);
+    expect(validateWindowRule({ match: 'editor:*', mode: 'tiled' }, rules)).toEqual([
+      'match-duplicate',
+    ]);
+    expect(validateWindowRule({ match: 'editor:*', mode: 'floating' }, rules, 'editor:*')).toEqual(
+      [],
+    );
+    expect(
+      validateWindowRule({ match: 'music', mode: 'tiled', snapZone: 'left-half' }, rules),
+    ).toEqual(['snap-requires-floating']);
+  });
+  test('normalize trims and drops snap for tiled; replace keeps position', () => {
+    expect(normalizeWindowRule({ match: ' music ', mode: 'tiled', snapZone: 'full' })).toEqual({
+      match: 'music',
+      mode: 'tiled',
+    });
+    const next = replaceWindowRule(rules, 'editor:*', {
+      match: 'browser:*',
+      mode: 'floating',
+      snapZone: 'right-half',
+    });
+    expect(next.map((r) => r.match)).toEqual(['browser:*', 'editor:src/App.tsx']);
+    expect(matchWindowRule(next, 'browser:1')?.snapZone).toBe('right-half');
+  });
+  test('move reorders within bounds only', () => {
+    expect(moveWindowRule(rules, 'editor:src/App.tsx', -1)[0].match).toBe('editor:src/App.tsx');
+    expect(moveWindowRule(rules, 'editor:*', -1)).toBe(rules);
+    expect(moveWindowRule(rules, 'nope', 1)).toBe(rules);
+  });
+});
+
+describe('workspace ops (slice 4)', () => {
+  const slots = [
+    { id: 'ws-1', name: '1', blob: {}, pendingPanels: [], tilingLayout: 'grid' as const },
+    { id: 'ws-2', name: '2', blob: null, pendingPanels: [], tilingLayout: 'columns' as const },
+    { id: 'ws-3', name: '3', blob: null, pendingPanels: ['music'], tilingLayout: 'grid' as const },
+  ];
+  test('rename normalizes, caps, refuses empty/unknown, keeps id', () => {
+    expect(normalizeWorkspaceName('  Deep   work ')).toBe('Deep work');
+    expect(normalizeWorkspaceName('   ')).toBeNull();
+    expect(normalizeWorkspaceName('x'.repeat(60))).toHaveLength(40);
+    const renamed = renameWorkspaceSlot(slots, 'ws-2', 'Research');
+    expect(renamed?.[1]).toMatchObject({ id: 'ws-2', name: 'Research' });
+    expect(renameWorkspaceSlot(slots, 'ws-2', ' ')).toBeNull();
+    expect(renameWorkspaceSlot(slots, 'nope', 'X')).toBeNull();
+  });
+  test('reorder swaps within bounds only', () => {
+    expect(moveWorkspaceSlot(slots, 'ws-2', -1)?.map((s) => s.id)).toEqual([
+      'ws-2',
+      'ws-1',
+      'ws-3',
+    ]);
+    expect(moveWorkspaceSlot(slots, 'ws-1', -1)).toBeNull();
+    expect(moveWorkspaceSlot(slots, 'ws-3', 1)).toBeNull();
+  });
+  test('adjacent wraps; single workspace has no neighbour', () => {
+    expect(adjacentWorkspaceId(slots, 'ws-3', 1)).toBe('ws-1');
+    expect(adjacentWorkspaceId(slots, 'ws-1', -1)).toBe('ws-3');
+    expect(adjacentWorkspaceId([slots[0]], 'ws-1', 1)).toBeNull();
+  });
+  test('delete guard: not last, not active; empty detection', () => {
+    expect(canDeleteWorkspace(slots, 'ws-1', 'ws-2')).toBe(true);
+    expect(canDeleteWorkspace(slots, 'ws-1', 'ws-1')).toBe(false);
+    expect(canDeleteWorkspace([slots[0]], 'ws-1', 'ws-1')).toBe(false);
+    expect(isEmptyWorkspace(slots[1])).toBe(true);
+    expect(isEmptyWorkspace(slots[2])).toBe(false);
+  });
+});
+
+describe('floating arrange (slice 4)', () => {
+  const win = { x: 500, y: 400, width: 400, height: 300 };
+  test('cascade offsets diagonally, keeps size, stays on-screen, wraps', () => {
+    const rects = cascadeRects(
+      Array.from({ length: 30 }, () => ({ ...win })),
+      area,
+    );
+    expect(rects[0]).toEqual({ x: 24, y: 24, width: 400, height: 300 });
+    expect(rects[1]).toEqual({ x: 56, y: 56, width: 400, height: 300 });
+    for (const rect of rects) {
+      expect(rect.x + rect.width).toBeLessThanOrEqual(area.width);
+      expect(rect.y + rect.height).toBeLessThanOrEqual(area.height);
+    }
+    expect(new Set(rects.map((r) => r.x)).size).toBeLessThan(30);
+  });
+  test('cascade caps oversized windows to the area', () => {
+    const [rect] = cascadeRects([{ x: 0, y: 0, width: 5000, height: 5000 }], area);
+    expect(rect.width).toBeLessThanOrEqual(area.width);
+    expect(rect.height).toBeLessThanOrEqual(area.height);
+  });
+  test('centre keeps size and centres', () => {
+    expect(centreRect(win, area)).toEqual({ x: 300, y: 250, width: 400, height: 300 });
+  });
+  test('cycle wraps both ways and handles no current', () => {
+    expect(cycleIndex(3, 2, 1)).toBe(0);
+    expect(cycleIndex(3, 0, -1)).toBe(2);
+    expect(cycleIndex(3, -1, 1)).toBe(0);
+    expect(cycleIndex(0, -1, 1)).toBe(-1);
+  });
+});
+
+describe('desktop ops (slice 5)', () => {
+  test('sticky toggle dedupes and carries only open panels', () => {
+    expect(toggleStickyPanel(['a', 'a'], 'b')).toEqual(['a', 'b']);
+    expect(toggleStickyPanel(['a', 'b'], 'a')).toEqual(['b']);
+    expect(stickyPanelsToCarry(['a', 'b', 'a'], ['b', 'c'])).toEqual(['b']);
+    expect(stickyPanelsToCarry([], ['a'])).toEqual([]);
+  });
+  test('show-desktop minimizes visible, then restores remembered still-minimized', () => {
+    const first = showDesktopPlan(['a', 'b', 'a'], ['c'], []);
+    expect(first).toEqual({ minimize: ['a', 'b'], restore: [], nextRestoreList: ['a', 'b'] });
+    const second = showDesktopPlan([], ['a', 'c'], ['a', 'b']);
+    expect(second).toEqual({ minimize: [], restore: ['a'], nextRestoreList: [] });
+    expect(showDesktopPlan([], [], [])).toEqual({ minimize: [], restore: [], nextRestoreList: [] });
+    // Visible windows again -> minimize wins over a stale restore list.
+    expect(showDesktopPlan(['x'], ['a'], ['a']).minimize).toEqual(['x']);
+  });
+  test('duplicate workspace inserts copy after source with unused name', () => {
+    const meta = defaultWindowsMeta();
+    const slots = [
+      ...meta.workspaces,
+      { id: 'ws-2', name: '1 copy', blob: null, pendingPanels: [], tilingLayout: 'rows' as const },
+    ];
+    const next = duplicateWorkspaceSlot(slots, 'ws-1', 'ws-3', { any: true });
+    expect(next?.map((slot) => slot.id)).toEqual(['ws-1', 'ws-3', 'ws-2']);
+    expect(next?.[1].name).toBe('1 copy 2');
+    expect(next?.[1].blob).toEqual({ any: true });
+    expect(duplicateWorkspaceSlot(slots, 'nope', 'ws-9', null)).toBeNull();
+    expect(duplicateWorkspaceSlot(slots, 'ws-1', 'ws-2', null)).toBeNull();
+  });
+  test('floating grid fills area near-square with gaps, junk-safe', () => {
+    expect(floatingGridRects(0, area)).toEqual([]);
+    const four = floatingGridRects(4, area, 8);
+    expect(four[0]).toEqual({ x: 8, y: 8, width: 488, height: 388 });
+    expect(four[3].x + four[3].width).toBeLessThanOrEqual(area.width);
+    expect(four[3].y + four[3].height).toBeLessThanOrEqual(area.height);
+    expect(floatingGridRects(1, area, 8)[0].width).toBe(984);
+  });
+  test('meta parses sticky/showDesktopRestore defensively', () => {
+    const meta = parseWindowsMeta({ sticky: ['a', 'a', 3], showDesktopRestore: 'junk' });
+    expect(meta.sticky).toEqual(['a']);
+    expect(meta.showDesktopRestore).toEqual([]);
+    expect(defaultWindowsMeta().sticky).toEqual([]);
+  });
+});
+
+describe('scratchpad (slice 6)', () => {
+  test('send dedupes, hides and moves to end; remove drops', () => {
+    let entries = sendToScratchpad([], 'a', null);
+    entries = sendToScratchpad(entries, 'b', { x: 1, y: 2, width: 300, height: 200 });
+    entries = sendToScratchpad(setScratchpadShown(entries, 'a', true), 'a', null);
+    expect(entries.map((entry) => entry.panelId)).toEqual(['b', 'a']);
+    expect(entries.every((entry) => !entry.shown)).toBe(true);
+    expect(removeFromScratchpad(entries, 'b').map((entry) => entry.panelId)).toEqual(['a']);
+  });
+  test('toggle shows longest-waiting, rotates, then hides shown', () => {
+    const entries = sendToScratchpad(sendToScratchpad([], 'a', null), 'b', null);
+    const show = scratchpadTogglePlan(entries);
+    expect(show.show).toBe('a');
+    expect(show.entries.map((entry) => entry.panelId)).toEqual(['b', 'a']);
+    const hide = scratchpadTogglePlan(show.entries);
+    expect(hide.hide).toEqual(['a']);
+    expect(hide.entries.every((entry) => !entry.shown)).toBe(true);
+    // Next show cycles to b.
+    expect(scratchpadTogglePlan(hide.entries).show).toBe('b');
+    expect(scratchpadTogglePlan([])).toEqual({ show: null, hide: [], entries: [] });
+  });
+  test('rect defaults centred 75%, stored clamps on-screen', () => {
+    expect(scratchpadRect(null, area)).toEqual({ x: 125, y: 100, width: 750, height: 600 });
+    const clamped = scratchpadRect({ x: 5000, y: -50, width: 400, height: 300 }, area);
+    expect(clamped.x + clamped.width).toBeLessThanOrEqual(area.width);
+    expect(clamped.y).toBeGreaterThanOrEqual(0);
+  });
+  test('parse drops junk/dupes; meta carries scratchpad', () => {
+    const parsed = parseScratchpad([
+      { panelId: 'a', rect: { x: 0, y: 0, width: 10, height: 10 }, shown: true },
+      { panelId: 'a' },
+      { panelId: 3 },
+      'junk',
+      { panelId: 'b', rect: 'junk' },
+    ]);
+    expect(parsed).toEqual([
+      { panelId: 'a', rect: { x: 0, y: 0, width: 10, height: 10 }, shown: true },
+      { panelId: 'b', rect: null, shown: false },
+    ]);
+    expect(parseScratchpad('junk')).toEqual([]);
+    expect(parseWindowsMeta({ scratchpad: parsed }).scratchpad).toEqual(parsed);
+    expect(defaultWindowsMeta().scratchpad).toEqual([]);
   });
 });

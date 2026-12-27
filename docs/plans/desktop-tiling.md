@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slice 1 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–4 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -86,7 +86,8 @@ interface WindowsMeta {
   alwaysOnTop: string[];                        // panel ids
   minimized: Array<{ panelId: string; mode: 'tiled'|'floating';
                      rect: WindowRect | null }>;
-  tilingLayout: TilingLayoutId;
+  tilingLayout: TilingLayoutId;   // active slot mirror; slot also stores it
+  rules: WindowRule[];            // slice 2, see window-rules.ts
 }
 ```
 
@@ -127,8 +128,48 @@ groups/floating/serialisation compatibility; a WM library for floating
    (keyboard + drag preview), minimize/restore, always-on-top, PiP,
    workspaces + move-to-workspace, overview overlay, commands +
    context menu + settings + i18n EN/CS/SK, unit tests.
-2. Next: per-workspace tiling layout memory in overview thumbnails
-   (live mini-map), drag tiled window by header to swap/snap with
-   preview, resize-by-keyboard for floating, window rules
-   (open panel X floating/on workspace N — general customisation data),
-   multi-monitor/Tauri native window parity when desktop build lands.
+2. **This slice**: per-workspace tiling layout memory (each slot
+   remembers its layout; switching restores it, legacy global seeds
+   slots) + overview workspace cards with live mini-map thumbnails
+   (active = live rects, inactive = extracted from the slot's
+   serialised layout, `workspace-minimap.ts`), drag tiled window by
+   empty header space onto another tiled window to swap (dashed
+   preview) or to an edge to snap-float (snap preview), floating
+   resize/move by keyboard clamped on-screen (`resize-window-rect.ts`,
+   `window.move-*` commands), window rules (`window-rules.ts`:
+   exact/glob panel match, most specific wins; mode floating|tiled,
+   optional snap zone, always-on-top, workspace; persisted in the
+   windows meta, applied on panel open, set/cleared from context menu
+   + `window.rule-*` commands).
+3. **This slice**: window-rules editor UI (Settings → Window rules:
+   full CRUD over glob match/mode/snap zone/always-on-top/workspace,
+   reorder for tie-breaking, match tester showing the winning rule,
+   validation for empty/duplicate match and snap-on-tiled; same data
+   the context menu and `window.rule-*` commands write, EN/CS/SK).
+4. **This slice**: workspace management (rename in overview,
+   reorder, next/previous switching with wrap `mod+ctrl+arrows`,
+   move-window-to-adjacent-and-follow `mod+ctrl+shift+arrows`,
+   delete clears rule workspace refs instead of retargeting;
+   `workspace-ops.ts`) + floating arrangement (cascade all floating
+   windows, centre active, cycle floating focus both ways;
+   `floating-arrange.ts`, `window.cascade-floating` /
+   `centre-floating` / `cycle-floating(-reverse)` commands).
+5. **This slice**: desktop ops (`desktop-ops.ts`) — sticky windows
+   (panel follows across workspaces, `window.toggle-sticky`
+   mod+alt+s, overview badge), show-desktop (minimize all visible /
+   restore exactly those, `window.show-desktop` mod+alt+d),
+   duplicate active workspace (same layout, inserted after source,
+   `workspace.duplicate`), arrange floating windows in a viewport
+   grid (`window.arrange-floating-grid`). Meta gains `sticky` +
+   `showDesktopRestore`, parsed defensively.
+6. **This slice**: scratchpad / special workspace (`scratchpad.ts`)
+   — send a window to the scratchpad (`window.scratchpad-send`
+   mod+alt+shift+s, context menu) and it hides away; toggle
+   (`window.scratchpad-toggle` mod+alt+`) shows the longest-waiting
+   entry as a centred floating peer over any workspace, repeated
+   toggles cycle through all entries, sending a shown entry hides
+   it, `window.scratchpad-remove` returns it to normal. Entries
+   (panel, geometry, shown) persist in windows meta; overview lists
+   hidden scratchpad windows with a badge and click-to-show.
+7. Next: multi-monitor/Tauri native window parity when desktop
+   build lands.

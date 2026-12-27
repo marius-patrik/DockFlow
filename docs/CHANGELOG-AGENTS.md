@@ -4837,3 +4837,35 @@ Older entries: `docs/maintenance-log-archive.md`.
   fill/series/autoSum` auto-MCP, Clipboard & fill sidebar section,
   EN/CS/SK `sheet.clipboard.*`; unit 8/8, smoke slice-9 checks;
   parity 45 -> 58 checked / 796 open. Stacked on slice 8.
+- 2026-12-27: Desktop tiling slice 2: per-workspace tiling-layout
+  memory + overview workspace mini-maps (live rects active,
+  serialised-layout extraction inactive), tiled-header drag
+  swap/snap with previews, floating keyboard resize/move clamped
+  on-screen, window rules (exact/glob match, floating/tiled/snap/
+  always-on-top/workspace, applied on open, context-menu + commands).
+  Pure engines `window-rules.ts`, `workspace-minimap.ts`,
+  `resize-window-rect.ts`; unit tests 20/20 window-manager.
+  Contract `docs/plans/desktop-tiling.md` slice 2. Client-only.
+
+- 2026-12-27: Desktop tiling slice 3: window-rules editor UI
+  (Settings → Window rules; CRUD + reorder + match tester +
+  validation over the slice-2 rule data, EN/CS/SK). Pure helpers
+  `validateWindowRule`/`normalizeWindowRule`/`replaceWindowRule`/
+  `moveWindowRule`; unit tests 23/23 window-manager. Contract
+  `docs/plans/desktop-tiling.md` slice 3. Client-only.
+
+- 2026-12-27: Desktop tiling slice 4 (stacked on slice 3):
+  workspace rename/reorder/adjacent-switch/move-and-follow + delete
+  clearing rule workspace refs (`workspace-ops.ts`), floating
+  cascade/centre/cycle (`floating-arrange.ts`), commands
+  `workspace.next/previous/move-window-next/move-window-previous`,
+  `window.cascade-floating/centre-floating/cycle-floating(-reverse)`,
+  overview rename/reorder controls, EN/CS/SK. Unit 31/31.
+- 2026-12-27 desktop tiling slice 5: sticky windows, show-desktop,
+  duplicate workspace, floating grid arrange (`desktop-ops.ts`,
+  commands mod+alt+s/d, overview sticky badge, EN/CS/SK); unit
+  window-manager 5 new tests.
+- 2026-12-27 desktop tiling slice 6: scratchpad/special workspace
+  (`scratchpad.ts` engine + meta, send/toggle-cycle/remove commands
+  mod+alt+shift+s / mod+alt+`, context menu, overview badge +
+  click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).

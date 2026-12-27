@@ -22,8 +22,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Scratchpad windows: send any window away with Alt+Shift+S and summon it back centred over any workspace with Alt+` — repeated toggles cycle through everything in the scratchpad',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains Clipboard & fill in its sidebar: copy, cut and paste ranges with Paste Special modes (values, formats, number formats, except borders, link), add/subtract/multiply/divide operations, skip blanks, transpose, format painter, fill in four directions, series fill, and AutoSum with smart range detection — all computed server-side',
     surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sticky windows follow you across workspaces, show-desktop minimizes everything and brings it back, workspaces can be duplicated with their layout, and floating windows arrange into a grid — all from the command palette',
+    surface: 'Window manager',
   },
   {
     date: '2026-12-27',
@@ -34,8 +46,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Workspaces grew up: rename and reorder them in the window overview, jump to the next or previous workspace with Ctrl+arrows, send a window to the neighbouring workspace and follow it, and cascade, centre or cycle your floating windows from the command palette',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains Sort & Filter in its sidebar: sort a range A to Z or Z to A with headers, filter rows by contains with clear, remove duplicate rows, and split text into columns by delimiter — all computed server-side',
     surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Window rules editor in Settings: decide how any panel opens — floating or tiled, snapped, always on top, or on a chosen workspace — with glob matches like editor:* and a tester that shows which rule wins',
+    surface: 'Window manager',
   },
   {
     date: '2026-12-27',
@@ -148,6 +172,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Remote tab: advertise subnet routes and exit node, check DNS status, manage individual Serve mappings, and Whois any peer',
     surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Desktop windows, round two: each workspace remembers its own tiling layout and shows a live mini-map in the overview, drag a tiled window header onto another window to swap them (or to an edge to snap), move/resize floating windows from the keyboard, and set window rules so a panel always opens floating, tiled, snapped or on a chosen workspace',
+    surface: 'Window manager',
   },
   {
     date: '2026-12-27',

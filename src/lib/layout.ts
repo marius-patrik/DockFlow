@@ -35,12 +35,39 @@ import { computedThemeVar } from '@/lib/theme';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
+import {
+  duplicateWorkspaceSlot,
+  floatingGridRects,
+  showDesktopPlan,
+  stickyPanelsToCarry,
+  toggleStickyPanel,
+} from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
+import {
+  moveWindowRect,
+  resizeWindowRect,
+  windowIndexAtPoint,
+} from '@/lib/window-manager/resize-window-rect';
+import {
+  removeFromScratchpad,
+  scratchpadRect,
+  scratchpadTogglePlan,
+  sendToScratchpad,
+  setScratchpadShown,
+} from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
-  TILING_LAYOUTS,
+  matchWindowRule,
+  moveWindowRule,
+  replaceWindowRule,
+  upsertWindowRule,
+  type WindowRule,
+} from '@/lib/window-manager/window-rules';
+import {
   type Direction,
   type SnapZone,
+  TILING_LAYOUTS,
   type TilingLayoutId,
   type WindowMode,
   type WindowRect,
@@ -51,6 +78,12 @@ import {
   parseWindowsMeta,
   type WindowsMeta,
 } from '@/lib/window-manager/workspace-model';
+import {
+  adjacentWorkspaceId,
+  canDeleteWorkspace,
+  moveWorkspaceSlot,
+  renameWorkspaceSlot,
+} from '@/lib/window-manager/workspace-ops';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -63,7 +96,7 @@ import {
 } from '@/store/app-store';
 
 export * from '@/lib/layout/panel-registry';
-export type { SecondaryPanelLocation, SecondarySidebarSide };
+export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
   SnapZone,
@@ -72,6 +105,8 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
+export type { SecondaryPanelLocation, SecondarySidebarSide };
+export { windowIndexAtPoint };
 
 const globalSlot = globalThis as { __dockflowApi?: DockviewApi | null };
 let api: DockviewApi | null = globalSlot.__dockflowApi ?? null;
@@ -1477,6 +1512,7 @@ export function openPanel(id: PanelId) {
   } else {
     addPanel(id);
   }
+  applyWindowRuleForPanel(id);
   syncStore();
 }
 
@@ -1767,6 +1803,8 @@ export interface WindowInfo {
   mode: WindowMode;
   rect: WindowRect | null;
   alwaysOnTop: boolean;
+  sticky: boolean;
+  scratchpad: boolean;
 }
 
 function mainCardRect(): WindowRect {
@@ -1803,6 +1841,10 @@ export function listWindows(): WindowInfo[] {
       mode: groupMode(group),
       rect: groupRect(group),
       alwaysOnTop: group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)),
+      sticky: group.panels.some((panel) => windowsMeta.sticky.includes(panel.id)),
+      scratchpad: group.panels.some((panel) =>
+        windowsMeta.scratchpad.some((entry) => entry.panelId === panel.id),
+      ),
     }));
   for (const minimized of windowsMeta.minimized) {
     if (!windows.some((entry) => entry.panelIds.includes(minimized.panelId))) {
@@ -1813,6 +1855,22 @@ export function listWindows(): WindowInfo[] {
         mode: 'minimized',
         rect: minimized.rect,
         alwaysOnTop: windowsMeta.alwaysOnTop.includes(minimized.panelId),
+        sticky: windowsMeta.sticky.includes(minimized.panelId),
+        scratchpad: windowsMeta.scratchpad.some((entry) => entry.panelId === minimized.panelId),
+      });
+    }
+  }
+  for (const entry of windowsMeta.scratchpad) {
+    if (!windows.some((item) => item.panelIds.includes(entry.panelId))) {
+      windows.push({
+        groupId: `scratchpad:${entry.panelId}`,
+        panelIds: [entry.panelId],
+        activePanelId: entry.panelId,
+        mode: 'minimized',
+        rect: entry.rect,
+        alwaysOnTop: windowsMeta.alwaysOnTop.includes(entry.panelId),
+        sticky: windowsMeta.sticky.includes(entry.panelId),
+        scratchpad: true,
       });
     }
   }
@@ -1844,7 +1902,13 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
   const windows: string[][] = tileAllPanels
     ? gridGroups.flatMap((group) => group.panels.map((panel) => [panel.id]))
     : gridGroups.map((group) => group.panels.map((panel) => panel.id));
-  setWindowsMeta({ ...windowsMeta, tilingLayout: layout });
+  setWindowsMeta({
+    ...windowsMeta,
+    tilingLayout: layout,
+    workspaces: windowsMeta.workspaces.map((slot) =>
+      slot.id === windowsMeta.activeWorkspaceId ? { ...slot, tilingLayout: layout } : slot,
+    ),
+  });
 
   if (layout === 'monocle') {
     const target = gridGroups[0];
@@ -1951,21 +2015,65 @@ export function swapWindowDirection(direction: Direction): boolean {
   return true;
 }
 
-/** Grow/shrink the active tiled window's split, or floating window. */
+/** Grow/shrink the active window: tiled split, or floating rect. */
 export function resizeActiveWindow(direction: Direction, step = 48): boolean {
   const panel = api?.activePanel;
-  if (!panel) return false;
+  if (!api || !panel) return false;
   const rect = groupRect(panel.group);
   if (!rect) return false;
-  const horizontal = direction === 'left' || direction === 'right';
-  const sign = direction === 'right' || direction === 'down' ? 1 : -1;
-  panel.group.api.setSize(
-    horizontal
-      ? { width: Math.max(160, rect.width + sign * step) }
-      : { height: Math.max(120, rect.height + sign * step) },
-  );
+  if (panel.api.location.type === 'floating') {
+    const next = resizeWindowRect(rect, direction, step, viewportRect());
+    api.addFloatingGroup(panel, next);
+    setWindowsMeta({
+      ...windowsMeta,
+      floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: next },
+    });
+    applyAlwaysOnTop();
+  } else {
+    const horizontal = direction === 'left' || direction === 'right';
+    const sign = direction === 'right' || direction === 'down' ? 1 : -1;
+    panel.group.api.setSize(
+      horizontal
+        ? { width: Math.max(160, rect.width + sign * step) }
+        : { height: Math.max(120, rect.height + sign * step) },
+    );
+  }
   syncStore();
   schedulePersist();
+  return true;
+}
+
+/** Move the active floating window by keyboard (clamped on-screen). */
+export function moveActiveWindow(direction: Direction, step = 48): boolean {
+  const panel = api?.activePanel;
+  if (!api || !panel || panel.api.location.type !== 'floating') return false;
+  const rect = groupRect(panel.group);
+  if (!rect) return false;
+  const next = moveWindowRect(rect, direction, step, viewportRect());
+  api.addFloatingGroup(panel, next);
+  setWindowsMeta({
+    ...windowsMeta,
+    floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: next },
+  });
+  applyAlwaysOnTop();
+  syncStore();
+  schedulePersist();
+  return true;
+}
+
+/** Swap two windows' panels (drag tiled header onto another window). */
+export function swapWindowsByPanelId(sourcePanelId: string, targetPanelId: string): boolean {
+  if (!api || sourcePanelId === targetPanelId) return false;
+  const source = api.getPanel(sourcePanelId)?.group;
+  const target = api.getPanel(targetPanelId)?.group;
+  if (!source || !target || source === target) return false;
+  const sourcePanels = [...source.panels];
+  const targetPanels = [...target.panels];
+  for (const panel of sourcePanels) panel.api.moveTo({ group: target, skipSetActive: true });
+  for (const panel of targetPanels) panel.api.moveTo({ group: source, skipSetActive: true });
+  api.getPanel(sourcePanelId)?.api.setActive();
+  syncStore();
+  saveLayout();
   return true;
 }
 
@@ -2261,13 +2369,22 @@ export function switchWorkspace(id: string): boolean {
   if (!target) return false;
   const current = strippedBlob();
   const workspaces = windowsMeta.workspaces.map((slot) =>
-    slot.id === windowsMeta.activeWorkspaceId ? { ...slot, blob: current } : slot,
+    slot.id === windowsMeta.activeWorkspaceId
+      ? { ...slot, blob: current, tilingLayout: windowsMeta.tilingLayout }
+      : slot,
   );
-  const pending = target.pendingPanels;
+  const openIds = [
+    ...(api?.groups ?? []).flatMap((group) => group.panels.map((panel) => panel.id)),
+    ...windowsMeta.minimized.map((entry) => entry.panelId),
+  ];
+  const pending = [
+    ...new Set([...target.pendingPanels, ...stickyPanelsToCarry(windowsMeta.sticky, openIds)]),
+  ];
   setWindowsMeta({
     ...windowsMeta,
     workspaces: workspaces.map((slot) => (slot.id === id ? { ...slot, pendingPanels: [] } : slot)),
     activeWorkspaceId: id,
+    tilingLayout: target.tilingLayout,
     minimized: [],
   });
   preservingWindowsMeta = true;
@@ -2290,12 +2407,119 @@ export function switchWorkspaceByIndex(index: number): boolean {
 }
 
 export function deleteWorkspace(id: string): boolean {
-  if (windowsMeta.workspaces.length <= 1 || id === windowsMeta.activeWorkspaceId) return false;
+  if (!canDeleteWorkspace(windowsMeta.workspaces, windowsMeta.activeWorkspaceId, id)) return false;
   setWindowsMeta({
     ...windowsMeta,
     workspaces: windowsMeta.workspaces.filter((slot) => slot.id !== id),
+    // Rules pointing at the deleted workspace lose it, never retarget.
+    rules: windowsMeta.rules.map((rule) =>
+      rule.workspaceId === id ? { ...rule, workspaceId: undefined } : rule,
+    ),
   });
   saveLayout();
+  return true;
+}
+
+/** Rename a workspace (id unchanged, so rules/pending stay valid). */
+export function renameWorkspace(id: string, name: string): boolean {
+  const workspaces = renameWorkspaceSlot(windowsMeta.workspaces, id, name);
+  if (!workspaces) return false;
+  setWindowsMeta({ ...windowsMeta, workspaces });
+  saveLayout();
+  return true;
+}
+
+/** Reorder a workspace one step (switch-by-number follows order). */
+export function reorderWorkspace(id: string, delta: -1 | 1): boolean {
+  const workspaces = moveWorkspaceSlot(windowsMeta.workspaces, id, delta);
+  if (!workspaces) return false;
+  setWindowsMeta({ ...windowsMeta, workspaces });
+  saveLayout();
+  return true;
+}
+
+/** Switch to the next/previous workspace, wrapping around. */
+export function switchAdjacentWorkspace(delta: -1 | 1): boolean {
+  const id = adjacentWorkspaceId(windowsMeta.workspaces, windowsMeta.activeWorkspaceId, delta);
+  return id ? switchWorkspace(id) : false;
+}
+
+/** Move a panel to the adjacent workspace and follow it there. */
+export function movePanelToAdjacentWorkspace(id: string, delta: -1 | 1): boolean {
+  const target = adjacentWorkspaceId(windowsMeta.workspaces, windowsMeta.activeWorkspaceId, delta);
+  if (!target || !movePanelToWorkspace(id, target)) return false;
+  return switchWorkspace(target);
+}
+
+// --- floating arrangement (slice 4) ----------------------------------------
+
+function floatingGroups(): DockGroup[] {
+  return (api?.groups ?? []).filter(
+    (group) => group.api.location.type === 'floating' && group.panels.length > 0,
+  );
+}
+
+function placeFloatingGroup(group: DockGroup, rect: WindowRect) {
+  const panel = group.activePanel ?? group.panels[0];
+  if (!api || !panel) return;
+  api.addFloatingGroup(group, rect);
+  setWindowsMeta({
+    ...windowsMeta,
+    floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: rect },
+  });
+}
+
+/** Cascade every floating window diagonally; tiled peers untouched. */
+export function cascadeFloatingWindows(): boolean {
+  const groups = floatingGroups().filter(
+    (group) =>
+      !group.panels.some((panel) =>
+        windowsMeta.minimized.some((entry) => entry.panelId === panel.id),
+      ),
+  );
+  if (groups.length === 0) return false;
+  const rects = cascadeRects(
+    groups.map((group) => groupRect(group) ?? { x: 0, y: 0, width: 640, height: 480 }),
+    viewportRect(),
+  );
+  groups.forEach((group, index) => {
+    placeFloatingGroup(group, rects[index]);
+  });
+  const activeId = api?.activePanel?.id;
+  if (activeId) raiseFloatingWindow(activeId);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Centre the active floating window in the viewport. */
+export function centreActiveFloatingWindow(): boolean {
+  const panel = api?.activePanel;
+  if (!api || !panel || panel.api.location.type !== 'floating') return false;
+  const rect = groupRect(panel.group);
+  if (!rect) return false;
+  placeFloatingGroup(panel.group, centreRect(rect, viewportRect()));
+  panel.api.setActive();
+  raiseFloatingWindow(panel.id);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Cycle focus through floating windows (alt-tab for floaters). */
+export function cycleFloatingWindow(delta: -1 | 1): boolean {
+  const groups = floatingGroups();
+  if (groups.length === 0) return false;
+  const activeGroupId = api?.activePanel?.group.id;
+  const current = groups.findIndex((group) => group.id === activeGroupId);
+  const target = groups[cycleIndex(groups.length, current, delta)];
+  const panel = target?.activePanel ?? target?.panels[0];
+  if (!panel) return false;
+  panel.api.setActive();
+  raiseFloatingWindow(panel.id);
+  syncStore();
   return true;
 }
 
@@ -2316,5 +2540,216 @@ export function movePanelToWorkspace(id: string, workspaceId: string): boolean {
   panel.api.close();
   syncStore();
   saveLayout();
+  return true;
+}
+
+// --- desktop ops (slice 5) --------------------------------------------------
+
+/** Toggle sticky: the panel follows across workspaces. */
+export function toggleStickyPanelById(id: string): boolean {
+  const sticky = toggleStickyPanel(windowsMeta.sticky, id);
+  setWindowsMeta({ ...windowsMeta, sticky });
+  saveLayout();
+  return sticky.includes(id);
+}
+
+/** Show desktop: minimize every visible window; press again to restore. */
+export function toggleShowDesktop(): boolean {
+  if (!api) return false;
+  const visible = listWindows()
+    .filter((entry) => entry.mode !== 'minimized' && entry.mode !== 'edge')
+    .flatMap((entry) => entry.panelIds);
+  const plan = showDesktopPlan(
+    visible,
+    windowsMeta.minimized.map((entry) => entry.panelId),
+    windowsMeta.showDesktopRestore,
+  );
+  if (plan.minimize.length === 0 && plan.restore.length === 0) return false;
+  setWindowsMeta({ ...windowsMeta, showDesktopRestore: plan.nextRestoreList });
+  for (const id of plan.minimize) minimizePanelById(id);
+  for (const id of plan.restore) restoreMinimizedPanel(id);
+  // Minimize/restore rewrite meta; re-assert the restore list.
+  setWindowsMeta({ ...windowsMeta, showDesktopRestore: plan.nextRestoreList });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Duplicate the active workspace (same layout) and switch to the copy. */
+export function duplicateActiveWorkspace(): string | null {
+  const slot = nextWorkspace(windowsMeta);
+  const workspaces = duplicateWorkspaceSlot(
+    windowsMeta.workspaces,
+    windowsMeta.activeWorkspaceId,
+    slot.id,
+    strippedBlob(),
+  );
+  if (!workspaces) return null;
+  setWindowsMeta({ ...windowsMeta, workspaces });
+  switchWorkspace(slot.id);
+  return slot.id;
+}
+
+/** Arrange floating windows in a grid filling the viewport. */
+export function arrangeFloatingGrid(): boolean {
+  const groups = floatingGroups().filter(
+    (group) =>
+      !group.panels.some((panel) =>
+        windowsMeta.minimized.some((entry) => entry.panelId === panel.id),
+      ),
+  );
+  if (groups.length === 0) return false;
+  const rects = floatingGridRects(groups.length, viewportRect(), Math.max(8, windowGap()));
+  groups.forEach((group, index) => placeFloatingGroup(group, rects[index]));
+  const activeId = api?.activePanel?.id;
+  if (activeId) raiseFloatingWindow(activeId);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+// --- scratchpad / special workspace (slice 6) -------------------------------
+
+/** Hide a shown scratchpad panel, keeping its entry + geometry. */
+function hideScratchpadPanel(id: string): boolean {
+  const panel = api?.getPanel(id);
+  const rect = panel ? groupRect(panel.group) : null;
+  if (panel && !minimizePanelById(id)) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((entry) => entry.panelId !== id),
+    scratchpad: setScratchpadShown(windowsMeta.scratchpad, id, false, rect ?? undefined),
+  });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Show a scratchpad panel as a centred floating peer. */
+export function showScratchpadPanel(id: string): boolean {
+  const entry = windowsMeta.scratchpad.find((item) => item.panelId === id);
+  if (!entry) return false;
+  if (!api?.getPanel(id)) openPanelByWindowId(id);
+  const panel = api?.getPanel(id);
+  if (!api || !panel) return false;
+  if (panel.api.location.type !== 'floating') toggleFloatPanelById(id);
+  const floated = api.getPanel(id);
+  if (!floated) return false;
+  const floating = api.groups.filter((group) => group.api.location.type === 'floating');
+  const index = floating.findIndex((group) => group.panels.some((item) => item.id === id));
+  const element = floatingElements()[index];
+  if (element) element.style.display = '';
+  const rect = scratchpadRect(entry.rect, viewportRect());
+  placeFloatingGroup(floated.group, rect);
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((item) => item.panelId !== id),
+    scratchpad: setScratchpadShown(windowsMeta.scratchpad, id, true, rect),
+  });
+  floated.api.setActive();
+  raiseFloatingWindow(id);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/**
+ * Send a panel to the scratchpad: it hides away and toggles back over
+ * any workspace. Sending a shown scratchpad panel hides it again.
+ */
+export function sendPanelToScratchpad(id: string): boolean {
+  const existing = windowsMeta.scratchpad.find((entry) => entry.panelId === id);
+  if (existing?.shown) return hideScratchpadPanel(id);
+  const panel = api?.getPanel(id);
+  const minimized = windowsMeta.minimized.find((entry) => entry.panelId === id);
+  if (!panel && !minimized) return false;
+  const rect = panel ? groupRect(panel.group) : (minimized?.rect ?? null);
+  if (panel && !minimizePanelById(id)) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((entry) => entry.panelId !== id),
+    scratchpad: sendToScratchpad(windowsMeta.scratchpad, id, rect),
+  });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/**
+ * Toggle the scratchpad: hide shown entries, else show the
+ * longest-waiting hidden one (repeated toggles cycle through all).
+ */
+export function toggleScratchpad(): boolean {
+  const plan = scratchpadTogglePlan(windowsMeta.scratchpad);
+  if (!plan.show && plan.hide.length === 0) return false;
+  setWindowsMeta({ ...windowsMeta, scratchpad: plan.entries });
+  if (plan.show) return showScratchpadPanel(plan.show);
+  for (const id of plan.hide) hideScratchpadPanel(id);
+  return true;
+}
+
+/** Remove a panel from the scratchpad, back to a normal window. */
+export function removePanelFromScratchpad(id: string): boolean {
+  if (!windowsMeta.scratchpad.some((entry) => entry.panelId === id)) return false;
+  setWindowsMeta({ ...windowsMeta, scratchpad: removeFromScratchpad(windowsMeta.scratchpad, id) });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+// --- window rules -----------------------------------------------------------
+// General customisation data (slice 2): how a panel opens. Applied when
+// a panel is newly opened; exact-id rules are set from the context menu
+// / commands, glob rules persist in the same meta.
+
+export function setWindowRule(rule: WindowRule): void {
+  setWindowsMeta({ ...windowsMeta, rules: upsertWindowRule(windowsMeta.rules, rule) });
+  saveLayout();
+}
+
+export function updateWindowRule(originalMatch: string, rule: WindowRule): void {
+  setWindowsMeta({
+    ...windowsMeta,
+    rules: replaceWindowRule(windowsMeta.rules, originalMatch, rule),
+  });
+  saveLayout();
+}
+
+export function reorderWindowRule(match: string, delta: -1 | 1): void {
+  setWindowsMeta({ ...windowsMeta, rules: moveWindowRule(windowsMeta.rules, match, delta) });
+  saveLayout();
+}
+
+export function clearWindowRule(match: string): void {
+  setWindowsMeta({
+    ...windowsMeta,
+    rules: windowsMeta.rules.filter((rule) => rule.match !== match),
+  });
+  saveLayout();
+}
+
+export function windowRuleForPanel(id: string): WindowRule | null {
+  return matchWindowRule(windowsMeta.rules, id);
+}
+
+/** Apply the matching rule to a just-opened panel. Returns applied. */
+export function applyWindowRuleForPanel(id: string): boolean {
+  const panel = api?.getPanel(id);
+  const rule = matchWindowRule(windowsMeta.rules, id);
+  if (!api || !panel || !rule) return false;
+  if (rule.workspaceId && rule.workspaceId !== windowsMeta.activeWorkspaceId) {
+    return movePanelToWorkspace(id, rule.workspaceId);
+  }
+  if (rule.mode === 'floating') {
+    if (rule.snapZone) snapPanelById(id, rule.snapZone);
+    else if (panel.api.location.type !== 'floating') toggleFloatPanelById(id);
+  } else if (panel.api.location.type === 'floating') {
+    toggleFloatPanelById(id);
+  }
+  if (rule.alwaysOnTop && !windowsMeta.alwaysOnTop.includes(id)) {
+    toggleAlwaysOnTopById(id);
+  }
   return true;
 }
