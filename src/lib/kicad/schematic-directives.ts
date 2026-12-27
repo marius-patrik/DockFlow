@@ -113,8 +113,7 @@ export function swapPins(
 
 export function clearPinSwaps(schematic: Schematic, uuid: string): PinSwapResult {
   const placed = schematic.symbols.find((symbol) => symbol.uuid === uuid);
-  if (!placed)
-    return { schematic, swapped: false, message: 'Symbol not found.', pinSwaps: {} };
+  if (!placed) return { schematic, swapped: false, message: 'Symbol not found.', pinSwaps: {} };
   const nextPlaced: PlacedSymbol = { ...placed };
   delete nextPlaced.pinSwaps;
   return {
@@ -163,10 +162,15 @@ export function autoPlaceRemainingUnits(
   const extentY = Math.max(12.7, ...pins.map((pin) => Math.abs(pin.y) * 2));
   const pitchX = snap127(extentX + 5.08);
   const pitchY = snap127(extentY + 5.08);
-  const columns = Math.max(1, Math.floor(options.columns ?? (options.direction === 'column' ? 1 : remaining.length)));
+  const columns = Math.max(
+    1,
+    Math.floor(options.columns ?? (options.direction === 'column' ? 1 : remaining.length)),
+  );
   const occupied = schematic.symbols.map((symbol) => ({ x: symbol.x, y: symbol.y }));
   const isFree = (x: number, y: number) =>
-    occupied.every((cell) => Math.abs(cell.x - x) > pitchX / 2 || Math.abs(cell.y - y) > pitchY / 2);
+    occupied.every(
+      (cell) => Math.abs(cell.x - x) > pitchX / 2 || Math.abs(cell.y - y) > pitchY / 2,
+    );
   const placed: AutoPlaceResult['placed'] = [];
   const symbols = [...schematic.symbols];
   let cell = 1;
@@ -209,7 +213,9 @@ export interface DirectiveInput {
   angle?: number | undefined;
 }
 
-const cleanRuleParams = (params: NetClassRuleParams | undefined): NetClassRuleParams | undefined => {
+const cleanRuleParams = (
+  params: NetClassRuleParams | undefined,
+): NetClassRuleParams | undefined => {
   if (!params) return undefined;
   const cleaned: NetClassRuleParams = {};
   for (const key of [
@@ -233,7 +239,8 @@ export function placeNetClassDirective(
   input: DirectiveInput,
 ): { schematic: Schematic; directive: SchematicLabel | null; message: string } {
   const netClass = input.netClass.trim();
-  if (!netClass) return { schematic, directive: null, message: 'Net class name must not be empty.' };
+  if (!netClass)
+    return { schematic, directive: null, message: 'Net class name must not be empty.' };
   const ruleParams = cleanRuleParams(input.ruleParams);
   const directive: SchematicLabel = {
     uuid: newUuid(),
@@ -345,9 +352,35 @@ export function netClassAssignments(schematic: Schematic): NetClassAssignment[] 
 }
 
 const SPICE_DIRECTIVES = new Set([
-  'tran', 'ac', 'dc', 'op', 'model', 'subckt', 'ends', 'param', 'ic', 'nodeset',
-  'save', 'probe', 'options', 'temp', 'step', 'mc', 'noise', 'tf', 'pz', 'sens',
-  'four', 'disto', 'lib', 'include', 'end', 'global', 'func', 'meas', 'measure',
+  'tran',
+  'ac',
+  'dc',
+  'op',
+  'model',
+  'subckt',
+  'ends',
+  'param',
+  'ic',
+  'nodeset',
+  'save',
+  'probe',
+  'options',
+  'temp',
+  'step',
+  'mc',
+  'noise',
+  'tf',
+  'pz',
+  'sens',
+  'four',
+  'disto',
+  'lib',
+  'include',
+  'end',
+  'global',
+  'func',
+  'meas',
+  'measure',
 ]);
 
 export type SchematicTextKind = 'spice' | 'netclass' | 'text';

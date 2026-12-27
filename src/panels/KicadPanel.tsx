@@ -33,6 +33,7 @@ import {
   type PlacingSymbol,
   SchematicSymbolsSection,
 } from '@/components/kicad/SchematicSymbolsSection';
+import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicWiringSection, type WiringTool } from '@/components/kicad/SchematicWiringSection';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
@@ -53,10 +54,7 @@ import {
   serializeBoard,
   updateBoardFromSchematic,
 } from '@/lib/kicad/board';
-import {
-  type EditableFootprint,
-  editableFromBoardFootprint,
-} from '@/lib/kicad/footprint-editor';
+import { type EditableFootprint, editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import {
   contextCommandIdsFor,
   cycleSelection,
@@ -977,7 +975,18 @@ export function KicadPanel() {
       ctx.translate(toScreenX(label.x), toScreenY(label.y));
       ctx.rotate(((label.angle ?? 0) * Math.PI) / 180);
       ctx.font = `${label.bold ? 'bold ' : ''}${label.italic ? 'italic ' : ''}${Math.round(((label.fontSize ?? 1.27) / 1.27) * 12 * preferences.fontScale)}px ${preferences.textFont}`;
-      ctx.fillText(label.text, 3, -3);
+      if (label.kind === 'netclass_flag') {
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(0, 5);
+        ctx.lineTo(-5, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillText(label.netClass ?? label.text, 8, -3);
+      } else {
+        ctx.fillText(label.text, 3, -3);
+      }
       ctx.restore();
     }
     for (const sheet of schematic.sheets) {
@@ -1316,6 +1325,11 @@ export function KicadPanel() {
               onRouteModeChange={setRouteMode}
               onLabelKindChange={setLabelKind}
               onLabelShapeChange={setLabelShape}
+              onCommit={commitSchematic}
+            />
+            <SchematicDirectivesSection
+              schematic={schematic}
+              selectedUuid={selected}
               onCommit={commitSchematic}
             />
             <SchematicHierarchySection

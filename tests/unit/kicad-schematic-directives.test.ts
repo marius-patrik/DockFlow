@@ -36,16 +36,16 @@ describe('pin swapping', () => {
   test('groups, swap, compose, restore, eligibility', () => {
     const { schematic, uuid } = gate();
     const groups = swappablePinGroups(schematic, uuid);
-    expect(groups.find((group) => group.electricalType === 'input')?.pins.map((p) => p.number)).toEqual(['1', '2']);
+    expect(
+      groups.find((group) => group.electricalType === 'input')?.pins.map((p) => p.number),
+    ).toEqual(['1', '2']);
     const swapped = swapPins(schematic, uuid, '1', '2');
     expect(swapped.swapped).toBe(true);
     expect(swapped.pinSwaps).toEqual({ '1': '2', '2': '1' });
     // Net compilation sees effective numbers at the physical positions.
     const withLabel: Schematic = {
       ...swapped.schematic,
-      labels: [
-        { uuid: 'l1', text: 'IN_A', x: 50.8 - 7.62, y: 50.8 - 2.54, kind: 'label' },
-      ],
+      labels: [{ uuid: 'l1', text: 'IN_A', x: 50.8 - 7.62, y: 50.8 - 2.54, kind: 'label' }],
     };
     const pinsAt = compileNets(withLabel).flatMap((net) => net.pins.map((pin) => pin.pin));
     expect(pinsAt).toContain('2');
@@ -122,7 +122,9 @@ describe('net-class directives', () => {
     expect(assignment?.conflicts).toEqual([]);
     expect(assignment?.ruleParams).toMatchObject({ clearance: 0.3, viaDiameter: 0.8, priority: 5 });
     schematic = removeNetClassDirective(schematic, signal?.uuid ?? '').schematic;
-    expect(netClassAssignments(schematic).find((entry) => entry.net === 'VBUS')?.netClass).toBe('Power');
+    expect(netClassAssignments(schematic).find((entry) => entry.net === 'VBUS')?.netClass).toBe(
+      'Power',
+    );
     expect(placeNetClassDirective(schematic, { x: 0, y: 0, netClass: '  ' }).directive).toBeNull();
   });
 
@@ -139,9 +141,9 @@ describe('net-class directives', () => {
     expect(flag?.netClass).toBe('Power');
     expect(flag?.ruleParams).toEqual({ clearance: 0.3, diffPairGap: 0.15, priority: 2 });
     // KiCad-authored property units parse too.
-    const mil = parseSchematic(
-      text.replace('"0.3mm"', '"12mil"'),
-    ).labels.find((label) => label.kind === 'netclass_flag');
+    const mil = parseSchematic(text.replace('"0.3mm"', '"12mil"')).labels.find(
+      (label) => label.kind === 'netclass_flag',
+    );
     expect(mil?.ruleParams?.clearance).toBeCloseTo(0.3048, 6);
   });
 });

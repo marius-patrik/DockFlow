@@ -712,7 +712,12 @@ export function compileNets(schematic: Schematic): Net[] {
   // Labels: same-name labels join (local within the sheet, global
   // everywhere, hierarchical by name until sheet pins land). Bus-syntax
   // labels name bus members instead of joining wire geometry.
-  const labelPriority = { global_label: 0, hierarchical_label: 1, label: 2, netclass_flag: 3 } as const;
+  const labelPriority = {
+    global_label: 0,
+    hierarchical_label: 1,
+    label: 2,
+    netclass_flag: 3,
+  } as const;
   const namedRoots = new Map<string, { root: string; priority: number }>();
   const busLabelMembers = new Map<string, string[]>();
   for (const label of schematic.labels) {
