@@ -1379,6 +1379,68 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   }
 }
 
+// Slice 15: core engine, menus & shortcuts (§27/§28/§29) via the router.
+{
+  const { imageRouter } = await import('../src/server/image');
+  const stamp = Date.now().toString(36);
+  const caller = imageRouter.createCaller({
+    session: { user: { id: `smoke-engine-${stamp}`, email: 'engine@example.com', name: 'Engine' } },
+    headers: new Headers(),
+  } as never);
+  const doc = await caller.create({ name: 'Engine Smoke', width: 600, height: 300 });
+  try {
+    const report = await caller.engineReport({ id: doc.id });
+    assert(report.tiles.count === 6 && report.mipLevels.length > 5, 'tile grid + mip pyramid');
+    assert(report.nonDestructive.total >= 1, 'non-destructive audit');
+    const tile = await caller.renderTile({ id: doc.id, tx: 2, ty: 1 });
+    assert(tile.rect.width === 88 && tile.pngBase64.length > 100, 'tile render');
+    const dirty = await caller.dirtyTiles({ id: doc.id, x: 250, y: 250, width: 20, height: 20 });
+    assert(dirty.count === 4 && dirty.tiles[0].checksum.length === 16, 'dirty tiles + checksums');
+    const mip = await caller.renderMip({ id: doc.id, zoom: 0.25 });
+    assert(mip.mip.level >= 1 && mip.pngBase64.length > 100, 'mip render for zoom');
+    const sum1 = await caller.documentChecksum({ id: doc.id });
+    const sum2 = await caller.documentChecksum({ id: doc.id });
+    assert(sum1.checksum === sum2.checksum, 'deterministic checksum');
+    await caller.recordJournal({ id: doc.id, operation: 'smoke checkpoint' });
+    const journal = await caller.journal({ id: doc.id });
+    assert(journal.recovery.recoverable, 'journal recovery point');
+    const { job } = await caller.backgroundExport({ id: doc.id, format: 'png' });
+    let result = await caller.engineJobResult({ jobId: job.id });
+    for (let i = 0; i < 50 && result.job.status !== 'done'; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      result = await caller.engineJobResult({ jobId: job.id });
+    }
+    assert(
+      result.job.status === 'done' && (result.result?.dataBase64.length ?? 0) > 100,
+      'background export completes',
+    );
+    const menus = await caller.menuCatalogue({ query: 'liquify' });
+    assert(
+      menus.summary.total > 200 && menus.matches[0]?.id === 'filter.liquify',
+      'menu catalogue search',
+    );
+    const shortcuts = await caller.shortcutCatalogue({ query: 'free transform', platform: 'mac' });
+    assert(shortcuts.shortcuts[0]?.displayKeys === 'Cmd+T', 'shortcut mac mapping');
+    assert(shortcuts.conflicts.shellConflicts.length > 0, 'shell conflicts documented');
+    assert(
+      (await caller.cycleTool({ key: 'M', currentTool: 'Rectangle Marquee' })).tool ===
+        'Elliptical Marquee',
+      'tool cycling',
+    );
+    assert((await caller.numberKeyPercent({ digits: '37' })).percent === 37, 'number-key percent');
+    assert(
+      (await caller.blendModeForLetter({ letter: 'M' })).blendMode === 'multiply',
+      'blend letter',
+    );
+    assert(
+      (await caller.validateShortcutSet({ overrides: { 'file.save': 'Ctrl+Alt+S' } })).ok,
+      'shortcut set validates',
+    );
+  } finally {
+    await caller.delete({ id: doc.id });
+  }
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -1532,6 +1594,24 @@ for (const name of [
   'dockflow_image_clipboardPlan',
   'dockflow_image_dropPlan',
   'dockflow_image_copyLayerToDocument',
+  'dockflow_image_engineReport',
+  'dockflow_image_renderTile',
+  'dockflow_image_dirtyTiles',
+  'dockflow_image_renderMip',
+  'dockflow_image_documentChecksum',
+  'dockflow_image_journal',
+  'dockflow_image_recordJournal',
+  'dockflow_image_backgroundExport',
+  'dockflow_image_engineJobs',
+  'dockflow_image_cancelEngineJob',
+  'dockflow_image_engineJobResult',
+  'dockflow_image_menuCatalogue',
+  'dockflow_image_shortcutCatalogue',
+  'dockflow_image_validateShortcutSet',
+  'dockflow_image_cycleTool',
+  'dockflow_image_numberKeyPercent',
+  'dockflow_image_cycleBlendMode',
+  'dockflow_image_blendModeForLetter',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

@@ -2424,3 +2424,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   submenu renderer and `MenuState` type (previously undefined) extracted
   to `src/components/context-menu/*`; behaviour identical (builder unit
   tests 4/4, Biome clean apart from pre-existing naming warnings).
+- 2026-12-27 Image parity slice 15 (§27/§28/§29): tile/mip engine +
+  deterministic checksum + journal/recovery + background export queue,
+  complete menu catalogue, default shortcut set; 18 new `image.*`
+  auto-MCP, unit tests 15/15, `scripts/image-smoke.ts` all ok.
