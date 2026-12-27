@@ -58,6 +58,17 @@ export function isShellRegionHidden(config: ShellLayoutConfig, region: ShellRegi
   return config.hiddenRegions?.includes(region) ?? false;
 }
 
+/** Placed in a region that actually renders (not hidden). The panel
+ * toolbar fallback keys off this for `toolbar-actions`: placed in a
+ * hidden titlebar counts as not placed, so panels get their own. */
+export function isShellElementVisible(config: ShellLayoutConfig, elementId: string): boolean {
+  return SHELL_REGIONS.some(
+    ({ id }) =>
+      !isShellRegionHidden(config, id) &&
+      config.regions[id].some((instance) => instance.elementId === elementId),
+  );
+}
+
 export interface ShellElementDef {
   id: string;
   label: string;
@@ -341,10 +352,13 @@ export interface ShellLayoutSeed {
 }
 
 /**
- * Default shell (fresh users + layout reset): sidebar toggle and menubar in
- * the titlebar; location switcher, flex-growing omnibar and git status in
- * the status bar; pinned panels, file tree and the account menu (pinned to
- * the bottom) in the sidebar. Saved location settings still seed where
+ * Default shell (fresh users + layout reset, the Dockflow layout): the
+ * titlebar region is hidden (menubar + global toolbar stay placed there,
+ * unhiding restores them; panels render their own toolbars meanwhile —
+ * general.panelToolbar), the sidebar toggle sits at the right edge of
+ * the status bar, location switcher, flex-growing omnibar and git status
+ * fill the rest of it; pinned panels, file tree and the account menu
+ * (pinned to the bottom) in the sidebar. Saved location settings still seed where
  * omnibar / language / settings start out, so an existing user's choices
  * win over these defaults; 'account' means the item lives inside the
  * account menu (no element), 'floating'/'hidden' omnibar likewise places
@@ -376,9 +390,15 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
   };
   return {
     version: 7,
+    // A seeded header location (omnibar/language/settings/toggles in
+    // the titlebar) is an explicit choice: keep the bar for it.
+    ...([omnibar, language, settingsButton, secondaryToggle, secondarySidebarToggle].includes(
+      'header',
+    )
+      ? {}
+      : { hiddenRegions: ['titlebar'] as ShellRegionId[] }),
     regions: {
       titlebar: [
-        inst('sidebar-toggle', 'titlebar'),
         inst('menubar', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
         // the header omnibar (when seeded there) takes the flex space,
@@ -411,6 +431,8 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         ...(secondarySidebarToggle === 'statusbar'
           ? [inst('secondary-sidebar-toggle', 'statusbar')]
           : []),
+        // Right edge of the status bar (sidebar is on the right by default).
+        inst('sidebar-toggle', 'statusbar'),
       ],
       sidebar: [
         // 'activity-bar' omnibar renders inside the pinned surface, no element.

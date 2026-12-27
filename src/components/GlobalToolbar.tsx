@@ -10,7 +10,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { useSetting } from '@/lib/settings';
-import { type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
+import { isShellElementVisible } from '@/lib/shell-layout';
+import {
+  type MergedContributions,
+  type ToolbarAction,
+  useActiveToolbarContributions,
+  useToolbarContributionsFor,
+} from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -18,8 +24,10 @@ import { useAppStore } from '@/store/app-store';
  * surface for every tab, placed in the titlebar by default as the
  * `toolbar-actions` shell-layout element (movable in edit mode). It
  * renders the focused target's chip + actions first, then the active
- * panel's actions, from the toolbar hook registry. Panels never render
- * their own toolbars.
+ * panel's actions, from the toolbar hook registry. When the global
+ * toolbar is not visible (titlebar hidden, or the element not placed
+ * in a visible region) each panel renders its own toolbar instead
+ * (`PanelToolbar`, general.panelToolbar: auto|always|never).
  */
 
 const GAP_PX = 2;
@@ -66,10 +74,22 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
 
 export function GlobalToolbar({ region }: { region: 'titlebar' | 'statusbar' | 'sidebar' }) {
   const contributions = useActiveToolbarContributions();
+  return <ToolbarRow contributions={contributions} region={region} />;
+}
+
+function ToolbarRow({
+  contributions,
+  region,
+  extraActions = [],
+}: {
+  contributions: MergedContributions;
+  region: 'titlebar' | 'statusbar' | 'sidebar' | 'panel';
+  extraActions?: ToolbarAction[];
+}) {
   const labels = useSetting<string>('general.toolbarLabels');
   const editMode = useAppStore((state) => state.shellEditMode);
   const showLabel = labels === 'icons-labels' && region !== 'sidebar';
-  const actions = contributions.actions;
+  const actions = [...extraActions, ...contributions.actions];
   const focus = contributions.focus;
 
   // Overflow: measure a hidden clone row once per action set, then fit
@@ -98,7 +118,7 @@ export function GlobalToolbar({ region }: { region: 'titlebar' | 'statusbar' | '
   }, [actions, showLabel, focus]);
 
   if (actions.length === 0 && !focus) {
-    return editMode ? (
+    return editMode && region !== 'panel' ? (
       <span className="px-1.5 py-1 text-xs whitespace-nowrap text-muted-foreground">
         Global toolbar
       </span>
@@ -190,6 +210,57 @@ export function GlobalToolbar({ region }: { region: 'titlebar' | 'statusbar' | '
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Per-panel toolbar fallback: rendered at the top of every panel when
+ * the global toolbar element is not visible (hidden titlebar / not
+ * placed), or always/never per general.panelToolbar. Menus the hidden
+ * menubar would have carried (File/Edit/View/panel) become dropdown
+ * buttons ahead of the panel's actions, so nothing is unreachable.
+ */
+export function PanelToolbar({ panelId }: { panelId: string }) {
+  const mode = useSetting<string>('general.panelToolbar');
+  const globalVisible = useAppStore((state) =>
+    isShellElementVisible(state.shellLayout, 'toolbar-actions'),
+  );
+  const editMode = useAppStore((state) => state.shellEditMode);
+  const contributions = useToolbarContributionsFor(panelId);
+  if (mode === 'never') return null;
+  if (mode !== 'always' && (globalVisible || editMode)) return null;
+  const menus: ToolbarAction[] = (
+    [
+      ['File', contributions.menus.file],
+      ['Edit', contributions.menus.edit],
+      ['View', contributions.menus.view],
+      ...(contributions.menus.panel
+        ? [[contributions.menus.panel.label, contributions.menus.panel.items] as const]
+        : []),
+    ] as [string, ToolbarAction[]][]
+  )
+    .filter(([, items]) => items.length > 0)
+    .map(([label, items]) => ({
+      id: `panel-toolbar-menu-${label.toLowerCase()}`,
+      label,
+      submenu: items,
+    }));
+  if (menus.length === 0 && contributions.actions.length === 0 && !contributions.focus) {
+    return null;
+  }
+  return (
+    <div
+      data-panel-toolbar={panelId}
+      className="flex shrink-0 items-center overflow-hidden border-b px-(--panel-toolbar-padding)"
+      style={{
+        height: 'var(--panel-toolbar-height)',
+        background: 'var(--panel-toolbar-background)',
+        color: 'var(--panel-toolbar-foreground)',
+        borderColor: 'var(--panel-toolbar-border)',
+      }}
+    >
+      <ToolbarRow contributions={contributions} region="panel" extraActions={menus} />
     </div>
   );
 }

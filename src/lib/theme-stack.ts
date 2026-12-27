@@ -238,6 +238,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.languageMenuLocation',
   'general.shellLayout',
   'general.toolbarLabels',
+  'general.panelToolbar',
   'general.startPanel',
   'chat.composerLayout',
   'general.pinnedPanels',

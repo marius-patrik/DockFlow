@@ -7,6 +7,7 @@
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
+import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import {
@@ -276,12 +277,24 @@ function withErrorBoundary(
 ): FunctionComponent<IDockviewPanelProps> {
   // biome-ignore lint/correctness/noComponentHookFactories: registry built once at module level
   return function BoundedPanel(props: IDockviewPanelProps) {
+    // Every panel carries its own toolbar slot: PanelToolbar renders
+    // only when the global toolbar is not visible (or always, per
+    // general.panelToolbar), otherwise it is null and content fills.
     return createElement(
-      PanelErrorBoundary,
-      { label },
-      createElement(component as ComponentType<Record<string, unknown>>, {
-        ...(props as unknown as Record<string, unknown>),
-      }),
+      'div',
+      { className: 'flex h-full min-h-0 flex-col' },
+      createElement(PanelToolbar, { panelId: props.api.id }),
+      createElement(
+        'div',
+        { className: 'relative min-h-0 flex-1 [&>*]:h-full' },
+        createElement(
+          PanelErrorBoundary,
+          { label },
+          createElement(component as ComponentType<Record<string, unknown>>, {
+            ...(props as unknown as Record<string, unknown>),
+          }),
+        ),
+      ),
     );
   };
 }
@@ -290,29 +303,44 @@ export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanel
   ...Object.fromEntries(
     PANEL_IDS.map((id) => [id, withErrorBoundary(PANEL_REGISTRY[id].component, panelTitle(id))]),
   ),
-  [BROWSER_PAGE_COMPONENT]: lazyPanel(
-    () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
-    'Loading browser…',
-  ) as FunctionComponent<IDockviewPanelProps>,
-  [DOCUMENT_FILE_COMPONENT]: lazyPanel(
-    () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
-    'Loading document…',
-  ) as FunctionComponent<IDockviewPanelProps>,
-  [LEGACY_PDF_FILE_COMPONENT]: lazyPanel(
-    () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
-    'Loading document…',
-  ) as FunctionComponent<IDockviewPanelProps>,
-  pdf: lazyPanel(
-    () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
-    'Loading document…',
-  ) as FunctionComponent<IDockviewPanelProps>,
-  [EDITOR_FILE_COMPONENT]: lazyPanel(
-    () =>
-      import('@/panels/EditorPanel').then((module) => ({
-        default: module.EditorFilePanel,
-      })),
-    'Loading Monaco…',
-  ) as FunctionComponent<IDockviewPanelProps>,
+  [BROWSER_PAGE_COMPONENT]: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+      'Loading browser…',
+    ),
+    'Panel',
+  ),
+  [DOCUMENT_FILE_COMPONENT]: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
+      'Loading document…',
+    ),
+    'Panel',
+  ),
+  [LEGACY_PDF_FILE_COMPONENT]: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
+      'Loading document…',
+    ),
+    'Panel',
+  ),
+  pdf: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+      'Loading document…',
+    ),
+    'Panel',
+  ),
+  [EDITOR_FILE_COMPONENT]: withErrorBoundary(
+    lazyPanel(
+      () =>
+        import('@/panels/EditorPanel').then((module) => ({
+          default: module.EditorFilePanel,
+        })),
+      'Loading Monaco…',
+    ),
+    'Panel',
+  ),
 };
 
 export const dockviewTabComponents = {

@@ -624,6 +624,18 @@
           ]
         },
         {
+          "key": "general.panelToolbar",
+          "label": "Panel toolbars",
+          "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible — titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            { "label": "Auto (fallback)", "value": "auto" },
+            { "label": "Always", "value": "always" },
+            { "label": "Never", "value": "never" }
+          ]
+        },
+        {
           "key": "general.settingsButtonLocation",
           "label": "Settings button location",
           "description": "Where the button that opens Settings lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",

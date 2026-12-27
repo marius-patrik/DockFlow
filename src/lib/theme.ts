@@ -291,6 +291,23 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Activity bar', 'activitybar-gap', 'Activity icon gap', '4px', 0, 24, 1),
   length('Activity bar', 'activitybar-padding-top', 'Activity top padding', '4px', 0, 48, 1),
   length('Activity bar', 'activitybar-padding-bottom', 'Activity bottom padding', '4px', 0, 48, 1),
+  color(
+    'Shell',
+    'panel-toolbar-background',
+    'Panel toolbar background',
+    'var(--shell-background)',
+    'var(--shell-background)',
+  ),
+  color(
+    'Shell',
+    'panel-toolbar-foreground',
+    'Panel toolbar foreground',
+    'var(--shell-foreground)',
+    'var(--shell-foreground)',
+  ),
+  color('Shell', 'panel-toolbar-border', 'Panel toolbar border', 'var(--border)', 'var(--border)'),
+  length('Shell', 'panel-toolbar-height', 'Panel toolbar height', '28px', 18, 64, 1),
+  length('Shell', 'panel-toolbar-padding', 'Panel toolbar padding', '4px', 0, 24, 1),
   length('Shell', 'sidebar-header-height', 'Sidebar title height', '24px', 18, 56, 1),
   length('Shell', 'sidebar-header-font-size', 'Sidebar title font size', '12px', 9, 18, 1),
   // Registered by the customisation audit: profiles/CSS already consumed

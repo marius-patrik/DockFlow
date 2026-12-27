@@ -269,6 +269,18 @@ export function useActiveToolbarContributions(): MergedContributions {
   return cachedMerged;
 }
 
+/** Contributions of one panel instance, reactive — the per-panel
+ * toolbar fallback renders these inside the panel itself. */
+export function useToolbarContributionsFor(panelId: string): MergedContributions {
+  useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => version,
+  );
+  useSyncExternalStore(subscribeToolbarFocus, toolbarFocusVersion, toolbarFocusVersion);
+  return mergedFor(panelId);
+}
+
 /** Contributions of a specific panel (not just the active one) — the
  * context menu uses this when the right-click target belongs to a
  * non-active panel/tab. */

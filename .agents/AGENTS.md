@@ -83,10 +83,14 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   (`useOmnibarContribution`).
 - **One global toolbar for every tab** (Patrik 2026-12-27, ADR-0026,
   contract `docs/plans/global-toolbar.md`): `GlobalToolbar` component,
-  shell element `toolbar-actions`, titlebar right by default in the
-  default layout + every profile (shell-layout v3 migration appends it
-  once to saved layouts), movable in edit mode, overflow menu,
-  `general.toolbarLabels` icons|icons-labels. Contents = focused-target
+  shell element `toolbar-actions`, titlebar right in profiles
+  (shell-layout v3 migration appends it once to saved layouts),
+  movable in edit mode, overflow menu, `general.toolbarLabels`
+  icons|icons-labels. Default Dockflow layout hides the titlebar,
+  sidebar toggle at the status bar's right edge; whenever the global
+  toolbar is not visible (hidden region / not placed) every panel
+  renders its own toolbar (`PanelToolbar`, `general.panelToolbar`
+  auto|always|never, `--panel-toolbar-*` vars). Contents = focused-target
   actions first (`useToolbarFocus({panelId,key,type,label,actions})` in
   `src/lib/toolbar-focus.ts`, registered by the component owning
   selection state; one target, most recent identity wins, hidden while

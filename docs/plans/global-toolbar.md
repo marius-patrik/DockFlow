@@ -5,11 +5,15 @@ this file is the contract the code is built against.
 
 ## Goal (Patrik, 2026-12-27)
 
-One global toolbar component lives in the titlebar by default and serves
-every tab. Its contents follow the focused target: the active panel's
-tools, plus contextual actions for the thing focused inside that panel
-(editor selection, grid cell, diagram node, selected file, …). Panels are
-content-only: toolbars live in the global toolbar, never inside a tab.
+One global toolbar component serves every tab. Its contents follow the
+focused target: the active panel's tools, plus contextual actions for
+the thing focused inside that panel (editor selection, grid cell,
+diagram node, selected file, …). Panels are content-only while the
+global toolbar is visible; when it is not (titlebar hidden, or the
+toolbar element not placed in a visible region) every panel renders
+its own toolbar from the same registry (Patrik 2026-12-27). The
+default Dockflow layout hides the titlebar and puts the sidebar toggle
+at the right edge of the status bar, so panel toolbars are its norm.
 
 ## Current state found by audit (2026-12-27)
 
@@ -35,7 +39,10 @@ content-only: toolbars live in the global toolbar, never inside a tab.
   (persisted layouts keep working); its label is "Global toolbar".
 - Default placement: titlebar, right side (after menubar / header
   omnibar, before location-seeded extras). Movable to statusbar/sidebar
-  in shell-layout edit mode like every element; removable there.
+  in shell-layout edit mode like every element; removable there. The
+  default layout hides the titlebar region (elements stay placed;
+  unhiding restores menubar + global toolbar) unless a location
+  setting seeds an element into the header.
 - Every built-in profile layout (`profiles/*/layout.json`) places it in
   the titlebar.
 - Saved layouts migrate once: shell-layout config version 2 → 3 appends
@@ -50,6 +57,16 @@ content-only: toolbars live in the global toolbar, never inside a tab.
   element stays findable.
 - Settings: `general.toolbarLabels` (`icons` default | `icons-labels`)
   shows text labels next to icons. Live-applied, persisted per account.
+- Panel fallback: `PanelToolbar` (same file) renders at the top of
+  every panel (wrapper in `src/lib/layout/panel-registry.ts`, all panel components
+  incl. dynamic editor/document/browser) when
+  `isShellElementVisible(layout, 'toolbar-actions')` is false.
+  `general.panelToolbar` (`auto` default | `always` | `never`,
+  theme-managed) controls it; shell-layout edit mode suppresses the
+  fallback so the global element stays editable. Contents: File /
+  Edit / View / panel-menu dropdowns, focused-target chip + actions,
+  then the panel's actions — the same `ToolbarRow` renderer, styled
+  by `--panel-toolbar-*` theme vars.
 
 ### 2. Focused target layer
 

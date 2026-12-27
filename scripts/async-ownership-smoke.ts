@@ -7,7 +7,11 @@ import {
 import type { VaultRecord } from '../src/lib/keychain-types';
 import { useVaultStore } from '../src/lib/keychain-vault';
 import { createRevisionedSaveQueue } from '../src/lib/save-queue/create-revisioned-save-queue';
-import { defaultShellLayout, parseShellLayout } from '../src/lib/shell-layout';
+import {
+  defaultShellLayout,
+  isShellElementVisible,
+  parseShellLayout,
+} from '../src/lib/shell-layout';
 
 let passed = 0;
 let failed = 0;
@@ -97,7 +101,20 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
   const a = defaultShellLayout();
   const b = defaultShellLayout();
   check('default layout identical across regeneration', JSON.stringify(a) === JSON.stringify(b));
+  check('default layout hides titlebar', a.hiddenRegions?.includes('titlebar') === true);
+  check(
+    'sidebar toggle at status bar right edge',
+    a.regions.statusbar.at(-1)?.elementId === 'sidebar-toggle',
+  );
+  check(
+    'global toolbar not visible in default layout (panel fallback)',
+    !isShellElementVisible(a, 'toolbar-actions'),
+  );
   const header = defaultShellLayout({ omnibarLocation: 'header' });
+  check(
+    'header seed keeps titlebar + global toolbar visible',
+    !header.hiddenRegions?.includes('titlebar') && isShellElementVisible(header, 'toolbar-actions'),
+  );
   const header2 = defaultShellLayout({ omnibarLocation: 'header' });
   check('seeded layout identical', JSON.stringify(header) === JSON.stringify(header2));
   const parsed1 = parseShellLayout(JSON.parse(JSON.stringify(a)));

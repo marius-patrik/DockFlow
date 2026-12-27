@@ -526,6 +526,13 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --titlebar-height-px: var(--chrome-titlebar-height);
   --statusbar-height-px: var(--chrome-statusbar-height);
   --titlebar-border: transparent;
+  /* Per-panel toolbar fallback (general.panelToolbar): defaults chain
+     into the main surface so every profile recolours it. */
+  --panel-toolbar-background: var(--main-background, var(--shell-background));
+  --panel-toolbar-foreground: var(--main-foreground, var(--shell-foreground));
+  --panel-toolbar-border: var(--border);
+  --panel-toolbar-height: var(--chrome-bar-height);
+  --panel-toolbar-padding: var(--shell-spacing);
   --statusbar-border: transparent;
   --sidebar-border-width: 0px;
   /* Activity bar (pinned placement): geometry + colours are theme vars
