@@ -30,6 +30,7 @@ import {
 } from '../src/lib/video-extensions';
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
+import { chainCost, VIDEO_EFFECTS } from '../src/lib/video-effects';
 import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
@@ -1892,6 +1893,14 @@ check(
       ) &&
       'menusCatalogue' in videoRouter._def.procedures &&
       'menusEvaluate' in videoRouter._def.procedures,
+  );
+  check(
+    'effects catalogue + chain cost + procedures (§34)',
+    VIDEO_EFFECTS.some((effect) => effect.id === 'video.threshold') &&
+      VIDEO_EFFECTS.some((effect) => effect.id === 'audio.channelMatrix') &&
+      chainCost([{ id: 'video.water', bypassed: false }]).units === 9 &&
+      'effectsCatalogue' in videoRouter._def.procedures &&
+      'effectsChainEvaluate' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

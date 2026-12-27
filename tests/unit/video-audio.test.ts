@@ -37,8 +37,8 @@ describe('video audio effects state', () => {
       resampleRate: 12345,
     });
     expect(state.order[0]).toBe('pitch');
-    expect(state.order).toHaveLength(8);
-    expect(new Set(state.order).size).toBe(8);
+    expect(state.order).toHaveLength(9);
+    expect(new Set(state.order).size).toBe(9);
     expect(state.pitchSemitones).toBe(12);
     expect(state.eqBands[0]).toBe(20);
     expect(state.eqBands[1]).toBe(-20);
