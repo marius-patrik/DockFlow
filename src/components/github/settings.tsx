@@ -1,20 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 import { ActionsAdminSections } from './settings-actions';
@@ -34,7 +27,17 @@ import {
 
 const PERMISSIONS = ['pull', 'triage', 'push', 'maintain', 'admin'] as const;
 
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/** Permission label localised in-component; unknown values pass through raw. */
+function permissionLabel(t: Translate, permission: string): string {
+  const key = `${'repository.settingsPage.perm'}${permission.charAt(0).toUpperCase()}${permission.slice(1)}`;
+  const label = t(key);
+  return label === key ? permission : label;
+}
+
 function GeneralSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -42,7 +45,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
   const update = useMutation(
     trpc.integrations.githubUpdateRepoSettings.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update repository settings'),
+      onError: githubErrorToast(t('repository.settingsPage.generalUpdateFailed')),
     }),
   );
   const [name, setName] = useState('');
@@ -59,26 +62,28 @@ function GeneralSettings({ fullName }: { fullName: string }) {
 
   if (settings.isPending) return <Skeleton className="h-32" />;
   if (settings.isError)
-    return <PanelError title="Repository settings unavailable" error={settings.error} />;
+    return (
+      <PanelError title={t('repository.settingsPage.generalUnavailable')} error={settings.error} />
+    );
   const data = settings.data;
   const toggle = (fields: Record<string, boolean>) => update.mutate({ ...base, ...fields });
 
   return (
     <SettingsSection
-      title="General"
+      title={t('repository.settingsPage.generalTitle')}
       description={
         data.permissions?.admin
-          ? 'You have admin access to this repository.'
-          : 'Changes need admin access; GitHub rejects them otherwise.'
+          ? t('repository.settingsPage.adminAccess')
+          : t('repository.settingsPage.adminNeeded')
       }
     >
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Repository name
+          {t('repository.settingsPage.repoName')}
           <Input value={name} onChange={(event) => setName(event.target.value)} className="h-7" />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Default branch
+          {t('repository.settingsPage.defaultBranch')}
           <Input
             value={defaultBranch}
             onChange={(event) => setDefaultBranch(event.target.value)}
@@ -86,7 +91,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
-          Description
+          {t('repository.settingsPage.description')}
           <Input
             value={description}
             onChange={(event) => setDescription(event.target.value)}
@@ -94,7 +99,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
-          Homepage
+          {t('repository.settingsPage.homepage')}
           <Input
             value={homepage}
             onChange={(event) => setHomepage(event.target.value)}
@@ -116,71 +121,79 @@ function GeneralSettings({ fullName }: { fullName: string }) {
             })
           }
         >
-          Save general settings
+          {t('repository.settingsPage.saveGeneral')}
         </Button>
       </div>
       <ToggleRow
-        label="Private repository"
+        label={t('repository.settingsPage.privateRepo')}
         checked={data.private}
         disabled={update.isPending}
         onChange={(value) => toggle({ private: value })}
       />
       <ToggleRow
-        label="Template repository"
+        label={t('repository.settingsPage.templateRepo')}
         checked={data.isTemplate}
         disabled={update.isPending}
         onChange={(value) => toggle({ isTemplate: value })}
       />
-      <h4 className="text-xs font-medium text-muted-foreground">Features</h4>
+      <h4 className="text-xs font-medium text-muted-foreground">
+        {t('repository.settingsPage.features')}
+      </h4>
       <ToggleRow
-        label="Issues"
+        label={t('repository.settingsPage.featureIssues')}
         checked={data.hasIssues}
         onChange={(v) => toggle({ hasIssues: v })}
       />
       <ToggleRow
-        label="Projects"
+        label={t('repository.settingsPage.featureProjects')}
         checked={data.hasProjects}
         onChange={(v) => toggle({ hasProjects: v })}
       />
-      <ToggleRow label="Wiki" checked={data.hasWiki} onChange={(v) => toggle({ hasWiki: v })} />
       <ToggleRow
-        label="Discussions"
+        label={t('repository.settingsPage.featureWiki')}
+        checked={data.hasWiki}
+        onChange={(v) => toggle({ hasWiki: v })}
+      />
+      <ToggleRow
+        label={t('repository.settingsPage.featureDiscussions')}
         checked={data.hasDiscussions}
         onChange={(v) => toggle({ hasDiscussions: v })}
       />
-      <h4 className="text-xs font-medium text-muted-foreground">Pull requests</h4>
+      <h4 className="text-xs font-medium text-muted-foreground">
+        {t('repository.settingsPage.pullRequests')}
+      </h4>
       <ToggleRow
-        label="Allow merge commits"
+        label={t('repository.settingsPage.allowMerge')}
         checked={data.allowMergeCommit}
         onChange={(v) => toggle({ allowMergeCommit: v })}
       />
       <ToggleRow
-        label="Allow squash merging"
+        label={t('repository.settingsPage.allowSquash')}
         checked={data.allowSquashMerge}
         onChange={(v) => toggle({ allowSquashMerge: v })}
       />
       <ToggleRow
-        label="Allow rebase merging"
+        label={t('repository.settingsPage.allowRebase')}
         checked={data.allowRebaseMerge}
         onChange={(v) => toggle({ allowRebaseMerge: v })}
       />
       <ToggleRow
-        label="Allow auto-merge"
+        label={t('repository.settingsPage.allowAutoMerge')}
         checked={data.allowAutoMerge}
         onChange={(v) => toggle({ allowAutoMerge: v })}
       />
       <ToggleRow
-        label="Delete head branch after merge"
+        label={t('repository.settingsPage.deleteHead')}
         checked={data.deleteBranchOnMerge}
         onChange={(v) => toggle({ deleteBranchOnMerge: v })}
       />
       <ToggleRow
-        label="Require sign-off on web commits"
+        label={t('repository.settingsPage.requireSignoff')}
         checked={data.webCommitSignoffRequired}
         onChange={(v) => toggle({ webCommitSignoffRequired: v })}
       />
       <ToggleRow
-        label="Allow forking"
+        label={t('repository.settingsPage.allowForking')}
         checked={data.allowForking}
         onChange={(v) => toggle({ allowForking: v })}
       />
@@ -189,6 +202,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
 }
 
 function AccessSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -200,47 +214,58 @@ function AccessSettings({ fullName }: { fullName: string }) {
       onSuccess: (result) => {
         setUsername('');
         invalidate();
-        toast.add({ title: result.invited ? 'Invitation sent' : 'Permission updated' });
+        toast.add({
+          title: result.invited
+            ? t('repository.settingsPage.invitationSent')
+            : t('repository.settingsPage.permissionUpdated'),
+        });
       },
-      onError: githubErrorToast('Could not add collaborator'),
+      onError: githubErrorToast(t('repository.settingsPage.addCollaboratorFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubRemoveCollaborator.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not remove collaborator'),
+      onError: githubErrorToast(t('repository.settingsPage.removeCollaboratorFailed')),
     }),
   );
   const updateInvitation = useMutation(
     trpc.integrations.githubUpdateInvitation.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update invitation'),
+      onError: githubErrorToast(t('repository.settingsPage.updateInvitationFailed')),
     }),
   );
   const deleteInvitation = useMutation(
     trpc.integrations.githubDeleteInvitation.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete invitation'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteInvitationFailed')),
     }),
   );
 
   return (
-    <SettingsSection title="Collaborators and teams" description="Who can access this repository.">
+    <SettingsSection
+      title={t('repository.settingsPage.accessTitle')}
+      description={t('repository.settingsPage.accessDesc')}
+    >
       {access.isPending ? <Skeleton className="h-20" /> : null}
-      {access.isError ? <PanelError title="Access unavailable" error={access.error} /> : null}
+      {access.isError ? (
+        <PanelError title={t('repository.settingsPage.accessUnavailable')} error={access.error} />
+      ) : null}
       {access.data?.collaborators.map((collaborator) => (
         <div key={collaborator.user?.login} className="flex items-center gap-2 text-sm">
           <span className="min-w-0 flex-1">
             <UserChip user={collaborator.user} />
           </span>
           {collaborator.permission ? (
-            <Badge variant="outline">{collaborator.permission}</Badge>
+            <Badge variant="outline">{permissionLabel(t, collaborator.permission)}</Badge>
           ) : null}
           {collaborator.user ? (
             <Button
               size="icon"
               variant="ghost"
-              aria-label={`Remove ${collaborator.user.login}`}
+              aria-label={t('repository.settingsPage.removeCollaboratorAria', {
+                login: collaborator.user.login,
+              })}
               onClick={() =>
                 collaborator.user && remove.mutate({ ...base, username: collaborator.user.login })
               }
@@ -255,14 +280,16 @@ function AccessSettings({ fullName }: { fullName: string }) {
           <span className="min-w-0 flex-1">
             <UserChip user={invitation.invitee} />{' '}
             <span className="text-xs text-muted-foreground">
-              invited {relativeTime(invitation.createdAt)}
-              {invitation.expired ? ' · expired' : ''}
+              {t('repository.settingsPage.invitedAgo', {
+                time: relativeTime(invitation.createdAt),
+              })}
+              {invitation.expired ? ` · ${t('repository.settingsPage.expired')}` : ''}
             </span>
           </span>
           <select
             className={selectClassName}
             value={invitation.permission}
-            aria-label="Invitation permission"
+            aria-label={t('repository.settingsPage.invitationPermission')}
             onChange={(event) =>
               updateInvitation.mutate({
                 ...base,
@@ -273,14 +300,14 @@ function AccessSettings({ fullName }: { fullName: string }) {
           >
             {PERMISSIONS.map((option) => (
               <option key={option} value={option}>
-                {option}
+                {permissionLabel(t, option)}
               </option>
             ))}
           </select>
           <Button
             size="icon"
             variant="ghost"
-            aria-label="Delete invitation"
+            aria-label={t('repository.settingsPage.deleteInvitation')}
             onClick={() => deleteInvitation.mutate({ ...base, invitationId: invitation.id })}
           >
             <Trash2 className="size-4" />
@@ -292,25 +319,25 @@ function AccessSettings({ fullName }: { fullName: string }) {
           <span className="min-w-0 flex-1 truncate">
             {team.name} <span className="text-xs text-muted-foreground">@{team.slug}</span>
           </span>
-          <Badge variant="outline">{team.permission}</Badge>
+          <Badge variant="outline">{permissionLabel(t, team.permission)}</Badge>
         </div>
       ))}
       <div className="flex flex-wrap gap-2">
         <Input
           value={username}
           onChange={(event) => setUsername(event.target.value)}
-          placeholder="GitHub username"
+          placeholder={t('repository.settingsPage.usernamePlaceholder')}
           className="h-7 w-48"
         />
         <select
           className={selectClassName}
           value={permission}
-          aria-label="Permission"
+          aria-label={t('repository.settingsPage.permission')}
           onChange={(event) => setPermission(event.target.value as typeof permission)}
         >
           {PERMISSIONS.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {permissionLabel(t, option)}
             </option>
           ))}
         </select>
@@ -319,7 +346,7 @@ function AccessSettings({ fullName }: { fullName: string }) {
           disabled={!username.trim() || add.isPending}
           onClick={() => add.mutate({ ...base, username: username.trim(), permission })}
         >
-          <Plus className="size-4" /> Add collaborator
+          <Plus className="size-4" /> {t('repository.settingsPage.addCollaborator')}
         </Button>
       </div>
     </SettingsSection>
@@ -327,16 +354,17 @@ function AccessSettings({ fullName }: { fullName: string }) {
 }
 
 const RULESET_RULES = [
-  ['deletion', 'Restrict deletions'],
-  ['non_fast_forward', 'Block force pushes'],
-  ['required_linear_history', 'Require linear history'],
-  ['required_signatures', 'Require signed commits'],
-  ['pull_request', 'Require a pull request'],
-  ['creation', 'Restrict creations'],
-  ['update', 'Restrict updates'],
+  ['deletion', 'repository.settingsPage.ruleDeletion'],
+  ['non_fast_forward', 'repository.settingsPage.ruleNonFastForward'],
+  ['required_linear_history', 'repository.settingsPage.ruleLinearHistory'],
+  ['required_signatures', 'repository.settingsPage.ruleSignatures'],
+  ['pull_request', 'repository.settingsPage.rulePullRequest'],
+  ['creation', 'repository.settingsPage.ruleCreation'],
+  ['update', 'repository.settingsPage.ruleUpdate'],
 ] as const;
 
 function RulesetsSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -349,39 +377,53 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
       onSuccess: () => {
         setName('');
         invalidate();
-        toast.add({ title: 'Ruleset created' });
+        toast.add({ title: t('repository.settingsPage.rulesetCreated') });
       },
-      onError: githubErrorToast('Could not create ruleset'),
+      onError: githubErrorToast(t('repository.settingsPage.createRulesetFailed')),
     }),
   );
   const setEnforcement = useMutation(
     trpc.integrations.githubUpdateRulesetEnforcement.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update ruleset'),
+      onError: githubErrorToast(t('repository.settingsPage.updateRulesetFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteRuleset.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete ruleset'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteRulesetFailed')),
     }),
   );
 
   return (
-    <SettingsSection title="Rulesets" description="Branch and tag protection rules as data.">
+    <SettingsSection
+      title={t('repository.settingsPage.rulesetsTitle')}
+      description={t('repository.settingsPage.rulesetsDesc')}
+    >
       {rulesets.isPending ? <Skeleton className="h-16" /> : null}
-      {rulesets.isError ? <PanelError title="Rulesets unavailable" error={rulesets.error} /> : null}
+      {rulesets.isError ? (
+        <PanelError
+          title={t('repository.settingsPage.rulesetsUnavailable')}
+          error={rulesets.error}
+        />
+      ) : null}
       {rulesets.data?.items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No rulesets yet.</p>
+        <p className="text-xs text-muted-foreground">{t('repository.settingsPage.noRulesets')}</p>
       ) : null}
       {rulesets.data?.items.map((ruleset) => (
         <div key={ruleset.id} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="min-w-0 flex-1 truncate font-medium">{ruleset.name}</span>
-          <Badge variant="outline">{ruleset.target}</Badge>
+          <Badge variant="outline">
+            {ruleset.target === 'branch'
+              ? t('repository.settingsPage.targetBranch')
+              : ruleset.target === 'tag'
+                ? t('repository.settingsPage.targetTag')
+                : ruleset.target}
+          </Badge>
           <select
             className={selectClassName}
             value={ruleset.enforcement}
-            aria-label={`Enforcement for ${ruleset.name}`}
+            aria-label={t('repository.settingsPage.enforcementAria', { name: ruleset.name })}
             onChange={(event) =>
               setEnforcement.mutate({
                 ...base,
@@ -390,14 +432,14 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
               })
             }
           >
-            <option value="active">Active</option>
-            <option value="evaluate">Evaluate</option>
-            <option value="disabled">Disabled</option>
+            <option value="active">{t('repository.settingsPage.enforcementActive')}</option>
+            <option value="evaluate">{t('repository.settingsPage.enforcementEvaluate')}</option>
+            <option value="disabled">{t('repository.settingsPage.enforcementDisabled')}</option>
           </select>
           <Button
             size="icon"
             variant="ghost"
-            aria-label={`Delete ruleset ${ruleset.name}`}
+            aria-label={t('repository.settingsPage.deleteRulesetAria', { name: ruleset.name })}
             onClick={() => remove.mutate({ ...base, rulesetId: ruleset.id })}
           >
             <Trash2 className="size-4" />
@@ -408,7 +450,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
         <Input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Ruleset name"
+          placeholder={t('repository.settingsPage.rulesetNamePlaceholder')}
           className="h-7 w-44"
         />
         <Input
@@ -437,7 +479,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
                 : 'rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent'
             }
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -457,7 +499,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
             })
           }
         >
-          <Plus className="size-4" /> Create ruleset
+          <Plus className="size-4" /> {t('repository.settingsPage.createRuleset')}
         </Button>
       </div>
     </SettingsSection>
@@ -465,6 +507,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
 }
 
 function WebhooksSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -486,42 +529,50 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
         setUrl('');
         setSecret('');
         invalidate();
-        toast.add({ title: 'Webhook created' });
+        toast.add({ title: t('repository.settingsPage.webhookCreated') });
       },
-      onError: githubErrorToast('Could not create webhook'),
+      onError: githubErrorToast(t('repository.settingsPage.createWebhookFailed')),
     }),
   );
   const update = useMutation(
     trpc.integrations.githubUpdateWebhook.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update webhook'),
+      onError: githubErrorToast(t('repository.settingsPage.updateWebhookFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteWebhook.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete webhook'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteWebhookFailed')),
     }),
   );
   const ping = useMutation(
     trpc.integrations.githubPingWebhook.mutationOptions({
-      onSuccess: () => toast.add({ title: 'Ping sent' }),
-      onError: githubErrorToast('Could not ping webhook'),
+      onSuccess: () => toast.add({ title: t('repository.settingsPage.pingSent') }),
+      onError: githubErrorToast(t('repository.settingsPage.pingFailed')),
     }),
   );
   const redeliver = useMutation(
     trpc.integrations.githubRedeliverWebhook.mutationOptions({
-      onSuccess: () => toast.add({ title: 'Redelivery queued' }),
-      onError: githubErrorToast('Could not redeliver'),
+      onSuccess: () => toast.add({ title: t('repository.settingsPage.redeliveryQueued') }),
+      onError: githubErrorToast(t('repository.settingsPage.redeliverFailed')),
     }),
   );
 
   return (
-    <SettingsSection title="Webhooks" description="Payloads are sent to your endpoint on events.">
+    <SettingsSection
+      title={t('repository.settingsPage.webhooksTitle')}
+      description={t('repository.settingsPage.webhooksDesc')}
+    >
       {webhooks.isPending ? <Skeleton className="h-16" /> : null}
-      {webhooks.isError ? <PanelError title="Webhooks unavailable" error={webhooks.error} /> : null}
+      {webhooks.isError ? (
+        <PanelError
+          title={t('repository.settingsPage.webhooksUnavailable')}
+          error={webhooks.error}
+        />
+      ) : null}
       {webhooks.data?.items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No webhooks yet.</p>
+        <p className="text-xs text-muted-foreground">{t('repository.settingsPage.noWebhooks')}</p>
       ) : null}
       {webhooks.data?.items.map((hook) => (
         <div key={hook.id} className="grid gap-1">
@@ -538,26 +589,28 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
               variant="ghost"
               onClick={() => update.mutate({ ...base, hookId: hook.id, active: !hook.active })}
             >
-              {hook.active ? 'Disable' : 'Enable'}
+              {hook.active
+                ? t('repository.settingsPage.disable')
+                : t('repository.settingsPage.enable')}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => ping.mutate({ ...base, hookId: hook.id })}
             >
-              Ping
+              {t('repository.settingsPage.ping')}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setDeliveriesFor(deliveriesFor === hook.id ? null : hook.id)}
             >
-              Deliveries
+              {t('repository.settingsPage.deliveries')}
             </Button>
             <Button
               size="icon"
               variant="ghost"
-              aria-label="Delete webhook"
+              aria-label={t('repository.settingsPage.deleteWebhook')}
               onClick={() => remove.mutate({ ...base, hookId: hook.id })}
             >
               <Trash2 className="size-4" />
@@ -580,7 +633,7 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
                       redeliver.mutate({ ...base, hookId: hook.id, deliveryId: delivery.id })
                     }
                   >
-                    Redeliver
+                    {t('repository.settingsPage.redeliver')}
                   </Button>
                 </div>
               ))}
@@ -605,7 +658,7 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
           type="password"
           value={secret}
           onChange={(event) => setSecret(event.target.value)}
-          placeholder="Secret (optional)"
+          placeholder={t('repository.settingsPage.secretPlaceholder')}
           className="h-7 w-44"
         />
         <Button
@@ -623,7 +676,7 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
             })
           }
         >
-          <Plus className="size-4" /> Add webhook
+          <Plus className="size-4" /> {t('repository.settingsPage.addWebhook')}
         </Button>
       </div>
     </SettingsSection>

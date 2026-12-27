@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,17 @@ import {
 
 type Scope = 'repo' | 'org' | 'environment';
 
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/** Secret/variable visibility label localised; unknown values pass through. */
+function visibilityLabel(t: Translate, visibility: string): string {
+  const key = `${'repository.settingsPage.visibility'}${visibility.charAt(0).toUpperCase()}${visibility.slice(1)}`;
+  const label = t(key);
+  return label === key ? visibility : label;
+}
+
 function ActionsPermissions({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -31,26 +42,31 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
   const setPermissions = useMutation(
     trpc.integrations.githubSetActionsPermissions.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update Actions permissions'),
+      onError: githubErrorToast(t('repository.settingsPage.actionsPermUpdateFailed')),
     }),
   );
   const setWorkflow = useMutation(
     trpc.integrations.githubSetWorkflowPermissions.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update workflow permissions'),
+      onError: githubErrorToast(t('repository.settingsPage.workflowPermUpdateFailed')),
     }),
   );
   if (permissions.isPending) return <Skeleton className="h-20" />;
   if (permissions.isError)
-    return <PanelError title="Actions permissions unavailable" error={permissions.error} />;
+    return (
+      <PanelError
+        title={t('repository.settingsPage.actionsPermUnavailable')}
+        error={permissions.error}
+      />
+    );
   const data = permissions.data;
   return (
     <SettingsSection
-      title="Actions permissions"
-      description="Which actions may run in this repository, and the default GITHUB_TOKEN permissions."
+      title={t('repository.settingsPage.actionsPermTitle')}
+      description={t('repository.settingsPage.actionsPermDesc')}
     >
       <ToggleRow
-        label="Actions enabled"
+        label={t('repository.settingsPage.actionsEnabled')}
         checked={data.enabled}
         disabled={setPermissions.isPending}
         onChange={(enabled) =>
@@ -66,7 +82,7 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
       />
       {data.enabled ? (
         <label className="flex items-center justify-between gap-3 text-sm">
-          Allowed actions
+          {t('repository.settingsPage.allowedActions')}
           <select
             className={selectClassName}
             value={data.allowedActions ?? 'all'}
@@ -78,15 +94,15 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
               })
             }
           >
-            <option value="all">All actions and reusable workflows</option>
-            <option value="local_only">Local actions only</option>
-            <option value="selected">Selected actions</option>
+            <option value="all">{t('repository.settingsPage.allowedAll')}</option>
+            <option value="local_only">{t('repository.settingsPage.allowedLocalOnly')}</option>
+            <option value="selected">{t('repository.settingsPage.allowedSelected')}</option>
           </select>
         </label>
       ) : null}
       <ToggleRow
-        label="Require SHA pinning"
-        description="Third-party actions must be pinned to a full commit SHA."
+        label={t('repository.settingsPage.shaPinning')}
+        description={t('repository.settingsPage.shaPinningDesc')}
         checked={data.shaPinningRequired}
         disabled={setPermissions.isPending || !data.enabled}
         onChange={(shaPinningRequired) =>
@@ -94,7 +110,7 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
         }
       />
       <label className="flex items-center justify-between gap-3 text-sm">
-        Workflow token permissions
+        {t('repository.settingsPage.workflowToken')}
         <select
           className={selectClassName}
           value={data.defaultWorkflowPermissions}
@@ -106,12 +122,12 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
             })
           }
         >
-          <option value="read">Read repository contents</option>
-          <option value="write">Read and write</option>
+          <option value="read">{t('repository.settingsPage.tokenRead')}</option>
+          <option value="write">{t('repository.settingsPage.tokenWrite')}</option>
         </select>
       </label>
       <ToggleRow
-        label="Actions can approve pull requests"
+        label={t('repository.settingsPage.canApprove')}
         checked={data.canApprovePullRequestReviews}
         disabled={setWorkflow.isPending}
         onChange={(canApprovePullRequestReviews) =>
@@ -127,6 +143,7 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
 }
 
 function SecretsAndVariables({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -152,15 +169,15 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
         setSecretName('');
         setSecretValue('');
         invalidate();
-        toast.add({ title: 'Secret saved' });
+        toast.add({ title: t('repository.settingsPage.secretSaved') });
       },
-      onError: githubErrorToast('Could not save secret'),
+      onError: githubErrorToast(t('repository.settingsPage.saveSecretFailed')),
     }),
   );
   const deleteSecret = useMutation(
     trpc.integrations.githubDeleteActionsSecret.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete secret'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteSecretFailed')),
     }),
   );
   const setVariable = useMutation(
@@ -169,68 +186,77 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
         setVariableName('');
         setVariableValue('');
         invalidate();
-        toast.add({ title: 'Variable saved' });
+        toast.add({ title: t('repository.settingsPage.variableSaved') });
       },
-      onError: githubErrorToast('Could not save variable'),
+      onError: githubErrorToast(t('repository.settingsPage.saveVariableFailed')),
     }),
   );
   const deleteVariable = useMutation(
     trpc.integrations.githubDeleteActionsVariable.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete variable'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteVariableFailed')),
     }),
   );
 
   return (
     <SettingsSection
-      title="Secrets and variables"
-      description="Secret values are encrypted on the server with GitHub's public key and are never shown again."
+      title={t('repository.settingsPage.secretsTitle')}
+      description={t('repository.settingsPage.secretsDesc')}
     >
       <div className="flex flex-wrap items-center gap-2">
         <ToggleChips
-          ariaLabel="Secret scope"
+          ariaLabel={t('repository.settingsPage.scopeAria')}
           value={scope}
           onChange={setScope}
           options={[
-            ['repo', 'Repository'],
-            ['environment', 'Environment'],
-            ['org', 'Organisation'],
+            ['repo', t('repository.settingsPage.scopeRepo')],
+            ['environment', t('repository.settingsPage.scopeEnvironment')],
+            ['org', t('repository.settingsPage.scopeOrg')],
           ]}
         />
         {scope === 'environment' ? (
           <Input
             value={environment}
             onChange={(event) => setEnvironment(event.target.value)}
-            placeholder="Environment name"
+            placeholder={t('repository.settingsPage.environmentPlaceholder')}
             className="h-7 w-44"
           />
         ) : null}
       </div>
       {!ready ? (
         <p className="text-xs text-muted-foreground">
-          Enter an environment name to list its secrets.
+          {t('repository.settingsPage.enterEnvironment')}
         </p>
       ) : (
         <>
-          <h4 className="text-xs font-medium text-muted-foreground">Secrets</h4>
+          <h4 className="text-xs font-medium text-muted-foreground">
+            {t('repository.settingsPage.secrets')}
+          </h4>
           {secrets.isPending ? <Skeleton className="h-10" /> : null}
           {secrets.isError ? (
-            <PanelError title="Secrets unavailable" error={secrets.error} />
+            <PanelError
+              title={t('repository.settingsPage.secretsUnavailable')}
+              error={secrets.error}
+            />
           ) : null}
           {secrets.data?.items.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No secrets at this scope.</p>
+            <p className="text-xs text-muted-foreground">
+              {t('repository.settingsPage.noSecrets')}
+            </p>
           ) : null}
           {secrets.data?.items.map((secret) => (
             <div key={secret.name} className="flex items-center gap-2 text-sm">
               <code className="min-w-0 flex-1 truncate">{secret.name}</code>
-              {secret.visibility ? <Badge variant="outline">{secret.visibility}</Badge> : null}
+              {secret.visibility ? (
+                <Badge variant="outline">{visibilityLabel(t, secret.visibility)}</Badge>
+              ) : null}
               <span className="text-xs text-muted-foreground">
-                updated {relativeTime(secret.updatedAt)}
+                {t('repository.settingsPage.updatedAgo', { time: relativeTime(secret.updatedAt) })}
               </span>
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label={`Delete secret ${secret.name}`}
+                aria-label={t('repository.settingsPage.deleteSecretAria', { name: secret.name })}
                 onClick={() => deleteSecret.mutate({ ...scoped, name: secret.name })}
               >
                 <Trash2 className="size-4" />
@@ -248,7 +274,7 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
               type="password"
               value={secretValue}
               onChange={(event) => setSecretValue(event.target.value)}
-              placeholder="Value"
+              placeholder={t('repository.settingsPage.valuePlaceholder')}
               className="h-7 min-w-40 flex-1"
             />
             <Button
@@ -258,16 +284,23 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
                 setSecret.mutate({ ...scoped, name: secretName.trim(), value: secretValue })
               }
             >
-              <Plus className="size-4" /> Save secret
+              <Plus className="size-4" /> {t('repository.settingsPage.saveSecret')}
             </Button>
           </div>
-          <h4 className="text-xs font-medium text-muted-foreground">Variables</h4>
+          <h4 className="text-xs font-medium text-muted-foreground">
+            {t('repository.settingsPage.variables')}
+          </h4>
           {variables.isPending ? <Skeleton className="h-10" /> : null}
           {variables.isError ? (
-            <PanelError title="Variables unavailable" error={variables.error} />
+            <PanelError
+              title={t('repository.settingsPage.variablesUnavailable')}
+              error={variables.error}
+            />
           ) : null}
           {variables.data?.items.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No variables at this scope.</p>
+            <p className="text-xs text-muted-foreground">
+              {t('repository.settingsPage.noVariables')}
+            </p>
           ) : null}
           {variables.data?.items.map((variable) => (
             <div key={variable.name} className="flex items-center gap-2 text-sm">
@@ -275,11 +308,15 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
               <span className="min-w-0 flex-1 truncate text-muted-foreground">
                 {variable.value}
               </span>
-              {variable.visibility ? <Badge variant="outline">{variable.visibility}</Badge> : null}
+              {variable.visibility ? (
+                <Badge variant="outline">{visibilityLabel(t, variable.visibility)}</Badge>
+              ) : null}
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label={`Delete variable ${variable.name}`}
+                aria-label={t('repository.settingsPage.deleteVariableAria', {
+                  name: variable.name,
+                })}
                 onClick={() => deleteVariable.mutate({ ...scoped, name: variable.name })}
               >
                 <Trash2 className="size-4" />
@@ -296,7 +333,7 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
             <Input
               value={variableValue}
               onChange={(event) => setVariableValue(event.target.value)}
-              placeholder="Value"
+              placeholder={t('repository.settingsPage.valuePlaceholder')}
               className="h-7 min-w-40 flex-1"
             />
             <Button
@@ -311,7 +348,7 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
                 })
               }
             >
-              <Plus className="size-4" /> Save variable
+              <Plus className="size-4" /> {t('repository.settingsPage.saveVariable')}
             </Button>
           </div>
         </>
@@ -321,6 +358,7 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
 }
 
 function Environments({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -334,15 +372,15 @@ function Environments({ fullName }: { fullName: string }) {
       onSuccess: () => {
         setName('');
         invalidate();
-        toast.add({ title: 'Environment saved' });
+        toast.add({ title: t('repository.settingsPage.environmentSaved') });
       },
-      onError: githubErrorToast('Could not save environment'),
+      onError: githubErrorToast(t('repository.settingsPage.saveEnvironmentFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteEnvironment.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete environment'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteEnvironmentFailed')),
     }),
   );
   const parseIds = (value: string) =>
@@ -353,15 +391,20 @@ function Environments({ fullName }: { fullName: string }) {
 
   return (
     <SettingsSection
-      title="Environments"
-      description="Deployment environments with wait timers, required reviewers and branch policies."
+      title={t('repository.settingsPage.environmentsTitle')}
+      description={t('repository.settingsPage.environmentsDesc')}
     >
       {environments.isPending ? <Skeleton className="h-16" /> : null}
       {environments.isError ? (
-        <PanelError title="Environments unavailable" error={environments.error} />
+        <PanelError
+          title={t('repository.settingsPage.environmentsUnavailable')}
+          error={environments.error}
+        />
       ) : null}
       {environments.data?.items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No environments yet.</p>
+        <p className="text-xs text-muted-foreground">
+          {t('repository.settingsPage.noEnvironments')}
+        </p>
       ) : null}
       {environments.data?.items.map((environment) => (
         <div key={environment.id} className="flex flex-wrap items-center gap-2 text-sm">
@@ -369,23 +412,30 @@ function Environments({ fullName }: { fullName: string }) {
           {environment.protectionRules.map((rule) => (
             <Badge key={rule.id} variant="outline">
               {rule.type === 'wait_timer'
-                ? `wait ${rule.waitTimer ?? 0}m`
+                ? t('repository.settingsPage.waitBadge', { minutes: rule.waitTimer ?? 0 })
                 : rule.type === 'required_reviewers'
-                  ? `${rule.reviewers.length} reviewer${rule.reviewers.length === 1 ? '' : 's'}`
+                  ? t(
+                      rule.reviewers.length === 1
+                        ? 'repository.settingsPage.reviewerBadge'
+                        : 'repository.settingsPage.reviewersBadge',
+                      { count: rule.reviewers.length },
+                    )
                   : rule.type}
             </Badge>
           ))}
           {environment.deploymentBranchPolicy ? (
             <Badge variant="outline">
               {environment.deploymentBranchPolicy.protectedBranches
-                ? 'protected branches'
-                : 'custom branch policies'}
+                ? t('repository.settingsPage.protectedBranchesBadge')
+                : t('repository.settingsPage.customPoliciesBadge')}
             </Badge>
           ) : null}
           <Button
             size="icon"
             variant="ghost"
-            aria-label={`Delete environment ${environment.name}`}
+            aria-label={t('repository.settingsPage.deleteEnvironmentAria', {
+              name: environment.name,
+            })}
             onClick={() => remove.mutate({ ...base, name: environment.name })}
           >
             <Trash2 className="size-4" />
@@ -394,7 +444,7 @@ function Environments({ fullName }: { fullName: string }) {
       ))}
       <div className="flex flex-wrap items-end gap-2">
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Name
+          {t('repository.settingsPage.envName')}
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -403,7 +453,7 @@ function Environments({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Wait timer (minutes)
+          {t('repository.settingsPage.waitTimer')}
           <Input
             type="number"
             min={0}
@@ -413,7 +463,7 @@ function Environments({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Reviewer user ids
+          {t('repository.settingsPage.reviewerIds')}
           <Input
             value={reviewerIds}
             onChange={(event) => setReviewerIds(event.target.value)}
@@ -422,15 +472,15 @@ function Environments({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Branch policy
+          {t('repository.settingsPage.branchPolicy')}
           <select
             className={selectClassName}
             value={branchPolicy}
             onChange={(event) => setBranchPolicy(event.target.value as typeof branchPolicy)}
           >
-            <option value="none">All branches</option>
-            <option value="protected">Protected branches only</option>
-            <option value="custom">Custom policies</option>
+            <option value="none">{t('repository.settingsPage.policyAllBranches')}</option>
+            <option value="protected">{t('repository.settingsPage.policyProtectedOnly')}</option>
+            <option value="custom">{t('repository.settingsPage.policyCustom')}</option>
           </select>
         </div>
         <Button
@@ -447,7 +497,7 @@ function Environments({ fullName }: { fullName: string }) {
             })
           }
         >
-          <Plus className="size-4" /> Save environment
+          <Plus className="size-4" /> {t('repository.settingsPage.saveEnvironment')}
         </Button>
       </div>
     </SettingsSection>
