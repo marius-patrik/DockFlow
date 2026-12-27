@@ -26,6 +26,7 @@ export type GitHubRoute =
   | { kind: 'pull'; repo: string; number: number }
   | { kind: 'file'; repo: string; path: string; ref?: string }
   | { kind: 'notifications' }
+  | { kind: 'search'; query?: string; type?: string }
   | { kind: 'gists' }
   | { kind: 'gist'; id: string }
   | { kind: 'orgs' }
@@ -109,6 +110,12 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
   }
   if (url.hostname !== 'github.com' && url.hostname !== 'www.github.com') return null;
   if (parts.length === 1 && parts[0] === 'notifications') return { kind: 'notifications' };
+  if (parts.length === 1 && parts[0] === 'search')
+    return {
+      kind: 'search',
+      query: url.searchParams.get('q') ?? undefined,
+      type: url.searchParams.get('type') ?? undefined,
+    };
   if (parts[0] === 'gists') {
     // github.com/gists is not a real page, but pasted links use it; a
     // trailing segment is treated as a gist id.
@@ -144,6 +151,13 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
       return 'https://github.com';
     case 'notifications':
       return 'https://github.com/notifications';
+    case 'search': {
+      const params = new URLSearchParams();
+      if (route.query) params.set('q', route.query);
+      if (route.type) params.set('type', route.type);
+      const suffix = params.toString();
+      return `https://github.com/search${suffix ? `?${suffix}` : ''}`;
+    }
     case 'gists':
       return 'https://gist.github.com';
     case 'gist':
