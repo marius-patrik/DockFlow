@@ -85,6 +85,7 @@ import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAutomationProcedures } from './illustrator-automation';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
+import { illustratorWebProcedures } from './illustrator-web';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -942,6 +943,7 @@ export const illustratorRouter = t.router({
   ...illustratorEffectsProcedures,
   ...illustratorFormatsProcedures,
   ...illustratorAutomationProcedures,
+  ...illustratorWebProcedures,
 });
 
 /** Flatten helper for MCP/agent callers building boolean inputs from nodes. */
