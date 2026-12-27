@@ -41,6 +41,3 @@ export const documentStates = pgTable(
     index('document_states_user_idx').on(table.userId),
   ],
 );
-
-export type DocumentStateRow = typeof documentStates.$inferSelect;
-export type NewDocumentStateRow = typeof documentStates.$inferInsert;

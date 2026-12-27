@@ -33,7 +33,6 @@ import { type PageSearchHighlight, PdfPage } from '@/components/pdf/PdfPage';
 import { PdfSidebar, type PdfSidebarTab } from '@/components/pdf/PdfSidebar';
 import '@/components/pdf/pdf.css';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
-import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -61,10 +60,8 @@ import { runDocumentCommand } from '@/lib/document';
 import { useKeyCommand } from '@/lib/keybindings';
 import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
-  asPdfClient,
   base64ToBytes,
   bytesToBase64,
-  highlightColorCss,
   loadAnnotationMirror,
   OPEN_PDF_EVENT,
   type OpenPdfDetail,
@@ -93,7 +90,7 @@ import {
 } from '@/lib/pdf-engine';
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPCClient } from '@/lib/trpc';
+import { type AppClient, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -109,8 +106,8 @@ import { useAppStore } from '@/store/app-store';
  * Bytes come from `GET /api/pdf/file` / `GET /api/pdf/proxy`
  * (src/server/pdf.ts `handlePdfRequest`) with tRPC/direct-fetch fallbacks
  * so the panel works before those routes are wired in server/index.ts.
- * Tools live in the titlebar via toolbar contributions; the slim in-panel
- * bar is viewer chrome (page/zoom), like ChatPanel's composer.
+ * Tools live in the global toolbar via toolbar contributions; the panel
+ * is content-only (search bar is transient content UI).
  */
 
 type ZoomMode = 'fit-width' | 'fit-page' | 'custom';
@@ -122,10 +119,7 @@ function clampScale(scale: number): number {
   return Math.min(8, Math.max(0.1, scale));
 }
 
-async function fetchBytes(
-  source: PdfSource,
-  client: ReturnType<typeof asPdfClient>,
-): Promise<Uint8Array> {
+async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Array> {
   if (source.kind === 'file') return new Uint8Array(source.data);
   if (source.kind === 'path') {
     try {
@@ -200,7 +194,7 @@ export function PdfViewer({
   const { t } = useTranslation();
   const { data: session } = useSession();
   const trpcClient = useTRPCClient();
-  const pdfClient = useMemo(() => asPdfClient(trpcClient), [trpcClient]);
+  const pdfClient = trpcClient;
 
   const defaultZoomSetting = useSetting<unknown>('document.pdfDefaultZoom');
   const invertSetting = useSetting<unknown>('document.pdfInvertInDarkMode');
@@ -214,7 +208,6 @@ export function PdfViewer({
   const [fileKey, setFileKey] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<PdfAnnotation[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageInput, setPageInput] = useState('1');
   const [zoomMode, setZoomMode] = useState<ZoomMode>(
     defaultZoomSetting === 'fit-page' ? 'fit-page' : 'fit-width',
   );
@@ -264,7 +257,6 @@ export function PdfViewer({
     setLoadError(null);
     setDoc(null);
     setCurrentPage(1);
-    setPageInput('1');
     setRotation(0);
     setSearchMatches([]);
     setSearchQuery('');
@@ -402,7 +394,6 @@ export function PdfViewer({
     (page: number) => {
       const target = Math.min(Math.max(1, page), Math.max(1, numPages));
       setCurrentPage(target);
-      setPageInput(String(target));
       pageElements.current.get(target)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     },
     [numPages],
@@ -416,10 +407,7 @@ export function PdfViewer({
     for (const [page, element] of pageElements.current) {
       if (element.offsetTop <= probe) current = Math.max(current, page);
     }
-    setCurrentPage((prev) => {
-      if (prev !== current) setPageInput(String(current));
-      return current;
-    });
+    setCurrentPage(current);
   }, []);
 
   const registerElement = useCallback((page: number, element: HTMLDivElement | null) => {
@@ -1049,6 +1037,83 @@ export function PdfViewer({
     },
     actions: [
       {
+        id: 'pdf.sidebar',
+        label: sidebarOpen
+          ? t('pdf.hideSidebar', 'Hide PDF sidebar')
+          : t('pdf.showSidebar', 'Show PDF sidebar'),
+        icon: toolbarAnimatedIcon(sidebarOpen ? PanelLeftCloseIcon : PanelLeftOpenIcon),
+        checked: sidebarOpen,
+        onSelect: toggleSidebar,
+      },
+      {
+        id: 'pdf.prev-page',
+        label: t('pdf.prevPage', 'Previous page'),
+        icon: toolbarAnimatedIcon(ChevronLeftIcon),
+        disabled: !doc || currentPage <= 1,
+        separatorBefore: true,
+        onSelect: () => jumpToPage(currentPage - 1),
+      },
+      {
+        id: 'pdf.page',
+        label: `${t('pdf.page', 'Page')} ${currentPage}/${numPages || '–'}`,
+        disabled: !doc,
+        submenu: Array.from({ length: numPages }, (_, index) => index + 1)
+          .filter((page) => numPages <= 50 || page === 1 || page === numPages || page % 10 === 0)
+          .map((page) => ({
+            id: `pdf.page.${page}`,
+            label: `${t('pdf.page', 'Page')} ${page}`,
+            checked: page === currentPage,
+            onSelect: () => jumpToPage(page),
+          })),
+      },
+      {
+        id: 'pdf.next-page',
+        label: t('pdf.nextPage', 'Next page'),
+        icon: toolbarAnimatedIcon(ChevronRightIcon),
+        disabled: !doc || currentPage >= numPages,
+        onSelect: () => jumpToPage(currentPage + 1),
+      },
+      {
+        id: 'pdf.zoom',
+        label: `${t('pdf.zoom', 'Zoom')} ${zoomLabel}`,
+        icon: ZoomIn,
+        disabled: !doc,
+        separatorBefore: true,
+        submenu: [
+          {
+            id: 'pdf.fit-width',
+            label: t('pdf.fitWidth', 'Fit width'),
+            checked: zoomMode === 'fit-width',
+            onSelect: () => setZoomMode('fit-width'),
+          },
+          {
+            id: 'pdf.fit-page',
+            label: t('pdf.fitPage', 'Fit page'),
+            checked: zoomMode === 'fit-page',
+            onSelect: () => setZoomMode('fit-page'),
+          },
+          ...ZOOM_STEPS.map((step) => ({
+            id: `pdf.zoom.${step}`,
+            label: `${Math.round(step * 100)}%`,
+            checked: zoomMode === 'custom' && customScale === step,
+            onSelect: () => setZoom(step),
+          })),
+        ],
+      },
+      {
+        id: 'pdf.highlight-color',
+        label: `${t('pdf.highlightColor', 'Highlight colour')}: ${highlightColor}`,
+        icon: toolbarAnimatedIcon(PenToolIcon),
+        disabled: !doc,
+        separatorBefore: true,
+        submenu: Object.keys(PDF_HIGHLIGHT_COLORS).map((color) => ({
+          id: `pdf.highlight-color.${color}`,
+          label: color,
+          checked: highlightColor === color,
+          onSelect: () => setHighlightColor(color),
+        })),
+      },
+      {
         id: 'pdf.search',
         label: t('pdf.search', 'Search in document'),
         icon: toolbarAnimatedIcon(SearchIcon),
@@ -1081,15 +1146,47 @@ export function PdfViewer({
         id: 'pdf.note',
         label: t('pdf.addNote', 'Add sticky note'),
         icon: toolbarAnimatedIcon(MessageSquareIcon),
+        checked: notePlacement,
         disabled: !doc,
         onSelect: () => handleCommand('note'),
+      },
+      {
+        id: 'pdf.rotate',
+        label: t('pdf.rotate', 'Rotate'),
+        icon: toolbarAnimatedIcon(RotateCwIcon),
+        disabled: !doc,
+        separatorBefore: true,
+        onSelect: () => handleCommand('rotate'),
+      },
+      {
+        id: 'pdf.invert',
+        label: t('pdf.invert', 'Invert page colours (dark mode)'),
+        icon: toolbarAnimatedIcon(ContrastIcon),
+        checked: invert,
+        disabled: !doc,
+        onSelect: () => setInvertOverride(!invert),
+      },
+      {
+        id: 'pdf.presentation',
+        label: t('pdf.presentation', 'Presentation mode'),
+        icon: toolbarAnimatedIcon(ExpandIcon),
+        disabled: !doc,
+        onSelect: () => void presentation(),
       },
       {
         id: 'pdf.download',
         label: t('pdf.download', 'Download PDF'),
         icon: toolbarAnimatedIcon(DownloadIcon),
         disabled: !doc,
+        separatorBefore: true,
         onSelect: download,
+      },
+      {
+        id: 'pdf.print',
+        label: t('pdf.print', 'Print PDF'),
+        icon: Printer,
+        disabled: !doc,
+        onSelect: print,
       },
     ],
     context: [
@@ -1249,222 +1346,6 @@ export function PdfViewer({
           event.target.value = '';
         }}
       />
-      {/* Viewer chrome: page / zoom / annotate controls. */}
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)">
-        <Tip
-          content={
-            sidebarOpen
-              ? t('pdf.hideSidebar', 'Hide PDF sidebar')
-              : t('pdf.showSidebar', 'Show PDF sidebar')
-          }
-        >
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            onClick={toggleSidebar}
-            aria-label="Toggle sidebar"
-          >
-            <HoverAnimatedIcon
-              icon={sidebarOpen ? PanelLeftCloseIcon : PanelLeftOpenIcon}
-              size={15}
-            />
-          </Button>
-        </Tip>
-        <span className="mx-1 h-4 w-px bg-border" />
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="size-7"
-          disabled={!doc || currentPage <= 1}
-          onClick={() => jumpToPage(currentPage - 1)}
-          aria-label={t('pdf.prevPage', 'Previous page')}
-        >
-          <HoverAnimatedIcon icon={ChevronLeftIcon} size={15} />
-        </Button>
-        <Input
-          value={pageInput}
-          onChange={(event) => setPageInput(event.target.value.replace(/[^\d]/g, ''))}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') jumpToPage(Number(pageInput) || 1);
-          }}
-          onBlur={() => setPageInput(String(currentPage))}
-          className="h-7 w-12 px-1 text-center text-xs"
-          aria-label={t('pdf.page', 'Page')}
-        />
-        <span className="text-xs text-muted-foreground">/ {numPages || '–'}</span>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="size-7"
-          disabled={!doc || currentPage >= numPages}
-          onClick={() => jumpToPage(currentPage + 1)}
-          aria-label={t('pdf.nextPage', 'Next page')}
-        >
-          <HoverAnimatedIcon icon={ChevronRightIcon} size={15} />
-        </Button>
-        <span className="mx-1 h-4 w-px bg-border" />
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="size-7"
-          disabled={!doc}
-          onClick={() => handleCommand('zoom-out')}
-          aria-label={t('pdf.zoomOut', 'Zoom out')}
-        >
-          {/* ZoomOut: no lucide-animated equivalent. */}
-          <ZoomOut className="size-4" />
-        </Button>
-        <select
-          value={zoomMode === 'custom' ? String(customScale) : zoomMode}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (value === 'fit-width' || value === 'fit-page') setZoomMode(value);
-            else setZoom(Number(value));
-          }}
-          className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
-          aria-label={t('pdf.zoom', 'Zoom')}
-        >
-          <option value="fit-width">{t('pdf.fitWidth', 'Fit width')}</option>
-          <option value="fit-page">{t('pdf.fitPage', 'Fit page')}</option>
-          {ZOOM_STEPS.map((step) => (
-            <option key={step} value={String(step)}>
-              {Math.round(step * 100)}%
-            </option>
-          ))}
-          {zoomMode === 'custom' && !ZOOM_STEPS.includes(customScale) ? (
-            <option value={String(customScale)}>{zoomLabel}</option>
-          ) : null}
-        </select>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="size-7"
-          disabled={!doc}
-          onClick={() => handleCommand('zoom-in')}
-          aria-label={t('pdf.zoomIn', 'Zoom in')}
-        >
-          <ZoomIn className="size-4" />
-        </Button>
-        <span className="mx-1 h-4 w-px bg-border" />
-        <div
-          className="flex items-center gap-0.5"
-          role="radiogroup"
-          aria-label={t('pdf.highlightColor', 'Highlight colour')}
-        >
-          {Object.keys(PDF_HIGHLIGHT_COLORS).map((color) => (
-            <button
-              key={color}
-              type="button"
-              aria-pressed={highlightColor === color}
-              aria-label={color}
-              className={`size-4 rounded-full ring-1 ring-black/15 ${highlightColor === color ? 'outline outline-2 outline-offset-1 outline-ring' : ''}`}
-              style={{ backgroundColor: highlightColorCss(color) }}
-              onClick={() => setHighlightColor(color)}
-            />
-          ))}
-        </div>
-        <Tip content={t('pdf.highlightSelection', 'Highlight selection')} shortcut="⇧⌘H">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            onClick={highlightSelection}
-            aria-label={t('pdf.highlightSelection', 'Highlight selection')}
-          >
-            <HoverAnimatedIcon icon={PenToolIcon} size={15} />
-          </Button>
-        </Tip>
-        <Tip content={t('pdf.addNote', 'Add sticky note')} shortcut="⇧⌘N">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            aria-pressed={notePlacement}
-            onClick={() => setNotePlacement((value) => !value)}
-            aria-label={t('pdf.addNote', 'Add sticky note')}
-          >
-            <HoverAnimatedIcon icon={MessageSquareIcon} size={15} />
-          </Button>
-        </Tip>
-        <span className="flex-1" />
-        <Tip content={t('pdf.search', 'Search in document')} shortcut="⌘F">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            onClick={openSearch}
-            aria-label={t('pdf.search', 'Search in document')}
-          >
-            <HoverAnimatedIcon icon={SearchIcon} size={15} />
-          </Button>
-        </Tip>
-        <Tip content={t('pdf.rotate', 'Rotate')}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            onClick={() => handleCommand('rotate')}
-            aria-label={t('pdf.rotate', 'Rotate')}
-          >
-            <HoverAnimatedIcon icon={RotateCwIcon} size={15} />
-          </Button>
-        </Tip>
-        <Tip content={t('pdf.invert', 'Invert page colours (dark mode)')}>
-          <Button
-            size="icon-sm"
-            variant={invert ? 'secondary' : 'ghost'}
-            className="size-7"
-            disabled={!doc}
-            onClick={() => setInvertOverride(!invert)}
-            aria-label={t('pdf.invert', 'Invert page colours (dark mode)')}
-          >
-            <HoverAnimatedIcon icon={ContrastIcon} size={15} />
-          </Button>
-        </Tip>
-        <Tip content={t('pdf.presentation', 'Presentation mode')}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            onClick={() => void presentation()}
-            aria-label={t('pdf.presentation', 'Presentation mode')}
-          >
-            <HoverAnimatedIcon icon={ExpandIcon} size={15} />
-          </Button>
-        </Tip>
-        <Tip content={t('pdf.download', 'Download PDF')}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            onClick={download}
-            aria-label={t('pdf.download', 'Download PDF')}
-          >
-            <HoverAnimatedIcon icon={DownloadIcon} size={15} />
-          </Button>
-        </Tip>
-        <Tip content={t('pdf.print', 'Print PDF')}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="size-7"
-            disabled={!doc}
-            onClick={print}
-            aria-label={t('pdf.print', 'Print PDF')}
-          >
-            {/* Printer: no lucide-animated equivalent. */}
-            <Printer className="size-4" />
-          </Button>
-        </Tip>
-      </div>
-
       {searchOpen ? (
         <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)">
           <HoverAnimatedIcon icon={SearchIcon} size={14} />
@@ -1662,201 +1543,5 @@ export function PdfViewer({
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-/** Empty state for the generic PDF panel: upload, URL, or workspace path. */
-function PdfEmptyState({ onOpenSource }: { onOpenSource: (source: PdfSource) => void }) {
-  const { t } = useTranslation();
-  const { data: session } = useSession();
-  const trpcClient = useTRPCClient();
-  const pdfClient = useMemo(() => asPdfClient(trpcClient), [trpcClient]);
-  const [url, setUrl] = useState('');
-  const [path, setPath] = useState('');
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useToolbarContributions(PDF_PANEL_ID, {
-    menus: {
-      file: [
-        {
-          id: 'pdf.open',
-          label: t('pdf.open', 'Open PDF…'),
-          icon: toolbarAnimatedIcon(FolderOpenIcon),
-          onSelect: () => fileInputRef.current?.click(),
-        },
-      ],
-    },
-    actions: [
-      {
-        id: 'pdf.open',
-        label: t('pdf.open', 'Open PDF…'),
-        icon: toolbarAnimatedIcon(FolderOpenIcon),
-        onSelect: () => fileInputRef.current?.click(),
-      },
-    ],
-    status: [
-      { id: 'pdf.status', label: t('pdf.title', 'PDF'), icon: toolbarAnimatedIcon(FileTextIcon) },
-    ],
-  });
-
-  if (!session) return <SignInRequired />;
-
-  const upload = async (file: File) => {
-    const data = await file.arrayBuffer();
-    try {
-      const result = await pdfClient.pdf.upload.mutate({
-        name: file.name,
-        dataBase64: bytesToBase64(new Uint8Array(data)),
-      });
-      onOpenSource({ kind: 'path', path: result.path });
-    } catch {
-      onOpenSource({ kind: 'file', name: file.name, data });
-    }
-  };
-
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: drop target for PDF files
-    <div
-      data-context="pdf"
-      className="h-full bg-(--main-background)"
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={(event) => {
-        event.preventDefault();
-        const file = [...event.dataTransfer.files].find(
-          (entry) => entry.type === 'application/pdf' || entry.name.toLowerCase().endsWith('.pdf'),
-        );
-        if (file) void upload(file);
-      }}
-    >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="application/pdf,.pdf"
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) void upload(file);
-          event.target.value = '';
-        }}
-      />
-      <Empty className="h-full">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
-          </EmptyMedia>
-          <EmptyTitle>{t('pdf.title', 'PDF')}</EmptyTitle>
-          <EmptyDescription>
-            {t('pdf.emptyHint', 'Drop a PDF here, upload one, or open a workspace file or URL.')}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <div className="grid w-full max-w-md gap-3">
-            <Button onClick={() => fileInputRef.current?.click()}>
-              <HoverAnimatedIcon icon={UploadIcon} size={16} />
-              {t('pdf.upload', 'Upload PDF')}
-            </Button>
-            <div className="flex gap-2">
-              <Input
-                value={path}
-                onChange={(event) => setPath(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && path.trim()) {
-                    onOpenSource({ kind: 'path', path: path.trim() });
-                  }
-                }}
-                placeholder={t('pdf.pathPlaceholder', 'Workspace path, e.g. docs/manual.pdf')}
-                className="text-xs"
-              />
-              <Button
-                variant="secondary"
-                disabled={!path.trim()}
-                onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
-              >
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
-                {t('pdf.openAction', 'Open')}
-              </Button>
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && url.trim()) {
-                    onOpenSource({ kind: 'url', url: url.trim() });
-                  }
-                }}
-                placeholder={t('pdf.urlPlaceholder', 'https://example.com/document.pdf')}
-                className="text-xs"
-              />
-              <Button
-                variant="secondary"
-                disabled={!url.trim()}
-                onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
-              >
-                <HoverAnimatedIcon icon={LinkIcon} size={15} />
-                {t('pdf.openAction', 'Open')}
-              </Button>
-            </div>
-          </div>
-        </EmptyContent>
-      </Empty>
-    </div>
-  );
-}
-
-/**
- * Generic PDF panel (id `pdf`). Listens for the `dockflow:open-pdf`
- * handoff and consumes the pending source from `openPdf()` on mount, so
- * the browser panel can hand PDFs over whether or not this tab was open.
- */
-export function PdfPanel() {
-  const [source, setSource] = useState<PdfSource | null>(() => takePendingPdfSource());
-  const activePanelId = useAppStore((state) => state.activePanelId);
-  const sourceRef = useRef(source);
-  sourceRef.current = source;
-  const activeRef = useRef(activePanelId);
-  activeRef.current = activePanelId;
-
-  useEffect(() => {
-    const onOpenPdf = (event: Event) => {
-      const detail = (event as CustomEvent<OpenPdfDetail>).detail;
-      if (!detail?.url && !detail?.path) return;
-      // Only take over when this panel is active or still empty; when a
-      // per-file tab will be opened by the layout listener instead, a
-      // background generic panel must not steal the document.
-      if (sourceRef.current && activeRef.current !== PDF_PANEL_ID) return;
-      takePendingPdfSource();
-      setSource(
-        detail.path
-          ? { kind: 'path', path: detail.path }
-          : { kind: 'url', url: detail.url as string },
-      );
-    };
-    window.addEventListener(OPEN_PDF_EVENT, onOpenPdf);
-    return () => window.removeEventListener(OPEN_PDF_EVENT, onOpenPdf);
-  }, []);
-
-  if (!source) return <PdfEmptyState onOpenSource={setSource} />;
-  return (
-    <PdfViewer
-      key={
-        source.kind === 'path'
-          ? `path:${source.path}`
-          : source.kind === 'url'
-            ? `url:${source.url}`
-            : `file:${source.name}`
-      }
-      panelId={PDF_PANEL_ID}
-      source={source}
-      onOpenSource={setSource}
-    />
-  );
-}
-
-/** Per-file PDF panel (id `pdf:<path>`, path arrives via Dockview params). */
-export function PdfFilePanel(props: { params: { path: string } }) {
-  const path = props.params.path;
-  return (
-    <PdfViewer key={`path:${path}`} panelId={pdfPanelId(path)} source={{ kind: 'path', path }} />
   );
 }

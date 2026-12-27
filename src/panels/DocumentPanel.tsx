@@ -25,7 +25,6 @@ import {
   toolbarAnimatedIcon,
   wrappedAnimatedIcon,
 } from '@/components/pdf/animated-icon';
-import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -48,13 +47,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
-  asDocumentClient,
-  DEFAULT_PAGE_SETUP,
+  applyMarginPreset,
+  applyPageSetupToTypstSource,
+  DEFAULT_DOCUMENT_PAGE_SETUP,
   DOCUMENT_EXTENSIONS,
   DOCUMENT_PANEL_ID,
   DOCUMENT_TEMPLATES,
   type DocumentComment,
   type DocumentMode,
+  type DocumentPageSetup,
   type DocumentSource,
   type DocumentStateData,
   type DocumentTemplateId,
@@ -68,31 +69,38 @@ import {
   EXPORT_MIME,
   isDocumentPath,
   loadDocumentMirror,
+  MARGIN_PRESETS,
+  type MarginPresetId,
+  marginPresetFor,
   modeForPath,
+  normalizePageSetup,
   OPEN_DOCUMENT_EVENT,
   OPEN_PDF_EVENT,
   type OpenDocumentDetail,
+  PAPER_SIZES,
   type PageSetup,
   type PandocFormat,
+  type PandocInputFormat,
+  type PaperSizeId,
+  pageMargins,
   pandocFormatForExtension,
   registerDocumentCommandHandler,
   runDocumentCommand,
   saveDocumentMirror,
+  sourceStatistics,
   takePendingDocumentSource,
+  templatePreviewBlocks,
+  tiptapStatistics,
+  wirePageSetup,
+  withPageMargins,
 } from '@/lib/document';
-import {
-  nodePlainText,
-  outlineFromDoc,
-  outlineFromSource,
-  type TiptapNode,
-  tiptapToTypst,
-  typstToTiptap,
-  withTypstPreamble,
-} from '@/lib/document-typst';
+import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
+import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';
 import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import { base64ToBytes, bytesToBase64, type PdfSource } from '@/lib/pdf';
-import { extractedTextToTiptap, extractPdfText, type PDFDocumentProxy } from '@/lib/pdf-engine';
+import type { PDFDocumentProxy } from '@/lib/pdf-engine';
+import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
@@ -106,7 +114,7 @@ import { PdfViewer } from './PdfPanel';
  * Modes: WYSIWYG (Tiptap), Typst / LaTeX / Markdown source (Monaco,
  * Typst with live PDF preview), PDF (pdf.js viewer + annotations +
  * pdf-lib tools). Mode switches convert: WYSIWYG<->Typst via the local
- * serializer (src/lib/document-typst.ts), everything else via server
+ * serializer (server document.typst.*), everything else via server
  * pandoc, PDF->editor via text extraction, anything->PDF via Typst.
  *
  * Generic panel (`document`, legacy `pdf`): empty state (templates,
@@ -146,9 +154,15 @@ function DocumentWorkspace({
   const { t } = useTranslation();
   const { data: session } = useSession();
   const trpcClient = useTRPCClient();
-  const client = useMemo(() => asDocumentClient(trpcClient), [trpcClient]);
+  const client = trpcClient;
   const defaultModeSetting = useSetting<unknown>('document.defaultMode');
   const autosaveSetting = useSetting<unknown>('document.autosave');
+  const autosaveIntervalSetting = useSetting<unknown>('document.autosaveInterval');
+  // Seconds after the last edit before Autosave saves; 0 = immediately.
+  const autosaveIntervalSeconds =
+    typeof autosaveIntervalSetting === 'number' && Number.isFinite(autosaveIntervalSetting)
+      ? Math.min(3600, Math.max(0, autosaveIntervalSetting))
+      : 2;
 
   const title = documentSourceTitle(source);
   const sourcePath = source.kind === 'path' ? source.path : null;
@@ -163,12 +177,13 @@ function DocumentWorkspace({
   const [docJson, setDocJson] = useState<unknown>(emptyDoc());
   const [editorSeed, setEditorSeed] = useState<unknown>(emptyDoc());
   const [editorKey, setEditorKey] = useState(0);
+  const [loadRetry, setLoadRetry] = useState(0);
   const [sources, setSources] = useState<Record<SourceMode, string>>({
     typst: '',
     latex: '',
     markdown: '',
   });
-  const [pageSetup, setPageSetup] = useState<PageSetup>(DEFAULT_PAGE_SETUP);
+  const [pageSetup, setPageSetup] = useState<DocumentPageSetup>(DEFAULT_DOCUMENT_PAGE_SETUP);
   const [comments, setComments] = useState<DocumentComment[]>([]);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -186,7 +201,8 @@ function DocumentWorkspace({
   const [redactRects, setRedactRects] = useState<
     Array<{ page: number; x: number; y: number; w: number; h: number }>
   >([]);
-  const [counts, setCounts] = useState({ words: 0, characters: 0 });
+  const [pageSetupOpen, setPageSetupOpen] = useState(false);
+  const [wordCountOpen, setWordCountOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [findSignal, setFindSignal] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -200,6 +216,11 @@ function DocumentWorkspace({
   const htmlRef = useRef('');
   const loadedRef = useRef(false);
   const dirtyRef = useRef(false);
+  // One revisioned save queue per open document: autosave/manual saves
+  // sequence, only the newest queued snapshot runs, dirty clears only
+  // for the latest revision (docs/plans/async-ownership.md).
+  const saveQueueRef = useRef(createRevisionedSaveQueue());
+  const serverBaseRef = useRef<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, title });
@@ -208,8 +229,8 @@ function DocumentWorkspace({
   // ---- conversion helpers -------------------------------------------------
   const pandoc = useCallback(
     async (
-      from: PandocFormat,
-      to: PandocFormat | 'pdf',
+      from: PandocInputFormat,
+      to: PandocFormat,
       input: string,
       inputBase64 = false,
       standalone = false,
@@ -242,7 +263,9 @@ function DocumentWorkspace({
       case 'typst':
         return current.sources.typst;
       case 'wysiwyg': {
-        const { source: body, unsupported } = tiptapToTypst(currentDoc());
+        const { source: body, unsupported } = await client.document.typst.serialize.mutate({
+          doc: currentDoc(),
+        });
         if (unsupported.length > 0) {
           toast.add({
             title: t('document.conversionLossy', 'Some content could not convert to Typst'),
@@ -258,27 +281,47 @@ function DocumentWorkspace({
       }
       case 'pdf': {
         const doc = await extractToDoc();
-        return tiptapToTypst(doc).source;
+        return (await client.document.typst.serialize.mutate({ doc })).source;
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentDoc, pandoc, t]);
+  }, [client, currentDoc, pandoc, t]);
 
   const extractToDoc = useCallback(async (): Promise<unknown> => {
-    if (!pdfDoc) throw new Error(t('document.pdfNotLoaded', 'PDF is not loaded yet'));
-    const pages = await extractPdfText(pdfDoc);
-    return extractedTextToTiptap(pages);
-  }, [pdfDoc, t]);
+    if (!pdfBytes) throw new Error(t('document.pdfNotLoaded', 'PDF is not loaded yet'));
+    const result = await client.document.pdf.extractText.mutate({
+      dataBase64: bytesToBase64(pdfBytes),
+    });
+    return result.doc;
+  }, [client, pdfBytes, t]);
+
+  /**
+   * Typst source with the page-setup preamble applied. The server
+   * preamble takes the contract page setup; the full paper size and
+   * per-side margins are then written into its `#set page(…)` clause.
+   * A body carrying its own `#set page(…)` is left untouched.
+   */
+  const withPageSetupSource = useCallback(
+    async (body: string, setup: DocumentPageSetup): Promise<string> => {
+      if (/^\s*#set page\(/m.test(body)) return body;
+      const { source } = await client.document.typst.applyPreamble.mutate({
+        body,
+        pageSetup: wirePageSetup(setup),
+      });
+      return applyPageSetupToTypstSource(source, setup);
+    },
+    [client],
+  );
 
   const compileCurrentToPdf = useCallback(async (): Promise<Uint8Array> => {
     const current = stateRef.current;
     if (current.mode === 'pdf' && pdfBytes) return pdfBytes;
     const body = await toTypstBody();
     const result = await client.document.compileTypst.mutate({
-      source: withTypstPreamble(body, current.pageSetup),
+      source: await withPageSetupSource(body, current.pageSetup),
     });
     return base64ToBytes(result.dataBase64);
-  }, [client, pdfBytes, toTypstBody]);
+  }, [client, pdfBytes, toTypstBody, withPageSetupSource]);
 
   const seedEditor = useCallback((seed: unknown) => {
     setEditorSeed(seed);
@@ -294,7 +337,9 @@ function DocumentWorkspace({
       try {
         if (next === 'wysiwyg') {
           if (current.mode === 'typst') {
-            const { doc, unsupported } = typstToTiptap(current.sources.typst);
+            const { doc, unsupported } = await client.document.typst.parse.mutate({
+              source: current.sources.typst,
+            });
             if (unsupported.length > 0) {
               toast.add({
                 title: t('document.conversionLossy', 'Some Typst could not convert to the editor'),
@@ -339,7 +384,7 @@ function DocumentWorkspace({
             text = result.text ?? '';
           } else if (current.mode === 'pdf') {
             const doc = await extractToDoc();
-            const typst = tiptapToTypst(doc).source;
+            const typst = (await client.document.typst.serialize.mutate({ doc })).source;
             const result = await pandoc('typst', next, typst);
             text = result.text ?? '';
           } else {
@@ -365,6 +410,7 @@ function DocumentWorkspace({
       }
     },
     [
+      client,
       compileCurrentToPdf,
       converting,
       currentHtml,
@@ -395,13 +441,16 @@ function DocumentWorkspace({
         let saved: DocumentStateData | null = mirror;
         try {
           const remote = await client.document.state.get.query({ fileKey: key });
+          if (remote) serverBaseRef.current = remote.updatedAt;
           if (remote && (!saved || remote.updatedAt > saved.updatedAt)) saved = remote;
         } catch {
           // Router/DB not wired yet: mirror only.
         }
         if (cancelled) return;
         if (saved) {
-          setPageSetup(saved.pageSetup ?? DEFAULT_PAGE_SETUP);
+          // The mirror holds the full page setup (paper sizes and
+          // per-side margins the account contract does not carry yet).
+          setPageSetup(normalizePageSetup(mirror?.pageSetup ?? saved.pageSetup));
           setComments(saved.comments ?? []);
         }
         void client.document.tools
@@ -496,7 +545,7 @@ function DocumentWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [source, loadRetry]);
 
   // ---- autosave -----------------------------------------------------------
   const buildState = useCallback((): DocumentStateData => {
@@ -532,8 +581,8 @@ function DocumentWorkspace({
     const format = pandocFormatForExtension(ext);
     if (!format) return;
     if (current.mode === 'pdf') return; // PDF view of a text file: don't clobber.
-    const modeFormat: PandocFormat =
-      current.mode === 'wysiwyg' ? 'html' : (current.mode as PandocFormat);
+    const modeFormat: PandocInputFormat =
+      current.mode === 'wysiwyg' ? 'html' : (current.mode as PandocInputFormat);
     const input =
       current.mode === 'wysiwyg' ? currentHtml() : current.sources[current.mode as SourceMode];
     if (modeFormat === format) {
@@ -560,7 +609,10 @@ function DocumentWorkspace({
         const state = buildState();
         saveDocumentMirror(fileKey, state);
         const results = await Promise.allSettled([
-          client.document.state.save.mutate({ fileKey, state }),
+          client.document.state.save.mutate({
+            fileKey,
+            state: { ...state, pageSetup: wirePageSetup(state.pageSetup) },
+          }),
           writeWorkspaceFile(),
         ]);
         const failed = results.filter((result) => result.status === 'rejected');
@@ -594,9 +646,18 @@ function DocumentWorkspace({
   useEffect(() => {
     if (!loadedRef.current || autosaveSetting === false) return;
     if (saveStatus !== 'unsaved') return;
-    const timer = setTimeout(() => void saveRef.current(false), 1500);
+    const timer = setTimeout(() => void saveRef.current(false), autosaveIntervalSeconds * 1000);
     return () => clearTimeout(timer);
-  }, [saveStatus, docJson, sources, pageSetup, comments, mode, autosaveSetting]);
+  }, [
+    saveStatus,
+    docJson,
+    sources,
+    pageSetup,
+    comments,
+    mode,
+    autosaveSetting,
+    autosaveIntervalSeconds,
+  ]);
 
   // ---- export -------------------------------------------------------------
   const exportAs = useCallback(
@@ -609,7 +670,8 @@ function DocumentWorkspace({
         }
         const current = stateRef.current;
         if (format === 'typ') {
-          downloadText(withTypstPreamble(await toTypstBody(), current.pageSetup), `${base}.typ`);
+          const source = await withPageSetupSource(await toTypstBody(), current.pageSetup);
+          downloadText(source, `${base}.typ`);
           return;
         }
         const to: PandocFormat =
@@ -620,14 +682,15 @@ function DocumentWorkspace({
               : format === 'txt'
                 ? 'plain'
                 : format;
-        let from: PandocFormat;
+        let from: PandocInputFormat;
         let input: string;
         if (current.mode === 'wysiwyg') {
           from = 'html';
           input = currentHtml();
         } else if (current.mode === 'pdf') {
           from = 'typst';
-          input = tiptapToTypst(await extractToDoc()).source;
+          input = (await client.document.typst.serialize.mutate({ doc: await extractToDoc() }))
+            .source;
         } else {
           from = current.mode;
           input = current.sources[current.mode];
@@ -649,7 +712,17 @@ function DocumentWorkspace({
         });
       }
     },
-    [compileCurrentToPdf, currentHtml, extractToDoc, pandoc, t, title, toTypstBody],
+    [
+      client,
+      compileCurrentToPdf,
+      currentHtml,
+      extractToDoc,
+      pandoc,
+      t,
+      title,
+      toTypstBody,
+      withPageSetupSource,
+    ],
   );
 
   const uploadAndOpen = useCallback(
@@ -816,6 +889,40 @@ function DocumentWorkspace({
       : null,
   );
 
+  // ---- statistics / page setup ---------------------------------------------
+  const statistics = useMemo(() => {
+    if (mode === 'wysiwyg') return tiptapStatistics(docJson);
+    if (mode === 'pdf') return tiptapStatistics(null);
+    return sourceStatistics(sources[mode]);
+  }, [docJson, mode, sources]);
+
+  /**
+   * Apply a page setup from the sidebar, menus or dialog. The sidebar
+   * slider edits the uniform `marginCm` only; that resets per-side
+   * margins to uniform so every surface stays in sync.
+   */
+  const applyPageSetup = useCallback(
+    (setup: DocumentPageSetup) => {
+      setPageSetup((previous) => {
+        if (setup.marginCm !== previous.marginCm && setup.margins === previous.margins) {
+          return withPageMargins(
+            setup,
+            {
+              topCm: setup.marginCm,
+              bottomCm: setup.marginCm,
+              leftCm: setup.marginCm,
+              rightCm: setup.marginCm,
+            },
+            false,
+          );
+        }
+        return normalizePageSetup(setup);
+      });
+      markDirty();
+    },
+    [markDirty],
+  );
+
   // ---- toolbar --------------------------------------------------------------
   const exportItems = (
     [
@@ -964,6 +1071,39 @@ function DocumentWorkspace({
             icon: toolbarAnimatedIcon(MessageSquareIcon),
             onSelect: () => handleCommand('toggle-comments'),
           },
+          {
+            id: 'document.page-setup',
+            label: t('document.pageSetupMenu', 'Page setup…'),
+            icon: toolbarAnimatedIcon(FileTextIcon),
+            separatorBefore: true,
+            onSelect: () => setPageSetupOpen(true),
+          },
+          {
+            id: 'document.margins',
+            label: t('document.marginsMenu', 'Margins'),
+            submenu: (Object.keys(MARGIN_PRESETS) as MarginPresetId[]).map((preset) => ({
+              id: `document.margins.${preset}`,
+              label: t(`document.marginPreset.${preset}`, MARGIN_PRESETS[preset].label),
+              checked: marginPresetFor(pageSetup) === preset,
+              onSelect: () => applyPageSetup(applyMarginPreset(pageSetup, preset)),
+            })),
+          },
+          {
+            id: 'document.paper-size',
+            label: t('document.paperSizeMenu', 'Paper size'),
+            submenu: (Object.keys(PAPER_SIZES) as PaperSizeId[]).map((paper) => ({
+              id: `document.paper.${paper}`,
+              label: `${PAPER_SIZES[paper].label} (${PAPER_SIZES[paper].widthCm} × ${PAPER_SIZES[paper].heightCm} cm)`,
+              checked: pageSetup.paper === paper,
+              onSelect: () => applyPageSetup({ ...pageSetup, paper }),
+            })),
+          },
+          {
+            id: 'document.word-count',
+            label: t('document.wordCount', 'Word count…'),
+            icon: toolbarAnimatedIcon(BookTextIcon),
+            onSelect: () => setWordCountOpen(true),
+          },
           ...(mode === 'pdf'
             ? [
                 {
@@ -1002,11 +1142,45 @@ function DocumentWorkspace({
         onSelect: () => handleCommand('find'),
       },
       {
-        id: 'document.sidebar',
-        label: t('document.outline', 'Outline'),
-        icon: toolbarAnimatedIcon(BookTextIcon),
-        onSelect: () => handleCommand('toggle-outline'),
+        id: 'document.mode',
+        label: `${t('document.mode', 'Mode')}: ${t(
+          `document.mode.${mode}`,
+          MODES.find((entry) => entry.id === mode)?.label ?? mode,
+        )}`,
+        icon: toolbarAnimatedIcon(FileTextIcon),
+        disabled: converting || loading,
+        submenu: MODES.map((entry) => ({
+          id: `document.mode.${entry.id}`,
+          label: t(`document.mode.${entry.id}`, entry.label),
+          checked: mode === entry.id,
+          onSelect: () => void switchMode(entry.id),
+        })),
       },
+      {
+        id: 'document.sidebar',
+        label: sidebarOpen
+          ? t('document.hideSidebar', 'Hide sidebar')
+          : t('document.showSidebar', 'Show sidebar'),
+        icon: toolbarAnimatedIcon(sidebarOpen ? PanelLeftCloseIcon : PanelLeftOpenIcon),
+        checked: sidebarOpen,
+        onSelect: () => {
+          setSidebarOpen((open) => {
+            localStorage.setItem('dockflow-document-sidebar', open ? 'closed' : 'open');
+            return !open;
+          });
+        },
+      },
+      ...(mode === 'pdf'
+        ? [
+            {
+              id: 'document.pdf-tools',
+              label: t('document.pdfTools', 'PDF tools'),
+              icon: toolbarAnimatedIcon(EyeIcon),
+              checked: pdfToolsOpen,
+              onSelect: () => setPdfToolsOpen((open) => !open),
+            },
+          ]
+        : []),
     ],
     context: [
       {
@@ -1030,20 +1204,26 @@ function DocumentWorkspace({
         separatorBefore: true,
         onSelect: () => handleCommand('find'),
       },
+      {
+        id: 'document.page-setup',
+        label: t('document.pageSetupMenu', 'Page setup…'),
+        icon: toolbarAnimatedIcon(FileTextIcon),
+        onSelect: () => setPageSetupOpen(true),
+      },
+      {
+        id: 'document.word-count',
+        label: t('document.wordCount', 'Word count…'),
+        icon: toolbarAnimatedIcon(BookTextIcon),
+        onSelect: () => setWordCountOpen(true),
+      },
     ],
     status: [
       {
         id: 'document.status',
         label: [
-          title,
+          sourcePath ?? title,
+          converting ? t('document.converting', 'Converting…') : null,
           t(`document.mode.${mode}`, mode),
-          mode === 'wysiwyg'
-            ? t('document.counts', {
-                words: counts.words,
-                characters: counts.characters,
-                defaultValue: `${counts.words} words · ${counts.characters} characters`,
-              })
-            : null,
           saveStatus === 'saving'
             ? t('document.saving', 'Saving…')
             : saveStatus === 'unsaved'
@@ -1059,6 +1239,19 @@ function DocumentWorkspace({
           .join(' · '),
         icon: toolbarAnimatedIcon(FileTextIcon),
       },
+      ...(mode !== 'pdf'
+        ? [
+            {
+              id: 'document.word-count',
+              label: t('document.counts', {
+                words: statistics.words,
+                characters: statistics.characters,
+                defaultValue: `${statistics.words} words · ${statistics.characters} characters`,
+              }),
+              icon: toolbarAnimatedIcon(BookTextIcon),
+            },
+          ]
+        : []),
     ],
   });
 
@@ -1070,6 +1263,7 @@ function DocumentWorkspace({
       <PanelError
         title={t('document.openFailed', { title, defaultValue: `Could not open ${title}` })}
         error={loadError}
+        onRetry={() => setLoadRetry((value) => value + 1)}
       />
     );
   }
@@ -1107,105 +1301,6 @@ function DocumentWorkspace({
           if (file) void uploadAndOpen(file);
         }}
       />
-      {/* Mode bar: viewer chrome like the PDF panel's page bar. */}
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)">
-        <Tip
-          content={
-            sidebarOpen
-              ? t('document.hideSidebar', 'Hide sidebar')
-              : t('document.showSidebar', 'Show sidebar')
-          }
-        >
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.outline', 'Outline')}
-            onClick={() => {
-              setSidebarOpen((open) => {
-                localStorage.setItem('dockflow-document-sidebar', open ? 'closed' : 'open');
-                return !open;
-              });
-            }}
-          >
-            <HoverAnimatedIcon
-              icon={sidebarOpen ? PanelLeftCloseIcon : PanelLeftOpenIcon}
-              size={15}
-            />
-          </Button>
-        </Tip>
-        <span className="mx-1 h-4 w-px bg-border" />
-        <div
-          className="flex items-center gap-0.5"
-          role="tablist"
-          aria-label={t('document.mode', 'Mode')}
-        >
-          {MODES.map((entry) => (
-            <Button
-              key={entry.id}
-              size="sm"
-              variant={mode === entry.id ? 'secondary' : 'ghost'}
-              className="h-7 px-2 text-xs"
-              role="tab"
-              aria-selected={mode === entry.id}
-              disabled={converting || loading}
-              onClick={() => void switchMode(entry.id)}
-            >
-              {t(`document.mode.${entry.id}`, entry.label)}
-            </Button>
-          ))}
-        </div>
-        {converting ? (
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <HoverAnimatedIcon icon={LoaderCircleIcon} size={13} className="animate-spin" />
-            {t('document.converting', 'Converting…')}
-          </span>
-        ) : null}
-        <span className="min-w-0 flex-1 truncate px-2 text-xs text-muted-foreground">
-          {sourcePath ?? title}
-        </span>
-        {mode === 'wysiwyg' ? (
-          <span className="hidden text-xs text-muted-foreground md:inline">
-            {t('document.counts', {
-              words: counts.words,
-              characters: counts.characters,
-              defaultValue: `${counts.words} words · ${counts.characters} characters`,
-            })}
-          </span>
-        ) : null}
-        <span className="text-xs text-muted-foreground">
-          {saveStatus === 'saving'
-            ? t('document.saving', 'Saving…')
-            : saveStatus === 'unsaved'
-              ? t('document.unsaved', 'Unsaved')
-              : saveStatus === 'error'
-                ? t('document.saveError', 'Save error (kept locally)')
-                : t('document.saved', 'Saved')}
-        </span>
-        {mode === 'pdf' ? (
-          <Button
-            size="sm"
-            variant={pdfToolsOpen ? 'secondary' : 'ghost'}
-            className="h-7 px-2 text-xs"
-            onClick={() => setPdfToolsOpen((open) => !open)}
-          >
-            <HoverAnimatedIcon icon={EyeIcon} size={14} />
-            {t('document.pdfTools', 'PDF tools')}
-          </Button>
-        ) : null}
-        <Tip content={t('document.exportPdf', 'Export as PDF')} shortcut="⇧⌘E">
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.exportPdf', 'Export as PDF')}
-            onClick={() => void exportAs('pdf')}
-          >
-            <HoverAnimatedIcon icon={DownloadIcon} size={15} />
-          </Button>
-        </Tip>
-      </div>
-
       <div className="flex min-h-0 flex-1">
         {sidebarOpen && mode !== 'pdf' ? (
           <DocumentSidebar
@@ -1233,11 +1328,10 @@ function DocumentWorkspace({
               setComments((previous) => previous.filter((entry) => entry.id !== id));
               markDirty();
             }}
-            pageSetup={pageSetup}
-            onPageSetup={(setup) => {
-              setPageSetup(setup);
-              markDirty();
-            }}
+            // Sidebar/editor still type the contract page setup; the
+            // runtime object carries the full paper/margins through.
+            pageSetup={pageSetup as PageSetup}
+            onPageSetup={(setup) => applyPageSetup(setup as DocumentPageSetup)}
           />
         ) : null}
         {loading ? (
@@ -1251,8 +1345,9 @@ function DocumentWorkspace({
         ) : mode === 'wysiwyg' ? (
           <WysiwygEditor
             key={editorKey}
+            panelId={panelId}
             initialDoc={editorSeed}
-            pageSetup={pageSetup}
+            pageSetup={pageSetup as PageSetup}
             findSignal={findSignal}
             onChange={(doc, html) => {
               setDocJson(doc);
@@ -1271,7 +1366,9 @@ function DocumentWorkspace({
               setSidebarTab('comments');
               setSidebarOpen(true);
             }}
-            onCounts={(words, characters) => setCounts({ words, characters })}
+            // Word count derives from docJson (statistics) so the
+            // status bar and dialog always agree.
+            onCounts={() => undefined}
           />
         ) : mode === 'pdf' ? (
           <>
@@ -1363,7 +1460,7 @@ function DocumentWorkspace({
             }}
             compileTypst={async (sourceText) => {
               const result = await client.document.compileTypst.mutate({
-                source: withTypstPreamble(sourceText, pageSetup),
+                source: await withPageSetupSource(sourceText, pageSetup),
               });
               return base64ToBytes(result.dataBase64);
             }}
@@ -1414,7 +1511,7 @@ function DocumentWorkspace({
                     } else {
                       const format = pandocFormatForExtension(targetExt);
                       const current = stateRef.current;
-                      const from: PandocFormat =
+                      const from: PandocInputFormat =
                         current.mode === 'wysiwyg'
                           ? 'html'
                           : current.mode === 'pdf'
@@ -1424,7 +1521,11 @@ function DocumentWorkspace({
                         current.mode === 'wysiwyg'
                           ? currentHtml()
                           : current.mode === 'pdf'
-                            ? tiptapToTypst(await extractToDoc()).source
+                            ? (
+                                await client.document.typst.serialize.mutate({
+                                  doc: await extractToDoc(),
+                                })
+                              ).source
                             : current.sources[current.mode as SourceMode];
                       if (!format || from === format) {
                         await client.document.writeFile.mutate({ path, text: input });
@@ -1459,7 +1560,180 @@ function DocumentWorkspace({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={pageSetupOpen} onOpenChange={setPageSetupOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('document.pageSetupTitle', 'Page setup')}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="document-paper-size">{t('document.paper', 'Paper size')}</Label>
+              <select
+                id="document-paper-size"
+                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                value={pageSetup.paper}
+                onChange={(event) =>
+                  applyPageSetup({ ...pageSetup, paper: event.target.value as PaperSizeId })
+                }
+              >
+                {(Object.keys(PAPER_SIZES) as PaperSizeId[]).map((paper) => (
+                  <option key={paper} value={paper}>
+                    {PAPER_SIZES[paper].label} ({PAPER_SIZES[paper].widthCm} ×{' '}
+                    {PAPER_SIZES[paper].heightCm} cm)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="document-margin-preset">
+                {t('document.marginPreset', 'Margins preset')}
+              </Label>
+              <select
+                id="document-margin-preset"
+                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                value={marginPresetFor(pageSetup)}
+                onChange={(event) => {
+                  const preset = event.target.value as MarginPresetId | 'custom';
+                  if (preset !== 'custom') {
+                    applyPageSetup(applyMarginPreset(pageSetup, preset));
+                  }
+                }}
+              >
+                {(Object.keys(MARGIN_PRESETS) as MarginPresetId[]).map((preset) => (
+                  <option key={preset} value={preset}>
+                    {t(`document.marginPreset.${preset}`, MARGIN_PRESETS[preset].label)}
+                  </option>
+                ))}
+                <option value="custom">{t('document.marginPreset.custom', 'Custom')}</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['topCm', t('document.marginTop', 'Top (cm)')],
+                  ['bottomCm', t('document.marginBottom', 'Bottom (cm)')],
+                  [
+                    'leftCm',
+                    pageSetup.mirroredMargins
+                      ? t('document.marginInside', 'Inside (cm)')
+                      : t('document.marginLeft', 'Left (cm)'),
+                  ],
+                  [
+                    'rightCm',
+                    pageSetup.mirroredMargins
+                      ? t('document.marginOutside', 'Outside (cm)')
+                      : t('document.marginRight', 'Right (cm)'),
+                  ],
+                ] as const
+              ).map(([side, label]) => (
+                <div key={side} className="grid gap-1">
+                  <Label htmlFor={`document-margin-${side}`}>{label}</Label>
+                  <Input
+                    id={`document-margin-${side}`}
+                    type="number"
+                    min={0}
+                    max={10}
+                    step={0.1}
+                    value={pageMargins(pageSetup)[side]}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (!Number.isFinite(value)) return;
+                      applyPageSetup(
+                        withPageMargins(
+                          pageSetup,
+                          { ...pageMargins(pageSetup), [side]: Math.min(10, Math.max(0, value)) },
+                          pageSetup.mirroredMargins ?? false,
+                        ),
+                      );
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={pageSetup.mirroredMargins ?? false}
+                onChange={(event) =>
+                  applyPageSetup(
+                    withPageMargins(pageSetup, pageMargins(pageSetup), event.target.checked),
+                  )
+                }
+              />
+              {t('document.mirroredMargins', 'Mirrored margins (inside / outside)')}
+            </label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'document.pageSetupHint',
+                'Page setup drives the Typst template for PDF export and the editor page shape.',
+              )}
+            </p>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setPageSetupOpen(false)}>{t('document.done', 'Done')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={wordCountOpen} onOpenChange={setWordCountOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('document.wordCountTitle', 'Word count')}</DialogTitle>
+          </DialogHeader>
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 text-sm">
+            {mode === 'pdf' && pdfDoc ? (
+              <>
+                <dt className="text-muted-foreground">{t('document.pages', 'Pages')}</dt>
+                <dd className="text-right tabular-nums">{pdfDoc.numPages}</dd>
+              </>
+            ) : null}
+            <dt className="text-muted-foreground">{t('document.words', 'Words')}</dt>
+            <dd className="text-right tabular-nums">{statistics.words}</dd>
+            <dt className="text-muted-foreground">
+              {t('document.charactersWithSpaces', 'Characters (with spaces)')}
+            </dt>
+            <dd className="text-right tabular-nums">{statistics.characters}</dd>
+            <dt className="text-muted-foreground">
+              {t('document.charactersNoSpaces', 'Characters (no spaces)')}
+            </dt>
+            <dd className="text-right tabular-nums">{statistics.charactersNoSpaces}</dd>
+            <dt className="text-muted-foreground">{t('document.paragraphs', 'Paragraphs')}</dt>
+            <dd className="text-right tabular-nums">{statistics.paragraphs}</dd>
+            <dt className="text-muted-foreground">{t('document.lines', 'Lines')}</dt>
+            <dd className="text-right tabular-nums">{statistics.lines}</dd>
+          </dl>
+          <DialogFooter>
+            <Button onClick={() => setWordCountOpen(false)}>{t('document.done', 'Done')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+/** Rendered mini preview of a template document for gallery cards. */
+function TemplatePreview({ doc }: { doc: unknown }) {
+  const blocks = templatePreviewBlocks(doc);
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
+    >
+      {blocks.map((block, index) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: static preview lines
+          key={index}
+          className={
+            block.kind === 'heading'
+              ? `block truncate font-semibold ${block.level === 1 ? 'mb-1 text-[9px]' : 'mt-1 text-[7.5px]'}`
+              : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
+          }
+        >
+          {block.kind === 'listItem' ? `• ${block.text}` : block.text || '\u00a0'}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -1474,9 +1748,11 @@ function DocumentEmptyState({
   const { t } = useTranslation();
   const { data: session } = useSession();
   const trpcClient = useTRPCClient();
-  const client = useMemo(() => asDocumentClient(trpcClient), [trpcClient]);
+  const client = trpcClient;
   const [url, setUrl] = useState('');
   const [path, setPath] = useState('');
+  const [templateQuery, setTemplateQuery] = useState('');
+  const [templateCategory, setTemplateCategory] = useState<string>('all');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useToolbarContributions(panelId, {
@@ -1518,6 +1794,26 @@ function DocumentEmptyState({
   });
 
   if (!session) return <SignInRequired />;
+
+  const templateCategories = [
+    ...new Set(
+      (Object.keys(DOCUMENT_TEMPLATES) as DocumentTemplateId[]).map(
+        (template) => DOCUMENT_TEMPLATES[template].category,
+      ),
+    ),
+  ];
+  const filteredTemplates = (Object.keys(DOCUMENT_TEMPLATES) as DocumentTemplateId[]).filter(
+    (template) => {
+      const entry = DOCUMENT_TEMPLATES[template];
+      if (templateCategory !== 'all' && entry.category !== templateCategory) return false;
+      const needle = templateQuery.trim().toLowerCase();
+      if (!needle) return true;
+      return [entry.label, entry.description, entry.category]
+        .join(' ')
+        .toLowerCase()
+        .includes(needle);
+    },
+  );
 
   const upload = async (file: File) => {
     const data = await file.arrayBuffer();
@@ -1568,23 +1864,54 @@ function DocumentEmptyState({
             )}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent className="max-w-md">
-          <div className="grid w-full min-w-0 max-w-md grid-cols-[minmax(0,1fr)] gap-3">
+        <EmptyContent className="w-full max-w-3xl">
+          <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+            <div className="grid gap-2">
+              <Input
+                value={templateQuery}
+                onChange={(event) => setTemplateQuery(event.target.value)}
+                placeholder={t('document.templateSearch', 'Search templates…')}
+                aria-label={t('document.templateSearch', 'Search templates…')}
+                className="min-w-0 text-xs"
+              />
+              <div className="flex flex-wrap gap-1">
+                {['all', ...templateCategories].map((category) => (
+                  <Button
+                    key={category}
+                    size="sm"
+                    variant={templateCategory === category ? 'default' : 'secondary'}
+                    aria-pressed={templateCategory === category}
+                    onClick={() => setTemplateCategory(category)}
+                  >
+                    {category === 'all'
+                      ? t('document.templateCategoryAll', 'All')
+                      : t(`document.templateCategory.${category}`, category)}
+                  </Button>
+                ))}
+              </div>
+            </div>
             {/* auto-fill + min(100%,…) stacks cards in narrow panels instead
                 of squeezing them; Button's base whitespace-nowrap/shrink-0
                 must be overridden or card text spills over neighbours. */}
             <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2">
-              {(Object.keys(DOCUMENT_TEMPLATES) as DocumentTemplateId[]).map((template) => (
+              {filteredTemplates.map((template) => (
                 <Button
                   key={template}
                   variant="secondary"
-                  className="h-auto w-full min-w-0 shrink flex-col items-start justify-start gap-0.5 overflow-hidden px-3 py-2 text-left whitespace-normal"
+                  className="h-auto w-full min-w-0 shrink flex-col items-stretch justify-start gap-1.5 overflow-hidden px-2.5 py-2.5 text-left whitespace-normal"
                   onClick={() =>
                     onOpenSource({ kind: 'untitled', id: crypto.randomUUID(), template })
                   }
                 >
+                  <TemplatePreview doc={DOCUMENT_TEMPLATES[template].doc} />
                   <span className="line-clamp-2 w-full min-w-0 text-xs font-medium [overflow-wrap:anywhere]">
                     {t(`document.template.${template}`, DOCUMENT_TEMPLATES[template].label)}
+                  </span>
+                  <span className="w-full min-w-0 text-[10px] font-normal tracking-wide uppercase opacity-50">
+                    {t(
+                      `document.templateCategory.${DOCUMENT_TEMPLATES[template].category}`,
+                      DOCUMENT_TEMPLATES[template].category,
+                    )}
                   </span>
                   <span className="line-clamp-3 w-full min-w-0 text-[11px] font-normal opacity-60 [overflow-wrap:anywhere]">
                     {t(
@@ -1595,14 +1922,19 @@ function DocumentEmptyState({
                 </Button>
               ))}
             </div>
+            {filteredTemplates.length === 0 ? (
+              <p className="text-center text-xs text-muted-foreground">
+                {t('document.templateNoResults', 'No templates match your search.')}
+              </p>
+            ) : null}
             <Button
-              className="h-auto min-h-8 min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
+              className="mx-auto h-auto min-h-8 w-full max-w-md min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
               onClick={() => fileInputRef.current?.click()}
             >
               <HoverAnimatedIcon icon={UploadIcon} size={16} />
               {t('document.upload', 'Upload document')}
             </Button>
-            <div className="flex min-w-0 gap-2">
+            <div className="mx-auto flex w-full max-w-md min-w-0 gap-2">
               <Input
                 value={path}
                 onChange={(event) => setPath(event.target.value)}
@@ -1624,7 +1956,7 @@ function DocumentEmptyState({
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
-            <div className="flex min-w-0 gap-2">
+            <div className="mx-auto flex w-full max-w-md min-w-0 gap-2">
               <Input
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}

@@ -1,13 +1,18 @@
+import { z } from 'zod';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
+import type { RouterInputs, RouterOutputs } from './trpc';
+
+export { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 
 /**
  * Lightweight Document-panel shared types + handoff helpers.
  *
  * Deliberately free of tiptap / pdfjs / monaco imports so other panels
  * (browser, files, omnibar) can `openDocument(...)` without pulling the
- * editors into their bundle. Heavy code lives in `@/lib/document-typst`,
- * `@/lib/document-pdf`, `@/components/document/*` and the lazy
- * DocumentPanel chunk.
+ * editors into their bundle. Processing (pdf-lib, extraction, Typst
+ * serialization) is server-side; shared contract types live in
+ * `@/lib/document-types`.
  *
  * The Document tab replaces/merges the old PDF tab: one editor for every
  * document file type. Per-file tabs are `document:<path>`; legacy
@@ -22,8 +27,6 @@ export type DocumentMode = 'wysiwyg' | 'typst' | 'latex' | 'markdown' | 'pdf';
 export const DOCUMENT_PANEL_ID = 'document';
 export const DOCUMENT_FILE_PREFIX = 'document:';
 export const DOCUMENT_FILE_COMPONENT = 'document-file';
-/** Legacy aliases: saved layouts / browser handoff from the PDF tab. */
-export const LEGACY_PDF_PANEL_ID = 'pdf';
 export const LEGACY_PDF_FILE_PREFIX = 'pdf:';
 export const LEGACY_PDF_FILE_COMPONENT = 'pdf-file';
 export const OPEN_DOCUMENT_EVENT = 'dockflow:open-document';
@@ -83,7 +86,7 @@ export function modeForPath(path: string): DocumentMode {
 }
 
 /** Pandoc format name for a file extension, when one exists. */
-export function pandocFormatForExtension(ext: string): PandocFormat | null {
+export function pandocFormatForExtension(ext: string): PandocInputFormat | null {
   switch (ext) {
     case 'md':
     case 'markdown':
@@ -143,26 +146,231 @@ export async function documentFileKey(source: DocumentSource): Promise<string> {
 // Page setup + comments (persisted in document state settings)
 // ---------------------------------------------------------------------------
 
-export interface PageSetup {
-  /** Typst paper name: a4, us-letter, a5, … */
-  paper: 'a4' | 'us-letter' | 'a5' | 'a3';
-  marginCm: number;
-  fontFamily: string;
-  fontSizePt: number;
-  header: string;
-  footer: string;
-  pageNumbers: boolean;
+/**
+ * Paper sizes. Ids are Typst `page(paper: …)` names verbatim, so the
+ * Typst preamble emits the id unchanged; dimensions drive the editor
+ * page shape and the page-setup dialog. The shared contract type
+ * (`PageSetup` in document-types) still enumerates only the original
+ * four sizes, so the panel works with `DocumentPageSetup` and converts
+ * at the wire boundary (`wirePageSetup`) until the contract widens.
+ */
+export type PaperSizeId =
+  'us-letter' | 'a4' | 'a3' | 'a5' | 'us-legal' | 'us-tabloid' | 'us-executive';
+
+export const PAPER_SIZES: Record<
+  PaperSizeId,
+  { label: string; widthCm: number; heightCm: number }
+> = {
+  'us-letter': { label: 'Letter', widthCm: 21.59, heightCm: 27.94 },
+  a4: { label: 'A4', widthCm: 21, heightCm: 29.7 },
+  a3: { label: 'A3', widthCm: 29.7, heightCm: 42 },
+  a5: { label: 'A5', widthCm: 14.8, heightCm: 21 },
+  'us-legal': { label: 'Legal', widthCm: 21.59, heightCm: 35.56 },
+  'us-tabloid': { label: 'Tabloid', widthCm: 27.94, heightCm: 43.18 },
+  'us-executive': { label: 'Executive', widthCm: 18.41, heightCm: 26.67 },
+};
+
+export interface PageMargins {
+  topCm: number;
+  bottomCm: number;
+  /** Inside margin when `mirroredMargins` is on, left margin otherwise. */
+  leftCm: number;
+  /** Outside margin when `mirroredMargins` is on, right margin otherwise. */
+  rightCm: number;
 }
 
-export const DEFAULT_PAGE_SETUP: PageSetup = {
-  paper: 'a4',
-  marginCm: 2.5,
-  fontFamily: 'DejaVu Serif',
-  fontSizePt: 11,
-  header: '',
-  footer: '',
-  pageNumbers: true,
+/** Word's margin presets (values converted from inches). */
+export type MarginPresetId = 'normal' | 'narrow' | 'moderate' | 'wide' | 'mirrored' | 'office';
+
+export const MARGIN_PRESETS: Record<
+  MarginPresetId,
+  { label: string; margins: PageMargins; mirrored: boolean }
+> = {
+  normal: {
+    label: 'Normal',
+    margins: { topCm: 2.54, bottomCm: 2.54, leftCm: 2.54, rightCm: 2.54 },
+    mirrored: false,
+  },
+  narrow: {
+    label: 'Narrow',
+    margins: { topCm: 1.27, bottomCm: 1.27, leftCm: 1.27, rightCm: 1.27 },
+    mirrored: false,
+  },
+  moderate: {
+    label: 'Moderate',
+    margins: { topCm: 2.54, bottomCm: 2.54, leftCm: 1.91, rightCm: 1.91 },
+    mirrored: false,
+  },
+  wide: {
+    label: 'Wide',
+    margins: { topCm: 2.54, bottomCm: 2.54, leftCm: 5.08, rightCm: 5.08 },
+    mirrored: false,
+  },
+  mirrored: {
+    label: 'Mirrored',
+    margins: { topCm: 2.54, bottomCm: 2.54, leftCm: 3.18, rightCm: 2.54 },
+    mirrored: true,
+  },
+  office: {
+    label: 'Office 2003 default',
+    margins: { topCm: 2.54, bottomCm: 2.54, leftCm: 3.18, rightCm: 3.18 },
+    mirrored: false,
+  },
 };
+
+/**
+ * Page setup as the panel holds it: the shared contract plus the full
+ * paper-size set and per-side margins. `marginCm` stays the uniform
+ * fallback (editor page padding, sidebar slider) and is kept in sync
+ * as the mean of `margins`; editing it directly resets `margins` to
+ * uniform (see DocumentPanel's page-setup handler).
+ */
+export interface DocumentPageSetup extends Omit<PageSetup, 'paper'> {
+  paper: PaperSizeId;
+  margins?: PageMargins;
+  /** Left/right margins are inside/outside (binding) margins. */
+  mirroredMargins?: boolean;
+}
+
+export const DEFAULT_DOCUMENT_PAGE_SETUP: DocumentPageSetup = {
+  ...DEFAULT_PAGE_SETUP,
+  margins: { topCm: 2.5, bottomCm: 2.5, leftCm: 2.5, rightCm: 2.5 },
+  mirroredMargins: false,
+};
+
+/** Effective per-side margins, deriving uniform margins for old saves. */
+export function pageMargins(setup: DocumentPageSetup): PageMargins {
+  return (
+    setup.margins ?? {
+      topCm: setup.marginCm,
+      bottomCm: setup.marginCm,
+      leftCm: setup.marginCm,
+      rightCm: setup.marginCm,
+    }
+  );
+}
+
+/** Page setup with per-side margins applied (uniform fallback resynced). */
+export function withPageMargins(
+  setup: DocumentPageSetup,
+  margins: PageMargins,
+  mirrored: boolean,
+): DocumentPageSetup {
+  const marginCm = (margins.topCm + margins.bottomCm + margins.leftCm + margins.rightCm) / 4;
+  return { ...setup, margins, mirroredMargins: mirrored, marginCm };
+}
+
+export function applyMarginPreset(
+  setup: DocumentPageSetup,
+  preset: MarginPresetId,
+): DocumentPageSetup {
+  const entry = MARGIN_PRESETS[preset];
+  return withPageMargins(setup, { ...entry.margins }, entry.mirrored);
+}
+
+/** The preset the current margins match exactly, or 'custom'. */
+export function marginPresetFor(setup: DocumentPageSetup): MarginPresetId | 'custom' {
+  const margins = pageMargins(setup);
+  const mirrored = setup.mirroredMargins ?? false;
+  for (const [id, preset] of Object.entries(MARGIN_PRESETS) as Array<
+    [MarginPresetId, (typeof MARGIN_PRESETS)[MarginPresetId]]
+  >) {
+    if (preset.mirrored !== mirrored) continue;
+    const target = preset.margins;
+    if (
+      Math.abs(target.topCm - margins.topCm) < 0.005 &&
+      Math.abs(target.bottomCm - margins.bottomCm) < 0.005 &&
+      Math.abs(target.leftCm - margins.leftCm) < 0.005 &&
+      Math.abs(target.rightCm - margins.rightCm) < 0.005
+    ) {
+      return id;
+    }
+  }
+  return 'custom';
+}
+
+function clampedNumber(value: unknown, fallback: number, min: number, max: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, value))
+    : fallback;
+}
+
+/**
+ * Validate a persisted page setup (mirror / account state, possibly
+ * from an older build): unknown paper sizes fall back to A4, margins
+ * are clamped to a printable range, missing fields take defaults.
+ */
+export function normalizePageSetup(value: unknown): DocumentPageSetup {
+  if (!value || typeof value !== 'object') return DEFAULT_DOCUMENT_PAGE_SETUP;
+  const raw = value as Partial<DocumentPageSetup>;
+  const marginCm = clampedNumber(raw.marginCm, DEFAULT_PAGE_SETUP.marginCm, 0, 10);
+  const rawMargins =
+    raw.margins && typeof raw.margins === 'object' ? (raw.margins as Partial<PageMargins>) : null;
+  const margins: PageMargins = rawMargins
+    ? {
+        topCm: clampedNumber(rawMargins.topCm, marginCm, 0, 10),
+        bottomCm: clampedNumber(rawMargins.bottomCm, marginCm, 0, 10),
+        leftCm: clampedNumber(rawMargins.leftCm, marginCm, 0, 10),
+        rightCm: clampedNumber(rawMargins.rightCm, marginCm, 0, 10),
+      }
+    : { topCm: marginCm, bottomCm: marginCm, leftCm: marginCm, rightCm: marginCm };
+  return {
+    paper: raw.paper && raw.paper in PAPER_SIZES ? raw.paper : DEFAULT_PAGE_SETUP.paper,
+    marginCm,
+    margins,
+    mirroredMargins: raw.mirroredMargins === true,
+    fontFamily:
+      typeof raw.fontFamily === 'string' && raw.fontFamily
+        ? raw.fontFamily
+        : DEFAULT_PAGE_SETUP.fontFamily,
+    fontSizePt: clampedNumber(raw.fontSizePt, DEFAULT_PAGE_SETUP.fontSizePt, 6, 72),
+    header: typeof raw.header === 'string' ? raw.header : '',
+    footer: typeof raw.footer === 'string' ? raw.footer : '',
+    pageNumbers: raw.pageNumbers !== false,
+  };
+}
+
+/**
+ * Contract-shaped page setup for server calls: paper sizes outside the
+ * contract enum fall back to A4 and per-side margins are dropped. The
+ * full setup is restored into the generated Typst preamble by
+ * `applyPageSetupToTypstSource`, and persisted in the local mirror.
+ */
+export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
+  const { margins: _margins, mirroredMargins: _mirrored, ...rest } = setup;
+  const paper: PageSetup['paper'] =
+    setup.paper === 'a4' ||
+    setup.paper === 'us-letter' ||
+    setup.paper === 'a5' ||
+    setup.paper === 'a3'
+      ? setup.paper
+      : 'a4';
+  return { ...rest, paper };
+}
+
+function typstCm(value: number): string {
+  return `${Number(value.toFixed(3))}cm`;
+}
+
+/**
+ * Rewrite the `paper:` / `margin:` clauses of the first
+ * `#set page(…)` in a generated Typst preamble so the full paper size
+ * and per-side (or mirrored inside/outside) margins reach the
+ * compiler. Sources whose page setup the server preamble already
+ * expresses in full simply get the same values written back.
+ */
+export function applyPageSetupToTypstSource(source: string, setup: DocumentPageSetup): string {
+  const margins = pageMargins(setup);
+  const marginClause = setup.mirroredMargins
+    ? `margin: (top: ${typstCm(margins.topCm)}, bottom: ${typstCm(margins.bottomCm)}, inside: ${typstCm(margins.leftCm)}, outside: ${typstCm(margins.rightCm)})`
+    : `margin: (top: ${typstCm(margins.topCm)}, bottom: ${typstCm(margins.bottomCm)}, left: ${typstCm(margins.leftCm)}, right: ${typstCm(margins.rightCm)})`;
+  return source.replace(/#set page\(([^)]*)\)/, (_match, clauses: string) => {
+    const next = clauses
+      .replace(/paper:\s*"[^"]*"/, `paper: "${setup.paper}"`)
+      .replace(/margin:\s*[0-9.]+cm/, marginClause);
+    return `#set page(${next})`;
+  });
+}
 
 export interface DocumentComment {
   id: string;
@@ -180,7 +388,7 @@ export interface DocumentStateData {
   doc: unknown | null;
   /** Source text for typst/latex/markdown modes. */
   source: string | null;
-  pageSetup: PageSetup;
+  pageSetup: DocumentPageSetup;
   comments: DocumentComment[];
   title: string;
   updatedAt: string;
@@ -190,12 +398,39 @@ export interface DocumentStateData {
 // the state query lands (same pattern as PDF annotations).
 const MIRROR_PREFIX = 'dockflow-document-state:';
 
+const documentMirrorSchema = z.object({
+  mode: z.enum(['wysiwyg', 'typst', 'latex', 'markdown', 'pdf']),
+  doc: z.unknown().nullable(),
+  source: z.string().nullable(),
+  pageSetup: z.object({
+    paper: z.enum(['a4', 'us-letter', 'a5', 'a3']),
+    marginCm: z.number(),
+    fontFamily: z.string(),
+    fontSizePt: z.number(),
+    header: z.string(),
+    footer: z.string(),
+    pageNumbers: z.boolean(),
+  }),
+  comments: z.array(
+    z.object({
+      id: z.string(),
+      quote: z.string(),
+      text: z.string(),
+      author: z.string(),
+      createdAt: z.string(),
+      resolved: z.boolean(),
+    }),
+  ),
+  title: z.string(),
+  updatedAt: z.string(),
+});
+
 export function loadDocumentMirror(fileKey: string): DocumentStateData | null {
   try {
     const raw = localStorage.getItem(MIRROR_PREFIX + fileKey);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as DocumentStateData;
-    return parsed && typeof parsed === 'object' && 'mode' in parsed ? parsed : null;
+    const parsed = documentMirrorSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? (parsed.data as DocumentStateData) : null;
   } catch {
     return null;
   }
@@ -246,10 +481,6 @@ export function openDocumentPath(path: string): void {
   openDocument({ kind: 'path', path });
 }
 
-export function openDocumentUrl(url: string): void {
-  openDocument({ kind: 'url', url });
-}
-
 export function takePendingDocumentSource(): DocumentSource | null {
   if (!pendingSource || Date.now() - pendingSource.at > 10_000) {
     pendingSource = null;
@@ -264,7 +495,12 @@ export function takePendingDocumentSource(): DocumentSource | null {
 // Templates (Tiptap JSON; converted to other modes on demand)
 // ---------------------------------------------------------------------------
 
-export type DocumentTemplateId = 'blank' | 'report' | 'letter' | 'resume';
+export type DocumentTemplateId =
+  'blank' | 'report' | 'letter' | 'resume' | 'meetingNotes' | 'proposal' | 'essay';
+
+/** Template gallery categories, in gallery order. */
+export type DocumentTemplateCategory =
+  'General' | 'Business' | 'Correspondence' | 'Career' | 'Education';
 
 function p(text = ''): unknown {
   return text ? { type: 'paragraph', content: [{ type: 'text', text }] } : { type: 'paragraph' };
@@ -278,16 +514,18 @@ function li(text: string): unknown {
 
 export const DOCUMENT_TEMPLATES: Record<
   DocumentTemplateId,
-  { label: string; description: string; doc: unknown }
+  { label: string; description: string; category: DocumentTemplateCategory; doc: unknown }
 > = {
   blank: {
     label: 'Blank document',
     description: 'An empty page.',
+    category: 'General',
     doc: { type: 'doc', content: [h(1, 'Untitled'), p()] },
   },
   report: {
     label: 'Report',
     description: 'Title, summary, sections and conclusions.',
+    category: 'Business',
     doc: {
       type: 'doc',
       content: [
@@ -309,6 +547,7 @@ export const DOCUMENT_TEMPLATES: Record<
   letter: {
     label: 'Letter',
     description: 'Sender, recipient, greeting and sign-off.',
+    category: 'Correspondence',
     doc: {
       type: 'doc',
       content: [
@@ -328,6 +567,7 @@ export const DOCUMENT_TEMPLATES: Record<
   resume: {
     label: 'Resume',
     description: 'Experience, education and skills.',
+    category: 'Career',
     doc: {
       type: 'doc',
       content: [
@@ -345,91 +585,193 @@ export const DOCUMENT_TEMPLATES: Record<
       ],
     },
   },
+  meetingNotes: {
+    label: 'Meeting notes',
+    description: 'Attendees, agenda, decisions and action items.',
+    category: 'Business',
+    doc: {
+      type: 'doc',
+      content: [
+        h(1, 'Meeting notes'),
+        p('Date · Attendees'),
+        h(2, 'Agenda'),
+        { type: 'orderedList', content: [li('First topic'), li('Second topic')] },
+        h(2, 'Decisions'),
+        { type: 'bulletList', content: [li('Decision')] },
+        h(2, 'Action items'),
+        { type: 'bulletList', content: [li('Owner — task — due date')] },
+      ],
+    },
+  },
+  proposal: {
+    label: 'Proposal',
+    description: 'Problem, proposed solution, timeline and budget.',
+    category: 'Business',
+    doc: {
+      type: 'doc',
+      content: [
+        h(1, 'Proposal title'),
+        p('Prepared for · Prepared by · Date'),
+        h(2, 'Problem'),
+        p('Describe the problem this proposal solves.'),
+        h(2, 'Proposed solution'),
+        p('Outline the approach and deliverables.'),
+        h(2, 'Timeline'),
+        { type: 'orderedList', content: [li('Phase one'), li('Phase two')] },
+        h(2, 'Budget'),
+        p('Costs and payment terms.'),
+      ],
+    },
+  },
+  essay: {
+    label: 'Essay',
+    description: 'Introduction, body paragraphs and conclusion.',
+    category: 'Education',
+    doc: {
+      type: 'doc',
+      content: [
+        h(1, 'Essay title'),
+        p('Author · Course · Date'),
+        h(2, 'Introduction'),
+        p('State the thesis and preview the argument.'),
+        h(2, 'Body'),
+        p('Develop the argument with evidence.'),
+        p('Address counterarguments.'),
+        h(2, 'Conclusion'),
+        p('Restate the thesis and its significance.'),
+        h(2, 'References'),
+        p('Author, A. (Year). Title. Publisher.'),
+      ],
+    },
+  },
 };
 
-// ---------------------------------------------------------------------------
-// tRPC client shape (structural until the router is wired — see notes)
-// ---------------------------------------------------------------------------
-
-export type PandocFormat =
-  'markdown' | 'html' | 'latex' | 'typst' | 'docx' | 'odt' | 'plain' | 'pdf';
-
-export interface ConvertResult {
-  format: PandocFormat;
-  /** Text formats. */
-  text?: string;
-  /** Binary formats (docx/odt/pdf), base64. */
-  dataBase64?: string;
-  bytes: number;
+/** One rendered line of a template gallery preview thumbnail. */
+export interface TemplatePreviewBlock {
+  kind: 'heading' | 'paragraph' | 'listItem';
+  level: number;
+  text: string;
 }
 
-export interface DocumentTrpcClient {
-  document: {
-    state: {
-      get: { query: (input: { fileKey: string }) => Promise<DocumentStateData | null> };
-      save: {
-        mutate: (input: { fileKey: string; state: DocumentStateData }) => Promise<{
-          updatedAt: string;
-        }>;
-      };
-      delete: { mutate: (input: { fileKey: string }) => Promise<{ deleted: boolean }> };
-      list: {
-        query: () => Promise<
-          Array<{ fileKey: string; title: string; mode: DocumentMode; updatedAt: string }>
-        >;
-      };
-    };
-    convert: {
-      mutate: (input: {
-        from: PandocFormat;
-        to: PandocFormat;
-        /** Text input, or base64 when `inputBase64` is true. */
-        input: string;
-        inputBase64?: boolean;
-        standalone?: boolean;
-      }) => Promise<ConvertResult>;
-    };
-    compileTypst: {
-      mutate: (input: { source: string }) => Promise<{
-        dataBase64: string;
-        bytes: number;
-        warnings: string;
-      }>;
-    };
-    readFile: {
-      query: (input: { path: string }) => Promise<{
-        path: string;
-        /** UTF-8 text for text formats; empty for binary. */
-        text: string | null;
-        dataBase64: string | null;
-        bytes: number;
-      }>;
-    };
-    writeFile: {
-      mutate: (input: {
-        path: string;
-        text?: string;
-        dataBase64?: string;
-      }) => Promise<{ path: string; bytes: number }>;
-    };
-    upload: {
-      mutate: (input: {
-        name: string;
-        dataBase64: string;
-      }) => Promise<{ path: string; bytes: number }>;
-    };
-    tools: {
-      query: () => Promise<{
-        pandoc: string | null;
-        typst: string | null;
-      }>;
-    };
+interface PreviewNode {
+  type?: string;
+  attrs?: { level?: number };
+  content?: PreviewNode[];
+  text?: string;
+}
+
+function previewNodeText(node: PreviewNode): string {
+  if (node.type === 'text') return node.text ?? '';
+  return (node.content ?? []).map(previewNodeText).join('');
+}
+
+/**
+ * Flatten a template's Tiptap JSON into preview lines for the gallery
+ * thumbnail: headings, paragraphs and list items in document order.
+ */
+export function templatePreviewBlocks(doc: unknown, limit = 14): TemplatePreviewBlock[] {
+  const blocks: TemplatePreviewBlock[] = [];
+  const walk = (node: PreviewNode) => {
+    if (blocks.length >= limit) return;
+    if (node.type === 'heading' || node.type === 'paragraph' || node.type === 'listItem') {
+      blocks.push({
+        kind: node.type,
+        level: node.attrs?.level ?? 1,
+        text: previewNodeText(node),
+      });
+      return;
+    }
+    for (const child of node.content ?? []) walk(child);
+  };
+  if (doc && typeof doc === 'object') walk(doc as PreviewNode);
+  return blocks;
+}
+
+// ---------------------------------------------------------------------------
+// Word count / document statistics
+// ---------------------------------------------------------------------------
+
+export interface DocumentStatistics {
+  words: number;
+  /** Characters including spaces (block separators count as one space). */
+  characters: number;
+  charactersNoSpaces: number;
+  paragraphs: number;
+  /** Explicit lines: text lines / blocks, before page wrapping. */
+  lines: number;
+}
+
+const BLOCK_NODE_TYPES = new Set([
+  'paragraph',
+  'heading',
+  'listItem',
+  'codeBlock',
+  'blockquote',
+  'tableCell',
+  'tableHeader',
+]);
+
+/** Block texts of a Tiptap JSON document, one entry per block. */
+export function tiptapBlockTexts(doc: unknown): string[] {
+  const blocks: string[] = [];
+  const walk = (node: PreviewNode) => {
+    if (node.type && BLOCK_NODE_TYPES.has(node.type)) {
+      // A list item wraps a paragraph; count the item once, not both.
+      const hasBlockChild = (node.content ?? []).some(
+        (child) => child.type && BLOCK_NODE_TYPES.has(child.type),
+      );
+      if (!hasBlockChild) {
+        blocks.push(previewNodeText(node));
+        return;
+      }
+    }
+    for (const child of node.content ?? []) walk(child);
+  };
+  if (doc && typeof doc === 'object') walk(doc as PreviewNode);
+  return blocks;
+}
+
+function statisticsForBlocks(blocks: string[]): DocumentStatistics {
+  const text = blocks.join('\n');
+  const words = text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
+  return {
+    words,
+    characters: text.length,
+    charactersNoSpaces: text.replace(/\s/g, '').length,
+    paragraphs: blocks.filter((block) => block.trim().length > 0).length,
+    lines: blocks.length,
   };
 }
 
-export function asDocumentClient(client: unknown): DocumentTrpcClient {
-  return client as DocumentTrpcClient;
+/** Statistics for the WYSIWYG document (Tiptap JSON). */
+export function tiptapStatistics(doc: unknown): DocumentStatistics {
+  return statisticsForBlocks(tiptapBlockTexts(doc));
 }
+
+/**
+ * Statistics for source text (Typst / LaTeX / Markdown): paragraphs are
+ * blank-line-separated chunks, lines are explicit text lines.
+ */
+export function sourceStatistics(source: string): DocumentStatistics {
+  const lines = source.length === 0 ? [] : source.split('\n');
+  const stats = statisticsForBlocks(lines);
+  return {
+    ...stats,
+    characters: source.length,
+    paragraphs: source.split(/\n\s*\n/).filter((chunk) => chunk.trim().length > 0).length,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Document router types (derived from the inferred tRPC router —
+// docs/plans/typed-trpc-boundaries.md; call sites use useTRPCClient())
+// ---------------------------------------------------------------------------
+
+export type PandocFormat = RouterInputs['document']['convert']['to'];
+/** Formats pandoc can read (convert output additionally includes pdf). */
+export type PandocInputFormat = RouterInputs['document']['convert']['from'];
+export type ConvertResult = RouterOutputs['document']['convert'];
+export type PdfOperationResult = RouterOutputs['document']['pdf']['merge'];
 
 export function downloadBytes(bytes: Uint8Array, filename: string, mime: string): void {
   const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));

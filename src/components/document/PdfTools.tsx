@@ -16,28 +16,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { downloadBytes } from '@/lib/document';
-import {
-  fillPdfForm,
-  listPdfFormFields,
-  mergePdfs,
-  type PdfFormField,
-  pdfPageCount,
-  type RedactRect,
-  redactCover,
-  redactRasterized,
-  reorderPdfPages,
-  rotatePdfPage,
-  splitPdf,
-} from '@/lib/document-pdf';
+import type { PdfFormField, RedactRect } from '@/lib/document-types';
+import { base64ToBytes, bytesToBase64 } from '@/lib/pdf';
 import type { PDFDocumentProxy } from '@/lib/pdf-engine';
+import { useTRPCClient } from '@/lib/trpc';
 
 /**
  * PDF tools drawer for the Document panel: page management
  * (reorder/delete/rotate/split/merge), AcroForm fill, redaction and
- * text extraction. All operations are client-side pdf-lib on the
- * current bytes; results replace the viewer bytes (panel keeps an undo
- * stack). Redaction defaults to rasterising affected pages so text is
- * genuinely removed — see src/lib/document-pdf.ts.
+ * text extraction. Operations run server-side (document.pdf.* tRPC,
+ * docs/plans/server-processing-phase-1.md): the client sends the
+ * current bytes + edits and receives result bytes, which replace the
+ * viewer bytes (panel keeps an undo stack). Redaction defaults to
+ * rasterising affected pages (canvas, client rendering) so text is
+ * genuinely removed — assembly is server-side.
  */
 
 export function RedactOverlay({
@@ -132,6 +124,9 @@ export function PdfTools({
   onUndo,
 }: Props) {
   const { t } = useTranslation();
+  const trpcClient = useTRPCClient();
+  const client = trpcClient;
+  const pdf = client.document.pdf;
   const [pageCount, setPageCount] = useState(0);
   const [splitRange, setSplitRange] = useState('');
   const [fields, setFields] = useState<PdfFormField[]>([]);
@@ -148,10 +143,9 @@ export function PdfTools({
     }
     void (async () => {
       try {
-        const [count, formFields] = await Promise.all([
-          pdfPageCount(bytes),
-          listPdfFormFields(bytes).catch(() => [] as PdfFormField[]),
-        ]);
+        const { pageCount: count, fields: formFields } = await pdf.inspect.mutate({
+          dataBase64: bytesToBase64(bytes),
+        });
         if (cancelled) return;
         setPageCount(count);
         setFields(formFields);
@@ -163,13 +157,13 @@ export function PdfTools({
     return () => {
       cancelled = true;
     };
-  }, [bytes, doc]);
+  }, [bytes, doc, pdf]);
 
   const run = useCallback(
-    async (label: string, operation: () => Promise<Uint8Array>) => {
+    async (label: string, operation: () => Promise<{ dataBase64: string }>) => {
       setBusy(true);
       try {
-        onReplaceBytes(await operation(), label);
+        onReplaceBytes(base64ToBytes((await operation()).dataBase64), label);
       } catch (error) {
         toast.add({
           title: t('document.pdfToolFailed', 'PDF operation failed'),
@@ -188,7 +182,9 @@ export function PdfTools({
     const target = page - 1 + delta;
     if (target < 0 || target >= order.length) return;
     [order[page - 1], order[target]] = [order[target], order[page - 1]];
-    void run(t('document.reordered', 'Pages reordered'), () => reorderPdfPages(bytes, order));
+    void run(t('document.reordered', 'Pages reordered'), () =>
+      pdf.reorder.mutate({ dataBase64: bytesToBase64(bytes), order }),
+    );
   };
 
   const deletePage = (page: number) => {
@@ -196,14 +192,16 @@ export function PdfTools({
     const order = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
       (entry) => entry !== page,
     );
-    void run(t('document.pageDeleted', 'Page deleted'), () => reorderPdfPages(bytes, order));
+    void run(t('document.pageDeleted', 'Page deleted'), () =>
+      pdf.reorder.mutate({ dataBase64: bytesToBase64(bytes), order }),
+    );
   };
 
   const applyRedaction = async (rasterize: boolean) => {
     if (!bytes || redactRects.length === 0) return;
     if (!rasterize) {
       await run(t('document.redactedCover', 'Cover boxes applied (text still in file)'), () =>
-        redactCover(bytes, redactRects),
+        pdf.redactCover.mutate({ dataBase64: bytesToBase64(bytes), rects: redactRects }),
       );
       onRedactRects([]);
       onRedactMode(false);
@@ -242,13 +240,17 @@ export function PdfTools({
         if (!blob) throw new Error('Could not rasterise page');
         replacements.push({
           page: pageNumber,
-          png: new Uint8Array(await blob.arrayBuffer()),
+          pngBase64: bytesToBase64(new Uint8Array(await blob.arrayBuffer())),
           width: base.width,
           height: base.height,
         });
       }
+      const result = await pdf.redactRasterized.mutate({
+        dataBase64: bytesToBase64(bytes),
+        replacements,
+      });
       onReplaceBytes(
-        await redactRasterized(bytes, replacements),
+        base64ToBytes(result.dataBase64),
         t('document.redacted', 'Redaction applied (pages rasterised)'),
       );
       onRedactRects([]);
@@ -334,7 +336,11 @@ export function PdfTools({
               onClick={() =>
                 bytes &&
                 void run(t('document.rotated', 'Page rotated'), () =>
-                  rotatePdfPage(bytes, page, 90),
+                  pdf.rotate.mutate({
+                    dataBase64: bytesToBase64(bytes),
+                    page,
+                    deltaDegrees: 90,
+                  }),
                 )
               }
             >
@@ -369,8 +375,15 @@ export function PdfTools({
             bytes &&
             void (async () => {
               try {
-                const part = await splitPdf(bytes, splitRange.trim());
-                downloadBytes(part, `${title.replace(/\.pdf$/i, '')}-pages.pdf`, 'application/pdf');
+                const part = await pdf.split.mutate({
+                  dataBase64: bytesToBase64(bytes),
+                  range: splitRange.trim(),
+                });
+                downloadBytes(
+                  base64ToBytes(part.dataBase64),
+                  `${title.replace(/\.pdf$/i, '')}-pages.pdf`,
+                  'application/pdf',
+                );
               } catch (error) {
                 toast.add({
                   title: t('document.pdfToolFailed', 'PDF operation failed'),
@@ -405,9 +418,11 @@ export function PdfTools({
           event.target.value = '';
           if (!bytes || files.length === 0) return;
           void run(t('document.merged', 'PDFs merged'), async () => {
-            const parts = [bytes];
-            for (const file of files) parts.push(new Uint8Array(await file.arrayBuffer()));
-            return mergePdfs(parts);
+            const partsBase64 = [bytesToBase64(bytes)];
+            for (const file of files) {
+              partsBase64.push(bytesToBase64(new Uint8Array(await file.arrayBuffer())));
+            }
+            return pdf.merge.mutate({ partsBase64 });
           });
         }}
       />
@@ -475,7 +490,7 @@ export function PdfTools({
               onClick={() =>
                 bytes &&
                 void run(t('document.formFilled', 'Form filled'), () =>
-                  fillPdfForm(bytes, values, false),
+                  pdf.fillForm.mutate({ dataBase64: bytesToBase64(bytes), values, flatten: false }),
                 )
               }
             >
@@ -489,7 +504,7 @@ export function PdfTools({
               onClick={() =>
                 bytes &&
                 void run(t('document.formFlattened', 'Form filled & flattened'), () =>
-                  fillPdfForm(bytes, values, true),
+                  pdf.fillForm.mutate({ dataBase64: bytesToBase64(bytes), values, flatten: true }),
                 )
               }
             >

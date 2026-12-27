@@ -38,6 +38,3 @@ export const pdfAnnotations = pgTable(
   },
   (table) => [index('pdf_annotations_user_file_idx').on(table.userId, table.fileKey)],
 );
-
-export type PdfAnnotationRow = typeof pdfAnnotations.$inferSelect;
-export type NewPdfAnnotationRow = typeof pdfAnnotations.$inferInsert;

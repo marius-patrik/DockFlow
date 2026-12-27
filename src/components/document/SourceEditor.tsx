@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
-import { monaco, registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
+import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useSetting } from '@/lib/settings';
 
 /**
@@ -74,8 +74,8 @@ type MonacoEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['
 export function SourceEditor({ mode, value, path, onChange, onReady, compileTypst }: Props) {
   const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
-  const fontSize = useSetting<number>('editor.fontSize');
   const wordWrap = useSetting<boolean>('editor.wordWrap');
+  const monacoOptions = useMonacoOptions({ wordWrap: wordWrap === false ? 'off' : 'on' });
   const editorRef = useRef<MonacoEditor | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [compileError, setCompileError] = useState<string | null>(null);
@@ -169,13 +169,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
               focus: () => editor.focus(),
             });
           }}
-          options={{
-            minimap: { enabled: false },
-            fontSize: typeof fontSize === 'number' ? fontSize : 13,
-            wordWrap: wordWrap === false ? 'off' : 'on',
-            automaticLayout: true,
-            scrollBeyondLastLine: false,
-          }}
+          options={monacoOptions}
         />
       </div>
       {mode === 'typst' ? (

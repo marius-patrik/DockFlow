@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import { useAppStore } from '@/store/app-store';
+import type { RouterOutputs } from './trpc';
 
 /**
  * Lightweight PDF-panel shared types + handoff helpers.
@@ -15,19 +17,10 @@ export type PdfSource =
 
 export const PDF_PANEL_ID = 'pdf';
 export const PDF_FILE_PREFIX = 'pdf:';
-export const PDF_FILE_COMPONENT = 'pdf-file';
 export const OPEN_PDF_EVENT = 'dockflow:open-pdf';
 
 export function pdfPanelId(path: string): string {
   return `${PDF_FILE_PREFIX}${path}`;
-}
-
-export function pdfPathFromPanelId(id: string | null | undefined): string | null {
-  return id?.startsWith(PDF_FILE_PREFIX) ? id.slice(PDF_FILE_PREFIX.length) : null;
-}
-
-export function isPdfPath(path: string): boolean {
-  return path.toLowerCase().endsWith('.pdf');
 }
 
 export function pdfSourceTitle(source: PdfSource): string {
@@ -85,14 +78,6 @@ export function openPdf(source: PdfSource): void {
   window.dispatchEvent(new CustomEvent<OpenPdfDetail>(OPEN_PDF_EVENT, { detail }));
 }
 
-export function openPdfPath(path: string): void {
-  openPdf({ kind: 'path', path });
-}
-
-export function openPdfUrl(url: string): void {
-  openPdf({ kind: 'url', url });
-}
-
 /** Consume the pending handoff source (fresh mounts only, 10 s window). */
 export function takePendingPdfSource(): PdfSource | null {
   if (!pendingSource || Date.now() - pendingSource.at > 10_000) {
@@ -105,29 +90,11 @@ export function takePendingPdfSource(): PdfSource | null {
 }
 
 // ---------------------------------------------------------------------------
-// Annotations (client shape; mirrors src/server/pdf.ts `toClient`)
+// Annotations (derived from the inferred pdf router)
 // ---------------------------------------------------------------------------
 
-export interface PdfRect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface PdfAnnotation {
-  /** Server id, or negative temp id for local-only/mirrored entries. */
-  id: number;
-  fileKey: string;
-  page: number;
-  type: 'highlight' | 'note';
-  rects: PdfRect[];
-  rotation: number;
-  color: string;
-  text: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type PdfAnnotation = RouterOutputs['pdf']['annotations']['list'][number];
+export type PdfRect = PdfAnnotation['rects'][number];
 
 export const PDF_HIGHLIGHT_COLORS: Record<string, string> = {
   yellow: 'rgba(250, 204, 21, 0.45)',
@@ -175,12 +142,27 @@ export function rotateRect(rect: PdfRect, fromRotation: number, toRotation: numb
 // the source of truth once the list query lands.
 const MIRROR_PREFIX = 'dockflow-pdf-annotations:';
 
+const annotationMirrorSchema = z.array(
+  z.object({
+    id: z.number(),
+    fileKey: z.string(),
+    page: z.number(),
+    type: z.enum(['highlight', 'note']),
+    rects: z.array(z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() })),
+    rotation: z.number(),
+    color: z.string(),
+    text: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  }),
+);
+
 export function loadAnnotationMirror(fileKey: string): PdfAnnotation[] {
   try {
     const raw = localStorage.getItem(MIRROR_PREFIX + fileKey);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as PdfAnnotation[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = annotationMirrorSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : [];
   } catch {
     return [];
   }
@@ -192,54 +174,6 @@ export function saveAnnotationMirror(fileKey: string, annotations: PdfAnnotation
   } catch {
     // Quota / private mode: mirror is best-effort.
   }
-}
-
-// ---------------------------------------------------------------------------
-// tRPC client shape
-// ---------------------------------------------------------------------------
-
-/**
- * The `pdf` router is wired into AppRouter by the integrator
- * (see /tmp/pdf-integration.md). Until then `useTRPCClient()` has no typed
- * `pdf` namespace, so the panel talks through this structural type; once
- * wired, the cast is a no-op and shapes already match the router.
- */
-export interface PdfTrpcClient {
-  pdf: {
-    annotations: {
-      list: { query: (input: { fileKey: string }) => Promise<PdfAnnotation[]> };
-      create: {
-        mutate: (input: {
-          fileKey: string;
-          page: number;
-          type: 'highlight' | 'note';
-          rects: PdfRect[];
-          rotation: 0 | 90 | 180 | 270;
-          color: string;
-          text: string;
-        }) => Promise<PdfAnnotation>;
-      };
-      update: {
-        mutate: (input: { id: number; color?: string; text?: string }) => Promise<PdfAnnotation>;
-      };
-      delete: { mutate: (input: { id: number }) => Promise<{ deleted: boolean }> };
-    };
-    readFile: {
-      query: (input: {
-        path: string;
-      }) => Promise<{ path: string; dataBase64: string; bytes: number }>;
-    };
-    upload: {
-      mutate: (input: {
-        name: string;
-        dataBase64: string;
-      }) => Promise<{ path: string; bytes: number }>;
-    };
-  };
-}
-
-export function asPdfClient(client: unknown): PdfTrpcClient {
-  return client as PdfTrpcClient;
 }
 
 export function base64ToBytes(base64: string): Uint8Array {

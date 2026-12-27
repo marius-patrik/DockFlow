@@ -8,11 +8,14 @@ import {
   PDFTextField,
   rgb,
 } from 'pdf-lib';
+import type { PdfFormField, RedactRect } from '../lib/document-types';
+
+export type { PdfFormField, RedactRect };
 
 /**
- * Client-side PDF manipulation with pdf-lib (no server round-trip; the
- * bytes already live in the panel). Used by the Document panel's PDF
- * tools drawer and by scripts/document-smoke.ts.
+ * Server-side PDF manipulation with pdf-lib, behind the
+ * `document.pdf.*` tRPC procedures (docs/plans/server-processing-phase-1.md).
+ * The client sends bytes + edits and receives result bytes.
  *
  * Redaction, honestly: pdf-lib cannot delete glyphs from a content
  * stream. Two levels are provided —
@@ -24,14 +27,6 @@ import {
  *     whole page becomes an image (no selectable text, larger file).
  * The panel uses (2) and says so in the UI.
  */
-
-export interface PdfFormField {
-  name: string;
-  type: 'text' | 'checkbox' | 'radio' | 'dropdown' | 'option-list' | 'other';
-  value: string;
-  options?: string[];
-  readOnly: boolean;
-}
 
 export async function pdfPageCount(bytes: Uint8Array): Promise<number> {
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
@@ -174,16 +169,6 @@ export async function fillPdfForm(
 // ---------------------------------------------------------------------------
 // Redaction
 // ---------------------------------------------------------------------------
-
-export interface RedactRect {
-  /** 1-based page. */
-  page: number;
-  /** Page-relative fractions (0..1), origin top-left as displayed. */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
 
 /** Visual cover only — underlying text remains extractable. See header. */
 export async function redactCover(bytes: Uint8Array, rects: RedactRect[]): Promise<Uint8Array> {

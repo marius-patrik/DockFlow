@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { DocumentComment, PageSetup } from '@/lib/document';
-import type { OutlineEntry } from '@/lib/document-typst';
+import type { OutlineEntry } from '@/lib/document-outline';
 
 /**
  * App sidebar for the Document panel (outline / comments / page setup),

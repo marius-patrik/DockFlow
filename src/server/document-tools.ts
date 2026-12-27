@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -18,20 +19,31 @@ import path from 'node:path';
  */
 
 export const PANDOC_VERSION = '3.8.2.1';
-export const TYPST_VERSION = '0.15.1';
+
+/**
+ * Resolve a tools binary without trusting homedir(): the systemd API
+ * service runs with no HOME (USER=root), so homedir() is /root and the
+ * old ~/workspace/tools path missed entirely — every conversion failed
+ * with "binary not found" live while working in interactive shells.
+ * Prefer the path relative to this file (src/server -> workspace/tools),
+ * then homedir-based, then the known VM home.
+ */
+function toolsBin(envValue: string | undefined, relative: string[]): string {
+  if (envValue) return envValue;
+  const candidates = [
+    path.resolve(import.meta.dir, '..', '..', '..', '..', 'tools', ...relative),
+    path.join(homedir(), 'workspace', 'tools', ...relative),
+    path.join('/home/hatch', 'workspace', 'tools', ...relative),
+  ];
+  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0];
+}
 
 export function pandocBin(): string {
-  return (
-    process.env.PANDOC_BIN ??
-    path.join(homedir(), 'workspace', 'tools', `pandoc-${PANDOC_VERSION}`, 'bin', 'pandoc')
-  );
+  return toolsBin(process.env.PANDOC_BIN, [`pandoc-${PANDOC_VERSION}`, 'bin', 'pandoc']);
 }
 
 export function typstBin(): string {
-  return (
-    process.env.TYPST_BIN ??
-    path.join(homedir(), 'workspace', 'tools', 'typst-x86_64-unknown-linux-musl', 'typst')
-  );
+  return toolsBin(process.env.TYPST_BIN, ['typst-x86_64-unknown-linux-musl', 'typst']);
 }
 
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;

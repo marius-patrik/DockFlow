@@ -13,6 +13,12 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { DEFAULT_PAGE_SETUP } from '../src/lib/document';
 import {
+  convertToPdf,
+  pandocConvert,
+  toolVersions,
+  typstCompile,
+} from '../src/server/document-tools';
+import {
   fillPdfForm,
   listPdfFormFields,
   mergePdfs,
@@ -23,14 +29,9 @@ import {
   reorderPdfPages,
   rotatePdfPage,
   splitPdf,
-} from '../src/lib/document-pdf';
-import { tiptapToTypst, typstToTiptap, withTypstPreamble } from '../src/lib/document-typst';
-import {
-  convertToPdf,
-  pandocConvert,
-  toolVersions,
-  typstCompile,
-} from '../src/server/document-tools';
+} from '../src/server/pdf-operations';
+import { extractedTextToTiptap, extractPdfText } from '../src/server/pdf-text-extraction';
+import { tiptapToTypst, typstToTiptap, withTypstPreamble } from '../src/server/tiptap-typst';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {
@@ -279,6 +280,28 @@ const roundtrip = tiptapToTypst(parsed.doc).source;
 check(
   'parser -> serializer stable-ish',
   roundtrip.includes('*bold*') && roundtrip.includes('- [x] done'),
+);
+
+// 7. Server pdf.js text extraction -----------------------------------------
+const extractSource = await PDFDocument.create();
+const extractPage = extractSource.addPage([300, 200]);
+const extractFont = await extractSource.embedFont(StandardFonts.Helvetica);
+extractPage.drawText('Extraction heading', { x: 20, y: 160, font: extractFont, size: 16 });
+extractPage.drawText('Body text for extraction.', { x: 20, y: 130, font: extractFont, size: 11 });
+const extractedPages = await extractPdfText(await extractSource.save());
+check(
+  'extraction: lines recovered',
+  extractedPages.length === 1 &&
+    extractedPages[0].text.includes('Extraction heading') &&
+    extractedPages[0].text.includes('Body text for extraction.'),
+  extractedPages[0]?.text.replace(/\n/g, ' | '),
+);
+const extractedDoc = extractedTextToTiptap(extractedPages) as {
+  content?: Array<{ type: string }>;
+};
+check(
+  'extraction: flows into tiptap doc',
+  extractedDoc.content?.some((node) => node.type === 'paragraph') === true,
 );
 
 console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);
