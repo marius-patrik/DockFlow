@@ -4,12 +4,12 @@ import {
   newId,
   nodeBounds,
   type PerspectiveGrid,
-  type Vec,
-  type VectorDocument,
-  type VectorNode,
   solidPaint,
   strokeItem,
   translateNode,
+  type Vec,
+  type VectorDocument,
+  type VectorNode,
 } from './model';
 import { planePoint, planeQuad, UNIT_TO_PT } from './perspective';
 
@@ -92,8 +92,7 @@ export function rulerTicks(
 /** Ruler origin for the document: global origin or active artboard corner. */
 export function rulerOrigin(doc: VectorDocument): Vec {
   if (doc.viewPrefs.globalRulers) return doc.viewPrefs.rulerOrigin;
-  const board =
-    doc.artboards.find((b) => b.id === doc.activeArtboardId) ?? doc.artboards[0];
+  const board = doc.artboards.find((b) => b.id === doc.activeArtboardId) ?? doc.artboards[0];
   return board ? { x: board.x, y: board.y } : doc.viewPrefs.rulerOrigin;
 }
 
@@ -117,11 +116,7 @@ export function gridLines(
   const subs = Math.round(clamp(subdivisions, 1, 50));
   const minor = cell / subs;
   const lines: GridLine[] = [];
-  const axis = (
-    orientation: GridLine['orientation'],
-    start: number,
-    end: number,
-  ): void => {
+  const axis = (orientation: GridLine['orientation'], start: number, end: number): void => {
     const first = Math.ceil(start / minor);
     const last = Math.floor(end / minor);
     for (let i = first; i <= last && lines.length < 4000; i++) {
@@ -172,9 +167,7 @@ export function releaseGuides(doc: VectorDocument): VectorDocument {
       kind: 'path',
       id: newId('released-guide'),
       name: 'Released guide',
-      subpaths: [
-        { closed: guide.closed ?? false, anchors: points.map((point) => ({ point })) },
-      ],
+      subpaths: [{ closed: guide.closed ?? false, anchors: points.map((point) => ({ point })) }],
       appearance: { items: [strokeItem(solidPaint(doc.viewPrefs.guideColor), 0.75)], opacity: 1 },
       visible: true,
       locked: false,
@@ -248,11 +241,7 @@ export function zoomMarquee(
 }
 
 /** Scrubby zoom: horizontal drag distance maps exponentially to scale. */
-export function scrubbyZoom(
-  view: ViewState,
-  anchorScreen: Vec,
-  dragDx: number,
-): ViewState {
+export function scrubbyZoom(view: ViewState, anchorScreen: Vec, dragDx: number): ViewState {
   return zoomAtPoint(view, anchorScreen, Math.exp(clamp(dragDx, -600, 600) / 240));
 }
 
@@ -468,10 +457,7 @@ export function definePerspectiveGrid(
   };
 }
 
-export function savePerspectivePreset(
-  doc: VectorDocument,
-  name: string,
-): VectorDocument {
+export function savePerspectivePreset(doc: VectorDocument, name: string): VectorDocument {
   const clean = name.trim().slice(0, 80) || 'Perspective preset';
   const presets = (doc.perspectivePresets ?? []).filter((p) => p.name !== clean);
   presets.push({
@@ -482,19 +468,13 @@ export function savePerspectivePreset(
   return { ...doc, perspectivePresets: presets };
 }
 
-export function applyPerspectivePreset(
-  doc: VectorDocument,
-  presetId: string,
-): VectorDocument {
+export function applyPerspectivePreset(doc: VectorDocument, presetId: string): VectorDocument {
   const preset = (doc.perspectivePresets ?? []).find((p) => p.id === presetId);
   if (!preset || doc.perspective.locked) return doc;
   return { ...doc, perspective: definePerspectiveGrid(doc.perspective, preset.grid) };
 }
 
-export function deletePerspectivePreset(
-  doc: VectorDocument,
-  presetId: string,
-): VectorDocument {
+export function deletePerspectivePreset(doc: VectorDocument, presetId: string): VectorDocument {
   return {
     ...doc,
     perspectivePresets: (doc.perspectivePresets ?? []).filter((p) => p.id !== presetId),
@@ -528,9 +508,8 @@ export function movePerspectiveHandle(
       : handle === 'right'
         ? 'vanishingRight'
         : 'vanishingVertical';
-  const moved = grid.lockStationPoint && handle !== 'vertical'
-    ? { x: point.x, y: grid[key].y }
-    : point;
+  const moved =
+    grid.lockStationPoint && handle !== 'vertical' ? { x: point.x, y: grid[key].y } : point;
   return definePerspectiveGrid(grid, { [key]: moved });
 }
 
@@ -553,10 +532,10 @@ export function moveInPlane(
   const centre = planePoint(quad, 0.5, 0.5);
   const uAxis = planePoint(quad, 0.6, 0.5);
   const vAxis = planePoint(quad, 0.5, 0.6);
-  const dx = (uAxis.x - centre.x) * clamp(du, -10, 10) * 10 +
-    (vAxis.x - centre.x) * clamp(dv, -10, 10) * 10;
-  const dy = (uAxis.y - centre.y) * clamp(du, -10, 10) * 10 +
-    (vAxis.y - centre.y) * clamp(dv, -10, 10) * 10;
+  const dx =
+    (uAxis.x - centre.x) * clamp(du, -10, 10) * 10 + (vAxis.x - centre.x) * clamp(dv, -10, 10) * 10;
+  const dy =
+    (uAxis.y - centre.y) * clamp(du, -10, 10) * 10 + (vAxis.y - centre.y) * clamp(dv, -10, 10) * 10;
   const moved = translateNode(node, dx, dy);
   const factor = clamp(scaleFactor, 0.05, 20);
   if (factor === 1) return moved;

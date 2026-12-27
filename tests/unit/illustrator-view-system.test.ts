@@ -117,7 +117,11 @@ describe('view system (§18)', () => {
     const zoomed = zoomAtPoint(view, { x: 100, y: 50 }, 2);
     expect(zoomed.scale).toBe(2);
     expect((100 - zoomed.offsetX) / zoomed.scale).toBe(100);
-    const marquee = zoomMarquee(view, { x: 0, y: 0, width: 200, height: 100 }, { width: 400, height: 400 });
+    const marquee = zoomMarquee(
+      view,
+      { x: 0, y: 0, width: 200, height: 100 },
+      { width: 400, height: 400 },
+    );
     expect(marquee.scale).toBe(2);
     expect(scrubbyZoom(view, { x: 0, y: 0 }, 240).scale).toBeCloseTo(Math.E, 5);
     const steps = animatedZoomSteps(view, zoomed, 4);
@@ -132,10 +136,18 @@ describe('view system (§18)', () => {
     expect(rotated.y).toBeCloseTo(110, 5);
     const bounds = { x: 0, y: 0, width: 800, height: 600 };
     const view = { scale: 1, offsetX: 0, offsetY: 0 };
-    const geo = navigatorGeometry(bounds, view, { width: 400, height: 300 }, { width: 160, height: 120 });
+    const geo = navigatorGeometry(
+      bounds,
+      view,
+      { width: 400, height: 300 },
+      { width: 160, height: 120 },
+    );
     expect(geo.scale).toBeCloseTo(0.2, 5);
     expect(geo.viewRect.width).toBeCloseTo(80, 5);
-    const centred = navigatorCentre(bounds, { x: 80, y: 60 }, geo, view, { width: 400, height: 300 });
+    const centred = navigatorCentre(bounds, { x: 80, y: 60 }, geo, view, {
+      width: 400,
+      height: 300,
+    });
     expect(centred.offsetX).toBe(-200);
     expect(centred.offsetY).toBe(-150);
   });
