@@ -25,7 +25,9 @@ import {
   useConversationHistory,
 } from './api';
 import { ChatComposer, MessageScroll } from './composer';
+import { DraftRestoredNotice } from './draft-restored-notice';
 import { MessageView, TypingIndicator } from './message-view';
+import { useChatDraft } from './use-chat-draft';
 
 /**
  * ACP agent conversation: acp.start spawns the agent, acp.prompt fires a
@@ -200,7 +202,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();
   const client = useTRPCClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
-  const [draft, setDraft] = useState('');
+  const { draft, setDraft, restored } = useChatDraft(`acp:${conversation.id}`);
   const [phase, setPhase] = useState<Phase>('idle');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -731,6 +733,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
           </Alert>
         ) : null}
       </MessageScroll>
+      <DraftRestoredNotice restored={restored} />
       <ChatComposer
         value={draft}
         onValueChange={setDraft}

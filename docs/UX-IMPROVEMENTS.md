@@ -365,6 +365,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   actions.
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
+  (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
+  conversation across Chat/ACP/Percy composers, account-scoped
+  localStorage, debounced write + flush on unmount/pagehide,
+  clear-on-send writes through so sent text never resurrects,
+  "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
+  unsaved editor buffers, terminal scrollback, form inputs.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
@@ -387,16 +393,26 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   screen-reader announced.
 - [ ] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context.
-- [ ] **P1** Notification preferences per category; quiet hours; badge
-  counts accurate and clearable. (Partial, phase 23,
+- [x] **P1** Notification preferences per category; quiet hours; badge
+  counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles
   success/info/warning/error plus a wrap-aware quiet-hours window in
   Settings → General, enforced at the one toast manager so every call
   site inherits them; quiet hours hide success/info only, warning and
-  error always break through. Badge counts remain — no notifications
-  centre/bell on this base yet.)
-- [ ] **P2** OS notifications (Tauri/browser permission) for long tasks,
-  opt-in, with in-app mirror.
+  error always break through. Centre records keyed by toast id —
+  loading never records, its outcome does, updates replace instead
+  of duplicating, identical re-records are no-ops — and the bell
+  menu shows every retained record it counts (phase 26,
+  docs/plans/ux-phase26.md; unit tests 6/6).)
+- [x] **P2** OS notifications (Tauri/browser permission) for long tasks,
+  opt-in, with in-app mirror. (Phase 25, docs/plans/ux-phase25.md:
+  `general.osNotificationsEnabled` off by default with permission
+  requested on the next user gesture, only-when-away default so a
+  focused window never double-notifies, quiet hours silence every
+  category, banners only for toasts passing the phase-23 gate
+  incl. the promise loading → success/error long-task path, click
+  focuses Dockflow, bell history is the in-app mirror — pure
+  `src/lib/os-notifications/` engine, unit tests 5/5.)
 
 ## 14. Delight & craft details
 
@@ -620,7 +636,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Streaming state, stop/regenerate/edit, model + cost/token
   visibility, error retry preserving the prompt.
 - [ ] **P0** Composer: attachments with previews/limits, @-context chips,
-  draft persistence per conversation, send-key setting.
+  draft persistence per conversation, send-key setting. (Draft
+  persistence done phase 27 — see §12; attachments/chips are not
+  persisted, send-key setting remains.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
 - [ ] **P1** Agent permission requests: exact action, scope, remember

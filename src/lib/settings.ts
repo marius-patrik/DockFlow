@@ -8,6 +8,8 @@ import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
+import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
+import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
@@ -375,6 +377,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Sound cues (UX phase 24): same merged record, opt-in, quiet
   // hours carried over so cues honour the silent window too.
   setSoundPreferences(resolveSoundPreferences(merged));
+  // OS notifications (UX phase 25): opt-in, only-when-away by
+  // default, quiet hours carried over like sound.
+  setOsNotificationPreferences(resolveOsNotificationPreferences(merged));
   const store = useAppStore.getState();
 
   const language = values['general.language'];

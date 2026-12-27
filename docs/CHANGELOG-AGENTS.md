@@ -2508,3 +2508,28 @@ Older entries: `docs/maintenance-log-archive.md`.
   names/order identical (19). Behaviour identical (new validator unit
   tests 4/4; Biome clean apart from pre-existing simple-git naming
   warning).
+- 2026-12-27: UX phase 25 OS notifications (docs/plans/ux-phase25.md):
+  `general.osNotificationsEnabled` opt-in off by default (permission
+  requested on next user gesture, denial honoured), only-when-away
+  default, quiet hours silence every category, banners only for
+  phase-23-gate-passing toasts incl. promise resolution, click
+  focuses window, bell history is the in-app mirror; pure
+  `src/lib/os-notifications/` engine, unit tests 5/5, §13 P2 box
+  flipped.
+- 2026-12-27: UX phase 26 notification-centre accuracy
+  (docs/plans/ux-phase26.md): centre records keyed by toast id via
+  pure `upsertNotification` (changed outcome replaces + re-unreads,
+  identical re-record no-op), loading toasts never record and their
+  success/error update does (all toast-manager paths incl.
+  gate-suppressed and update-into-disabled), bell menu renders all
+  retained records instead of 12; unit tests 6/6, §13 P1 box flipped.
+- 2026-12-27: UX phase 27 chat draft recovery
+  (`docs/plans/ux-phase27.md`): pure `src/lib/chat-drafts/` engine
+  (junk-tolerant parse, 20k-char/100-entry caps, remove-on-empty),
+  account-scoped localStorage via `accountMirrorKey`, `useChatDraft`
+  hook (synchronous restore, 300 ms debounced write, flush on
+  unmount/pagehide, clear-on-send writes through) wired into Chat,
+  ACP and Percy composers with a localised "Draft restored" notice
+  (EN/CS/SK). §12/§20 boxes annotated partial (editor buffers,
+  terminal scrollback, form inputs, send-key setting remain); unit
+  tests 9/9 + i18n parity.
