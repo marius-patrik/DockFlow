@@ -2698,3 +2698,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   EN/CS/SK searchView/searchEditor strings (also fixes the duplicate
   `search` i18n key that shadowed search-view copy). Parity
   143 -> 145 checked / 506 open.
+- 2026-12-27: Code-quality split `src/server/tiptap-typst.ts` (1373)
+  one function per file into `src/server/tiptap-typst/` (serializers,
+  parsers, preamble, escaping, active-catalogue slot); original path
+  is a migration barrel, importers untouched. Behaviour identical
+  (document unit suites 63/63, new barrel tests 4/4, Biome warnings
+  pre-existing complexity class only).

@@ -146,6 +146,16 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   procedure names/order identical (21). Behaviour identical
   (mechanical extraction; new helper unit tests 2/2).
 
+- [x] `src/server/tiptap-typst.ts` (1373) split one function per file
+  into `src/server/tiptap-typst/` (escaping, inline/block/list/table
+  serializers, paragraph formatting, preamble, inline/document
+  parsers, paragraph-format unwrap, list builder; the synchronous
+  style-catalogue slot is `active-catalogue.ts` with get/set accessors);
+  original path is a migration barrel re-exporting the same public API,
+  importers untouched. Behaviour identical (mechanical extraction;
+  document unit suites 63/63, new barrel tests 4/4).
+  `filesOver1200Lines` and `filesOver800Lines` each drop by one.
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -178,7 +188,7 @@ consider raising to error.
    `keychain-otp/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
-   `database.ts` done; next
+   `database.ts`, `tiptap-typst.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
