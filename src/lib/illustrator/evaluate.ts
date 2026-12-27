@@ -673,6 +673,44 @@ function evaluateRepeat(doc: VectorDocument, node: GroupNodeT, ctx: Context): Ev
   return result;
 }
 
+/**
+ * Group/layer appearance (§7): fill/stroke items targeted at a group
+ * or layer paint over the union of the contained artwork, above the
+ * contents, in stack order. Effects are stripped here — group effects
+ * already map the contents (and this overlay) together below.
+ */
+function containedAppearanceOverlay(
+  entries: EvaluatedNode[],
+  appearance: Appearance,
+  opacity: number,
+  id: string,
+  name: string,
+  ctx: Context,
+): EvaluatedNode[] {
+  const items = appearance.items.filter((item) => item.visible);
+  if (items.length === 0 || entries.length === 0) return [];
+  const subpaths = entries.flatMap((entry) => nodeSubpaths(entry.node));
+  if (subpaths.length === 0) return [];
+  return [
+    {
+      node: {
+        kind: 'path',
+        id,
+        name,
+        subpaths,
+        fillRule: 'evenodd',
+        appearance: { ...appearance, items, effects: undefined, opacity },
+        visible: true,
+        locked: false,
+      },
+      clipPolygons: ctx.clipPolygons,
+      maskShapes: ctx.maskShapes,
+      maskInvert: ctx.maskInvert,
+      maskClip: ctx.maskClip,
+    },
+  ];
+}
+
 function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): EvaluatedNode[] {
   const result: EvaluatedNode[] = [];
   for (const node of nodes) {
@@ -711,6 +749,19 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
       } else {
         groupResult = evaluateNodes(doc, node.children, groupCtx);
       }
+      // Plain/clip group appearance items paint over contained artwork.
+      if (!node.compoundShape && !node.livePaint && !node.envelope && !node.blend && !node.repeat) {
+        groupResult.push(
+          ...containedAppearanceOverlay(
+            groupResult,
+            node.appearance,
+            groupCtx.opacity,
+            `${node.id}-group-appearance`,
+            `${node.name} appearance`,
+            groupCtx,
+          ),
+        );
+      }
       // Group-level live effects map the evaluated contents together.
       const groupEffects = (node.appearance.effects ?? []).filter((effect) => effect.visible);
       for (const effect of groupEffects) {
@@ -747,6 +798,8 @@ export function evaluateDocument(
   // outline layers render stroke-only in the layer colour; layer
   // appearance opacity multiplies contained artwork.
   const result: EvaluatedNode[] = [];
+  const layerEntries = new Map<string, EvaluatedNode[]>();
+  const layerLastIndex = new Map<string, number>();
   for (const node of doc.nodes) {
     const state = effectiveLayerState(doc, node.layerId);
     if (!state.visible) continue;
@@ -768,8 +821,35 @@ export function evaluateDocument(
           },
         });
       }
-    } else result.push(...evaluated);
+    } else {
+      result.push(...evaluated);
+      if (layer?.appearance && !state.outline) {
+        const entries = layerEntries.get(layer.id) ?? [];
+        entries.push(...evaluated);
+        layerEntries.set(layer.id, entries);
+        layerLastIndex.set(layer.id, result.length);
+      }
+    }
   }
+  // Layer appearance items paint over that layer's artwork (§7),
+  // inserted after the layer's last node so other layers keep order.
+  const overlays = [...layerEntries.entries()]
+    .map(([layerId, entries]) => {
+      const layer = doc.layers.find((l) => l.id === layerId);
+      if (!layer?.appearance) return null;
+      const overlay = containedAppearanceOverlay(
+        entries,
+        layer.appearance,
+        layer.appearance.opacity,
+        `${layer.id}-layer-appearance`,
+        `${layer.name} appearance`,
+        { opacity: 1 },
+      );
+      return overlay.length ? { at: layerLastIndex.get(layerId) ?? result.length, overlay } : null;
+    })
+    .filter((entry): entry is { at: number; overlay: EvaluatedNode[] } => entry !== null)
+    .sort((a, b) => b.at - a.at);
+  for (const { at, overlay } of overlays) result.splice(at, 0, ...overlay);
   return result;
 }
 

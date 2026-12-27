@@ -7,6 +7,7 @@ import {
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
 import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
+import { ColourPanel } from '@/components/illustrator/ColourPanel';
 import { DataPanel } from '@/components/illustrator/DataPanel';
 import { DrawingPanel } from '@/components/illustrator/DrawingPanel';
 import { EffectsPanel, type WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
@@ -42,6 +43,7 @@ import {
   proxyPaint,
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
+import { documentDefaultAppearance } from '@/lib/illustrator/appearance-stack';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
 import {
   boundingBoxHit,
@@ -609,7 +611,7 @@ export function IllustratorPanel() {
     selected
       ? structuredClone(selected.appearance)
       : filled
-        ? defaultAppearance()
+        ? documentDefaultAppearance(doc)
         : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
 
   // --- Shape Builder / Live Paint / Shaper (parity §3, slice 15) ---
@@ -3718,20 +3720,35 @@ export function IllustratorPanel() {
             )}
             {sidebarTab === 'appearance' &&
               (selected ? (
-                <AppearanceStack doc={doc} node={selected} onAppearance={applyAppearance} />
+                <AppearanceStack
+                  doc={doc}
+                  node={selected}
+                  onAppearance={applyAppearance}
+                  onDoc={commit}
+                  onEditEffect={() => setSidebarTab('effects')}
+                />
               ) : (
                 <p className="p-3 text-sm text-muted-foreground">
                   Select artwork to edit its appearance stack.
                 </p>
               ))}
             {sidebarTab === 'swatches' && (
-              <SwatchesPanel
-                doc={doc}
-                node={selected}
-                onDoc={commit}
-                onAppearance={applyAppearance}
-                onStatus={setStatus}
-              />
+              <>
+                <SwatchesPanel
+                  doc={doc}
+                  node={selected}
+                  onDoc={commit}
+                  onAppearance={applyAppearance}
+                  onStatus={setStatus}
+                />
+                <ColourPanel
+                  doc={doc}
+                  node={selected}
+                  onDoc={commit}
+                  onAppearance={applyAppearance}
+                  onStatus={setStatus}
+                />
+              </>
             )}
             {sidebarTab === 'type' && (
               <TypePanel

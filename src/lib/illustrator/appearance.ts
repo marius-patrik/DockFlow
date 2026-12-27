@@ -35,7 +35,13 @@ export function colorToRgba01(color: string, opacity = 1): Rgba01 {
 export function paintBaseColor(paint: Paint, swatches: Swatch[]): string | null {
   if (paint.type === 'solid') {
     const swatch = paint.swatchId ? swatches.find((s) => s.id === paint.swatchId) : undefined;
-    const color = swatch?.global ? swatch.color : paint.color;
+    // Tint swatches (§8) resolve live from their global/spot parent.
+    const parent = swatch?.tintOf ? swatches.find((s) => s.id === swatch.tintOf) : undefined;
+    const color = parent
+      ? tintHex(parent.color, swatch?.tint ?? 100)
+      : swatch?.global
+        ? swatch.color
+        : paint.color;
     return paint.tint !== undefined && paint.tint < 100 ? tintHex(color, paint.tint) : color;
   }
   if (paint.type === 'gradient') return paint.stops[0]?.color ?? null;

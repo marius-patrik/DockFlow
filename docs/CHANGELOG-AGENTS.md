@@ -3873,3 +3873,29 @@ Older entries: `docs/maintenance-log-archive.md`.
   contract `docs/plans/styling-account-control.md`). STYLING-ENGINE
   188 -> 189 done / 47 open. Unit tests 3/3 new + theme-stack green;
   theme-drift only the 3 known pre-existing FAILs. Client-only.
+- Vector slice 20 (2026-12-27): §7 Appearance & Graphic Styles
+  (`docs/plans/vector-appearance-styles.md`) — unified stack rows
+  (`stackOrder`, opacity pinned bottom), drag/Alt-drag/keyboard
+  reorder, object/group/layer targets painting over contained
+  artwork in evaluation, stroke width-profile/brush pickers,
+  effect-row re-edit, graphic-style link/redefine/options/libraries
+  (built-in sets + JSON export/import), default appearance for new
+  art; 7 new `illustrator.*` procedures auto-MCP. Unit 13/13 new,
+  illustrator smoke all ok. 13 parity boxes flipped
+  (347 checked / 367 open).
+- 2026-12-27: Vector parity slice 21 (§8 Colour system depth,
+  contract `docs/plans/vector-colour-system.md`, stacked on slice
+  20): colour definition CMYK/RGB/HSB/Web-safe/Lab/Grayscale +
+  gamut warning, spot Lab/CMYK alternates, tint swatches resolving
+  live from parents, registration + None, swatch merge/duplicate/
+  options, built-in libraries (nature/food/web/earth/skin/pastels/
+  neons/metallics/CMYK book) + JSON export/import + persistent
+  pins, harmony-linked colour groups, Colour Guide variations +
+  limit-to-library, Recolor assign (preserve tints/spot-global)/
+  reduce/convert/randomise, Edit Colours (balance/blends/converts/
+  invert/saturate/overprint black). New Colour panel in the
+  Swatches tab; 7 new `illustrator.*` procedures auto-MCP. Unit
+  13/13 new, illustrator smoke all ok. 14 parity boxes flipped
+  (361 checked / 353 open). Licensed Pantone/HKS/DIC/Toyo books,
+  gradient stops/freeform/mesh, patterns, eyedropper and colour
+  management remain annotated open.

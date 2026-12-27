@@ -30,8 +30,8 @@ import {
   snapDrawingPointComplete,
   strokePreview,
 } from '../lib/illustrator/drawing-finish';
+import { documentDefaultAppearance } from '../lib/illustrator/appearance-stack';
 import {
-  defaultAppearance,
   fillItem,
   newId,
   normalizeDocument,
@@ -94,7 +94,7 @@ const samplesInput = z
 function appearanceFor(doc: VectorDocument, fromNodeId: string | undefined, filled: boolean) {
   const source = fromNodeId ? doc.nodes.find((n) => n.id === fromNodeId) : undefined;
   if (source) return structuredClone(source.appearance);
-  return filled ? defaultAppearance() : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
+  return filled ? documentDefaultAppearance(doc) : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
 }
 function insert(
   doc: VectorDocument,

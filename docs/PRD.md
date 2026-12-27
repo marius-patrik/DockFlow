@@ -315,8 +315,8 @@ fixture probes 12/12).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
-### 5.13c Vector (Illustrator parity) — slices 1–19 built
-714-item checklist in `docs/parity/illustrator.md` (334 checked); plan +
+### 5.13c Vector (Illustrator parity) — slices 1–21 built
+714-item checklist in `docs/parity/illustrator.md` (361 checked); plan +
 contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
 fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
 brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress,
@@ -341,7 +341,15 @@ dragging, selection overlay highlights, bounding-box handle
 dragging, smart-snapped drags, named undo steps), and path
 operations (Pathfinder options, live compound shapes, Simplify
 with auto/angle-threshold/ghost, Average/Reverse + direction,
-Split into Grid, path guides, trim marks, expand gradient). All
+Split into Grid, path guides, trim marks, expand gradient), and
+appearance/graphic styles (unified stack rows with drag/keyboard
+reorder, object/group/layer targets painting over contained artwork,
+graphic-style link/redefine/options/libraries, default appearance
+for new art), and colour system depth (definition in
+CMYK/RGB/HSB/Web/Lab/Grayscale with gamut warning, spot alternates,
+tint/registration/None swatches, built-in + JSON swatch libraries,
+harmony-linked colour groups, Colour Guide variations, Recolor
+assign/reduce/convert/randomise, Edit Colours). All
 `illustrator.*` procedures auto-expose as MCP tools; verified by
 `scripts/illustrator-smoke.ts` + unit tests.
 
