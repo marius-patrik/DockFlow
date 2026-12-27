@@ -219,7 +219,7 @@
 - [x] Deploy keys CRUD — slice 7 (list/add/delete, read-only flag)
 - [x] Actions permissions, secrets/variables (see §7) — slice 7 (allowed actions, SHA pinning, workflow token defaults)
 - [x] Pages settings + deployment status — slice 7 (enable/disable, source branch/folder, custom domain, HTTPS, rebuild, status)
-- [ ] Codespaces settings, Copilot settings
+- [x] Codespaces settings, Copilot settings — slice 26 (Account settings: codespaces list/create with machine picker/start/stop/delete, user development-environment secrets sealed-box encrypted server-side; organisation Copilot plan/policies/seat breakdown + seat list/assign/cancel; personal Copilot policy settings have no user-token API and are stated in the UI)
 - [x] Moderation: interaction limits, blocked users — interaction limits slice 7; blocked users slice 10
 - [x] Danger zone: transfer/archive/delete (see §2) — slice 7
 
