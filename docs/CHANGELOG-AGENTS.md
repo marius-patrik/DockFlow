@@ -1070,3 +1070,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `dockflow_kicad_*` total). Parity 46->51 checked / 482 open; title-block
   box annotated partial (panel UI pending). Verified unit tests 6/6 +
   kicad-smoke all ok.
+- 2026-12-27: Music slice 9 podcasts: `music_podcasts` /
+  `music_podcast_episodes` / `music_podcast_bookmarks` tables
+  (db:push on merge), subscribe by RSS/Atom feed URL or Apple
+  directory search, episode sync on refresh (guid dedupe), resume
+  position + played state (throttled progress saves), timestamped
+  bookmarks, OPML import/export, same-origin Range-forwarding
+  episode proxy; `music.podcast*` auto-MCP, pure
+  `src/lib/music-podcast.ts`, verified `scripts/music-podcast-smoke.ts`
+  + live directory/feed checks. 5 parity boxes flipped
+  (73 checked / 415 open).

@@ -1,6 +1,16 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 8 (internet radio) implemented 2026-12-27: Radio Browser
+Status: slice 9 (podcasts) implemented 2026-12-27: subscribe by
+RSS/Atom feed URL or Apple directory search, episode sync on refresh
+(guid dedupe), resume position + played/unplayed/in-progress state
+(progress saved throttled + on pause/end, private mode gates history),
+timestamped bookmarks with notes, OPML import/export, same-origin
+episode proxy with Range forwarding; `music.podcast*` auto-MCP,
+tables music_podcasts/music_podcast_episodes/music_podcast_bookmarks
+(db:push required on merge). Pure logic `src/lib/music-podcast.ts`,
+verified `scripts/music-podcast-smoke.ts` + live directory search and
+live feed parse. 5 parity boxes flipped (73 checked / 415 open).
+Slice 8 (internet radio) implemented 2026-12-27: Radio Browser
 directory search/browse by name/country/genre/language (server-side,
 hidebroken, click-ordered, deduped), custom station URLs with PLS/M3U
 playlist resolution, `music_stations` table (db:push required on merge)

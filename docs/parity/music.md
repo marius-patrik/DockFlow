@@ -389,17 +389,17 @@
 
 ## Podcasts & audiobooks
 
-- [ ] Subscribe by RSS feed URL
-- [ ] Podcast directory search (Podcast Index / Apple catalogue metadata)
-- [ ] Episode list with descriptions, chapters, transcripts where provided
+- [x] Subscribe by RSS feed URL
+- [x] Podcast directory search (Podcast Index / Apple catalogue metadata)
+- [ ] Episode list with descriptions, chapters, transcripts where provided (slice 9: episode list + descriptions + progress; chapters/transcript URLs parsed and stored, viewer pending)
 - [ ] Auto-download new episodes, retention rules
-- [ ] Playback speed, silence trimming, voice boost for speech
-- [ ] Resume per episode, played/unplayed state
-- [ ] Sleep timer and queue for episodes
+- [ ] Playback speed, silence trimming, voice boost for speech (slice 9: general speed/EQ/sleep controls apply to episodes; silence trimming + voice boost pending)
+- [x] Resume per episode, played/unplayed state
+- [ ] Sleep timer and queue for episodes (slice 9: sleep timer applies; episode queue pending)
 - [ ] Audiobook library (M4B chapters, bookmarks, speed)
-- [ ] Bookmark with note at timestamp
+- [x] Bookmark with note at timestamp
 - [ ] Transcript search and click-to-seek
-- [ ] OPML import/export subscriptions
+- [x] OPML import/export subscriptions
 
 ## Radio & live streams
 
