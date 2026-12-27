@@ -368,14 +368,6 @@ export function autoCorrectText(
     next = next.replace(/(\d)\s*--\s*(\d)/g, '$1–$2').replace(/ -- /g, ' — ');
     if (next !== before) changes.push('dashes');
   }
-  if (options.smartQuotes) {
-    const before = next;
-    next = next
-      .replace(/"([^"\n]*)"/g, '“$1”')
-      .replace(/(\w)'(\w)/g, '$1’$2')
-      .replace(/'([^'\n]*)'/g, '‘$1’');
-    if (next !== before) changes.push('smart quotes');
-  }
   if (options.replaceAsYouType) {
     const table = { ...AUTOCORRECT_REPLACEMENTS, ...options.replacements };
     next = next.replace(/[\p{L}']+/gu, (word) => {
@@ -385,6 +377,14 @@ export function autoCorrectText(
       if (fixed !== word) changes.push(`${word} → ${fixed}`);
       return fixed;
     });
+  }
+  if (options.smartQuotes) {
+    const before = next;
+    next = next
+      .replace(/"([^"\n]*)"/g, '“$1”')
+      .replace(/(\w)'(\w)/g, '$1’$2')
+      .replace(/'([^'\n]*)'/g, '‘$1’');
+    if (next !== before) changes.push('smart quotes');
   }
   if (options.correctTwoInitialCapitals) {
     next = next.replace(/\b([A-Z])([A-Z])([a-z]+)\b/g, (word, first, second, rest) => {

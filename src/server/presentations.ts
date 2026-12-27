@@ -36,6 +36,13 @@ import {
   missingFonts,
   stepFontSize,
 } from '../lib/slide-font';
+import {
+  autoCorrectText,
+  DEFAULT_AUTOCORRECT,
+  EDITING_CATALOGUE,
+  findSlideText,
+  replaceSlideMatches,
+} from '../lib/slide-editing';
 import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -712,6 +719,75 @@ export const presentationsRouter = t.router({
         }),
       },
     })),
+  /** Find text across shapes, tables and notes (slice 9, §2.6). */
+  findText: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        query: z.string().max(500),
+        matchCase: z.boolean().default(false),
+        wholeWord: z.boolean().default(false),
+      }),
+    )
+    .query(({ input }) => ({
+      matches: findSlideText(input.deck, input.query, {
+        matchCase: input.matchCase,
+        wholeWord: input.wholeWord,
+      }),
+    })),
+  /** Replace one or all matches (slice 9). */
+  replaceText: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        query: z.string().min(1).max(500),
+        replacement: z.string().max(2_000),
+        matchCase: z.boolean().default(false),
+        wholeWord: z.boolean().default(false),
+        only: z
+          .object({
+            slideIndex: z.number().int().min(0),
+            slideId: z.string().max(64),
+            shapeId: z.string().max(64),
+            field: z.enum(['text', 'notes', 'table']),
+            row: z.number().int().min(0).optional(),
+            col: z.number().int().min(0).optional(),
+            start: z.number().int().min(0),
+            end: z.number().int().min(0),
+            snippet: z.string().max(500),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      replaceSlideMatches(
+        input.deck,
+        input.query,
+        input.replacement,
+        { matchCase: input.matchCase, wholeWord: input.wholeWord },
+        input.only,
+      ),
+    ),
+  /** AutoCorrect a text run server-side (slice 9). */
+  autoCorrect: protectedProcedure
+    .input(
+      z.object({
+        text: z.string().max(20_000),
+        replacements: z.record(z.string().max(100), z.string().max(200)).optional(),
+        exceptions: z.array(z.string().max(100)).max(200).optional(),
+      }),
+    )
+    .query(({ input }) =>
+      autoCorrectText(input.text, {
+        ...DEFAULT_AUTOCORRECT,
+        replacements: input.replacements ?? {},
+        exceptions: input.exceptions ?? [],
+      }),
+    ),
+  /** Editing command catalogue (slice 9). */
+  editingCatalogue: protectedProcedure.query(() => ({
+    commands: EDITING_CATALOGUE.map((command) => ({ ...command })),
+  })),
   stepFontSize: protectedProcedure
     .input(
       z.object({

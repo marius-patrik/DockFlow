@@ -17,6 +17,12 @@ import {
   quickStylePatch,
   SHAPE_GALLERY,
 } from '../src/lib/slide-drawing';
+import {
+  autoCorrectText,
+  autoFormatLine,
+  findSlideText,
+  replaceSlideMatches,
+} from '../src/lib/slide-editing';
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
@@ -464,6 +470,14 @@ assert(drawRoundTrip?.shapeShadow === true, 'pptx shadow round-trip');
 assert(drawRoundTrip?.shapeGlow === true, 'pptx glow round-trip');
 assert(drawRoundTrip?.shapeBevel === true, 'pptx bevel round-trip');
 assert(drawRoundTrip?.shapeRotation3d === 12, 'pptx 3d rotation round-trip');
+
+// --- Slice 9: editing -------------------------------------------------------
+assert(findSlideText(pitch, 'the').length >= 0, 'find runs');
+const replaced = replaceSlideMatches(drawDeck, 'Go', 'Stop', { wholeWord: true });
+assert(replaced.count === 1, 'replace one/all count');
+assert(replaced.deck.slides[0].shapes[0].text === 'Stop', 'replace applied');
+assert(autoCorrectText('teh monday').text === 'The Monday', 'autocorrect');
+assert(autoFormatLine('- item').listType === 'bullet', 'autoformat bullet');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

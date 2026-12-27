@@ -1,5 +1,12 @@
 import type { CSSProperties } from 'react';
 import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
+import {
+  highlightSegments,
+  paragraphRangeAt,
+  smartCutSpacing,
+  smartPasteSpacing,
+  wordRangeAt,
+} from '@/lib/slide-editing';
 import { characterCss } from '@/lib/slide-font';
 import type { SlideShape } from '@/lib/slide-model';
 import {
@@ -175,11 +182,21 @@ export interface SlideShapeViewProps {
   onTextChange?: (shape: SlideShape, text: string) => void;
   onShapePatch?: (shape: SlideShape, patch: Partial<SlideShape>) => void;
   onEditEnd?: () => void;
+  highlightQuery?: string;
+  spellcheck?: boolean;
 }
 
 /** Paragraph-formatted text: per-line list markers/levels, spacing,
  * indents, tab stops (slice 7, §2.4). */
-function ParagraphText({ shape, fontScale }: { shape: SlideShape; fontScale: number }) {
+function ParagraphText({
+  shape,
+  fontScale,
+  highlightQuery,
+}: {
+  shape: SlideShape;
+  fontScale: number;
+  highlightQuery?: string;
+}) {
   const scale = autoFitScale(shape);
   const charWidthIn = (shape.fontSize * scale * 0.52) / 72;
   const lines = paragraphLines(shape);
@@ -230,7 +247,20 @@ function ParagraphText({ shape, fontScale }: { shape: SlideShape; fontScale: num
                   {marker}
                 </span>
               ))}
-            {expandTabStops(line.text, shape.tabStops, charWidthIn) || ' '}
+            {highlightQuery
+              ? highlightSegments(
+                  expandTabStops(line.text, shape.tabStops, charWidthIn),
+                  highlightQuery,
+                ).map((segment, i) =>
+                  segment.match ? (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+                    <mark key={i}>{segment.text}</mark>
+                  ) : (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+                    <span key={i}>{segment.text}</span>
+                  ),
+                )
+              : expandTabStops(line.text, shape.tabStops, charWidthIn) || ' '}
           </div>
         );
       })}
@@ -268,11 +298,72 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           className="h-full w-full resize-none bg-transparent outline-none"
           style={textStyle}
           value={shape.text}
+          spellCheck={props.spellcheck ?? true}
           // biome-ignore lint/a11y/noAutofocus: entering text edit focuses the editor
           autoFocus
           onChange={(e) => props.onTextChange?.(shape, e.target.value)}
           onBlur={props.onEditEnd}
           onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => {
+            // Double-click selects the word (slice 9, §2.6).
+            const range = wordRangeAt(shape.text, e.currentTarget.selectionStart ?? 0);
+            e.currentTarget.setSelectionRange(range.start, range.end);
+          }}
+          onClick={(e) => {
+            // Triple-click selects the paragraph.
+            if (e.detail !== 3) return;
+            const range = paragraphRangeAt(shape.text, e.currentTarget.selectionStart ?? 0);
+            e.currentTarget.setSelectionRange(range.start, range.end);
+          }}
+          onDragStart={(e) => {
+            const el = e.currentTarget;
+            const selectedText = shape.text.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0);
+            if (!selectedText) return;
+            e.dataTransfer.setData('text/plain', selectedText);
+            e.dataTransfer.setData(
+              'application/x-dockflow-slide-text',
+              JSON.stringify({
+                shapeId: shape.id,
+                start: el.selectionStart ?? 0,
+                end: el.selectionEnd ?? 0,
+              }),
+            );
+            e.dataTransfer.effectAllowed = 'copyMove';
+          }}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            // Drag text move/copy with smart spacing (slice 9, §2.6).
+            const dropped = e.dataTransfer.getData('text/plain');
+            if (!dropped) return;
+            e.preventDefault();
+            const el = e.currentTarget;
+            const caret = el.selectionStart ?? shape.text.length;
+            const before = shape.text.slice(0, caret);
+            const after = shape.text.slice(el.selectionEnd ?? caret);
+            let source: { shapeId: string; start: number; end: number } | null = null;
+            try {
+              source = JSON.parse(
+                e.dataTransfer.getData('application/x-dockflow-slide-text') || 'null',
+              );
+            } catch {
+              source = null;
+            }
+            if (source && source.shapeId === shape.id && !e.ctrlKey && !e.metaKey) {
+              // Move within the shape: cut (smart spacing) then insert.
+              if (caret >= source.start && caret <= source.end) return;
+              const cut = smartCutSpacing(
+                shape.text.slice(0, source.start),
+                shape.text.slice(source.end),
+              );
+              const insertAt = caret > source.end ? caret - (source.end - source.start) : caret;
+              props.onTextChange?.(
+                shape,
+                smartPasteSpacing(cut.slice(0, insertAt), dropped, cut.slice(insertAt)),
+              );
+            } else {
+              props.onTextChange?.(shape, smartPasteSpacing(before, dropped, after));
+            }
+          }}
           onKeyDown={(e) => {
             // Tab / Shift+Tab promote/demote the caret line in a list
             // (placeholders and text boxes alike); plain Tab inserts a
@@ -291,7 +382,11 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           className="flex h-full w-full flex-col overflow-hidden whitespace-pre-wrap"
           style={{ justifyContent: justify }}
         >
-          <ParagraphText shape={shape} fontScale={fontScale} />
+          <ParagraphText
+            shape={shape}
+            fontScale={fontScale}
+            highlightQuery={props.highlightQuery}
+          />
         </div>
       ) : null}
       {shape.kind === 'line' && (

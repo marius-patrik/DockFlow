@@ -33,6 +33,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { pasteModeLabel, SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
+import {
+  loadEditingPrefs,
+  saveEditingPrefs,
+  type SlideEditingPrefs,
+} from '@/components/slide/SlideEditingSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
@@ -55,6 +60,16 @@ import {
   slidesPayload,
 } from '@/lib/slide-clipboard';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
+import {
+  autoCorrectText,
+  autoFormatLine,
+  autoFormatText,
+  detectHyperlink,
+  selectAllShapeIds,
+  selectObjectIds,
+  smartPasteSpacing,
+  type SlideTextMatch,
+} from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
 import {
@@ -84,7 +99,6 @@ import {
   duplicateSlide,
   makeChartShape,
   makeTableShape,
-  replaceSlideText,
   visibleSlideIndexes,
 } from '@/lib/slide-operations';
 import { shiftListLevels } from '@/lib/slide-paragraph';
@@ -143,11 +157,21 @@ export function SlidePanel() {
   const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
   const [pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [editingPrefs, setEditingPrefs] = useState<SlideEditingPrefs>(loadEditingPrefs);
+  const [findQuery, setFindQuery] = useState('');
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [repeatAction, setRepeatAction] = useState<{
+    label: string;
+    patch: Partial<SlideShape>;
+  } | null>(null);
   const [showGrid, setShowGrid] = useState(false);
   const [canvasWidth, setCanvasWidth] = useState(960);
   const canvasRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const historyRef = useRef<{ past: SlideDeck[]; future: SlideDeck[] }>({ past: [], future: [] });
+  const historyRef = useRef<{
+    past: { deck: SlideDeck; label: string }[];
+    future: { deck: SlideDeck; label: string }[];
+  }>({ past: [], future: [] });
   const deckRef = useRef(deck);
   deckRef.current = deck;
   const dragRef = useRef<{
@@ -167,6 +191,7 @@ export function SlidePanel() {
   const importPptx = useMutation(trpc.presentations.importPptx.mutationOptions());
   const duplicateDeck = useMutation(trpc.presentations.duplicate.mutationOptions());
 
+  void historyVersion;
   const slide = deck.slides[Math.min(slideIndex, deck.slides.length - 1)];
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
   const fontScale = canvasWidth / deck.widthIn / 72;
@@ -193,12 +218,13 @@ export function SlidePanel() {
     return () => clearInterval(timer);
   }, [dirty, deckId]);
 
-  const mutate = useCallback((next: SlideDeck, recordHistory = true) => {
+  const mutate = useCallback((next: SlideDeck, recordHistory = true, label = 'Edit') => {
     if (recordHistory && deckRef.current.final && next.final) return;
     if (recordHistory) {
-      historyRef.current.past.push(deckRef.current);
+      historyRef.current.past.push({ deck: deckRef.current, label });
       if (historyRef.current.past.length > 100) historyRef.current.past.shift();
       historyRef.current.future = [];
+      setHistoryVersion((v) => v + 1);
     }
     setDeck(next);
     setDirty(true);
@@ -215,6 +241,12 @@ export function SlidePanel() {
   );
   const mutateShape = useCallback(
     (id: string, patch: Partial<SlideShape>) => {
+      const formatKeys = Object.keys(patch).filter(
+        (key) => !['text', 'x', 'y', 'w', 'h', 'listLevels'].includes(key),
+      );
+      if (formatKeys.length > 0) {
+        setRepeatAction({ label: formatKeys.join(', '), patch });
+      }
       mutateSlide((s) => ({
         ...s,
         shapes: s.shapes.map((sh) => (sh.id === id ? { ...sh, ...patch } : sh)),
@@ -222,22 +254,51 @@ export function SlidePanel() {
     },
     [mutateSlide],
   );
-  const undo = useCallback(() => {
-    const previous = historyRef.current.past.pop();
-    if (!previous) return;
-    historyRef.current.future.push(deckRef.current);
-    setDeck(previous);
-    setDirty(true);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(previous));
-  }, []);
-  const redo = useCallback(() => {
-    const next = historyRef.current.future.pop();
-    if (!next) return;
-    historyRef.current.past.push(deckRef.current);
+  const applyHistoryDeck = useCallback((next: SlideDeck) => {
     setDeck(next);
     setDirty(true);
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+    setHistoryVersion((v) => v + 1);
   }, []);
+  const undo = useCallback(() => {
+    const previous = historyRef.current.past.pop();
+    if (!previous) return;
+    historyRef.current.future.push({ deck: deckRef.current, label: previous.label });
+    applyHistoryDeck(previous.deck);
+  }, [applyHistoryDeck]);
+  const redo = useCallback(() => {
+    const next = historyRef.current.future.pop();
+    if (!next) return;
+    historyRef.current.past.push({ deck: deckRef.current, label: next.label });
+    applyHistoryDeck(next.deck);
+  }, [applyHistoryDeck]);
+  const historyJump = useCallback(
+    (steps: number) => {
+      // Negative: undo that many steps; positive: redo (slice 9 history dropdown).
+      let current = deckRef.current;
+      if (steps < 0) {
+        for (let i = 0; i < -steps; i++) {
+          const previous = historyRef.current.past.pop();
+          if (!previous) break;
+          historyRef.current.future.push({ deck: current, label: previous.label });
+          current = previous.deck;
+        }
+      } else {
+        for (let i = 0; i < steps; i++) {
+          const next = historyRef.current.future.pop();
+          if (!next) break;
+          historyRef.current.past.push({ deck: current, label: next.label });
+          current = next.deck;
+        }
+      }
+      applyHistoryDeck(current);
+    },
+    [applyHistoryDeck],
+  );
+  const repeatLast = useCallback(() => {
+    if (!repeatAction || !selectedId) return;
+    mutateShape(selectedId, repeatAction.patch);
+  }, [mutateShape, repeatAction, selectedId]);
 
   const copyPayload = useCallback((payload: SlideClipboardPayload) => {
     setClipboardHistory((history) => pushClipboardHistory(history, payload));
@@ -400,7 +461,30 @@ export function SlidePanel() {
         }
         return;
       }
+      if ((e.metaKey || e.ctrlKey) && ['f', 'h'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        document
+          .getElementById(e.key.toLowerCase() === 'f' ? 'slide-find-input' : 'slide-replace-input')
+          ?.focus();
+        return;
+      }
+      if (e.key === 'F4') {
+        e.preventDefault();
+        repeatLast();
+        return;
+      }
       if (typing || editingId) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+        // Context-aware Select All: shapes, or slides in the sorter.
+        e.preventDefault();
+        if (sorter) setSelectedSlides(deck.slides.map((_, i) => i));
+        else {
+          const ids = selectAllShapeIds(slide);
+          setSelectedIds(ids);
+          setSelectedId(ids[ids.length - 1] ?? null);
+        }
+        return;
+      }
       if (e.key === 'Escape' && painter) {
         setPainter(null);
         return;
@@ -424,7 +508,9 @@ export function SlidePanel() {
         else undo();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
-        redo();
+        // Ctrl+Y redoes, or repeats the last action when nothing to redo.
+        if (historyRef.current.future.length > 0) redo();
+        else repeatLast();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'm') {
         e.preventDefault();
         addSlide();
@@ -525,6 +611,8 @@ export function SlidePanel() {
     cutSelection,
     clipboardHistory,
     pasteFromHistory,
+    repeatLast,
+    sorter,
   ]);
 
   // Cross-app paste: Dockflow payloads, plain/HTML text and images.
@@ -571,12 +659,19 @@ export function SlidePanel() {
       const text = data.getData('text/plain') || html.replace(/<[^>]+>/g, ' ').trim();
       if (text) {
         e.preventDefault();
-        doPaste({ kind: 'text', text });
+        const current = deckRef.current.slides[slideIndex];
+        const target = current?.shapes.find((sh) => sh.id === selectedId);
+        if (target && target.kind !== 'table' && target.kind !== 'chart') {
+          // Smart cut-and-paste spacing into the selected shape.
+          mutateShape(target.id, { text: smartPasteSpacing(target.text, text, '') });
+        } else {
+          doPaste({ kind: 'text', text });
+        }
       }
     };
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
-  }, [presenting, editingId, doPaste]);
+  }, [presenting, editingId, doPaste, mutateShape, selectedId, slideIndex]);
 
   const addShape = (shape: SlideShape) => {
     mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
@@ -848,6 +943,36 @@ export function SlidePanel() {
       edit: [
         { id: 'edit.undo', label: 'Undo', icon: Undo2, shortcut: '⌘Z', onSelect: undo },
         { id: 'edit.redo', label: 'Redo', icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
+        {
+          id: 'edit.repeat',
+          label: repeatAction ? `Repeat ${repeatAction.label}` : 'Repeat',
+          shortcut: 'F4',
+          onSelect: repeatLast,
+        },
+        {
+          id: 'edit.find',
+          label: 'Find…',
+          shortcut: '⌘F',
+          separatorBefore: true,
+          onSelect: () => document.getElementById('slide-find-input')?.focus(),
+        },
+        {
+          id: 'edit.replace',
+          label: 'Replace…',
+          shortcut: '⌘H',
+          onSelect: () => document.getElementById('slide-replace-input')?.focus(),
+        },
+        {
+          id: 'edit.select-all',
+          label: 'Select All',
+          shortcut: '⌘A',
+          onSelect: () => selectShapes(selectAllShapeIds(slide)),
+        },
+        {
+          id: 'edit.select-objects',
+          label: 'Select Objects',
+          onSelect: () => selectShapes(selectObjectIds(slide)),
+        },
         {
           id: 'slide.cut',
           label: selected ? 'Cut shape' : 'Cut slide(s)',
@@ -1224,7 +1349,32 @@ export function SlidePanel() {
               }}
               onPointerDown={onPointerDown}
               onDoubleClick={(s) => setEditingId(s.id)}
-              onTextChange={(s, text) => mutateShape(s.id, { text })}
+              highlightQuery={interactive ? findQuery : undefined}
+              spellcheck={editingPrefs.spellcheck}
+              onTextChange={(s, text) => {
+                // AutoCorrect/AutoFormat on word boundaries (slice 9, §2.6).
+                let next = text;
+                const patch: Partial<SlideShape> = {};
+                if (/[\s.,;:!?)]$/.test(text)) {
+                  next = autoCorrectText(next, editingPrefs).text;
+                  if (editingPrefs.autoFormat) next = autoFormatText(next);
+                  const firstLine = next.split('\n')[0] ?? '';
+                  const formatted = autoFormatLine(firstLine);
+                  if (
+                    editingPrefs.autoFormat &&
+                    formatted.listType !== 'none' &&
+                    s.listType === 'none'
+                  ) {
+                    patch.listType = formatted.listType;
+                    patch.bulletChar = formatted.bulletChar;
+                    patch.numberStart = formatted.numberStart;
+                    next = [formatted.text, ...next.split('\n').slice(1)].join('\n');
+                  }
+                  const link = detectHyperlink(next);
+                  if (link && !s.hyperlink) patch.hyperlink = link;
+                }
+                mutateShape(s.id, { ...patch, text: next });
+              }}
               onShapePatch={(s, patch) => mutateShape(s.id, patch)}
               onEditEnd={() => setEditingId(null)}
             />
@@ -1578,7 +1728,25 @@ export function SlidePanel() {
               ),
             }));
         }}
-        onReplaceAll={(query, replacement) => mutate(replaceSlideText(deck, query, replacement))}
+        editingPrefs={editingPrefs}
+        onEditingPrefs={(prefs) => {
+          setEditingPrefs(prefs);
+          saveEditingPrefs(prefs);
+        }}
+        findQuery={findQuery}
+        onFindQuery={setFindQuery}
+        onJumpToMatch={(match: SlideTextMatch) => {
+          setSlideIndex(match.slideIndex);
+          setSelectedId(match.shapeId || null);
+          setSelectedIds(match.shapeId ? [match.shapeId] : []);
+        }}
+        historyLabels={{
+          past: historyRef.current.past.map((entry) => entry.label),
+          future: historyRef.current.future.map((entry) => entry.label),
+        }}
+        onHistoryJump={historyJump}
+        repeatLabel={repeatAction?.label ?? ''}
+        onRepeat={repeatLast}
         selectedIds={selectedIds}
         onShapes={(shapes) => mutateSlide((s) => ({ ...s, shapes }))}
         onInsertShape={insertGalleryShape}

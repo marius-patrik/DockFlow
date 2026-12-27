@@ -1,14 +1,19 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
+import {
+  SlideEditingSection,
+  type SlideEditingPrefs,
+} from '@/components/slide/SlideEditingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import { type AlignMode, type ArrangeMode, countSlideTextMatches } from '@/lib/slide-operations';
+import type { SlideTextMatch } from '@/lib/slide-editing';
+import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 
@@ -90,7 +95,15 @@ export interface SlideInspectorProps {
   onShapes: (shapes: SlideShape[]) => void;
   onInsertShape: (preset: string) => void;
   onSelectShapes: (ids: string[]) => void;
-  onReplaceAll: (query: string, replacement: string) => void;
+  editingPrefs: SlideEditingPrefs;
+  onEditingPrefs: (prefs: SlideEditingPrefs) => void;
+  findQuery: string;
+  onFindQuery: (query: string) => void;
+  onJumpToMatch: (match: SlideTextMatch) => void;
+  historyLabels: { past: string[]; future: string[] };
+  onHistoryJump: (steps: number) => void;
+  repeatLabel: string;
+  onRepeat: () => void;
   deckId: number | null;
   onReplaceDeck: (deck: SlideDeck) => void;
   onOpenPresentation: (id: number) => void;
@@ -99,9 +112,6 @@ export interface SlideInspectorProps {
 
 export function SlideInspector(props: SlideInspectorProps) {
   const { deck, slide, selected } = props;
-  const [find, setFind] = useState('');
-  const [replace, setReplace] = useState('');
-  const matches = countSlideTextMatches(deck, find);
   const shape = (patch: Partial<SlideShape>) => {
     if (selected) props.onShape(selected.id, patch);
   };
@@ -121,29 +131,21 @@ export function SlideInspector(props: SlideInspectorProps) {
         onOpen={props.onOpenPresentation}
         onSavedCopy={props.onSavedCopy}
       />
-      <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Find &amp; replace</h3>
-        <input
-          className={inputClass}
-          placeholder="Find"
-          value={find}
-          onChange={(e) => setFind(e.target.value)}
-        />
-        <input
-          className={inputClass}
-          placeholder="Replace with"
-          value={replace}
-          onChange={(e) => setReplace(e.target.value)}
-        />
-        <button
-          type="button"
-          className="rounded-md border px-2 py-1 disabled:opacity-50"
-          disabled={!find || matches === 0}
-          onClick={() => props.onReplaceAll(find, replace)}
-        >
-          Replace all{matches ? ` (${matches})` : ''}
-        </button>
-      </section>
+      <SlideEditingSection
+        deck={deck}
+        slide={slide}
+        prefs={props.editingPrefs}
+        onPrefs={props.onEditingPrefs}
+        findQuery={props.findQuery}
+        onFindQuery={props.onFindQuery}
+        onJumpToMatch={props.onJumpToMatch}
+        onReplaceDeck={props.onReplaceDeck}
+        onSelectShapes={props.onSelectShapes}
+        historyLabels={props.historyLabels}
+        onHistoryJump={props.onHistoryJump}
+        repeatLabel={props.repeatLabel}
+        onRepeat={props.onRepeat}
+      />
 
       <section className="flex flex-col gap-2 border-t pt-3">
         <h3 className="font-medium">Slide</h3>
