@@ -1605,3 +1605,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   reshape, Effects panel + Effect/Object menus, raster-effects
   resolution setting; evaluated form shared by renderer/SVG/expand;
   15 new illustrator.* procedures auto-MCP; parity 82 -> 94/714.
+- 2026-12-27 music slice 12: automix/harmonic mixing — transition
+  scoring (Camelot relation, folded BPM, energy arc, loudness) +
+  crossfade plan, greedy set builder with artist spacing, harmonic-next
+  ranking, seeded smart shuffle; `music.automixPlan/harmonicNext/
+  automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
+  97→100 checked / 388 open.

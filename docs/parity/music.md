@@ -174,8 +174,8 @@
 - [x] Playback speed 0.5x-3x with pitch correction
 - [ ] Pitch shift independent of speed (DJ/karaoke)
 - [ ] Gapless playback (album-accurate, no silence inserted)
-- [ ] Crossfade (0-12s, configurable curve)
-- [ ] Automix-style transition (beat/energy-aware crossfade)
+- [ ] Crossfade (0-12s, configurable curve) (slice 12: plan computes 2/5/8/12s with equal-power/s-curve/linear; dual-deck playback execution pending)
+- [ ] Automix-style transition (beat/energy-aware crossfade) (slice 12: transition scoring + crossfade plan per pair — seconds/curve/tempo-adjust/silence-aware start; playback engine executing the fade pending)
 - [ ] Volume control with mute and per-output memory
 - [ ] ReplayGain / loudness normalisation (track/album/off, pre-amp)
 - [ ] Equaliser (10-band graphic, presets, custom, per-output)
@@ -190,7 +190,7 @@
 - [x] A-B loop repeat section
 - [x] Repeat off/all/one
 - [x] Shuffle (true random)
-- [ ] Smart shuffle (avoids repeats, artist spacing)
+- [x] Smart shuffle (avoids repeats, artist spacing) — deterministic seeded `smartShuffle` with artist-spacing repair (slice 12)
 - [ ] Shuffle respects queue order preview
 - [ ] Resume position per track (podcasts/audiobooks/long mixes)
 - [ ] Resume playback across sessions/devices (continue where left off)
@@ -364,7 +364,7 @@
 - [ ] Charts from free sources (e.g. ListenBrainz/Last.fm charts, Jamendo)
 - [ ] New releases from followed artists (MusicBrainz/free sources)
 - [ ] Similar artists graph exploration
-- [ ] Audio-feature discovery (tempo/energy/key similarity from local analysis)
+- [ ] Audio-feature discovery (tempo/energy/key similarity from local analysis) (slice 12: harmonic-next ranking from analysis; browse surface pending)
 - [ ] Sample/cover/original relationship browsing (MusicBrainz relationships)
 - [ ] Concerts/events for followed artists (free listings where available, links out)
 - [ ] Podcast discovery (free RSS directories)
@@ -510,8 +510,8 @@
 - [ ] DJ mode (two decks, crossfader, cue points)
 - [ ] Hot cues and loops per track (saved)
 - [ ] Beatgrid display and sync
-- [ ] Key-mix suggestions (harmonic mixing)
-- [ ] Setlist builder with energy curve
+- [x] Key-mix suggestions (harmonic mixing) — `music.harmonicNext` ranks Camelot/BPM/energy-compatible next tracks (slice 12)
+- [x] Setlist builder with energy curve — Automix view: build/peak/flat/cooldown arcs, greedy harmonic ordering, play-as-queue + save-as-playlist (slice 12)
 - [ ] Record mix to file (server/client capture)
 - [ ] Sample/slice a track region to new file
 - [ ] Trim/convert tool (format, fade in/out, normalise) server-side
