@@ -1,0 +1,89 @@
+/**
+ * Smoke: autonomy gates (docs/plans/autonomy.md) — risk tiers, CI
+ * classification/fingerprint/no-weaken, heavy-gate serialisation,
+ * slot claim/release. Auto-wired into verify via the smoke glob.
+ */
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
+import { classifyRisk } from './risk-tier';
+
+let failures = 0;
+function check(name: string, ok: boolean, detail = '') {
+  console.log(`${ok ? 'ok' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
+  if (!ok) failures++;
+}
+
+// Risk tiers
+check('docs-only is tier 0', classifyRisk(['docs/plans/x.md']).tier === 0);
+check('ordinary code is tier 1', classifyRisk(['src/panels/FilesPanel.tsx']).tier === 1);
+check('schema is tier 2', classifyRisk(['src/db/schema.ts']).tier === 2);
+check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
+check('verify gate is tier 3', classifyRisk(['scripts/verify.ts']).tier === 3);
+check('frozen tests are tier 3', classifyRisk(['tests/acceptance/a.test.ts']).tier === 3);
+check('AGENTS.md is tier 3', classifyRisk(['.agents/AGENTS.md']).tier === 3);
+check(
+  'wide change is tier 2',
+  classifyRisk(Array.from({ length: 30 }, (_, i) => `src/lib/f${i}.ts`)).tier === 2,
+);
+
+// CI classification + fingerprint
+const oom = classifyFailure('process oom-killed after 2026-12-27T15:00:00Z pid 123');
+check('oom classified infra, confident', oom.klass === 'infra' && oom.confidence >= 0.7);
+const a = fingerprint('Error: boom at 2026-12-27T15:00:00Z port :3001 took 123ms');
+const b = fingerprint('Error: boom at 2026-12-28T09:00:00Z port :5173 took 999ms');
+check('fingerprint stable across volatile bits', a === b, a);
+check('unknown stays unconfident', classifyFailure('something odd').confidence < 0.7);
+check(
+  'no-weaken catches skip + retry',
+  findTestWeakening('+ test.skip("x", () => {})\n+ retry: 3').length === 2,
+);
+check('no-weaken passes honest diff', findTestWeakening('+ expect(x).toBe(2)').length === 0);
+
+// Heavy gate: 3 jobs, 1 slot => serialised (>= ~1.2s for 3x0.4s sleeps)
+{
+  const dir = mkdtempSync(path.join(tmpdir(), 'heavy-gate-smoke-'));
+  const env = { ...process.env, DOCKFLOW_HEAVY_SLOTS: '1', DOCKFLOW_HEAVY_GATE_DIR: dir };
+  const started = Date.now();
+  const jobs = [0, 1, 2].map(() =>
+    Bun.spawn(['bun', 'scripts/heavy-gate.ts', '--', 'bun', '-e', 'await Bun.sleep(400)'], {
+      env,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    }),
+  );
+  const codes = await Promise.all(jobs.map((j) => j.exited));
+  const elapsed = Date.now() - started;
+  check('heavy-gate serialises', codes.every((c) => c === 0) && elapsed >= 1100, `${elapsed}ms`);
+  rmSync(dir, { recursive: true, force: true });
+}
+
+// Slot allocator: claim two distinct, release one, reclaim lowest
+{
+  const dir = mkdtempSync(path.join(tmpdir(), 'agent-slot-smoke-'));
+  const env = { ...process.env, DOCKFLOW_SLOT_STATE: path.join(dir, 'slots.json') };
+  const run = async (args: string[]) => {
+    const proc = Bun.spawn(['bun', 'scripts/agent-slot.ts', ...args], {
+      env,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const out = await new Response(proc.stdout).text();
+    await proc.exited;
+    return out;
+  };
+  const s1 = JSON.parse(await run(['claim', 'alpha']));
+  const s2 = JSON.parse(await run(['claim', 'beta']));
+  check('slots distinct with port blocks', s1.slot !== s2.slot && s1.devPort !== s2.devPort);
+  await run(['release', String(s1.slot)]);
+  const s3 = JSON.parse(await run(['claim', 'gamma']));
+  check('released slot reclaimed', s3.slot === s1.slot);
+  rmSync(dir, { recursive: true, force: true });
+}
+
+if (failures) {
+  console.log(`autonomy-smoke: ${failures} failure(s)`);
+  process.exit(1);
+}
+console.log('autonomy-smoke: all ok');
