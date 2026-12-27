@@ -1022,3 +1022,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   search/sort/stats/export, smart fields + Top rated template,
   `music.updateTrackMetadata`/`metadataFacets` auto-MCP. Verified
   `scripts/music-metadata-smoke.ts` (7 checks). Parity 55/488.
+
+- UX phase 6 (2026-12-27): shortcut conflict resolution — rebinding
+  to a taken binding offers Replace (unbind conflicts), Swap (single
+  conflict), Press different keys, or Cancel; commands sharing a
+  binding carry an "Also bound to …" marker in Settings →
+  Keybindings. Pure logic in `src/lib/keybinding-conflict/`,
+  contract `docs/plans/ux-phase6.md`.

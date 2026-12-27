@@ -256,8 +256,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   alternatives/summaries.
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected.
-- [ ] **P1** Shortcut conflicts detected on rebind with resolution UI;
+- [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
+  (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
+  cancel plus duplicate markers in the keybindings list,
+  `docs/plans/ux-phase6.md`.)
 - [ ] **P2** Voice-control-friendly labels (visible text = accessible
   name start); switch-access scanning order sanity.
 
