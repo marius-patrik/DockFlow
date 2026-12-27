@@ -325,6 +325,117 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   length('Shell', 'sidebar-header-height', 'Sidebar title height', '24px', 18, 56, 1),
   length('Shell', 'sidebar-header-font-size', 'Sidebar title font size', '12px', 9, 18, 1),
+  // Region geometry (§B/§M): min/max/default sizes are theme vars so a
+  // profile pins e.g. VS Code's 300px sidebar bounds as data; layout.ts
+  // and ui/sidebar read them via computedThemeVar + parseThemeVarNumber.
+  length('Shell', 'sidebar-min-width', 'Sidebar min width', '180px', 120, 400, 4),
+  length('Shell', 'sidebar-max-width', 'Sidebar max width', '480px', 240, 960, 4),
+  length(
+    'Shell',
+    'sidebar-footer-height',
+    'Sidebar footer min height',
+    'var(--chrome-element-height)',
+    18,
+    96,
+    1,
+  ),
+  length(
+    'Shell',
+    'collapsed-rail-button-size',
+    'Collapsed rail button size',
+    'max(var(--chrome-element-height), var(--min-target-size))',
+    20,
+    64,
+    1,
+  ),
+  length(
+    'Shell',
+    'sidebar-section-header-height',
+    'Sidebar section header height',
+    'var(--density-row-height)',
+    18,
+    64,
+    1,
+  ),
+  length(
+    'Shell',
+    'sidebar-section-header-font-size',
+    'Sidebar section header font size',
+    'var(--sidebar-header-font-size, 0.75rem)',
+    9,
+    18,
+    1,
+  ),
+  {
+    group: 'Shell',
+    name: '--sidebar-section-header-font-weight',
+    label: 'Sidebar section header font weight',
+    type: 'number',
+    dark: 'var(--sidebar-header-font-weight, 500)',
+    light: 'var(--sidebar-header-font-weight, 500)',
+    min: 100,
+    max: 900,
+    step: 100,
+  },
+  {
+    group: 'Shell',
+    name: '--sidebar-section-header-transform',
+    label: 'Sidebar section header text transform',
+    type: 'text',
+    dark: 'var(--sidebar-header-transform, none)',
+    light: 'var(--sidebar-header-transform, none)',
+  },
+  {
+    group: 'Shell',
+    name: '--sidebar-section-header-letter-spacing',
+    label: 'Sidebar section header letter spacing',
+    type: 'text',
+    dark: 'var(--sidebar-header-letter-spacing, normal)',
+    light: 'var(--sidebar-header-letter-spacing, normal)',
+  },
+  length(
+    'Shell',
+    'secondary-panel-default-height',
+    'Secondary panel default height',
+    '240px',
+    96,
+    800,
+    4,
+  ),
+  length(
+    'Shell',
+    'secondary-panel-default-width',
+    'Secondary panel default width',
+    '320px',
+    96,
+    960,
+    4,
+  ),
+  length(
+    'Shell',
+    'secondary-sidebar-default-width',
+    'Secondary sidebar default width',
+    '280px',
+    96,
+    960,
+    4,
+  ),
+  length('Shell', 'secondary-panel-min-size', 'Secondary area min size', '96px', 48, 400, 4),
+  length(
+    'Shell',
+    'secondary-panel-max-size',
+    'Secondary area max size (0 = unbounded)',
+    '0px',
+    0,
+    1600,
+    4,
+  ),
+  // Split sash (§B): painted line + hit extender; Dockview's 4px sash
+  // box stays centred on the boundary, these govern paint + grab area.
+  length('Shell', 'sash-line-width', 'Split sash line width', '2px', 1, 8, 1),
+  length('Shell', 'sash-hit-extent', 'Split sash hit extent', '12px', 0, 32, 1),
+  color('Shell', 'sash-color', 'Split sash colour', 'transparent', 'transparent'),
+  color('Shell', 'sash-hover-color', 'Split sash hover colour', 'var(--primary)', 'var(--primary)'),
   // Registered by the customisation audit: profiles/CSS already consumed
   // these vars, but unregistered vars are invisible in the theme editor.
   {
@@ -2253,6 +2364,35 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Density', 'density-tab-gap', 'Tab gap', '0.375rem', 0, 2, 0.0625, 'rem'),
   length('Density', 'density-tab-inset', 'Tab inset', '0.25rem', 0, 1.5, 0.0625, 'rem'),
   length('Density', 'density-tab-close-pad', 'Tab close padding', '0.125rem', 0, 1, 0.0625, 'rem'),
+  // Chrome element sizing input: the global density preset and the
+  // chrome surface density (appearance.densityChrome) write this, so a
+  // forms-density override of --density-control-height-sm cannot shrink
+  // the bars. --chrome-element-height derives from it in index.css.
+  length(
+    'Density',
+    'chrome-control-height',
+    'Chrome control height',
+    '1.75rem',
+    0.75,
+    3.5,
+    0.125,
+    'rem',
+  ),
+  // Target-size floor (§J): buttons, chrome elements and rail buttons
+  // never render smaller. Touch mode raises it to 44px in CSS; an
+  // explicit value here wins over both.
+  length('Density', 'min-target-size', 'Minimum target size', '24px', 16, 64, 1, 'px'),
+  {
+    group: 'Density',
+    name: '--touch-spacing-multiplier',
+    label: 'Touch spacing multiplier',
+    type: 'number',
+    dark: '1',
+    light: '1',
+    min: 1,
+    max: 2.5,
+    step: 0.25,
+  },
 
   // --- Motion -------------------------------------------------------------
   // Durations/easings as theme vars; appearance.motion reduced/off and

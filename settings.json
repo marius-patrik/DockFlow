@@ -1291,6 +1291,65 @@
           ]
         },
         {
+          "key": "appearance.densityChrome",
+          "label": "Chrome density",
+          "description": "Density for the shell chrome only (bars, tabs, menus, sidebar). Inherit follows the global Density; an explicit choice overrides just this surface class.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.densityLists",
+          "label": "Lists density",
+          "description": "Density for lists and tables only (row heights, list/table padding). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.densityForms",
+          "label": "Forms density",
+          "description": "Density for form controls only (control heights, padding, gaps, checkboxes). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.densityChat",
+          "label": "Chat density",
+          "description": "Density for chat surfaces only (conversation row height, message bubble padding). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.touchMode",
+          "label": "Touch mode",
+          "description": "Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "appearance.fontSize",
           "label": "UI font size",
           "description": "Base interface font size in pixels.",

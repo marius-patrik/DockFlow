@@ -11,6 +11,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
+import {
   arrayMove,
   horizontalListSortingStrategy,
   SortableContext,
@@ -19,6 +20,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Trash2 } from 'lucide-react';
+import {
   type CSSProperties,
   lazy,
   type ReactNode,
@@ -27,9 +30,6 @@ import { CSS } from '@dnd-kit/utilities';
   useRef,
   useState,
 } from 'react';
-import { GripVertical } from '@/components/AnimatedIcon';
-import { Trash2 } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';

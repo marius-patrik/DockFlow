@@ -616,6 +616,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title:
+      'Density per surface (chrome, lists, forms, chat) and a touch mode with 44px targets in Settings',
+    surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
     title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
   },

@@ -4150,3 +4150,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   command-palette settings haystack; "dark"/"taskbar"/"tmavý" find
   their setting. Unit tests 8/8 against the shipped schema; §2 P1
   settings-discoverability box flipped.
+- 2026-12-27: Styling §J density per surface class
+  (`appearance.densityChrome/Lists/Forms/Chat`, inherit = global,
+  theme-managed; CSS surface blocks rewrite only that class's var
+  subset, chrome via new `--chrome-control-height` so forms density
+  cannot shrink the bars) + touch mode (`appearance.touchMode`: 44px
+  `--min-target-size` consumed by buttons/chrome/rail floors,
+  `--touch-spacing-multiplier` on the one shell gap); pure resolver
+  `src/lib/density/`, unit-tested. STYLING-ENGINE 173→175 done.

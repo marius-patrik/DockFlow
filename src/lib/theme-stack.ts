@@ -274,6 +274,11 @@ const VIDEO_MANAGED_KEYS: string[] = Object.keys(SETTING_DEFAULTS).filter((key) 
 export const THEME_MANAGED_KEYS: readonly string[] = [
   // layout
   'appearance.density',
+  'appearance.densityChrome',
+  'appearance.densityLists',
+  'appearance.densityForms',
+  'appearance.densityChat',
+  'appearance.touchMode',
   'appearance.fontSize',
   'appearance.uiScale',
   'appearance.sidebarCollapsed',

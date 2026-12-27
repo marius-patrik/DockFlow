@@ -474,6 +474,18 @@ parameter values. Every row must be a Dockflow parameter:
   below the live token, overlay readout shows it; VS Code ships
   22px as data for its status bar; `docs/plans/styling-min-target.md`)
 - [ ] Touch mode: larger targets + spacing multiplier
+- [x] Density per surface class (`appearance.densityChrome/Lists/
+  Forms/Chat`, inherit = global; theme-managed, stamped
+  `html[data-density-*]`; CSS surface blocks after the global bundle
+  rewrite only that class's var subset — chrome writes
+  `--chrome-control-height`, forms the control vars, so neither leaks
+  into the other)
+- [ ] Minimum target size var enforced in verify geometry probe
+  (`--min-target-size` registered and consumed by buttons, chrome
+  elements and rail buttons; the geometry probe itself is §C/§Y)
+- [x] Touch mode (`appearance.touchMode`, theme-managed): 44px
+  `--min-target-size` + `--touch-spacing-multiplier` 1.5 on the one
+  shell gap, so every junction grows equally; explicit var values win
 
 ## K. Accessibility parameters
 
