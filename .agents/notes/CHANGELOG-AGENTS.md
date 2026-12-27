@@ -5311,3 +5311,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`bun run cleanup:branches`) automates parallel local+remote
   merged branch/worktree cleanup with ancestry/open-PR/dirty/age
   guards — run it, don't hand-delete.
+- 2026-12-27: Release assets pipeline (`agent/release-assets`, plan `docs/plans/release-assets.md`): version = commit count (`v<count>` / bundle `0.0.<count>`), GitHub Actions matrix client (Tauri dmg/app, NSIS/msi, deb/rpm/AppImage) + server (Bun runtime + server.js + native sidecar closure; compiled-executable externals verified unresolvable) for macOS/Windows/Linux x64+arm64, SHA256SUMS, generated notes, provenance attestation, signing secrets passthrough (unsigned until configured). Server serves dist/ same-origin (`serve-web-client.ts`, HOST env). PLAN #113.

@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
     surface: 'Sidebar',
+      'Release pipeline: version is now the commit count and never resets, with downloadable client and server builds for macOS, Windows and Linux (x64 and arm64), checksums and release notes for every release',
+    surface: 'Settings',
   },
   {
     date: '2026-12-27',
@@ -249,7 +251,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Evidence bundles for slice review: one command prints a branch\'s risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence',
+      "Evidence bundles for slice review: one command prints a branch's risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence",
     surface: 'Autonomy tooling',
   },
   {
