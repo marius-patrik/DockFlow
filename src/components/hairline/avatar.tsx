@@ -21,7 +21,7 @@ export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface AvatarProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   name: string;
-  src?: string;
+  src?: string | undefined;
   size?: AvatarSize;
   status?: AvatarStatus;
   /** Square-ish (for teams and workspaces) instead of round. */

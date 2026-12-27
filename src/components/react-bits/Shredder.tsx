@@ -33,8 +33,8 @@ export interface ShredderItem {
 export interface ShredderProps<T extends ShredderItem> {
   items?: T[];
   renderItem: (item: T, index: number) => ReactNode;
-  onShred?: (item: T) => void;
-  onReorder?: (items: T[]) => void;
+  onShred?: ((item: T) => void) | undefined;
+  onReorder?: ((items: T[]) => void) | undefined;
   width?: number;
   height?: number;
   inset?: number;
@@ -73,8 +73,8 @@ interface Config<T> {
   loopAfterDelete: boolean;
   dragTilt: number;
   lift: number;
-  onShred?: (item: T) => void;
-  onReorder?: (items: T[]) => void;
+  onShred?: ((item: T) => void) | undefined;
+  onReorder?: ((items: T[]) => void) | undefined;
   disabled: boolean;
 }
 

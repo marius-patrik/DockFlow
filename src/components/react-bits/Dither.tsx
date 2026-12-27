@@ -53,7 +53,7 @@ type Settings = {
   trail: number;
   clickRipple: boolean;
   intro: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type TrailPoint = { x: number; y: number; weight: number };

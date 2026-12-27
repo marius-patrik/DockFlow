@@ -10,13 +10,13 @@ export interface SceneShape {
   fill: SceneFill;
   stroke: SceneStroke;
   /** Dashed outlines are ghosts (nothing there yet); they fade in instead of drawing. */
-  dashed?: boolean;
+  dashed?: boolean | undefined;
   /** Even-odd fill, for faces with a hole in them (the tray's rim, the lens). */
   ring?: boolean;
   /** Clipped to this outline (the inside of the tray). */
   clip?: string;
   /** Moves with the action's poses. */
-  hero?: boolean;
+  hero?: boolean | undefined;
 }
 
 type Vec3 = [number, number, number];

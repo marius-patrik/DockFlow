@@ -214,7 +214,7 @@ function StreamingTranscript({
   text: string;
   reduced: boolean;
   centered: boolean;
-  onNewWords?: (els: HTMLElement[]) => void;
+  onNewWords?: ((els: HTMLElement[]) => void) | undefined;
 }) {
   const words = text.trim() ? text.trim().split(/\s+/) : [];
   const ref = React.useRef<HTMLParagraphElement>(null);

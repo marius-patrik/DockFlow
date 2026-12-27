@@ -122,7 +122,7 @@ function Mark({ status, reduced }: { status: PlanTaskStatus; reduced: boolean })
 }
 
 /** A note that folds open under its task and folds shut again, keeping its words while it closes. */
-function Detail({ text, failed, reduced }: { text?: string; failed: boolean; reduced: boolean }) {
+function Detail({ text, failed, reduced }: { text?: string | undefined; failed: boolean; reduced: boolean }) {
   const [last, setLast] = React.useState(text);
   if (text && text !== last) setLast(text);
   return (

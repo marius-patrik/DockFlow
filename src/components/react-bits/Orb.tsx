@@ -49,7 +49,7 @@ type Settings = {
   intro: boolean;
   opacity: number;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

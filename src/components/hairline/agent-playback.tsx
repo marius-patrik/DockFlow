@@ -37,7 +37,7 @@ import { type ResearchSource, type ResearchStatus, WebResearch } from './web-res
  * ───────────────────────────────────────────────────────── */
 
 export type PlaybackStep =
-  | { type: 'thinking'; steps: string[]; label?: string; variant?: 'steps' | 'reasoning' }
+  | { type: 'thinking'; steps: string[]; label?: string | undefined; variant?: 'steps' | 'reasoning' }
   | { type: 'search'; queries: { query: string; sources: ResearchSource[] }[] }
   | {
       type: 'tool';
@@ -85,7 +85,7 @@ type Block =
       labels: string[];
       status: 'running' | 'done';
       startedAt: number;
-      label?: string;
+      label?: string | undefined;
       variant: 'steps' | 'reasoning';
     }
   | {
@@ -107,7 +107,7 @@ type Block =
       type: 'answer';
       content: AnswerSegment[];
       status: 'streaming' | 'done';
-      sources?: AnswerSource[];
+      sources?: AnswerSource[] | undefined;
     };
 
 type View = {

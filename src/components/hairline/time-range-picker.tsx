@@ -64,7 +64,7 @@ export interface TimeRangePickerProps
   onValueChange?: (range: TimeRange, resolved: { start: Date; end: Date }) => void;
   presets?: TimeRangePreset[];
   /** Read and show times in this IANA zone; the viewer's own by default. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   hour12?: boolean;
   /** Which edge of the plate the panel lines up with. */
   align?: 'start' | 'end';

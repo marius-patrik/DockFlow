@@ -28,7 +28,7 @@ import { EASE_OUT, useInteractionReducedMotion } from './ui-interaction-motion';
 
 export type PromptToken =
   | { kind: 'text'; text: string }
-  | { kind: 'slot'; name: string; optional: boolean; options?: string[] };
+  | { kind: 'slot'; name: string; optional: boolean; options?: string[] | undefined };
 
 export interface PromptFieldsProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'defaultValue'> {

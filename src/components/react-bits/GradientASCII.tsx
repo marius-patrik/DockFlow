@@ -56,7 +56,7 @@ type Settings = {
   intro: boolean;
   lightMode: boolean;
   fontFamily: string;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

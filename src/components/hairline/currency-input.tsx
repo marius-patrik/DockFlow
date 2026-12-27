@@ -22,7 +22,7 @@ export interface CurrencyInputProps {
   placeholder?: string;
   clearable?: boolean;
   required?: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   name?: string;
   size?: FieldSize;
   id?: string;

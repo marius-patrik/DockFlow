@@ -437,7 +437,7 @@ function DaylightHorizon({
 }: {
   info: TimezoneInfo;
   city: string;
-  diffLabel?: string;
+  diffLabel?: string | undefined;
   reduced: boolean;
 }) {
   const needleRef = React.useRef<HTMLDivElement | null>(null);

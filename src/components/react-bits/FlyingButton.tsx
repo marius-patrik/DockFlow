@@ -641,7 +641,7 @@ interface EngineProps {
   thrustColor: string;
   smokeColor: string;
   theme: Theme;
-  onClick?: ClickHandler;
+  onClick?: ClickHandler | undefined;
 }
 
 interface EngineArgs {

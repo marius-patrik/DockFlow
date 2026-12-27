@@ -70,9 +70,9 @@ type Settings = {
   tiltX: number;
   tiltY: number;
   intro: boolean;
-  variation?: number;
+  variation?: number | undefined;
   lightMode: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

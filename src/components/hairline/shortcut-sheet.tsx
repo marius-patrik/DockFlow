@@ -253,7 +253,7 @@ interface SheetContentProps {
   isDialog: boolean;
   sound: boolean;
   onClose?: () => void;
-  onTrigger?: (entry: ShortcutEntry) => void;
+  onTrigger?: ((entry: ShortcutEntry) => void) | undefined;
 }
 
 function SheetSurface({

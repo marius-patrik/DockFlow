@@ -200,7 +200,7 @@ interface ShellState {
   open: () => void;
   opener: React.RefObject<HTMLButtonElement | null>;
   logo: React.ReactNode;
-  work?: AppShellWork;
+  work?: AppShellWork | undefined;
   narrow: boolean;
 }
 const ShellContext = React.createContext<ShellState | null>(null);

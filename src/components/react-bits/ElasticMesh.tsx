@@ -43,7 +43,7 @@ type Settings = {
   shadow: number;
   intro: boolean;
   light: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Part = { x: number; y: number; left: number; size: number; delay: number };

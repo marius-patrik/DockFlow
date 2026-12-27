@@ -40,7 +40,7 @@ interface StackSettings {
   holdDistance: number;
   smoothScroll: boolean;
   snap: boolean;
-  onStackComplete?: () => void;
+  onStackComplete?: (() => void) | undefined;
 }
 
 const resolveOffset = (value: number | string, size: number) => {

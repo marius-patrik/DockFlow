@@ -59,7 +59,7 @@ type Settings = {
   opacity: number;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Bar = { i: number; x: number; Z: number; sx: number; scale: number };

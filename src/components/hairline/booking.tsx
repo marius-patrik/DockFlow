@@ -82,7 +82,7 @@ export interface BookingProps {
   onCancel?: (booking: BookedCall) => Promise<unknown>;
   /** IANA zone to show times in; defaults to the visitor's. */
   timeZone?: string;
-  locale?: string;
+  locale?: string | undefined;
   /** 12-hour clock; defaults to the locale's. */
   hour12?: boolean;
   /** 0 is Sunday, 1 is Monday. */
@@ -236,7 +236,7 @@ function PrintedTime({
 }: {
   at: number;
   format: Intl.DateTimeFormat;
-  locale?: string;
+  locale?: string | undefined;
 }) {
   return (
     <>
@@ -342,7 +342,7 @@ export function Booking({
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [note, setNote] = React.useState('');
-  const [invalid, setInvalid] = React.useState<{ name?: string; email?: string }>({});
+  const [invalid, setInvalid] = React.useState<{ name?: string | undefined; email?: string | undefined }>({});
   const [status, setStatus] = React.useState<ActionStatus>('idle');
   const [error, setError] = React.useState<string | null>(null);
   const [booked, setBooked] = React.useState<{ call: BookedCall; made: Date } | null>(null);

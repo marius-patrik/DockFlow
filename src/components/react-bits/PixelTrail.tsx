@@ -46,7 +46,7 @@ interface Settings {
   clickBurst: boolean;
   shine: number;
   glow: number;
-  dpr?: number;
+  dpr?: number | undefined;
 }
 
 interface TrailPoint {

@@ -16,7 +16,7 @@ type Gesture = {
   startX: number;
   startY: number;
   origin: WorkflowPoint;
-  node?: string;
+  node?: string | undefined;
   moved: boolean;
 };
 

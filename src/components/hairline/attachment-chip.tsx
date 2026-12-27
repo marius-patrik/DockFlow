@@ -27,7 +27,7 @@ export interface AttachmentChipProps extends React.HTMLAttributes<HTMLDivElement
   /** Size in bytes. */
   size?: number;
   /** MIME type, e.g. "application/pdf". Picks the icon. */
-  type?: string;
+  type?: string | undefined;
   /** Thumbnail URL for images, e.g. from URL.createObjectURL(file). */
   previewUrl?: string;
   status?: AttachmentStatus;
@@ -107,7 +107,7 @@ function extension(name: string) {
   return dot > 0 ? name.slice(dot + 1).toUpperCase() : 'FILE';
 }
 
-function TypeIcon({ type, name }: { type?: string; name: string }) {
+function TypeIcon({ type, name }: { type?: string | undefined; name: string }) {
   const t = type ?? '';
   if (t.startsWith('image/')) return <ImageIcon className="size-4" />;
   if (t === 'application/pdf' || t.startsWith('text/') || /\.(pdf|txt|md|docx?)$/i.test(name))

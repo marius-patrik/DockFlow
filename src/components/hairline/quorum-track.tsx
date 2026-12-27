@@ -78,7 +78,7 @@ export function QuorumTrack({
 
   const [edits, setEdits] = React.useState<{
     sig: string;
-    map: Record<string, { status: QuorumReviewerStatus; note?: string; updatedAt?: string }>;
+    map: Record<string, { status: QuorumReviewerStatus; note?: string | undefined; updatedAt?: string | undefined }>;
   }>(() => ({ sig: propSignature, map: {} }));
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [exec, setExec] = React.useState<{ sig: string; state: 'idle' | 'running' | 'done' }>(

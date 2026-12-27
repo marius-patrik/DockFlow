@@ -63,7 +63,7 @@ type Settings = {
   enableGyro: boolean;
   intro: boolean;
   lightMode: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

@@ -11,7 +11,7 @@ export interface JsonNode {
   kind: JsonKind;
   /** Primitives only. */
   value?: string | number | boolean | null;
-  children?: JsonNode[];
+  children?: JsonNode[] | undefined;
   /** Keys or items in a container. */
   size?: number;
   /** Diff only. */
@@ -95,7 +95,7 @@ const same = (a: unknown, b: unknown) => a === b || (Number.isNaN(a) && Number.i
 export function diffTree(
   before: unknown,
   after: unknown,
-  { arrayKey, path = [] }: { arrayKey?: string; path?: JsonKey[] } = {},
+  { arrayKey, path = [] }: { arrayKey?: string | undefined; path?: JsonKey[] } = {},
 ): JsonNode {
   const ka = kindOf(before);
   const kb = kindOf(after);

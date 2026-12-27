@@ -42,7 +42,7 @@ export interface GradientBlindsProps {
 type Settings = {
   paused: boolean;
   colorKey: string;
-  gradientColors?: string[];
+  gradientColors?: string[] | undefined;
   angle: number;
   noise: number;
   blindCount: number;
@@ -67,7 +67,7 @@ type Settings = {
   idle: BlindsIdle;
   intro: boolean;
   lightMode: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

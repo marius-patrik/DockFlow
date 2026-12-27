@@ -37,10 +37,10 @@ export interface ChatHistoryProps extends Omit<React.HTMLAttributes<HTMLElement>
   activeId?: string;
   onSelect: (id: string) => void;
   onNew?: () => void;
-  onRename?: (id: string, title: string) => void;
+  onRename?: ((id: string, title: string) => void) | undefined;
   /** Called once the undo window has passed. */
-  onDelete?: (id: string) => void;
-  onPin?: (id: string, pinned: boolean) => void;
+  onDelete?: ((id: string) => void) | undefined;
+  onPin?: ((id: string, pinned: boolean) => void) | undefined;
   /** How long Undo is offered after deleting (ms). */
   undoWindow?: number;
   searchable?: boolean;
@@ -191,9 +191,9 @@ function Row({
   reduced: boolean;
   deleted: boolean;
   onSelect: () => void;
-  onRename?: (title: string) => void;
-  onPin?: () => void;
-  onDelete?: () => void;
+  onRename?: ((title: string) => void) | undefined;
+  onPin?: (() => void) | undefined;
+  onDelete?: (() => void) | undefined;
   onUndo: () => void;
 }) {
   const generating = Boolean(chat.generating || !chat.title);

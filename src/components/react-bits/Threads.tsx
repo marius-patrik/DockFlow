@@ -27,7 +27,7 @@ export interface ThreadsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'colo
 
 type Settings = {
   color: string | number[];
-  accentColor?: string | number[];
+  accentColor?: string | number[] | undefined;
   colorKey: string;
   amplitude: number;
   distance: number;

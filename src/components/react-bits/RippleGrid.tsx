@@ -48,7 +48,7 @@ type Settings = {
   opacity: number;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Ripple = { x: number; y: number; born: number; strength: number };

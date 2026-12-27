@@ -35,7 +35,7 @@ interface Settings {
   softness: number;
   fade: boolean;
   opacity: number;
-  dpr?: number;
+  dpr?: number | undefined;
 }
 
 interface Ribbon {

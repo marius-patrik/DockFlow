@@ -45,7 +45,7 @@ export interface MenuListProps {
   onClose: () => void;
   /** Focus the first row on mount (keyboard open). */
   autoFocus?: 'first' | 'last' | 'none';
-  label?: string;
+  label?: string | undefined;
 }
 
 function Tick({ on, reduced }: { on: boolean; reduced: boolean }) {

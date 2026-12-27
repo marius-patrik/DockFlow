@@ -47,7 +47,7 @@ export interface JsonInspectorProps extends Omit<React.HTMLAttributes<HTMLDivEle
   /** The value before: shows how it became `data`. */
   compare?: unknown;
   /** In a diff, match array items by this key ("id") instead of by position. */
-  arrayKey?: string;
+  arrayKey?: string | undefined;
   /** Levels open at first. */
   expandDepth?: number;
   /** Shown at the top left, e.g. the event name. */

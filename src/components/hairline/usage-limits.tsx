@@ -46,7 +46,7 @@ export interface UsageLimitsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Makes the plan heading a link, e.g. to billing. */
   onPlanClick?: () => void;
   defaultOpen?: boolean;
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
 }
 
 const EASE = 'cubic-bezier(0.16,1,0.3,1)';
@@ -84,7 +84,7 @@ function Resets({
 }: {
   at: number;
   now: number | null;
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
 }) {
   if (now === null) return <span className="invisible">Resets</span>;
   const left = Math.max(0, at - now);

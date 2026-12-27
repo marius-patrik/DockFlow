@@ -3,11 +3,11 @@ export interface WaffleSegment {
   label: string;
   value: number;
   /** Optional short descriptor (e.g. "$47.1k", "412k reqs"). */
-  detail?: string;
+  detail?: string | undefined;
   /** Optional index into --chart-1..5 tokens. */
-  colorIndex?: number;
+  colorIndex?: number | undefined;
   /** Marks unallocated / open capacity rendered as crisp empty hairline cells. */
-  empty?: boolean;
+  empty?: boolean | undefined;
 }
 
 export interface ComputedWaffleSegment extends WaffleSegment {

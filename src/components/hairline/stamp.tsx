@@ -29,7 +29,7 @@ export interface StampProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
   /** The word: "Paid", "Approved", "Void", "Shipped". */
   mark: string;
   /** A small second line: a date, a reference, who. */
-  detail?: string;
+  detail?: string | undefined;
   /** A framed rectangle, or a round seal with the detail running round its rim. */
   shape?: 'rect' | 'seal';
   /** Ink colour by meaning; or pass color for any CSS colour. */
@@ -134,7 +134,7 @@ type Ink = {
 /** Draws the mark once, then makes its wet and dry prints from it. */
 function inkFor(opts: {
   mark: string;
-  detail?: string;
+  detail?: string | undefined;
   shape: 'rect' | 'seal';
   size: number;
   color: RGB;

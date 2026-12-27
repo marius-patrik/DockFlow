@@ -31,22 +31,22 @@ export interface ToolbarAction {
    * (e.g. `file.save`, `edit.undo`) replace the global menu item. */
   id: string;
   label: string;
-  icon?: ToolbarIcon;
-  shortcut?: string;
-  disabled?: boolean;
+  icon?: ToolbarIcon | undefined;
+  shortcut?: string | undefined;
+  disabled?: boolean | undefined;
   /** Rendered as a checkbox menu item when defined. */
   checked?: boolean;
   destructive?: boolean;
   separatorBefore?: boolean;
   onSelect?: () => void;
-  submenu?: ToolbarAction[];
+  submenu?: ToolbarAction[] | undefined;
   /**
    * Context-menu grouping. `'primary'` (or `priority >= 100`) renders
    * top-level in the right-click menu; anything else goes into a submenu
    * named by the group (default `'Panel'`). Canonical groups, in order:
    * Clipboard, Panel, Window, Layout, View, App — custom groups follow.
    */
-  group?: string;
+  group?: string | undefined;
   /** Higher renders first within its group; `>= 100` promotes to top-level. */
   priority?: number;
 }

@@ -150,7 +150,7 @@ function drawOut(root: Element) {
   });
 }
 
-function Shape({ shape, clipId }: { shape: SceneShape; clipId?: string }) {
+function Shape({ shape, clipId }: { shape: SceneShape; clipId?: string | undefined }) {
   const el = (
     <path
       data-shape=""
@@ -230,7 +230,7 @@ interface LayerProps {
   /** The first scene waits for the tile; later ones wait for the old one to start leaving. */
   delay: number;
   id: string;
-  heroRef?: React.Ref<SVGGElement>;
+  heroRef?: React.Ref<SVGGElement> | undefined;
 }
 
 const Layer = React.memo(function Layer({

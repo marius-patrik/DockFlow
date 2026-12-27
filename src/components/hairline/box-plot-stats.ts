@@ -4,7 +4,7 @@ export interface BoxPlotGroup {
   id: string;
   label: string;
   /** Optional short descriptor (e.g. "28 samples", "p99 312ms"). */
-  detail?: string;
+  detail?: string | undefined;
   /** Raw numeric observations used to compute exact quartiles, whiskers, outliers & beeswarm dots. */
   values: readonly number[];
   /** Optional index into --chart-1..5 tokens. */
@@ -23,7 +23,7 @@ export interface PositionedSample {
 export interface ComputedBoxGroup {
   id: string;
   label: string;
-  detail?: string;
+  detail?: string | undefined;
   color: string;
   count: number;
   min: number;

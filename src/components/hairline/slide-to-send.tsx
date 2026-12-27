@@ -110,7 +110,7 @@ function buzz(ms: number) {
 }
 
 type Phase = 'idle' | 'handing' | 'sending' | 'sent';
-type Result = { ok: boolean; message?: string };
+type Result = { ok: boolean; message?: string | undefined };
 type Springs = { head: Spring; tail: Spring; take: Spring };
 
 // The order lines come in: a later one rises from below, an earlier one comes back down from above.

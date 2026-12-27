@@ -57,7 +57,7 @@ type Settings = {
   ambient: number;
   edgeFade: number;
   intro: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Pulse = { x: number; y: number; t0: number; strength: number };

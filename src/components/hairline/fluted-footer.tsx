@@ -21,7 +21,7 @@ export interface FlutedFooterProps {
   /** Optional logo beside the name. */
   logo?: React.ReactNode;
   /** One short line about the product. */
-  tagline?: string;
+  tagline?: string | undefined;
   /** A contact link under the tagline, e.g. an email address. */
   contact?: FlutedLink;
   /** Link columns. */
@@ -31,7 +31,7 @@ export interface FlutedFooterProps {
   /** The glass colour. Any CSS colour or token. Defaults to `var(--chart-3)`. */
   accent?: string;
   /** Copyright line. */
-  legal?: string;
+  legal?: string | undefined;
   /** Small links beside the copyright. */
   legalLinks?: FlutedLink[];
   className?: string;

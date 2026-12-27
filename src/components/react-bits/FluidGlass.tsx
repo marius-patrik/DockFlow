@@ -43,10 +43,10 @@ export interface FluidGlassProps {
 
 interface Settings {
   text: string;
-  textColor?: string;
-  fontFamily?: string;
+  textColor?: string | undefined;
+  fontFamily?: string | undefined;
   fontWeight: number | string;
-  fontSize?: number;
+  fontSize?: number | undefined;
   src?: string;
   fit: 'cover' | 'contain';
   background: number[];

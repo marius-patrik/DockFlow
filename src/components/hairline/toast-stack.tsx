@@ -39,7 +39,7 @@ export interface ToastOptions {
   description?: React.ReactNode;
   type?: ToastType;
   /** How long it stays (ms). Loading toasts stay until they settle. */
-  duration?: number;
+  duration?: number | undefined;
   action?: ToastAction;
   /** Whether a close button is shown. Defaults to true. */
   dismissible?: boolean;

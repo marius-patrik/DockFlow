@@ -16,8 +16,8 @@ import {
 } from 'react';
 
 export interface FolderItem {
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   image?: string;
   alt?: string;
   content?: ReactNode;
@@ -239,8 +239,8 @@ interface Settings {
   draggable: boolean;
   zoomOnClick: boolean;
   closeOnOutsideClick: boolean;
-  onItemClick?: (item: FolderEntry, index: number) => void;
-  onItemDrop?: (item: FolderEntry, index: number, inside: boolean) => void;
+  onItemClick?: ((item: FolderEntry, index: number) => void) | undefined;
+  onItemDrop?: ((item: FolderEntry, index: number, inside: boolean) => void) | undefined;
   tilt: number;
   bounce: number;
   speed: number;
@@ -1043,7 +1043,7 @@ const PHOTO_STYLE: CSSProperties = {
   borderRadius: 'calc(3px * var(--folder-scale))'
 };
 
-const DocumentCard = ({ title, description }: { title?: string; description?: string }) => (
+const DocumentCard = ({ title, description }: { title?: string | undefined; description?: string | undefined }) => (
   <div className="box-border flex h-full flex-col" style={DOC_STYLE}>
     {title ? (
       <span

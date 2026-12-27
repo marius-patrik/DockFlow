@@ -38,7 +38,7 @@ export interface ReleaseStage {
   /** The version on its way here, while deploying or failed. */
   incoming?: string;
   /** 0–1 while deploying; leave it out for an open-ended wait. */
-  progress?: number;
+  progress?: number | undefined;
   /** Why the deploy failed. */
   error?: string;
 }
@@ -567,7 +567,7 @@ function LeavingChip({
   );
 }
 
-function Ring({ progress, failed, color }: { progress?: number; failed: boolean; color: string }) {
+function Ring({ progress, failed, color }: { progress?: number | undefined; failed: boolean; color: string }) {
   const open = progress === undefined && !failed;
   const p = failed ? 1 : Math.max(0, Math.min(1, progress ?? 0.3));
   return (

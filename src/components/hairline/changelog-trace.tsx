@@ -41,7 +41,7 @@ export interface ChangelogTraceProps extends React.HTMLAttributes<HTMLDivElement
   initialCount?: number;
   /** Filter chips, by tag; defaults to the tags in the entries. */
   filters?: { tag: string; label: string }[];
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
 }
 
 type Point = { x: number; y: number };
@@ -202,7 +202,7 @@ function When({
   className,
 }: {
   date: string | Date;
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
   className: string;
 }) {
   const at = new Date(date);

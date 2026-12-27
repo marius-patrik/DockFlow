@@ -44,8 +44,8 @@ export interface ModelPickerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   value: string;
   onValueChange: (id: string) => void;
   /** Thinking effort for reasoning models; shown when onEffortChange is set. */
-  effort?: string;
-  onEffortChange?: (effort: string) => void;
+  effort?: string | undefined;
+  onEffortChange?: ((effort: string) => void) | undefined;
   efforts?: string[];
   /** Called instead of selecting a locked model, e.g. to open pricing. */
   onLockedSelect?: (model: ModelOption) => void;
@@ -84,7 +84,7 @@ const useReducedMotion = () =>
     () => false,
   );
 
-function Meter({ value = 0, label }: { value?: number; label: string }) {
+function Meter({ value = 0, label }: { value?: number | undefined; label: string }) {
   return (
     <span
       className="flex w-[38px] shrink-0 items-center justify-center gap-[3px]"
@@ -176,8 +176,8 @@ function PillLabel({
   effort,
   reduced,
 }: {
-  model?: ModelOption;
-  effort?: string;
+  model?: ModelOption | undefined;
+  effort?: string | undefined;
   reduced: boolean;
 }) {
   // The effort opens beside the name for models that reason, and folds away (keeping its word) for those that don't.

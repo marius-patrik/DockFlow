@@ -49,7 +49,7 @@ export interface AfterglowProps extends Omit<React.HTMLAttributes<HTMLDivElement
   /** Let the text that changed catch the light as the content clears. */
   glint?: boolean;
   /** Called when the light has gone. */
-  onFinish?: () => void;
+  onFinish?: (() => void) | undefined;
 }
 
 const FRONT = 1100;
@@ -229,7 +229,7 @@ type Settings = {
   origin: AfterglowOrigin;
   colors: readonly [string, string, string];
   glint: boolean;
-  onFinish?: () => void;
+  onFinish?: (() => void) | undefined;
   reduced: boolean;
 };
 

@@ -60,7 +60,7 @@ export interface BackupCodesProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** Service or organisation name written into exported .txt and print headers (default "Hairline"). */
   issuer?: string;
   /** Account email or handle written into exported .txt and print headers. */
-  account?: string;
+  account?: string | undefined;
   /** Filename for the downloaded plain-text export (default "recovery-codes.txt"). */
   filename?: string;
   /** Start with unused codes veiled behind 8×8 Bayer grain (default true). */
@@ -109,7 +109,7 @@ export function generateBackupCodes(count = 8): BackupCodeItem[] {
 /** Format recovery codes into a clean plain-text `.txt` sheet for safe offline storage. */
 export function formatBackupCodesFile(
   codes: Array<string | BackupCodeItem>,
-  meta?: { issuer?: string; account?: string },
+  meta?: { issuer?: string; account?: string | undefined },
 ): string {
   const issuer = meta?.issuer || 'Account';
   const dateStr = new Date().toISOString().slice(0, 10);

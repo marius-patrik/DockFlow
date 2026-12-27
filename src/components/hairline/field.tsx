@@ -22,7 +22,7 @@ export interface FieldProps {
   aside?: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
-  required?: boolean;
+  required?: boolean | undefined;
   className?: string;
   children: React.ReactNode;
 }

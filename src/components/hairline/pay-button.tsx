@@ -82,7 +82,7 @@ const useHydrated = () =>
   );
 
 type Phase = 'idle' | 'paying' | 'paid' | 'failed';
-type Note = { kind: 'receipt'; reference?: string; at: Date } | { kind: 'error'; message: string };
+type Note = { kind: 'receipt'; reference?: string | undefined; at: Date } | { kind: 'error'; message: string };
 
 // The order lines come in: a later one rises from below, an earlier one comes back down from above.
 const LINES = ['pay', 'retry', 'paying', 'paid'] as const;

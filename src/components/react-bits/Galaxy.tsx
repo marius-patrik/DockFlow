@@ -59,9 +59,9 @@ type Settings = {
   reverse: boolean;
   clickWarp: boolean;
   intro: boolean;
-  backgroundColor?: string;
+  backgroundColor?: string | undefined;
   opacity: number;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

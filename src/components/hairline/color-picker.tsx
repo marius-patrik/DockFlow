@@ -35,7 +35,7 @@ export interface ColorPickerProps {
   label?: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   name?: string;
   id?: string;
   className?: string;

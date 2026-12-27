@@ -46,7 +46,7 @@ type Point = [number, number];
 interface Curve {
   points: Point[];
   closed: boolean;
-  joints?: (Point | null)[];
+  joints?: (Point | null)[] | undefined;
   reach?: number;
 }
 

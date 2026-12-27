@@ -83,7 +83,7 @@ interface Settings {
   clickEffect: boolean;
   intro: boolean;
   disableAnimations: boolean;
-  onItemClick?: (item: MagicBentoItem, index: number) => void;
+  onItemClick?: ((item: MagicBentoItem, index: number) => void) | undefined;
   glow: number[];
 }
 

@@ -192,8 +192,8 @@ interface FieldProps {
   pointed: boolean;
   onPoint: (key: string | null) => void;
   fmt: (v: number) => string;
-  format?: Intl.NumberFormatOptions;
-  locale?: string | string[];
+  format?: Intl.NumberFormatOptions | undefined;
+  locale?: string | string[] | undefined;
 }
 
 const Field = React.memo(function Field({

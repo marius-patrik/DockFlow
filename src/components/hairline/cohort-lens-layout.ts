@@ -40,7 +40,7 @@ export interface CohortSeriesGeometry {
   id: string;
   label: string;
   size: number;
-  note?: string;
+  note?: string | undefined;
   color: string;
   rowCenterYPct: number;
   rowHeightPct: number;

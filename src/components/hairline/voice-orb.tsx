@@ -48,9 +48,9 @@ export interface VoiceOrbProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   /** Diameter of the orb's box in px; the globe fills most of it and its light spills a little past. */
   size?: number;
   /** The plasma's colour. */
-  tone?: VoiceOrbTone;
+  tone?: VoiceOrbTone | undefined;
   /** Your own three colours instead of a tone: the deep plasma, the streams, the core. Any CSS colour, theme variables too. */
-  colors?: [string, string, string];
+  colors?: [string, string, string] | undefined;
   /** What it's called for screen readers; the state is added to it. */
   label?: string;
 }

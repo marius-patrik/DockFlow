@@ -34,7 +34,7 @@ type Settings = {
   padding: number;
   disabled: boolean;
   strength: number;
-  maxOffset?: number;
+  maxOffset?: number | undefined;
   exclusive: boolean;
   axis: MagnetAxis;
   tilt: number;
@@ -42,7 +42,7 @@ type Settings = {
   stiffness: number;
   damping: number;
   mass: number;
-  onActiveChange?: (active: boolean) => void;
+  onActiveChange?: ((active: boolean) => void) | undefined;
 };
 
 type Entry = {

@@ -132,7 +132,7 @@ interface ScannedHeading {
   label: string;
   hidden: boolean;
   domIndex: number;
-  detail?: string;
+  detail?: string | undefined;
 }
 
 interface ScanMeta {
@@ -657,7 +657,7 @@ export function ExpandableAnswer({
   );
 
   const jumpToSection = React.useCallback(
-    (section: { id: string; domIndex?: number }, label: HTMLElement | null) => {
+    (section: { id: string; domIndex?: number | undefined }, label: HTMLElement | null) => {
       const inner = bodyInnerRef.current;
       if (!inner) return;
       let target: HTMLElement | null = null;

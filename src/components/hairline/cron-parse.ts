@@ -340,9 +340,9 @@ export interface CronRun {
   /** The wall-clock time it was asked for, in the time zone. */
   wall: { year: number; month: number; day: number; hour: number; minute: number; weekday: number };
   /** Clocks go forward over this time: it doesn't exist that day. */
-  skipped?: boolean;
+  skipped?: boolean | undefined;
   /** Clocks go back over this time: it happens twice (this is the first). */
-  repeated?: boolean;
+  repeated?: boolean | undefined;
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>();

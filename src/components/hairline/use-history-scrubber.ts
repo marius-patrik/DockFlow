@@ -28,15 +28,15 @@ export interface HistorySnapshot {
   timestamp: string;
   /** Relative change magnitude in 0.15..1.0 controlling the vertical hairline tick height. */
   magnitude: number;
-  added?: number;
-  removed?: number;
+  added?: number | undefined;
+  removed?: number | undefined;
   /** Optional milestone tag (e.g. "Release", "Schema"). */
   tag?: string;
   /** When restored from an earlier checkpoint, stores that source snapshot's ID & version for lineage arcs. */
   restoredFromId?: string;
   restoredFrom?: string;
   /** Diff/content preview lines for this individual snapshot. */
-  preview?: readonly HistoryDiffLine[];
+  preview?: readonly HistoryDiffLine[] | undefined;
 }
 
 export interface LineageArc {

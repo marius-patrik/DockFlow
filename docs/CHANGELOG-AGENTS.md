@@ -1564,3 +1564,10 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code quality: `ChatPanel.tsx` split 910 → 364 lines;
   conversations sidebar, contributions hook, dialogs and empty state
   extracted to `src/components/chat/*`, behaviour identical.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes vendor slice:
+  diagnostics-targeted codemod widened optional props that callers
+  already pass as `undefined` to `?: T | undefined` across hairline +
+  react-bits (406 → 89 vendor diagnostics), plus ToolbarAction /
+  TooltipOptions shortcut fields; total measured 864 → 521,
+  baseline shrunk 693 → 521. Remaining mass is server zod/Octokit
+  boundaries (github/image/kicad) and pre-existing non-flag errors.

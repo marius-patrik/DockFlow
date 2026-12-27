@@ -91,7 +91,7 @@ type Settings = {
   mesh: number;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Surface = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

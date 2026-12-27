@@ -57,7 +57,7 @@ export interface PillSelectProps {
   block?: boolean;
   /** Dims the pill's text, e.g. for "Don't import". */
   muted?: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** "sm" is the 28px pill for toolbars; "md" is 36px, the height of the other form fields. */
   size?: 'sm' | 'md';
   className?: string;

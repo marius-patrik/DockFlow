@@ -53,9 +53,9 @@ export type GroundingReport = {
 
 export type GroundingOptions = {
   /** What counts as a figure. Defaults to `extractFigures`; pass your own for other units or locales. */
-  figures?: FigureExtractor;
+  figures?: FigureExtractor | undefined;
   /** Locale for sentence splitting. Defaults to the runtime's. */
-  locale?: string;
+  locale?: string | undefined;
 };
 
 /**

@@ -30,7 +30,7 @@ export interface LaserFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
 }
 
 type Settings = {
-  surfaceRef?: RefObject<HTMLElement | null>;
+  surfaceRef?: RefObject<HTMLElement | null> | undefined;
   beamPosition: number;
   surfaceLevel: number;
   color: string;
@@ -47,13 +47,13 @@ type Settings = {
   speed: number;
   seed: number;
   mouseInteraction: boolean;
-  revealImage?: string;
+  revealImage?: string | undefined;
   revealRadius: number;
   revealOpacity: number;
   intro: boolean;
   theme: 'dark' | 'light';
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Surface = {

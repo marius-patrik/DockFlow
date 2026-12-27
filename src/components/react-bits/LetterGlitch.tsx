@@ -48,8 +48,8 @@ type Settings = {
   edgeFade: number;
   centerFade: number;
   intro: boolean;
-  backgroundColor?: string;
-  dpr?: number;
+  backgroundColor?: string | undefined;
+  dpr?: number | undefined;
 };
 
 type Walker = {

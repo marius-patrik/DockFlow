@@ -37,7 +37,7 @@ export interface SpendCategory {
   label: string;
   value: number;
   /** Over this, the overspent end of the tile is hatched in red and the centre says so. */
-  budget?: number;
+  budget?: number | undefined;
   /** Any CSS colour. Top-level slices without one take --chart-1 to --chart-5; parts take shades of their category. */
   color?: string;
   /** What the category is made of. A category with parts opens into its own ring. */
@@ -124,7 +124,7 @@ type Shown = {
   label: string;
   value: number;
   color: string;
-  budget?: number;
+  budget?: number | undefined;
   share: number;
   parent?: SpendCategory;
 };
@@ -207,7 +207,7 @@ export function SpendingRing({
     type Paint = {
       opacity?: number;
       width?: number;
-      budget?: { value: number; budget?: number };
+      budget?: { value: number; budget?: number | undefined } | undefined;
       ca?: number;
       cb?: number;
       text?: number;

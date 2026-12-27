@@ -49,11 +49,11 @@ export interface ThinkingTraceProps extends Omit<React.HTMLAttributes<HTMLDivEle
   variant?: ThinkingVariant;
   status?: ThinkingStatus;
   /** Header while running. Defaults per variant, e.g. "Searching the web". */
-  label?: string;
+  label?: string | undefined;
   /** Header once done. Defaults to e.g. "Thought for 6s" when timing is known. A failed or stopped trace says so instead. */
   doneLabel?: string;
   /** When the work started (ms). Shows a live timer and times the done label. */
-  startedAt?: number;
+  startedAt?: number | undefined;
   /** How long it took (ms), if your stream reports it. */
   duration?: number;
   /** The search query, shown above the sources. */

@@ -223,7 +223,7 @@ export function Checkout({
   >({});
   const [place, setPlace] = React.useState<{
     status: ActionStatus;
-    number?: string;
+    number?: string | undefined;
     error?: string;
   }>({ status: 'idle' });
   const [today, setToday] = React.useState<number | null>(null);

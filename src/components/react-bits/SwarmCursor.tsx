@@ -52,7 +52,7 @@ type Settings = {
   intro: boolean;
   enabled: boolean;
   lightMode: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

@@ -122,9 +122,9 @@ interface RowProps {
   copiedId: string | null;
   reduced: boolean;
   onToggleExpand: (id: string) => void;
-  onRestart?: (id: string) => void;
-  onStop?: (id: string) => void;
-  onStart?: (id: string) => void;
+  onRestart?: ((id: string) => void) | undefined;
+  onStop?: ((id: string) => void) | undefined;
+  onStart?: ((id: string) => void) | undefined;
   onPortClick: (proc: BackgroundProcess) => void;
   onCopyLogs: (proc: BackgroundProcess) => void;
   nested?: boolean;

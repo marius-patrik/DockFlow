@@ -35,7 +35,7 @@ export interface RoleMenuProps {
   /** Accessible name, e.g. "Role for Maya Chen". */
   label: string;
   /** Said before the role inside the pill, e.g. "as". */
-  prefix?: string;
+  prefix?: string | undefined;
   disabled?: boolean;
   className?: string;
 }
@@ -91,7 +91,7 @@ function PillFace({
   up,
   reduced,
 }: {
-  prefix?: string;
+  prefix?: string | undefined;
   label: string;
   saving: boolean;
   up: boolean;

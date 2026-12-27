@@ -26,7 +26,7 @@ export interface TimePickerProps {
   hint?: React.ReactNode;
   error?: React.ReactNode;
   placeholder?: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   name?: string;
   id?: string;
   className?: string;

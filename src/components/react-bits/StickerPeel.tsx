@@ -49,9 +49,9 @@ type Settings = {
   bounce: number;
   intro: boolean;
   initialPosition: 'center' | { x: number; y: number };
-  onDragStart?: () => void;
-  onDragEnd?: () => void;
-  dpr?: number;
+  onDragStart?: (() => void) | undefined;
+  onDragEnd?: (() => void) | undefined;
+  dpr?: number | undefined;
 };
 
 type Point = { x: number; y: number };

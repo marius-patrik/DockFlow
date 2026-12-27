@@ -220,10 +220,10 @@ export interface AnswerActionsProps extends React.HTMLAttributes<HTMLDivElement>
   feedback?: AnswerFeedback;
   defaultFeedback?: AnswerFeedback;
   onFeedback?: (value: AnswerFeedback) => void;
-  sources?: AnswerSource[];
+  sources?: AnswerSource[] | undefined;
   onSourcesClick?: () => void;
   /** Disables the buttons, e.g. while the answer is still streaming. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 function IconButton({
@@ -235,7 +235,7 @@ function IconButton({
 }: {
   label: string;
   pressed?: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onClick: () => void;
   children: React.ReactNode;
 }) {
