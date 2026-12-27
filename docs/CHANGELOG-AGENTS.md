@@ -4142,3 +4142,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   one-function-per-file into `src/server/acp/` (presets/constants/types/
   state, client-app builder, local/remote terminals, session lifecycle,
   SSE, router), migration barrel kept. Mock-agent flow verified.
+- 2026-12-27: UX phase 16 settings synonym search
+  (`docs/plans/ux-phase16.md`): curated concept synonyms per setting
+  key/section (EN + CS/SK headline terms) with a diacritics-insensitive
+  multi-token matcher + ranking in `src/lib/settings-search/`, wired
+  into the Settings panel filter, omnibar suggestions/submit and the
+  command-palette settings haystack; "dark"/"taskbar"/"tmavý" find
+  their setting. Unit tests 8/8 against the shipped schema; §2 P1
+  settings-discoverability box flipped.
