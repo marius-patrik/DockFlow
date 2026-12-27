@@ -189,9 +189,9 @@ glTF/VRML), `kicad.*` auto-MCP;
   Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
   sheet metal, assemblies (components/external+derive, 7 joint types,
   motion links, interference/clearance/BOM), history/configurations,
-  materials/appearance (libraries, per-face overrides, decals, canvases; 139).
+  materials/appearance, simulation (voxel hex-8 FEA studies; 161).
   Custom LM sketch solver stands in for planegcs (Patrik confirmation
-  pending); FEA/CAM dependency choices wait for Patrik.
+  pending); CAM dependency choice waits for Patrik.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

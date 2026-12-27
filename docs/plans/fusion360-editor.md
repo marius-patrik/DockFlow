@@ -75,7 +75,19 @@ renders the resolved appearance incl. face groups/textures/decals/
 canvases; `cad.materialLibrary/appearanceLibrary/assignMaterial/
 copyMaterial/assignAppearance/copyAppearance/resolveAppearance/
 massAnalysis/calibrateCanvas` auto-MCP; 139 parity boxes checked,
-analytic mass/calibration smoke + unit tests).
+analytic mass/calibration smoke + unit tests); slice 10 landed
+2026-12-27 (simulation §11: voxel hex-8 FEA over the recomputed mesh
+in `src/lib/cad/simulation.ts` — static/nonlinear-secant/modal/
+thermal steady+transient/thermal-stress/buckling/fatigue/shape-
+optimisation studies stored on the design, face/sphere selectors,
+force/pressure/moment/gravity/remote/bearing/temperature/heat loads,
+fixed/pinned/frictionless/prescribed constraints, penalty contacts +
+bolt/pin/spring/rigid connectors, per-study feature suppression,
+mesh quality + convergence, probe/reactions/safety factor, study
+comparison, PDF report; panel Simulation section;
+`cad.simulationStudyTypes/Solve/Convergence/Compare/Probe/Report`
+auto-MCP; 161 parity boxes checked, cantilever/thermal/modal
+analytic unit tests + smoke).
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

@@ -320,7 +320,7 @@ joints, motion links, interference/clearance/BOM), parametric history
 unit-aware + conditional parameter expressions, CSV), materials &
 appearance (physical/appearance libraries, per-body/component/face
 assignment, live mass, decals, calibrated reference canvases) —
-139/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+161/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–7 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

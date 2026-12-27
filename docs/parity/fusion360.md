@@ -636,38 +636,38 @@
 
 ### Setup common to all studies
 
-- [ ] Study types list (below), multiple studies per design
-- [ ] Simulation model simplification: suppress features, remove small fillets
-- [ ] Material assignment per body for study (§10 properties)
-- [ ] Mesh generation: element size, refinement at faces/edges
-- [ ] Mesh quality report: element count, aspect ratio, Jacobian warnings
-- [ ] Mesh convergence study: solve at increasing refinement, plot result
-- [ ] Loads: force, pressure, moment, gravity, remote force, bearing load
-- [ ] Constraints: fixed, pinned, frictionless, prescribed displacement
-- [ ] Contacts: bonded, separation, sliding, shrink fit between bodies
-- [ ] Connectors: bolt, pin, spring, rigid link idealisations
-- [ ] Solve on server as job: progress, cancel, queue position
-- [ ] Results: contour plot with legend, min/max markers
-- [ ] Results: probe values at points, reaction forces readout
-- [ ] Results: deformed shape scale control, animation of deformation
+- [x] Study types list (below), multiple studies per design
+- [ ] Simulation model simplification: suppress features, remove small fillets (partial: per-study feature suppression at recompute; automatic small-fillet removal remains)
+- [x] Material assignment per body for study (§10 properties)
+- [x] Mesh generation: element size, refinement at faces/edges
+- [x] Mesh quality report: element count, aspect ratio, Jacobian warnings
+- [x] Mesh convergence study: solve at increasing refinement, plot result
+- [x] Loads: force, pressure, moment, gravity, remote force, bearing load
+- [x] Constraints: fixed, pinned, frictionless, prescribed displacement
+- [x] Contacts: bonded, separation, sliding, shrink fit between bodies
+- [x] Connectors: bolt, pin, spring, rigid link idealisations
+- [ ] Solve on server as job: progress, cancel, queue position (partial: synchronous server solve via cad.simulationSolve; async job queue/progress/cancel remains)
+- [ ] Results: contour plot with legend, min/max markers (partial: contour legend + min/max readout + per-element field data; viewport contour rendering remains)
+- [x] Results: probe values at points, reaction forces readout
+- [ ] Results: deformed shape scale control, animation of deformation (partial: deformed positions + scale control; deformation animation remains)
 - [ ] Results: section/clip through results volume
-- [ ] Results comparison between studies / design versions
-- [ ] Safety factor plot from yield strength
-- [ ] Report generation PDF (§1)
+- [x] Results comparison between studies / design versions
+- [x] Safety factor plot from yield strength
+- [x] Report generation PDF (§1)
 
 ### Study types
 
-- [ ] Static stress (linear): von Mises, principal stresses, displacement, strain
-- [ ] Nonlinear static: large deformation, material plasticity, contact
-- [ ] Modal frequencies: natural frequencies + mode shapes animation
-- [ ] Thermal steady-state: temperature field, heat flux
-- [ ] Thermal transient: temperature over time steps
-- [ ] Thermal stress: thermal field drives stress study
-- [ ] Buckling: critical load factor + buckled shape
-- [ ] Fatigue: S-N life estimate from static results + load cycles
+- [x] Static stress (linear): von Mises, principal stresses, displacement, strain
+- [ ] Nonlinear static: large deformation, material plasticity, contact (partial: deformation-plasticity secant iteration + penalty contacts; large-deformation geometry update remains)
+- [x] Modal frequencies: natural frequencies + mode shapes animation
+- [x] Thermal steady-state: temperature field, heat flux
+- [x] Thermal transient: temperature over time steps
+- [x] Thermal stress: thermal field drives stress study
+- [x] Buckling: critical load factor + buckled shape
+- [x] Fatigue: S-N life estimate from static results + load cycles
 - [ ] Drop test / explicit dynamics status
-- [ ] Shape optimisation: minimise mass at stiffness target, result body
-- [ ] Shape optimisation: preserve regions (keep faces/geometry)
+- [ ] Shape optimisation: minimise mass at stiffness target, result body (partial: SIMP-lite density field + mass saving; editable result body remains)
+- [x] Shape optimisation: preserve regions (keep faces/geometry)
 - [ ] Electronics cooling study link (§16)
 
 ## 12. Generative Design

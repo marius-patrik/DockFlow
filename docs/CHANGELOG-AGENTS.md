@@ -1471,3 +1471,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   calibrateCanvas` auto-MCP. 12 parity boxes flipped (139 checked),
   analytic mass/calibration smoke + unit tests 8/8. Partials:
   account-wide custom library, decal chain-faces, §15 render.
+- 2026-12-27: CAD slice 10 simulation (§11): voxel hex-8 FEA engine
+  `src/lib/cad/simulation.ts` over the recomputed mesh (occupancy ray
+  cast with edge jitter, Jacobi-PCG, worst-Gauss-point stress),
+  studies stored on the design (static, nonlinear secant plasticity,
+  modal inverse iteration, thermal steady/transient, thermal stress,
+  initial-stress buckling, Basquin fatigue, SIMP-lite shape
+  optimisation with preserve regions), face/sphere selectors,
+  force/pressure/moment/gravity/remote/bearing/temperature/heat
+  loads, fixed/pinned/frictionless/prescribed constraints, penalty
+  contacts + bolt/pin/spring/rigid-link connectors, per-study feature
+  suppression, mesh quality + convergence, probe/reactions/safety
+  factor, study comparison, PDF report; panel Simulation section;
+  `cad.simulationStudyTypes/Solve/Convergence/Compare/Probe/Report`
+  auto-MCP. 22 parity boxes flipped (161 checked / 559 open),
+  cantilever/thermal/modal analytic unit tests 6/6 + cad-smoke all ok.
+  Partials: async job queue, viewport contour, deformation animation,
+  large-deformation update, editable optimised body, drop test,
+  electronics cooling.
