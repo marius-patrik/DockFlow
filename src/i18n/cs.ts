@@ -767,6 +767,8 @@ export default {
   customModel: 'Vlastní model…',
   messagePlaceholder: 'Zeptejte se na cokoli',
   draftRestored: 'Koncept obnoven — byl uložen v tomto zařízení.',
+  formErrorSummary: 'Opravte prosím následující:',
+  formRequired: 'povinné',
   rename: 'Přejmenovat',
   delete: 'Smazat',
   gatewayDown: 'Brána modelů není dostupná',

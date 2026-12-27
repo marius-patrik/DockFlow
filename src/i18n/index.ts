@@ -765,6 +765,8 @@ export const resources = {
       customModel: 'Custom model…',
       messagePlaceholder: 'Ask anything',
       draftRestored: 'Draft restored — it was saved on this device.',
+      formErrorSummary: 'Please fix the following:',
+      formRequired: 'required',
       rename: 'Rename',
       delete: 'Delete',
       gatewayDown: 'Model gateway unreachable',
