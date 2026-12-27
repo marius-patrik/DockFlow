@@ -44,6 +44,7 @@ import {
   MusicSmartPlaylistBuilder,
   MusicSmartPlaylistTemplates,
 } from '@/components/music/music-smart-playlist';
+import { MusicSocialView } from '@/components/music/music-social-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
@@ -128,6 +129,7 @@ export function MusicPanel() {
     | 'playlistTools'
     | 'discover'
     | 'enrichment'
+    | 'social'
     | 'now'
     | MusicLibrarySection
     | number
@@ -743,6 +745,7 @@ export function MusicPanel() {
               'playlistTools',
               'discover',
               'enrichment',
+              'social',
               'stats',
             ] as const
           ).map((section) => (
@@ -1152,6 +1155,7 @@ export function MusicPanel() {
             }
           />
         )}
+        {view === 'social' && <MusicSocialView />}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}

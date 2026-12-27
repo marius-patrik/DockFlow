@@ -16,6 +16,7 @@ import {
   musicSocialProfiles,
   musicTracks,
 } from '../db/schema';
+import { evaluateSmartPlaylist, parseSmartPlaylistRules } from '../lib/music-smart-playlist';
 import {
   buildActivityFeed,
   buildShareLink,
@@ -23,13 +24,12 @@ import {
   isShareToken,
   normalizeComment,
   parseSocialPrivacy,
-  type ShareKind,
   type SharedTrackSnapshot,
+  type ShareKind,
   shareAccess,
   shareCardSvg,
   topArtists,
 } from '../lib/music-social';
-import { evaluateSmartPlaylist, parseSmartPlaylistRules } from '../lib/music-smart-playlist';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 
@@ -94,11 +94,7 @@ async function loadShare(db: Db, token: string): Promise<ShareRow> {
   if (!isShareToken(token)) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not a share link' });
   }
-  const [row] = await db
-    .select()
-    .from(musicShares)
-    .where(eq(musicShares.token, token))
-    .limit(1);
+  const [row] = await db.select().from(musicShares).where(eq(musicShares.token, token)).limit(1);
   if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Share not found' });
   return row;
 }
@@ -184,17 +180,15 @@ export const musicSocialProcedures = {
     };
   }),
 
-  updateSocialProfile: protectedProcedure
-    .input(privacyInput)
-    .mutation(async ({ ctx, input }) => {
-      const db = requireDb();
-      const values = { ...parseSocialPrivacy(input), updatedAt: new Date() };
-      await db
-        .insert(musicSocialProfiles)
-        .values({ userId: ctx.session.user.id, ...values })
-        .onConflictDoUpdate({ target: musicSocialProfiles.userId, set: values });
-      return values;
-    }),
+  updateSocialProfile: protectedProcedure.input(privacyInput).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    const values = { ...parseSocialPrivacy(input), updatedAt: new Date() };
+    await db
+      .insert(musicSocialProfiles)
+      .values({ userId: ctx.session.user.id, ...values })
+      .onConflictDoUpdate({ target: musicSocialProfiles.userId, set: values });
+    return values;
+  }),
 
   /** Other accounts on this Dockflow, with follow/block state. Names
    *  and avatars only — profile contents stay behind privacy flags. */
@@ -202,19 +196,14 @@ export const musicSocialProcedures = {
     const db = requireDb();
     const me = ctx.session.user.id;
     const [accounts, following, blocked, profiles] = await Promise.all([
-      db
-        .select({ id: user.id, name: user.name, image: user.image })
-        .from(user)
-        .limit(200),
+      db.select({ id: user.id, name: user.name, image: user.image }).from(user).limit(200),
       db.select().from(musicFollows).where(eq(musicFollows.followerId, me)),
       db.select().from(musicBlocks).where(eq(musicBlocks.userId, me)),
       db.select().from(musicSocialProfiles),
     ]);
     const followingIds = new Set(following.map((row) => row.followeeId));
     const blockedIds = new Set(blocked.map((row) => row.blockedUserId));
-    const publicIds = new Set(
-      profiles.filter((row) => row.profilePublic).map((row) => row.userId),
-    );
+    const publicIds = new Set(profiles.filter((row) => row.profilePublic).map((row) => row.userId));
     return accounts
       .filter((account) => account.id !== me)
       .map((account) => ({
@@ -280,8 +269,7 @@ export const musicSocialProcedures = {
       ]);
       return {
         ...base,
-        topArtists:
-          isSelf || privacy.showTopArtists ? topArtists(history, 10) : [],
+        topArtists: isSelf || privacy.showTopArtists ? topArtists(history, 10) : [],
         recentPlays:
           isSelf || privacy.showRecentPlays
             ? history.slice(0, 20).map((row) => ({
@@ -296,9 +284,7 @@ export const musicSocialProcedures = {
             ? shares
                 .filter(
                   (share) =>
-                    share.kind === 'playlist' &&
-                    share.visibility === 'public' &&
-                    !share.revoked,
+                    share.kind === 'playlist' && share.visibility === 'public' && !share.revoked,
                 )
                 .map((share) => publicShare(share, account.name))
             : [],
@@ -324,9 +310,7 @@ export const musicSocialProcedures = {
       } else {
         await db
           .delete(musicFollows)
-          .where(
-            and(eq(musicFollows.followerId, me), eq(musicFollows.followeeId, input.userId)),
-          );
+          .where(and(eq(musicFollows.followerId, me), eq(musicFollows.followeeId, input.userId)));
       }
       return { following: input.follow };
     }),
@@ -417,8 +401,7 @@ export const musicSocialProcedures = {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Album not in your library' });
         }
         filtered.sort(
-          (a, b) =>
-            (a.discNo ?? 1) - (b.discNo ?? 1) || (a.trackNo ?? 999) - (b.trackNo ?? 999),
+          (a, b) => (a.discNo ?? 1) - (b.discNo ?? 1) || (a.trackNo ?? 999) - (b.trackNo ?? 999),
         );
         title = wantedAlbum;
         artist = filtered[0].albumArtist || filtered[0].artist;
@@ -649,11 +632,7 @@ export const musicSocialProcedures = {
       const me = ctx.session.user.id;
       const row = await loadShare(db, input.token);
       await assertShareAccess(db, row, me);
-      const own = await db
-        .select()
-        .from(musicTracks)
-        .where(eq(musicTracks.userId, me))
-        .limit(5000);
+      const own = await db.select().from(musicTracks).where(eq(musicTracks.userId, me)).limit(5000);
       const keyOf = (title: string, artist: string) =>
         `${title.trim().toLowerCase()}|${artist.trim().toLowerCase()}`;
       const byKey = new Map(own.map((track) => [keyOf(track.title, track.artist), track.id]));
@@ -748,10 +727,7 @@ export const musicSocialProcedures = {
   activityFeed: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const me = ctx.session.user.id;
-    const following = await db
-      .select()
-      .from(musicFollows)
-      .where(eq(musicFollows.followerId, me));
+    const following = await db.select().from(musicFollows).where(eq(musicFollows.followerId, me));
     const followedIds = following.map((row) => row.followeeId);
     if (followedIds.length === 0) return { entries: [], followingCount: 0 };
     const [shares, history, profiles, blocks] = await Promise.all([
@@ -767,10 +743,7 @@ export const musicSocialProcedures = {
         .where(inArray(musicHistory.userId, followedIds))
         .orderBy(desc(musicHistory.playedAt))
         .limit(200),
-      db
-        .select()
-        .from(musicSocialProfiles)
-        .where(inArray(musicSocialProfiles.userId, followedIds)),
+      db.select().from(musicSocialProfiles).where(inArray(musicSocialProfiles.userId, followedIds)),
       db.select().from(musicBlocks).where(eq(musicBlocks.userId, me)),
     ]);
     const names = await userNames(db, followedIds);

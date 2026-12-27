@@ -144,10 +144,7 @@ export interface TopArtist {
 }
 
 /** Aggregate play history into top artists (case-insensitive, stable). */
-export function topArtists(
-  plays: Array<{ artist: string }>,
-  limit = 10,
-): TopArtist[] {
+export function topArtists(plays: Array<{ artist: string }>, limit = 10): TopArtist[] {
   const counts = new Map<string, TopArtist>();
   for (const play of plays) {
     const artist = play.artist.trim();
@@ -306,8 +303,7 @@ export function shareCardSvg(input: {
   const subtitle = [input.artist, input.album].filter(Boolean).join(' · ');
   const kindLabel =
     input.kind === 'playlist' ? 'Playlist' : input.kind === 'album' ? 'Album' : 'Track';
-  const start =
-    input.startSec > 0 ? ` · starts at ${formatTimestamp(input.startSec)}` : '';
+  const start = input.startSec > 0 ? ` · starts at ${formatTimestamp(input.startSec)}` : '';
   const artwork = input.artworkDataUri
     ? `<clipPath id="art"><rect x="80" y="115" width="400" height="400" rx="24"/></clipPath><image href="${escapeXml(input.artworkDataUri)}" x="80" y="115" width="400" height="400" preserveAspectRatio="xMidYMid slice" clip-path="url(#art)"/>`
     : `<rect x="80" y="115" width="400" height="400" rx="24" fill="hsla(${hues.to},70%,45%,0.55)"/><text x="280" y="345" text-anchor="middle" font-family="sans-serif" font-size="160" fill="#ffffff">♪</text>`;
