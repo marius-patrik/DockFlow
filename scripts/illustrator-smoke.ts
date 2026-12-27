@@ -877,5 +877,72 @@ check(
     'warpBrush' in illustratorEffectsProcedures,
 );
 
+// Slice 7: formats + prepress.
+const { exportDxf, exportEps, importDxf, importEps } = await import(
+  '../src/lib/illustrator/formats'
+);
+const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
+  '../src/lib/illustrator/prepress'
+);
+const slice7Doc = createDocument('Slice 7');
+slice7Doc.colorMode = 'cmyk';
+slice7Doc.bleed = { top: 9, right: 9, bottom: 9, left: 9 };
+slice7Doc.nodes = [
+  {
+    kind: 'shape',
+    id: 's7-box',
+    name: 'Box',
+    shape: 'rect',
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 150,
+    appearance: { items: [fillItem(solidPaint('#ff0000'))], opacity: 1 },
+    visible: true,
+    locked: false,
+  },
+];
+check('separations plates', separations(slice7Doc).plates.length === 4);
+check('preflight runs', preflight(slice7Doc).summary.plates === 4);
+check(
+  'print tiling plan',
+  planPrintPages(slice7Doc, {
+    ...defaultPrintSettings(),
+    scaleMode: 'tile',
+    mediaWidth: 300,
+    mediaHeight: 300,
+  }).length > 1,
+);
+const eps = exportEps(slice7Doc, {
+  marks: { trim: true, registration: true, colorBars: true, pageInfo: true },
+});
+check('eps export cmyk + marks', eps.includes('setcmykcolor') && eps.includes('%%BoundingBox'));
+check('eps import round-trip', importEps(eps).document.nodes.length >= 1);
+check('dxf round-trip', importDxf(exportDxf(slice7Doc)).report.objects === 1);
+process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
+const { illustratorFormatsProcedures, renderPdf, importPdf } = await import(
+  '../src/server/illustrator-formats'
+);
+check(
+  'slice-7 procedures present for MCP projection',
+  'exportPdf' in illustratorFormatsProcedures &&
+    'exportAi' in illustratorFormatsProcedures &&
+    'importFile' in illustratorFormatsProcedures &&
+    'separations' in illustratorFormatsProcedures &&
+    'preflight' in illustratorFormatsProcedures &&
+    'printDocument' in illustratorFormatsProcedures &&
+    'packageDocument' in illustratorFormatsProcedures,
+);
+const aiPdf = await renderPdf(slice7Doc, { preset: 'pdfx-4', embedPrivateData: true });
+check('pdfx render bytes', aiPdf.bytes.length > 1000 && aiPdf.notes.length > 0);
+const aiBack = await importPdf(aiPdf.bytes, 'Slice 7');
+check(
+  'ai private-data round-trip lossless',
+  aiBack.document.nodes.length === 1 && aiBack.report.format === 'ai',
+);
+const foreignPdf = await renderPdf(slice7Doc, {});
+const foreignBack = await importPdf(foreignPdf.bytes, 'Foreign');
+check('foreign pdf artwork extraction', foreignBack.document.nodes.length >= 1);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
