@@ -12,6 +12,14 @@ import {
   musicTracks,
 } from '../db/schema';
 import { exportTrackList, libraryStatistics, rankByPlays } from '../lib/music-library';
+import {
+  evaluateSmartPlaylist,
+  parseSmartPlaylistRules,
+  SMART_FIELDS,
+  SMART_OPERATORS,
+  SMART_PLAYLIST_TEMPLATES,
+  type SmartPlaylistRules,
+} from '../lib/music-smart-playlist';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { effectiveHost } from './hosts/effective-host';
@@ -251,6 +259,63 @@ async function ownedTrackIds(userId: string, ids: number[]): Promise<number[]> {
   return ids.filter((id) => owned.has(id));
 }
 
+const smartRulesInput = z.object({
+  match: z.enum(['all', 'any']).default('all'),
+  rules: z
+    .array(
+      z.object({
+        field: z.enum(SMART_FIELDS),
+        operator: z.enum(SMART_OPERATORS),
+        value: z.union([z.string().max(500), z.number(), z.boolean()]),
+      }),
+    )
+    .max(50),
+  limit: z.number().int().min(1).max(5000).nullable().default(null),
+  limitBy: z.enum(['mostRecent', 'leastRecent', 'mostPlayed', 'random']).default('mostRecent'),
+});
+
+/** Library tracks enriched with play count + last played (smart rules). */
+async function enrichedLibraryTracks(userId: string) {
+  const db = requireDb();
+  const [tracks, history] = await Promise.all([
+    db.select().from(musicTracks).where(eq(musicTracks.userId, userId)),
+    db
+      .select()
+      .from(musicHistory)
+      .where(eq(musicHistory.userId, userId))
+      .orderBy(desc(musicHistory.playedAt))
+      .limit(5000),
+  ]);
+  const plays = new Map<number, number>();
+  const lastPlayed = new Map<number, Date>();
+  for (const entry of history) {
+    if (entry.trackId == null) continue;
+    plays.set(entry.trackId, (plays.get(entry.trackId) ?? 0) + 1);
+    if (!lastPlayed.has(entry.trackId)) lastPlayed.set(entry.trackId, entry.playedAt);
+  }
+  return tracks.map((track) => ({
+    ...track,
+    plays: plays.get(track.id) ?? 0,
+    lastPlayedAt: lastPlayed.get(track.id) ?? null,
+  }));
+}
+
+/** Resolve a playlist row to its current track ids; smart playlists
+ *  evaluate their rules live so they always reflect the library. */
+async function resolvedPlaylistTrackIds(
+  userId: string,
+  playlist: { kind: string; rules: unknown; trackIds: unknown },
+  enriched?: Awaited<ReturnType<typeof enrichedLibraryTracks>>,
+): Promise<number[]> {
+  if (playlist.kind !== 'smart') {
+    return Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
+  }
+  const rules = parseSmartPlaylistRules(playlist.rules);
+  if (!rules) return [];
+  const tracks = enriched ?? (await enrichedLibraryTracks(userId));
+  return evaluateSmartPlaylist(tracks, rules).map((track) => track.id);
+}
+
 const trackInput = z.object({
   title: z.string().min(1).max(500),
   artist: z.string().max(500).default(''),
@@ -481,12 +546,105 @@ export const musicRouter = t.router({
     }),
   playlists: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
-    return db
+    const rows = await db
       .select()
       .from(musicPlaylists)
       .where(eq(musicPlaylists.userId, ctx.session.user.id))
       .orderBy(musicPlaylists.createdAt);
+    if (!rows.some((row) => row.kind === 'smart')) return rows;
+    const enriched = await enrichedLibraryTracks(ctx.session.user.id);
+    return Promise.all(
+      rows.map(async (row) => ({
+        ...row,
+        trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row, enriched),
+      })),
+    );
   }),
+  smartPlaylistTemplates: protectedProcedure.query(() => SMART_PLAYLIST_TEMPLATES),
+  previewSmartPlaylist: protectedProcedure
+    .input(z.object({ rules: smartRulesInput }))
+    .mutation(async ({ ctx, input }) => {
+      const tracks = await enrichedLibraryTracks(ctx.session.user.id);
+      const matched = evaluateSmartPlaylist(tracks, input.rules as SmartPlaylistRules);
+      return { count: matched.length, trackIds: matched.map((track) => track.id) };
+    }),
+  createSmartPlaylist: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(200),
+        rules: smartRulesInput.optional(),
+        templateId: z.string().max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const template = input.templateId
+        ? SMART_PLAYLIST_TEMPLATES.find((entry) => entry.id === input.templateId)
+        : undefined;
+      if (input.templateId && !template) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Smart playlist template not found' });
+      }
+      const rules = template?.rules ?? input.rules;
+      if (!rules) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Rules required' });
+      const db = requireDb();
+      const [row] = await db
+        .insert(musicPlaylists)
+        .values({
+          userId: ctx.session.user.id,
+          name: input.name,
+          trackIds: [],
+          kind: 'smart',
+          rules,
+        })
+        .returning();
+      return {
+        ...row,
+        trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row),
+      };
+    }),
+  updateSmartPlaylistRules: protectedProcedure
+    .input(z.object({ id: z.number().int(), rules: smartRulesInput }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .update(musicPlaylists)
+        .set({ rules: input.rules, updatedAt: new Date() })
+        .where(
+          and(
+            eq(musicPlaylists.id, input.id),
+            eq(musicPlaylists.userId, ctx.session.user.id),
+            eq(musicPlaylists.kind, 'smart'),
+          ),
+        )
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Smart playlist not found' });
+      return {
+        ...row,
+        trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row),
+      };
+    }),
+  /** Export a smart playlist as a static manual snapshot. */
+  snapshotSmartPlaylist: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [source] = await db
+        .select()
+        .from(musicPlaylists)
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!source) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      const trackIds = await resolvedPlaylistTrackIds(ctx.session.user.id, source);
+      const [row] = await db
+        .insert(musicPlaylists)
+        .values({
+          userId: ctx.session.user.id,
+          name: `${source.name} snapshot`.slice(0, 200),
+          trackIds,
+          kind: 'manual',
+        })
+        .returning();
+      return row;
+    }),
   createPlaylist: protectedProcedure
     .input(
       z.object({
@@ -542,6 +700,8 @@ export const musicRouter = t.router({
           userId: ctx.session.user.id,
           name: `${source.name} copy`.slice(0, 200),
           trackIds: source.trackIds,
+          kind: source.kind,
+          rules: source.rules,
         })
         .returning();
       return row;
@@ -556,7 +716,13 @@ export const musicRouter = t.router({
       const [row] = await db
         .update(musicPlaylists)
         .set({ trackIds, updatedAt: new Date() })
-        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .where(
+          and(
+            eq(musicPlaylists.id, input.id),
+            eq(musicPlaylists.userId, ctx.session.user.id),
+            eq(musicPlaylists.kind, 'manual'),
+          ),
+        )
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
       return row;
@@ -571,6 +737,12 @@ export const musicRouter = t.router({
         .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
         .limit(1);
       if (!playlist) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      if (playlist.kind === 'smart') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Smart playlists update from their rules',
+        });
+      }
       const existing = Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
       const additions = await ownedTrackIds(ctx.session.user.id, input.trackIds);
       const [row] = await db
@@ -721,19 +893,15 @@ export const musicRouter = t.router({
       const [playlist] = await db
         .select()
         .from(musicPlaylists)
-        .where(
-          and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)),
-        )
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
         .limit(1);
       if (!playlist) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
-      const ids = Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
+      const ids = await resolvedPlaylistTrackIds(ctx.session.user.id, playlist);
       const tracks = ids.length
         ? await db
             .select()
             .from(musicTracks)
-            .where(
-              and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)),
-            )
+            .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)))
         : [];
       const byId = new Map(tracks.map((track) => [track.id, track]));
       const ordered = ids

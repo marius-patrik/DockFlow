@@ -1,6 +1,16 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 4 (playback engine) implemented 2026-12-27: WebAudio
+Status: slice 5 (smart playlists) implemented 2026-12-27: rule builder
+(field/operator/value, all/any), live server evaluation over library +
+play history (`kind`/`rules` on music_playlists, trackIds resolved on
+read), limit by most/least recent/most played/day-seeded random,
+6 templates (never played, forgotten favourites, new this month, most
+played, lossless, recently played), preview count, static snapshot,
+edit rules; `music.createSmartPlaylist/updateSmartPlaylistRules/
+previewSmartPlaylist/smartPlaylistTemplates/snapshotSmartPlaylist`
+auto-MCP. Pure logic `src/lib/music-smart-playlist.ts`, verified
+`scripts/music-smart-playlist-smoke.ts` (10 checks). 6 parity boxes
+flipped (47 checked / 441 open). Slice 4 (playback engine) implemented 2026-12-27: WebAudio
 10-band EQ (32Hz-16kHz shelves/peaking, 8 presets + custom sliders),
 playback speed 0.5-3x with pitch preservation, volume/mute, seek
 -10s/+30s, A-B loop, sleep timer (minutes/end-of-track), buffering

@@ -826,3 +826,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   kicad-smoke all ok (44+ MCP tools incl. schematic_annotate/
   netlistExport), parity 37 checked. Based on slice 4 branch
   (calculators unmerged); merge slice 4 then slice 5.
+- 2026-12-27 Music slice 5 (smart playlists): `kind`/`rules` columns on
+  music_playlists (db:push needed), live rule evaluation on read,
+  templates/preview/snapshot, rule-builder UI. Parity 47/488.

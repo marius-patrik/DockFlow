@@ -68,7 +68,7 @@ const resources = {
         recentlyPlayed: 'Recently played', recentlyAdded: 'Recently added',
         mostPlayed: 'Most played', noHistory: 'Nothing played yet.',
         exportLibrary: 'Export library', exportPlaylist: 'Export playlist',
-        seekBack: 'Back 10 seconds', seekForward: 'Forward 30 seconds', mute: 'Mute', volume: 'Volume', speed: 'Speed', sleepTimer: 'Sleep timer', sleepOff: 'Off', sleepEndOfTrack: 'End of track', buffering: 'Buffering', equaliser: 'Equaliser', playbackError: 'Playback failed — skipping',
+        seekBack: 'Back 10 seconds', seekForward: 'Forward 30 seconds', mute: 'Mute', volume: 'Volume', speed: 'Speed', sleepTimer: 'Sleep timer', sleepOff: 'Off', sleepEndOfTrack: 'End of track', buffering: 'Buffering', equaliser: 'Equaliser', playbackError: 'Playback failed — skipping', smartPlaylist: 'Smart playlist', smartTemplates: 'Templates', smartMatchAll: 'Match all', smartMatchAny: 'Match any', smartAddRule: 'Add rule', smartPreview: 'Preview', smartMatches: '{{count}} matches', smartLimit: 'Limit', smartSave: 'Save smart playlist', smartEditRules: 'Edit rules', smartSnapshot: 'Save snapshot', smartLive: 'Updates live from its rules',
       },
       video: { title: 'Video' },
       problems: {
@@ -668,7 +668,7 @@ const resources = {
         recentlyPlayed: 'Nedávno přehrané', recentlyAdded: 'Nedávno přidané',
         mostPlayed: 'Nejhranější', noHistory: 'Zatím nic nepřehráno.',
         exportLibrary: 'Exportovat knihovnu', exportPlaylist: 'Exportovat playlist',
-        seekBack: 'Zpět o 10 sekund', seekForward: 'Vpřed o 30 sekund', mute: 'Ztlumit', volume: 'Hlasitost', speed: 'Rychlost', sleepTimer: 'Časovač spánku', sleepOff: 'Vypnuto', sleepEndOfTrack: 'Konec skladby', buffering: 'Načítání', equaliser: 'Ekvalizér', playbackError: 'Přehrávání selhalo — přeskakuji',
+        seekBack: 'Zpět o 10 sekund', seekForward: 'Vpřed o 30 sekund', mute: 'Ztlumit', volume: 'Hlasitost', speed: 'Rychlost', sleepTimer: 'Časovač spánku', sleepOff: 'Vypnuto', sleepEndOfTrack: 'Konec skladby', buffering: 'Načítání', equaliser: 'Ekvalizér', playbackError: 'Přehrávání selhalo — přeskakuji', smartPlaylist: 'Chytrý playlist', smartTemplates: 'Šablony', smartMatchAll: 'Splnit vše', smartMatchAny: 'Splnit libovolné', smartAddRule: 'Přidat pravidlo', smartPreview: 'Náhled', smartMatches: '{{count}} shod', smartLimit: 'Limit', smartSave: 'Uložit chytrý playlist', smartEditRules: 'Upravit pravidla', smartSnapshot: 'Uložit snímek', smartLive: 'Aktualizuje se živě podle pravidel',
       },
       video: { title: 'Video' },
       problems: {
@@ -1270,7 +1270,7 @@ const resources = {
         recentlyPlayed: 'Nedávno prehrané', recentlyAdded: 'Nedávno pridané',
         mostPlayed: 'Najhranejšie', noHistory: 'Zatiaľ nič neprehrané.',
         exportLibrary: 'Exportovať knižnicu', exportPlaylist: 'Exportovať playlist',
-        seekBack: 'Späť o 10 sekúnd', seekForward: 'Vpred o 30 sekúnd', mute: 'Stlmiť', volume: 'Hlasitosť', speed: 'Rýchlosť', sleepTimer: 'Časovač spánku', sleepOff: 'Vypnuté', sleepEndOfTrack: 'Koniec skladby', buffering: 'Načítavanie', equaliser: 'Ekvalizér', playbackError: 'Prehrávanie zlyhalo — preskakujem',
+        seekBack: 'Späť o 10 sekúnd', seekForward: 'Vpred o 30 sekúnd', mute: 'Stlmiť', volume: 'Hlasitosť', speed: 'Rýchlosť', sleepTimer: 'Časovač spánku', sleepOff: 'Vypnuté', sleepEndOfTrack: 'Koniec skladby', buffering: 'Načítavanie', equaliser: 'Ekvalizér', playbackError: 'Prehrávanie zlyhalo — preskakujem', smartPlaylist: 'Inteligentný playlist', smartTemplates: 'Šablóny', smartMatchAll: 'Splniť všetko', smartMatchAny: 'Splniť ľubovoľné', smartAddRule: 'Pridať pravidlo', smartPreview: 'Náhľad', smartMatches: '{{count}} zhôd', smartLimit: 'Limit', smartSave: 'Uložiť inteligentný playlist', smartEditRules: 'Upraviť pravidlá', smartSnapshot: 'Uložiť snímku', smartLive: 'Aktualizuje sa naživo podľa pravidiel',
       },
       video: { title: 'Video' },
       problems: {

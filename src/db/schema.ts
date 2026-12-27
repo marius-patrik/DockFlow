@@ -211,6 +211,9 @@ export const musicPlaylists = pgTable('music_playlists', {
     .references(() => user.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   trackIds: jsonb('track_ids').notNull().default([]),
+  /** manual = stored trackIds; smart = rules evaluated live (slice 5). */
+  kind: text('kind').notNull().default('manual'),
+  rules: jsonb('rules'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
