@@ -492,18 +492,18 @@
 
 ## Audio analysis (server)
 
-- [ ] Loudness analysis (LUFS, true peak) for normalisation
-- [ ] BPM detection
-- [ ] Musical key detection (Camelot notation)
-- [ ] Energy/danceability/valence estimation (open models)
-- [ ] Waveform peaks generation (overview + detailed)
+- [x] Loudness analysis (LUFS, true peak) for normalisation
+- [x] BPM detection
+- [x] Musical key detection (Camelot notation)
+- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `src/lib/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
+- [x] Waveform peaks generation (overview + detailed)
 - [ ] Fingerprinting for dedupe/identify
 - [ ] Stem separation (vocals/drums/bass/other) for karaoke/remix
 - [ ] Transcription of lyrics from audio (Whisper-class, server)
 - [ ] Genre/mood auto-tagging suggestions
-- [ ] Silence/segment detection (intro/chorus markers)
-- [ ] Analysis queue with progress, pause, per-library opt-in
-- [ ] Analysis results stored and searchable/filterable
+- [x] Silence/segment detection (intro/chorus markers)
+- [x] Analysis queue with progress, pause, per-library opt-in — explicit Analyse missing/all in the Analysis view; pause/resume/cancel, per-account queue
+- [x] Analysis results stored and searchable/filterable
 
 ## DJ & creation tools
 

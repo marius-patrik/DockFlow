@@ -1436,3 +1436,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   expansion split out of the cad router. 24 parity boxes flipped
   (110 checked), analytic interference/clearance smoke + unit tests.
 - 2026-12-27 document: East Asian layout (horizontal-in-vertical / combine characters), distributed alignment, Asian typography (line-break rules, hanging punctuation, Latin mid-word wrap) — editor CSS + Typst marker round-trips unit-tested, typst compile verified; justify alignment now serialises as #par(justify: true) (was invalid #align(justify)). Parity 41→44 checked.
+- 2026-12-27: Music parity slice 11 (server audio analysis): loudness
+  (ffmpeg loudnorm LUFS/true peak + normalisation gain), BPM, key +
+  Camelot, energy/danceability/valence estimation, silence/segments;
+  stored results (columns + JSON, db:push on merge), smart-playlist
+  analysis fields + 2 templates, per-account queue with
+  pause/resume/cancel, Analysis view; `music.analyze*` auto-MCP.
+  8 parity boxes flipped (97 checked / 391 open), smoke-verified.

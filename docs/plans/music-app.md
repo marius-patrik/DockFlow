@@ -1,6 +1,24 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 10 (Now Playing + visualizers) implemented 2026-12-27:
+Status: slice 11 (server audio analysis) implemented 2026-12-27:
+loudness via ffmpeg loudnorm (integrated LUFS, true peak, LRA,
+peak-capped normalisation gain), BPM (onset-envelope autocorrelation),
+key + Camelot (chromagram + Krumhansl profiles, harmonic-compatibility
+helper), energy/danceability/valence heuristic estimation, silence
+segments + intro/outro + section markers; results stored on the track
+(filterable loudness/energy/danceability/valence columns + full
+`analysis` JSON, db:push required on merge), BPM/musical-key metadata
+filled from detection, smart-playlist fields energy/danceability/
+valence/loudnessLufs + High energy / Workout tempo templates (9),
+per-account analysis queue (progress/pause/resume/cancel, explicit
+opt-in) and Analysis panel view (coverage, averages, Camelot
+distribution, energetic/loudest/quietest rankings);
+`music.analyzeTrack/analyzeLibrary/analysisQueue/
+analysisQueueControl/analysisOverview` auto-MCP. Pure logic
+`src/lib/music-analysis.ts`, verified `scripts/music-analysis-smoke.ts`
+(120 BPM click, C-major/A-minor chords, loudnorm parse). 8 parity
+boxes flipped (97 checked / 391 open). Slice 10 (Now Playing +
+visualizers) implemented 2026-12-27:
 full Now Playing view (large artwork, blurred backdrop, artwork-palette
 theme with accent fallback, transport/favourite/add-to-playlist/
 go-to-artist-album/queue/fullscreen), canvas visualizers fed by an
