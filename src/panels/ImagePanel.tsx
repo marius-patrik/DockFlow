@@ -32,6 +32,7 @@ import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
+import { MetadataSection } from '@/components/image/MetadataSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
@@ -1783,6 +1784,7 @@ export function ImagePanel() {
             <PrepressSection doc={doc} />
             <DetailSection doc={doc} />
             <InteractiveSection doc={doc} />
+            <MetadataSection doc={doc} />
           </>
         )}
         {doc && (

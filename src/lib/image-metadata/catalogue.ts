@@ -124,11 +124,7 @@ export const METADATA_CASES: MetadataCase[] = [
   },
 ];
 
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function searchMetadataCases(query: string): MetadataCase[] {
   const needle = fold(query.trim());

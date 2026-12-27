@@ -5,11 +5,7 @@
 import { type FileInfo, normaliseFileInfo } from './catalogue';
 
 const esc = (text: string) =>
-  text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const unesc = (text: string) =>
   text
@@ -137,11 +133,7 @@ export function parseXmpPacket(xml: string): FileInfo {
     keywords: tagList(xml, 'dc:subject'),
     copyrightNotice: tagText(xml, 'dc:rights'),
     copyrightStatus:
-      marked === undefined
-        ? 'unknown'
-        : /true/i.test(marked)
-          ? 'copyrighted'
-          : 'public-domain',
+      marked === undefined ? 'unknown' : /true/i.test(marked) ? 'copyrighted' : 'public-domain',
     copyrightUrl: tagText(xml, 'xmpRights:WebStatement'),
     headline: tagText(xml, 'photoshop:Headline'),
     credit: tagText(xml, 'photoshop:Credit'),

@@ -95,8 +95,7 @@ export async function exportWithMetadata(
       : format === 'jpeg'
         ? embedJpegMetadata(bytes, info)
         : embedPngMetadata(bytes, info);
-  const reparsed =
-    format === 'jpeg' ? extractJpegMetadata(embedded) : extractPngMetadata(embedded);
+  const reparsed = format === 'jpeg' ? extractJpegMetadata(embedded) : extractPngMetadata(embedded);
   return {
     format,
     policy,
@@ -241,7 +240,12 @@ export async function verifyMetadata(): Promise<{
 
   const png = new Uint8Array(
     await sharp({
-      create: { width: 16, height: 16, channels: 4, background: { r: 40, g: 200, b: 40, alpha: 1 } },
+      create: {
+        width: 16,
+        height: 16,
+        channels: 4,
+        background: { r: 40, g: 200, b: 40, alpha: 1 },
+      },
     })
       .png()
       .toBuffer(),

@@ -71,9 +71,7 @@ export function embedJpegMetadata(jpeg: Uint8Array, info: FileInfo): Uint8Array 
   const kept = segments
     .filter((segment) => !isMetadataSegment(jpeg, segment))
     .map((segment) => jpeg.subarray(segment.start, segment.end));
-  const xmp = jpegApp1(
-    concat([XMP_JPEG_HEADER, new TextEncoder().encode(buildXmpPacket(info))]),
-  );
+  const xmp = jpegApp1(concat([XMP_JPEG_HEADER, new TextEncoder().encode(buildXmpPacket(info))]));
   const exif = jpegApp1(concat([EXIF_HEADER, buildExifTiff(info)]));
   return concat([jpeg.subarray(0, 2), xmp, exif, ...kept]);
 }
@@ -130,8 +128,7 @@ function pngChunks(bytes: Uint8Array): PngChunk[] {
   let at = 8;
   while (at + 12 <= bytes.length) {
     const length =
-      ((bytes[at]! << 24) | (bytes[at + 1]! << 16) | (bytes[at + 2]! << 8) | bytes[at + 3]!) >>>
-      0;
+      ((bytes[at]! << 24) | (bytes[at + 1]! << 16) | (bytes[at + 2]! << 8) | bytes[at + 3]!) >>> 0;
     const type = new TextDecoder().decode(bytes.subarray(at + 4, at + 8));
     if (at + 12 + length > bytes.length) break;
     chunks.push({
@@ -244,11 +241,9 @@ export function applyMetadataPolicy(info: FileInfo, policy: MetadataPolicy): Fil
   if (policy === 'all') return record;
   const kept: Partial<FileInfo> = { keywords: [] };
   if (policy === 'none') return normaliseFileInfo(kept);
-  for (const field of COPYRIGHT_FIELDS)
-    (kept as Record<string, unknown>)[field] = record[field];
+  for (const field of COPYRIGHT_FIELDS) (kept as Record<string, unknown>)[field] = record[field];
   if (policy === 'contact')
-    for (const field of CONTACT_FIELDS)
-      (kept as Record<string, unknown>)[field] = record[field];
+    for (const field of CONTACT_FIELDS) (kept as Record<string, unknown>)[field] = record[field];
   return normaliseFileInfo(kept);
 }
 
@@ -340,8 +335,7 @@ export function provenanceManifest(
 export function verifyProvenanceManifest(manifest: ProvenanceManifest): boolean {
   let previous = 'genesis';
   for (const assertion of manifest.assertions) {
-    if (fnv1a(`${previous}|${assertion.label}|${assertion.value}`) !== assertion.hash)
-      return false;
+    if (fnv1a(`${previous}|${assertion.label}|${assertion.value}`) !== assertion.hash) return false;
     previous = assertion.hash;
   }
   return previous === manifest.chainHash;

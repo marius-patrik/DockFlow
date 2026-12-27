@@ -38,11 +38,7 @@ const dms = (decimal: number): [number, number][] => {
   const minutesFloat = (abs - degrees) * 60;
   const minutes = Math.floor(minutesFloat);
   const seconds = (minutesFloat - minutes) * 60;
-  return [
-    [degrees, 1],
-    [minutes, 1],
-    rational(seconds),
-  ];
+  return [[degrees, 1], [minutes, 1], rational(seconds)];
 };
 
 /** Build a little-endian TIFF blob ("Exif\0\0" prefix excluded). */
@@ -253,8 +249,7 @@ export function parseExifTiff(bytes: Uint8Array): FileInfo {
     lensModel: ascii(exif, 0xa434),
     gpsLatitude: decimal(numbers(gps, 2), ascii(gps, 1)),
     gpsLongitude: decimal(numbers(gps, 4), ascii(gps, 3)),
-    gpsAltitudeM:
-      altitude === undefined ? undefined : altitudeRef === 1 ? -altitude : altitude,
+    gpsAltitudeM: altitude === undefined ? undefined : altitudeRef === 1 ? -altitude : altitude,
   });
 }
 
