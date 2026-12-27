@@ -5187,3 +5187,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   collapsed-rail contract). All paint is --setup-* / --panel-menu-*
   theme vars registered in theme-registry (Setup / Panel menu
   groups), defaults chaining into the palette.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): card
+  28rem -> 34rem, title 18px, labels 15px, hints 14px/1.5 in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted;
+  bigger chips/padding, dialog type bumped to match.
+- 2026-12-27: Setup simplified (Patrik: ugly nested card, too much
+  text): checklist is a flat list (transparent --setup-* defaults),
+  dialog header/description and duplicate attention details removed,
+  single-line steps, hint only on the next step, short labels.

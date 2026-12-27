@@ -223,7 +223,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--border': [
     {
       area: 'index.css',
-      count: 19,
+      count: 18,
     },
     {
       area: 'components',
@@ -363,7 +363,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--card': [
     {
       area: 'index.css',
-      count: 6,
+      count: 5,
     },
     {
       area: 'components',
@@ -1041,7 +1041,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--foreground': [
     {
       area: 'index.css',
-      count: 25,
+      count: 27,
     },
     {
       area: 'components',
@@ -1505,7 +1505,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--muted': [
     {
       area: 'index.css',
-      count: 11,
+      count: 10,
     },
     {
       area: 'components',
@@ -1519,7 +1519,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--muted-foreground': [
     {
       area: 'index.css',
-      count: 19,
+      count: 18,
     },
     {
       area: 'components',
@@ -1865,7 +1865,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--primary': [
     {
       area: 'index.css',
-      count: 28,
+      count: 26,
     },
     {
       area: 'components',
@@ -1875,7 +1875,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--primary-foreground': [
     {
       area: 'index.css',
-      count: 12,
+      count: 11,
     },
   ],
   '--radius': [
@@ -2147,13 +2147,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-chip-done-background': [
     {
       area: 'components',
-      count: 2,
+      count: 1,
     },
   ],
   '--setup-chip-done-foreground': [
     {
       area: 'components',
-      count: 2,
+      count: 1,
     },
   ],
   '--setup-chip-foreground': [
@@ -2165,19 +2165,37 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-chip-radius': [
     {
       area: 'components',
-      count: 2,
+      count: 1,
     },
   ],
   '--setup-chip-size': [
     {
       area: 'components',
-      count: 4,
+      count: 2,
     },
   ],
   '--setup-gap': [
     {
       area: 'components',
       count: 3,
+    },
+  ],
+  '--setup-hint-foreground': [
+    {
+      area: 'components',
+      count: 5,
+    },
+  ],
+  '--setup-hint-size': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
+  '--setup-label-size': [
+    {
+      area: 'components',
+      count: 1,
     },
   ],
   '--setup-padding': [
@@ -2289,7 +2307,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--shadow-sm': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
   ],
   '--sheet-gap': [

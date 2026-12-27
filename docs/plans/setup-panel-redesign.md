@@ -43,11 +43,18 @@ Panel-menu vars: `--panel-menu-row-height`, `--panel-menu-row-gap`,
 
 ## Design
 
-Setup: card surface with shadow, header (icon disc + title + progress
-readout), progress bar, step rows with per-step icon chips, done state
-(check chip, muted label), the first unfinished step emphasised as
-"Next", chevron affordance, footer with dismiss. Compact density:
-13px labels, 12px hints, no oversized type.
+Setup: one flat list, no card (Patrik 2026-12-27: nested card in the
+dialog, too much text together). The dialog adds only its surface and
+padding (title is screen-reader-only; the checklist heading is the one
+visible title). Header is title + "n of 5" and a thin progress line.
+Steps are single-line rows (plain icon, short label, chevron); only
+the next step carries a one-line hint and a semibold label. Server
+detail paragraphs are not repeated in the dialog — attention items
+the steps do not cover get one quiet line of labels. Readable type
+kept from the readability fix: 18px title, 15px labels, 14px hint in
+`--setup-hint-foreground`. Flat/spacious defaults live in the
+`--setup-*` vars (transparent background/border, no shadow/padding,
+30rem width), so a profile can still pin a card look as data.
 
 Panel menu: compact rows (density-chained height), icon + truncating
 label, active row = accent surface + indicator bar + medium weight,

@@ -782,33 +782,36 @@ svg.lucide.size-12,
   --pinned-hover-thumbnail-height: 96px;
   --pinned-hover-thumbnail-background: var(--muted);
   --pinned-hover-thumbnail-foreground: var(--muted-foreground);
-  /* Setup checklist card + dialog (docs/plans/setup-panel-redesign.md):
+  /* Setup checklist (flat list, no card) + dialog (docs/plans/setup-panel-redesign.md):
      every painted dimension/colour is a theme var chaining into the
      palette, so profiles restyle it with data only. */
-  --setup-width: 28rem;
+  --setup-width: 30rem;
   --setup-radius: var(--radius-xl);
-  --setup-padding: 1rem;
-  --setup-gap: 0.75rem;
-  --setup-background: var(--card);
-  --setup-border: var(--border);
-  --setup-shadow: var(--shadow-sm);
-  --setup-title-size: 0.9375rem;
-  --setup-progress-height: 0.375rem;
+  --setup-padding: 0px;
+  --setup-gap: 1.25rem;
+  --setup-background: transparent;
+  --setup-border: transparent;
+  --setup-shadow: none;
+  --setup-title-size: 1.125rem;
+  --setup-label-size: 0.9375rem;
+  --setup-hint-size: 0.875rem;
+  --setup-hint-foreground: color-mix(in oklch, var(--foreground) 80%, transparent);
+  --setup-progress-height: 0.25rem;
   --setup-progress-background: var(--muted);
   --setup-progress-fill: var(--primary);
   --setup-row-radius: var(--radius-lg);
-  --setup-row-padding-x: 0.625rem;
-  --setup-row-padding-y: 0.5rem;
-  --setup-row-gap: 0.625rem;
+  --setup-row-padding-x: 0.75rem;
+  --setup-row-padding-y: 0.8125rem;
+  --setup-row-gap: 0.875rem;
   --setup-row-hover-background: var(--accent);
-  --setup-row-next-background: color-mix(in srgb, var(--primary) 8%, transparent);
-  --setup-row-next-border: color-mix(in srgb, var(--primary) 35%, transparent);
-  --setup-chip-size: 1.75rem;
+  --setup-row-next-background: transparent;
+  --setup-row-next-border: transparent;
+  --setup-chip-size: 1.5rem;
   --setup-chip-radius: 999px;
-  --setup-chip-background: var(--muted);
-  --setup-chip-foreground: var(--muted-foreground);
-  --setup-chip-done-background: var(--primary);
-  --setup-chip-done-foreground: var(--primary-foreground);
+  --setup-chip-background: transparent;
+  --setup-chip-foreground: color-mix(in oklch, var(--foreground) 85%, transparent);
+  --setup-chip-done-background: transparent;
+  --setup-chip-done-foreground: var(--primary);
   /* Panel menu (pinned-list sidebar rows: Explorer, Source Control, …):
      compact density-chained rows; active = accent surface + indicator. */
   --panel-menu-row-height: var(--density-row-height);
