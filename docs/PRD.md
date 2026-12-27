@@ -253,7 +253,7 @@ WYSIWYG↔Typst serializer (server `document.typst.*`); DOCX/MD/LaTeX/HTML/ODT v
 `--sandbox`; PDF export via Typst. PDF mode: pdf.js render/annotations/
 search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact and server pdf.js text extraction (`document.pdf.*`, docs/plans/server-processing-phase-1.md). Templates,
 page setup + header/footer, autosave workspace + account. Word parity
-tracked in `docs/parity/document.md` (789 items, 318 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields, §14 Tables landed). ADR-0016.
+tracked in `docs/parity/document.md` (791 items, 330 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields, §14 Tables, §15 Lists landed). ADR-0016.
 
 ### 5.12 Sheet (Excel parity) — slices 1-11
 Univer grid panel, server formula engine (core + criteria/lookup/text/

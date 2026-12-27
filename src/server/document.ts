@@ -89,6 +89,19 @@ import {
   TABLE_STYLES,
 } from '../lib/document/tables';
 import {
+  BUILTIN_LIST_STYLES,
+  MULTILEVEL_GALLERY,
+  abstractNumXml,
+  applyNumberingValue,
+  levelMarker,
+  normalizeMultilevel,
+  outlineNumber,
+  parseAbstractNumXml,
+  promoteDemote,
+  removeListStyle,
+  upsertListStyle,
+} from '../lib/document/lists';
+import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -1497,6 +1510,76 @@ export const documentRouter = t.router({
           input.format,
         ),
       ),
+  }),
+  /** Lists & multilevel (docs/plans/document-lists.md). */
+  lists: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      gallery: MULTILEVEL_GALLERY,
+      styles: BUILTIN_LIST_STYLES,
+    })),
+    marker: protectedProcedure
+      .input(z.object({
+        def: z.record(z.string(), z.unknown()).optional(),
+        galleryId: z.string().max(64).optional(),
+        path: z.array(z.number().int().min(0).max(9999)).min(1).max(9),
+      }))
+      .mutation(({ input }) => {
+        const def = normalizeMultilevel(
+          input.def ?? MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ?? MULTILEVEL_GALLERY[0],
+        );
+        return { def, marker: levelMarker(def, input.path) };
+      }),
+    numberingValue: protectedProcedure
+      .input(z.object({
+        previous: z.number().int().min(0).max(9999),
+        mode: z.enum(['new', 'continue', 'set']).optional(),
+        value: z.number().int().min(0).max(9999).optional(),
+      }))
+      .mutation(({ input }) => applyNumberingValue(input.previous, input)),
+    promoteDemote: protectedProcedure
+      .input(z.object({
+        items: z.array(z.object({ text: z.string().max(1000), level: z.number().int().min(0).max(8) })).max(500),
+        index: z.number().int().min(0).max(499),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }))
+      .mutation(({ input }) => ({ items: promoteDemote(input.items, input.index, input.direction) })),
+    styleOp: protectedProcedure
+      .input(z.object({
+        op: z.enum(['upsert', 'remove']),
+        styles: z.array(z.record(z.string(), z.unknown())).max(50).optional(),
+        style: z.record(z.string(), z.unknown()).optional(),
+        id: z.string().max(64).optional(),
+      }))
+      .mutation(({ input }) => {
+        const styles = (input.styles as never[]) ?? BUILTIN_LIST_STYLES;
+        return {
+          styles: input.op === 'remove'
+            ? removeListStyle(styles as never, input.id ?? '')
+            : upsertListStyle(styles as never, input.style as never),
+        };
+      }),
+    outline: protectedProcedure
+      .input(z.object({
+        headings: z.array(z.object({ level: z.number().int().min(0).max(8) })).max(500),
+        legal: z.boolean().optional(),
+      }))
+      .mutation(({ input }) => ({ numbers: outlineNumber(input.headings, input.legal) })),
+    abstractNum: protectedProcedure
+      .input(z.object({
+        def: z.record(z.string(), z.unknown()).optional(),
+        galleryId: z.string().max(64).optional(),
+        overrides: z.record(z.string(), z.number().int().min(0).max(9999)).optional(),
+      }))
+      .mutation(({ input }) => ({
+        xml: abstractNumXml(
+          normalizeMultilevel(input.def ?? MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ?? MULTILEVEL_GALLERY[0]),
+          0,
+          Object.fromEntries(Object.entries(input.overrides ?? {}).map(([k, v]) => [Number(k), v])),
+        ),
+      })),
+    parseAbstractNum: protectedProcedure
+      .input(z.object({ xml: z.string().max(200000) }))
+      .mutation(({ input }) => parseAbstractNumXml(input.xml)),
   }),
   tools: protectedProcedure.query(() => toolVersions()),
 

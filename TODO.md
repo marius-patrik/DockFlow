@@ -74,8 +74,8 @@ order.
       fix PR, 45 discussion comment actions, 46 review comment
       edit/delete/reactions: 171/5; remaining 5 boxes have no
       GitHub API)
-- [ ] **15** Document next (§14 Tables built on
-      `agent/document-tables` off dev: 318/471; §15 Lists next;
+- [ ] **15** Document next (§15 Lists built on
+      `agent/document-lists` stacked on tables: 330/461; §16 Equations next;
       §5/§7/§8/§12/§13 stacks merge-pending)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)

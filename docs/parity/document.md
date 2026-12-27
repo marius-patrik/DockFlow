@@ -815,19 +815,19 @@
 
 ## 15. Lists & Multilevel
 
-- [ ] Bulleted lists: bullet glyph, font, size, colour, picture bullet
+- [x] Bulleted lists: bullet glyph, font, size, colour, picture bullet — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue — library + start-at presets + restart at 1, Typst round-trip unit-tested 2026-12-27
-- [ ] Set numbering value dialog (start new list / continue / set value)
-- [ ] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.)
-- [ ] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level
-- [ ] Legal style numbering (01.01.01)
-- [ ] List styles: create/modify/apply
-- [ ] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows)
-- [ ] Restart numbering right-click; resume numbering
-- [ ] Numbering in tables, headings, captions (chapter numbering)
-- [ ] Outline numbering tied to Heading styles
-- [ ] List paragraph spacing / hanging indent semantics
-- [ ] Bullets/numbering round-trip: abstractNum/num definitions, overrides
+- [x] Set numbering value dialog (start new list / continue / set value) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Legal style numbering (01.01.01) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] List styles: create/modify/apply — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Restart numbering right-click; resume numbering — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [ ] Numbering in tables, headings, captions (chapter numbering) — partial: heading/chapter outline numbering in engine; in-table/caption wiring remains
+- [x] Outline numbering tied to Heading styles — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] List paragraph spacing / hanging indent semantics — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 
 ## 16. Equations
 

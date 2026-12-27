@@ -5180,3 +5180,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.tables.*` auto-MCP, table-bar UI, EN/CS/SK. Parity
   304 -> 318 checked / 471 open. Nested tables, border painter,
   custom style authoring stay open.
+- 2026-12-27 Document §15 Lists (`agent/document-lists` stacked on
+  tables): 9-level multilevel definitions + gallery (legal/headings/
+  outline/bullets/decimal), bullet font/size/colour/picture, numbering
+  value new/continue/set, promote/demote, list styles CRUD, heading
+  outline numbering, abstractNum/num XML round-trip with overrides;
+  `document.lists.*` auto-MCP, gallery submenu, EN/CS/SK. Parity
+  318 -> 330 checked / 461 open. In-table/caption numbering wiring
+  stays open.
