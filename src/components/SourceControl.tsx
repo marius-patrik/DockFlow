@@ -34,6 +34,7 @@ import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
+import { useKeyCommand } from '@/lib/keybindings';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -173,6 +174,14 @@ export function SourceControl({
       // mutationOptions onError already toasted.
     }
   };
+
+  useKeyCommand({
+    id: 'git.sync-command',
+    label: 'Sync changes',
+    category: 'Source Control',
+    defaultBinding: '',
+    handler: () => void runSync(),
+  });
 
   const changeActions = (path: string, kind: ChangeKind): ToolbarAction[] => [
     {

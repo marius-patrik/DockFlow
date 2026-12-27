@@ -373,6 +373,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.customIcons',
   // context menu customization (context-menu.json layer)
   'general.contextMenu',
+  // keymap: a profile layer may ship keybindings (command id -> binding;
+  // '' unbinds). User rebinds diff against the stack base as one record.
+  'keybindings.overrides',
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 

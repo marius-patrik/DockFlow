@@ -1,0 +1,150 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import {
+  bindingFor,
+  conflictsFor,
+  handleBinding,
+  listCommands,
+  registerCommand,
+  registerCommandAlias,
+  resolveCommandId,
+  runCommandById,
+  setBindingOverrides,
+} from '@/lib/keybindings';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
+
+describe('command aliases', () => {
+  test('alias runs target, resolves ids, appears in listCommands', () => {
+    const ran: string[] = [];
+    const disposers = [
+      registerCommand({
+        id: 'test.target',
+        label: 'Target',
+        category: 'Test',
+        defaultBinding: 'mod+b',
+        handler: () => ran.push('target'),
+      }),
+      registerCommandAlias({
+        id: 'workbench.action.testAlias',
+        label: 'Test Alias',
+        category: 'View',
+        targetId: 'test.target',
+      }),
+    ];
+    try {
+      expect(resolveCommandId('workbench.action.testAlias')).toBe('test.target');
+      expect(runCommandById('workbench.action.testAlias')).toBe(true);
+      expect(ran).toEqual(['target']);
+      const listed = listCommands().find((c) => c.id === 'workbench.action.testAlias');
+      expect(listed?.aliasOf).toBe('test.target');
+      expect(listed?.label).toBe('Test Alias');
+    } finally {
+      for (const dispose of disposers) dispose();
+    }
+  });
+
+  test('overrides can bind alias id or target id; alias/target share is not a conflict', () => {
+    const disposers = [
+      registerCommand({
+        id: 'test.bound',
+        label: 'Bound',
+        category: 'Test',
+        defaultBinding: 'mod+b',
+        handler: () => {},
+      }),
+      registerCommandAlias({
+        id: 'workbench.action.boundAlias',
+        label: 'Bound Alias',
+        category: 'View',
+        targetId: 'test.bound',
+      }),
+    ];
+    try {
+      setBindingOverrides({ 'workbench.action.boundAlias': 'mod+b' });
+      expect(bindingFor('workbench.action.boundAlias')).toBe('mod+b');
+      expect(conflictsFor('mod+b', 'workbench.action.boundAlias')).toEqual([]);
+      expect(conflictsFor('mod+b', 'test.bound')).toEqual([]);
+      // Unbinding via '' wins over defaults.
+      setBindingOverrides({ 'test.bound': '' });
+      expect(bindingFor('test.bound')).toBe('');
+    } finally {
+      setBindingOverrides({});
+      for (const dispose of disposers) dispose();
+    }
+  });
+
+  test('bound alias key fires target; alias with missing target does not swallow key', () => {
+    const ran: string[] = [];
+    const disposers = [
+      registerCommand({
+        id: 'test.keyed',
+        label: 'Keyed',
+        category: 'Test',
+        defaultBinding: '',
+        handler: () => ran.push('keyed'),
+      }),
+      registerCommandAlias({
+        id: 'workbench.action.keyedAlias',
+        label: 'Keyed Alias',
+        category: 'View',
+        targetId: 'test.keyed',
+      }),
+      registerCommandAlias({
+        id: 'workbench.action.orphanAlias',
+        label: 'Orphan',
+        category: 'View',
+        targetId: 'test.missing',
+      }),
+    ];
+    try {
+      setBindingOverrides({
+        'workbench.action.keyedAlias': 'mod+shift+p',
+        'workbench.action.orphanAlias': 'mod+shift+o',
+      });
+      expect(handleBinding('mod+shift+p')).toBe(true);
+      expect(ran).toEqual(['keyed']);
+      expect(handleBinding('mod+shift+o')).toBe(false);
+      expect(runCommandById('workbench.action.orphanAlias')).toBe(false);
+    } finally {
+      setBindingOverrides({});
+      for (const dispose of disposers) dispose();
+    }
+  });
+
+  test('VS Code catalogue: unique ids, no default bindings, real target shapes', () => {
+    const ids = VSCODE_COMMAND_ALIASES.map((alias) => alias.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const alias of VSCODE_COMMAND_ALIASES) {
+      expect(alias.defaultBinding).toBeUndefined();
+      expect(alias.targetId).not.toBe(alias.id);
+      expect(alias.label.length).toBeGreaterThan(0);
+      expect(alias.category.length).toBeGreaterThan(0);
+    }
+    expect(ids).toContain('workbench.action.showCommands');
+    expect(ids).toContain('git.sync');
+    // No-handler commands are not faked.
+    expect(ids).not.toContain('workbench.action.debug.start');
+    expect(ids).not.toContain('workbench.view.extensions');
+  });
+
+  test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
+    expect(THEME_MANAGED_KEYS).toContain('keybindings.overrides');
+    const layout = JSON.parse(readFileSync('profiles/vscode/layout.json', 'utf8')) as {
+      settings: Record<string, Record<string, string>>;
+    };
+    const keymap = layout.settings['keybindings.overrides'];
+    expect(keymap['workbench.action.showCommands']).toBe('mod+shift+p');
+    expect(keymap['workbench.action.quickOpen']).toBe('mod+p');
+    expect(keymap['workbench.action.toggleSidebarVisibility']).toBe('mod+b');
+    expect(keymap['workbench.action.terminal.toggleTerminal']).toBe('mod+`');
+    expect(keymap['workbench.action.openKeybindings']).toBe('mod+k mod+s');
+    // Conflicting Dockflow defaults are unbound in this profile only.
+    expect(keymap['git.create-pull-request']).toBe('');
+    // Every bound alias exists in the catalogue.
+    const catalogue = new Set(VSCODE_COMMAND_ALIASES.map((alias) => alias.id));
+    for (const id of Object.keys(keymap)) {
+      if (id.startsWith('workbench.')) expect(catalogue.has(id)).toBe(true);
+    }
+  });
+});
