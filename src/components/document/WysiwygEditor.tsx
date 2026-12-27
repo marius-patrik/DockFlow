@@ -71,6 +71,7 @@ import {
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
+import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import {
   autoFormatDocument,
@@ -86,6 +87,7 @@ import {
 } from '@/components/document/document-editing';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
+import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -887,6 +889,7 @@ export function WysiwygEditor({
   >(null);
   const undoGroupRef = useRef<{ label: string; at: number }>({ label: '', at: 0 });
   const [linksTab, setLinksTab] = useState<DocumentLinksTab | null>(null);
+  const [shapesTab, setShapesTab] = useState<'shapes' | 'icons' | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -961,6 +964,7 @@ export function WysiwygEditor({
       EditingHighlightExtension,
       ListFormatExtension,
       PictureImage.configure({ allowBase64: true }),
+      DocumentShapeNode,
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -3095,6 +3099,19 @@ export function WysiwygEditor({
                 checked: linksTab === 'cross-reference',
                 onSelect: () => setLinksTab('cross-reference'),
               },
+              {
+                id: 'document.insert.shapes',
+                label: t('document.shapes', 'Shapes'),
+                separatorBefore: true,
+                checked: shapesTab === 'shapes',
+                onSelect: () => setShapesTab('shapes'),
+              },
+              {
+                id: 'document.insert.icons',
+                label: t('document.icons', 'Icons'),
+                checked: shapesTab === 'icons',
+                onSelect: () => setShapesTab('icons'),
+              },
             ],
           },
           {
@@ -3543,6 +3560,14 @@ export function WysiwygEditor({
       ) : null}
       {toolBar === 'picture' && editor ? (
         <DocumentPictureBar editor={editor} onClose={() => setToolBar(null)} />
+      ) : null}
+      {shapesTab && editor ? (
+        <DocumentShapesBar
+          key={shapesTab}
+          editor={editor}
+          initialTab={shapesTab}
+          onClose={() => setShapesTab(null)}
+        />
       ) : null}
       {toolBar === 'zoom' ? (
         <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-(--shell-background) px-2">

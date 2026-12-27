@@ -283,3 +283,15 @@
 .dockflow-doc-editor .tiptap .dockflow-bookmark-hidden::after {
   content: none;
 }
+
+/* Shapes & icons (Insert > Illustrations): block atom at real cm
+   size; selection ring matches the object-selection highlight. */
+.dockflow-doc-editor .tiptap .dockflow-document-shape {
+  margin: 0.35em auto;
+  cursor: pointer;
+}
+.dockflow-doc-editor .tiptap .dockflow-document-shape.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

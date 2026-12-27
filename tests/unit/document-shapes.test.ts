@@ -6,9 +6,9 @@ import {
   defaultDocumentShape,
   ICON_CATALOGUE,
   normalizeDocumentShape,
-  searchIcons,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
+  searchIcons,
   shapeBoxStyle,
   shapeSvg,
 } from '../../src/lib/document/shapes';
@@ -18,7 +18,9 @@ describe('document shapes engine', () => {
     const ids = SHAPE_CATALOGUE.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const category of SHAPE_CATEGORIES) {
-      expect(SHAPE_CATALOGUE.filter((entry) => entry.category === category).length).toBeGreaterThanOrEqual(2);
+      expect(
+        SHAPE_CATALOGUE.filter((entry) => entry.category === category).length,
+      ).toBeGreaterThanOrEqual(2);
     }
     expect(ids).toContain('flow-decision');
     expect(ids).toContain('callout-cloud');
