@@ -23,7 +23,16 @@ for (const name of [
   'tailscaleFunnel',
   'tailscalePing',
   'tailscaleSetExitNode',
-  'peerToSshHost','tailscaleNetcheck','tailscaleWhois','taildropSend','taildropWaiting','taildropReceive','tailscaleSetRoutes','tailscaleAdvertiseExitNode','tailscaleDnsStatus','tailscaleServeMapping',
+  'peerToSshHost',
+  'tailscaleNetcheck',
+  'tailscaleWhois',
+  'taildropSend',
+  'taildropWaiting',
+  'taildropReceive',
+  'tailscaleSetRoutes',
+  'tailscaleAdvertiseExitNode',
+  'tailscaleDnsStatus',
+  'tailscaleServeMapping',
 ]) {
   checks.push([`procedure ${name}`, procedures.includes(name)]);
 }

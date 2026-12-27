@@ -10,7 +10,15 @@ describe('validateCidrRoute', () => {
     expect(validateCidrRoute('fd7a:115c:a1e0::/48')).toBe('fd7a:115c:a1e0::/48');
   });
   test('rejects junk', () => {
-    for (const bad of ['192.168.1.0', '192.168.1.0/33', '999.1.1.0/24', 'a/b', '::/129', '1::2::3/64', '']) {
+    for (const bad of [
+      '192.168.1.0',
+      '192.168.1.0/33',
+      '999.1.1.0/24',
+      'a/b',
+      '::/129',
+      '1::2::3/64',
+      '',
+    ]) {
       expect(validateCidrRoute(bad)).toBeNull();
     }
   });
@@ -38,7 +46,9 @@ describe('parseDnsStatus', () => {
     );
     expect(parsed.magicDns).toBe(true);
     expect(parsed.resolvers).toEqual(['100.100.100.100', '8.8.8.8']);
-    expect(parsed.splitDns).toEqual([{ domain: 'corp.example', resolvers: ['10.0.0.53', '10.0.0.54'] }]);
+    expect(parsed.splitDns).toEqual([
+      { domain: 'corp.example', resolvers: ['10.0.0.53', '10.0.0.54'] },
+    ]);
   });
   test('junk degrades', () => {
     const parsed = parseDnsStatus('no dns here');

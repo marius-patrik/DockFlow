@@ -117,7 +117,13 @@ export function parseServeStatus(raw: unknown): {
     const handlers = obj(obj(webRaw).Handlers);
     const entries = Object.entries(handlers);
     if (entries.length === 0) {
-      mappings.push({ hostPort, httpsPort, path: '/', target: '', funnel: allowFunnel[hostPort] === true });
+      mappings.push({
+        hostPort,
+        httpsPort,
+        path: '/',
+        target: '',
+        funnel: allowFunnel[hostPort] === true,
+      });
     }
     for (const [path, handlerRaw] of entries) {
       const handler = obj(handlerRaw);

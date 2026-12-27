@@ -40,6 +40,10 @@ export function RemotePanel() {
   const [hostUser, setHostUser] = useState('');
   const [netcheck, setNetcheck] = useState<string | null>(null);
   const [taildropTarget, setTaildropTarget] = useState('');
+  const [routesText, setRoutesText] = useState<string | null>(null);
+  const [dnsText, setDnsText] = useState<string | null>(null);
+  const [serveHttpsPort, setServeHttpsPort] = useState('8443');
+  const [serveTargetPort, setServeTargetPort] = useState('3000');
 
   const status = useQuery({
     ...trpc.remote.tailscaleStatus.queryOptions(),
@@ -138,6 +142,39 @@ export function RemotePanel() {
   const taildropSend = useMutation(
     trpc.remote.taildropSend.mutationOptions({
       onSuccess: () => toast.add({ title: t('remote.taildropSent') }),
+      onError,
+    }),
+  );
+  const setRoutes = useMutation(
+    trpc.remote.tailscaleSetRoutes.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const advertiseExit = useMutation(
+    trpc.remote.tailscaleAdvertiseExitNode.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const dnsStatus = useMutation(
+    trpc.remote.tailscaleDnsStatus.mutationOptions({
+      onSuccess: (d) =>
+        setDnsText(
+          [
+            d.dns.magicDns === null ? '' : `MagicDNS ${d.dns.magicDns}`,
+            d.dns.resolvers.length ? d.dns.resolvers.join(', ') : '',
+            ...d.dns.splitDns.map((r) => `${r.domain} -> ${r.resolvers.join(', ')}`),
+          ]
+            .filter(Boolean)
+            .join(' · ') || d.dns.raw.split('\n')[0],
+        ),
+      onError,
+    }),
+  );
+  const serveMapping = useMutation(
+    trpc.remote.tailscaleServeMapping.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const whois = useMutation(
+    trpc.remote.tailscaleWhois.mutationOptions({
+      onSuccess: (d) =>
+        toast.add({
+          title: [d.nodeName, d.user, d.os, d.addresses.join(', ')].filter(Boolean).join(' · '),
+        }),
       onError,
     }),
   );
@@ -446,6 +483,116 @@ export function RemotePanel() {
                       </Button>
                     </div>
                   </div>
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-sm font-semibold">{t('remote.routes')}</h3>
+                    <p className="text-xs text-muted-foreground">{t('remote.routesHint')}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        value={routesText ?? ts.advertisedRoutes.join(', ')}
+                        onChange={(e) => setRoutesText(e.target.value)}
+                        placeholder={t('remote.routesPlaceholder')}
+                        aria-label={t('remote.routes')}
+                        className="w-72"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={setRoutes.isPending}
+                        onClick={() => {
+                          const routes = (routesText ?? '').split(/[\s,]+/).filter(Boolean);
+                          setRoutes.mutate({ routes });
+                        }}
+                      >
+                        {t('remote.routesSave')}
+                      </Button>
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={ts.advertiseExitNode}
+                          onChange={(e) => advertiseExit.mutate({ enabled: e.target.checked })}
+                        />
+                        {t('remote.advertiseExitNode')}
+                      </label>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={dnsStatus.isPending}
+                        onClick={() => dnsStatus.mutate()}
+                      >
+                        {t('remote.dnsStatus')}
+                      </Button>
+                      {dnsText ? (
+                        <span className="text-sm text-muted-foreground">{dnsText}</span>
+                      ) : null}
+                    </div>
+                    <h3 className="text-sm font-semibold">{t('remote.serveMappings')}</h3>
+                    <ul className="flex flex-col divide-y rounded-lg border">
+                      {ts.serveMappings.map((m) => (
+                        <li
+                          key={`${m.hostPort}${m.path}`}
+                          className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
+                        >
+                          <span className="font-medium">
+                            https://{m.hostPort}
+                            {m.path}
+                          </span>
+                          <span className="text-muted-foreground">{m.target}</span>
+                          {m.funnel ? (
+                            <span className="text-destructive">{t('remote.funnelBadge')}</span>
+                          ) : null}
+                          {m.httpsPort ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="ml-auto"
+                              onClick={() =>
+                                serveMapping.mutate({
+                                  enabled: false,
+                                  httpsPort: m.httpsPort as number,
+                                  path: m.path,
+                                })
+                              }
+                            >
+                              {t('remote.remove')}
+                            </Button>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        value={serveHttpsPort}
+                        onChange={(e) => setServeHttpsPort(e.target.value)}
+                        aria-label={t('remote.httpsPort')}
+                        placeholder={t('remote.httpsPort')}
+                        className="w-28"
+                      />
+                      <Input
+                        value={serveTargetPort}
+                        onChange={(e) => setServeTargetPort(e.target.value)}
+                        aria-label={t('remote.targetPort')}
+                        placeholder={t('remote.targetPort')}
+                        className="w-28"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={serveMapping.isPending}
+                        onClick={() =>
+                          serveMapping.mutate({
+                            enabled: true,
+                            httpsPort: Number(serveHttpsPort),
+                            targetPort: Number(serveTargetPort),
+                            path: '/',
+                          })
+                        }
+                      >
+                        {t('remote.serveAdd')}
+                      </Button>
+                    </div>
+                  </div>
                   <div>
                     <h3 className="mb-2 text-sm font-semibold">
                       {t('remote.peers')} ({ts.peers.length})
@@ -470,6 +617,13 @@ export function RemotePanel() {
                               onClick={() => ping.mutate({ target: peer.dnsName || peer.hostname })}
                             >
                               {t('remote.ping')}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => whois.mutate({ target: peer.ips[0] || peer.dnsName })}
+                            >
+                              {t('remote.whois')}
                             </Button>
                             {peer.exitNodeOption ? (
                               <Button
