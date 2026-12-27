@@ -28,6 +28,7 @@ import { githubCodeProcedures } from './github-code';
 import { githubProjectsProcedures } from './github-projects';
 import { githubRefsProcedures } from './github-refs';
 import { githubSearchNotificationsProcedures } from './github-search-notifications';
+import { githubSecurityProcedures } from './github-security';
 import { githubSocialProcedures } from './github-social';
 import { githubThreadsProcedures } from './github-threads';
 import { hostsRouter } from './hosts';
@@ -153,6 +154,7 @@ export const appRouter = t.router({
     ...githubSearchNotificationsProcedures,
     ...githubAccountProcedures,
     ...githubProjectsProcedures,
+    ...githubSecurityProcedures,
     googleDriveFiles: protectedProcedure.query(async ({ ctx }) => {
       const accessToken = await providerAccessToken(ctx.headers, 'google');
       const data = await providerFetch<{
