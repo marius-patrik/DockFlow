@@ -369,6 +369,7 @@ export const resources = {
         sleepTimer: 'Sleep timer',
         sleepOff: 'Off',
         sleepEndOfTrack: 'End of track',
+        sleepEndOfContext: 'End of album/playlist', replayGain: 'Normalisation', replayGainOff: 'Off', replayGainTrack: 'Track', replayGainAlbum: 'Album', preamp: 'Pre-amp', bass: 'Bass', treble: 'Treble', balance: 'Balance', mono: 'Mono', nightMode: 'Night mode', introSkip: 'Preview seconds', remaining: 'left',
         buffering: 'Buffering',
         equaliser: 'Equaliser',
         playbackError: 'Playback failed — skipping',

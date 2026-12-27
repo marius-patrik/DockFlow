@@ -37,7 +37,9 @@ export const DEFAULT_DSP_PREFS: PlaybackDspPrefs = {
 const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
 
-export function normaliseDspPrefs(raw: Partial<PlaybackDspPrefs> | null | undefined): PlaybackDspPrefs {
+export function normaliseDspPrefs(
+  raw: Partial<PlaybackDspPrefs> | null | undefined,
+): PlaybackDspPrefs {
   const input = raw ?? {};
   return {
     replayGainMode:
@@ -183,8 +185,7 @@ export function seekBarModel(input: {
   const ranges = normaliseBufferedRanges(input.buffered, durationSec);
   const ahead = ranges.find(([start, end]) => positionSec >= start - 0.25 && positionSec <= end);
   return {
-    playedFraction:
-      durationSec > 0 ? Math.max(0, Math.min(1, positionSec / durationSec)) : 0,
+    playedFraction: durationSec > 0 ? Math.max(0, Math.min(1, positionSec / durationSec)) : 0,
     buffered:
       durationSec > 0
         ? ranges.map(([start, end]) => ({
@@ -241,16 +242,10 @@ export const RESUME_CAP = 200;
 export function shouldResume(entry: ResumeEntry | undefined, kind: 'track' | 'episode'): boolean {
   if (!entry) return false;
   const longForm = kind === 'episode' || entry.durationSec >= 600;
-  return (
-    longForm && entry.positionSec >= 15 && entry.positionSec < entry.durationSec - 15
-  );
+  return longForm && entry.positionSec >= 15 && entry.positionSec < entry.durationSec - 15;
 }
 
-export function recordResume(
-  map: ResumeMap,
-  key: string,
-  entry: ResumeEntry,
-): ResumeMap {
+export function recordResume(map: ResumeMap, key: string, entry: ResumeEntry): ResumeMap {
   if (!key || !(entry.durationSec > 0)) return map;
   const next: ResumeMap = { ...map };
   if (entry.positionSec < 5 || entry.positionSec > entry.durationSec - 10) {
@@ -263,7 +258,9 @@ export function recordResume(
     keys
       .sort((a, b) => next[a].updatedAtMs - next[b].updatedAtMs)
       .slice(0, keys.length - RESUME_CAP)
-      .forEach((stale) => delete next[stale]);
+      .forEach((stale) => {
+        delete next[stale];
+      });
   }
   return next;
 }
@@ -309,7 +306,10 @@ export function sleepStopOnTrackEnd(
 }
 
 /** Intro-skip/preview: advance once position passes the preview span. */
-export function introSkipDue(prefs: Pick<PlaybackDspPrefs, 'introSkipSec'>, positionSec: number): boolean {
+export function introSkipDue(
+  prefs: Pick<PlaybackDspPrefs, 'introSkipSec'>,
+  positionSec: number,
+): boolean {
   return prefs.introSkipSec > 0 && positionSec >= prefs.introSkipSec;
 }
 

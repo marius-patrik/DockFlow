@@ -387,6 +387,7 @@ export default {
     sleepTimer: 'Časovač spánku',
     sleepOff: 'Vypnuté',
     sleepEndOfTrack: 'Koniec skladby',
+    sleepEndOfContext: 'Koniec albumu/playlistu', replayGain: 'Normalizácia', replayGainOff: 'Vypnuté', replayGainTrack: 'Skladba', replayGainAlbum: 'Album', preamp: 'Predzosilnenie', bass: 'Basy', treble: 'Výšky', balance: 'Vyváženie', mono: 'Mono', nightMode: 'Nočný režim', introSkip: 'Sekundy náhľadu', remaining: 'zostáva',
     buffering: 'Načítavanie',
     equaliser: 'Ekvalizér',
     playbackError: 'Prehrávanie zlyhalo — preskakujem',

@@ -57,7 +57,10 @@ export const musicPlaybackProcedures = {
           .optional(),
         positionSec: z.number().min(0).optional(),
         durationSec: z.number().min(0).optional(),
-        buffered: z.array(z.tuple([z.number(), z.number()])).max(64).optional(),
+        buffered: z
+          .array(z.tuple([z.number(), z.number()]))
+          .max(64)
+          .optional(),
       }),
     )
     .query(({ input }) => {
