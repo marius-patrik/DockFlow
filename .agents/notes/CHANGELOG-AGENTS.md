@@ -5296,3 +5296,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27 styling (Annie relay): window controls + shared tooltip
+  production polish — tooltip background/foreground/border/shadow/
+  line-height/gap/arrow/shortcut-chip are registered `--tooltip-*`
+  vars (hardcoded inverted colours + kbd classes removed from
+  `ui/tooltip`/`Tip`); window discs gain inset border/highlight
+  shadow, active press scale/filter, focus ring and shell-spacing
+  cluster padding as registered `--window-control-*` vars (Windows
+  preset stays flush/shadowless as data). Theme-var usage index
+  regenerated (517 vars). Headless screenshot-verified on worktree
+  dev (macOS layout seed, tooltip + shortcut chip, 0 pageerrors).
