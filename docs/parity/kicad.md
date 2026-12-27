@@ -92,7 +92,7 @@
 ### Project settings
 
 - [ ] Net classes defined at project level (§5) — partial slice 9: net-class engine/API/panel; `.kicad_pro` persistence pending
-- [ ] Schematic design rules / ERC severity settings (§2)
+- [x] Schematic design rules / ERC severity settings (§2) — slice 30 stored `ercSettings` (severities/exclusions/pin-conflict matrix/grid) on root sheet, round-trip + panel editors
 - [ ] Board design rules / constraints (§5)
 - [ ] Text and graphics defaults (schematic + board)
 - [ ] Field name templates for symbols
@@ -190,26 +190,26 @@
 ### Annotation
 
 - [x] Annotate schematic: scope (all / selected / sheet), order options — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Annotation numbering: by sheet, by position X/Y, first free number — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Annotation numbering: by sheet, by position X/Y, first free number — slice 30 `annotateProject` numbering first-free/by-sheet (×100 block), order x/y, scope all/selected/sheet, preview + panel
 - [x] Keep / reset existing annotation options — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Annotate multi-unit symbols as one reference — partial slice 5: engine/API done, editor/sheet aspects pending
-- [ ] Manual reference editing with duplicate detection
+- [x] Annotate multi-unit symbols as one reference — slice 30 package-aware project annotation, verified 74HC00 units share U1
+- [x] Manual reference editing with duplicate detection — slice 30 `setReference` package-aware rename, duplicate/junk/power refusal, panel rename
 - [x] Re-annotate after deletions (fill gaps option) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 - [x] Annotation state persisted per sheet instance path — slice 29 `PlacedSymbol.instanceRefs` keyed by instance path, stable first-free numbering
 
 ### Electrical rules check (ERC)
 
-- [ ] Run ERC with marker list, severity filter, click-to-locate
-- [ ] Pin conflict matrix editor (output/input/power/passive/…) — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Run ERC with marker list, severity filter, click-to-locate — slice 30 project ERC markers with sheet/location, panel list + filter + select/centre
+- [x] Pin conflict matrix editor (output/input/power/passive/…) — slice 30 12×12 matrix as data, per-pair verdict override editor, ERC follows matrix
 - [x] Checks: unconnected pin, pin not driven, power pin not driven — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Checks: conflicting outputs, duplicate reference, duplicate sheet name — partial slice 5: engine/API done, editor/sheet aspects pending
-- [ ] Checks: label not connected, global label dangling, sheet pin mismatch — partial slice 5: engine/API done, editor/sheet aspects pending
-- [ ] Checks: missing footprint, missing unit, wire endpoint off-grid — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Checks: conflicting outputs, duplicate reference, duplicate sheet name — slice 30 pin-conflict + duplicate reference per sheet, duplicate sheet name project-wide
+- [x] Checks: label not connected, global label dangling, sheet pin mismatch — slice 30 label-not-connected, single-occurrence global label, hierarchy sheet-pin issues in project ERC
+- [x] Checks: missing footprint, missing unit, wire endpoint off-grid — slice 30 missing footprint + unplaced multi-unit units + off-grid endpoints with locations
 - [x] Checks: similar labels (typo detection), net name case conflicts — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] ERC exclusions per marker with comment, stored in project — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] ERC exclusions per marker with comment, stored in project — slice 30 sheet-scoped exclusions with comment in `ercSettings`, exclude/restore in panel, round-trip
 - [x] ERC severity configuration per rule (error/warning/ignore) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 - [x] ERC report export (text/JSON) for CI — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Live ERC markers updated as edits land (server, debounced)
+- [x] Live ERC markers updated as edits land (server, debounced) — slice 30 panel debounces 600 ms to `kicad.schematicChecks.ercProject`, local result until server replies
 
 ### Netlist and board synchronisation
 

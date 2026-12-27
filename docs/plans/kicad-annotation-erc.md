@@ -87,3 +87,5 @@ multi-unit one reference, manual duplicate refusal, matrix override
 changes ERC verdict, exclusions stored + round-trip, project checks,
 marker locations, MCP projection). Full tsc/headless remain
 integration-verify debt under parallel load (standing caveat).
+
+Status: landed slice 30 (354 checked / 177 open, 370 kicad tools).

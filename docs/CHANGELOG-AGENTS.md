@@ -3786,3 +3786,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar section + canvas sheet boxes + enter/leave navigation,
   unit tests 8/8, kicad-smoke all ok. 13 parity boxes flipped
   (343 checked / 188 open).
+- 2026-12-27 PCB slice 30 annotation/ERC editor depth: stored
+  `ercSettings` (severities/exclusions/pin-conflict matrix/grid) on
+  the root sheet with `.kicad_sch` round-trip, hierarchy annotation
+  (scope/order/first-free/by-sheet numbering, preview, multi-unit one
+  reference), manual reference rename with duplicate detection,
+  project ERC (duplicate sheet name, dangling global label, sheet-pin
+  mismatch, missing unit, locations for click-to-locate),
+  `kicad.schematicChecks.*` auto-MCP (370 kicad tools), Annotation &
+  ERC sidebar section with live debounced server ERC, unit tests
+  9/9, kicad-smoke all ok. 11 parity boxes flipped
+  (354 checked / 177 open).
