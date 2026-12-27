@@ -4,7 +4,14 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicAcquisitions, musicPlaylists, musicQueue, musicTracks } from '../db/schema';
+import {
+  musicAcquisitions,
+  musicHistory,
+  musicPlaylists,
+  musicQueue,
+  musicTracks,
+} from '../db/schema';
+import { exportTrackList, libraryStatistics, rankByPlays } from '../lib/music-library';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import {
@@ -552,6 +559,112 @@ export const musicRouter = t.router({
         .onConflictDoUpdate({ target: musicQueue.userId, set: values })
         .returning();
       return row;
+    }),
+  recordPlay: protectedProcedure
+    .input(
+      z.object({
+        trackId: z.number().int().nullable().default(null),
+        title: z.string().min(1).max(500),
+        artist: z.string().max(500).default(''),
+        album: z.string().max(500).default(''),
+        artworkUrl: z.string().max(2000).nullable().default(null),
+        contextLabel: z.string().max(200).default(''),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .insert(musicHistory)
+        .values({ userId: ctx.session.user.id, ...input })
+        .returning();
+      return row;
+    }),
+  history: protectedProcedure
+    .input(z.object({ limit: z.number().int().min(1).max(200).default(50) }).optional())
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db
+        .select()
+        .from(musicHistory)
+        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .orderBy(desc(musicHistory.playedAt))
+        .limit(input?.limit ?? 50);
+    }),
+  statistics: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const [tracks, history] = await Promise.all([
+      db.select().from(musicTracks).where(eq(musicTracks.userId, ctx.session.user.id)),
+      db
+        .select()
+        .from(musicHistory)
+        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .orderBy(desc(musicHistory.playedAt))
+        .limit(1000),
+    ]);
+    const plays = new Map<number, number>();
+    for (const entry of history) {
+      if (entry.trackId != null) plays.set(entry.trackId, (plays.get(entry.trackId) ?? 0) + 1);
+    }
+    return {
+      ...libraryStatistics(tracks),
+      totalPlays: history.length,
+      mostPlayed: rankByPlays(tracks, plays, 20).map(({ track, plays: count }) => ({
+        track,
+        plays: count,
+      })),
+      recentlyPlayed: history.slice(0, 20),
+      recentlyAdded: [...tracks]
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, 20),
+    };
+  }),
+  exportLibrary: protectedProcedure
+    .input(z.object({ format: z.enum(['m3u8', 'csv', 'json']).default('json') }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const tracks = await db
+        .select()
+        .from(musicTracks)
+        .where(eq(musicTracks.userId, ctx.session.user.id));
+      return {
+        filename: `dockflow-library.${input.format}`,
+        content: exportTrackList(tracks, input.format, 'Dockflow library'),
+      };
+    }),
+  exportPlaylist: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int(),
+        format: z.enum(['m3u8', 'csv', 'json']).default('m3u8'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [playlist] = await db
+        .select()
+        .from(musicPlaylists)
+        .where(
+          and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)),
+        )
+        .limit(1);
+      if (!playlist) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      const ids = Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
+      const tracks = ids.length
+        ? await db
+            .select()
+            .from(musicTracks)
+            .where(
+              and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)),
+            )
+        : [];
+      const byId = new Map(tracks.map((track) => [track.id, track]));
+      const ordered = ids
+        .map((id) => byId.get(id))
+        .filter((track): track is NonNullable<typeof track> => Boolean(track));
+      return {
+        filename: `${playlist.name.replace(/[^\w-]+/g, '-')}.${input.format}`,
+        content: exportTrackList(ordered, input.format, playlist.name),
+      };
     }),
   acquireFromLink: hostProcedure
     .input(z.object({ input: z.string().min(4).max(4000), attested: z.literal(true) }))
