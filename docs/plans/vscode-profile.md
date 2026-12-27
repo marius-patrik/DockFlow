@@ -327,3 +327,30 @@ Nothing installed by this plan; picks needed before slices 3/11.
   (§30), and the long-tail keys (files.exclude/associations/encoding,
   explorer nesting, search exclude/ignore, debug/extensions/telemetry).
   Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.
+- 2026-12-27: slice 9 continued (command data + keymap) — general
+  command-alias registry (`registerCommandAlias` in
+  `lib/keybindings.ts`: alias id/title/category resolves to an existing
+  command, overrides may bind either id, alias/target sharing a binding
+  is not a conflict, orphan aliases never swallow keys, aliases appear
+  in palette/shortcut sheet/keybindings editor). VS Code catalogue
+  (`lib/vscode-command-aliases.ts`) lists only the 30 §30 commands with
+  real Dockflow handlers (workbench toggles/zoom/views, file
+  save/save-as/new-untitled, close/reopen/split editor, terminal
+  toggle, settings/keybindings/theme/walkthrough/about/customize
+  layout, git stage-all/unstage-all/commit/pull/push/sync); debug,
+  tasks, extensions and editor-action commands stay unlisted until
+  handlers exist. Aliases carry no default binding:
+  `keybindings.overrides` is now theme-managed, so any profile can ship
+  a keymap as layer data; the VS Code profile ships its keymap in
+  `profiles/vscode/layout.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
+  mod+k z, zoom, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\,
+  mod+`, mod+,, mod+k mod+s/t) and unbinds conflicting Dockflow
+  defaults in that profile only. Palette gains a searchable Commands
+  group (title/category/id, frecency, binding hints). New canonical
+  commands: file.save-as, git.*-command toolbar delegations,
+  git.sync-command (Source Control), terminal.toggle,
+  general.keybindings / general.select-theme (Settings tab deep-link).
+  Parity 101 -> 132 checked / 520 open. Remaining slice 9: keybindings
+  editor when-clauses/copy-id + keybindings.json schema, long-tail
+  settings keys, editor/debug/extensions command handlers. Remaining
+  slices: 3 (Codicon/Seti dependency pick), 10, 11.

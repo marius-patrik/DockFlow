@@ -266,10 +266,10 @@
 
 ## 16. Keybindings
 
-- [ ] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id
-- [ ] keybindings.json with schema, user overrides over defaults, remove binding
-- [ ] Default keymap exactly VS Code (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
-- [ ] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.)
+- [ ] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (editor exists: search/record/conflict replace-swap/reset; aliases listed with VS Code ids; when-clause editing + copy-id remain)
+- [ ] keybindings.json with schema, user overrides over defaults, remove binding (overrides record is theme-managed profile data + per-profile snapshots, '' unbinds; dedicated JSON schema/editor remain)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; debug/F5, groups mod+1..9, editor-action keys remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords live incl. mod+k mod+s/t; when-clauses remain)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
 
@@ -287,7 +287,7 @@
 
 ## 18. Command palette, quick open & navigation
 
-- [ ] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories
+- [x] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories (Commands group: canonical + alias ids searchable by title/category/id, frecency, binding hints; query-only resting state)
 - [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ?
 - [ ] Workspace symbol search Ctrl+T, editor symbol Ctrl+Shift+O with kind icons
 - [ ] Go back/forward navigation history (Alt+Left/Right), cursor undo/redo
@@ -672,30 +672,30 @@
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 
-- [ ] Command `workbench.action.showCommands`
-- [ ] Command `workbench.action.quickOpen`
-- [ ] Command `workbench.action.toggleSidebarVisibility`
-- [ ] Command `workbench.action.togglePanel`
-- [ ] Command `workbench.action.toggleAuxiliaryBar`
-- [ ] Command `workbench.action.toggleZenMode`
+- [x] Command `workbench.action.showCommands`
+- [x] Command `workbench.action.quickOpen`
+- [x] Command `workbench.action.toggleSidebarVisibility`
+- [x] Command `workbench.action.togglePanel`
+- [x] Command `workbench.action.toggleAuxiliaryBar`
+- [x] Command `workbench.action.toggleZenMode`
 - [ ] Command `workbench.action.toggleFullScreen`
-- [ ] Command `workbench.action.zoomIn`
-- [ ] Command `workbench.action.zoomOut`
-- [ ] Command `workbench.action.zoomReset`
-- [ ] Command `workbench.view.explorer`
+- [x] Command `workbench.action.zoomIn`
+- [x] Command `workbench.action.zoomOut`
+- [x] Command `workbench.action.zoomReset`
+- [x] Command `workbench.view.explorer`
 - [ ] Command `workbench.view.search`
-- [ ] Command `workbench.view.scm`
+- [x] Command `workbench.view.scm`
 - [ ] Command `workbench.view.debug`
 - [ ] Command `workbench.view.extensions`
-- [ ] Command `workbench.action.files.newUntitledFile`
+- [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer)
 - [ ] Command `workbench.action.files.openFile`
 - [ ] Command `workbench.action.files.openFolder`
-- [ ] Command `workbench.action.files.save`
-- [ ] Command `workbench.action.files.saveAs`
+- [x] Command `workbench.action.files.save`
+- [x] Command `workbench.action.files.saveAs`
 - [ ] Command `workbench.action.files.saveAll`
-- [ ] Command `workbench.action.closeActiveEditor`
-- [ ] Command `workbench.action.reopenClosedEditor`
-- [ ] Command `workbench.action.splitEditor`
+- [x] Command `workbench.action.closeActiveEditor`
+- [x] Command `workbench.action.reopenClosedEditor`
+- [x] Command `workbench.action.splitEditor`
 - [ ] Command `workbench.action.focusFirstEditorGroup`
 - [ ] Command `workbench.action.navigateBack`
 - [ ] Command `workbench.action.navigateForward`
@@ -713,7 +713,7 @@
 - [ ] Command `editor.action.copyLinesDownAction`
 - [ ] Command `editor.action.moveLinesDownAction`
 - [ ] Command `editor.action.deleteLines`
-- [ ] Command `workbench.action.terminal.toggleTerminal`
+- [x] Command `workbench.action.terminal.toggleTerminal`
 - [ ] Command `workbench.action.terminal.new`
 - [ ] Command `workbench.action.tasks.runTask`
 - [ ] Command `workbench.action.debug.start`
@@ -722,31 +722,31 @@
 - [ ] Command `workbench.action.debug.stepOver`
 - [ ] Command `workbench.action.debug.stepInto`
 - [ ] Command `workbench.action.debug.stepOut`
-- [ ] Command `workbench.action.openSettings`
+- [x] Command `workbench.action.openSettings`
 - [ ] Command `workbench.action.openSettingsJson`
-- [ ] Command `workbench.action.openKeybindings`
+- [x] Command `workbench.action.openKeybindings`
 - [ ] Command `workbench.action.openKeybindingsJson`
-- [ ] Command `workbench.action.selectTheme`
+- [x] Command `workbench.action.selectTheme` (Settings → Profiles picker)
 - [ ] Command `workbench.action.selectIconTheme`
 - [ ] Command `workbench.action.configureSnippets`
-- [ ] Command `workbench.action.openWalkthrough`
+- [x] Command `workbench.action.openWalkthrough`
 - [ ] Command `workbench.action.manageProfiles`
 - [ ] Command `workbench.profiles.switchProfile`
 - [ ] Command `workbench.action.sync.configure`
 - [ ] Command `workbench.action.checkForUpdates`
-- [ ] Command `workbench.action.about`
-- [ ] Command `workbench.action.customizeLayout`
+- [x] Command `workbench.action.about`
+- [x] Command `workbench.action.customizeLayout`
 - [ ] Command `workbench.action.toggleActivityBarVisibility`
 - [ ] Command `workbench.action.movePanelToSecondarySideBar`
 - [ ] Command `workbench.action.createTerminalEditor`
-- [ ] Command `git.stage`
-- [ ] Command `git.unstage`
-- [ ] Command `git.commit`
+- [x] Command `git.stage` (stage-all; per-file stage in Source Control context actions)
+- [x] Command `git.unstage` (unstage-all)
+- [x] Command `git.commit`
 - [ ] Command `git.checkout`
 - [ ] Command `git.branch`
-- [ ] Command `git.pull`
-- [ ] Command `git.push`
-- [ ] Command `git.sync`
+- [x] Command `git.pull`
+- [x] Command `git.push`
+- [x] Command `git.sync`
 - [ ] Command `git.stash`
 - [ ] Command `git.merge`
 - [ ] Command `editor.action.triggerSuggest`

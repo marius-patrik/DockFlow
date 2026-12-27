@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'VS Code commands and keymap: Ctrl+Shift+P, Ctrl+P, Ctrl+B/J, terminal and git commands in the palette',
+    surface: 'Command palette',
+  },
+  {
+    date: '2026-12-27',
     title: 'Workspace settings: file auto-save, Explorer sort/reveal, window title, git sync',
     surface: 'Settings → Workspace',
   },

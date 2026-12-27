@@ -1593,3 +1593,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   differing defaults as layout data, schema defaults = stock.
   Parity §28: 41 keys flipped, 101 checked / 550 open. Unit tests
   workbench-options 7/7 + editor-settings 5/5.
+- 2026-12-27: VS Code slice 9 continued (command data + keymap):
+  general command-alias registry, 30-command VS Code catalogue (real
+  handlers only), palette Commands group, `keybindings.overrides`
+  theme-managed with the VS Code keymap shipped as profile layout data.
+  Parity 101 -> 132 checked / 520 open. Unit tests command-aliases 5/5.
