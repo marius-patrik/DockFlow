@@ -3768,3 +3768,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   migration barrel keeps the public API, importers untouched.
   New helper unit tests 4/4, sheet smoke all ok. Behaviour
   identical.
+- 2026-12-27: Document parity §4 Draw slice: drawing-canvas atom node
+  + Draw bar (pointer canvas mouse/touch/stylus with per-pen pressure
+  response, ballpoint/pencil/highlighter/brush/markup pens, persisted
+  custom pen set, stroke/point/segment erasers, lasso + select modes,
+  angle ruler with snapping, ink replay, format ink with
+  glow/shadow/soft effects, Ink to Shape classification, shapes
+  gallery, annotation ink-over-text mode, wrap/align/rotation);
+  pure engines `src/lib/document/draw.ts` +
+  `draw-recognition.ts` (server-side Ink to Math/Text template
+  recognition, printed capitals/digits), `document.draw.*` auto-MCP
+  (catalogue/drawing/recognize/inkMl), InkML round-trip, Typst marker
+  + real ink-curve PDF fallback (compile-verified). 17 §4 boxes
+  flipped (143 checked / 646 remain; docx-package InkML embedding
+  remains). Unit tests 18/18 + i18n parity.
