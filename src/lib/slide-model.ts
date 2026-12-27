@@ -12,6 +12,44 @@ export const slideAnimationSchema = z.object({
   delayMs: z.number().min(0).max(60_000).default(0),
 });
 
+/** Animations (slice 17, §7): one entry per effect on an object.
+ * `repeatCount`: 0 = play once, -1 = until next click,
+ * -2 = until end of slide, n>0 = repeat n extra times. */
+export const slideAnimationEntrySchema = z.object({
+  id: z.string().min(1).max(64).default('anim'),
+  category: z.enum(['entrance', 'emphasis', 'exit', 'path']).default('entrance'),
+  effect: z.string().min(1).max(64).default('fade'),
+  start: z.enum(['on-click', 'with-previous', 'after-previous']).default('on-click'),
+  durationMs: z.number().min(0).max(60_000).default(500),
+  delayMs: z.number().min(0).max(60_000).default(0),
+  direction: z
+    .enum(['none', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'horizontal', 'vertical', 'in', 'out', 'clockwise', 'counterclockwise'])
+    .default('none'),
+  sequence: z
+    .enum(['as-one', 'all-at-once', 'by-word', 'by-letter', 'by-paragraph', 'by-level', 'by-series', 'by-category', 'by-element', 'one-by-one'])
+    .default('as-one'),
+  repeatCount: z.number().int().min(-2).max(999).default(0),
+  rewind: z.boolean().default(false),
+  autoReverse: z.boolean().default(false),
+  smoothStartPct: z.number().min(0).max(100).default(0),
+  smoothEndPct: z.number().min(0).max(100).default(0),
+  bounceEnd: z.boolean().default(false),
+  afterEffect: z.enum(['none', 'dim', 'hide-after', 'hide-next-click']).default('none'),
+  dimColor: z.string().max(32).default('#808080'),
+  sound: z.string().max(64).default('none'),
+  triggerKind: z.enum(['none', 'click-shape', 'bookmark']).default('none'),
+  triggerShapeId: z.string().max(64).default(''),
+  triggerBookmark: z.string().max(100).default(''),
+  pathKind: z.string().max(64).default(''),
+  pathPoints: z
+    .array(z.object({ x: z.number().min(-30).max(30), y: z.number().min(-30).max(30) }))
+    .max(200)
+    .default([]),
+  pathClosed: z.boolean().default(false),
+  pathReversed: z.boolean().default(false),
+  pathOriginLocked: z.boolean().default(false),
+});
+
 export const slideTableSchema = z.object({
   rows: z
     .array(z.array(z.string().max(2_000)).max(20))
@@ -212,6 +250,8 @@ export const slideShapeSchema = z.object({
   locked: z.boolean().default(false),
   hidden: z.boolean().default(false),
   animation: slideAnimationSchema.prefault({}),
+  /** Animations list (slice 17); empty = fall back to legacy single. */
+  animations: z.array(slideAnimationEntrySchema).max(50).default([]),
   table: slideTableSchema.optional(),
   chart: slideChartSchema.optional(),
   imageDataUrl: z.string().max(8_000_000).optional(),
@@ -316,6 +356,7 @@ export const slideShapeSchema = z.object({
   backgroundGraphic: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
+export type SlideAnimationEntry = z.infer<typeof slideAnimationEntrySchema>;
 
 export const TRANSITION_KINDS = [
   'none',
