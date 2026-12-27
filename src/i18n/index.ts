@@ -1581,6 +1581,12 @@ export const resources = {
           prune: 'Prune',
           pruned: 'Pruned',
         },
+        menus: {
+          title: 'Menus',
+          intro: 'The VLC menu tree — every item names its section, command and MCP tool.',
+          search: 'Search menus…',
+          empty: 'No menu items match.',
+        },
         pipeline: {
           title: 'Server pipeline',
           intro: 'How the server probes, decides, remuxes, transcodes and serves every byte.',

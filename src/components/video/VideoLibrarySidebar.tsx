@@ -13,6 +13,7 @@ import { VideoHardLimitsSection } from '@/components/video/VideoHardLimitsSectio
 import { VideoHomeSection } from '@/components/video/VideoHomeSection';
 import { VideoHotkeysSection } from '@/components/video/VideoHotkeysSection';
 import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
+import { VideoMenusSection } from '@/components/video/VideoMenusSection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
@@ -330,6 +331,7 @@ export function VideoLibrarySidebar({
       <VideoHardLimitsSection />
       <VideoPipelineSection />
       <VideoHomeSection onPlay={onPlay} />
+      <VideoMenusSection currentPath={currentPath} />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

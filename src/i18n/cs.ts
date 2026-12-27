@@ -1574,7 +1574,8 @@ export default {
     privacy: {
       title: 'Soukromí a bezpečnost',
       networkFetch: 'Síťové načítání metadat (volitelné)',
-      networkFetchHint: 'Plakáty, poskytovatelé titulků a CDDB zůstávají vypnuté, dokud je nezapnete.',
+      networkFetchHint:
+        'Plakáty, poskytovatelé titulků a CDDB zůstávají vypnuté, dokud je nezapnete.',
       ratingCap: 'Rodičovský limit hodnocení',
       pin: 'Rodičovský PIN (4-8 číslic)',
       pinSet: 'Nastavit PIN',
@@ -1590,7 +1591,8 @@ export default {
     },
     hardLimits: {
       title: 'Tvrdé limity',
-      intro: 'Limity platformy a proprietárních technologií, uvedené jasně s živým verdiktem tohoto klienta.',
+      intro:
+        'Limity platformy a proprietárních technologií, uvedené jasně s živým verdiktem tohoto klienta.',
       workaround: 'Řešení',
       status: {
         supported: 'podporováno',
@@ -1611,6 +1613,12 @@ export default {
       dryRun: 'Zkušební běh',
       prune: 'Vyčistit',
       pruned: 'Vyčištěno',
+    },
+    menus: {
+      title: 'Nabídky',
+      intro: 'Strom nabídek VLC — každá položka uvádí sekci, příkaz a nástroj MCP.',
+      search: 'Hledat v nabídkách…',
+      empty: 'Žádné položky neodpovídají.',
     },
     pipeline: {
       title: 'Serverová pipeline',
