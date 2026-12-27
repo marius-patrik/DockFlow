@@ -3194,3 +3194,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- Repository slice 29 (2026-12-27): i18n thread surfaces
+  (`docs/plans/github-i18n.md`) — +140 keys EN/CS/SK
+  (`repository.thread.*`, 406 total), parity-gated. Wired issue/PR
+  thread detail (headers, close/reopen/merge, conversation/files/
+  checks, review + pending review + inline comments) and thread meta
+  (labels/assignees/projects/milestone, reactions, lock/pin/draft/
+  head-branch, timeline/dependencies, comment edit, thread edit)
+  incl. toasts, placeholders, aria labels and interpolated counts;
+  server notes and GitHub/user content stay untranslated. Also
+  restored the missing `Check` icon import (Approve button). Smoke
+  slice-29 wiring check added; unit github-i18n + i18n-parity.
+  Remaining deep surfaces annotated in parity; box stays open.
+  Parity 170/176, 6 open.

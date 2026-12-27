@@ -703,8 +703,8 @@ check(
       ui.includes('Ignore whitespace') &&
       ui.includes('Mark ${file.filename} as viewed') &&
       detail.includes('<PrFiles') &&
-      meta.includes('Assign Copilot') &&
-      meta.includes('Add to project'),
+      meta.includes('repository.thread.assignCopilot') &&
+      meta.includes('repository.thread.addToProject'),
   ),
 );
 
@@ -879,6 +879,28 @@ check(
       en.includes('discovery: {') &&
       cs.includes('discovery: {') &&
       sk.includes('discovery: {'),
+  ),
+);
+
+check(
+  'slice 29 i18n thread surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/thread-detail.tsx',
+      '../src/components/github/thread-meta.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([detail, meta, en, cs, sk]) =>
+      detail.includes('repository.thread.closeIssue') &&
+      detail.includes('repository.thread.submitPending') &&
+      meta.includes('repository.thread.labels') &&
+      meta.includes('repository.thread.timeline') &&
+      en.includes('thread: {') &&
+      cs.includes('thread: {') &&
+      sk.includes('thread: {'),
   ),
 );
 
