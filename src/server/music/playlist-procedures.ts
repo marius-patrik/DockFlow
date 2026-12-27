@@ -7,6 +7,7 @@ import {
   SMART_PLAYLIST_TEMPLATES,
   type SmartPlaylistRules,
 } from '../../lib/music-smart-playlist';
+import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure, requireDb } from '../procedure';
 import { enrichedLibraryTracks } from './enriched-library-tracks';
 import { ownedTrackIds } from './owned-track-ids';
@@ -67,6 +68,11 @@ export const musicPlaylistProcedures = {
           rules,
         })
         .returning();
+      emitMusicAutomationEvent(ctx.session.user.id, 'playlist.created', {
+        playlistId: row.id,
+        name: row.name,
+        kind: 'smart',
+      });
       return {
         ...row,
         trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row),
@@ -130,6 +136,13 @@ export const musicPlaylistProcedures = {
         .insert(musicPlaylists)
         .values({ userId: ctx.session.user.id, name: input.name, trackIds })
         .returning();
+      if (row) {
+        emitMusicAutomationEvent(ctx.session.user.id, 'playlist.created', {
+          playlistId: row.id,
+          name: row.name,
+          kind: 'manual',
+        });
+      }
       return row;
     }),
   renamePlaylist: protectedProcedure
@@ -142,6 +155,11 @@ export const musicPlaylistProcedures = {
         .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      emitMusicAutomationEvent(ctx.session.user.id, 'playlist.updated', {
+        playlistId: row.id,
+        name: row.name,
+        change: 'renamed',
+      });
       return row;
     }),
   deletePlaylist: protectedProcedure
@@ -196,6 +214,12 @@ export const musicPlaylistProcedures = {
         )
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      emitMusicAutomationEvent(ctx.session.user.id, 'playlist.updated', {
+        playlistId: row.id,
+        name: row.name,
+        change: 'tracks-replaced',
+        trackCount: trackIds.length,
+      });
       return row;
     }),
   addToPlaylist: protectedProcedure
@@ -221,6 +245,14 @@ export const musicPlaylistProcedures = {
         .set({ trackIds: [...existing, ...additions].slice(0, 5000), updatedAt: new Date() })
         .where(eq(musicPlaylists.id, input.id))
         .returning();
+      if (row) {
+        emitMusicAutomationEvent(ctx.session.user.id, 'playlist.updated', {
+          playlistId: row.id,
+          name: row.name,
+          change: 'tracks-added',
+          added: additions.length,
+        });
+      }
       return row;
     }),
 };
