@@ -24,8 +24,8 @@ Rules that govern this document:
   shared component, and a profile or test exercises it.
 
 Current state at writing: 235 registered theme vars
-(`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
-(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt}/`, each a
+(`src/lib/theme.ts`), 103 settings (`settings.json`), 7 profiles
+(`profiles/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt}/`, each a
 folder of `profile/layout/color/ui-icons/file-icons/context-menu`
 JSON layers), shell-layout regions with hidden-region support,
 settings scoped per profile.
@@ -139,6 +139,17 @@ motion/transparency).
   accent, transparency, titlebar accent), Taskbar (alignment,
   behaviours, items, tray), Start layout, themes (.themepack),
   snap settings, accessibility contrast themes.
+
+## 1.3b Windows XP (Luna)
+
+- **Layout:** blue gradient taskbar bottom (34px, green labelled
+  Start pill left, labelled task buttons, tray/clock right), blue
+  gradient title bar with bold white title and caption buttons
+  right (21px, blue minimise/maximise, red close), beige
+  `#ece9d8` surfaces, status bar hidden (taskbar carries it).
+- **Type:** Tahoma 13px UI, Lucida Console mono. Sound cues on.
+- **Customisation exposed:** Start button surface/label via
+  `--activitybar-start-*` theme vars (general, any profile).
 
 ## 1.4 VS Code (Dark Modern)
 

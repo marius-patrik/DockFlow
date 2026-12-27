@@ -462,12 +462,14 @@ function ExtraButton({
   tooltipSide,
   buttonSize,
   onClick,
+  className,
   children,
 }: {
   label: string;
   tooltipSide: 'top' | 'right' | 'bottom' | 'left';
   buttonSize: number | string;
   onClick: () => void;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -476,8 +478,12 @@ function ExtraButton({
         type="button"
         aria-label={label}
         onClick={onClick}
-        className="flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-        style={{ width: buttonSize, height: buttonSize }}
+        className={`flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground ${className ?? ''}`}
+        style={
+          className
+            ? { minWidth: buttonSize, height: buttonSize }
+            : { width: buttonSize, height: buttonSize }
+        }
       >
         {children}
       </button>
@@ -912,8 +918,9 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
       data-rail-overflow={railOverflow}
       data-side={position}
       data-shell-element="pinned-list"
-      className={`flex shrink-0 items-center bg-(--activitybar-background) text-(--activitybar-foreground) ${outline}`}
+      className={`flex shrink-0 items-center text-(--activitybar-foreground) ${outline}`}
       style={{
+        background: 'var(--activitybar-background)',
         height: barHeight,
         gap: 'var(--activitybar-gap)',
         paddingInline: 'var(--shell-spacing)',
@@ -934,6 +941,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           label="Apps / command palette"
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
           buttonSize={buttonSize}
+          className="activitybar-start-button"
           onClick={() => window.dispatchEvent(new Event('dockflow:open-palette'))}
         >
           <LayoutGrid size={20} animateOnHover />

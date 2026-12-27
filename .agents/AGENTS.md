@@ -403,7 +403,7 @@ reference/history load just-in-time). Update it same-change.
   actual `bun run verify` after checkout/Bun/cache/install and pinned
   Pandoc/Typst setup for the document smoke test. Do not duplicate checks
   in YAML; add/change checks in `scripts/verify.ts` so local and CI match.
-- Product requirements: `docs/PRD.md` (self-maintaining, update in the
+- Product requirements: `docs/PRD.md` — notes live in `.agents/notes/`, root `docs` symlinks there so `docs/…` resolves (git pathspecs need the real path); self-maintaining, update in the
   same change as feature work). Decisions: `docs/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
 - Headless browser testing: `~/workspace/tools/pwtest/` (playwright-core +

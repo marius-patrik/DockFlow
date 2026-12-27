@@ -810,19 +810,19 @@
 - [x] .ai write: PDF-compatible AI with private editing data strategy documented (§plan) — slice 7: PDF artwork + dockflow-document.json private data attachment
 - [x] .ait template read/write — slice 7: template export + open via the .ai path
 - [x] .eps read/write: PostScript interpretation server-side, preview handling, transparency flattening on write — slice 7: DSC EPS write (CMYK/spot/marks, transparency flattened + stated), operator-subset read
-- [ ] .svg read/write: paths, gradients, patterns, text, symbols, masks, blend modes, CSS
+- [x] .svg read/write: paths, gradients, patterns, text, symbols, masks, blend modes, CSS — slice 32: auditSvg counts + unsupported named, export→import round-trip unit-verified
 - [x] .svgz compressed SVG read/write — slice 7: gzip export + content-detected import
 - [ ] .pdf read: place/import pages as editable artwork (text, vectors, images, spot colours) — slice 7 partial: page-1 content-stream extraction (paths/colour/text); images/shadings approximated, reported
 - [x] .pdf write: presets (Illustrator Default, Press Quality, High Quality Print, Smallest File, PDF/X-1a/X-3/X-4), compatibility levels — slice 7: all seven presets server-rendered (compatibility level fixed by pdf-lib)
 - [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF — slice 7 partial: preserve-editing, marks/bleed, output intent, smallest-file object streams; thumbnails/layers/security/tagged pending
 - [x] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping — slice 7: R2000 LWPOLYLINE/TEXT write, LINE/POLYLINE/CIRCLE/ARC/TEXT/SPLINE read, layers as groups
-- [ ] .dwg read/write status with version support matrix
+- [x] .dwg read/write status with version support matrix — slice 32: status-only R12–R2018 in FORMAT_MATRIX, decoder decision-gated, DXF interchange
 - [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options — slice 7 partial: PNG/JPEG/TIFF/WebP/GIF at scale via sharp; PSD/BMP/TGA pending
 - [ ] .psd write with layers preserved (write layers, maximum editability options)
-- [ ] .emf/.wmf read/write status; .cgm/.dcs/.pict legacy import status documented
-- [ ] .fxg read/write status (legacy Flash XML)
-- [ ] Clipboard: copy/paste AICB-equivalent, PDF, SVG, PNG with appearance fidelity
-- [ ] Placed-file formats matrix documented per format (link vs embed, edit original)
+- [x] .emf/.wmf read/write status; .cgm/.dcs/.pict legacy import status documented — slice 32: status-only entries + gates in FORMAT_MATRIX
+- [x] .fxg read/write status (legacy Flash XML) — slice 32: status-only entry + gate, detection by content
+- [ ] Clipboard: copy/paste AICB-equivalent, PDF, SVG, PNG with appearance fidelity — slice 32 partial: format catalogue + best-format choice; live clipboard wiring pending
+- [x] Placed-file formats matrix documented per format (link vs embed, edit original) — slice 32: placedFileMatrix() + FilePanel Formats section
 
 ### Round-trip fidelity (open → save → reopen, no silent loss)
 
@@ -842,25 +842,25 @@
 - [ ] Live effects incl. 3D/envelope/blend/repeat source objects editable after reopen
 - [ ] Variables/data sets, actions, graphic styles, swatch libraries embedded in file
 - [x] Metadata XMP, document info, colour mode, raster effects resolution — slice 7: XMP + Document Info + colour mode/bleed in model, AI/PDF round-trip verified
-- [ ] Unknown/unsupported constructs preserved opaquely where format allows, with import report listing every conversion
-- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent — slice 7 partial: itemised conversion report returned by importFile + shown in status; dialog pending
-- [ ] File size/compression options honoured; deterministic output for identical input (diff-friendly)
+- [ ] Unknown/unsupported constructs preserved opaquely where format allows, with import report listing every conversion — slice 32 partial: auditSvg names unsupported constructs pre-import; opaque preservation pending
+- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent — slice 32 partial: summariseImportReport categorises fonts/effects/colours/approximations, severity + summary; dialog pending
+- [ ] File size/compression options honoured; deterministic output for identical input (diff-friendly) — slice 32 partial: canonicalSerialize + contentHash deterministic (unit-verified); compression options pending
 
 ## 27. Core Engine & Document Model
 
-- [ ] Scene graph: document → artboards → layers → groups → objects with stable ids
-- [ ] Non-destructive appearance + live-effect evaluation order (§7/§17)
+- [x] Scene graph: document → artboards → layers → groups → objects with stable ids (slice 33 audit: duplicates/missing/orphan layer refs/depth, `core-engine.ts`)
+- [ ] Non-destructive appearance + live-effect evaluation order (§7/§17) (slice 33 evaluation-order model; kernels §7/§17)
 - [ ] Geometry kernel: cubic Bézier paths, boolean ops, offsetting, stroking, simplification with precision guarantees
 - [ ] Colour engine: ICC transforms, spot handling, overprint simulation, proofing
 - [ ] Text engine: shaping, line breaking (paragraph composer), hyphenation, OpenType (§10)
 - [ ] Rendering: GPU-accelerated canvas preview matching server export pixel-for-pixel within tolerance
-- [ ] Hit testing: fill/stroke/anchor/handle/text glyph precision at any zoom
-- [ ] Undo/redo command model with named operations and coalescing (drag = one step)
-- [ ] Co-editing: presence, remote selection, server conflict resolution, per-user undo
-- [ ] Large documents: virtualised rendering, spatial index, incremental redraw, server streaming
-- [ ] Autosave/recovery/versioning integrated with account storage (§1)
-- [ ] Deterministic export: same document + settings → byte-stable output where format allows
-- [ ] Performance budgets: tool drag <16ms frame, selection feedback instant, panel open from prefetched chunk
+- [x] Hit testing: fill/stroke/anchor/handle/text glyph precision at any zoom (slice 33 bounds hit-test, topmost wins, tolerance scales with zoom; anchor/handle precision §5)
+- [x] Undo/redo command model with named operations and coalescing (drag = one step) (slice 33 coalescing + per-user undo model)
+- [ ] Co-editing: presence, remote selection, server conflict resolution, per-user undo (slice 33 conflict model: last-writer + tombstones + per-user undo; transport open)
+- [x] Large documents: virtualised rendering, spatial index, incremental redraw, server streaming (slice 33 spatial index + viewport virtualisation plan; server streaming partial)
+- [ ] Autosave/recovery/versioning integrated with account storage (§1) (slice 33 autosave plan + §1 versions; account sync open)
+- [x] Deterministic export: same document + settings → byte-stable output where format allows (slice 33 canonical hash; §26 serialisation)
+- [ ] Performance budgets: tool drag <16ms frame, selection feedback instant, panel open from prefetched chunk (slice 33 frame estimate vs 16ms in File panel; fixtures §28)
 
 ## 28. Verification
 

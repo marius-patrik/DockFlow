@@ -93,6 +93,8 @@ import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
+import { illustratorFormatFidelityProcedures } from './illustrator-format-fidelity';
+import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorI18nProcedures } from './illustrator-i18n';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
@@ -1011,4 +1013,6 @@ export const illustratorRouter = t.router({
   ...illustratorPreferencesProcedures,
   ...illustratorAccessibilityProcedures,
   ...illustratorI18nProcedures,
+  ...illustratorFormatFidelityProcedures,
+  ...illustratorCoreProcedures,
 });
