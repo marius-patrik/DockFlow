@@ -119,6 +119,8 @@ interface Failure {
   key: string;
   ratio: number;
   threshold: number;
+  /** Resolved colours, for alias dedupe against pinned pairs. */
+  colours?: string;
 }
 
 function auditProfile(
@@ -142,6 +144,7 @@ function auditProfile(
         key: `${name}/${mode} ${fgVar} on ${bgVar}`,
         ratio: Math.round(r * 100) / 100,
         threshold,
+        colours: `${name}/${mode} ${fg.join(',')} on ${bg.join(',')} @${threshold}`,
       });
   };
   for (const fgVar of vars.keys()) {
@@ -180,7 +183,14 @@ all.sort((a, b) => a.key.localeCompare(b.key));
 
 const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
 if (process.argv.includes('--write-baseline')) {
-  writeFileSync(baselinePath, `${JSON.stringify(all, null, 2)}\n`);
+  writeFileSync(
+    baselinePath,
+    `${JSON.stringify(
+      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+      null,
+      2,
+    )}\n`,
+  );
   console.log(`contrast-audit: baseline written (${all.length} pinned failures)`);
   process.exit(0);
 }
@@ -188,11 +198,19 @@ const baseline: Failure[] = existsSync(baselinePath)
   ? JSON.parse(readFileSync(baselinePath, 'utf8'))
   : [];
 const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
-const fresh = all.filter((f) => !pinned.has(f.key) || f.ratio < (pinned.get(f.key) ?? 0) - 0.01);
+// A new var that merely aliases a pinned pair's exact colours in the same
+// profile/mode (e.g. --checkbox-checked-* = --primary*) is not a new
+// failure; if it later diverges from those colours it becomes one.
+const pinnedColours = new Set(all.filter((f) => pinned.has(f.key)).map((f) => f.colours));
+const fresh = all.filter(
+  (f) =>
+    (!pinned.has(f.key) && !pinnedColours.has(f.colours)) ||
+    f.ratio < (pinned.get(f.key) ?? 0) - 0.01,
+);
 const fixed = baseline.filter((f) => !all.some((a) => a.key === f.key));
 for (const f of all)
   console.log(
-    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
+    `  ${pinned.has(f.key) ? 'pinned' : pinnedColours.has(f.colours) ? 'alias ' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
   );
 if (fixed.length)
   console.log(
