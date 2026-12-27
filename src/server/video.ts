@@ -1304,6 +1304,7 @@ const effectsInput = z
     frameRate: z.number().min(0).max(240).default(0),
     motionInterpolate: z.boolean().default(false),
     toneMap: z.enum(TONE_MAP_CURVES).default('off'),
+    customChain: z.string().max(512).default(''),
     colourSpace: z.enum(COLOUR_SPACES).default('off'),
     overlay: z
       .object({
