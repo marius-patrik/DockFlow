@@ -24,6 +24,7 @@ import { musicSettingsDepthProcedures } from './music-settings-depth';
 import { musicSocialProcedures } from './music-social';
 import { t } from './procedure';
 
+export { handleMusicArtwork } from './music/handle-music-artwork';
 export { handleMusicStream } from './music/handle-music-stream';
 
 /**

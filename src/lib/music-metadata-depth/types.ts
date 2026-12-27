@@ -32,6 +32,7 @@ export interface ExtendedMusicMetadata {
   artworkSource: string;
   artworkObject: string;
   artistImageObject: string;
+  bookletObjects: string[];
   genrePath: string[];
 }
 
@@ -65,6 +66,7 @@ export const EMPTY_EXTENDED_METADATA: ExtendedMusicMetadata = {
   artworkSource: '',
   artworkObject: '',
   artistImageObject: '',
+  bookletObjects: [],
   genrePath: [],
 };
 

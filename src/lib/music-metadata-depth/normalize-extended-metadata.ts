@@ -47,6 +47,7 @@ export function normalizeExtendedMetadata(value: unknown): ExtendedMusicMetadata
     artworkSource: cleanText(raw.artworkSource, 64),
     artworkObject: cleanText(raw.artworkObject, 256),
     artistImageObject: cleanText(raw.artistImageObject, 256),
+    bookletObjects: cleanList(raw.bookletObjects, 32, 256),
     genrePath: cleanList(raw.genrePath, 6, 120),
   };
   for (const field of EXTENDED_METADATA_TEXT_FIELDS) {
