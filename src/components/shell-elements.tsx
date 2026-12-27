@@ -66,7 +66,6 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -546,9 +545,11 @@ function PinnedListElement({ region }: ShellElementProps) {
         {/* Omnibar in the activity bar: with the sidebar placement the
             pinned surface is this list, so the field sits above it. */}
         <ActivityBarOmnibar inSidebar />
-        <SidebarMenu>
+        <SidebarMenu data-panel-menu="" style={{ gap: 'var(--panel-menu-row-gap)' }}>
           {pinned.map((id) => {
             const Icon = PANEL_ICONS[id];
+            const active = activePanelId === id;
+            const open = panelIds.includes(id);
             return (
               <SidebarMenuItem key={id}>
                 <SidebarMenuButton
@@ -557,19 +558,74 @@ function PinnedListElement({ region }: ShellElementProps) {
                     label: panelTitle(id),
                   })}
                   {...drag.propsFor(id)}
-                  className="h-7"
+                  data-panel-menu-row={id}
+                  data-highlight-active={active || undefined}
+                  className="relative min-w-0 gap-2.5 overflow-hidden font-normal transition-colors group-data-[collapsible=icon]:justify-center"
+                  style={{
+                    height: 'var(--panel-menu-row-height)',
+                    borderRadius: 'var(--panel-menu-row-radius)',
+                    paddingInline: 'var(--panel-menu-row-padding-x)',
+                    fontSize: 'var(--panel-menu-font-size)',
+                    background: active ? 'var(--panel-menu-active-background)' : undefined,
+                    color: active ? 'var(--panel-menu-active-foreground)' : undefined,
+                    fontWeight: active ? 550 : undefined,
+                  }}
                   tooltip={panelTitle(id)}
-                  isActive={activePanelId === id}
+                  isActive={active}
+                  aria-current={active || undefined}
                   onClick={() => openPanel(id)}
+                  onMouseEnter={(event) => {
+                    if (!active)
+                      event.currentTarget.style.background = 'var(--panel-menu-hover-background)';
+                  }}
+                  onMouseLeave={(event) => {
+                    if (!active) event.currentTarget.style.background = '';
+                  }}
                 >
-                  <Icon size={16} animateOnHover />
-                  <span className="min-w-0 truncate">{panelTitle(id)}</span>
+                  <span
+                    aria-hidden
+                    className={`flex shrink-0 items-center justify-center ${
+                      active ? '' : 'text-muted-foreground'
+                    }`}
+                    style={{
+                      width: 'var(--panel-menu-icon-size)',
+                      height: 'var(--panel-menu-icon-size)',
+                    }}
+                  >
+                    <Icon size={16} animateOnHover />
+                  </span>
+                  {active ? (
+                    <span
+                      aria-hidden
+                      data-panel-menu-indicator=""
+                      className="absolute top-1/2 left-0 -translate-y-1/2 rounded-full group-data-[collapsible=icon]:hidden"
+                      style={{
+                        width: '3px',
+                        height: '55%',
+                        background: 'var(--panel-menu-active-indicator)',
+                      }}
+                    />
+                  ) : null}
+                  <span className="min-w-0 flex-1 truncate">{panelTitle(id)}</span>
+                  {id === 'git' && changedCount > 0 ? (
+                    <span
+                      data-panel-menu-badge=""
+                      className="shrink-0 rounded-full px-1.5 text-[10px] leading-4 font-medium tabular-nums group-data-[collapsible=icon]:hidden"
+                      style={{
+                        background: 'var(--panel-menu-badge-background)',
+                        color: 'var(--panel-menu-badge-foreground)',
+                      }}
+                    >
+                      {changedCount}
+                    </span>
+                  ) : open && !active ? (
+                    <span
+                      aria-hidden
+                      data-panel-menu-open-dot=""
+                      className="size-1.5 shrink-0 rounded-full bg-muted-foreground/60 group-data-[collapsible=icon]:hidden"
+                    />
+                  ) : null}
                 </SidebarMenuButton>
-                {id === 'git' && changedCount > 0 ? (
-                  <SidebarMenuBadge>{changedCount}</SidebarMenuBadge>
-                ) : panelIds.includes(id) ? (
-                  <SidebarMenuBadge>•</SidebarMenuBadge>
-                ) : null}
               </SidebarMenuItem>
             );
           })}

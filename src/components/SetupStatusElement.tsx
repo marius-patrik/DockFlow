@@ -47,10 +47,13 @@ export function SetupStatusElement() {
         </Button>
       </Tip>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Setup</DialogTitle>
-            <DialogDescription>
+        <DialogContent
+          className="w-[calc(100vw-2rem)] gap-3 p-4 sm:max-w-(--setup-width)"
+          style={{ borderRadius: 'var(--setup-radius)' }}
+        >
+          <DialogHeader className="gap-1">
+            <DialogTitle className="text-[15px] tracking-tight">Setup</DialogTitle>
+            <DialogDescription className="text-[13px]">
               Everything Dockflow needs, checked live. Each step opens its surface.
             </DialogDescription>
           </DialogHeader>

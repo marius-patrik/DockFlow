@@ -5179,3 +5179,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   under load): server chunk 186 -> 0 diagnostics; baseline held
   at 347 pending a quiet-tree full measurement. Unit tests
   225/225 targeted.
+- 2026-12-27: Setup modal + panel menu redesign
+  (`docs/plans/setup-panel-redesign.md`, Patrik verdict via Annie):
+  SetupChecklist card with per-step icon chips, next-step emphasis,
+  progress header; pinned-list sidebar rows compact with active
+  indicator, badge pill, open dot (icon stays first child for the
+  collapsed-rail contract). All paint is --setup-* / --panel-menu-*
+  theme vars registered in theme-registry (Setup / Panel menu
+  groups), defaults chaining into the palette.
