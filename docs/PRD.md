@@ -309,16 +309,16 @@ Verified by `scripts/cad-solver-smoke.ts`. Solver note: implemented as
 the plan's LM architecture in TypeScript; planegcs remains the fallback
 if robustness stalls on spline/tangent chains.
 
-### 5.16 3D Model (Blender parity) — slices 1–5 live
+### 5.16 3D Model (Blender parity) — slices 1–6 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
 inset, subdivide, bridge, edge + vertex bevel, loop cut with
-smoothness/even/flipped, bisect plane cut, proportional transform,
+smoothness/even/flipped, bisect plane cut, knife (occlusion/cut-through/snap/axis/angle), proportional transform,
 mirror, normals, statistics), modifier stack (Array/Mirror/
 Subdivision/Solidify/Simple Deform/Triangulate/Smooth) and constraint
 stack evaluated server-side, all auto-projected as MCP tools.
-Remaining: knife/modal tools, curves/text/metaballs, UV/shading,
+Remaining: knife project/modal tools, curves/text/metaballs, UV/shading,
 sculpt, geometry nodes, rigging/animation, physics, rendering.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-7 live in code

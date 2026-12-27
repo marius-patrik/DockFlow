@@ -18,7 +18,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
-import type { BlenderObject, BlenderSceneDocument, PrimitiveKind } from '@/lib/blender/scene-types';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+  PrimitiveKind,
+  Vec3,
+} from '@/lib/blender/scene-types';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -55,6 +60,13 @@ export function BlenderPanel() {
   const [bisectAxis, setBisectAxis] = useState<0 | 1 | 2>(0);
   const [bisectOffset, setBisectOffset] = useState(0);
   const [bisectClear, setBisectClear] = useState<'none' | 'inner' | 'outer'>('outer');
+  const [knifeActive, setKnifeActive] = useState(false);
+  const [knifePoints, setKnifePoints] = useState<Vec3[]>([]);
+  const [knifeViewDirection, setKnifeViewDirection] = useState<Vec3 | null>(null);
+  const [knifeCutThrough, setKnifeCutThrough] = useState(false);
+  const [knifeSnap, setKnifeSnap] = useState<'none' | 'vertex' | 'midpoint'>('none');
+  const [knifeAngleSnap, setKnifeAngleSnap] = useState(false);
+  const [knifeAxis, setKnifeAxis] = useState<0 | 1 | 2 | null>(null);
   const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -209,6 +221,34 @@ export function BlenderPanel() {
       clearOuter: bisectClear === 'outer',
     });
   };
+
+  const cancelKnife = () => {
+    setKnifeActive(false);
+    setKnifePoints([]);
+    setKnifeViewDirection(null);
+  };
+  const commitKnife = () => {
+    if (knifePoints.length < 2) return;
+    runMeshOperator({
+      type: 'knifeCut',
+      points: knifePoints,
+      ...(knifeViewDirection ? { viewDirection: knifeViewDirection } : {}),
+      cutThrough: knifeCutThrough,
+      snap: knifeSnap,
+      ...(knifeAngleSnap ? { angleSnapDegrees: 15 } : {}),
+      axis: knifeAxis,
+    });
+    cancelKnife();
+  };
+  const knifeMeasure = (() => {
+    if (knifePoints.length < 2) return 'Measure: place at least two points';
+    const segments = knifePoints.slice(1).map((point, i) => {
+      const previous = knifePoints[i] as Vec3;
+      return Math.hypot(point[0] - previous[0], point[1] - previous[1], point[2] - previous[2]);
+    });
+    const total = segments.reduce((sum, value) => sum + value, 0);
+    return `Measure: ${total.toFixed(3)} total · last segment ${(segments[segments.length - 1] as number).toFixed(3)}`;
+  })();
 
   const selectAllEdit = () => {
     if (!selectedMesh) return;
@@ -414,6 +454,12 @@ export function BlenderPanel() {
             onSelect: runBisect,
           },
           {
+            id: 'blender.mesh.knife',
+            label: 'Knife (K)',
+            checked: knifeActive,
+            onSelect: () => (knifeActive ? cancelKnife() : setKnifeActive(true)),
+          },
+          {
             id: 'blender.mesh.loopCut',
             label: 'Loop Cut and Slide (Ctrl+R)',
             disabled: editSelection.edges.length === 0,
@@ -605,6 +651,17 @@ export function BlenderPanel() {
         ) {
           event.preventDefault();
           runLoopCut();
+        } else if (knifeActive && event.key === 'Enter') {
+          event.preventDefault();
+          commitKnife();
+        } else if (knifeActive && event.key === 'Escape') {
+          cancelKnife();
+        } else if (knifeActive && event.key === 'Backspace') {
+          event.preventDefault();
+          setKnifePoints((points) => points.slice(0, -1));
+        } else if (event.key.toLowerCase() === 'k' && !event.ctrlKey && !event.metaKey) {
+          if (knifeActive) cancelKnife();
+          else setKnifeActive(true);
         } else if (event.key.toLowerCase() === 'x' && editSelection.faces.length > 0) {
           runMeshOperator({ type: 'deleteFaces', faceIndices: editSelection.faces });
         }
@@ -629,6 +686,12 @@ export function BlenderPanel() {
         editSelectMode={editSelectMode}
         editSelection={editSelection}
         onEditSelect={setEditSelection}
+        knifeActive={editMode && knifeActive}
+        knifePoints={knifePoints}
+        onKnifePoint={(point, viewDirection) => {
+          setKnifePoints((points) => [...points, point]);
+          setKnifeViewDirection(viewDirection);
+        }}
         onSelect={(id) => {
           setSelectedId(id);
           setEditSelection({ vertices: [], edges: [], faces: [] });
@@ -832,6 +895,22 @@ export function BlenderPanel() {
             bisectClear={bisectClear}
             setBisectClear={setBisectClear}
             runMeshOperator={runMeshOperator}
+            knife={{
+              active: knifeActive,
+              points: knifePoints.length,
+              measure: knifeMeasure,
+              cutThrough: knifeCutThrough,
+              setCutThrough: setKnifeCutThrough,
+              snap: knifeSnap,
+              setSnap: setKnifeSnap,
+              angleSnap: knifeAngleSnap,
+              setAngleSnap: setKnifeAngleSnap,
+              axis: knifeAxis,
+              setAxis: setKnifeAxis,
+              toggle: () => (knifeActive ? cancelKnife() : setKnifeActive(true)),
+              commit: commitKnife,
+              cancel: cancelKnife,
+            }}
           />
         )}
         {error && <p className="shrink-0 px-3 pb-2 text-xs text-destructive">{error}</p>}

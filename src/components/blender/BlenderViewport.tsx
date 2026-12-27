@@ -8,7 +8,12 @@ import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
 import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
-import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+import type {
+  BlenderMesh,
+  BlenderObject,
+  BlenderSceneDocument,
+  Vec3,
+} from '@/lib/blender/scene-types';
 import { themeColorHex } from '@/lib/theme';
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale';
@@ -29,6 +34,10 @@ interface Props {
   editSelection: EditSelection;
   onSelect: (id: string | null) => void;
   onEditSelect: (selection: EditSelection) => void;
+  /** Knife tool (K): clicks place cut points instead of selecting. */
+  knifeActive?: boolean;
+  knifePoints?: Vec3[];
+  onKnifePoint?: (point: Vec3, viewDirection: Vec3) => void;
   onTransform: (id: string, transform: BlenderObject['transform']) => void;
   onRendererKind: (kind: 'webgpu' | 'webgl') => void;
 }
@@ -113,7 +122,16 @@ function viewportPalette() {
  * architecture), WebGLRenderer only as capability fallback with the
  * identical scene. React owns chrome; this owns canvas/buffers/gizmos. */
 export function BlenderViewport(props: Props) {
-  const { document, selectedId, gizmoMode, editMode, editSelectMode, editSelection } = props;
+  const {
+    document,
+    selectedId,
+    gizmoMode,
+    editMode,
+    editSelectMode,
+    editSelection,
+    knifeActive,
+    knifePoints,
+  } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(props);
   stateRef.current = props;
@@ -122,7 +140,16 @@ export function BlenderViewport(props: Props) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: sync reads latest via stateRef
   useEffect(() => {
     syncRef.current?.();
-  }, [document, selectedId, gizmoMode, editMode, editSelectMode, editSelection]);
+  }, [
+    document,
+    selectedId,
+    gizmoMode,
+    editMode,
+    editSelectMode,
+    editSelection,
+    knifeActive,
+    knifePoints,
+  ]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
   useEffect(() => {
@@ -339,6 +366,28 @@ export function BlenderViewport(props: Props) {
           highlightMesh.renderOrder = 2;
           overlay.add(highlightMesh);
         }
+        const knife = stateRef.current.knifePoints ?? [];
+        if (knife.length > 0) {
+          const data: number[] = [];
+          for (const point of knife) data.push(...point);
+          const knifeLine = new Three.Line(
+            lineGeometry(data),
+            new Three.LineBasicMaterial({ color: palette.selection, depthTest: false }),
+          );
+          knifeLine.renderOrder = 3;
+          overlay.add(knifeLine);
+          const knifeDots = new Three.Points(
+            lineGeometry(data),
+            new Three.PointsMaterial({
+              color: palette.selection,
+              size: 8,
+              sizeAttenuation: false,
+              depthTest: false,
+            }),
+          );
+          knifeDots.renderOrder = 3;
+          overlay.add(knifeDots);
+        }
       }
       if (gizmo) {
         gizmo.setMode(mode);
@@ -375,6 +424,25 @@ export function BlenderViewport(props: Props) {
         const node = state.selectedId ? nodes.get(state.selectedId) : undefined;
         if (object && meshData && node) {
           const rect = host.getBoundingClientRect();
+          if (state.knifeActive && state.onKnifePoint) {
+            const pointer = new Three.Vector2(
+              ((event.clientX - rect.left) / rect.width) * 2 - 1,
+              -((event.clientY - rect.top) / rect.height) * 2 + 1,
+            );
+            const raycaster = new Three.Raycaster();
+            raycaster.setFromCamera(pointer, camera);
+            const hit = raycaster.intersectObject(node, true)[0];
+            if (hit) {
+              const local = node.worldToLocal(hit.point.clone());
+              const ahead = node.worldToLocal(hit.point.clone().add(raycaster.ray.direction));
+              const direction = ahead.sub(local).normalize();
+              state.onKnifePoint(
+                [local.x, local.y, local.z],
+                [direction.x, direction.y, direction.z],
+              );
+            }
+            return;
+          }
           const additive = event.shiftKey;
           const current = state.editSelection;
           if (state.editSelectMode === 'face') {

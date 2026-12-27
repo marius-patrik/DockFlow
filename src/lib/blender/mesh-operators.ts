@@ -1,6 +1,7 @@
 import { bevelEdges, loopCut } from './bevel-loop-cut';
 import { bevelVertices } from './bevel-vertices';
 import { bisectMesh } from './bisect-mesh';
+import { knifeCut } from './knife-mesh';
 import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
@@ -58,6 +59,16 @@ export type MeshOperator =
       segments?: number;
       profile?: number;
       clampOverlap?: boolean;
+    }
+  | {
+      type: 'knifeCut';
+      points: Vec3[];
+      viewDirection?: Vec3;
+      cutThrough?: boolean;
+      snap?: 'none' | 'vertex' | 'midpoint';
+      snapDistance?: number;
+      angleSnapDegrees?: number;
+      axis?: 0 | 1 | 2 | null;
     }
   | {
       type: 'bisect';
@@ -570,6 +581,8 @@ export function applyMeshOperator(mesh: BlenderMesh, operator: MeshOperator): Bl
       return loopCut(mesh, operator.edge, operator);
     case 'bevelVertices':
       return bevelVertices(mesh, operator.vertexIndices, operator);
+    case 'knifeCut':
+      return knifeCut(mesh, operator);
     case 'bisect':
       return bisectMesh(mesh, operator);
   }

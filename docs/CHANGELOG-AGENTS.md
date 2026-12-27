@@ -1071,3 +1071,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   sheet/kbd vars live in the primitives where unlayered CSS would
   clobber caller utilities. Toast position/duration settings remain
   open. Branch also merges main + §O/§P/§Q styling slices.
+- 2026-12-27: 3D slice 6 (knife tool): `knife-mesh.ts` view-ribbon
+  cut (occlusion depth test, cut-through, vertex/midpoint snap, axis
+  cut, angle constrain), `knifeCut` mesh operator auto-MCP, panel K
+  click-path with overlay + measure + sidebar options, mesh-operator
+  zod schema extracted to `blender-mesh-operator-input.ts` (router
+  back under 800 lines). Unit tests 10/10 new, blender-smoke all ok,
+  manifold/volume/area analytic. Based on unmerged slice 5 branch;
+  merge slice 5 then slice 6. Parity knife box annotated partial.

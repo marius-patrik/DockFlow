@@ -1,6 +1,12 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 5 implemented 2026-12-27 (vertex bevel Ctrl+Shift+B:
+Status: slice 6 implemented 2026-12-27 (knife tool K: view-space
+ribbon cut server operator `knifeCut` — occlusion depth test,
+cut-through, snap to vertices/edge midpoints, axis cut, angle
+constrain, measure display; panel click-to-place path with overlay,
+Enter/Esc/Backspace, sidebar options; edge endpoints inserted into
+neighbour faces so cuts stay watertight, interior endpoints fan
+their face). Slice 5 implemented 2026-12-27 (vertex bevel Ctrl+Shift+B:
 width/segments/profile/clamp-overlap, closed-fan cap + boundary
 corners, adjacent vertices together; bisect plane cut: arbitrary
 plane via MCP, axis+offset in panel, fill caps chained from
@@ -26,7 +32,7 @@ panel (Tab, 1/2/3 vertex/edge/face select with screen-space + raycast
 picking, shift-add, overlay wireframe/vertices/selection, Mesh toolbar
 menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
-Remaining slice-2 scope: knife, modal tools (bevel/loop-cut drag),
+Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
 proportional/mirror compose in modal tools, curves/text/metaballs
 (§5), multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
