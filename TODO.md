@@ -89,6 +89,11 @@ order.
       colour keys + commands batch 2)
 - [ ] **24** Sheet 12 (slice 11 built: 112/742, Home formatting)
 - [ ] **25** Slide 7 (4–6 built stacked: 52/544)
+- [ ] **88** App version display (Patrik 22:47) — Settings header +
+      `app-version` shell element (Dockflow title bar, VS Code status
+      bar, other profiles skip; `general.appVersionFormat`), version
+      single-sourced from package.json; built on
+      `agent/app-version-display`, merge-pending
 
 ## 📦 Backlog
 

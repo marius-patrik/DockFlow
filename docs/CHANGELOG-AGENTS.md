@@ -5156,3 +5156,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   properties, theme registry drift (baseline shrunk), ADR-0032
   index. Remaining known: ratchets over baseline, knip 34 dead
   exports, coverage floor warnings.
+- 2026-12-27: App version display (Patrik 22:47,
+  `docs/plans/app-version-display.md`): version single-sourced from
+  package.json via `APP_VERSION` (About/diagnostics/Settings/shell
+  element/ACP/LSP/MCP identities; Tauri config sync unit-tested);
+  `app-version` shell element (placeable anywhere, click opens
+  Settings, `general.appVersionFormat` name-version|version|plain|
+  hidden, theme-managed) placed by default in the Dockflow title bar
+  (profile layout now explicit, title bar visible) and VS Code status
+  bar, other profiles skip; Settings header shows the version
+  EN/CS/SK. Unit tests `tests/unit/app-version.test.ts`.
