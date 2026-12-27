@@ -118,15 +118,15 @@
 - [x] Underline colour — palette + automatic, Typst stroke paint round-trip unit-tested 2026-12-27
 - [x] Strikethrough, double strikethrough — verified headless doubleStrike mark 2026-12-27; Typst nested-strike round-trip verified 2026-12-27
 - [x] Subscript, superscript (Ctrl+=/Ctrl+Shift+=) — marks + shortcuts + Typst #sub/#super round-trip verified 2026-12-27
-- [ ] Text effects: outline, shadow, reflection, glow
+- [x] Text effects: outline, shadow, reflection, glow — Character advanced submenu + effect colour, editor CSS (text-stroke/shadow/box-reflect), Typst marker round-trip unit-tested + compile verified 2026-12-27 (PDF rendering omits the effect; Typst has no equivalent)
 - [x] Text highlight colour (palette + no highlight) — verified 15-colour palette + custom + none, headless 2026-12-27
 - [ ] Font colour (theme, standard, custom, recent) — partial 2026-12-27: standard palette + Automatic + custom picker, Typst fill round-trip verified; theme/recent swatches remain
 - [ ] Font dialog: font, style, size, colour, underline, effects
-- [ ] Font dialog: advanced — scale, spacing, position, kerning
+- [x] Font dialog: advanced — scale, spacing, position, kerning — Character advanced presets (scale 50–200%, spacing ±pt, raised/lowered, kerning ≥12pt), editor CSS + Typst #scale/#text(tracking:/kerning:)/#move round-trip unit-tested + compile verified 2026-12-27 (preset menu, not a dialog; kerning threshold re-imports as 12pt)
 - [ ] Font dialog: OpenType features — ligatures, number forms/spacing, stylistic sets, contextual alternates
 - [x] All caps, small caps, hidden text — marks + Ctrl+Shift+A/K/H + Typst #upper/#smallcaps/#hide round-trip verified 2026-12-27
 - [x] Change case: sentence, lower, UPPER, Capitalize Each Word, tOGGLE — pure transform unit-tested (diacritics/apostrophes) + toolbar submenu 2026-12-27
-- [ ] Grow/shrink, character shading, character border
+- [x] Grow/shrink, character shading, character border — grow/shrink Ctrl+]/Ctrl+[ (Font slice); character shading + border colour palettes, editor CSS + Typst #box(fill:/stroke:) round-trip unit-tested + compile verified 2026-12-27
 - [ ] Enclose characters (circle, box, triangle, diamond)
 - [ ] Phonetic guide (ruby text)
 - [ ] Character width / fit text
@@ -149,7 +149,7 @@
 - [x] Add/remove space before/after commands — toolbar toggles 12pt, unit-tested round-trip 2026-12-27
 - [x] Shading: fill colour, pattern, no fill — 12-colour palette + no fill, Typst fill round-trip unit-tested 2026-12-27 (pattern remains)
 - [x] Borders: presets (bottom, top, left, right, all, outside, inside, none) — presets + style/width/colour, Typst stroke round-trip unit-tested 2026-12-27 (inside = all for single paragraph)
-- [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph — partial 2026-12-27: style/width/colour in Paragraph submenu; dialog + apply-to-text remain
+- [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph — partial 2026-12-27: style/width/colour in Paragraph submenu; dialog remains; apply-to-text landed as character shading/border 2026-12-27
 - [ ] Page border (§6)
 - [x] Horizontal line insertion — verified headless <hr> 2026-12-27
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment — partial 2026-12-27: left/right indent presets (0/1.27/2.54cm) + first-line/hanging in Paragraph submenu, editor CSS + Typst inset/first-line-indent round-trip unit-tested + typst compile verified; arbitrary-value dialog entry remains
