@@ -27,8 +27,14 @@ export interface DiscTitle {
   files: string[];
   sizeBytes: number;
   mainFeature: boolean;
-  /** False for playlist entries (structure listed; play the stream). */
+  /** False for structure-only entries (unparseable playlist, .cda). */
   playable: boolean;
+  /** Slice 22 navigation enrichment (MPLS / DVD IFO), when parsed. */
+  durationSec?: number | undefined;
+  angleCount?: number | undefined;
+  chapters?: Array<{ index: number; startSec: number; label: string }> | undefined;
+  /** Stream/segment readout (audio/subpicture labels, segment order). */
+  detail?: string | undefined;
 }
 
 export interface DiscInspection {

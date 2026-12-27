@@ -144,6 +144,7 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
     setRecording(true);
   };
 
+  const [angles, setAngles] = useState<Record<string, number>>({});
   const disc = inspect.data;
   return (
     <section>
@@ -178,22 +179,68 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
           </p>
           <p className="text-xs text-muted-foreground">{disc.encryption.detail}</p>
           <p className="text-xs text-muted-foreground">{disc.menus.status}</p>
+          <p className="text-xs text-muted-foreground">{disc.region}</p>
           {disc.titles.map((title) => (
-            <div key={title.id} className="flex items-center gap-1">
-              <span className="min-w-0 flex-1 truncate text-sm">
-                {title.label}
-                {title.mainFeature ? ' · main feature' : ''}
-                {title.sizeBytes > 0 ? ` · ${(title.sizeBytes / 1e6).toFixed(0)} MB` : ''}
-              </span>
-              {title.playable ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={extract.isPending}
-                  onClick={() => extract.mutate({ path: discPath.trim(), titleId: title.id })}
-                >
-                  <Play /> Play
-                </Button>
+            <div key={title.id} className="flex flex-col gap-0.5">
+              <div className="flex items-center gap-1">
+                <span className="min-w-0 flex-1 truncate text-sm">
+                  {title.label}
+                  {title.mainFeature ? ' · main feature' : ''}
+                  {title.sizeBytes > 0 ? ` · ${(title.sizeBytes / 1e6).toFixed(0)} MB` : ''}
+                  {title.chapters && title.chapters.length > 0
+                    ? ` · ${title.chapters.length} chapters`
+                    : ''}
+                </span>
+                {title.playable && (title.angleCount ?? 1) > 1 ? (
+                  <label className="flex items-center gap-1 text-xs text-muted-foreground">
+                    Angle
+                    <select
+                      aria-label={`Angle for ${title.label}`}
+                      className="rounded border bg-background px-1 py-0.5 text-xs"
+                      value={angles[title.id] ?? 1}
+                      onChange={(event) =>
+                        setAngles((prev) => ({ ...prev, [title.id]: Number(event.target.value) }))
+                      }
+                    >
+                      {Array.from({ length: title.angleCount ?? 1 }, (_, i) => i + 1).map(
+                        (angle) => (
+                          <option key={angle} value={angle}>
+                            {angle}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                ) : null}
+                {title.playable ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={extract.isPending}
+                    onClick={() =>
+                      extract.mutate({
+                        path: discPath.trim(),
+                        titleId: title.id,
+                        angle: angles[title.id] ?? 1,
+                      })
+                    }
+                  >
+                    <Play /> Play
+                  </Button>
+                ) : null}
+              </div>
+              {title.detail ? (
+                <p className="truncate text-xs text-muted-foreground">{title.detail}</p>
+              ) : null}
+              {title.chapters && title.chapters.length > 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {title.chapters
+                    .map(
+                      (chapter) =>
+                        `${chapter.index}. ${Math.floor(chapter.startSec / 60)}:${String(Math.floor(chapter.startSec % 60)).padStart(2, '0')}`,
+                    )
+                    .join(' · ')}
+                </p>
               ) : null}
             </div>
           ))}

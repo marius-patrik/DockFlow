@@ -3850,3 +3850,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   embed/extract; WAV RIFF-INFO subset + APE container read
   annotated, fingerprint needs Chromaprint/AcoustID decision).
   24 parity boxes flipped (254 checked / 234 open).
+- Video slice 22 (2026-12-27): disc navigation depth (§22 remainder,
+  `docs/plans/video-disc-navigation.md`) — pure MPLS parser (PlayItems
+  in authored order, multi-angle clips, SubPaths, chapter marks) and
+  DVD IFO parsers (VMG region mask + TT_SRPT, VTS stream attributes,
+  PTT chapters, PGC angle-block cells) in
+  `src/lib/video-disc-navigation.ts`; inspect enriches folder/ISO
+  discs (playlists playable, DVD titles from TT_SRPT with
+  duration/chapters/angles/streams/region); extraction trims +
+  concatenates playlist segments per angle and assembles DVD
+  selected-angle cell sector ranges; new `discNavigation` procedure
+  (auto-MCP); panel angle picker + chapter/stream/region readouts.
+  Unit 9/9 new, video-smoke all ok incl. generated BDMV + DVD IFO
+  fixtures. 1 parity box flipped (235 checked / 239 open); DVD menu
+  program execution + physical-drive access annotated partial.

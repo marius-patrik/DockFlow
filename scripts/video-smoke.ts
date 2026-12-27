@@ -105,7 +105,12 @@ import {
 } from '../src/server/video';
 import { scanReplayGainFile } from '../src/server/video-audio';
 import { handleDlnaRequest } from '../src/server/video-cast';
-import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
+import {
+  discNavigationModel,
+  extractDiscTitle,
+  inspectDisc,
+  startCapture,
+} from '../src/server/video-disc';
 import { handleRemoteRequest } from '../src/server/video-extensions';
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
@@ -1638,6 +1643,254 @@ check(
     'remotePoll' in videoRouter._def.procedures &&
     'remoteCommand' in videoRouter._def.procedures,
 );
+
+// Slice 22 (§22): Blu-ray MPLS playlist order/angles + DVD IFO
+// titles/chapters/angles/region, extracted for real.
+{
+  const be16 = (b: Uint8Array, o: number, v: number) => {
+    b[o] = (v >> 8) & 0xff;
+    b[o + 1] = v & 0xff;
+  };
+  const be32 = (b: Uint8Array, o: number, v: number) => {
+    b[o] = (v >>> 24) & 0xff;
+    b[o + 1] = (v >>> 16) & 0xff;
+    b[o + 2] = (v >>> 8) & 0xff;
+    b[o + 3] = v & 0xff;
+  };
+  const putAscii = (b: Uint8Array, o: number, s: string) => {
+    [...s].forEach((c, i) => {
+      b[o + i] = c.charCodeAt(0);
+    });
+  };
+
+  // Blu-ray folder: 3 clips, playlist plays 00002[1..3s] then the
+  // multi-angle 00001/00003[0..2s] — authored order ≠ file order.
+  const bdStream = path.join(dir, 'bluray', 'BDMV', 'STREAM');
+  const bdPlaylist = path.join(dir, 'bluray', 'BDMV', 'PLAYLIST');
+  await mkdir(bdStream, { recursive: true });
+  await mkdir(bdPlaylist, { recursive: true });
+  for (const [name, freq] of [
+    ['00001.m2ts', 440],
+    ['00002.m2ts', 550],
+    ['00003.m2ts', 660],
+  ] as const) {
+    const gen = Bun.spawnSync([
+      'ffmpeg',
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=size=320x240:rate=25:duration=4',
+      '-f',
+      'lavfi',
+      '-i',
+      `sine=frequency=${freq}:duration=4`,
+      '-c:v',
+      'libx264',
+      '-g',
+      '25',
+      '-c:a',
+      'aac',
+      '-shortest',
+      path.join(bdStream, name),
+    ]);
+    if (gen.exitCode !== 0) throw new Error(`m2ts gen failed ${name}`);
+  }
+  const mpls = new Uint8Array(1024);
+  putAscii(mpls, 0, 'MPLS');
+  putAscii(mpls, 4, '0200');
+  const playlistStart = 0x3a;
+  const playItem = (at: number, clip: string, inSec: number, outSec: number, angles: string[]) => {
+    const multi = angles.length > 0;
+    const length = 32 + (multi ? 2 + angles.length * 10 : 0) + 4;
+    be16(mpls, at, length);
+    putAscii(mpls, at + 2, clip);
+    putAscii(mpls, at + 7, 'M2TS');
+    be16(mpls, at + 11, (multi ? 0x0010 : 0) | 1);
+    be32(mpls, at + 14, inSec * 45_000);
+    be32(mpls, at + 18, outSec * 45_000);
+    if (multi) {
+      mpls[at + 34] = angles.length + 1;
+      angles.forEach((angleClip, i) => {
+        putAscii(mpls, at + 36 + i * 10, angleClip);
+        putAscii(mpls, at + 41 + i * 10, 'M2TS');
+      });
+    }
+    return at + 2 + length;
+  };
+  let at = playlistStart + 10;
+  at = playItem(at, '00002', 1, 3, []);
+  at = playItem(at, '00001', 0, 2, ['00003']);
+  be32(mpls, playlistStart, at - playlistStart - 4);
+  be16(mpls, playlistStart + 6, 2);
+  be16(mpls, playlistStart + 8, 0);
+  const markStart = at;
+  be32(mpls, markStart, 2 + 2 * 14);
+  be16(mpls, markStart + 4, 2);
+  for (const [i, itemIndex, timeSec] of [
+    [0, 0, 1],
+    [1, 1, 1],
+  ] as const) {
+    const entry = markStart + 6 + i * 14;
+    mpls[entry + 1] = 1;
+    be16(mpls, entry + 2, itemIndex);
+    be32(mpls, entry + 4, timeSec * 45_000);
+    be16(mpls, entry + 8, 0xffff);
+  }
+  be32(mpls, 8, playlistStart);
+  be32(mpls, 12, markStart);
+  mpls[0x2d] = 1;
+  await Bun.write(path.join(bdPlaylist, '00000.mpls'), mpls);
+
+  const bd = await inspectDisc(path.join(dir, 'bluray'));
+  const playlistTitle = bd.titles.find((t) => t.kind === 'bluray-playlist');
+  check(
+    'bluray playlist playable with order/duration/chapters/angles (§22)',
+    bd.kind === 'bluray' &&
+      playlistTitle?.playable === true &&
+      playlistTitle.durationSec === 4 &&
+      playlistTitle.angleCount === 2 &&
+      playlistTitle.chapters?.length === 2 &&
+      (playlistTitle.detail?.includes('00002') ?? false),
+  );
+  const bdNav = await discNavigationModel(path.join(dir, 'bluray'));
+  check(
+    'discNavigation playlist segments in authored order (§22)',
+    bdNav.playlists[0]?.segments.map((s) => s.clip).join(',') === '00002,00001',
+  );
+  const bdExtracted = await extractDiscTitle(path.join(dir, 'bluray'), 'playlist-00000', 2);
+  const bdProbe = await probeFile(path.join(process.cwd(), bdExtracted.outputPath));
+  check(
+    'bluray playlist angle 2 extracted ~4s h264 (§22)',
+    bdExtracted.angle === 2 &&
+      bdProbe.streams.some((x) => x.codec === 'h264') &&
+      (bdProbe.durationSec ?? 0) > 3.2 &&
+      (bdProbe.durationSec ?? 0) < 5,
+  );
+  await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+
+  // DVD folder with IFO tables: region 2, one title, 2 chapters,
+  // 2 angles over an interleaved cell block.
+  const navDvdDir = path.join(dir, 'navdvd', 'VIDEO_TS');
+  await mkdir(navDvdDir, { recursive: true });
+  const vobPath = path.join(navDvdDir, 'VTS_01_1.VOB');
+  const genVob = Bun.spawnSync([
+    'ffmpeg',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=320x240:rate=25:duration=3',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=330:duration=3',
+    '-c:v',
+    'mpeg2video',
+    '-c:a',
+    'ac3',
+    '-shortest',
+    vobPath,
+  ]);
+  if (genVob.exitCode !== 0) throw new Error('nav dvd vob gen failed');
+  const vobSectors = Math.floor(Bun.file(vobPath).size / 2048);
+  const midSector = Math.floor(vobSectors / 3);
+  const bcdByte = (v: number) => ((Math.floor(v / 10) % 10) << 4) | (v % 10);
+  const putBcd = (b: Uint8Array, o: number, sec: number) => {
+    b[o] = bcdByte(Math.floor(sec / 3600));
+    b[o + 1] = bcdByte(Math.floor((sec % 3600) / 60));
+    b[o + 2] = bcdByte(Math.floor(sec % 60));
+    b[o + 3] = 0x40;
+  };
+  const vmg = new Uint8Array(2048 * 4);
+  putAscii(vmg, 0, 'DVDVIDEO-VMG');
+  vmg[0x23] = 0xfd; // region 2 only
+  be16(vmg, 0x3e, 1);
+  be32(vmg, 0xc4, 1);
+  be16(vmg, 2048, 1);
+  be32(vmg, 2048 + 4, 8 + 12 - 1);
+  vmg[2048 + 8] = 0x3c;
+  vmg[2048 + 9] = 2; // angles
+  be16(vmg, 2048 + 10, 2); // chapters
+  vmg[2048 + 14] = 1; // VTS 1
+  vmg[2048 + 15] = 1; // VTS_TTN 1
+  await Bun.write(path.join(navDvdDir, 'VIDEO_TS.IFO'), vmg);
+
+  const vts = new Uint8Array(2048 * 6);
+  putAscii(vts, 0, 'DVDVIDEO-VTS');
+  be32(vts, 0xc8, 1);
+  be32(vts, 0xcc, 2);
+  vts[0x200] = 0b01_01_11_00; // MPEG-2 PAL 16:9
+  be16(vts, 0x202, 1);
+  vts[0x204] = 0b000_0_01_00; // AC-3, language present
+  vts[0x205] = 1; // 2 channels
+  putAscii(vts, 0x206, 'en');
+  vts[0x209] = 1;
+  be16(vts, 0x254, 0);
+  const ptt = 2048;
+  be16(vts, ptt, 1);
+  be32(vts, ptt + 4, 12 + 8 - 1);
+  be32(vts, ptt + 8, 12);
+  be16(vts, ptt + 12, 1);
+  be16(vts, ptt + 14, 1);
+  be16(vts, ptt + 16, 1);
+  be16(vts, ptt + 18, 2);
+  const pgcit = 2048 * 2;
+  be16(vts, pgcit, 1);
+  const pgcAt = 16;
+  be32(vts, pgcit + 8 + 4, pgcAt);
+  const pgc = pgcit + pgcAt;
+  vts[pgc + 2] = 2; // programs
+  vts[pgc + 3] = 3; // cells
+  putBcd(vts, pgc + 4, 3);
+  const programMapAt = 0xec;
+  const cellAt = programMapAt + 2;
+  be16(vts, pgc + 0xe6, programMapAt);
+  be16(vts, pgc + 0xe8, cellAt);
+  vts[pgc + programMapAt] = 1;
+  vts[pgc + programMapAt + 1] = 2;
+  const cells = [
+    { category: 0, sec: 1, first: 0, last: midSector - 1 },
+    { category: (1 << 6) | (1 << 4) | 0x05, sec: 2, first: midSector, last: vobSectors - 1 },
+    { category: (3 << 6) | (1 << 4) | 0x05, sec: 2, first: midSector, last: vobSectors - 1 },
+  ];
+  cells.forEach((cell, i) => {
+    const entry = pgc + cellAt + i * 24;
+    vts[entry] = cell.category;
+    putBcd(vts, entry + 4, cell.sec);
+    be32(vts, entry + 8, cell.first);
+    be32(vts, entry + 20, cell.last);
+  });
+  await Bun.write(path.join(navDvdDir, 'VTS_01_0.IFO'), vts);
+
+  const navDvd = await inspectDisc(path.join(dir, 'navdvd'));
+  check(
+    'dvd IFO region/chapters/angles/streams (§22)',
+    navDvd.kind === 'dvd' &&
+      navDvd.region.includes('region(s) 2') &&
+      navDvd.titles[0]?.angleCount === 2 &&
+      navDvd.titles[0]?.durationSec === 3 &&
+      navDvd.titles[0]?.chapters?.map((c) => c.startSec).join(',') === '0,1' &&
+      (navDvd.titles[0]?.detail?.includes('EN · AC-3') ?? false),
+  );
+  const dvdExtracted = await extractDiscTitle(path.join(dir, 'navdvd'), 'title-1', 2);
+  const dvdProbe = await probeFile(path.join(process.cwd(), dvdExtracted.outputPath));
+  check(
+    'dvd angle 2 cell assembly extracted mpeg2 (§22)',
+    dvdExtracted.angle === 2 && dvdProbe.streams.some((x) => x.codec === 'mpeg2video'),
+  );
+  check(
+    'discNavigation procedure present (auto-MCP)',
+    'discNavigation' in videoRouter._def.procedures,
+  );
+  await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+}
 
 await rm(openDir, { recursive: true, force: true });
 await rm(dir, { recursive: true, force: true });
