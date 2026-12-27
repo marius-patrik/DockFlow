@@ -4,17 +4,18 @@ import { TRPCError } from '@trpc/server';
 import { type SimpleGit, simpleGit } from 'simple-git';
 import { z } from 'zod';
 import { singleHunkPatch, splitFileDiff } from '../lib/diff-hunks';
+import type { HostInfo } from '../lib/host-types';
 import { activeRepoRoot } from './active-repo';
 import { activeHost } from './hosts/active-host';
 import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from './hosts/remote-git';
 import { hostProcedure, t } from './procedure';
-import type { HostInfo } from '../lib/host-types';
 
 /** Selected SSH host, or null for Local fast paths. */
 async function remoteHost(userId: string): Promise<HostInfo | null> {
   const host = await activeHost(userId);
   return host.kind === 'ssh' ? host : null;
 }
+
 import { isEnvFile, isInternalWorkspacePath } from './workspace-path';
 
 const ROOT = process.cwd();

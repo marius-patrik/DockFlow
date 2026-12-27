@@ -20,7 +20,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -178,7 +178,10 @@ export function MusicPanel() {
     else void audioRef.current.play();
   }, [playing]);
 
-  const libraryById = new Map((library.data ?? []).map((track) => [track.id, track]));
+  const libraryById = useMemo(
+    () => new Map((library.data ?? []).map((track) => [track.id, track])),
+    [library.data],
+  );
 
   const queueItemFor = (track: {
     id: number;
@@ -213,9 +216,7 @@ export function MusicPanel() {
       play({ title: item.title, artist: item.artist, artworkUrl: item.artworkUrl, url });
       return true;
     },
-    // libraryById is rebuilt each render; play is stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [library.data, play],
+    [libraryById, play],
   );
 
   /** Replace the queue with a context (library/playlist) and play from index. */

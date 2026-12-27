@@ -451,7 +451,9 @@ export class SheetCalculator {
       case 'MODE':
       case 'MODE.SNGL': {
         const counts = new Map<number, number>();
-        nums.forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
+        nums.forEach((n) => {
+          counts.set(n, (counts.get(n) ?? 0) + 1);
+        });
         let best: number | null = null,
           bestCount = 1;
         counts.forEach((c, n) => {

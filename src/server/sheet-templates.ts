@@ -34,11 +34,11 @@ export function workbookFromTemplate(id: string): SheetWorkbook {
   sheet.columnData = { '0': { w: 220 }, '1': { w: 140 }, '2': { w: 140 }, '3': { w: 160 } };
   if (id === 'budget') {
     sheet.name = 'Budget';
-    [['Category', 'Planned', 'Actual', 'Difference']].forEach((r, i) =>
+    [['Category', 'Planned', 'Actual', 'Difference']].forEach((r, i) => {
       r.forEach((v, c) => {
         set(sheet, i, c, text(v));
-      }),
-    );
+      });
+    });
     const rows: [string, number, number][] = [
       ['Income', 3000, 3000],
       ['Housing', 900, 900],
@@ -81,9 +81,9 @@ export function workbookFromTemplate(id: string): SheetWorkbook {
     set(sheet, 6, 3, formula('=D5+D6'));
   } else if (id === 'calendar') {
     sheet.name = 'Week';
-    ['Time', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((v, c) =>
-      set(sheet, 0, c, text(v)),
-    );
+    ['Time', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((v, c) => {
+      set(sheet, 0, c, text(v));
+    });
     for (let h = 8; h <= 18; h++) set(sheet, h - 7, 0, text(`${String(h).padStart(2, '0')}:00`));
   } else {
     sheet.name = 'Inventory';

@@ -72,13 +72,13 @@ console.log('hosts smoke all ok');
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { remoteGit, remoteGitStatus } from '../src/server/hosts/remote-git';
 import {
   remoteList,
   remoteRead,
   remoteSearch,
   remoteWrite,
 } from '../src/server/hosts/remote-files';
+import { remoteGit, remoteGitStatus } from '../src/server/hosts/remote-git';
 
 const ws = mkdtempSync(path.join(tmpdir(), 'dockflow-remote-'));
 writeFileSync(path.join(ws, 'hello.txt'), 'needle here\n');

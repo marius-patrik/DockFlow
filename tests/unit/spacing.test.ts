@@ -36,7 +36,7 @@ describe('shell spacing tokens', () => {
       'calc(var(--chrome-element-height) + var(--shell-spacing))',
     );
     expect(tokenValue('--titlebar-height-px')).toBe('var(--chrome-titlebar-height)');
-    expect(tokenValue('--statusbar-height-px')).toBe('var(--chrome-bar-height)');
+    expect(tokenValue('--statusbar-height-px')).toBe('var(--chrome-statusbar-height)');
   });
 
   test('chrome element height is snapped to integer px', () => {
