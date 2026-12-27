@@ -9,7 +9,5 @@ export function watchBroadcastMatters(paths: unknown, setting: unknown): boolean
   if (!Array.isArray(paths) || paths.length === 0) return true;
   const patterns = parseFilesExclude(setting);
   if (patterns.length === 0) return true;
-  return paths.some(
-    (path) => typeof path !== 'string' || !isExcludedPath(path, patterns),
-  );
+  return paths.some((path) => typeof path !== 'string' || !isExcludedPath(path, patterns));
 }

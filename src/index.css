@@ -4378,6 +4378,12 @@ html .monaco-editor .rename-box {
   overflow: hidden;
 }
 /* Search-open match decoration (§10): theme vars, replaced per reveal. */
+/* Current-line git blame annotation (git.blameEditorDecorationEnabled). */
+.monaco-editor .dockflow-git-blame {
+  color: var(--muted-foreground);
+  opacity: 0.75;
+  font-style: italic;
+}
 .monaco-editor .dockflow-search-match {
   background: var(--search-match-background);
   outline: 1px solid var(--search-match-border);
