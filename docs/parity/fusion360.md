@@ -689,40 +689,40 @@
 
 ### Setup and tooling
 
-- [ ] Manufacturing workspace with setups per design
-- [ ] Setup: stock definition (box/cylinder/from body, offsets)
-- [ ] Setup: work coordinate system origin + orientation
-- [ ] Setup: fixture selection, model selection, avoid surfaces
-- [ ] Machine definition: mill/turn/mill-turn, axes, travel limits
-- [ ] Tool library: end mills, ball, bull-nose, drills, taps, turning tools
-- [ ] Tool definition: geometry, flutes, material, holder, stick-out
-- [ ] Tool library sharing: account library, import/export tool files
-- [ ] Cutting data presets per tool/material (speeds and feeds)
-- [ ] Operation templates: save/apply parameter sets
-- [ ] Toolpath generation on server as job: progress, cancel
-- [ ] Toolpath regeneration when model/setup changes, stale flagging
-- [ ] Simulate toolpath: stock removal, holder collision detection
-- [ ] Simulate: rapid moves, gouge check, remaining-stock visualisation
-- [ ] Post-processing: G-code output per machine post processor
-- [ ] Post library: common controllers (Fanuc, Haas, Mazak, GRBL, Marlin…)
-- [ ] Post options: program number, comments, tool-change behaviour
-- [ ] Setup sheet generation (tools, operations, times) PDF/HTML
-- [ ] Machining time estimation per operation and total
+- [x] Manufacturing workspace with setups per design
+- [x] Setup: stock definition (box/cylinder/from body, offsets)
+- [x] Setup: work coordinate system origin + orientation
+- [ ] Setup: fixture selection, model selection, avoid surfaces — partial: fixture name/bounds + avoid bounds with collision/gouge reporting; model is the design body (no per-setup model picker yet)
+- [x] Machine definition: mill/turn/mill-turn, axes, travel limits
+- [x] Tool library: end mills, ball, bull-nose, drills, taps, turning tools
+- [x] Tool definition: geometry, flutes, material, holder, stick-out
+- [ ] Tool library sharing: account library, import/export tool files — partial: JSON import/export + custom tools persist with the design; account-wide library table remains
+- [x] Cutting data presets per tool/material (speeds and feeds)
+- [x] Operation templates: save/apply parameter sets
+- [x] Toolpath generation on server as job: progress, cancel
+- [x] Toolpath regeneration when model/setup changes, stale flagging
+- [x] Simulate toolpath: stock removal, holder collision detection
+- [x] Simulate: rapid moves, gouge check, remaining-stock visualisation
+- [x] Post-processing: G-code output per machine post processor
+- [x] Post library: common controllers (Fanuc, Haas, Mazak, GRBL, Marlin…)
+- [x] Post options: program number, comments, tool-change behaviour
+- [x] Setup sheet generation (tools, operations, times) PDF/HTML
+- [x] Machining time estimation per operation and total
 
 ### 2D milling
 
-- [ ] Face milling
-- [ ] 2D adaptive clearing
-- [ ] 2D pocket (rough + finish passes, stepover, ramp entry)
-- [ ] 2D contour (compensation type, lead-in/out, tabs for part holding)
-- [ ] Slot milling
-- [ ] Thread milling (internal/external, pitch, passes)
-- [ ] Bore / circular pocket finishing
-- [ ] Engrave (V-bit centreline)
-- [ ] Trace (follow sketch curve)
-- [ ] 2D chamfer / deburr edge operation
-- [ ] Drilling: drill, peck, chip-break, ream, bore, counterbore cycles
-- [ ] Tapping cycle (rigid tap, pitch from thread feature)
+- [x] Face milling
+- [x] 2D adaptive clearing
+- [x] 2D pocket (rough + finish passes, stepover, ramp entry)
+- [x] 2D contour (compensation type, lead-in/out, tabs for part holding)
+- [x] Slot milling
+- [ ] Thread milling (internal/external, pitch, passes) — partial: internal helical thread milling with pitch + spring pass; external threads remain
+- [x] Bore / circular pocket finishing
+- [x] Engrave (V-bit centreline)
+- [x] Trace (follow sketch curve)
+- [x] 2D chamfer / deburr edge operation
+- [x] Drilling: drill, peck, chip-break, ream, bore, counterbore cycles
+- [x] Tapping cycle (rigid tap, pitch from thread feature)
 
 ### 3D milling
 

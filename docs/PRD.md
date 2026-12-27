@@ -322,8 +322,11 @@ appearance (physical/appearance libraries, per-body/component/face
 assignment, live mass, decals, calibrated reference canvases),
 simulation (voxel hex-8 FEA studies), generative design (SIMP
 topology optimisation outcomes per material × manufacturing method,
-job progress/cancel, outcome exploration/scatter/insert) —
-173/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+job progress/cancel, outcome exploration/scatter/insert), CAM
+(setups/stock/WCS/machines, tool library + cutting presets, 2D
+toolpaths as a cancellable job, stock-removal simulation,
+Fanuc/Haas/Mazak/GRBL/Marlin G-code posts, setup sheet) —
+201/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–7 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

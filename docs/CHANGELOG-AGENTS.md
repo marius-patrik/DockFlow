@@ -1509,3 +1509,27 @@ Older entries: `docs/maintenance-log-archive.md`.
   (173 checked / 547 open), unit tests 5/5 + cad-smoke all ok.
   Partials: voxel-box outcome body (no surface-fitted B-rep), job
   registry in-memory only.
+- 2026-12-27: CAD slice 12 CAM (§13 setup/tooling + 2D milling):
+  setups per design (stock box/cylinder/from-body + offsets, WCS
+  origin + axis mapping, fixture/avoid bounds, machine definitions
+  mill/turn/mill-turn with travel limits), tool library (flat/ball/
+  bull-nose/drill/tap/chamfer/V-bit/turning/boring, geometry/flutes/
+  material/holder/stick-out) with custom tools + JSON import/export,
+  cutting-data presets per tool × workpiece material, operation
+  templates save/apply; server toolpath generation
+  `src/lib/cad/cam.ts` (face, trochoidal adaptive clearing, pocket
+  rough/finish/ramp, contour compensation/leads/tabs, slot, internal
+  thread milling, bore, engrave, trace, chamfer, drill/peck/
+  chip-break/ream/bore/counterbore/tap) as a cancellable job with
+  progress + stale-hash flagging; heightmap stock-removal simulation
+  with gouge/holder/rapid/fixture checks, Fanuc/Haas/Mazak/GRBL/
+  Marlin posts (canned cycles where supported, program/comments/
+  tool-change/coolant options), HTML setup sheet, machining-time
+  estimates (`src/lib/cad/cam-post.ts`); panel CAM section (setup/
+  operation editors, job progress, toolpath preview, remaining-stock
+  heightmap, G-code/setup-sheet/tool downloads); `cad.camLibrary/
+  Generate/Start/Job/Cancel/Simulate/Post/SetupSheet/ImportTools/
+  ExportTools` auto-MCP. 28 parity boxes flipped (201 checked /
+  519 open), unit tests 8/8 + cad-smoke all ok. Partials: per-setup
+  model picker, account-wide tool library table, external thread
+  milling; 3D milling/turning/additive remain in §13.

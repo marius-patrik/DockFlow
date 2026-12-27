@@ -102,7 +102,27 @@ filter + mass/stiffness/cost scatter, outcome-to-design as grouped
 run-length box features; panel Generative section;
 `cad.generativeMethods/Solve/Start/Job/Cancel/Filter/Scatter/
 OutcomeToDesign` auto-MCP; 173 parity boxes checked, unit tests +
-cad-smoke generative checks).
+cad-smoke generative checks); slice 12 landed 2026-12-27
+(CAM §13 setup/tooling + 2D milling: setups per design with
+stock box/cylinder/from-body + offsets, WCS origin + axis mapping,
+fixture/avoid bounds, machine definitions mill/turn/mill-turn with
+travel limits; tool library end/ball/bull-nose/drill/tap/chamfer/
+V-bit/turning/boring with geometry/flutes/material/holder/stick-out,
+custom tools + JSON import/export, cutting-data presets per tool ×
+workpiece material, operation templates; server toolpath generation
+in `src/lib/cad/cam.ts` — face, trochoidal adaptive clearing, pocket
+rough/finish/ramp, contour compensation/leads/tabs, slot, internal
+thread milling, bore, engrave, trace, chamfer, drill/peck/chip-break/
+ream/bore/counterbore/tap cycles — as a cancellable job with stale
+hash flagging; heightmap stock-removal simulation with gouge/holder/
+rapid/fixture checks in `src/lib/cad/cam-post.ts`; Fanuc/Haas/Mazak/
+GRBL/Marlin posts with canned cycles where supported, program number/
+comments/tool-change/coolant options, HTML setup sheet, machining
+time estimates; panel CAM section with toolpath preview + remaining-
+stock heightmap; `cad.camLibrary/Generate/Start/Job/Cancel/Simulate/
+Post/SetupSheet/ImportTools/ExportTools` auto-MCP; 201 parity boxes
+checked, unit tests + cad-smoke CAM checks). Remaining §13: 3D
+milling, turning, additive/cutting/inspection.
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
