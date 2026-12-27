@@ -98,6 +98,40 @@ export interface PageSetup {
   footerDistanceCm?: number | undefined;
 }
 
+/** How a section starts (docs/plans/document-sections.md, §12). */
+export type SectionStartType = 'next-page' | 'continuous' | 'even-page' | 'odd-page';
+
+/**
+ * Per-section property overrides over the document PageSetup. Stored
+ * on the section break that ends the section (Word sectPr semantics);
+ * the final section uses the document PageSetup itself.
+ */
+export interface SectionProperties {
+  paper?: PageSetup['paper'] | undefined;
+  orientation?: 'portrait' | 'landscape' | undefined;
+  customPaperCm?: { widthCm: number; heightCm: number } | null | undefined;
+  marginCm?: number | undefined;
+  gutterCm?: number | undefined;
+  gutterPosition?: 'left' | 'top' | undefined;
+  columns?: ColumnSettings | undefined;
+  lineNumbers?: LineNumberSettings | undefined;
+  verticalAlign?: PageSetup['verticalAlign'];
+  headerDistanceCm?: number | undefined;
+  footerDistanceCm?: number | undefined;
+  headerFooter?: HeaderFooterConfig | undefined;
+  footnotePlacement?: 'page' | 'section-end' | 'document-end' | undefined;
+  endnotePlacement?: 'section-end' | 'document-end' | undefined;
+}
+
+/** Master-document subdocument entry (§12). */
+export interface SubdocumentEntry {
+  id: string;
+  path: string;
+  title: string;
+  expanded: boolean;
+  locked: boolean;
+}
+
 export const DEFAULT_PAGE_SETUP: PageSetup = {
   paper: 'a4',
   marginCm: 2.5,
