@@ -1,7 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { ArrowLeft, GitMerge, GitPullRequest, Plus, Trash2, UserPlus, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  GitMerge,
+  GitPullRequest,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -56,13 +66,14 @@ function BackBar({
 }
 
 function useComment() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   return useMutation(
     trpc.integrations.githubComment.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
       onError: (error) =>
-        toast.add({ title: 'Could not post comment', description: error.message }),
+        toast.add({ title: t('repository.couldNotPostComment'), description: error.message }),
     }),
   );
 }
@@ -76,6 +87,7 @@ export function IssueDetail({
   number: number;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { owner, repo } = splitRepo(fullName);
@@ -85,12 +97,16 @@ export function IssueDetail({
     trpc.integrations.githubUpdateIssue.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
       onError: (error) =>
-        toast.add({ title: 'Could not update issue', description: error.message }),
+        toast.add({
+          title: t('repository.thread.couldNotUpdateIssue'),
+          description: error.message,
+        }),
     }),
   );
 
   if (issue.isPending) return <Skeleton className="m-3 h-32 w-auto" />;
-  if (issue.isError) return <PanelError title="Could not load issue" error={issue.error} />;
+  if (issue.isError)
+    return <PanelError title={t('repository.thread.couldNotLoadIssue')} error={issue.error} />;
   const data = issue.data;
 
   return (
@@ -111,7 +127,9 @@ export function IssueDetail({
             })
           }
         >
-          {data.state === 'open' ? 'Close issue' : 'Reopen issue'}
+          {data.state === 'open'
+            ? t('repository.thread.closeIssue')
+            : t('repository.thread.reopenIssue')}
         </Button>
       </BackBar>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -121,12 +139,13 @@ export function IssueDetail({
               {data.title} <span className="font-normal text-muted-foreground">#{data.number}</span>
             </h2>
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <UserChip user={data.author} /> opened {relativeTime(data.createdAt)}
+              <UserChip user={data.author} />{' '}
+              {t('repository.thread.opened', { time: relativeTime(data.createdAt) })}
               <LabelChips labels={data.labels} />
               {data.milestone ? <Badge variant="outline">{data.milestone}</Badge> : null}
               {data.assignees.length ? (
                 <span className="flex items-center gap-1">
-                  assigned
+                  {t('repository.thread.assigned')}
                   {data.assignees.map((assignee) =>
                     assignee ? <UserChip key={assignee.login} user={assignee} /> : null,
                   )}
@@ -175,7 +194,9 @@ export function IssueDetail({
             </div>
           ))}
           {data.locked ? (
-            <p className="text-sm text-muted-foreground">This conversation is locked.</p>
+            <p className="text-sm text-muted-foreground">
+              {t('repository.thread.lockedConversation')}
+            </p>
           ) : (
             <CommentComposer
               pending={comment.isPending}
@@ -209,6 +230,7 @@ function InlineCommentForm({
   path: string;
   onQueue: (comment: QueuedReviewComment) => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [line, setLine] = useState('');
   const [side, setSide] = useState<DiffSide>('RIGHT');
@@ -218,7 +240,7 @@ function InlineCommentForm({
     return (
       <div className="border-t border-border px-3 py-1.5">
         <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={() => setOpen(true)}>
-          <Plus className="size-3.5" /> Add inline comment to review
+          <Plus className="size-3.5" /> {t('repository.thread.addInlineComment')}
         </Button>
       </div>
     );
@@ -227,40 +249,38 @@ function InlineCommentForm({
     <div className="grid gap-1.5 border-t border-border px-3 py-2">
       <span className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="flex items-center gap-1 text-muted-foreground">
-          Line
+          {t('repository.thread.line')}
           <Input
             value={line}
             onChange={(event) => setLine(event.target.value)}
             inputMode="numeric"
             placeholder="42"
-            aria-label={`Line number in ${path}`}
+            aria-label={t('repository.thread.lineNumberIn', { path })}
             className="h-7 w-20 text-xs"
           />
         </span>
         <select
-          aria-label="Diff side"
+          aria-label={t('repository.thread.diffSide')}
           className={selectClassName}
           value={side}
           onChange={(event) => setSide(event.target.value as DiffSide)}
         >
-          <option value="RIGHT">New (right)</option>
-          <option value="LEFT">Old (left)</option>
+          <option value="RIGHT">{t('repository.thread.newRight')}</option>
+          <option value="LEFT">{t('repository.thread.oldLeft')}</option>
         </select>
-        <span className="text-muted-foreground">
-          Queued comments are submitted together as one pending review.
-        </span>
+        <span className="text-muted-foreground">{t('repository.thread.queuedTogether')}</span>
       </span>
       <Textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        placeholder="Inline comment… (markdown supported)"
-        aria-label={`Inline comment on ${path}`}
+        placeholder={t('repository.thread.inlineCommentPlaceholder')}
+        aria-label={t('repository.thread.inlineCommentOn', { path })}
         rows={3}
         className="min-w-0"
       />
       <span className="flex justify-end gap-1.5">
         <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(false)}>
-          Cancel
+          {t('repository.cancel')}
         </Button>
         <Button
           size="sm"
@@ -278,10 +298,10 @@ function InlineCommentForm({
             setBody('');
             setLine('');
             setOpen(false);
-            toast.add({ title: 'Inline comment queued for review' });
+            toast.add({ title: t('repository.thread.inlineQueued') });
           }}
         >
-          Add to pending review
+          {t('repository.thread.addToPendingReview')}
         </Button>
       </span>
     </div>
@@ -289,6 +309,7 @@ function InlineCommentForm({
 }
 
 function ReviewComments({ owner, repo, number }: { owner: string; repo: string; number: number }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [replyTo, setReplyTo] = useState<number | null>(null);
@@ -301,15 +322,24 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
         setReplyTo(null);
         invalidate();
       },
-      onError: githubErrorToast('Could not reply to review comment'),
+      onError: githubErrorToast(t('repository.thread.couldNotReplyReview')),
     }),
   );
   if (comments.isPending) return <Skeleton className="h-16 w-full" />;
   if (comments.isError)
-    return <PanelError title="Could not load review comments" error={comments.error} />;
+    return (
+      <PanelError
+        title={t('repository.thread.couldNotLoadReviewComments')}
+        error={comments.error}
+      />
+    );
   const items = comments.data.items;
   if (items.length === 0)
-    return <p className="text-sm text-muted-foreground">No inline review comments yet.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('repository.thread.noInlineReviewComments')}
+      </p>
+    );
   const topLevel = items.filter((item) => !item.inReplyToId);
   const repliesOf = (id: number) => items.filter((item) => item.inReplyToId === id);
   const renderComment = (item: (typeof items)[number], isReply: boolean) => (
@@ -320,7 +350,11 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
           {item.path}
           {item.line ? `:${item.line}` : ''}
         </span>
-        {item.side ? <Badge variant="outline">{item.side.toLowerCase()}</Badge> : null}
+        {item.side ? (
+          <Badge variant="outline">
+            {t(item.side === 'LEFT' ? 'repository.thread.sideLeft' : 'repository.thread.sideRight')}
+          </Badge>
+        ) : null}
         <span>{relativeTime(item.createdAt)}</span>
       </span>
       <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
@@ -336,7 +370,7 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
             <div className="ml-6 border-l border-border pl-3">
               <CommentComposer
                 pending={reply.isPending}
-                placeholder="Reply to this thread… (markdown supported)"
+                placeholder={t('repository.thread.replyThreadPlaceholder')}
                 onSubmit={(body) => reply.mutate({ owner, repo, number, commentId: item.id, body })}
               />
             </div>
@@ -348,7 +382,7 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
                 className="h-7 px-1.5"
                 onClick={() => setReplyTo(item.id)}
               >
-                Reply
+                {t('repository.reply')}
               </Button>
             </span>
           )}
@@ -381,6 +415,7 @@ function ReviewPanel({
   pendingReviewId: number | null;
   onPendingReviewChange: (id: number | null) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [body, setBody] = useState('');
@@ -391,53 +426,53 @@ function ReviewPanel({
   const submitReview = useMutation(
     trpc.integrations.githubSubmitReview.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Review submitted' });
+        toast.add({ title: t('repository.thread.reviewSubmitted') });
         setBody('');
         invalidate();
       },
-      onError: githubErrorToast('Could not submit review'),
+      onError: githubErrorToast(t('repository.thread.couldNotSubmitReview')),
     }),
   );
   const requestReviewers = useMutation(
     trpc.integrations.githubRequestReviewers.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Review requested' });
+        toast.add({ title: t('repository.thread.reviewRequested') });
         setReviewers('');
         invalidate();
       },
-      onError: githubErrorToast('Could not request reviewers'),
+      onError: githubErrorToast(t('repository.thread.couldNotRequestReviewers')),
     }),
   );
   const createPending = useMutation(
     trpc.integrations.githubCreatePendingReview.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: 'Pending review started' });
+        toast.add({ title: t('repository.thread.pendingStarted') });
         onPendingReviewChange(data.id);
         onQueuedChange([]);
         invalidate();
       },
-      onError: githubErrorToast('Could not start pending review'),
+      onError: githubErrorToast(t('repository.thread.couldNotStartPending')),
     }),
   );
   const submitPending = useMutation(
     trpc.integrations.githubSubmitPendingReview.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Pending review submitted' });
+        toast.add({ title: t('repository.thread.pendingSubmitted') });
         onPendingReviewChange(null);
         setBody('');
         invalidate();
       },
-      onError: githubErrorToast('Could not submit pending review'),
+      onError: githubErrorToast(t('repository.thread.couldNotSubmitPending')),
     }),
   );
   const deletePending = useMutation(
     trpc.integrations.githubDeletePendingReview.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Pending review discarded' });
+        toast.add({ title: t('repository.thread.pendingDiscarded') });
         onPendingReviewChange(null);
         invalidate();
       },
-      onError: githubErrorToast('Could not discard pending review'),
+      onError: githubErrorToast(t('repository.thread.couldNotDiscardPending')),
     }),
   );
 
@@ -454,13 +489,16 @@ function ReviewPanel({
     submitReview.isPending || createPending.isPending || submitPending.isPending;
 
   return (
-    <section aria-label="Review" className="grid gap-2 rounded-md border border-border p-3">
-      <h3 className="text-sm font-medium">Review</h3>
+    <section
+      aria-label={t('repository.thread.review')}
+      className="grid gap-2 rounded-md border border-border p-3"
+    >
+      <h3 className="text-sm font-medium">{t('repository.thread.review')}</h3>
       <Textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        placeholder="Review summary… (markdown supported; required to comment or request changes)"
-        aria-label="Review summary"
+        placeholder={t('repository.thread.reviewSummaryPlaceholder')}
+        aria-label={t('repository.thread.reviewSummary')}
         rows={3}
         className="min-w-0"
       />
@@ -472,7 +510,7 @@ function ReviewPanel({
           disabled={reviewPending || !body.trim()}
           onClick={() => submitReview.mutate({ ...base, event: 'COMMENT', body: body.trim() })}
         >
-          Comment
+          {t('repository.comment')}
         </Button>
         <Button
           size="sm"
@@ -480,7 +518,7 @@ function ReviewPanel({
           disabled={reviewPending}
           onClick={() => submitReview.mutate({ ...base, event: 'APPROVE', body: body.trim() })}
         >
-          <Check className="size-3.5" /> Approve
+          <Check className="size-3.5" /> {t('repository.thread.approve')}
         </Button>
         <Button
           size="sm"
@@ -491,7 +529,7 @@ function ReviewPanel({
             submitReview.mutate({ ...base, event: 'REQUEST_CHANGES', body: body.trim() })
           }
         >
-          <X className="size-3.5" /> Request changes
+          <X className="size-3.5" /> {t('repository.thread.requestChanges')}
         </Button>
       </span>
 
@@ -499,8 +537,8 @@ function ReviewPanel({
         <Input
           value={reviewers}
           onChange={(event) => setReviewers(event.target.value)}
-          placeholder="Reviewers: alice, bob, team:core"
-          aria-label="Reviewers to request"
+          placeholder={t('repository.thread.reviewersPlaceholder')}
+          aria-label={t('repository.thread.reviewersToRequest')}
           className="h-7 min-w-0 flex-1 text-xs"
         />
         <Button
@@ -512,27 +550,27 @@ function ReviewPanel({
             requestReviewers.mutate({ ...base, reviewers: userReviewers, teamReviewers })
           }
         >
-          <UserPlus className="size-3.5" /> Request review
+          <UserPlus className="size-3.5" /> {t('repository.thread.requestReview')}
         </Button>
       </span>
 
       <div className="grid gap-1.5 border-t border-border pt-2">
-        <h4 className="text-xs font-medium text-muted-foreground">Pending review</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.thread.pendingReview')}
+        </h4>
         {pendingReviewId !== null ? (
           <>
-            <p className="text-sm text-muted-foreground">
-              A pending review is open. Submit it with the summary above, or discard it.
-            </p>
+            <p className="text-sm text-muted-foreground">{t('repository.thread.pendingOpen')}</p>
             <span className="flex flex-wrap items-center gap-1.5">
               <select
-                aria-label="Pending review event"
+                aria-label={t('repository.thread.pendingEvent')}
                 className={selectClassName}
                 value={pendingEvent}
                 onChange={(event) => setPendingEvent(event.target.value as ReviewEvent)}
               >
-                <option value="COMMENT">Comment</option>
-                <option value="APPROVE">Approve</option>
-                <option value="REQUEST_CHANGES">Request changes</option>
+                <option value="COMMENT">{t('repository.comment')}</option>
+                <option value="APPROVE">{t('repository.thread.approve')}</option>
+                <option value="REQUEST_CHANGES">{t('repository.thread.requestChanges')}</option>
               </select>
               <Button
                 size="sm"
@@ -547,7 +585,7 @@ function ReviewPanel({
                   })
                 }
               >
-                Submit pending review
+                {t('repository.thread.submitPending')}
               </Button>
               <Button
                 size="sm"
@@ -556,15 +594,12 @@ function ReviewPanel({
                 disabled={deletePending.isPending}
                 onClick={() => deletePending.mutate({ ...base, reviewId: pendingReviewId })}
               >
-                <Trash2 className="size-3.5" /> Discard pending
+                <Trash2 className="size-3.5" /> {t('repository.thread.discardPending')}
               </Button>
             </span>
           </>
         ) : queued.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Queue inline comments from the Files section, then start a pending review to submit them
-            together.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('repository.thread.queueInlineHint')}</p>
         ) : (
           <>
             {queued.map((comment) => (
@@ -579,7 +614,10 @@ function ReviewPanel({
                   size="sm"
                   variant="ghost"
                   className="h-7 shrink-0 px-1.5 text-destructive"
-                  aria-label={`Remove queued comment on ${comment.path}:${comment.line}`}
+                  aria-label={t('repository.thread.removeQueuedComment', {
+                    path: comment.path,
+                    line: comment.line,
+                  })}
                   onClick={() => onQueuedChange(queued.filter((item) => item.key !== comment.key))}
                 >
                   <Trash2 className="size-3.5" />
@@ -605,10 +643,15 @@ function ReviewPanel({
                 }
               >
                 {createPending.isPending
-                  ? 'Starting…'
-                  : `Start pending review (${queued.length} inline ${
-                      queued.length === 1 ? 'comment' : 'comments'
-                    })`}
+                  ? t('repository.thread.starting')
+                  : t('repository.thread.startPending', {
+                      count: queued.length,
+                      comments: t(
+                        queued.length === 1
+                          ? 'repository.thread.commentOne'
+                          : 'repository.thread.commentMany',
+                      ),
+                    })}
               </Button>
             </span>
           </>
@@ -616,7 +659,9 @@ function ReviewPanel({
       </div>
 
       <div className="grid gap-2 border-t border-border pt-2">
-        <h4 className="text-xs font-medium text-muted-foreground">Inline review comments</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.thread.inlineReviewComments')}
+        </h4>
         <ReviewComments owner={owner} repo={repo} number={number} />
       </div>
     </section>
@@ -632,6 +677,7 @@ export function PullDetail({
   number: number;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { owner, repo } = splitRepo(fullName);
@@ -644,22 +690,24 @@ export function PullDetail({
   const merge = useMutation(
     trpc.integrations.githubMergePullRequest.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: data.merged ? 'Pull request merged' : data.message });
+        toast.add({ title: data.merged ? t('repository.thread.pullMerged') : data.message });
         void queryClient.invalidateQueries(trpc.integrations.pathFilter());
       },
-      onError: (error) => toast.add({ title: 'Could not merge', description: error.message }),
+      onError: (error) =>
+        toast.add({ title: t('repository.thread.couldNotMerge'), description: error.message }),
     }),
   );
   const update = useMutation(
     trpc.integrations.githubUpdateIssue.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
       onError: (error) =>
-        toast.add({ title: 'Could not update pull request', description: error.message }),
+        toast.add({ title: t('repository.thread.couldNotUpdatePull'), description: error.message }),
     }),
   );
 
   if (pull.isPending) return <Skeleton className="m-3 h-32 w-auto" />;
-  if (pull.isError) return <PanelError title="Could not load pull request" error={pull.error} />;
+  if (pull.isError)
+    return <PanelError title={t('repository.thread.couldNotLoadPull')} error={pull.error} />;
   const data = pull.data;
   const checksPassed = data.checks.filter((check) => check.conclusion === 'success').length;
 
@@ -670,14 +718,14 @@ export function PullDetail({
         {data.state === 'open' && !data.merged ? (
           <span className="ml-auto flex items-center gap-1.5">
             <select
-              aria-label="Merge method"
+              aria-label={t('repository.thread.mergeMethod')}
               className={selectClassName}
               value={mergeMethod}
               onChange={(event) => setMergeMethod(event.target.value as typeof mergeMethod)}
             >
-              <option value="merge">Merge commit</option>
-              <option value="squash">Squash</option>
-              <option value="rebase">Rebase</option>
+              <option value="merge">{t('repository.thread.mergeCommit')}</option>
+              <option value="squash">{t('repository.thread.squash')}</option>
+              <option value="rebase">{t('repository.thread.rebase')}</option>
             </select>
             <Button
               size="sm"
@@ -685,7 +733,7 @@ export function PullDetail({
               disabled={merge.isPending || data.draft || data.mergeable === false}
               onClick={() => merge.mutate({ owner, repo, number, method: mergeMethod })}
             >
-              <GitMerge className="size-3.5" /> Merge
+              <GitMerge className="size-3.5" /> {t('repository.thread.merge')}
             </Button>
             <Button
               size="sm"
@@ -694,7 +742,7 @@ export function PullDetail({
               disabled={update.isPending}
               onClick={() => update.mutate({ owner, repo, number, state: 'closed' })}
             >
-              Close
+              {t('repository.thread.close')}
             </Button>
           </span>
         ) : null}
@@ -702,9 +750,15 @@ export function PullDetail({
       <div className="flex items-center gap-1 px-3 pt-2">
         {(
           [
-            ['conversation', 'Conversation'],
-            ['files', `Files (${data.changedFiles})`],
-            ['checks', `Checks (${checksPassed}/${data.checks.length})`],
+            ['conversation', t('repository.thread.conversation')],
+            ['files', t('repository.thread.filesCount', { count: data.changedFiles })],
+            [
+              'checks',
+              t('repository.thread.checksCount', {
+                passed: checksPassed,
+                total: data.checks.length,
+              }),
+            ],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -732,13 +786,14 @@ export function PullDetail({
             </h2>
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <GitPullRequest className="size-3.5" />
-              <UserChip user={data.author} /> {data.headRef} → {data.baseRef} · {data.commits}{' '}
-              commits · <span className="text-success">+{data.additions}</span>{' '}
+              <UserChip user={data.author} /> {data.headRef} → {data.baseRef} ·{' '}
+              {t('repository.thread.commitsCount', { count: data.commits })} ·{' '}
+              <span className="text-success">+{data.additions}</span>{' '}
               <span className="text-destructive">−{data.deletions}</span>
               <LabelChips labels={data.labels} />
               {data.requestedReviewers.length ? (
                 <span className="flex items-center gap-1">
-                  reviewers
+                  {t('repository.thread.reviewers')}
                   {data.requestedReviewers.map((reviewer) =>
                     reviewer ? <UserChip key={reviewer.login} user={reviewer} /> : null,
                   )}
@@ -823,8 +878,14 @@ export function PullDetail({
             <>
               {queued.length ? (
                 <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-                  {queued.length} inline {queued.length === 1 ? 'comment' : 'comments'} queued. Open
-                  the Conversation section to start and submit the pending review.
+                  {t('repository.thread.queuedNotice', {
+                    count: queued.length,
+                    comments: t(
+                      queued.length === 1
+                        ? 'repository.thread.commentOne'
+                        : 'repository.thread.commentMany',
+                    ),
+                  })}
                 </p>
               ) : null}
               <PrFiles
@@ -841,7 +902,7 @@ export function PullDetail({
               />
             </>
           ) : data.checks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No checks reported for this commit.</p>
+            <p className="text-sm text-muted-foreground">{t('repository.thread.noChecks')}</p>
           ) : (
             data.checks.map((check) => (
               <CheckRow key={check.id} owner={owner} repo={repo} check={check} />
