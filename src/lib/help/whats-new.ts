@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
+    surface: 'Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
   },
