@@ -4150,3 +4150,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   command-palette settings haystack; "dark"/"taskbar"/"tmavý" find
   their setting. Unit tests 8/8 against the shipped schema; §2 P1
   settings-discoverability box flipped.
+- 2026-12-27 UX phase 48: form-error adoption wave 6 — PDF split range, Repository release tag, CAD branch name explain blank instead of disabled buttons; `document.splitPages` EN/CS/SK; wiring pins in form-adoption tests.
