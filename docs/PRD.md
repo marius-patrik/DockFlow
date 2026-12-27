@@ -270,7 +270,7 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–22 built
+### 5.13b Image (Photoshop parity) — slices 1–23 built
 602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
@@ -307,7 +307,11 @@ colour, AI/depth masks, heal/red-eye spots, crop, lens profiles, guided
 upright, AI denoise/enhance, reference-photo probes 14/14),
 22 scripting/plugin API surface (object-model catalogue, expanded
 sandboxed app/document/layer/selection/channel/path/guide/artboard/
-metadata model, plugin permissions + lifecycle, fixture probes 12/12).
+metadata model, plugin permissions + lifecycle, fixture probes 12/12),
+23 import workflows (15-source catalogue, place embedded/linked smart
+objects + Replace Contents, load-into-stack, video frames, URL/clipboard
+import with profile policy, PDF/SVG rasterisation, EPS/scanner status,
+fixture probes 12/12).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 

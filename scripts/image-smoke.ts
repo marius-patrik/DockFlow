@@ -1762,6 +1762,82 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   );
   const deniedRun = await caller.runPlugin({ id: rawDoc.id, pluginId: 'smoke-filter' });
   assert(deniedRun.ok === false, 'disabled plugin refuses to run');
+  // Slice 23: import workflows (§38)
+  const importCatalogue = await caller.importCatalogue();
+  assert(
+    importCatalogue.summary.sources >= 15 && importCatalogue.scanner.status === 'status',
+    'import source catalogue + scanner status',
+  );
+  const importSearch = await caller.importCatalogue({ query: 'linked' });
+  assert(
+    importSearch.sources.some((source) => source.id === 'place-linked'),
+    'import catalogue search',
+  );
+  const importResults = await caller.verifyImport();
+  assert(
+    importResults.failed === 0 && importResults.passed === importResults.total,
+    'every import workflow passes fixture verification',
+  );
+  const placeProbe = await caller.importProbe({ id: 'place' });
+  assert(placeProbe.pass, 'single import probe evidence');
+  const solidPng = async (w: number, h: number, r: number, g: number, b: number) =>
+    (
+      await sharp({
+        create: { width: w, height: h, channels: 4, background: { r, g, b, alpha: 1 } },
+      })
+        .png()
+        .toBuffer()
+    ).toString('base64');
+  const placedDoc = await caller.placeImage({
+    id: rawDoc.id,
+    name: 'smoke-red.png',
+    dataBase64: await solidPng(200, 100, 255, 0, 0),
+    linked: true,
+    sourceRef: 'smoke-red.png',
+  });
+  const placedLayer = placedDoc.layers.find(
+    (layer) => layer.placed?.sourceName === 'smoke-red.png',
+  );
+  assert(
+    placedLayer?.kind === 'smart' &&
+      placedLayer.placed?.linked === true &&
+      placedLayer.placed.rect.width === 96,
+    'place linked smart object fit to canvas',
+  );
+  const replacedDoc = await caller.replacePlacedContents({
+    id: rawDoc.id,
+    layerId: placedLayer!.id,
+    name: 'smoke-green.png',
+    dataBase64: await solidPng(50, 50, 0, 200, 0),
+  });
+  assert(
+    replacedDoc.layers.find((layer) => layer.id === placedLayer!.id)?.placed?.sourceName ===
+      'smoke-green.png',
+    'replace placed contents keeps transform',
+  );
+  const stackDoc = await caller.loadIntoStack({
+    files: [
+      { name: 'wide.png', dataBase64: await solidPng(80, 40, 255, 0, 0) },
+      { name: 'tall.png', dataBase64: await solidPng(40, 90, 0, 0, 255) },
+    ],
+  });
+  assert(
+    stackDoc.width === 80 && stackDoc.height === 90 && stackDoc.layers.length === 2,
+    'load files into stack',
+  );
+  const pasted = await caller.pasteClipboardImage({
+    id: rawDoc.id,
+    dataBase64: await solidPng(10, 10, 1, 2, 3),
+    policy: 'ask',
+  });
+  assert(pasted.decision.action === 'assume-working', 'clipboard paste profile assumption');
+  const dialog = await caller.pasteClipboardImage({
+    id: rawDoc.id,
+    dataBase64: await solidPng(10, 10, 1, 2, 3),
+    policy: 'ask',
+    embeddedProfile: 'Adobe RGB (1998)',
+  });
+  assert(dialog.decision.action === 'needs-dialog', 'clipboard profile mismatch asks');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1969,6 +2045,15 @@ for (const name of [
   'dockflow_image_verifyScriptApi',
   'dockflow_image_scriptApiProbe',
   'dockflow_image_pluginLifecycle',
+  'dockflow_image_importCatalogue',
+  'dockflow_image_verifyImport',
+  'dockflow_image_importProbe',
+  'dockflow_image_placeImage',
+  'dockflow_image_replacePlacedContents',
+  'dockflow_image_loadIntoStack',
+  'dockflow_image_pasteClipboardImage',
+  'dockflow_image_importImageFromUrl',
+  'dockflow_image_videoFramesToLayers',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

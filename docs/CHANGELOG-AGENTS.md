@@ -3791,3 +3791,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   reproduce Dockflow, pure resolvers in `src/lib/workbench-options/`,
   shell-layout settingsKeys declared. Parity 164 -> 170 checked /
   481 open; unit tests 6/6 new. Client-only.
+- 2026-12-27: Image parity slice 23 — import workflows §38
+  (`src/lib/image-import.ts` 15-source catalogue + drop/place/
+  rasterise/profile/stack planners, `src/server/image-import.ts`
+  place embedded/linked smart objects with `placed` provenance,
+  Replace Contents, load-into-stack, ffmpeg video frames,
+  SSRF-guarded URL import, clipboard profile policy, SVG/PDF
+  rasterisation, EPS/scanner honest status; panel Import & place
+  section; 9 new `image.*` auto-MCP, 323 image tools). Verified
+  unit tests 10/10 new, verification probes 12/12, smoke slice-23
+  checks. Compound parity boxes stay unchecked (602 open).

@@ -57,6 +57,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image import workflows: drop or place files as embedded/linked smart objects, replace contents, load files into a stack, paste from the clipboard with a profile policy, import from a URL or video frames, and rasterise PDF/SVG placement at a chosen dpi',
+    surface: 'Image → Import & place',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
   },
