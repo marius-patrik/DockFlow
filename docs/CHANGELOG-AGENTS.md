@@ -3617,3 +3617,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   shrunk 437 -> 395. Unit tests omit-undefined/insert-tables/styles/
   geometry-probe/illustrator-lifecycle/image-workspace 57/57.
 - 2026-12-27: Image parity slice 22 §37 scripting/plugin API surface: catalogue (`src/lib/image-scripting.ts`), expanded sandboxed object model + guides/artboards/alpha channels/metadata in document model, plugin manifest v2 permissions/apiVersion + lifecycle, crash-isolated runPlugin, fixture verification 12/12 (`src/server/image-scripting.ts`), panel Scripting & plugin API section, 4 new `image.*` auto-MCP (314 image tools); unit tests 9/9 new + smoke slice-22 checks.
+- 2026-12-27: PCB slice 27 schematic symbols depth (§2 Symbols):
+  multi-unit/body-style model (`SymbolPin.unit/bodyStyle/graphicStyle/
+  hidden/alternates`, per-unit graphics, `PlacedSymbol.bodyStyle`,
+  KiCad 9 `(convert N)` + `(body_style N)` parse, sub-symbol suffix
+  regrouping on serialise), built-ins `Logic:74HC00` (4 NAND gates +
+  De Morgan bodies + power unit), `power:PWR_FLAG`, net-tie, jumper,
+  test point, mounting hole, logo (17 built-ins); engine
+  `src/lib/kicad/schematic-symbols.ts` (chooser ranking/recents/
+  favourites, place-next-unit, unit/gate swap, pin table with nets,
+  change symbol + update from library merge modes, link status,
+  properties validation/reorder/flags) and `kicad.schematicSymbols.*`
+  auto-MCP (332 kicad tools); panel chooser with SVG preview and
+  unit/body pickers, properties modal, pin table, edit-in-symbol-
+  editor seeding (editor conversions preserve units/body styles),
+  U1A canvas labels, annotate/ERC package-aware. Verified unit
+  tests 12/12 (74 expectations) + `scripts/kicad-smoke.ts` slice-27
+  checks; 17 parity boxes flipped (311 checked / 220 open).

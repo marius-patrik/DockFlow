@@ -414,9 +414,15 @@ EAN-13 barcodes, stackup/drill tables, origins; Graphics sidebar,
 (multi/box selection with kind filter, find + replace, block
 move/rotate/mirror/copy/delete, align/distribute, inspector,
 hover net highlight, zoom presets, named undo/redo; Schematic
-edit sidebar section, 322 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (294 checked /
-237 open).
+edit sidebar section, 322 kicad MCP tools). Slice 27: schematic
+symbols depth §2 (chooser with search/preview/favourites/recents,
+multi-unit + De Morgan body styles with `Logic:74HC00`, properties
+dialog with custom-field reorder and flags, pin table with nets,
+change symbol, update from library, link status, edit in symbol
+editor, PWR_FLAG/net-tie/jumper/test-point/mounting-hole/logo
+built-ins, U1A suffixes; 332 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (311 checked /
+220 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

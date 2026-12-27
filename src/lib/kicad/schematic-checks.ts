@@ -5,12 +5,14 @@
  */
 import {
   compileNets,
+  duplicateReferences,
   type ErcMarker,
   type PlacedSymbol,
   placedPins,
   type Schematic,
   symbolDefFor,
 } from './schematic';
+import { symbolUnitCount } from './symbol-library';
 
 export interface AnnotateOptions {
   /** Annotate every symbol, or only these uuids. */
@@ -73,9 +75,21 @@ export function annotateSchematic(
     );
 
   const assigned = new Map<string, string>();
+  const packageReference = new Map<string, string>();
   const changes: AnnotationChange[] = [];
   for (const symbol of ordered) {
     if (assigned.has(symbol.uuid)) continue;
+    // Units of one package (same library symbol + shared reference, any
+    // unit) annotate as a single reference.
+    const packageKey = `${symbol.libId}\u0000${symbol.reference}`;
+    const shared = packageReference.get(packageKey);
+    const def = symbolDefFor(schematic, symbol.libId);
+    if (shared && def && symbolUnitCount(def) > 1) {
+      assigned.set(symbol.uuid, shared);
+      if (shared !== symbol.reference)
+        changes.push({ uuid: symbol.uuid, from: symbol.reference, to: shared });
+      continue;
+    }
     const prefix =
       referencePrefix(symbol.reference) ||
       symbolDefFor(schematic, symbol.libId)?.referencePrefix ||
@@ -87,6 +101,7 @@ export function annotateSchematic(
     taken.add(number);
     const to = `${prefix}${number}`;
     assigned.set(symbol.uuid, to);
+    if (!packageReference.has(packageKey)) packageReference.set(packageKey, to);
     if (to !== symbol.reference) changes.push({ uuid: symbol.uuid, from: symbol.reference, to });
   }
 
@@ -168,7 +183,6 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
     }
   }
 
-  const seen = new Map<string, number>();
   for (const placed of schematic.symbols) {
     if (placed.reference.startsWith('#')) continue;
     if (placed.reference.includes('?') || !/\d+$/.test(placed.reference)) {
@@ -179,8 +193,7 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
         message: `${placed.reference} is not annotated`,
       });
     }
-    seen.set(placed.reference, (seen.get(placed.reference) ?? 0) + 1);
-    if (!placed.footprint && !placed.libId.startsWith('power:')) {
+    if (!placed.footprint && !placed.libId.startsWith('power:') && (placed.unit ?? 1) === 1) {
       push({
         severity: 'warning',
         rule: 'missing_footprint',
@@ -189,15 +202,13 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
       });
     }
   }
-  for (const [reference, count] of seen) {
-    if (count > 1) {
-      push({
-        severity: 'error',
-        rule: 'duplicate_reference',
-        reference,
-        message: `Reference ${reference} is used ${count} times`,
-      });
-    }
+  for (const reference of duplicateReferences(schematic)) {
+    push({
+      severity: 'error',
+      rule: 'duplicate_reference',
+      reference,
+      message: `Reference ${reference} is used more than once`,
+    });
   }
 
   for (const net of nets) {
