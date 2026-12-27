@@ -64,6 +64,9 @@ export interface TailscaleStatus {
   serveMappings: TailscaleServeMapping[];
   advertiseExitNode: boolean;
   sshServer: boolean;
+  /** Slice 4: advertised routes by admin-console approval state. */
+  approvedRoutes: string[];
+  pendingRoutes: string[];
 }
 
 export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
@@ -97,4 +100,6 @@ export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
   serveMappings: [],
   advertiseExitNode: false,
   sshServer: false,
+  approvedRoutes: [],
+  pendingRoutes: [],
 };

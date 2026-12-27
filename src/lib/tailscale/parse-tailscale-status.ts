@@ -4,6 +4,7 @@ import {
   type TailscaleServeMapping,
   type TailscaleStatus,
 } from '../tailscale-types';
+import { routeApproval } from './parse-accounts-lock';
 
 type Json = Record<string, unknown>;
 
@@ -61,6 +62,12 @@ export function parseTailscaleStatus(raw: unknown): TailscaleStatus {
   const tailnet = obj(s.CurrentTailnet);
   const magicDnsSuffix = str(tailnet.MagicDNSSuffix).replace(/\.$/, '') || null;
   const prefs = obj(s.Prefs);
+  const selfObj = obj(s.Self);
+  const approval = routeApproval(
+    strList(prefs.AdvertiseRoutes),
+    strList(selfObj.AllowedIPs),
+    strList(selfObj.PrimaryRoutes),
+  );
   const exitNodeId = str(prefs.ExitNodeID) || null;
   const authUrl = str(s.AuthURL) || null;
   return {
@@ -85,6 +92,8 @@ export function parseTailscaleStatus(raw: unknown): TailscaleStatus {
       (strList(prefs.AdvertiseRoutes).includes('0.0.0.0/0') &&
         strList(prefs.AdvertiseRoutes).includes('::/0')),
     sshServer: bool(prefs.RunSSH),
+    approvedRoutes: approval.approvedRoutes,
+    pendingRoutes: approval.pendingRoutes,
     keyExpiry: selfRaw?.keyExpiry ?? null,
   };
 }
