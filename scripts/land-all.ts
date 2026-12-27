@@ -417,9 +417,22 @@ async function main() {
     mkdirSync(lockDir);
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
-    console.error('land-all: another integration is running (merge-queue lock held)');
-    process.exit(1);
+    // Steal a stale lock whose owner died (e.g. timeout-killed run).
+    let ownerAlive = true;
+    try {
+      const pid = Number(readFileSync(path.join(lockDir, 'pid'), 'utf8'));
+      process.kill(pid, 0);
+    } catch {
+      ownerAlive = false;
+    }
+    if (ownerAlive) {
+      console.error('land-all: another integration is running (merge-queue lock held)');
+      process.exit(1);
+    }
+    rmSync(lockDir, { recursive: true, force: true });
+    mkdirSync(lockDir);
   }
+  writeFileSync(path.join(lockDir, 'pid'), String(process.pid));
   process.on('exit', () => rmSync(lockDir, { recursive: true, force: true }));
   mkdirSync(path.join(root, '..', 'tmp-land'), { recursive: true });
 
