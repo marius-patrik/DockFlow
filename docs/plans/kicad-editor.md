@@ -6,7 +6,11 @@ zones, outline, ratsnest, DRC) + slice 3 (manufacturing outputs:
 Gerber RS-274X/X2, Excellon drill, pick-and-place, grouped BOM,
 IPC-D-356, `.gbrjob`, preflight; `src/lib/kicad/manufacturing.ts`,
 `kicad.output.*` server procedures auto-projected as MCP tools, panel
-File-menu downloads) implemented 2026-12-27; tracked in
+File-menu downloads) + slice 4 (calculators §8: track/via/spacing,
+transmission lines, attenuators, regulators, E-series, colour code, RF,
+board properties, IPC-7351 land patterns; `src/lib/kicad/calculators.ts`,
+`kicad.calculator.*` MCP tools, Calculators sub-editor tab with
+insert-as-text and per-account localStorage state) implemented 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.

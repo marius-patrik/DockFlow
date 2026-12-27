@@ -791,3 +791,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   numbers follow zen, empty-workspace watermark hints. Note: a chord
   prefix delays its own command by up to 500ms (palette `mod+k`).
 - 2026-12-27 code quality: DiagramVisualEditor god-file split into `src/components/diagram/*` (2228 → 1170 lines, mechanical verbatim extraction).
+- 2026-12-27: PCB slice 4 calculators (parity §8, 13 boxes flipped,
+  27/531): pure engine `src/lib/kicad/calculators.ts` (IPC-2221 track/
+  via/spacing, microstrip/stripline/coplanar/twisted-pair/coax/
+  waveguide, Pi/T/bridged-T attenuators, reflection, LM317/LDO + 78xx
+  regulators, E-series finder, colour code both ways, RF, board
+  properties, IPC-7351 chip land patterns), `kicad.calculator.*`
+  server procedures (auto-MCP), Calculators sub-editor tab with
+  insert-result-as-text (schematic label + board silk text) and
+  per-account localStorage state (Postgres sync pending, box open).
+  Unit tests 13/13 known-point checks.

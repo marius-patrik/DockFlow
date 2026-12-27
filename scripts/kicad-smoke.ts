@@ -303,13 +303,39 @@ check(
 );
 check('fabrication bundle complete', fabricationBundle(board).length === 14);
 
+// Slice 4 calculators.
+const { trackWidth, microstrip, resistorColourDecode } = await import(
+  '../src/lib/kicad/calculators'
+);
+const track = trackWidth({
+  currentA: 1,
+  temperatureRiseC: 10,
+  copperThicknessUm: 35,
+  layer: 'external',
+});
+check('calculator track width ~0.3mm', track.widthMm > 0.25 && track.widthMm < 0.35);
+check(
+  'calculator microstrip ~50 ohm',
+  Math.abs(
+    microstrip({ widthMm: 0.45, heightMm: 0.2, dielectricConstant: 4.4 }).impedanceOhm - 50,
+  ) < 10,
+);
+check(
+  'calculator colour code',
+  resistorColourDecode(['yellow', 'violet', 'red', 'gold']).resistanceOhm === 4700,
+);
+
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
 const kicadTools = buildToolRegistry(appRouter).filter((tool) =>
   tool.name.startsWith('dockflow_kicad_'),
 );
-check('MCP kicad tools projected', kicadTools.length >= 22);
+check('MCP kicad tools projected', kicadTools.length >= 42);
+check(
+  'MCP calculator tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_calculator_trackWidth'),
+);
 check(
   'MCP output tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),

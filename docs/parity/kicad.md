@@ -531,20 +531,20 @@
 
 ## 8. Calculators
 
-- [ ] Track width calculator (IPC-2221/2152, current, ΔT, thickness)
-- [ ] Via calculator (current capacity, resistance, inductance)
-- [ ] Electrical spacing calculator (IPC-2221 voltage spacing)
-- [ ] Transmission line: microstrip, stripline, coplanar (with/without GND)
-- [ ] Transmission line: twisted pair, coax, rectangular waveguide
-- [ ] Attenuator calculators: Pi, T, bridged-T, reflection (dB ↔ ratio)
-- [ ] Regulator calculators: LM317, 78xx, adjustable LDO divider
-- [ ] E-series resistor finder (series/parallel combos, tolerance)
-- [ ] Colour code calculator (resistor bands both directions)
-- [ ] RF: wavelength, skin depth, power/dBm conversions
-- [ ] PCB: board area, copper weight, etch factor, annular ring
-- [ ] Land pattern calculators (IPC-7351 density levels)
-- [ ] Calculator results insertable as schematic/board text
-- [ ] Calculator state persisted per account
+- [x] Track width calculator (IPC-2221/2152, current, ΔT, thickness) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Via calculator (current capacity, resistance, inductance) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Electrical spacing calculator (IPC-2221 voltage spacing) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Transmission line: microstrip, stripline, coplanar (with/without GND) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Transmission line: twisted pair, coax, rectangular waveguide — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Attenuator calculators: Pi, T, bridged-T, reflection (dB ↔ ratio) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Regulator calculators: LM317, 78xx, adjustable LDO divider — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] E-series resistor finder (series/parallel combos, tolerance) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Colour code calculator (resistor bands both directions) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] RF: wavelength, skin depth, power/dBm conversions — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] PCB: board area, copper weight, etch factor, annular ring — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Land pattern calculators (IPC-7351 density levels) — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [x] Calculator results insertable as schematic/board text — slice 4, verified tests/unit/kicad-calculators.test.ts
+- [ ] Calculator state persisted per account — partial slice 4: localStorage keyed by account; Postgres sync pending
 
 ## 9. Manufacturing Outputs
 

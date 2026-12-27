@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
+import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,7 @@ export function KicadPanel() {
   const { data: session, isPending } = useSession();
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
-  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb'>('schematic');
+  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb' | 'calculators'>('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -410,7 +411,7 @@ export function KicadPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
-        {(['schematic', 'pcb'] as const).map((mode) => (
+        {(['schematic', 'pcb', 'calculators'] as const).map((mode) => (
           <Button
             key={mode}
             size="sm"
@@ -419,14 +420,43 @@ export function KicadPanel() {
             variant={subEditor === mode ? 'default' : 'ghost'}
             onClick={() => setSubEditor(mode)}
           >
-            {mode === 'schematic' ? 'Schematic' : 'PCB'}
+            {mode === 'schematic' ? 'Schematic' : mode === 'pcb' ? 'PCB' : 'Calculators'}
           </Button>
         ))}
         <Button size="sm" variant="ghost" onClick={updatePcb}>
           Update PCB from schematic
         </Button>
       </div>
-      {subEditor === 'pcb' ? (
+      {subEditor === 'calculators' ? (
+        <CalculatorsPanel
+          accountKey={session?.user?.id ?? 'anonymous'}
+          onInsertText={(text) => {
+            setSchematic((current) => ({
+              ...current,
+              labels: [
+                ...current.labels,
+                { uuid: newUuid(), text, x: 25.4, y: 25.4, kind: 'label' as const },
+              ],
+            }));
+            setBoard((current) => ({
+              ...current,
+              graphics: [
+                ...current.graphics,
+                {
+                  uuid: newUuid(),
+                  kind: 'text' as const,
+                  layer: 'F.SilkS',
+                  start: [10, 10] as [number, number],
+                  end: [10, 10] as [number, number],
+                  width: 0.15,
+                  text,
+                },
+              ],
+            }));
+            setSubEditor('schematic');
+          }}
+        />
+      ) : subEditor === 'pcb' ? (
         <div className="min-h-0 flex-1">
           <BoardEditor board={board} onChange={setBoard} onUpdateFromSchematic={updatePcb} />
         </div>
