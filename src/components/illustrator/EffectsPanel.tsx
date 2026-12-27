@@ -12,15 +12,12 @@ import {
   updateEnvelope,
   updateRepeat,
 } from '@/lib/illustrator/containers';
+import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
-  defaultEffect,
-  EFFECT_CATALOG,
-  EFFECT_LABELS,
   moveEffect,
   removeEffect,
   updateEffect,
-  type WarpBrushTool,
 } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import {
@@ -31,6 +28,7 @@ import {
   type VectorNode,
   WARP_STYLES,
 } from '@/lib/illustrator/model';
+import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const NUMERIC_FIELDS: Partial<Record<LiveEffectKind, [string, string, number][]>> = {

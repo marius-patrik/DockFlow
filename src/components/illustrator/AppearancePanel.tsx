@@ -26,7 +26,7 @@ import {
   hexToHsb,
   hexToLab,
 } from '@/lib/illustrator/colour';
-import { EFFECT_LABELS } from '@/lib/illustrator/effects';
+import { EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
 import {
   type Appearance,
   type AppearanceItem,

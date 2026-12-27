@@ -15,10 +15,13 @@ import {
   updateRepeat,
 } from '../../src/lib/illustrator/containers';
 import {
+  defaultEffect,
+  EFFECT_CATALOG,
+  EFFECT_LABELS,
+} from '../../src/lib/illustrator/effect-catalog';
+import {
   applyEffectToSelection,
   applyGeometryEffect,
-  applyWarpBrush,
-  defaultEffect,
   moveEffect,
   removeEffect,
   subpathsBounds,
@@ -37,6 +40,7 @@ import {
   WARP_STYLES,
 } from '../../src/lib/illustrator/model';
 import { exportSvg } from '../../src/lib/illustrator/svg';
+import { applyWarpBrush } from '../../src/lib/illustrator/warp-brush';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

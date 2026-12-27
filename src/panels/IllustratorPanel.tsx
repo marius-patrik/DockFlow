@@ -28,12 +28,8 @@ import {
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
-import {
-  applyEffectToSelection,
-  applyWarpBrushToSelection,
-  defaultEffect,
-  type WarpBrushTool,
-} from '@/lib/illustrator/effects';
+import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
+import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
 import {
@@ -61,6 +57,7 @@ import {
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
 import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
+import { applyWarpBrushToSelection, type WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 

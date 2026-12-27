@@ -13,14 +13,12 @@ import {
   updateEnvelope,
   updateRepeat,
 } from '../lib/illustrator/containers';
+import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '../lib/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
-  applyWarpBrushToSelection,
-  defaultEffect,
   moveEffect,
   removeEffect,
   updateEffect,
-  type WarpBrushTool,
 } from '../lib/illustrator/effects';
 import {
   type BlendSpec,
@@ -31,6 +29,7 @@ import {
   type RepeatSpec,
   WARP_STYLES,
 } from '../lib/illustrator/model';
+import { applyWarpBrushToSelection, type WarpBrushTool } from '../lib/illustrator/warp-brush';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 

@@ -8,12 +8,8 @@ import {
   releaseEnvelope,
   reverseBlend,
 } from '@/lib/illustrator/containers';
-import {
-  applyEffectToSelection,
-  defaultEffect,
-  EFFECT_CATALOG,
-  EFFECT_LABELS,
-} from '@/lib/illustrator/effects';
+import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
+import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import type { ToolbarAction } from '@/lib/toolbar';

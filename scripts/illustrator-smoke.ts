@@ -6,7 +6,8 @@ import {
   makeEnvelope,
   makeRepeat,
 } from '../src/lib/illustrator/containers';
-import { applyEffectToSelection, defaultEffect } from '../src/lib/illustrator/effects';
+import { defaultEffect } from '../src/lib/illustrator/effect-catalog';
+import { applyEffectToSelection } from '../src/lib/illustrator/effects';
 import { expandAppearance } from '../src/lib/illustrator/evaluate';
 import {
   createDocument,
