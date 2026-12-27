@@ -1,6 +1,7 @@
 # Plan + contract: Slide §3.6 Media (slice 14)
 
-Status: building (2026-12-27), stacked on slice 13.
+Status: built (2026-12-27), merge-pending stacked on slice 13.
+Parity 141 checked / 455 open.
 No new dependencies, no profile special cases.
 
 ## Scope

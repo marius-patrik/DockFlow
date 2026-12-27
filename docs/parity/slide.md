@@ -225,19 +225,19 @@
 
 ### 3.6 Media: Audio / Video
 
-- [ ] Video: from device (mp4/mov/wmv/avi etc.), online video embed (YouTube etc.)
-- [ ] Video: stock videos library
-- [ ] Audio: from device, record audio clip in-place
-- [ ] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen)
-- [ ] Media trim (start/end), fade in/out
-- [ ] Media poster frame (current frame / image / reset)
-- [ ] Playback options: start on click / automatically / in click sequence, loop, rewind after playing, hide when not playing, play across slides, volume
-- [ ] Captions/subtitles for media: insert caption file (WebVTT), show/hide
-- [ ] Alt text for media (see §18)
-- [ ] Screen Recording: select area, record pointer/audio, insert recording as video
-- [ ] Cameo: live camera feed placeholder, camera preview, effects, shape/format of cameo
-- [ ] Animated GIF insert + playback, SVG insert + convert to shape
-- [ ] Linked vs embedded media management (file size, break links)
+- [x] Video: from device (mp4/mov/wmv/avi etc.), online video embed (YouTube etc.) (slice 14, slide-smoke; wmv/avi classified needs-conversion)
+- [ ] Video: stock videos library (slice 14: category catalogue + search, provider not connected)
+- [x] Audio: from device, record audio clip in-place (slice 14, slide-smoke)
+- [x] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen) (slice 14, slide-smoke)
+- [x] Media trim (start/end), fade in/out (slice 14, slide-smoke)
+- [ ] Media poster frame (current frame / image / reset) (slice 14: poster image + reset; current-frame capture open)
+- [ ] Playback options: start on click / automatically / in click sequence, loop, rewind after playing, hide when not playing, play across slides, volume (slice 14: all fields + playback plan, autoplay/loop/mute wired; hide/across-slides present-mode enforcement open)
+- [x] Captions/subtitles for media: insert caption file (WebVTT), show/hide (slice 14, slide-smoke)
+- [x] Alt text for media (see §18) (slice 14, slide-smoke)
+- [x] Screen Recording: select area, record pointer/audio, insert recording as video (slice 14: browser area picker + audio, inserted as video shape)
+- [ ] Cameo: live camera feed placeholder, camera preview, effects, shape/format of cameo (slice 14: placeholder + shape/effect fields; live preview stream open)
+- [x] Animated GIF insert + playback, SVG insert + convert to shape (slice 14, slide-smoke)
+- [x] Linked vs embedded media management (file size, break links) (slice 14, slide-smoke)
 
 ## 4. Draw
 

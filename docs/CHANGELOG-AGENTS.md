@@ -4182,3 +4182,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `insertTextObject`/`fieldRender` auto-MCP.
   12 parity boxes flipped (132 checked / 464 open).
   Unit slide-comments-text 6/6, i18n-parity 3/3, slide-smoke ok.
+- 2026-12-27: Slide slice 14 Media (§3.6, plan
+  `docs/plans/slide-media.md`, stacked on slice 13):
+  video/audio/cameo shapes, device + YouTube/Vimeo/direct online
+  insert (unsafe refused), stock catalogue/search status-only,
+  record audio + screen recording, playback controls, trim/fade,
+  poster image/reset, playback options plan, WebVTT captions,
+  alt text, GIF insert, SVG convert to shapes, linked/embedded
+  inventory + break link; `presentations.mediaCatalogue`/
+  `insertMedia`/`mediaOp` auto-MCP; PPTX addMedia.
+  9 parity boxes flipped (141 checked / 455 open).
+  Unit slide-media 4/4, i18n-parity 3/3, slide-smoke ok.
