@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Home,
   Search,
+  Settings,
   Unplug,
   UserRound,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ import {
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+import { AccountSettings } from './github/account';
 import { FileDetail } from './github/code';
 import { DiscussionDetail } from './github/discussions';
 import { GistDetail, GistList } from './github/gists';
@@ -205,6 +207,13 @@ export function GitHubBrowser({
             icon: UserRound,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' }),
+          },
+          {
+            id: 'github.account',
+            label: 'Account settings',
+            icon: Settings,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'account' }),
           },
           {
             id: 'github.orgs',
@@ -404,6 +413,14 @@ export function GitHubBrowser({
         >
           <UserRound className="size-3.5" /> Profile
         </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'account' })}
+        >
+          <Settings className="size-3.5" /> Account
+        </Button>
         {compact && onOpenPanel ? (
           <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
             Open tab
@@ -426,6 +443,8 @@ export function GitHubBrowser({
       <OrgList navigate={navigate} />
     ) : route.kind === 'org' ? (
       <OrgDetail org={route.org} navigate={navigate} />
+    ) : route.kind === 'account' ? (
+      <AccountSettings navigate={navigate} />
     ) : route.kind === 'profile' ? (
       <ProfileView login={route.login} navigate={navigate} />
     ) : route.kind === 'discussion' ? (

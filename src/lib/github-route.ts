@@ -32,7 +32,8 @@ export type GitHubRoute =
   | { kind: 'orgs' }
   | { kind: 'org'; org: string }
   | { kind: 'discussion'; repo: string; number: number }
-  | { kind: 'profile'; login: string };
+  | { kind: 'profile'; login: string }
+  | { kind: 'account' };
 
 const RESERVED_PROFILE_SEGMENTS = new Set([
   'about',
@@ -110,6 +111,12 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
   }
   if (url.hostname !== 'github.com' && url.hostname !== 'www.github.com') return null;
   if (parts.length === 1 && parts[0] === 'notifications') return { kind: 'notifications' };
+  // Account settings pages route to the in-app account view.
+  if (
+    parts[0] === 'settings' &&
+    ['keys', 'emails', 'blocked_users', 'sponsors', 'profile'].includes(parts[1] ?? '')
+  )
+    return { kind: 'account' };
   if (parts.length === 1 && parts[0] === 'search')
     return {
       kind: 'search',
@@ -168,6 +175,8 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
       return `https://github.com/orgs/${route.org}`;
     case 'profile':
       return `https://github.com/${route.login}`;
+    case 'account':
+      return 'https://github.com/settings/keys';
     case 'discussion':
       return `https://github.com/${route.repo}/discussions/${route.number}`;
     case 'issue':
