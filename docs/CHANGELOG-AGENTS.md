@@ -2087,3 +2087,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   save-current captures live bindings, editor reset pins defaults over
   stack bindings; built-ins ship the folder file, VS Code keymap data
   remains its slice). STYLING-ENGINE 175→177 done / 59 open; §W complete.
+- 2026-12-27: Blender slice 15 multiresolution sculpting (§6):
+  subdivision level stack on the mesh (`sculpt-multires.ts`,
+  Catmull-Clark + simple, ≤6 levels/200k verts, originals-first
+  ordering, per-level mask/paint interpolated, face sets carried),
+  sculpt/preview/render levels, edits propagate to higher levels
+  preserving displacement, reshape/apply-base/delete higher+lower/
+  unsubdivide/rebuild subdivisions, `blender.sculptMultires`
+  auto-MCP + SculptProperties section; unit tests 10/10, blender
+  smoke multires checks. Parity boxes stay unchecked (715 open).
