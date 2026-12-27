@@ -953,3 +953,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile enables as data) — single italic preview slot replaced on
   next open, dirty preview protected, double-click/edit/Keep Open
   permanent. Pure `src/lib/preview-tabs.ts` + unit tests 8/8.
+
+- 2026-12-27: Video parity slice 4 (convert/record/sout, plan
+  `docs/plans/video-player.md` §9.4): pure profile/argv engine
+  `src/lib/video-convert.ts` (12 profiles + custom codec-allowlisted
+  profiles, trim/burn-in/watermark/loudnorm/two-pass/scale/crop/pad),
+  server jobs `src/server/video-convert.ts` (queue 2, progress from
+  ffmpeg -progress, log tail, cancel; merge copy→re-encode fallback;
+  extract frames/subs/audio; realtime record + split + scheduled
+  daily/weekly; tokenised HLS sout with tee-to-file, RTMP/SRT/UDP/RTP
+  push), sidebar Convert·Record·Stream section. All host-gated,
+  auto-MCP via `video.*`. Parity 23→42 checked. Jobs in-memory
+  (survive panel close, not API restart). Verified: unit tests 5/5,
+  video-smoke all ok (real ffmpeg convert/trim/extract/gif).
