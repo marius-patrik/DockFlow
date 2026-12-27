@@ -386,6 +386,12 @@ export const resources = {
         alwaysOnTop: 'Always on top',
         sticky: 'Sticky (all workspaces)',
         scratchpad: 'Scratchpad',
+        layoutPresets: 'Layout presets',
+        saveLayoutPreset: 'Save current layout',
+        applyLayoutPreset: 'Apply layout preset {{name}}',
+        deleteLayoutPreset: 'Delete layout preset {{name}}',
+        renameLayoutPreset: 'Rename layout preset {{name}}',
+        layoutPresetName: 'Layout preset name',
         rules: {
           title: 'Window rules',
           description:

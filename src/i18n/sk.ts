@@ -409,6 +409,12 @@ export default {
     alwaysOnTop: 'Vždy navrchu',
     sticky: 'Pripnuté na všetkých plochách',
     scratchpad: 'Scratchpad',
+    layoutPresets: 'Predvoľby rozloženia',
+    saveLayoutPreset: 'Uložiť aktuálne rozloženie',
+    applyLayoutPreset: 'Použiť predvoľbu {{name}}',
+    deleteLayoutPreset: 'Zmazať predvoľbu {{name}}',
+    renameLayoutPreset: 'Premenovať predvoľbu {{name}}',
+    layoutPresetName: 'Názov predvoľby rozloženia',
     rules: {
       title: 'Pravidlá okien',
       description:

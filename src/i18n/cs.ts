@@ -408,6 +408,12 @@ export default {
     alwaysOnTop: 'Vždy navrchu',
     sticky: 'Připnuté na všech plochách',
     scratchpad: 'Scratchpad',
+    layoutPresets: 'Předvolby rozložení',
+    saveLayoutPreset: 'Uložit aktuální rozložení',
+    applyLayoutPreset: 'Použít předvolbu {{name}}',
+    deleteLayoutPreset: 'Smazat předvolbu {{name}}',
+    renameLayoutPreset: 'Přejmenovat předvolbu {{name}}',
+    layoutPresetName: 'Název předvolby rozložení',
     rules: {
       title: 'Pravidla oken',
       description:
