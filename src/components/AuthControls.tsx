@@ -138,7 +138,7 @@ export function AccountMenu({
           aria-label="Sign in"
           onClick={() => setAuthDialogOpen(true)}
         >
-          <CircleUserRound className="size-(--activitybar-icon-size)" />
+          <CircleUserRound className="size-5" />
         </Button>
       );
     }
@@ -393,7 +393,7 @@ export function AccountMenu({
                   {session.user.email}
                 </span>
               </span>
-              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
+              <ChevronsUpDown className="ml-auto size-4" />
             </DropdownMenuTrigger>
             {menuContent}
           </DropdownMenu>
