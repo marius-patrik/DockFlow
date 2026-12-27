@@ -98,11 +98,7 @@ export interface AlbumPage {
   moreByArtist: Array<{ album: string; artist: string; trackCount: number; year: number | null }>;
 }
 
-export function albumPage(
-  tracks: BrowsingTrack[],
-  album: string,
-  artist = '',
-): AlbumPage | null {
+export function albumPage(tracks: BrowsingTrack[], album: string, artist = ''): AlbumPage | null {
   const foldedAlbum = foldLibraryText(album);
   const foldedArtist = foldLibraryText(artist);
   const mine = tracks
@@ -240,7 +236,9 @@ export interface GenrePage {
   radioSeeds: BrowsingTrack[];
 }
 export function genrePage(tracks: BrowsingTrack[], genre: string): GenrePage | null {
-  const mine = tracks.filter((t) => foldLibraryText(t.genre?.trim() ?? '') === foldLibraryText(genre));
+  const mine = tracks.filter(
+    (t) => foldLibraryText(t.genre?.trim() ?? '') === foldLibraryText(genre),
+  );
   if (!mine.length) return null;
   return {
     genre: (mine[0] as BrowsingTrack).genre?.trim() || genre,
@@ -336,7 +334,8 @@ export function applyFilterChips(
     for (const chip of chips) {
       if (chip === 'lossless' && !isLosslessTrack(track)) return false;
       if (chip === 'favourites' && !track.favourite) return false;
-      if (chip === 'downloaded' && !(track.downloaded || track.residency !== 'remote')) return false;
+      if (chip === 'downloaded' && !(track.downloaded || track.residency !== 'remote'))
+        return false;
       if (chip === 'explicit' && !track.explicit) return false;
       if (chip === 'clean' && track.explicit) return false;
     }
@@ -416,8 +415,7 @@ export function alphabetJumpIndex(names: string[]): Array<{ letter: string; inde
 
 export type GridDensity = 'compact' | 'comfortable' | 'large';
 export function parseGridDensity(value: unknown): { density: GridDensity; artworkPx: number } {
-  const density: GridDensity =
-    value === 'compact' || value === 'large' ? value : 'comfortable';
+  const density: GridDensity = value === 'compact' || value === 'large' ? value : 'comfortable';
   return { density, artworkPx: density === 'compact' ? 96 : density === 'large' ? 192 : 144 };
 }
 

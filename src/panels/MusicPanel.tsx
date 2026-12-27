@@ -64,6 +64,7 @@ import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queu
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
 import { MusicRemoteSourcesView } from '@/components/music/music-remote-sources-view';
 import { MusicCatalogueView } from '@/components/music/music-catalogue-view';
+import { MusicPagesView } from '@/components/music/music-pages-view';
 import { MusicResidencyView } from '@/components/music/music-residency-view';
 import { MusicSettingsView } from '@/components/music/music-settings-view';
 import {
@@ -229,6 +230,7 @@ export function MusicPanel() {
     | 'freeSources'
     | 'residency'
     | 'catalogue'
+    | 'pages'
     | 'analysis'
     | 'automix'
     | 'creation'
@@ -1959,6 +1961,7 @@ export function MusicPanel() {
           />
         )}
         {view === 'catalogue' && <MusicCatalogueView />}
+        {view === 'pages' && <MusicPagesView />}
         {view === 'podcasts' && (
           <MusicPodcastView
             onPlayEpisode={playEpisode}

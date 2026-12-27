@@ -62,6 +62,7 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'freeSources',
   'residency',
   'catalogue',
+  'pages',
   'analysis',
   'automix',
   'creation',
