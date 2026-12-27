@@ -1376,6 +1376,8 @@ function DocumentWorkspace({
             panelId={panelId}
             initialDoc={editorSeed}
             pageSetup={pageSetup as PageSetup}
+            onPageSetup={(setup) => applyPageSetup(setup as DocumentPageSetup)}
+            documentTitle={title}
             findSignal={findSignal}
             onChange={(doc, html) => {
               setDocJson(doc);

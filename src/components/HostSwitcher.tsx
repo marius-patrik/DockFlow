@@ -3,6 +3,7 @@ import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -181,15 +182,29 @@ function ManageHostsDialog({
           {label}
           {required ? <RequiredMark /> : null}
         </span>
-        <Input
-          id={`host-${key}`}
-          aria-required={required || undefined}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `host-${key}-error` : undefined}
-          value={form[key]}
-          placeholder={placeholder}
-          onChange={(event) => setForm({ ...form, [key]: event.target.value })}
-        />
+        {key === 'port' ? (
+          <NumericInput
+            id={`host-${key}`}
+            aria-required
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `host-${key}-error` : undefined}
+            min={1}
+            max={65535}
+            placeholder={placeholder}
+            value={Number(form.port) || 22}
+            onChange={(next) => setForm({ ...form, port: String(next) })}
+          />
+        ) : (
+          <Input
+            id={`host-${key}`}
+            aria-required={required || undefined}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `host-${key}-error` : undefined}
+            value={form[key]}
+            placeholder={placeholder}
+            onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+          />
+        )}
         {error ? (
           <span id={`host-${key}-error`} className="text-destructive">
             {error}

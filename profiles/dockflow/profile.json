@@ -2,5 +2,5 @@
   "id": "dockflow",
   "label": "Dockflow",
   "description": "Dockflow default shell, colour and icons.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings"]
+  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
 }

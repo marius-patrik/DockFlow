@@ -3068,3 +3068,493 @@ Older entries: `docs/maintenance-log-archive.md`.
   anyAnnotation 1/0, tsExpectError 5/4, god-files, AGENTS 469/460) —
   no baselines raised; tier-3 gate/baseline changes flagged for
   human review on merge.
+- 2026-12-27: VS Code slice 9 keybindings.json — `src/lib/keybindings-json/`
+  engine (JSONC, schema, key normalisation, removal form, when
+  validation, apply/export round-trip, unit tests 11/11) + Settings →
+  Keybindings JSON view. Parity 148 checked / 503 open.
+
+- 2026-12-27 Vector parity slice 16: drawing-tools completion
+  (§3 complete, parity 306→311/714). Engine
+  `src/lib/illustrator/drawing-finish.ts`: path intersections,
+  tangent hints, complete Smart Guides, snap priority
+  anchor/intersection/tangent/glyph/grid/pixel wired into pen,
+  curvature, shapes, line, type, scissors, anchor tools,
+  artboard and Free Transform; Pencil stylus pressure
+  variable-width profile; exact in-progress stroke preview
+  outline; Free Transform tool (E) scale/rotate/shear/
+  distort/perspective handle maths. Server
+  `illustrator.strokePreview/freeTransform`, completed
+  `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
+  12/12 new (`illustrator-drawing-finish`), illustrator-smoke
+  slice-16 checks.
+
+- 2026-12-27 UX phase 33 (docs/plans/ux-phase33.md, §18 P1):
+  smart defaults from context. Pure `src/lib/smart-defaults/`
+  (slugify/uniqueName + file/folder/branch/table suggestions,
+  junk-tolerant, case-insensitive uniquify). Explorer New file
+  prefills `untitled` + majority sibling extension (active-file
+  fallback, late sibling fetch never overwrites typing), New folder
+  `new-folder`; Source Control New branch prefills from draft commit
+  message / changed paths / repo prefix style; Database Create
+  table prefills `new_table` uniquified against the schema, fresh
+  on each open. Suggestion selected on focus (stem only in
+  Explorer), localised `smartDefaultHint` EN/CS/SK. Unit tests
+  14/14 + i18n parity.
+- 2026-12-27: Image parity slice 19 verification matrices §34:
+  blend modes vs independent reference formulas (Behind/Clear added;
+  vivid/linear/pin-light scaling, PDF soft-light and Behind alpha
+  fixed by the matrix), 23 adjustment types (9 implemented: colour
+  lookup, selective colour, shadows/highlights, HDR toning,
+  desaturate, match/replace colour, equalize, variations), export
+  matrix 18 formats (10 encodes magic-verified, 8 status), panel
+  inventory 40, size tiers + latency probe; panel Verification
+  matrices section; image.verificationCatalogue/verifyMatrices
+  auto-MCP; unit tests 9/9, matrices 113 pass/0 fail/12 status.
+- 2026-12-27: 3D slice 20 UV unwrapping & editing (§7): mesh.uv
+  data model (named maps, per-corner UVs, pinned corners,
+  mesh-level seams), engine `uv-unwrap.ts` (seam-island rigid
+  unfold, smart/cube/cylinder/sphere/project-view/lightmap/
+  follow-active-quads/reset, island shelf-pack with margin/
+  rotation/UDIM, average island scale, minimize stretch,
+  align/weld/stitch/mirror/flip/rotate/sort/snap/pin/transform,
+  seams from sharp/UV islands, distortion/coverage statistics,
+  layout + test-grid SVG, generated coordinates); 6 new
+  `blender.uv*` procedures auto-MCP; glTF TEXCOORD_0 from the
+  render UV map; UV editor section in the panel sidebar (island
+  canvas + operators); unit tests 14/14 + blender-smoke.
+
+- 2026-12-27: Document parity SmartArt slice (§3 Illustrations):
+  24 layouts (8 Word categories × 3) as pure engine
+  `src/lib/document/smartart.ts` (junk-repair item-tree model,
+  computed geometry, deterministic SVG, 6 colour schemes, 4 styles,
+  text-pane add/remove/move/promote/demote, reset, convert to
+  text/shapes), block atom node + SmartArt bar (category gallery,
+  text pane, layout/colours/style/size/alt), server
+  `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst
+  marker + outline box fallback round-trip (real compile verified),
+  EN/CS/SK. 3 parity boxes flipped (112 checked / 677 remain).
+- 2026-12-27: Music slice 25 performance & scale: virtualised track
+  lists above 60 rows, server-paged `music.libraryPage` search with
+  bounded TTL LRU cache + `(user_id,title/artist/created_at)` indexes
+  (db:push on merge), sharp artwork thumbnails 64–512 in a 256 MB
+  LRU disk cache, chunked resumable `music.scanHostFolder` with
+  Performance-section progress/ETA/cancel/resume, Now
+  Playing/visualizer + Performance lazy out of the initial panel
+  chunk, preload/playback-start budget engine. Pure
+  `src/lib/music-performance.ts`, EN/CS/SK, unit 12/12,
+  `scripts/music-performance-smoke.ts` all ok. 6 parity boxes
+  flipped (199 checked / 289 open).
+- 2026-12-27: Music slice 26 privacy, safety & legal: Privacy
+  section (protections, licence/attribution catalogue, live
+  rate-limit state), upload extension/size/magic-byte gate +
+  client-manifest relative-path enforcement, per-provider token
+  buckets + TTL cache with 429 back-off for catalogue/lyrics,
+  iTunes explicitness labelling + badges, full JSON data export
+  and typed-confirm MCP-gated delete-my-music-data (unshared
+  objects unlinked; account FK cascade). Pure
+  `src/lib/music-privacy.ts`, EN/CS/SK, unit 14/14,
+  `scripts/music-privacy-smoke.ts` all ok. 10 parity boxes
+  flipped (209 checked / 279 open).
+- 2026-12-27: Music slice 27 settings depth: library-roots
+  editor (`music.libraryRoots`, workspace-relative validation,
+  host-gated `music.libraryRootStatus`, scan-now + scheduled
+  chunked scans on panel open), `music.trackColumns`
+  order/visibility for track-list detail lines (stock defaults),
+  autoplay-similar queue-end wiring (`music.autoplaySimilar`
+  ranked with reasons, explicit filter honoured), 14 rebindable
+  Music keybindings in the shell registry. Pure
+  `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
+  `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
+  flipped (213 checked / 275 open).
+- 2026-12-27: UX phase 34 numeric-input adoption
+  (`docs/plans/ux-phase34.md`): phase 32 control extracted to shared
+  `src/components/NumericInput.tsx` (Settings delegates); adopted in
+  database-connection + SSH-host port fields (1–65535, only valid
+  ports commit) and Document Insert Table columns/rows/width
+  (clearing no longer writes 0; fixed the column-width field's
+  missing id argument). Unit tests 4/4 new, 18/18 with numeric-input
+  + i18n parity.
+- 2026-12-27: VS Code slice 9 settings long tail (contract
+  `docs/plans/vscode-settings-longtail.md`) — editor.cursorStyle/
+  cursorBlinking, breadcrumbs.enabled, files.exclude,
+  explorer.compactFolders/confirmDragAndDrop (Explorer drag-and-drop
+  move), git.decorationsEnabled; all general theme-managed keys,
+  VS Code profile data, pure engines unit-tested. Parity
+  148 -> 155 checked / 496 open.
+- 2026-12-27 Vector parity slice 17: §4 Shapes completion
+  (parity 311→317/714, §4 complete). Engine
+  `src/lib/illustrator/shape-widgets.ts`: canvas Live Shape
+  widgets (rect corner drag + click-cycle type, ellipse pie
+  Alt-symmetric, polygon sides/radius, star inner Alt
+  straight-sides, line endpoints, bounding-box transform
+  Shift/Alt/flip), star Ctrl-drag inner radius with frozen
+  outer bounds; preview/geometric bounds mode on
+  `nodeBounds`/`boundsOf` wired into selection, free
+  transform, zoom, transform specs and readouts with a
+  Shapes-panel toggle. Server
+  `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP. Unit
+  tests 9/9 new (`illustrator-shape-widgets`),
+  illustrator-smoke slice-17 checks.
+- 2026-12-27: CAD slice 17 accessibility (§18 complete) + i18n core
+  (§19): prefs + design/component/render alt text persist with the
+  design, colour-independent state descriptors (icon/pattern/text
+  EN/CS/SK), viridis/cividis/monochrome colour maps with labelled
+  legends, viewport WCAG contrast check + high-contrast palette,
+  announcements wired to feature/recompute/solver live regions,
+  accessible browser-tree/timeline (roving tabindex, typeahead),
+  reduced-motion turntable/storyboard fps, large targets + text
+  scale; locale number/date/plural/dimension formatting (decimal
+  comma CS/SK), terminology catalogue, localised keyboard help +
+  diagnostics, live language switch. Pure
+  `src/lib/cad/accessibility.ts` (reuses music-accessibility
+  contrast/keyboard engines), `cad.accessibility*` auto-MCP (6
+  procedures), panel Accessibility section, EN/CS/SK `cadA11y.*`
+  strings, unit tests 13/13 + cad-smoke checks. 18 parity boxes
+  flipped (335 checked / 385 open).
+- 2026-12-27: CAD slice 18 verification harness (§20 complete,
+  contract `docs/plans/cad-verification.md`, stacked on slice 17):
+  pure engine `src/lib/cad/verification.ts` — fixture corpus
+  (L-bracket, shelled housing, gear blank with bore, sheet-metal
+  tray) with analytic volume/area/centroid references and stated
+  tolerances, 19-kind feature matrix vs analytic volume, STEP
+  round-trip comparison, pure assembly (joint clamp/motion-link/
+  interference), sheet-metal (hand-computed bend allowance),
+  simulation (cantilever PL³/3EI + Mc/I, stated voxel band),
+  CAM (bounds/removal/no-gouge), drawing (dimension/view/hole
+  callout) and sketch-solver harnesses; `cad.verificationCatalogue/
+  Run` auto-MCP (kernel fixtures/matrix/STEP/assembly interference
+  when OCCT installed, pure checks always), panel Verification
+  section EN/CS/SK `cadVerify.*`, unit tests 7/7, cad-smoke
+  verification checks exact (229 ok). 11 parity boxes flipped
+  (346 checked / 374 open).
+- Repository slice 27 (2026-12-27): i18n EN/CS/SK
+  (`docs/plans/github-i18n.md`) — `repository.*` namespace, 101 keys
+  in all three locales (named to avoid the existing top-level
+  `github` panel-title string), parity-gated by i18n-parity +
+  `tests/unit/github-i18n.test.ts` (6/6 combined). Wired: panel
+  shell/nav/toolbar/context/keybinding labels, repository list
+  filters/counts/badges, repo header + all 16 tab labels, shared
+  state badges/comment composer/saved replies. Action/keybinding
+  ids unchanged. Deep surfaces remain English, annotated in
+  parity; box stays open. Parity 170/176 checked, 6 open.
+- Repository slice 28 (2026-12-27): i18n deep surfaces
+  (`docs/plans/github-i18n.md`) — +165 keys EN/CS/SK
+  (`repository.discovery/wiki/discussion/gist.*` + shared
+  cancel/edit/delete/history/reply; discovery named to avoid the
+  `repository.explore` nav-label string collision, caught before
+  wiring), parity-gated. Wired Explore (trending/topics/
+  marketplace/import/social preview/pinned note), Wiki,
+  Discussions and Gists incl. toasts, placeholders, aria labels,
+  empty/error states and interpolated counts; server notes and
+  GitHub/user content stay untranslated. Smoke checks updated
+  from English literals to i18n keys + slice-28 wiring check
+  (54/54); unit 7/7 with i18n-parity. Remaining deep surfaces
+  annotated in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: UX phase 35 numeric-input adoption wave 2
+  (docs/plans/ux-phase35.md): Document Shapes/SmartArt bars and
+  Keychain OTP digits/period/counter render the shared
+  NumericInput with normaliser-matching bounds; no raw
+  type=number left in those files; adoption pins extended.
+- 2026-12-27: Video slice 9 playback controls + seeking (§5/§6):
+  transport bar extracted (`VideoTransport`, panel 1043→983 lines with
+  `use-video-playback` hook + toolbar builder extracted), hold-to-scrub
+  jumps (configurable short/long), chapter-aware prev/next, frame step
+  at probe fps (probe now reports stream fps), rate 0.1–31.25× presets
+  + fine steps + pitch toggle, time-display toggle + ms, go-to-time
+  (timestamp/%/chapter title), A–B loop + repeat count, buffered-range
+  bar, OSD, VLC hotkeys + Media Session, per-file prefs
+  (rate/volume/mute/delays), server audio-delay sync option
+  (adelay/atrim), subtitle delay + fps resync (native cues),
+  end-of-media behaviour, retry-with-backoff; pure
+  `src/lib/video-playback.ts`, unit tests 10/10, video-smoke all ok.
+  21 parity boxes flipped (91 checked / 383 open).
+- 2026-12-27: Video slice 10 subtitles (§7): pure
+  `src/lib/video-subtitles.ts` (SRT/VTT/ASS/SUB/SBV/TTML/MPL2 parse +
+  SRT/VTT/ASS serialise, charset detection/override, auto-load ranking,
+  language/forced/SDH track choice, ::cue styling, cue editor ops,
+  OpenSubtitles hash + ranking, CC/teletext/font status), server
+  `video.subtitle*` (file/auto-load/info/extract/extract-captions/
+  save/search/download, auto-MCP; provider needs OPENSUBTITLES_* in
+  .env), embedded-font endpoint for JASSUB, Subtitles sidebar section
+  with dual-track + editor + provider UI. Verified unit 8/8 +
+  video-smoke all ok. 18 parity boxes flipped (109/474).
+- 2026-12-27: Video slice 11 display & adjustments + window (§8/§9):
+  pure `src/lib/video-display.ts` (aspect/crop/zoom/fit/rotate/flip
+  geometry, effect-filter catalogue, deinterlace-mode mapping, HDR
+  tone-map + colour-space chains, overlay graph stages, global/
+  per-file prefs, touch classification), server filter graph
+  (`videoFilterGraph`: -vf vs -filter_complex for mirror/
+  kaleidoscope/puzzle/gradient/scopes/logo, bitmap burn-in composed
+  after graph stages), `video.displayCatalogue` auto-MCP, snapshot
+  honours geometry+effects with state-hashed filenames, Display
+  sidebar section + `use-video-window` hook (fullscreen/PiP/mini/
+  minimal, wake lock, pause-when-hidden, tab title, auto-hide,
+  touch/pinch, A/C/Z/O hotkeys). Verified unit 11/11 + video-smoke
+  all ok incl. real ffmpeg renders of every effect/graph stage/
+  deinterlace mode/tone-map. 34 parity boxes flipped (143/474).
+- 2026-12-27: Video slice 12 audio output & effects (§10): pure
+  `src/lib/video-audio.ts` (10-band EQ + 11 presets + preamp,
+  compressor/night presets, spatial widen/mono/reverse/bs2b
+  crossfeed/binaural, rubberband pitch, karaoke centre cut,
+  loudnorm targets, ReplayGain parse/apply/tag generation,
+  resample rate/quality, reorderable 8-stage chain + bypass,
+  global/per-file prefs, crossfade factors, spectrum/VU maths),
+  server chain in pipeline decision + ffmpeg args (audio-transcode
+  when non-default, mono channel count, resample rate),
+  `video.audioCatalogue` + `video.replayGainScan` (EBU R128 scan,
+  optional tag write via stream-copy remux + rename, album gain)
+  auto-MCP, Audio sidebar section (output-device setSinkId,
+  chain UI, ReplayGain scan/write, visualisation mode, crossfade/
+  preload) + spectrum/scope/VU/cover overlay (WebAudio analyser,
+  same-origin only so cross-origin streams cannot mute), queue
+  equal-power crossfade fades + next-item session preload.
+  Verified unit 11/11 + video-smoke all ok incl. real ffmpeg
+  full-chain/mono/crossfeed/binaural renders and ReplayGain
+  write/read-back on FLAC. 12 parity boxes flipped (155/474);
+  gapless/crossfade annotated partial (dual-deck pending).
+- 2026-12-27: Video slice 13 playlist & queue (§11) + chapters/
+  bookmarks (§14): pure `src/lib/video-playlist.ts` (column sort
+  nulls-last, diacritics filter, drag-reorder, seeded shuffle,
+  dedupe/dead scan, totals, repeat/shuffle/skip-watched next index,
+  play-next insertion, virtual window, chapter step/markers,
+  bookmark JSON + XSPF interchange, metadata patch), server
+  `video.playlistTable/AddItems/RemoveEntries/Clear/Reorder/
+  SortEntries/Clean/ItemMetadata/Export/Import`, `queuePlan`,
+  `bookmarkRename/Export/Import` auto-MCP (no schema change),
+  Playlist sidebar section (virtualised table, queue with context
+  menu, chapter menu, bookmark file) + chapter-name timeline hover.
+  Verified unit 8/8 + video-smoke all ok. 13 parity boxes flipped
+  (168/474); chapter hotkeys/editions/manual skip markers pending.
+- 2026-12-27: Video slice 14 library views (§12 remainder) +
+  metadata (§13): pure `src/lib/video-metadata.ts` (view
+  classification, show/season grouping + missing episodes,
+  collections, duplicate detection hash/size/title, browse
+  filter/sort/facets, poster ranking, stream/tag formatting,
+  playback statistics, checksum verify, library export/import
+  validation), rich ffprobe stream detail (profile/level/pixFmt/
+  bit depth/colour/HDR/layout/sample rate/bitrate/attachments),
+  server `video.libraryViews/Browse`, `posterArt`, `thumbnail`
+  (cached), `mediaInfo`, `editTags` (remux write-back),
+  `extractAttachment`, `checksum`, `playbackStatistics`,
+  `libraryExport/Import/Rebuild` auto-MCP, Library views & media
+  info sidebar section. Verified unit 11/11 + video-smoke all ok
+  (rich probe, thumbnail cache, SHA-256). 13 parity boxes flipped
+  (181/474); fetched poster provider, MKV editions, live
+  statistics readout pending.
+- 2026-12-27: Video slice 15 network remainder (§15) + frame
+  handling (§16): pure `src/lib/video-streaming.ts` (cache/reconnect
+  policy, advanced-open normalisation, digest challenge/format,
+  quality-override selection, SAP/SDP + SSDP + UPnP device/DIDL-Lite
+  parsing, page-URL classification, cadence analysis, deinterlace
+  decision, field-order/double-rate/decimation filter chain,
+  drop/dup + A/V-sync policy, refresh judder, TS recovery args),
+  server `video.streamingCatalogue/qualitySelect/cachePolicy/
+  digestProbe/sapParse/pageUrlProbe/upnpBrowse/frameAnalysis`
+  auto-MCP (digest MD5/MD5-sess + basic, yt-dlp formats, DLNA
+  ContentDirectory browse), relay `-http_proxy` + cache-sized HLS
+  window, Network section advanced-open/cache/quality/UPnP/SAP/
+  cadence UI. Verified unit 11/11 + video-smoke all ok (interlaced
+  fixture, loopback digest server). 12 parity boxes flipped
+  (193/474); DASH restriction wiring, player recovery loops,
+  renderer push pending.
+- 2026-12-27: Video slice 16 preferences (§17): pure
+  `src/lib/video-preferences.ts` (48-knob catalogue over interface/
+  audio/video/subtitles/input/stream-output/playlist/hotkeys,
+  normalise/clamp, diff, per-area reset, versioned JSON
+  import/export, advanced search, language-order ranking, filename
+  patterns, derived effects); canonical `video.*` settings keys
+  (settings.json Video section, drift-gated against the catalogue),
+  theme-managed with a new `video.json` profile layer kind (all six
+  built-ins ship it, server mirror + stack editor aware); panel
+  Preferences section (simple/advanced, reset confirmation,
+  import/export) + Settings → Video; mouse-wheel action/step and
+  snapshot format (server PNG frame)/pattern wired;
+  `video.preferences*` auto-MCP. Verified unit 10/10 + theme-stack/
+  settings suites. 12 parity boxes flipped (205/474); consumption
+  of some defaults by playback pending.
+- 2026-12-27: Video slice 17 snapshot & frame capture (§18): pure
+  `src/lib/video-snapshot.ts` (option normalisation, original/display
+  dimensions, sequential {seq} naming, burst/interval/scene plans,
+  readout); server snapshot honours subtitles (text burn with copyts
+  cue timing, bitmap overlay) / adjustments / crop toggles and
+  resolution, saves into a workspace folder through the shared path
+  guard with sequential naming, burst/interval/scene extraction
+  (opening frame + showinfo timestamps, 120-frame cap, EOF-safe
+  positions, JPEG yuvj420p); panel Snapshot & frames section,
+  copy-frame to system clipboard + Dockflow clipboard history,
+  preview toast with Open/Reveal + gallery;
+  `video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP.
+  Verified unit 12/12 + video-smoke all ok (133 checks). 6 parity
+  boxes flipped (211/474).
+
+- 2026-12-27 video slice 18 (§19 recording/timeshift + §20 convert remainder): timeshift segment ring + export, recording directory/pattern settings wired, convert dialog + custom-profile editor with shared validation, logo overlay + bitmap-subtitle burn-in; 5 parity boxes flipped (216/474); unit 7/7 new, video-smoke all ok.
+
+- 2026-12-27 video slice 19 (§21 stream output complete + §20 HW
+  status + §32 watch-together): progressive tokenised HTTP MPEG-TS,
+  tee duplicate output (primary + recording + push; +global_header
+  fixes empty matroska recording slave), TTL + SAP announcement with
+  preview, watch rooms by code with host transport/drift/chat,
+  hardware-encoder family status; 6 parity boxes flipped (222/474);
+  unit 9/9 new.
+
+- 2026-12-27 video slice 20 (§24 UPnP/DLNA, cast & renderers): SSDP
+  M-SEARCH discovery + classification, DLNA renderer control
+  (AVTransport/RenderingControl, sink-aware direct/transcode
+  profiles), tokenised DLNA media server (device.xml, Browse SOAP,
+  Range + transcode pipe), toolbar Cast picker, Chromecast/AirPlay
+  browser pickers with honest status; 6 parity boxes flipped
+  (228/474); unit 12/12 new, video-smoke all ok.
+- 2026-12-27: UX phase 36 numeric-input adoption wave 3
+  (docs/plans/ux-phase36.md): Slide inspector and Vector
+  panel-controls `Num` helpers render the shared NumericInput
+  (`useId` ids, Slide bounds matching the old handler clamps,
+  durations unit-aware); no raw type=number left in either
+  helper; adoption pins extended.
+- Repository slice 29 (2026-12-27): i18n thread surfaces
+  (`docs/plans/github-i18n.md`) — +140 keys EN/CS/SK
+  (`repository.thread.*`, 406 total), parity-gated. Wired issue/PR
+  thread detail (headers, close/reopen/merge, conversation/files/
+  checks, review + pending review + inline comments) and thread meta
+  (labels/assignees/projects/milestone, reactions, lock/pin/draft/
+  head-branch, timeline/dependencies, comment edit, thread edit)
+  incl. toasts, placeholders, aria labels and interpolated counts;
+  server notes and GitHub/user content stay untranslated. Also
+  restored the missing `Check` icon import (Approve button). Smoke
+  slice-29 wiring check added; unit github-i18n + i18n-parity.
+  Remaining deep surfaces annotated in parity; box stays open.
+  Parity 170/176, 6 open.
+- 2026-12-27: Styling form controls (docs/plans/styling-form-controls.md):
+  §C form control padding/gap vars — `--input-padding-y`,
+  `--textarea-padding-x/-y`, `--select-padding-x/-y` (x chains input
+  padding, chevron inset preserved), `--form-field/-group/-set/
+  -content-gap`, consumed by data-slot rules beside the input/button
+  rules; VS Code profile ships tighter form geometry as colour-layer
+  data both modes. STYLING-ENGINE 183 done / 53 open.
+- 2026-12-27: Music slice 28 formats & codecs (contract
+  `docs/plans/music-formats.md`): pure `src/lib/music-formats.ts`
+  (19-format catalogue with native/transcode/render/status routes,
+  codec-first classification, hi-res/lossless/lossy badges, 16
+  transcode profiles with lossy-upscale warnings, adaptive-quality
+  decision, CUE virtual tracks, chapter normalisation, channel
+  layout/downmix), server `music.formatCatalogue/trackFormatInfo`
+  (real ffprobe)/`parseCueSheet`/`adaptiveProfile` auto-MCP,
+  stream endpoint auto-transcodes non-native formats to Opus 256,
+  refuses render/status plainly (415), `?profile=&download=1`
+  cached profile downloads, host scan accepts exotic extensions,
+  Formats sidebar section EN/CS/SK, unit tests 9/9,
+  `scripts/music-formats-smoke.ts` all ok. 17 parity boxes flipped
+  (230 checked / 258 open).
+- 2026-12-27: Vector slice 18 selection canvas completion (§5,
+  contract `docs/plans/vector-selection-canvas.md`): engine
+  `src/lib/illustrator/direct-selection.ts` (anchor/handle/segment
+  hit test, hover anchor, Shift toggling, smooth-mirror handle drag,
+  segment drag, selection overlay model, bounding-box hit zones,
+  smart-snapped drag deltas), panel Direct Selection dragging +
+  anchor marquee + overlay highlights, Selection bounding-box
+  dragging (resize/flip/Shift/Alt/Ctrl-shear/rotate), smart-snapped
+  object/anchor drags, named undo/redo steps; server
+  `illustrator.directSelection/directEdit` auto-MCP; unit tests 9/9,
+  illustrator-smoke slice-18 checks. 6 parity boxes flipped
+  (323 checked / 391 open).
+- 2026-12-27: PCB slice 24 — zones, keepouts and copper (§5): full
+  zone model round-trip (name, multi-layer, hatch, pad connection,
+  min thickness, solid/hatched fill, thermal gap/spoke width/count/
+  angle, corner smoothing, island removal, keepout rule areas,
+  filled polygons), `src/lib/kicad/zones.ts` Clipper2 server fill
+  (clearance halos, thermal spokes, higher-priority/keepout
+  subtraction, min-thickness opening, island removal), keepout
+  violations + zone DRC, copper polygon shapes (`gr_poly`) + net
+  ties, `kicad.zones.*` auto-MCP (302 kicad tools), Zones sidebar
+  section with zone manager, filled rendering and Gerber/plots from
+  filled polygons; unit tests 13/13, `scripts/kicad-smoke.ts` slice-24
+  checks. Parity 273 checked / 258 open.
+- 2026-12-27: PCB slice 25 — board graphics and outline (§5):
+  arc/textbox/dimension/barcode/image/table graphic kinds + board/drill
+  origins with `.kicad_pcb` round-trip (`gr_arc`, `gr_text_box`,
+  `dimension`, `image`, `table`, aux/grid origins; barcodes manufacture
+  as filled module polygons + caption), `src/lib/kicad/board-graphics.ts`
+  engine (outline closed-loop/area/perimeter analysis, DXF/footprint/
+  graphic outline sources, dimension value/geometry for aligned/
+  orthogonal/leader/radial/angular with units/precision/text position,
+  Code 39 + EAN-13 encoding, stackup/drill tables, origin markers,
+  plot expansion wired into Gerber + layer plots), `kicad.graphics.*`
+  auto-MCP with server QR generation (313 kicad tools), Graphics
+  sidebar section + canvas rendering; unit tests 8/8,
+  `scripts/kicad-smoke.ts` slice-25 checks. Parity 283 checked /
+  248 open.
+- 2026-12-27: PCB slice 26 schematic editor depth §2: pure
+  `src/lib/kicad/schematic-editor.ts` (item bounds, box selection
+  contain/intersect + kind filter, diacritics-folded find over
+  reference/value/fields/label/net, field replace literal+regex,
+  block move/rotate/mirror/copy/duplicate/delete with incremental
+  re-annotation, align/distribute, inspector rows + validated edits
+  with duplicate-reference refusal, hover net-highlight flood, zoom
+  presets/fit, named undo history cap 100), `kicad.schematicEditor.*`
+  auto-MCP (322 kicad tools), panel shift-click + drag-box selection,
+  Schematic edit sidebar (find/filter/block/align/inspector/replace/
+  undo/redo/zoom), hover net highlight + name readout; unit tests
+  11/11, `scripts/kicad-smoke.ts` slice-26 checks. Parity 294
+  checked / 237 open.
+- CAD parity slice 19 (2026-12-27): §1 Documents & projects
+  (`docs/plans/cad-documents.md`) — `documentMeta` in the design
+  document (properties/custom properties, project/folder/pinned/trash/
+  read-only/direct-modelling, document settings with display units
+  incl. fractional inches, autosave), 7 templates, pure library
+  engine (search/recent/project tree/server SVG thumbnails), 19
+  `cad.documents.*` procedures auto-MCP (recovery snapshots as hidden
+  rows), Documents sidebar section EN/CS/SK, `cad.list` excludes
+  trashed/recovery rows. Parity 346 -> 371/720 checked (25 boxes);
+  unit 13/13 + i18n-parity, cad-smoke documents checks + MCP names.
+  Remaining §1: versioning/branching, collaboration, import/export
+  formats, round-trip fidelity, open-local-file breadth, close prompt.
+- 2026-12-27: Document Charts (§3 Illustrations, plan
+  `docs/plans/document-charts.md`): 26-type catalogue
+  (column/bar/line/area/pie/doughnut/scatter/bubble/radar/
+  histogram/box-whisker/waterfall/funnel/treemap/sunburst/stock/
+  surface/tile-map/combo) as pure engine `src/lib/document/chart.ts`
+  + deterministic SVG `chart-svg.ts`, block atom node, Chart bar
+  (type gallery, embedded data grid + paste TSV/CSV/JSON, elements,
+  Quick Layouts, colour schemes/styles, axis + series formatting,
+  category/series filters, linked workspace data refresh),
+  `document.insert.chartCatalogue/chart/chartRefreshLink`
+  auto-MCP, Typst marker round-trip, EN/CS/SK. Unit 11/11.
+  8 parity boxes flipped (120 checked / 669 remain).
+- 2026-12-27: Document Header & Footer (§3, plan
+  `docs/plans/document-header-footer.md`): header/footer/page-number
+  galleries as data, three-zone editors per variant (primary/first/
+  even), field tokens inserted at the cursor, different first page /
+  odd-even / link-to-previous, page-number position (top/bottom/
+  margins) + alignment + decimal/roman/letter formats + start-at/
+  continue + chapter numbering, removal; pure engine
+  `src/lib/document/header-footer.ts`, config on `PageSetup`
+  (legacy centre strings synced), server
+  `document.insert.headerFooterCatalogue/headerFooter` auto-MCP,
+  Typst zone grids with physical-page variant selection and
+  page-counter start (compile + pdftotext verified), EN/CS/SK.
+  Unit 12/12. 6 parity boxes flipped (126 checked / 663 remain).
+- Repository slice 30 (2026-12-27): i18n Actions surfaces
+  (`docs/plans/github-i18n.md`) — +124 keys EN/CS/SK
+  (`repository.actions.*`, 530 total), parity-gated. Wired the
+  Actions tab (workflows/dispatch, runs/jobs/steps, log
+  search/download, annotations, artifacts, pending deployments,
+  caches, runners) and workflow-file surfaces (editor, starter
+  workflows, usage/billing minutes) incl. toasts, placeholders, aria
+  labels and interpolated counts; GitHub state/conclusion/status and
+  annotation-level labels localise via `actionsStatusLabel` with
+  unknown values passing through raw. Starter "All" category is now
+  a null sentinel so it localises without colliding with a real
+  category name. Smoke slice-30 wiring check added; unit
+  github-i18n + i18n-parity. Remaining deep surfaces annotated in
+  parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: code-quality split `src/server/context-bus.ts`
+  (351 → 11) one function per file into `src/server/context-bus/`
+  (input schemas, `languageForContextFile`, prepare/owned-
+  conversation/append-message helpers, prepare/capture/mentions/
+  send procedures in original order composed by
+  `context-router.ts`); original path is a migration barrel,
+  importers untouched, procedure names/order identical (4).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 3/3, Biome clean apart from the pre-existing capture
+  complexity warning).
+- 2026-12-27: Image parity slice 20 §35 filter-by-filter verification: 115-filter catalogue (`src/lib/image-filter-catalogue.ts`), 68 gallery filters (`src/server/image-filter-gallery.ts`) through destructive/smart/masked paths, reference-image verification 115/115 (`src/server/image-filter-verification.ts`), panel Filter gallery & verification section, 3 new `image.*` auto-MCP; unit tests 8/8 + smoke slice-20 checks; fixed pre-existing duplicate `catalogue` in image-smoke.
+- 2026-12-27: Image parity slice 21 §36 Camera Raw panel-by-panel verification: 14-panel catalogue (`src/lib/image-raw-panels.ts`), engine gaps (point colour, AI/depth masks, heal/red-eye spots, crop, lens profiles, guided upright, AI denoise/enhance in `src/server/image-raw.ts`), reference-photo verification 14/14 (`src/server/image-raw-verification.ts`), panel Camera Raw panels & verification section, 4 new `image.*` auto-MCP (310 image tools); unit tests 11/11 + smoke slice-21 checks.

@@ -1,0 +1,72 @@
+# Repository i18n (slices 27-29)
+
+Contract for the last actionable Repository parity box
+(`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
+five open boxes have no GitHub API (PATs, sessions, pin mutation, social
+preview upload, native convert-to-discussion) and stay annotated.
+
+## Approach
+
+- One `repository.*` namespace in the existing i18n resources
+  (`src/i18n/index.ts` EN inline, `cs.ts`/`sk.ts` lazy), so the shipped
+  parity gate (`tests/unit/i18n-parity.test.ts`) covers every new key:
+  same keys, non-empty, same `{{placeholders}}` in all three locales.
+- Components read strings with `useTranslation()` and `t('repository.…')`;
+  non-component helpers use the shared `i18n` instance, matching
+  `relativeTime`/`formatBytes` in `src/components/github/shared.tsx`.
+- User/GitHub content (repo names, descriptions, topics, logins, branch
+  names, markdown) is never translated; only Dockflow chrome copy is.
+- Counts use interpolation (`{{visible}}`, `{{total}}`, `{{count}}`) so
+  word order is locale-owned.
+
+## Slice 27 scope (shell + highest-traffic surfaces)
+
+- Panel shell (`GitHubBrowser.tsx`): nav/toolbar/context labels,
+  back/forward, new issue/PR, notifications, clone, refresh, sign-in and
+  empty states.
+- Repository list (`repo-list.tsx`): search, sort/visibility/owner
+  filters, hide forks/archived, counts, badges, error/empty states.
+- Repository detail header + tab strip (`repo-detail.tsx`): all 16 tab
+  labels, visibility/fork/archived badges, pushed readout, README empty
+  state, load errors.
+- Shared components (`shared.tsx`): unknown user, state badges
+  (open/closed/merged/draft), no-description, commented readout, comment
+  composer + saved replies.
+
+## Remainder (box stays open, annotated)
+
+Slice 28 moves Explore (trending/topics/marketplace/import/social
+preview/pinned note), Wiki, Discussions and Gists onto the same
+namespace (`repository.discovery.*` (named to avoid the `repository.explore` nav label), `repository.wiki.*`,
+`repository.discussion.*`, `repository.gist.*` plus shared
+cancel/edit/delete/history/reply keys), including toasts, placeholders,
+aria labels, empty/error states and interpolated counts. Server-returned
+notes and GitHub/user content stay untranslated.
+
+Slice 29 moves issue/PR thread detail and meta onto the same namespace
+(`repository.thread.*`, +140 keys, 406 total): issue/PR headers,
+close/reopen/merge, conversation/files/checks sections, review +
+pending review + inline comments, labels/assignees/projects/milestone,
+reactions, lock/pin/draft/head-branch, timeline/dependencies, comment
+edit/delete and thread edit, including toasts, placeholders, aria
+labels and interpolated counts. It also restores the missing `Check`
+icon import in `thread-detail.tsx` (Approve button).
+
+Slice 30 moves the Actions tab and workflow-file surfaces onto the
+same namespace (`repository.actions.*`, +124 keys, 530 total):
+workflows (view/edit, dispatch dialog, enable/disable), runs with
+re-run/cancel/delete, jobs/steps, log search/download + truncation,
+annotations, artifacts, pending deployments, caches, self-hosted
+runners, the workflow file editor (path/summary/commit message),
+starter workflows and usage/billing minutes, including toasts,
+placeholders, aria labels and interpolated counts. GitHub
+state/conclusion/status values and annotation levels localise through
+`actionsStatusLabel` with unknown values passing through raw; starter
+categories, workflow/job names and log content stay untranslated.
+
+Remaining deep surfaces keep English chrome until follow-up slices move
+them onto the same namespace: settings/admin, security,
+projects, orgs, code, insights, packages, releases, refs,
+search/notifications, account, codespaces/copilot, connect dialog,
+issue relations, PR readiness/files. Each follow-up is mechanical:
+add keys in all three locales, swap literals for `t(...)`.

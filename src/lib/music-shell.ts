@@ -21,7 +21,20 @@ export interface MusicNowPlayingSnapshot {
 }
 
 export type MusicShellCommand =
-  'toggle' | 'next' | 'previous' | 'shuffle' | 'repeat' | 'queue' | 'lyrics' | 'now';
+  | 'toggle'
+  | 'next'
+  | 'previous'
+  | 'shuffle'
+  | 'repeat'
+  | 'queue'
+  | 'lyrics'
+  | 'now'
+  | 'favourite'
+  | 'volume-up'
+  | 'volume-down'
+  | 'mute'
+  | 'seek-forward'
+  | 'seek-back';
 
 export interface MusicCommandDef {
   id: string;
@@ -79,6 +92,42 @@ export const MUSIC_COMMANDS: MusicCommandDef[] = [
     command: 'now',
     labelKey: 'music.shellNowPlaying',
     defaultBinding: 'mod+alt+u',
+  },
+  {
+    id: 'music.favourite-current',
+    command: 'favourite',
+    labelKey: 'music.shellFavouriteCurrent',
+    defaultBinding: 'mod+alt+f',
+  },
+  {
+    id: 'music.volume-up',
+    command: 'volume-up',
+    labelKey: 'music.shellVolumeUp',
+    defaultBinding: 'mod+alt+arrowup',
+  },
+  {
+    id: 'music.volume-down',
+    command: 'volume-down',
+    labelKey: 'music.shellVolumeDown',
+    defaultBinding: 'mod+alt+arrowdown',
+  },
+  {
+    id: 'music.toggle-mute',
+    command: 'mute',
+    labelKey: 'music.shellMute',
+    defaultBinding: 'mod+alt+m',
+  },
+  {
+    id: 'music.seek-forward',
+    command: 'seek-forward',
+    labelKey: 'music.shellSeekForward',
+    defaultBinding: 'mod+alt+.',
+  },
+  {
+    id: 'music.seek-back',
+    command: 'seek-back',
+    labelKey: 'music.shellSeekBack',
+    defaultBinding: 'mod+alt+,',
   },
 ];
 

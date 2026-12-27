@@ -78,7 +78,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
   toolbar registry (`src/lib/toolbar.ts`), context-menu contributions,
-  keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys), custom tooltips
+  keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys, VS Code-format keybindings.json editor `src/lib/keybindings-json/`), custom tooltips
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`).
 - **One global toolbar for every tab** (Patrik 2026-12-27, ADR-0026,
@@ -173,12 +173,12 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
   placement align/distribute/arrange/arrays, 3D viewer scene/collision/
-glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM), `kicad.*` auto-MCP;
+glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
-  contract `docs/plans/blender-editor.md`; slices 1–19 live 2026-12-27:
+  contract `docs/plans/blender-editor.md`; slices 1–20 live 2026-12-27:
   mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing
+  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing, UV unwrapping/editing (seam unfold, smart/projections/lightmap/follow-quads, island pack/edit, multiple maps, glTF TEXCOORD_0)
   — all server-side (`src/lib/blender/`), viewport echo + glTF
   export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
@@ -191,7 +191,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   motion links, interference/clearance/BOM), history/configurations,
   materials/appearance, simulation, generative SIMP outcomes, CAM
   setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
-  simulation/posts, drawings, render/animation, electronics, customisation (317). Custom LM solver pending.
+  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery (371). Custom LM solver pending.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

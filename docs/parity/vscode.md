@@ -267,7 +267,7 @@
 ## 16. Keybindings
 
 - [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids)
-- [ ] keybindings.json with schema, user overrides over defaults, remove binding (overrides + whenClauses records are theme-managed profile data + per-profile snapshots, '' unbinds/clears; dedicated JSON schema/editor remain)
+- [x] keybindings.json with schema, user overrides over defaults, remove binding (Settings → Keybindings JSON view: VS Code-format document, JSONC comments/trailing commas, schema validation with [index].field errors, `-command` removal, when clauses, unknown/args/duplicate warnings, apply replaces user layer over profile stack, download/import/copy-schema; engine `src/lib/keybindings-json/`, unit tests 11/11)
 - [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; debug/F5, groups mod+1..9, editor-action keys remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
 - [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
@@ -429,8 +429,8 @@
 - [x] Setting `editor.minimap.renderCharacters` — 2026-12-27 slice 9 as general `editor.minimapRenderCharacters` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.minimap.maxColumn` — 2026-12-27 slice 9 as general `editor.minimapMaxColumn` (0 = theme variable; VS Code profile ships 120); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.minimap.autohide` — 2026-12-27 slice 9 as general `editor.minimapAutohide` none/mouseover/scroll; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
-- [ ] Setting `editor.cursorStyle`
-- [ ] Setting `editor.cursorBlinking`
+- [x] Setting `editor.cursorStyle` — 2026-12-27 slice 9 long tail as general `editor.cursorStyle` line/block/underline/line-thin/block-outline/underline-thin (theme-managed); wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.cursorBlinking` — 2026-12-27 slice 9 long tail as general `editor.cursorBlinking` blink/smooth/phase/expand/solid (theme-managed, VS Code profile ships blink; reduced motion forces solid); wired in `useMonacoOptions`
 - [x] Setting `editor.cursorSmoothCaretAnimation` — 2026-12-27 slice 9 as general `editor.cursorSmoothCaretAnimation` on/explicit/off (reduced motion forces off); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.smoothScrolling` — 2026-12-27 slice 9 as general `editor.smoothScrolling` (reduced motion forces off); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.scrollBeyondLastLine` — 2026-12-27 slice 9 as general `editor.scrollBeyondLastLine` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
@@ -461,10 +461,10 @@
 - [x] Setting `editor.guides.highlightActiveIndentation` — 2026-12-27 slice 9 as general `editor.guidesHighlightActiveIndentation` always/on/off (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `editor.accessibilitySupport` — 2026-12-27 slice 9 as general `editor.accessibilitySupport` auto/on/off (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `editor.screenReaderAnnounceInlineSuggestion` — 2026-12-27 slice 9 as general `editor.screenReaderAnnounceInlineSuggestion` (theme-managed); wired in `useMonacoOptions`
-- [ ] Setting `breadcrumbs.enabled`
+- [x] Setting `breadcrumbs.enabled` — 2026-12-27 slice 9 long tail as general `breadcrumbs.enabled` (theme-managed, VS Code profile ships true); Code panel path breadcrumb bar, folder segments open Explorer, EN/CS/SK
 - [x] Setting `files.autoSave` — 2026-12-27 slice 9 as general `files.autoSave` off/afterDelay/onFocusChange/onWindowChange (theme-managed); editor panel saves dirty files accordingly
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
-- [ ] Setting `files.exclude`
+- [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
 - [ ] Setting `files.associations`
 - [ ] Setting `files.encoding`
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
@@ -472,7 +472,7 @@
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
 - [ ] Setting `files.hotExit`
 - [ ] Setting `files.watcherExclude`
-- [ ] Setting `explorer.compactFolders`
+- [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
 - [ ] Setting `explorer.fileNesting.enabled`
 - [ ] Setting `explorer.fileNesting.patterns`
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
@@ -480,7 +480,7 @@
 - [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status
 - [x] Setting `explorer.decorations.badges` — 2026-12-27 slice 9 as general `explorer.decorationsBadges` (theme-managed); Explorer shows git status letters incl. folder roll-up
 - [x] Setting `explorer.confirmDelete` — 2026-12-27 slice 9 as general `explorer.confirmDelete` (theme-managed), ANDed with the general destructive confirmation
-- [ ] Setting `explorer.confirmDragAndDrop`
+- [x] Setting `explorer.confirmDragAndDrop` — 2026-12-27 slice 9 long tail as general `explorer.confirmDragAndDrop` (theme-managed); Explorer drag-and-drop move (rows draggable, folder/root drop targets, self/subtree refused) asks first when on
 - [x] Setting `explorer.openEditors.visible` — 2026-12-27 slice 9 as general `explorer.openEditorsVisible` (0 = all; theme-managed; VS Code profile ships 9); caps the Open Editors section
 - [x] Setting `search.exclude` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
 - [x] Setting `search.useIgnoreFiles` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
@@ -500,7 +500,7 @@
 - [ ] Setting `git.autofetch`
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
-- [ ] Setting `git.decorations.enabled`
+- [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
 - [ ] Setting `git.blame.editorDecoration.enabled`
 - [ ] Setting `git.openRepositoryInParentFolders`
 - [ ] Setting `debug.toolBarLocation`

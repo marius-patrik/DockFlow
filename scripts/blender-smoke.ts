@@ -40,6 +40,14 @@ import {
   volumeStatistics,
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
+import {
+  applyUvEditOperator,
+  applyUvMapOperator,
+  applyUvSeamOperator,
+  unwrapMesh,
+  uvLayoutSvg,
+  uvStatistics,
+} from '../src/lib/blender/uv-unwrap';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import {
@@ -61,7 +69,7 @@ import {
   lightIlluminanceAt,
   speakerGainAt,
 } from '../src/lib/blender/scene-objects';
-import { defaultSceneDocument } from '../src/lib/blender/scene-types';
+import { defaultSceneDocument, identityTransform } from '../src/lib/blender/scene-types';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -1021,6 +1029,37 @@ check(
     normalizeBrushAssets(savedAssets)[0]?.name === 'Smoke Clay',
 );
 
+// UV unwrapping (slice 20).
+let uvMesh = applyUvSeamOperator(primitiveMesh('cube'), 'fromSharp', { angleLimitDeg: 30 });
+uvMesh = unwrapMesh(uvMesh, 'unwrap');
+uvMesh = applyUvMapOperator(uvMesh, 'add', { name: 'Lightmap' });
+uvMesh = unwrapMesh(uvMesh, 'lightmap');
+uvMesh = applyUvEditOperator(uvMesh, 'averageIslandScale');
+const uvStats = uvStatistics(uvMesh);
+const uvDoc = defaultSceneDocument();
+uvDoc.objects = [
+  {
+    id: 'uv-cube',
+    name: 'UV Cube',
+    kind: 'mesh',
+    mesh: uvMesh,
+    transform: identityTransform(),
+    color: '#ffffff',
+    visible: true,
+  },
+];
+const uvGltf = JSON.parse(exportGltf(uvDoc, 'uv-smoke')) as {
+  meshes: Array<{ primitives: Array<{ attributes: Record<string, number> }> }>;
+};
+check(
+  'uv unwrap + maps + glTF TEXCOORD_0 + layout svg',
+  uvStats.islandCount === 6 &&
+    uvStats.maps.length === 2 &&
+    uvStats.seamCount === 12 &&
+    uvGltf.meshes[0]?.primitives[0]?.attributes.TEXCOORD_0 !== undefined &&
+    uvLayoutSvg(uvMesh).includes('<polygon'),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1082,6 +1121,12 @@ for (const expected of [
   'dockflow_blender_brushAssets',
   'dockflow_blender_brushAssetSave',
   'dockflow_blender_brushAssetDelete',
+  'dockflow_blender_uvUnwrap',
+  'dockflow_blender_uvMap',
+  'dockflow_blender_uvSeams',
+  'dockflow_blender_uvOperator',
+  'dockflow_blender_uvStatistics',
+  'dockflow_blender_uvLayout',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

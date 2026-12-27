@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { createSocket } from 'node:dgram';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
@@ -16,7 +17,17 @@ import {
   profileById,
   validateSoutUrl,
 } from '../lib/video-convert';
+import { recordingFileStem, validateCustomProfile } from '../lib/video-recording';
+import {
+  applySoutUrlOptions,
+  buildSapPacket,
+  buildSdp,
+  buildTeeOutput,
+  parseSoutDestination,
+  type TeeSlave,
+} from '../lib/video-sout';
 import { hostProcedure } from './procedure';
+import { localOriginIp, SAP_GROUP, SAP_PORT } from './video-sout';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -33,7 +44,7 @@ const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
 const SOUT_DIR = path.join(process.cwd(), 'data', 'video-cache', 'sout');
 const MAX_CONCURRENT = 2;
 
-type JobKind = 'convert' | 'merge' | 'extract' | 'record' | 'sout-hls' | 'sout-push';
+type JobKind = 'convert' | 'merge' | 'extract' | 'record' | 'sout-hls' | 'sout-http' | 'sout-push';
 type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
 
 interface VideoJob {
@@ -58,7 +69,53 @@ const jobs = new Map<string, VideoJob>();
 const procs = new Map<string, ReturnType<typeof Bun.spawn>>();
 const queue: Array<() => Promise<void>> = [];
 let running = 0;
-const soutTokens = new Map<string, { dir: string; userId: string; expiresAt: number }>();
+interface SoutTokenEntry {
+  dir: string;
+  userId: string;
+  expiresAt: number;
+  kind: 'hls' | 'http';
+  /** Progressive-HTTP growing file; done flips when encoding ends. */
+  file: string | null;
+  done: boolean;
+}
+const soutTokens = new Map<string, SoutTokenEntry>();
+
+/** SAP announcer for a multicast udp/rtp push: RFC 2974 packet to
+ * the SAP group every 30 s, deletion packet on stop. Send failures
+ * are logged on the job and never fail the stream itself. */
+function startSapAnnouncer(
+  job: VideoJob,
+  destination: { host: string; port: number | null },
+  name: string,
+  ttl: number | null,
+): () => void {
+  const originIp = localOriginIp();
+  const sdp = buildSdp({
+    name,
+    host: destination.host,
+    port: destination.port ?? 5004,
+    originIp,
+    ttl,
+  });
+  const socket = createSocket('udp4');
+  const send = (deletion: boolean) => {
+    const packet = buildSapPacket({ sdp, originIp, deletion, msgIdHash: 0x19 });
+    socket.send(packet, SAP_PORT, SAP_GROUP, (error) => {
+      if (error) job.logTail += `\n[sap] announce failed: ${error.message}`;
+    });
+  };
+  socket.on('error', (error) => {
+    job.logTail += `\n[sap] socket error: ${error.message}`;
+  });
+  send(false);
+  const timer = setInterval(() => send(false), 30_000);
+  timer.unref?.();
+  return () => {
+    clearInterval(timer);
+    send(true);
+    setTimeout(() => socket.close(), 250).unref?.();
+  };
+}
 
 function publicJob(job: VideoJob) {
   return { ...job };
@@ -214,6 +271,12 @@ const convertOptionsInput = z
     subtitleStream: z.number().int().min(0).nullable().default(null),
     burnSubtitleStream: z.number().int().min(0).nullable().default(null),
     watermarkText: z.string().max(120).nullable().default(null),
+    logoPath: z.string().max(1024).nullable().default(null),
+    logoPosition: z
+      .enum(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'])
+      .default('bottom-right'),
+    logoOpacity: z.number().min(0.05).max(1).default(0.85),
+    logoScalePct: z.number().int().min(2).max(100).default(18),
     loudnessNormalize: z.boolean().default(false),
     twoPass: z.boolean().default(false),
     keepMetadata: z.boolean().default(true),
@@ -227,7 +290,12 @@ function resolveProfile(
   profileId: string | undefined,
   custom: z.infer<typeof customProfileInput> | undefined,
 ): ConvertProfile {
-  if (custom) return { id: 'custom', label: 'Custom', ...custom };
+  if (custom) {
+    const validation = validateCustomProfile(custom);
+    if (!validation.ok)
+      throw new TRPCError({ code: 'BAD_REQUEST', message: validation.errors.join('; ') });
+    return { id: 'custom', label: 'Custom', ...custom };
+  }
   const profile = profileById(profileId ?? 'mp4-h264');
   if (!profile)
     throw new TRPCError({ code: 'BAD_REQUEST', message: `Unknown profile: ${profileId}` });
@@ -270,20 +338,32 @@ async function startConvertJob(input: {
 }): Promise<VideoJob> {
   const abs = await resolveInput(input.sourceRel);
   const probed = await probe(abs);
-  const options: ConvertOptions = { ...input.options, burnSubtitle: null };
+  const { logoPath, logoPosition, logoOpacity, logoScalePct, ...restOptions } = input.options;
+  const options: ConvertOptions = { ...restOptions, burnSubtitle: null, logo: null };
+  if (logoPath) {
+    if (!/\.(png|jpe?g|webp|gif|bmp)$/i.test(logoPath))
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Logo must be a PNG/JPEG/WebP/GIF/BMP image',
+      });
+    options.logo = {
+      path: await resolveInput(logoPath),
+      position: logoPosition,
+      opacity: logoOpacity,
+      scalePct: logoScalePct,
+    };
+  }
   if (input.options.burnSubtitleStream !== null) {
     const subs = (probed?.streams ?? []).filter((s) => s.kind === 'subtitle');
     const ordinal = subs.findIndex((s) => s.index === input.options.burnSubtitleStream);
     if (ordinal < 0)
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'Burn subtitle stream not found' });
     const { isBitmapSubtitle } = await import('./video');
+    // Text subs burn via the subtitles filter; bitmap subs (PGS/VobSub)
+    // overlay-burn through filter_complex (slice 18).
     if (isBitmapSubtitle(subs[ordinal]!.codec))
-      throw new TRPCError({
-        code: 'BAD_REQUEST',
-        message:
-          'Bitmap subtitle burn-in on convert is not supported yet; use playback burn-in or a text track',
-      });
-    options.burnSubtitle = ordinal;
+      options.burnBitmapSubtitle = input.options.burnSubtitleStream;
+    else options.burnSubtitle = ordinal;
   }
   const out = await uniqueOutput(
     input.outputDir,
@@ -365,6 +445,8 @@ interface Schedule {
   startAt: string;
   durationSec: number;
   recurrence: 'none' | 'daily' | 'weekly';
+  outputDir: string;
+  pattern: string | null;
   timer: ReturnType<typeof setTimeout> | null;
 }
 const schedules = new Map<string, Schedule>();
@@ -376,13 +458,14 @@ async function startRecordJob(input: {
   outputDir: string;
   maxDurationSec: number | null;
   splitSec: number | null;
+  pattern?: string | null;
 }): Promise<VideoJob> {
   const abs = await resolveInput(input.sourceRel);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const out = await uniqueOutput(
-    input.outputDir,
-    outputNameFor(path.basename(input.sourceRel), input.profile, `-rec-${stamp}`),
-  );
+  const name = input.pattern
+    ? `${recordingFileStem({ pattern: input.pattern, title: path.basename(input.sourceRel).replace(/\.[^.]+$/, '') })}.${input.profile.container}`
+    : outputNameFor(path.basename(input.sourceRel), input.profile, `-rec-${stamp}`);
+  const out = await uniqueOutput(input.outputDir, name);
   const job = newJob(input.userId, 'record', `Record ${path.basename(input.sourceRel)}`);
   job.outputPath = out.rel;
   // Recording runs outside the convert queue (realtime -re read).
@@ -439,7 +522,8 @@ function armSchedule(schedule: Schedule) {
           userId: schedule.userId,
           sourceRel: schedule.path,
           profile,
-          outputDir: 'video-output/recordings',
+          outputDir: schedule.outputDir,
+          pattern: schedule.pattern,
           maxDurationSec: schedule.durationSec,
           splitSec: null,
         }).catch(() => null);
@@ -613,6 +697,7 @@ export const videoConvertProcedures = {
         path: z.string().min(1).max(1024),
         profileId: z.string().max(64).default('remux-mkv'),
         outputDir: z.string().max(512).default('video-output/recordings'),
+        pattern: z.string().max(200).nullable().default(null),
         maxDurationSec: z
           .number()
           .int()
@@ -636,6 +721,7 @@ export const videoConvertProcedures = {
           sourceRel: input.path,
           profile: resolveProfile(input.profileId, undefined),
           outputDir: input.outputDir,
+          pattern: input.pattern,
           maxDurationSec: input.maxDurationSec,
           splitSec: input.splitSec,
         }),
@@ -653,6 +739,8 @@ export const videoConvertProcedures = {
           .min(1)
           .max(24 * 3600),
         recurrence: z.enum(['none', 'daily', 'weekly']).default('none'),
+        outputDir: z.string().max(512).default('video-output/recordings'),
+        pattern: z.string().max(200).nullable().default(null),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -665,6 +753,8 @@ export const videoConvertProcedures = {
         startAt: input.startAt,
         durationSec: input.durationSec,
         recurrence: input.recurrence,
+        outputDir: input.outputDir,
+        pattern: input.pattern,
         timer: null,
       };
       schedules.set(schedule.id, schedule);
@@ -693,25 +783,52 @@ export const videoConvertProcedures = {
         path: z.string().min(1).max(1024),
         destination: z.discriminatedUnion('kind', [
           z.object({ kind: z.literal('hls') }),
+          z.object({ kind: z.literal('http') }),
           z.object({ kind: z.literal('push'), url: z.string().min(1).max(2048) }),
         ]),
         profileId: z.string().max(64).default('ts-h264'),
         alsoRecord: z.boolean().default(false),
+        /** Duplicate output: a second push destination fed by the
+         * same encode through the tee muxer. */
+        alsoPushUrl: z.string().min(1).max(2048).nullable().default(null),
+        ttl: z.number().int().min(1).max(255).nullable().default(null),
+        sapAnnounce: z.boolean().default(false),
+        sapName: z.string().max(200).default('Dockflow stream'),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const abs = await resolveInput(input.path);
       const profile = resolveProfile(input.profileId, undefined);
-      if (input.destination.kind === 'push') {
-        const check = validateSoutUrl(input.destination.url);
+      const pushUrls: string[] = [];
+      if (input.destination.kind === 'push') pushUrls.push(input.destination.url);
+      if (input.alsoPushUrl) pushUrls.push(input.alsoPushUrl);
+      for (const url of pushUrls) {
+        const check = validateSoutUrl(url);
         if (!check.ok)
           throw new TRPCError(
             omitUndefined({ code: 'BAD_REQUEST' as const, message: check.reason }),
           );
       }
+      const sapTarget = pushUrls
+        .map((url) => parseSoutDestination(url))
+        .find(
+          (parsed) =>
+            parsed.ok &&
+            parsed.destination.multicast &&
+            ['udp', 'rtp'].includes(parsed.destination.scheme),
+        );
+      if (input.sapAnnounce && (!sapTarget || !sapTarget.ok))
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'SAP announcement needs a multicast udp/rtp destination',
+        });
       const job = newJob(
         ctx.session.user.id,
-        input.destination.kind === 'hls' ? 'sout-hls' : 'sout-push',
+        input.destination.kind === 'hls'
+          ? 'sout-hls'
+          : input.destination.kind === 'http'
+            ? 'sout-http'
+            : 'sout-push',
         `Stream out ${path.basename(input.path)}`,
       );
       const encode =
@@ -726,85 +843,104 @@ export const videoConvertProcedures = {
               '-c:a',
               profile.audioCodec ?? 'aac',
             ];
-      if (input.destination.kind === 'hls') {
+      const pushSlave = (url: string): TeeSlave => {
+        const applied = applySoutUrlOptions(url, { ttl: input.ttl });
+        for (const warning of applied.warnings) job.logTail += `\n[sout] ${warning}`;
+        return {
+          format: url.startsWith('rtmp') ? 'flv' : 'mpegts',
+          target: applied.url,
+        };
+      };
+      const slaves: TeeSlave[] = [];
+      let tokenEntry: SoutTokenEntry | null = null;
+      if (input.destination.kind === 'hls' || input.destination.kind === 'http') {
         const dir = path.join(SOUT_DIR, job.id);
         await mkdir(dir, { recursive: true });
         const token = randomBytes(24).toString('base64url');
-        soutTokens.set(token, {
+        tokenEntry = {
           dir,
           userId: ctx.session.user.id,
           expiresAt: Date.now() + 6 * 3600_000,
-        });
-        job.soutUrl = `/api/video/sout/${token}/index.m3u8`;
-        void (async () => {
-          const args = [
-            '-hide_banner',
-            '-loglevel',
-            'error',
-            '-nostats',
-            '-progress',
-            'pipe:2',
-            '-y',
-            '-re',
-            '-i',
-            abs,
-            ...encode,
-          ];
-          if (input.alsoRecord) {
-            const rec = await uniqueOutput(
-              'video-output/recordings',
-              outputNameFor(path.basename(input.path), profile, '-sout'),
-            );
-            job.outputPath = rec.rel;
-            args.push(
-              '-f',
-              'tee',
-              `[f=hls:hls_time=4:hls_segment_type=fmp4:hls_flags=independent_segments+delete_segments:hls_list_size=10]${path.join(dir, 'index.m3u8')}|[f=matroska]${rec.abs}`,
-            );
-          } else {
-            args.push(
-              '-f',
-              'hls',
-              '-hls_time',
-              '4',
-              '-hls_segment_type',
-              'fmp4',
-              '-hls_flags',
-              'independent_segments+delete_segments',
-              '-hls_list_size',
-              '10',
-              path.join(dir, 'index.m3u8'),
-            );
-          }
-          const code = await runFfmpeg(job, args, null, true);
-          await finishJob(job, job.status === 'cancelled' ? 0 : code, null);
-          if (job.status === 'cancelled') job.status = 'done';
-        })();
+          kind: input.destination.kind,
+          file: input.destination.kind === 'http' ? path.join(dir, 'stream.ts') : null,
+          done: false,
+        };
+        soutTokens.set(token, tokenEntry);
+        if (input.destination.kind === 'hls') {
+          job.soutUrl = `/api/video/sout/${token}/index.m3u8`;
+          slaves.push({
+            format: 'hls',
+            options:
+              'hls_time=4:hls_segment_type=fmp4:hls_flags=independent_segments+delete_segments:hls_list_size=10',
+            target: path.join(dir, 'index.m3u8'),
+          });
+        } else {
+          job.soutUrl = `/api/video/sout/${token}/stream.ts`;
+          slaves.push({ format: 'mpegts', target: tokenEntry.file! });
+        }
       } else {
-        const url = input.destination.url;
-        void (async () => {
-          const format = url.startsWith('rtmp') ? 'flv' : 'mpegts';
-          const args = [
-            '-hide_banner',
-            '-loglevel',
-            'error',
-            '-nostats',
-            '-progress',
-            'pipe:2',
-            '-y',
-            '-re',
-            '-i',
-            abs,
-            ...encode,
-            '-f',
-            format,
-            url,
-          ];
-          const code = await runFfmpeg(job, args, null, true);
-          await finishJob(job, job.status === 'cancelled' ? 0 : code, null);
-          if (job.status === 'cancelled') job.status = 'done';
-        })();
+        slaves.push(pushSlave(input.destination.url));
       }
+      if (input.alsoRecord) {
+        const rec = await uniqueOutput(
+          'video-output/recordings',
+          outputNameFor(path.basename(input.path), profile, '-sout'),
+        );
+        job.outputPath = rec.rel;
+        const recordFormat =
+          profile.container === 'ts'
+            ? 'mpegts'
+            : profile.container === 'mkv'
+              ? 'matroska'
+              : profile.container;
+        slaves.push({ format: recordFormat, target: rec.abs });
+      }
+      if (input.alsoPushUrl) slaves.push(pushSlave(input.alsoPushUrl));
+      const stopSap =
+        input.sapAnnounce && sapTarget?.ok
+          ? startSapAnnouncer(job, sapTarget.destination, input.sapName, input.ttl)
+          : null;
+      void (async () => {
+        const args = [
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-nostats',
+          '-progress',
+          'pipe:2',
+          '-y',
+          '-re',
+          '-i',
+          abs,
+          ...encode,
+        ];
+        if (slaves.length === 1 && slaves[0]!.format === 'hls') {
+          args.push(
+            '-f',
+            'hls',
+            '-hls_time',
+            '4',
+            '-hls_segment_type',
+            'fmp4',
+            '-hls_flags',
+            'independent_segments+delete_segments',
+            '-hls_list_size',
+            '10',
+            slaves[0]!.target,
+          );
+        } else if (slaves.length === 1) {
+          args.push('-f', slaves[0]!.format, slaves[0]!.target);
+        } else {
+          // Tee slaves (matroska especially) need global headers or
+          // the slave header write fails and the recording is empty.
+          args.push('-flags', '+global_header', '-f', 'tee', buildTeeOutput(slaves));
+        }
+        const code = await runFfmpeg(job, args, null, true);
+        stopSap?.();
+        if (tokenEntry) tokenEntry.done = true;
+        await finishJob(job, job.status === 'cancelled' ? 0 : code, null);
+        if (job.status === 'cancelled') job.status = 'done';
+      })();
       return publicJob(job);
     }),
   jobs: hostProcedure.query(({ ctx }) =>
@@ -842,12 +978,15 @@ export const videoConvertProcedures = {
     }),
 };
 
-/** Tokenised HLS stream-out surface (no cookie: the token is the
- * credential, 6 h expiry, bound to the owning account's job). */
+/** Tokenised stream-out surface (no cookie: the token is the
+ * credential, 6 h expiry, bound to the owning account's job).
+ * HLS segments are static files; progressive HTTP (`stream.ts`)
+ * streams the growing MPEG-TS file chunked while encoding and
+ * honours Range once the encode has finished. */
 export async function handleSoutRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   const match =
-    /^\/api\/video\/sout\/([A-Za-z0-9_-]+)\/(index\.m3u8|init\.mp4|seg\d+\.m4s|.+\.ts)$/.exec(
+    /^\/api\/video\/sout\/([A-Za-z0-9_-]+)\/(index\.m3u8|init\.mp4|seg\d+\.m4s|stream\.ts|.+\.ts)$/.exec(
       url.pathname,
     );
   if (!match) return null;
@@ -855,6 +994,68 @@ export async function handleSoutRequest(request: Request): Promise<Response | nu
   if (!entry || entry.expiresAt < Date.now())
     return Response.json({ error: 'stream token expired or unknown' }, { status: 403 });
   const name = path.basename(match[2]!);
+  if (name === 'stream.ts' && entry.kind === 'http' && entry.file) {
+    const filePath = entry.file;
+    const range = request.headers.get('range');
+    if (entry.done && range) {
+      const info = await stat(filePath).catch(() => null);
+      if (!info) return Response.json({ error: 'stream not ready' }, { status: 404 });
+      const rangeMatch = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+      if (rangeMatch) {
+        const start = rangeMatch[1] ? Number(rangeMatch[1]) : 0;
+        const end = rangeMatch[2] ? Math.min(Number(rangeMatch[2]), info.size - 1) : info.size - 1;
+        if (start > end || start >= info.size)
+          return new Response(null, {
+            status: 416,
+            headers: { 'content-range': `bytes */${info.size}` },
+          });
+        return new Response(Bun.file(filePath).slice(start, end + 1), {
+          status: 206,
+          headers: {
+            'content-type': 'video/mp2t',
+            'content-range': `bytes ${start}-${end}/${info.size}`,
+            'accept-ranges': 'bytes',
+            'cache-control': 'no-cache',
+            'access-control-allow-origin': '*',
+          },
+        });
+      }
+    }
+    let offset = 0;
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        for (;;) {
+          if (cancelled) return;
+          const info = await stat(filePath).catch(() => null);
+          const size = info?.size ?? 0;
+          if (size > offset) {
+            const chunk = new Uint8Array(
+              await Bun.file(filePath).slice(offset, size).arrayBuffer(),
+            );
+            offset = size;
+            controller.enqueue(chunk);
+            return;
+          }
+          if (entry.done) {
+            controller.close();
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return new Response(stream, {
+      headers: {
+        'content-type': 'video/mp2t',
+        'cache-control': 'no-cache',
+        'access-control-allow-origin': '*',
+      },
+    });
+  }
   const file = Bun.file(path.join(entry.dir, name));
   if (!(await file.exists())) return Response.json({ error: 'segment not ready' }, { status: 404 });
   return new Response(file, {

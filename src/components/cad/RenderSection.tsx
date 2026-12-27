@@ -3,6 +3,7 @@ import { Clapperboard, Download, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cadMotionDecision, normalizeCadAccessibility } from '@/lib/cad/accessibility';
 import { sampleStoryboard } from '@/lib/cad/animation';
 import {
   defaultRenderScene,
@@ -27,6 +28,13 @@ import { useTRPC } from '@/lib/trpc';
 let counter = 0;
 const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
 const selectClass = 'h-7 w-full rounded-md border border-border bg-background px-1 text-xs';
+
+/** Reduced-motion (§18): CAD pref, else system setting. */
+function motionReduced(design: CadDesign): boolean {
+  const system =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return cadMotionDecision(normalizeCadAccessibility(design.accessibility).prefs, system).reduced;
+}
 
 function downloadBase64(name: string, mime: string, base64: string) {
   const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
@@ -417,7 +425,7 @@ export function RenderSection({
                   const result = await turntable.mutateAsync({
                     document: design,
                     scene,
-                    frames: 36,
+                    frames: motionReduced(design) ? 18 : 36,
                     format: 'mp4',
                   });
                   downloadBase64(result.filename, result.mime, result.base64);
@@ -523,7 +531,7 @@ export function RenderSection({
               name: `Storyboard ${storyboards.length + 1}`,
               kind: 'presentation',
               durationSec: 6,
-              fps: 24,
+              fps: motionReduced(design) ? 12 : 24,
               trailLines: true,
               actions: [],
             };

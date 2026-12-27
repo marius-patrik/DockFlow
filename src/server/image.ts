@@ -98,6 +98,7 @@ import {
   TOOL_GROUPS,
   validateShortcutSet,
 } from '../lib/image-engine';
+import { searchFilters } from '../lib/image-filter-catalogue';
 import {
   alignRects,
   brushDynamics,
@@ -285,6 +286,7 @@ import {
   renderMip,
   renderTile,
 } from './image-engine';
+import { filterCatalogueSummary, verifyFilter, verifyFilters } from './image-filter-verification';
 import {
   applyFilterToLayer,
   applyRetouchStroke,
@@ -322,6 +324,12 @@ import {
   settingsToXmp,
 } from './image-raw-presets';
 import {
+  rawHistogram,
+  rawPanelCatalogue,
+  verifyRawPanel,
+  verifyRawPanels,
+} from './image-raw-verification';
+import {
   applyDataSet,
   docAtFrame,
   exportAnimatedGif,
@@ -341,6 +349,7 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import { verificationCatalogue, verifyMatrices } from './image-verification';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
@@ -546,6 +555,74 @@ const filterIdInput = z.enum([
   'maximum',
   'minimum',
   'offset',
+  'lens-blur',
+  'shape-blur',
+  'field-blur',
+  'iris-blur',
+  'tilt-shift',
+  'path-blur',
+  'spin-blur',
+  'displace',
+  'glass',
+  'ocean-ripple',
+  'colour-halftone',
+  'fibers',
+  'flame',
+  'lighting-effects',
+  'picture-frame',
+  'tree',
+  'extrude',
+  'oil-paint',
+  'tiles',
+  'hsb-hsl',
+  'coloured-pencil',
+  'cutout',
+  'dry-brush',
+  'film-grain',
+  'fresco',
+  'neon-glow',
+  'paint-daubs',
+  'palette-knife',
+  'plastic-wrap',
+  'poster-edges',
+  'rough-pastels',
+  'smudge-stick',
+  'sponge',
+  'underpainting',
+  'watercolour',
+  'accented-edges',
+  'angled-strokes',
+  'crosshatch',
+  'dark-strokes',
+  'ink-outlines',
+  'spatter',
+  'sprayed-strokes',
+  'sumi-e',
+  'bas-relief',
+  'chalk-charcoal',
+  'charcoal',
+  'chrome',
+  'conte-crayon',
+  'graphic-pen',
+  'halftone-pattern',
+  'note-paper',
+  'photocopy',
+  'plaster',
+  'reticulation',
+  'stamp',
+  'torn-edges',
+  'water-paper',
+  'craquelure',
+  'grain',
+  'mosaic-tiles',
+  'patchwork',
+  'stained-glass',
+  'texturizer',
+  'adaptive-wide-angle',
+  'camera-raw-filter',
+  'lens-correction',
+  'liquify',
+  'vanishing-point',
 ]);
 const filterParamsInput = z
   .object({
@@ -738,6 +815,8 @@ const rawSettingsInput = z.object({
       noiseDetail: rawNum,
       noiseContrast: rawNum,
       noiseSmoothness: rawNum,
+      aiDenoise: rawNum,
+      rawEnhance: z.boolean().optional(),
     })
     .optional(),
   optics: z
@@ -751,6 +830,8 @@ const rawSettingsInput = z.object({
       defringeGreenHue: z.tuple([z.number(), z.number()]).optional(),
       lensDistortion: rawNum,
       vignetteCorrection: rawNum,
+      enableLensProfile: z.boolean().optional(),
+      lensProfile: z.string().max(64).optional(),
     })
     .optional(),
   geometry: z
@@ -765,6 +846,10 @@ const rawSettingsInput = z.object({
       xOffset: rawNum,
       yOffset: rawNum,
       constrainCrop: z.boolean().optional(),
+      guidedLines: z
+        .array(z.object({ x0: z.number(), y0: z.number(), x1: z.number(), y1: z.number() }))
+        .max(16)
+        .optional(),
     })
     .optional(),
   effects: z
@@ -791,12 +876,62 @@ const rawSettingsInput = z.object({
       bluePrimarySaturation: rawNum,
     })
     .optional(),
+  pointColor: z
+    .object({
+      hue: rawNum,
+      range: rawNum,
+      hueShift: rawNum,
+      saturationShift: rawNum,
+      luminanceShift: rawNum,
+    })
+    .optional(),
+  healSpots: z
+    .array(
+      z.object({
+        x: z.number(),
+        y: z.number(),
+        radius: z.number().min(1).max(4000),
+        mode: z.enum(['remove', 'heal', 'clone']).optional(),
+        opacity: z.number().min(0).max(1).optional(),
+        sourceX: z.number().optional(),
+        sourceY: z.number().optional(),
+      }),
+    )
+    .max(256)
+    .optional(),
+  redEyeSpots: z
+    .array(z.object({ x: z.number(), y: z.number(), radius: z.number().min(1).max(1000) }))
+    .max(64)
+    .optional(),
+  crop: z
+    .object({
+      x: z.number().min(0).max(1).optional(),
+      y: z.number().min(0).max(1).optional(),
+      width: z.number().min(0.01).max(1).optional(),
+      height: z.number().min(0.01).max(1).optional(),
+      straighten: z.number().min(-45).max(45).optional(),
+      flipHorizontal: z.boolean().optional(),
+      flipVertical: z.boolean().optional(),
+    })
+    .optional(),
   seed: z.number().int().optional(),
 });
 const rawMaskInput = z.object({
   id: z.string().max(64).optional(),
   name: z.string().max(100).optional(),
-  kind: z.enum(['linear', 'radial', 'brush', 'color-range', 'luminance-range']),
+  kind: z.enum([
+    'linear',
+    'radial',
+    'brush',
+    'color-range',
+    'luminance-range',
+    'subject',
+    'sky',
+    'background',
+    'people',
+    'objects',
+    'depth-range',
+  ]),
   mode: z.enum(['add', 'subtract', 'intersect']).optional(),
   invert: z.boolean().optional(),
   feather: rawNum,
@@ -1338,6 +1473,15 @@ export const imageRouter = t.router({
           'posterize',
           'threshold',
           'gradient-map',
+          'color-lookup',
+          'selective-color',
+          'shadows-highlights',
+          'hdr-toning',
+          'desaturate',
+          'match-color',
+          'replace-color',
+          'equalize',
+          'variations',
         ]),
         params: z.record(z.string(), z.unknown()).default({}),
         clipped: z.boolean().optional(),
@@ -5807,6 +5951,60 @@ export const imageRouter = t.router({
       throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
     }
   }),
+  // --- Slice 19: verification matrices (§34) ---
+  verificationCatalogue: protectedProcedure.query(() => verificationCatalogue()),
+  // --- Slice 20: filter-by-filter verification (§35) ---
+  filterCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      summary: filterCatalogueSummary(),
+      filters: searchFilters(input?.query ?? ''),
+    })),
+  verifyFilters: protectedProcedure
+    .input(z.object({ group: z.string().max(60).optional() }).optional())
+    .query(({ input }) => verifyFilters(input?.group)),
+  filterProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return verifyFilter(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  // --- Slice 21: Camera Raw panel-by-panel verification (§36) ---
+  rawPanelCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => rawPanelCatalogue(input?.query)),
+  verifyRawPanels: protectedProcedure.query(() => verifyRawPanels()),
+  rawPanelProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return verifyRawPanel(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  rawHistogram: protectedProcedure.input(layerInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const layer = layerOf(doc, input.layerId);
+    const sharp = (await import('sharp')).default;
+    const { data } = await sharp(Buffer.from(layer.pngBase64, 'base64'))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return rawHistogram(data);
+  }),
+  verifyMatrices: protectedProcedure
+    .input(
+      z
+        .object({
+          section: z.enum(['blend', 'adjustments', 'export', 'panels', 'sizes']).optional(),
+        })
+        .optional(),
+    )
+    .query(({ input }) => verifyMatrices(input?.section)),
   openSample: protectedProcedure
     .input(z.object({ sampleId: z.string().max(100) }))
     .mutation(async ({ ctx, input }) => {

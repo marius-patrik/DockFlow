@@ -1,6 +1,64 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 24 (accessibility & input) implemented
+Status: slice 28 (formats & codecs) implemented 2026-12-27:
+format catalogue with native/transcode/render/status routes,
+stream endpoint auto-transcodes non-native formats (WMA/APE/DSD/
+ALAC/AIFF/Musepack/WavPack/TTA) to Opus 256 and refuses
+render/status formats plainly, 16 transcode profiles
+(original + Opus/AAC/MP3 320–96) as cached downloads
+(`?profile=&download=1`), ffprobe track format info with
+hi-res/lossless/lossy badge + chapters, adaptive-quality
+decision, CUE virtual-track parser, Formats sidebar section,
+EN/CS/SK, unit 9/9, `scripts/music-formats-smoke.ts` all ok
+(real ffmpeg transcode + chapter read). 17 parity boxes flipped
+(230 checked / 258 open); MIDI/tracker render, TAK decode, CUE
+import wiring, chapter click-to-seek remain. Contract
+`docs/plans/music-formats.md`. Slice 27 (settings depth)
+implemented 2026-12-27:
+library-roots editor + host-gated `music.libraryRootStatus` +
+scan-now/scheduled chunked scans, `music.trackColumns`
+order/visibility driving track-list detail lines, autoplay-similar
+queue-end wiring (`music.autoplaySimilar` ranked with reasons),
+14 rebindable Music keybindings. Pure
+`src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
+`scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
+flipped (213 checked / 275 open); scrobble token flow remains
+(keys). Contract `docs/plans/music-settings-depth.md`.
+Slice 26 (privacy, safety & legal) implemented
+2026-12-27: Privacy sidebar section (protections in force,
+remote-source licence/attribution catalogue, live per-provider
+rate-limit state, private-session state), upload gate
+(extension allowlist + 200 MB cap + magic-byte agreement +
+double-extension/executable refusal in `uploadToLibrary`),
+client-manifest relative-path enforcement in
+`registerClientTrack`, catalogue/lyrics fetches through
+per-provider token buckets + TTL cache with 429 Retry-After
+back-off, iTunes explicitness through catalogue merge with
+provider-first labelling + row badges, full per-account JSON
+export (`music.exportMyData`, locations stripped) and
+typed-confirm MCP-gated `music.deleteMyMusicData` (rows in
+FK-safe order + unshared server objects; account deletion
+cascades via FKs). Pure `src/lib/music-privacy.ts`, EN/CS/SK
+strings, unit tests 14/14, `scripts/music-privacy-smoke.ts`
+all ok. 10 parity boxes flipped (209 checked / 279 open);
+per-track CC badge remains with CC catalogue integration.
+Contract `docs/plans/music-privacy.md`. Slice 25 (performance
+& scale) implemented
+2026-12-27: virtualised track lists above 60 rows (pure
+`virtualWindow`, keyboard focus scrolls into window), server-paged
+library search `music.libraryPage` (≤200/page, ILIKE + new
+`(user_id,title/artist/created_at)` indexes, bounded 128-entry/8MB/
+5s-TTL LRU result cache, elapsed/cached reported), sharp artwork
+thumbnails 64–512 WebP in a 256 MB LRU-pruned disk cache
+(stats + host-gated clear), chunked resumable host-folder scan
+`music.scanHostFolder` (≤250/chunk, progress/ETA/cancel/resume
+checkpoint in the new Performance section), Now Playing/visualizer
++ Performance lazy out of the initial panel chunk, preload policy +
+playback-start budget maths. Pure `src/lib/music-performance.ts`,
+EN/CS/SK strings, unit tests 12/12, `scripts/music-performance-
+smoke.ts` all ok (100k search ~5 ms). 6 parity boxes flipped
+(199 checked / 289 open). Contract `docs/plans/music-performance.md`.
+Slice 24 (accessibility & input) implemented
 2026-12-27: Accessibility sidebar section (announcements,
 large targets, high-contrast computed-scrim Now Playing,
 Okabe–Ito/Tol-bright/monochrome visualizer palettes,

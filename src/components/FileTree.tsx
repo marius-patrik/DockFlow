@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
@@ -34,9 +34,12 @@ import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
 import { isMusicAudioPath, requestMusicPlayback } from '@/lib/music-shell';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
+import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
+import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   resolveExplorerSortOrder,
@@ -63,7 +66,17 @@ interface FileEntry {
 type DialogState =
   | { kind: 'create-file' | 'create-folder'; parentPath: string }
   | { kind: 'rename' | 'delete'; entry: FileEntry }
+  | { kind: 'move'; from: string; to: string }
   | null;
+
+/** Drag-and-drop move wiring shared by every tree row. */
+interface TreeDragAndDrop {
+  dropTargetPath: string | null;
+  onDragStartEntry: (event: React.DragEvent, entry: FileEntry) => void;
+  onDragOverFolder: (event: React.DragEvent, path: string) => void;
+  onDragLeaveFolder: (path: string) => void;
+  onDropOnFolder: (event: React.DragEvent, path: string) => void;
+}
 
 function parentOf(path: string): string {
   const index = path.lastIndexOf('/');
@@ -98,6 +111,7 @@ export function FileTree({
   const selectedFile = useActiveFilePath();
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dialogValue, setDialogValue] = useState('');
+  const dialogToken = useRef(0);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
@@ -105,8 +119,16 @@ export function FileTree({
   const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
   const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
   const autoReveal = useSetting<boolean>('explorer.autoReveal') !== false;
-  const decorationsBadges = useSetting<boolean>('explorer.decorationsBadges') !== false;
-  const decorationsColors = useSetting<boolean>('explorer.decorationsColors') !== false;
+  const gitDecorationsEnabled = useSetting<boolean>('git.decorationsEnabled') !== false;
+  const badgesSetting = useSetting<boolean>('explorer.decorationsBadges') !== false;
+  const colorsSetting = useSetting<boolean>('explorer.decorationsColors') !== false;
+  const decorationsBadges = gitDecorationsEnabled && badgesSetting;
+  const decorationsColors = gitDecorationsEnabled && colorsSetting;
+  const excludePatterns = parseFilesExclude(useSetting('files.exclude'));
+  const compactFolders = useSetting<boolean>('explorer.compactFolders') === true;
+  const confirmDragAndDrop = useSetting<boolean>('explorer.confirmDragAndDrop') !== false;
+  const [dragPath, setDragPath] = useState<string | null>(null);
+  const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
   const workbench = resolveWorkbenchOptions({
     'workbench.treeIndent': useSetting('workbench.treeIndent'),
     'workbench.treeRenderIndentGuides': useSetting('workbench.treeRenderIndentGuides'),
@@ -129,6 +151,11 @@ export function FileTree({
     }
     return undefined;
   };
+
+  const visibleEntries = (entries: FileEntry[]): FileEntry[] =>
+    excludePatterns.length === 0
+      ? entries
+      : entries.filter((entry) => !isExcludedPath(entry.path, excludePatterns));
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
@@ -276,13 +303,79 @@ export function FileTree({
     };
   }
 
+  /** explorer.confirmDragAndDrop: ask first when the setting is on. */
+  const moveEntryTo = (from: string, targetDir: string) => {
+    const name = from.split('/').pop() ?? from;
+    const to = joinPath(targetDir, name);
+    if (to === from) return;
+    if (targetDir === from || targetDir.startsWith(`${from}/`)) {
+      toast.add({ title: 'Cannot move a folder into itself' });
+      return;
+    }
+    if (confirmDragAndDrop) {
+      setDialog({ kind: 'move', from, to });
+    } else {
+      rename.mutate({ from, to });
+    }
+  };
+
+  const treeDragAndDrop: TreeDragAndDrop = {
+    dropTargetPath,
+    onDragStartEntry: (event, entry) => {
+      setDragPath(entry.path);
+      event.dataTransfer.setData('application/x-dockflow-file', entry.path);
+      event.dataTransfer.effectAllowed = 'move';
+    },
+    onDragOverFolder: (event, path) => {
+      if (!dragPath || dragPath === path) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.dataTransfer.dropEffect = 'move';
+      setDropTargetPath(path);
+    },
+    onDragLeaveFolder: (path) => {
+      setDropTargetPath((current) => (current === path ? null : current));
+    },
+    onDropOnFolder: (event, path) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const from = event.dataTransfer.getData('application/x-dockflow-file') || dragPath;
+      setDragPath(null);
+      setDropTargetPath(null);
+      if (from) moveEntryTo(from, path);
+    },
+  };
+
   const openDialog = (state: NonNullable<DialogState>) => {
     if (state.kind === 'delete' && (!confirmDelete || !confirmDestructiveEnabled())) {
       remove.mutate({ path: state.entry.path });
       return;
     }
     setDialog(state);
-    setDialogValue(state.kind === 'rename' ? state.entry.name : '');
+    dialogToken.current += 1;
+    if (state.kind !== 'create-file' && state.kind !== 'create-folder') {
+      setDialogValue(state.kind === 'rename' ? state.entry.name : '');
+      return;
+    }
+    // Smart default (UX phase 33): generic prefill immediately, then
+    // refine from the target folder's siblings once listed — a late
+    // fetch only replaces the generic text, never user typing.
+    const activeFileName = selectedFile?.split('/').pop();
+    const generic =
+      state.kind === 'create-file' ? suggestFileName({ activeFileName }) : suggestFolderName();
+    setDialogValue(generic);
+    const token = dialogToken.current;
+    void queryClient
+      .fetchQuery(trpc.files.list.queryOptions(state.parentPath ? { path: state.parentPath } : {}))
+      .then((data) => {
+        if (dialogToken.current !== token) return;
+        const suggestion =
+          state.kind === 'create-file'
+            ? suggestFileName({ siblings: data.entries, activeFileName })
+            : suggestFolderName(data.entries);
+        setDialogValue((current) => (current === generic ? suggestion : current));
+      })
+      .catch(() => undefined);
   };
 
   const submitDialog = () => {
@@ -302,6 +395,9 @@ export function FileTree({
       });
     } else if (dialog.kind === 'delete') {
       remove.mutate({ path: dialog.entry.path });
+    } else if (dialog.kind === 'move') {
+      setDialog(null);
+      rename.mutate({ from: dialog.from, to: dialog.to });
     }
   };
 
@@ -428,6 +524,12 @@ export function FileTree({
           data-explorer-path={entry.path}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
           data-highlight-active={selectedFile === entry.path || undefined}
+          draggable
+          onDragStart={(event) => treeDragAndDrop.onDragStartEntry(event, entry)}
+          onDragEnd={() => {
+            setDragPath(null);
+            setDropTargetPath(null);
+          }}
           onClick={() => {
             setFocusedEntry(entry);
             openFile(entry.path);
@@ -484,14 +586,27 @@ export function FileTree({
         sortOrder={sortOrder}
         treeIndent={workbench.treeIndent}
         autoRevealPath={autoReveal ? selectedFile : null}
-        decoration={decorationsBadges ? decorationFor(entry.path) : undefined}
+        decorationForPath={decorationsBadges ? decorationFor : undefined}
+        excludePatterns={excludePatterns}
+        compactFolders={compactFolders}
+        dragAndDrop={treeDragAndDrop}
       />
     );
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: tree-wide drop/paste target; rows are the keyboard path
     <div
       className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
+      onDragOver={(event) => {
+        if (dragPath) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        const from = event.dataTransfer.getData('application/x-dockflow-file') || dragPath;
+        setDragPath(null);
+        setDropTargetPath(null);
+        if (from) moveEntryTo(from, '');
+      }}
       onPaste={(event) => {
         const files = [...event.clipboardData.files];
         if (files.length > 0) {
@@ -536,7 +651,7 @@ export function FileTree({
               error={root.error}
               onRetry={() => void root.refetch()}
             />
-          ) : root.data.entries.length === 0 ? (
+          ) : visibleEntries(root.data.entries).length === 0 ? (
             <PanelEmpty
               icon={<FolderPlus />}
               title="Empty project"
@@ -559,7 +674,9 @@ export function FileTree({
               </div>
             </PanelEmpty>
           ) : (
-            sortExplorerEntries(root.data.entries, sortOrder).map((entry) => renderEntry(entry, 0))
+            sortExplorerEntries(visibleEntries(root.data.entries), sortOrder).map((entry) =>
+              renderEntry(entry, 0),
+            )
           )}
         </div>
       </ScrollArea>
@@ -574,28 +691,41 @@ export function FileTree({
                   ? 'New folder'
                   : dialog?.kind === 'rename'
                     ? 'Rename'
-                    : 'Delete'}
+                    : dialog?.kind === 'move'
+                      ? 'Move'
+                      : 'Delete'}
             </DialogTitle>
             <DialogDescription>
               {dialog?.kind === 'delete'
                 ? `Delete ${dialog.entry.path}${dialog.entry.type === 'directory' ? ' and everything inside it' : ''}? This cannot be undone.`
-                : dialog?.kind === 'rename'
-                  ? `Rename ${dialog.entry.path}`
-                  : `Created in ${dialog && 'parentPath' in dialog ? dialog.parentPath || 'project root' : 'project root'}`}
+                : dialog?.kind === 'move'
+                  ? `Move ${dialog.from} to ${dialog.to}?`
+                  : dialog?.kind === 'rename'
+                    ? `Rename ${dialog.entry.path}`
+                    : `Created in ${dialog && 'parentPath' in dialog ? dialog.parentPath || 'project root' : 'project root'}`}
             </DialogDescription>
           </DialogHeader>
-          {dialog && dialog.kind !== 'delete' ? (
+          {dialog && dialog.kind !== 'delete' && dialog.kind !== 'move' ? (
             <div className="grid gap-1.5">
               <Label htmlFor="file-dialog-name">Name</Label>
               <Input
                 id="file-dialog-name"
                 value={dialogValue}
                 onChange={(event) => setDialogValue(event.target.value)}
+                onFocus={(event) => {
+                  // Select the stem so typing replaces the suggestion
+                  // but keeps its extension.
+                  const dot = dialogValue.lastIndexOf('.');
+                  event.target.setSelectionRange(0, dot > 0 ? dot : dialogValue.length);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') submitDialog();
                 }}
                 autoFocus
               />
+              {dialog.kind === 'create-file' || dialog.kind === 'create-folder' ? (
+                <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
+              ) : null}
             </div>
           ) : null}
           <DialogFooter>
@@ -609,14 +739,16 @@ export function FileTree({
                 create.isPending ||
                 rename.isPending ||
                 remove.isPending ||
-                (dialog?.kind !== 'delete' && !dialogValue.trim())
+                (dialog?.kind !== 'delete' && dialog?.kind !== 'move' && !dialogValue.trim())
               }
             >
               {dialog?.kind === 'delete'
                 ? 'Delete'
-                : dialog?.kind === 'rename'
-                  ? 'Rename'
-                  : 'Create'}
+                : dialog?.kind === 'move'
+                  ? 'Move'
+                  : dialog?.kind === 'rename'
+                    ? 'Rename'
+                    : 'Create'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -634,7 +766,11 @@ function DirectoryNode({
   sortOrder,
   treeIndent,
   autoRevealPath,
-  decoration,
+  decorationForPath,
+  excludePatterns,
+  compactFolders,
+  dragAndDrop,
+  labelPrefix,
 }: {
   entry: FileEntry;
   depth: number;
@@ -644,7 +780,12 @@ function DirectoryNode({
   sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
   treeIndent: number;
   autoRevealPath: string | null;
-  decoration?: string | undefined;
+  decorationForPath?: ((path: string) => string | undefined) | undefined;
+  excludePatterns: readonly string[];
+  compactFolders: boolean;
+  dragAndDrop: TreeDragAndDrop;
+  /** explorer.compactFolders: joined names of the chain above this row. */
+  labelPrefix?: string | undefined;
 }) {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
@@ -654,8 +795,41 @@ function DirectoryNode({
   }, [autoRevealPath, entry.path]);
   const children = useQuery({
     ...trpc.files.list.queryOptions({ path: entry.path }),
-    enabled: open,
+    // Compact folders must read the chain before the row can render.
+    enabled: open || compactFolders,
   });
+  const visibleChildren = (children.data?.entries ?? []).filter(
+    (child) => !isExcludedPath(child.path, excludePatterns),
+  );
+
+  // explorer.compactFolders: a lone child folder joins this row's label
+  // (a/b/c) and the deepest folder owns the row, its children and drops.
+  if (compactFolders && children.data) {
+    const only = compactFolderChild(visibleChildren);
+    if (only) {
+      return (
+        <DirectoryNode
+          entry={only}
+          depth={depth}
+          compact={compact}
+          renderEntry={renderEntry}
+          onFocusEntry={onFocusEntry}
+          sortOrder={sortOrder}
+          treeIndent={treeIndent}
+          autoRevealPath={autoRevealPath}
+          decorationForPath={decorationForPath}
+          excludePatterns={excludePatterns}
+          compactFolders={compactFolders}
+          dragAndDrop={dragAndDrop}
+          labelPrefix={labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name}
+        />
+      );
+    }
+  }
+
+  const label = labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name;
+  const decoration = decorationForPath?.(entry.path);
+  const isDropTarget = dragAndDrop.dropTargetPath === entry.path;
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
@@ -663,11 +837,17 @@ function DirectoryNode({
         render={
           <button
             type="button"
-            {...ctxAttrs('folder', { path: entry.path, name: entry.name, label: entry.name })}
+            {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
+            draggable
+            onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
+            onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
+            onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
+            onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
             onClick={() => onFocusEntry(entry)}
             className={cn(
               'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
               compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+              isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
             )}
             style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
           >
@@ -675,7 +855,7 @@ function DirectoryNode({
               className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
             />
             <FolderTypeIcon name={entry.name} open={open} />
-            <span className="min-w-0 truncate">{entry.name}</span>
+            <span className="min-w-0 truncate">{label}</span>
             {decoration ? (
               <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
                 {decoration}
@@ -689,7 +869,7 @@ function DirectoryNode({
           <Skeleton className="mx-2 my-1 h-4 w-1/2" />
         ) : children.isError ? (
           <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
-        ) : children.data.entries.length === 0 ? (
+        ) : visibleChildren.length === 0 ? (
           <p
             className="py-1 text-xs text-muted-foreground"
             style={{ paddingLeft: `${depth * treeIndent + 36}px` }}
@@ -697,7 +877,7 @@ function DirectoryNode({
             empty
           </p>
         ) : (
-          sortExplorerEntries(children.data.entries, sortOrder).map((child) =>
+          sortExplorerEntries(visibleChildren, sortOrder).map((child) =>
             renderEntry(child, depth + 1),
           )
         )}

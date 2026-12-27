@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import {
   Cable,
   CircuitBoard,
@@ -13,9 +14,11 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
+import { GraphicsSection } from '@/components/kicad/GraphicsSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
 import { RoutingSection } from '@/components/kicad/RoutingSection';
+import { ZonesSection } from '@/components/kicad/ZonesSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -55,6 +58,7 @@ import {
   snapValue,
   themeById,
 } from '@/lib/kicad/customisation';
+import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import {
@@ -69,7 +73,9 @@ import {
   walkAroundPath,
 } from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
+import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 type Tool = 'select' | 'route' | 'via' | 'zone' | 'outline' | 'delete';
@@ -124,6 +130,8 @@ export function BoardEditor({
   const [viaType, setViaType] = useState<ViaType>('through');
   const [routeWidth, setRouteWidth] = useState(0.25);
   const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
+  const trpc = useTRPC();
+  const refillZonesMutation = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const [placing, setPlacing] = useState<string | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
   const [view, setView] = useState({ x: 30, y: 30, scale: 6 });
@@ -131,6 +139,8 @@ export function BoardEditor({
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
+  const imageCacheRef = useRef(new Map<string, HTMLImageElement>());
+  const [imageTick, setImageTick] = useState(0);
 
   const [setup, setSetup] = useState<BoardDesignSetup>(() => defaultBoardDesignSetup());
   const copper = useMemo(() => copperLayerNames(setup.copperLayers), [setup.copperLayers]);
@@ -231,11 +241,15 @@ export function BoardEditor({
           deleteSelected();
           break;
         case 'kicad.pcb.fillZones':
-          // Zones render from their outline polygon; refill re-renders
-          // every pour and announces the count (filled-geometry
-          // recomputation is tracked in parity §5).
-          patch((b) => ({ ...b, zones: b.zones.map((zone) => ({ ...zone })) }));
-          setAnnouncement(`${board.zones.length} zones refilled`);
+          void refillZonesMutation
+            .mutateAsync({ board: board as never })
+            .then((result) => {
+              patch((b) => ({ ...b, zones: result.board.zones as Board['zones'] }));
+              setAnnouncement(`${result.reports.length} zone layer(s) refilled`);
+            })
+            .catch((error: unknown) =>
+              setAnnouncement(error instanceof Error ? error.message : 'Zone refill failed'),
+            );
           break;
         case 'kicad.pcb.import':
           fileRef.current?.click();
@@ -253,7 +267,16 @@ export function BoardEditor({
           break;
       }
     },
-    [board, deleteSelected, drc, exportFile, flipSelected, patch, rotateSelected],
+    [
+      board,
+      deleteSelected,
+      drc,
+      exportFile,
+      flipSelected,
+      patch,
+      refillZonesMutation,
+      rotateSelected,
+    ],
   );
   useEffect(() => {
     const listener = (event: Event) => {
@@ -467,45 +490,202 @@ export function BoardEditor({
     for (let gx = 0; gx <= 160; gx += grid * 10)
       for (let gy = 0; gy <= 120; gy += grid * 10) ctx.fillRect(pxX(gx), pxY(gy), 1, 1);
     const dim = (netId: number) => highlightNet !== null && highlightNet !== netId;
-    // Zones (filled, translucent)
+    // Zones: computed fill rings (even-odd), hatched lines, keepout hatch
     for (const zone of board.zones) {
-      if (!visible(zone.layer) || zone.polygon.length < 3) continue;
-      ctx.beginPath();
-      zone.polygon.forEach(([x, y], i) => {
-        if (i === 0) ctx.moveTo(pxX(x), pxY(y));
-        else ctx.lineTo(pxX(x), pxY(y));
-      });
-      ctx.closePath();
-      ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.28;
-      ctx.fillStyle = layerColours[zone.layer] ?? '#888';
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = layerColours[zone.layer] ?? '#888';
-      ctx.stroke();
-    }
-    // Graphics + outline
-    for (const graphic of board.graphics) {
-      if (!visible(graphic.layer)) continue;
-      ctx.strokeStyle = layerColours[graphic.layer] ?? '#aaa';
-      ctx.lineWidth = Math.max(1, graphic.width * view.scale);
-      ctx.beginPath();
-      if (graphic.kind === 'rect')
-        ctx.rect(
-          pxX(graphic.start[0]),
-          pxY(graphic.start[1]),
-          (graphic.end[0] - graphic.start[0]) * view.scale,
-          (graphic.end[1] - graphic.start[1]) * view.scale,
-        );
-      else if (graphic.kind === 'text') {
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.font = `${Math.round(11 * preferences.fontScale)}px ${preferences.textFont}`;
-        ctx.fillText(graphic.text ?? '', pxX(graphic.start[0]), pxY(graphic.start[1]));
-        continue;
-      } else {
-        ctx.moveTo(pxX(graphic.start[0]), pxY(graphic.start[1]));
-        ctx.lineTo(pxX(graphic.end[0]), pxY(graphic.end[1]));
+      const settings = normalizeZoneSettings(zone);
+      for (const layer of zoneLayers(zone)) {
+        if (!visible(layer) || zone.polygon.length < 3) continue;
+        const colour = layerColours[layer] ?? '#888';
+        const filled = (zone.filledPolygons ?? []).filter((entry) => entry.layer === layer);
+        const trace = (polygon: Array<[number, number]>) => {
+          polygon.forEach(([x, y], i) => {
+            if (i === 0) ctx.moveTo(pxX(x), pxY(y));
+            else ctx.lineTo(pxX(x), pxY(y));
+          });
+          ctx.closePath();
+        };
+        if (isKeepoutZone(zone)) {
+          ctx.beginPath();
+          trace(zone.polygon);
+          ctx.globalAlpha = 0.12;
+          ctx.fillStyle = colour;
+          ctx.fill();
+          ctx.globalAlpha = 0.8;
+          ctx.strokeStyle = colour;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (const [a, b] of hatchLines([zone.polygon], 2, 45)) {
+            ctx.moveTo(pxX(a[0]), pxY(a[1]));
+            ctx.lineTo(pxX(b[0]), pxY(b[1]));
+          }
+          ctx.globalAlpha = 0.35;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          continue;
+        }
+        if (filled.length) {
+          if (settings.fillMode === 'hatched') {
+            ctx.strokeStyle = colour;
+            ctx.globalAlpha = dim(zone.netId) ? 0.1 : 0.75;
+            ctx.lineWidth = Math.max(1, settings.hatchThickness * view.scale);
+            ctx.beginPath();
+            for (const [a, b] of hatchLines(
+              filled.map((entry) => entry.polygon),
+              settings.hatchThickness + settings.hatchGap,
+              settings.hatchOrientation,
+            )) {
+              ctx.moveTo(pxX(a[0]), pxY(a[1]));
+              ctx.lineTo(pxX(b[0]), pxY(b[1]));
+            }
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            for (const entry of filled) trace(entry.polygon);
+            ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.45;
+            ctx.fillStyle = colour;
+            ctx.fill('evenodd');
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.beginPath();
+          trace(zone.polygon);
+          ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.18;
+          ctx.fillStyle = colour;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath();
+        trace(zone.polygon);
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
-      ctx.stroke();
+    }
+    // Graphics + outline (slice 25: arcs/textboxes/dimensions/barcodes/
+    // tables expand to primitives; reference images draw as guides)
+    for (const source of board.graphics) {
+      if (!visible(source.layer)) continue;
+      if (source.kind === 'image' && source.image?.dataUrl) {
+        let img = imageCacheRef.current.get(source.uuid);
+        if (!img) {
+          img = new Image();
+          img.onload = () => setImageTick((tick) => tick + 1);
+          img.src = source.image.dataUrl;
+          imageCacheRef.current.set(source.uuid, img);
+        }
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.globalAlpha = source.image.opacity;
+          ctx.drawImage(
+            img,
+            pxX(source.start[0]),
+            pxY(source.start[1]),
+            (source.end[0] - source.start[0]) * view.scale,
+            (source.end[1] - source.start[1]) * view.scale,
+          );
+          ctx.globalAlpha = 1;
+        }
+        continue;
+      }
+      for (const graphic of expandGraphicForPlot(source)) {
+        ctx.strokeStyle = layerColours[graphic.layer] ?? '#aaa';
+        ctx.lineWidth = Math.max(1, graphic.width * view.scale);
+        ctx.setLineDash(
+          graphic.strokeType === 'dash'
+            ? [6, 4]
+            : graphic.strokeType === 'dot'
+              ? [2, 3]
+              : graphic.strokeType?.startsWith('dash_dot')
+                ? [8, 3, 2, 3]
+                : [],
+        );
+        ctx.beginPath();
+        if (graphic.kind === 'polygon' && graphic.polygon?.length) {
+          graphic.polygon.forEach(([x, y], i) => {
+            if (i === 0) ctx.moveTo(pxX(x), pxY(y));
+            else ctx.lineTo(pxX(x), pxY(y));
+          });
+          ctx.closePath();
+          if (graphic.filled) {
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.globalAlpha = 0.85;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        } else if (graphic.kind === 'rect') {
+          ctx.rect(
+            pxX(graphic.start[0]),
+            pxY(graphic.start[1]),
+            (graphic.end[0] - graphic.start[0]) * view.scale,
+            (graphic.end[1] - graphic.start[1]) * view.scale,
+          );
+          if (graphic.filled) {
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.fill();
+          }
+        } else if (graphic.kind === 'circle') {
+          const radius = Math.hypot(
+            graphic.end[0] - graphic.start[0],
+            graphic.end[1] - graphic.start[1],
+          );
+          ctx.arc(
+            pxX(graphic.start[0]),
+            pxY(graphic.start[1]),
+            radius * view.scale,
+            0,
+            Math.PI * 2,
+          );
+          if (graphic.filled) {
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.fill();
+          }
+        } else if (graphic.kind === 'text') {
+          ctx.save();
+          ctx.translate(pxX(graphic.start[0]), pxY(graphic.start[1]));
+          ctx.rotate(((graphic.angle ?? 0) * Math.PI) / 180);
+          if (graphic.mirrored) ctx.scale(-1, 1);
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.textAlign = graphic.justify ?? 'left';
+          ctx.font = `${graphic.italic ? 'italic ' : ''}${graphic.bold ? 'bold ' : ''}${Math.max(8, (graphic.fontSize ?? 1) * view.scale)}px ${preferences.textFont}`;
+          ctx.fillText(graphic.text ?? '', 0, 0);
+          ctx.restore();
+          ctx.setLineDash([]);
+          continue;
+        } else {
+          ctx.moveTo(pxX(graphic.start[0]), pxY(graphic.start[1]));
+          ctx.lineTo(pxX(graphic.end[0]), pxY(graphic.end[1]));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    // Origin markers (board + drill/place)
+    if (board.origins) {
+      const markers = originMarkers(board);
+      for (const [marker, colour] of [
+        [markers.board, '#f2c14e'],
+        [markers.drill, '#4dd1a5'],
+      ] as const) {
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const [a, b] of marker.lines) {
+          ctx.moveTo(pxX(a[0]), pxY(a[1]));
+          ctx.lineTo(pxX(b[0]), pxY(b[1]));
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(
+          pxX(marker.centre[0]),
+          pxY(marker.centre[1]),
+          marker.radius * view.scale,
+          0,
+          Math.PI * 2,
+        );
+        ctx.stroke();
+      }
     }
     // Tracks
     ctx.lineCap = 'round';
@@ -649,6 +829,7 @@ export function BoardEditor({
     preferences.selectionWidth,
     preferences.textFont,
     cornerMode,
+    imageTick,
   ]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
@@ -754,6 +935,8 @@ export function BoardEditor({
           onRouteWidth={setRouteWidth}
           onChange={onChange}
         />
+        <ZonesSection board={board} setup={setup} onChange={onChange} />
+        <GraphicsSection board={board} onChange={onChange} />
         <BoardSetupSection board={board} setup={setup} onSetup={applySetup} />
         <div className="border-t pt-2 text-xs text-muted-foreground">
           <p>

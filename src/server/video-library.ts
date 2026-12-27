@@ -30,7 +30,7 @@ const smartRulesInput = z
   })
   .nullable();
 
-async function scanFolder(
+export async function scanVideoLibraryFolder(
   userId: string,
   folder: string,
   probe: boolean,
@@ -131,7 +131,9 @@ export const videoLibraryProcedures = {
         probe: z.boolean().default(true),
       }),
     )
-    .mutation(({ ctx, input }) => scanFolder(ctx.session.user.id, input.folder, input.probe)),
+    .mutation(({ ctx, input }) =>
+      scanVideoLibraryFolder(ctx.session.user.id, input.folder, input.probe),
+    ),
   library: protectedProcedure
     .input(
       z

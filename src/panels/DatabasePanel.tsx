@@ -612,6 +612,7 @@ export function DatabasePanel() {
         connectionId={connectionId}
         engine={engine}
         schema={schema}
+        existingTables={tableEntries.map((entry) => entry.name)}
         onCreated={(name) => setTable(name)}
       />
 

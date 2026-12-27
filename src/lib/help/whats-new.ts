@@ -9,6 +9,161 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Camera Raw panels complete: point colour, AI subject/sky/people + depth masks, heal and red-eye spots, crop, lens profiles, guided upright, AI denoise — every panel verified on a reference photo',
+    surface: 'Image → Camera Raw panels & verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide and Vector inspector number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
+    surface: 'Slide / Vector',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Headers, footers and page numbers in Document: galleries, three-zone editing with field tokens, different first/even pages, roman/letter formats, start-at and chapter numbering',
+    surface: 'Document → Insert → Header',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic editor: shift-click and drag-box multi-selection, find and replace, align/distribute, block rotate/mirror/duplicate, an inspector for the selection, hover net highlighting, zoom presets and named undo/redo',
+    surface: 'PCB → Schematic',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Issue and pull request threads in Repository now follow the app language (English, Czech, Slovak), including review, labels and timeline',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB graphics: board outline from DXF/footprint/graphic with area readout, dimensions, QR/Code 39/EAN-13 barcodes, stackup and drill tables, reference images and origin markers',
+    surface: 'PCB → Graphics & outline',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Form spacing is themeable: input, textarea and select padding plus label/field/group gaps are theme variables (VS Code profile ships tighter forms)',
+    surface: 'Settings → Theme',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD documents & projects: templates (direct modelling, sheet metal, drawing, manufacturing, electronics), searchable library with pinned/recent/trash, properties, document units, autosave recovery',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Shape, SmartArt and one-time-password number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
+    surface: 'Document / Keychain',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Cast to DLNA TVs and share your library over DLNA, with Chromecast/AirPlay pickers',
+    surface: 'Video panel → Cast & DLNA',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music formats: WMA/APE/DSD/ALAC and friends play via server transcode, hi-res badges, codec info and chapters, downloads in Opus/AAC/MP3 at your quality',
+    surface: 'Music → Formats',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector direct selection: drag anchors, direction handles and segments on canvas, bounding-box resize/rotate/shear handles, smart-snapped drags, named undo steps',
+    surface: 'Vector',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Live Shape canvas widgets: drag corner radius, pie angles, polygon sides, star inner radius and line endpoints on the canvas; preview-bounds preference',
+    surface: 'Vector',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Explore, Wiki, Discussions and Gists in Repository now follow the app language (English, Czech, Slovak)',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Charts in Document: 26 chart types with an embedded data grid, elements, Quick Layouts, axis/series formatting, filters and linked-data refresh',
+    surface: 'Document → Insert → Chart',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music settings depth: library roots with scheduled scans, track column defaults, autoplay similar when the queue ends, more rebindable shortcuts',
+    surface: 'Music → Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music privacy: protections and licences in one place, upload validation, rate-limited sources, export or delete all your music data',
+    surface: 'Music → Privacy',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music at scale: virtualised lists, paged server search with timing, artwork thumbnail cache, resumable folder scans',
+    surface: 'Music → Performance',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image filter gallery complete: all 115 Photoshop filters (Blur Gallery, Artistic, Brush Strokes, Sketch, Texture and more), each verified destructive + smart + masked',
+    surface: 'Image → Filter gallery & verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'SmartArt in Document: 24 layouts across list/process/cycle/hierarchy/relationship/matrix/pyramid/picture, text pane with promote/demote, colour schemes, styles, convert to text or shapes',
+    surface: 'Document → Insert → SmartArt',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model UV editor: seam/smart/cube/cylinder/sphere/lightmap unwrap, island packing, multiple UV maps, glTF UV export',
+    surface: '3D Model sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Port and table-size fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
+    surface: 'Database / Hosts / Document',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Create dialogs suggest a name from context: untitled.ts beside your TypeScript files, a branch name from your commit message, a free table name',
+    surface: 'Explorer / Source Control / Database',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Editor cursor style and blinking, breadcrumbs, Explorer files.exclude, compact folders, drag-and-drop move with confirm, git decorations toggle',
+    surface: 'Settings → Editor / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Repository speaks Czech and Slovak: panel navigation, repository list, repo tabs and comments follow the app language',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces and Copilot in Repository account settings: create/start/stop codespaces, manage their secrets, assign Copilot seats',
     surface: 'Repository → Account settings',
   },
@@ -21,8 +176,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB zones: solid or hatched pours with thermal relief, island removal, keepout rule areas and a zone manager — refill computes real copper fill',
+    surface: 'PCB → Zones & keepouts',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Icon packs: import a Dockflow pack or a VS Code file/product icon theme with its SVGs, export your current icons',
     surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Edit keybindings as keybindings.json: VS Code format with validation, removal entries and when clauses, import/export included',
+    surface: 'Settings → Keybindings',
   },
   {
     date: '2026-12-27',
@@ -35,6 +202,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Numeric settings: type 2s or 1,5, clear the field safely, Esc undoes, values clamp and format on blur',
     surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector drawing finished: intersection and tangent guides, snap in every tool, pencil pressure width, exact stroke preview, Free Transform (E)',
+    surface: 'Vector',
   },
   {
     date: '2026-12-27',
@@ -218,6 +391,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Editor settings: font, guides, folding, minimap, hints and more in Settings → Editor',
     surface: 'Settings → Editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video snapshots: subtitle/adjustment/crop toggles, sequential save folder, copy frame, burst/scene extraction',
+    surface: 'Video panel → Snapshot & frames',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Video preferences: every VLC preference area, searchable advanced tree, import/export',
+    surface: 'Video panel / Settings → Video',
   },
   {
     date: '2026-12-27',

@@ -5,10 +5,13 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
+import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
+import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { useTRPC } from '@/lib/trpc';
 
 /** Video library sidebar (slice 3): scan, continue watching, library
@@ -25,6 +28,11 @@ export function VideoLibrarySidebar({
   onToggleAmbient,
   onToggleTheatre,
   openSection,
+  subtitlesSection,
+  displaySection,
+  audioSection,
+  playlistSection,
+  snapshotSection,
 }: {
   currentPath: string;
   positionSec: number;
@@ -36,6 +44,11 @@ export function VideoLibrarySidebar({
   onToggleAmbient: () => void;
   onToggleTheatre: () => void;
   openSection?: ReactNode;
+  subtitlesSection?: ReactNode;
+  displaySection?: ReactNode;
+  audioSection?: ReactNode;
+  playlistSection?: ReactNode;
+  snapshotSection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -79,6 +92,7 @@ export function VideoLibrarySidebar({
       className="flex flex-col gap-3 overflow-y-auto p-3"
     >
       {openSection}
+      {playlistSection}
       <div className="flex items-center gap-2 text-sm font-medium">
         <Clapperboard className="size-4" /> Library
         {stats.data ? (
@@ -261,9 +275,20 @@ export function VideoLibrarySidebar({
           </Button>
         </section>
       ) : null}
-      <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} />
+      {displaySection}
+      {audioSection}
+      {subtitlesSection}
+      <VideoNetworkSection
+        currentPath={currentPath}
+        onPlayUrl={onPlayUrl}
+        onPlayPath={(itemPath) => onPlay(itemPath, 0)}
+      />
+      <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      {snapshotSection}
       <VideoConvertSection currentPath={currentPath} />
+      <VideoPreferencesSection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

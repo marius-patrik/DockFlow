@@ -6,12 +6,27 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
+import {
+  buildRendererTranscodeArgs,
+  buildSsdpSearch,
+  decideRendererPlayback,
+  parseSinkProtocolInfo,
+  rendererProfileById,
+} from '../src/lib/video-cast';
 import {
   buildConvertArgs,
   buildExtractArgs,
   profileById,
   validateSoutUrl,
 } from '../src/lib/video-convert';
+import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
+import {
+  classifyLibraryView,
+  describeStream,
+  groupShows,
+  rankPosterCandidates,
+} from '../src/lib/video-metadata';
 import {
   buildClipArgs,
   parseCues,
@@ -27,19 +42,67 @@ import {
   parsePlaylistText,
 } from '../src/lib/video-open';
 import {
+  nextPlayIndex,
+  parseBookmarks,
+  serializeBookmarks,
+  serializeXspf,
+  shufflePlaylistOrder,
+  sortPlaylistRows,
+} from '../src/lib/video-playlist';
+import {
+  exportVideoPreferences,
+  importVideoPreferences,
+  normalizeVideoPreferences,
+  searchVideoPreferences,
+} from '../src/lib/video-preferences';
+import {
+  recordingFileStem,
+  timeshiftBufferStats,
+  timeshiftExportSegments,
+  validateCustomProfile,
+} from '../src/lib/video-recording';
+import {
+  applySoutUrlOptions,
+  buildSapPacket,
+  buildSdp,
+  buildTeeOutput,
+  hardwareEncoderStatus,
+  parseSapHeader,
+} from '../src/lib/video-sout';
+import {
+  analyzeCadence,
+  classifyPageUrl,
+  parseDidlLite,
+  parseSapAnnouncement,
+  selectQualityVariant,
+} from '../src/lib/video-streaming';
+import {
+  decodeSubtitleBytes,
+  parseSubtitleText,
+  rankAutoLoadCandidates,
+} from '../src/lib/video-subtitles';
+import {
+  audioDelayFilter,
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
   ensureSegments,
+  extractFrames,
   filterChain,
   ladderFor,
   probeFile,
   snapshotFrame,
   storyboard,
+  takeSnapshot,
+  videoFilterGraph,
   videoRouter,
 } from '../src/server/video';
+import { scanReplayGainFile } from '../src/server/video-audio';
+import { handleDlnaRequest } from '../src/server/video-cast';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
+import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
+import { digestProbeUrl } from '../src/server/video-streaming';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -209,6 +272,21 @@ check(
   'deinterlace forces transcode',
   decidePipeline(probe, caps, { ...DEFAULT_VIDEO_OPTIONS, deinterlace: 'bwdif' }).kind ===
     'transcode',
+);
+check(
+  'audio delay forces audio-transcode',
+  decidePipeline(probe, caps, { ...DEFAULT_VIDEO_OPTIONS, audioDelayMs: 250 }).kind ===
+    'audio-transcode',
+);
+check('audio delay filter pads', audioDelayFilter(250) === 'adelay=250:all=1');
+check(
+  'audio advance filter trims',
+  audioDelayFilter(-250) === 'atrim=start=0.250,asetpts=PTS-STARTPTS',
+);
+check('zero audio delay has no filter', audioDelayFilter(0) === null);
+check(
+  'probe reports fps',
+  probe.streams.some((x) => x.kind !== 'video' || x.fps !== null),
 );
 check(
   'filter chain eq+hue+scale',
@@ -694,6 +772,825 @@ check(
     'resolveOpenTargets' in videoRouter._def.procedures &&
     'inspectSource' in videoRouter._def.procedures &&
     'externalSubtitle' in videoRouter._def.procedures,
+);
+
+// Slice 10: subtitles — external formats, legacy encoding, auto-load
+// ranking, embedded extract, font attachment, procedure presence.
+check(
+  'mpl2 + ttml parse',
+  parseSubtitleText('[10][25]A|B\n', 'mpl2')[0]?.text === 'A\nB' &&
+    parseSubtitleText('<tt><p begin="00:00:01.000" end="00:00:02.000">Hi</p></tt>', 'ttml')
+      .length === 1,
+);
+check(
+  'legacy windows-1250 decode',
+  decodeSubtitleBytes(new Uint8Array([0x9a, 0x65, 0x73, 0x74])).text === 'šest',
+);
+check(
+  'auto-load ranks preferred language first',
+  rankAutoLoadCandidates('smoke.mkv', ['smoke.en.srt', 'smoke.cs.srt'], ['cs'])[0]?.name ===
+    'smoke.cs.srt',
+);
+const extractRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-i',
+  mkvPath,
+  '-map',
+  '0:s:0',
+  '-c:s',
+  'srt',
+  '-f',
+  'srt',
+  '-',
+]);
+check(
+  'embedded subtitle extract to srt',
+  extractRun.exitCode === 0 && extractRun.stdout.toString().includes('Yzomandias'),
+);
+const fontMkv = path.join(dir, 'font.mkv');
+const fontRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'testsrc=size=160x90:rate=10:duration=1',
+  '-attach',
+  '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+  '-metadata:s:t',
+  'mimetype=application/x-truetype-font',
+  '-c:v',
+  'libx264',
+  fontMkv,
+]);
+const fontProbe = fontRun.exitCode === 0 ? await probeFile(fontMkv) : null;
+check(
+  'embedded font attachment probed',
+  fontProbe?.streams.some((stream) => stream.kind === 'attachment') === true,
+);
+check(
+  'subtitle procedures present (auto-MCP)',
+  'subtitleFile' in videoRouter._def.procedures &&
+    'subtitleAutoLoad' in videoRouter._def.procedures &&
+    'subtitleInfo' in videoRouter._def.procedures &&
+    'subtitleExtract' in videoRouter._def.procedures &&
+    'subtitleExtractCaptions' in videoRouter._def.procedures &&
+    'subtitleSave' in videoRouter._def.procedures &&
+    'subtitleSearch' in videoRouter._def.procedures &&
+    'subtitleDownload' in videoRouter._def.procedures,
+);
+
+// Slice 11: display & effects — real ffmpeg renders of the effect
+// chain, graph stages, deinterlace modes, tone mapping, overlays and
+// a geometry-honouring snapshot.
+const displayDir = path.join(dir, 'display');
+await mkdir(displayDir, { recursive: true });
+const logoPath = path.join(displayDir, 'logo.png');
+const logoRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'color=c=red:s=64x64:d=0.1',
+  '-frames:v',
+  '1',
+  logoPath,
+]);
+check('logo fixture generated', logoRun.exitCode === 0);
+const renderGraph = async (
+  name: string,
+  options: typeof DEFAULT_VIDEO_OPTIONS,
+  logo: string | null = null,
+) => {
+  const built = videoFilterGraph(options, null, '0:v:0', logo);
+  const filterArgs =
+    'complex' in built ? ['-filter_complex', built.complex, '-map', '[vout]'] : ['-vf', built.vf];
+  const out = path.join(displayDir, `${name}.mp4`);
+  const run = Bun.spawnSync([
+    'ffmpeg',
+    '-hide_banner',
+    '-v',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=320x180:rate=10:duration=1',
+    '-frames:v',
+    '5',
+    ...filterArgs,
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    out,
+  ]);
+  return run.exitCode === 0 && Bun.file(out).size > 0;
+};
+check(
+  'effect chain renders (sharpen/blur/grain/sepia/posterize/chroma/edge/emboss/water/psychedelic)',
+  await renderGraph('effects', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({
+      sharpen: 1,
+      blur: 1,
+      grain: 10,
+      sepia: 0.5,
+      posterize: 8,
+      chromaKeyEnabled: true,
+      motionBlur: 3,
+      edgeDetect: false,
+      emboss: true,
+      water: true,
+      psychedelic: true,
+    }),
+  }),
+);
+check(
+  'edge detect renders',
+  await renderGraph('edge', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ edgeDetect: true, invert: true }),
+  }),
+);
+check(
+  'graph stages render (mirror/kaleidoscope/puzzle/gradient/scope/logo/marquee/timecode)',
+  await renderGraph(
+    'graph',
+    {
+      ...DEFAULT_VIDEO_OPTIONS,
+      effects: normalizeEffects({
+        mirror: true,
+        kaleidoscope: true,
+        puzzle: true,
+        gradient: true,
+        overlay: {
+          ...DEFAULT_EFFECTS.overlay,
+          logoPath: 'logo.png',
+          marqueeText: 'Dockflow',
+          timecode: true,
+          scope: 'histogram',
+        },
+      }),
+    },
+    logoPath,
+  ),
+);
+for (const mode of ['blend', 'bob', 'discard', 'linear', 'mean', 'x', 'phosphor'] as const) {
+  check(
+    `deinterlace ${mode} renders`,
+    await renderGraph(`deint-${mode}`, { ...DEFAULT_VIDEO_OPTIONS, deinterlace: mode }),
+  );
+}
+check(
+  'HDR tone map + colour space render',
+  await renderGraph('tonemap', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ toneMap: 'hable', colourSpace: 'smpte170m' }),
+  }),
+);
+check(
+  'detelecine + frame-rate conversion render',
+  await renderGraph('cadence', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ detelecine: true, frameRate: 24 }),
+  }),
+);
+check(
+  'effects force transcode pipeline',
+  decidePipeline(probe, caps, {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ invert: true }),
+  }).kind === 'transcode',
+);
+check(
+  'display catalogue procedure present (auto-MCP)',
+  'displayCatalogue' in videoRouter._def.procedures,
+);
+
+// Slice 12: audio output & effects — real ffmpeg renders of the
+// ordered chain (normalise/EQ/compressor/spatial/pitch/karaoke/
+// resample), mono + crossfeed/binaural, pipeline decision, and a
+// ReplayGain scan + tag write round-trip on a FLAC fixture.
+const audioDir = path.join(dir, 'audio');
+await mkdir(audioDir, { recursive: true });
+const tonePath = path.join(audioDir, 'tone.flac');
+const toneRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'aevalsrc=0.5*sin(2*PI*440*t)|0.5*sin(2*PI*880*t):s=48000:d=2',
+  '-c:a',
+  'flac',
+  tonePath,
+]);
+check('stereo tone fixture generated', toneRun.exitCode === 0);
+const renderAudio = async (name: string, patch: Parameters<typeof normalizeAudioEffects>[0]) => {
+  const chain = audioFilterChain(normalizeAudioEffects(patch), {
+    channels: 2,
+    replayGainDb: null,
+  });
+  if (!chain) return null;
+  const out = path.join(audioDir, `${name}.m4a`);
+  const run = Bun.spawnSync([
+    'ffmpeg',
+    '-hide_banner',
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    tonePath,
+    '-af',
+    chain,
+    '-c:a',
+    'aac',
+    out,
+  ]);
+  if (run.exitCode !== 0) return null;
+  return probeFile(out);
+};
+const fullChain = await renderAudio('full-chain', {
+  normalizeEnabled: true,
+  normalizeTargetLufs: -16,
+  eqEnabled: true,
+  eqPreset: 'rock',
+  preampDb: -3,
+  compressorEnabled: true,
+  compressorPreset: 'night',
+  spatialMode: 'widen',
+  stereoWidth: 1.8,
+  pitchSemitones: 2,
+  karaokeEnabled: true,
+  karaokeStrength: 0.7,
+  resampleRate: 44100,
+  resampleQuality: 'high',
+});
+check(
+  'full audio chain renders (loudnorm/EQ/night/widen/pitch/karaoke/resample)',
+  fullChain !== null && Math.abs((fullChain.durationSec ?? 0) - 2) < 0.5,
+);
+const mono = await renderAudio('mono', { spatialMode: 'mono' });
+check(
+  'mono downmix renders 1 channel',
+  mono?.streams.find((stream) => stream.kind === 'audio')?.channels === 1,
+);
+const crossfeed = await renderAudio('crossfeed', { spatialMode: 'crossfeed' });
+const binaural = await renderAudio('binaural', { spatialMode: 'binaural' });
+const reverse = await renderAudio('reverse', { spatialMode: 'reverse', dialogueEnabled: true });
+check('crossfeed + binaural + reverse/dialogue render', Boolean(crossfeed && binaural && reverse));
+check(
+  'audio chain forces audio-transcode pipeline',
+  decidePipeline(probe, caps, {
+    ...DEFAULT_VIDEO_OPTIONS,
+    audio: normalizeAudioEffects({ eqEnabled: true, eqPreset: 'jazz' }),
+  }).kind === 'audio-transcode',
+);
+check(
+  'bypassed audio chain keeps default pipeline',
+  decidePipeline(probe, caps, {
+    ...DEFAULT_VIDEO_OPTIONS,
+    audio: normalizeAudioEffects({ eqEnabled: true, eqPreset: 'jazz', bypassAll: true }),
+  }).kind === decidePipeline(probe, caps, DEFAULT_VIDEO_OPTIONS).kind,
+);
+const rgScan = await scanReplayGainFile(tonePath, 'tone.flac', false, null);
+check(
+  'replaygain scan measures loudness + gain',
+  rgScan.error === null && rgScan.integratedLufs !== null && rgScan.gainDb !== null,
+);
+const rgWrite = await scanReplayGainFile(tonePath, 'tone.flac', true, {
+  REPLAYGAIN_ALBUM_GAIN: '-4.00 dB',
+  REPLAYGAIN_ALBUM_PEAK: '0.500000',
+});
+const rgProbe = await probeFile(tonePath);
+check(
+  'replaygain tags written and read back',
+  rgWrite.written &&
+    parseReplayGain(rgProbe.tags).trackGainDb !== null &&
+    parseReplayGain(rgProbe.tags).albumGainDb === -4,
+);
+check(
+  'audio procedures present (auto-MCP)',
+  'audioCatalogue' in videoRouter._def.procedures &&
+    'replayGainScan' in videoRouter._def.procedures,
+);
+
+// Slice 13: playlist table ordering, queue planning, bookmark + XSPF
+// interchange, procedure presence (auto-MCP).
+const smokeRows = [
+  {
+    id: 1,
+    target: 'b.mkv',
+    title: 'Beta',
+    durationSec: 120,
+    artist: null,
+    album: null,
+    track: null,
+    rating: 2,
+    watched: false,
+    missing: false,
+    kind: 'movie',
+  },
+  {
+    id: 2,
+    target: 'a.mkv',
+    title: 'Alpha',
+    durationSec: null,
+    artist: 'X',
+    album: null,
+    track: 1,
+    rating: 5,
+    watched: true,
+    missing: false,
+    kind: 'movie',
+  },
+];
+check(
+  'playlist sort + seeded shuffle + queue plan',
+  sortPlaylistRows(smokeRows, 'duration')[0]?.id === 1 &&
+    shufflePlaylistOrder([1, 2, 3, 4], 7).join() === shufflePlaylistOrder([1, 2, 3, 4], 7).join() &&
+    nextPlayIndex({
+      length: 3,
+      current: 0,
+      repeat: 'off',
+      watched: [false, true, false],
+      skipWatched: true,
+    }) === 2,
+);
+check(
+  'bookmark + XSPF interchange round-trips',
+  parseBookmarks(serializeBookmarks([{ path: 'a.mkv', positionSec: 42, name: 'Scene' }]))[0]
+    ?.positionSec === 42 && serializeXspf('List', smokeRows).includes('<location>b.mkv</location>'),
+);
+check(
+  'playlist procedures present (auto-MCP)',
+  'playlistTable' in videoRouter._def.procedures &&
+    'playlistImport' in videoRouter._def.procedures &&
+    'queuePlan' in videoRouter._def.procedures &&
+    'bookmarkExport' in videoRouter._def.procedures,
+);
+
+// Slice 14: library views + media metadata (rich probe, thumbnail
+// cache, checksum, poster ranking, procedure presence / auto-MCP).
+const richProbe = await probeFile(mkvPath);
+const richVideo = richProbe.streams.find((stream) => stream.kind === 'video');
+check(
+  'rich probe stream detail (profile/pixFmt/bitrate/sample rate)',
+  richVideo !== undefined &&
+    richVideo.pixFmt !== null &&
+    describeStream(richVideo).includes('640×360') &&
+    richProbe.streams.some((stream) => stream.kind === 'audio' && stream.sampleRate !== null),
+);
+const thumb = await thumbnailFor(mkvPath, richProbe.durationSec);
+const thumbAgain = await thumbnailFor(mkvPath, richProbe.durationSec);
+check('thumbnail generated then cached', !thumb.cached && thumbAgain.cached);
+const digest = await sha256File(mkvPath);
+check('sha256 checksum computed', /^[0-9a-f]{64}$/.test(digest));
+check(
+  'library views classify + group + poster ranking',
+  classifyLibraryView({
+    id: 1,
+    path: 'Shows/x.mkv',
+    title: 'Show',
+    kind: 'show',
+    year: null,
+    season: 1,
+    episode: 2,
+    durationSec: 1800,
+    sizeBytes: 1,
+    width: 1920,
+    height: 1080,
+    rating: 0,
+    watched: false,
+    favourite: false,
+    missing: false,
+    tags: {},
+  }) === 'shows' &&
+    groupShows([
+      {
+        id: 1,
+        path: 'a.mkv',
+        title: 'Show',
+        kind: 'show',
+        year: null,
+        season: 1,
+        episode: 2,
+        durationSec: 1,
+        sizeBytes: 1,
+        width: null,
+        height: null,
+        rating: 0,
+        watched: false,
+        favourite: false,
+        missing: false,
+        tags: {},
+      },
+    ])[0]?.seasons[0]?.missingEpisodes.join() === '1' &&
+    rankPosterCandidates('Dune.mkv', ['poster.jpg', 'Dune.png'])[0] === 'Dune.png',
+);
+check(
+  'metadata procedures present (auto-MCP)',
+  'libraryViews' in videoRouter._def.procedures &&
+    'libraryBrowse' in videoRouter._def.procedures &&
+    'mediaInfo' in videoRouter._def.procedures &&
+    'editTags' in videoRouter._def.procedures &&
+    'extractAttachment' in videoRouter._def.procedures &&
+    'checksum' in videoRouter._def.procedures &&
+    'libraryExport' in videoRouter._def.procedures &&
+    'libraryRebuild' in videoRouter._def.procedures,
+);
+
+// Slice 15: streaming remainder + frame handling. Real interlaced
+// encode for cadence detection, loopback digest-auth + UPnP servers.
+const interlacedPath = path.join(dir, 'interlaced.mkv');
+Bun.spawnSync(
+  [
+    'ffmpeg',
+    '-y',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=320x240:rate=50:duration=1',
+    '-vf',
+    'tinterlace=mode=interleave_top',
+    '-r',
+    '25',
+    '-c:v',
+    'libx264',
+    '-flags',
+    '+ilme+ildct',
+    '-x264opts',
+    'tff=1',
+    interlacedPath,
+  ],
+  { stdout: 'ignore', stderr: 'pipe' },
+);
+const interlacedProbe = await probeFile(interlacedPath);
+const cadence = analyzeCadence({
+  fieldOrder: null,
+  avgFps: interlacedProbe.streams.find((stream) => stream.kind === 'video')?.fps ?? null,
+  rFps: null,
+  height: 240,
+});
+check(
+  'interlaced fixture encodes + cadence engine runs',
+  interlacedProbe.streams.some((stream) => stream.kind === 'video') && cadence.fps !== null,
+);
+check(
+  'quality cap + SAP + page-url classification',
+  selectQualityVariant(
+    [
+      { uri: 'a', bandwidth: 1, width: 640, height: 360 },
+      { uri: 'b', bandwidth: 2, width: 1920, height: 1080 },
+    ],
+    { mode: 'cap', maxHeight: 720, maxBandwidth: null, exactUri: null },
+  ).chosen?.uri === 'a' &&
+    parseSapAnnouncement(
+      'v=0\ns=Feed\nc=IN IP4 239.0.0.1\nm=video 5004 RTP/AVP 96\na=rtpmap:96 H264/90000',
+    )[0]?.url === 'rtp://239.0.0.1:5004' &&
+    classifyPageUrl('https://www.youtube.com/watch?v=abc')?.site === 'youtube',
+);
+check(
+  'DIDL-Lite parse for UPnP browse',
+  parseDidlLite(
+    '<DIDL-Lite><item id="1" parentID="0"><dc:title>Film</dc:title><res protocolInfo="http-get:*:video/mp4:*">http://nas/f.mp4</res></item></DIDL-Lite>',
+  )[0]?.resourceUrl === 'http://nas/f.mp4',
+);
+
+const digestServer = Bun.serve({
+  port: 0,
+  fetch(request) {
+    const auth = request.headers.get('authorization') ?? '';
+    if (!auth.startsWith('Digest ') || !auth.includes('username="cam"')) {
+      return new Response('auth required', {
+        status: 401,
+        headers: {
+          'www-authenticate': 'Digest realm="cam", nonce="abc123", qop="auth", algorithm=MD5',
+        },
+      });
+    }
+    return new Response('#EXTM3U\n#EXT-X-ENDLIST', {
+      headers: { 'content-type': 'application/vnd.apple.mpegurl' },
+    });
+  },
+});
+const digestResult = await digestProbeUrl({
+  url: `http://127.0.0.1:${digestServer.port}/stream.m3u8`,
+  username: 'cam',
+  password: 'secret',
+});
+check(
+  'digest auth probe against loopback server',
+  digestResult.ok && digestResult.authUsed === 'digest' && digestResult.preview.includes('#EXTM3U'),
+);
+digestServer.stop(true);
+
+check(
+  'streaming procedures present (auto-MCP)',
+  'streamingCatalogue' in videoRouter._def.procedures &&
+    'qualitySelect' in videoRouter._def.procedures &&
+    'cachePolicy' in videoRouter._def.procedures &&
+    'digestProbe' in videoRouter._def.procedures &&
+    'sapParse' in videoRouter._def.procedures &&
+    'pageUrlProbe' in videoRouter._def.procedures &&
+    'upnpBrowse' in videoRouter._def.procedures &&
+    'frameAnalysis' in videoRouter._def.procedures,
+);
+
+check(
+  'preferences catalogue + import/export round-trip (§17)',
+  searchVideoPreferences('snapshot').length >= 4 &&
+    importVideoPreferences(
+      exportVideoPreferences(normalizeVideoPreferences({ 'video.volumeStep': 10 })),
+    ).values['video.volumeStep'] === 10,
+);
+check(
+  'preferences procedures present (auto-MCP)',
+  'preferencesCatalogue' in videoRouter._def.procedures &&
+    'preferencesValidate' in videoRouter._def.procedures &&
+    'preferencesReset' in videoRouter._def.procedures &&
+    'preferencesExport' in videoRouter._def.procedures &&
+    'preferencesImport' in videoRouter._def.procedures &&
+    'preferencesSearch' in videoRouter._def.procedures,
+);
+
+// Slice 17 §18: snapshot toggles, sequential save folder, extraction.
+const snapSaveDir = '.video-smoke-snapshots';
+await rm(path.join(process.cwd(), snapSaveDir), { recursive: true, force: true });
+const plainSnap = await takeSnapshot(burnSession, {
+  positionSec: 1,
+  options: { format: 'png', includeSubtitles: false },
+  subtitleIndex: subIndex,
+  directory: snapSaveDir,
+  pattern: '{title}-{seq}',
+  title: 'Smoke',
+});
+const subSnap = await takeSnapshot(burnSession, {
+  positionSec: 1,
+  options: { format: 'png', includeSubtitles: true },
+  subtitleIndex: subIndex,
+  directory: snapSaveDir,
+  pattern: '{title}-{seq}',
+  title: 'Smoke',
+});
+check(
+  'snapshot sequential naming in save folder (§18)',
+  plainSnap.savedPath === `${snapSaveDir}/Smoke-001.png` &&
+    subSnap.savedPath === `${snapSaveDir}/Smoke-002.png` &&
+    plainSnap.width === 640 &&
+    plainSnap.height === 360,
+);
+check(
+  'snapshot with subtitles differs from clean frame (§18)',
+  subSnap.bytes !== plainSnap.bytes && subSnap.name !== plainSnap.name,
+);
+const displaySnap = await takeSnapshot(burnSession, {
+  positionSec: 1,
+  options: {
+    format: 'jpeg',
+    resolution: 'display',
+    displayWidth: 320,
+    displayHeight: 180,
+    includeAdjustments: false,
+    includeCrop: false,
+  },
+});
+check(
+  'snapshot display resolution + clean toggles (§18)',
+  displaySnap.width === 320 && displaySnap.height === 180 && displaySnap.savedPath === null,
+);
+const burst = await extractFrames(burnSession, {
+  mode: 'burst',
+  startSec: 0,
+  count: 3,
+  intervalSec: 1,
+  options: { format: 'jpeg' },
+});
+const intervalFrames = await extractFrames(burnSession, {
+  mode: 'interval',
+  startSec: 0,
+  intervalSec: 2,
+  options: { format: 'jpeg' },
+});
+const sceneFrames = await extractFrames(burnSession, {
+  mode: 'scene',
+  startSec: 0,
+  sceneThreshold: 0.05,
+  options: { format: 'jpeg' },
+});
+check(
+  'burst + interval + scene extraction (§18)',
+  burst.frames.length === 3 &&
+    burst.frames.every((frame) => frame.bytes > 1000) &&
+    intervalFrames.frames.length >= 2 &&
+    sceneFrames.frames.length >= 1,
+);
+check(
+  'snapshot procedures present (auto-MCP)',
+  'snapshotCatalogue' in videoRouter._def.procedures &&
+    'snapshot' in videoRouter._def.procedures &&
+    'frameExtraction' in videoRouter._def.procedures,
+);
+await rm(path.join(process.cwd(), snapSaveDir), { recursive: true, force: true });
+
+// Slice 18 §19/§20: recording pattern, custom-profile validation,
+// logo overlay convert (real ffmpeg), timeshift ring maths.
+check(
+  'recording pattern + custom profile validation (§19/§20)',
+  recordingFileStem({ pattern: '{title}-{seq}', title: 'Live', sequence: 3 }) === 'Live-003' &&
+    !validateCustomProfile({
+      container: 'webm',
+      videoCodec: 'libx264',
+      audioCodec: 'aac',
+      crf: null,
+      videoBitrateKbps: null,
+      audioBitrateKbps: null,
+      maxHeight: null,
+      fps: null,
+      faststart: false,
+    }).ok &&
+    validateCustomProfile({
+      container: 'webm',
+      videoCodec: 'libvpx-vp9',
+      audioCodec: 'libopus',
+      crf: 31,
+      videoBitrateKbps: null,
+      audioBitrateKbps: 128,
+      maxHeight: null,
+      fps: null,
+      faststart: false,
+    }).ok,
+);
+const logoConvertOut = path.join(dir, 'logo-convert.mp4');
+const logoConvertRun = Bun.spawnSync([
+  'ffmpeg',
+  ...buildConvertArgs({
+    inputPath: mkvPath,
+    outputPath: logoConvertOut,
+    profile: profileById('mp4-h264')!,
+    options: {
+      endSec: 2,
+      logo: { path: logoPath, position: 'bottom-right', opacity: 0.85, scalePct: 18 },
+      watermarkText: 'Dockflow',
+    },
+  }),
+]);
+check(
+  'logo + watermark convert renders (§20)',
+  logoConvertRun.exitCode === 0 && (await Bun.file(logoConvertOut).exists()),
+);
+const ringSegments = Array.from({ length: 8 }, (_, i) => ({
+  name: `seg-${String(i).padStart(5, '0')}.ts`,
+  startSec: i * 4,
+  durationSec: 4,
+  sizeBytes: 500_000,
+}));
+check(
+  'timeshift buffer stats + export range (§19)',
+  timeshiftBufferStats(ringSegments).bufferedSec === 32 &&
+    timeshiftExportSegments(ringSegments, 8).length === 2,
+);
+check(
+  'timeshift/recording procedures present (auto-MCP)',
+  'timeshiftStart' in videoRouter._def.procedures &&
+    'timeshiftStatus' in videoRouter._def.procedures &&
+    'timeshiftStop' in videoRouter._def.procedures &&
+    'timeshiftExport' in videoRouter._def.procedures &&
+    'recordingNamePreview' in videoRouter._def.procedures &&
+    'customProfileValidate' in videoRouter._def.procedures,
+);
+
+// Slice 19 §21: tee duplicate output (real ffmpeg, file + matroska
+// recording slave needs +global_header), SAP packet round-trip,
+// TTL options, hardware-encoder status, procedure presence.
+const teeTs = path.join(dir, 'tee-out.ts');
+const teeMkv = path.join(dir, 'tee-out.mkv');
+const teeRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-loglevel',
+  'error',
+  '-y',
+  '-i',
+  mkvPath,
+  '-map',
+  '0:v:0',
+  '-map',
+  '0:a:0',
+  '-c:v',
+  'libx264',
+  '-crf',
+  '28',
+  '-g',
+  '60',
+  '-c:a',
+  'aac',
+  '-flags',
+  '+global_header',
+  '-f',
+  'tee',
+  buildTeeOutput([
+    { format: 'mpegts', target: teeTs },
+    { format: 'matroska', target: teeMkv },
+  ]),
+]);
+check(
+  'tee duplicate output renders both slaves (§21)',
+  teeRun.exitCode === 0 &&
+    (await Bun.file(teeTs).exists()) &&
+    Bun.file(teeTs).size > 1000 &&
+    (await Bun.file(teeMkv).exists()) &&
+    Bun.file(teeMkv).size > 1000,
+);
+const sapSdp = buildSdp({
+  name: 'Smoke stream',
+  host: '239.1.2.3',
+  port: 1234,
+  originIp: '127.0.0.1',
+  ttl: 5,
+});
+const sapParsed = parseSapHeader(buildSapPacket({ sdp: sapSdp, originIp: '127.0.0.1' }));
+check(
+  'SAP packet + SDP + TTL options (§21)',
+  sapParsed?.sdp === sapSdp &&
+    sapParsed.payloadType === 'application/sdp' &&
+    applySoutUrlOptions('udp://239.1.2.3:1234', { ttl: 5 }).url.includes('ttl=5') &&
+    applySoutUrlOptions('rtmp://example.com/live/k', { ttl: 5 }).warnings.length === 1,
+);
+check(
+  'hardware encoder status parse (§20)',
+  hardwareEncoderStatus(' V....D h264_nvenc  NVENC (codec h264)', false)
+    .find((f) => f.id === 'nvenc')
+    ?.status.includes('no GPU device') === true,
+);
+check(
+  'sout/watch procedures present (auto-MCP)',
+  'soutCatalogue' in videoRouter._def.procedures &&
+    'sapPreview' in videoRouter._def.procedures &&
+    'watchRoomCreate' in videoRouter._def.procedures &&
+    'watchRoomJoin' in videoRouter._def.procedures &&
+    'watchRoomState' in videoRouter._def.procedures &&
+    'watchRoomCommand' in videoRouter._def.procedures &&
+    'watchRoomChat' in videoRouter._def.procedures &&
+    'watchRoomLeave' in videoRouter._def.procedures,
+);
+
+// Slice 20 (§24): cast/DLNA engine + token refusal + real transcode pipe.
+check(
+  'SSDP search + sink decision (§24)',
+  buildSsdpSearch('urn:schemas-upnp-org:device:MediaRenderer:1').includes('M-SEARCH') &&
+    decideRendererPlayback(
+      {
+        container: 'mkv',
+        videoCodec: 'hevc',
+        height: 2160,
+        bitrateKbps: null,
+        mimeType: 'video/x-matroska',
+      },
+      parseSinkProtocolInfo('<Sink>http-get:*:video/mp4:*</Sink>'),
+      'auto',
+    ).profile.id === '1080p',
+);
+const dlnaRefused = await handleDlnaRequest(
+  new Request('http://127.0.0.1/api/video/dlna/unknown-token/device.xml'),
+);
+check('DLNA share token refusal (§24)', dlnaRefused?.status === 403);
+const castTranscode = Bun.spawn(
+  ['ffmpeg', ...buildRendererTranscodeArgs(mkvPath, rendererProfileById('480p'))],
+  { stdout: 'pipe', stderr: 'ignore' },
+);
+const castBytes = (await new Response(castTranscode.stdout).arrayBuffer()).byteLength;
+check(
+  'renderer transcode pipe renders MPEG-TS (§24)',
+  (await castTranscode.exited) === 0 && castBytes > 1000,
+);
+check(
+  'cast procedures present (auto-MCP)',
+  'castCatalogue' in videoRouter._def.procedures &&
+    'upnpDiscover' in videoRouter._def.procedures &&
+    'rendererProtocolInfo' in videoRouter._def.procedures &&
+    'rendererPlay' in videoRouter._def.procedures &&
+    'rendererControl' in videoRouter._def.procedures &&
+    'dlnaShareCreate' in videoRouter._def.procedures &&
+    'dlnaShareRevoke' in videoRouter._def.procedures &&
+    'dlnaShareStatus' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });

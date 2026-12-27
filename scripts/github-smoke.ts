@@ -672,7 +672,7 @@ check(
       ui.includes('WorkflowFileDialog') &&
       ui.includes('StarterWorkflows') &&
       ui.includes('ActionsUsage') &&
-      actions.includes('View / edit') &&
+      actions.includes('repository.actions.viewEdit') &&
       releases.includes('ReleaseCompare') &&
       releases.includes('defaultCompareTag'),
   ),
@@ -703,8 +703,8 @@ check(
       ui.includes('Ignore whitespace') &&
       ui.includes('Mark ${file.filename} as viewed') &&
       detail.includes('<PrFiles') &&
-      meta.includes('Assign Copilot') &&
-      meta.includes('Add to project'),
+      meta.includes('repository.thread.assignCopilot') &&
+      meta.includes('repository.thread.addToProject'),
   ),
 );
 
@@ -752,8 +752,8 @@ check(
       server.includes('.wiki.git') &&
       server.includes('GIT_ASKPASS') &&
       trpc.includes('...githubWikiProcedures') &&
-      ui.includes('New page') &&
-      ui.includes('History') &&
+      ui.includes('repository.wiki.newPage') &&
+      ui.includes('repository.history') &&
       detail.includes('<WikiTab') &&
       route.includes("wiki: 'wiki'"),
   ),
@@ -779,8 +779,8 @@ check(
       server.includes('githubExplore') &&
       server.includes('githubPinnedItems') &&
       trpc.includes('...githubDiscoveryProcedures') &&
-      ui.includes('Begin import') &&
-      ui.includes('Marketplace') &&
+      ui.includes('repository.discovery.beginImport') &&
+      ui.includes('repository.discovery.marketplace') &&
       browser.includes('<ExploreView') &&
       route.includes("kind: 'explore'"),
   ),
@@ -855,6 +855,74 @@ check(
       ui.includes('Assign seats') &&
       account.includes('<CodespacesSection />') &&
       account.includes('<CopilotSection />'),
+  ),
+);
+
+check(
+  'slice 28 i18n deep surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/explore.tsx',
+      '../src/components/github/wiki.tsx',
+      '../src/components/github/discussions.tsx',
+      '../src/components/github/gists.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([explore, wiki, discussions, gists, en, cs, sk]) =>
+      explore.includes('repository.discovery.beginImport') &&
+      wiki.includes('repository.wiki.newPage') &&
+      discussions.includes('repository.discussion.newDiscussion') &&
+      gists.includes('repository.gist.newGist') &&
+      en.includes('discovery: {') &&
+      cs.includes('discovery: {') &&
+      sk.includes('discovery: {'),
+  ),
+);
+
+check(
+  'slice 29 i18n thread surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/thread-detail.tsx',
+      '../src/components/github/thread-meta.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([detail, meta, en, cs, sk]) =>
+      detail.includes('repository.thread.closeIssue') &&
+      detail.includes('repository.thread.submitPending') &&
+      meta.includes('repository.thread.labels') &&
+      meta.includes('repository.thread.timeline') &&
+      en.includes('thread: {') &&
+      cs.includes('thread: {') &&
+      sk.includes('thread: {'),
+  ),
+);
+
+check(
+  'slice 30 i18n actions surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/actions.tsx',
+      '../src/components/github/workflow-file.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([actions, workflowFile, en, cs, sk]) =>
+      actions.includes('repository.actions.runWorkflow') &&
+      actions.includes('actionsStatusLabel') &&
+      workflowFile.includes('repository.actions.createWorkflow') &&
+      workflowFile.includes('repository.actions.billableMinutes') &&
+      en.includes('actions: {') &&
+      cs.includes('actions: {') &&
+      sk.includes('actions: {'),
   ),
 );
 

@@ -1,5 +1,6 @@
-import type { DocumentStyle } from '@/lib/document/styles';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
+import { normalizeHeaderFooter } from '@/lib/document/header-footer';
+import type { DocumentStyle } from '@/lib/document/styles';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
 
@@ -327,6 +328,13 @@ export function normalizePageSetup(value: unknown): DocumentPageSetup {
     header: typeof raw.header === 'string' ? raw.header : '',
     footer: typeof raw.footer === 'string' ? raw.footer : '',
     pageNumbers: raw.pageNumbers !== false,
+    headerFooter: raw.headerFooter
+      ? normalizeHeaderFooter(raw.headerFooter, {
+          header: typeof raw.header === 'string' ? raw.header : '',
+          footer: typeof raw.footer === 'string' ? raw.footer : '',
+          pageNumbers: raw.pageNumbers !== false,
+        })
+      : undefined,
   };
 }
 

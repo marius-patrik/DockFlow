@@ -65,6 +65,7 @@ import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
 import { textInput } from './blender-text-input';
+import { uvProcedures } from './blender-uv';
 import { volumeProcedures } from './blender-volume';
 import {
   pointCloudInput,
@@ -93,6 +94,24 @@ const meshInput = z.object({
       mask: z.array(z.number().finite().min(0).max(1)).max(200000),
       faceSets: z.array(z.number().int().min(0).max(100000)).max(200000),
       colors: z.array(vec3).max(200000),
+    })
+    .optional(),
+  uv: z
+    .object({
+      maps: z
+        .array(
+          z.object({
+            name: z.string().min(1).max(100),
+            uvs: z
+              .array(z.array(z.tuple([z.number().finite(), z.number().finite()])).max(1000))
+              .max(200000),
+            pinned: z.array(z.array(z.boolean()).max(1000)).max(200000).optional(),
+          }),
+        )
+        .max(64),
+      activeIndex: z.number().int().min(0).max(63),
+      renderIndex: z.number().int().min(0).max(63),
+      seams: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])).max(400000),
     })
     .optional(),
 });
@@ -903,6 +922,7 @@ export const blenderRouter = t.router({
   ...volumeProcedures,
   ...sculptProcedures,
   ...paintProcedures,
+  ...uvProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

@@ -1591,6 +1591,118 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   );
   const probe = await caller.toolProbe({ id: 'brush' });
   assert(probe.pass && probe.evidence.includes('falloff'), 'single tool probe evidence');
+
+  // Slice 19: verification matrices (§34)
+  const matrixCatalogue = await caller.verificationCatalogue();
+  assert(matrixCatalogue.sections.length === 5, 'verification catalogue sections');
+  assert(matrixCatalogue.exportMatrix.length === 18, 'export matrix formats');
+  const matrices = await caller.verifyMatrices();
+  for (const section of matrices.sections)
+    assert(section.failed === 0, `verification matrix ${section.section} passes`);
+  const blendOnly = await caller.verifyMatrices({ section: 'blend' });
+  assert(
+    blendOnly.sections.length === 1 && blendOnly.sections[0]!.passed >= 30,
+    'blend matrix modes verified',
+  );
+
+  // Slice 20: filter-by-filter verification (§35)
+  const filterCatalogue = await caller.filterCatalogue();
+  assert(
+    filterCatalogue.summary.total === 115 && filterCatalogue.filters.length === 115,
+    'filter catalogue complete',
+  );
+  const oil = await caller.filterCatalogue({ query: 'oil' });
+  assert(oil.filters.length === 1 && oil.filters[0]!.id === 'oil-paint', 'filter catalogue search');
+  const filterResults = await caller.verifyFilters();
+  assert(
+    filterResults.total === 115 && filterResults.failed === 0 && filterResults.passed === 115,
+    'every filter passes destructive + smart + masked verification',
+  );
+  const sketchOnly = await caller.verifyFilters({ group: 'Sketch' });
+  assert(
+    sketchOnly.groups.length === 1 && sketchOnly.passed === 14,
+    'sketch filter group verified',
+  );
+  const filterProbe = await caller.filterProbe({ id: 'stained-glass' });
+  assert(filterProbe.pass && filterProbe.maskRespected, 'single filter probe evidence');
+  const galleryDoc = await caller.create({
+    name: 'filter-gallery',
+    width: 64,
+    height: 48,
+    background: 'color',
+    backgroundColor: { r: 90, g: 140, b: 200 },
+  });
+  const galleryLayer = galleryDoc.layers[0]!.id;
+  const painted = await caller.applyFilter({
+    id: galleryDoc.id,
+    layerId: galleryLayer,
+    filter: 'flame',
+    params: { amount: 1, seed: 7, centerX: 0.5, centerY: 0.85 },
+  });
+  assert(
+    painted.layers[0]!.pngBase64 !== galleryDoc.layers[0]!.pngBase64,
+    'gallery filter applies destructively',
+  );
+  const smartPainted = await caller.applyFilter({
+    id: galleryDoc.id,
+    layerId: galleryLayer,
+    filter: 'stained-glass',
+    params: { cellSize: 12, amount: 1, seed: 7 },
+    asSmartFilter: true,
+  });
+  assert(
+    smartPainted.layers[0]!.smartFilters?.some((f) => f.filter === 'stained-glass'),
+    'gallery filter applies as smart filter',
+  );
+
+  // Slice 21: Camera Raw panel-by-panel verification (§36)
+  const rawCatalogue = await caller.rawPanelCatalogue();
+  assert(
+    rawCatalogue.summary.panels === 14 && rawCatalogue.panels.length === 14,
+    'camera raw panel catalogue complete',
+  );
+  const maskingSearch = await caller.rawPanelCatalogue({ query: 'defringe' });
+  assert(
+    maskingSearch.panels.some((panel) => panel.id === 'optics'),
+    'camera raw catalogue search',
+  );
+  const rawResults = await caller.verifyRawPanels();
+  assert(
+    rawResults.total === 14 && rawResults.failed === 0 && rawResults.passed === 14,
+    'every camera raw panel passes reference-photo verification',
+  );
+  const maskingProbe = await caller.rawPanelProbe({ id: 'masking' });
+  assert(maskingProbe.pass, 'single camera raw panel probe evidence');
+  const rawDoc = await caller.create({
+    name: 'raw-panels',
+    width: 96,
+    height: 72,
+    background: 'color',
+    backgroundColor: { r: 100, g: 150, b: 210 },
+  });
+  const rawLayer = rawDoc.layers[0]!.id;
+  const hist = await caller.rawHistogram({ id: rawDoc.id, layerId: rawLayer });
+  assert(
+    hist.luminance.reduce((a, b) => a + b, 0) === 96 * 72 && hist.regions.length === 5,
+    'raw histogram bins + drag regions',
+  );
+  const developed = await caller.rawDevelop({
+    id: rawDoc.id,
+    layerId: rawLayer,
+    settings: {
+      pointColor: { hue: 210, range: 60, saturationShift: 50 },
+      healSpots: [{ x: 48, y: 36, radius: 8, mode: 'remove' }],
+      crop: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 },
+    },
+    masks: [{ kind: 'sky', settings: { exposure: -1 } }],
+    asNewLayer: true,
+  });
+  assert(
+    developed.layers.length === 2 &&
+      developed.layers[1]!.rawSettings?.crop?.width === 0.5 &&
+      developed.layers[1]!.pngBase64 !== rawDoc.layers[0]!.pngBase64,
+    'point colour + heal + crop + sky mask develop as new layer',
+  );
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1785,6 +1897,15 @@ for (const name of [
   'dockflow_image_toolInventory',
   'dockflow_image_verifyTools',
   'dockflow_image_toolProbe',
+  'dockflow_image_verificationCatalogue',
+  'dockflow_image_verifyMatrices',
+  'dockflow_image_filterCatalogue',
+  'dockflow_image_verifyFilters',
+  'dockflow_image_filterProbe',
+  'dockflow_image_rawPanelCatalogue',
+  'dockflow_image_verifyRawPanels',
+  'dockflow_image_rawPanelProbe',
+  'dockflow_image_rawHistogram',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

@@ -161,14 +161,14 @@
 - [x] Flare tool: centre, halo, rings, rays, path; edit flare components (slice 13; unit tests + illustrator-smoke)
 - [x] Measure tool (§18) shared with drawing workflow — slice 8: measurePoints + panel two-selection readout + measure procedure
 - [x] Width tool (§11 stroke widths) reachable from drawing tool group (slice 14; unit tests + illustrator-smoke)
-- [ ] Free Transform tool group (§14) reachable from drawing workflow (slice 14 partial: Warp/Reshape/Puppet in toolbar; Free Transform widget remains §14)
+- [x] Free Transform tool group (§14) reachable from drawing workflow (slice 16: E tool, bbox handles scale/rotate/shear/distort/perspective, Shift/Alt/Ctrl semantics; unit tests + illustrator-smoke)
 - [x] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container) (slice 14; unit tests + illustrator-smoke)
 - [x] Draw Inside with selected object/group as container; exit restores mode (slice 14; unit tests + illustrator-smoke)
-- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (slice 14 partial: pressure/tilt/rotation samples drive Blob/Eraser nib; pencil width variation remains)
-- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (slice 14 partial: alignment/centre/anchor guides + snap; intersection/tangent hints remain)
-- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (slice 14 partial: point/grid/pixel/glyph-bounds snap honoured by pen/curvature; every-tool audit remains)
+- [x] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (slice 16: pencil pressure variable-width profile + Blob/Eraser nib pressure/tilt/rotation; unit tests + illustrator-smoke)
+- [x] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (slice 16: intersection points + tangent lines with markers; unit tests + illustrator-smoke)
+- [x] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (slice 16: anchor/intersection/tangent/glyph/grid/pixel snap in pen, curvature, shapes, line, type, scissors, anchor tools, artboard, free transform; unit tests + illustrator-smoke)
 - [x] Constrain angle preference applied to Shift-constrained drawing (slice 14; unit tests + illustrator-smoke)
-- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes (slice 14 partial: rubber-band + current-appearance inheritance; exact brush preview remains)
+- [x] Preview of stroke/fill while drawing matches final appearance incl. brushes (slice 16: exact variable-width/blob/eraser outline preview in current paint while dragging; unit tests + illustrator-smoke)
 
 ## 4. Shapes & Primitives
 
@@ -176,11 +176,11 @@
 - [x] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging (slice 13; unit tests + illustrator-smoke)
 - [x] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog (slice 13; unit tests + illustrator-smoke)
 - [x] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a (slice 13; unit tests + illustrator-smoke)
-- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (slice 13 partial: points + inner/outer radius dialog/panel; Ctrl-drag inner radius + Alt straight sides remain)
-- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (slice 13 partial: per-corner radius/type in Shapes panel + server; canvas widget dragging remains)
-- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (slice 13 partial: pie start/end in Shapes panel + server; canvas widget + Alt symmetric remain)
-- [ ] Live Shapes: polygon side-count widget + corner radius (slice 13 partial: sides + corner radius in Shapes panel + server; canvas widget remains)
-- [ ] Live Shapes: line length/angle widgets; transform widgets on shape (slice 13 partial: length/angle properties + rotation in Shapes panel; canvas transform widgets remain)
+- [x] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (slice 17: Ctrl freezes outer radius, Alt straight sides + inner widget; unit tests + illustrator-smoke)
+- [x] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (slice 17: canvas widgets, click cycles type; unit tests + illustrator-smoke)
+- [x] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (slice 17; unit tests + illustrator-smoke)
+- [x] Live Shapes: polygon side-count widget + corner radius (slice 17; unit tests + illustrator-smoke)
+- [x] Live Shapes: line length/angle widgets; transform widgets on shape (slice 17: endpoint + bounding-box widgets, Shift/Alt/flip; unit tests + illustrator-smoke)
 - [x] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides) (slice 13; unit tests + illustrator-smoke)
 - [x] Convert Live Shape to regular path (Expand Shape) preserving appearance (slice 13; unit tests + illustrator-smoke)
 - [x] Shape remains live after move/scale/rotate/reflect within transform rules (slice 13; unit tests + illustrator-smoke)
@@ -191,12 +191,12 @@
 - [x] ~ (tilde) drag duplicates shape repeatedly along drag (slice 13; unit tests + illustrator-smoke)
 - [x] Grid tools produce grouped lines with fill option (§3) (slice 13; unit tests + illustrator-smoke)
 - [x] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26) (slice 13; unit tests + illustrator-smoke)
-- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently (slice 13 partial: geometric/preview bounds engine + viewPrefs.usePreviewBounds + readout; shell-wide bounds consumers remain)
+- [x] Shape bounds use preview bounds vs geometric bounds preference consistently (slice 17: nodeBounds/boundsOf mode, selection/free-transform/zoom/transform/readouts honour viewPrefs.usePreviewBounds, Shapes toggle; unit tests)
 
 ## 5. Selection & Path Editing
 
 - [x] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
-- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection (slice 11 partial: tool + anchor marquee/move/delete engine + server; canvas anchor dragging remains)
+- [x] Direct Selection tool (A): anchors, handles, segments; marquee partial selection (slice 18: canvas anchor/handle/segment dragging, Shift anchor toggling, anchor marquee, Delete segment/anchors; engine `direct-selection.ts` + unit tests)
 - [x] Group Selection tool: click selects group, repeated clicks ascend nesting
 - [x] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
 - [x] Lasso tool (Q): freeform selection of anchors/objects
@@ -204,8 +204,8 @@
 - [x] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
 - [x] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
 - [x] Select > Save Selection named sets; edit/delete saved selections
-- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight (slice 11 partial: highlight engine + readout; renderer anchor states remain)
-- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge (slice 11 partial: handle/resize/rotate/shear/flip maths + server; canvas handle dragging remains)
+- [x] Selection highlights: anchor filled/hollow states, handle lines, segment highlight (slice 18: selection overlay renders filled/hollow anchors, direction-handle lines, segment highlight)
+- [x] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge (slice 18: canvas handle dragging with Shift proportional / Alt from centre / Ctrl side shear / rotate zone Shift 15°)
 - [x] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
 - [x] Scale strokes & effects toggle honoured in bounding-box transforms
 - [x] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
@@ -216,14 +216,14 @@
 - [x] Isolation-aware selection (§13) and lock/hide interplay
 - [x] Lock selected / lock all above / unlock all; hide selected / show all
 - [x] Lock/hide state shown in Layers panel and honoured by selection tools
-- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent (slice 11 partial: anchor/centre/intersection/tangent/path snap engine + server; drag wiring remains)
-- [ ] Highlight anchor points on mouse-over preference (slice 11 partial: preference stored; hover rendering remains)
+- [x] Smart selection snapping: snap to anchor, path, intersection, centre, tangent (slice 18: object + anchor/segment drags smart-snap with status readout)
+- [x] Highlight anchor points on mouse-over preference (slice 18: hover anchor ring in Direct Selection, preference honoured)
 - [x] Selection tolerance preference (px) for tools
 - [x] Object selection by path only preference
 - [x] Zoom to selection command
 - [x] Find object by name (Layers search) selects and centres
 - [ ] Edit > Edit Colors entry points (§8); Edit > Edit Original for placed files
-- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics (slice 11 partial: named-step history engine; panel stacks unnamed)
+- [x] Undo/Redo multi-level with named steps; redo invalidation semantics (slice 18: panel commits + drag transactions record step labels, Undo/Redo status names the step, redo invalidates on commit)
 - [ ] History states survive save/reopen as document versions (§1)
 
 ## 6. Path Operations

@@ -243,17 +243,17 @@
 - [ ] Edit shape points, change shape, merge shapes (union/combine/fragment/intersect/subtract) — partial 2026-12-27: change shape keeping text/format landed; edit-points and boolean merge remain
 - [ ] Scribble / freeform shape — partial 2026-12-27: freeform polygon in the catalogue; freehand scribble drawing remains
 - [x] Icons: insert from icon library, recolour, convert to shape — built-in 31-icon stroke library with diacritics-folded EN/CS/SK search, recolour via outline colour, convert-to-shape keeping format, server `document.insert.icons` auto-MCP 2026-12-27
-- [ ] SmartArt: list, process, cycle, hierarchy, relationship, matrix, pyramid, picture
-- [ ] SmartArt text pane, add/remove/reorder shapes, promote/demote
-- [ ] SmartArt layouts, colours, styles, reset graphic, convert to shapes/text
-- [ ] Charts: column, bar, line, pie, doughnut, area, scatter, bubble, stock, surface, radar, treemap, sunburst, histogram, box-and-whisker, waterfall, funnel, map, combo
-- [ ] Chart data editor (embedded sheet), edit data in external sheet
-- [ ] Chart elements: title, axis titles, legend, data labels, data table, gridlines, trendline, error bars
-- [ ] Chart styles, colours, layouts (Quick Layout)
-- [ ] Chart axis formatting: bounds, units, number format, tick marks
-- [ ] Chart series formatting: fill, gap width, overlap, explosion, smoothing
-- [ ] Chart filter data (categories/series show-hide)
-- [ ] Chart as embedded object vs linked data, refresh link
+- [x] SmartArt: list, process, cycle, hierarchy, relationship, matrix, pyramid, picture — SmartArt bar category gallery over `src/lib/document/smartart.ts` (8 categories × 3 layouts = 24, computed geometry + deterministic SVG, picture layouts draw item icons), block atom node at real cm size, server `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst marker + outline box fallback round-trip unit-tested + real compile verified 2026-12-27
+- [x] SmartArt text pane, add/remove/reorder shapes, promote/demote — per-item text rows with move up/down, promote/demote (level 0–2, first item pinned level 0, no level jumps), add/remove; pure operations unit-tested 2026-12-27
+- [x] SmartArt layouts, colours, styles, reset graphic, convert to shapes/text — layout switch keeps every item, 6 colour schemes, 4 styles (simple/polished/intense/outline), reset graphic, convert to outline text paragraphs or to DocumentShape nodes at computed geometry, alt text; EN/CS/SK 2026-12-27
+- [x] Charts: column, bar, line, pie, doughnut, area, scatter, bubble, stock, surface, radar, treemap, sunburst, histogram, box-and-whisker, waterfall, funnel, map, combo — Chart bar type gallery over `src/lib/document/chart.ts` catalogue (26 types incl. stacked/100% variants, markers; deterministic SVG in `chart-svg.ts`, every type render-tested), block atom node at real cm size, server `document.insert.chartCatalogue/chart` auto-MCP, Typst marker + data-table box fallback round-trip unit-tested + real compile verified 2026-12-27 (map is a tile-grid choropleth by category, surface is an isometric matrix surface)
+- [x] Chart data editor (embedded sheet), edit data in external sheet — embedded categories × series grid in the Chart bar (cell/category/series rename, add/remove rows and series), paste TSV/CSV/JSON replaces data through pure `parseChartDataText`; external data via linked workspace file + Refresh link (below) 2026-12-27
+- [x] Chart elements: title, axis titles, legend, data labels, data table, gridlines, trendline, error bars — all model data rendered by the engine: title, horizontal/vertical axis titles, legend none/bottom/top/right/left, data labels value/percent/category, data table under the plot, gridlines toggle, linear-regression/moving-average trendline, percent error bars 2026-12-27
+- [x] Chart styles, colours, layouts (Quick Layout) — 6 Quick Layout element presets, 5 colour schemes (colourful/monochromatic/warm/green/greyscale), 4 styles (simple/polished gradient/intense/outline) 2026-12-27
+- [x] Chart axis formatting: bounds, units, number format, tick marks — value-axis min/max/major unit (Auto = nice 1/2/5 ticks), tick number formats general/0/0.0/0%/currency, secondary-axis ticks for combo series 2026-12-27
+- [x] Chart series formatting: fill, gap width, overlap, explosion, smoothing — per-series fill colour (scheme palette or Auto), kind column/line, primary/secondary axis, smoothing (Catmull-Rom), pie explosion %, chart gap width + overlap % 2026-12-27
+- [x] Chart filter data (categories/series show-hide) — per-category and per-series Show toggles in the data grid/series row; hidden entries leave plot, legend and data table (unit-tested) 2026-12-27
+- [x] Chart as embedded object vs linked data, refresh link — empty link source is the embedded object (data in the document model); a workspace CSV/TSV/JSON path makes it linked, Refresh link re-reads it server-side (`document.insert.chartRefreshLink`, host-gated, workspace path guard, 2 MB cap) into categories/series keeping formatting 2026-12-27
 - [ ] Screenshot insert (windows, screen clipping)
 - [ ] 3D models: insert (glb/gltf/fbx/obj/stl/ply/3mf), stock 3D models
 - [ ] 3D model views, turntable/tilt/pan, zoom, reset
@@ -275,12 +275,12 @@
 
 ### Header & Footer
 
-- [ ] Header gallery + insert; edit header
-- [ ] Footer gallery + insert; edit footer
-- [ ] Page number: top/bottom/margins/current position
-- [ ] Page number formats, start at, continue, chapter numbering
-- [ ] Remove page numbers / header / footer
-- [ ] Different first page, different odd/even, link to previous (§12)
+- [x] Header gallery + insert; edit header — 6-preset gallery (blank/title/date/author/chapter/page) as data, three-zone (left/centre/right) editor per variant, field tokens {page}/{pages}/{title}/{author}/{chapter}/{date}/{time} inserted at the cursor, engine `src/lib/document/header-footer.ts` unit-tested, server `document.insert.headerFooterCatalogue/headerFooter` auto-MCP, Typst three-zone grid export compile-verified 2026-12-27
+- [x] Footer gallery + insert; edit footer — 6-preset gallery (blank/page/X of Y/title/date/author), same zone editor and tokens as the header 2026-12-27
+- [x] Page number: top/bottom/margins/current position — position top/bottom/left-margin/right-margin with alignment, gallery presets, current position = {page} field inserted at the cursor in a zone; margin numbers fold into the header grid on Typst export (no margin content area) 2026-12-27
+- [x] Page number formats, start at, continue, chapter numbering — decimal/roman/letter formats, start-at (Typst page-counter update, physical-page variant selection) or continue (blank), chapter prefix with separator (heading counter on export) 2026-12-27
+- [x] Remove page numbers / header / footer — remove actions clear every variant; legacy sidebar fields stay synced with centre zones/enablement 2026-12-27
+- [x] Different first page, different odd/even, link to previous (§12) — first-page and even-page variants edited and resolved per physical page (automatic number lives in the primary variant, first/even carry {page} explicitly, as Word), link-to-previous stored and resolved; multiple sections (§12) remain the follow-up 2026-12-27
 
 ### Text
 

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { suggestTableName } from '@/lib/smart-defaults/suggest-table-name';
 import { useTRPC } from '@/lib/trpc';
 import { ColumnFields } from './column-fields';
 import type { Engine, NewColumn } from './database-types';
@@ -30,6 +31,7 @@ export function CreateTableDialog({
   connectionId,
   engine,
   schema,
+  existingTables,
   onCreated,
 }: {
   open: boolean;
@@ -37,6 +39,7 @@ export function CreateTableDialog({
   connectionId: number | null;
   engine: Engine;
   schema: string;
+  existingTables?: string[] | undefined;
   onCreated: (name: string) => void;
 }) {
   const { t } = useTranslation();
@@ -55,6 +58,14 @@ export function CreateTableDialog({
   ]);
 
   const [submitted, setSubmitted] = useState(false);
+  // Smart default (UX phase 33): each open starts from a fresh
+  // suggestion uniquified against the schema, not the last name used.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: suggestion is taken at open time; later table-list refreshes must not overwrite typing
+  useEffect(() => {
+    if (!open) return;
+    setName(suggestTableName(existingTables));
+    setSubmitted(false);
+  }, [open]);
   const validationMessages = {
     required: t('formFieldRequired'),
     tableNameLabel: 'Table name',
@@ -100,9 +111,11 @@ export function CreateTableDialog({
             aria-describedby={errorFor('create-table-name') ? 'create-table-name-error' : undefined}
             value={name}
             onChange={(event) => setName(event.target.value)}
+            onFocus={(event) => event.target.select()}
             className="font-mono text-xs"
             placeholder="my_table"
           />
+          <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
           {errorFor('create-table-name') ? (
             <p id="create-table-name-error" className="text-xs text-destructive">
               {errorFor('create-table-name')}

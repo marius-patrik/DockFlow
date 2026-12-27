@@ -1,7 +1,9 @@
+import { chartToText, normalizeChart } from '../../lib/document/chart';
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
+import { normalizeSmartArt, smartArtToText } from '../../lib/document/smartart';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
@@ -88,6 +90,28 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
         `#box(width: ${shape.widthCm}cm, height: ${shape.heightCm}cm, ` +
         `stroke: ${shape.outlineWidthPt}pt + rgb("${shape.outline}")${fill}, inset: ${shape.marginCm}cm)` +
         `[#align(center + horizon)[${escapeTypst(label)}]]`
+      );
+    }
+    case 'documentSmartArt': {
+      // SmartArt: marker carries the full model for round-trip; the
+      // box fallback lists the text-pane outline in PDF.
+      const graphic = normalizeSmartArt(node.attrs?.smartart);
+      return (
+        `// dockflow-smartart: ${JSON.stringify(graphic)}\n` +
+        `#box(width: ${graphic.widthCm}cm, height: ${graphic.heightCm}cm, ` +
+        `stroke: 1pt + rgb("#2f5597"), inset: 0.3cm)` +
+        `[${escapeTypst(smartArtToText(graphic).replaceAll('\t', '  ')).replaceAll('\n', ' \\ ')}]`
+      );
+    }
+    case 'documentChart': {
+      // Chart: marker carries the full model for round-trip; the
+      // box fallback lists title + data table in PDF.
+      const chart = normalizeChart(node.attrs?.chart);
+      return (
+        `// dockflow-chart: ${JSON.stringify(chart)}\n` +
+        `#box(width: ${chart.widthCm}cm, height: ${chart.heightCm}cm, ` +
+        `stroke: 1pt + rgb("#4472c4"), inset: 0.3cm)` +
+        `[${escapeTypst(chartToText(chart)).replaceAll('\n', ' \\ ')}]`
       );
     }
     case 'table':

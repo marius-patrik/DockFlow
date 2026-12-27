@@ -1,23 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import JASSUB from 'jassub';
-import {
-  AudioLines,
-  Camera,
-  Captions,
-  Clapperboard,
-  FolderOpen,
-  Gauge,
-  Link2,
-  ListVideo,
-  Maximize,
-  Pause,
-  PictureInPicture2,
-  Play,
-  SlidersHorizontal,
-  Square,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { Clapperboard, FolderOpen, Link2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import shaka from 'shaka-player';
@@ -25,11 +8,53 @@ import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
+import { useVideoPlayback } from '@/components/video/use-video-playback';
+import { useVideoWindow } from '@/components/video/use-video-window';
+import { VideoAudioSection, VideoAudioVisualisation } from '@/components/video/VideoAudioSection';
+import { VideoDisplaySection } from '@/components/video/VideoDisplaySection';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { VideoOpenSection } from '@/components/video/VideoOpenSection';
+import { VideoPlaylistSection } from '@/components/video/VideoPlaylistSection';
+import {
+  type SnapshotPreview,
+  type SnapshotRequestInput,
+  VideoSnapshotSection,
+} from '@/components/video/VideoSnapshotSection';
+import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
+import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
+import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
+import { openPanel } from '@/lib/layout';
+import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import {
+  type AudioClientPrefs,
+  type AudioEffectsState,
+  type AudioPrefs,
+  DEFAULT_AUDIO_EFFECTS,
+  fadeInFactor,
+  fadeOutFactor,
+  parseAudioClientPrefs,
+  parseAudioPrefs,
+  resolveAudioPrefs,
+  storeAudioPrefs,
+} from '@/lib/video-audio';
+import {
+  DEFAULT_DISPLAY,
+  DEFAULT_EFFECTS,
+  type DeinterlaceMode,
+  type DisplayPrefs,
+  type DisplayState,
+  displayStyle,
+  type EffectsState,
+  parseDisplayPrefs,
+  parseWindowPrefs,
+  resolveDisplayPrefs,
+  storeDisplayPrefs,
+  type WindowPrefs,
+} from '@/lib/video-display';
 import {
   addRecentMedia,
   classifyPastedSource,
@@ -41,6 +66,33 @@ import {
   type QueueItem,
   type RecentMedia,
 } from '@/lib/video-open';
+import {
+  abLoopAction,
+  clampDelayMs,
+  clampRate,
+  cycleAbLoop,
+  EMPTY_AB_LOOP,
+  nextTimeDisplayMode,
+  normalizeBufferedRanges,
+  osdVisible,
+  parsePlaybackPrefs,
+} from '@/lib/video-playback';
+import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
+import {
+  deriveVideoPreferenceEffects,
+  videoPreferencesFromSettings,
+} from '@/lib/video-preferences';
+import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
+import {
+  chooseSubtitleTrack,
+  DEFAULT_SUBTITLE_PREFERENCES,
+  DEFAULT_SUBTITLE_STYLE,
+  normalizeSubtitleStyle,
+  type SubtitlePreferences,
+  type SubtitleStyle,
+  subtitleCueCss,
+  subtitleDirection,
+} from '@/lib/video-subtitles';
 
 /**
  * Video panel (VLC parity, docs/plans/video-player.md): Shaka Player is
@@ -57,6 +109,8 @@ interface SubtitleTrack {
   codec: string;
   language: string | null;
   title: string | null;
+  isDefault?: boolean;
+  isForced?: boolean;
   ass: boolean;
   bitmap?: boolean;
   vttUrl: string;
@@ -71,6 +125,7 @@ interface OpenedVideo {
   manifestUrl: string | null;
   streamUrl: string | null;
   subtitles: SubtitleTrack[];
+  subtitleFonts?: Array<{ index: number; codec: string; title: string | null; url: string }>;
   durationSec: number | null;
   renditions: Array<{ id: string; width: number; height: number }>;
   audioTracks: Array<{
@@ -82,11 +137,15 @@ interface OpenedVideo {
     isDefault: boolean;
   }>;
   chapters: Array<{ startSec: number; endSec: number; title: string | null }>;
+  fps: number | null;
+  tags: Record<string, string>;
 }
 interface VideoOptionsState {
   audioStream: number | null;
   burnSubtitle: number | null;
-  deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
+  deinterlace: DeinterlaceMode;
+  effects: EffectsState;
+  display: DisplayState;
   adjustments: {
     brightness: number;
     contrast: number;
@@ -95,13 +154,19 @@ interface VideoOptionsState {
     hue: number;
   };
   maxHeight: number | null;
+  audioDelayMs: number;
+  audio: AudioEffectsState;
 }
 const DEFAULT_OPTIONS: VideoOptionsState = {
   audioStream: null,
   burnSubtitle: null,
   deinterlace: 'off',
+  effects: DEFAULT_EFFECTS,
+  display: DEFAULT_DISPLAY,
   adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
   maxHeight: null,
+  audioDelayMs: 0,
+  audio: DEFAULT_AUDIO_EFFECTS,
 };
 
 function clientCapabilities() {
@@ -123,16 +188,6 @@ function clientCapabilities() {
   };
 }
 
-function formatTime(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return '0:00';
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = Math.floor(sec % 60);
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    : `${m}:${String(s).padStart(2, '0')}`;
-}
-
 export function VideoPanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
@@ -148,13 +203,35 @@ export function VideoPanel() {
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [muted, setMuted] = useState(false);
   const [ambient, setAmbient] = useState(false);
   const [theatre, setTheatre] = useState(false);
   const [ambientColour, setAmbientColour] = useState<string | null>(null);
-  const [rate, setRate] = useState(1);
   const [subtitleIndex, setSubtitleIndex] = useState<number | null>(null);
+  const [secondarySubtitleIndex, setSecondarySubtitleIndex] = useState<number | null>(null);
+  const [externalLabel, setExternalLabel] = useState('External');
+  const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>(() => {
+    try {
+      return normalizeSubtitleStyle(
+        JSON.parse(localStorage.getItem('dockflow.video.subtitleStyle') ?? 'null') ??
+          DEFAULT_SUBTITLE_STYLE,
+      );
+    } catch {
+      return DEFAULT_SUBTITLE_STYLE;
+    }
+  });
+  const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() => {
+    try {
+      return {
+        ...DEFAULT_SUBTITLE_PREFERENCES,
+        ...(JSON.parse(localStorage.getItem('dockflow.video.subtitlePrefs') ?? '{}') as object),
+      };
+    } catch {
+      return DEFAULT_SUBTITLE_PREFERENCES;
+    }
+  });
+  const subtitlePrefsRef = useRef(subtitlePrefs);
+  subtitlePrefsRef.current = subtitlePrefs;
+  const subtitleFontsRef = useRef<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<VideoOptionsState>(DEFAULT_OPTIONS);
   const [quality, setQuality] = useState<number | null>(null);
@@ -163,10 +240,13 @@ export function VideoPanel() {
     count: number;
     urlTemplate: string;
   } | null>(null);
-  const [hoverSec, setHoverSec] = useState<number | null>(null);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [queueIndex, setQueueIndex] = useState(-1);
   const [loop, setLoop] = useState<'off' | 'one' | 'all'>('off');
+  const [shuffle, setShuffle] = useState(false);
+  const [skipWatched, setSkipWatched] = useState(
+    () => localStorage.getItem('dockflow.video.skipWatched') === '1',
+  );
   const [openWith, setOpenWith] = useState<OpenWithOptions>(normalizeOpenWithOptions({}));
   const [externalVttUrl, setExternalVttUrl] = useState<string | null>(null);
   const [recent, setRecent] = useState<RecentMedia[]>(() => {
@@ -177,16 +257,110 @@ export function VideoPanel() {
     }
   });
 
+  const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(() =>
+    parseDisplayPrefs(localStorage.getItem('dockflow.video.displayPrefs')),
+  );
+  const displayPrefsRef = useRef(displayPrefs);
+  displayPrefsRef.current = displayPrefs;
+  const [windowPrefs, setWindowPrefs] = useState<WindowPrefs>(() =>
+    parseWindowPrefs(localStorage.getItem('dockflow.video.windowPrefs')),
+  );
+  const [nativeAspect, setNativeAspect] = useState<number | null>(null);
+  const [audioPrefs, setAudioPrefs] = useState<AudioPrefs>(() =>
+    parseAudioPrefs(localStorage.getItem('dockflow.video.audioPrefs')),
+  );
+  const audioPrefsRef = useRef(audioPrefs);
+  audioPrefsRef.current = audioPrefs;
+  const [audioClientPrefs, setAudioClientPrefs] = useState<AudioClientPrefs>(() =>
+    parseAudioClientPrefs(localStorage.getItem('dockflow.video.audioClientPrefs')),
+  );
+  const audioClientPrefsRef = useRef(audioClientPrefs);
+  audioClientPrefsRef.current = audioClientPrefs;
+  const fadeInStartRef = useRef<number | null>(null);
+  const preloadedRef = useRef<string>('');
+
+  const playNextRef = useRef<() => void>(() => undefined);
+  const playPreviousRef = useRef<() => void>(() => undefined);
+  const {
+    volume,
+    setVolume,
+    muted,
+    setMuted,
+    rate,
+    setRate,
+    abLoop,
+    setAbLoop,
+    timeMode,
+    setTimeMode,
+    buffering,
+    setBuffering,
+    buffered,
+    setBuffered,
+    osd,
+    subtitleDelayMs,
+    setSubtitleDelayMs,
+    subtitleFps,
+    setSubtitleFps,
+    videoHidden,
+    setVideoHidden,
+    playbackSettings,
+    updatePlaybackSettings,
+    sourceRef,
+    retryAttemptRef,
+    retryTimerRef,
+    prefsKeyRef,
+    showOsd,
+    saveFilePrefs,
+    applySubtitleSync,
+    seekTo,
+    jump,
+    applyRate,
+    applyVolume,
+    frameStep,
+    chapterStep,
+    goTo,
+    handleEnded,
+    toggle,
+  } = useVideoPlayback({
+    videoRef,
+    containerRef,
+    openedTitle: opened?.title ?? null,
+    openedFps: opened?.fps ?? null,
+    chapters: opened?.chapters ?? [],
+    duration,
+    loop,
+    queueLength: queue.length,
+    queueIndex,
+    playNextRef,
+    playPreviousRef,
+    destroyEngines: async () => {
+      if (jassubRef.current) {
+        await jassubRef.current.destroy().catch(() => undefined);
+        jassubRef.current = null;
+      }
+      if (playerRef.current) {
+        await playerRef.current.destroy().catch(() => undefined);
+        playerRef.current = null;
+      }
+    },
+    setOpened: () => setOpened(null),
+    setPosition,
+  });
+
   const openMutation = useMutation(trpc.video.open.mutationOptions());
   const stateMutation = useMutation(trpc.video.state.mutationOptions());
   const closeMutation = useMutation(trpc.video.close.mutationOptions());
   const snapshotMutation = useMutation(trpc.video.snapshot.mutationOptions());
+  const frameExtractionMutation = useMutation(trpc.video.frameExtraction.mutationOptions());
+  const [lastSnapshot, setLastSnapshot] = useState<SnapshotPreview | null>(null);
+  const [snapshotFrames, setSnapshotFrames] = useState<SnapshotPreview[]>([]);
   const storyboardMutation = useMutation(trpc.video.storyboard.mutationOptions());
   const watchStateMutation = useMutation(trpc.video.watchState.mutationOptions());
   const networkProbeMutation = useMutation(trpc.video.networkProbe.mutationOptions());
   const networkOpenMutation = useMutation(trpc.video.networkOpen.mutationOptions());
   const resolveTargetsMutation = useMutation(trpc.video.resolveOpenTargets.mutationOptions());
-  const externalSubtitleMutation = useMutation(trpc.video.externalSubtitle.mutationOptions());
+  const externalSubtitleMutation = useMutation(trpc.video.subtitleFile.mutationOptions());
+  const subtitleAutoLoadMutation = useMutation(trpc.video.subtitleAutoLoad.mutationOptions());
 
   const recordRecent = useCallback((target: string, kind: 'file' | 'url', title: string) => {
     setRecent((prior) => {
@@ -215,6 +389,7 @@ export function VideoPanel() {
     async (source: string, isManifest: boolean) => {
       const video = videoRef.current;
       if (!video) return;
+      sourceRef.current = { source, isManifest };
       await destroyEngines();
       setError(null);
       shaka.polyfill.installAll();
@@ -224,6 +399,7 @@ export function VideoPanel() {
         player.addEventListener('error', (event) => {
           const detail = (event as unknown as { detail?: { message?: string } }).detail;
           setError(detail?.message ?? 'Playback error');
+          retryRef.current?.();
         });
         await player.load(source);
       } else {
@@ -231,8 +407,37 @@ export function VideoPanel() {
       }
       await video.play().catch(() => undefined);
     },
-    [destroyEngines],
+    [destroyEngines, sourceRef],
   );
+
+  const retryRef = useRef<(() => void) | null>(null);
+  const scheduleRetry = useCallback(() => {
+    const delay = retryDelayMs(retryAttemptRef.current);
+    const last = sourceRef.current;
+    if (delay === null || !last) return;
+    retryAttemptRef.current += 1;
+    const resumeAt = videoRef.current?.currentTime ?? 0;
+    const wasPaused = videoRef.current?.paused ?? false;
+    showOsd(`Stream error — retrying in ${Math.round(delay / 1000)}s`);
+    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = setTimeout(() => {
+      void loadSource(last.source, last.isManifest).then(() => {
+        if (videoRef.current) {
+          videoRef.current.currentTime = resumeAt;
+          if (wasPaused) videoRef.current.pause();
+        }
+        setError(null);
+      });
+    }, delay);
+  }, [
+    loadSource,
+    showOsd,
+    sourceRef.current,
+    retryTimerRef.current,
+    retryAttemptRef,
+    retryTimerRef,
+  ]);
+  retryRef.current = scheduleRetry;
 
   const openPath = useCallback(
     async (
@@ -240,15 +445,33 @@ export function VideoPanel() {
       resumeAt = 0,
       explicitPath?: string,
       withOverride?: OpenWithOptions,
+      usePrefs = true,
     ) => {
       const effectiveOpenWith = withOverride ?? openWith;
       const target = (explicitPath ?? path).trim();
       if (!target) return;
+      const prefs = usePrefs
+        ? (parsePlaybackPrefs(localStorage.getItem('dockflow.video.filePrefs'))[target] ?? {})
+        : {};
+      const resolvedDisplay = resolveDisplayPrefs(displayPrefsRef.current, target);
+      const effectiveOptions: VideoOptionsState = {
+        ...nextOptions,
+        audio: usePrefs ? resolveAudioPrefs(audioPrefsRef.current, target) : nextOptions.audio,
+        audioDelayMs: usePrefs ? (prefs.audioDelayMs ?? 0) : nextOptions.audioDelayMs,
+        ...(usePrefs
+          ? {
+              effects: resolvedDisplay.effects,
+              display: resolvedDisplay.display,
+              adjustments: resolvedDisplay.adjustments,
+              deinterlace: resolvedDisplay.deinterlace,
+            }
+          : {}),
+      };
       try {
         const result = await openMutation.mutateAsync({
           path: target,
           capabilities: clientCapabilities(),
-          options: nextOptions,
+          options: effectiveOptions,
         });
         setOpened({
           id: result.id,
@@ -258,12 +481,22 @@ export function VideoPanel() {
           manifestUrl: result.manifestUrl,
           streamUrl: result.streamUrl,
           subtitles: result.subtitles,
+          subtitleFonts: result.subtitleFonts,
           durationSec: result.probe.durationSec,
           renditions: result.renditions,
           audioTracks: result.audioTracks,
           chapters: result.chapters,
+          fps: result.probe.streams.find((stream) => stream.kind === 'video')?.fps ?? null,
+          tags: result.probe.tags,
         });
-        setOptions(nextOptions);
+        setOptions(effectiveOptions);
+        prefsKeyRef.current = target;
+        retryAttemptRef.current = 0;
+        setAbLoop(EMPTY_AB_LOOP);
+        setSubtitleDelayMs(prefs.subtitleDelayMs ?? 0);
+        setSubtitleFps({ from: prefs.subtitleFpsFrom ?? null, to: prefs.subtitleFpsTo ?? null });
+        if (prefs.volume !== undefined) setVolume(prefs.volume);
+        if (prefs.muted !== undefined) setMuted(prefs.muted);
         setCurrentPath(target);
         setPath(target);
         watchStateMutation.mutate({
@@ -278,23 +511,59 @@ export function VideoPanel() {
           .then(setStoryboard)
           .catch(() => setStoryboard(null));
         setSubtitleIndex(null);
+        setSecondarySubtitleIndex(null);
+        subtitleFontsRef.current = (result.subtitleFonts ?? []).map((font) => font.url);
         const source = result.manifestUrl ?? result.streamUrl;
         if (source) await loadSource(source, Boolean(result.manifestUrl));
         recordRecent(target, 'file', result.title);
         const startAt = resumeAt > 0 ? resumeAt : (effectiveOpenWith.startSec ?? 0);
         if (startAt > 0 && videoRef.current) videoRef.current.currentTime = startAt;
         if (videoRef.current) {
-          videoRef.current.playbackRate = effectiveOpenWith.rate;
-          setRate(effectiveOpenWith.rate);
+          const initialRate = clampRate(prefs.rate ?? effectiveOpenWith.rate);
+          videoRef.current.playbackRate = initialRate;
+          videoRef.current.preservesPitch = playbackSettings.preservePitch;
+          if (prefs.volume !== undefined) videoRef.current.volume = prefs.volume;
+          if (prefs.muted !== undefined) videoRef.current.muted = prefs.muted;
+          if (fadeInStartRef.current !== null) videoRef.current.volume = 0;
+          const sink = videoRef.current as HTMLVideoElement & {
+            setSinkId?: (deviceId: string) => Promise<void>;
+          };
+          if (audioClientPrefsRef.current.outputDeviceId && sink.setSinkId)
+            void sink.setSinkId(audioClientPrefsRef.current.outputDeviceId).catch(() => undefined);
+          setRate(initialRate);
           if (effectiveOpenWith.playAndPause) videoRef.current.pause();
         }
+        showOsd(result.title);
         if (effectiveOpenWith.subtitlePath) {
           const sub = await externalSubtitleMutation
-            .mutateAsync({ path: effectiveOpenWith.subtitlePath })
+            .mutateAsync({ path: effectiveOpenWith.subtitlePath, charset: null, fps: 25 })
             .catch(() => null);
           if (sub) {
+            setExternalLabel(sub.path);
             setExternalVttUrl(URL.createObjectURL(new Blob([sub.vtt], { type: 'text/vtt' })));
           } else toast.add({ title: 'External subtitle could not be loaded.' });
+        } else {
+          // Slice 10: preferred-language/forced/SDH auto-select, else
+          // auto-load a matching external file beside the media.
+          const chosen = chooseSubtitleTrack(result.subtitles, subtitlePrefsRef.current);
+          if (chosen) {
+            const track = result.subtitles.find((entry) => entry.index === chosen.index);
+            if (track) void selectSubtitleRef.current(track);
+          } else if (subtitlePrefsRef.current.languages.length > 0) {
+            const auto = await subtitleAutoLoadMutation
+              .mutateAsync({
+                mediaPath: target,
+                preferredLanguages: subtitlePrefsRef.current.languages,
+                loadBest: true,
+              })
+              .catch(() => null);
+            if (auto?.best) {
+              setExternalLabel(auto.best.path);
+              setExternalVttUrl(
+                URL.createObjectURL(new Blob([auto.best.vtt], { type: 'text/vtt' })),
+              );
+            }
+          }
         }
         toast.add({ title: `${result.title} — ${result.pipeline}` });
       } catch (cause) {
@@ -311,6 +580,17 @@ export function VideoPanel() {
       recordRecent,
       openWith,
       externalSubtitleMutation,
+      subtitleAutoLoadMutation,
+      playbackSettings.preservePitch,
+      showOsd,
+      setSubtitleFps,
+      setRate,
+      retryAttemptRef,
+      setVolume,
+      setSubtitleDelayMs,
+      setMuted,
+      setAbLoop,
+      prefsKeyRef,
     ],
   );
 
@@ -351,7 +631,12 @@ export function VideoPanel() {
           renditions: [],
           audioTracks: [],
           chapters: [],
+          fps: null,
+          tags: {},
         });
+        prefsKeyRef.current = trimmed;
+        retryAttemptRef.current = 0;
+        setAbLoop(EMPTY_AB_LOOP);
         recordRecent(trimmed, 'url', trimmed);
         await loadSource(source, true);
         if (videoRef.current) videoRef.current.playbackRate = openWith.rate;
@@ -359,7 +644,16 @@ export function VideoPanel() {
         setError(cause instanceof Error ? cause.message : String(cause));
       }
     },
-    [networkProbeMutation, networkOpenMutation, loadSource, recordRecent, openWith.rate],
+    [
+      networkProbeMutation,
+      networkOpenMutation,
+      loadSource,
+      recordRecent,
+      openWith.rate,
+      setAbLoop,
+      retryAttemptRef,
+      prefsKeyRef,
+    ],
   );
   const openUrl = useCallback(() => void openNetworkUrl(url), [openNetworkUrl, url]);
 
@@ -401,14 +695,51 @@ export function VideoPanel() {
     },
     [resolveTargetsMutation],
   );
+  const playNextTargets = useCallback(
+    async (targets: string[]) => {
+      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch(() => null);
+      if (!result) return;
+      for (const failure of result.errors) toast.add({ title: failure.message });
+      if (queue.length === 0) {
+        playQueueItem(result.queue, 0);
+        return;
+      }
+      setQueue((prior) => insertPlayNext(prior, queueIndex, result.queue));
+      toast.add({ title: `Playing next: ${result.queue.length} item(s)` });
+    },
+    [resolveTargetsMutation, queue.length, queueIndex, playQueueItem],
+  );
+  const toggleShuffle = useCallback(
+    (enabled: boolean) => {
+      setShuffle(enabled);
+      if (enabled && queue.length > 1) {
+        // Materialise the shuffle order, playing entry stays first.
+        setQueue(shufflePlaylistOrder(queue, Date.now() % 100_000, queueIndex));
+        setQueueIndex(0);
+      }
+    },
+    [queue, queueIndex],
+  );
   const playNext = useCallback(() => {
-    const next = nextQueueIndex(queue, queueIndex, loop);
-    if (next !== null) playQueueItem(queue, next);
-  }, [queue, queueIndex, loop, playQueueItem]);
+    const next = nextPlayIndex({
+      length: queue.length,
+      current: queueIndex,
+      repeat: loop,
+      watched: queue.map((item) => item.watched ?? false),
+      skipWatched,
+    });
+    if (next !== null) {
+      if (audioClientPrefsRef.current.crossfadeSec > 0) fadeInStartRef.current = Date.now();
+      playQueueItem(queue, next);
+    }
+  }, [queue, queueIndex, loop, skipWatched, playQueueItem]);
   const playPrevious = useCallback(() => {
     const prev = previousQueueIndex(queue, queueIndex);
     if (prev !== null) playQueueItem(queue, prev);
   }, [queue, queueIndex, playQueueItem]);
+
+  playNextRef.current = playNext;
+  playPreviousRef.current = playPrevious;
 
   const handlePastedText = useCallback(
     (text: string) => {
@@ -423,13 +754,6 @@ export function VideoPanel() {
     [openNetworkUrl, playTargets, openWith],
   );
 
-  const toggle = useCallback(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) void video.play();
-    else video.pause();
-  }, []);
-
   const stop = useCallback(() => {
     const video = videoRef.current;
     if (video) {
@@ -441,32 +765,56 @@ export function VideoPanel() {
     void destroyEngines();
   }, [opened, closeMutation, destroyEngines]);
 
-  const selectSubtitle = useCallback(async (track: SubtitleTrack | null) => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (jassubRef.current) {
-      await jassubRef.current.destroy().catch(() => undefined);
-      jassubRef.current = null;
-    }
-    for (const textTrack of Array.from(video.textTracks)) textTrack.mode = 'disabled';
-    setSubtitleIndex(track?.index ?? null);
-    if (!track) return;
-    if (track.ass && track.assUrl) {
-      jassubRef.current = new JASSUB({
-        video,
-        subUrl: track.assUrl,
-        workerUrl: new URL('jassub/dist/worker/worker.js', import.meta.url).toString(),
-        wasmUrl: new URL('jassub/dist/wasm/jassub-worker.wasm', import.meta.url).toString(),
-        modernWasmUrl: new URL(
-          'jassub/dist/wasm/jassub-worker-modern.wasm',
-          import.meta.url,
-        ).toString(),
-      });
-    } else {
-      const element = video.querySelector<HTMLTrackElement>(`track[data-index="${track.index}"]`);
-      if (element?.track) element.track.mode = 'showing';
-    }
-  }, []);
+  const applySubtitleSelection = useCallback(
+    async (primary: SubtitleTrack | null, secondary: SubtitleTrack | null) => {
+      const video = videoRef.current;
+      if (!video) return;
+      if (jassubRef.current) {
+        await jassubRef.current.destroy().catch(() => undefined);
+        jassubRef.current = null;
+      }
+      for (const textTrack of Array.from(video.textTracks)) textTrack.mode = 'disabled';
+      setSubtitleIndex(primary?.index ?? null);
+      setSecondarySubtitleIndex(secondary?.index ?? null);
+      const showNative = (track: SubtitleTrack) => {
+        const element = video.querySelector<HTMLTrackElement>(`track[data-index="${track.index}"]`);
+        if (element?.track) element.track.mode = 'showing';
+      };
+      if (primary?.ass && primary.assUrl) {
+        jassubRef.current = new JASSUB({
+          video,
+          subUrl: primary.assUrl,
+          fonts: subtitleFontsRef.current,
+          workerUrl: new URL('jassub/dist/worker/worker.js', import.meta.url).toString(),
+          wasmUrl: new URL('jassub/dist/wasm/jassub-worker.wasm', import.meta.url).toString(),
+          modernWasmUrl: new URL(
+            'jassub/dist/wasm/jassub-worker-modern.wasm',
+            import.meta.url,
+          ).toString(),
+        } as ConstructorParameters<typeof JASSUB>[0]);
+      } else if (primary) showNative(primary);
+      // Dual subtitles: secondary native track renders alongside.
+      if (secondary && secondary.index !== primary?.index) showNative(secondary);
+    },
+    [],
+  );
+  const selectSubtitle = useCallback(
+    async (track: SubtitleTrack | null) => {
+      const secondary =
+        opened?.subtitles.find((entry) => entry.index === secondarySubtitleIndex) ?? null;
+      await applySubtitleSelection(track, secondary);
+    },
+    [applySubtitleSelection, opened, secondarySubtitleIndex],
+  );
+  const selectSecondarySubtitle = useCallback(
+    async (track: SubtitleTrack | null) => {
+      const primary = opened?.subtitles.find((entry) => entry.index === subtitleIndex) ?? null;
+      await applySubtitleSelection(primary, track);
+    },
+    [applySubtitleSelection, opened, subtitleIndex],
+  );
+  const selectSubtitleRef = useRef(selectSubtitle);
+  selectSubtitleRef.current = selectSubtitle;
 
   // Position heartbeat to the server session (resume across tabs).
   useEffect(() => {
@@ -484,22 +832,174 @@ export function VideoPanel() {
 
   const reopen = useCallback(
     (next: VideoOptionsState) => {
-      void openPath(next, videoRef.current?.currentTime ?? 0);
+      void openPath(next, videoRef.current?.currentTime ?? 0, undefined, undefined, false);
     },
     [openPath],
   );
-  const takeSnapshot = useCallback(async () => {
-    if (!opened?.id) return;
-    const result = await snapshotMutation.mutateAsync({
-      id: opened.id,
-      positionSec: videoRef.current?.currentTime ?? 0,
+  const snapshotRequest = useCallback((input?: SnapshotRequestInput) => {
+    const effects = deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()));
+    const video = videoRef.current;
+    return {
+      options: {
+        format: input?.options.format ?? effects.snapshotFormat,
+        includeSubtitles: input?.options.includeSubtitles ?? effects.snapshotWithSubtitles,
+        includeAdjustments: input?.options.includeAdjustments ?? true,
+        includeCrop: input?.options.includeCrop ?? true,
+        resolution: input?.options.resolution ?? effects.snapshotResolution,
+        displayWidth: Math.round(video?.clientWidth || 1280),
+        displayHeight: Math.round(video?.clientHeight || 720),
+      },
+      directory: input?.directory ?? effects.snapshotDirectory,
+      pattern: input?.pattern ?? effects.snapshotPattern,
+    };
+  }, []);
+  const showSnapshotPreview = useCallback((preview: SnapshotPreview) => {
+    setLastSnapshot(preview);
+    toast.add({
+      title: 'Snapshot saved',
+      description: preview.savedPath
+        ? `${preview.description} · ${preview.savedPath}`
+        : preview.description,
+      actionProps: preview.savedPath
+        ? {
+            children: 'Reveal',
+            onClick: () => openPanel('files'),
+          }
+        : {
+            children: 'Open',
+            onClick: () => window.open(preview.url, '_blank', 'noopener'),
+          },
     });
-    const a = document.createElement('a');
-    a.href = result.url;
-    a.download = `${opened.title}-${Math.round(result.positionSec)}s.jpg`;
-    a.click();
-    toast.add({ title: 'Snapshot saved' });
-  }, [opened, snapshotMutation]);
+  }, []);
+  const takeSnapshot = useCallback(
+    async (input?: SnapshotRequestInput) => {
+      if (!opened?.id) return;
+      const request = snapshotRequest(input);
+      const result = await snapshotMutation.mutateAsync({
+        id: opened.id,
+        positionSec: videoRef.current?.currentTime ?? 0,
+        display: options.display,
+        options: request.options,
+        subtitleIndex,
+        directory: request.directory,
+        pattern: request.pattern,
+        title: opened.title,
+      });
+      if (!result.savedPath) {
+        const anchor = document.createElement('a');
+        anchor.href = result.url;
+        anchor.download = result.fileName;
+        anchor.click();
+      }
+      showSnapshotPreview({
+        url: result.url,
+        fileName: result.fileName,
+        description: describeSnapshot(result),
+        savedPath: result.savedPath,
+      });
+    },
+    [
+      opened,
+      options.display,
+      showSnapshotPreview,
+      snapshotMutation,
+      snapshotRequest,
+      subtitleIndex,
+    ],
+  );
+  const copyFrame = useCallback(
+    async (input: SnapshotRequestInput) => {
+      if (!opened?.id) return;
+      const request = snapshotRequest(input);
+      const result = await snapshotMutation.mutateAsync({
+        id: opened.id,
+        positionSec: videoRef.current?.currentTime ?? 0,
+        display: options.display,
+        // Clipboard images are PNG in every browser that supports them.
+        options: { ...request.options, format: 'png' },
+        subtitleIndex,
+        directory: '',
+        pattern: request.pattern,
+        title: opened.title,
+      });
+      const blob = await (await fetch(result.url)).blob();
+      const dataUrl = await blobToDataUrl(blob);
+      recordClipboard({ imageDataUrl: dataUrl, text: result.fileName }, 'Video snapshot');
+      let copied = false;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+      showSnapshotPreview({
+        url: result.url,
+        fileName: result.fileName,
+        description: describeSnapshot(result),
+        savedPath: null,
+      });
+      toast.add({
+        title: copied
+          ? 'Frame copied to clipboard'
+          : 'Frame saved to clipboard history (browser refused image copy)',
+      });
+    },
+    [
+      opened,
+      options.display,
+      showSnapshotPreview,
+      snapshotMutation,
+      snapshotRequest,
+      subtitleIndex,
+    ],
+  );
+  const extractFrames = useCallback(
+    async (
+      input: SnapshotRequestInput & {
+        mode: FrameExtractionMode;
+        count: number;
+        intervalSec: number;
+        sceneThreshold: number;
+      },
+    ) => {
+      if (!opened?.id) return;
+      const request = snapshotRequest(input);
+      const result = await frameExtractionMutation.mutateAsync({
+        id: opened.id,
+        mode: input.mode,
+        startSec: input.mode === 'burst' ? (videoRef.current?.currentTime ?? 0) : 0,
+        endSec: null,
+        count: input.count,
+        intervalSec: input.intervalSec,
+        sceneThreshold: input.sceneThreshold,
+        display: options.display,
+        options: request.options,
+        subtitleIndex,
+        directory: request.directory,
+        pattern: request.pattern,
+        title: opened.title,
+      });
+      const previews = result.frames.map((frame) => ({
+        url: frame.url,
+        fileName: frame.fileName,
+        description: describeSnapshot(frame),
+        savedPath: frame.savedPath,
+      }));
+      setSnapshotFrames(previews);
+      if (previews[0]) showSnapshotPreview(previews[0]);
+      toast.add({
+        title: `Extracted ${previews.length} frame${previews.length === 1 ? '' : 's'} (${result.mode})`,
+      });
+    },
+    [
+      frameExtractionMutation,
+      opened,
+      options.display,
+      showSnapshotPreview,
+      snapshotRequest,
+      subtitleIndex,
+    ],
+  );
   const setQualityHeight = useCallback((height: number | null) => {
     setQuality(height);
     const player = playerRef.current as unknown as {
@@ -522,224 +1022,155 @@ export function VideoPanel() {
     }
   }, []);
 
-  useToolbarContributions('video', {
-    actions: [
-      {
-        id: 'video.toggle',
-        label: playing ? 'Pause' : 'Play',
-        icon: playing ? Pause : Play,
-        disabled: !opened,
-        priority: 100,
-        onSelect: toggle,
+  const updateSubtitleStyle = useCallback((next: SubtitleStyle) => {
+    setSubtitleStyle(next);
+    localStorage.setItem('dockflow.video.subtitleStyle', JSON.stringify(next));
+  }, []);
+  const updateSubtitlePrefs = useCallback((next: SubtitlePreferences) => {
+    setSubtitlePrefs(next);
+    localStorage.setItem('dockflow.video.subtitlePrefs', JSON.stringify(next));
+  }, []);
+  // Text-subtitle styling + bottom safe-area offset via ::cue + cue line.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-apply when tracks change
+  useEffect(() => {
+    const element = document.createElement('style');
+    element.textContent = subtitleCueCss('video[data-dockflow-video]', subtitleStyle);
+    document.head.append(element);
+    const video = videoRef.current;
+    if (video) {
+      for (const track of Array.from(video.textTracks)) {
+        for (const cue of Array.from(track.cues ?? [])) {
+          const textCue = cue as VTTCue;
+          textCue.line = 100 - subtitleStyle.bottomOffsetPercent;
+          textCue.snapToLines = false;
+        }
+      }
+    }
+    return () => element.remove();
+  }, [subtitleStyle, opened, externalVttUrl]);
+
+  useToolbarContributions(
+    'video',
+    buildVideoToolbarContributions({
+      opened,
+      playing,
+      queueLength: queue.length,
+      rate,
+      preservePitch: playbackSettings.preservePitch,
+      subtitleIndex,
+      quality,
+      options,
+      abLoop,
+      jumps: playbackSettings.jumps,
+      position,
+      duration,
+      toggle,
+      stop,
+      playPrevious,
+      playNext,
+      onFullscreen: () => {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void containerRef.current?.requestFullscreen();
       },
-      { id: 'video.stop', label: 'Stop', icon: Square, disabled: !opened, onSelect: stop },
-      {
-        id: 'video.previous',
-        label: 'Previous in queue',
-        disabled: queue.length === 0,
-        onSelect: playPrevious,
+      onPip: () => void videoRef.current?.requestPictureInPicture(),
+      applyRate,
+      onPreservePitch: (value) => {
+        updatePlaybackSettings({ preservePitch: value });
+        if (videoRef.current) videoRef.current.preservesPitch = value;
       },
-      {
-        id: 'video.next',
-        label: 'Next in queue',
-        disabled: queue.length === 0,
-        onSelect: playNext,
-      },
-      {
-        id: 'video.fullscreen',
-        label: 'Fullscreen',
-        icon: Maximize,
-        disabled: !opened,
-        onSelect: () => void containerRef.current?.requestFullscreen(),
-      },
-      {
-        id: 'video.pip',
-        label: 'Picture in picture',
-        icon: PictureInPicture2,
-        disabled: !opened,
-        onSelect: () => void videoRef.current?.requestPictureInPicture(),
-      },
-      {
-        id: 'video.rate',
-        label: `Speed ${rate}×`,
-        disabled: !opened,
-        submenu: [0.5, 0.75, 1, 1.25, 1.5, 2].map((value) => ({
-          id: `video.rate.${value}`,
-          label: `${value}×`,
-          checked: rate === value,
-          onSelect: () => {
-            setRate(value);
-            if (videoRef.current) videoRef.current.playbackRate = value;
-          },
-        })),
-      },
-      {
-        id: 'video.subtitles',
-        label: 'Subtitles',
-        icon: Captions,
-        disabled: !opened || opened.subtitles.length === 0,
-        submenu: [
-          {
-            id: 'video.subtitles.off',
-            label: 'Off',
-            checked: subtitleIndex === null,
-            onSelect: () => void selectSubtitle(null),
-          },
-          ...(opened?.subtitles ?? []).map((track) => ({
-            id: `video.subtitles.${track.index}`,
-            label: `${track.language ?? 'und'} — ${track.title ?? track.codec}${track.ass ? ' (ASS)' : ''}`,
-            checked: subtitleIndex === track.index,
-            onSelect: () => void selectSubtitle(track),
-          })),
-        ],
-      },
-      {
-        id: 'video.quality',
-        label: quality ? `Quality ${quality}p` : 'Quality Auto',
-        icon: Gauge,
-        disabled: !opened || opened.renditions.length < 2,
-        submenu: [
-          {
-            id: 'video.quality.auto',
-            label: 'Auto (ABR)',
-            checked: quality === null,
-            onSelect: () => setQualityHeight(null),
-          },
-          ...(opened?.renditions ?? []).map((r) => ({
-            id: `video.quality.${r.height}`,
-            label: `${r.height}p`,
-            checked: quality === r.height,
-            onSelect: () => setQualityHeight(r.height),
-          })),
-        ],
-      },
-      {
-        id: 'video.audio',
-        label: 'Audio track',
-        icon: AudioLines,
-        disabled: !opened || opened.audioTracks.length < 2,
-        submenu: (opened?.audioTracks ?? []).map((track) => ({
-          id: `video.audio.${track.index}`,
-          label: `${track.language ?? 'und'} — ${track.title ?? track.codec}${track.channels ? ` ${track.channels}ch` : ''}`,
-          checked:
-            options.audioStream === track.index ||
-            (options.audioStream === null && track.isDefault),
-          onSelect: () => reopen({ ...options, audioStream: track.index }),
-        })),
-      },
-      {
-        id: 'video.chapters',
-        label: 'Chapters',
-        icon: ListVideo,
-        disabled: !opened || opened.chapters.length === 0,
-        submenu: (opened?.chapters ?? []).map((chapter, i) => ({
-          id: `video.chapter.${i}`,
-          label: `${formatTime(chapter.startSec)} ${chapter.title ?? `Chapter ${i + 1}`}`,
-          onSelect: () => {
-            if (videoRef.current) videoRef.current.currentTime = chapter.startSec;
-          },
-        })),
-      },
-      {
-        id: 'video.effects',
-        label: 'Effects',
-        icon: SlidersHorizontal,
-        disabled: !opened,
-        submenu: [
-          {
-            id: 'video.fx.deinterlace',
-            label: `Deinterlace: ${options.deinterlace}`,
-            submenu: (['off', 'bwdif', 'yadif', 'w3fdif'] as const).map((mode) => ({
-              id: `video.fx.deint.${mode}`,
-              label: mode,
-              checked: options.deinterlace === mode,
-              onSelect: () => reopen({ ...options, deinterlace: mode }),
-            })),
-          },
-          {
-            id: 'video.fx.bright',
-            label: 'Brightness +',
-            onSelect: () =>
-              reopen({
-                ...options,
-                adjustments: {
-                  ...options.adjustments,
-                  brightness: Math.min(1, options.adjustments.brightness + 0.1),
-                },
-              }),
-          },
-          {
-            id: 'video.fx.dark',
-            label: 'Brightness −',
-            onSelect: () =>
-              reopen({
-                ...options,
-                adjustments: {
-                  ...options.adjustments,
-                  brightness: Math.max(-1, options.adjustments.brightness - 0.1),
-                },
-              }),
-          },
-          {
-            id: 'video.fx.contrast',
-            label: 'Contrast +',
-            onSelect: () =>
-              reopen({
-                ...options,
-                adjustments: {
-                  ...options.adjustments,
-                  contrast: Math.min(2, options.adjustments.contrast + 0.1),
-                },
-              }),
-          },
-          {
-            id: 'video.fx.saturation',
-            label: 'Saturation +',
-            onSelect: () =>
-              reopen({
-                ...options,
-                adjustments: {
-                  ...options.adjustments,
-                  saturation: Math.min(3, options.adjustments.saturation + 0.2),
-                },
-              }),
-          },
-          {
-            id: 'video.fx.reset',
-            label: 'Reset effects',
-            onSelect: () =>
-              reopen({ ...options, deinterlace: 'off', adjustments: DEFAULT_OPTIONS.adjustments }),
-          },
-          ...(opened?.subtitles ?? [])
-            .filter((t) => t.bitmap)
-            .map((track) => ({
-              id: `video.fx.burn.${track.index}`,
-              label: `Burn in subtitles (${track.language ?? track.codec})`,
-              checked: options.burnSubtitle === track.index,
-              onSelect: () =>
-                reopen({
-                  ...options,
-                  burnSubtitle: options.burnSubtitle === track.index ? null : track.index,
-                }),
-            })),
-        ],
-      },
-      {
-        id: 'video.snapshot',
-        label: 'Snapshot',
-        icon: Camera,
-        disabled: !opened?.id,
-        onSelect: () => void takeSnapshot(),
-      },
-    ],
-    status: opened
-      ? [
-          {
-            id: 'video.pipeline',
-            label: `${opened.pipeline} · ${formatTime(position)} / ${formatTime(duration)}`,
-          },
-        ]
-      : [],
+      selectSubtitle: (track) => void selectSubtitle(track),
+      setQualityHeight,
+      reopen,
+      onSeek: seekTo,
+      jump,
+      frameStep,
+      onAbCycle: () => setAbLoop((prior) => cycleAbLoop(prior, videoRef.current?.currentTime ?? 0)),
+      takeSnapshot,
+    }),
+  );
+
+  const persistDisplayValue = useCallback(
+    (value: {
+      display: DisplayState;
+      effects: EffectsState;
+      adjustments: VideoOptionsState['adjustments'];
+      deinterlace: DeinterlaceMode;
+    }) => {
+      setDisplayPrefs((prior) => {
+        const next = storeDisplayPrefs(prior, currentPath, value);
+        localStorage.setItem('dockflow.video.displayPrefs', JSON.stringify(next));
+        return next;
+      });
+    },
+    [currentPath],
+  );
+  const updateDisplay = useCallback(
+    (display: DisplayState) => {
+      setOptions((prior) => {
+        persistDisplayValue({
+          display,
+          effects: prior.effects,
+          adjustments: prior.adjustments,
+          deinterlace: prior.deinterlace,
+        });
+        return { ...prior, display };
+      });
+      showOsd(`Aspect ${display.aspect} · crop ${display.crop} · zoom ${display.zoom.toFixed(2)}x`);
+    },
+    [persistDisplayValue, showOsd],
+  );
+  const applyEffects = useCallback(
+    (
+      effects: EffectsState,
+      adjustments: VideoOptionsState['adjustments'],
+      deinterlace: DeinterlaceMode,
+    ) => {
+      persistDisplayValue({ display: options.display, effects, adjustments, deinterlace });
+      reopen({ ...options, effects, adjustments, deinterlace });
+    },
+    [options, persistDisplayValue, reopen],
+  );
+  const applyAudio = useCallback(
+    (audio: AudioEffectsState) => {
+      setAudioPrefs((prior) => {
+        const next = storeAudioPrefs(prior, currentPath, audio);
+        localStorage.setItem('dockflow.video.audioPrefs', JSON.stringify(next));
+        return next;
+      });
+      showOsd(audio.bypassAll ? 'Audio effects bypassed' : 'Audio chain applied');
+      reopen({ ...options, audio });
+    },
+    [currentPath, options, reopen, showOsd],
+  );
+  const updateAudioClientPrefs = useCallback((prefs: AudioClientPrefs) => {
+    setAudioClientPrefs(prefs);
+    localStorage.setItem('dockflow.video.audioClientPrefs', JSON.stringify(prefs));
+  }, []);
+  const canVisualise = Boolean(
+    opened &&
+      ((opened.manifestUrl?.startsWith('/') ?? false) ||
+        (opened.streamUrl?.startsWith('/') ?? false)),
+  );
+  const {
+    isFullscreen,
+    controlsVisible,
+    touchBrightness,
+    onMouseMoveControls,
+    toggleFullscreen,
+    updateWindowPrefs,
+    touchHandlers,
+  } = useVideoWindow({
+    openedTitle: opened?.title ?? null,
+    playing,
+    windowPrefs,
+    setWindowPrefs,
+    display: options.display,
+    updateDisplay,
+    containerRef,
+    videoRef,
+    jump,
+    applyVolume,
+    volume,
   });
 
   useEffect(() => {
@@ -806,9 +1237,13 @@ export function VideoPanel() {
         if (text) handlePastedText(text);
       }}
       className="flex h-full bg-black transition-colors duration-700"
-      style={ambient && ambientColour ? { backgroundColor: ambientColour } : undefined}
+      style={{
+        ...(ambient && ambientColour ? { backgroundColor: ambientColour } : {}),
+        cursor: isFullscreen && windowPrefs.cursorAutoHide && !controlsVisible ? 'none' : undefined,
+      }}
+      onMouseMove={onMouseMoveControls}
     >
-      {theatre ? null : (
+      {theatre || windowPrefs.miniPlayer || windowPrefs.minimal ? null : (
         <VideoLibrarySidebar
           currentPath={currentPath}
           positionSec={position}
@@ -841,6 +1276,105 @@ export function VideoPanel() {
               }
             />
           }
+          playlistSection={
+            <VideoPlaylistSection
+              queue={queue}
+              queueIndex={queueIndex}
+              loop={loop}
+              shuffle={shuffle}
+              skipWatched={skipWatched}
+              chapters={opened?.chapters ?? []}
+              currentPath={currentPath}
+              positionSec={position}
+              onQueueChange={(nextQueue, nextIndex) => {
+                setQueue(nextQueue);
+                setQueueIndex(nextIndex);
+              }}
+              onPlayQueueIndex={(index) => playQueueItem(queue, index)}
+              onLoopChange={setLoop}
+              onShuffleChange={toggleShuffle}
+              onSkipWatchedChange={(skip) => {
+                setSkipWatched(skip);
+                localStorage.setItem('dockflow.video.skipWatched', skip ? '1' : '0');
+              }}
+              onSeek={(sec) => {
+                if (videoRef.current) videoRef.current.currentTime = sec;
+              }}
+              onPlayTargets={(targets) => void playTargets(targets, openWith)}
+              onEnqueueTargets={(targets) => void enqueueTargets(targets)}
+              onPlayNextTargets={(targets) => void playNextTargets(targets)}
+            />
+          }
+          displaySection={
+            <VideoDisplaySection
+              display={options.display}
+              effects={options.effects}
+              adjustments={options.adjustments}
+              deinterlace={options.deinterlace}
+              scope={displayPrefs.scope}
+              windowPrefs={windowPrefs}
+              onDisplay={updateDisplay}
+              onApplyEffects={applyEffects}
+              onScope={(scope) =>
+                setDisplayPrefs((prior) => {
+                  const next = { ...prior, scope };
+                  localStorage.setItem('dockflow.video.displayPrefs', JSON.stringify(next));
+                  return next;
+                })
+              }
+              onWindowPrefs={updateWindowPrefs}
+              onFullscreen={toggleFullscreen}
+              onPip={() => void videoRef.current?.requestPictureInPicture()}
+            />
+          }
+          audioSection={
+            <VideoAudioSection
+              audio={options.audio}
+              scope={audioPrefs.scope}
+              currentPath={currentPath}
+              videoRef={videoRef}
+              clientPrefs={audioClientPrefs}
+              canVisualise={canVisualise}
+              onScope={(scope) =>
+                setAudioPrefs((prior) => {
+                  const next = { ...prior, scope };
+                  localStorage.setItem('dockflow.video.audioPrefs', JSON.stringify(next));
+                  return next;
+                })
+              }
+              onApply={applyAudio}
+              onClientPrefs={updateAudioClientPrefs}
+            />
+          }
+          snapshotSection={
+            <VideoSnapshotSection
+              disabled={!opened}
+              busy={snapshotMutation.isPending || frameExtractionMutation.isPending}
+              lastSnapshot={lastSnapshot}
+              frames={snapshotFrames}
+              onTake={(input) => void takeSnapshot(input)}
+              onCopyFrame={(input) => void copyFrame(input)}
+              onExtract={(input) => void extractFrames(input)}
+            />
+          }
+          subtitlesSection={
+            <VideoSubtitlesSection
+              currentPath={currentPath}
+              tracks={opened?.subtitles ?? []}
+              subtitleIndex={subtitleIndex}
+              secondaryIndex={secondarySubtitleIndex}
+              onSelect={(track) => void selectSubtitle(track)}
+              onSelectSecondary={(track) => void selectSecondarySubtitle(track)}
+              onExternalVtt={(vtt, label) => {
+                setExternalLabel(label);
+                setExternalVttUrl(URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' })));
+              }}
+              style={subtitleStyle}
+              onStyle={updateSubtitleStyle}
+              prefs={subtitlePrefs}
+              onPrefs={updateSubtitlePrefs}
+            />
+          }
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -848,14 +1382,98 @@ export function VideoPanel() {
           {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
           <video
             ref={videoRef}
-            className="h-full w-full"
+            data-dockflow-video="true"
+            dir={subtitleDirection(
+              opened?.subtitles.find((entry) => entry.index === subtitleIndex)?.language,
+            )}
+            className={videoHidden ? 'h-full w-full opacity-0' : 'h-full w-full'}
+            style={{
+              ...displayStyle(options.display, nativeAspect),
+              filter: touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,
+            }}
             onClick={toggle}
-            onEnded={() => playNext()}
-            onPlay={() => setPlaying(true)}
+            onDoubleClick={toggleFullscreen}
+            {...touchHandlers}
+            onEnded={handleEnded}
+            onWaiting={() => setBuffering(true)}
+            onCanPlay={() => setBuffering(false)}
+            onError={() => {
+              if (opened) scheduleRetry();
+            }}
+            onProgress={(event) => {
+              const ranges: Array<[number, number]> = [];
+              for (let i = 0; i < event.currentTarget.buffered.length; i++)
+                ranges.push([
+                  event.currentTarget.buffered.start(i),
+                  event.currentTarget.buffered.end(i),
+                ]);
+              setBuffered(normalizeBufferedRanges(ranges, event.currentTarget.duration || 0));
+            }}
+            onWheel={(event) => {
+              if (!opened) return;
+              const effects = deriveVideoPreferenceEffects(
+                videoPreferencesFromSettings(getSettingsValues()),
+              );
+              if (effects.mouseWheel === 'seek') {
+                jump(event.deltaY > 0 ? -effects.wheelStepSec : effects.wheelStepSec);
+              } else if (effects.mouseWheel === 'volume' && videoRef.current) {
+                const step = effects.volumeStepPercent / 100;
+                videoRef.current.volume = Math.min(
+                  1,
+                  Math.max(0, videoRef.current.volume + (event.deltaY > 0 ? -step : step)),
+                );
+              }
+            }}
+            onPlay={() => {
+              setPlaying(true);
+              setBuffering(false);
+              retryAttemptRef.current = 0;
+            }}
             onPause={() => setPlaying(false)}
             onTimeUpdate={(event) => {
               const now = event.currentTarget.currentTime;
               setPosition(now);
+              // Slice 12: queue crossfade fades + gapless preload of
+              // the next item's server session (segments warm early).
+              const clientPrefs = audioClientPrefsRef.current;
+              const mediaDuration = event.currentTarget.duration || 0;
+              const nextIndex = nextQueueIndex(queue, queueIndex, loop);
+              const nextItem = nextIndex !== null ? queue[nextIndex] : undefined;
+              if (
+                clientPrefs.gaplessPreload &&
+                nextItem?.kind === 'file' &&
+                mediaDuration > 0 &&
+                mediaDuration - now < 30 &&
+                preloadedRef.current !== `${nextIndex}:${nextItem.target}`
+              ) {
+                preloadedRef.current = `${nextIndex}:${nextItem.target}`;
+                openMutation.mutate({
+                  path: nextItem.target,
+                  capabilities: clientCapabilities(),
+                  options: {
+                    ...options,
+                    audio: resolveAudioPrefs(audioPrefsRef.current, nextItem.target),
+                  },
+                });
+              }
+              if (clientPrefs.crossfadeSec > 0) {
+                let factor = 1;
+                if (fadeInStartRef.current !== null) {
+                  factor = fadeInFactor(
+                    (Date.now() - fadeInStartRef.current) / 1000,
+                    clientPrefs.crossfadeSec,
+                  );
+                  if (factor >= 1) fadeInStartRef.current = null;
+                } else if (nextItem && mediaDuration > 0) {
+                  factor = fadeOutFactor(mediaDuration - now, clientPrefs.crossfadeSec);
+                }
+                event.currentTarget.volume = (muted ? 0 : volume) * factor;
+              }
+              const ab = abLoopAction(abLoop, now);
+              if (ab.kind === 'seek-a' && abLoop.aSec !== null) {
+                event.currentTarget.currentTime = abLoop.aSec;
+                setAbLoop(ab.loop);
+              } else if (ab.kind === 'finished') setAbLoop(ab.loop);
               if (openWith.endSec !== null && now >= openWith.endSec) {
                 event.currentTarget.pause();
                 playNext();
@@ -872,12 +1490,22 @@ export function VideoPanel() {
                   started: false,
                 });
             }}
-            onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+            onLoadedMetadata={(event) => {
+              setDuration(event.currentTarget.duration);
+              if (event.currentTarget.videoHeight > 0)
+                setNativeAspect(event.currentTarget.videoWidth / event.currentTarget.videoHeight);
+            }}
             onDurationChange={(event) => setDuration(event.currentTarget.duration)}
             playsInline
           >
             {externalVttUrl ? (
-              <track kind="captions" src={externalVttUrl} srcLang="und" label="External" default />
+              <track
+                kind="captions"
+                src={externalVttUrl}
+                srcLang="und"
+                label={externalLabel}
+                default
+              />
             ) : null}
             {(opened?.subtitles ?? [])
               .filter((track) => !track.ass)
@@ -889,17 +1517,53 @@ export function VideoPanel() {
                   src={track.vttUrl}
                   srcLang={track.language ?? 'und'}
                   label={track.title ?? track.codec}
+                  onLoad={() =>
+                    applySubtitleSync(subtitleDelayMs, subtitleFps.from, subtitleFps.to)
+                  }
                 />
               ))}
           </video>
-          {theatre ? (
+          {osdVisible(osd, Date.now()) && osd ? (
+            <div className="pointer-events-none absolute left-4 top-4 z-10 rounded bg-black/70 px-3 py-1.5 text-sm text-white">
+              {osd.text}
+            </div>
+          ) : null}
+          {videoHidden && opened ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background text-center">
+              <div>
+                <p className="text-lg font-medium">{opened.title}</p>
+                <p className="text-sm text-muted-foreground">Audio only</p>
+              </div>
+            </div>
+          ) : null}
+          {opened &&
+          audioClientPrefs.visualisation !== 'off' &&
+          (audioClientPrefs.visualisation === 'cover' || canVisualise) ? (
+            <VideoAudioVisualisation
+              videoRef={videoRef}
+              mode={audioClientPrefs.visualisation}
+              title={opened.title}
+              artist={opened.tags.artist ?? opened.tags.ARTIST ?? null}
+              album={opened.tags.album ?? opened.tags.ALBUM ?? null}
+              outputDeviceId={audioClientPrefs.outputDeviceId}
+            />
+          ) : null}
+          {buffering && opened ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span className="rounded bg-black/70 px-3 py-1.5 text-sm text-white">Buffering…</span>
+            </div>
+          ) : null}
+          {theatre || windowPrefs.miniPlayer || windowPrefs.minimal ? (
             <Button
               size="sm"
               variant="outline"
               className="absolute right-3 top-3 z-10"
-              onClick={() => setTheatre(false)}
+              onClick={() => {
+                setTheatre(false);
+                updateWindowPrefs({ ...windowPrefs, miniPlayer: false, minimal: false });
+              }}
             >
-              Exit theatre
+              Exit {theatre ? 'theatre' : windowPrefs.minimal ? 'minimal' : 'mini-player'}
             </Button>
           ) : null}
           {!opened ? (
@@ -940,99 +1604,74 @@ export function VideoPanel() {
             </div>
           ) : null}
         </div>
-        {opened ? (
-          <div className="flex items-center gap-2 bg-background px-3 py-2">
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={toggle}
-              aria-label={playing ? 'Pause' : 'Play'}
-            >
-              {playing ? <Pause /> : <Play />}
-            </Button>
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {formatTime(position)} / {formatTime(duration)}
-            </span>
-            <div className="relative min-w-0 flex-1">
-              {hoverSec !== null && storyboard ? (
-                <div
-                  className="pointer-events-none absolute bottom-8 z-10 -translate-x-1/2 rounded border bg-background p-1 shadow"
-                  style={{ left: `${duration ? (hoverSec / duration) * 100 : 0}%` }}
-                >
-                  <img
-                    alt=""
-                    className="w-40"
-                    src={storyboard.urlTemplate.replace(
-                      '{index}',
-                      String(
-                        Math.min(
-                          storyboard.count,
-                          Math.floor(hoverSec / storyboard.intervalSec) + 1,
-                        ),
-                      ).padStart(3, '0'),
-                    )}
-                  />
-                  <div className="text-center text-xs tabular-nums">{formatTime(hoverSec)}</div>
-                </div>
-              ) : null}
-              <input
-                type="range"
-                min={0}
-                max={duration || 0}
-                step={0.1}
-                value={position}
-                onChange={(event) => {
-                  const value = Number(event.target.value);
-                  setPosition(value);
-                  if (videoRef.current) videoRef.current.currentTime = value;
-                }}
-                onMouseMove={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  setHoverSec(
-                    duration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
-                  );
-                }}
-                onMouseLeave={() => setHoverSec(null)}
-                className="w-full"
-                aria-label="Seek"
-              />
-              {(opened.chapters ?? []).map((chapter, i) => (
-                <span
-                  key={`${chapter.startSec}-${chapter.title ?? i}`}
-                  className="pointer-events-none absolute top-1/2 h-2 w-px bg-foreground/60"
-                  style={{ left: `${duration ? (chapter.startSec / duration) * 100 : 0}%` }}
-                />
-              ))}
-            </div>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={muted ? 'Unmute' : 'Mute'}
-              onClick={() => {
-                setMuted(!muted);
-                if (videoRef.current) videoRef.current.muted = !muted;
-              }}
-            >
-              {muted ? <VolumeX /> : <Volume2 />}
-            </Button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              onChange={(event) => {
-                const value = Number(event.target.value);
-                setVolume(value);
-                if (videoRef.current) videoRef.current.volume = value;
-              }}
-              className="w-24"
-              aria-label="Volume"
-            />
-            <span className="max-w-48 truncate text-xs text-muted-foreground">
-              {opened.title} · {opened.pipeline}
-            </span>
-          </div>
+        {opened && !windowPrefs.minimal && (!isFullscreen || controlsVisible) ? (
+          <VideoTransport
+            playing={playing}
+            position={position}
+            duration={duration}
+            volume={volume}
+            muted={muted}
+            buffering={buffering}
+            buffered={buffered}
+            chapters={opened.chapters}
+            storyboard={storyboard}
+            title={opened.title}
+            pipeline={opened.pipeline}
+            rate={rate}
+            preservePitch={playbackSettings.preservePitch}
+            abLoop={abLoop}
+            timeMode={timeMode}
+            showMs={playbackSettings.showMs}
+            jumps={playbackSettings.jumps}
+            endBehaviour={playbackSettings.endBehaviour}
+            osdEnabled={playbackSettings.osdEnabled}
+            audioDelayMs={options.audioDelayMs}
+            subtitleDelayMs={subtitleDelayMs}
+            subtitleFpsFrom={subtitleFps.from}
+            subtitleFpsTo={subtitleFps.to}
+            videoHidden={videoHidden}
+            onToggle={toggle}
+            onSeek={seekTo}
+            onVolume={applyVolume}
+            onMute={() => applyVolume(muted ? volume || 0.5 : 0)}
+            onJump={jump}
+            onFrameStep={frameStep}
+            onChapterStep={chapterStep}
+            onRate={applyRate}
+            onPreservePitch={(value) => {
+              updatePlaybackSettings({ preservePitch: value });
+              if (videoRef.current) videoRef.current.preservesPitch = value;
+            }}
+            onAbCycle={() =>
+              setAbLoop((prior) => cycleAbLoop(prior, videoRef.current?.currentTime ?? 0))
+            }
+            onAbRepeats={(repeats) => setAbLoop((prior) => ({ ...prior, repeatsLeft: repeats }))}
+            onGoTo={goTo}
+            onTimeModeCycle={() => setTimeMode((prior) => nextTimeDisplayMode(prior))}
+            onShowMs={(value) => updatePlaybackSettings({ showMs: value })}
+            onJumps={(jumps) => updatePlaybackSettings({ jumps })}
+            onEndBehaviour={(value) => updatePlaybackSettings({ endBehaviour: value })}
+            onOsdEnabled={(value) => updatePlaybackSettings({ osdEnabled: value })}
+            onAudioDelay={(ms) => {
+              const next = clampDelayMs(ms);
+              if (next === options.audioDelayMs) return;
+              saveFilePrefs({ audioDelayMs: next });
+              showOsd(`Audio delay ${next} ms`);
+              reopen({ ...options, audioDelayMs: next });
+            }}
+            onSubtitleDelay={(ms) => {
+              const next = clampDelayMs(ms);
+              setSubtitleDelayMs(next);
+              saveFilePrefs({ subtitleDelayMs: next });
+              applySubtitleSync(next, subtitleFps.from, subtitleFps.to);
+            }}
+            onSubtitleFps={(from, to) => {
+              setSubtitleFps({ from, to });
+              saveFilePrefs({ subtitleFpsFrom: from ?? undefined, subtitleFpsTo: to ?? undefined });
+              applySubtitleSync(subtitleDelayMs, from, to);
+            }}
+            onVideoHidden={setVideoHidden}
+          />
         ) : null}
         {error && opened ? (
           <p className="bg-background px-3 pb-2 text-sm text-destructive">{error}</p>

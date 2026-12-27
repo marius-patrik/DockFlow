@@ -12,6 +12,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -67,22 +68,22 @@ import {
 import { WikiTab } from './wiki';
 
 const TABS: Array<[GitHubRepoTab, string]> = [
-  ['overview', 'Overview'],
-  ['files', 'Files'],
-  ['branches', 'Branches'],
-  ['commits', 'Commits'],
-  ['tags', 'Tags'],
-  ['issues', 'Issues'],
-  ['pulls', 'Pull requests'],
-  ['discussions', 'Discussions'],
-  ['wiki', 'Wiki'],
-  ['actions', 'Actions'],
-  ['releases', 'Releases'],
-  ['security', 'Security'],
-  ['projects', 'Projects'],
-  ['insights', 'Insights'],
-  ['packages', 'Packages'],
-  ['settings', 'Settings'],
+  ['overview', 'repository.tab.overview'],
+  ['files', 'repository.tab.files'],
+  ['branches', 'repository.tab.branches'],
+  ['commits', 'repository.tab.commits'],
+  ['tags', 'repository.tab.tags'],
+  ['issues', 'repository.tab.issues'],
+  ['pulls', 'repository.tab.pulls'],
+  ['discussions', 'repository.tab.discussions'],
+  ['wiki', 'repository.tab.wiki'],
+  ['actions', 'repository.tab.actions'],
+  ['releases', 'repository.tab.releases'],
+  ['security', 'repository.tab.security'],
+  ['projects', 'repository.tab.projects'],
+  ['insights', 'repository.tab.insights'],
+  ['packages', 'repository.tab.packages'],
+  ['settings', 'repository.tab.settings'],
 ];
 
 function Loading() {
@@ -105,6 +106,7 @@ export function RepoDetail({
   tab: GitHubRepoTab;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { owner, repo } = splitRepo(fullName);
@@ -183,7 +185,8 @@ export function RepoDetail({
   const invalidateRepo = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
 
   if (detail.isPending) return <Loading />;
-  if (detail.isError) return <PanelError title="Could not load repository" error={detail.error} />;
+  if (detail.isError)
+    return <PanelError title={t('repository.couldNotLoadRepository')} error={detail.error} />;
   const info = detail.data;
 
   return (
@@ -193,13 +196,15 @@ export function RepoDetail({
           <h2 className="min-w-0 truncate text-base font-semibold">{info.fullName}</h2>
           {info.private ? (
             <Badge variant="outline">
-              <Lock className="size-3" /> private
+              <Lock className="size-3" /> {t('repository.privateBadge')}
             </Badge>
           ) : (
-            <Badge variant="outline">public</Badge>
+            <Badge variant="outline">{t('repository.publicBadge')}</Badge>
           )}
-          {info.fork ? <Badge variant="secondary">fork</Badge> : null}
-          {info.archived ? <Badge variant="secondary">archived</Badge> : null}
+          {info.fork ? <Badge variant="secondary">{t('repository.forkBadge')}</Badge> : null}
+          {info.archived ? (
+            <Badge variant="secondary">{t('repository.archivedBadge')}</Badge>
+          ) : null}
           <span className="ml-auto">
             <RepoSocialActions fullName={fullName} navigate={navigate} />
           </span>
@@ -224,7 +229,7 @@ export function RepoDetail({
           <span className="inline-flex items-center gap-1">
             <GitBranch className="size-3.5" /> {info.defaultBranch}
           </span>
-          <span>pushed {relativeTime(info.pushedAt)}</span>
+          <span>{t('repository.pushed', { time: relativeTime(info.pushedAt) })}</span>
           {info.homepage ? <span className="truncate">{info.homepage}</span> : null}
           {info.topics.map((topic) => (
             <Badge key={topic} variant="secondary" className="px-1.5 text-[10px]">
@@ -243,9 +248,9 @@ export function RepoDetail({
         className="flex min-h-0 min-w-0 flex-1 flex-col"
       >
         <TabsList className="mx-3 mt-2 w-fit max-w-full flex-wrap justify-start">
-          {TABS.map(([value, label]) => (
+          {TABS.map(([value, labelKey]) => (
             <TabsTrigger key={value} value={value}>
-              {label}
+              {t(labelKey)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -257,7 +262,7 @@ export function RepoDetail({
                 {info.readme ? (
                   <MarkdownBody text={info.readme} />
                 ) : (
-                  <p className="text-sm text-muted-foreground">No README in this repository.</p>
+                  <p className="text-sm text-muted-foreground">{t('repository.noReadme')}</p>
                 )}
               </div>
             </ScrollArea>
@@ -316,7 +321,7 @@ export function RepoDetail({
               {contents.isPending ? (
                 <Loading />
               ) : contents.isError ? (
-                <PanelError title="Could not load files" error={contents.error} />
+                <PanelError title={t('repository.couldNotLoadFiles')} error={contents.error} />
               ) : contents.data.kind === 'directory' ? (
                 contents.data.entries.map((entry) => (
                   <button

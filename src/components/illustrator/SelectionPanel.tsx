@@ -88,6 +88,7 @@ export function SelectionPanel(props: {
   doc: VectorDocument;
   selection: VectorNode[];
   selectedIds: string[];
+  anchorCount?: number;
   previousIds: string[];
   clipboard: ClipboardPayload | null;
   lastTransform: TransformSpec | null;
@@ -105,7 +106,7 @@ export function SelectionPanel(props: {
   const [savedName, setSavedName] = useState('');
   const [find, setFind] = useState('');
   const [move, setMove] = useState({ dx: 0, dy: 0, distance: 0, angle: 0, copy: false });
-  const bounds = boundsOf(selection);
+  const bounds = boundsOf(selection, doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric');
   const [numeric, setNumeric] = useState({ rotation: 0, shear: 0, referencePoint: 0 });
   const highlights = selectionHighlights(doc, selectedIds);
   const anchorCount = highlights.reduce((sum, h) => sum + h.anchors.length, 0);
@@ -148,6 +149,7 @@ export function SelectionPanel(props: {
       </div>
       <p className="text-xs text-muted-foreground">
         {selectedIds.length} selected · {anchorCount} anchors
+        {props.anchorCount ? ` · ${props.anchorCount} direct-selected` : ''}
         {bounds &&
           ` · ${Math.round(bounds.width)}×${Math.round(bounds.height)} at ${Math.round(bounds.x)},${Math.round(bounds.y)}`}
       </p>

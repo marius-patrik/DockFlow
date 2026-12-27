@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Lock, LockOpen, Pencil, Pin, PinOff, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,6 +50,7 @@ interface ThreadMetaProps {
 }
 
 export function ThreadMeta(props: ThreadMetaProps) {
+  const { t } = useTranslation();
   const { owner, repo, number } = props;
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
@@ -72,7 +74,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
   const setLabels = useMutation(
     trpc.integrations.githubSetThreadLabels.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not update labels'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdateLabels')),
     }),
   );
   const createLabel = useMutation(
@@ -81,19 +83,19 @@ export function ThreadMeta(props: ThreadMetaProps) {
         setNewLabel('');
         invalidate();
       },
-      onError: githubErrorToast('Could not create label'),
+      onError: githubErrorToast(t('repository.thread.couldNotCreateLabel')),
     }),
   );
   const deleteLabel = useMutation(
     trpc.integrations.githubDeleteLabel.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not delete label'),
+      onError: githubErrorToast(t('repository.thread.couldNotDeleteLabel')),
     }),
   );
   const setAssignees = useMutation(
     trpc.integrations.githubSetAssignees.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not update assignees'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdateAssignees')),
     }),
   );
   const assignActors = useMutation(
@@ -103,24 +105,24 @@ export function ThreadMeta(props: ThreadMetaProps) {
           toast.add({
             title:
               props.kind === 'issue'
-                ? 'Copilot assigned — a coding-agent session starts on GitHub'
-                : 'Copilot assigned',
+                ? t('repository.thread.copilotAssignedIssue')
+                : t('repository.thread.copilotAssigned'),
           });
         invalidate();
       },
-      onError: githubErrorToast('Could not assign Copilot'),
+      onError: githubErrorToast(t('repository.thread.couldNotAssignCopilot')),
     }),
   );
   const setProject = useMutation(
     trpc.integrations.githubPrSetProject.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not update projects'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdateProjects')),
     }),
   );
   const setMilestone = useMutation(
     trpc.integrations.githubSetThreadMilestone.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not update milestone'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdateMilestone')),
     }),
   );
   const createMilestone = useMutation(
@@ -129,39 +131,45 @@ export function ThreadMeta(props: ThreadMetaProps) {
         setNewMilestone('');
         setMilestone.mutate({ owner, repo, number, milestoneNumber: milestone.number });
       },
-      onError: githubErrorToast('Could not create milestone'),
+      onError: githubErrorToast(t('repository.thread.couldNotCreateMilestone')),
     }),
   );
   const setLocked = useMutation(
     trpc.integrations.githubSetThreadLocked.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not change lock state'),
+      onError: githubErrorToast(t('repository.thread.couldNotChangeLock')),
     }),
   );
   const setPinned = useMutation(
     trpc.integrations.githubSetIssuePinned.mutationOptions({
       onSuccess: (_data, variables) => {
-        toast.add({ title: variables.pinned ? 'Issue pinned' : 'Issue unpinned' });
+        toast.add({
+          title: variables.pinned
+            ? t('repository.thread.issuePinned')
+            : t('repository.thread.issueUnpinned'),
+        });
         invalidate();
       },
-      onError: githubErrorToast('Could not change pin state'),
+      onError: githubErrorToast(t('repository.thread.couldNotChangePin')),
     }),
   );
   const setDraft = useMutation(
     trpc.integrations.githubSetPullDraft.mutationOptions({
       ...done,
-      onError: githubErrorToast('Could not change draft state'),
+      onError: githubErrorToast(t('repository.thread.couldNotChangeDraft')),
     }),
   );
   const setHeadBranch = useMutation(
     trpc.integrations.githubSetPullHeadBranch.mutationOptions({
       onSuccess: (data) => {
         toast.add({
-          title: data.deleted ? `Branch ${data.branch} deleted` : `Branch ${data.branch} restored`,
+          title: data.deleted
+            ? t('repository.thread.branchDeleted', { branch: data.branch })
+            : t('repository.thread.branchRestored', { branch: data.branch }),
         });
         invalidate();
       },
-      onError: githubErrorToast('Could not change head branch'),
+      onError: githubErrorToast(t('repository.thread.couldNotChangeHeadBranch')),
     }),
   );
 
@@ -182,7 +190,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
   return (
     <section className="grid gap-3 rounded-md border border-border px-3 py-2">
       <div className="grid gap-1.5">
-        <h4 className="text-xs font-medium text-muted-foreground">Labels</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.thread.labels')}
+        </h4>
         <span className="flex flex-wrap gap-1">
           {(labels.data?.items ?? []).map((label) => (
             <span key={label.name} className="group inline-flex items-center">
@@ -206,7 +216,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Delete label ${label.name}`}
+                aria-label={t('repository.thread.deleteLabel', { name: label.name })}
                 className="hidden px-0.5 text-muted-foreground group-hover:inline"
                 onClick={() => deleteLabel.mutate({ owner, repo, name: label.name })}
               >
@@ -215,21 +225,23 @@ export function ThreadMeta(props: ThreadMetaProps) {
             </span>
           ))}
           {labels.isPending ? (
-            <span className="text-xs text-muted-foreground">Loading labels…</span>
+            <span className="text-xs text-muted-foreground">
+              {t('repository.thread.loadingLabels')}
+            </span>
           ) : null}
         </span>
         <span className="flex flex-wrap items-center gap-1.5">
           <Input
             value={newLabel}
             onChange={(event) => setNewLabel(event.target.value)}
-            placeholder="New label"
-            aria-label="New label name"
+            placeholder={t('repository.thread.newLabel')}
+            aria-label={t('repository.thread.newLabelName')}
             className="h-7 w-36 text-xs"
           />
           <Input
             value={newLabelColor}
             onChange={(event) => setNewLabelColor(event.target.value)}
-            aria-label="New label colour (hex)"
+            aria-label={t('repository.thread.newLabelColour')}
             className="h-7 w-20 font-mono text-xs"
           />
           <Button
@@ -241,13 +253,15 @@ export function ThreadMeta(props: ThreadMetaProps) {
               createLabel.mutate({ owner, repo, name: newLabel.trim(), color: newLabelColor })
             }
           >
-            <Plus className="size-3.5" /> Label
+            <Plus className="size-3.5" /> {t('repository.thread.label')}
           </Button>
         </span>
       </div>
 
       <div className="grid gap-1.5">
-        <h4 className="text-xs font-medium text-muted-foreground">Assignees</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.thread.assignees')}
+        </h4>
         <span className="flex flex-wrap items-center gap-1.5 text-xs">
           {props.assignees.map((assignee) =>
             assignee ? (
@@ -255,7 +269,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 <UserChip user={assignee} />
                 <button
                   type="button"
-                  aria-label={`Unassign ${assignee.login}`}
+                  aria-label={t('repository.thread.unassign', { login: assignee.login })}
                   className="text-muted-foreground hover:text-foreground"
                   onClick={() =>
                     setAssignees.mutate({ owner, repo, number, remove: [assignee.login] })
@@ -267,10 +281,10 @@ export function ThreadMeta(props: ThreadMetaProps) {
             ) : null,
           )}
           {props.assignees.length === 0 ? (
-            <span className="text-muted-foreground">No one assigned</span>
+            <span className="text-muted-foreground">{t('repository.thread.noOneAssigned')}</span>
           ) : null}
           <select
-            aria-label="Assign user"
+            aria-label={t('repository.thread.assignUser')}
             className={selectClassName}
             value=""
             onChange={(event) => {
@@ -278,7 +292,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 setAssignees.mutate({ owner, repo, number, add: [event.target.value] });
             }}
           >
-            <option value="">Assign…</option>
+            <option value="">{t('repository.thread.assign')}</option>
             {(assignable.data?.items ?? [])
               .filter((user) => user && !assignedLogins.has(user.login))
               .map((user) =>
@@ -310,7 +324,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   });
               }}
             >
-              Assign Copilot
+              {t('repository.thread.assignCopilot')}
             </Button>
           ) : null}
         </span>
@@ -318,7 +332,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
 
       {props.kind === 'pull' ? (
         <div className="grid gap-1.5">
-          <h4 className="text-xs font-medium text-muted-foreground">Projects</h4>
+          <h4 className="text-xs font-medium text-muted-foreground">
+            {t('repository.thread.projects')}
+          </h4>
           <span className="flex flex-wrap items-center gap-1.5 text-xs">
             {(prProjects.data?.linked ?? []).map((project) => (
               <span key={project.id} className="inline-flex items-center gap-1">
@@ -327,7 +343,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 </Badge>
                 <button
                   type="button"
-                  aria-label={`Remove from project ${project.title}`}
+                  aria-label={t('repository.thread.removeFromProject', { title: project.title })}
                   className="text-muted-foreground hover:text-foreground"
                   disabled={setProject.isPending}
                   onClick={() =>
@@ -346,10 +362,10 @@ export function ThreadMeta(props: ThreadMetaProps) {
               </span>
             ))}
             {(prProjects.data?.linked.length ?? 0) === 0 ? (
-              <span className="text-muted-foreground">No projects</span>
+              <span className="text-muted-foreground">{t('repository.thread.noProjects')}</span>
             ) : null}
             <select
-              aria-label="Add to project"
+              aria-label={t('repository.thread.addToProject')}
               className={selectClassName}
               value=""
               disabled={setProject.isPending}
@@ -364,7 +380,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   });
               }}
             >
-              <option value="">Add to project…</option>
+              <option value="">{t('repository.thread.addToProjectOption')}</option>
               {(prProjects.data?.available ?? [])
                 .filter((project) => !project.linked)
                 .map((project) => (
@@ -378,10 +394,12 @@ export function ThreadMeta(props: ThreadMetaProps) {
       ) : null}
 
       <div className="grid gap-1.5">
-        <h4 className="text-xs font-medium text-muted-foreground">Milestone</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.thread.milestone')}
+        </h4>
         <span className="flex flex-wrap items-center gap-1.5 text-xs">
           <select
-            aria-label="Milestone"
+            aria-label={t('repository.thread.milestone')}
             className={selectClassName}
             value={currentMilestone ? String(currentMilestone.number) : ''}
             onChange={(event) =>
@@ -393,7 +411,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
               })
             }
           >
-            <option value="">No milestone</option>
+            <option value="">{t('repository.thread.noMilestone')}</option>
             {(milestones.data?.items ?? []).map((milestone) => (
               <option key={milestone.number} value={milestone.number}>
                 {milestone.title} ({milestone.closedIssues}/
@@ -403,17 +421,22 @@ export function ThreadMeta(props: ThreadMetaProps) {
           </select>
           {currentMilestone ? (
             <span className="text-muted-foreground">
-              {currentMilestone.openIssues} open · {currentMilestone.closedIssues} closed
+              {t('repository.thread.milestoneCounts', {
+                open: currentMilestone.openIssues,
+                closed: currentMilestone.closedIssues,
+              })}
               {currentMilestone.dueOn
-                ? ` · due ${new Date(currentMilestone.dueOn).toLocaleDateString()}`
+                ? t('repository.thread.due', {
+                    date: new Date(currentMilestone.dueOn).toLocaleDateString(),
+                  })
                 : ''}
             </span>
           ) : null}
           <Input
             value={newMilestone}
             onChange={(event) => setNewMilestone(event.target.value)}
-            placeholder="New milestone"
-            aria-label="New milestone title"
+            placeholder={t('repository.thread.newMilestone')}
+            aria-label={t('repository.thread.newMilestoneTitle')}
             className="h-7 w-36 text-xs"
           />
           <Button
@@ -423,7 +446,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
             disabled={!newMilestone.trim() || createMilestone.isPending}
             onClick={() => createMilestone.mutate({ owner, repo, title: newMilestone.trim() })}
           >
-            <Plus className="size-3.5" /> Milestone
+            <Plus className="size-3.5" /> {t('repository.thread.milestone')}
           </Button>
         </span>
       </div>
@@ -439,7 +462,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
           onClick={() => setLocked.mutate({ owner, repo, number, locked: !props.locked })}
         >
           {props.locked ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
-          {props.locked ? 'Unlock conversation' : 'Lock conversation'}
+          {props.locked
+            ? t('repository.thread.unlockConversation')
+            : t('repository.thread.lockConversation')}
         </Button>
         {props.kind === 'issue' ? (
           <>
@@ -450,7 +475,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
               disabled={setPinned.isPending}
               onClick={() => setPinned.mutate({ owner, repo, number, pinned: true })}
             >
-              <Pin className="size-3.5" /> Pin issue
+              <Pin className="size-3.5" /> {t('repository.thread.pinIssue')}
             </Button>
             <Button
               size="sm"
@@ -459,7 +484,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
               disabled={setPinned.isPending}
               onClick={() => setPinned.mutate({ owner, repo, number, pinned: false })}
             >
-              <PinOff className="size-3.5" /> Unpin
+              <PinOff className="size-3.5" /> {t('repository.thread.unpin')}
             </Button>
           </>
         ) : (
@@ -471,7 +496,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
               disabled={setDraft.isPending || props.merged}
               onClick={() => setDraft.mutate({ owner, repo, number, draft: !props.draft })}
             >
-              {props.draft ? 'Ready for review' : 'Convert to draft'}
+              {props.draft
+                ? t('repository.thread.readyForReview')
+                : t('repository.thread.convertToDraft')}
             </Button>
             {props.merged ? (
               <>
@@ -482,7 +509,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   disabled={setHeadBranch.isPending}
                   onClick={() => setHeadBranch.mutate({ owner, repo, number, deleteBranch: true })}
                 >
-                  <Trash2 className="size-3.5" /> Delete head branch
+                  <Trash2 className="size-3.5" /> {t('repository.thread.deleteHeadBranch')}
                 </Button>
                 <Button
                   size="sm"
@@ -491,7 +518,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   disabled={setHeadBranch.isPending}
                   onClick={() => setHeadBranch.mutate({ owner, repo, number, deleteBranch: false })}
                 >
-                  Restore head branch
+                  {t('repository.thread.restoreHeadBranch')}
                 </Button>
               </>
             ) : null}
@@ -515,6 +542,7 @@ export function ReactionsBar({
   number: number;
   commentId?: number;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const viewer = useQuery(trpc.integrations.githubViewer.queryOptions());
@@ -524,7 +552,7 @@ export function ReactionsBar({
   const setReaction = useMutation(
     trpc.integrations.githubSetReaction.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update reaction'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdateReaction')),
     }),
   );
   const items = reactions.data?.items ?? [];
@@ -538,7 +566,7 @@ export function ReactionsBar({
             key={content}
             type="button"
             aria-pressed={Boolean(mine)}
-            aria-label={`React ${content}`}
+            aria-label={t('repository.thread.react', { content })}
             disabled={setReaction.isPending}
             onClick={() =>
               setReaction.mutate({
@@ -568,6 +596,7 @@ export function ReactionsBar({
 }
 
 function ThreadTimeline({ owner, repo, number }: { owner: string; repo: string; number: number }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
   const timeline = useQuery(
@@ -588,18 +617,26 @@ function ThreadTimeline({ owner, repo, number }: { owner: string; repo: string; 
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        {open ? 'Hide timeline & dependencies' : 'Timeline & dependencies'}
+        {open ? t('repository.thread.hideTimeline') : t('repository.thread.timeline')}
       </Button>
       {open ? (
         <div className="grid gap-1 text-xs text-muted-foreground">
           {(dependencies.data?.blockedBy ?? []).map((ref) => (
             <span key={`blocked-${ref.repoFullName}-${ref.number}`}>
-              Blocked by {ref.repoFullName}#{ref.number} {ref.title} ({ref.state})
+              {t('repository.thread.blockedBy', {
+                ref: `${ref.repoFullName}#${ref.number}`,
+                title: ref.title,
+                state: ref.state,
+              })}
             </span>
           ))}
           {(dependencies.data?.blocking ?? []).map((ref) => (
             <span key={`blocking-${ref.repoFullName}-${ref.number}`}>
-              Blocking {ref.repoFullName}#{ref.number} {ref.title} ({ref.state})
+              {t('repository.thread.blocking', {
+                ref: `${ref.repoFullName}#${ref.number}`,
+                title: ref.title,
+                state: ref.state,
+              })}
             </span>
           ))}
           {(timeline.data?.items ?? [])
@@ -627,7 +664,7 @@ function ThreadTimeline({ owner, repo, number }: { owner: string; repo: string; 
                 {event.createdAt ? <span>{relativeTime(event.createdAt)}</span> : null}
               </span>
             ))}
-          {timeline.isPending ? <span>Loading timeline…</span> : null}
+          {timeline.isPending ? <span>{t('repository.thread.loadingTimeline')}</span> : null}
         </div>
       ) : null}
     </div>
@@ -650,6 +687,7 @@ export function CommentTools({
   body: string;
   authorLogin: string | null;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const viewer = useQuery(trpc.integrations.githubViewer.queryOptions());
@@ -661,13 +699,13 @@ export function CommentTools({
         setEditing(false);
         invalidate();
       },
-      onError: githubErrorToast('Could not edit comment'),
+      onError: githubErrorToast(t('repository.thread.couldNotEditComment')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteComment.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete comment'),
+      onError: githubErrorToast(t('repository.thread.couldNotDeleteComment')),
     }),
   );
   const own = viewer.data?.login != null && viewer.data.login === authorLogin;
@@ -678,12 +716,12 @@ export function CommentTools({
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           rows={4}
-          aria-label="Edit comment"
+          aria-label={t('repository.thread.editComment')}
           className="min-w-0"
         />
         <span className="flex justify-end gap-1.5">
           <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(false)}>
-            Cancel
+            {t('repository.cancel')}
           </Button>
           <Button
             size="sm"
@@ -691,7 +729,7 @@ export function CommentTools({
             disabled={!draft.trim() || update.isPending}
             onClick={() => update.mutate({ owner, repo, commentId, body: draft.trim() })}
           >
-            Save comment
+            {t('repository.thread.saveComment')}
           </Button>
         </span>
       </div>
@@ -711,7 +749,7 @@ export function CommentTools({
               setEditing(true);
             }}
           >
-            <Pencil className="size-3.5" /> Edit
+            <Pencil className="size-3.5" /> {t('repository.edit')}
           </Button>
           <Button
             size="sm"
@@ -720,7 +758,7 @@ export function CommentTools({
             disabled={remove.isPending}
             onClick={() => remove.mutate({ owner, repo, commentId })}
           >
-            <Trash2 className="size-3.5" /> Delete
+            <Trash2 className="size-3.5" /> {t('repository.delete')}
           </Button>
         </>
       ) : null}
@@ -746,6 +784,7 @@ export function EditThread({
   body: string;
   state: string;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [open, setOpen] = useState(false);
@@ -758,13 +797,13 @@ export function EditThread({
   const updateIssue = useMutation(
     trpc.integrations.githubUpdateIssue.mutationOptions({
       onSuccess,
-      onError: githubErrorToast('Could not update issue'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdateIssue')),
     }),
   );
   const updatePull = useMutation(
     trpc.integrations.githubUpdatePullRequest.mutationOptions({
       onSuccess,
-      onError: githubErrorToast('Could not update pull request'),
+      onError: githubErrorToast(t('repository.thread.couldNotUpdatePull')),
     }),
   );
   if (!open) {
@@ -780,7 +819,8 @@ export function EditThread({
             setOpen(true);
           }}
         >
-          <Pencil className="size-3.5" /> Edit {kind === 'issue' ? 'issue' : 'pull request'}
+          <Pencil className="size-3.5" />{' '}
+          {kind === 'issue' ? t('repository.thread.editIssue') : t('repository.thread.editPull')}
         </Button>
         {kind === 'issue' && state === 'open' ? (
           <>
@@ -799,7 +839,7 @@ export function EditThread({
                 })
               }
             >
-              Close as completed
+              {t('repository.thread.closeCompleted')}
             </Button>
             <Button
               size="sm"
@@ -816,7 +856,7 @@ export function EditThread({
                 })
               }
             >
-              Close as not planned
+              {t('repository.thread.closeNotPlanned')}
             </Button>
           </>
         ) : null}
@@ -830,7 +870,7 @@ export function EditThread({
               updateIssue.mutate({ owner, repo, number, state: 'open', stateReason: 'reopened' })
             }
           >
-            Reopen issue
+            {t('repository.thread.reopenIssue')}
           </Button>
         ) : null}
         {kind === 'pull' && state === 'closed' ? (
@@ -841,7 +881,7 @@ export function EditThread({
             disabled={updatePull.isPending}
             onClick={() => updatePull.mutate({ owner, repo, number, state: 'open' })}
           >
-            Reopen pull request
+            {t('repository.thread.reopenPull')}
           </Button>
         ) : null}
       </span>
@@ -852,19 +892,19 @@ export function EditThread({
       <Input
         value={draftTitle}
         onChange={(event) => setDraftTitle(event.target.value)}
-        aria-label="Title"
+        aria-label={t('repository.thread.title')}
         className="h-8"
       />
       <Textarea
         value={draftBody}
         onChange={(event) => setDraftBody(event.target.value)}
         rows={6}
-        aria-label="Body"
+        aria-label={t('repository.thread.body')}
         className="min-w-0"
       />
       <span className="flex justify-end gap-1.5">
         <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(false)}>
-          Cancel
+          {t('repository.cancel')}
         </Button>
         <Button
           size="sm"
@@ -888,7 +928,7 @@ export function EditThread({
                 })
           }
         >
-          Save
+          {t('repository.thread.save')}
         </Button>
       </span>
     </div>

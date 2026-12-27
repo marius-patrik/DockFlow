@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { BookOpen, History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ import { githubErrorToast, MarkdownBody, relativeTime, splitRepo } from './share
  * /dockflow-wiki/<path> and intercepted here.
  */
 export function WikiTab({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { owner, repo } = splitRepo(fullName);
@@ -83,26 +85,28 @@ export function WikiTab({ fullName }: { fullName: string }) {
     trpc.integrations.githubWikiSavePage.mutationOptions({
       onSuccess: async (data) => {
         toast.add({
-          title: data.created ? `Wiki page “${data.title}” created` : 'Wiki page saved',
+          title: data.created
+            ? t('repository.wiki.pageCreated', { title: data.title })
+            : t('repository.wiki.pageSaved'),
         });
         setEditor(null);
         setRevision(null);
         setSelectedPath(data.path);
         await invalidate();
       },
-      onError: githubErrorToast('Could not save wiki page'),
+      onError: githubErrorToast(t('repository.wiki.couldNotSavePage')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubWikiDeletePage.mutationOptions({
       onSuccess: async () => {
-        toast.add({ title: 'Wiki page deleted' });
+        toast.add({ title: t('repository.wiki.pageDeleted') });
         setDeleteOpen(false);
         setSelectedPath(null);
         setRevision(null);
         await invalidate();
       },
-      onError: githubErrorToast('Could not delete wiki page'),
+      onError: githubErrorToast(t('repository.wiki.couldNotDeletePage')),
     }),
   );
 
@@ -119,7 +123,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
   if (wiki.isError)
     return (
       <PanelError
-        title="Could not load wiki"
+        title={t('repository.wiki.couldNotLoadWiki')}
         error={wiki.error}
         onRetry={() => void wiki.refetch()}
       />
@@ -143,7 +147,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
 
   const newPageButton = data.canPush ? (
     <Button size="sm" onClick={() => setEditor({ path: null, title: '', content: '' })}>
-      <Plus className="size-4" /> New page
+      <Plus className="size-4" /> {t('repository.wiki.newPage')}
     </Button>
   ) : null;
 
@@ -151,27 +155,29 @@ export function WikiTab({ fullName }: { fullName: string }) {
     <Dialog open={editor !== null} onOpenChange={(open) => !open && setEditor(null)}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{editor?.path ? 'Edit wiki page' : 'New wiki page'}</DialogTitle>
+          <DialogTitle>
+            {editor?.path ? t('repository.wiki.editPage') : t('repository.wiki.newWikiPage')}
+          </DialogTitle>
         </DialogHeader>
         {editor ? (
           <div className="grid gap-2">
             <Input
-              aria-label="Page title"
-              placeholder="Page title"
+              aria-label={t('repository.wiki.pageTitle')}
+              placeholder={t('repository.wiki.pageTitle')}
               value={editor.title}
               onChange={(event) => setEditor({ ...editor, title: event.target.value })}
             />
             <Textarea
-              aria-label="Page content"
-              placeholder="Markdown content…"
+              aria-label={t('repository.wiki.pageContent')}
+              placeholder={t('repository.wiki.markdownContent')}
               rows={18}
               className="font-mono text-sm"
               value={editor.content}
               onChange={(event) => setEditor({ ...editor, content: event.target.value })}
             />
             <p className="text-xs text-muted-foreground">
-              Saved as a commit to {fullName}.wiki.git
-              {editor.path ? ' — changing the title renames the page.' : '.'}
+              {t('repository.wiki.savedAsCommit', { repo: fullName })}
+              {editor.path ? t('repository.wiki.renameNote') : '.'}
             </p>
           </div>
         ) : null}
@@ -192,7 +198,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
               })
             }
           >
-            {save.isPending ? 'Saving…' : 'Save page'}
+            {save.isPending ? t('repository.saving') : t('repository.wiki.savePage')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -202,10 +208,8 @@ export function WikiTab({ fullName }: { fullName: string }) {
   if (!data.enabled) {
     return (
       <div className="grid gap-2 p-4">
-        <p className="text-sm font-medium">Wiki is disabled for this repository.</p>
-        <p className="text-sm text-muted-foreground">
-          Enable it in Settings → Features → Wiki, then create the first page here.
-        </p>
+        <p className="text-sm font-medium">{t('repository.wiki.disabled')}</p>
+        <p className="text-sm text-muted-foreground">{t('repository.wiki.enableHint')}</p>
       </div>
     );
   }
@@ -214,11 +218,11 @@ export function WikiTab({ fullName }: { fullName: string }) {
     return (
       <div className="grid gap-3 p-4">
         <div>
-          <p className="text-sm font-medium">This wiki has no pages yet.</p>
+          <p className="text-sm font-medium">{t('repository.wiki.noPagesYet')}</p>
           <p className="text-sm text-muted-foreground">
             {data.canPush
-              ? 'Create the first page — it is committed and pushed to the wiki repository.'
-              : 'You do not have write access to create the first page.'}
+              ? t('repository.wiki.createFirstPage')
+              : t('repository.wiki.noWriteAccess')}
           </p>
         </div>
         <div>{newPageButton}</div>
@@ -233,8 +237,8 @@ export function WikiTab({ fullName }: { fullName: string }) {
         <div className="relative">
           <Search className="pointer-events-none absolute top-2 left-2 size-4 text-muted-foreground" />
           <Input
-            aria-label="Search wiki"
-            placeholder="Search wiki…"
+            aria-label={t('repository.wiki.searchWiki')}
+            placeholder={t('repository.wiki.searchWikiPlaceholder')}
             className="pl-8"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -246,7 +250,9 @@ export function WikiTab({ fullName }: { fullName: string }) {
               {searchResults.isPending ? (
                 <Skeleton className="h-10 w-full" />
               ) : (searchResults.data?.hits.length ?? 0) === 0 ? (
-                <p className="px-2 py-1 text-xs text-muted-foreground">No matches.</p>
+                <p className="px-2 py-1 text-xs text-muted-foreground">
+                  {t('repository.wiki.noMatches')}
+                </p>
               ) : (
                 searchResults.data?.hits.map((hit) => (
                   <button
@@ -258,7 +264,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                     <span className="block truncate text-sm font-medium">{hit.title}</span>
                     {hit.excerpt ? (
                       <span className="block truncate text-xs text-muted-foreground">
-                        {hit.line ? `Line ${hit.line}: ` : ''}
+                        {hit.line ? t('repository.wiki.linePrefix', { line: hit.line }) : ''}
                         {hit.excerpt}
                       </span>
                     ) : null}
@@ -269,7 +275,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
           </ScrollArea>
         ) : (
           <ScrollArea className="min-h-0 flex-1">
-            <nav aria-label="Wiki pages" className="grid gap-0.5">
+            <nav aria-label={t('repository.wiki.wikiPages')} className="grid gap-0.5">
               {pages.map((entry) => (
                 <button
                   key={entry.path}
@@ -300,13 +306,15 @@ export function WikiTab({ fullName }: { fullName: string }) {
       <section className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
           <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
-            {page.data?.title ?? 'Wiki'}
+            {page.data?.title ?? t('repository.wiki.wiki')}
           </h2>
           {revision ? (
             <>
-              <Badge variant="secondary">Revision {revision.slice(0, 7)}</Badge>
+              <Badge variant="secondary">
+                {t('repository.wiki.revision', { sha: revision.slice(0, 7) })}
+              </Badge>
               <Button size="sm" variant="ghost" onClick={() => setRevision(null)}>
-                Back to current
+                {t('repository.wiki.backToCurrent')}
               </Button>
             </>
           ) : null}
@@ -315,7 +323,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
             variant={showHistory ? 'secondary' : 'ghost'}
             onClick={() => setShowHistory((value) => !value)}
           >
-            <History className="size-4" /> History
+            <History className="size-4" /> {t('repository.history')}
           </Button>
           {data.canPush && page.data && !revision ? (
             <>
@@ -330,10 +338,10 @@ export function WikiTab({ fullName }: { fullName: string }) {
                   })
                 }
               >
-                <Pencil className="size-4" /> Edit
+                <Pencil className="size-4" /> {t('repository.edit')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setDeleteOpen(true)}>
-                <Trash2 className="size-4" /> Delete
+                <Trash2 className="size-4" /> {t('repository.delete')}
               </Button>
             </>
           ) : null}
@@ -345,7 +353,9 @@ export function WikiTab({ fullName }: { fullName: string }) {
               {history.isPending ? (
                 <Skeleton className="h-10 w-full" />
               ) : (history.data?.entries.length ?? 0) === 0 ? (
-                <p className="px-2 py-1 text-xs text-muted-foreground">No history.</p>
+                <p className="px-2 py-1 text-xs text-muted-foreground">
+                  {t('repository.wiki.noHistory')}
+                </p>
               ) : (
                 history.data?.entries.map((entry) => (
                   <button
@@ -377,12 +387,12 @@ export function WikiTab({ fullName }: { fullName: string }) {
               <Skeleton className="h-24 w-full" />
             ) : page.isError ? (
               <PanelError
-                title="Could not load page"
+                title={t('repository.wiki.couldNotLoadPage')}
                 error={page.error}
                 onRetry={() => void page.refetch()}
               />
             ) : (
-              <MarkdownBody text={rendered} empty="This page is empty." />
+              <MarkdownBody text={rendered} empty={t('repository.wiki.pageEmpty')} />
             )}
             {data.footer ? (
               <footer className="mt-6 border-t border-border pt-3 text-muted-foreground">
@@ -397,22 +407,21 @@ export function WikiTab({ fullName }: { fullName: string }) {
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete wiki page?</DialogTitle>
+            <DialogTitle>{t('repository.wiki.deletePageQuestion')}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            “{page.data?.title}” will be removed in a new commit to the wiki repository. It stays
-            recoverable from history.
+            {t('repository.wiki.deletePageDescription', { title: page.data?.title ?? '' })}
           </p>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDeleteOpen(false)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               variant="destructive"
               disabled={!activePath || remove.isPending}
               onClick={() => activePath && remove.mutate({ owner, repo, path: activePath })}
             >
-              {remove.isPending ? 'Deleting…' : 'Delete page'}
+              {remove.isPending ? t('repository.deleting') : t('repository.wiki.deletePage')}
             </Button>
           </DialogFooter>
         </DialogContent>

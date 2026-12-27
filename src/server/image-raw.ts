@@ -1,4 +1,6 @@
 import sharp from 'sharp';
+import { LENS_PROFILES } from '../lib/image-raw-panels';
+import { segmentMask } from './image-ai';
 import type { ImageDocument, ImageLayer } from './image-core';
 
 /**
@@ -91,6 +93,8 @@ export interface RawSettings {
         noiseDetail?: number | undefined;
         noiseContrast?: number | undefined;
         noiseSmoothness?: number | undefined;
+        aiDenoise?: number | undefined; // 0..100
+        rawEnhance?: boolean | undefined;
       }
     | undefined;
   optics?:
@@ -104,6 +108,8 @@ export interface RawSettings {
         defringeGreenHue?: [number, number] | undefined;
         lensDistortion?: number | undefined; // -100..100 barrel/pincushion
         vignetteCorrection?: number | undefined; // 0..100
+        enableLensProfile?: boolean | undefined;
+        lensProfile?: string | undefined; // LENS_PROFILES id
       }
     | undefined;
   geometry?:
@@ -118,6 +124,7 @@ export interface RawSettings {
         xOffset?: number | undefined;
         yOffset?: number | undefined;
         constrainCrop?: boolean | undefined;
+        guidedLines?: { x0: number; y0: number; x1: number; y1: number }[] | undefined;
       }
     | undefined;
   effects?:
@@ -144,12 +151,58 @@ export interface RawSettings {
         bluePrimarySaturation?: number | undefined;
       }
     | undefined;
+  /** Point colour: sampled hue centre + range, hue/sat/lum shifts. */
+  pointColor?:
+    | {
+        hue?: number | undefined; // sampled centre 0..360
+        range?: number | undefined; // 0..100 band width
+        hueShift?: number | undefined; // -100..100
+        saturationShift?: number | undefined;
+        luminanceShift?: number | undefined;
+      }
+    | undefined;
+  /** Heal panel spots (pixel coords in source space). */
+  healSpots?:
+    | {
+        x: number;
+        y: number;
+        radius: number;
+        mode?: 'remove' | 'heal' | 'clone' | undefined;
+        opacity?: number | undefined; // 0..1
+        sourceX?: number | undefined;
+        sourceY?: number | undefined;
+      }[]
+    | undefined;
+  redEyeSpots?: { x: number; y: number; radius: number }[] | undefined;
+  /** Crop panel: fractional rect of the source + straighten/flip. */
+  crop?:
+    | {
+        x?: number | undefined; // 0..1
+        y?: number | undefined;
+        width?: number | undefined; // 0..1
+        height?: number | undefined;
+        straighten?: number | undefined; // degrees -45..45
+        flipHorizontal?: boolean | undefined;
+        flipVertical?: boolean | undefined;
+      }
+    | undefined;
   seed?: number | undefined;
 }
 export interface RawMask {
   id?: string | undefined;
   name?: string | undefined;
-  kind: 'linear' | 'radial' | 'brush' | 'color-range' | 'luminance-range';
+  kind:
+    | 'linear'
+    | 'radial'
+    | 'brush'
+    | 'color-range'
+    | 'luminance-range'
+    | 'subject'
+    | 'sky'
+    | 'background'
+    | 'people'
+    | 'objects'
+    | 'depth-range';
   mode?: 'add' | 'subtract' | 'intersect' | undefined;
   invert?: boolean | undefined;
   feather?: number | undefined; // 0..100
@@ -312,14 +365,33 @@ function sampleBilinear(
 function warpGeometry(src: Float32Array, w: number, h: number, s: RawSettings): Float32Array {
   const g = s.geometry ?? {};
   const o = s.optics ?? {};
-  const distortion = s100(g.distortion) * 0.35 + s100(o.lensDistortion) * 0.35;
-  const rotate = (clamp(g.rotate ?? 0, -45, 45) * Math.PI) / 180;
+  const lens =
+    o.enableLensProfile && o.lensProfile
+      ? LENS_PROFILES.find((profile) => profile.id === o.lensProfile)
+      : undefined;
+  const distortion =
+    s100(g.distortion) * 0.35 +
+    s100(o.lensDistortion) * 0.35 +
+    (lens ? s100(lens.distortion) * 0.35 : 0);
+  // Guided upright: mean deviation of drawn lines from the nearest axis.
+  let guidedDeg = 0;
+  if (g.upright === 'guided' && g.guidedLines?.length) {
+    let sum = 0;
+    for (const line of g.guidedLines) {
+      let deg = (Math.atan2(line.y1 - line.y0, line.x1 - line.x0) * 180) / Math.PI;
+      deg = ((deg % 90) + 90) % 90;
+      if (deg > 45) deg -= 90;
+      sum += deg;
+    }
+    guidedDeg = clamp(sum / g.guidedLines.length, -45, 45);
+  }
+  const rotate = ((clamp(g.rotate ?? 0, -45, 45) - guidedDeg) * Math.PI) / 180;
   const scale = clamp(g.scale ?? 100, 50, 150) / 100;
   const aspect = 1 + s100(g.aspect) * 0.5;
   const vertical = s100(g.vertical) * 0.4;
   const horizontal = s100(g.horizontal) * 0.4;
-  const caR = s100(o.caRedCyan) * 3;
-  const caB = s100(o.caBlueYellow) * 3;
+  const caR = (s100(o.caRedCyan) + (lens ? s100(lens.caRedCyan) : 0)) * 3;
+  const caB = (s100(o.caBlueYellow) + (lens ? s100(lens.caBlueYellow) : 0)) * 3;
   if (
     !distortion &&
     !rotate &&
@@ -466,6 +538,15 @@ function tonePipeline(src: Float32Array, s: RawSettings): Float32Array {
         li += s100(adj.luminance) * 0.25 * weight;
       }
     }
+    if (s.pointColor) {
+      const centre = (((s.pointColor.hue ?? 0) % 360) + 360) % 360;
+      const band = 10 + clamp(s.pointColor.range ?? 50, 0, 100) * 1.1;
+      const dist = Math.min(Math.abs(h - centre), 360 - Math.abs(h - centre));
+      const weight = Math.max(0, 1 - dist / band) ** 2 * Math.min(1, sat * 3);
+      h += s100(s.pointColor.hueShift) * 60 * weight;
+      sat *= 1 + s100(s.pointColor.saturationShift) * weight;
+      li += s100(s.pointColor.luminanceShift) * 0.3 * weight;
+    }
     [r, g, b] = hslToRgb(h, clamp(sat, 0, 1), clamp(li, 0, 1));
     // Colour grading wheels.
     const lum01 = clamp(luma(r, g, b) / 255, 0, 1);
@@ -564,11 +645,11 @@ export function finishPipeline(
     }
   }
   const d = s.detail ?? {};
-  if (d.noiseLuminance || d.noiseColor) {
+  if (d.noiseLuminance || d.noiseColor || d.aiDenoise) {
     const radius = 1 + Math.round(clamp(d.noiseSmoothness ?? 50, 0, 100) / 34);
     const blurred = blurRgb(out, w, h, radius);
-    const lumAmt = clamp(d.noiseLuminance ?? 0, 0, 100) / 100;
-    const colAmt = clamp(d.noiseColor ?? 0, 0, 100) / 100;
+    const lumAmt = clamp(Math.max(d.noiseLuminance ?? 0, (d.aiDenoise ?? 0) * 0.9), 0, 100) / 100;
+    const colAmt = clamp(Math.max(d.noiseColor ?? 0, (d.aiDenoise ?? 0) * 0.8), 0, 100) / 100;
     for (let i = 0; i < out.length; i += 4) {
       if (!out[i + 3]) continue;
       const detailKeep = clamp(d.noiseDetail ?? 50, 0, 100) / 100;
@@ -585,10 +666,10 @@ export function finishPipeline(
       }
     }
   }
-  if (d.sharpenAmount) {
+  if (d.sharpenAmount || d.rawEnhance) {
     const radius = clamp(d.sharpenRadius ?? 1, 0.5, 3);
     const blurred = blurRgb(out, w, h, Math.max(1, Math.round(radius)));
-    const amt = clamp(d.sharpenAmount, 0, 150) / 100;
+    const amt = clamp(Math.max(d.sharpenAmount ?? 0, d.rawEnhance ? 60 : 0), 0, 150) / 100;
     const masking = clamp(d.sharpenMasking ?? 0, 0, 100) / 100;
     for (let i = 0; i < out.length; i += 4) {
       if (!out[i + 3]) continue;
@@ -603,7 +684,12 @@ export function finishPipeline(
     }
   }
   const fx = s.effects ?? {};
-  const opticsVignette = clamp(s.optics?.vignetteCorrection ?? 0, 0, 100) / 100;
+  const lensVignette =
+    s.optics?.enableLensProfile && s.optics.lensProfile
+      ? (LENS_PROFILES.find((profile) => profile.id === s.optics!.lensProfile)?.vignette ?? 0)
+      : 0;
+  const opticsVignette =
+    clamp(Math.max(s.optics?.vignetteCorrection ?? 0, lensVignette), 0, 100) / 100;
   if (fx.vignetteAmount || opticsVignette) {
     const amt = s100(fx.vignetteAmount);
     const midpoint = clamp(fx.vignetteMidpoint ?? 50, 0, 100) / 100;
@@ -658,6 +744,32 @@ export function finishPipeline(
 /** Per-pixel mask alpha 0..1 for one local-adjustment mask. */
 export function rawMaskAlpha(mask: RawMask, src: Float32Array, w: number, h: number): Float32Array {
   const alpha = new Float32Array(w * h);
+  const aiKinds = ['subject', 'sky', 'background', 'people', 'objects'] as const;
+  let aiAlpha: Float32Array | null = null;
+  if ((aiKinds as readonly string[]).includes(mask.kind)) {
+    const bytes = Buffer.alloc(src.length);
+    for (let i = 0; i < src.length; i++) bytes[i] = clamp255(src[i]!);
+    aiAlpha = segmentMask(
+      bytes,
+      w,
+      h,
+      mask.kind === 'objects' ? 'object' : (mask.kind as (typeof aiKinds)[number]),
+      { x: mask.x0 ?? w / 2, y: mask.y0 ?? h / 2 },
+    );
+  }
+  // Estimated depth: nearer = lower in frame + darker blurred luminance.
+  let depth: Float32Array | null = null;
+  if (mask.kind === 'depth-range') {
+    const blurred = blurRgb(src, w, h, Math.max(2, Math.round(Math.min(w, h) / 32)));
+    depth = new Float32Array(w * h);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        depth[y * w + x] =
+          (y / Math.max(1, h - 1)) * 60 +
+          (1 - luma(blurred[i]!, blurred[i + 1]!, blurred[i + 2]!) / 255) * 40;
+      }
+  }
   const feather = clamp(mask.feather ?? 50, 0, 100) / 100;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -701,6 +813,12 @@ export function rawMaskAlpha(mask: RawMask, src: Float32Array, w: number, h: num
             src[i + 2]! - mask.color.b,
           ) / 441;
         a = clamp(1 - dist / Math.max(0.02, clamp(mask.range ?? 30, 1, 100) / 100), 0, 1);
+      } else if (aiAlpha) {
+        a = aiAlpha[p]!;
+      } else if (mask.kind === 'depth-range' && depth) {
+        const centre = mask.luminance ?? 50;
+        const band = Math.max(2, clamp(mask.range ?? 30, 1, 100));
+        a = clamp(1 - Math.abs(depth[p]! - centre) / band, 0, 1);
       } else if (mask.kind === 'luminance-range') {
         const lum = (luma(src[i]!, src[i + 1]!, src[i + 2]!) / 255) * 100;
         const centre = mask.luminance ?? 50;
@@ -710,6 +828,80 @@ export function rawMaskAlpha(mask: RawMask, src: Float32Array, w: number, h: num
       alpha[p] = mask.invert ? 1 - a : a;
     }
   return alpha;
+}
+
+/** Heal panel: remove/heal fill from the ring around the spot (heal keeps
+ * spot luminance texture), clone copies from the source offset. */
+function applyHealSpots(out: Float32Array, w: number, h: number, s: RawSettings) {
+  for (const spot of s.healSpots ?? []) {
+    const radius = clamp(spot.radius, 1, Math.max(w, h));
+    const opacity = clamp(spot.opacity ?? 1, 0, 1);
+    const mode = spot.mode ?? 'heal';
+    // Ring sample just outside the spot.
+    let ring = [0, 0, 0];
+    let ringCount = 0;
+    for (let a = 0; a < 64; a++) {
+      const x = Math.round(spot.x + Math.cos((a / 64) * Math.PI * 2) * radius * 1.25);
+      const y = Math.round(spot.y + Math.sin((a / 64) * Math.PI * 2) * radius * 1.25);
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      const i = (y * w + x) * 4;
+      ring = [ring[0]! + out[i]!, ring[1]! + out[i + 1]!, ring[2]! + out[i + 2]!];
+      ringCount++;
+    }
+    if (ringCount) ring = ring.map((v) => v / ringCount);
+    const srcDx = (spot.sourceX ?? spot.x + radius * 2) - spot.x;
+    const srcDy = (spot.sourceY ?? spot.y) - spot.y;
+    for (
+      let y = Math.max(0, Math.floor(spot.y - radius));
+      y <= Math.min(h - 1, spot.y + radius);
+      y++
+    )
+      for (
+        let x = Math.max(0, Math.floor(spot.x - radius));
+        x <= Math.min(w - 1, spot.x + radius);
+        x++
+      ) {
+        const dist = Math.hypot(x - spot.x, y - spot.y);
+        if (dist > radius) continue;
+        const i = (y * w + x) * 4;
+        const falloff = clamp(1 - dist / radius, 0, 1) ** 0.5;
+        const a = opacity * (0.35 + 0.65 * falloff);
+        for (let c = 0; c < 3; c++) {
+          let fill = ring[c]!;
+          if (mode === 'clone') {
+            const sx = clamp(Math.round(x + srcDx), 0, w - 1);
+            const sy = clamp(Math.round(y + srcDy), 0, h - 1);
+            fill = out[(sy * w + sx) * 4 + c]!;
+          } else if (mode === 'heal') {
+            const texture = out[i + c]! - luma(out[i]!, out[i + 1]!, out[i + 2]!);
+            fill = ring[c]! + texture * 0.35;
+          }
+          out[i + c] = out[i + c]! * (1 - a) + fill * a;
+        }
+      }
+  }
+}
+
+/** Red-eye: desaturate the red channel toward the green/blue mean. */
+function applyRedEyeSpots(out: Float32Array, w: number, h: number, s: RawSettings) {
+  for (const spot of s.redEyeSpots ?? []) {
+    const radius = clamp(spot.radius, 1, Math.max(w, h));
+    for (
+      let y = Math.max(0, Math.floor(spot.y - radius));
+      y <= Math.min(h - 1, spot.y + radius);
+      y++
+    )
+      for (
+        let x = Math.max(0, Math.floor(spot.x - radius));
+        x <= Math.min(w - 1, spot.x + radius);
+        x++
+      ) {
+        if (Math.hypot(x - spot.x, y - spot.y) > radius) continue;
+        const i = (y * w + x) * 4;
+        const mean = (out[i + 1]! + out[i + 2]!) / 2;
+        if (out[i]! > mean) out[i] = mean + (out[i]! - mean) * 0.15;
+      }
+  }
 }
 
 /** Full develop: warp -> tone -> finish -> local masks (add/subtract/intersect). */
@@ -722,12 +914,19 @@ export function developRaw(
 ): Buffer {
   const src = new Float32Array(data.length);
   for (let i = 0; i < data.length; i++) src[i] = data[i]!;
-  const warped = warpGeometry(src, w, h, settings);
-  const out = finishPipeline(tonePipeline(warped, settings), w, h, settings);
+  const straighten = settings.crop?.straighten;
+  const effective = straighten
+    ? {
+        ...settings,
+        geometry: { ...settings.geometry, rotate: (settings.geometry?.rotate ?? 0) + straighten },
+      }
+    : settings;
+  const warped = warpGeometry(src, w, h, effective);
+  const out = finishPipeline(tonePipeline(warped, effective), w, h, effective);
   for (const mask of masks) {
     const alpha = rawMaskAlpha(mask, warped, w, h);
     const variant = finishPipeline(
-      tonePipeline(warped, { ...settings, ...mask.settings }),
+      tonePipeline(warped, { ...effective, ...mask.settings }),
       w,
       h,
       mask.settings,
@@ -741,6 +940,8 @@ export function developRaw(
       for (let c = 0; c < 3; c++) out[i + c] = out[i + c]! * (1 - a) + variant[i + c]! * a;
     }
   }
+  applyHealSpots(out, w, h, settings);
+  applyRedEyeSpots(out, w, h, settings);
   const result = Buffer.alloc(data.length);
   for (let i = 0; i < data.length; i += 4) {
     result[i] = clamp255(out[i]!);
@@ -777,13 +978,34 @@ export async function developLayer(
 ): Promise<ImageLayer> {
   const source = layer.rawSourcePngBase64 ?? layer.pngBase64;
   const { data, width, height } = await decodeLayer({ ...layer, pngBase64: source });
-  const developed = developRaw(data, width, height, settings, masks);
+  let developed = developRaw(data, width, height, settings, masks);
+  let outWidth = width;
+  let outHeight = height;
+  if (settings.crop) {
+    const cx = clamp(Math.round((settings.crop.x ?? 0) * width), 0, width - 1);
+    const cy = clamp(Math.round((settings.crop.y ?? 0) * height), 0, height - 1);
+    outWidth = clamp(Math.round((settings.crop.width ?? 1) * width), 1, width - cx);
+    outHeight = clamp(Math.round((settings.crop.height ?? 1) * height), 1, height - cy);
+    const cropped = Buffer.alloc(outWidth * outHeight * 4);
+    for (let y = 0; y < outHeight; y++)
+      for (let x = 0; x < outWidth; x++) {
+        const sx = settings.crop.flipHorizontal ? cx + outWidth - 1 - x : cx + x;
+        const sy = settings.crop.flipVertical ? cy + outHeight - 1 - y : cy + y;
+        developed.copy(
+          cropped,
+          (y * outWidth + x) * 4,
+          (sy * width + sx) * 4,
+          (sy * width + sx) * 4 + 4,
+        );
+      }
+    developed = cropped;
+  }
   return {
     ...layer,
     kind: layer.kind === 'smart' ? 'smart' : 'raster',
     rawSourcePngBase64: source,
     rawSettings: settings,
     rawMasks: masks,
-    pngBase64: await encodePng(developed, width, height),
+    pngBase64: await encodePng(developed, outWidth, outHeight),
   };
 }

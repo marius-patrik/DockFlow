@@ -61,7 +61,9 @@ export type BlendMode =
   | 'hue'
   | 'saturation'
   | 'color'
-  | 'luminosity';
+  | 'luminosity'
+  | 'behind'
+  | 'clear';
 export type AdjustmentType =
   | 'brightness-contrast'
   | 'levels'
@@ -76,7 +78,16 @@ export type AdjustmentType =
   | 'invert'
   | 'posterize'
   | 'threshold'
-  | 'gradient-map';
+  | 'gradient-map'
+  | 'color-lookup'
+  | 'selective-color'
+  | 'shadows-highlights'
+  | 'hdr-toning'
+  | 'desaturate'
+  | 'match-color'
+  | 'replace-color'
+  | 'equalize'
+  | 'variations';
 export interface AdjustmentParams {
   brightness?: number | undefined;
   contrast?: number | undefined;
@@ -103,6 +114,41 @@ export interface AdjustmentParams {
   colorA?: { r: number; g: number; b: number } | undefined;
   colorB?: { r: number; g: number; b: number } | undefined;
   reverse?: boolean | undefined;
+  /** Slice 19 (§34): remaining adjustment parameters. */
+  lutGrade?: 'identity' | 'warm' | 'cool' | 'mono' | 'contrast' | undefined;
+  selectiveRange?:
+    | 'reds'
+    | 'yellows'
+    | 'greens'
+    | 'cyans'
+    | 'blues'
+    | 'magentas'
+    | 'whites'
+    | 'neutrals'
+    | 'blacks'
+    | undefined;
+  selectiveCmyk?: number[] | undefined;
+  selectiveRelative?: boolean | undefined;
+  shadowAmount?: number | undefined;
+  highlightAmount?: number | undefined;
+  matchMean?: number[] | undefined;
+  matchStd?: number[] | undefined;
+  replaceFrom?: { r: number; g: number; b: number } | undefined;
+  replaceTo?: { r: number; g: number; b: number } | undefined;
+  fuzziness?: number | undefined;
+  equalizeCdf?: number[] | undefined;
+  variation?:
+    | 'more-red'
+    | 'more-green'
+    | 'more-blue'
+    | 'more-cyan'
+    | 'more-magenta'
+    | 'more-yellow'
+    | 'lighter'
+    | 'darker'
+    | 'more-saturated'
+    | 'less-saturated'
+    | undefined;
 }
 export interface LayerStyle {
   dropShadow?:
@@ -455,7 +501,7 @@ export async function applyBrushStroke(
     : { ...layer, pngBase64: png.toString('base64') };
 }
 
-const BLENDS: BlendMode[] = [
+export const BLEND_MODES: BlendMode[] = [
   'normal',
   'dissolve',
   'darken',
@@ -483,9 +529,11 @@ const BLENDS: BlendMode[] = [
   'saturation',
   'color',
   'luminosity',
+  'behind',
+  'clear',
 ];
 const toBlend = (m?: string): BlendMode =>
-  BLENDS.includes(m as BlendMode) ? (m as BlendMode) : 'normal';
+  BLEND_MODES.includes(m as BlendMode) ? (m as BlendMode) : 'normal';
 
 export async function openPsd(name: string, buffer: Buffer): Promise<ImageDocument> {
   const psd = readPsd(buffer, { skipThumbnail: true, useImageData: true });
@@ -632,22 +680,24 @@ function blendChannel(mode: BlendMode, b: number, s: number): number {
     case 'overlay':
       return b < 128 ? (2 * b * s) / 255 : 255 - (2 * (255 - b) * (255 - s)) / 255;
     case 'soft-light': {
+      // PDF soft-light formula (Photoshop reference), not Pegtop approx.
       const bf = b / 255,
         sf = s / 255;
-      return 255 * ((1 - 2 * sf) * bf * bf + 2 * sf * bf);
+      const d = bf <= 0.25 ? ((16 * bf - 12) * bf + 4) * bf : Math.sqrt(bf);
+      return 255 * (sf <= 0.5 ? bf - (1 - 2 * sf) * bf * (1 - bf) : bf + (2 * sf - 1) * (d - bf));
     }
     case 'hard-light':
       return s < 128 ? (2 * b * s) / 255 : 255 - (2 * (255 - b) * (255 - s)) / 255;
     case 'vivid-light':
       return s < 128
         ? blendChannel('color-burn', b, 2 * s)
-        : blendChannel('color-dodge', b, 2 * (s - 128));
+        : blendChannel('color-dodge', b, 2 * s - 255);
     case 'linear-light':
       return s < 128
         ? blendChannel('linear-burn', b, 2 * s)
-        : blendChannel('linear-dodge', b, 2 * (s - 128));
+        : blendChannel('linear-dodge', b, 2 * s - 255);
     case 'pin-light':
-      return s < 128 ? Math.min(b, 2 * s) : Math.max(b, 2 * (s - 128));
+      return s < 128 ? Math.min(b, 2 * s) : Math.max(b, 2 * s - 255);
     case 'hard-mix':
       return blendChannel('vivid-light', b, s) < 128 ? 0 : 255;
     case 'difference':
@@ -689,7 +739,7 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   };
   return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
 }
-function blendPixelMode(mode: BlendMode, dst: number[], src: number[]): number[] {
+export function blendPixelMode(mode: BlendMode, dst: number[], src: number[]): number[] {
   if (mode === 'darker-color' || mode === 'lighter-color') {
     const lum = (c: number[]) => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
     return (mode === 'darker-color') === lum(src) < lum(dst) ? src : dst;
@@ -723,6 +773,22 @@ function compositeOver(
     }
     if (sa <= 0) continue;
     const da = dst.data[i + 3]! / 255;
+    if (mode === 'clear') {
+      // Painting/fill only in Photoshop: erase alpha, keep colour.
+      dst.data[i + 3] = clamp255(da * (1 - sa) * 255);
+      continue;
+    }
+    if (mode === 'behind') {
+      // Paint only where dst is transparent: result is dst over src.
+      const outA2 = da + sa * (1 - da);
+      if (outA2 <= 0) continue;
+      for (let c = 0; c < 3; c++)
+        dst.data[i + c] = clamp255(
+          (dst.data[i + c]! * da + src.data[i + c]! * sa * (1 - da)) / outA2,
+        );
+      dst.data[i + 3] = clamp255(outA2 * 255);
+      continue;
+    }
     const outA = sa + da * (1 - sa);
     const blended = blendPixelMode(
       mode,
@@ -868,6 +934,140 @@ export function applyAdjustmentPixel(
       );
       return [clamp255(out[0]), clamp255(out[1]), clamp255(out[2])];
     }
+    case 'desaturate': {
+      const v = clamp255((Math.max(r, g, b) + Math.min(r, g, b)) / 2);
+      return [v, v, v];
+    }
+    case 'color-lookup': {
+      const grade = params.lutGrade ?? 'identity';
+      const t = (params.density ?? 1) as number;
+      const graded: [number, number, number] =
+        grade === 'warm'
+          ? [clamp255(r * 1.08 + 8), g, clamp255(b * 0.88)]
+          : grade === 'cool'
+            ? [clamp255(r * 0.9), g, clamp255(b * 1.1 + 8)]
+            : grade === 'mono'
+              ? [clamp255(gray), clamp255(gray), clamp255(gray)]
+              : grade === 'contrast'
+                ? ([r, g, b].map((v) => clamp255((v - 128) * 1.25 + 128)) as [
+                    number,
+                    number,
+                    number,
+                  ])
+                : [r, g, b];
+      return graded.map((v, c) =>
+        clamp255([r, g, b][c]! + (v - [r, g, b][c]!) * Math.max(0, Math.min(1, t))),
+      ) as [number, number, number];
+    }
+    case 'selective-color': {
+      const cmyk = params.selectiveCmyk ?? [0, 0, 0, 0];
+      const [h, s2, l] = rgbToHsl(r, g, b);
+      const ranges: Record<string, number> = {
+        reds: 0,
+        yellows: 1 / 6,
+        greens: 1 / 3,
+        cyans: 0.5,
+        blues: 2 / 3,
+        magentas: 5 / 6,
+      };
+      const range = params.selectiveRange ?? 'reds';
+      let weight: number;
+      if (range === 'whites') weight = Math.max(0, (l - 0.75) * 4);
+      else if (range === 'blacks') weight = Math.max(0, (0.25 - l) * 4);
+      else if (range === 'neutrals') weight = 1 - Math.abs(l - 0.5) * 2;
+      else {
+        const d = Math.min(Math.abs(h - ranges[range]!), 1 - Math.abs(h - ranges[range]!));
+        weight = Math.max(0, 1 - d * 6) * Math.min(1, s2 * 2);
+      }
+      const rel = params.selectiveRelative ?? true;
+      const adj = (v: number, amt: number) =>
+        clamp255(rel ? v + (255 - v) * amt * weight : v + 255 * amt * weight);
+      const k = (cmyk[3] ?? 0) * weight;
+      return [
+        clamp255(adj(r, -(cmyk[0] ?? 0)) * (1 - Math.max(0, k))),
+        clamp255(adj(g, -(cmyk[1] ?? 0)) * (1 - Math.max(0, k))),
+        clamp255(adj(b, -(cmyk[2] ?? 0)) * (1 - Math.max(0, k))),
+      ];
+    }
+    case 'shadows-highlights': {
+      const sh = (params.shadowAmount ?? 0.35) * Math.max(0, 1 - gray / 128) ** 2;
+      const hi = (params.highlightAmount ?? 0.35) * Math.max(0, gray / 128 - 1) ** 2;
+      const f = (v: number) => clamp255(v + (255 - v) * sh - v * hi);
+      return [f(r), f(g), f(b)];
+    }
+    case 'hdr-toning': {
+      const amount = params.density ?? 0.5;
+      const detail = params.vibrance ?? 0.5;
+      const local = gray + (gray - 128) * detail * 0.5;
+      const tone = 255 / (1 + Math.exp(-(local - 128) / 64));
+      const mixv = (v: number) => clamp255(v + (tone * (v / Math.max(gray, 1)) - v) * amount);
+      return [mixv(r), mixv(g), mixv(b)];
+    }
+    case 'match-color': {
+      const mean = params.matchMean ?? [128, 128, 128];
+      const std = params.matchStd ?? [64, 64, 64];
+      const srcMean = params.color
+        ? [params.color.r, params.color.g, params.color.b]
+        : [128, 128, 128];
+      const fade = params.density ?? 0;
+      return [r, g, b].map((v, c) => {
+        const matched = mean[c]! + (v - srcMean[c]!) * (std[c]! / 64);
+        return clamp255(v + (matched - v) * (1 - Math.max(0, Math.min(1, fade))));
+      }) as [number, number, number];
+    }
+    case 'replace-color': {
+      const from = params.replaceFrom ?? { r: 255, g: 0, b: 0 };
+      const to = params.replaceTo ?? { r: 0, g: 0, b: 255 };
+      const fuzz = Math.max(1, params.fuzziness ?? 40);
+      const dist = Math.hypot(r - from.r, g - from.g, b - from.b);
+      const w = Math.max(0, 1 - dist / (fuzz * 2));
+      const lumRatio = gray / Math.max(1, 0.299 * from.r + 0.587 * from.g + 0.114 * from.b);
+      return [
+        clamp255(r + (Math.min(255, to.r * lumRatio) - r) * w),
+        clamp255(g + (Math.min(255, to.g * lumRatio) - g) * w),
+        clamp255(b + (Math.min(255, to.b * lumRatio) - b) * w),
+      ];
+    }
+    case 'equalize': {
+      const cdf = params.equalizeCdf;
+      if (!cdf || cdf.length < 2) return [r, g, b];
+      const f = (v: number) =>
+        clamp255(
+          (cdf[Math.min(cdf.length - 1, Math.round((v / 255) * (cdf.length - 1)))] ?? v / 255) *
+            255,
+        );
+      return [f(r), f(g), f(b)];
+    }
+    case 'variations': {
+      const amt = (params.density ?? 0.25) * 64;
+      const [h, s2, l] = rgbToHsl(r, g, b);
+      switch (params.variation ?? 'lighter') {
+        case 'more-red':
+          return [clamp255(r + amt), clamp255(g - amt / 2), clamp255(b - amt / 2)];
+        case 'more-green':
+          return [clamp255(r - amt / 2), clamp255(g + amt), clamp255(b - amt / 2)];
+        case 'more-blue':
+          return [clamp255(r - amt / 2), clamp255(g - amt / 2), clamp255(b + amt)];
+        case 'more-cyan':
+          return [clamp255(r - amt), clamp255(g + amt / 2), clamp255(b + amt / 2)];
+        case 'more-magenta':
+          return [clamp255(r + amt / 2), clamp255(g - amt), clamp255(b + amt / 2)];
+        case 'more-yellow':
+          return [clamp255(r + amt / 2), clamp255(g + amt / 2), clamp255(b - amt)];
+        case 'darker':
+          return [clamp255(r - amt), clamp255(g - amt), clamp255(b - amt)];
+        case 'more-saturated': {
+          const o = hslToRgb(h, Math.min(1, s2 + 0.2), l);
+          return [clamp255(o[0]), clamp255(o[1]), clamp255(o[2])];
+        }
+        case 'less-saturated': {
+          const o = hslToRgb(h, Math.max(0, s2 - 0.2), l);
+          return [clamp255(o[0]), clamp255(o[1]), clamp255(o[2])];
+        }
+        default:
+          return [clamp255(r + amt), clamp255(g + amt), clamp255(b + amt)];
+      }
+    }
     default: {
       // brightness-contrast
       const brightness = (params.brightness ?? 0) * 255;
@@ -877,6 +1077,44 @@ export function applyAdjustmentPixel(
       return [f(r), f(g), f(b)];
     }
   }
+}
+
+export const ADJUSTMENT_TYPES: AdjustmentType[] = [
+  'brightness-contrast',
+  'levels',
+  'curves',
+  'exposure',
+  'vibrance',
+  'hue-saturation',
+  'color-balance',
+  'black-white',
+  'photo-filter',
+  'channel-mixer',
+  'color-lookup',
+  'invert',
+  'posterize',
+  'threshold',
+  'gradient-map',
+  'selective-color',
+  'shadows-highlights',
+  'hdr-toning',
+  'desaturate',
+  'match-color',
+  'replace-color',
+  'equalize',
+  'variations',
+];
+
+/** Single-pixel composite for verification matrices (§34): src over dst. */
+export function compositePixel(
+  mode: BlendMode,
+  dst: [number, number, number, number],
+  src: [number, number, number, number],
+  alphaScale = 1,
+): [number, number, number, number] {
+  const raw: Raw = { data: Buffer.from(dst), width: 1, height: 1 };
+  compositeOver(raw, { data: Buffer.from(src), width: 1, height: 1 }, mode, alphaScale);
+  return [raw.data[0]!, raw.data[1]!, raw.data[2]!, raw.data[3]!];
 }
 
 async function blurredSilhouette(

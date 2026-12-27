@@ -9,6 +9,7 @@
  *   profiles/<id>/file-icons.json {kind:'file-icons',label,settings:{…}}
  *   profiles/<id>/context-menu.json {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
  *   profiles/<id>/keybindings.json  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   profiles/<id>/video.json      {kind:'video', label, settings:{'video.*':…}}
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/
  * styling-profile-inheritance.md).
@@ -47,12 +48,13 @@ import dockflowKeybindings from '../../profiles/dockflow/keybindings.json';
 import dockflowLayout from '../../profiles/dockflow/layout.json';
 import dockflowManifest from '../../profiles/dockflow/profile.json';
 import dockflowUiIcons from '../../profiles/dockflow/ui-icons.json';
+import dockflowVideo from '../../profiles/dockflow/video.json';
 import macosManifest from '../../profiles/macos/profile.json';
 import vscodeManifest from '../../profiles/vscode/profile.json';
 import windowsManifest from '../../profiles/windows/profile.json';
 
 export type ThemeLayerKind =
-  'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'keybindings';
+  'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'keybindings' | 'video';
 export const THEME_LAYER_KINDS: ThemeLayerKind[] = [
   'layout',
   'color',
@@ -60,6 +62,7 @@ export const THEME_LAYER_KINDS: ThemeLayerKind[] = [
   'file-icons',
   'context-menu',
   'keybindings',
+  'video',
 ];
 
 export interface ThemeLayerDoc {
@@ -128,6 +131,7 @@ const folder = (
   fileIcons: unknown,
   contextMenu: unknown,
   keybindings: unknown,
+  video: unknown,
 ): ProfileFolder => ({
   manifest: manifest as ProfileManifest,
   layers: {
@@ -137,6 +141,7 @@ const folder = (
     'file-icons': fileIcons as ThemeLayerDoc,
     'context-menu': contextMenu as ThemeLayerDoc,
     keybindings: keybindings as ThemeLayerDoc,
+    video: video as ThemeLayerDoc,
   },
   builtin: true,
 });
@@ -150,6 +155,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     dockflowFileIcons,
     dockflowContextMenu,
     dockflowKeybindings,
+    dockflowVideo,
   ),
   // Non-default profiles ship manifests only in the initial chunk; their
   // layer documents lazy-load via ensureBuiltinProfile (perf budget).
@@ -175,6 +181,7 @@ const builtinLayerLoaders: Record<
     'context-menu': (await import('../../profiles/vscode/context-menu.json'))
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/vscode/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/vscode/video.json')).default as ThemeLayerDoc,
   }),
   claude: async () => ({
     layout: (await import('../../profiles/claude/layout.json')).default as ThemeLayerDoc,
@@ -184,6 +191,7 @@ const builtinLayerLoaders: Record<
     'context-menu': (await import('../../profiles/claude/context-menu.json'))
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/claude/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/claude/video.json')).default as ThemeLayerDoc,
   }),
   chatgpt: async () => ({
     layout: (await import('../../profiles/chatgpt/layout.json')).default as ThemeLayerDoc,
@@ -193,6 +201,7 @@ const builtinLayerLoaders: Record<
     'context-menu': (await import('../../profiles/chatgpt/context-menu.json'))
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/chatgpt/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/chatgpt/video.json')).default as ThemeLayerDoc,
   }),
   macos: async () => ({
     layout: (await import('../../profiles/macos/layout.json')).default as ThemeLayerDoc,
@@ -202,6 +211,7 @@ const builtinLayerLoaders: Record<
     'context-menu': (await import('../../profiles/macos/context-menu.json'))
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/macos/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/macos/video.json')).default as ThemeLayerDoc,
   }),
   windows: async () => ({
     layout: (await import('../../profiles/windows/layout.json')).default as ThemeLayerDoc,
@@ -211,6 +221,7 @@ const builtinLayerLoaders: Record<
     'context-menu': (await import('../../profiles/windows/context-menu.json'))
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/windows/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/windows/video.json')).default as ThemeLayerDoc,
   }),
 };
 
@@ -250,6 +261,12 @@ export async function ensureStackProfiles(state: ProfileState): Promise<boolean>
  * Anything else in a layer document is ignored, so an imported profile
  * cannot smuggle arbitrary settings (language, chat model, …).
  */
+/** Video preference keys (settings.json "video" section) are theme-managed
+ * so a profile's video.json layer can set them (parity §17). */
+const VIDEO_MANAGED_KEYS: string[] = Object.keys(SETTING_DEFAULTS).filter((key) =>
+  key.startsWith('video.'),
+);
+
 export const THEME_MANAGED_KEYS: readonly string[] = [
   // layout
   'appearance.density',
@@ -359,6 +376,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'editor.matchBrackets',
   'editor.formatOnType',
   'editor.formatOnPaste',
+  'editor.cursorStyle',
+  'editor.cursorBlinking',
+  'breadcrumbs.enabled',
   'editor.cursorSmoothCaretAnimation',
   'editor.unicodeHighlightAmbiguous',
   'editor.minimapRenderCharacters',
@@ -387,8 +407,11 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'files.trimTrailingWhitespace',
   'files.insertFinalNewline',
   'files.eol',
+  'files.exclude',
   'explorer.sortOrder',
   'explorer.confirmDelete',
+  'explorer.confirmDragAndDrop',
+  'explorer.compactFolders',
   'explorer.autoReveal',
   'explorer.openEditorsVisible',
   'explorer.decorationsBadges',
@@ -401,6 +424,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'search.seedOnFocus',
   'search.searchEditor.defaultNumberOfContextLines',
   'git.enableSmartCommit',
+  'git.decorationsEnabled',
   'git.confirmSync',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
@@ -434,6 +458,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // merged per command)
   'keybindings.overrides',
   'keybindings.whenClauses',
+  // video preferences (video.json layer)
+  ...VIDEO_MANAGED_KEYS,
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 

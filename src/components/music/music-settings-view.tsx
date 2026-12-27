@@ -1,6 +1,8 @@
-import { ArrowDown, ArrowUp, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ArrowDown, ArrowUp, Eye, EyeOff, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from '@/components/ui/toast';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import {
   activeScrobbleServices,
@@ -12,7 +14,17 @@ import {
   saveCustomEqPreset,
   toggleSection,
 } from '@/lib/music-settings';
+import {
+  addLibraryRoot,
+  moveTrackColumn,
+  parseLibraryRoots,
+  parseTrackColumns,
+  removeLibraryRoot,
+  toggleLibraryRoot,
+  toggleTrackColumn,
+} from '@/lib/music-settings-depth';
 import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Music slice 20: Settings & customisation view. Every control writes
@@ -30,16 +42,69 @@ export function MusicSettingsView({
   onApplyEqPreset: (gains: number[]) => void;
 }) {
   const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const trpcClient = useTRPCClient();
+  const scanChunk = useMutation(trpc.music.scanHostFolder.mutationOptions());
   const [, setRevision] = useState(0);
   const [presetName, setPresetName] = useState('');
+  const [rootPath, setRootPath] = useState('');
+  const [rootInfo, setRootInfo] = useState<Record<string, string>>({});
+  const [scanning, setScanning] = useState<string | null>(null);
   const values = getSettingsValues();
   const settings = resolveMusicSettings(values);
   const presets = parseCustomEqPresets(values['music.customEqPresets']);
+  const roots = parseLibraryRoots(values['music.libraryRoots']);
+  const columns = parseTrackColumns(values['music.trackColumns']);
   const scrobble = parseScrobbleServices(values['music.scrobbleServices']);
 
   const patch = (next: Record<string, unknown>) => {
     updateSettingsValues(next);
     setRevision((r) => r + 1);
+  };
+
+  const checkRoot = async (path: string) => {
+    try {
+      const status = await trpcClient.music.libraryRootStatus.query({ path });
+      setRootInfo((current) => ({
+        ...current,
+        [path]: !status.exists
+          ? t('music.settingsRootMissing')
+          : !status.isDirectory
+            ? t('music.settingsRootNotDirectory')
+            : t('music.settingsRootFiles', { count: status.audioFiles }),
+      }));
+      return status;
+    } catch (error) {
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : String(error) });
+      return null;
+    }
+  };
+
+  const scanRoot = async (path: string) => {
+    setScanning(path);
+    let offset = 0;
+    let imported = 0;
+    try {
+      for (;;) {
+        const result = await scanChunk.mutateAsync({ path, offset, limit: 100 });
+        imported += result.imported;
+        setRootInfo((current) => ({
+          ...current,
+          [path]: t('music.settingsScanning', { path, percent: result.percent }),
+        }));
+        if (result.done || result.nextOffset === null) break;
+        offset = result.nextOffset;
+      }
+      localStorage.setItem('dockflow.music.lastRootScanMs', String(Date.now()));
+      toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
+      void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+    } catch (error) {
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : String(error) });
+    } finally {
+      setScanning(null);
+      void checkRoot(path);
+    }
   };
 
   const qualitySelect = (label: string, key: string, value: string) => (
@@ -272,6 +337,121 @@ export function MusicSettingsView({
         'music.metadataSources',
         settings.metadataSources,
       )}
+
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">{t('music.settingsLibraryRoots')}</p>
+        <p className="text-sm text-muted-foreground">{t('music.settingsLibraryRootsHint')}</p>
+        {roots.map((root) => (
+          <div key={root.path} className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              aria-label={t('music.settingsEnabled')}
+              checked={root.enabled}
+              onChange={() =>
+                patch({ 'music.libraryRoots': JSON.stringify(toggleLibraryRoot(roots, root.path)) })
+              }
+            />
+            <span className={`min-w-0 flex-1 truncate ${root.enabled ? '' : 'opacity-50'}`}>
+              {root.path}
+              {rootInfo[root.path] ? (
+                <span className="text-muted-foreground"> · {rootInfo[root.path]}</span>
+              ) : null}
+            </span>
+            <button
+              type="button"
+              aria-label={t('music.settingsScanRoot')}
+              disabled={scanning !== null}
+              onClick={() => void scanRoot(root.path)}
+              className="rounded border px-1.5 py-1 disabled:opacity-40"
+            >
+              <RefreshCw className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.remove')}
+              onClick={() =>
+                patch({ 'music.libraryRoots': JSON.stringify(removeLibraryRoot(roots, root.path)) })
+              }
+              className="rounded border px-1.5 py-1"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          </div>
+        ))}
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const result = addLibraryRoot(roots, rootPath);
+            if (result.error) {
+              toast.add({ type: 'error', title: result.error });
+              return;
+            }
+            patch({ 'music.libraryRoots': JSON.stringify(result.roots) });
+            const added = result.roots[result.roots.length - 1];
+            setRootPath('');
+            if (added) void checkRoot(added.path);
+          }}
+        >
+          <input
+            value={rootPath}
+            onChange={(e) => setRootPath(e.target.value)}
+            placeholder={t('music.settingsRootPath')}
+            className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
+          />
+          <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+            {t('music.settingsAddRoot')}
+          </button>
+        </form>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium">{t('music.settingsTrackColumns')}</p>
+        <p className="text-sm text-muted-foreground">{t('music.settingsTrackColumnsHint')}</p>
+        {columns.map((column) => (
+          <div key={column.id} className="flex items-center gap-2 text-sm">
+            <span className={`min-w-0 flex-1 truncate ${column.visible ? '' : 'opacity-50'}`}>
+              {t(`music.column_${column.id}`)}
+            </span>
+            <button
+              type="button"
+              aria-label={t('music.settingsMoveUp')}
+              onClick={() =>
+                patch({
+                  'music.trackColumns': JSON.stringify(moveTrackColumn(columns, column.id, -1)),
+                })
+              }
+              className="rounded border px-1.5 py-1"
+            >
+              <ArrowUp className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.settingsMoveDown')}
+              onClick={() =>
+                patch({
+                  'music.trackColumns': JSON.stringify(moveTrackColumn(columns, column.id, 1)),
+                })
+              }
+              className="rounded border px-1.5 py-1"
+            >
+              <ArrowDown className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.settingsToggleSection')}
+              onClick={() =>
+                patch({
+                  'music.trackColumns': JSON.stringify(toggleTrackColumn(columns, column.id)),
+                })
+              }
+              className="rounded border px-1.5 py-1"
+            >
+              {column.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+            </button>
+          </div>
+        ))}
+      </div>
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">{t('music.settingsEqPresets')}</p>

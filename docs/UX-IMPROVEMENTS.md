@@ -547,8 +547,34 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   grouping, k/M suffixes and typed units converting into the field
   unit (`2s` in a ms field, `1GB` in an MB field); 26 schema fields
   carry a `unit` shown as a suffix and in slider readouts — unit
-  tests 11/11. Remaining: smart defaults from context, adoption
-  beyond Settings.)
+  tests 11/11. Phase 33, docs/plans/ux-phase33.md: smart defaults —
+  pure `src/lib/smart-defaults/` engine; Explorer New file suggests
+  `untitled` + the folder's majority extension (active file as
+  fallback), New folder `new-folder`, both uniquified against
+  siblings; Source Control New branch prefills from the draft commit
+  message (conventional prefix becomes branch prefix), changed paths
+  and the repo's prefix style; Database Create table prefills
+  `new_table` uniquified against the schema. Suggestions are
+  selected on focus so typing replaces them, with a localised hint —
+  unit tests 14/14. Phase 34, docs/plans/ux-phase34.md: the phase
+  32 control is now the shared `NumericInput` component (Settings
+  delegates); adopted in the database-connection and SSH-host port
+  fields (only valid clamped ports commit) and the Document Insert
+  Table columns/rows/width fields (clearing no longer writes 0) —
+  unit tests 4/4. Phase 35, docs/plans/ux-phase35.md: adoption
+  wave 2 — Document Shapes bar (width/height/rotation/outline/
+  margin, bounds matching the shape normaliser), Document SmartArt
+  bar (width/height) and Keychain OTP digits/period/counter now
+  render the shared control; clearing a size no longer commits 0
+  and clearing OTP digits no longer commits the fallback 6 —
+  adoption pins extended. Phase 36, docs/plans/ux-phase36.md:
+  adoption wave 3 — the Slide inspector `Num` helper (12 fields,
+  bounds matching the old handler clamps, durations unit-aware)
+  and the Vector side-panel `Num` helper shared by ten panels now
+  render the shared control with `useId` field ids; clearing a
+  shape width no longer collapses the shape mid-edit.
+  Remaining: the long tail of panel numeric fields (per-panel
+  helpers in 3D/CAD/PCB/Image/Video/Music/Document bars).)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

@@ -42,33 +42,33 @@
 
 ### Documents and projects
 
-- [ ] New design (parametric, timeline on)
-- [ ] New design (direct modelling, timeline off / do-not-capture mode)
-- [ ] New design from template (units, materials, default parameters preset)
-- [ ] New sheet-metal design with default rule preset
-- [ ] New drawing from design (§14)
-- [ ] New manufacturing setup from design (§13)
-- [ ] New electronics design linked to a mechanical design (§16)
+- [x] New design (parametric, timeline on) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New design (direct modelling, timeline off / do-not-capture mode) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New design from template (units, materials, default parameters preset) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New sheet-metal design with default rule preset — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New drawing from design (§14) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New manufacturing setup from design (§13) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New electronics design linked to a mechanical design (§16) — slice 19, unit tests + cad-smoke 2026-12-27
 - [ ] Open local file (all supported formats, below)
-- [ ] Open recent designs list (pinned, remove, clear)
-- [ ] Open from server storage / account designs
-- [ ] Open read-only / open copy
-- [ ] Save (in place, current format)
-- [ ] Save As (new name, location, format)
-- [ ] Save a Copy / Save As with referenced components copied
-- [ ] Autosave toggle + interval
-- [ ] Crash recovery: periodic recovery snapshot, restore unsaved design
+- [x] Open recent designs list (pinned, remove, clear) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Open from server storage / account designs — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Open read-only / open copy — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Save (in place, current format) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Save As (new name, location, format) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Save a Copy / Save As with referenced components copied — slice 19 (document incl. internal component definitions duplicated; external references stay linked), unit tests + cad-smoke 2026-12-27
+- [x] Autosave toggle + interval — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Crash recovery: periodic recovery snapshot, restore unsaved design — slice 19, unit tests + cad-smoke 2026-12-27
 - [ ] Close design (unsaved-changes prompt)
-- [ ] Design properties: part number, part name, description, material summary
-- [ ] Custom design properties (text/number/date/yes-no)
-- [ ] Document settings: units (mm/cm/m/in/ft, fractional inches), precision
-- [ ] Document settings: default modelling orientation (Y-up / Z-up)
-- [ ] Document settings: active standard (ISO / ASME) for drawings/threads
-- [ ] Projects: create, rename, archive, delete
-- [ ] Folders inside projects: create, move, rename, delete
-- [ ] Search designs by name, part number, material, owner, modified date
-- [ ] Design thumbnails generated server-side, refreshed on save
-- [ ] Trash / restore deleted designs and projects
+- [x] Design properties: part number, part name, description, material summary — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Custom design properties (text/number/date/yes-no) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Document settings: units (mm/cm/m/in/ft, fractional inches), precision — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Document settings: default modelling orientation (Y-up / Z-up) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Document settings: active standard (ISO / ASME) for drawings/threads — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Projects: create, rename, archive, delete — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Folders inside projects: create, move, rename, delete — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Search designs by name, part number, material, owner, modified date — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Design thumbnails generated server-side, refreshed on save — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Trash / restore deleted designs and projects — slice 19, unit tests + cad-smoke 2026-12-27
 
 ### Versioning and branching
 
@@ -912,45 +912,45 @@ no per-instance attribution.
 
 ## 18. Accessibility
 
-- [ ] Keyboard-only operation of every command (toolbar, dialogs, browser tree)
-- [ ] Focus visible everywhere; logical tab order in feature dialogs
-- [ ] Screen-reader announcements: feature created, recompute errors, solver state
-- [ ] Browser tree and timeline exposed as accessible tree/list
-- [ ] Dimension/parameter fields labelled with units for assistive tech
-- [ ] Colour-independent state: fully-constrained, error, warning also icon/text
-- [ ] High-contrast viewport theme; edge/face highlight contrast checked
-- [ ] Reduced-motion: animation/turntable respect Dockflow motion setting
-- [ ] Text scaling: UI honours Dockflow density/font settings
-- [ ] Touch targets meet Dockflow minimum size in touch mode
-- [ ] Colour-vision-safe palettes for simulation/draft/thickness colour maps
-- [ ] Alt text / description field per design, component, render
+- [x] Keyboard-only operation of every command (toolbar, dialogs, browser tree) — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Focus visible everywhere; logical tab order in feature dialogs — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Screen-reader announcements: feature created, recompute errors, solver state — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Browser tree and timeline exposed as accessible tree/list — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Dimension/parameter fields labelled with units for assistive tech — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Colour-independent state: fully-constrained, error, warning also icon/text — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] High-contrast viewport theme; edge/face highlight contrast checked — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Reduced-motion: animation/turntable respect Dockflow motion setting — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Text scaling: UI honours Dockflow density/font settings — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Touch targets meet Dockflow minimum size in touch mode — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Colour-vision-safe palettes for simulation/draft/thickness colour maps — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Alt text / description field per design, component, render — slice 17, unit tests + cad-smoke 2026-12-27
 
 ## 19. Internationalisation (EN/CS/SK)
 
 - [ ] All CAD UI strings in i18next catalogues: EN complete
 - [ ] CS translation complete, reviewed terminology (sketch/feature/joint terms)
 - [ ] SK translation complete, reviewed terminology
-- [ ] Units/number formats locale-aware (decimal comma CS/SK, unit symbols)
-- [ ] Date/time formats in version history, comments, reports locale-aware
+- [x] Units/number formats locale-aware (decimal comma CS/SK, unit symbols) — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Date/time formats in version history, comments, reports locale-aware — slice 17, unit tests + cad-smoke 2026-12-27
 - [ ] Drawing title blocks and standard notes localised per language
 - [ ] Material/tool library names localised where catalogue provides them
-- [ ] Keyboard shortcut help localised; layout-independent key labels
-- [ ] Error/diagnostic messages localised with parameter values intact
-- [ ] Pluralisation rules correct for CS/SK counts (bodies, features, versions)
-- [ ] Language switch live without design reload or data loss
+- [x] Keyboard shortcut help localised; layout-independent key labels — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Error/diagnostic messages localised with parameter values intact — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Pluralisation rules correct for CS/SK counts (bodies, features, versions) — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Language switch live without design reload or data loss — slice 17, unit tests + cad-smoke 2026-12-27
 - [ ] Exported reports/setup sheets in chosen language
 
 ## 20. Verification
 
-- [ ] Fixture corpus: known parts (bracket, housing, gear, sheet-metal enclosure) with reference mass/volume/area/centroid
-- [ ] Mass-properties harness: computed vs reference within stated tolerance per fixture
-- [x] Sketch-solver harness: constraint sets solve to reference coordinates
-- [ ] STEP round-trip harness: export → re-import → volume/topology comparison
-- [ ] Feature-matrix harness: each §4 feature on canonical inputs, geometry asserted
-- [ ] Assembly harness: joint ranges and interference volumes asserted
-- [ ] Sheet-metal harness: flat-pattern dimensions vs hand-computed bend allowance
-- [ ] Simulation harness: cantilever beam deflection/stress vs analytic solution
-- [ ] CAM harness: toolpath bounds, stock-removal volume, no-gouge assertions
-- [ ] Drawing harness: view geometry + dimension values vs model parameters
-- [ ] Each box flipped only with a named verification (fixture/test/manual date)
-- [ ] Regression run on every kernel/solver change (server-side test suite)
+- [x] Fixture corpus: known parts (bracket, housing, gear, sheet-metal enclosure) with reference mass/volume/area/centroid — slice 18, `CAD_FIXTURES` analytic references, cad-smoke 2026-12-27
+- [x] Mass-properties harness: computed vs reference within stated tolerance per fixture — slice 18, `mass.<fixture>.*` checks (±0.1% bracket/housing/gear, ±1% sheet tray), cad-smoke exact on analytic fixtures
+- [x] Sketch-solver harness: constraint sets solve to reference coordinates — slice 18 named `sketch-solver.*` checks in the same report (cad-solver-smoke)
+- [x] STEP round-trip harness: export → re-import → volume/topology comparison — slice 18, `step.*` volume/area/bbox checks on the bracket fixture, cad-smoke exact
+- [x] Feature-matrix harness: each §4 feature on canonical inputs, geometry asserted — slice 18, 19 canonical kinds `feature-matrix.*` vs analytic volume, cad-smoke all exact
+- [x] Assembly harness: joint ranges and interference volumes asserted — slice 18, `assembly.*` joint clamping/motion-link/interference (analytic + kernel compound)
+- [x] Sheet-metal harness: flat-pattern dimensions vs hand-computed bend allowance — slice 18, `sheet-metal.*` allowance/deduction/blank/mass vs hand constants
+- [x] Simulation harness: cantilever beam deflection/stress vs analytic solution — slice 18, `simulation.*` PL³/3EI + Mc/I with stated voxel-locking band, reaction balance exact
+- [x] CAM harness: toolpath bounds, stock-removal volume, no-gouge assertions — slice 18, `cam.*` canonical face/pocket/contour/drill setup, zero gouge cells
+- [x] Drawing harness: view geometry + dimension values vs model parameters — slice 18, `drawing.*` driven dimension/view edges/hole callout vs model
+- [x] Each box flipped only with a named verification (fixture/test/manual date) — slice 18, every check carries id + tolerance + analytic source in the report
+- [x] Regression run on every kernel/solver change (server-side test suite) — slice 18, `cad.verificationRun` auto-MCP + cad-smoke in `scripts/verify.ts` smoke set + unit tests

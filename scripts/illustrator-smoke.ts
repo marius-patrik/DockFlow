@@ -148,6 +148,7 @@ fresh.nodes.push({
   locked: false,
 });
 check('export shape as exact rect element', exportSvg(fresh).includes('<rect x="0" y="0"'));
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
@@ -1396,6 +1397,201 @@ const scribbled15 = livePaint15.shaperScribble(
   ],
 );
 check('shaper scribble combine', scribbled15.action === 'combine');
+
+// Slice 16: intersection/tangent guides, snap, stylus width, preview, free transform.
+const finish16 = await import('../src/lib/illustrator/drawing-finish');
+const { illustratorDrawingProcedures: drawing16 } = await import(
+  '../src/server/illustrator-drawing'
+);
+check(
+  'slice16 procedures present (auto-MCP)',
+  'strokePreview' in drawing16 && 'freeTransform' in drawing16 && 'drawingSnap' in drawing16,
+);
+const hits16 = finish16.pathIntersections(doc15 as never);
+check('slice16 path intersections', hits16.length === 2);
+const snap16 = finish16.snapDrawingPointComplete(
+  doc15 as never,
+  { x: 102, y: 48 },
+  { tolerance: 6 },
+);
+check('slice16 snap to intersection', snap16.snappedTo === 'intersection');
+const guides16 = finish16.smartGuidesComplete(doc15 as never, { x: 130, y: 2 }, 6);
+check(
+  'slice16 tangent guide',
+  guides16.some((g) => g.kind === 'tangent'),
+);
+const profile16 = finish16.pencilWidthPoints(
+  [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ],
+  [0, 1],
+  4,
+);
+check('slice16 pencil pressure width', profile16[profile16.length - 1].width > profile16[0].width);
+const preview16 = finish16.strokePreview(
+  'pencil',
+  [
+    { x: 0, y: 0 },
+    { x: 50, y: 0 },
+    { x: 100, y: 0 },
+  ],
+  { baseWidth: 4 },
+  [{ pressure: 0 }, { pressure: 0.5 }, { pressure: 1 }],
+);
+check('slice16 stroke preview outline', preview16.outlines[0].anchors.length > 4);
+const free16 = finish16.freeTransformNodes(doc15 as never, ['a15'], 'se', { x: 200, y: 200 });
+check(
+  'slice16 free transform scale',
+  Math.abs(free16.matrix.a - 2) < 1e-9 && Math.abs(free16.matrix.d - 2) < 1e-9,
+);
+
+// Slice 17: canvas Live Shape widgets + preview bounds.
+const widgets17 = await import('../src/lib/illustrator/shape-widgets');
+const shapes17 = await import('../src/lib/illustrator/shapes');
+const { illustratorShapeProcedures: shapeProcs17 } = await import(
+  '../src/server/illustrator-shapes'
+);
+check(
+  'slice17 procedures present (auto-MCP)',
+  'shapeWidgets' in shapeProcs17 && 'shapeWidgetDrag' in shapeProcs17,
+);
+const rect17 = shapes17.createShapeNode(
+  { kind: 'rectangle', x: 0, y: 0, width: 100, height: 80 },
+  defaultAppearance(),
+  () => 'rect17',
+) as never;
+const corner17 = widgets17.shapeWidgets(rect17).find((w) => w.id === 'corner-1');
+check('slice17 corner widget present', corner17?.kind === 'corner');
+const dragged17 = widgets17.applyShapeWidgetDrag(
+  rect17,
+  corner17 as never,
+  { x: 80, y: 20 },
+  { x: 94, y: 6 },
+);
+check('slice17 corner drag radius', dragged17.live?.cornerRadii?.[1] === 20);
+check(
+  'slice17 corner click cycles type',
+  widgets17.cycleShapeCornerType(dragged17, 1).live?.cornerTypes?.[1] === 'inverted',
+);
+const star17 = shapes17.createShapeNode(
+  { kind: 'star', x: 0, y: 0, width: 100, height: 100, sides: 5 },
+  defaultAppearance(),
+  () => 'star17',
+) as never;
+const inner17 = widgets17.shapeWidgets(star17).find((w) => w.id === 'star-inner');
+const straight17 = widgets17.applyShapeWidgetDrag(
+  star17,
+  inner17 as never,
+  { x: 50, y: 20 },
+  { x: 65, y: 30 },
+  { alt: true },
+);
+check(
+  'slice17 star Alt straight sides',
+  Math.abs((straight17.live?.starInnerRatio ?? 0) - Math.cos(Math.PI / 5)) < 1e-9,
+);
+check(
+  'slice17 preview bounds wider than geometric',
+  nodeBounds(rect17 as never, 'preview').width >= nodeBounds(rect17 as never).width,
+);
+
+// Slice 18: direct selection + bounding box canvas completion.
+const direct18 = await import('../src/lib/illustrator/direct-selection');
+const { illustratorSelectionProcedures: selectionProcs18 } = await import(
+  '../src/server/illustrator-selection'
+);
+check(
+  'slice18 procedures present (auto-MCP)',
+  'directSelection' in selectionProcs18 && 'directEdit' in selectionProcs18,
+);
+const doc18 = createDocument('Direct smoke');
+doc18.nodes = [
+  {
+    kind: 'path',
+    id: 'curve18',
+    name: 'curve18',
+    subpaths: [
+      {
+        closed: false,
+        anchors: [
+          { point: { x: 0, y: 0 }, outHandle: { x: 40, y: 0 } },
+          {
+            point: { x: 100, y: 0 },
+            inHandle: { x: 60, y: 0 },
+            outHandle: { x: 140, y: 0 },
+            smooth: true,
+          },
+          { point: { x: 200, y: 0 }, inHandle: { x: 160, y: 0 } },
+        ],
+      },
+    ],
+    appearance: defaultAppearance(),
+    visible: true,
+    locked: false,
+    layerId: doc18.activeLayerId,
+  },
+  {
+    kind: 'path',
+    id: 'target18',
+    name: 'target18',
+    subpaths: [
+      {
+        closed: false,
+        anchors: [{ point: { x: 400, y: 300 } }, { point: { x: 500, y: 300 } }],
+      },
+    ],
+    appearance: defaultAppearance(),
+    visible: true,
+    locked: false,
+    layerId: doc18.activeLayerId,
+  },
+];
+check(
+  'slice18 direct hit anchor/handle/segment',
+  direct18.directHitTest(doc18, { x: 100, y: 0 }, 6)?.kind === 'anchor' &&
+    direct18.directHitTest(doc18, { x: 140, y: 0 }, 6)?.kind === 'handle-out' &&
+    direct18.directHitTest(doc18, { x: 50, y: 2 }, 6)?.kind === 'segment',
+);
+const handle18 = direct18.moveDirectionHandle(
+  doc18,
+  { nodeId: 'curve18', subpath: 0, anchor: 1 },
+  'out',
+  { x: 100, y: 40 },
+);
+const anchor18 = (
+  handle18.nodes[0] as never as { subpaths: { anchors: { inHandle?: { y: number } }[] }[] }
+).subpaths[0].anchors[1];
+check('slice18 smooth handle mirrors', Math.abs((anchor18.inHandle?.y ?? 0) + 40) < 1e-9);
+const overlay18 = direct18.selectionOverlay(
+  doc18,
+  ['curve18'],
+  [
+    { nodeId: 'curve18', subpath: 0, anchor: 0 },
+    { nodeId: 'curve18', subpath: 0, anchor: 1 },
+  ],
+);
+check(
+  'slice18 overlay handles/anchors/highlights',
+  overlay18.handles.length === 8 &&
+    overlay18.rotateZones.length === 4 &&
+    overlay18.anchors.filter((a) => a.selected).length === 2 &&
+    overlay18.segments[0].bothEnds,
+);
+check(
+  'slice18 bounding box hit + rotate zone',
+  direct18.boundingBoxHit({ x: 0, y: 0, width: 200, height: 100 }, { x: 200, y: 100 }, 6) ===
+    'se' &&
+    direct18.boundingBoxHit({ x: 0, y: 0, width: 200, height: 100 }, { x: 212, y: 112 }, 6) ===
+      'rotate',
+);
+const snapped18 = direct18.snappedMoveDelta(doc18, [{ x: 0, y: 0 }], { x: 397, y: 297 }, 8, [
+  'curve18',
+]);
+check(
+  'slice18 smart-snapped drag delta',
+  snapped18.snap?.kind === 'anchor' && snapped18.delta.x === 400 && snapped18.delta.y === 300,
+);
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

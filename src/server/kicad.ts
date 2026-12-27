@@ -95,12 +95,14 @@ import {
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadCustomisationRouter } from './kicad-customisation';
 import { kicadFootprintRouter } from './kicad-footprint';
+import { kicadGraphicsRouter } from './kicad-graphics';
 import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
 import { kicadRoutingRouter } from './kicad-routing';
+import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadScriptingRouter } from './kicad-scripting';
@@ -110,6 +112,7 @@ import { kicadSymbolRouter } from './kicad-symbol';
 import { kicadTransferRouter } from './kicad-transfer';
 import { kicadVerifyRouter } from './kicad-verify';
 import { kicadView3dRouter } from './kicad-view3d';
+import { kicadZonesRouter } from './kicad-zones';
 import { protectedProcedure, t } from './procedure';
 
 function symbolSummary(def: SymbolDef) {
@@ -130,6 +133,9 @@ export const kicadRouter = t.router({
   setup: kicadSetupRouter,
   placement: kicadPlacementRouter,
   routing: kicadRoutingRouter,
+  zones: kicadZonesRouter,
+  graphics: kicadGraphicsRouter,
+  schematicEditor: kicadSchematicEditorRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,

@@ -43,6 +43,7 @@ export { mergeServerClipboard } from './clipboard/merge-server-clipboard';
 export { openClipboardManager } from './clipboard/open-clipboard-manager';
 export { readClipboardPayload } from './clipboard/read-clipboard-payload';
 export { readClipboardText } from './clipboard/read-clipboard-text';
+export { recordClipboard } from './clipboard/record-clipboard';
 export { registerClipboardProvider } from './clipboard/register-clipboard-provider';
 export { removeClipboardItem } from './clipboard/remove-clipboard-item';
 export { selectAllIn } from './clipboard/select-all-in';

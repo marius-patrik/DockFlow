@@ -1,19 +1,73 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import {
+  AUDIO_STAGES,
+  type AudioEffectsState,
+  audioFilterChain,
+  audioOutputChannels,
+  COMPRESSOR_PRESET_NAMES,
+  CROSSFEED_PROFILES,
+  DEFAULT_AUDIO_EFFECTS,
+  EQ_PRESET_NAMES,
+  normalizeAudioEffects,
+  REPLAYGAIN_MODES,
+  RESAMPLE_QUALITIES,
+  replayGainDbFor,
+  SPATIAL_MODES,
+} from '../lib/video-audio';
+import {
+  COLOUR_SPACES,
+  DEFAULT_DISPLAY,
+  DEFAULT_EFFECTS,
+  DEINTERLACE_MODES,
+  type DeinterlaceMode,
+  type DisplayState,
+  deinterlaceFilter,
+  displayGraphStages,
+  type EffectsState,
+  effectFilters,
+  geometryFilters,
+  isDefaultEffects,
+  normalizeDisplay,
+  normalizeEffects,
+  SCOPE_OVERLAYS,
+  TONE_MAP_CURVES,
+} from '../lib/video-display';
+import type { MediaStreamDetail } from '../lib/video-metadata';
+import {
+  FRAME_EXTRACTION_MODES,
+  normalizeSnapshotOptions,
+  planFrameExtraction,
+  SNAPSHOT_FORMATS,
+  SNAPSHOT_RESOLUTIONS,
+  type SnapshotOptions,
+  sequentialSnapshotName,
+  snapshotDimensions,
+  snapshotExtension,
+} from '../lib/video-snapshot';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
 import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { videoAudioProcedures } from './video-audio';
+import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { videoLibraryProcedures } from './video-library';
+import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
+import { videoPlaylistProcedures } from './video-playlist';
+import { videoPreferenceProcedures } from './video-preferences';
+import { videoRecordingProcedures } from './video-recording';
+import { videoSoutProcedures } from './video-sout';
+import { videoStreamingProcedures } from './video-streaming';
+import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -38,18 +92,10 @@ const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
 const CACHE_DIR = path.join(process.cwd(), 'data', 'video-cache');
 const MAX_SESSIONS_PER_USER = 16;
 
-export interface VideoStreamInfo {
-  index: number;
-  kind: 'video' | 'audio' | 'subtitle' | 'attachment' | 'data';
-  codec: string;
-  width: number | null;
-  height: number | null;
-  channels: number | null;
-  language: string | null;
-  title: string | null;
-  isDefault: boolean;
-  isForced: boolean;
-}
+/** Rich stream detail (slice 14 §13): profile/level, pixel format,
+ * bit depth, colour/HDR, channel layout, sample rate, per-stream
+ * bitrate, attachment filename/mimetype. */
+export type VideoStreamInfo = MediaStreamDetail;
 
 export interface VideoProbe {
   container: string;
@@ -73,16 +119,28 @@ export interface VideoAdjustments {
 export interface VideoOptions {
   audioStream: number | null;
   burnSubtitle: number | null;
-  deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
+  deinterlace: DeinterlaceMode;
   adjustments: VideoAdjustments;
+  /** Slice 11 §8 server effect filters + overlays. */
+  effects: EffectsState;
+  /** Slice 11 §8 geometry; client-live, snapshot honours it. */
+  display: DisplayState;
   maxHeight: number | null;
+  /** A/V sync: positive delays audio, negative advances it (slice 9). */
+  audioDelayMs: number;
+  /** Slice 12 §10 ordered audio effects chain. */
+  audio: AudioEffectsState;
 }
 export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
   audioStream: null,
   burnSubtitle: null,
   deinterlace: 'off',
   adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
+  effects: DEFAULT_EFFECTS,
+  display: DEFAULT_DISPLAY,
   maxHeight: null,
+  audioDelayMs: 0,
+  audio: DEFAULT_AUDIO_EFFECTS,
 };
 export interface Rendition {
   id: string;
@@ -119,19 +177,62 @@ export function ladderFor(probe: VideoProbe, maxHeight: number | null): Renditio
     audioBitrate: r.audioBitrate,
   }));
 }
-export function filterChain(options: VideoOptions, rendition: Rendition | null): string {
+export function filterChain(
+  options: VideoOptions,
+  rendition: Rendition | null,
+  extraBefore: string[] = [],
+): string {
   const f: string[] = [];
-  if (options.deinterlace !== 'off')
-    f.push(`${options.deinterlace}=mode=send_frame:parity=auto:deint=all`);
+  const deinterlace = deinterlaceFilter(options.deinterlace ?? 'off');
+  if (deinterlace) f.push(deinterlace);
+  f.push(...extraBefore);
   const a = options.adjustments;
   if (a.brightness !== 0 || a.contrast !== 1 || a.saturation !== 1 || a.gamma !== 1)
     f.push(
       `eq=brightness=${a.brightness}:contrast=${a.contrast}:saturation=${a.saturation}:gamma=${a.gamma}`,
     );
   if (a.hue !== 0) f.push(`hue=h=${a.hue}`);
+  f.push(...effectFilters(normalizeEffects(options.effects)));
   if (rendition) f.push(`scale=${rendition.width}:${rendition.height}:flags=lanczos`);
   f.push('format=yuv420p');
   return f.join(',');
+}
+
+/**
+ * Full video filter graph (slice 11): single-chain effects stay a
+ * plain -vf; graph effects (mirror/kaleidoscope/puzzle/gradient/
+ * scopes/logo overlay) become a -filter_complex with [vout] output.
+ * Exported for smoke.
+ */
+export function videoFilterGraph(
+  options: VideoOptions,
+  rendition: Rendition | null,
+  inputLabel: string,
+  logoAbsPath: string | null,
+  extraBefore: string[] = [],
+  finalLabel = 'vout',
+): { vf: string } | { complex: string; out: string } {
+  const base = filterChain(options, rendition, extraBefore);
+  const stages = displayGraphStages(normalizeEffects(options.effects), logoAbsPath);
+  if (stages.length === 0) return { vf: base };
+  let graph = `[${inputLabel}]${base}[stage0]`;
+  stages.forEach((stage, index) => {
+    const last = index === stages.length - 1;
+    graph += `;${stage.graph
+      .replace('[in]', `[stage${index}]`)
+      .replace('[out]', last ? `[${finalLabel}]` : `[stage${index + 1}]`)}`;
+  });
+  return { complex: graph, out: finalLabel };
+}
+/**
+ * Audio-delay filter (slice 9 synchronisation): adelay pads silence,
+ * atrim+asetpts advances. Exported for smoke.
+ */
+export function audioDelayFilter(audioDelayMs: number): string | null {
+  const ms = Math.min(60_000, Math.max(-60_000, Math.round(audioDelayMs)));
+  if (ms === 0) return null;
+  if (ms > 0) return `adelay=${ms}:all=1`;
+  return `atrim=start=${(-ms / 1000).toFixed(3)},asetpts=PTS-STARTPTS`;
 }
 const BITMAP_SUBS = new Set(['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'xsub']);
 export const isBitmapSubtitle = (codec: string) => BITMAP_SUBS.has(codec);
@@ -148,6 +249,7 @@ interface VideoSession {
   positionSec: number;
   createdAt: number;
   options: VideoOptions;
+  logoAbsPath: string | null;
   renditions: Rendition[];
 }
 
@@ -173,11 +275,31 @@ interface RawStream {
   index: number;
   codec_type?: string;
   codec_name?: string;
+  profile?: string;
+  level?: number;
   width?: number;
   height?: number;
+  pix_fmt?: string;
+  bits_per_raw_sample?: string;
+  color_space?: string;
+  color_transfer?: string;
+  color_primaries?: string;
   channels?: number;
+  channel_layout?: string;
+  sample_rate?: string;
+  bit_rate?: string;
+  avg_frame_rate?: string;
+  r_frame_rate?: string;
   disposition?: { default?: number; forced?: number; attached_pic?: number };
   tags?: Record<string, string>;
+}
+
+function parseFrameRate(value: string | undefined): number | null {
+  if (!value) return null;
+  const [num, den] = value.split('/').map(Number);
+  if (!num || !Number.isFinite(num)) return null;
+  const fps = den && Number.isFinite(den) && den !== 0 ? num / den : num;
+  return fps > 0 && fps <= 240 ? Math.round(fps * 1000) / 1000 : null;
 }
 
 export async function probeFile(absPath: string): Promise<VideoProbe> {
@@ -230,13 +352,27 @@ export async function probeFile(absPath: string): Promise<VideoProbe> {
       index: stream.index,
       kind: kindOf(stream),
       codec: stream.codec_name ?? 'unknown',
+      profile: stream.profile ?? null,
+      level: stream.level && stream.level > 0 ? stream.level : null,
       width: stream.width ?? null,
       height: stream.height ?? null,
+      fps: parseFrameRate(stream.avg_frame_rate) ?? parseFrameRate(stream.r_frame_rate),
+      pixFmt: stream.pix_fmt ?? null,
+      bitDepth: stream.bits_per_raw_sample ? Number(stream.bits_per_raw_sample) || null : null,
+      colorSpace: stream.color_space ?? null,
+      colorTransfer: stream.color_transfer ?? null,
+      colorPrimaries: stream.color_primaries ?? null,
       channels: stream.channels ?? null,
+      channelLayout: stream.channel_layout ?? null,
+      sampleRate: stream.sample_rate ? Number(stream.sample_rate) || null : null,
+      bitrate: stream.bit_rate ? Number(stream.bit_rate) || null : null,
       language: stream.tags?.language ?? null,
       title: stream.tags?.title ?? null,
       isDefault: stream.disposition?.default === 1,
       isForced: stream.disposition?.forced === 1,
+      attachedPic: stream.disposition?.attached_pic === 1,
+      filename: stream.tags?.filename ?? null,
+      mimetype: stream.tags?.mimetype ?? null,
     })),
     chapters: (parsed.chapters ?? []).map((chapter) => ({
       startSec: Number(chapter.start_time ?? 0),
@@ -297,12 +433,43 @@ export function decidePipeline(
     a.contrast !== 1 ||
     a.saturation !== 1 ||
     a.gamma !== 1 ||
-    a.hue !== 0
+    a.hue !== 0 ||
+    !isDefaultEffects(normalizeEffects(options.effects))
   ) {
     return {
       kind: 'transcode',
-      reason: 'Deinterlace/adjustments requested; server filter chain + ABR ladder.',
+      reason: 'Deinterlace/adjustments/effects requested; server filter chain + ABR ladder.',
     };
+  }
+  const audioEffects = normalizeAudioEffects(options.audio);
+  const replayGainDb = replayGainDbFor(
+    probe.tags,
+    audioEffects.replayGainMode,
+    audioEffects.replayGainPreventClipping,
+  );
+  const audioChain = audioFilterChain(audioEffects, {
+    channels: probe.streams.find((s) => s.kind === 'audio')?.channels ?? null,
+    replayGainDb,
+  });
+  if (options.audioDelayMs !== 0 || audioChain !== null) {
+    const videoStream = probe.streams.find((s) => s.kind === 'video');
+    const videoCap = videoStream ? VIDEO_CODEC_CAP[videoStream.codec] : undefined;
+    const videoOk = !videoStream || (videoCap !== undefined && caps[videoCap]);
+    const what =
+      audioChain !== null && options.audioDelayMs !== 0
+        ? `Audio effects chain + ${options.audioDelayMs} ms delay`
+        : audioChain !== null
+          ? 'Audio effects chain'
+          : `Audio delay ${options.audioDelayMs} ms`;
+    return videoOk
+      ? {
+          kind: 'audio-transcode',
+          reason: `${what} applied server-side; copy video, encode AAC.`,
+        }
+      : {
+          kind: 'transcode',
+          reason: `${what} + undecodable video; encode H.264/AAC ladder.`,
+        };
   }
   const video = probe.streams.find((s) => s.kind === 'video');
   const audio =
@@ -362,23 +529,32 @@ function ffmpegArgs(
   const burnStream = burn !== null ? probe.streams.find((s) => s.index === burn) : undefined;
   const reencode = session.pipeline === 'transcode' || session.pipeline === 'burn-in';
   if (reencode && video) {
-    if (burnStream && isBitmapSubtitle(burnStream.codec)) {
-      args.push(
-        '-filter_complex',
-        `[0:${video.index}]${filterChain(session.options, rendition)}[base];[base][0:${burn}]overlay[vout]`,
-        '-map',
-        '[vout]',
-      );
-    } else if (burnStream) {
+    const extra: string[] = [];
+    if (burnStream && !isBitmapSubtitle(burnStream.codec)) {
       const esc = session.absPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
-      args.push(
-        '-vf',
-        `${filterChain(session.options, rendition)},subtitles='${esc}':si=${probe.streams.filter((s) => s.kind === 'subtitle').findIndex((s) => s.index === burn)}`,
-        '-map',
-        `0:${video.index}`,
+      extra.push(
+        `subtitles='${esc}':si=${probe.streams.filter((s) => s.kind === 'subtitle').findIndex((s) => s.index === burn)}`,
       );
+    }
+    const bitmapBurn = burnStream && isBitmapSubtitle(burnStream.codec);
+    const built = videoFilterGraph(
+      session.options,
+      rendition,
+      `0:${video.index}`,
+      session.logoAbsPath ?? null,
+      extra,
+      bitmapBurn ? 'preburn' : 'vout',
+    );
+    if (bitmapBurn) {
+      const graph =
+        'vf' in built
+          ? `[0:${video.index}]${built.vf}[preburn];[preburn][0:${burn}]overlay[vout]`
+          : `${built.complex};[preburn][0:${burn}]overlay[vout]`;
+      args.push('-filter_complex', graph, '-map', '[vout]');
+    } else if ('complex' in built) {
+      args.push('-filter_complex', built.complex, '-map', '[vout]');
     } else {
-      args.push('-vf', filterChain(session.options, rendition), '-map', `0:${video.index}`);
+      args.push('-vf', built.vf, '-map', `0:${video.index}`);
     }
   } else if (video) args.push('-map', `0:${video.index}`);
   if (audio) args.push('-map', `0:${audio.index}`);
@@ -396,10 +572,35 @@ function ffmpegArgs(
     args.push('-c:v', 'copy');
   }
   if (audio) {
-    if (session.pipeline === 'remux' && (audio.codec === 'aac' || audio.codec === 'mp3')) {
+    const audioEffects = normalizeAudioEffects(session.options.audio);
+    const chain = audioFilterChain(audioEffects, {
+      channels: audio.channels,
+      replayGainDb: replayGainDbFor(
+        probe.tags,
+        audioEffects.replayGainMode,
+        audioEffects.replayGainPreventClipping,
+      ),
+    });
+    const delayFilter = audioDelayFilter(session.options.audioDelayMs ?? 0);
+    const combined = [chain, delayFilter].filter(Boolean).join(',');
+    if (combined) args.push('-af', combined);
+    if (
+      !combined &&
+      session.pipeline === 'remux' &&
+      (audio.codec === 'aac' || audio.codec === 'mp3')
+    ) {
       args.push('-c:a', 'copy');
     } else {
-      args.push('-c:a', 'aac', '-b:a', String(rendition?.audioBitrate ?? 192_000), '-ac', '2');
+      args.push(
+        '-c:a',
+        'aac',
+        '-b:a',
+        String(rendition?.audioBitrate ?? 192_000),
+        '-ac',
+        String(audioOutputChannels(audioEffects)),
+      );
+      if (audioEffects.resampleRate > 0 && !audioEffects.bypassAll)
+        args.push('-ar', String(audioEffects.resampleRate));
     }
   }
   args.push(
@@ -489,13 +690,144 @@ export async function ensureSegments(session: VideoSession): Promise<string> {
   });
 }
 
-export async function snapshotFrame(session: VideoSession, positionSec: number): Promise<string> {
+export interface SnapshotRequest {
+  options?: Partial<SnapshotOptions>;
+  /** Active subtitle stream index to burn when includeSubtitles. */
+  subtitleIndex?: number | null;
+}
+
+export interface SnapshotResult {
+  name: string;
+  fileName: string;
+  positionSec: number;
+  format: SnapshotOptions['format'];
+  width: number | null;
+  height: number | null;
+  bytes: number;
+  savedPath: string | null;
+}
+
+function subtitleBurnFilter(session: VideoSession, subtitleIndex: number | null): string | null {
+  if (subtitleIndex === null) return null;
+  const stream = session.probe.streams.find((s) => s.index === subtitleIndex);
+  if (!stream || stream.kind !== 'subtitle' || isBitmapSubtitle(stream.codec)) return null;
+  const esc = session.absPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
+  const si = session.probe.streams
+    .filter((s) => s.kind === 'subtitle')
+    .findIndex((s) => s.index === subtitleIndex);
+  return `subtitles='${esc}':si=${si}`;
+}
+
+/** Filter args for one snapshot frame honouring the §18 toggles. */
+function snapshotFilterArgs(
+  session: VideoSession,
+  display: DisplayState,
+  options: SnapshotOptions,
+  subtitleIndex: number | null,
+): string[] {
+  const video = session.probe.streams.find((s) => s.kind === 'video');
+  const videoIndex = video?.index ?? 0;
+  const effectiveOptions: VideoOptions = options.includeAdjustments
+    ? session.options
+    : {
+        ...session.options,
+        adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
+        effects: DEFAULT_EFFECTS,
+        deinterlace: 'off',
+      };
+  const extra: string[] = [];
+  if (options.includeCrop) extra.push(...geometryFilters(display));
+  const burn = options.includeSubtitles ? subtitleBurnFilter(session, subtitleIndex) : null;
+  if (burn) extra.push(burn);
+  const dims = snapshotDimensions(video?.width ?? 1280, video?.height ?? 720, options);
+  if (dims.scaleFilter) extra.push(dims.scaleFilter);
+  const bitmapBurn =
+    options.includeSubtitles &&
+    subtitleIndex !== null &&
+    isBitmapSubtitle(session.probe.streams.find((s) => s.index === subtitleIndex)?.codec ?? '');
+  const built = videoFilterGraph(
+    effectiveOptions,
+    null,
+    `0:${videoIndex}`,
+    options.includeAdjustments ? (session.logoAbsPath ?? null) : null,
+    extra,
+    bitmapBurn ? 'preburn' : 'vout',
+  );
+  // JPEG needs full-range YUV; limited-range yuv420p trips mjpeg
+  // strict compliance on some frames (burst at t=0).
+  const finalFormat = options.format === 'jpeg' ? 'format=yuvj420p' : 'format=rgb24';
+  if (bitmapBurn) {
+    const graph =
+      'vf' in built
+        ? `[0:${videoIndex}]${built.vf}[preburn];[preburn][0:${subtitleIndex}]overlay,${finalFormat}[vout]`
+        : `${built.complex};[preburn][0:${subtitleIndex}]overlay,${finalFormat}[vout]`;
+    return ['-filter_complex', graph, '-map', '[vout]'];
+  }
+  return 'complex' in built
+    ? ['-filter_complex', `${built.complex};[vout]${finalFormat}[snapout]`, '-map', '[snapout]']
+    : ['-vf', `${built.vf},${finalFormat}`, '-map', `0:${videoIndex}`];
+}
+
+async function imageDimensions(
+  file: string,
+): Promise<{ width: number | null; height: number | null; bytes: number }> {
+  const [info, probe] = await Promise.all([
+    stat(file),
+    run(
+      [
+        FFPROBE,
+        '-v',
+        'quiet',
+        '-print_format',
+        'json',
+        '-show_streams',
+        '-select_streams',
+        'v:0',
+        file,
+      ],
+      15_000,
+    ),
+  ]);
+  let width: number | null = null;
+  let height: number | null = null;
+  try {
+    const parsed = JSON.parse(probe.stdout) as {
+      streams?: Array<{ width?: number; height?: number }>;
+    };
+    width = parsed.streams?.[0]?.width ?? null;
+    height = parsed.streams?.[0]?.height ?? null;
+  } catch {
+    // Dimensions are a readout; bytes still report.
+  }
+  return { width, height, bytes: info.size };
+}
+
+export async function snapshotFrame(
+  session: VideoSession,
+  positionSec: number,
+  displayOverride?: DisplayState,
+  format: 'jpeg' | 'png' = 'jpeg',
+  request: SnapshotRequest = {},
+): Promise<string> {
+  const options = normalizeSnapshotOptions({ ...request.options, format });
   const dir = path.join(CACHE_DIR, session.cacheKey, 'snapshots');
   await mkdir(dir, { recursive: true });
-  const name = `snap-${Math.round(positionSec * 1000)}.jpg`;
+  const display = normalizeDisplay(displayOverride ?? session.options.display);
+  const stateHash = createHash('sha256')
+    .update(
+      JSON.stringify({
+        display: options.includeCrop ? display : null,
+        effects: options.includeAdjustments ? session.options.effects : null,
+        adjustments: options.includeAdjustments ? session.options.adjustments : null,
+        options,
+        subtitleIndex: options.includeSubtitles ? (request.subtitleIndex ?? null) : null,
+      }),
+    )
+    .digest('hex')
+    .slice(0, 8);
+  const name = `snap-${Math.round(positionSec * 1000)}-${stateHash}.${snapshotExtension(options.format)}`;
   const file = path.join(dir, name);
   if (!(await Bun.file(file).exists())) {
-    const vf = filterChain(session.options, null);
     const result = await run(
       [
         FFMPEG,
@@ -503,27 +835,228 @@ export async function snapshotFrame(session: VideoSession, positionSec: number):
         '-loglevel',
         'error',
         '-y',
+        // copyts keeps source timestamps so a burned subtitle cue
+        // matches the frame at the seek position.
+        ...(options.includeSubtitles ? ['-copyts'] : []),
         '-ss',
         String(positionSec),
         '-i',
         session.absPath,
         '-frames:v',
         '1',
-        '-vf',
-        vf,
-        '-q:v',
-        '2',
+        ...snapshotFilterArgs(session, display, options, request.subtitleIndex ?? null),
+        ...(options.format === 'png' ? [] : ['-q:v', '2']),
         file,
       ],
       60_000,
     );
-    if (result.code !== 0)
+    if (result.code !== 0 || !(await Bun.file(file).exists()))
       throw new TRPCError({
         code: 'INTERNAL_SERVER_ERROR',
-        message: `snapshot failed: ${result.stderr.slice(0, 300)}`,
+        message: `snapshot failed: ${result.stderr.slice(0, 300) || 'no frame at that position'}`,
       });
   }
   return name;
+}
+
+/**
+ * Save a rendered snapshot into a workspace folder with sequential
+ * naming (never overwrites). Directory is workspace-relative and
+ * goes through the shared path guard; empty directory = no save.
+ */
+export async function saveSnapshotToFolder(
+  session: VideoSession,
+  cacheName: string,
+  input: {
+    directory: string;
+    pattern: string;
+    title: string;
+    positionSec: number;
+    format: 'jpeg' | 'png';
+  },
+): Promise<{ savedPath: string; fileName: string } | null> {
+  const directory = input.directory.trim();
+  if (!directory) return null;
+  const resolved = resolveWorkspacePath(directory);
+  await assertWorkspacePathAllowed(resolved.abs);
+  await mkdir(resolved.abs, { recursive: true });
+  await assertWorkspacePathAllowed(resolved.abs);
+  const existing = await readdir(resolved.abs).catch(() => [] as string[]);
+  const fileName = sequentialSnapshotName(
+    input.pattern || '{title}-{time}s',
+    { title: input.title, positionSec: input.positionSec },
+    input.format,
+    existing,
+  );
+  const target = path.join(resolved.abs, fileName);
+  await assertWorkspacePathAllowed(target);
+  await copyFile(path.join(CACHE_DIR, session.cacheKey, 'snapshots', cacheName), target);
+  return { savedPath: `${resolved.rel}/${fileName}`, fileName };
+}
+
+export async function takeSnapshot(
+  session: VideoSession,
+  input: {
+    positionSec: number;
+    display?: DisplayState;
+    options?: Partial<SnapshotOptions>;
+    subtitleIndex?: number | null;
+    directory?: string;
+    pattern?: string;
+    title?: string;
+  },
+): Promise<SnapshotResult> {
+  const options = normalizeSnapshotOptions(input.options);
+  const name = await snapshotFrame(session, input.positionSec, input.display, options.format, {
+    options,
+    subtitleIndex: input.subtitleIndex ?? null,
+  });
+  const file = path.join(CACHE_DIR, session.cacheKey, 'snapshots', name);
+  const dims = await imageDimensions(file);
+  const saved = await saveSnapshotToFolder(session, name, {
+    directory: input.directory ?? '',
+    pattern: input.pattern ?? '{title}-{time}s',
+    title: input.title ?? path.basename(session.relPath),
+    positionSec: input.positionSec,
+    format: options.format,
+  });
+  return {
+    name,
+    fileName: saved?.fileName ?? name,
+    positionSec: input.positionSec,
+    format: options.format,
+    width: dims.width,
+    height: dims.height,
+    bytes: dims.bytes,
+    savedPath: saved?.savedPath ?? null,
+  };
+}
+
+/**
+ * Burst / every-N-seconds / scene-change frame extraction (§18).
+ * Burst and interval render planned timestamps through the same
+ * snapshot path; scene mode runs one ffmpeg scene-detection pass.
+ */
+export async function extractFrames(
+  session: VideoSession,
+  input: {
+    mode: 'burst' | 'interval' | 'scene';
+    startSec?: number;
+    endSec?: number | null;
+    count?: number;
+    intervalSec?: number;
+    sceneThreshold?: number;
+    display?: DisplayState;
+    options?: Partial<SnapshotOptions>;
+    subtitleIndex?: number | null;
+    directory?: string;
+    pattern?: string;
+    title?: string;
+  },
+): Promise<{ mode: string; frames: SnapshotResult[] }> {
+  const options = normalizeSnapshotOptions(input.options);
+  const plan = planFrameExtraction({
+    mode: input.mode,
+    startSec: input.startSec,
+    endSec: input.endSec,
+    durationSec: session.probe.durationSec,
+    count: input.count,
+    intervalSec: input.intervalSec,
+    sceneThreshold: input.sceneThreshold,
+  });
+  if (plan.mode !== 'scene') {
+    const frames: SnapshotResult[] = [];
+    for (const positionSec of plan.positionsSec) {
+      frames.push(await takeSnapshot(session, { ...input, positionSec, options }));
+    }
+    return { mode: plan.mode, frames };
+  }
+  const dir = path.join(CACHE_DIR, session.cacheKey, 'snapshots');
+  await mkdir(dir, { recursive: true });
+  const display = normalizeDisplay(input.display ?? session.options.display);
+  const start = Math.max(0, input.startSec ?? 0);
+  const end = input.endSec ?? session.probe.durationSec ?? start + 60;
+  const hash = createHash('sha256')
+    .update(JSON.stringify({ start, end, plan, options }))
+    .digest('hex')
+    .slice(0, 8);
+  const prefix = `scene-${hash}-`;
+  const existing = (await readdir(dir).catch(() => [] as string[]))
+    .filter((name) => name.startsWith(prefix))
+    .sort();
+  let positions: Array<number | null> = existing.map(() => null);
+  if (existing.length === 0) {
+    const filterArgs = snapshotFilterArgs(session, display, options, input.subtitleIndex ?? null);
+    // Append scene selection + showinfo to whichever graph form came back.
+    const scene = `select='eq(n,0)+gt(scene,${plan.sceneThreshold})',showinfo`;
+    const args =
+      filterArgs[0] === '-filter_complex'
+        ? [
+            '-filter_complex',
+            `${filterArgs[1]};${filterArgs[3] ?? '[vout]'}${scene}[sceneout]`,
+            '-map',
+            '[sceneout]',
+          ]
+        : ['-vf', `${scene},${filterArgs[1]}`, '-map', filterArgs[3] ?? '0:v:0'];
+    const result = await run(
+      [
+        FFMPEG,
+        '-hide_banner',
+        '-loglevel',
+        'info',
+        '-y',
+        '-ss',
+        String(start),
+        '-i',
+        session.absPath,
+        '-t',
+        String(Math.max(0.1, end - start)),
+        ...args,
+        '-fps_mode',
+        'vfr',
+        '-frames:v',
+        String(plan.maxFrames),
+        ...(options.format === 'png' ? [] : ['-q:v', '2']),
+        path.join(dir, `${prefix}%03d.${snapshotExtension(options.format)}`),
+      ],
+      300_000,
+    );
+    if (result.code !== 0)
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: `scene extraction failed: ${result.stderr.slice(-300)}`,
+      });
+    positions = [...result.stderr.matchAll(/pts_time:([0-9.]+)/g)].map(
+      (match) => start + Number(match[1]),
+    );
+  }
+  const names = (await readdir(dir).catch(() => [] as string[]))
+    .filter((name) => name.startsWith(prefix))
+    .sort()
+    .slice(0, plan.maxFrames);
+  const frames: SnapshotResult[] = [];
+  for (const [index, name] of names.entries()) {
+    const dims = await imageDimensions(path.join(dir, name));
+    const positionSec = positions[index] ?? start;
+    const saved = await saveSnapshotToFolder(session, name, {
+      directory: input.directory ?? '',
+      pattern: input.pattern ?? '{title}-{time}s',
+      title: input.title ?? path.basename(session.relPath),
+      positionSec,
+      format: options.format,
+    });
+    frames.push({
+      name,
+      fileName: saved?.fileName ?? name,
+      positionSec,
+      format: options.format,
+      width: dims.width,
+      height: dims.height,
+      bytes: dims.bytes,
+      savedPath: saved?.savedPath ?? null,
+    });
+  }
+  return { mode: plan.mode, frames };
 }
 
 export async function storyboard(
@@ -606,6 +1139,14 @@ function publicSession(session: VideoSession) {
     chapters: session.probe.chapters,
     streamUrl: session.pipeline === 'direct' ? `/api/video/stream/${session.id}` : null,
     subtitles,
+    subtitleFonts: session.probe.streams
+      .filter((s) => s.kind === 'attachment')
+      .map((s) => ({
+        index: s.index,
+        codec: s.codec,
+        title: s.title,
+        url: `/api/video/font/${session.id}/${s.index}`,
+      })),
     positionSec: session.positionSec,
   };
 }
@@ -645,6 +1186,25 @@ async function openSession(
   options: VideoOptions = DEFAULT_VIDEO_OPTIONS,
 ): Promise<VideoSession> {
   const { abs, rel, mtimeMs, size } = await resolveVideoSource(userId, relPath);
+  options = {
+    ...DEFAULT_VIDEO_OPTIONS,
+    ...options,
+    effects: normalizeEffects(options.effects),
+    display: normalizeDisplay(options.display),
+    audio: normalizeAudioEffects(options.audio),
+  };
+  let logoAbsPath: string | null = null;
+  if (options.effects.overlay.logoPath) {
+    const logo = resolveWorkspacePath(options.effects.overlay.logoPath);
+    await assertWorkspacePathAllowed(logo.abs, { forbidInternalDirs: true });
+    const logoInfo = await stat(logo.abs).catch(() => null);
+    if (!logoInfo?.isFile())
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: `Logo image not found: ${options.effects.overlay.logoPath}`,
+      });
+    logoAbsPath = logo.abs;
+  }
   const probe = await probeFile(abs);
   const decision = decidePipeline(probe, caps, options);
   const mine = [...sessions.values()].filter((s) => s.userId === userId);
@@ -661,12 +1221,15 @@ async function openSession(
     pipeline: decision.kind,
     reason: decision.reason,
     cacheKey: createHash('sha256')
-      .update(`${abs}:${mtimeMs}:${size}:${decision.kind}:${JSON.stringify(options)}`)
+      .update(
+        `${abs}:${mtimeMs}:${size}:${decision.kind}:${JSON.stringify({ ...options, display: undefined })}`,
+      )
       .digest('hex')
       .slice(0, 32),
     positionSec: 0,
     createdAt: Date.now(),
     options,
+    logoAbsPath,
     renditions:
       decision.kind === 'transcode' || decision.kind === 'burn-in'
         ? ladderFor(probe, options.maxHeight)
@@ -677,13 +1240,155 @@ async function openSession(
   return session;
 }
 
+const displayInput = z
+  .object({
+    aspect: z
+      .enum(['default', '16:9', '4:3', '1:1', '16:10', '2.21:1', 'custom'])
+      .default('default'),
+    customAspect: z
+      .number()
+      .min(0.1)
+      .max(10)
+      .default(16 / 9),
+    crop: z.enum(['none', '16:9', '16:10', '4:3', '1:1', 'custom']).default('none'),
+    customCrop: z
+      .number()
+      .min(0.1)
+      .max(10)
+      .default(16 / 9),
+    cropRect: z
+      .object({
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        width: z.number().min(0.05).max(1),
+        height: z.number().min(0.05).max(1),
+      })
+      .nullable()
+      .default(null),
+    fit: z.enum(['fit', 'fill', 'stretch', 'original']).default('fit'),
+    zoom: z.number().min(0.25).max(8).default(1),
+    panX: z.number().min(-1).max(1).default(0),
+    panY: z.number().min(-1).max(1).default(0),
+    rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).default(0),
+    flipHorizontal: z.boolean().default(false),
+    flipVertical: z.boolean().default(false),
+  })
+  .prefault({});
+
+const effectsInput = z
+  .object({
+    sharpen: z.number().min(0).max(2).default(0),
+    blur: z.number().min(0).max(20).default(0),
+    grain: z.number().min(0).max(100).default(0),
+    sepia: z.number().min(0).max(1).default(0),
+    invert: z.boolean().default(false),
+    posterize: z.number().int().min(0).max(64).default(0),
+    chromaKeyEnabled: z.boolean().default(false),
+    chromaKeyColour: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .default('#00ff00'),
+    chromaKeyTolerance: z.number().min(0.01).max(1).default(0.3),
+    chromaKeyBlend: z.number().min(0).max(1).default(0.1),
+    motionBlur: z.number().int().min(0).max(16).default(0),
+    gradient: z.boolean().default(false),
+    edgeDetect: z.boolean().default(false),
+    emboss: z.boolean().default(false),
+    water: z.boolean().default(false),
+    mirror: z.boolean().default(false),
+    kaleidoscope: z.boolean().default(false),
+    psychedelic: z.boolean().default(false),
+    puzzle: z.boolean().default(false),
+    detelecine: z.boolean().default(false),
+    frameRate: z.number().min(0).max(240).default(0),
+    motionInterpolate: z.boolean().default(false),
+    toneMap: z.enum(TONE_MAP_CURVES).default('off'),
+    colourSpace: z.enum(COLOUR_SPACES).default('off'),
+    overlay: z
+      .object({
+        logoPath: z.string().max(1024).default(''),
+        logoPosition: z
+          .enum(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'])
+          .default('bottom-right'),
+        logoOpacity: z.number().min(0).max(1).default(0.8),
+        marqueeText: z.string().max(200).default(''),
+        marqueeScroll: z.boolean().default(true),
+        marqueeFontSize: z.number().int().min(10).max(96).default(28),
+        timecode: z.boolean().default(false),
+        scope: z.enum(SCOPE_OVERLAYS).default('off'),
+      })
+      .prefault({}),
+  })
+  .prefault({});
+
+const audioInput = z
+  .object({
+    bypassAll: z.boolean().default(false),
+    order: z
+      .array(z.enum(AUDIO_STAGES))
+      .max(8)
+      .default([...AUDIO_STAGES]),
+    normalizeEnabled: z.boolean().default(false),
+    normalizeTargetLufs: z.number().min(-36).max(-5).default(-14),
+    eqEnabled: z.boolean().default(false),
+    eqPreset: z.enum(EQ_PRESET_NAMES as [string, ...string[]]).default('flat'),
+    eqBands: z.array(z.number().min(-20).max(20)).max(10).default([]),
+    preampDb: z.number().min(-20).max(20).default(0),
+    compressorEnabled: z.boolean().default(false),
+    compressorPreset: z.enum(COMPRESSOR_PRESET_NAMES as [string, ...string[]]).default('night'),
+    compThresholdDb: z.number().min(-60).max(0).default(-26),
+    compRatio: z.number().min(1).max(20).default(8),
+    compAttackMs: z.number().min(0.01).max(2000).default(5),
+    compReleaseMs: z.number().min(1).max(9000).default(500),
+    compMakeupDb: z.number().min(0).max(24).default(6),
+    spatialMode: z.enum(SPATIAL_MODES).default('off'),
+    stereoWidth: z.number().min(0).max(2.5).default(1.5),
+    crossfeedProfile: z.enum(CROSSFEED_PROFILES).default('cmoy'),
+    pitchSemitones: z.number().min(-12).max(12).default(0),
+    karaokeEnabled: z.boolean().default(false),
+    karaokeStrength: z.number().min(0).max(1).default(0.9),
+    dialogueEnabled: z.boolean().default(false),
+    replayGainMode: z.enum(REPLAYGAIN_MODES).default('off'),
+    replayGainPreventClipping: z.boolean().default(true),
+    resampleRate: z.number().int().min(0).max(192000).default(0),
+    resampleQuality: z.enum(RESAMPLE_QUALITIES).default('standard'),
+  })
+  .prefault({});
+
+const snapshotOptionsInput = z
+  .object({
+    format: z.enum(SNAPSHOT_FORMATS).default('jpeg'),
+    includeSubtitles: z.boolean().default(false),
+    includeAdjustments: z.boolean().default(true),
+    includeCrop: z.boolean().default(true),
+    resolution: z.enum(SNAPSHOT_RESOLUTIONS).default('original'),
+    displayWidth: z.number().int().min(16).max(7680).default(1280),
+    displayHeight: z.number().int().min(16).max(4320).default(720),
+  })
+  .prefault({});
+const snapshotSaveInput = {
+  subtitleIndex: z.number().int().min(0).nullable().default(null),
+  directory: z.string().max(512).default(''),
+  pattern: z.string().max(200).default('{title}-{time}s'),
+  title: z.string().max(300).optional(),
+};
+
 export const videoRouter = t.router({
+  ...videoAudioProcedures,
+  ...videoCastProcedures,
   ...videoLibraryProcedures,
+  ...videoMetadataProcedures,
   ...videoConvertProcedures,
   ...videoNetworkProcedures,
   ...videoDiscProcedures,
   ...videoMoreProcedures,
   ...videoOpenProcedures,
+  ...videoPlaylistProcedures,
+  ...videoPreferenceProcedures,
+  ...videoRecordingProcedures,
+  ...videoSoutProcedures,
+  ...videoSubtitleProcedures,
+  ...videoStreamingProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([
       run([FFMPEG, '-version'], 10_000),
@@ -704,6 +1409,16 @@ export const videoRouter = t.router({
       pipelines: ['direct', 'remux', 'audio-transcode', 'transcode', 'burn-in'] as PipelineKind[],
     };
   }),
+  displayCatalogue: protectedProcedure.query(() => ({
+    deinterlaceModes: DEINTERLACE_MODES,
+    toneMapCurves: TONE_MAP_CURVES,
+    colourSpaces: COLOUR_SPACES,
+    scopeOverlays: SCOPE_OVERLAYS,
+    defaultDisplay: DEFAULT_DISPLAY,
+    defaultEffects: DEFAULT_EFFECTS,
+    geometry: 'client-live CSS transform; snapshot applies geometry server-side',
+    effects: 'server ffmpeg filter chain; reopening the session applies them',
+  })),
   probe: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))
     .mutation(async ({ ctx, input }) => {
@@ -719,7 +1434,9 @@ export const videoRouter = t.router({
           .object({
             audioStream: z.number().int().min(0).nullable().default(null),
             burnSubtitle: z.number().int().min(0).nullable().default(null),
-            deinterlace: z.enum(['off', 'bwdif', 'yadif', 'w3fdif']).default('off'),
+            deinterlace: z.enum(DEINTERLACE_MODES).default('off'),
+            effects: effectsInput,
+            display: displayInput,
             adjustments: z
               .object({
                 brightness: z.number().min(-1).max(1).default(0),
@@ -730,6 +1447,8 @@ export const videoRouter = t.router({
               })
               .prefault({}),
             maxHeight: z.number().int().min(144).max(4320).nullable().default(null),
+            audioDelayMs: z.number().int().min(-60000).max(60000).default(0),
+            audio: audioInput,
           })
           .prefault({}),
       }),
@@ -744,7 +1463,16 @@ export const videoRouter = t.router({
         ),
       ),
     ),
-  snapshot: protectedProcedure
+  snapshotCatalogue: protectedProcedure.query(() => ({
+    formats: SNAPSHOT_FORMATS,
+    resolutions: SNAPSHOT_RESOLUTIONS,
+    extractionModes: FRAME_EXTRACTION_MODES,
+    maxExtractionFrames: 120,
+    naming:
+      'sequential {seq} naming in the save folder; collisions bump the sequence, never overwrite',
+    clipboard: 'panel copies a PNG frame into the Dockflow clipboard system',
+  })),
+  snapshot: hostProcedure
     .input(
       z.object({
         id: z.string().uuid(),
@@ -752,14 +1480,76 @@ export const videoRouter = t.router({
           .number()
           .min(0)
           .max(7 * 24 * 3600),
+        display: displayInput.optional(),
+        format: z.enum(['jpeg', 'png']).optional(),
+        options: snapshotOptionsInput.optional(),
+        ...snapshotSaveInput,
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const session = sessions.get(input.id);
       if (!session || session.userId !== ctx.session.user.id)
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown video session' });
-      const name = await snapshotFrame(session, input.positionSec);
-      return { url: `/api/video/snapshot/${session.id}/${name}`, positionSec: input.positionSec };
+      const result = await takeSnapshot(session, {
+        positionSec: input.positionSec,
+        display: input.display as DisplayState | undefined,
+        options: { ...input.options, ...(input.format ? { format: input.format } : {}) },
+        subtitleIndex: input.subtitleIndex,
+        directory: input.directory,
+        pattern: input.pattern,
+        title: input.title,
+      });
+      return { ...result, url: `/api/video/snapshot/${session.id}/${result.name}` };
+    }),
+  frameExtraction: hostProcedure
+    .input(
+      z.object({
+        id: z.string().uuid(),
+        mode: z.enum(FRAME_EXTRACTION_MODES).default('burst'),
+        startSec: z
+          .number()
+          .min(0)
+          .max(7 * 24 * 3600)
+          .default(0),
+        endSec: z
+          .number()
+          .min(0)
+          .max(7 * 24 * 3600)
+          .nullable()
+          .default(null),
+        count: z.number().int().min(1).max(60).default(5),
+        intervalSec: z.number().min(0.04).max(3600).default(1),
+        sceneThreshold: z.number().min(0.05).max(0.95).default(0.4),
+        display: displayInput.optional(),
+        options: snapshotOptionsInput.optional(),
+        ...snapshotSaveInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const session = sessions.get(input.id);
+      if (!session || session.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown video session' });
+      const result = await extractFrames(session, {
+        mode: input.mode,
+        startSec: input.startSec,
+        endSec: input.endSec,
+        count: input.count,
+        intervalSec: input.intervalSec,
+        sceneThreshold: input.sceneThreshold,
+        display: input.display as DisplayState | undefined,
+        options: input.options,
+        subtitleIndex: input.subtitleIndex,
+        directory: input.directory,
+        pattern: input.pattern,
+        title: input.title,
+      });
+      return {
+        mode: result.mode,
+        frames: result.frames.map((frame) => ({
+          ...frame,
+          url: `/api/video/snapshot/${session.id}/${frame.name}`,
+        })),
+      };
     }),
   storyboard: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
@@ -820,6 +1610,8 @@ const MIME: Record<string, string> = {
 export async function handleVideoRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/video/')) return null;
+  const dlna = await handleDlnaRequest(request);
+  if (dlna) return dlna;
   const sout = await handleSoutRequest(request);
   if (sout) return sout;
   const network = await handleNetworkRequest(request);
@@ -867,14 +1659,21 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
 
   if (kind === 'snapshot' || kind === 'storyboard') {
     const name = parts[4] ?? '';
-    if (!/^(snap-\d+\.jpg|sb\d{3}\.jpg)$/.test(name))
+    if (
+      !/^(snap-\d+(-[0-9a-f]{8})?\.(jpg|png)|scene-[0-9a-f]{8}-\d{3}\.(jpg|png)|sb\d{3}\.jpg)$/.test(
+        name,
+      )
+    )
       return Response.json({ error: 'bad image name' }, { status: 400 });
     const file = Bun.file(
       path.join(CACHE_DIR, video.cacheKey, kind === 'snapshot' ? 'snapshots' : 'storyboard', name),
     );
     if (!(await file.exists())) return Response.json({ error: 'image not ready' }, { status: 404 });
     return new Response(file, {
-      headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=3600' },
+      headers: {
+        'content-type': name.endsWith('.png') ? 'image/png' : 'image/jpeg',
+        'cache-control': 'private, max-age=3600',
+      },
     });
   }
 
@@ -934,6 +1733,46 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
       }
     }
     return new Response(Bun.file(cacheFile), { headers: { 'content-type': MIME[`.${format}`] } });
+  }
+
+  if (kind === 'font') {
+    // Embedded subtitle font attachment (MKV) for the ASS renderer.
+    const streamIndex = Number(parts[4]);
+    const stream = video.probe.streams.find(
+      (s) => s.index === streamIndex && s.kind === 'attachment',
+    );
+    if (!stream) return Response.json({ error: 'bad font name' }, { status: 400 });
+    const cacheFile = path.join(CACHE_DIR, video.cacheKey, `font-${streamIndex}`);
+    await mkdir(path.dirname(cacheFile), { recursive: true });
+    if (!(await Bun.file(cacheFile).exists())) {
+      const result = await run(
+        [
+          FFMPEG,
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-y',
+          `-dump_attachment:${streamIndex}`,
+          cacheFile,
+          '-i',
+          video.absPath,
+          '-t',
+          '0',
+          '-f',
+          'null',
+          '-',
+        ],
+        120_000,
+      );
+      if (!(await Bun.file(cacheFile).exists()))
+        return Response.json(
+          { error: `font extraction failed: ${result.stderr.slice(0, 300)}` },
+          { status: 422 },
+        );
+    }
+    return new Response(Bun.file(cacheFile), {
+      headers: { 'content-type': 'font/ttf', 'cache-control': 'private, max-age=3600' },
+    });
   }
 
   return Response.json({ error: 'not found' }, { status: 404 });

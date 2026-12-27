@@ -31,6 +31,7 @@ import { SceneObjectProperties } from '@/components/blender/SceneObjectPropertie
 import { SculptProperties } from '@/components/blender/SculptProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
+import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -174,6 +175,10 @@ export function BlenderPanel() {
   const vertexGroup = useMutation(trpc.blender.vertexGroup.mutationOptions());
   const brushAssetSave = useMutation(trpc.blender.brushAssetSave.mutationOptions());
   const brushAssetDelete = useMutation(trpc.blender.brushAssetDelete.mutationOptions());
+  const uvUnwrap = useMutation(trpc.blender.uvUnwrap.mutationOptions());
+  const uvMap = useMutation(trpc.blender.uvMap.mutationOptions());
+  const uvSeams = useMutation(trpc.blender.uvSeams.mutationOptions());
+  const uvOperator = useMutation(trpc.blender.uvOperator.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -1317,6 +1322,41 @@ export function BlenderPanel() {
                 onApplyAsset={applyBrushAsset}
                 onSaveAsset={saveBrushAsset}
                 onDeleteAsset={deleteBrushAsset}
+              />
+            )}
+            {sceneId !== null && selectedMesh && (
+              <UvProperties
+                mesh={selectedMesh}
+                onUnwrap={(method, options) =>
+                  void runOperator(() =>
+                    uvUnwrap.mutateAsync({ sceneId, objectId: selected.id, method, ...options }),
+                  )
+                }
+                onMapOperator={(operator, name, index) =>
+                  void runOperator(() =>
+                    uvMap.mutateAsync({ sceneId, objectId: selected.id, operator, name, index }),
+                  )
+                }
+                onSeamOperator={(operator, angleLimitDeg) =>
+                  void runOperator(() =>
+                    uvSeams.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      angleLimitDeg,
+                    }),
+                  )
+                }
+                onEditOperator={(operator, options) =>
+                  void runOperator(() =>
+                    uvOperator.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      ...options,
+                    }),
+                  )
+                }
               />
             )}
             {sceneId !== null && selected.kind === 'curve' && selected.curve && (
