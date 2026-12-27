@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KanbanSquare, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,35 @@ function splitFullName(fullName: string): { owner: string; repo: string } | null
   return owner && repo ? { owner, repo } : null;
 }
 
+function projectColumnLabel(t: (key: string) => string, label: string): string {
+  if (label === 'Items') return t('repository.projectsPage.columnItems');
+  if (label === 'No value') return t('repository.projectsPage.noValue');
+  if (label === 'No date') return t('repository.projectsPage.columnNoDate');
+  return label;
+}
+
+function projectFieldTypeLabel(t: (key: string) => string, dataType: string): string {
+  const suffix = dataType
+    .toLowerCase()
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+  const key = `repository.projectsPage.type${suffix}`;
+  const label = t(key);
+  return label === key ? dataType.toLowerCase().replace('_', ' ') : label;
+}
+
+function projectStatusLabel(t: (key: string) => string, status: string): string {
+  const suffix = status
+    .toLowerCase()
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+  const key = `repository.projectsPage.status${suffix}`;
+  const label = t(key);
+  return label === key ? status : label;
+}
+
 export function ProjectDetail({
   id,
   owner,
@@ -62,6 +92,7 @@ export function ProjectDetail({
   number?: number | undefined;
   navigate: Navigate;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const resolved = useQuery({
@@ -99,7 +130,7 @@ export function ProjectDetail({
   const [fieldType, setFieldType] = useState<
     'TEXT' | 'NUMBER' | 'DATE' | 'SINGLE_SELECT' | 'ITERATION'
   >('TEXT');
-  const [fieldOptions, setFieldOptions] = useState('Todo\nIn Progress\nDone');
+  const [fieldOptions, setFieldOptions] = useState(t('repository.projectsPage.defaultOptions'));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [renameValues, setRenameValues] = useState<Record<string, string>>({});
 
@@ -110,13 +141,13 @@ export function ProjectDetail({
         setDraftTitle('');
         setDraftBody('');
       },
-      onError: githubErrorToast('Could not add draft'),
+      onError: githubErrorToast(t('repository.projectsPage.addDraftFailed')),
     }),
   );
   const addItem = useMutation(
     trpc.integrations.githubAddProjectItem.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not add item'),
+      onError: githubErrorToast(t('repository.projectsPage.addItemFailed')),
     }),
   );
   const updateProject = useMutation(
@@ -124,25 +155,25 @@ export function ProjectDetail({
       onSuccess: () => {
         invalidate();
         setEditTitle(null);
-        toast.add({ title: 'Project updated' });
+        toast.add({ title: t('repository.projectsPage.updatedToast') });
       },
-      onError: githubErrorToast('Could not update project'),
+      onError: githubErrorToast(t('repository.projectsPage.updateFailed')),
     }),
   );
   const deleteProject = useMutation(
     trpc.integrations.githubDeleteProject.mutationOptions({
       onSuccess: () => {
         invalidate();
-        toast.add({ title: 'Project deleted' });
+        toast.add({ title: t('repository.projectsPage.deletedToast') });
         navigate({ kind: 'projects' });
       },
-      onError: githubErrorToast('Could not delete project'),
+      onError: githubErrorToast(t('repository.projectsPage.deleteFailed')),
     }),
   );
   const copyProject = useMutation(
     trpc.integrations.githubCopyProject.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not copy project'),
+      onError: githubErrorToast(t('repository.projectsPage.copyFailed')),
     }),
   );
   const createField = useMutation(
@@ -151,31 +182,31 @@ export function ProjectDetail({
         invalidate();
         setFieldName('');
       },
-      onError: githubErrorToast('Could not create field'),
+      onError: githubErrorToast(t('repository.projectsPage.createFieldFailed')),
     }),
   );
   const deleteField = useMutation(
     trpc.integrations.githubDeleteProjectField.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete field'),
+      onError: githubErrorToast(t('repository.projectsPage.deleteFieldFailed')),
     }),
   );
   const renameField = useMutation(
     trpc.integrations.githubUpdateProjectField.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not rename field'),
+      onError: githubErrorToast(t('repository.projectsPage.renameFieldFailed')),
     }),
   );
   const linkRepository = useMutation(
     trpc.integrations.githubLinkProjectRepository.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not change repository link'),
+      onError: githubErrorToast(t('repository.projectsPage.linkFailed')),
     }),
   );
   const deleteWorkflow = useMutation(
     trpc.integrations.githubDeleteProjectWorkflow.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete workflow'),
+      onError: githubErrorToast(t('repository.projectsPage.deleteWorkflowFailed')),
     }),
   );
   const createStatus = useMutation(
@@ -184,13 +215,13 @@ export function ProjectDetail({
         invalidate();
         setStatusBody('');
       },
-      onError: githubErrorToast('Could not post status update'),
+      onError: githubErrorToast(t('repository.projectsPage.postStatusFailed')),
     }),
   );
   const deleteStatus = useMutation(
     trpc.integrations.githubDeleteProjectStatusUpdate.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete status update'),
+      onError: githubErrorToast(t('repository.projectsPage.deleteStatusFailed')),
     }),
   );
 
@@ -209,8 +240,11 @@ export function ProjectDetail({
       </div>
     ) : (
       <PanelError
-        title="Project not found"
-        error={resolved.error ?? new Error(`No project #${number} for ${owner}.`)}
+        title={t('repository.projectsPage.notFound')}
+        error={
+          resolved.error ??
+          new Error(t('repository.projectsPage.notFoundDetail', { number, owner }))
+        }
       />
     );
   }
@@ -222,7 +256,7 @@ export function ProjectDetail({
       </div>
     );
   if (detail.isError || !data)
-    return <PanelError title="Could not load project" error={detail.error} />;
+    return <PanelError title={t('repository.projectsPage.couldNotLoad')} error={detail.error} />;
 
   const { project, fields, views, workflows, repositories, statusUpdates } = data;
   const progress = projectProgress(data.items, boardGroupField(fields));
@@ -241,12 +275,21 @@ export function ProjectDetail({
           <KanbanSquare className="size-4 text-muted-foreground" />
           <h2 className="min-w-0 truncate text-base font-semibold">{project.title}</h2>
           <Badge variant="secondary">#{project.number}</Badge>
-          {project.closed ? <Badge variant="outline">closed</Badge> : null}
-          {project.public ? <Badge variant="outline">public</Badge> : null}
+          {project.closed ? (
+            <Badge variant="outline">{t('repository.projectsPage.closedBadge')}</Badge>
+          ) : null}
+          {project.public ? (
+            <Badge variant="outline">{t('repository.projectsPage.publicBadge')}</Badge>
+          ) : null}
           <span className="text-xs text-muted-foreground">
-            {project.ownerLogin} · {progress.done}/{progress.total} done ({progress.percent}%)
+            {project.ownerLogin} ·
+            {t('repository.projectsPage.progress', {
+              done: progress.done,
+              total: progress.total,
+              percent: progress.percent,
+            })}
             {data.itemTotal > data.items.length
-              ? ` · showing ${data.items.length} of ${data.itemTotal}`
+              ? ` · ${t('repository.projectsPage.showing', { shown: data.items.length, total: data.itemTotal })}`
               : ''}
           </span>
           <span className="ml-auto flex gap-1">
@@ -257,12 +300,12 @@ export function ProjectDetail({
               onClick={() =>
                 copyProject.mutate({
                   projectId,
-                  title: `${project.title} copy`,
+                  title: t('repository.projectsPage.copySuffix', { title: project.title }),
                   includeDraftIssues: false,
                 })
               }
             >
-              Copy
+              {t('repository.projectsPage.copy')}
             </Button>
             <Button
               size="sm"
@@ -270,7 +313,9 @@ export function ProjectDetail({
               className="h-7 text-xs"
               onClick={() => updateProject.mutate({ projectId, closed: !project.closed })}
             >
-              {project.closed ? 'Reopen' : 'Close'}
+              {project.closed
+                ? t('repository.projectsPage.reopen')
+                : t('repository.projectsPage.close')}
             </Button>
             {confirmDelete ? (
               <Button
@@ -279,7 +324,7 @@ export function ProjectDetail({
                 className="h-7 text-xs"
                 onClick={() => deleteProject.mutate({ projectId })}
               >
-                Confirm delete
+                {t('repository.projectsPage.confirmDelete')}
               </Button>
             ) : (
               <Button
@@ -288,7 +333,7 @@ export function ProjectDetail({
                 className="h-7 text-xs text-destructive"
                 onClick={() => setConfirmDelete(true)}
               >
-                Delete
+                {t('repository.projectsPage.delete')}
               </Button>
             )}
           </span>
@@ -301,13 +346,13 @@ export function ProjectDetail({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleChips
-            ariaLabel="Project layout"
+            ariaLabel={t('repository.projectsPage.layoutAria')}
             value={layout}
             onChange={setLayout}
             options={[
-              ['board', 'Board'],
-              ['table', 'Table'],
-              ['roadmap', 'Roadmap'],
+              ['board', t('repository.projectsPage.layoutBoard')],
+              ['table', t('repository.projectsPage.layoutTable')],
+              ['roadmap', t('repository.projectsPage.layoutRoadmap')],
             ]}
           />
           {views.map((view) => (
@@ -315,7 +360,14 @@ export function ProjectDetail({
               key={view.id}
               type="button"
               className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
-              title={`${view.layout}${view.filter ? ` · filter: ${view.filter}` : ''}`}
+              aria-label={
+                view.filter
+                  ? t('repository.projectsPage.viewTitleFilter', {
+                      layout: view.layout,
+                      filter: view.filter,
+                    })
+                  : view.layout
+              }
               onClick={() => {
                 setLayout(
                   view.layout === 'BOARD_LAYOUT'
@@ -332,7 +384,7 @@ export function ProjectDetail({
           ))}
           {layout === 'board' ? (
             <select
-              aria-label="Group by field"
+              aria-label={t('repository.projectsPage.groupByAria')}
               className={selectClassName}
               value={groupField?.id ?? ''}
               onChange={(event) => setGroupFieldId(event.target.value)}
@@ -341,14 +393,14 @@ export function ProjectDetail({
                 .filter((field) => field.dataType === 'SINGLE_SELECT')
                 .map((field) => (
                   <option key={field.id} value={field.id}>
-                    Group: {field.name}
+                    {t('repository.projectsPage.groupBy', { field: field.name })}
                   </option>
                 ))}
             </select>
           ) : null}
           <Input
             className="h-7 w-48 text-xs"
-            placeholder="Filter items…"
+            placeholder={t('repository.projectsPage.filterPlaceholder')}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
@@ -358,7 +410,7 @@ export function ProjectDetail({
               checked={archived}
               onChange={(event) => setArchived(event.target.checked)}
             />
-            Include archived
+            {t('repository.projectsPage.includeArchived')}
           </label>
         </div>
       </div>
@@ -370,7 +422,9 @@ export function ProjectDetail({
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="bg-muted/40 text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-2 py-1.5 font-medium">Title</th>
+                    <th className="px-2 py-1.5 font-medium">
+                      {t('repository.projectsPage.tableTitle')}
+                    </th>
                     {editableFields.map((field) => (
                       <th key={field.id} className="px-2 py-1.5 font-medium">
                         {field.name}
@@ -385,10 +439,18 @@ export function ProjectDetail({
                       <td className="max-w-72 px-2 py-1.5">
                         <span className="font-medium">{item.content.title}</span>
                         <span className="block text-[11px] text-muted-foreground">
-                          {item.content.kind}
+                          {item.content.kind === 'draft'
+                            ? t('repository.projectsPage.kindDraft')
+                            : item.content.kind === 'pull'
+                              ? t('repository.projectsPage.kindPull')
+                              : item.content.kind === 'redacted'
+                                ? t('repository.projectsPage.kindRedacted')
+                                : t('repository.projectsPage.kindIssue')}
                           {item.content.number ? ` #${item.content.number}` : ''}
                           {item.content.repo ? ` · ${item.content.repo}` : ''}
-                          {item.isArchived ? ' · archived' : ''}
+                          {item.isArchived
+                            ? ` · ${t('repository.projectsPage.archivedBadge')}`
+                            : ''}
                         </span>
                       </td>
                       {editableFields.map((field) => (
@@ -409,7 +471,9 @@ export function ProjectDetail({
                 </tbody>
               </table>
               {items.length === 0 ? (
-                <p className="px-3 py-3 text-sm text-muted-foreground">No items match.</p>
+                <p className="px-3 py-3 text-sm text-muted-foreground">
+                  {t('repository.projectsPage.noItemsMatch')}
+                </p>
               ) : null}
             </div>
           ) : (
@@ -420,7 +484,7 @@ export function ProjectDetail({
                   className="grid w-72 shrink-0 content-start gap-2 rounded-md bg-muted/30 p-2"
                 >
                   <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
-                    {column.label}
+                    {projectColumnLabel(t, column.label)}
                     <Badge variant="secondary" className="text-[10px]">
                       {column.items.length}
                     </Badge>
@@ -435,7 +499,9 @@ export function ProjectDetail({
                     />
                   ))}
                   {column.items.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No items.</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t('repository.projectsPage.noItems')}
+                    </p>
                   ) : null}
                 </section>
               ))}
@@ -443,7 +509,9 @@ export function ProjectDetail({
           )}
 
           <details className="rounded-md border border-border px-3 py-2">
-            <summary className="cursor-pointer text-sm font-medium">Add items</summary>
+            <summary className="cursor-pointer text-sm font-medium">
+              {t('repository.projectsPage.addItems')}
+            </summary>
             <div className="mt-2 grid gap-3 lg:grid-cols-2">
               <form
                 className="grid gap-1.5"
@@ -455,18 +523,18 @@ export function ProjectDetail({
               >
                 <Input
                   className="h-8 text-sm"
-                  placeholder="Draft issue title…"
+                  placeholder={t('repository.projectsPage.draftTitlePlaceholder')}
                   value={draftTitle}
                   onChange={(event) => setDraftTitle(event.target.value)}
                 />
                 <Textarea
                   rows={3}
-                  placeholder="Draft body (markdown)…"
+                  placeholder={t('repository.projectsPage.draftBodyPlaceholder')}
                   value={draftBody}
                   onChange={(event) => setDraftBody(event.target.value)}
                 />
                 <Button size="sm" type="submit" className="justify-self-start">
-                  Add draft
+                  {t('repository.projectsPage.addDraft')}
                 </Button>
               </form>
               <form
@@ -482,29 +550,29 @@ export function ProjectDetail({
                 <div className="flex flex-wrap gap-1.5">
                   <Input
                     className="h-8 w-52 text-sm"
-                    placeholder="owner/repository"
+                    placeholder={t('repository.projectsPage.repoPlaceholder')}
                     value={addRepo}
                     onChange={(event) => setAddRepo(event.target.value)}
                   />
                   <Input
                     className="h-8 w-24 text-sm"
-                    placeholder="# number"
+                    placeholder={t('repository.projectsPage.numberPlaceholder')}
                     inputMode="numeric"
                     value={addNumber}
                     onChange={(event) => setAddNumber(event.target.value)}
                   />
                   <select
-                    aria-label="Item kind"
+                    aria-label={t('repository.projectsPage.itemKindAria')}
                     className={selectClassName}
                     value={addKind}
                     onChange={(event) => setAddKind(event.target.value as 'issue' | 'pull')}
                   >
-                    <option value="issue">Issue</option>
-                    <option value="pull">Pull request</option>
+                    <option value="issue">{t('repository.projectsPage.kindIssue')}</option>
+                    <option value="pull">{t('repository.projectsPage.kindPull')}</option>
                   </select>
                 </div>
                 <Button size="sm" type="submit" className="justify-self-start">
-                  Add issue / PR
+                  {t('repository.projectsPage.addIssuePr')}
                 </Button>
               </form>
             </div>
@@ -512,21 +580,21 @@ export function ProjectDetail({
 
           <details className="rounded-md border border-border px-3 py-2">
             <summary className="cursor-pointer text-sm font-medium">
-              Fields ({fields.length})
+              {t('repository.projectsPage.fieldsCount', { count: fields.length })}
             </summary>
             <div className="mt-2 grid gap-1.5">
               {fields.map((field) => (
                 <div key={field.id} className="flex flex-wrap items-center gap-2 text-sm">
                   <Input
                     className="h-7 w-40 text-sm font-medium"
-                    aria-label={`Rename ${field.name}`}
+                    aria-label={t('repository.projectsPage.renameFieldAria', { field: field.name })}
                     value={renameValues[field.id] ?? field.name}
                     onChange={(event) =>
                       setRenameValues((values) => ({ ...values, [field.id]: event.target.value }))
                     }
                   />
                   <Badge variant="secondary" className="text-[10px]">
-                    {field.dataType.toLowerCase().replace('_', ' ')}
+                    {projectFieldTypeLabel(t, field.dataType)}
                   </Badge>
                   <span className="text-xs text-muted-foreground">
                     {field.options.map((option) => option.name).join(' · ')}
@@ -543,7 +611,7 @@ export function ProjectDetail({
                           renameField.mutate({ fieldId: field.id, name });
                       }}
                     >
-                      Rename
+                      {t('repository.projectsPage.rename')}
                     </Button>
                     <Button
                       size="sm"
@@ -551,7 +619,7 @@ export function ProjectDetail({
                       className="h-7 text-xs text-destructive"
                       onClick={() => deleteField.mutate({ fieldId: field.id })}
                     >
-                      Delete
+                      {t('repository.projectsPage.delete')}
                     </Button>
                   </span>
                 </div>
@@ -572,33 +640,35 @@ export function ProjectDetail({
               >
                 <Input
                   className="h-8 w-44 text-sm"
-                  placeholder="New field name…"
+                  placeholder={t('repository.projectsPage.newFieldPlaceholder')}
                   value={fieldName}
                   onChange={(event) => setFieldName(event.target.value)}
                 />
                 <select
-                  aria-label="Field type"
+                  aria-label={t('repository.projectsPage.fieldTypeAria')}
                   className={selectClassName}
                   value={fieldType}
                   onChange={(event) => setFieldType(event.target.value as typeof fieldType)}
                 >
-                  <option value="TEXT">Text</option>
-                  <option value="NUMBER">Number</option>
-                  <option value="DATE">Date</option>
-                  <option value="SINGLE_SELECT">Single select</option>
-                  <option value="ITERATION">Iteration (14-day)</option>
+                  <option value="TEXT">{t('repository.projectsPage.typeText')}</option>
+                  <option value="NUMBER">{t('repository.projectsPage.typeNumber')}</option>
+                  <option value="DATE">{t('repository.projectsPage.typeDate')}</option>
+                  <option value="SINGLE_SELECT">
+                    {t('repository.projectsPage.typeSingleSelect')}
+                  </option>
+                  <option value="ITERATION">{t('repository.projectsPage.typeIteration')}</option>
                 </select>
                 {fieldType === 'SINGLE_SELECT' ? (
                   <Textarea
                     className="w-56 text-sm"
                     rows={3}
-                    aria-label="Options, one per line"
+                    aria-label={t('repository.projectsPage.optionsAria')}
                     value={fieldOptions}
                     onChange={(event) => setFieldOptions(event.target.value)}
                   />
                 ) : null}
                 <Button size="sm" type="submit">
-                  <Plus className="size-3.5" /> Add field
+                  <Plus className="size-3.5" /> {t('repository.projectsPage.addField')}
                 </Button>
               </form>
             </div>
@@ -606,7 +676,7 @@ export function ProjectDetail({
 
           <details className="rounded-md border border-border px-3 py-2">
             <summary className="cursor-pointer text-sm font-medium">
-              Settings, repositories, workflows, status
+              {t('repository.projectsPage.settingsHeading')}
             </summary>
             <div className="mt-2 grid gap-3">
               <form
@@ -623,19 +693,19 @@ export function ProjectDetail({
                 <div className="flex flex-wrap gap-1.5">
                   <Input
                     className="h-8 w-64 text-sm"
-                    aria-label="Project title"
+                    aria-label={t('repository.projectsPage.projectTitleAria')}
                     value={editTitle ?? project.title}
                     onChange={(event) => setEditTitle(event.target.value)}
                   />
                   <Input
                     className="h-8 min-w-52 flex-1 text-sm"
-                    aria-label="Short description"
-                    placeholder="Short description…"
+                    aria-label={t('repository.projectsPage.shortDescriptionAria')}
+                    placeholder={t('repository.projectsPage.shortDescriptionPlaceholder')}
                     value={editDescription || project.shortDescription}
                     onChange={(event) => setEditDescription(event.target.value)}
                   />
                   <Button size="sm" type="submit">
-                    Save
+                    {t('repository.projectsPage.save')}
                   </Button>
                   <Button
                     size="sm"
@@ -643,13 +713,17 @@ export function ProjectDetail({
                     type="button"
                     onClick={() => updateProject.mutate({ projectId, public: !project.public })}
                   >
-                    Make {project.public ? 'private' : 'public'}
+                    {project.public
+                      ? t('repository.projectsPage.makePrivate')
+                      : t('repository.projectsPage.makePublic')}
                   </Button>
                 </div>
               </form>
               {project.readme ? <MarkdownBody text={project.readme} /> : null}
               <div className="grid gap-1 text-sm">
-                <span className="font-medium">Linked repositories</span>
+                <span className="font-medium">
+                  {t('repository.projectsPage.linkedRepositories')}
+                </span>
                 {repositories.map((repo) => (
                   <span key={repo.nameWithOwner} className="flex items-center gap-2">
                     <button
@@ -671,7 +745,7 @@ export function ProjectDetail({
                           linkRepository.mutate({ projectId, repository, linked: false });
                       }}
                     >
-                      Unlink
+                      {t('repository.projectsPage.unlink')}
                     </Button>
                   </span>
                 ))}
@@ -685,29 +759,32 @@ export function ProjectDetail({
                 >
                   <Input
                     className="h-7 w-52 text-xs"
-                    placeholder="owner/repository"
+                    placeholder={t('repository.projectsPage.repoPlaceholder')}
                     value={linkRepo}
                     onChange={(event) => setLinkRepo(event.target.value)}
                   />
                   <Button size="sm" variant="outline" className="h-7 text-xs" type="submit">
-                    Link repository
+                    {t('repository.projectsPage.linkRepository')}
                   </Button>
                 </form>
               </div>
               <div className="grid gap-1 text-sm">
-                <span className="font-medium">Workflows</span>
+                <span className="font-medium">{t('repository.projectsPage.workflows')}</span>
                 <p className="text-xs text-muted-foreground">
-                  GitHub's API exposes workflows read-only (delete excepted); create/edit/enable has
-                  no API.
+                  {t('repository.projectsPage.workflowsNote')}
                 </p>
                 {workflows.length === 0 ? (
-                  <span className="text-muted-foreground">No workflows.</span>
+                  <span className="text-muted-foreground">
+                    {t('repository.projectsPage.noWorkflows')}
+                  </span>
                 ) : (
                   workflows.map((workflow) => (
                     <span key={workflow.id} className="flex items-center gap-2">
                       {workflow.name}
                       <Badge variant="secondary" className="text-[10px]">
-                        {workflow.enabled ? 'enabled' : 'disabled'}
+                        {workflow.enabled
+                          ? t('repository.projectsPage.enabled')
+                          : t('repository.projectsPage.disabled')}
                       </Badge>
                       <Button
                         size="sm"
@@ -715,18 +792,20 @@ export function ProjectDetail({
                         className="h-6 text-xs text-destructive"
                         onClick={() => deleteWorkflow.mutate({ workflowId: workflow.id })}
                       >
-                        Delete
+                        {t('repository.projectsPage.delete')}
                       </Button>
                     </span>
                   ))
                 )}
               </div>
               <div className="grid gap-1.5 text-sm">
-                <span className="font-medium">Status updates</span>
+                <span className="font-medium">{t('repository.projectsPage.statusUpdates')}</span>
                 {statusUpdates.map((update) => (
                   <div key={update.id} className="rounded-md bg-muted/40 px-2.5 py-2">
                     <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      {update.status ? <Badge variant="secondary">{update.status}</Badge> : null}
+                      {update.status ? (
+                        <Badge variant="secondary">{projectStatusLabel(t, update.status)}</Badge>
+                      ) : null}
                       {update.creator ? <UserChip user={update.creator} /> : null}
                       <span>{relativeTime(update.createdAt)}</span>
                       <Button
@@ -735,10 +814,13 @@ export function ProjectDetail({
                         className="ml-auto h-6 text-xs text-destructive"
                         onClick={() => deleteStatus.mutate({ statusUpdateId: update.id })}
                       >
-                        Delete
+                        {t('repository.projectsPage.delete')}
                       </Button>
                     </span>
-                    <MarkdownBody text={update.body} empty="No status body." />
+                    <MarkdownBody
+                      text={update.body}
+                      empty={t('repository.projectsPage.noStatusBody')}
+                    />
                   </div>
                 ))}
                 <form
@@ -750,25 +832,31 @@ export function ProjectDetail({
                 >
                   <Textarea
                     rows={2}
-                    placeholder="Status update…"
+                    placeholder={t('repository.projectsPage.statusPlaceholder')}
                     value={statusBody}
                     onChange={(event) => setStatusBody(event.target.value)}
                   />
                   <span className="flex gap-1.5">
                     <select
-                      aria-label="Status"
+                      aria-label={t('repository.projectsPage.statusAria')}
                       className={selectClassName}
                       value={statusKind}
                       onChange={(event) => setStatusKind(event.target.value as typeof statusKind)}
                     >
-                      <option value="ON_TRACK">On track</option>
-                      <option value="AT_RISK">At risk</option>
-                      <option value="OFF_TRACK">Off track</option>
-                      <option value="COMPLETE">Complete</option>
-                      <option value="INACTIVE">Inactive</option>
+                      <option value="ON_TRACK">{t('repository.projectsPage.statusOnTrack')}</option>
+                      <option value="AT_RISK">{t('repository.projectsPage.statusAtRisk')}</option>
+                      <option value="OFF_TRACK">
+                        {t('repository.projectsPage.statusOffTrack')}
+                      </option>
+                      <option value="COMPLETE">
+                        {t('repository.projectsPage.statusComplete')}
+                      </option>
+                      <option value="INACTIVE">
+                        {t('repository.projectsPage.statusInactive')}
+                      </option>
                     </select>
                     <Button size="sm" type="submit">
-                      Post status
+                      {t('repository.projectsPage.postStatus')}
                     </Button>
                   </span>
                 </form>

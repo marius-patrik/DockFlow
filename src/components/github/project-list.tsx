@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KanbanSquare, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export function ProjectList({
   repo?: string | undefined;
   navigate: Navigate;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [scope, setScope] = useState<Scope>(initialScope);
@@ -61,7 +63,7 @@ export function ProjectList({
       onSuccess: (project) => {
         invalidate();
         setTitle('');
-        toast.add({ title: `Project “${project.title}” created` });
+        toast.add({ title: t('repository.projectsPage.createdToast', { title: project.title }) });
         navigate({
           kind: 'project',
           id: project.id,
@@ -69,7 +71,7 @@ export function ProjectList({
           number: project.number,
         });
       },
-      onError: githubErrorToast('Could not create project'),
+      onError: githubErrorToast(t('repository.projectsPage.createFailed')),
     }),
   );
 
@@ -77,21 +79,21 @@ export function ProjectList({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
         <KanbanSquare className="size-4 text-muted-foreground" />
-        <span className="text-sm font-medium">Projects</span>
+        <span className="text-sm font-medium">{t('repository.projectsPage.title')}</span>
         <ToggleChips
-          ariaLabel="Project scope"
+          ariaLabel={t('repository.projectsPage.scopeAria')}
           value={scope}
           onChange={setScope}
           options={[
-            ['viewer', 'Mine'],
-            ['owner', 'User / org'],
-            ['repo', 'Repository'],
+            ['viewer', t('repository.projectsPage.scopeMine')],
+            ['owner', t('repository.projectsPage.scopeOwner')],
+            ['repo', t('repository.projectsPage.scopeRepo')],
           ]}
         />
         {scope === 'owner' ? (
           <Input
             className="h-7 w-40 text-xs"
-            placeholder="user or org login"
+            placeholder={t('repository.projectsPage.ownerPlaceholder')}
             value={owner}
             onChange={(event) => setOwner(event.target.value)}
           />
@@ -99,7 +101,7 @@ export function ProjectList({
         {scope === 'repo' ? (
           <Input
             className="h-7 w-48 text-xs"
-            placeholder="owner/repository"
+            placeholder={t('repository.projectsPage.repoPlaceholder')}
             value={repoFull}
             onChange={(event) => setRepoFull(event.target.value)}
           />
@@ -108,19 +110,19 @@ export function ProjectList({
           <Search className="absolute top-1.5 left-1.5 size-3.5 text-muted-foreground" />
           <Input
             className="h-7 w-44 pl-6 text-xs"
-            placeholder="Search projects…"
+            placeholder={t('repository.projectsPage.searchPlaceholder')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </span>
         <ToggleChips
-          ariaLabel="Project state"
+          ariaLabel={t('repository.projectsPage.stateAria')}
           value={state}
           onChange={setState}
           options={[
-            ['ALL', 'All'],
-            ['OPEN', 'Open'],
-            ['CLOSED', 'Closed'],
+            ['ALL', t('repository.projectsPage.stateAll')],
+            ['OPEN', t('repository.projectsPage.stateOpen')],
+            ['CLOSED', t('repository.projectsPage.stateClosed')],
           ]}
         />
       </div>
@@ -138,7 +140,7 @@ export function ProjectList({
       >
         <Input
           className="h-7 w-64 text-xs"
-          placeholder="New project title…"
+          placeholder={t('repository.projectsPage.newTitlePlaceholder')}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
@@ -148,22 +150,23 @@ export function ProjectList({
           type="submit"
           disabled={create.isPending || !title.trim()}
         >
-          <Plus className="size-3.5" /> Create project
+          <Plus className="size-3.5" /> {t('repository.projectsPage.create')}
         </Button>
         <span className="text-[11px] text-muted-foreground">
           {scope === 'repo'
-            ? 'Created under your account and linked to the repository.'
+            ? t('repository.projectsPage.createHintRepo')
             : scope === 'owner'
-              ? 'Created under the named user/org (needs permission).'
-              : 'Created under your account.'}
+              ? t('repository.projectsPage.createHintOwner')
+              : t('repository.projectsPage.createHintMine')}
         </span>
       </form>
       <ScrollArea className="min-h-0 flex-1">
         <div className="grid gap-1 p-2">
           {!ready ? (
             <p className="px-2 py-3 text-sm text-muted-foreground">
-              Enter {scope === 'owner' ? 'a user or org login' : 'owner/repository'} to list
-              projects.
+              {scope === 'owner'
+                ? t('repository.projectsPage.enterOwner')
+                : t('repository.projectsPage.enterRepo')}
             </p>
           ) : projects.isPending ? (
             <>
@@ -171,9 +174,14 @@ export function ProjectList({
               <Skeleton className="h-12 w-full" />
             </>
           ) : projects.isError ? (
-            <PanelError title="Could not load projects" error={projects.error} />
+            <PanelError
+              title={t('repository.projectsPage.couldNotLoadList')}
+              error={projects.error}
+            />
           ) : projects.data.projects.length === 0 ? (
-            <p className="px-2 py-3 text-sm text-muted-foreground">No projects found.</p>
+            <p className="px-2 py-3 text-sm text-muted-foreground">
+              {t('repository.projectsPage.noProjects')}
+            </p>
           ) : (
             projects.data.projects.map((project) => (
               <button
@@ -194,11 +202,20 @@ export function ProjectList({
                   <Badge variant="secondary" className="text-[10px]">
                     #{project.number}
                   </Badge>
-                  {project.closed ? <Badge variant="outline">closed</Badge> : null}
-                  {project.public ? <Badge variant="outline">public</Badge> : null}
-                  {project.template ? <Badge variant="outline">template</Badge> : null}
+                  {project.closed ? (
+                    <Badge variant="outline">{t('repository.projectsPage.closedBadge')}</Badge>
+                  ) : null}
+                  {project.public ? (
+                    <Badge variant="outline">{t('repository.projectsPage.publicBadge')}</Badge>
+                  ) : null}
+                  {project.template ? (
+                    <Badge variant="outline">{t('repository.projectsPage.templateBadge')}</Badge>
+                  ) : null}
                   <span className="ml-auto text-[11px] text-muted-foreground">
-                    {project.itemCount} items · updated {relativeTime(project.updatedAt)}
+                    {t('repository.projectsPage.itemsUpdated', {
+                      count: project.itemCount,
+                      time: relativeTime(project.updatedAt),
+                    })}
                   </span>
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-muted-foreground">

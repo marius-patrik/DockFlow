@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,12 @@ function splitFullName(fullName: string): { owner: string; repo: string } | null
   return owner && repo ? { owner, repo } : null;
 }
 
+function projectKindLabel(t: (key: string) => string, kind: string): string {
+  const key = `repository.projectsPage.kind${kind.charAt(0).toUpperCase()}${kind.slice(1)}`;
+  const label = t(key);
+  return label === key ? kind : label;
+}
+
 export function ProjectFieldEditor({
   projectId,
   item,
@@ -33,13 +40,16 @@ export function ProjectFieldEditor({
   item: ProjectItem;
   field: ProjectField;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const value = fieldValueOf(item, field.id);
   const set = useMutation(
     trpc.integrations.githubSetProjectItemField.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast(`Could not set ${field.name}`),
+      onError: githubErrorToast(
+        t('repository.projectsPage.couldNotSetField', { field: field.name }),
+      ),
     }),
   );
   const base = { projectId, itemId: item.id, fieldId: field.id };
@@ -56,7 +66,7 @@ export function ProjectFieldEditor({
           })
         }
       >
-        <option value="">No value</option>
+        <option value="">{t('repository.projectsPage.noValue')}</option>
         {field.options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.name}
@@ -78,7 +88,7 @@ export function ProjectFieldEditor({
           })
         }
       >
-        <option value="">No value</option>
+        <option value="">{t('repository.projectsPage.noValue')}</option>
         {field.iterations.map((iteration) => (
           <option key={iteration.id} value={iteration.id}>
             {iteration.title}
@@ -121,28 +131,29 @@ export function ProjectItemCard({
   groupField: ProjectField | null;
   navigate: Navigate;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [convertRepo, setConvertRepo] = useState(item.content.repo ?? '');
   const archive = useMutation(
     trpc.integrations.githubArchiveProjectItem.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not archive item'),
+      onError: githubErrorToast(t('repository.projectsPage.archiveFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteProjectItem.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not remove item'),
+      onError: githubErrorToast(t('repository.projectsPage.removeFailed')),
     }),
   );
   const convert = useMutation(
     trpc.integrations.githubConvertProjectDraft.mutationOptions({
       onSuccess: () => {
         invalidate();
-        toast.add({ title: 'Draft converted to issue' });
+        toast.add({ title: t('repository.projectsPage.convertedToast') });
       },
-      onError: githubErrorToast('Could not convert draft'),
+      onError: githubErrorToast(t('repository.projectsPage.convertFailed')),
     }),
   );
   const open = () => {
@@ -166,12 +177,14 @@ export function ProjectItemCard({
       </button>
       <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
         <Badge variant="secondary" className="text-[10px]">
-          {item.content.kind}
+          {projectKindLabel(t, item.content.kind)}
           {item.content.number ? ` #${item.content.number}` : ''}
         </Badge>
         {item.content.repo ? <span className="truncate">{item.content.repo}</span> : null}
         {item.content.state ? <span>{item.content.state}</span> : null}
-        {item.isArchived ? <Badge variant="outline">archived</Badge> : null}
+        {item.isArchived ? (
+          <Badge variant="outline">{t('repository.projectsPage.archivedBadge')}</Badge>
+        ) : null}
         <LabelChips labels={item.content.labels} />
         {item.content.assignees.map((assignee) => (
           <UserChip key={assignee.login} user={assignee} />
@@ -195,7 +208,9 @@ export function ProjectItemCard({
           ) : (
             <Archive className="size-3.5" />
           )}
-          {item.isArchived ? 'Unarchive' : 'Archive'}
+          {item.isArchived
+            ? t('repository.projectsPage.unarchive')
+            : t('repository.projectsPage.archive')}
         </Button>
         <Button
           size="sm"
@@ -203,7 +218,7 @@ export function ProjectItemCard({
           className="h-7 px-1.5 text-xs text-destructive"
           onClick={() => remove.mutate({ projectId, itemId: item.id })}
         >
-          <Trash2 className="size-3.5" /> Remove
+          <Trash2 className="size-3.5" /> {t('repository.projectsPage.remove')}
         </Button>
       </div>
       {item.content.kind === 'draft' ? (
@@ -217,12 +232,12 @@ export function ProjectItemCard({
         >
           <Input
             className="h-7 min-w-0 flex-1 text-xs"
-            placeholder="owner/repository to convert into"
+            placeholder={t('repository.projectsPage.convertPlaceholder')}
             value={convertRepo}
             onChange={(event) => setConvertRepo(event.target.value)}
           />
           <Button size="sm" variant="outline" className="h-7 text-xs" type="submit">
-            Convert to issue
+            {t('repository.projectsPage.convert')}
           </Button>
         </form>
       ) : null}
