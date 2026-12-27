@@ -80,7 +80,9 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
       const grid: string[][] = [];
       table.forEach((row) => {
         const cells: string[] = [];
-        row.forEach((cell) => cells.push(cell.textContent));
+        row.forEach((cell) => {
+          cells.push(cell.textContent);
+        });
         grid.push(cells);
       });
       let row = 0;
@@ -523,9 +525,10 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
             >
               {t('document.tableDistribute', 'Distribute columns')}
             </Button>
-            <label className="flex items-center gap-1 text-xs">
+            <label htmlFor="table-formula" className="flex items-center gap-1 text-xs">
               <span className="text-muted-foreground">{t('document.tableFormula', 'Formula')}</span>
               <Input
+                id="table-formula"
                 value={formula}
                 aria-label={t('document.tableFormula', 'Formula')}
                 className="h-7 w-36 text-xs"

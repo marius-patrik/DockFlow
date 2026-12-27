@@ -5172,3 +5172,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27 Document §14 Tables (`agent/document-tables` off dev):
+  properties/style-options model, 7-style gallery with resolved
+  shading, grid ops (insert/delete rows/columns/cells with shift,
+  merge/split, split table, multi-key sort, distribute/AutoFit),
+  Word formulas (positional/range/bookmark, formats, error results);
+  `document.tables.*` auto-MCP, table-bar UI, EN/CS/SK. Parity
+  304 -> 318 checked / 471 open. Nested tables, border painter,
+  custom style authoring stay open.

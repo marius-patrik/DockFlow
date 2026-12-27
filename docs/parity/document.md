@@ -764,41 +764,41 @@
 ### Insert & structure
 
 - [ ] Insert/draw/convert/quick tables (§3)
-- [ ] Nested tables
+- [ ] Nested tables — open
 - [ ] Table in header/footer, text box, footnote
-- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing
+- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing — partial: properties model + alignment/repeat in table bar; full dialog open
 - [ ] Row properties: height (at least/exactly), allow break across pages, repeat header row, keep with next
 - [ ] Column properties: preferred width (cm/%), auto resize
 - [ ] Cell properties: preferred width, vertical alignment, margins, fit text, wrap text
-- [ ] Alt text title/description for table (§17)
-- [ ] Table direction RTL; table alignment left/center/right
+- [ ] Alt text title/description for table (§17) — partial: alt title/description in properties model; UI open
+- [ ] Table direction RTL; table alignment left/center/right — partial: direction + alignment in properties model/bar; RTL render open
 
 ### Editing
 
 - [ ] Tab navigation cell to cell; Tab in last cell adds row
-- [ ] Insert rows above/below, columns left/right, cells (shift right/down)
-- [ ] Delete rows, columns, cells (shift left/up), entire table
-- [ ] Merge cells; split cells (rows/columns, merge before split)
-- [ ] Split table at row
+- [x] Insert rows above/below, columns left/right, cells (shift right/down) — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Delete rows, columns, cells (shift left/up), entire table — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Merge cells; split cells (rows/columns, merge before split) — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Split table at row — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Select cell/row/column/table commands
 - [ ] Drag column/row boundaries; Alt+drag precise; ruler markers
-- [ ] AutoFit: contents, window, fixed column width; distribute rows/columns evenly
+- [x] AutoFit: contents, window, fixed column width; distribute rows/columns evenly — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Cell margins and cell spacing dialogs
 - [ ] Convert table ↔ text (§3)
-- [ ] Sort table (§2) incl. multiple keys in dialog
-- [ ] Repeat header rows on each page; header row designation
+- [x] Sort table (§2) incl. multiple keys in dialog — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Repeat header rows on each page; header row designation — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Allow row break across pages toggle per row
 - [ ] Keep table from breaking / widow control interplay
 
 ### Design
 
-- [ ] Table styles gallery with banding/header/total options
-- [ ] Table style options: header row, total row, banded rows/columns, first/last column
-- [ ] Shading per cell/row/column/table
+- [x] Table styles gallery with banding/header/total options — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Table style options: header row, total row, banded rows/columns, first/last column — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Shading per cell/row/column/table — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Borders per cell/edge: style, colour, width; border painter
 - [ ] Table borders dialog; diagonal cell borders
-- [ ] Cell vertical alignment top/center/bottom
-- [ ] Text direction in cells (horizontal, rotate 90/270)
+- [ ] Cell vertical alignment top/center/bottom — partial: cell model carries verticalAlign; UI open
+- [ ] Text direction in cells (horizontal, rotate 90/270) — partial: cell model carries textDirection; UI open
 - [ ] Cell margins per cell override
 - [ ] Draw table borders (pen style/weight/colour), eraser merge cells
 - [ ] Modify/create table style (conditional formatting regions)
@@ -806,10 +806,10 @@
 
 ### Data & formulas
 
-- [ ] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT
-- [ ] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT
-- [ ] Bookmark references in formulas; number formats in formula dialog
-- [ ] Update formula fields; formula error display
+- [x] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Bookmark references in formulas; number formats in formula dialog — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Update formula fields; formula error display — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Paste Excel range as table / linked object / picture
 - [ ] Table as mail-merge directory output (§8)
 
