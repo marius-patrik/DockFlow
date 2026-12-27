@@ -10,13 +10,161 @@ import {
   raiseFloatingWindow,
   restoreMinimizedPanel,
   snapActivePanel,
+  snapPanelById,
+  swapWindowsByPanelId,
   switchWorkspace,
+  TILING_LAYOUTS,
+  windowIndexAtPoint,
   useWindowsMeta,
   type WindowInfo,
 } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
+import {
+  liveMinimap,
+  workspaceMinimap,
+  type MinimapWindow,
+} from '@/lib/window-manager/workspace-minimap';
 import type { SnapZone, WindowRect } from '@/lib/window-manager/window-types';
+
+/**
+ * Drag previews: floating header to edge = snap; tiled header onto
+ * another tiled window = swap, to an edge = snap-float. Source and
+ * target windows are found by geometry hit-test; tab drag stays
+ * Dockview's (only empty header space starts a tiled drag).
+ */
+function useWindowDragPreviews() {
+  const [snapPreview, setSnapPreview] = useState<WindowRect | null>(null);
+  const [swapPreview, setSwapPreview] = useState<WindowRect | null>(null);
+  // Drag-to-edge snap for floating windows; drag a tiled window's
+  // header (empty header space, not a tab — tab drag stays Dockview's)
+  // onto another tiled window to swap, or to an edge to snap-float.
+  // Source/target windows are found by geometry hit-test.
+  useEffect(() => {
+    let floatingDrag = false;
+    let zone: SnapZone | null = null;
+    let tiledDrag: {
+      sourcePanelId: string;
+      startX: number;
+      startY: number;
+      windows: WindowInfo[];
+      targetPanelId: string | null;
+    } | null = null;
+    const area = (): WindowRect => ({
+      x: 0,
+      y: 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+    const onPointerDown = (event: PointerEvent) => {
+      if (getSettingsValues()['general.windowSnapEnabled'] === false) return;
+      const target = event.target as HTMLElement;
+      const header = target.closest('.dv-tabs-and-actions-container');
+      if (!header) return;
+      if (target.closest('.dv-floating-overlay-host')) {
+        floatingDrag = true;
+        return;
+      }
+      if (target.closest('.dv-tab, button')) return;
+      const windows = listWindows().filter((entry) => entry.mode === 'tiled');
+      const index = windowIndexAtPoint(
+        windows.map((entry) => entry.rect),
+        event.clientX,
+        event.clientY,
+      );
+      const source = index >= 0 ? windows[index] : null;
+      const sourcePanelId = source?.activePanelId ?? source?.panelIds[0];
+      if (sourcePanelId) {
+        tiledDrag = {
+          sourcePanelId,
+          startX: event.clientX,
+          startY: event.clientY,
+          windows,
+          targetPanelId: null,
+        };
+      }
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (floatingDrag) {
+        zone = snapZoneAtPoint(event.clientX, event.clientY, area());
+        setSnapPreview(zone ? snapRect(zone, area()) : null);
+        return;
+      }
+      if (!tiledDrag) return;
+      if (Math.hypot(event.clientX - tiledDrag.startX, event.clientY - tiledDrag.startY) < 8) {
+        return;
+      }
+      zone = snapZoneAtPoint(event.clientX, event.clientY, area());
+      setSnapPreview(zone ? snapRect(zone, area()) : null);
+      if (zone) {
+        tiledDrag.targetPanelId = null;
+        setSwapPreview(null);
+        return;
+      }
+      const index = windowIndexAtPoint(
+        tiledDrag.windows.map((entry) => entry.rect),
+        event.clientX,
+        event.clientY,
+      );
+      const target = index >= 0 ? tiledDrag.windows[index] : null;
+      const targetPanelId = target?.activePanelId ?? target?.panelIds[0];
+      tiledDrag.targetPanelId =
+        targetPanelId === tiledDrag.sourcePanelId ? null : (targetPanelId ?? null);
+      setSwapPreview(tiledDrag.targetPanelId ? (target?.rect ?? null) : null);
+    };
+    const onPointerUp = () => {
+      if (floatingDrag && zone) snapActivePanel(zone);
+      if (tiledDrag && zone) snapPanelById(tiledDrag.sourcePanelId, zone);
+      else if (tiledDrag?.targetPanelId) {
+        swapWindowsByPanelId(tiledDrag.sourcePanelId, tiledDrag.targetPanelId);
+      }
+      floatingDrag = false;
+      tiledDrag = null;
+      zone = null;
+      setSnapPreview(null);
+      setSwapPreview(null);
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointermove', onPointerMove, true);
+    window.addEventListener('pointerup', onPointerUp, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointermove', onPointerMove, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+    };
+  }, []);
+
+  return { snapPreview, swapPreview };
+}
+
+/** Live mini-map thumbnail of one workspace (slice 2). */
+function WorkspaceMinimap({ slotId, minimap }: { slotId: string; minimap: MinimapWindow[] }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-workspace-minimap={slotId}
+      className="relative block aspect-video w-full overflow-hidden rounded-[calc(var(--radius)*0.6)] bg-[var(--window-overview-minimap-background,var(--muted))]"
+    >
+      {minimap.map((entry) => (
+        <span
+          key={`${entry.mode}:${entry.panelIds.join(',')}:${entry.rect.x},${entry.rect.y}`}
+          className={cn(
+            'absolute rounded-[2px] border border-[var(--window-overview-minimap-border,var(--border))]',
+            entry.mode === 'floating'
+              ? 'bg-[var(--window-overview-minimap-floating,var(--accent))]'
+              : 'bg-[var(--window-overview-minimap-window,var(--popover))]',
+          )}
+          style={{
+            left: `${entry.rect.x * 100}%`,
+            top: `${entry.rect.y * 100}%`,
+            width: `${Math.max(2, entry.rect.width * 100)}%`,
+            height: `${Math.max(2, entry.rect.height * 100)}%`,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
 
 /**
  * Desktop overview (exposé): every window — tiled, floating, edge and
@@ -29,7 +177,7 @@ export function WindowOverview() {
   const meta = useWindowsMeta();
   const [open, setOpen] = useState(false);
   const [windows, setWindows] = useState<WindowInfo[]>([]);
-  const [snapPreview, setSnapPreview] = useState<WindowRect | null>(null);
+  const { snapPreview, swapPreview } = useWindowDragPreviews();
 
   useEffect(() => {
     const toggle = () => {
@@ -38,45 +186,6 @@ export function WindowOverview() {
     };
     window.addEventListener('dockflow:window-overview', toggle);
     return () => window.removeEventListener('dockflow:window-overview', toggle);
-  }, []);
-
-  // Drag-to-edge snap: while a floating window header is dragged,
-  // preview the snap zone under the pointer; release snaps.
-  useEffect(() => {
-    let dragging = false;
-    let zone: SnapZone | null = null;
-    const area = (): WindowRect => ({
-      x: 0,
-      y: 0,
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
-    const onPointerDown = (event: PointerEvent) => {
-      if (getSettingsValues()['general.windowSnapEnabled'] === false) return;
-      const target = event.target as HTMLElement;
-      if (target.closest('.dv-floating-overlay-host .dv-tabs-and-actions-container')) {
-        dragging = true;
-      }
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
-      zone = snapZoneAtPoint(event.clientX, event.clientY, area());
-      setSnapPreview(zone ? snapRect(zone, area()) : null);
-    };
-    const onPointerUp = () => {
-      if (dragging && zone) snapActivePanel(zone);
-      dragging = false;
-      zone = null;
-      setSnapPreview(null);
-    };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('pointermove', onPointerMove, true);
-    window.addEventListener('pointerup', onPointerUp, true);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('pointermove', onPointerMove, true);
-      window.removeEventListener('pointerup', onPointerUp, true);
-    };
   }, []);
 
   useEffect(() => {
@@ -114,6 +223,19 @@ export function WindowOverview() {
           }}
         />
       ) : null}
+      {swapPreview ? (
+        <div
+          aria-hidden="true"
+          data-swap-preview
+          className="pointer-events-none fixed z-[45] rounded-[var(--window-snap-radius,var(--radius))] border-2 border-dashed border-[var(--window-snap-border,var(--ring))] bg-[var(--window-snap-background,color-mix(in_srgb,var(--ring)_12%,transparent))] transition-all duration-[var(--motion-duration-fast,120ms)]"
+          style={{
+            left: swapPreview.x,
+            top: swapPreview.y,
+            width: swapPreview.width,
+            height: swapPreview.height,
+          }}
+        />
+      ) : null}
       {open ? (
         <div
           role="dialog"
@@ -132,39 +254,65 @@ export function WindowOverview() {
               <span className="text-sm font-medium">
                 {t('windowManager.workspaces', { defaultValue: 'Workspaces' })}
               </span>
-              {meta.workspaces.map((slot) => (
-                <span key={slot.id} className="flex items-center">
-                  <button
-                    type="button"
-                    aria-current={slot.id === meta.activeWorkspaceId || undefined}
-                    className={cn(
-                      'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm',
-                      slot.id === meta.activeWorkspaceId
-                        ? 'bg-accent text-accent-foreground'
-                        : 'bg-popover',
-                    )}
-                    onClick={() => {
-                      switchWorkspace(slot.id);
-                      setWindows(listWindows());
-                    }}
-                  >
-                    {slot.name}
-                  </button>
-                  {slot.id !== meta.activeWorkspaceId && meta.workspaces.length > 1 ? (
+              {meta.workspaces.map((slot) => {
+                const isActive = slot.id === meta.activeWorkspaceId;
+                const minimap: MinimapWindow[] = isActive
+                  ? liveMinimap(windows, {
+                      x: 0,
+                      y: 0,
+                      width: window.innerWidth,
+                      height: window.innerHeight,
+                    })
+                  : workspaceMinimap(
+                      slot.blob && typeof slot.blob === 'object'
+                        ? (slot.blob as { layout?: unknown }).layout
+                        : null,
+                    );
+                const layoutLabel =
+                  TILING_LAYOUTS.find((entry) => entry.id === slot.tilingLayout)?.label ??
+                  slot.tilingLayout;
+                return (
+                  <span key={slot.id} className="flex items-start gap-1">
                     <button
                       type="button"
-                      aria-label={t('windowManager.deleteWorkspace', {
-                        defaultValue: 'Delete workspace {{name}}',
-                        name: slot.name,
-                      })}
-                      className="px-1 text-xs text-muted-foreground"
-                      onClick={() => deleteWorkspace(slot.id)}
+                      aria-current={isActive || undefined}
+                      data-workspace-card={slot.id}
+                      className={cn(
+                        'flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border p-2 text-left',
+                        isActive ? 'bg-accent text-accent-foreground' : 'bg-popover',
+                      )}
+                      onClick={() => {
+                        switchWorkspace(slot.id);
+                        setWindows(listWindows());
+                      }}
                     >
-                      ×
+                      <WorkspaceMinimap slotId={slot.id} minimap={minimap} />
+                      <span className="flex w-full items-baseline justify-between gap-2">
+                        <span className="text-sm font-medium">{slot.name}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {t('windowManager.tilingLayout', {
+                            defaultValue: 'Tiling: {{layout}}',
+                            layout: layoutLabel,
+                          })}
+                        </span>
+                      </span>
                     </button>
-                  ) : null}
-                </span>
-              ))}
+                    {!isActive && meta.workspaces.length > 1 ? (
+                      <button
+                        type="button"
+                        aria-label={t('windowManager.deleteWorkspace', {
+                          defaultValue: 'Delete workspace {{name}}',
+                          name: slot.name,
+                        })}
+                        className="px-1 text-xs text-muted-foreground"
+                        onClick={() => deleteWorkspace(slot.id)}
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </span>
+                );
+              })}
               <button
                 type="button"
                 className="rounded-[var(--menu-item-radius)] border border-dashed border-border px-3 py-1.5 text-sm"
