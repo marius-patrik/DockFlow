@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -114,22 +115,28 @@ export function DocumentShapesBar({
       .run();
   };
 
+  // Shared NumericInput (UX phase 35): draft-until-commit, so
+  // clearing a size never commits 0 mid-edit; bounds match
+  // normalizeDocumentShape.
   const numberField = (
     id: string,
     label: string,
     value: number,
     step: number,
+    min: number,
+    max: number,
     onChange: (value: number) => void,
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
         step={step}
+        min={min}
+        max={max}
         className="h-7 w-16 text-xs"
         value={value}
-        onChange={(event) => onChange(Number(event.target.value) || 0)}
+        onChange={onChange}
       />
     </label>
   );
@@ -269,6 +276,8 @@ export function DocumentShapesBar({
             t('document.pictureWidth', 'Width (cm)'),
             shape.widthCm,
             0.1,
+            0.3,
+            40,
             (v) => patch({ widthCm: v }),
           )}
           {numberField(
@@ -276,6 +285,8 @@ export function DocumentShapesBar({
             t('document.pictureHeight', 'Height (cm)'),
             shape.heightCm,
             0.1,
+            0.3,
+            40,
             (v) => patch({ heightCm: v }),
           )}
           {numberField(
@@ -283,6 +294,8 @@ export function DocumentShapesBar({
             t('document.shapeRotation', 'Rotation°'),
             shape.rotation,
             5,
+            0,
+            359,
             (v) => patch({ rotation: v }),
           )}
           <Button
@@ -318,6 +331,8 @@ export function DocumentShapesBar({
             t('document.shapeOutlineWidth', 'Outline pt'),
             shape.outlineWidthPt,
             0.25,
+            0,
+            12,
             (v) => patch({ outlineWidthPt: v }),
           )}
           {selectField(
@@ -417,6 +432,8 @@ export function DocumentShapesBar({
             t('document.shapeMargin', 'Margin (cm)'),
             shape.marginCm,
             0.05,
+            0,
+            2,
             (v) => patch({ marginCm: v }),
           )}
           <Input

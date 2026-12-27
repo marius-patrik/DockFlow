@@ -3189,3 +3189,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   from English literals to i18n keys + slice-28 wiring check
   (54/54); unit 7/7 with i18n-parity. Remaining deep surfaces
   annotated in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: UX phase 35 numeric-input adoption wave 2
+  (docs/plans/ux-phase35.md): Document Shapes/SmartArt bars and
+  Keychain OTP digits/period/counter render the shared
+  NumericInput with normaliser-matching bounds; no raw
+  type=number left in those files; adoption pins extended.
