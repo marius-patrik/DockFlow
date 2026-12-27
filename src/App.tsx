@@ -31,6 +31,7 @@ import {
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { WindowModeIndicator } from '@/components/WindowModeIndicator';
 import { WindowOverview } from '@/components/WindowOverview';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
@@ -83,6 +84,7 @@ import {
   removePanelFromScratchpad,
   sendPanelToScratchpad,
   toggleScratchpad,
+  toggleWindowMode,
   toggleShowDesktop,
   applyLayoutPresetByIndex,
   cycleDisplayZones,
@@ -1043,6 +1045,20 @@ function DockflowShell() {
         handler: () => navigateFocusHistory(1),
       }),
       registerCommand({
+        id: 'window.move-mode',
+        label: 'Move window mode (arrows/hjkl, Enter to exit)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+shift+m',
+        handler: () => toggleWindowMode('move'),
+      }),
+      registerCommand({
+        id: 'window.resize-mode',
+        label: 'Resize window mode (arrows/hjkl, Enter to exit)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+shift+r',
+        handler: () => toggleWindowMode('resize'),
+      }),
+      registerCommand({
         id: 'window.cycle-focus-mode',
         label: 'Cycle window focus mode',
         category: 'Window',
@@ -1530,6 +1546,7 @@ function DockflowShell() {
       <ClipboardSync />
       <MruSwitcher />
       <WindowOverview />
+      <WindowModeIndicator />
       <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>
