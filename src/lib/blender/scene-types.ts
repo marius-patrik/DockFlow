@@ -746,6 +746,79 @@ export interface BlenderGeometryNodeGroup {
   links: BlenderShaderLink[];
 }
 
+/** Particles & Hair (slice 28, §10): per-object particle systems
+ * evaluated deterministically server-side by particles.ts; contract
+ * docs/plans/blender-particles.md. */
+export type BlenderParticleType = 'emitter' | 'hair';
+export type BlenderParticleEmitFrom = 'faces' | 'verts' | 'volume';
+export type BlenderParticleDistribution = 'jittered' | 'random' | 'grid';
+export type BlenderParticlePhysics = 'newtonian' | 'keyed' | 'boids' | 'fluid' | 'none';
+export type BlenderParticleRenderType = 'halo' | 'line' | 'path' | 'object' | 'collection' | 'none';
+export type BlenderParticleChildrenType = 'none' | 'simple' | 'interpolated';
+export type BlenderParticleKink = 'none' | 'curl' | 'radial' | 'wave' | 'braid' | 'spiral';
+
+export interface BlenderParticleSettings {
+  count: number;
+  frameStart: number;
+  frameEnd: number;
+  lifetime: number;
+  lifetimeRandom: number;
+  emitFrom: BlenderParticleEmitFrom;
+  distribution: BlenderParticleDistribution;
+  velocityNormal: number;
+  velocityTangent: number;
+  velocityObject: number;
+  velocityRandom: number;
+  physicsType: BlenderParticlePhysics;
+  mass: number;
+  drag: number;
+  damping: number;
+  brownian: number;
+  gravityWeight: number;
+  subframes: number;
+  renderType: BlenderParticleRenderType;
+  size: number;
+  scaleRandom: number;
+  rotation: number;
+  materialSlot: number;
+  instanceObjectId?: string | undefined;
+  instanceCollection?: string | undefined;
+  childrenType: BlenderParticleChildrenType;
+  childrenDisplay: number;
+  childrenRender: number;
+  clump: number;
+  roughness: number;
+  kink: BlenderParticleKink;
+  kinkAmount: number;
+  kinkFrequency: number;
+  hairLength: number;
+  hairSegments: number;
+  hairSteps: number;
+  rootRadius: number;
+  tipRadius: number;
+  closeTip: boolean;
+  dynamicsMass: number;
+  dynamicsStiffness: number;
+  dynamicsDamping: number;
+  pinGoal: number;
+  densityGroup?: string | undefined;
+  lengthGroup?: string | undefined;
+}
+
+export interface BlenderParticleSystem {
+  id: string;
+  objectId: string;
+  name: string;
+  type: BlenderParticleType;
+  seed: number;
+  showViewport: boolean;
+  showRender: boolean;
+  settings: BlenderParticleSettings;
+  /** Hair groom columns aligned with parent strand indices. */
+  groom?: { lengthScale: number[]; offsets: Vec3[] } | undefined;
+  cache?: { baked: boolean; frameStart: number; frameEnd: number; frames: number[] } | undefined;
+}
+
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
  * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
 export type BlenderModifier =
@@ -908,6 +981,8 @@ export interface BlenderSceneDocument {
   activeWorldId?: string | undefined;
   /** Geometry node group data-blocks (slice 27, §9). */
   geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
+  /** Particle systems (slice 28, §10); absent on older scenes. */
+  particleSystems?: BlenderParticleSystem[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
