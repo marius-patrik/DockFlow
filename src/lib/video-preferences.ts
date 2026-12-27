@@ -798,6 +798,8 @@ export function deriveVideoPreferenceEffects(values: VideoPreferenceValues) {
     snapshotFormat: prefs['video.snapshotFormat'] as 'jpeg' | 'png',
     snapshotDirectory: prefs['video.snapshotDirectory'] as string,
     snapshotPattern: prefs['video.snapshotPattern'] as string,
+    snapshotWithSubtitles: prefs['video.snapshotWithSubtitles'] === true,
+    snapshotResolution: prefs['video.snapshotResolution'] as 'original' | 'display',
     recordingDirectory: prefs['video.recordingDirectory'] as string,
     recordingPattern: prefs['video.recordingPattern'] as string,
     cacheNetworkMs: prefs['video.cacheNetworkMs'] as number,

@@ -65,11 +65,13 @@ import {
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
   ensureSegments,
+  extractFrames,
   filterChain,
   ladderFor,
   probeFile,
   snapshotFrame,
   storyboard,
+  takeSnapshot,
   videoFilterGraph,
   videoRouter,
 } from '../src/server/video';
@@ -1306,6 +1308,85 @@ check(
     'preferencesImport' in videoRouter._def.procedures &&
     'preferencesSearch' in videoRouter._def.procedures,
 );
+
+// Slice 17 §18: snapshot toggles, sequential save folder, extraction.
+const snapSaveDir = '.video-smoke-snapshots';
+await rm(path.join(process.cwd(), snapSaveDir), { recursive: true, force: true });
+const plainSnap = await takeSnapshot(burnSession, {
+  positionSec: 1,
+  options: { format: 'png', includeSubtitles: false },
+  subtitleIndex: subIndex,
+  directory: snapSaveDir,
+  pattern: '{title}-{seq}',
+  title: 'Smoke',
+});
+const subSnap = await takeSnapshot(burnSession, {
+  positionSec: 1,
+  options: { format: 'png', includeSubtitles: true },
+  subtitleIndex: subIndex,
+  directory: snapSaveDir,
+  pattern: '{title}-{seq}',
+  title: 'Smoke',
+});
+check(
+  'snapshot sequential naming in save folder (§18)',
+  plainSnap.savedPath === `${snapSaveDir}/Smoke-001.png` &&
+    subSnap.savedPath === `${snapSaveDir}/Smoke-002.png` &&
+    plainSnap.width === 640 &&
+    plainSnap.height === 360,
+);
+check(
+  'snapshot with subtitles differs from clean frame (§18)',
+  subSnap.bytes !== plainSnap.bytes && subSnap.name !== plainSnap.name,
+);
+const displaySnap = await takeSnapshot(burnSession, {
+  positionSec: 1,
+  options: {
+    format: 'jpeg',
+    resolution: 'display',
+    displayWidth: 320,
+    displayHeight: 180,
+    includeAdjustments: false,
+    includeCrop: false,
+  },
+});
+check(
+  'snapshot display resolution + clean toggles (§18)',
+  displaySnap.width === 320 && displaySnap.height === 180 && displaySnap.savedPath === null,
+);
+const burst = await extractFrames(burnSession, {
+  mode: 'burst',
+  startSec: 0,
+  count: 3,
+  intervalSec: 1,
+  options: { format: 'jpeg' },
+});
+const intervalFrames = await extractFrames(burnSession, {
+  mode: 'interval',
+  startSec: 0,
+  intervalSec: 2,
+  options: { format: 'jpeg' },
+});
+const sceneFrames = await extractFrames(burnSession, {
+  mode: 'scene',
+  startSec: 0,
+  sceneThreshold: 0.05,
+  options: { format: 'jpeg' },
+});
+check(
+  'burst + interval + scene extraction (§18)',
+  burst.frames.length === 3 &&
+    burst.frames.every((frame) => frame.bytes > 1000) &&
+    intervalFrames.frames.length >= 2 &&
+    sceneFrames.frames.length >= 1,
+);
+check(
+  'snapshot procedures present (auto-MCP)',
+  'snapshotCatalogue' in videoRouter._def.procedures &&
+    'snapshot' in videoRouter._def.procedures &&
+    'frameExtraction' in videoRouter._def.procedures,
+);
+await rm(path.join(process.cwd(), snapSaveDir), { recursive: true, force: true });
 
 await rm(openDir, { recursive: true, force: true });
 await rm(dir, { recursive: true, force: true });

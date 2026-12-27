@@ -96,7 +96,7 @@ describe('frame extraction plans', () => {
       intervalSec: 2,
       durationSec: 16,
     });
-    expect(plan.positionsSec).toEqual([10, 12, 14, 16]);
+    expect(plan.positionsSec).toEqual([10, 12, 14, 15.95]);
   });
 
   test('interval covers the range and caps at 120 frames', () => {

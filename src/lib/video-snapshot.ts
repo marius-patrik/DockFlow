@@ -147,9 +147,11 @@ export function planFrameExtraction(input: {
       ? input.durationSec
       : null;
   const start = clamp(input.startSec, 0, duration ?? 7 * 24 * 3600, 0);
+  // A frame at exactly EOF does not exist; stay one step inside.
+  const lastFrame = duration ? Math.max(start, duration - 0.05) : null;
   const end = Math.max(
     start,
-    clamp(input.endSec ?? duration ?? start, start, duration ?? 7 * 24 * 3600, start),
+    clamp(input.endSec ?? lastFrame ?? start, start, lastFrame ?? 7 * 24 * 3600, start),
   );
   const maxFrames = 120;
   if (input.mode === 'scene') {
