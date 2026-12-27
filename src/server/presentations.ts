@@ -15,7 +15,16 @@ import {
   slideDeckInfo,
   sortRecentPresentations,
 } from '../lib/slide-file';
-import { type SlideDeck, slideDeckSchema } from '../lib/slide-model';
+import {
+  changeCase,
+  clearFormatting,
+  deckFonts,
+  FONT_CATALOGUE,
+  FONT_SIZES,
+  missingFonts,
+  stepFontSize,
+} from '../lib/slide-font';
+import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
@@ -410,6 +419,94 @@ export const presentationsRouter = t.router({
         input.mode as (typeof PASTE_MODES)[number],
       ),
     ),
+  /** Font catalogue + size ladder (slice 6, §2.3). */
+  fontCatalogue: protectedProcedure.query(() => ({
+    fonts: [...FONT_CATALOGUE],
+    sizes: [...FONT_SIZES],
+  })),
+  /** Deck fonts + missing-font substitution report (slice 6). */
+  missingFonts: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .query(({ input }) => ({ fonts: deckFonts(input.deck), missing: missingFonts(input.deck) })),
+  /** Apply a character-format patch to one shape, server-side (slice 6). */
+  applyCharacterFormat: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        patch: slideShapeSchema.partial(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId ? { ...shape, ...input.patch, id: shape.id } : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  changeCase: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        mode: z.enum(['sentence', 'lower', 'upper', 'capitalize', 'toggle']),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId
+                    ? { ...shape, text: changeCase(shape.text, input.mode) }
+                    : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  clearFormatting: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId
+                    ? clearFormatting(shape, input.deck.theme)
+                    : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  stepFontSize: protectedProcedure
+    .input(z.object({ size: z.number().min(6).max(200), direction: z.union([z.literal(1), z.literal(-1)]) }))
+    .query(({ input }) => ({ size: stepFontSize(input.size, input.direction) })),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
     .mutation(async ({ input }) => {

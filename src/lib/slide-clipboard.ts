@@ -279,6 +279,22 @@ export type SlideFormatPaint = Pick<
   | 'italic'
   | 'underline'
   | 'strike'
+  | 'baseline'
+  | 'baselineOffsetPct'
+  | 'highlight'
+  | 'charSpacingPt'
+  | 'caps'
+  | 'equalizeHeight'
+  | 'textShadow'
+  | 'textOutline'
+  | 'textGlow'
+  | 'textReflection'
+  | 'textRotation3d'
+  | 'kerning'
+  | 'ligatures'
+  | 'numberForm'
+  | 'numberSpacing'
+  | 'stylisticSet'
   | 'lineHeight'
   | 'color'
   | 'fill'
@@ -298,6 +314,22 @@ export function captureFormat(shape: SlideShape): SlideFormatPaint {
     italic,
     underline,
     strike,
+    baseline,
+    baselineOffsetPct,
+    highlight,
+    charSpacingPt,
+    caps,
+    equalizeHeight,
+    textShadow,
+    textOutline,
+    textGlow,
+    textReflection,
+    textRotation3d,
+    kerning,
+    ligatures,
+    numberForm,
+    numberSpacing,
+    stylisticSet,
     lineHeight,
     color,
     fill,
@@ -315,6 +347,22 @@ export function captureFormat(shape: SlideShape): SlideFormatPaint {
     italic,
     underline,
     strike,
+    baseline,
+    baselineOffsetPct,
+    highlight,
+    charSpacingPt,
+    caps,
+    equalizeHeight,
+    textShadow,
+    textOutline,
+    textGlow,
+    textReflection,
+    textRotation3d,
+    kerning,
+    ligatures,
+    numberForm,
+    numberSpacing,
+    stylisticSet,
     lineHeight,
     color,
     fill,

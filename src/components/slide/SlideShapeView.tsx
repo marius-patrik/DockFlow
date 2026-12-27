@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { characterCss } from '@/lib/slide-font';
 import type { SlideShape } from '@/lib/slide-model';
 
 const CLIP_PATHS: Record<string, string> = {
@@ -165,15 +166,8 @@ export function SlideShapeView(props: SlideShapeViewProps) {
   if (shape.hidden && !interactive) return null;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
   const textStyle: CSSProperties = {
-    fontFamily: shape.fontFamily,
+    ...(characterCss(shape) as CSSProperties),
     fontSize: shape.fontSize * fontScale,
-    color: shape.color,
-    fontWeight: shape.bold ? 700 : 400,
-    fontStyle: shape.italic ? 'italic' : undefined,
-    textDecoration:
-      [shape.underline ? 'underline' : '', shape.strike ? 'line-through' : '']
-        .filter(Boolean)
-        .join(' ') || undefined,
     textAlign: shape.align,
     lineHeight: shape.lineHeight,
   };

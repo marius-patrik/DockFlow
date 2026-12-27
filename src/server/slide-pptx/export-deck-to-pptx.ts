@@ -103,6 +103,20 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             italic: shape.italic,
             underline: shape.underline ? { style: 'sng' } : undefined,
             strike: shape.strike ? 'sngStrike' : undefined,
+            superscript: shape.baseline === 'super' || undefined,
+            subscript: shape.baseline === 'sub' || undefined,
+            charSpacing: shape.charSpacingPt || undefined,
+            highlight:
+              shape.highlight !== 'transparent' ? hexColor(shape.highlight) : undefined,
+            shadow: shape.textShadow
+              ? { type: 'outer', blur: 4, offset: 2, angle: 45, color: '000000', opacity: 0.45 }
+              : undefined,
+            glow: shape.textGlow
+              ? { size: 8, color: hexColor(shape.color), opacity: 0.6 }
+              : undefined,
+            outline: shape.textOutline
+              ? { color: hexColor(shape.color), size: 0.75 }
+              : undefined,
             color: hexColor(shape.color),
             align: shape.align,
             valign: shape.valign,

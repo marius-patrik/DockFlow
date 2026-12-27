@@ -59,6 +59,19 @@ export function parseShape(
     underline: /u="sng"/.test(xml),
     strike: /strike="sngStrike"/.test(xml),
     fontFamily: decodeXml(xml.match(/<a:latin typeface="([^"]+)"/)?.[1] ?? 'Calibri'),
+    baseline: (() => {
+      const b = Number(xml.match(/\bbaseline="(-?\d+)"/)?.[1] ?? 0);
+      return b > 0 ? 'super' : b < 0 ? 'sub' : 'none';
+    })() as 'none' | 'super' | 'sub',
+    charSpacingPt: Number(xml.match(/\bspc="(-?\d+)"/)?.[1] ?? 0) / 100,
+    caps: (xml.match(/\bcap="(all|small)"/)?.[1] ?? 'none') as 'none' | 'small' | 'all',
+    highlight: (() => {
+      const hl = xml.match(/<a:highlight><a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+      return hl ? `#${hl.toLowerCase()}` : 'transparent';
+    })(),
+    textShadow: /<a:outerShdw/.test(xml),
+    textGlow: /<a:glow/.test(xml),
+    textReflection: /<a:reflection/.test(xml),
   });
   const phType = xml.match(/<p:ph type="([^"]+)"/)?.[1];
   if (phType === 'title' || phType === 'ctrTitle') shape.role = 'title';
