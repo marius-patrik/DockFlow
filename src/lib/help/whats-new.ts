@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'GitHub Projects in Repository now follow the app language (English, Czech, Slovak), including the project list, board/table/roadmap views, fields, workflows and status updates',
+    surface: 'Repository → Projects',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
     surface: 'Repository',
   },

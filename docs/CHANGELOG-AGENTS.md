@@ -3940,3 +3940,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   states section; 6 new `image.*` auto-MCP, 329 image tools).
   Verified unit tests 9/9 new, verification probes 23/23, smoke
   slice-24 checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Repository parity slice 37 i18n Projects surfaces
+  (`repository.projectsPage.*`, +132 keys, 1549 total): project list
+  scopes/search/state/create with hints, board/table/roadmap detail
+  with view-filter aria, group-by/filter/include-archived, add
+  draft/issue/PR, field rename/type/options, settings/linked
+  repositories/workflows read-only note/status updates and item
+  cards, including toasts, placeholders, aria labels, empty states
+  and interpolated counts. Item-kind/field-type/status/column labels
+  localise in-component with raw pass-through; project/field/option/
+  view names and item titles stay untranslated. Native `title=` on
+  project view buttons replaced with aria-label. Smoke slice-37
+  wiring check added; unit github-i18n + i18n-parity green.
+  Remaining deep surfaces (settings/admin, orgs) annotated in
+  parity; box stays open. Parity 170/176, 6 open. Client-only.

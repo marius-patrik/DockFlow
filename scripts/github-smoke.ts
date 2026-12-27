@@ -1070,5 +1070,29 @@ check(
   ),
 );
 
+check(
+  'slice 37 i18n projects surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/projects.tsx',
+      '../src/components/github/project-list.tsx',
+      '../src/components/github/project-items.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([projects, list, items, en, cs, sk]) =>
+      projects.includes('repository.projectsPage.progress') &&
+      projects.includes('projectColumnLabel(t,') &&
+      projects.includes('projectStatusLabel(t,') &&
+      list.includes('repository.projectsPage.createdToast') &&
+      items.includes('projectKindLabel(t,') &&
+      en.includes('projectsPage: {') &&
+      cs.includes('projectsPage: {') &&
+      sk.includes('projectsPage: {'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
