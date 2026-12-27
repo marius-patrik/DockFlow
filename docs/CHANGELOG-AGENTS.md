@@ -5005,3 +5005,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.projectSettings.*` procedures (420 kicad tools), Project
   settings section EN/CS/SK (42 keys) with `.kicad_pro`
   import/export. Parity 421/110.
+
+- 2026-12-27: PCB parity slice 40 board navigation
+  (`docs/plans/kicad-board-navigation.md`): item catalogue
+  (rotation-aware bounds), selection filter kind/layer,
+  smallest-first click cycling, intersect/contain box select,
+  diacritics-folded ranked find with jump/highlight, measure with
+  feature/grid snap, net/length/clearance inspectors (zones
+  excluded from bounds clearance), zoom-to-fit, visibility-toggle
+  state; 10 new `kicad.navigation.*` procedures (430 kicad tools),
+  Navigate & inspect section EN/CS/SK. Parity 425/106.

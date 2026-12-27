@@ -1849,6 +1849,37 @@ check(
   ),
 );
 
+
+// Slice 40: board navigation (filter/find/measure/inspect) + MCP.
+const nav40 = await import('../src/lib/kicad/board-navigation');
+const board40 = await import('../src/lib/kicad/board');
+const b40 = {
+  ...board40.emptyBoard(),
+  nets: [{ id: 1, name: 'VBUS' }],
+  footprints: [{
+    uuid: 'fp1', libId: 'R_0603', reference: 'R1', value: '10k', x: 10, y: 10,
+    angle: 0, layer: 'F.Cu', courtyardWidth: 3, courtyardHeight: 2,
+    pads: [{ number: '1', type: 'smd', shape: 'rect', x: -0.8, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 1 }],
+  }],
+  tracks: [{ uuid: 't1', start: [9.2, 10], end: [20, 10], width: 0.5, layer: 'F.Cu', netId: 1 }],
+};
+check(
+  'board navigation find/measure/inspect (slice 40)',
+  Boolean(
+    nav40.findOnBoard(b40, 'R1')[0]?.label === 'R1' &&
+      nav40.findOnBoard(b40, 'vbus')[0]?.kind === 'net' &&
+      nav40.measure(b40, [9.4, 10.1], [20, 10]).distance > 10 &&
+      nav40.inspectNet(b40, 1).trackLengthMm > 10 &&
+      nav40.cycleAtPoint(b40, [9.2, 10], nav40.normalizeSelectionFilter(null))?.kind === 'pad',
+  ),
+);
+check(
+  'MCP navigation tools projected (slice 40)',
+  ['catalogue', 'filter', 'boxSelect', 'cycle', 'find', 'measure', 'inspectNet', 'inspectLength', 'inspectClearance', 'zoomFit'].every(
+    (name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_navigation_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

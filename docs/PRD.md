@@ -541,8 +541,14 @@ with pinned libraries, simulation model paths, 3D model search
 paths — all persisted in the real `.kicad_pro` document with
 unknown-key preservation; Project settings section EN/CS/SK,
 420 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (421 checked /
-110 open).
+Slice 40: board navigation §5 (item catalogue with rotation-aware
+bounds, selection filter by kind/layer, smallest-first click
+cycling, intersect/contain box select, diacritics-folded ranked
+find with jump/highlight, measure with feature/grid snap,
+net/length/clearance inspectors, zoom-to-fit, visibility toggles;
+Navigate & inspect section EN/CS/SK, 430 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (425 checked /
+106 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
