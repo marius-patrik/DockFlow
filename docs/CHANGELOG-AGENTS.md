@@ -4970,3 +4970,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   174 safe-remove, 37 orphan-merged, 13 merged-dirty. Unit tests
   6/6, autonomy-smoke checks added. Also split a fused whats-new
   tail entry (Vector Align / Sheet) found en route.
+
+- 2026-12-27: PCB parity slice 37 placement depth
+  (`docs/plans/kicad-placement-depth.md`): footprint properties/
+  fields/DNP/exclude flags + attr round-trip, change/update
+  footprint from library (nets kept by pad number, locked skipped),
+  edit-in-footprint-editor seed, track/via/graphic locks, board
+  groups (move/rotate/copy, `(group …)` round-trip), footprint-
+  local ratsnest + net-class colour/visibility on canvas,
+  courtyard clearance halos; 7 new `kicad.placement.*` procedures
+  (405 kicad tools), Placement depth section EN/CS/SK (32 keys).
+  Parity 409/122.

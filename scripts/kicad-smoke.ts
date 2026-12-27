@@ -1695,7 +1695,6 @@ check(
   ),
 );
 
-
 // Slice 36: design-rule settings (teardrops/tuning/via protection) + MCP.
 const designRules36 = await import('../src/lib/kicad/design-rule-settings');
 const setup36 = (await import('../src/lib/kicad/board-setup')).defaultBoardDesignSetup();
@@ -1720,6 +1719,50 @@ check(
   ['designRulesCatalogue', 'designRulesResolve', 'designRulesReport'].every((name) =>
     kicadTools.some((tool) => tool.name === `dockflow_kicad_setup_${name}`),
   ),
+);
+
+// Slice 37: placement depth (properties/swap/locks/groups/ratsnest/halos) + MCP.
+const placement37 = await import('../src/lib/kicad/placement-depth');
+const boardLib37 = await import('../src/lib/kicad/board');
+const fp37 = board.footprints[0];
+const props37 = fp37
+  ? placement37.setFootprintProperties(board, fp37.uuid, {
+      fields: { MPN: 'SMOKE-1' },
+      dnp: true,
+    })
+  : null;
+const group37 = fp37
+  ? placement37.createGroup(props37.board, 'Smoke', [
+      fp37.uuid,
+      ...board.tracks.slice(0, 1).map((t) => t.uuid),
+    ])
+  : null;
+const moved37 = group37 ? placement37.moveGroup(group37.board, group37.group.uuid, 1, 1) : null;
+const roundTrip37 = moved37
+  ? boardLib37.parseBoard(boardLib37.serializeBoard(moved37.board))
+  : null;
+check(
+  'placement depth properties/group/round-trip (slice 37)',
+  Boolean(
+    fp37 &&
+      props37?.footprint.fields?.MPN === 'SMOKE-1' &&
+      roundTrip37?.groups?.[0]?.name === 'Smoke' &&
+      roundTrip37?.footprints.find((fp) => fp.uuid === fp37.uuid)?.dnp === true &&
+      placement37.courtyardHalos(board, 0.25).halos.length === board.footprints.length &&
+      placement37.ratsnestView(board, { mode: 'all' }).every((line) => line.visible),
+  ),
+);
+check(
+  'MCP placement depth tools projected (slice 37)',
+  [
+    'properties',
+    'swapFootprint',
+    'updateFromLibrary',
+    'setItemsLocked',
+    'group',
+    'ratsnestView',
+    'courtyardHalos',
+  ].every((name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_placement_${name}`)),
 );
 
 console.log(`  kicad tools total: ${kicadTools.length}`);

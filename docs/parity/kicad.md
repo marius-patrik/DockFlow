@@ -366,17 +366,17 @@
 - [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag pending
 - [x] Position dialog: X/Y, orientation, side, locked flag — slice 10 Placement sidebar (exact X/Y/any-angle/side/lock), verified tests/unit/kicad-placement.test.ts
 - [x] Align/distribute footprints, arrange in grid/circle — slice 10 (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified tests/unit/kicad-placement.test.ts
-- [ ] Footprint properties: reference, value, fields, DNP, exclude flags
-- [ ] Update footprint from library (per footprint / all)
-- [ ] Change footprint (swap library footprint, keep position/nets)
-- [ ] Edit footprint in footprint editor from board
-- [ ] Lock/unlock footprints, tracks, graphics individually — partial slice 10: footprint lock enforced in drag/rotate/flip/delete/group ops; track/graphic lock pending
-- [ ] Group items; groups move/rotate/copy as one
+- [x] Footprint properties: reference, value, fields, DNP, exclude flags — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Update footprint from library (per footprint / all) — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Change footprint (swap library footprint, keep position/nets) — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Edit footprint in footprint editor from board — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Lock/unlock footprints, tracks, graphics individually — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Group items; groups move/rotate/copy as one — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
 - [x] Array placement: linear, grid, circular, with numbering — slice 10 (sequential references, pad nets kept), verified tests/unit/kicad-placement.test.ts + kicad-smoke
 - [x] Duplicate footprint with next reference — slice 10, verified tests/unit/kicad-placement.test.ts
-- [ ] Ratsnest display: all nets, selected net, footprint-local — partial slice 2: all + selected-net done; footprint-local pending
-- [ ] Ratsnest colour/visibility per net class
-- [ ] Footprint courtyard and clearance halo display
+- [x] Ratsnest display: all nets, selected net, footprint-local — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Ratsnest colour/visibility per net class — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Footprint courtyard and clearance halo display — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
 
 ### Routing
 

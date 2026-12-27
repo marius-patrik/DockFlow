@@ -77,7 +77,7 @@ order.
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
-- [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
+- [ ] **19** PCB 38 (37 built: 409/122, placement depth)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 29 (25–28 merged: 289/185, privacy/performance/hard-limits/server-pipeline)
@@ -133,7 +133,7 @@ merge.
       residency, catalogue/acquisition, shell-level playback
       surviving panel close
 - [ ] **40** Video 289/185 — §32 and-more, menus, effects; OpenSubtitles key
-- [ ] **41** PCB 400/131 — placement/routing
+- [ ] **41** PCB 409/122 — routing/canvas
       remainder, canvas/navigation
 - [ ] **42** UX 27/185 boxes (`docs/UX-IMPROVEMENTS.md`; phases
       through 52 merged, boxes lag phase work)

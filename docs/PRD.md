@@ -520,8 +520,15 @@ board teardrop plan, tuning profiles with per-layer delay and
 per-net delay maths, via protection front/back + per-class
 overrides; Design rule settings section EN/CS/SK, 398 kicad MCP
 tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (400 checked /
-131 open).
+Slice 37: placement depth §5 (footprint properties/fields/DNP/
+exclude flags with .kicad_pcb round-trip, change footprint keeping
+position/nets, update from library per footprint/all with locked
+skip report, edit in footprint editor from board, lock tracks/vias/
+graphics, groups move/rotate/copy, footprint-local ratsnest with
+net-class colour/visibility, courtyard clearance halos; Placement
+depth section EN/CS/SK, 405 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (409 checked /
+122 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
