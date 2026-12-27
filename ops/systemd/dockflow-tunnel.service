@@ -1,0 +1,15 @@
+[Unit]
+StartLimitIntervalSec=0
+Description=Dockflow reverse SSH tunnel to Patrik's Mac
+After=dockflow-dev.service
+
+[Service]
+Type=simple
+ExecStart=/home/hatch/workspace/projects/dockflow/ops/tunnel.sh
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+KillMode=control-group
+
+[Install]
+WantedBy=default.target
