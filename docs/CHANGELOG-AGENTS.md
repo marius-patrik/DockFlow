@@ -1526,3 +1526,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   analysis fields + 2 templates, per-account queue with
   pause/resume/cancel, Analysis view; `music.analyze*` auto-MCP.
   8 parity boxes flipped (97 checked / 391 open), smoke-verified.
+- 2026-12-27: Image parity slice 8 (AI): server segmentation
+  (subject/sky/background/people/landscape/object, mask selections),
+  remove background, sky replacement, 14 neural-filter equivalents,
+  generative fill/remove/expand with variations, upscale, model
+  registry, prompt guardrail/history, provenance + PNG content
+  credentials; `image.ai*` auto-MCP, panel AI section, smoke-verified.
+  Deterministic classical-CV/procedural engines, no new dependencies;
+  hosted/ONNX model quality pending Patrik's dependency pick.
