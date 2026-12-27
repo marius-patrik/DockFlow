@@ -52,13 +52,83 @@ export interface TableStyle {
 }
 
 export const TABLE_STYLES: TableStyle[] = [
-  { id: 'plain', headerShading: null, bandedShading: null, totalShading: null, firstColumnShading: null, headerBold: true, totalBold: true, borderColour: '#bfbfbf', borderWidthPt: 0.5 },
-  { id: 'grid', headerShading: null, bandedShading: null, totalShading: null, firstColumnShading: null, headerBold: false, totalBold: false, borderColour: '#000000', borderWidthPt: 0.5 },
-  { id: 'light-shading', headerShading: '#4472c4', bandedShading: '#d9e2f3', totalShading: '#b4c6e7', firstColumnShading: '#d9e2f3', headerBold: true, totalBold: true, borderColour: '#ffffff', borderWidthPt: 1 },
-  { id: 'light-grid-accent', headerShading: '#ddebf7', bandedShading: null, totalShading: '#ddebf7', firstColumnShading: null, headerBold: true, totalBold: true, borderColour: '#5b9bd5', borderWidthPt: 0.5 },
-  { id: 'medium-shading', headerShading: '#2e75b6', bandedShading: '#bdd7ee', totalShading: '#9dc3e6', firstColumnShading: '#bdd7ee', headerBold: true, totalBold: true, borderColour: '#ffffff', borderWidthPt: 1 },
-  { id: 'medium-grid', headerShading: '#8496b0', bandedShading: '#d6dce4', totalShading: '#aeb9ca', firstColumnShading: '#d6dce4', headerBold: true, totalBold: true, borderColour: '#44546a', borderWidthPt: 0.75 },
-  { id: 'dark-list', headerShading: '#262626', bandedShading: '#e7e6e6', totalShading: '#bfbfbf', firstColumnShading: '#e7e6e6', headerBold: true, totalBold: true, borderColour: '#ffffff', borderWidthPt: 1 },
+  {
+    id: 'plain',
+    headerShading: null,
+    bandedShading: null,
+    totalShading: null,
+    firstColumnShading: null,
+    headerBold: true,
+    totalBold: true,
+    borderColour: '#bfbfbf',
+    borderWidthPt: 0.5,
+  },
+  {
+    id: 'grid',
+    headerShading: null,
+    bandedShading: null,
+    totalShading: null,
+    firstColumnShading: null,
+    headerBold: false,
+    totalBold: false,
+    borderColour: '#000000',
+    borderWidthPt: 0.5,
+  },
+  {
+    id: 'light-shading',
+    headerShading: '#4472c4',
+    bandedShading: '#d9e2f3',
+    totalShading: '#b4c6e7',
+    firstColumnShading: '#d9e2f3',
+    headerBold: true,
+    totalBold: true,
+    borderColour: '#ffffff',
+    borderWidthPt: 1,
+  },
+  {
+    id: 'light-grid-accent',
+    headerShading: '#ddebf7',
+    bandedShading: null,
+    totalShading: '#ddebf7',
+    firstColumnShading: null,
+    headerBold: true,
+    totalBold: true,
+    borderColour: '#5b9bd5',
+    borderWidthPt: 0.5,
+  },
+  {
+    id: 'medium-shading',
+    headerShading: '#2e75b6',
+    bandedShading: '#bdd7ee',
+    totalShading: '#9dc3e6',
+    firstColumnShading: '#bdd7ee',
+    headerBold: true,
+    totalBold: true,
+    borderColour: '#ffffff',
+    borderWidthPt: 1,
+  },
+  {
+    id: 'medium-grid',
+    headerShading: '#8496b0',
+    bandedShading: '#d6dce4',
+    totalShading: '#aeb9ca',
+    firstColumnShading: '#d6dce4',
+    headerBold: true,
+    totalBold: true,
+    borderColour: '#44546a',
+    borderWidthPt: 0.75,
+  },
+  {
+    id: 'dark-list',
+    headerShading: '#262626',
+    bandedShading: '#e7e6e6',
+    totalShading: '#bfbfbf',
+    firstColumnShading: '#e7e6e6',
+    headerBold: true,
+    totalBold: true,
+    borderColour: '#ffffff',
+    borderWidthPt: 1,
+  },
 ];
 
 const DEFAULT_PROPERTIES: TableProperties = {
@@ -216,7 +286,11 @@ export function insertRows(grid: TableCellModel[][], at: number, count = 1): Tab
   const index = Math.min(next.length, Math.max(0, at));
   const width = next[0]?.length ?? 1;
   for (let i = 0; i < Math.min(100, Math.max(1, count)); i += 1) {
-    next.splice(index, 0, Array.from({ length: width }, () => emptyCell()));
+    next.splice(
+      index,
+      0,
+      Array.from({ length: width }, () => emptyCell()),
+    );
   }
   return next;
 }
@@ -311,7 +385,12 @@ export function mergeCells(
   for (let r = r0; r <= r1; r += 1) {
     for (let c = c0; c <= c1; c += 1) if (next[r][c].text) texts.push(next[r][c].text);
   }
-  next[r0][c0] = { ...next[r0][c0], text: texts.join(' '), colspan: c1 - c0 + 1, rowspan: r1 - r0 + 1 };
+  next[r0][c0] = {
+    ...next[r0][c0],
+    text: texts.join(' '),
+    colspan: c1 - c0 + 1,
+    rowspan: r1 - r0 + 1,
+  };
   for (let r = r0; r <= r1; r += 1) {
     for (let c = c0; c <= c1; c += 1) {
       if (r !== r0 || c !== c0) next[r][c] = { ...emptyCell(), colspan: 0, rowspan: 0 };
@@ -390,7 +469,7 @@ export function autoFitColumnWidths(grid: TableCellModel[][], totalCm = 16): num
     Math.max(4, ...grid.map((row) => (row[col]?.text.length ?? 0) + 2)),
   );
   const sum = weights.reduce((total, weight) => total + weight, 0);
-  return weights.map((weight) => Math.round(((weight / sum) * totalCm) * 100) / 100);
+  return weights.map((weight) => Math.round((weight / sum) * totalCm * 100) / 100);
 }
 
 // ---------------------------------------------------------------- formulas
@@ -420,8 +499,22 @@ export interface FormulaResult {
 }
 
 const FORMULA_FUNCTIONS = [
-  'SUM', 'AVERAGE', 'COUNT', 'MAX', 'MIN', 'PRODUCT',
-  'IF', 'ROUND', 'ABS', 'INT', 'MOD', 'SIGN', 'DEFINED', 'AND', 'OR', 'NOT',
+  'SUM',
+  'AVERAGE',
+  'COUNT',
+  'MAX',
+  'MIN',
+  'PRODUCT',
+  'IF',
+  'ROUND',
+  'ABS',
+  'INT',
+  'MOD',
+  'SIGN',
+  'DEFINED',
+  'AND',
+  'OR',
+  'NOT',
 ] as const;
 
 export function formatFormulaValue(value: number, format?: string): string {
@@ -459,7 +552,13 @@ export function evaluateTableFormula(
   const positional = (direction: string): number[] => {
     const values: number[] = [];
     const step =
-      direction === 'ABOVE' ? [-1, 0] : direction === 'BELOW' ? [1, 0] : direction === 'LEFT' ? [0, -1] : [0, 1];
+      direction === 'ABOVE'
+        ? [-1, 0]
+        : direction === 'BELOW'
+          ? [1, 0]
+          : direction === 'LEFT'
+            ? [0, -1]
+            : [0, 1];
     let row = at.row + step[0];
     let col = at.col + step[1];
     while (row >= 0 && col >= 0 && row < grid.length && col < (grid[row]?.length ?? 0)) {
@@ -487,7 +586,9 @@ export function evaluateTableFormula(
 
   let pos = 0;
   const peek = () => source[pos];
-  const skipSpace = () => { while (source[pos] === ' ') pos += 1; };
+  const skipSpace = () => {
+    while (source[pos] === ' ') pos += 1;
+  };
 
   function parseExpression(): number {
     let value = parseTerm();
@@ -497,12 +598,22 @@ export function evaluateTableFormula(
       if (['<=', '>=', '<>'].includes(op)) {
         pos += 2;
         const right = parseTerm();
-        value = op === '<=' ? Number(value <= right) : op === '>=' ? Number(value >= right) : Number(value !== right);
+        value =
+          op === '<='
+            ? Number(value <= right)
+            : op === '>='
+              ? Number(value >= right)
+              : Number(value !== right);
       } else if (peek() === '<' || peek() === '>' || peek() === '=') {
         const single = source[pos];
         pos += 1;
         const right = parseTerm();
-        value = single === '<' ? Number(value < right) : single === '>' ? Number(value > right) : Number(value === right);
+        value =
+          single === '<'
+            ? Number(value < right)
+            : single === '>'
+              ? Number(value > right)
+              : Number(value === right);
       } else if (peek() === '+' || peek() === '-') {
         const single = source[pos];
         pos += 1;
@@ -525,17 +636,29 @@ export function evaluateTableFormula(
   }
   function parseFactor(): number {
     skipSpace();
-    if (peek() === '-') { pos += 1; return -parseFactor(); }
-    if (peek() === '+') { pos += 1; return parseFactor(); }
+    if (peek() === '-') {
+      pos += 1;
+      return -parseFactor();
+    }
+    if (peek() === '+') {
+      pos += 1;
+      return parseFactor();
+    }
     let value = parsePrimary();
     skipSpace();
-    if (peek() === '^') { pos += 1; value = value ** parseFactor(); }
+    if (peek() === '^') {
+      pos += 1;
+      value = value ** parseFactor();
+    }
     return value;
   }
   function parseArguments(): number[][] {
     const args: number[][] = [];
     skipSpace();
-    if (peek() === ')') { pos += 1; return args; }
+    if (peek() === ')') {
+      pos += 1;
+      return args;
+    }
     for (;;) {
       skipSpace();
       const rest = source.slice(pos);
@@ -551,8 +674,14 @@ export function evaluateTableFormula(
         args.push([parseExpression()]);
       }
       skipSpace();
-      if (peek() === ',') { pos += 1; continue; }
-      if (peek() === ')') { pos += 1; return args; }
+      if (peek() === ',') {
+        pos += 1;
+        continue;
+      }
+      if (peek() === ')') {
+        pos += 1;
+        return args;
+      }
       throw new Error('!Syntax Error');
     }
   }
@@ -568,40 +697,60 @@ export function evaluateTableFormula(
     }
     const rest = source.slice(pos);
     const numberMatch = /^[0-9]*\.?[0-9]+/.exec(rest);
-    if (numberMatch) { pos += numberMatch[0].length; return Number(numberMatch[0]); }
+    if (numberMatch) {
+      pos += numberMatch[0].length;
+      return Number(numberMatch[0]);
+    }
     const nameMatch = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
     if (!nameMatch) throw new Error('!Syntax Error');
     const name = nameMatch[0].toUpperCase();
     pos += nameMatch[0].length;
     skipSpace();
     if (peek() === '(') {
-      if (!(FORMULA_FUNCTIONS as readonly string[]).includes(name)) throw new Error('!Syntax Error');
+      if (!(FORMULA_FUNCTIONS as readonly string[]).includes(name))
+        throw new Error('!Syntax Error');
       pos += 1;
       const args = parseArguments();
       const flat = args.flat();
       const first = args[0]?.[0] ?? 0;
       switch (name) {
-        case 'SUM': return flat.reduce((total, value) => total + value, 0);
-        case 'AVERAGE': return flat.length ? flat.reduce((t, v) => t + v, 0) / flat.length : 0;
-        case 'COUNT': return flat.length;
-        case 'MAX': return flat.length ? Math.max(...flat) : 0;
-        case 'MIN': return flat.length ? Math.min(...flat) : 0;
-        case 'PRODUCT': return flat.reduce((total, value) => total * value, 1);
-        case 'IF': return first !== 0 ? (args[1]?.[0] ?? 0) : (args[2]?.[0] ?? 0);
+        case 'SUM':
+          return flat.reduce((total, value) => total + value, 0);
+        case 'AVERAGE':
+          return flat.length ? flat.reduce((t, v) => t + v, 0) / flat.length : 0;
+        case 'COUNT':
+          return flat.length;
+        case 'MAX':
+          return flat.length ? Math.max(...flat) : 0;
+        case 'MIN':
+          return flat.length ? Math.min(...flat) : 0;
+        case 'PRODUCT':
+          return flat.reduce((total, value) => total * value, 1);
+        case 'IF':
+          return first !== 0 ? (args[1]?.[0] ?? 0) : (args[2]?.[0] ?? 0);
         case 'ROUND': {
           const digits = args[1]?.[0] ?? 0;
           const factor = 10 ** digits;
           return Math.round(first * factor) / factor;
         }
-        case 'ABS': return Math.abs(first);
-        case 'INT': return Math.floor(first);
-        case 'MOD': return first % (args[1]?.[0] ?? 1);
-        case 'SIGN': return Math.sign(first);
-        case 'DEFINED': return args.length > 0 && args[0].length > 0 ? 1 : 0;
-        case 'AND': return flat.every((value) => value !== 0) ? 1 : 0;
-        case 'OR': return flat.some((value) => value !== 0) ? 1 : 0;
-        case 'NOT': return first === 0 ? 1 : 0;
-        default: throw new Error('!Syntax Error');
+        case 'ABS':
+          return Math.abs(first);
+        case 'INT':
+          return Math.floor(first);
+        case 'MOD':
+          return first % (args[1]?.[0] ?? 1);
+        case 'SIGN':
+          return Math.sign(first);
+        case 'DEFINED':
+          return args.length > 0 && args[0].length > 0 ? 1 : 0;
+        case 'AND':
+          return flat.every((value) => value !== 0) ? 1 : 0;
+        case 'OR':
+          return flat.some((value) => value !== 0) ? 1 : 0;
+        case 'NOT':
+          return first === 0 ? 1 : 0;
+        default:
+          throw new Error('!Syntax Error');
       }
     }
     if (name === 'TRUE') return 1;

@@ -1407,10 +1407,20 @@ export const documentRouter = t.router({
         z.object({
           grid: z.array(z.array(z.unknown()).max(63)).max(200),
           op: z.enum([
-            'insertRows', 'insertColumns', 'deleteRows', 'deleteColumns',
-            'insertCellsRight', 'insertCellsDown', 'deleteCellsLeft', 'deleteCellsUp',
-            'mergeCells', 'splitCell', 'splitTable', 'sort',
-            'distributeWidths', 'autoFitWidths',
+            'insertRows',
+            'insertColumns',
+            'deleteRows',
+            'deleteColumns',
+            'insertCellsRight',
+            'insertCellsDown',
+            'deleteCellsLeft',
+            'deleteCellsUp',
+            'mergeCells',
+            'splitCell',
+            'splitTable',
+            'sort',
+            'distributeWidths',
+            'autoFitWidths',
           ]),
           row: z.number().int().min(0).max(200).optional(),
           col: z.number().int().min(0).max(63).optional(),
@@ -1435,17 +1445,26 @@ export const documentRouter = t.router({
         const row = input.row ?? 0;
         const col = input.col ?? 0;
         switch (input.op) {
-          case 'insertRows': return { grid: insertRows(grid, row, input.count) };
-          case 'insertColumns': return { grid: insertColumns(grid, col, input.count) };
-          case 'deleteRows': return { grid: deleteRows(grid, row, input.count) };
-          case 'deleteColumns': return { grid: deleteColumns(grid, col, input.count) };
-          case 'insertCellsRight': return { grid: insertCells(grid, row, col, 'right', input.count) };
-          case 'insertCellsDown': return { grid: insertCells(grid, row, col, 'down', input.count) };
-          case 'deleteCellsLeft': return { grid: deleteCells(grid, row, col, 'left') };
-          case 'deleteCellsUp': return { grid: deleteCells(grid, row, col, 'up') };
+          case 'insertRows':
+            return { grid: insertRows(grid, row, input.count) };
+          case 'insertColumns':
+            return { grid: insertColumns(grid, col, input.count) };
+          case 'deleteRows':
+            return { grid: deleteRows(grid, row, input.count) };
+          case 'deleteColumns':
+            return { grid: deleteColumns(grid, col, input.count) };
+          case 'insertCellsRight':
+            return { grid: insertCells(grid, row, col, 'right', input.count) };
+          case 'insertCellsDown':
+            return { grid: insertCells(grid, row, col, 'down', input.count) };
+          case 'deleteCellsLeft':
+            return { grid: deleteCells(grid, row, col, 'left') };
+          case 'deleteCellsUp':
+            return { grid: deleteCells(grid, row, col, 'up') };
           case 'mergeCells':
             return { grid: mergeCells(grid, row, col, input.rowTo ?? row, input.colTo ?? col) };
-          case 'splitCell': return { grid: splitCell(grid, row, col) };
+          case 'splitCell':
+            return { grid: splitCell(grid, row, col) };
           case 'splitTable': {
             const [head, tail] = splitTableAtRow(grid, row);
             return { grid: head, tail };

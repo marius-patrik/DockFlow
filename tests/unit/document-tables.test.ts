@@ -118,7 +118,9 @@ describe('document table formulas', () => {
     expect(evaluateTableFormula('ABS(-3)+INT(2.9)+MOD(7,3)+SIGN(-2)', numbers).value).toBe(5);
     expect(evaluateTableFormula('AND(TRUE,NOT(FALSE))', numbers).value).toBe(1);
     expect(evaluateTableFormula('Rate*B2', numbers, { row: 0, col: 0 }, { RATE: 2 }).value).toBe(6);
-    expect(evaluateTableFormula('SUM(ABOVE)', numbers, { row: 3, col: 1 }, {}, '#,##0.00').formatted).toBe('8.00');
+    expect(
+      evaluateTableFormula('SUM(ABOVE)', numbers, { row: 3, col: 1 }, {}, '#,##0.00').formatted,
+    ).toBe('8.00');
     expect(evaluateTableFormula('Missing+1', numbers).error).toBe('!Undefined Bookmark');
     expect(evaluateTableFormula('SUM(', numbers).error).toBe('!Syntax Error');
   });

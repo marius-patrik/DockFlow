@@ -319,14 +319,25 @@ const tableGrid = normalizeGrid([
   ['Apples', '3'],
   ['Total', ''],
 ]);
-check('tables: style resolves header shading',
-  resolveTableStyle(normalizeTableProperties({ styleId: 'light-shading' } as never), 4, 2)[0][0].shading === '#4472c4');
-check('tables: sort keeps header',
-  sortTable(tableGrid.slice(0, 3), [{ column: 0, direction: 'ascending', type: 'text' }])[1][0].text === 'Apples');
-check('tables: merge cells spans',
-  mergeCells(tableGrid, 1, 0, 1, 1)[1][0].colspan === 2);
-check('tables: SUM(ABOVE) formula',
-  evaluateTableFormula('=SUM(ABOVE)', tableGrid.map((row) => row.map((cell) => cell.text)), { row: 3, col: 1 }).value === 8);
+check(
+  'tables: style resolves header shading',
+  resolveTableStyle(normalizeTableProperties({ styleId: 'light-shading' } as never), 4, 2)[0][0]
+    .shading === '#4472c4',
+);
+check(
+  'tables: sort keeps header',
+  sortTable(tableGrid.slice(0, 3), [{ column: 0, direction: 'ascending', type: 'text' }])[1][0]
+    .text === 'Apples',
+);
+check('tables: merge cells spans', mergeCells(tableGrid, 1, 0, 1, 1)[1][0].colspan === 2);
+check(
+  'tables: SUM(ABOVE) formula',
+  evaluateTableFormula(
+    '=SUM(ABOVE)',
+    tableGrid.map((row) => row.map((cell) => cell.text)),
+    { row: 3, col: 1 },
+  ).value === 8,
+);
 
 console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
