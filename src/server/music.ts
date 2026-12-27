@@ -14,6 +14,9 @@ import {
 import { exportTrackList, libraryStatistics, rankByPlays } from '../lib/music-library';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
+import { effectiveHost } from './hosts/effective-host';
+import { remoteList } from './hosts/remote-files';
+import { fetchRemoteToCache, remoteStat } from './hosts/remote-source';
 import {
   classifyAcquisitionInput,
   fetchLyrics,
@@ -21,6 +24,7 @@ import {
   searchCatalogue,
 } from './music-catalogue';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
  * Music slice 1 (docs/plans/music-app.md): catalogue search
@@ -361,6 +365,80 @@ export const musicRouter = t.router({
         })
         .returning();
       return row;
+    }),
+  /**
+   * SSH slice 4: import audio from a file or folder on the selected
+   * host (workspace path on Local, remote root-relative path on SSH).
+   * Remote files materialise into the content-addressed store, so
+   * playback/streaming is identical to an upload.
+   */
+  importFromHost: hostProcedure
+    .input(z.object({ path: z.string().min(1).max(1024) }))
+    .mutation(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      const trackIds: number[] = [];
+      const importOne = async (rel: string) => {
+        if (!AUDIO_EXTENSIONS.has(path.posix.extname(rel).toLowerCase())) return;
+        let file: string;
+        if (host.kind === 'ssh') {
+          const fetched = await fetchRemoteToCache(host, rel, {
+            cacheDir: path.join(STAGING_DIR, 'remote'),
+            maxBytes: MAX_AUDIO_BYTES,
+          });
+          file = fetched.abs;
+        } else {
+          const resolved = resolveWorkspacePath(rel);
+          await assertWorkspacePathAllowed(resolved.abs, { forbidInternalDirs: true });
+          file = resolved.abs;
+        }
+        const staging = path.join(STAGING_DIR, randomUUID());
+        await mkdir(staging, { recursive: true });
+        try {
+          const copy = path.join(staging, path.posix.basename(rel));
+          await Bun.write(copy, Bun.file(file));
+          trackIds.push(
+            await importAudioFile(ctx.session.user.id, copy, {
+              title: path.posix.basename(rel, path.posix.extname(rel)),
+              source: host.kind === 'ssh' ? 'ssh-host' : 'workspace',
+            }),
+          );
+        } finally {
+          await rm(staging, { recursive: true, force: true }).catch(() => {});
+        }
+      };
+      if (host.kind === 'ssh') {
+        const info = await remoteStat(host, input.path).catch(() => null);
+        if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${input.path}` });
+        if (!info.isDirectory) {
+          await importOne(info.rel);
+        } else {
+          const walk = async (dir: string, depth: number): Promise<void> => {
+            if (depth > 6 || trackIds.length >= 500) return;
+            const listing = await remoteList(host, dir);
+            for (const entry of listing.entries) {
+              if (entry.type === 'directory') await walk(entry.path, depth + 1);
+              else await importOne(entry.path);
+            }
+          };
+          await walk(info.rel, 0);
+        }
+      } else {
+        const { abs } = resolveWorkspacePath(input.path);
+        await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+        const info = await stat(abs).catch(() => null);
+        if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${input.path}` });
+        if (info.isDirectory()) {
+          for (const file of (await findAudioFiles(abs)).slice(0, 500)) {
+            const rel = path.relative(process.cwd(), file);
+            await importOne(rel);
+          }
+        } else {
+          await importOne(input.path);
+        }
+      }
+      if (!trackIds.length)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No audio files found there' });
+      return { trackIds };
     }),
   uploadToLibrary: hostProcedure
     .input(

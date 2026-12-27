@@ -15,6 +15,8 @@ import {
   toolVersions,
   typstCompile,
 } from './document-tools';
+import { effectiveHost } from './hosts/effective-host';
+import { remoteExists, remoteReadBytes, remoteWriteBytes } from './hosts/remote-source';
 import {
   fillPdfForm,
   listPdfFormFields,
@@ -533,7 +535,15 @@ export const documentRouter = t.router({
 
   readFile: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      if (host.kind === 'ssh') {
+        const ext = assertDocumentPath(input.path);
+        const { rel, bytes } = await remoteReadBytes(host, input.path, MAX_FILE_BYTES);
+        return BINARY_EXTENSIONS.has(ext)
+          ? { path: rel, text: null, dataBase64: bytes.toString('base64'), bytes: bytes.length }
+          : { path: rel, text: bytes.toString('utf8'), dataBase64: null, bytes: bytes.length };
+      }
       const { abs, rel } = resolveWorkspacePath(input.path);
       const ext = assertDocumentPath(rel);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
@@ -571,7 +581,19 @@ export const documentRouter = t.router({
         dataBase64: z.string().max(MAX_UPLOAD_BASE64).optional(),
       }),
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      if (host.kind === 'ssh') {
+        assertDocumentPath(input.path);
+        const bytes =
+          input.dataBase64 !== undefined
+            ? Buffer.from(input.dataBase64, 'base64')
+            : Buffer.from(input.text ?? '', 'utf8');
+        if (bytes.length > MAX_FILE_BYTES)
+          throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'File too large' });
+        const written = await remoteWriteBytes(host, input.path, bytes);
+        return { path: written.rel, bytes: written.bytes };
+      }
       const { abs, rel } = resolveWorkspacePath(input.path);
       assertDocumentPath(rel);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
@@ -595,7 +617,7 @@ export const documentRouter = t.router({
         dataBase64: z.string().min(1).max(MAX_UPLOAD_BASE64),
       }),
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const base = path
         .basename(input.name)
         .replace(/[^\w.\- ]+/g, '_')
@@ -607,6 +629,18 @@ export const documentRouter = t.router({
       const bytes = Buffer.from(input.dataBase64, 'base64');
       if (bytes.length === 0 || bytes.length > MAX_FILE_BYTES) {
         throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Upload too large' });
+      }
+      const host = await effectiveHost(ctx.session.user.id);
+      if (host.kind === 'ssh') {
+        const stem = base.slice(0, base.length - ext.length - 1) || 'document';
+        for (let attempt = 0; attempt < 1000; attempt += 1) {
+          const candidate = attempt === 0 ? base : `${stem}-${attempt}.${ext}`;
+          const rel = `uploads/${candidate}`;
+          if (await remoteExists(host, rel)) continue;
+          const written = await remoteWriteBytes(host, rel, bytes, true);
+          return { path: written.rel, bytes: written.bytes };
+        }
+        throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
       }
       const dir = resolveWorkspacePath('uploads');
       await assertWorkspacePathAllowed(dir.abs, { forbidInternalDirs: true });

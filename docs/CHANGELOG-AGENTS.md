@@ -757,3 +757,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel multi-select + pencil/curvature/shaper/scissors tools +
   Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
   triangulation, join/average, shaper recognition).
+- 2026-12-27 SSH slice 4: Database via forward (loopback PG/MySQL =
+  selected host's DB through reused ssh -L; SQLite snapshot cache),
+  Document read/write/upload, Music importFromHost, Video probe/open
+  materialise remote files to cache. Binary transport
+  `hosts/remote-source.ts`, forwarding `hosts/db-forward.ts`;
+  hosts-smoke slice4 ok.

@@ -145,3 +145,51 @@ check(
   diffWatchSnapshots(snap1, snap2).includes('proj-a/new.txt') && !snap2.has('.env'),
 );
 console.log('hosts slice3 smoke ok');
+
+// Slice 4: Database forward contract + Document/Music/Video sources
+// (Local transport stands in for ssh, same scripts run remotely).
+import { isLoopbackDbHost } from '../src/server/hosts/db-forward';
+import {
+  fetchRemoteToCache,
+  remoteReadBytes,
+  remoteWriteBytes,
+} from '../src/server/hosts/remote-source';
+
+check(
+  'loopback db hosts route via forward',
+  isLoopbackDbHost('localhost') &&
+    isLoopbackDbHost('127.0.0.1') &&
+    isLoopbackDbHost(null) &&
+    !isLoopbackDbHost('db.example.com'),
+);
+const binary = Buffer.from([0, 1, 2, 250, 251, 10, 13]);
+await remoteWriteBytes(fakeRemote, 'docs/blob.bin', binary);
+const readBack = await remoteReadBytes(fakeRemote, 'docs/blob.bin', 1024);
+check('remote binary write+read', readBack.bytes.equals(binary));
+let exclusiveBlocked = false;
+try {
+  await remoteWriteBytes(fakeRemote, 'docs/blob.bin', binary, true);
+} catch {
+  exclusiveBlocked = true;
+}
+check('remote exclusive write refused', exclusiveBlocked);
+const cacheDir = mkdtempSync(path.join(tmpdir(), 'dockflow-cache-'));
+const fetched = await fetchRemoteToCache(fakeRemote, 'docs/blob.bin', {
+  cacheDir,
+  maxBytes: 1024,
+});
+check('remote fetch to cache', fetched.size === binary.length && fetched.abs.endsWith('.bin'));
+const fetchedAgain = await fetchRemoteToCache(fakeRemote, 'docs/blob.bin', {
+  cacheDir,
+  maxBytes: 1024,
+});
+check('remote fetch cached', fetchedAgain.abs === fetched.abs);
+let envWriteBlocked = false;
+try {
+  await remoteWriteBytes(fakeRemote, '.env', binary);
+} catch {
+  envWriteBlocked = true;
+}
+check('remote .env write refused', envWriteBlocked);
+if (failures) process.exit(1);
+console.log('hosts slice4 smoke ok');
