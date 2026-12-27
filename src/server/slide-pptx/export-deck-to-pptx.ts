@@ -135,17 +135,28 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
           ? {
               color: hexColor(shape.lineColor),
               width: shape.lineWidth,
-              dashType: shape.dash === 'dash' ? 'dash' : shape.dash === 'dot' ? 'sysDot' : 'solid',
+              dashType:
+                shape.dash === 'dash'
+                  ? 'dash'
+                  : shape.dash === 'dot'
+                    ? 'sysDot'
+                    : shape.dash === 'dashDot'
+                      ? 'dashDot'
+                      : shape.dash === 'longDash'
+                        ? 'lgDash'
+                        : shape.dash === 'roundDot'
+                          ? 'dot'
+                          : 'solid',
               transparency,
             }
           : shape.kind === 'line'
             ? { color: hexColor(shape.color), width: shape.lineWidth, transparency }
             : { type: 'none' };
         const fill =
-          shape.kind === 'line' || !isSolidColor(shape.fill)
+          shape.kind === 'line' || shape.fillType === 'none' || !isSolidColor(shape.fill)
             ? { type: 'none' }
             : { color: hexColor(shape.fill), transparency };
-        const shapeName = SHAPE_NAMES[shape.kind] ?? 'rect';
+        const shapeName = shape.geometry || SHAPE_NAMES[shape.kind] || 'rect';
         if (shape.text || shape.kind === 'text') {
           s.addText(
             paragraphRuns(shape) as never,
@@ -251,6 +262,19 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
     shape.keepLinesTogether ||
     shape.keepWithNext ||
     !shape.widowControl;
+  const needsDrawingInjection = (shape: SlideShape) =>
+    shape.fillType === 'gradient' ||
+    shape.arrowStart !== 'none' ||
+    shape.arrowEnd !== 'none' ||
+    shape.lineCap !== 'flat' ||
+    shape.lineJoin !== 'miter' ||
+    shape.shapeShadow ||
+    shape.shapeReflection ||
+    shape.shapeGlow ||
+    shape.shapeSoftEdges ||
+    shape.shapeBevel ||
+    shape.shapeRotation3d !== 0 ||
+    shape.shapeRotation3dY !== 0;
   const needsInjection =
     coreProps.length > 0 ||
     deck.slides.some(
@@ -261,7 +285,8 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             shape.animation.effect !== 'none' ||
             shape.hidden ||
             shape.altText ||
-            needsParagraphInjection(shape),
+            needsParagraphInjection(shape) ||
+            needsDrawingInjection(shape),
         ),
     );
   if (!needsInjection) return out;
@@ -307,7 +332,8 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
     let spCursor = 0;
     xml = xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, (block) => {
       const shape = spShapes[spCursor++];
-      if (!shape || !needsParagraphInjection(shape)) return block;
+      if (!shape || (!needsParagraphInjection(shape) && !needsDrawingInjection(shape)))
+        return block;
       let next = block;
       if (shape.columns > 1) {
         next = next.replace(
@@ -344,6 +370,59 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
       }
       if (buClr) {
         next = next.replace(/(<a:buSzPct[^>]*\/>|<a:bu(?:Char|AutoNum)[^>]*\/>)/g, `${buClr}$1`);
+      }
+      // Drawing XML pptxgenjs cannot express: gradient fill, line
+      // cap/join/arrowheads, shape effects, 3-D scene rotation.
+      if (needsDrawingInjection(shape)) {
+        if (shape.fillType === 'gradient') {
+          const grad =
+            `<a:gradFill rotWithShape="1"><a:gsLst>` +
+            `<a:gs pos="0"><a:srgbClr val="${hexColor(shape.gradientFrom)}"/></a:gs>` +
+            `<a:gs pos="100000"><a:srgbClr val="${hexColor(shape.gradientTo)}"/></a:gs>` +
+            `</a:gsLst><a:lin ang="${Math.round(shape.gradientAngle * 60000)}" scaled="1"/></a:gradFill>`;
+          next = /<a:solidFill>[\s\S]*?<\/a:solidFill>/.test(next)
+            ? next.replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/, grad)
+            : next.replace('</a:prstGeom>', `</a:prstGeom>${grad}`);
+        }
+        next = next.replace(/<a:ln([^>]*)>/, (_tag, attrs: string) => {
+          let a = attrs;
+          if (shape.lineCap !== 'flat' && !a.includes('cap='))
+            a += ` cap="${shape.lineCap === 'round' ? 'rnd' : 'sq'}"`;
+          return `<a:ln${a}>`;
+        });
+        const join =
+          shape.lineJoin === 'round'
+            ? '<a:round/>'
+            : shape.lineJoin === 'bevel'
+              ? '<a:bevel/>'
+              : '';
+        const arrows =
+          (shape.arrowStart !== 'none'
+            ? `<a:headEnd type="${shape.arrowStart}"/>`
+            : '') +
+          (shape.arrowEnd !== 'none' ? `<a:tailEnd type="${shape.arrowEnd}"/>` : '');
+        if (join || arrows) next = next.replace('</a:ln>', `${join}${arrows}</a:ln>`);
+        const effects =
+          (shape.shapeShadow
+            ? '<a:outerShdw blurRad="50800" dist="38100" dir="2700000"><a:srgbClr val="000000"><a:alpha val="45000"/></a:srgbClr></a:outerShdw>'
+            : '') +
+          (shape.shapeGlow
+            ? `<a:glow rad="114300"><a:srgbClr val="${hexColor(shape.fill === 'transparent' ? shape.color : shape.fill)}"/></a:glow>`
+            : '') +
+          (shape.shapeReflection
+            ? '<a:reflection blurRad="6350" stA="50000" endA="300" endPos="90000" dist="0" dir="5400000" fadeDir="5400000"/>'
+            : '') +
+          (shape.shapeSoftEdges ? '<a:softEdge rad="38100"/>' : '');
+        if (effects) next = next.replace('</p:spPr>', `<a:effectLst>${effects}</a:effectLst></p:spPr>`);
+        if (shape.shapeBevel || shape.shapeRotation3d || shape.shapeRotation3dY) {
+          const scene =
+            `<a:scene3d><a:camera prst="perspectiveFront" rotLat="${Math.round(shape.shapeRotation3d * 60000)}" rotLon="${Math.round(shape.shapeRotation3dY * 60000)}"/>` +
+            '<a:lightRig rig="threePt" dir="t"/></a:scene3d>' +
+            (shape.shapeBevel
+              ? '<a:sp3d><a:bevelT w="63500" h="63500" prst="circle"/></a:sp3d>'
+              : '');
+          next = next.replace('</p:spPr>', `${scene}</p:spPr>`);
+        }
       }
       return next;
     });

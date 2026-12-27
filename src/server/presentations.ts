@@ -10,6 +10,18 @@ import {
   slideClipboardPayloadSchema,
 } from '../lib/slide-clipboard';
 import {
+  alignShapes,
+  distributeShapes,
+  groupShapes,
+  makeGalleryShape,
+  QUICK_STYLES,
+  quickStylePatch,
+  rotateShapes,
+  SHAPE_CATEGORIES,
+  SHAPE_GALLERY,
+  ungroupShapes,
+} from '../lib/slide-drawing';
+import {
   cleanSlideDeck,
   inspectSlideDeck,
   slideDeckInfo,
@@ -573,6 +585,106 @@ export const presentationsRouter = t.router({
               }
             : slide,
         ),
+      },
+    })),
+  /** Shape gallery + categories + Quick Styles (slice 8, §2.5). */
+  shapeGallery: protectedProcedure.query(() => ({
+    categories: SHAPE_CATEGORIES,
+    shapes: SHAPE_GALLERY.map((s) => ({ preset: s.preset, label: s.label, category: s.category, kind: s.kind })),
+    quickStyles: QUICK_STYLES,
+  })),
+  /** Insert a gallery shape onto a slide, server-side (slice 8). */
+  insertShape: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema, slideId: z.string().max(64), preset: z.string().max(40) }))
+    .mutation(({ input }) => {
+      const shape = makeGalleryShape(input.preset, input.deck.theme);
+      return {
+        shape,
+        deck: {
+          ...input.deck,
+          slides: input.deck.slides.map((slide) =>
+            slide.id === input.slideId ? { ...slide, shapes: [...slide.shapes, shape] } : slide,
+          ),
+        },
+      };
+    }),
+  /** Apply a Quick Style (or explicit style patch) to shapes (slice 8). */
+  applyShapeStyle: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeIds: z.array(z.string().max(64)).max(500),
+        quickStyle: z.string().max(40).optional(),
+        patch: slideShapeSchema.partial().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const patch = {
+        ...(input.quickStyle ? quickStylePatch(input.quickStyle, input.deck.theme) : {}),
+        ...(input.patch ?? {}),
+      };
+      return {
+        deck: {
+          ...input.deck,
+          slides: input.deck.slides.map((slide) =>
+            slide.id === input.slideId
+              ? {
+                  ...slide,
+                  shapes: slide.shapes.map((shape) =>
+                    input.shapeIds.includes(shape.id) ? { ...shape, ...patch, id: shape.id } : shape,
+                  ),
+                }
+              : slide,
+          ),
+        },
+      };
+    }),
+  /** Align / distribute / rotate / flip / group shapes (slice 8). */
+  arrangeShapes: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeIds: z.array(z.string().max(64)).max(500),
+        op: z.enum([
+          'align-left', 'align-center', 'align-right', 'align-top', 'align-middle', 'align-bottom',
+          'distribute-horizontal', 'distribute-vertical',
+          'rotate-right90', 'rotate-left90', 'flip-horizontal', 'flip-vertical',
+          'group', 'ungroup',
+        ]),
+        relativeTo: z.enum(['slide', 'selection']).default('selection'),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) => {
+          if (slide.id !== input.slideId) return slide;
+          const ids = input.shapeIds;
+          const shapes = input.op.startsWith('align-')
+            ? alignShapes(slide.shapes, ids, input.op.slice(6) as 'left', input.relativeTo, input.deck)
+            : input.op === 'distribute-horizontal'
+              ? distributeShapes(slide.shapes, ids, 'horizontal')
+              : input.op === 'distribute-vertical'
+                ? distributeShapes(slide.shapes, ids, 'vertical')
+                : input.op === 'group'
+                  ? groupShapes(slide.shapes, ids).shapes
+                  : input.op === 'ungroup'
+                    ? ungroupShapes(slide.shapes, ids)
+                    : rotateShapes(
+                        slide.shapes,
+                        ids,
+                        input.op === 'rotate-right90'
+                          ? 'right90'
+                          : input.op === 'rotate-left90'
+                            ? 'left90'
+                            : input.op === 'flip-horizontal'
+                              ? 'flipH'
+                              : 'flipV',
+                      );
+          return { ...slide, shapes };
+        }),
       },
     })),
   stepFontSize: protectedProcedure

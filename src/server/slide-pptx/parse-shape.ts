@@ -48,11 +48,60 @@ export function parseShape(
     fill: fillMatch ? `#${fillMatch[1].toLowerCase()}` : 'transparent',
     lineColor: lineColor ? `#${lineColor.toLowerCase()}` : 'transparent',
     lineWidth: lineBlock ? Number(xmlAttr(lineBlock[1], 'w') ?? 12700) / 12700 : 1.5,
-    dash: /prstDash val="(dash|lgDash)"/.test(xml)
-      ? 'dash'
-      : /prstDash val="(dot|sysDot)"/.test(xml)
-        ? 'dot'
+    dash: /prstDash val="dashDot"/.test(xml)
+      ? 'dashDot'
+      : /prstDash val="lgDash"/.test(xml)
+        ? 'longDash'
+        : /prstDash val="dot"/.test(xml)
+          ? 'roundDot'
+          : /prstDash val="dash"/.test(xml)
+            ? 'dash'
+            : /prstDash val="sysDot"/.test(xml)
+              ? 'dot'
+              : 'solid',
+    geometry: prst ?? '',
+    fillType: /<a:gradFill/.test(xml)
+      ? 'gradient'
+      : /<a:noFill\/>/.test(xml)
+        ? 'none'
         : 'solid',
+    gradientFrom: (() => {
+      const c = xml.match(/<a:gradFill[\s\S]*?<a:gs pos="0"><a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+      return c ? `#${c.toLowerCase()}` : '#2563eb';
+    })(),
+    gradientTo: (() => {
+      const c = xml.match(/<a:gradFill[\s\S]*?<a:gs pos="100000"><a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+      return c ? `#${c.toLowerCase()}` : '#93c5fd';
+    })(),
+    gradientAngle: (() => {
+      const a = xml.match(/<a:lin ang="(\d+)"/)?.[1];
+      return a ? Math.round(Number(a) / 60000) % 360 : 90;
+    })(),
+    lineCap: /<a:ln[^>]*cap="rnd"/.test(xml)
+      ? 'round'
+      : /<a:ln[^>]*cap="sq"/.test(xml)
+        ? 'square'
+        : 'flat',
+    lineJoin: /<a:ln[\s\S]*?<a:round\/>/.test(xml)
+      ? 'round'
+      : /<a:ln[\s\S]*?<a:bevel\/>/.test(xml)
+        ? 'bevel'
+        : 'miter',
+    arrowStart: (xml.match(/<a:headEnd type="(\w+)"/)?.[1] ?? 'none') as SlideShape['arrowStart'],
+    arrowEnd: (xml.match(/<a:tailEnd type="(\w+)"/)?.[1] ?? 'none') as SlideShape['arrowEnd'],
+    shapeShadow: /<a:effectLst>[\s\S]*?<a:outerShdw/.test(xml),
+    shapeReflection: /<a:effectLst>[\s\S]*?<a:reflection/.test(xml),
+    shapeGlow: /<a:effectLst>[\s\S]*?<a:glow/.test(xml),
+    shapeSoftEdges: /<a:softEdge/.test(xml),
+    shapeBevel: /<a:bevelT/.test(xml),
+    shapeRotation3d: (() => {
+      const v = xml.match(/rotLat="(-?\d+)"/)?.[1];
+      return v ? Math.round(Number(v) / 60000) : 0;
+    })(),
+    shapeRotation3dY: (() => {
+      const v = xml.match(/rotLon="(-?\d+)"/)?.[1];
+      return v ? Math.round(Number(v) / 60000) : 0;
+    })(),
     opacity: alpha ? Number(alpha) / 100000 : 1,
     hyperlink: hlinkId ? (rels.get(hlinkId) ?? '') : '',
     italic: /i="1"/.test(xml),
