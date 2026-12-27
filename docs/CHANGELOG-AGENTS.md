@@ -888,3 +888,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   7/7, kicad-smoke all ok, parity 46 checked / 485 open. Based on
   slice 6 branch (unmerged); merge slice 6 then slice 7, API restart
   after merge.
+
+- 2026-12-27: bundle/CSS/knip fix (branch `agent/bundle-css-knip`):
+  initial CSS 1046→399 KiB (Tailwind `@source not` Hairline/React Bits
+  vendor dirs + explicit `@source` for the 7 used Hairline files;
+  xyflow/xterm CSS panel-imported only; repaired `":root` stray quote
+  and a `*/` inside a comment that silently dropped rule blocks).
+  Initial JS 2806→2533 KiB raw / 685→620 KiB gzip, all perf budgets
+  pass: CS/SK locales lazy (`ensureLanguage`), non-default builtin
+  profile layers lazy (`ensureBuiltinProfile`, manifests static),
+  theme registry/presets split to `theme-registry.ts`, zod moved out
+  of shell graph (`settings-validation.ts`, `document-mirror.ts`),
+  shell edit panel lazy (`ShellEditPanel.tsx` +
+  `lib/shell-layout-actions.ts`). Knip 61 fresh → 0 (dead exports/
+  types pruned, baseline shrunk by 6 already-gone items, missing
+  `dashArray` import wired in diagram `to-rf-edges`, Palette export +
+  SHAPE_OPTIONS wiring restored — build was broken on main). Phantom
+  deps declared: sharp/jszip/ag-psd/pptxgenjs.
