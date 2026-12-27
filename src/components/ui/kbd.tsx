@@ -14,8 +14,10 @@ function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
 }
 
 function KbdGroup({ className, ...props }: React.ComponentProps<'div'>) {
+  // A div, not a nested <kbd>: KbdGroup wraps Kbd children, and rendering
+  // kbd-in-kbd duplicated every shortcut badge in the DOM (audit UX 9).
   return (
-    <kbd
+    <div
       data-slot="kbd-group"
       className={cn('inline-flex items-center gap-1', className)}
       {...props}
