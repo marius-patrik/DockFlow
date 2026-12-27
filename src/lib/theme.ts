@@ -1221,6 +1221,71 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     step: 0.05,
   },
 
+  // --- Material & interaction states ---------------------------------------
+  // appearance.material presets (flat/acrylic/mica/vibrancy/liquid-glass)
+  // are bundles of these vars in index.css; explicit values win.
+  // docs/STYLING-ENGINE.md §D/§I/§K.
+  length('Material', 'material-blur', 'Material backdrop blur', '0px', 0, 64),
+  num('Material', 'material-saturation', 'Material backdrop saturation', '1', 0, 3, 0.05),
+  color('Material', 'material-tint', 'Material tint', 'transparent', 'transparent'),
+  num('Material', 'material-noise-opacity', 'Material noise opacity', '0', 0, 0.5, 0.01),
+  color(
+    'Material',
+    'material-edge-highlight',
+    'Material edge highlight',
+    'transparent',
+    'transparent',
+  ),
+  length('Material', 'tooltip-max-width', 'Tooltip max width', '20rem', 8, 40, 1, 'rem'),
+  length('Material', 'scrollbar-width', 'Scrollbar width', '10px', 0, 24),
+  length('Material', 'scrollbar-hover-width', 'Scrollbar hover width', '12px', 0, 28),
+  length('Material', 'scrollbar-thumb-radius', 'Scrollbar thumb radius', '999px', 0, 999),
+  color('Material', 'link-color', 'Link colour', 'var(--primary)', 'var(--primary)'),
+  color(
+    'Material',
+    'link-hover-color',
+    'Link hover colour',
+    'var(--dockflow-accent-hover)',
+    'var(--dockflow-accent-hover)',
+  ),
+  length('Material', 'link-underline-offset', 'Link underline offset', '2px', 0, 8, 0.5),
+  num('Material', 'pressed-scale', 'Pressed scale', '1', 0.9, 1, 0.005),
+  num('Material', 'drag-ghost-opacity', 'Drag ghost opacity', '0.6', 0, 1, 0.05),
+  color('Material', 'drop-indicator-color', 'Drop indicator colour', 'var(--ring)', 'var(--ring)'),
+  length('Material', 'drop-indicator-width', 'Drop indicator width', '2px', 0, 8, 0.5),
+  {
+    group: 'Typography',
+    name: '--font-feature-settings',
+    label: 'Font feature settings',
+    type: 'text',
+    dark: 'normal',
+    light: 'normal',
+  },
+  {
+    group: 'Typography',
+    name: '--font-sidebar',
+    label: 'Sidebar font family',
+    type: 'font',
+    dark: 'var(--font-sans)',
+    light: 'var(--font-sans)',
+  },
+  {
+    group: 'Typography',
+    name: '--font-tabs',
+    label: 'Tab font family',
+    type: 'font',
+    dark: 'var(--font-sans)',
+    light: 'var(--font-sans)',
+  },
+  {
+    group: 'Typography',
+    name: '--font-statusbar',
+    label: 'Status bar font family',
+    type: 'font',
+    dark: 'var(--font-sans)',
+    light: 'var(--font-sans)',
+  },
+
   // --- Density ------------------------------------------------------------
   // appearance.density (compact/comfortable/spacious) is a preset bundle
   // in index.css writing these vars; registering them lets profiles and

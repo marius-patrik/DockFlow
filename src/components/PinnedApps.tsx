@@ -510,7 +510,7 @@ export function PinnedFloatingDock() {
       }}
       onFocus={() => setRevealed(true)}
       onBlur={() => setRevealed(false)}
-      className={`fixed z-40 flex items-end border backdrop-blur-(--dock-blur) transition-transform duration-(--motion-duration-dock) ease-(--motion-ease-dock) ${horizontal ? 'flex-row' : 'flex-col'} ${geo.alignClass} ${outline}`}
+      className={`fixed z-40 flex items-end border backdrop-blur-(--dock-blur) backdrop-saturate-(--material-saturation) transition-transform duration-(--motion-duration-dock) ease-(--motion-ease-dock) ${horizontal ? 'flex-row' : 'flex-col'} ${geo.alignClass} ${outline}`}
       style={{
         ...geo.edgeStyle,
         ...geo.alignStyle,

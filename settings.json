@@ -647,13 +647,22 @@
         {
           "key": "general.panelToolbar",
           "label": "Panel toolbars",
-          "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible — titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",
+          "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible \u2014 titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",
           "type": "select",
           "default": "auto",
           "options": [
-            { "label": "Auto (fallback)", "value": "auto" },
-            { "label": "Always", "value": "always" },
-            { "label": "Never", "value": "never" }
+            {
+              "label": "Auto (fallback)",
+              "value": "auto"
+            },
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "Never",
+              "value": "never"
+            }
           ]
         },
         {
@@ -957,6 +966,49 @@
           ]
         },
         {
+          "key": "appearance.material",
+          "label": "Material",
+          "description": "Surface material preset for translucent chrome (dock, overlays, menus): flat, acrylic, mica, vibrancy or liquid glass. A preset is a bundle of --material-* theme variables; explicit theme-variable values win over the preset. Applies immediately.",
+          "type": "select",
+          "default": "flat",
+          "options": [
+            {
+              "label": "Flat",
+              "value": "flat"
+            },
+            {
+              "label": "Acrylic",
+              "value": "acrylic"
+            },
+            {
+              "label": "Mica",
+              "value": "mica"
+            },
+            {
+              "label": "Vibrancy",
+              "value": "vibrancy"
+            },
+            {
+              "label": "Liquid glass",
+              "value": "liquid-glass"
+            }
+          ]
+        },
+        {
+          "key": "appearance.reduceTransparency",
+          "label": "Reduce transparency",
+          "description": "Collapse translucent materials to opaque surfaces and remove backdrop blur. Your system reduced-transparency setting is also honoured. Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.increaseContrast",
+          "label": "Increase contrast",
+          "description": "Raise border and muted-text contrast. Your system increased-contrast setting is also honoured. Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "appearance.animateIcons",
           "label": "Animate icons",
           "description": "Animate icons on hover. Respects your system reduced-motion setting.",
@@ -1202,7 +1254,9 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": ["80"],
+          "default": [
+            "80"
+          ],
           "options": [
             {
               "label": "80",

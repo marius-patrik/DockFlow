@@ -715,3 +715,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+
+- 2026-12-27: Styling material/a11y slice (STYLING-ENGINE §D/§E/§I/§K):
+  `appearance.material` presets flat/acrylic/mica/vibrancy/liquid-glass
+  as `--material-*` var bundles, reduce-transparency + increase-contrast
+  switches (settings + OS media), forced-colours mapping, scrollbar/link/
+  pressed/drag/drop/tooltip/font-feature/per-surface-font vars registered
+  (Material group) and consumed. Theme-managed, per-profile.

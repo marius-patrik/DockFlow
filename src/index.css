@@ -724,6 +724,30 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --shadow-lg: 0 12px 32px oklch(0 0 0 / 50%);
   --overlay-blur: 4px;
   --disabled-opacity: 0.5;
+  /* Material & interaction states (STYLING-ENGINE §D/§I/§K): registered
+     in lib/theme.ts group "Material". appearance.material presets are
+     bundles of these vars (section at end of file); explicit theme-var
+     values inline on <html> win over a preset. */
+  --material-blur: 0px;
+  --material-saturation: 1;
+  --material-tint: transparent;
+  --material-noise-opacity: 0;
+  --material-edge-highlight: transparent;
+  --tooltip-max-width: 20rem;
+  --scrollbar-width: 10px;
+  --scrollbar-hover-width: 12px;
+  --scrollbar-thumb-radius: 999px;
+  --link-color: var(--primary);
+  --link-hover-color: var(--dockflow-accent-hover);
+  --link-underline-offset: 2px;
+  --pressed-scale: 1;
+  --drag-ghost-opacity: 0.6;
+  --drop-indicator-color: var(--ring);
+  --drop-indicator-width: 2px;
+  --font-feature-settings: normal;
+  --font-sidebar: var(--font-sans);
+  --font-tabs: var(--font-sans);
+  --font-statusbar: var(--font-sans);
   /* Motion tokens: registered theme vars (group "Motion"), so profiles
      pin custom durations/easings as data. appearance.motion reduced/off
      and the OS reduced-motion query collapse durations with !important
@@ -758,6 +782,7 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
+  font-feature-settings: var(--font-feature-settings);
 }
 
 ::selection {
@@ -766,9 +791,19 @@ body {
 
 * {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+*::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+*::-webkit-scrollbar:hover {
+  width: var(--scrollbar-hover-width);
+  height: var(--scrollbar-hover-width);
 }
 *::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
+  border-radius: var(--scrollbar-thumb-radius);
 }
 *::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
@@ -1976,10 +2011,22 @@ html {
 @layer base {
   /* Plain links follow the accent; any text-* utility on the link wins. */
   a {
-    color: var(--primary);
+    color: var(--link-color);
+    text-underline-offset: var(--link-underline-offset);
   }
   a:hover {
-    color: var(--dockflow-accent-hover);
+    color: var(--link-hover-color);
+  }
+  /* Pressed feedback + drag ghost/drop indicator follow the Material
+     vars; defaults (scale 1) reproduce the stock look. */
+  button:active:not(:disabled) {
+    scale: var(--pressed-scale);
+  }
+  [data-drag-ghost] {
+    opacity: var(--drag-ghost-opacity);
+  }
+  [data-drop-indicator] {
+    box-shadow: inset 0 0 0 var(--drop-indicator-width) var(--drop-indicator-color);
   }
   /* Target size floor (UX P0 §8, WCAG 2.2 AA): every button is at
      least 24x24px regardless of density/root font size. */
@@ -3888,3 +3935,101 @@ html .monaco-editor .find-widget {
   min-height: 100%;
   justify-content: center;
 }
+
+/* ==========================================================================
+   Material presets + accessibility switches (STYLING-ENGINE §D/§K).
+   appearance.material stamps html[data-material]; a preset is only a
+   bundle of --material-* / --dock-* / --overlay-blur values, so any
+   profile can express the same look as data and explicit theme-var
+   values (inline on <html>) win. Reduce-transparency and
+   increase-contrast are switches (settings) OR OS media queries; they
+   collapse materials to opaque / raise contrast with !important, like
+   reduced motion. Forced-colours maps chrome to system colours.
+   ========================================================================== */
+html[data-material="acrylic"] {
+  --material-blur: 24px;
+  --material-saturation: 1.6;
+  --material-tint: color-mix(in oklch, var(--popover) 72%, transparent);
+  --material-noise-opacity: 0.04;
+  --dock-blur: 24px;
+  --overlay-blur: 12px;
+}
+html[data-material="mica"] {
+  --material-blur: 40px;
+  --material-saturation: 1.2;
+  --material-tint: color-mix(in oklch, var(--background) 82%, var(--primary) 6%);
+  --dock-blur: 40px;
+  --overlay-blur: 16px;
+}
+html[data-material="vibrancy"] {
+  --material-blur: 20px;
+  --material-saturation: 1.9;
+  --material-tint: color-mix(in oklch, var(--popover) 62%, transparent);
+  --dock-blur: 20px;
+  --overlay-blur: 10px;
+}
+html[data-material="liquid-glass"] {
+  --material-blur: 16px;
+  --material-saturation: 1.8;
+  --material-tint: color-mix(in oklch, var(--popover) 48%, transparent);
+  --material-edge-highlight: color-mix(in oklch, var(--foreground) 38%, transparent);
+  --dock-blur: 16px;
+  --overlay-blur: 8px;
+}
+/* Translucent chrome consumes the material: dock + overlays saturate
+   alongside their blur; the edge highlight is an inset top hairline. */
+[data-material-surface] {
+  background: var(--material-tint);
+  backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturation));
+  box-shadow: inset 0 1px 0 var(--material-edge-highlight), var(--shadow-lg);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html:not([data-reduce-transparency="off"]) {
+    --material-blur: 0px !important;
+    --material-saturation: 1 !important;
+    --material-noise-opacity: 0 !important;
+    --dock-blur: 0px !important;
+    --overlay-blur: 0px !important;
+  }
+}
+html[data-reduce-transparency="on"] {
+  --material-blur: 0px !important;
+  --material-saturation: 1 !important;
+  --material-noise-opacity: 0 !important;
+  --material-tint: var(--popover) !important;
+  --dock-blur: 0px !important;
+  --dock-background: var(--popover) !important;
+  --overlay-blur: 0px !important;
+}
+@media (prefers-contrast: more) {
+  html:not([data-increase-contrast="off"]) {
+    --border: var(--foreground) !important;
+    --muted-foreground: var(--foreground) !important;
+  }
+}
+html[data-increase-contrast="on"] {
+  --border: color-mix(in oklch, var(--foreground) 55%, transparent) !important;
+  --input: color-mix(in oklch, var(--foreground) 65%, transparent) !important;
+  --muted-foreground: var(--foreground) !important;
+  --ring-width: 3px !important;
+}
+@media (forced-colors: active) {
+  html {
+    --background: Canvas;
+    --foreground: CanvasText;
+    --card: Canvas;
+    --popover: Canvas;
+    --primary: Highlight;
+    --primary-foreground: HighlightText;
+    --border: CanvasText;
+    --ring: Highlight;
+    --link-color: LinkText;
+    --material-blur: 0px;
+    --dock-blur: 0px;
+    --overlay-blur: 0px;
+  }
+}
+/* Per-surface font families (§E): default to --font-sans. */
+[data-shell-region="sidebar"] { font-family: var(--font-sidebar); }
+[data-shell-region="statusbar"] { font-family: var(--font-statusbar); }
+.dv-tabs-and-actions-container { font-family: var(--font-tabs); }

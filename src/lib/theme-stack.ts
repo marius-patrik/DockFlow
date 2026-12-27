@@ -270,6 +270,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // icons
   'appearance.animateIcons',
   'appearance.motion',
+  'appearance.material',
+  'appearance.reduceTransparency',
+  'appearance.increaseContrast',
   'appearance.uiIconPack',
   'appearance.fileIconPack',
   'appearance.uiIconColorMode',

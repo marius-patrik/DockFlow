@@ -468,6 +468,33 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       : previousValues['appearance.motion'];
   document.documentElement.dataset.motion =
     motionRaw === 'full' || motionRaw === 'reduced' || motionRaw === 'off' ? motionRaw : 'system';
+  // Material preset + accessibility switches are pure CSS (index.css)
+  // keyed off these dataset attributes, like density/motion above.
+  // Explicit --material-* theme-var values (inline on <html>) win over
+  // the preset bundle; reduce-transparency / increase-contrast also
+  // follow the OS media queries in CSS.
+  const materialRaw =
+    'appearance.material' in values
+      ? values['appearance.material']
+      : previousValues['appearance.material'];
+  document.documentElement.dataset.material =
+    materialRaw === 'acrylic' ||
+    materialRaw === 'mica' ||
+    materialRaw === 'vibrancy' ||
+    materialRaw === 'liquid-glass'
+      ? materialRaw
+      : 'flat';
+  const reduceTransparencyRaw =
+    'appearance.reduceTransparency' in values
+      ? values['appearance.reduceTransparency']
+      : previousValues['appearance.reduceTransparency'];
+  document.documentElement.dataset.reduceTransparency =
+    reduceTransparencyRaw === true ? 'on' : 'off';
+  const increaseContrastRaw =
+    'appearance.increaseContrast' in values
+      ? values['appearance.increaseContrast']
+      : previousValues['appearance.increaseContrast'];
+  document.documentElement.dataset.increaseContrast = increaseContrastRaw === true ? 'on' : 'off';
 
   const tabStyleRaw =
     'appearance.tabStyle' in values

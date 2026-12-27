@@ -302,16 +302,17 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Overlay blur var; omnibar backdrop style/blur/colour/opacity
 - [x] Dock material vars (`--dock-background/border/blur/shadow`)
 - [x] Activity bar colours incl. inactive fg, active border, badge
-- [ ] Material presets as data: flat / acrylic / mica / vibrancy /
-  liquid-glass (blur + saturation + tint + noise + edge highlight
-  parameter bundle)
-- [ ] Backdrop saturation var alongside blur
-- [ ] Noise/grain overlay var for acrylic
-- [ ] Specular edge highlight var (Liquid Glass)
+- [x] Material presets as data: `appearance.material`
+  flat/acrylic/mica/vibrancy/liquid-glass = bundles of `--material-*`
+  vars (blur/saturation/tint/noise/edge highlight, theme-editor group
+  Material); explicit var values win over the preset
+- [x] Backdrop saturation var `--material-saturation` (dock + material surfaces)
+- [x] Noise/grain var `--material-noise-opacity` (acrylic preset)
+- [x] Specular edge highlight var `--material-edge-highlight` (liquid-glass preset)
 - [ ] Window backdrop tint follows accent/wallpaper (mica)
-- [ ] Reduce-transparency switch collapsing all materials to opaque
-- [ ] Increase-contrast switch raising border/text contrast vars
-- [ ] Forced-colours (Windows HC) mapping
+- [x] Reduce-transparency switch `appearance.reduceTransparency` + OS `prefers-reduced-transparency`, collapses materials to opaque
+- [x] Increase-contrast switch `appearance.increaseContrast` + OS `prefers-contrast: more`
+- [x] Forced-colours (Windows HC) mapping to Canvas/Highlight/LinkText system colours
 
 ## E. Typography
 
@@ -324,8 +325,8 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Line-height tokens `--leading-ui/prose/code/list`
 - [x] Letter-spacing tokens `--tracking-tighter…widest` + role `--tracking-header/label/body`
 - [x] Serif/display font vars `--font-serif`, `--font-display`
-- [ ] Font feature settings var (ligatures, tabular numbers)
-- [ ] Per-surface font family override (sidebar, tabs, status bar)
+- [x] Font feature settings var `--font-feature-settings` on body
+- [x] Per-surface font vars `--font-sidebar/--font-tabs/--font-statusbar`
 - [ ] Text truncation/fade width var for tab/list labels
 
 ## F. Iconography
@@ -383,15 +384,15 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Hover/active surfaces via shell-accent vars
 - [x] Disabled opacity var
 - [x] Selection colour var; editor/terminal selection vars
-- [ ] Pressed/active scale or darken amount var
-- [ ] Drag ghost opacity + drop indicator colour/width vars
+- [x] Pressed scale var `--pressed-scale` (button :active)
+- [x] Drag ghost `--drag-ghost-opacity` + drop indicator `--drop-indicator-*` vars
 - [ ] Drop-target highlight style enum
 - [ ] Dirty indicator shape/colour vars (tab exists:
   `--tab-dirty-indicator`)
 - [ ] Error/warning/info surface vars (core has the colours;
   surfaces for banners/toasts missing)
-- [ ] Link colour + underline style vars
-- [ ] Scrollbar width/hover-width/thumb radius vars (colours exist)
+- [x] Link `--link-color/--link-hover-color/--link-underline-offset` vars
+- [x] Scrollbar `--scrollbar-width/--scrollbar-hover-width/--scrollbar-thumb-radius` vars
 
 ## J. Density & sizing
 
@@ -409,11 +410,10 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Reduced motion (setting + OS)
 - [ ] Contrast checker over registered colour pairs in theme
   editor + verify report
-- [ ] Reduce transparency / increase contrast switches (§D)
+- [x] Reduce transparency / increase contrast switches (§D)
 - [ ] Colour-blind safe accent presets
 - [ ] Font size floor + text scaling independent of zoom
-- [ ] Tooltip delay + enable settings (exist) + tooltip max width
-  var
+- [x] Tooltip delay + enable settings + `--tooltip-max-width` var
 
 ## L. Titlebar / menu bar / window controls
 
