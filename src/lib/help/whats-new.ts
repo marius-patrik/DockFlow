@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Flaky-test quarantine gate: a test can only be skipped via a registry entry with an owner, a reason and an expiry within 30 days — unregistered, expired or stale skips now fail verification, so quarantined tests cannot be forgotten',
+    surface: 'Verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },
