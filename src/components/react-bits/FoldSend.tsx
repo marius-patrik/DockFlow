@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, type MotionStyle } from 'motion/react';
 
 export interface FoldSendProps {
   onSend?: () => void | Promise<void>;
@@ -163,10 +163,10 @@ export default function FoldSend({
           fontSize: Math.min(18, Math.max(13, height * 0.295)),
           cursor: disabled ? 'not-allowed' : pending ? 'progress' : done ? 'default' : 'pointer',
           opacity: disabled ? 0.5 : 1
-        } as CSSProperties
+        } as MotionStyle
       }
       initial={false}
-      whileTap={disabled || pending || done || reduce ? undefined : { scale: 0.965 }}
+      {...(disabled || pending || done || reduce ? {} : { whileTap: { scale: 0.965 } })}
       transition={{ scale: { type: 'spring', stiffness: 520, damping: 27 } }}
     >
       <motion.span

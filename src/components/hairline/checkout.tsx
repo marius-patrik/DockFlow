@@ -219,7 +219,7 @@ export function Checkout({
   });
   const [deliveryId, setDeliveryId] = React.useState<string | null>(null);
   const [errors, setErrors] = React.useState<
-    Partial<Record<keyof CheckoutAddress | 'email', string>>
+    Partial<Record<keyof CheckoutAddress | 'email', string | undefined>>
   >({});
   const [place, setPlace] = React.useState<{
     status: ActionStatus;

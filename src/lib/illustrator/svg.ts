@@ -1,3 +1,4 @@
+import { omitUndefined } from '../omit-undefined';
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import { evaluateDocument } from './evaluate';
@@ -521,14 +522,14 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
         x: origin.x,
         y: origin.y,
         fontSize: num(a['font-size'], 24),
-        character: {
+        character: omitUndefined({
           fontFamily: a['font-family']?.replace(/['"]/g, '') || undefined,
           tracking: a['letter-spacing']
             ? (num(a['letter-spacing']) / num(a['font-size'], 24)) * 1000
             : undefined,
           underline: a['text-decoration']?.includes('underline') || undefined,
           strikethrough: a['text-decoration']?.includes('line-through') || undefined,
-        },
+        }),
         paragraph: {
           align:
             a['text-anchor'] === 'middle'

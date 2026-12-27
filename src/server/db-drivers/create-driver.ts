@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise';
 import { Pool } from 'pg';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { badRequest } from './bad-request';
 import type { ConnectionConfig, Driver } from './driver-types';
 import { MysqlDriver } from './mysql-driver';
@@ -24,19 +25,21 @@ export function createDriver(config: ConnectionConfig): Driver {
       );
     case 'mysql':
       return new MysqlDriver(
-        mysql.createPool({
-          host: config.host ?? '127.0.0.1',
-          port: config.port ?? 3306,
-          database: config.database ?? undefined,
-          user: config.username ?? undefined,
-          password: config.password ?? undefined,
-          ssl: config.ssl ? { rejectUnauthorized: false } : undefined,
-          connectionLimit: 5,
-          connectTimeout: 10_000,
-          // Write-mode console only; read-only queries use a dedicated
-          // single-statement connection (see MysqlDriver.query).
-          multipleStatements: true,
-        }),
+        mysql.createPool(
+          omitUndefined({
+            host: config.host ?? '127.0.0.1',
+            port: config.port ?? 3306,
+            database: config.database ?? undefined,
+            user: config.username ?? undefined,
+            password: config.password ?? undefined,
+            ssl: config.ssl ? { rejectUnauthorized: false } : undefined,
+            connectionLimit: 5,
+            connectTimeout: 10_000,
+            // Write-mode console only; read-only queries use a dedicated
+            // single-statement connection (see MysqlDriver.query).
+            multipleStatements: true,
+          }),
+        ),
         config,
       );
     case 'sqlite':

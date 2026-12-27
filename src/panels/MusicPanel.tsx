@@ -414,7 +414,7 @@ export function MusicPanel() {
       )
         new Notification(track.title, {
           body: track.artist,
-          icon: track.artworkUrl ?? undefined,
+          ...(track.artworkUrl ? { icon: track.artworkUrl } : {}),
         });
       setAbLoop({ aSec: null, bSec: null });
       if (!track.live && !track.episodeId && !privateRef.current)

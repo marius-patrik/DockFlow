@@ -35,7 +35,7 @@ export interface ElectricLogoProps {
   cursorIntensity?: number;
   cursorRadius?: number;
   theme?: 'dark' | 'light';
-  onRender?: (canvas: HTMLCanvasElement) => void;
+  onRender?: ((canvas: HTMLCanvasElement) => void) | undefined;
   className?: string;
   style?: CSSProperties;
 }

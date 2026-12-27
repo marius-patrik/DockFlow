@@ -272,15 +272,21 @@ export function duplicateFootprint(
 }
 
 export type ArrayOptions =
-  | { kind: 'linear'; count: number; pitchX: number; pitchY: number; angleStep?: number }
+  | {
+      kind: 'linear';
+      count: number;
+      pitchX: number;
+      pitchY: number;
+      angleStep?: number | undefined;
+    }
   | { kind: 'grid'; rows: number; columns: number; pitchX: number; pitchY: number }
   | {
       kind: 'circular';
       count: number;
       radius: number;
-      startAngle?: number;
-      angleStep?: number;
-      orient?: 'keep' | 'radial' | 'tangent';
+      startAngle?: number | undefined;
+      angleStep?: number | undefined;
+      orient?: 'keep' | 'radial' | 'tangent' | undefined;
     };
 
 /**

@@ -104,10 +104,10 @@ export type CurveHandleType = 'free' | 'aligned' | 'vector' | 'auto';
 export type CurveSplineType = 'bezier' | 'nurbs' | 'poly';
 
 export interface BlenderCurvePoint {
-  id?: string;
+  id?: string | undefined;
   co: Vec3;
-  handleLeft?: Vec3;
-  handleRight?: Vec3;
+  handleLeft?: Vec3 | undefined;
+  handleRight?: Vec3 | undefined;
   handleType: CurveHandleType;
   /** Bevel radius multiplier at this point (Alt+S in Blender). */
   radius: number;
@@ -118,7 +118,7 @@ export interface BlenderCurvePoint {
 }
 
 export interface BlenderSpline {
-  id?: string;
+  id?: string | undefined;
   type: CurveSplineType;
   cyclic: boolean;
   /** NURBS order (degree + 1), 2..6. */
@@ -197,7 +197,7 @@ export interface BlenderLattice {
 export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
 
 export interface BlenderMetaballElement {
-  id?: string;
+  id?: string | undefined;
   type: MetaballElementType;
   co: Vec3;
   /** Element orientation, Euler XYZ radians. */

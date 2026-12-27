@@ -55,10 +55,10 @@ export function selectFiles(
   files: File[],
   current: File[],
   options: {
-    accept?: string;
-    maxSize?: number;
-    maxFiles?: number;
-    multiple?: boolean;
+    accept?: string | undefined;
+    maxSize?: number | undefined;
+    maxFiles?: number | undefined;
+    multiple?: boolean | undefined;
   },
 ) {
   const { maxSize, maxFiles, multiple = true } = options;

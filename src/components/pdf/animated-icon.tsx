@@ -38,7 +38,7 @@ export function HoverAnimatedIcon({
   className?: string;
 }) {
   const Icon = wrappedAnimatedIcon(icon);
-  return <Icon size={size} className={className} />;
+  return <Icon size={size} {...(className !== undefined ? { className } : {})} />;
 }
 
 /** Toolbar-contribution icon shape; parent hover via the shared wrapper. */

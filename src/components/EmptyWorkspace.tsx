@@ -79,7 +79,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const conversationsQuery = useQuery({
     ...trpc.chat.conversations.list.queryOptions(),
     enabled: Boolean(session),
-    placeholderData: mirrorConversations.length > 0 ? mirrorConversations : undefined,
+    ...(mirrorConversations.length > 0 ? { placeholderData: mirrorConversations } : {}),
   });
   const launchpad = buildLaunchpad({
     recentFiles,

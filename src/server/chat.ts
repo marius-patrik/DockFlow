@@ -11,6 +11,7 @@ import {
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Conversation, chatMessages, conversations } from '../db/schema';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonValueWithinBytes } from './bounded-json';
 import { fetchUpstream } from './fetch-upstream';
 import { DOCKFLOW_CHAT_SYSTEM_NOTE, dockflowChatTools } from './mcp/chat-tools';
@@ -135,31 +136,35 @@ export async function handleChatRequest(request: Request, ctx: Context): Promise
     );
   }
 
-  const provider = createOpenAICompatible({
-    name: 'litellm',
-    baseURL: litellmBaseUrl(),
-    apiKey: process.env.LITELLM_MASTER_KEY,
-  });
+  const provider = createOpenAICompatible(
+    omitUndefined({
+      name: 'litellm',
+      baseURL: litellmBaseUrl(),
+      apiKey: process.env.LITELLM_MASTER_KEY,
+    }),
+  );
 
-  const result = streamText({
-    model: provider(model),
-    system: [
-      typeof body.system === 'string' && body.system ? body.system : undefined,
-      DOCKFLOW_CHAT_SYSTEM_NOTE,
-    ]
-      .filter(Boolean)
-      .join('\n\n'),
-    temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
-    messages: await convertToModelMessages(body.messages),
-    // Entire app API as tools, same registry/gates as MCP
-    // (docs/plans/mcp-app-api.md).
-    tools: dockflowChatTools(ctx),
-    stopWhen: stepCountIs(8),
-    abortSignal: request.signal,
-    onError: ({ error }) => {
-      console.error('Chat stream error:', error);
-    },
-  });
+  const result = streamText(
+    omitUndefined({
+      model: provider(model),
+      system: [
+        typeof body.system === 'string' && body.system ? body.system : undefined,
+        DOCKFLOW_CHAT_SYSTEM_NOTE,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+      temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
+      messages: await convertToModelMessages(body.messages),
+      // Entire app API as tools, same registry/gates as MCP
+      // (docs/plans/mcp-app-api.md).
+      tools: dockflowChatTools(ctx),
+      stopWhen: stepCountIs(8),
+      abortSignal: request.signal,
+      onError: ({ error }) => {
+        console.error('Chat stream error:', error);
+      },
+    }),
+  );
 
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({

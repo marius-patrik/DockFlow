@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { omitUndefined } from '../../lib/omit-undefined';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -363,7 +364,7 @@ const FadeContent = ({
         return;
       }
 
-      ScrollTrigger.create({
+      ScrollTrigger.create(omitUndefined({
         trigger: el,
         scroller,
         start: () => {
@@ -377,7 +378,7 @@ const FadeContent = ({
         onLeave: exit ? () => tl.reverse() : undefined,
         onEnterBack: exit ? () => tl.play() : undefined,
         onLeaveBack: once ? undefined : () => tl.reverse()
-      });
+      }));
     }, el);
 
     return () => {

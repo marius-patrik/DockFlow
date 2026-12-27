@@ -10,7 +10,8 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  useVelocity
+  useVelocity,
+  type MotionStyle
 } from 'motion/react';
 
 interface VelocityMapping {
@@ -301,7 +302,7 @@ function VelocityText({
     >
       <motion.div
         className={`${scrollerClassName} flex whitespace-nowrap text-center font-sans text-4xl font-bold tracking-[-0.02em] drop-shadow md:text-[5rem] md:leading-[5rem]`}
-        style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle }}
+        style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle } as MotionStyle}
       >
         {spans}
       </motion.div>

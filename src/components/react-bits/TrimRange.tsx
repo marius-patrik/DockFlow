@@ -347,8 +347,8 @@ export default function TrimRange({
               onClick={toggle}
               onKeyDown={transportKey}
               initial={false}
-              whileTap={!disabled && !reduced ? { scale: 0.91 } : undefined}
-              whileHover={!disabled && !reduced ? { scale: 1.04 } : undefined}
+              {...(!disabled && !reduced ? { whileTap: { scale: 0.91 } } : {})}
+              {...(!disabled && !reduced ? { whileHover: { scale: 1.04 } } : {})}
               transition={{ type: 'spring', stiffness: 530, damping: 26 }}
             >
               <svg viewBox="0 0 20 20" fill="currentColor" width={18} height={18} aria-hidden="true">
@@ -491,7 +491,7 @@ export default function TrimRange({
                     transformOrigin: i ? 'left' : 'right'
                   }}
                   animate={{ scaleX: held && !reduced ? 1.16 : 1 }}
-                  whileHover={disabled || reduced ? undefined : { scaleX: 1.16 }}
+                  {...(disabled || reduced ? {} : { whileHover: { scaleX: 1.16 } })}
                   transition={{ type: 'spring', stiffness: 560, damping: 32 }}
                 >
                   <motion.span

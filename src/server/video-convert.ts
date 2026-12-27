@@ -3,6 +3,7 @@ import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { omitUndefined } from '../lib/omit-undefined';
 import {
   buildConvertArgs,
   buildExtractArgs,
@@ -703,7 +704,10 @@ export const videoConvertProcedures = {
       const profile = resolveProfile(input.profileId, undefined);
       if (input.destination.kind === 'push') {
         const check = validateSoutUrl(input.destination.url);
-        if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.reason });
+        if (!check.ok)
+          throw new TRPCError(
+            omitUndefined({ code: 'BAD_REQUEST' as const, message: check.reason }),
+          );
       }
       const job = newJob(
         ctx.session.user.id,

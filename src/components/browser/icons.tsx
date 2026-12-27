@@ -83,7 +83,7 @@ export const BrowserIcons = {
 /** Adapt a wrapped animated icon to the toolbar contribution icon shape. */
 export function toolbarIcon(Icon: BrowserIcon): ComponentType<{ className?: string }> {
   return function ToolbarAnimatedIcon({ className }: { className?: string }) {
-    return <Icon size={16} className={className} />;
+    return <Icon size={16} {...(className !== undefined ? { className } : {})} />;
   };
 }
 

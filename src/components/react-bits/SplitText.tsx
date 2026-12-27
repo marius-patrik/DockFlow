@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText as GSAPSplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
+import { omitUndefined } from '../../lib/omit-undefined';
 
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
 
@@ -349,7 +350,7 @@ const SplitText = ({
         if (liveRef.current.trigger === 'click') cycle();
       };
 
-      const splitInstance = new GSAPSplitText(el, {
+      const splitInstance = new GSAPSplitText(el, omitUndefined({
         type: splitType,
         smartWrap: true,
         autoSplit: splitType === 'lines',
@@ -370,7 +371,7 @@ const SplitText = ({
             busy = null;
           }
           if (revealed) return undefined;
-          intro = reveal(true, {
+          intro = reveal(true, omitUndefined({
             scrollTrigger:
               trigger === 'load'
                 ? undefined
@@ -382,11 +383,11 @@ const SplitText = ({
               finish();
               queue();
             }
-          });
+          }));
           busy = intro;
           return intro;
         }
-      });
+      }));
       setReady(true);
       if (revealed) queue();
 

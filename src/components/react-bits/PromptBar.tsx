@@ -63,12 +63,12 @@ export interface PromptBarProps {
   defaultModel?: string;
   efforts?: string[];
   defaultEffort?: string;
-  onEffortChange?: (effort: string) => void;
+  onEffortChange?: ((effort: string) => void) | undefined;
   busy?: boolean;
-  onSend?: (text: string, detail: PromptBarSendDetail) => void;
-  onStop?: () => void;
-  onAttach?: () => string | string[] | void | Promise<string | string[] | void>;
-  onDictate?: () => string | void | Promise<string | void>;
+  onSend?: ((text: string, detail: PromptBarSendDetail) => void) | undefined;
+  onStop?: (() => void) | undefined;
+  onAttach?: (() => string | string[] | void | Promise<string | string[] | void>) | undefined;
+  onDictate?: (() => string | void | Promise<string | void>) | undefined;
   background?: string;
   color?: string;
   menuBackground?: string;

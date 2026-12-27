@@ -5,12 +5,12 @@ export type FormulaNode =
   | { kind: 'num'; value: number }
   | { kind: 'str'; value: string }
   | { kind: 'bool'; value: boolean }
-  | { kind: 'ref'; sheet?: string; row: number; col: number }
-  | { kind: 'range'; sheet?: string; r1: number; c1: number; r2: number; c2: number }
+  | { kind: 'ref'; sheet?: string | undefined; row: number; col: number }
+  | { kind: 'range'; sheet?: string | undefined; r1: number; c1: number; r2: number; c2: number }
   | { kind: 'call'; name: string; args: FormulaNode[] }
-  | { kind: 'name'; name: string; sheet?: string }
-  | { kind: 'unary'; op: string; arg: Node }
-  | { kind: 'binary'; op: string; left: Node; right: Node };
+  | { kind: 'name'; name: string; sheet?: string | undefined }
+  | { kind: 'unary'; op: string; arg: FormulaNode }
+  | { kind: 'binary'; op: string; left: FormulaNode; right: FormulaNode };
 
 export class FormulaError extends Error {
   constructor(public code: string) {

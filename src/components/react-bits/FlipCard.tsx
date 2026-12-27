@@ -309,7 +309,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
           style={axis === 'x' ? { scaleY: spread, opacity: shade } : { scaleX: spread, opacity: shade }}
         />
       ) : null}
-      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? undefined : rotorStyle}>
+      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? {} : rotorStyle}>
         <div
           className="absolute inset-0 overflow-hidden [border-radius:var(--fc-radius)] [background:var(--fc-bg)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--fc-ink)_10%,transparent),transparent),inset_0_1px_0_light-dark(#ffffff14,transparent)] [color:var(--fc-ink)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [&_img]:[-webkit-user-drag:none] group-data-[fade]:opacity-0 group-data-[fade]:[backface-visibility:visible] group-data-[fade]:[-webkit-backface-visibility:visible] motion-reduce:transition-none group-data-[fade=front]:opacity-100!"
           aria-hidden={shown}

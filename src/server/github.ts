@@ -2110,10 +2110,10 @@ export const githubProcedures = {
             input.state === 'open' || input.state === 'dismissed' || input.state === 'fixed'
               ? input.state
               : undefined;
-          const alerts = await octokit.paginate(octokit.rest.codeScanning.listAlertsForRepo, {
-            ...base,
-            state,
-          });
+          const alerts = await octokit.paginate(
+            octokit.rest.codeScanning.listAlertsForRepo,
+            omitUndefined({ ...base, state }),
+          );
           return alerts.slice(0, 500).map((alert) => {
             const location = alert.most_recent_instance?.location;
             return {
@@ -2220,7 +2220,7 @@ export const githubProcedures = {
           octokit.rest.dependabot.updateAlert(
             omitUndefined({
               ...base,
-              state: 'dismissed',
+              state: 'dismissed' as const,
               dismissed_reason: dismissedReason,
               dismissed_comment: input.comment,
             }),
@@ -2242,7 +2242,7 @@ export const githubProcedures = {
           octokit.rest.codeScanning.updateAlert(
             omitUndefined({
               ...base,
-              state: 'dismissed',
+              state: 'dismissed' as const,
               dismissed_reason: dismissedReason,
               dismissed_comment: input.comment,
             }),
@@ -2264,7 +2264,7 @@ export const githubProcedures = {
         octokit.rest.secretScanning.updateAlert(
           omitUndefined({
             ...base,
-            state: 'resolved',
+            state: 'resolved' as const,
             resolution,
             resolution_comment: input.comment,
           }),

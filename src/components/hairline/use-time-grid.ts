@@ -22,7 +22,7 @@ import * as React from 'react';
  * Plus the date and overlap helpers it needs.
  * ───────────────────────────────────────────────────────── */
 
-export type GridItem = { id: string; day: number; start: number; end: number; busy?: boolean };
+export type GridItem = { id: string; day: number; start: number; end: number; busy?: boolean | undefined };
 export type GridDraftKind = 'create' | 'move' | 'start' | 'end';
 export type GridDraft = {
   kind: GridDraftKind;

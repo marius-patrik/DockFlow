@@ -91,9 +91,14 @@ export function HoverCard({
           if (!surface.current?.contains(e.relatedTarget as Node)) later(false, 0);
         }}
       >
-        {React.cloneElement(children, {
-          'aria-describedby': open ? id : children.props['aria-describedby'],
-        })}
+        {React.cloneElement(
+          children,
+          open
+            ? { 'aria-describedby': id }
+            : children.props['aria-describedby'] !== undefined
+              ? { 'aria-describedby': children.props['aria-describedby'] }
+              : {},
+        )}
       </span>
       {mounted &&
         createPortal(

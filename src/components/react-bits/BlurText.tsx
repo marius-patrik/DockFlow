@@ -389,7 +389,7 @@ const BlurText = ({
         aria-hidden="true"
         key={piece.key}
         className="inline-block will-change-[transform,filter,opacity]"
-        style={style}
+        style={style ?? {}}
         initial={firstPhase === 'rest' ? false : fromSnapshot}
         animate={target}
         transition={transition}

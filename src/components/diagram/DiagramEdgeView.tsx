@@ -61,8 +61,8 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
       <BaseEdge
         id={id}
         path={path}
-        markerStart={markerStart}
-        markerEnd={markerEnd}
+        {...(markerStart !== undefined ? { markerStart } : {})}
+        {...(markerEnd !== undefined ? { markerEnd } : {})}
         interactionWidth={24}
         style={{
           ...style,
