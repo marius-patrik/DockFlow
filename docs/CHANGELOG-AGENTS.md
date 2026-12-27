@@ -1467,3 +1467,15 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code quality: `FlowPanel.tsx` split 1137 → 763 lines;
   storage/mermaid-loader/loading/export/contributions extracted to
   `src/components/flow/*`, behaviour identical.
+- 2026-12-27: Image parity slice 7 (Camera Raw + HDR + panorama):
+  non-destructive develop (`image-raw.ts`: profiles, WB Kelvin/tint,
+  Light/texture/clarity/dehaze, curves, colour mixer, grading wheels,
+  detail, optics, geometry, grain/vignette, calibration, local masks
+  linear/radial/brush/colour/luminance with add/subtract/intersect;
+  source+settings on layer), presets/snapshots/XMP/clipping
+  (`image-raw-presets.ts`), merges (`image-merge.ts`: HDR align/deghost/
+  radiance/toning, Photomerge 6 layouts + content-aware fill, focus
+  stack, stack statistics), DNG/TIFF RAW open via sharp (proprietary
+  demosaicing pending decoder decision), panel Camera Raw & Merge
+  section, `image.raw*`/`mergeHdr`/`photomerge`/`focusStack`/
+  `stackStatistics` auto-MCP; verified `scripts/image-smoke.ts`.

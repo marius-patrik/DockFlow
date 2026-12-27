@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { RawSection } from '@/components/image/RawSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -1740,6 +1741,7 @@ export function ImagePanel() {
         )}
         {doc && (
           <TypeShapeSection doc={doc} activeLayer={activeLayer} color={color} onDone={invalidate} />
+          <RawSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
         )}
         {doc && (
           <details>

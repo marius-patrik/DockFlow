@@ -51,6 +51,19 @@ import {
   patchLayer,
 } from '../src/server/image-filters';
 import {
+  focusStackLayers,
+  mergeHdrLayers,
+  photomergeLayers,
+  stackStatisticsLayers,
+} from '../src/server/image-merge';
+import { developLayer, developRaw, whiteBalanceGains } from '../src/server/image-raw';
+import {
+  BUILTIN_RAW_PRESETS,
+  clippingStats,
+  parseXmpSettings,
+  settingsToXmp,
+} from '../src/server/image-raw-presets';
+import {
   applyCaps,
   listFonts,
   measureText,
@@ -573,7 +586,143 @@ const stroked = await renderPathLayer(d8, workPath!, {
 });
 assert(stroked.length > 0, 'path stroked');
 
-// MCP projection: slice-5+6 procedures become dockflow_image_* tools.
+// Slice 7: Camera Raw develop + HDR / panorama / focus-stack merges.
+const rawDoc = await createDocument('raw', 64, 64, {
+  background: 'color',
+  backgroundColor: { r: 90, g: 110, b: 140 },
+});
+const rawLayer = rawDoc.layers[0]!;
+const brighter = await developLayer(rawDoc, rawLayer, { exposure: 1 });
+assert(brighter.rawSourcePngBase64 === rawLayer.pngBase64, 'raw source kept non-destructively');
+rawDoc.layers[0] = brighter;
+const brightPx = await sampleColor(rawDoc, 32, 32, 1);
+assert(brightPx.r > 150, `exposure +1EV brightens ${brightPx.hex}`);
+// Re-develop from source, not from the developed pixels: exposure 0 restores.
+const restored = await developLayer(rawDoc, brighter, { exposure: 0 });
+rawDoc.layers[0] = restored;
+const rawRestoredPx = await sampleColor(rawDoc, 32, 32, 1);
+assert(Math.abs(rawRestoredPx.r - 90) <= 2, `re-develop from source ${rawRestoredPx.hex}`);
+const [warmR, , warmB] = whiteBalanceGains(7500, 0);
+assert(warmR > warmB, 'shade white balance warms');
+const mono = developRaw(Buffer.from([200, 40, 40, 255]), 1, 1, { profile: 'monochrome' });
+assert(
+  Math.abs(mono[0]! - mono[1]!) <= 2 && Math.abs(mono[1]! - mono[2]!) <= 2,
+  'monochrome profile',
+);
+const curved = developRaw(Buffer.from([128, 128, 128, 255]), 1, 1, {
+  curvePoints: [
+    { x: 0, y: 0 },
+    { x: 128, y: 200 },
+    { x: 255, y: 255 },
+  ],
+});
+assert(curved[0]! > 180, `point curve lifts midtone ${curved[0]}`);
+const mixer = developRaw(Buffer.from([220, 30, 30, 255]), 1, 1, {
+  colorMixer: { red: { saturation: -100 } },
+});
+assert(mixer[0]! < 220 && mixer[1]! > 30, 'colour mixer desaturates reds');
+const graded = developRaw(Buffer.from([40, 40, 40, 255]), 1, 1, {
+  grading: { shadows: { hue: 220, saturation: 80 } },
+});
+assert(graded[2]! > graded[0]!, 'colour grading tints shadows blue');
+// Local radial mask brightens centre only.
+const maskDoc = await createDocument('mask', 64, 64, {
+  background: 'color',
+  backgroundColor: { r: 80, g: 80, b: 80 },
+});
+maskDoc.layers[0] = await developLayer(maskDoc, maskDoc.layers[0]!, {}, [
+  {
+    kind: 'radial',
+    x0: 32,
+    y0: 32,
+    radiusX: 16,
+    radiusY: 16,
+    feather: 20,
+    settings: { exposure: 1.5 },
+  },
+]);
+const centrePx = await sampleColor(maskDoc, 32, 32, 1);
+const cornerPx = await sampleColor(maskDoc, 2, 2, 1);
+assert(centrePx.r > 140 && cornerPx.r < 95, `radial mask local ${centrePx.hex} vs ${cornerPx.hex}`);
+const grainA = developRaw(Buffer.alloc(64 * 64 * 4, 128), 64, 64, {
+  effects: { grainAmount: 60 },
+  seed: 3,
+});
+const grainB = developRaw(Buffer.alloc(64 * 64 * 4, 128), 64, 64, {
+  effects: { grainAmount: 60 },
+  seed: 3,
+});
+assert(grainA.equals(grainB) && grainA[0] !== 128, 'grain deterministic');
+const clip = clippingStats(Buffer.from([0, 0, 0, 255, 255, 255, 255, 255, 128, 128, 128, 255]));
+assert(clip.shadowClippedPct > 30 && clip.highlightClippedPct > 30, 'clipping indicators');
+assert(BUILTIN_RAW_PRESETS.length >= 8, 'builtin raw presets');
+const xmp = settingsToXmp({
+  exposure: 0.7,
+  temperature: 6500,
+  whiteBalance: 'custom',
+  clarity: 25,
+});
+const parsedXmp = parseXmpSettings(xmp);
+assert(
+  parsedXmp.exposure === 0.7 && parsedXmp.temperature === 6500 && parsedXmp.clarity === 25,
+  'xmp sidecar round-trip',
+);
+// HDR: dark + bright brackets merge to a mid result with dynamic range.
+const bracket = async (v: number) => {
+  const d = await createDocument(`bracket-${v}`, 32, 32, {
+    background: 'color',
+    backgroundColor: { r: v, g: v, b: v },
+  });
+  return d.layers[0]!;
+};
+const hdr = await mergeHdrLayers([await bracket(30), await bracket(110), await bracket(220)], {
+  exposuresEv: [-2, 0, 2],
+});
+assert(hdr.pngBase64.length > 0 && hdr.dynamicRangeEv > 0, 'hdr merge radiance');
+// Panorama: two overlapping halves stitch wider than one frame.
+const panoFrame = async (offset: number) => {
+  const data = Buffer.alloc(64 * 32 * 4);
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 64; x++) {
+      const i = (y * 64 + x) * 4;
+      const v = ((x + offset) * 4 + y * 2) % 256;
+      data[i] = v;
+      data[i + 1] = (v * 2) % 256;
+      data[i + 2] = 255 - v;
+      data[i + 3] = 255;
+    }
+  const png = await sharp(data, { raw: { width: 64, height: 32, channels: 4 } })
+    .png()
+    .toBuffer();
+  return {
+    id: `pano-${offset}`,
+    name: 'frame',
+    visible: true,
+    opacity: 1,
+    blendMode: 'normal' as const,
+    pngBase64: png.toString('base64'),
+  };
+};
+const pano = await photomergeLayers([await panoFrame(0), await panoFrame(32)], {
+  contentAwareFill: true,
+});
+assert(pano.width > 64 && pano.width <= 128 && pano.height >= 32, `photomerge width ${pano.width}`);
+const collage = await photomergeLayers([await panoFrame(0), await panoFrame(32)], {
+  layout: 'collage',
+});
+assert(collage.width === 128, 'photomerge collage layout');
+// Focus stack + stack statistics over a sharp and a flat layer.
+const sharpLayer = await panoFrame(0);
+const flatDoc = await createDocument('flat', 64, 32, {
+  background: 'color',
+  backgroundColor: { r: 128, g: 128, b: 128 },
+});
+const stacked = await focusStackLayers([sharpLayer, flatDoc.layers[0]!]);
+assert(stacked.pngBase64.length > 0, 'focus stack blend');
+const median = await stackStatisticsLayers([sharpLayer, flatDoc.layers[0]!, sharpLayer], 'median');
+assert(median.pngBase64.length > 0, 'stack statistics median');
+
+// MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
 const imageTools = buildToolRegistry(appRouter).filter((tool) =>
@@ -596,6 +745,15 @@ for (const name of [
   'dockflow_image_savePath',
   'dockflow_image_strokePath',
   'dockflow_image_selectionToPath',
+  'dockflow_image_rawDevelop',
+  'dockflow_image_rawPresets',
+  'dockflow_image_rawSnapshot',
+  'dockflow_image_rawExportXmp',
+  'dockflow_image_importRaw',
+  'dockflow_image_mergeHdr',
+  'dockflow_image_photomerge',
+  'dockflow_image_focusStack',
+  'dockflow_image_stackStatistics',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
