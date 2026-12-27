@@ -13,6 +13,7 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
+import { WindowOverview } from '@/components/WindowOverview';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -68,6 +69,22 @@ import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-con
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
+  applyTilingLayout,
+  createWorkspace,
+  cycleTilingLayout,
+  equalizeSplits,
+  focusWindowDirection,
+  getWindowsMeta,
+  minimizePanelById,
+  movePanelToWorkspace,
+  pictureInPicturePanelById,
+  resizeActiveWindow,
+  snapActivePanel,
+  switchWorkspaceByIndex,
+  swapWindowDirection,
+  TILING_LAYOUTS,
+  toggleAlwaysOnTopById,
+  toggleFloatActivePanel,
   applySecondaryEnabledSettings,
   applyZenModeAreas,
   closeActivePanel,
@@ -670,6 +687,160 @@ function DockflowShell() {
         defaultBinding: 'mod+shift+m',
         handler: maximizeActivePanel,
       }),
+      // Desktop window manager (docs/plans/desktop-tiling.md): tiled and
+      // floating windows are peers; all commands rebindable.
+      ...TILING_LAYOUTS.map((layout) =>
+        registerCommand({
+          id: `window.tiling-${layout.id}`,
+          label: `Tiling layout: ${layout.label}`,
+          category: 'Window',
+          defaultBinding: '',
+          handler: () => applyTilingLayout(layout.id),
+        }),
+      ),
+      registerCommand({
+        id: 'window.tile-all-panels',
+        label: 'Tile all panels (one window each)',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => applyTilingLayout(getWindowsMeta().tilingLayout, true),
+      }),
+      registerCommand({
+        id: 'window.cycle-tiling-layout',
+        label: 'Cycle tiling layout',
+        category: 'Window',
+        defaultBinding: 'mod+alt+t',
+        handler: () => cycleTilingLayout(),
+      }),
+      registerCommand({
+        id: 'window.equalize-splits',
+        label: 'Equalize splits',
+        category: 'Window',
+        defaultBinding: 'mod+alt+e',
+        handler: () => equalizeSplits(),
+      }),
+      registerCommand({
+        id: 'window.toggle-float',
+        label: 'Float / tile window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+f',
+        handler: () => toggleFloatActivePanel(),
+      }),
+      registerCommand({
+        id: 'window.minimize',
+        label: 'Minimize window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+m',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) minimizePanelById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.always-on-top',
+        label: 'Toggle always on top',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) toggleAlwaysOnTopById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.picture-in-picture',
+        label: 'Picture in picture',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) pictureInPicturePanelById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.overview',
+        label: 'Window overview',
+        category: 'Window',
+        defaultBinding: 'mod+alt+o',
+        handler: () => window.dispatchEvent(new CustomEvent('dockflow:window-overview')),
+      }),
+      ...(
+        [
+          ['left', 'mod+alt+left'],
+          ['right', 'mod+alt+right'],
+          ['up', 'mod+alt+up'],
+          ['down', 'mod+alt+down'],
+        ] as const
+      ).flatMap(([direction, binding]) => [
+        registerCommand({
+          id: `window.focus-${direction}`,
+          label: `Focus window ${direction}`,
+          category: 'Window',
+          defaultBinding: binding,
+          handler: () => focusWindowDirection(direction),
+        }),
+        registerCommand({
+          id: `window.swap-${direction}`,
+          label: `Swap window ${direction}`,
+          category: 'Window',
+          defaultBinding: binding.replace('mod+alt+', 'mod+alt+shift+'),
+          handler: () => swapWindowDirection(direction),
+        }),
+        registerCommand({
+          id: `window.resize-${direction}`,
+          label: `Resize window ${direction}`,
+          category: 'Window',
+          defaultBinding: binding.replace('mod+alt+', 'mod+alt+ctrl+'),
+          handler: () => resizeActiveWindow(direction),
+        }),
+      ]),
+      ...(
+        [
+          ['left-half', 'Snap left half', 'mod+alt+1'],
+          ['right-half', 'Snap right half', 'mod+alt+2'],
+          ['top-half', 'Snap top half', ''],
+          ['bottom-half', 'Snap bottom half', ''],
+          ['top-left', 'Snap top-left quarter', ''],
+          ['top-right', 'Snap top-right quarter', ''],
+          ['bottom-left', 'Snap bottom-left quarter', ''],
+          ['bottom-right', 'Snap bottom-right quarter', ''],
+          ['full', 'Snap full screen', 'mod+alt+enter'],
+        ] as const
+      ).map(([zone, label, defaultBinding]) =>
+        registerCommand({
+          id: `window.snap-${zone}`,
+          label,
+          category: 'Window',
+          defaultBinding,
+          handler: () => snapActivePanel(zone),
+        }),
+      ),
+      registerCommand({
+        id: 'workspace.create',
+        label: 'New workspace',
+        category: 'Window',
+        defaultBinding: 'mod+alt+n',
+        handler: () => createWorkspace(),
+      }),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [
+        registerCommand({
+          id: `workspace.switch-${n}`,
+          label: `Switch to workspace ${n}`,
+          category: 'Window',
+          defaultBinding: `mod+ctrl+${n}`,
+          handler: () => switchWorkspaceByIndex(n - 1),
+        }),
+        registerCommand({
+          id: `workspace.move-window-${n}`,
+          label: `Move window to workspace ${n}`,
+          category: 'Window',
+          defaultBinding: `mod+ctrl+shift+${n}`,
+          handler: () => {
+            const id = useAppStore.getState().activePanelId;
+            const slot = getWindowsMeta().workspaces[n - 1];
+            if (id && slot) movePanelToWorkspace(id, slot.id);
+          },
+        }),
+      ]),
       registerCommand({
         id: 'view.split-right',
         label: 'Split right',
@@ -1054,6 +1225,7 @@ function DockflowShell() {
       {zenMode ? null : <ConnectionBanner />}
       <ClipboardSync />
       <MruSwitcher />
+      <WindowOverview />
       <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>
