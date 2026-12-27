@@ -1,6 +1,5 @@
 import { CharacterCount } from '@tiptap/extension-character-count';
 import { Highlight } from '@tiptap/extension-highlight';
-import { Image } from '@tiptap/extension-image';
 import { TableKit } from '@tiptap/extension-table';
 import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
@@ -65,6 +64,7 @@ import {
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
+import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import {
   autoFormatDocument,
@@ -78,6 +78,7 @@ import {
   selectSimilarFormatting,
   setEditingHighlight,
 } from '@/components/document/document-editing';
+import { PictureImage } from '@/components/document/picture-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -165,6 +166,7 @@ import {
 } from '@/lib/document/styles';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
+import { useTRPCClient } from '@/lib/trpc';
 import './document.css';
 
 /**
@@ -853,6 +855,9 @@ export function WysiwygEditor({
   const selectionChangeRef = useRef(onSelectionChange);
   selectionChangeRef.current = onSelectionChange;
   const { t } = useTranslation();
+  const trpcClient = useTRPCClient();
+  const trpcClientRef = useRef(trpcClient);
+  trpcClientRef.current = trpcClient;
   const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
   const [editingOpen, setEditingOpen] = useState(false);
   const [dictateOpen, setDictateOpen] = useState(false);
@@ -880,7 +885,7 @@ export function WysiwygEditor({
   // Transient content bars opened from toolbar actions (link/find pattern):
   // highlight palette, table grid picker, zoom slider.
   const [toolBar, setToolBar] = useState<
-    'highlight' | 'colour' | 'table' | 'zoom' | 'font' | 'character-layout' | null
+    'highlight' | 'colour' | 'table' | 'zoom' | 'font' | 'character-layout' | 'picture' | null
   >(null);
   const [customHighlight, setCustomHighlight] = useState('#ffff00');
   const [customColour, setCustomColour] = useState('#c00000');
@@ -911,7 +916,6 @@ export function WysiwygEditor({
     }
   }, [zoom]);
   const [linkUrl, setLinkUrl] = useState('');
-  const imageInputRef = useRef<HTMLInputElement | null>(null);
   const callbacks = useRef({ onChange, onCounts });
   // Style actions are defined below the editor; the WysiwygApi handed
   // to the panel delegates through this ref.
@@ -945,7 +949,7 @@ export function WysiwygEditor({
       FindHighlightExtension,
       EditingHighlightExtension,
       ListFormatExtension,
-      Image.configure({ allowBase64: true }),
+      PictureImage.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -1033,27 +1037,40 @@ export function WysiwygEditor({
           return true;
         },
       },
-      // Paste images/files straight into the document (data URLs; the
-      // Image extension allows base64). Rich HTML/text paste keeps
-      // Tiptap's default handling.
+      // Paste/drop pictures straight into the document; bytes go
+      // through the server prepare path (TIFF converts, size caps).
       handlePaste: (view, event) => {
         const files = [...(event.clipboardData?.files ?? [])].filter((file) =>
           file.type.startsWith('image/'),
         );
         if (files.length === 0) return false;
         event.preventDefault();
-        for (const file of files) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const src = String(reader.result);
-            view.dispatch(
-              view.state.tr.replaceSelectionWith(
-                view.state.schema.nodes.image.create({ src, alt: file.name }),
-              ),
-            );
-          };
-          reader.readAsDataURL(file);
-        }
+        void (async () => {
+          for (const file of files) {
+            const node = await preparePictureNode(trpcClientRef.current, file).catch(() => null);
+            if (!node) continue;
+            view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.nodeFromJSON(node)));
+            view.focus();
+          }
+        })();
+        return true;
+      },
+      handleDrop: (view, event) => {
+        const files = [...(event.dataTransfer?.files ?? [])].filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        if (files.length === 0) return false;
+        event.preventDefault();
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        void (async () => {
+          for (const file of files) {
+            const node = await preparePictureNode(trpcClientRef.current, file).catch(() => null);
+            if (!node) continue;
+            const pos = at?.pos ?? view.state.selection.from;
+            view.dispatch(view.state.tr.insert(pos, view.state.schema.nodeFromJSON(node)));
+            view.focus();
+          }
+        })();
         return true;
       },
     },
@@ -2977,7 +2994,8 @@ export function WysiwygEditor({
             id: 'document.image',
             label: t('document.image', 'Insert image'),
             icon: ImagePlus,
-            onSelect: () => imageInputRef.current?.click(),
+            checked: toolBar === 'picture' || editor.isActive('image'),
+            onSelect: () => setToolBar((open) => (open === 'picture' ? null : 'picture')),
           },
           {
             id: 'document.table',
@@ -3199,23 +3217,6 @@ export function WysiwygEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <input
-        ref={imageInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = '';
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () =>
-            chain()
-              .setImage({ src: String(reader.result), alt: file.name })
-              .run();
-          reader.readAsDataURL(file);
-        }}
-      />
       {linkOpen ? (
         <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
           <Input
@@ -3513,6 +3514,9 @@ export function WysiwygEditor({
       ) : null}
       {toolBar === 'table' && editor ? (
         <DocumentTableBar editor={editor} onClose={() => setToolBar(null)} />
+      ) : null}
+      {toolBar === 'picture' && editor ? (
+        <DocumentPictureBar editor={editor} onClose={() => setToolBar(null)} />
       ) : null}
       {toolBar === 'zoom' ? (
         <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-(--shell-background) px-2">
