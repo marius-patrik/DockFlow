@@ -95,11 +95,106 @@ export function parseShape(
     if (runColor) shape.color = `#${runColor.toLowerCase()}`;
     const algn = xmlAttr(xml, 'algn');
     shape.align =
-      algn === 'ctr' ? 'center' : algn === 'r' ? 'right' : algn === 'just' ? 'justify' : 'left';
-    const anchor = xml.match(/<a:bodyPr[^>]*anchor="([^"]+)"/)?.[1];
+      algn === 'ctr'
+        ? 'center'
+        : algn === 'r'
+          ? 'right'
+          : algn === 'just'
+            ? 'justify'
+            : algn === 'dist'
+              ? 'distributed'
+              : 'left';
+    const bodyPr = xml.match(/<a:bodyPr([^>]*)>/)?.[1] ?? '';
+    const anchor = xmlAttr(bodyPr, 'anchor');
     shape.valign = anchor === 'ctr' ? 'middle' : anchor === 'b' ? 'bottom' : 'top';
     const lnSpc = xml.match(/<a:lnSpc><a:spcPct val="(\d+)"/)?.[1];
     if (lnSpc) shape.lineHeight = Number(lnSpc) / 100000;
+    const lnSpcPts = xml.match(/<a:lnSpc><a:spcPts val="(\d+)"/)?.[1];
+    if (lnSpcPts) {
+      shape.lineSpacingMode = 'exact';
+      shape.lineSpacingPt = Number(lnSpcPts) / 100;
+    }
+    // Paragraph format (slice 7, §2.4).
+    const paragraphs = [...xml.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((m) => m[1]);
+    shape.listLevels = paragraphs.map((p) =>
+      Math.min(8, Math.max(0, Number(p.match(/<a:pPr[^>]*\blvl="(\d+)"/)?.[1] ?? 0))),
+    );
+    const buChar = xml.match(/<a:buChar char="([^"]*)"/)?.[1];
+    const buAutoNum = xml.match(/<a:buAutoNum type="([^"]+)"(?: startAt="(\d+)")?/);
+    if (buAutoNum) {
+      shape.listType = 'number';
+      const styleByType: Record<string, SlideShape['numberStyle']> = {
+        arabicPeriod: 'decimalPeriod',
+        arabicParenR: 'decimalParen',
+        arabicParenBoth: 'decimalParenBoth',
+        alphaLcPeriod: 'lowerAlphaPeriod',
+        alphaUcPeriod: 'upperAlphaPeriod',
+        romanLcPeriod: 'lowerRomanPeriod',
+        romanUcPeriod: 'upperRomanPeriod',
+        alphaLcParenR: 'lowerAlphaParen',
+        alphaUcParenR: 'upperAlphaParen',
+        romanLcParenR: 'lowerRomanParen',
+        romanUcParenR: 'upperRomanParen',
+      };
+      shape.numberStyle = styleByType[buAutoNum[1]] ?? 'decimalPeriod';
+      if (buAutoNum[2]) shape.numberStart = Number(buAutoNum[2]);
+    } else if (buChar && !/<a:buNone\/>/.test(xml)) {
+      shape.listType = 'bullet';
+      shape.bulletChar = decodeXml(buChar) || '•';
+    }
+    const buClr = xml.match(/<a:buClr><a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+    if (buClr) shape.bulletColor = `#${buClr.toLowerCase()}`;
+    const buSz = xml.match(/<a:buSzPct val="(\d+)"/)?.[1];
+    if (buSz) shape.bulletSizePct = Number(buSz) / 1000;
+    const spcBef = xml.match(/<a:spcBef><a:spcPts val="(\d+)"/)?.[1];
+    if (spcBef) shape.spaceBeforePt = Number(spcBef) / 100;
+    const spcAft = xml.match(/<a:spcAft><a:spcPts val="(\d+)"/)?.[1];
+    if (spcAft) shape.spaceAfterPt = Number(spcAft) / 100;
+    const marL = xml.match(/<a:pPr[^>]*\bmarL="(-?\d+)"/)?.[1];
+    if (marL) shape.indentLeftIn = Number(marL) / EMU_PER_INCH;
+    const indent = xml.match(/<a:pPr[^>]*\bindent="(-?\d+)"/)?.[1];
+    if (indent) shape.indentFirstLineIn = Number(indent) / EMU_PER_INCH;
+    shape.tabStops = [...xml.matchAll(/<a:tab pos="(\d+)"(?: algn="([^"]+)")?\/>/g)].map(
+      (m) => ({
+        posIn: Number(m[1]) / EMU_PER_INCH,
+        align: (m[2] === 'ctr'
+          ? 'center'
+          : m[2] === 'r'
+            ? 'right'
+            : m[2] === 'dec'
+              ? 'decimal'
+              : 'left') as 'left' | 'center' | 'right' | 'decimal',
+        leader: 'none' as const,
+      }),
+    );
+    const numCol = xmlAttr(bodyPr, 'numCol');
+    if (numCol) shape.columns = Math.min(8, Math.max(1, Number(numCol)));
+    const spcCol = xmlAttr(bodyPr, 'spcCol');
+    if (spcCol) shape.columnSpacingIn = Number(spcCol) / EMU_PER_INCH;
+    const vert = xmlAttr(bodyPr, 'vert');
+    shape.textDirection =
+      vert === 'vert'
+        ? 'rotate90'
+        : vert === 'vert270'
+          ? 'rotate270'
+          : vert === 'eaVert' || vert === 'wordArtVert'
+            ? 'stacked'
+            : 'horizontal';
+    shape.rtl = xmlAttr(bodyPr, 'rtl') === '1';
+    shape.wordWrap = xmlAttr(bodyPr, 'wrap') !== 'none';
+    shape.autoFit = /<a:normAutofit/.test(xml)
+      ? 'shrink'
+      : /<a:spAutoFit/.test(xml)
+        ? 'resize'
+        : 'none';
+    const margin = (name: string, fallback: number) => {
+      const v = xmlAttr(bodyPr, name);
+      return v ? Number(v) / EMU_PER_INCH : fallback;
+    };
+    shape.marginLeftIn = margin('lIns', shape.marginLeftIn);
+    shape.marginRightIn = margin('rIns', shape.marginRightIn);
+    shape.marginTopIn = margin('tIns', shape.marginTopIn);
+    shape.marginBottomIn = margin('bIns', shape.marginBottomIn);
   }
   return shape;
 }

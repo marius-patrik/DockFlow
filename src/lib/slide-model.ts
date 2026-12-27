@@ -91,8 +91,66 @@ export const slideShapeSchema = z.object({
   lineWidth: z.number().min(0).max(24).default(1.5),
   dash: z.enum(['solid', 'dash', 'dot']).default('solid'),
   opacity: z.number().min(0).max(1).default(1),
-  align: z.enum(['left', 'center', 'right', 'justify']).default('left'),
+  align: z.enum(['left', 'center', 'right', 'justify', 'distributed']).default('left'),
   valign: z.enum(['top', 'middle', 'bottom']).default('top'),
+  /** Paragraph formatting (slice 7, §2.4 Paragraph). */
+  listType: z.enum(['none', 'bullet', 'number']).default('none'),
+  bulletChar: z.string().max(8).default('•'),
+  /** Empty = follow text colour. */
+  bulletColor: z.string().max(32).default(''),
+  bulletSizePct: z.number().min(25).max(400).default(100),
+  bulletIndentIn: z.number().min(0).max(2).default(0.25),
+  bulletImageDataUrl: z.string().max(2_000_000).optional(),
+  numberStyle: z
+    .enum([
+      'decimalPeriod',
+      'decimalParen',
+      'decimalParenBoth',
+      'lowerAlphaPeriod',
+      'upperAlphaPeriod',
+      'lowerRomanPeriod',
+      'upperRomanPeriod',
+      'lowerAlphaParen',
+      'upperAlphaParen',
+      'lowerRomanParen',
+      'upperRomanParen',
+    ])
+    .default('decimalPeriod'),
+  numberStart: z.number().int().min(0).max(9999).default(1),
+  /** Custom numbering format; %1 is the number. Empty = style default. */
+  numberFormat: z.string().max(40).default(''),
+  /** Per-line list level 0-8, parallel to text lines. */
+  listLevels: z.array(z.number().int().min(0).max(8)).max(500).default([]),
+  spaceBeforePt: z.number().min(0).max(200).default(0),
+  spaceAfterPt: z.number().min(0).max(200).default(0),
+  lineSpacingMode: z.enum(['multiple', 'exact', 'atLeast']).default('multiple'),
+  lineSpacingPt: z.number().min(1).max(500).default(24),
+  textDirection: z.enum(['horizontal', 'rotate90', 'rotate270', 'stacked']).default('horizontal'),
+  columns: z.number().int().min(1).max(8).default(1),
+  columnSpacingIn: z.number().min(0).max(2).default(0.5),
+  indentLeftIn: z.number().min(-2).max(10).default(0),
+  indentRightIn: z.number().min(-2).max(10).default(0),
+  indentFirstLineIn: z.number().min(-2).max(10).default(0),
+  tabStops: z
+    .array(
+      z.object({
+        posIn: z.number().min(0).max(30),
+        align: z.enum(['left', 'center', 'right', 'decimal']).default('left'),
+        leader: z.enum(['none', 'dot', 'dash', 'underscore']).default('none'),
+      }),
+    )
+    .max(32)
+    .default([]),
+  autoFit: z.enum(['none', 'shrink', 'resize']).default('none'),
+  wordWrap: z.boolean().default(true),
+  marginLeftIn: z.number().min(0).max(5).default(0.1),
+  marginRightIn: z.number().min(0).max(5).default(0.1),
+  marginTopIn: z.number().min(0).max(5).default(0.05),
+  marginBottomIn: z.number().min(0).max(5).default(0.05),
+  rtl: z.boolean().default(false),
+  keepLinesTogether: z.boolean().default(false),
+  keepWithNext: z.boolean().default(false),
+  widowControl: z.boolean().default(true),
   hyperlink: z.string().max(2_000).default(''),
   altText: z.string().max(1_000).default(''),
   locked: z.boolean().default(false),

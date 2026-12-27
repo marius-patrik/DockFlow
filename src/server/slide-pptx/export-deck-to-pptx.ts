@@ -1,12 +1,67 @@
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
-import type { SlideDeck } from '../../lib/slide-model';
+import type { SlideDeck, SlideShape } from '../../lib/slide-model';
+import { paragraphLines } from '../../lib/slide-paragraph';
 import { escapeXml } from './escape-xml';
 import { hexColor } from './hex-color';
 import { isSolidColor } from './is-solid-color';
 import { SHAPE_NAMES } from './shape-names';
 import { timingXml } from './timing-xml';
 import { transitionXml } from './transition-xml';
+
+const NUMBER_TYPE: Record<SlideShape['numberStyle'], string> = {
+  decimalPeriod: 'arabicPeriod',
+  decimalParen: 'arabicParenR',
+  decimalParenBoth: 'arabicParenBoth',
+  lowerAlphaPeriod: 'alphaLcPeriod',
+  upperAlphaPeriod: 'alphaUcPeriod',
+  lowerRomanPeriod: 'romanLcPeriod',
+  upperRomanPeriod: 'romanUcPeriod',
+  lowerAlphaParen: 'alphaLcParenR',
+  upperAlphaParen: 'alphaUcParenR',
+  lowerRomanParen: 'romanLcParenR',
+  upperRomanParen: 'romanUcParenR',
+};
+
+const TEXT_VERT: Record<SlideShape['textDirection'], string> = {
+  horizontal: 'horz',
+  rotate90: 'vert',
+  rotate270: 'vert270',
+  stacked: 'eaVert',
+};
+
+/** Paragraph runs for pptxgenjs: one run per line with list options. */
+function paragraphRuns(shape: SlideShape) {
+  const lines = paragraphLines(shape);
+  return lines.map((line, i) => ({
+    text: line.text,
+    options: {
+      breakLine: i < lines.length - 1,
+      indentLevel: line.level,
+      hyperlink: shape.hyperlink ? { url: shape.hyperlink } : undefined,
+      bullet:
+        shape.listType === 'none' || !line.text.trim()
+          ? false
+          : shape.listType === 'bullet'
+            ? {
+                // No `type`: pptxgenjs only emits buChar when type is unset.
+                characterCode: (shape.bulletChar.codePointAt(0) ?? 0x2022)
+                  .toString(16)
+                  .toUpperCase()
+                  .padStart(4, '0'),
+                indent: Math.round(shape.bulletIndentIn * 72),
+              }
+            : {
+                type: 'number' as const,
+                // pptxgenjs runtime reads `style`; types say `numberType`.
+                style: NUMBER_TYPE[shape.numberStyle],
+                numberType: NUMBER_TYPE[shape.numberStyle],
+                numberStartAt: shape.numberStart,
+                indent: Math.round(shape.bulletIndentIn * 72),
+              },
+    },
+  }));
+}
 
 export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
   const pptx = new PptxGenJS();
@@ -92,7 +147,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             : { color: hexColor(shape.fill), transparency };
         const shapeName = SHAPE_NAMES[shape.kind] ?? 'rect';
         if (shape.text || shape.kind === 'text') {
-          s.addText(shape.text, {
+          s.addText(paragraphRuns(shape) as never, {
             ...base,
             shape: shapeName,
             fill,
@@ -115,10 +170,23 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
               : undefined,
             outline: shape.textOutline ? { color: hexColor(shape.color), size: 0.75 } : undefined,
             color: hexColor(shape.color),
-            align: shape.align,
+            align: shape.align === 'distributed' ? 'justify' : shape.align,
             valign: shape.valign,
-            lineSpacingMultiple: shape.lineHeight,
-            margin: 0.05,
+            lineSpacingMultiple:
+              shape.lineSpacingMode === 'multiple' ? shape.lineHeight : undefined,
+            lineSpacing: shape.lineSpacingMode === 'multiple' ? undefined : shape.lineSpacingPt,
+            paraSpaceBefore: shape.spaceBeforePt || undefined,
+            paraSpaceAfter: shape.spaceAfterPt || undefined,
+            fit: shape.autoFit,
+            vert: TEXT_VERT[shape.textDirection],
+            rtlMode: shape.rtl || undefined,
+            wrap: shape.wordWrap,
+            margin: [
+              shape.marginTopIn * 72,
+              shape.marginRightIn * 72,
+              shape.marginBottomIn * 72,
+              shape.marginLeftIn * 72,
+            ],
             transparency,
           } as never);
         } else {
@@ -169,13 +237,28 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
     ['cp:category', deck.properties.category],
     ['cp:contentStatus', deck.properties.status],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+  const needsParagraphInjection = (shape: SlideShape) =>
+    shape.columns > 1 ||
+    shape.align === 'distributed' ||
+    shape.tabStops.length > 0 ||
+    shape.indentLeftIn !== 0 ||
+    shape.indentFirstLineIn !== 0 ||
+    shape.bulletColor !== '' ||
+    shape.bulletSizePct !== 100 ||
+    shape.keepLinesTogether ||
+    shape.keepWithNext ||
+    !shape.widowControl;
   const needsInjection =
     coreProps.length > 0 ||
     deck.slides.some(
       (slide) =>
         transitionXml(slide.transition) !== '' ||
         slide.shapes.some(
-          (shape) => shape.animation.effect !== 'none' || shape.hidden || shape.altText,
+          (shape) =>
+            shape.animation.effect !== 'none' ||
+            shape.hidden ||
+            shape.altText ||
+            needsParagraphInjection(shape),
         ),
     );
   if (!needsInjection) return out;
@@ -210,6 +293,54 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
       // PptxGenJS only writes alt text for images/charts; set descr for all.
       if (shape.altText && !next.includes('descr=')) {
         next = next.replace(/>$/, ` descr="${escapeXml(shape.altText)}">`);
+      }
+      return next;
+    });
+    // Paragraph XML pptxgenjs cannot express: columns, distributed
+    // alignment, tab stops, indents, bullet colour/size, keep flags.
+    const spShapes = slide.shapes.filter(
+      (shape) => shape.kind !== 'image' && shape.kind !== 'table' && shape.kind !== 'chart',
+    );
+    let spCursor = 0;
+    xml = xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, (block) => {
+      const shape = spShapes[spCursor++];
+      if (!shape || !needsParagraphInjection(shape)) return block;
+      let next = block;
+      if (shape.columns > 1) {
+        next = next.replace(
+          /<a:bodyPr([^>]*)>/,
+          `<a:bodyPr$1 numCol="${shape.columns}" spcCol="${Math.round(shape.columnSpacingIn * 914400)}">`,
+        );
+      }
+      const tabLst = shape.tabStops.length
+        ? `<a:tabLst>${shape.tabStops
+            .map(
+              (stop) =>
+                `<a:tab pos="${Math.round(stop.posIn * 914400)}" algn="${stop.align === 'center' ? 'ctr' : stop.align === 'right' ? 'r' : stop.align === 'decimal' ? 'dec' : 'l'}"/>`,
+            )
+            .join('')}</a:tabLst>`
+        : '';
+      const buClr = shape.bulletColor
+        ? `<a:buClr><a:srgbClr val="${hexColor(shape.bulletColor)}"/></a:buClr>`
+        : '';
+      next = next.replace(/<a:pPr([^>]*)>/g, (_tag, attrs: string) => {
+        let a = attrs;
+        if (shape.align === 'distributed') a = a.replace(/algn="[^"]*"/, 'algn="dist"');
+        if (shape.indentLeftIn !== 0 && !a.includes('marL='))
+          a += ` marL="${Math.round(shape.indentLeftIn * 914400)}"`;
+        if (shape.indentFirstLineIn !== 0 && !a.includes('indent='))
+          a += ` indent="${Math.round(shape.indentFirstLineIn * 914400)}"`;
+        return `<a:pPr${a}>`;
+      });
+      if (tabLst) next = next.replace(/<\/a:pPr>/g, `${tabLst}</a:pPr>`);
+      if (shape.bulletSizePct !== 100) {
+        const buSz = `<a:buSzPct val="${Math.round(shape.bulletSizePct * 1000)}"/>`;
+        next = /<a:buSzPct val="\d+"\/>/.test(next)
+          ? next.replace(/<a:buSzPct val="\d+"\/>/g, buSz)
+          : next.replace(/(<a:bu(?:Char|AutoNum)[^>]*\/>)/g, `${buSz}$1`);
+      }
+      if (buClr) {
+        next = next.replace(/(<a:buSzPct[^>]*\/>|<a:bu(?:Char|AutoNum)[^>]*\/>)/g, `${buClr}$1`);
       }
       return next;
     });

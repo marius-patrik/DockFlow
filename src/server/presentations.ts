@@ -25,6 +25,13 @@ import {
   stepFontSize,
 } from '../lib/slide-font';
 import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
+import {
+  BULLET_GALLERY,
+  LINE_SPACING_PRESETS,
+  NUMBER_STYLES,
+  paragraphLines,
+  shiftListLevels,
+} from '../lib/slide-paragraph';
 import { slideStatistics } from '../lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
@@ -496,6 +503,69 @@ export const presentationsRouter = t.router({
                 ...slide,
                 shapes: slide.shapes.map((shape) =>
                   shape.id === input.shapeId ? clearFormatting(shape, input.deck.theme) : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  /** Bullet gallery, numbering styles, spacing presets (slice 7, §2.4). */
+  paragraphCatalogue: protectedProcedure.query(() => ({
+    bullets: BULLET_GALLERY.map((b) => ({ ...b })),
+    numberStyles: NUMBER_STYLES,
+    lineSpacingPresets: LINE_SPACING_PRESETS.map((p) => ({ ...p })),
+  })),
+  /** Computed list markers + levels for one shape (slice 7). */
+  listMarkers: protectedProcedure
+    .input(z.object({ shape: slideShapeSchema }))
+    .query(({ input }) => ({ lines: paragraphLines(input.shape) })),
+  /** Apply a paragraph-format patch to one shape, server-side (slice 7). */
+  applyParagraphFormat: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        patch: slideShapeSchema.partial(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId ? { ...shape, ...input.patch, id: shape.id } : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  /** Promote/demote list lines server-side (slice 7). */
+  setListLevel: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        lineIndexes: z.array(z.number().int().min(0)).max(500),
+        delta: z.union([z.literal(1), z.literal(-1)]),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId
+                    ? { ...shape, listLevels: shiftListLevels(shape, input.lineIndexes, input.delta) }
+                    : shape,
                 ),
               }
             : slide,
