@@ -180,14 +180,14 @@ describe('typst style round-trip', () => {
     expect(source).toContain('above: 20pt');
     const back = typstToTiptap(source);
     expect(back.unsupported).toEqual([]);
-    const blocks = (back.doc as { content: Array<Record<string, never>> }).content;
-    expect(blocks[0].attrs).toMatchObject({ styleId: 'title' });
-    expect(blocks[1].attrs).toMatchObject({ styleId: 'quote', spaceBeforePt: 20 });
-    const runs = blocks[1].content as Array<Record<string, never>>;
-    expect(runs[1].marks).toEqual([
+    const blocks = back.doc.content ?? [];
+    expect(blocks[0]?.attrs).toMatchObject({ styleId: 'title' });
+    expect(blocks[1]?.attrs).toMatchObject({ styleId: 'quote', spaceBeforePt: 20 });
+    const runs = blocks[1]?.content ?? [];
+    expect(runs[1]?.marks ?? []).toEqual([
       { type: 'characterStyle', attrs: { styleId: 'intense-emphasis' } },
     ]);
-    expect(blocks[2].type).toBe('heading');
+    expect(blocks[2]?.type).toBe('heading');
   });
 
   test('unknown style ids degrade to plain content', () => {
