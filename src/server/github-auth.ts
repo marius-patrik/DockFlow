@@ -5,6 +5,7 @@ import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import { githubConnections } from '../db/github-auth-schema';
 import { decryptPassword, encryptPassword } from './db-drivers';
+import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -131,6 +132,27 @@ async function ensureConfigDir(userId: string): Promise<string> {
   return dir;
 }
 
+/**
+ * Outbound proxy for github.com. On Muse's VM direct egress TLS is
+ * intercepted and fails ("tls: first record does not look like a TLS
+ * handshake"); interactive shells get HTTPS_PROXY from the runtime but
+ * the systemd API service inherits nothing, which broke device login
+ * with a bare "GitHub CLI login failed". The units now set the proxy
+ * (ops/systemd/), and this fallback covers runs without it. Override
+ * with DOCKFLOW_EGRESS_PROXY; set it empty to disable the fallback.
+ */
+function egressProxy(): string | null {
+  const fromEnv =
+    process.env.HTTPS_PROXY ||
+    process.env.https_proxy ||
+    process.env.HTTP_PROXY ||
+    process.env.http_proxy;
+  if (fromEnv) return fromEnv;
+  const override = process.env.DOCKFLOW_EGRESS_PROXY;
+  if (override !== undefined) return override || null;
+  return 'http://hatch-egress-proxy:3128';
+}
+
 function ghEnv(configDir: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -143,6 +165,12 @@ function ghEnv(configDir: string): NodeJS.ProcessEnv {
     GH_NO_UPDATE_NOTIFIER: '1',
     GH_PROMPT_DISABLED: '1',
   };
+  const proxy = egressProxy();
+  if (proxy && !env.HTTPS_PROXY && !env.https_proxy) {
+    env.HTTPS_PROXY = proxy;
+    env.HTTP_PROXY = proxy;
+    env.NO_PROXY = env.NO_PROXY || '127.0.0.1,localhost,::1';
+  }
   // A token/host in the server env must not leak into per-user auth.
   delete env.GH_TOKEN;
   delete env.GITHUB_TOKEN;
@@ -215,19 +243,25 @@ interface GithubIdentity {
 }
 
 async function fetchIdentity(token: string): Promise<GithubIdentity> {
-  const response = await fetch('https://api.github.com/user', {
-    headers: {
-      authorization: `Bearer ${token}`,
-      accept: 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28',
-      'user-agent': 'Dockflow',
-    },
-    signal: AbortSignal.timeout(15_000),
+  // Shared fetcher: Authorization is stripped if a redirect ever leaves
+  // api.github.com, body capped while streaming. Egress proxy passed
+  // explicitly so identity confirmation works even when the service env
+  // has none (see egressProxy).
+  const result = await fetchUpstream('https://api.github.com/user', {
+    headers: [
+      ['authorization', `Bearer ${token}`],
+      ['accept', 'application/vnd.github+json'],
+      ['x-github-api-version', '2022-11-28'],
+      ['user-agent', 'Dockflow'],
+    ],
+    maxBytes: 1024 * 1024,
+    timeoutMs: 15_000,
+    proxy: egressProxy() ?? undefined,
   });
-  if (!response.ok) {
-    throw new Error(`GitHub API returned ${response.status} while confirming your identity`);
+  if (result.status < 200 || result.status >= 300) {
+    throw new Error(`GitHub API returned ${result.status} while confirming your identity`);
   }
-  const data = (await response.json()) as {
+  const data = JSON.parse(Buffer.from(result.body).toString('utf8')) as {
     id?: number;
     login?: string;
     avatar_url?: string | null;
@@ -235,11 +269,12 @@ async function fetchIdentity(token: string): Promise<GithubIdentity> {
   if (!data.login || typeof data.id !== 'number') {
     throw new Error('GitHub API returned an unexpected identity payload');
   }
+  const scopes = result.headers.find(([key]) => key === 'x-oauth-scopes')?.[1];
   return {
     id: data.id,
     login: data.login,
     avatarUrl: data.avatar_url ?? null,
-    scopes: response.headers.get('x-oauth-scopes') || REQUESTED_SCOPES,
+    scopes: scopes || REQUESTED_SCOPES,
   };
 }
 
@@ -388,8 +423,19 @@ function extractError(output: string): string {
         !/clipboard/i.test(line) &&
         !/press enter/i.test(line),
     );
-  const last = lines.at(-1) ?? 'GitHub CLI login failed';
-  return last.replace(/[A-Z0-9]{4}-[A-Z0-9]{4}/gi, '••••-••••').slice(0, 300);
+  const last = (lines.at(-1) ?? 'GitHub CLI login failed').replace(
+    /[A-Z0-9]{4}-[A-Z0-9]{4}/gi,
+    '••••-••••',
+  );
+  // Network/TLS failures (the usual cause: server egress proxy missing
+  // from the service env) get an actionable prefix, raw detail kept.
+  if (/tls|handshake|dial tcp|connection refused|no such host|i\/o timeout|proxy/i.test(last)) {
+    return `GitHub CLI could not reach github.com from the server (network/TLS error — check the egress proxy in the API service env). Detail: ${last}`.slice(
+      0,
+      400,
+    );
+  }
+  return last.slice(0, 300);
 }
 
 async function finalizeFlow(userId: string, flow: Flow, configDir: string) {

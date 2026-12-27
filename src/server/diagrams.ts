@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { diagrams } from '../db/schema';
+import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_CODE_BYTES = 512 * 1024;
@@ -60,10 +61,19 @@ export const diagramsRouter = t.router({
         id: z.number().int(),
         name: nameInput.optional(),
         code: codeInput.optional(),
+        baseUpdatedAt: z.string().max(64).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
+      if (input.baseUpdatedAt) {
+        const [current] = await db
+          .select({ updatedAt: diagrams.updatedAt })
+          .from(diagrams)
+          .where(and(eq(diagrams.id, input.id), eq(diagrams.userId, ctx.session.user.id)))
+          .limit(1);
+        assertWriteBaseCurrent(input.baseUpdatedAt, current?.updatedAt);
+      }
       const [row] = await db
         .update(diagrams)
         .set({

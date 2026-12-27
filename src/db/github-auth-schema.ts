@@ -27,6 +27,3 @@ export const githubConnections = pgTable('github_connections', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
-
-export type GithubConnection = typeof githubConnections.$inferSelect;
-export type NewGithubConnection = typeof githubConnections.$inferInsert;
