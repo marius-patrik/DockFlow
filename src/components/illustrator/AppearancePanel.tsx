@@ -372,6 +372,15 @@ function StrokeEditor({
           value={style.dashOffset}
           onChange={(dashOffset) => patch({ dashOffset })}
         />
+        <select
+          className={selectClass}
+          aria-label="Dash alignment"
+          value={style.dashAlign ?? 'none'}
+          onChange={(event) => patch({ dashAlign: event.target.value as 'none' | 'corners' })}
+        >
+          <option value="none">Preserve exact dash lengths</option>
+          <option value="corners">Align dashes to corners and ends</option>
+        </select>
         {(['arrowStart', 'arrowEnd'] as const).map((key) => (
           <select
             key={key}

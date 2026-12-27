@@ -376,13 +376,13 @@
 - [x] Stroke panel: weight with units, align stroke centre/inside/outside
 - [x] Caps: butt, round, projecting
 - [x] Joins: miter (limit), round, bevel
-- [ ] Dashed line: dash/gap sequence (6 pairs), dash alignment to corners/endpoints
+- [x] Dashed line: dash/gap sequence (6 pairs), dash alignment to corners/endpoints — slice 23: dashAlign corners fits adjusted pattern per straight run, renderer + strokeProbe; unit-tested
 - [x] Arrowheads: start/end styles library, scale, align tip to endpoint/path end
-- [ ] Width profiles presets; variable width points via Width tool (§11)
+- [x] Width profiles presets; variable width points via Width tool (§11) — presets + custom profiles in Appearance/Brushes, outline expansion honours profile (slice 23)
 - [x] Stroke colour/gradient/pattern (§8); stroke opacity/blend per stroke (§7)
-- [ ] Scale stroke weight with object toggle (transform + preferences)
-- [ ] Stroke bounds in measurements per preview-bounds preference
-- [ ] Outline stroke parity (§6); stroke expansion fidelity for dashes/arrows
+- [x] Scale stroke weight with object toggle (transform + preferences) — viewPrefs.scaleStrokesAndEffects + transform option, dash/width scale with weight
+- [x] Stroke bounds in measurements per preview-bounds preference — slice 23 strokePreviewBounds (weight/align/miter/caps/arrows/profile/brush), usePreviewBounds preference
+- [x] Outline stroke parity (§6); stroke expansion fidelity for dashes/arrows — slice 23 outlineStrokeFull: dash runs, arrowhead polygons, variable width, align; auto-MCP
 - [ ] Brush applied to stroke overrides plain stroke rendering (§11)
 - [ ] Stroke on text, groups, layers via appearance (§7)
 

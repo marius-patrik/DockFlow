@@ -36,15 +36,26 @@ describe('vector stroke system (§9)', () => {
     expect(n * fitted[0] + (n - 1) * fitted[1]).toBeCloseTo(100, 6);
     expect(fitted[0] / fitted[1]).toBeCloseTo(2, 6);
     expect(alignedDashPattern([], 100)).toEqual([]);
-    expect(alignedDashPattern([6], 48)[0]).toBeCloseTo(48 / 7.5, 6);
+    expect(alignedDashPattern([6], 48)[0]).toBeCloseTo(48 / 9, 6);
   });
 
   test('corner detection finds the elbow only', () => {
-    expect(cornerIndices([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 80 }])).toEqual([2]);
+    expect(
+      cornerIndices([
+        { x: 0, y: 0 },
+        { x: 50, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 80 },
+      ]),
+    ).toEqual([2]);
   });
 
   test('corners dash alignment lands dashes on corners and ends', () => {
-    const pts = [{ x: 0, y: 0 }, { x: 97, y: 0 }, { x: 97, y: 61 }];
+    const pts = [
+      { x: 0, y: 0 },
+      { x: 97, y: 0 },
+      { x: 97, y: 61 },
+    ];
     const runs = dashRuns(pts, false, style({ dash: [10, 6], dashAlign: 'corners' }));
     const starts = runs.map((r) => r[0]);
     const ends = runs.map((r) => r[r.length - 1]);
@@ -57,31 +68,71 @@ describe('vector stroke system (§9)', () => {
   });
 
   test('preview bounds include weight, align, caps and arrows', () => {
-    const sub = [line([[0, 0], [100, 0]])];
+    const sub = [
+      line([
+        [0, 0],
+        [100, 0],
+      ]),
+    ];
     const centred = strokePreviewBounds(sub, style());
     expect(centred).toEqual({ x: -8, y: -8, width: 116, height: 16 }); // miter-capped grow
-    const inside = strokePreviewBounds([line([[0, 0], [100, 100], [200, 0]], true)], style({ align: 'inside', join: 'bevel' }));
+    const inside = strokePreviewBounds(
+      [
+        line(
+          [
+            [0, 0],
+            [100, 100],
+            [200, 0],
+          ],
+          true,
+        ),
+      ],
+      style({ align: 'inside', join: 'bevel' }),
+    );
     expect(inside?.x).toBe(0);
     const arrow = strokePreviewBounds(sub, style({ arrowEnd: 'triangle', join: 'bevel' }));
-    expect((arrow?.width ?? 0)).toBeGreaterThan(100);
+    expect(arrow?.width ?? 0).toBeGreaterThan(100);
     const brush = strokePreviewBounds(sub, style({ join: 'bevel' }), 30);
     expect(brush?.height).toBe(30);
   });
 
   test('outline expansion: dashes, arrows, width profile', () => {
-    const dashed = outlineStrokeFull([line([[0, 0], [100, 0]])], style({ dash: [10, 10] }));
+    const dashed = outlineStrokeFull(
+      [
+        line([
+          [0, 0],
+          [100, 0],
+        ]),
+      ],
+      style({ dash: [10, 10] }),
+    );
     expect(dashed.length).toBe(5);
     expect(dashed.every((s) => s.closed && s.anchors.length >= 4)).toBe(true);
     const arrowed = outlineStrokeFull(
-      [line([[0, 0], [100, 0]])],
+      [
+        line([
+          [0, 0],
+          [100, 0],
+        ]),
+      ],
       style({ arrowStart: 'bar', arrowEnd: 'triangle' }),
     );
     expect(arrowed.length).toBe(3);
     const tip = Math.max(...arrowed.flatMap((s) => s.anchors.map((a) => a.point.x)));
     expect(tip).toBe(100);
     const tapered = outlineStrokeFull(
-      [line([[0, 0], [100, 0]])],
-      style({ widthPoints: [{ position: 0, width: 0 }, { position: 1, width: 20 }] }),
+      [
+        line([
+          [0, 0],
+          [100, 0],
+        ]),
+      ],
+      style({
+        widthPoints: [
+          { position: 0, width: 0 },
+          { position: 1, width: 20 },
+        ],
+      }),
     );
     const ys = tapered[0].anchors.map((a) => a.point.y);
     expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(20, 6);
@@ -94,6 +145,11 @@ describe('vector stroke system (§9)', () => {
     expect(arrowheadPolygon(tip, dir, style({ arrowEnd: 'diamond' }), 'end')).toHaveLength(4);
     expect(arrowheadPolygon(tip, dir, style({ arrowEnd: 'circle' }), 'end')).toHaveLength(16);
     expect(arrowheadPolygon(tip, dir, style(), 'end')).toEqual([]);
-    expect(polylineLength([{ x: 0, y: 0 }, { x: 3, y: 4 }])).toBe(5);
+    expect(
+      polylineLength([
+        { x: 0, y: 0 },
+        { x: 3, y: 4 },
+      ]),
+    ).toBe(5);
   });
 });

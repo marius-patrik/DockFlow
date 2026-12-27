@@ -4110,3 +4110,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile bounce), editor cursor style/blinking settings; Motion vars
   `--motion-enter-scale/-offset`, `--motion-duration-attention`,
   `--dock-attention-height`. STYLING-ENGINE §H 3 boxes flipped.
+
+- 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 6/6.

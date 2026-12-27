@@ -17,6 +17,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import { dashRuns } from '@/lib/illustrator/stroke-system';
 
 /**
  * WebGPU scene renderer (final architecture, Patrik 2026-12-27): flattened
@@ -249,12 +250,15 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
       : style.align === 'inside'
         ? [inwardSign * weight, 0]
         : [-inwardSign * weight, 0];
-  const runs = dashPolyline(
-    pts,
-    closed && style.dash.length === 0 ? false : closed,
-    style.dash,
-    style.dashOffset,
-  );
+  const runs =
+    style.dashAlign === 'corners' && style.dash.length > 0
+      ? dashRuns(pts, closed, style)
+      : dashPolyline(
+          pts,
+          closed && style.dash.length === 0 ? false : closed,
+          style.dash,
+          style.dashOffset,
+        );
   const effectiveClosed = closed && style.dash.length === 0;
   for (const run of runs) {
     const count = effectiveClosed ? run.length : run.length - 1;

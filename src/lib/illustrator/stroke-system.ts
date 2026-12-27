@@ -246,7 +246,8 @@ export function strokePreviewBounds(
   const outward =
     style.align === 'inside' ? 0 : style.align === 'outside' ? effective : effective / 2;
   let grow = outward;
-  if (style.join === 'miter') grow = Math.max(grow, Math.min(outward * style.miterLimit, outward * 4));
+  if (style.join === 'miter')
+    grow = Math.max(grow, Math.min(outward * style.miterLimit, outward * 4));
   if (style.cap !== 'butt') grow = Math.max(grow, outward + effective / 2);
   minX -= grow;
   minY -= grow;
@@ -277,7 +278,12 @@ export function strokePreviewBounds(
     }
   }
   const round3 = (v: number) => Math.round(v * 1000) / 1000;
-  return { x: round3(minX), y: round3(minY), width: round3(maxX - minX), height: round3(maxY - minY) };
+  return {
+    x: round3(minX),
+    y: round3(minY),
+    width: round3(maxX - minX),
+    height: round3(maxY - minY),
+  };
 }
 
 /** Offset polyline outline (one run) with cap/join geometry. */
@@ -362,7 +368,8 @@ export function outlineStrokeFull(subpaths: Subpath[], style: StrokeStyle): Subp
     const pts = flattenSubpath(sub);
     if (pts.length < 2) continue;
     for (const run of dashRuns(pts, sub.closed, style)) {
-      if (run.length > 1) out.push(toSub(outlineRun(run, style, sub.closed && style.dash.length === 0)));
+      if (run.length > 1)
+        out.push(toSub(outlineRun(run, style, sub.closed && style.dash.length === 0)));
     }
     if (!sub.closed) {
       const start = arrowheadPolygon(
