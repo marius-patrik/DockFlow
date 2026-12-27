@@ -37,7 +37,7 @@ preview upload, native convert-to-discussion) and stay annotated.
 
 Slice 28 moves Explore (trending/topics/marketplace/import/social
 preview/pinned note), Wiki, Discussions and Gists onto the same
-namespace (`repository.explore.*`, `repository.wiki.*`,
+namespace (`repository.discovery.*` (named to avoid the `repository.explore` nav label), `repository.wiki.*`,
 `repository.discussion.*`, `repository.gist.*` plus shared
 cancel/edit/delete/history/reply keys), including toasts, placeholders,
 aria labels, empty/error states and interpolated counts. Server-returned

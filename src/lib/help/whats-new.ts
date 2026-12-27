@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Explore, Wiki, Discussions and Gists in Repository now follow the app language (English, Czech, Slovak)',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository speaks Czech and Slovak: panel navigation, repository list, repo tabs and comments follow the app language',
     surface: 'Repository',
   },
