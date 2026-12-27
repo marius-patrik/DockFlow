@@ -139,6 +139,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       language: clean((wb as { language?: string }).language),
     },
     customProperties: [],
+    customLists: [],
     final: false,
   };
 }

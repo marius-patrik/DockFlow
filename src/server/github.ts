@@ -1204,7 +1204,7 @@ export const githubProcedures = {
     return {
       viewerLogin,
       items: data.slice(0, 1000).map((comment) => {
-        const thread = threadState.get(comment.id);
+        const thread = threadState.get(Number(comment.id));
         return {
           id: comment.id,
           body: comment.body ?? '',

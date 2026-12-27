@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { emptySchematic, type Schematic } from '../lib/kicad/schematic';
+import type { SchematicGraphic } from '../lib/kicad/schematic-graphics';
 
 const MAX_SCHEMATIC_BYTES = 4 * 1024 * 1024;
 export const schematicText = z
@@ -216,10 +217,47 @@ export const schematicInput: z.ZodType<SchematicInput> = schematicBase.extend({
     .default({}),
 }) as z.ZodType<SchematicInput>;
 
+function isSchematicGraphic(value: unknown): value is SchematicGraphic {
+  if (!value || typeof value !== 'object') return false;
+  const graphic = value as Record<string, unknown>;
+  if (typeof graphic.uuid !== 'string') return false;
+  const num = (key: string) => typeof graphic[key] === 'number';
+  const str = (key: string) => typeof graphic[key] === 'string';
+  const arr = (key: string) => Array.isArray(graphic[key]);
+  switch (graphic.kind) {
+    case 'text':
+      return str('text') && num('x') && num('y');
+    case 'text_box':
+      return str('text') && num('x') && num('y') && num('width') && num('height');
+    case 'polyline':
+    case 'bezier':
+      return arr('points');
+    case 'rectangle':
+      return num('x') && num('y') && num('width') && num('height');
+    case 'circle':
+      return num('x') && num('y') && num('radius');
+    case 'arc':
+      return arr('start') && arr('mid') && arr('end');
+    case 'image':
+      return num('x') && num('y') && num('scale') && str('data');
+    case 'table':
+      return num('x') && num('y') && arr('columnWidths') && arr('rowHeights') && arr('cells');
+    default:
+      return false;
+  }
+}
+
 export function toSchematic(input: SchematicInput): Schematic {
   const subsheets: Record<string, Schematic> = {};
   for (const [file, sub] of Object.entries(input.subsheets ?? {})) {
     subsheets[file] = toSchematic(sub);
   }
-  return { ...emptySchematic(), ...input, subsheets, embeddedSymbols: [], preserved: [] };
+  return {
+    ...emptySchematic(),
+    ...input,
+    graphics: (input.graphics ?? []).filter(isSchematicGraphic),
+    subsheets,
+    embeddedSymbols: [],
+    preserved: [],
+  };
 }
