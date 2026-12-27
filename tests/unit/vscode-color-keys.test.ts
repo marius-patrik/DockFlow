@@ -37,6 +37,46 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(darkVars[VSCODE_COLOR_MAP['tab.activeBackground']]).toBe('#1f1f1f');
   });
 
+  test('batch 2 keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch2: Record<string, [string, string]> = {
+      'scrollbarSlider.hoverBackground': ['--scrollbar-thumb-hover', '#646464b3'],
+      'scrollbarSlider.activeBackground': ['--scrollbar-thumb-active', '#bfbfbf66'],
+      'editorGroupHeader.tabsBackground': ['--editor-group-header-tabs-background', '#181818'],
+      'editorGroupHeader.tabsBorder': ['--editor-group-header-tabs-border', '#2b2b2b'],
+      'panelTitle.activeForeground': ['--panel-title-active-foreground', '#cccccc'],
+      'panelTitle.inactiveForeground': ['--panel-title-inactive-foreground', '#9d9d9d'],
+      'panelTitle.activeBorder': ['--panel-title-active-border', '#0078d4'],
+      'sideBarSectionHeader.background': ['--sidebar-section-header-background', '#181818'],
+      'sideBarSectionHeader.foreground': ['--sidebar-section-header-foreground', '#cccccc'],
+      'sideBarSectionHeader.border': ['--sidebar-section-header-border', '#2b2b2b'],
+      'list.activeSelectionBackground': ['--list-active-selection-background', '#04395e'],
+      'list.activeSelectionForeground': ['--list-active-selection-foreground', '#ffffff'],
+      'list.inactiveSelectionBackground': ['--list-inactive-selection-background', '#37373d'],
+      'list.focusBackground': ['--list-focus-background', '#04395e'],
+      'input.background': ['--input-background', '#313131'],
+      'input.placeholderForeground': ['--input-placeholder-foreground', '#989898'],
+      'selection.background': ['--selection-background', '#264f78'],
+      errorForeground: ['--error-foreground', '#f85149'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch2)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'list.activeSelectionBackground': '#123456', 'input.background': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--list-active-selection-background']).toBe('#123456');
+    expect(vars['--input-background']).toBe('#abcdef');
+  });
+
   test('theme import converts new keys and ignores junk', () => {
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',

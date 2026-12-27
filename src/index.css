@@ -530,6 +530,26 @@ svg.lucide.size-12,
   --selection: oklch(0.55 0.14 275 / 45%);
   --scrollbar-thumb: oklch(1 0 0 / 18%);
   --scrollbar-track: transparent;
+  /* Dedicated colour vars (VS Code §29 batch 2): stock aliases keep
+     the current look; profiles may set each surface exactly. */
+  --scrollbar-thumb-hover: var(--scrollbar-thumb);
+  --scrollbar-thumb-active: var(--scrollbar-thumb);
+  --editor-group-header-tabs-background: var(--tab-background);
+  --editor-group-header-tabs-border: var(--tab-border);
+  --panel-title-active-foreground: var(--tab-active-foreground);
+  --panel-title-inactive-foreground: var(--tab-foreground);
+  --panel-title-active-border: var(--tab-active-border-top);
+  --sidebar-section-header-background: transparent;
+  --sidebar-section-header-foreground: var(--sidebar-foreground);
+  --sidebar-section-header-border: transparent;
+  --list-active-selection-background: var(--sidebar-accent);
+  --list-active-selection-foreground: var(--sidebar-accent-foreground);
+  --list-inactive-selection-background: var(--sidebar-accent);
+  --list-focus-background: var(--sidebar-accent);
+  --input-background: transparent;
+  --input-placeholder-foreground: var(--muted-foreground);
+  --selection-background: var(--selection);
+  --error-foreground: var(--destructive);
   /* Unified chrome surface: sidebar = titlebar = status bar, no borders
      between them; the main area is a rounded inset card on top of it. */
   --shell-background: var(--sidebar);
@@ -1120,7 +1140,7 @@ body {
 }
 
 ::selection {
-  background: var(--selection);
+  background: var(--selection-background);
 }
 
 * {
@@ -1138,6 +1158,12 @@ body {
 *::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border-radius: var(--scrollbar-thumb-radius);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+*::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
 }
 *::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
@@ -1438,6 +1464,25 @@ html[data-tab-style] .tab-plus-after-tabs {
   --overlay: oklch(0 0 0 / 25%);
   --selection: oklch(0.75 0.12 275 / 40%);
   --scrollbar-thumb: oklch(0 0 0 / 22%);
+     the current look; profiles may set each surface exactly. */
+  --scrollbar-thumb-hover: var(--scrollbar-thumb);
+  --scrollbar-thumb-active: var(--scrollbar-thumb);
+  --editor-group-header-tabs-background: var(--tab-background);
+  --editor-group-header-tabs-border: var(--tab-border);
+  --panel-title-active-foreground: var(--tab-active-foreground);
+  --panel-title-inactive-foreground: var(--tab-foreground);
+  --panel-title-active-border: var(--tab-active-border-top);
+  --sidebar-section-header-background: transparent;
+  --sidebar-section-header-foreground: var(--sidebar-foreground);
+  --sidebar-section-header-border: transparent;
+  --list-active-selection-background: var(--sidebar-accent);
+  --list-active-selection-foreground: var(--sidebar-accent-foreground);
+  --list-inactive-selection-background: var(--sidebar-accent);
+  --list-focus-background: var(--sidebar-accent);
+  --input-background: transparent;
+  --input-placeholder-foreground: var(--muted-foreground);
+  --selection-background: var(--selection);
+  --error-foreground: var(--destructive);
   --diff-selection-background-color: oklch(0.85 0.06 250);
   --diff-gutter-insert-background-color: oklch(0.9 0.06 150);
   --diff-gutter-delete-background-color: oklch(0.9 0.05 20);
@@ -2712,6 +2757,43 @@ html[data-editor-actions-location="hidden"] .dv-right-actions-container,
 html[data-editor-actions-location="titleBar"] .dv-right-actions-container { display: none; }
 /* Terminal tabs off: hide Terminal panel tab (palette/rail still open it). */
 html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) { display: none; }
+/* Dedicated colour vars (§29 batch 2): editor group header, panel
+   titles, sidebar section headers, list selection, inputs, errors. */
+.dv-tabs-and-actions-container {
+  background-color: var(--editor-group-header-tabs-background);
+  border-bottom: 1px solid var(--editor-group-header-tabs-border);
+}
+.dv-edge-group .dv-tab.dv-active-tab {
+  color: var(--panel-title-active-foreground);
+  border-bottom: 1px solid var(--panel-title-active-border);
+}
+.dv-edge-group .dv-tab.dv-inactive-tab {
+  color: var(--panel-title-inactive-foreground);
+}
+[data-sidebar="group-label"] {
+  background-color: var(--sidebar-section-header-background);
+  color: var(--sidebar-section-header-foreground);
+  border-bottom: 1px solid var(--sidebar-section-header-border);
+}
+[data-sidebar="menu-button"][data-active="true"] {
+  background-color: var(--list-active-selection-background);
+  color: var(--list-active-selection-foreground);
+}
+[data-sidebar="menu-button"]:hover {
+  background-color: var(--list-inactive-selection-background);
+}
+[data-sidebar="menu-button"]:focus-visible {
+  background-color: var(--list-focus-background);
+}
+[data-slot="input"] {
+  background-color: var(--input-background);
+}
+[data-slot="input"]::placeholder {
+  color: var(--input-placeholder-foreground);
+}
+[aria-invalid="true"] {
+  color: var(--error-foreground);
+}
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {
   background-color: var(--tab-group-header-background);
