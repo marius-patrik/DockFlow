@@ -348,3 +348,54 @@ assert(
 );
 assert(autoSum(wb9, { target: 'A3' }).formula === '=SUM(A1:A2)', 'slice9 autoSum');
 console.log('sheet slice9 smoke: all ok');
+
+// Slice 10: Cells structural operations.
+import {
+  clearRange,
+  copySheet,
+  deleteRows,
+  insertRows,
+  insertSheet,
+  renameSheet,
+  setColumnWidth,
+  setSheetTabColor,
+} from '../src/lib/sheet-structure';
+
+const wb10 = blankWorkbook('Slice10');
+const sheet10 = wb10.sheets[wb10.sheetOrder[0]];
+sheet10.cellData = {
+  '0': { '0': { v: 10, t: 2 } },
+  '1': { '0': { v: 30, t: 2 } },
+  '2': { '0': { v: 40, t: 2, f: '=SUM(A1:A2)' } },
+};
+const inserted10 = insertRows(wb10, { range: '2:2' });
+assert(
+  inserted10.workbook.sheets[wb10.sheetOrder[0]].cellData['3']?.['0']?.f === '=SUM(A1:A3)',
+  'slice10 insert rows expands range',
+);
+assert(
+  deleteRows(wb10, { range: '1:2' }).workbook.sheets[wb10.sheetOrder[0]].cellData['0']?.['0']?.f ===
+    '=SUM(#REF!)',
+  'slice10 delete rows #REF!',
+);
+assert(
+  clearRange(wb10, { range: 'A1:A2', mode: 'contents' }).cleared === 2,
+  'slice10 clear contents',
+);
+assert(
+  setColumnWidth(wb10, { range: 'A:A', width: 20 }).workbook.sheets[wb10.sheetOrder[0]].columnData[
+    '0'
+  ]?.w === 140,
+  'slice10 column width',
+);
+const renamed10 = renameSheet(wb10, { sheetName: 'Sheet1', newName: 'Data' }).workbook;
+assert(copySheet(renamed10, { sheetName: 'Data' }).sheetName === 'Data (2)', 'slice10 copy sheet');
+assert(insertSheet(renamed10, {}).workbook.sheetOrder.length === 2, 'slice10 insert sheet');
+const tabbed10 = setSheetTabColor(renamed10, { sheetName: 'Data', color: '#ff0000' }).workbook;
+const tabBytes = await workbookToXlsx(tabbed10);
+const tabRoundTrip = await xlsxToWorkbook(tabBytes, 'Slice10');
+assert(
+  tabRoundTrip.sheets[tabRoundTrip.sheetOrder[0]]?.tabColor?.toLowerCase() === '#ff0000',
+  'slice10 tab colour xlsx round-trips',
+);
+console.log('sheet slice10 smoke: all ok');

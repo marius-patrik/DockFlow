@@ -43,6 +43,7 @@ import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
+import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -597,6 +598,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => autoSum(input.workbook, input)),
+  ...sheetStructureProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

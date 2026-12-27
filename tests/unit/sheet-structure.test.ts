@@ -137,15 +137,20 @@ describe('sheet structure', () => {
     expect(cell(next, 1, 0)).toBeUndefined();
     expect(cell(next, 1, 1)?.v).toBe(30);
     expect(cell(next, 0, 1)?.v).toBe(20); // other rows untouched
-    const down = insertCells(workbook(), { sheetName: 'Data', range: 'A1:B1', shift: 'down' })
-      .workbook;
+    const down = insertCells(workbook(), {
+      sheetName: 'Data',
+      range: 'A1:B1',
+      shift: 'down',
+    }).workbook;
     expect(cell(down, 0, 0)).toBeUndefined();
     expect(cell(down, 1, 0)?.v).toBe(10);
-    const left = deleteCells(workbook(), { sheetName: 'Data', range: 'A1', shift: 'left' })
-      .workbook;
+    const left = deleteCells(workbook(), {
+      sheetName: 'Data',
+      range: 'A1',
+      shift: 'left',
+    }).workbook;
     expect(cell(left, 0, 0)?.v).toBe(20);
-    const up = deleteCells(workbook(), { sheetName: 'Data', range: 'A1:B1', shift: 'up' })
-      .workbook;
+    const up = deleteCells(workbook(), { sheetName: 'Data', range: 'A1:B1', shift: 'up' }).workbook;
     expect(cell(up, 0, 0)?.v).toBe(30);
   });
 
@@ -155,8 +160,7 @@ describe('sheet structure', () => {
     const formats = clearRange(wb, { sheetName: 'Data', range: 'A1', mode: 'formats' }).workbook;
     expect(cell(formats, 0, 0)?.v).toBe(10);
     expect(cell(formats, 0, 0)?.s).toBeUndefined();
-    const contents = clearRange(wb, { sheetName: 'Data', range: 'A3', mode: 'contents' })
-      .workbook;
+    const contents = clearRange(wb, { sheetName: 'Data', range: 'A3', mode: 'contents' }).workbook;
     expect(cell(contents, 2, 0)).toBeUndefined();
     const all = clearRange(wb, { sheetName: 'Data', range: 'A1:B2', mode: 'all' }).workbook;
     expect(cell(all, 0, 0)).toBeUndefined();
@@ -165,14 +169,20 @@ describe('sheet structure', () => {
   });
 
   test('row height / column width set + AutoFit, hide/show', () => {
-    const sized = setColumnWidth(workbook(), { sheetName: 'Data', range: 'B:B', width: 20 })
-      .workbook;
+    const sized = setColumnWidth(workbook(), {
+      sheetName: 'Data',
+      range: 'B:B',
+      width: 20,
+    }).workbook;
     expect(sheetOf(sized, 'Data').columnData['1']?.w).toBe(140);
     const fitted = setColumnWidth(workbook(), { sheetName: 'Data', range: 'B:B' }).workbook;
     // Longest B text is 22 chars -> 24 units -> 168px.
     expect(sheetOf(fitted, 'Data').columnData['1']?.w).toBe(168);
-    const height = setRowHeight(workbook(), { sheetName: 'Data', range: '1:1', height: 30 })
-      .workbook;
+    const height = setRowHeight(workbook(), {
+      sheetName: 'Data',
+      range: '1:1',
+      height: 30,
+    }).workbook;
     expect(sheetOf(height, 'Data').rowData['0']?.h).toBe(40);
     const autoHeight = setRowHeight(workbook(), { sheetName: 'Data', range: '2:2' }).workbook;
     expect(sheetOf(autoHeight, 'Data').rowData['1']?.h).toBeGreaterThan(20);
@@ -203,9 +213,7 @@ describe('sheet structure', () => {
     expect(renamed.definedNames[0]?.refersTo).toBe("'My Data'!$A$3");
     expect(() => renameSheet(workbook(), { sheetName: 'Data', newName: 'Summary' })).toThrow();
     expect(() => renameSheet(workbook(), { sheetName: 'Data', newName: 'Bad/Name' })).toThrow();
-    expect(() =>
-      renameSheet(workbook(), { sheetName: 'Data', newName: 'x'.repeat(32) }),
-    ).toThrow();
+    expect(() => renameSheet(workbook(), { sheetName: 'Data', newName: 'x'.repeat(32) })).toThrow();
 
     const moved = moveSheet(workbook(), { sheetName: 'Summary', toIndex: 0 }).workbook;
     expect(moved.sheetOrder[0]).toBe('sheet-other');
@@ -214,17 +222,16 @@ describe('sheet structure', () => {
     expect(copied.sheetName).toBe('Data (2)');
     expect(cell(copied.workbook, 2, 1, 'Data (2)')?.f).toBe("=$A$1+'Data (2)'!B1");
 
-    const coloured = setSheetTabColor(workbook(), { sheetName: 'Data', color: '#ff0000' })
-      .workbook;
+    const coloured = setSheetTabColor(workbook(), { sheetName: 'Data', color: '#ff0000' }).workbook;
     expect(sheetOf(coloured, 'Data').tabColor).toBe('#ff0000');
     expect(() => setSheetTabColor(workbook(), { sheetName: 'Data', color: 'red' })).toThrow();
 
-    const veryHidden = setSheetHidden(workbook(), { sheetName: 'Summary', state: 'veryHidden' })
-      .workbook;
+    const veryHidden = setSheetHidden(workbook(), {
+      sheetName: 'Summary',
+      state: 'veryHidden',
+    }).workbook;
     expect(sheetOf(veryHidden, 'Summary').hidden).toBe(2);
-    expect(() =>
-      setSheetHidden(veryHidden, { sheetName: 'Data', state: 'hidden' }),
-    ).toThrow();
+    expect(() => setSheetHidden(veryHidden, { sheetName: 'Data', state: 'hidden' })).toThrow();
   });
 
   test('delete sheet #REF!s references and guards the last sheet', () => {

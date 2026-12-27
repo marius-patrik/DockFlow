@@ -1,0 +1,261 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/components/ui/toast';
+import type { SheetWorkbook } from '@/lib/sheet-model';
+import type { SheetClearMode } from '@/lib/sheet-structure';
+
+const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
+const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
+const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+
+export type SheetStructureOp =
+  | 'insertCells'
+  | 'deleteCells'
+  | 'insertRows'
+  | 'deleteRows'
+  | 'insertColumns'
+  | 'deleteColumns'
+  | 'clearRange'
+  | 'rowHeight'
+  | 'columnWidth'
+  | 'setHidden'
+  | 'insertSheet'
+  | 'deleteSheet'
+  | 'renameSheet'
+  | 'moveSheet'
+  | 'copySheet'
+  | 'sheetTabColor'
+  | 'sheetHidden';
+
+interface Props {
+  snapshot: () => SheetWorkbook | null;
+  apply: (workbook: SheetWorkbook) => void;
+  structure: (
+    workbook: SheetWorkbook,
+    op: SheetStructureOp,
+    options: Record<string, unknown>,
+  ) => Promise<{ workbook: SheetWorkbook }>;
+}
+
+/**
+ * Cells & sheets structural operations for the Sheet sidebar (slice 10).
+ * Operations run server-side; this renders controls and applies the
+ * returned workbook.
+ */
+export function SheetStructureSection({ snapshot, apply, structure }: Props) {
+  const { t } = useTranslation();
+  const [range, setRange] = useState('A1:B2');
+  const [clearMode, setClearMode] = useState<SheetClearMode>('all');
+  const [height, setHeight] = useState('');
+  const [width, setWidth] = useState('');
+  const [sheetName, setSheetName] = useState('');
+  const [newName, setNewName] = useState('');
+  const [tabColor, setTabColor] = useState('#ff0000');
+  const [visibility, setVisibility] = useState<'visible' | 'hidden' | 'veryHidden'>('visible');
+
+  const run = (op: SheetStructureOp, options: Record<string, unknown>) => {
+    const workbook = snapshot();
+    if (!workbook) return;
+    void (async () => {
+      try {
+        const firstSheet = workbook.sheets[workbook.sheetOrder[0] as string]?.name ?? 'Sheet1';
+        const result = await structure(workbook, op, {
+          sheetName: sheetName || firstSheet,
+          ...options,
+        });
+        apply(result.workbook);
+        toast.add({ type: 'success', title: t('sheet.structure.done') });
+      } catch (error) {
+        toast.add({
+          type: 'error',
+          title: error instanceof Error ? error.message : 'Failed',
+        });
+      }
+    })();
+  };
+
+  const rangeButtons: { op: SheetStructureOp; options: Record<string, unknown>; label: string }[] =
+    [
+      { op: 'insertCells', options: { range, shift: 'right' }, label: 'insertCellsRight' },
+      { op: 'insertCells', options: { range, shift: 'down' }, label: 'insertCellsDown' },
+      { op: 'deleteCells', options: { range, shift: 'left' }, label: 'deleteCellsLeft' },
+      { op: 'deleteCells', options: { range, shift: 'up' }, label: 'deleteCellsUp' },
+      { op: 'insertRows', options: { range }, label: 'insertRows' },
+      { op: 'deleteRows', options: { range }, label: 'deleteRows' },
+      { op: 'insertColumns', options: { range }, label: 'insertColumns' },
+      { op: 'deleteColumns', options: { range }, label: 'deleteColumns' },
+      { op: 'setHidden', options: { range, axis: 'rows', hidden: true }, label: 'hideRows' },
+      { op: 'setHidden', options: { range, axis: 'rows', hidden: false }, label: 'showRows' },
+      {
+        op: 'setHidden',
+        options: { range, axis: 'columns', hidden: true },
+        label: 'hideColumns',
+      },
+      {
+        op: 'setHidden',
+        options: { range, axis: 'columns', hidden: false },
+        label: 'showColumns',
+      },
+    ];
+
+  return (
+    <div className="flex flex-col gap-1.5 px-1">
+      <p className={headCls}>{t('sheet.structure.title')}</p>
+      <input
+        className={inputCls}
+        value={range}
+        onChange={(e) => setRange(e.target.value)}
+        aria-label={t('sheet.structure.range')}
+        placeholder={t('sheet.structure.range')}
+      />
+      <div className="flex flex-wrap gap-1.5">
+        {rangeButtons.map((button) => (
+          <button
+            key={button.label}
+            type="button"
+            className={btnCls}
+            onClick={() => run(button.op, button.options)}
+          >
+            {t(`sheet.structure.${button.label}`)}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-1.5">
+        <select
+          className={inputCls}
+          value={clearMode}
+          onChange={(e) => setClearMode(e.target.value as SheetClearMode)}
+          aria-label={t('sheet.structure.clear')}
+        >
+          <option value="all">{t('sheet.structure.clearAll')}</option>
+          <option value="formats">{t('sheet.structure.clearFormats')}</option>
+          <option value="contents">{t('sheet.structure.clearContents')}</option>
+        </select>
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() => run('clearRange', { range, mode: clearMode })}
+        >
+          {t('sheet.structure.clear')}
+        </button>
+      </div>
+      <div className="flex gap-1.5">
+        <input
+          className={inputCls}
+          value={height}
+          onChange={(e) => setHeight(e.target.value)}
+          aria-label={t('sheet.structure.rowHeight')}
+          placeholder={t('sheet.structure.rowHeight')}
+        />
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() =>
+            run('rowHeight', {
+              range,
+              ...(height ? { height: Number(height) } : {}),
+            })
+          }
+        >
+          {height ? t('sheet.structure.set') : t('sheet.structure.autoFit')}
+        </button>
+      </div>
+      <div className="flex gap-1.5">
+        <input
+          className={inputCls}
+          value={width}
+          onChange={(e) => setWidth(e.target.value)}
+          aria-label={t('sheet.structure.columnWidth')}
+          placeholder={t('sheet.structure.columnWidth')}
+        />
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() =>
+            run('columnWidth', {
+              range,
+              ...(width ? { width: Number(width) } : {}),
+            })
+          }
+        >
+          {width ? t('sheet.structure.set') : t('sheet.structure.autoFit')}
+        </button>
+      </div>
+      <p className={headCls}>{t('sheet.structure.sheetsTitle')}</p>
+      <input
+        className={inputCls}
+        value={sheetName}
+        onChange={(e) => setSheetName(e.target.value)}
+        aria-label={t('sheet.structure.sheetName')}
+        placeholder={t('sheet.structure.sheetName')}
+      />
+      <input
+        className={inputCls}
+        value={newName}
+        onChange={(e) => setNewName(e.target.value)}
+        aria-label={t('sheet.structure.newName')}
+        placeholder={t('sheet.structure.newName')}
+      />
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() => run('insertSheet', { name: newName || undefined, position: 'after' })}
+        >
+          {t('sheet.structure.insertSheet')}
+        </button>
+        <button type="button" className={btnCls} onClick={() => run('deleteSheet', {})}>
+          {t('sheet.structure.deleteSheet')}
+        </button>
+        <button type="button" className={btnCls} onClick={() => run('renameSheet', { newName })}>
+          {t('sheet.structure.renameSheet')}
+        </button>
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() => run('copySheet', { newName: newName || undefined })}
+        >
+          {t('sheet.structure.copySheet')}
+        </button>
+        <button type="button" className={btnCls} onClick={() => run('moveSheet', { toIndex: 0 })}>
+          {t('sheet.structure.moveFirst')}
+        </button>
+      </div>
+      <div className="flex gap-1.5">
+        <input
+          className={inputCls}
+          value={tabColor}
+          onChange={(e) => setTabColor(e.target.value)}
+          aria-label={t('sheet.structure.tabColor')}
+          placeholder={t('sheet.structure.tabColor')}
+        />
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() => run('sheetTabColor', { color: tabColor || undefined })}
+        >
+          {t('sheet.structure.set')}
+        </button>
+      </div>
+      <div className="flex gap-1.5">
+        <select
+          className={inputCls}
+          value={visibility}
+          onChange={(e) => setVisibility(e.target.value as typeof visibility)}
+          aria-label={t('sheet.structure.visibility')}
+        >
+          <option value="visible">{t('sheet.structure.visible')}</option>
+          <option value="hidden">{t('sheet.structure.hidden')}</option>
+          <option value="veryHidden">{t('sheet.structure.veryHidden')}</option>
+        </select>
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() => run('sheetHidden', { state: visibility })}
+        >
+          {t('sheet.structure.set')}
+        </button>
+      </div>
+    </div>
+  );
+}
