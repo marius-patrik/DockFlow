@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
@@ -47,21 +48,31 @@ function Num({
   label,
   value,
   step = 0.1,
+  min,
+  max,
+  unit,
   onChange,
 }: {
   label: string;
   value: number;
   step?: number;
+  min?: number;
+  max?: number;
+  unit?: string;
   onChange: (v: number) => void;
 }) {
+  const id = useId();
   return (
     <Field label={label}>
-      <input
-        type="number"
-        step={step}
-        className={inputClass}
+      <NumericInput
+        id={id}
+        aria-label={label}
         value={Math.round(value * 100) / 100}
-        onChange={(e) => onChange(Number(e.target.value) || 0)}
+        step={step}
+        min={min}
+        max={max}
+        unit={unit}
+        onChange={onChange}
       />
     </Field>
   );
@@ -177,22 +188,26 @@ export function SlideInspector(props: SlideInspectorProps) {
           </select>
         </Field>
         <Num
-          label="Transition duration (s)"
+          label="Transition duration"
           step={0.1}
+          min={0}
+          unit="s"
           value={slide.transition.durationMs / 1000}
           onChange={(v) =>
             props.onSlide({
-              transition: { ...slide.transition, durationMs: Math.max(0, v * 1000) },
+              transition: { ...slide.transition, durationMs: v * 1000 },
             })
           }
         />
         <Num
-          label="Advance after (s, 0 = manual)"
+          label="Advance after (0 = manual)"
           step={0.5}
+          min={0}
+          unit="s"
           value={slide.transition.advanceAfterMs / 1000}
           onChange={(v) =>
             props.onSlide({
-              transition: { ...slide.transition, advanceAfterMs: Math.max(0, v * 1000) },
+              transition: { ...slide.transition, advanceAfterMs: v * 1000 },
             })
           }
         />
@@ -367,17 +382,21 @@ export function SlideInspector(props: SlideInspectorProps) {
             </>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <Num label="X (in)" value={selected.x} onChange={(v) => shape({ x: v })} />
-            <Num label="Y (in)" value={selected.y} onChange={(v) => shape({ y: v })} />
+            <Num label="X (in)" step={0.01} value={selected.x} onChange={(v) => shape({ x: v })} />
+            <Num label="Y (in)" step={0.01} value={selected.y} onChange={(v) => shape({ y: v })} />
             <Num
               label="Width (in)"
+              step={0.01}
+              min={0.05}
               value={selected.w}
-              onChange={(v) => shape({ w: Math.max(0.05, v) })}
+              onChange={(v) => shape({ w: v })}
             />
             <Num
               label="Height (in)"
+              step={0.01}
+              min={0.02}
               value={selected.h}
-              onChange={(v) => shape({ h: Math.max(0.02, v) })}
+              onChange={(v) => shape({ h: v })}
             />
             <Num
               label="Rotation (°)"
@@ -388,8 +407,10 @@ export function SlideInspector(props: SlideInspectorProps) {
             <Num
               label="Opacity"
               step={0.05}
+              min={0}
+              max={1}
               value={selected.opacity}
-              onChange={(v) => shape({ opacity: Math.min(1, Math.max(0, v)) })}
+              onChange={(v) => shape({ opacity: v })}
             />
           </div>
           <Field label="Font">
@@ -491,6 +512,7 @@ export function SlideInspector(props: SlideInspectorProps) {
           <Num
             label="Outline width (pt)"
             step={0.5}
+            min={0}
             value={selected.lineWidth}
             onChange={(v) => shape({ lineWidth: v })}
           />
@@ -611,20 +633,22 @@ export function SlideInspector(props: SlideInspectorProps) {
               </select>
             </Field>
             <Num
-              label="Duration (s)"
+              label="Duration"
               step={0.1}
+              min={0}
+              unit="s"
               value={selected.animation.durationMs / 1000}
               onChange={(v) =>
-                shape({ animation: { ...selected.animation, durationMs: Math.max(0, v * 1000) } })
+                shape({ animation: { ...selected.animation, durationMs: v * 1000 } })
               }
             />
             <Num
-              label="Delay (s)"
+              label="Delay"
               step={0.1}
+              min={0}
+              unit="s"
               value={selected.animation.delayMs / 1000}
-              onChange={(v) =>
-                shape({ animation: { ...selected.animation, delayMs: Math.max(0, v * 1000) } })
-              }
+              onChange={(v) => shape({ animation: { ...selected.animation, delayMs: v * 1000 } })}
             />
           </div>
         </section>
