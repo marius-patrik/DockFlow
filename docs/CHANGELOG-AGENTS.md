@@ -2748,3 +2748,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/server/music-accessibility.ts` (4 procedures, auto-MCP),
   EN/CS/SK strings, unit tests 12/12, smoke all ok. 9 parity
   boxes flipped (193 checked / 295 open).
+- 2026-12-27: UX phase 31 form summary adoption (§18 P0):
+  database connection + create-table + SSH-host forms get pure
+  validators, required markers, associated labels, error summary
+  + focus-first-error on failed submit, port range explained;
+  EN/CS/SK `formFieldRequired`/`formPortRange`; unit tests 5/5.

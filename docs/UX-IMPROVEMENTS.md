@@ -519,8 +519,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   EN/CS/SK; auth dialog wired: required markers + `aria-required`,
   submit disabled only while busy so empty submits explain
   themselves, failed submit shows the summary and focuses the first
-  invalid field — unit tests 5/5. Remaining: adopt the summary +
-  required marking across the other multi-field forms.)
+  invalid field — unit tests 5/5. Phase 31,
+  docs/plans/ux-phase31.md: adopted in the database connection,
+  create-table and SSH-host forms — pure validators, required
+  markers + associated labels, submit disabled only while busy,
+  failed submit summarises + focuses first error, invalid ports
+  explained instead of silently defaulted; unit tests 5/5.
+  Remaining: the long tail of smaller forms.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
