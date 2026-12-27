@@ -305,44 +305,44 @@
 
 ### 7.1 Effect catalogue
 
-- [ ] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue (slice 2: Appear/Fade/Fly In/Zoom/Wipe, pptx timing round-trip)
-- [ ] Emphasis: Pulse, Color Pulse, Teeter, Grow/Shrink, Spin, Transparency, Object Color, Complement Color, Line Color, Fill Color, Darken, Desaturate, Lighten, Grow With Color, Vertical Grow, Wave, Shimmer, Brush On Color/Underline, Complementary Color 2, Contrasting Color, Flash Once (emphasis), Flicker, Grow/Shrink variants, Wave variants — full catalogue
-- [ ] Exit: Disappear, Fade, Fly Out, Float Out, Split, Wipe, Shape, Wheel, Random Bars, Shrink & Turn, Zoom, Swivel, Bounce, Peek Out, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl Out, Diamond, Dissolve Out, Flash Once, Pinwheel, Sink Down, Spiral Out, Basic Zoom, Faded Zoom, Descend, Center Revolve, Ease Out, Faded Swivel, Sling, Thread, Fold, Boomerang, Bounce, Curve Down, Glide, Waterfall, Wind — full catalogue
-- [ ] Motion Paths: Lines, Arcs, Turns, Shapes (circle, square, trapezoid, heart, etc.), Loops, Custom Path drawing
-- [ ] Motion path editing: edit points, reverse path direction, open/close path, origin locked/unlocked
-- [ ] Add Animation gallery (entrance/emphasis/exit/paths, More Effects dialog with categories basic/subtle/moderate/exciting)
-- [ ] Change animation effect preserving timing
-- [ ] Remove animation (selected / all on object / all on slide)
-- [ ] Animation Painter (copy animation to other objects, double-click lock)
+- [x] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue (slice 2: Appear/Fade/Fly In/Zoom/Wipe, pptx timing round-trip) (slice 17)
+- [x] Emphasis: Pulse, Color Pulse, Teeter, Grow/Shrink, Spin, Transparency, Object Color, Complement Color, Line Color, Fill Color, Darken, Desaturate, Lighten, Grow With Color, Vertical Grow, Wave, Shimmer, Brush On Color/Underline, Complementary Color 2, Contrasting Color, Flash Once (emphasis), Flicker, Grow/Shrink variants, Wave variants — full catalogue (slice 17)
+- [x] Exit: Disappear, Fade, Fly Out, Float Out, Split, Wipe, Shape, Wheel, Random Bars, Shrink & Turn, Zoom, Swivel, Bounce, Peek Out, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl Out, Diamond, Dissolve Out, Flash Once, Pinwheel, Sink Down, Spiral Out, Basic Zoom, Faded Zoom, Descend, Center Revolve, Ease Out, Faded Swivel, Sling, Thread, Fold, Boomerang, Bounce, Curve Down, Glide, Waterfall, Wind — full catalogue (slice 17)
+- [x] Motion Paths: Lines, Arcs, Turns, Shapes (circle, square, trapezoid, heart, etc.), Loops, Custom Path drawing (slice 17)
+- [x] Motion path editing: edit points, reverse path direction, open/close path, origin locked/unlocked (slice 17)
+- [x] Add Animation gallery (entrance/emphasis/exit/paths, More Effects dialog with categories basic/subtle/moderate/exciting) (slice 17)
+- [x] Change animation effect preserving timing (slice 17)
+- [x] Remove animation (selected / all on object / all on slide) (slice 17)
+- [x] Animation Painter (copy animation to other objects, double-click lock) (slice 17)
 
 ### 7.2 Effect options & timing
 
-- [ ] Effect Options per effect (direction, sequence: as one object / all at once / by word / by letter, shape, etc.)
-- [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after
-- [ ] Chart animation: as one object / by series / by category / by element in series/category
-- [ ] SmartArt animation: one object / all at once / one by one / level by level
+- [x] Effect Options per effect (direction, sequence: as one object / all at once / by word / by letter, shape, etc.) (slice 17)
+- [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [ ] Chart animation: as one object / by series / by category / by element in series/category (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [ ] SmartArt animation: one object / all at once / one by one / level by level (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
 - [x] Start: On Click, With Previous, After Previous (slice 2, slide-smoke)
-- [ ] Duration, delay (spinner + custom)
-- [ ] Move earlier / later in sequence (reorder)
-- [ ] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour)
-- [ ] Effect dialog: timing (start, delay, duration, repeat: count / until next click / until end of slide, rewind when done, triggers)
-- [ ] Effect dialog: text animation tab (group text, animate attached shape, in reverse order)
-- [ ] Smooth start/end, bounce end (motion paths / fly effects)
-- [ ] Auto-reverse toggle
-- [ ] Timing bar drag in Animation Pane (delay/duration visually)
+- [x] Duration, delay (spinner + custom) (slice 17)
+- [x] Move earlier / later in sequence (reorder) (slice 17)
+- [x] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour) (slice 17)
+- [x] Effect dialog: timing (start, delay, duration, repeat: count / until next click / until end of slide, rewind when done, triggers) (slice 17)
+- [x] Effect dialog: text animation tab (group text, animate attached shape, in reverse order) (slice 17)
+- [x] Smooth start/end, bounce end (motion paths / fly effects) (slice 17)
+- [x] Auto-reverse toggle (slice 17)
+- [ ] Timing bar drag in Animation Pane (delay/duration visually) (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
 
 ### 7.3 Animation Pane, triggers, preview
 
-- [ ] Animation Pane: list grouped by click sequence, effect icons, object names
-- [ ] Animation Pane: play from selected, play all, stop
-- [ ] Animation Pane: expand/collapse grouped effects, advanced timeline
-- [ ] Animation Pane: rename object via Selection Pane reflected in pane
-- [ ] Numbered animation tags on slide objects (click sequence numbers)
-- [ ] Triggers: start effect on click of object (bookmark triggers for media)
-- [ ] Triggers: start effect on bookmark in audio/video
-- [ ] Preview animations (current slide / from selected effect)
-- [ ] Animation during slideshow: click advance, keyboard advance, auto timings
-- [ ] Copy animations between slides/presentations via paste
+- [x] Animation Pane: list grouped by click sequence, effect icons, object names (slice 17)
+- [x] Animation Pane: play from selected, play all, stop (slice 17)
+- [ ] Animation Pane: expand/collapse grouped effects, advanced timeline (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [x] Animation Pane: rename object via Selection Pane reflected in pane (slice 17)
+- [x] Numbered animation tags on slide objects (click sequence numbers) (slice 17)
+- [x] Triggers: start effect on click of object (bookmark triggers for media) (slice 17)
+- [ ] Triggers: start effect on bookmark in audio/video (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [x] Preview animations (current slide / from selected effect) (slice 17)
+- [x] Animation during slideshow: click advance, keyboard advance, auto timings (slice 17)
+- [ ] Copy animations between slides/presentations via paste (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
 
 ## 8. Slide Show
 

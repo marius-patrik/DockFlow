@@ -1,6 +1,7 @@
 # Plan + contract: Slide §7 Animations (slice 17)
 
-Status: building (2026-12-28), stacked on slice 16.
+Status: built (2026-12-28), merge-pending stacked on slice 16.
+Parity 190 checked / 406 open.
 No new dependencies, no profile special cases.
 
 ## Scope

@@ -4213,3 +4213,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   PPTX DrawingML all kinds + Morph p14 extension + sound.
   8 parity boxes flipped (166 checked / 430 open).
   Unit slide-transitions 4/4, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-28 Slide slice 17 Animations (§7, plan
+  `docs/plans/slide-animations.md`, stacked on slice 16):
+  Entrance 47 + Emphasis 26 + Exit 47 + Motion Paths 21 catalogue
+  with tiers/search, multiple effects per object (legacy single
+  mirrored), Animation Pane click groups + numbered tags, effect
+  options/timing/enhancement/triggers, Animation Painter + lock,
+  motion-path point editing/reverse/close/lock, preview,
+  present click-step playback; `presentations.animationsCatalogue`/
+  `animationOp` auto-MCP; PPTX preset timing round-trip.
+  24 parity boxes flipped (190 checked / 406 open).
+  Unit slide-animations 8/8, i18n-parity 3/3, slide-smoke ok.
