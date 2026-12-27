@@ -4668,3 +4668,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   tangent-constraints status-only; ellipse/spline/conic sampled at
   stated resolution. Unit 10/10 new.
   26 parity boxes flipped (481 checked / 237 open of 718).
+
+- 2026-12-27: CAD parity slice 26 sketch planes/roles/text/
+  projection (§3, on merged slice 25): sketch hosts (origin
+  XY/XZ/YZ, construction plane, planar top/bottom face,
+  tangent-cylinder) + orientation resolved identically in the
+  pure engine and OCCT kernel, lifecycle (create/rename/redefine/
+  visibility/auto-hide, per-component grouping), entity roles
+  (construction/centreline/reference excluded from profile
+  faces/wires/health), sketch points, stroke-font text
+  (straight/on-path/explode, bold/italic/align), project included
+  3D geometry, mesh-section intersect, DXF/SVG import into the
+  active sketch; `cad.sketch.*` gains frame/lifecycle/roles/text/
+  project/intersect/importCurves (auto-MCP), Sketch sidebar
+  section EN/CS/SK. Also restored the missing `componentMaterial`
+  export that broke cad-smoke imports on main. Unit 6/6 new,
+  cad-smoke all ok (345 checks).
+  18 parity boxes flipped (499 checked / 219 open of 718).

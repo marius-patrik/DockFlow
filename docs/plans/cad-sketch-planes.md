@@ -1,6 +1,8 @@
 # CAD sketch planes, roles, text and projection — contract (Fusion parity §3, slice 26)
 
-Status: building 2026-12-27 on merged slice 25 (481/718).
+Status: built 2026-12-27 on merged slice 25. Parity 481 → 499/718
+(18 boxes flipped). Unit 6/6 new, cad-smoke all ok (345 checks,
+ incl. XZ-hosted extrude along +Y with centreline excluded).
 No new dependencies, no profile special cases.
 
 ## Scope

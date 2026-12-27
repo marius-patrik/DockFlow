@@ -212,15 +212,15 @@
 
 ### Sketch creation and planes
 
-- [ ] Create sketch on origin plane (XY/XZ/YZ)
-- [ ] Create sketch on planar face
-- [ ] Create sketch on construction plane (§4 planes)
-- [ ] Create sketch on tangent plane to cylindrical face
-- [ ] Sketch orientation: normal flip, horizontal/vertical axis choice
-- [ ] Redefine sketch plane after creation, geometry follows
-- [ ] Edit sketch from timeline / browser, return to 3D
-- [ ] Sketch visibility toggle, auto-hide on feature creation
-- [ ] Multiple sketches per component, sketch naming
+- [x] Create sketch on origin plane (XY/XZ/YZ) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on planar face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on construction plane (§4 planes) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on tangent plane to cylindrical face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Sketch orientation: normal flip, horizontal/vertical axis choice — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Redefine sketch plane after creation, geometry follows — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [ ] Edit sketch from timeline / browser, return to 3D — partial slice 26: sketch selector + host/role/text tools in the Sketch sidebar section; timeline/browser click-to-edit pending
+- [x] Sketch visibility toggle, auto-hide on feature creation — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Multiple sketches per component, sketch naming (create/rename via panel + `cad.sketch.lifecycle`, componentId grouping) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] 3D sketch mode (geometry off-plane, 3D constraints subset)
 
 ### Geometry creation
@@ -235,16 +235,16 @@
 - [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Spline handles: tangent magnitude/direction drag
 - [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Point (construction / reference)
-- [ ] Text in sketch: font, height, bold/italic, alignment
-- [ ] Text on path (curve-following text)
-- [ ] Text explodes to profile geometry for extrude/engrave
-- [ ] Project geometry: edges/faces/points from other bodies into sketch
-- [ ] Project to surface (curve projected onto face)
-- [ ] Intersect geometry: section curves of body with sketch plane
-- [ ] Include 3D geometry (reference edges in 3D sketch)
-- [ ] Construction geometry toggle per entity
-- [ ] Centreline toggle per entity (revolve/pattern axis use)
+- [x] Point (construction / reference) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text on path (curve-following text) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text explodes to profile geometry for extrude/engrave — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; onto-face projection pending
+- [x] Intersect geometry: section curves of body with sketch plane — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Include 3D geometry (reference edges in 3D sketch) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Construction geometry toggle per entity — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Centreline toggle per entity (revolve/pattern axis use) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Mirror sketch geometry about a line — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Circular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Rectangular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
@@ -256,7 +256,7 @@
 - [x] Chamfer sketch corners (distance/distance-angle) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Scale sketch geometry (factor, reference dimension mode) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Move/copy sketch geometry (translate, rotate, point-to-point) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Import DXF/SVG curves into active sketch (§1)
+- [x] Import DXF/SVG curves into active sketch (§1) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 
 ### Constraints (full list)
 

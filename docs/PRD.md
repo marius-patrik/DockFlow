@@ -579,7 +579,12 @@ select-by, measure/inspect COM/bbox/draft/thickness/interference,
 circle/arc/ellipse/polygon/slot/spline/conic builders, mirror/
 pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
-auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+auto-MCP), sketch hosts/roles/text/projection (§3: origin
+XY/XZ/YZ, planar-face, construction-plane and tangent-cylinder
+hosts with orientation, lifecycle/visibility/auto-hide, entity
+roles excluded from profiles, sketch points, stroke-font text
+straight/on-path/exploded, project + mesh-section intersect,
+DXF/SVG curve import into the active sketch) — 499/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–25 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
