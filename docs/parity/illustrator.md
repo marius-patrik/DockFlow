@@ -122,21 +122,21 @@
 
 ## 3. Drawing Tools
 
-- [ ] Pen tool: click for corner anchor, drag for smooth anchor with direction handles
-- [ ] Pen tool: continue existing path from endpoint; close path on start anchor
-- [ ] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry
-- [ ] Pen tool: rubber-band preview toggle; precise cursor
-- [ ] Add Anchor Point tool (=) inserts on segment preserving curve shape
-- [ ] Delete Anchor Point tool (-) removes point reshaping curve
-- [ ] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently
-- [ ] Curvature tool: click points, live curve fitting, double-click corner, Esc ends
-- [ ] Curvature tool: edit existing path points by dragging, add/remove points
-- [ ] Pencil tool: freehand path with fidelity/smoothness options dialog
-- [ ] Pencil tool: keep selected, edit selected paths, within-range editing options
-- [ ] Pencil tool: fill new strokes option; close path when near start
-- [ ] Smooth tool: drag over path to smooth, fidelity/precision options
-- [ ] Path Eraser tool: drag to erase path sections
-- [ ] Join tool: brush over two endpoints/gaps to join and trim
+- [x] Pen tool: click for corner anchor, drag for smooth anchor with direction handles (slice 14; unit tests + illustrator-smoke)
+- [x] Pen tool: continue existing path from endpoint; close path on start anchor (slice 14; unit tests + illustrator-smoke)
+- [x] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry (slice 14; unit tests + illustrator-smoke)
+- [x] Pen tool: rubber-band preview toggle; precise cursor (slice 14; unit tests + illustrator-smoke)
+- [x] Add Anchor Point tool (=) inserts on segment preserving curve shape (slice 14; unit tests + illustrator-smoke)
+- [x] Delete Anchor Point tool (-) removes point reshaping curve (slice 14; unit tests + illustrator-smoke)
+- [x] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently (slice 14; unit tests + illustrator-smoke)
+- [x] Curvature tool: click points, live curve fitting, double-click corner, Esc ends (slice 14; unit tests + illustrator-smoke)
+- [x] Curvature tool: edit existing path points by dragging, add/remove points (slice 14; unit tests + illustrator-smoke)
+- [x] Pencil tool: freehand path with fidelity/smoothness options dialog (slice 14; unit tests + illustrator-smoke)
+- [x] Pencil tool: keep selected, edit selected paths, within-range editing options (slice 14; unit tests + illustrator-smoke)
+- [x] Pencil tool: fill new strokes option; close path when near start (slice 14; unit tests + illustrator-smoke)
+- [x] Smooth tool: drag over path to smooth, fidelity/precision options (slice 14; unit tests + illustrator-smoke)
+- [x] Path Eraser tool: drag to erase path sections (slice 14; unit tests + illustrator-smoke)
+- [x] Join tool: brush over two endpoints/gaps to join and trim (slice 14; unit tests + illustrator-smoke)
 - [x] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon
 - [ ] Shaper tool: scribble to combine shapes, scribble across to delete region
 - [ ] Shaper tool: edit recognised shape (move, resize, recolour face)
@@ -148,11 +148,11 @@
 - [ ] Live Paint Selection tool (Shift+L): select faces/edges, recolour
 - [ ] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand
 - [ ] Live Paint face/edge highlighting on hover with cursor feedback
-- [ ] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected
-- [ ] Blob Brush options: size, angle, roundness, pressure variation
-- [ ] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options
+- [x] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected (slice 14; unit tests + illustrator-smoke)
+- [x] Blob Brush options: size, angle, roundness, pressure variation (slice 14; unit tests + illustrator-smoke)
+- [x] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options (slice 14; unit tests + illustrator-smoke)
 - [x] Scissors tool (C): cut path at anchor or segment point
-- [ ] Knife tool: freehand/straight cut through objects (Alt for straight)
+- [x] Knife tool: freehand/straight cut through objects (Alt for straight) (slice 14; unit tests + illustrator-smoke)
 - [x] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill (slice 13; unit tests + illustrator-smoke)
 - [x] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill) (slice 13; unit tests + illustrator-smoke)
 - [x] Spiral tool: click dialog (radius, decay, segments, style) (slice 13; unit tests + illustrator-smoke)
@@ -160,15 +160,15 @@
 - [x] Polar Grid tool: concentric dividers, radial dividers, skew (slice 13; unit tests + illustrator-smoke)
 - [x] Flare tool: centre, halo, rings, rays, path; edit flare components (slice 13; unit tests + illustrator-smoke)
 - [x] Measure tool (§18) shared with drawing workflow — slice 8: measurePoints + panel two-selection readout + measure procedure
-- [ ] Width tool (§11 stroke widths) reachable from drawing tool group
-- [ ] Free Transform tool group (§14) reachable from drawing workflow
-- [ ] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container)
-- [ ] Draw Inside with selected object/group as container; exit restores mode
-- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it
-- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23)
-- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool
-- [ ] Constrain angle preference applied to Shift-constrained drawing
-- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes
+- [x] Width tool (§11 stroke widths) reachable from drawing tool group (slice 14; unit tests + illustrator-smoke)
+- [ ] Free Transform tool group (§14) reachable from drawing workflow (slice 14 partial: Warp/Reshape/Puppet in toolbar; Free Transform widget remains §14)
+- [x] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container) (slice 14; unit tests + illustrator-smoke)
+- [x] Draw Inside with selected object/group as container; exit restores mode (slice 14; unit tests + illustrator-smoke)
+- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (slice 14 partial: pressure/tilt/rotation samples drive Blob/Eraser nib; pencil width variation remains)
+- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (slice 14 partial: alignment/centre/anchor guides + snap; intersection/tangent hints remain)
+- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (slice 14 partial: point/grid/pixel/glyph-bounds snap honoured by pen/curvature; every-tool audit remains)
+- [x] Constrain angle preference applied to Shift-constrained drawing (slice 14; unit tests + illustrator-smoke)
+- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes (slice 14 partial: rubber-band + current-appearance inheritance; exact brush preview remains)
 
 ## 4. Shapes & Primitives
 

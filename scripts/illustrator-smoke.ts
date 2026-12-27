@@ -437,7 +437,10 @@ const flipped = transformNode(
   rectNode('f', 0, 0, 100, 50),
   reflectMatrix('horizontal', { x: 50, y: 25 }),
 );
-check('reflect keeps shape kind', flipped.kind === 'shape' && Math.abs(nodeBounds(flipped).x) < 0.01);
+check(
+  'reflect keeps shape kind',
+  flipped.kind === 'shape' && Math.abs(nodeBounds(flipped).x) < 0.01,
+);
 const aligned = alignNodes([rectNode('a', 10, 0), rectNode('b', 90, 30)], 'left');
 check(
   'align left',
@@ -1165,19 +1168,35 @@ check(
     'documentFonts' in illustratorLifecycleProcedures,
 );
 const grid12 = lifecycle12.createFromSpec({
-  name: 'Smoke grid', width: 210, height: 297, unit: 'mm', artboardCount: 4,
-  columns: 2, spacing: 20, colorMode: 'cmyk',
-  bleed: { top: 9, right: 9, bottom: 9, left: 9 }, bleedLinked: true,
+  name: 'Smoke grid',
+  width: 210,
+  height: 297,
+  unit: 'mm',
+  artboardCount: 4,
+  columns: 2,
+  spacing: 20,
+  colorMode: 'cmyk',
+  bleed: { top: 9, right: 9, bottom: 9, left: 9 },
+  bleedLinked: true,
 });
 check('new document grid + bleed', grid12.artboards.length === 4 && grid12.bleed.top === 9);
-check('template instantiate', lifecycle12.instantiateTemplate(lifecycle12.builtinTemplates()[0], 'From template').nodes.length > 0);
-const plan12 = lifecycle12.planSave(grid12,
+check(
+  'template instantiate',
+  lifecycle12.instantiateTemplate(lifecycle12.builtinTemplates()[0], 'From template').nodes.length >
+    0,
+);
+const plan12 = lifecycle12.planSave(
+  grid12,
   { documentId: 1, name: 'Smoke grid', format: 'ai', readOnly: false, isCopy: false, dirty: true },
-  'save-copy', { pdfCompatible: false });
+  'save-copy',
+  { pdfCompatible: false },
+);
 check('save copy plan', plan12.action === 'download' && plan12.filename.endsWith('.ai'));
-check('recents + versions',
+check(
+  'recents + versions',
   lifecycle12.recordRecent([], { documentId: 1, name: 'A' })[0].name === 'A' &&
-  lifecycle12.addVersion([], grid12, 'V1')[0].label === 'V1');
+    lifecycle12.addVersion([], grid12, 'V1')[0].label === 'V1',
+);
 
 // Slice 13: live shapes + primitives.
 const shapes13 = await import('../src/lib/illustrator/shapes');
@@ -1197,7 +1216,10 @@ const star13 = shapes13.createShapeNode(
   { items: [], opacity: 1 },
   () => 'star-13',
 );
-check('star live geometry', star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'));
+check(
+  'star live geometry',
+  star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'),
+);
 check(
   'drag centre + tilde',
   shapes13.dragShapeBounds({ x: 50, y: 50 }, { x: 80, y: 70 }, { fromCentre: true }).width === 60 &&
@@ -1209,6 +1231,79 @@ const grid13 = shapes13.createShapeNode(
   () => 'grid-13',
 );
 check('grid grouped', grid13.kind === 'group');
+
+// Slice 14: drawing tools.
+const drawing14 = await import('../src/lib/illustrator/drawing');
+const { illustratorDrawingProcedures } = await import('../src/server/illustrator-drawing');
+check(
+  'slice-14 procedures present for MCP projection',
+  'drawingOptions' in illustratorDrawingProcedures &&
+    'penPath' in illustratorDrawingProcedures &&
+    'anchorPoint' in illustratorDrawingProcedures &&
+    'curvaturePath' in illustratorDrawingProcedures &&
+    'pencilPath' in illustratorDrawingProcedures &&
+    'smoothPath' in illustratorDrawingProcedures &&
+    'pathEraser' in illustratorDrawingProcedures &&
+    'joinTool' in illustratorDrawingProcedures &&
+    'knifeTool' in illustratorDrawingProcedures &&
+    'blobBrush' in illustratorDrawingProcedures &&
+    'eraserTool' in illustratorDrawingProcedures &&
+    'drawingSnap' in illustratorDrawingProcedures,
+);
+const pen14 = drawing14.buildPenSubpath([
+  { point: { x: 0, y: 0 } },
+  { point: { x: 50, y: 0 }, handle: { x: 20, y: 10 } },
+]);
+check(
+  'pen smooth anchor',
+  pen14.anchors[1].smooth === true && pen14.anchors[0].smooth === undefined,
+);
+const rectDraw14 = {
+  kind: 'path' as const,
+  id: 'rect-14',
+  name: 'rect',
+  subpaths: [
+    {
+      closed: true,
+      anchors: [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 100 },
+        { x: 0, y: 100 },
+      ].map((point) => ({ point })),
+    },
+  ],
+  appearance: { items: [], opacity: 1 },
+  visible: true,
+  locked: false,
+};
+check(
+  'knife + blob + pencil',
+  drawing14.knifeCut(
+    rectDraw14 as never,
+    [
+      { x: 50, y: -10 },
+      { x: 50, y: 110 },
+    ],
+    true,
+  ).length === 2 &&
+    drawing14.blobOutline(
+      [
+        { x: 0, y: 0 },
+        { x: 80, y: 0 },
+      ],
+      { brushSize: 30 },
+    ).closed &&
+    drawing14.pencilSubpath(
+      [
+        { x: 0, y: 0 },
+        { x: 80, y: 0 },
+        { x: 80, y: 80 },
+        { x: 2, y: 2 },
+      ],
+      {},
+    ).closed,
+);
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

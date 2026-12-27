@@ -2114,3 +2114,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.createShape/dragShape/adjustShapeSpec/updateShape/
   transformShape/expandShape/shapeProperties` auto-MCP; unit tests
   8/8 + illustrator-smoke all ok.
+
+- 2026-12-27: Vector slice 14 drawing tools (parity 273 → 296/714):
+  pure `drawing.ts` engine (pen corner/smooth/Alt-break, continue +
+  close, add/delete/convert anchor, curvature fit/edit, pencil
+  fidelity/smoothness/edit-selected, smooth, path eraser, join,
+  knife freehand/straight, blob nib + merge, eraser hole/sections,
+  Draw Normal/Behind/Inside, snap/smart guides/constrain angle,
+  stylus nib); Pen/Curvature sessions with rubber-band overlay,
+  nine new tools + Drawing sidebar; 11 new `illustrator.*`
+  procedures auto-MCP; unit tests 13/13 + illustrator-smoke.

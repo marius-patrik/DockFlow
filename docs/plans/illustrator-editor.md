@@ -244,7 +244,28 @@ server `illustrator.createShape/dragShape/adjustShapeSpec/
 updateShape/transformShape/expandShape/shapeProperties` auto-MCP.
 Slice-13 partials: canvas corner/pie/side/transform widget dragging,
 star Ctrl-drag inner radius, shell-wide preview-bounds consumers.
-Remaining slices
+Slice 14 (Drawing Tools, parity 296/714): pure engine
+`src/lib/illustrator/drawing.ts` (pen click-corner/drag-smooth/
+Alt-break anchors, continue-from-endpoint + close-on-start,
+add/delete/convert anchor preserving curve shape, curvature fit
+with corner marks + move/add/remove editing, pencil
+fidelity/smoothness/fill-new/keep-selected/edit-selected-within-range/
+close-near-start, smooth relaxation, path-eraser section removal,
+join-tool endpoint brush + close, knife freehand/straight polygon
+split, blob-brush elliptical-nib outline + compound merge, eraser
+even-odd hole / open-section removal, Draw Normal/Behind/Inside
+insertion with clipping container, snap to point/grid/pixel/glyph,
+smart alignment/anchor guides, constrain-angle preference, stylus
+pressure/tilt/rotation nib maths); Pen/Curvature sessions with
+rubber-band + guides overlay and precise cursor, Add/Delete/Anchor
+Point, Smooth, Path Eraser, Join, Blob, Eraser and Knife tools,
+Drawing sidebar (options + mode picker, persisted); server
+`illustrator.drawingOptions/penPath/anchorPoint/curvaturePath/
+pencilPath/smoothPath/pathEraser/joinTool/knifeTool/blobBrush/
+eraserTool/drawingSnap` auto-MCP. Slice-14 partials: Shaper
+scribble/edit, Shape Builder and Live Paint (§3 remainder),
+intersection/tangent smart guides, exact brush preview, pencil
+stylus width. Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
