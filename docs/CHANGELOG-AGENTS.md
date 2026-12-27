@@ -3520,3 +3520,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   renamed `annotationToClient`, annotation + file procedures,
   range response, streaming handler); migration barrel keeps the
   public API and procedure names/order identical (6); unit tests 6/6.
+- 2026-12-27: Repository parity slice 31 — i18n Security surfaces
+  (`repository.security.*`, +185 keys, 715 total, parity-gated):
+  Security tab section switcher, Dependabot/code-scanning/
+  secret-scanning alerts with dismissal reasons, security policy +
+  private vulnerability reporting, advisories (draft/edit/publish/
+  CVE/close), dependency graph/review + Dependabot config, CodeQL
+  default setup and delegated bypass requests, incl. toasts,
+  placeholders, aria labels, empty states and interpolated counts;
+  GitHub state/severity values localise via
+  `securityStateLabel`/`securitySeverityLabel` with unknown values
+  passing through raw. Smoke slice-31 wiring check added (57/57);
+  unit github-i18n + i18n-parity 10/10. Remaining deep surfaces
+  annotated in parity; box stays open. Parity 170/176, 6 open.

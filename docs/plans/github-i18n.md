@@ -1,4 +1,4 @@
-# Repository i18n (slices 27-29)
+# Repository i18n (slices 27-31)
 
 Contract for the last actionable Repository parity box
 (`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
@@ -64,8 +64,20 @@ state/conclusion/status values and annotation levels localise through
 `actionsStatusLabel` with unknown values passing through raw; starter
 categories, workflow/job names and log content stay untranslated.
 
+Slice 31 moves the Security tab onto the same namespace
+(`repository.security.*`, +185 keys, 715 total): alerts
+(Dependabot/code scanning/secret scanning, dismissal reasons),
+security policy + private vulnerability reporting, advisories,
+dependency graph/review + Dependabot config, CodeQL default setup
+and delegated bypass requests, including toasts, placeholders,
+aria labels, empty states and interpolated counts. GitHub
+alert/advisory/bypass state and severity values localise through
+`securityStateLabel`/`securitySeverityLabel` with unknown values
+passing through raw; Dependabot/CodeQL names, ecosystems, CWE ids
+and server-returned unavailable notes stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
-them onto the same namespace: settings/admin, security,
+them onto the same namespace: settings/admin,
 projects, orgs, code, insights, packages, releases, refs,
 search/notifications, account, codespaces/copilot, connect dialog,
 issue relations, PR readiness/files. Each follow-up is mechanical:

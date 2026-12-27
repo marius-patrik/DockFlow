@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-30)', () => {
+describe('github i18n (Repository slices 27-31)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-30)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(500);
+    expect(keys.en.length).toBeGreaterThan(700);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -83,6 +83,16 @@ describe('github i18n (Repository slices 27-30)', () => {
       'repository.actions.cacheAccessed',
       'repository.actions.usageSummary',
       'repository.actions.workflowSavedTo',
+      'repository.security.couldNotLoadAlerts',
+      'repository.security.noAlertsInState',
+      'repository.security.openedUpdated',
+      'repository.security.dismissAlertTitle',
+      'repository.security.policyTitlePath',
+      'repository.security.advisoryUpdated',
+      'repository.security.packagesCount',
+      'repository.security.reviewSummary',
+      'repository.security.languagesList',
+      'repository.security.noRequestsInState',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -140,5 +150,26 @@ describe('github i18n (Repository slices 27-30)', () => {
     );
     // Tab label stays a string beside the actions namespace.
     expect(locales.en['repository.tab.actions']).toBe('Actions');
+  });
+
+  test('slice 31 security surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.security.'),
+    ).length;
+    expect(count).toBeGreaterThan(150);
+    expect(locales.cs['repository.security.sectionAlerts']).not.toBe(
+      locales.en['repository.security.sectionAlerts'],
+    );
+    expect(locales.sk['repository.security.privateReporting']).not.toBe(
+      locales.en['repository.security.privateReporting'],
+    );
+    expect(locales.cs['repository.security.dependencyGraph']).not.toBe(
+      locales.en['repository.security.dependencyGraph'],
+    );
+    expect(locales.sk['repository.security.sectionBypass']).not.toBe(
+      locales.en['repository.security.sectionBypass'],
+    );
+    // Tab label stays a string beside the security namespace.
+    expect(locales.en['repository.tab.security']).toBe('Security');
   });
 });
