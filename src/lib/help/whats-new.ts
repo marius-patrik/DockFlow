@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video gains Playback & timeline: stop keep/clear position, loop and shuffle modes, master volume, OSD position/duration, renderer status, live-DVR readout and timeline bookmarks',
+    surface: 'Video sidebar → Playback & timeline',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video gains And more: multi-view grid with audio focus, theatre mode with queue rail, per-profile defaults, HDR readout and phone-remote pairing code',
     surface: 'Video sidebar → And more',
   },

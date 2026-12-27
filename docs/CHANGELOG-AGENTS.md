@@ -5177,3 +5177,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   section EN/CS/SK, `video.more*` auto-MCP; parity 328 checked /
   146 open; unit 5/5 + smoke check. Phone-remote transport and
   smart-download transport remain partial.
+
+- 2026-12-27: Video parity slice 36 playback/timeline depth (§5/§6): stop keep/clear, seeded shuffle + loop next-item, master volume, OSD style/message plan, renderer status, live-DVR window, timeshift buffer plan, timeline bookmarks, seek-strategy decision; `src/lib/video-playback-depth.ts`, `video.playback*` auto-MCP (12 procedures), Playback & timeline sidebar section, EN/CS/SK; parity 328/146 → 336/138 (8 boxes); unit 10/10 new + i18n-parity, smoke checks added.

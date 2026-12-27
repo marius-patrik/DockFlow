@@ -126,7 +126,7 @@
 ## 5. Playback Controls
 
 - [ ] Play/pause (button, space, click video, media keys, MCP) — partial slice 9: button/space/click/media-session live; MCP control tool pending
-- [ ] Stop (position kept vs cleared per setting)
+- [x] Stop (position kept vs cleared per setting) — slice 36: stop behaviour setting + resume readout in Playback & timeline section, `video.playbackStopPlan` auto-MCP
 - [x] Next/previous (playlist item, chapter-aware variant)
 - [x] Fast-forward/rewind buttons (hold to scrub, click to jump)
 - [x] Jump forward/backward short/long (configurable seconds, default 10/60)
@@ -138,32 +138,32 @@
 - [x] Time display: elapsed / remaining / total, click to toggle, ms option
 - [x] Go to time dialog (hh:mm:ss, %, chapter)
 - [x] A–B loop set/clear, loop count
-- [ ] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11) — partial slice 9: loop modes live, shuffle pending
+- [x] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11) — slice 9 loop modes live; slice 36 deterministic seeded shuffle + history-aware next-item decision, `video.playbackQueueNext/playbackShuffleOrder`
 - [x] Playback speed per-file remembered
-- [ ] Volume slider + mute, per-panel and master, remembered — partial slice 9: per-file volume/mute remembered, master volume pending
+- [x] Volume slider + mute, per-panel and master, remembered — slice 9 per-file volume/mute; slice 36 master volume (panel × master gain, mute precedence, dB readout, persisted), `video.playbackMasterVolume`
 - [x] Volume up/down hotkeys with on-screen display
 - [x] Audio delay +/- (ms, hotkeys, per-file remembered)
 - [x] Subtitle delay +/- (ms, hotkeys, per-file remembered)
 - [x] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
 - [x] Deinterlace toggle + mode (§16) from playback menu
 - [ ] Video track enable/disable (audio-only mode) — partial slice 9: audio-only display toggle; decode continues, server audio-only pipeline pending
-- [ ] Renderer/output selection status (browser surface, Tauri native §30)
+- [x] Renderer/output selection status (browser surface, Tauri native §30) — slice 36: renderer status readout (browser/PiP/Tauri + hardware-decode verdict stated honestly), `video.playbackRenderer`
 - [x] Buffering indicator with buffered-range bar; stall recovery without restart
 - [x] End-of-media behaviour: next, loop, stop, show library (setting)
 - [x] Error mid-stream: auto-retry with backoff, position preserved
 - [x] On-screen display (OSD): title, volume, rate, track changes, seek target
-- [ ] OSD styling/position/duration settings; OSD off option — partial slice 9: OSD on/off live, styling/position/duration pending
+- [x] OSD styling/position/duration settings; OSD off option — slice 9 OSD on/off; slice 36 position/duration/font-scale/opacity normalised style + message plan, persisted, `video.playbackOsd*`
 
 ## 6. Seeking & Timeline
 
 - [x] Seek by slider, hotkeys, mouse wheel (configurable), touch drag
 - [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling) — partial slice 9: frame-step seeks at probe fps; GOP-exact server seek pending
-- [ ] Seek in transcoded stream without full re-encode restart delay
+- [ ] Seek in transcoded stream without full re-encode restart delay — partial slice 36: seek-strategy decision (in-buffer/range/keyframe restart) `video.playbackSeekStrategy`; pipeline restart wiring remains
 - [ ] Seek beyond buffered range restarts pipeline at target (fast)
 - [x] Chapter markers on timeline, click to jump, chapter list menu
-- [ ] Bookmarks on timeline (§19)
-- [ ] Live stream: seek within DVR window, "live edge" indicator + jump-to-live
-- [ ] Timeshift/pause live stream with growing buffer
+- [x] Bookmarks on timeline (§19) — slice 36: add-at-position bookmarks with timeline marker percents + nearest-bookmark jump, persisted, `video.playbackBookmarks/playbackNearestBookmark`
+- [x] Live stream: seek within DVR window, "live edge" indicator + jump-to-live — slice 36: DVR window/behind-live/live-edge readout + jump-to-live target, `video.playbackLiveDvr`
+- [x] Timeshift/pause live stream with growing buffer — slice 36: pause-live buffer growth plan with cap, dropped-seconds and size estimate, `video.playbackTimeshift` (capture transport via §19 recording)
 - [x] Precise seek input (type timestamp in omnibar/command)
 - [x] Seek preview thumbnails (storyboard) generated server-side
 - [x] Hover scrub preview without committing seek
