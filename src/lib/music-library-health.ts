@@ -97,7 +97,7 @@ function scoreTrack(track: HealthTrack): DuplicateScore {
   }
   if (track.sizeBytes && track.durationMs) {
     // Bytes per second ~ bitrate: 320 kbps ≈ 40 kB/s caps the bonus.
-    const kbps = (track.sizeBytes / (track.durationMs / 1000)) * 8 / 1000;
+    const kbps = ((track.sizeBytes / (track.durationMs / 1000)) * 8) / 1000;
     const bonus = Math.min(20, Math.round(kbps / 64));
     score += bonus;
     if (bonus > 0) reasons.push(`~${Math.round(kbps)} kbps`);

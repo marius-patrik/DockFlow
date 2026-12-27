@@ -77,8 +77,7 @@ describe('music library health', () => {
       'corrupt',
     );
     expect(
-      classifyTrackHealth(track({ id: 1 }), { exists: true, sizeBytes: 10, probeOk: false })
-        .state,
+      classifyTrackHealth(track({ id: 1 }), { exists: true, sizeBytes: 10, probeOk: false }).state,
     ).toBe('corrupt');
     expect(
       classifyTrackHealth(track({ id: 1, residency: 'remote', location: null }), {
@@ -92,9 +91,7 @@ describe('music library health', () => {
         sizeBytes: null,
       }).state,
     ).toBe('client-unverified');
-    expect(classifyTrackHealth(track({ id: 1 }), { exists: true, sizeBytes: 10 }).state).toBe(
-      'ok',
-    );
+    expect(classifyTrackHealth(track({ id: 1 }), { exists: true, sizeBytes: 10 }).state).toBe('ok');
   });
 
   test('relink suggestions rank filename + size + duration agreement', () => {
