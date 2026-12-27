@@ -44,3 +44,66 @@ assert(
 );
 
 console.log('sheet smoke: all ok');
+
+// Slice 2: functions, CSV/TSV, templates, statistics
+import { delimitedToWorkbook, workbookToDelimited } from '../src/server/sheet-csv';
+import { workbookFromTemplate, workbookStatistics } from '../src/server/sheet-templates';
+
+const wb2 = blankWorkbook('Slice2');
+wb2.sheets['sheet-1'].cellData = {
+  '0': {
+    '0': { v: 'apple', t: 1 },
+    '1': { v: 10, t: 2 },
+    '2': { v: 'pear', t: 1 },
+    '3': { v: 4, t: 2 },
+  },
+  '1': {
+    '0': { v: 'apple', t: 1 },
+    '1': { v: 6, t: 2 },
+    '2': { v: 'fig', t: 1 },
+    '3': { v: 9, t: 2 },
+  },
+  '2': {
+    '0': { f: '=SUMIF(A1:A2,"apple",B1:B2)' },
+    '1': { f: '=COUNTIF(B1:B2,">5")' },
+    '2': { f: '=SUMIFS(B1:B2,A1:A2,"apple",B1:B2,">5")' },
+    '3': { f: '=VLOOKUP("fig",C1:D2,2,FALSE)' },
+    '4': { f: '=XLOOKUP("pear",A1:A2,B1:B2,"none")' },
+    '5': { f: '=INDEX(B1:B2,MATCH("fig",C1:C2,0))' },
+    '6': { f: '=TEXTJOIN("-",TRUE,A1,C1)' },
+    '7': { f: '=MEDIAN(B1:B2,D1:D2)' },
+    '8': { f: '=IFS(B1>20,"big",B1>5,"mid",TRUE,"small")' },
+    '9': { f: '=YEAR(DATE(2026,12,27))' },
+    '10': { f: '=LEFT("hello",2)&MID("hello",3,2)&RIGHT("hello",1)' },
+    '11': { f: '=SUMPRODUCT(B1:B2,D1:D2)' },
+  },
+};
+const c2 = new Map(calculateWorkbook(wb2).map((c) => [c.ref, c]));
+assert(c2.get('A3')?.value === 16, 'SUMIF');
+assert(c2.get('B3')?.value === 2, 'COUNTIF criteria');
+assert(c2.get('C3')?.value === 16, 'SUMIFS');
+assert(c2.get('D3')?.value === 9, 'VLOOKUP exact');
+assert(c2.get('E3')?.value === 'none', 'XLOOKUP fallback');
+assert(c2.get('F3')?.value === 6, 'INDEX/MATCH');
+assert(c2.get('G3')?.value === 'apple-pear', 'TEXTJOIN');
+assert(c2.get('H3')?.value === 7.5, 'MEDIAN');
+assert(c2.get('I3')?.value === 'mid', 'IFS');
+assert(c2.get('J3')?.value === 2026, 'DATE/YEAR');
+assert(c2.get('K3')?.value === 'hello', 'LEFT/MID/RIGHT');
+assert(c2.get('L3')?.value === 94, 'SUMPRODUCT');
+const csvWb = delimitedToWorkbook(
+  'name,amount,note\r\n"a,b",42,"say ""hi"""\r\ntotal,=SUM(B2:B2),TRUE',
+  'Csv',
+  ',',
+);
+const csvSheet = csvWb.sheets['sheet-1'];
+assert(csvSheet.cellData['1']?.['0']?.v === 'a,b', 'csv quoted comma');
+assert(csvSheet.cellData['1']?.['2']?.v === 'say "hi"', 'csv escaped quote');
+assert(csvSheet.cellData['2']?.['1']?.v === 42, 'csv formula calculated');
+const csvOut = workbookToDelimited(csvWb, ',');
+assert(csvOut.includes('"a,b",42'), 'csv export quoting');
+assert(workbookToDelimited(csvWb, '\t').includes('name\tamount'), 'tsv export');
+const budget = workbookFromTemplate('budget');
+assert(budget.sheets['sheet-1'].cellData['7']?.['2']?.v === 1056, 'budget template calculates');
+assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
+console.log('sheet slice2 smoke: all ok');

@@ -210,6 +210,56 @@ function truthy(value: CellValue): boolean {
   throw new FormulaError('#VALUE!');
 }
 
+export function matchesCriteria(value: CellValue, criteria: CellValue): boolean {
+  if (typeof criteria === 'number' || typeof criteria === 'boolean') return value === criteria;
+  const text = String(criteria ?? '');
+  const m = /^(<>|<=|>=|=|<|>)(.*)$/.exec(text);
+  if (m) {
+    const rhsRaw = m[2];
+    const rhsNum = Number(rhsRaw);
+    const cmp =
+      typeof value === 'number' && rhsRaw !== '' && !Number.isNaN(rhsNum)
+        ? value - rhsNum
+        : toText(value).localeCompare(rhsRaw, undefined, { sensitivity: 'base' });
+    switch (m[1]) {
+      case '=':
+        return cmp === 0;
+      case '<>':
+        return cmp !== 0;
+      case '<':
+        return cmp < 0;
+      case '>':
+        return cmp > 0;
+      case '<=':
+        return cmp <= 0;
+      default:
+        return cmp >= 0;
+    }
+  }
+  if (/[*?]/.test(text)) {
+    const re = new RegExp(
+      '^' +
+        text
+          .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+          .replace(/\*/g, '.*')
+          .replace(/\?/g, '.') +
+        '$',
+      'i',
+    );
+    return re.test(toText(value));
+  }
+  const n = Number(text);
+  if (typeof value === 'number' && text !== '' && !Number.isNaN(n)) return value === n;
+  return toText(value).toLowerCase() === text.toLowerCase();
+}
+const EXCEL_EPOCH = Date.UTC(1899, 11, 30);
+export function excelSerialToDate(serial: number) {
+  return new Date(EXCEL_EPOCH + serial * 86400000);
+}
+export function dateToExcelSerial(d: Date) {
+  return (d.getTime() - EXCEL_EPOCH) / 86400000;
+}
+
 export class SheetCalculator {
   private cache = new Map<string, CellValue>();
   private visiting = new Set<string>();
@@ -319,6 +369,20 @@ export class SheetCalculator {
     }
   }
 
+  private grid(node: Node, sheetId: string): CellValue[][] {
+    if (node.kind === 'range') {
+      const id = this.sheetId(node.sheet, sheetId);
+      const rows: CellValue[][] = [];
+      for (let r = node.r1; r <= node.r2; r++) {
+        const row: CellValue[] = [];
+        for (let c = node.c1; c <= node.c2; c++) row.push(this.cellValue(id, r, c));
+        rows.push(row);
+      }
+      return rows;
+    }
+    const v = this.eval(node, sheetId);
+    return [[Array.isArray(v) ? (v[0] ?? null) : v]];
+  }
   private flatArgs(args: Node[], sheetId: string): CellValue[] {
     const out: CellValue[] = [];
     for (const arg of args) {
@@ -343,6 +407,149 @@ export class SheetCalculator {
       } catch {
         return args[1] ? this.scalar(args[1], sheetId) : null;
       }
+    }
+
+    // Grid-aware / lazy functions (slice 2)
+    const flat = (n: Node) => this.grid(n, sheetId).flat();
+    const numsOf = (vals: CellValue[]) => vals.filter((v): v is number => typeof v === 'number');
+    if (name === 'IFS') {
+      for (let i = 0; i + 1 < args.length; i += 2)
+        if (truthy(this.scalar(args[i], sheetId))) return this.scalar(args[i + 1], sheetId);
+      throw new FormulaError('#N/A');
+    }
+    if (name === 'SWITCH') {
+      const v = this.scalar(args[0], sheetId);
+      for (let i = 1; i + 1 < args.length; i += 2)
+        if (matchesCriteria(v, this.scalar(args[i], sheetId)))
+          return this.scalar(args[i + 1], sheetId);
+      if (args.length % 2 === 0) return this.scalar(args[args.length - 1], sheetId);
+      throw new FormulaError('#N/A');
+    }
+    if (name === 'IFNA') {
+      try {
+        return this.scalar(args[0], sheetId);
+      } catch (e) {
+        if (e instanceof FormulaError && e.code === '#N/A')
+          return args[1] ? this.scalar(args[1], sheetId) : null;
+        throw e;
+      }
+    }
+    if (name === 'SUMIF' || name === 'COUNTIF' || name === 'AVERAGEIF') {
+      const test = flat(args[0]);
+      const crit = this.scalar(args[1], sheetId);
+      const target = args[2] ? flat(args[2]) : test;
+      const picked = target.filter((_, i) => matchesCriteria(test[i] ?? null, crit));
+      if (name === 'COUNTIF') return picked.length;
+      const ns = numsOf(picked);
+      if (name === 'SUMIF') return ns.reduce((a, b) => a + b, 0);
+      if (!ns.length) throw new FormulaError('#DIV/0!');
+      return ns.reduce((a, b) => a + b, 0) / ns.length;
+    }
+    if (
+      name === 'SUMIFS' ||
+      name === 'COUNTIFS' ||
+      name === 'AVERAGEIFS' ||
+      name === 'MAXIFS' ||
+      name === 'MINIFS'
+    ) {
+      const hasTarget = name !== 'COUNTIFS';
+      const target = hasTarget ? flat(args[0]) : null;
+      const start = hasTarget ? 1 : 0;
+      const pairs: { vals: CellValue[]; crit: CellValue }[] = [];
+      for (let i = start; i + 1 < args.length; i += 2)
+        pairs.push({ vals: flat(args[i]), crit: this.scalar(args[i + 1], sheetId) });
+      const len = target ? target.length : (pairs[0]?.vals.length ?? 0);
+      const idx: number[] = [];
+      for (let i = 0; i < len; i++)
+        if (pairs.every((pr) => matchesCriteria(pr.vals[i] ?? null, pr.crit))) idx.push(i);
+      if (name === 'COUNTIFS') return idx.length;
+      const ns = numsOf(idx.map((i) => (target as CellValue[])[i]));
+      if (name === 'SUMIFS') return ns.reduce((a, b) => a + b, 0);
+      if (name === 'AVERAGEIFS') {
+        if (!ns.length) throw new FormulaError('#DIV/0!');
+        return ns.reduce((a, b) => a + b, 0) / ns.length;
+      }
+      if (!ns.length) return 0;
+      return name === 'MAXIFS' ? Math.max(...ns) : Math.min(...ns);
+    }
+    if (name === 'SUMPRODUCT') {
+      const grids = args.map((a) => flat(a));
+      const len = grids[0]?.length ?? 0;
+      let total = 0;
+      for (let i = 0; i < len; i++) {
+        let prod = 1;
+        for (const g of grids) prod *= typeof g[i] === 'number' ? (g[i] as number) : 0;
+        total += prod;
+      }
+      return total;
+    }
+    if (name === 'INDEX') {
+      const g = this.grid(args[0], sheetId);
+      const row = Math.trunc(toNumber(this.scalar(args[1], sheetId)));
+      const col = args[2] ? Math.trunc(toNumber(this.scalar(args[2], sheetId))) : 1;
+      const v = g[row - 1]?.[col - 1];
+      if (v === undefined) throw new FormulaError('#REF!');
+      return v;
+    }
+    if (name === 'MATCH' || name === 'XMATCH') {
+      const v = this.scalar(args[0], sheetId);
+      const vals = flat(args[1]);
+      const type = args[2] ? toNumber(this.scalar(args[2], sheetId)) : name === 'XMATCH' ? 0 : 1;
+      if (type === 0) {
+        const i = vals.findIndex((x) => matchesCriteria(x, v));
+        if (i < 0) throw new FormulaError('#N/A');
+        return i + 1;
+      }
+      let best = -1;
+      vals.forEach((x, i) => {
+        if (typeof x === 'number' && typeof v === 'number' && (type > 0 ? x <= v : x >= v))
+          best = i;
+      });
+      if (best < 0) throw new FormulaError('#N/A');
+      return best + 1;
+    }
+    if (name === 'VLOOKUP' || name === 'HLOOKUP') {
+      const v = this.scalar(args[0], sheetId);
+      const g = this.grid(args[1], sheetId);
+      const idx = Math.trunc(toNumber(this.scalar(args[2], sheetId)));
+      const exact = args[3] !== undefined && !truthy(this.scalar(args[3], sheetId));
+      const lines = name === 'VLOOKUP' ? g : g[0].map((_, c) => g.map((r) => r[c]));
+      for (const line of lines) {
+        const hit = exact
+          ? matchesCriteria(line[0], v)
+          : typeof line[0] === 'number' && typeof v === 'number' && line[0] <= v;
+        if (hit) {
+          const out = line[idx - 1];
+          if (out === undefined) throw new FormulaError('#REF!');
+          return out;
+        }
+      }
+      throw new FormulaError('#N/A');
+    }
+    if (name === 'XLOOKUP') {
+      const v = this.scalar(args[0], sheetId);
+      const keys = flat(args[1]);
+      const vals = flat(args[2]);
+      const i = keys.findIndex((x) => matchesCriteria(x, v));
+      if (i < 0) {
+        if (args[3]) return this.scalar(args[3], sheetId);
+        throw new FormulaError('#N/A');
+      }
+      return vals[i] ?? null;
+    }
+    if (name === 'CHOOSE') {
+      const i = Math.trunc(toNumber(this.scalar(args[0], sheetId)));
+      if (!args[i]) throw new FormulaError('#VALUE!');
+      return this.scalar(args[i], sheetId);
+    }
+    if (name === 'TEXTJOIN') {
+      const delim = toText(this.scalar(args[0], sheetId));
+      const ignore = args[1] && truthy(this.scalar(args[1], sheetId));
+      const vals = args
+        .slice(2)
+        .flatMap((a) => flat(a))
+        .map(toText);
+      return (ignore ? vals.filter((x) => x !== '') : vals).join(delim);
     }
     const values = this.flatArgs(args, sheetId);
     const nums = values.filter((v): v is number => typeof v === 'number');
@@ -413,6 +620,213 @@ export class SheetCalculator {
         return Math.floor(Date.now() / 86_400_000) + 25_569;
       case 'NOW':
         return Date.now() / 86_400_000 + 25_569;
+
+      case 'XOR':
+        return values.filter(truthy).length % 2 === 1;
+      case 'ROUNDUP': {
+        const d = Math.trunc(toNumber(values[1] ?? 0));
+        const f = 10 ** d;
+        return (Math.ceil(Math.abs(first()) * f) / f) * Math.sign(first() || 1);
+      }
+      case 'ROUNDDOWN':
+      case 'TRUNC': {
+        const d = Math.trunc(toNumber(values[1] ?? 0));
+        const f = 10 ** d;
+        return Math.trunc(first() * f) / f;
+      }
+      case 'SIGN':
+        return Math.sign(first());
+      case 'EXP':
+        return Math.exp(first());
+      case 'LN':
+        if (first() <= 0) throw new FormulaError('#NUM!');
+        return Math.log(first());
+      case 'LOG10':
+        if (first() <= 0) throw new FormulaError('#NUM!');
+        return Math.log10(first());
+      case 'LOG': {
+        const base = toNumber(values[1] ?? 10);
+        if (first() <= 0 || base <= 0 || base === 1) throw new FormulaError('#NUM!');
+        return Math.log(first()) / Math.log(base);
+      }
+      case 'SIN':
+        return Math.sin(first());
+      case 'COS':
+        return Math.cos(first());
+      case 'TAN':
+        return Math.tan(first());
+      case 'DEGREES':
+        return (first() * 180) / Math.PI;
+      case 'RADIANS':
+        return (first() * Math.PI) / 180;
+      case 'MEDIAN': {
+        if (!nums.length) throw new FormulaError('#NUM!');
+        const a = [...nums].sort((x, y) => x - y);
+        const m = Math.floor(a.length / 2);
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+      }
+      case 'MODE':
+      case 'MODE.SNGL': {
+        const counts = new Map<number, number>();
+        nums.forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
+        let best: number | null = null,
+          bestCount = 1;
+        counts.forEach((c, n) => {
+          if (c > bestCount) {
+            bestCount = c;
+            best = n;
+          }
+        });
+        if (best === null) throw new FormulaError('#N/A');
+        return best;
+      }
+      case 'LARGE': {
+        const a = [...nums].sort((x, y) => y - x);
+        const k = Math.trunc(toNumber(values[1] ?? 1));
+        if (k < 1 || k > a.length) throw new FormulaError('#NUM!');
+        return a[k - 1];
+      }
+      case 'SMALL': {
+        const a = [...nums].sort((x, y) => x - y);
+        const k = Math.trunc(toNumber(values[1] ?? 1));
+        if (k < 1 || k > a.length) throw new FormulaError('#NUM!');
+        return a[k - 1];
+      }
+      case 'STDEV':
+      case 'STDEV.S':
+      case 'VAR':
+      case 'VAR.S':
+      case 'STDEVP':
+      case 'STDEV.P':
+      case 'VARP':
+      case 'VAR.P': {
+        const pop = /P$/.test(name);
+        if (nums.length < (pop ? 1 : 2)) throw new FormulaError('#DIV/0!');
+        const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+        const variance =
+          nums.reduce((a, b) => a + (b - mean) ** 2, 0) / (pop ? nums.length : nums.length - 1);
+        return name.startsWith('STDEV') ? Math.sqrt(variance) : variance;
+      }
+      case 'LEFT':
+        return toText(values[0] ?? null).slice(
+          0,
+          Math.max(0, Math.trunc(toNumber(values[1] ?? 1))),
+        );
+      case 'RIGHT': {
+        const t = toText(values[0] ?? null);
+        const n = Math.max(0, Math.trunc(toNumber(values[1] ?? 1)));
+        return n === 0 ? '' : t.slice(-n);
+      }
+      case 'MID': {
+        const t = toText(values[0] ?? null);
+        const start = Math.max(1, Math.trunc(toNumber(values[1] ?? 1)));
+        return t.slice(start - 1, start - 1 + Math.max(0, Math.trunc(toNumber(values[2] ?? 0))));
+      }
+      case 'FIND':
+      case 'SEARCH': {
+        const needle = toText(values[0] ?? null);
+        const hay = toText(values[1] ?? null);
+        const from = Math.max(1, Math.trunc(toNumber(values[2] ?? 1))) - 1;
+        const idx =
+          name === 'FIND'
+            ? hay.indexOf(needle, from)
+            : hay.toLowerCase().indexOf(needle.toLowerCase(), from);
+        if (idx < 0) throw new FormulaError('#VALUE!');
+        return idx + 1;
+      }
+      case 'SUBSTITUTE': {
+        const t = toText(values[0] ?? null);
+        const old = toText(values[1] ?? null);
+        const neu = toText(values[2] ?? null);
+        return old === '' ? t : t.split(old).join(neu);
+      }
+      case 'REPLACE': {
+        const t = toText(values[0] ?? null);
+        const start = Math.max(1, Math.trunc(toNumber(values[1] ?? 1)));
+        const count = Math.max(0, Math.trunc(toNumber(values[2] ?? 0)));
+        return t.slice(0, start - 1) + toText(values[3] ?? null) + t.slice(start - 1 + count);
+      }
+      case 'REPT':
+        return toText(values[0] ?? null).repeat(
+          Math.min(10000, Math.max(0, Math.trunc(toNumber(values[1] ?? 0)))),
+        );
+      case 'EXACT':
+        return toText(values[0] ?? null) === toText(values[1] ?? null);
+      case 'PROPER':
+        return toText(values[0] ?? null)
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      case 'VALUE': {
+        const n = Number(String(values[0] ?? '').replace(/[$,%\s]/g, ''));
+        if (Number.isNaN(n)) throw new FormulaError('#VALUE!');
+        return String(values[0]).includes('%') ? n / 100 : n;
+      }
+      case 'DATE':
+        return dateToExcelSerial(
+          new Date(
+            Date.UTC(
+              Math.trunc(toNumber(values[0])),
+              Math.trunc(toNumber(values[1])) - 1,
+              Math.trunc(toNumber(values[2])),
+            ),
+          ),
+        );
+      case 'TIME':
+        return (
+          (toNumber(values[0]) * 3600 + toNumber(values[1]) * 60 + toNumber(values[2] ?? 0)) / 86400
+        );
+      case 'YEAR':
+        return excelSerialToDate(first()).getUTCFullYear();
+      case 'MONTH':
+        return excelSerialToDate(first()).getUTCMonth() + 1;
+      case 'DAY':
+        return excelSerialToDate(first()).getUTCDate();
+      case 'HOUR':
+        return excelSerialToDate(first()).getUTCHours();
+      case 'MINUTE':
+        return excelSerialToDate(first()).getUTCMinutes();
+      case 'SECOND':
+        return excelSerialToDate(first()).getUTCSeconds();
+      case 'WEEKDAY': {
+        const d = excelSerialToDate(first()).getUTCDay();
+        const type = Math.trunc(toNumber(values[1] ?? 1));
+        return type === 2 ? ((d + 6) % 7) + 1 : type === 3 ? (d + 6) % 7 : d + 1;
+      }
+      case 'EDATE': {
+        const d = excelSerialToDate(first());
+        d.setUTCMonth(d.getUTCMonth() + Math.trunc(toNumber(values[1] ?? 0)));
+        return dateToExcelSerial(d);
+      }
+      case 'EOMONTH': {
+        const d = excelSerialToDate(first());
+        const out = new Date(
+          Date.UTC(
+            d.getUTCFullYear(),
+            d.getUTCMonth() + Math.trunc(toNumber(values[1] ?? 0)) + 1,
+            0,
+          ),
+        );
+        return dateToExcelSerial(out);
+      }
+      case 'DAYS':
+        return Math.trunc(first()) - Math.trunc(toNumber(values[1] ?? 0));
+      case 'ISNUMBER':
+        return typeof values[0] === 'number';
+      case 'ISTEXT':
+        return typeof values[0] === 'string';
+      case 'ISBLANK':
+        return values[0] === null || values[0] === '';
+      case 'ISLOGICAL':
+        return typeof values[0] === 'boolean';
+      case 'NA':
+        throw new FormulaError('#N/A');
+      case 'RAND':
+        return Math.random();
+      case 'RANDBETWEEN': {
+        const lo = Math.ceil(first());
+        const hi = Math.floor(toNumber(values[1] ?? 0));
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
       default:
         throw new FormulaError('#NAME?');
     }

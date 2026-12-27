@@ -76,6 +76,11 @@ export function SheetPanel() {
   const remove = useMutation(trpc.sheet.delete.mutationOptions());
   const calculate = useMutation(trpc.sheet.calculate.mutationOptions());
   const importXlsx = useMutation(trpc.sheet.importXlsx.mutationOptions());
+  const importDelimited = useMutation(trpc.sheet.importDelimited.mutationOptions());
+  const exportDelimited = useMutation(trpc.sheet.exportDelimited.mutationOptions());
+  const duplicate = useMutation(trpc.sheet.duplicate.mutationOptions());
+  const templates = useQuery({ ...trpc.sheet.templates.queryOptions(), enabled: Boolean(session) });
+  const createFromTemplate = useMutation(trpc.sheet.createFromTemplate.mutationOptions());
   const exportXlsx = useMutation(trpc.sheet.exportXlsx.mutationOptions());
 
   useEffect(() => {
@@ -158,11 +163,19 @@ export function SheetPanel() {
         binary += String.fromCharCode(...buffer.subarray(i, i + 0x8000));
       }
       try {
-        const row = await importXlsx.mutateAsync({
-          name: file.name.replace(/\.xlsx$/i, ''),
-          dataBase64: btoa(binary),
-          save: true,
-        });
+        const isDelimited = /\.(csv|tsv|txt)$/i.test(file.name);
+        const row = isDelimited
+          ? await importDelimited.mutateAsync({
+              name: file.name.replace(/\.(csv|tsv|txt)$/i, ''),
+              text: await file.text(),
+              delimiter: /\.tsv$/i.test(file.name) ? '\t' : ',',
+              save: true,
+            })
+          : await importXlsx.mutateAsync({
+              name: file.name.replace(/\.xlsx$/i, ''),
+              dataBase64: btoa(binary),
+              save: true,
+            });
         loadWorkbook(row.workbook, row.id);
         await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
       } catch (error) {
@@ -172,7 +185,7 @@ export function SheetPanel() {
         });
       }
     },
-    [importXlsx, loadWorkbook, queryClient, trpc],
+    [importDelimited, importXlsx, loadWorkbook, queryClient, trpc],
   );
 
   useToolbarContributions('sheet', {
@@ -185,9 +198,10 @@ export function SheetPanel() {
       },
       {
         id: 'sheet.import',
-        label: 'Open .xlsx…',
+        label: 'Open .xlsx/.csv/.tsv…',
         icon: Upload,
         onSelect: () => fileRef.current?.click(),
+
       },
       {
         id: 'file.save',
@@ -206,6 +220,44 @@ export function SheetPanel() {
           void exportXlsx
             .mutateAsync({ workbook: { ...workbook, name } })
             .then((r) => downloadBase64(r.name, r.dataBase64))
+            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
+        },
+      },
+      {
+        id: 'sheet.exportCsv',
+        label: 'Export .csv',
+        icon: Download,
+        onSelect: () => {
+          const workbook = snapshot();
+          if (!workbook) return;
+          void exportDelimited
+            .mutateAsync({ workbook: { ...workbook, name }, delimiter: ',' })
+            .then((r) => {
+              const url = URL.createObjectURL(new Blob([r.text], { type: 'text/csv' }));
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = r.name;
+              a.click();
+              URL.revokeObjectURL(url);
+            })
+            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
+        },
+      },
+      {
+        id: 'sheet.duplicate',
+        label: 'Save a copy',
+        icon: FilePlus2,
+        onSelect: () => {
+          if (workbookId === null) {
+            toast.add({ type: 'error', title: 'Save the workbook first' });
+            return;
+          }
+          void duplicate
+            .mutateAsync({ id: workbookId })
+            .then(async (row) => {
+              loadWorkbook(row.workbook, row.id);
+              await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+            })
             .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
         },
       },
@@ -278,6 +330,26 @@ export function SheetPanel() {
             </button>
           </div>
         ))}
+        <p className="px-1 pt-2 text-xs font-medium text-muted-foreground">Templates</p>
+        {(templates.data ?? []).map((tpl) => (
+          <button
+            key={tpl.id}
+            type="button"
+            title={tpl.description}
+            className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+            onClick={() =>
+              void createFromTemplate
+                .mutateAsync({ templateId: tpl.id })
+                .then(async (row) => {
+                  loadWorkbook(row.workbook, row.id);
+                  await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+                })
+                .catch((e: Error) => toast.error(e.message))
+            }
+          >
+            {tpl.name}
+          </button>
+        ))}
         {list.data?.length === 0 && (
           <p className="px-1 text-xs text-muted-foreground">
             No saved workbooks. Save this one or open an .xlsx file.
@@ -288,7 +360,7 @@ export function SheetPanel() {
       <input
         ref={fileRef}
         type="file"
-        accept=".xlsx"
+        accept=".xlsx,.csv,.tsv,.txt"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];

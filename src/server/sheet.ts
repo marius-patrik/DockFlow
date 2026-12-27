@@ -9,6 +9,8 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
+import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
+import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -161,6 +163,97 @@ export const sheetRouter = t.router({
         name: `${workbook.name.replace(/[^\w.-]+/g, '_')}.xlsx`,
         dataBase64: bytes.toString('base64'),
         bytes: bytes.length,
+      };
+    }),
+
+  duplicate: protectedProcedure
+    .input(z.object({ id: z.number().int(), name: nameInput.optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const source = await ownedWorkbook(ctx.session.user.id, input.id);
+      const workbook = sheetWorkbookSchema.parse(source.workbook);
+      const name = input.name ?? `${source.name} copy`;
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name, workbook: { ...workbook, name } })
+        .returning();
+      return toClient(row);
+    }),
+  templates: protectedProcedure.query(() => SHEET_TEMPLATES),
+  createFromTemplate: protectedProcedure
+    .input(z.object({ templateId: z.string().min(1).max(64), name: nameInput.optional() }))
+    .mutation(async ({ ctx, input }) => {
+      let workbook: ReturnType<typeof workbookFromTemplate>;
+      try {
+        workbook = workbookFromTemplate(input.templateId);
+      } catch {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `Unknown template: ${input.templateId}`,
+        });
+      }
+      const name = input.name ?? workbook.name;
+      const db = requireDb();
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name, workbook: { ...workbook, name } })
+        .returning();
+      return toClient(row);
+    }),
+  statistics: protectedProcedure
+    .input(z.object({ id: z.number().int().optional(), workbook: sheetWorkbookSchema.optional() }))
+    .query(async ({ ctx, input }) => {
+      const workbook =
+        input.workbook ??
+        (input.id !== undefined
+          ? sheetWorkbookSchema.parse((await ownedWorkbook(ctx.session.user.id, input.id)).workbook)
+          : null);
+      if (!workbook)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or workbook required' });
+      return workbookStatistics(workbook);
+    }),
+  importDelimited: protectedProcedure
+    .input(
+      z.object({
+        name: nameInput,
+        text: z.string().max(16 * 1024 * 1024),
+        delimiter: z.enum([',', '\t']).default(','),
+        save: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const workbook = delimitedToWorkbook(input.text, input.name, input.delimiter);
+      if (!input.save) return { id: null, name: input.name, workbook };
+      const db = requireDb();
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name: input.name, workbook })
+        .returning();
+      return toClient(row);
+    }),
+  exportDelimited: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int().optional(),
+        workbook: sheetWorkbookSchema.optional(),
+        delimiter: z.enum([',', '\t']).default(','),
+        sheetName: z.string().max(255).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const workbook =
+        input.workbook ??
+        (input.id !== undefined
+          ? sheetWorkbookSchema.parse((await ownedWorkbook(ctx.session.user.id, input.id)).workbook)
+          : null);
+      if (!workbook)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or workbook required' });
+      const text = workbookToDelimited(workbook, input.delimiter, input.sheetName);
+      const ext = input.delimiter === '\t' ? 'tsv' : 'csv';
+      return {
+        name: `${workbook.name.replace(/[^\w.-]+/g, '_')}.${ext}`,
+        text,
+        bytes: Buffer.byteLength(text),
       };
     }),
   /** Open a workspace .xlsx file (host access). */

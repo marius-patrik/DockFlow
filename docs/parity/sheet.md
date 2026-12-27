@@ -35,21 +35,21 @@
 ## File / Backstage
 
 - [x] New blank workbook
-- [ ] New workbook from built-in templates (budget, calendar, invoice, etc.)
+- [x] New workbook from built-in templates (budget, calendar, invoice, etc.)
 - [ ] New workbook from custom / user templates (.xltx/.xltm)
 - [ ] Open .xlsx/.xlsm/.xlsb/.xls/.csv/.tsv/.txt/.ods/.xml/.html files (slice 1: .xlsx open/import verified by smoke)
 - [ ] Open from recent files list (with pin/unpin, remove)
 - [ ] Open from cloud storage / shared locations
 - [x] Save (in place, preserving format)
 - [ ] Save As (new name/location/format)
-- [ ] Save a Copy
+- [x] Save a Copy
 - [ ] AutoSave toggle (cloud-backed workbooks)
 - [ ] AutoRecover: periodic recovery snapshot + recover unsaved workbooks
 - [ ] Recover previous versions / version history browse + restore
 - [ ] Rename workbook in title bar
 - [ ] Workbook properties: title, author, tags, category, comments, status
 - [ ] Custom document properties (text/number/date/yes-no)
-- [ ] Document statistics (sheets, cells used, etc.)
+- [x] Document statistics (sheets, cells used, etc.)
 - [ ] Protect Workbook entry point (structure/windows, password)
 - [ ] Encrypt with password (open password)
 - [ ] Mark as Final (read-only final status)
