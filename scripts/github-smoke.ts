@@ -504,5 +504,28 @@ check(
       JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'packages' }),
 );
 
+check(
+  'slice 14 thread filters + templates wired',
+  await Promise.all(
+    [
+      '../src/server/github-thread-discovery.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/thread-discovery.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/lib/github-thread-discovery.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, detail, lib]) =>
+      ['githubThreadSearch', 'githubTemplates'].every((name) => server.includes(name)) &&
+      trpc.includes('...githubThreadDiscoveryProcedures') &&
+      ui.includes('ThreadFilterBar') &&
+      ui.includes('TemplateFormFields') &&
+      detail.includes('githubThreadSearch') &&
+      detail.includes('githubTemplates') &&
+      lib.includes('buildThreadSearchQuery') &&
+      lib.includes('parseIssueForm'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

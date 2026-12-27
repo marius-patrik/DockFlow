@@ -153,7 +153,7 @@ Projects (ProjectV2 board/table/roadmap, fields, items/drafts, workflows,
 status updates), security policy + private reporting, advisories
 (create/publish/CVE), dependency graph + Dependabot config +
 dependency review, CodeQL default setup, push-protection bypass
-requests, Insights (pulse/contributors/activity/frequency/traffic/fork network), Packages (list/versions/delete/restore); parity 131/176 after slice 13).
+requests, Insights (pulse/contributors/activity/frequency/traffic/fork network), Packages (list/versions/delete/restore); issue/PR filters + templates (search syntax, issue forms, PR templates); parity 135/176 after slice 14).
 Nothing opens an external website; "Open in browser tab" is an explicit
 context action targeting Dockflow's Browser tab. Login via `gh` CLI
 device flow (no OAuth app; ADR-0018), verified working 2026-12-27.

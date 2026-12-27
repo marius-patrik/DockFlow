@@ -86,10 +86,10 @@
 ## 5. Issues
 
 - [x] Issue list (paged, state filter, labels, assignees, comment counts) — slice 1
-- [ ] Issue filters: label/assignee/author/mentioned/milestone/search syntax
+- [x] Issue filters: label/assignee/author/mentioned/milestone/search syntax — slice 14 (filter bar compiles structured + raw syntax to search API, total + query shown)
 - [x] Issue detail: body + comments rendered markdown — slice 1
 - [x] Create issue (title/body) — slice 1
-- [ ] Issue templates / forms support
+- [x] Issue templates / forms support — slice 14 (.github/ISSUE_TEMPLATE markdown + YAML forms with fields/required/dropdown/checkboxes, config.yml blank-issues + contact links, labels/assignees applied, GitHub-style ### body rendering)
 - [x] Comment on issue — slice 1
 - [x] Edit/delete own comments, edit issue title/body — slice 6
 - [x] Close/reopen issue — slice 1
@@ -109,10 +109,10 @@
 ## 6. Pull requests
 
 - [x] PR list (paged, state filter, draft, head/base) — slice 1
-- [ ] PR filters: author/assignee/reviewer/label/search syntax
+- [x] PR filters: author/assignee/reviewer/label/search syntax — slice 14 (plus milestone + draft filter, same search path)
 - [x] PR detail: body + comments — slice 1
 - [x] Create PR (title/body/head/base/draft) — slice 1
-- [ ] PR templates
+- [x] PR templates — slice 14 (root/docs/.github pull_request_template.md + PULL_REQUEST_TEMPLATE directory, picker in create dialog)
 - [x] Comment on PR — slice 1
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1

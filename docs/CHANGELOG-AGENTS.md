@@ -1354,3 +1354,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   repo tabs (`insights.tsx`, `packages.tsx`); insights/packages URLs
   route in-app. Live GitHub data not exercised (no test token;
   Patrik's account untouched).
+
+- 2026-12-27: Repository parity slice 14 (filters + templates):
+  structured issue/PR filters (label/author/assignee/mentioned/
+  milestone/reviewer/draft) + raw search syntax via search API
+  (`githubThreadSearch`), issue markdown templates + YAML issue forms
+  (fields/required/dropdown/checkboxes, config.yml blank-issues +
+  contact links) and PR templates (`githubTemplates`), filter bars +
+  template picker/form in create dialogs; pure logic unit-tested
+  (8/8). Parity 131→135/176.
