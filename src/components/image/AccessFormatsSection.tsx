@@ -1,0 +1,473 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
+
+type Doc = RouterOutputs['image']['get'];
+const labelCls = 'text-[11px] opacity-70';
+const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
+const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
+
+function download(name: string, content: Uint8Array | string, type: string) {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+const b64Bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const toB64 = async (file: File) => {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < buf.length; i += 0x8000) {
+    binary += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+};
+
+const EXPORT_FORMATS = [
+  'png',
+  'jpeg',
+  'webp',
+  'tiff',
+  'gif',
+  'avif',
+  'psd',
+  'bmp',
+  'tga',
+  'ppm',
+  'pgm',
+  'pbm',
+  'pam',
+  'ico',
+  'wbmp',
+] as const;
+
+/** Slice 14 panel section: accessibility, i18n & formats (§25/§26) —
+ * accessibility preferences (high contrast, UI/panel scale, cursor,
+ * reduced motion, focus ring, announcements, colour-blind proof, locale,
+ * RTL), screen-reader document/layer descriptions + alt-text editing,
+ * keyboard catalogue, contrast checker, format catalogue with honest
+ * read/write status, export/import for BMP/TGA/PNM/ICO/WBMP + PSD/sharp
+ * formats, PSD fidelity report, ACO/ASE swatches and .cube LUTs.
+ * Everything server-side via image.* (auto-MCP). */
+export function AccessFormatsSection({
+  doc,
+  activeLayer,
+  onDone,
+}: {
+  doc: Doc;
+  activeLayer: string | null;
+  onDone: () => void;
+}) {
+  const trpc = useTRPC();
+  const prefs = useQuery(trpc.image.accessibilityPrefs.queryOptions());
+  const catalogue = useQuery(trpc.image.formatCatalogue.queryOptions());
+  const fidelity = useQuery(trpc.image.fidelityReport.queryOptions({ id: doc.id }));
+  const [locale, setLocale] = useState<'en' | 'cs' | 'sk'>('en');
+  const description = useQuery(trpc.image.describeDocument.queryOptions({ id: doc.id, locale }));
+  const keyboard = useQuery(trpc.image.keyboardCommands.queryOptions({ locale }));
+  const [log, setLog] = useState<string[]>([]);
+  const [docAlt, setDocAlt] = useState('');
+  const [layerAlt, setLayerAlt] = useState('');
+  const [fg, setFg] = useState('#ffffff');
+  const [bg, setBg] = useState('#181818');
+  const [contrast, setContrast] = useState('');
+  const [exportFormat, setExportFormat] = useState<(typeof EXPORT_FORMATS)[number]>('bmp');
+  const [formatFilter, setFormatFilter] = useState('');
+  const [lutGrade, setLutGrade] = useState<'identity' | 'warm' | 'cool' | 'mono' | 'contrast'>(
+    'warm',
+  );
+
+  useEffect(() => {
+    if (prefs.data) setLocale(prefs.data.locale);
+  }, [prefs.data]);
+  useEffect(() => {
+    setDocAlt(description.data?.altText ?? '');
+    const layer = description.data?.layers.find((l) => l.id === activeLayer);
+    setLayerAlt(layer?.altText ?? '');
+  }, [description.data, activeLayer]);
+
+  const say = (message: string) => setLog((l) => [message, ...l].slice(0, 6));
+  const refresh = {
+    onSuccess: () => {
+      prefs.refetch();
+      description.refetch();
+      fidelity.refetch();
+      onDone();
+    },
+    onError: (e: { message: string }) => say(e.message),
+  };
+  const savePrefs = useMutation(trpc.image.saveAccessibilityPrefs.mutationOptions(refresh));
+  const setAltText = useMutation(trpc.image.setAltText.mutationOptions(refresh));
+  const importFormat = useMutation(trpc.image.importFormat.mutationOptions(refresh));
+  const applyLut = useMutation(trpc.image.applyCubeLut.mutationOptions(refresh));
+  const client = useTRPCClient();
+
+  const p = prefs.data;
+  const patchPrefs = (patch: Record<string, unknown>) => {
+    if (p) savePrefs.mutate({ prefs: { ...p, ...patch } });
+  };
+
+  return (
+    <details>
+      <summary className="cursor-pointer font-medium">Accessibility &amp; formats</summary>
+      <div className="mt-1 flex flex-col gap-2">
+        <div aria-live="polite" className="sr-only">
+          {description.data?.description ?? ''}
+        </div>
+        {p && (
+          <>
+            <div className={rowCls}>
+              <span className={labelCls}>Locale</span>
+              {(['en', 'cs', 'sk'] as const).map((l) => (
+                <Button
+                  key={l}
+                  size="sm"
+                  variant={locale === l ? 'default' : 'outline'}
+                  onClick={() => {
+                    setLocale(l);
+                    patchPrefs({ locale: l });
+                  }}
+                >
+                  {l.toUpperCase()}
+                </Button>
+              ))}
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={p.highContrast}
+                  onChange={(e) => patchPrefs({ highContrast: e.target.checked })}
+                />
+                High contrast
+              </label>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={p.rtlMirroring}
+                  onChange={(e) => patchPrefs({ rtlMirroring: e.target.checked })}
+                />
+                RTL mirroring
+              </label>
+            </div>
+            <div className={rowCls}>
+              <span className={labelCls}>UI scale {Math.round(p.uiFontScale * 100)}%</span>
+              <input
+                type="range"
+                min={80}
+                max={200}
+                value={Math.round(p.uiFontScale * 100)}
+                aria-label="UI font scale"
+                onChange={(e) => patchPrefs({ uiFontScale: Number(e.target.value) / 100 })}
+              />
+              <span className={labelCls}>Panel text {Math.round(p.panelTextScale * 100)}%</span>
+              <input
+                type="range"
+                min={80}
+                max={200}
+                value={Math.round(p.panelTextScale * 100)}
+                aria-label="Panel text scale"
+                onChange={(e) => patchPrefs({ panelTextScale: Number(e.target.value) / 100 })}
+              />
+              <span className={labelCls}>Focus ring</span>
+              <input
+                type="range"
+                min={1}
+                max={4}
+                value={p.focusRingWidth}
+                aria-label="Focus ring width"
+                onChange={(e) => patchPrefs({ focusRingWidth: Number(e.target.value) })}
+              />
+            </div>
+            <div className={rowCls}>
+              <span className={labelCls}>Cursor</span>
+              <select
+                className={inputCls}
+                value={p.cursorSize}
+                aria-label="Cursor size"
+                onChange={(e) => patchPrefs({ cursorSize: e.target.value })}
+              >
+                <option value="normal">Normal</option>
+                <option value="large">Large</option>
+                <option value="extra-large">Extra large</option>
+              </select>
+              <span className={labelCls}>Reduced motion</span>
+              <select
+                className={inputCls}
+                value={p.reducedMotion}
+                aria-label="Reduced motion"
+                onChange={(e) => patchPrefs({ reducedMotion: e.target.value })}
+              >
+                <option value="system">System</option>
+                <option value="on">On</option>
+                <option value="off">Off</option>
+              </select>
+              <span className={labelCls}>Colour-blind proof</span>
+              <select
+                className={inputCls}
+                value={p.colourBlindProof}
+                aria-label="Colour-blind proof"
+                onChange={(e) => patchPrefs({ colourBlindProof: e.target.value })}
+              >
+                {['none', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'].map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={rowCls}>
+              {(
+                [
+                  ['preciseCursor', 'Precise cursor'],
+                  ['announceLayerChanges', 'Announce layers'],
+                  ['announceToolChanges', 'Announce tools'],
+                  ['keyboardOnlyHints', 'Keyboard hints'],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key} className={rowCls}>
+                  <input
+                    type="checkbox"
+                    checked={p[key]}
+                    onChange={(e) => patchPrefs({ [key]: e.target.checked })}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className="text-xs opacity-80">{description.data?.description}</div>
+        <div className={rowCls}>
+          <input
+            className={inputCls}
+            value={docAlt}
+            placeholder="Document alt text"
+            aria-label="Document alt text"
+            onChange={(e) => setDocAlt(e.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setAltText.mutate({ id: doc.id, altText: docAlt || null })}
+          >
+            Save document alt
+          </Button>
+          <input
+            className={inputCls}
+            value={layerAlt}
+            placeholder="Active layer alt text"
+            aria-label="Layer alt text"
+            onChange={(e) => setLayerAlt(e.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!activeLayer}
+            onClick={() =>
+              activeLayer &&
+              setAltText.mutate({ id: doc.id, layerId: activeLayer, altText: layerAlt || null })
+            }
+          >
+            Save layer alt
+          </Button>
+        </div>
+
+        <div className={rowCls}>
+          <span className={labelCls}>Contrast</span>
+          <input
+            type="color"
+            value={fg}
+            aria-label="Foreground colour"
+            onChange={(e) => setFg(e.target.value)}
+          />
+          <input
+            type="color"
+            value={bg}
+            aria-label="Background colour"
+            onChange={(e) => setBg(e.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const r = await client.image.contrastCheck.query({ foreground: fg, background: bg });
+              if (r)
+                setContrast(
+                  `${r.ratio}:1 — AA ${r.aaNormal ? 'pass' : 'fail'}, AAA ${r.aaaNormal ? 'pass' : 'fail'}`,
+                );
+            }}
+          >
+            Check
+          </Button>
+          <span className="text-xs">{contrast}</span>
+        </div>
+
+        <details>
+          <summary className="cursor-pointer text-xs">
+            Keyboard operation ({keyboard.data?.commands.length ?? 0})
+          </summary>
+          <div className="mt-1 grid grid-cols-2 gap-x-2 text-[11px] opacity-80">
+            {keyboard.data?.commands.map((c) => (
+              <div key={c.id}>
+                <kbd>{c.keys}</kbd> {c.label}
+              </div>
+            ))}
+          </div>
+        </details>
+
+        <div className={rowCls}>
+          <span className={labelCls}>Export</span>
+          <select
+            className={inputCls}
+            value={exportFormat}
+            aria-label="Export format"
+            onChange={(e) => setExportFormat(e.target.value as typeof exportFormat)}
+          >
+            {EXPORT_FORMATS.map((f) => (
+              <option key={f} value={f}>
+                {f.toUpperCase()}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const r = await client.image.exportFormat.query({ id: doc.id, format: exportFormat });
+              if (r) {
+                download(r.name, b64Bytes(r.dataBase64), r.mimeType);
+                say(`Exported ${r.name} (${r.bytes} B)`);
+              }
+            }}
+          >
+            Download
+          </Button>
+          <label className={rowCls}>
+            <span className={labelCls}>Import file</span>
+            <input
+              type="file"
+              className="text-xs"
+              aria-label="Import image file"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                importFormat.mutate(
+                  { name: file.name, dataBase64: await toB64(file) },
+                  { onSuccess: (r) => say(`Imported ${file.name} as ${r.format ?? 'image'}`) },
+                );
+              }}
+            />
+          </label>
+        </div>
+
+        {fidelity.data && (
+          <div className="text-[11px] opacity-80">
+            PSD fidelity: {fidelity.data.format.toUpperCase()}
+            {fidelity.data.features
+              .filter((f) => f.present)
+              .map((f) => ` · ${f.feature} ${f.preserved}`)
+              .join('')}
+            {fidelity.data.warnings.map((w) => (
+              <div key={w}>⚠ {w}</div>
+            ))}
+          </div>
+        )}
+
+        <div className={rowCls}>
+          <span className={labelCls}>Swatches</span>
+          {(['aco', 'ase'] as const).map((format) => (
+            <Button
+              key={format}
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                const r = await client.image.exportSwatches.query({
+                  format,
+                  swatches: [
+                    { name: 'Foreground', r: 0, g: 0, b: 0 },
+                    { name: 'Background', r: 255, g: 255, b: 255 },
+                  ],
+                });
+                if (r) download(r.name, b64Bytes(r.dataBase64), 'application/octet-stream');
+              }}
+            >
+              Export .{format}
+            </Button>
+          ))}
+          <span className={labelCls}>LUT</span>
+          <select
+            className={inputCls}
+            value={lutGrade}
+            aria-label="LUT grade"
+            onChange={(e) => setLutGrade(e.target.value as typeof lutGrade)}
+          >
+            {(['identity', 'warm', 'cool', 'mono', 'contrast'] as const).map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const r = await client.image.exportCubeLut.query({ grade: lutGrade });
+              if (r) download(r.name, r.text, 'text/plain');
+            }}
+          >
+            Export .cube
+          </Button>
+          <label className={rowCls}>
+            <span className={labelCls}>Apply .cube</span>
+            <input
+              type="file"
+              accept=".cube"
+              className="text-xs"
+              aria-label="Apply cube LUT"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) applyLut.mutate({ id: doc.id, text: await file.text() });
+              }}
+            />
+          </label>
+        </div>
+
+        <details>
+          <summary className="cursor-pointer text-xs">
+            Format catalogue ({catalogue.data?.formats.length ?? 0})
+          </summary>
+          <input
+            className={inputCls}
+            value={formatFilter}
+            placeholder="Filter formats"
+            aria-label="Filter formats"
+            onChange={(e) => setFormatFilter(e.target.value)}
+          />
+          <div className="mt-1 flex flex-col gap-0.5 text-[11px] opacity-80">
+            {catalogue.data?.formats
+              .filter(
+                (f) =>
+                  f.name.toLowerCase().includes(formatFilter.toLowerCase()) ||
+                  f.id.includes(formatFilter.toLowerCase()),
+              )
+              .map((f) => (
+                <div key={f.id}>
+                  <strong>{f.name}</strong> .{f.extensions.join('/.')} — read {f.read}, write{' '}
+                  {f.write}. {f.notes}
+                </div>
+              ))}
+          </div>
+        </details>
+
+        {log.map((line) => (
+          <div key={line} className="text-[11px] opacity-70">
+            {line}
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}

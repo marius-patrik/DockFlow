@@ -832,6 +832,553 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(expandDoc.width === 128 && expandDoc.height === 96, 'ai upscale 2x');
 }
 
+// Slice 9: analysis + measurement + history brush + window/level + stack modes.
+{
+  const { historyBrushStroke, measureSelection, samplerReadouts, windowLevelLayer } = await import(
+    '../src/server/image-analysis'
+  );
+  const doc = await createDocument('analysis', 40, 30, {
+    background: 'color',
+    backgroundColor: { r: 200, g: 40, b: 40 },
+  });
+  doc.measurementScale = { pixels: 10, logicalLength: 1, unit: 'cm' };
+  doc.colorSamplers = [{ id: 's1', x: 5, y: 5, size: 3 }];
+  const readouts = await samplerReadouts(doc);
+  assert(readouts[0]?.rgb.r === 200 && readouts[0]?.hex === '#c82828', 'sampler readout');
+  doc.selection = { kind: 'rect', x: 0, y: 0, width: 10, height: 10 };
+  const measured = await measureSelection(doc);
+  assert(measured !== null && Math.abs(measured.areaPx - 100) < 1, 'selection area px');
+  assert(Math.abs(measured!.area.logical - 1) < 0.01, 'selection area logical cm^2');
+  assert(measured!.perimeterPx >= 36, 'selection perimeter');
+  // History brush restores source pixels; art-history stamps source colour.
+  const sourceDoc = await createDocument('source', 40, 30, {
+    background: 'color',
+    backgroundColor: { r: 0, g: 0, b: 255 },
+  });
+  const sourcePng = (await exportPng(sourceDoc)).toString('base64');
+  doc.selection = null;
+  const layer = doc.layers[doc.layers.length - 1]!;
+  const painted = await historyBrushStroke(doc, layer, sourcePng, {
+    points: [{ x: 20, y: 15 }],
+    size: 20,
+    hardness: 1,
+    opacity: 1,
+    mode: 'history',
+  });
+  const paintedSample = await sampleColor({ ...doc, layers: [painted] }, 20, 15, 1);
+  assert(paintedSample.b > 200, 'history brush restores blue');
+  const art = await historyBrushStroke(doc, layer, sourcePng, {
+    points: [{ x: 20, y: 15 }],
+    size: 20,
+    hardness: 0.5,
+    opacity: 1,
+    mode: 'art-history',
+    seed: 7,
+  });
+  const artSample = await sampleColor({ ...doc, layers: [art] }, 20, 15, 5);
+  assert(artSample.b > 100, 'art history brush stamps source colour');
+  const windowed = await windowLevelLayer(doc, { mode: 'window', center: 100, width: 100 });
+  const windowSample = await sampleColor(
+    {
+      ...doc,
+      layers: [{ ...layer, pngBase64: windowed }],
+    },
+    5,
+    5,
+    1,
+  );
+  assert(windowSample.r === 255, 'window/level clips above window');
+  const inverted = await windowLevelLayer(doc, {
+    mode: 'window',
+    center: 100,
+    width: 100,
+    invert: true,
+  });
+  const invertedSample = await sampleColor(
+    { ...doc, layers: [{ ...layer, pngBase64: inverted }] },
+    5,
+    5,
+    1,
+  );
+  assert(invertedSample.r === 0, 'window/level invert');
+  for (const mode of ['variance', 'skewness', 'kurtosis', 'entropy'] as const) {
+    const stacked = await stackStatisticsLayers(doc.layers, mode);
+    assert(stacked.pngBase64.length > 100, `stack mode ${mode}`);
+  }
+}
+
+// Slice 10: frame/video timeline, GIF + MP4 export, normal map,
+// heightfield, variables/data sets.
+{
+  const {
+    applyDataSet,
+    exportAnimatedGif,
+    exportTimelineVideo,
+    heightfieldObj,
+    normalMapFromLayer,
+    probeVideo,
+    renderFramePng,
+  } = await import('../src/server/image-timeline');
+  const { clampTimeline, DEFAULT_TIMELINE, parseDataSetCsv } = await import(
+    '../src/lib/image-timeline'
+  );
+  const doc = await createDocument('timeline', 32, 24, {
+    background: 'color',
+    backgroundColor: { r: 255, g: 0, b: 0 },
+  });
+  const top = doc.layers[doc.layers.length - 1]!;
+  top.pngBase64 = (
+    await sharp({
+      create: { width: 32, height: 24, channels: 4, background: { r: 0, g: 0, b: 255, alpha: 1 } },
+    })
+      .png()
+      .toBuffer()
+  ).toString('base64');
+  const state = (visible: boolean, opacity: number, offsetX = 0) => ({
+    [doc.layers[0]!.id]: { visible: true, opacity: 1 },
+    [top.id]: { visible, opacity, offsetX },
+  });
+  const timeline = clampTimeline({
+    ...structuredClone(DEFAULT_TIMELINE),
+    fps: 10,
+    frames: [
+      { id: 'f1', name: 'Frame 1', delayMs: 100, layerState: state(true, 1) },
+      { id: 'f2', name: 'Frame 2', delayMs: 200, layerState: state(false, 1) },
+      { id: 'f3', name: 'Frame 3', delayMs: 100, layerState: state(true, 0.5, 4) },
+    ],
+  });
+  doc.timeline = timeline;
+  const framePng = await renderFramePng(doc, timeline.frames[0]!);
+  assert((await sharp(framePng).metadata()).width === 32, 'frame render size');
+  const gif = await exportAnimatedGif(doc, timeline, { dither: true });
+  assert(gif.subarray(0, 3).toString() === 'GIF', 'animated gif signature');
+  const gifMeta = await sharp(gif, { animated: true }).metadata();
+  assert((gifMeta.pages ?? 0) === 3, `gif pages (${gifMeta.pages})`);
+  assert(gifMeta.delay?.[1] === 200, `gif frame delay (${gifMeta.delay})`);
+  const mp4 = await exportTimelineVideo(doc, timeline, { format: 'mp4', fps: 10 });
+  assert(mp4.subarray(4, 8).toString() === 'ftyp', 'mp4 ftyp box');
+  const probe = await probeVideo(mp4.toString('base64'));
+  assert(probe.width === 32 && probe.durationSec > 0.2, 'probe exported mp4');
+  // Video timeline with opacity keyframes renders through docAtTime.
+  const videoTimeline = clampTimeline({
+    ...structuredClone(DEFAULT_TIMELINE),
+    kind: 'video',
+    fps: 10,
+    clips: [
+      {
+        id: 'c1',
+        layerId: top.id,
+        name: 'Clip',
+        startSec: 0,
+        durationSec: 1,
+        inSec: 0,
+        outSec: 1,
+        sourceFps: 24,
+        interpretFps: 24,
+        alphaMode: 'straight',
+        keyframes: [
+          { id: 'k1', property: 'opacity', timeSec: 0, value: 0, interpolation: 'linear' },
+          { id: 'k2', property: 'opacity', timeSec: 1, value: 1, interpolation: 'linear' },
+        ],
+      },
+    ],
+  });
+  const webm = await exportTimelineVideo(doc, videoTimeline, { format: 'webm', fps: 5 });
+  assert(webm.length > 100, 'webm export bytes');
+  const normal = await normalMapFromLayer(doc, top, 2);
+  const normalSample = await sampleColor(
+    { ...doc, layers: [{ ...top, pngBase64: normal }] },
+    16,
+    12,
+    1,
+  );
+  assert(normalSample.b > 200, 'flat normal map points +Z (blue)');
+  const obj = await heightfieldObj(doc, top, { depth: 1, step: 8 });
+  assert(obj.includes('\nv ') && obj.includes('\nf '), 'heightfield obj vertices/faces');
+  // Variables: text + visibility + pixel replacement via data sets.
+  const { renderTextLayer } = await import('../src/server/image-type-shape');
+  const textParams = {
+    text: 'Hello',
+    x: 2,
+    y: 2,
+    fontFamily: 'DejaVu Sans',
+    fontSize: 10,
+    color: { r: 0, g: 0, b: 0 },
+  };
+  const textLayer = {
+    id: 'text-layer',
+    name: 'Headline',
+    visible: true,
+    opacity: 1,
+    blendMode: 'normal' as const,
+    kind: 'text' as const,
+    text: textParams,
+    pngBase64: (await renderTextLayer(doc, textParams)).pngBase64,
+  };
+  doc.layers.push(textLayer);
+  const variables = [
+    { id: 'v1', name: 'headline', kind: 'text' as const, layerId: 'text-layer' },
+    { id: 'v2', name: 'showBadge', kind: 'visibility' as const, layerId: top.id },
+    { id: 'v3', name: 'swatch', kind: 'pixel' as const, layerId: doc.layers[0]!.id },
+  ];
+  const parsed = parseDataSetCsv('name,headline,showBadge,swatch\nSpring,World,false,#00ff00\n');
+  const applied = await applyDataSet(doc, variables, parsed.rows[0]!);
+  assert(applied.applied.length === 3 && applied.skipped.length === 0, 'data set applied');
+  const appliedText = applied.doc.layers.find((l) => l.id === 'text-layer')!;
+  assert(appliedText.text?.text === 'World', 'text variable replaced');
+  assert(applied.doc.layers.find((l) => l.id === top.id)!.visible === false, 'visibility variable');
+  const swatch = await sampleColor({ ...applied.doc, layers: [applied.doc.layers[0]!] }, 4, 4, 1);
+  assert(swatch.g > 200 && swatch.r < 80, 'pixel variable hex fill');
+}
+
+// Slice 11: actions / batch / scripts / plugins / contact sheet.
+{
+  const { sampleActionSets, exportActionSetFile, importActionSetFile, validatePluginManifest } =
+    await import('../src/lib/image-automation');
+  const {
+    playAction,
+    imageProcessor,
+    runImageScript,
+    runPlugin,
+    contactSheet,
+    picturePackage,
+    pdfPresentation,
+  } = await import('../src/server/image-automation');
+  const sets = sampleActionSets();
+  assert(
+    importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions',
+    'atn roundtrip',
+  );
+  const d = await createDocument('Auto', 80, 40, { background: 'white' });
+  const sepia = await playAction(d, sets, 'sepia');
+  assert(sepia.log.length === 2, 'sepia action played');
+  const stopped = await playAction(d, sets, 'flatten-export');
+  assert(
+    !!stopped.stoppedAt && stopped.doc.layers.length === d.layers.length,
+    'stop halts before flatten',
+  );
+  const confirmed = await playAction(d, sets, 'flatten-export', { confirmStops: true });
+  assert(confirmed.doc.layers.length === 1, 'confirmed stop flatten');
+  const conditional = await playAction(d, sets, 'web-1024');
+  assert(conditional.doc.width === 1024, 'conditional landscape resize');
+  const batch = await imageProcessor([d, { ...d, id: 'x2', name: 'Second' }], sets, {
+    formats: [
+      { format: 'jpeg', quality: 80, resizeToFit: { width: 40, height: 40 } },
+      { format: 'psd' },
+      { format: 'tiff' },
+    ],
+    naming: { template: '{name}-{serial}' },
+  });
+  assert(
+    batch.files.length === 6 && batch.errors.length === 0,
+    `processor files ${batch.files.length}`,
+  );
+  assert(
+    batch.files[0]!.width === 40 && batch.files[0]!.name.endsWith('.jpg'),
+    'processor resize+naming',
+  );
+  assert(
+    Buffer.from(batch.files[1]!.dataBase64, 'base64').subarray(0, 4).toString() === '8BPS',
+    'processor psd',
+  );
+  const scripted = await runImageScript(
+    d,
+    `console.log(app.activeDocument.name, app.activeDocument.layers.length);
+     app.activeDocument.adjust({ invert: true });
+     app.activeDocument.duplicateLayer();`,
+  );
+  assert(scripted.log[0]!.includes('Auto'), 'script log + object model');
+  assert(scripted.doc.layers.length === d.layers.length + 1, 'script duplicate layer');
+  let escaped = false;
+  try {
+    await runImageScript(d, `process.exit(1)`);
+  } catch {
+    escaped = true;
+  }
+  assert(escaped, 'script sandbox has no process');
+  const { plugin } = validatePluginManifest({
+    id: 'acme.soften',
+    name: 'Soften',
+    version: '1.0.0',
+    kind: 'filter',
+    steps: [{ kind: 'filter', filter: 'gaussian-blur', params: { radius: 2 } }],
+  });
+  const plugged = await runPlugin(d, plugin!);
+  assert(plugged.log[0]!.includes('Soften'), 'plugin filter ran');
+  const sheet = await contactSheet([d, d], { columns: 2 });
+  const sheetMeta = await sharp(sheet).metadata();
+  assert(sheetMeta.width === 1240 && sheetMeta.height === 1754, 'contact sheet page');
+  const pkg = await picturePackage(d, [{ width: 400, height: 300, count: 2 }]);
+  assert((await sharp(pkg).metadata()).width === 1240, 'picture package page');
+  const pdf = await pdfPresentation([d, d]);
+  assert(pdf.subarray(0, 4).toString() === '%PDF', 'pdf presentation');
+}
+
+// Slice 12: workspace / preferences / performance / home.
+{
+  const lib = await import('../src/lib/image-workspace');
+  const server = await import('../src/server/image-workspace');
+  assert(lib.BUILTIN_WORKSPACES.length === 7, 'seven builtin workspaces');
+  assert(lib.IMAGE_PANELS.length >= 33, 'panel catalogue');
+  let state = lib.defaultWorkspaceState();
+  state = lib.saveCustomWorkspace(state, { name: 'Smoke WS', panels: ['layers', 'history'] });
+  assert(lib.activeWorkspace(state).name === 'Smoke WS', 'custom workspace active');
+  state = lib.toggleWorkspacePanel(state, 'essentials', 'navigator');
+  assert(state.builtinOverrides.essentials?.includes('navigator'), 'builtin panel override');
+  const prefs = lib.normalizePreferences({ performance: { memoryUsagePercent: 500 } });
+  assert(prefs.performance.memoryUsagePercent === 100, 'preference clamp');
+  assert(lib.preferenceDiffs(prefs).length === 1, 'preference diff');
+  const est = lib.performanceEstimate({
+    totalMemoryBytes: 16 * 1024 ** 3,
+    memoryUsagePercent: 70,
+    width: 4000,
+    height: 3000,
+    layerCount: 10,
+    historyStates: 50,
+    cacheLevels: 4,
+    graphicsProcessor: true,
+  });
+  assert(est.cachePyramid.length === 4 && est.efficiencyPercent === 100, 'performance estimate');
+  assert(lib.convertUnit(1, 'inches', 'pixels', 300) === 300, 'unit conversion');
+  assert(lib.rulerTicks(1000, 'pixels')[0]?.label === '0', 'ruler ticks');
+  assert(
+    lib.simulateColourVision({ r: 255, g: 0, b: 0 }, 'protanopia').r === Math.round(0.567 * 255),
+    'colour vision simulation',
+  );
+  const { kys } = lib.exportShortcutSet(state.shortcutSet);
+  assert(lib.importShortcutSet(kys).bindings['tool.brush'] === 'b', 'kys roundtrip');
+  const saved = await server.saveWorkspaceState('smoke-user', state);
+  const loaded = await server.loadWorkspaceState('smoke-user');
+  assert(loaded.activeWorkspaceId === saved.activeWorkspaceId, 'workspace state persists');
+  const readout = await server.performanceReadout('smoke-user', {
+    width: 800,
+    height: 600,
+    layerCount: 3,
+  });
+  assert(readout.totalMemoryBytes > 0 && readout.cachePyramid.length >= 1, 'performance readout');
+}
+
+// Slice 13: collaboration, cloud & sharing (§24) end-to-end via the router.
+{
+  const { imageRouter } = await import('../src/server/image');
+  const stamp = Date.now().toString(36);
+  const callerFor = (id: string, email: string, name: string) =>
+    imageRouter.createCaller({
+      session: { user: { id: `${id}-${stamp}`, email, name } },
+      headers: new Headers(),
+    } as never);
+  const owner = callerFor('smoke-owner', 'owner@example.com', 'Owner');
+  const ana = callerFor('smoke-ana', 'ana@example.com', 'Ana');
+  const bob = callerFor('smoke-bob', 'bob@example.com', 'Bob');
+  const carol = callerFor('smoke-carol', 'carol@example.com', 'Carol');
+  const doc = await owner.create({ name: 'Collab Smoke', width: 64, height: 48 });
+  try {
+    await owner.inviteToEdit({
+      id: doc.id,
+      email: 'ana@example.com',
+      role: 'editor',
+      expiresDays: 7,
+    });
+    const pending = await ana.sharedWithMe();
+    assert(
+      pending.some((s) => s.documentId === doc.id && s.status === 'pending'),
+      'pending invite listed',
+    );
+    const accepted = await ana.respondToInvite({ id: doc.id, accept: true });
+    assert(accepted.role === 'editor', 'invite accepted as editor');
+    const sharedDoc = await ana.get({ id: doc.id });
+    assert(sharedDoc.id === doc.id, 'editor opens shared document');
+    const edited = await ana.addLayer({ id: doc.id, name: 'Ana layer' });
+    assert(
+      edited.layers.some((l) => l.name === 'Ana layer'),
+      'editor edits shared document',
+    );
+    const listed = await ana.list();
+    assert(
+      listed.some((d) => d.id === doc.id && d.sharedRole === 'editor'),
+      'shared document in editor list',
+    );
+    await owner.inviteToEdit({ id: doc.id, email: 'bob@example.com', role: 'viewer' });
+    await bob.respondToInvite({ id: doc.id, accept: true });
+    assert((await bob.get({ id: doc.id })).id === doc.id, 'viewer opens shared document');
+    let viewerEditBlocked = false;
+    try {
+      await bob.addLayer({ id: doc.id, name: 'Nope' });
+    } catch {
+      viewerEditBlocked = true;
+    }
+    assert(viewerEditBlocked, 'viewer edit refused');
+    let viewerCommentBlocked = false;
+    try {
+      await bob.addComment({ id: doc.id, x: 0.5, y: 0.5, body: 'viewer comment' });
+    } catch {
+      viewerCommentBlocked = true;
+    }
+    assert(viewerCommentBlocked, 'viewer comment refused');
+    const { token } = await owner.createShareLink({
+      id: doc.id,
+      role: 'commenter',
+      allowGuestComment: true,
+      expiresDays: 1,
+    });
+    const redeemed = await carol.redeemShareLink({ id: doc.id, token, displayName: 'Carol Guest' });
+    assert(redeemed.role === 'commenter', 'share link redeemed as commenter');
+    const { comment, summary } = await carol.addComment({
+      id: doc.id,
+      x: 0.25,
+      y: 0.75,
+      body: 'Review pin @owner@example.com',
+    });
+    assert(comment.mentions.includes('owner@example.com'), 'comment mention extracted');
+    assert(summary.unresolved === 1, 'unresolved comment counted');
+    await ana.replyComment({ id: doc.id, commentId: comment.id, body: 'On it' });
+    const resolved = await owner.resolveComment({
+      id: doc.id,
+      commentId: comment.id,
+      resolved: true,
+    });
+    assert(resolved.summary.unresolved === 0, 'comment resolved');
+    const presence = await ana.presenceHeartbeat({
+      id: doc.id,
+      cursor: { x: 0.4, y: 0.6 },
+      selectionLabel: 'rect selection',
+    });
+    assert(
+      presence.presence.some((p) => p.name === 'Ana'),
+      'presence heartbeat visible',
+    );
+    const lock = await ana.acquireEditLock({ id: doc.id });
+    assert(lock.acquired, 'editor acquires edit lock');
+    const blocked = await owner.acquireEditLock({ id: doc.id });
+    assert(!blocked.acquired && blocked.lock?.name === 'Ana', 'lock blocks second editor');
+    await ana.releaseEditLock({ id: doc.id });
+    const version = await owner.saveCloudVersion({ id: doc.id, label: 'Review baseline' });
+    assert(version.version.checksum.length === 8, 'cloud version checksum');
+    const cloud = await ana.cloudDocument({ id: doc.id });
+    assert(cloud.versions.length === 1 && cloud.role === 'editor', 'cloud document + versions');
+    const restored = await ana.restoreCloudVersion({ id: doc.id, versionId: version.version.id });
+    assert(restored.doc.id === doc.id, 'editor restores cloud version');
+    await ana.queueOfflineOperation({
+      id: doc.id,
+      kind: 'brush',
+      label: 'Offline stroke',
+      target: 'layer-1',
+    });
+    const flushed = await ana.flushOfflineQueue({ id: doc.id });
+    assert(flushed.flushed.length === 1 && flushed.queuedOps.length === 0, 'offline queue flushes');
+    await owner.shareLibrary({
+      id: doc.id,
+      name: 'Brand swatches',
+      kind: 'swatches',
+      visibility: 'team',
+      sharedWith: [{ email: 'ana@example.com', role: 'viewer' }],
+      itemCount: 12,
+    });
+    assert(
+      (await ana.sharedLibraries()).some((l) => l.name === 'Brand swatches'),
+      'shared library visible',
+    );
+    const fonts = await owner.documentFonts({ id: doc.id });
+    assert(Array.isArray(fonts.available), 'document fonts status');
+    const stock = await owner.searchStock({ query: 'mountain sunrise' });
+    assert(
+      stock.assets.some((a) => a.id === 'alpine-dawn'),
+      'stock search',
+    );
+    const preview = await owner.stockPreview({ assetId: 'alpine-dawn', width: 320 });
+    assert(preview.plan.watermark && preview.pngBase64.length > 100, 'stock watermark preview');
+    const placed = await owner.placeStock({ id: doc.id, assetId: 'alpine-dawn' });
+    assert(
+      placed.doc.layers.some((l) => l.stock?.assetId === 'alpine-dawn' && !l.stock.licensed),
+      'stock placed watermarked',
+    );
+    const licensed = await owner.licenseStock({ id: doc.id, assetId: 'alpine-dawn' });
+    assert(
+      licensed.doc.layers.some((l) => l.stock?.assetId === 'alpine-dawn' && l.stock.licensed),
+      'stock licensed on document',
+    );
+    const team = await ana.teamWorkspace();
+    assert(team.summary.sharedWithMe >= 1, 'team workspace summary');
+    const companion = await owner.webCompanionStatus({ width: 390, touch: true });
+    assert(companion.formFactor === 'phone', 'web companion status');
+  } finally {
+    await owner.delete({ id: doc.id });
+  }
+}
+
+// Slice 14: accessibility, i18n & formats (§25/§26) end-to-end via the router.
+{
+  const { imageRouter } = await import('../src/server/image');
+  const stamp = Date.now().toString(36);
+  const caller = imageRouter.createCaller({
+    session: { user: { id: `smoke-access-${stamp}`, email: 'access@example.com', name: 'Access' } },
+    headers: new Headers(),
+  } as never);
+  const doc = await caller.create({ name: 'Access Smoke', width: 32, height: 24 });
+  try {
+    const prefs = await caller.saveAccessibilityPrefs({
+      prefs: { locale: 'sk', highContrast: true, uiFontScale: 1.25, cursorSize: 'large' },
+    });
+    assert(prefs.locale === 'sk' && prefs.highContrast, 'accessibility prefs saved');
+    assert((await caller.accessibilityPrefs()).uiFontScale === 1.25, 'accessibility prefs persist');
+    const keyboard = await caller.keyboardCommands({ locale: 'cs' });
+    assert(keyboard.commands.length > 60, 'keyboard catalogue localised');
+    assert(
+      (await caller.nextFocusRegion({ current: 'canvas' })).region === 'layers-panel',
+      'focus cycling',
+    );
+    await caller.setAltText({ id: doc.id, altText: 'Testovací obrázok' });
+    const described = await caller.describeDocument({ id: doc.id, locale: 'sk' });
+    assert(described.description.includes('Testovací'), 'document description carries alt text');
+    const contrast = await caller.contrastCheck({ foreground: '#ffffff', background: '#000000' });
+    assert(contrast.aaaNormal && contrast.ratio > 20, 'contrast checker AAA');
+    const catalogue = await caller.formatCatalogue();
+    assert(catalogue.formats.length >= 40, 'format catalogue complete');
+    for (const format of ['bmp', 'tga', 'ppm', 'pam', 'ico', 'wbmp', 'psd'] as const) {
+      const exported = await caller.exportFormat({ id: doc.id, format });
+      assert(exported.bytes > 18, `${format} export bytes`);
+      const detected = await caller.detectFormat({
+        dataBase64: exported.dataBase64.slice(0, 4096),
+      });
+      if (['bmp', 'ppm', 'pam', 'ico', 'psd'].includes(format)) {
+        assert(detected.format !== null, `${format} detected from magic bytes`);
+      }
+      if (['bmp', 'tga', 'ppm', 'pam', 'wbmp'].includes(format)) {
+        const imported = await caller.importFormat({
+          name: exported.name,
+          dataBase64: exported.dataBase64,
+        });
+        assert(
+          imported.doc.width === 32 && imported.doc.height === 24,
+          `${format} import round-trip`,
+        );
+        await caller.delete({ id: imported.doc.id });
+      }
+    }
+    const fidelity = await caller.fidelityReport({ id: doc.id });
+    assert(fidelity.format === 'psd' && fidelity.compositeIncluded, 'fidelity report');
+    const swatches = [{ name: 'Červená', r: 200, g: 30, b: 40 }];
+    for (const format of ['aco', 'ase'] as const) {
+      const exported = await caller.exportSwatches({ format, swatches });
+      const imported = await caller.importSwatches({ format, dataBase64: exported.dataBase64 });
+      assert(imported.swatches[0]?.name === 'Červená', `${format} swatch round-trip`);
+    }
+    const lut = await caller.exportCubeLut({ grade: 'mono', size: 4 });
+    const applied = await caller.applyCubeLut({ id: doc.id, text: lut.text });
+    assert(
+      applied.layers.some((l) => l.name.startsWith('LUT:')),
+      'cube LUT applied as layer',
+    );
+    const drop = await caller.dropPlan({ fileNames: ['a.bmp', 'b.heic'] });
+    assert(
+      drop.plan[0].action === 'open-as-document' && drop.plan[1].action === 'status',
+      'drop plan honest',
+    );
+  } finally {
+    await caller.delete({ id: doc.id });
+  }
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -865,6 +1412,126 @@ for (const name of [
   'dockflow_image_focusStack',
   'dockflow_image_stackStatistics',
   'dockflow_image_aiModels',
+  'dockflow_image_historyState',
+  'dockflow_image_historyJump',
+  'dockflow_image_createSnapshot',
+  'dockflow_image_restoreSnapshot',
+  'dockflow_image_historyBrush',
+  'dockflow_image_setMeasurementScale',
+  'dockflow_image_addColorSampler',
+  'dockflow_image_samplerReadouts',
+  'dockflow_image_createCountGroup',
+  'dockflow_image_measureDistance',
+  'dockflow_image_measureSelection',
+  'dockflow_image_measurementLog',
+  'dockflow_image_windowLevel',
+  'dockflow_image_timelineState',
+  'dockflow_image_createFrameAnimation',
+  'dockflow_image_tweenFrames',
+  'dockflow_image_framePreview',
+  'dockflow_image_addVideoClip',
+  'dockflow_image_importVideo',
+  'dockflow_image_splitClipAt',
+  'dockflow_image_setKeyframe',
+  'dockflow_image_setAudioTrack',
+  'dockflow_image_exportGif',
+  'dockflow_image_exportVideo',
+  'dockflow_image_normalMapLayer',
+  'dockflow_image_heightfieldObj',
+  'dockflow_image_defineVariable',
+  'dockflow_image_importDataSets',
+  'dockflow_image_applyDataSet',
+  'dockflow_image_exportDataSets',
+  'dockflow_image_automationState',
+  'dockflow_image_saveAutomation',
+  'dockflow_image_playAction',
+  'dockflow_image_exportActionSet',
+  'dockflow_image_importActionSet',
+  'dockflow_image_batchProcess',
+  'dockflow_image_runDroplet',
+  'dockflow_image_runScript',
+  'dockflow_image_triggerScriptEvent',
+  'dockflow_image_registerPlugin',
+  'dockflow_image_runPlugin',
+  'dockflow_image_contactSheet',
+  'dockflow_image_picturePackage',
+  'dockflow_image_pdfPresentation',
+  'dockflow_image_workspaceState',
+  'dockflow_image_setActiveWorkspace',
+  'dockflow_image_saveWorkspace',
+  'dockflow_image_deleteWorkspace',
+  'dockflow_image_resetWorkspace',
+  'dockflow_image_toggleWorkspacePanel',
+  'dockflow_image_setWorkspaceFlags',
+  'dockflow_image_saveMenuCustomisation',
+  'dockflow_image_saveShortcutSet',
+  'dockflow_image_exportShortcutSet',
+  'dockflow_image_importShortcutSet',
+  'dockflow_image_preferences',
+  'dockflow_image_savePreferences',
+  'dockflow_image_resetPreferences',
+  'dockflow_image_performanceReadout',
+  'dockflow_image_homeScreen',
+  'dockflow_image_convertUnits',
+  'dockflow_image_rulerTicks',
+  'dockflow_image_simulateColourVision',
+  'dockflow_image_collaborationState',
+  'dockflow_image_inviteToEdit',
+  'dockflow_image_respondToInvite',
+  'dockflow_image_revokeInvite',
+  'dockflow_image_createShareLink',
+  'dockflow_image_revokeShareLink',
+  'dockflow_image_redeemShareLink',
+  'dockflow_image_sharedWithMe',
+  'dockflow_image_addComment',
+  'dockflow_image_replyComment',
+  'dockflow_image_resolveComment',
+  'dockflow_image_deleteComment',
+  'dockflow_image_presenceHeartbeat',
+  'dockflow_image_acquireEditLock',
+  'dockflow_image_releaseEditLock',
+  'dockflow_image_cloudDocument',
+  'dockflow_image_saveCloudVersion',
+  'dockflow_image_restoreCloudVersion',
+  'dockflow_image_deleteCloudVersion',
+  'dockflow_image_queueOfflineOperation',
+  'dockflow_image_flushOfflineQueue',
+  'dockflow_image_setOfflineMode',
+  'dockflow_image_shareLibrary',
+  'dockflow_image_sharedLibraries',
+  'dockflow_image_documentFonts',
+  'dockflow_image_activateFont',
+  'dockflow_image_searchStock',
+  'dockflow_image_stockPreview',
+  'dockflow_image_placeStock',
+  'dockflow_image_licenseStock',
+  'dockflow_image_stockLicenseStatus',
+  'dockflow_image_teamWorkspace',
+  'dockflow_image_webCompanionStatus',
+  'dockflow_image_accessibilityPrefs',
+  'dockflow_image_saveAccessibilityPrefs',
+  'dockflow_image_keyboardCommands',
+  'dockflow_image_nextFocusRegion',
+  'dockflow_image_describeDocument',
+  'dockflow_image_setAltText',
+  'dockflow_image_announceLayer',
+  'dockflow_image_contrastCheck',
+  'dockflow_image_highContrastPalette',
+  'dockflow_image_localeFormat',
+  'dockflow_image_toolTooltip',
+  'dockflow_image_rtlPlan',
+  'dockflow_image_formatCatalogue',
+  'dockflow_image_detectFormat',
+  'dockflow_image_exportFormat',
+  'dockflow_image_importFormat',
+  'dockflow_image_fidelityReport',
+  'dockflow_image_exportSwatches',
+  'dockflow_image_importSwatches',
+  'dockflow_image_exportCubeLut',
+  'dockflow_image_applyCubeLut',
+  'dockflow_image_clipboardPlan',
+  'dockflow_image_dropPlan',
+  'dockflow_image_copyLayerToDocument',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

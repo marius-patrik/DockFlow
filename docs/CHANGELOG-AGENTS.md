@@ -2322,3 +2322,55 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP + SculptProperties section; unit tests 10/10, blender
   smoke multires checks. Parity boxes stay unchecked (715 open).
 - 2026-12-27 blender slice 16: advanced sculpt — elastic/pose/boundary/cloth/multiplane-scrape brushes (27 total), radial + tile symmetry, mask-by cavity/normal/face-set/colour + slice-by-mask, hide face-set/box/invert/show-all (hiddenFaces, viewport skips), trim box/plane + project-line cuts; `blender.sculptMaskBy/sculptHide/sculptTrim` auto-MCP; unit tests 9/9 new, blender smoke all ok. Parity boxes stay unchecked (715 open).
+- 2026-12-27: Image parity slice 9 (analysis + measurement + history):
+  labelled history states with jump/options (cap, auto first snapshot,
+  snapshot on save, non-linear)/purge, snapshots full/merged/layer +
+  restore + document-from, history/art-history brush, edit log;
+  measurement scale, distance/angle/polygon/selection measurement log +
+  CSV export, colour samplers, count groups, full stack modes
+  (variance/skewness/kurtosis/entropy), DICOM window/level + FITS
+  stretch layers; panel History & analysis section, `image.*` auto-MCP;
+  unit tests 5/5 + `scripts/image-smoke.ts` all ok. Compound parity
+  boxes stay unchecked (602 open).
+- 2026-12-27: Image slice 10 timeline + variables: frame animation
+  (from layers, tween, optimise, onion skins, work area), video
+  timeline (clips, import/replace/interpret footage, trim/split/
+  lift/extract, keyframes, audio fades), animated GIF + MP4/WebM
+  render via ffmpeg, normal map + heightfield OBJ, variables
+  (visibility/text/pixel) + data-set CSV apply/export; panel Timeline
+  & variables section, `image.*` auto-MCP, unit tests 8/8 +
+  `scripts/image-smoke.ts` all ok. Compound parity boxes stay
+  unchecked (602 open).
+- 2026-12-27: Image slice 11 automation §21: action sets with
+  conditional/stop/menu/path/layer steps, playback modes, button mode,
+  sample actions, `.atn` (Dockflow container) import/export; batch +
+  Image Processor (multi-format, naming tokens, error log), droplets;
+  sandboxed JS scripting (node:vm document model) + script events;
+  declarative plugins (filter/format/automation/panel); contact sheet,
+  picture package, PDF presentation; panel Actions & automation
+  section, `image.*` auto-MCP, unit tests 8/8 + `scripts/image-smoke.ts`
+  all ok. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Image slice 12 workspace/preferences/performance
+  §22/§23/§25: seven built-in workspaces + custom save/delete/reset,
+  39-panel catalogue with per-workspace visibility, lock/presentation/
+  touch flags, menu hide/colour, shortcut sets + conflict detection +
+  `.kys` round-trip, 15-category preferences model (clamp/diff/reset),
+  performance readout (memory budget/cache pyramid/scratch/efficiency),
+  units + ruler ticks, colour-blind proof simulation, home recents;
+  per-account `_workspace.json`, panel Workspace & preferences section,
+  `image.*` auto-MCP, unit tests 8/8 + `scripts/image-smoke.ts` all ok.
+  Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Image slice 13 collaboration/cloud/sharing §24:
+  role-enforced shared documents (viewer/commenter/editor/owner through
+  existing `image.*` procedures, owner-store document+history), invites
+  with expiry/accept/decline/revoke + shared-with-me, share-for-review
+  links (token once, SHA-256 stored, signed-in redemption), comment pins
+  (replies/@mentions/resolve, canvas overlay, offline queue), presence +
+  edit lock, cloud versions with checksums, sync/offline op queue,
+  shared libraries + team workspace, document-font activation, local
+  stock search/watermark-place/license, web/mobile companion status;
+  file-backed `data/image-collab/`, panel Collaboration & cloud section,
+  33 new `image.*` auto-MCP, unit tests 10/10 + `scripts/image-smoke.ts`
+  multi-account end-to-end all ok. Compound parity boxes stay unchecked
+  (602 open).
+- 2026-12-27 image slice 14: accessibility, i18n & formats §25/§26 — per-account accessibility preferences (high contrast + AAA palette, UI/panel text scale, cursor size/precise, reduced motion system/on/off, focus-ring width, layer/tool announcements, colour-blind proof, EN/CS/SK locale, RTL mirroring plan), keyboard-operation catalogue (60+ localised commands) + focus region cycling, screen-reader document/layer descriptions with document+layer alt text editing and aria-live announcements, WCAG contrast checker, Intl locale number/date/byte formatting + CS/SK diacritics sample + localised rich tooltips with stated fallback, 44-entry format registry with honest read/write/status per format (PSD/PSB/TIFF/PNG/JPEG/WebP/AVIF/HEIC/JXL/GIF/PDF/SVG/EPS/DCS/EXR/HDR/Cineon/JP2/RAW/BMP/TGA/ICO/PCX/PNM/SGI/IFF/WBMP/DICOM/FITS + preset formats), magic-byte detection, real codecs for BMP (24/32-bit), TGA (raw+RLE), PBM/PGM/PPM/PAM (binary+ASCII), ICO (PNG-embedded), WBMP, ACO/ASE swatches (diacritics names) and .cube 3D LUTs (parse/serialise/generate/apply as layer), PSD/PSB fidelity report (30k limit guidance, per-feature preserved/partial/flattened/status), clipboard + drag-drop plans, copy-layer-to-document; `src/lib/image-access-formats.ts` + `src/server/image-formats.ts`, panel Accessibility & formats section, 24 new `image.*` auto-MCP; verified unit tests 15/15 + `scripts/image-smoke.ts`. Honest scope: HEIC/JXL/EXR/HDR/PSB and Adobe-binary preset formats (.abr/.grd/.pat/.tpl/.csh) are status-only pending decoder/dependency decisions, clipboard PNG carries alpha without ICC, compound boxes stay unchecked until every clause verifies.

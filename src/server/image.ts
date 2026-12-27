@@ -3,6 +3,127 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  clipboardPlan,
+  contrastGrade,
+  contrastRatio,
+  DIACRITICS_SAMPLE,
+  decodeAco,
+  decodeAse,
+  describeDocument,
+  describeLayer,
+  detectFormat,
+  dropPlan,
+  encodeAco,
+  encodeAse,
+  FORMAT_REGISTRY,
+  formatLocaleBytes,
+  formatLocaleDate,
+  formatLocaleNumber,
+  generateCubeLut,
+  HIGH_CONTRAST_PALETTE,
+  hexToRgb,
+  KEYBOARD_COMMANDS,
+  layerAnnouncement,
+  nextFocusRegion,
+  parseCubeLut,
+  psdFidelityReport,
+  rtlPlan,
+  serializeCubeLut,
+  toolTooltip,
+} from '../lib/image-access-formats';
+import {
+  angleDegrees,
+  clampHistoryOptions,
+  countGroupSummary,
+  DEFAULT_HISTORY_OPTIONS,
+  distancePx,
+  measurementLogCsv,
+  polygonAreaPx,
+  polygonPerimeterPx,
+  toLogical,
+} from '../lib/image-analysis';
+import {
+  bindingsForEvent,
+  exportActionSetFile,
+  importActionSetFile,
+  normalizeAutomationState,
+  sampleActionSets,
+  validatePluginManifest,
+} from '../lib/image-automation';
+import {
+  acquireLock,
+  activePresence,
+  addComment,
+  addShareLink,
+  addVersionEntry,
+  type CollaborationState,
+  commentSummary,
+  contentChecksum,
+  documentFonts,
+  effectiveRole,
+  flushOfflineQueue,
+  fontSyncStatus,
+  inviteExpired,
+  licenseStockAsset,
+  lockStatus,
+  queueOfflineOp,
+  redeemableLink,
+  releaseLock,
+  replyToComment,
+  responsiveStatus,
+  rolePermissions,
+  STOCK_ASSETS,
+  searchStock,
+  setCommentResolved,
+  setInviteStatus,
+  shareLibrary,
+  stockWatermarkPlan,
+  syncStatus,
+  teamWorkspaceSummary,
+  upsertInvite,
+  upsertPresence,
+} from '../lib/image-collaboration';
+import {
+  adjacentKeyframeTime,
+  cinemagraphPlan,
+  clampTimeline,
+  DEFAULT_TIMELINE,
+  type ImageTimeline,
+  onionSkinPlan,
+  optimizeFrames,
+  parseDataSetCsv,
+  removeClip,
+  splitClip,
+  timelineDurationMs,
+  timelineDurationSec,
+  trimClip,
+  tweenFrames,
+  validateDataSets,
+} from '../lib/image-timeline';
+import {
+  activeWorkspace,
+  allWorkspaces,
+  BUILTIN_WORKSPACES,
+  convertUnit,
+  deleteCustomWorkspace,
+  exportShortcutSet,
+  HOME_TUTORIALS,
+  homeRecent,
+  IMAGE_MENUS,
+  IMAGE_PANELS,
+  importShortcutSet,
+  normalizeMenuCustomisation,
+  normalizePreferences,
+  preferenceDiffs,
+  resetPreferences,
+  resetWorkspace,
+  rulerTicks,
+  saveCustomWorkspace,
+  shortcutConflicts,
+  simulateColourVision,
+  toggleWorkspacePanel,
+} from '../lib/image-workspace';
+import {
   AI_MODELS,
   aiGenerativeExpand,
   aiGenerativeFill,
@@ -20,6 +141,34 @@ import {
   recordProvenance,
   verifyProvenance,
 } from './image-ai';
+import {
+  historyBrushStroke,
+  measureSelection,
+  samplerReadouts,
+  windowLevelLayer,
+} from './image-analysis';
+import {
+  contactSheet,
+  imageProcessor,
+  pdfPresentation,
+  picturePackage,
+  playAction,
+  runImageScript,
+  runPlugin,
+} from './image-automation';
+import {
+  deleteCollaborationState,
+  deleteVersionSnapshot,
+  ensureCollaborationState,
+  generateShareToken,
+  hashShareToken,
+  listCollaborationStates,
+  loadCollaborationState,
+  loadVersionSnapshot,
+  renderStockAsset,
+  saveCollaborationState,
+  saveVersionSnapshot,
+} from './image-collaboration';
 import {
   assignProfile,
   colorReadout,
@@ -39,6 +188,7 @@ import {
   applyBrushStroke,
   applyLayerMask,
   blankLayer,
+  compositeRaw,
   convertToSmartObject,
   createDocument,
   cropDocument,
@@ -71,6 +221,14 @@ import {
   patchLayer,
 } from './image-filters';
 import {
+  EXPORT_FORMATS,
+  exportDocumentFormat,
+  importDocumentFormat,
+  loadAccessibilityPrefs,
+  lutLayerPng,
+  saveAccessibilityPrefs,
+} from './image-formats';
+import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
@@ -85,6 +243,17 @@ import {
   settingsToXmp,
 } from './image-raw-presets';
 import {
+  applyDataSet,
+  docAtFrame,
+  exportAnimatedGif,
+  exportTimelineVideo,
+  extractVideoFrame,
+  heightfieldObj,
+  normalMapFromLayer,
+  probeVideo,
+  renderFramePng,
+} from './image-timeline';
+import {
   listFonts,
   listGlyphs,
   renderFrameLayer,
@@ -93,6 +262,7 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool
@@ -101,28 +271,86 @@ const root = join(process.cwd(), 'data', 'image-docs');
 const dirFor = (userId: string) => join(root, userId.replace(/[^\w-]/g, ''));
 const fileFor = (userId: string, id: string) =>
   join(dirFor(userId), `${id.replace(/[^\w-]/g, '')}.json`);
-async function load(userId: string, id: string): Promise<ImageDocument> {
+async function readDocFile(ownerId: string, id: string): Promise<ImageDocument | null> {
   try {
-    return JSON.parse(await readFile(fileFor(userId, id), 'utf8')) as ImageDocument;
+    return JSON.parse(await readFile(fileFor(ownerId, id), 'utf8')) as ImageDocument;
   } catch {
-    throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+    return null;
   }
 }
+/** Slice 13 access resolution: own documents first, then documents shared
+ * with this account (accepted invite). The document always lives in the
+ * owner's directory; collaborators read/write through it by role. */
+async function resolveAccess(userId: string, id: string) {
+  const own = await readDocFile(userId, id);
+  if (own) return { ownerId: userId, role: 'owner' as const, doc: own, state: null };
+  const state = await loadCollaborationState(id);
+  const role = state ? effectiveRole(state, { id: userId }) : null;
+  if (state && role) {
+    const doc = await readDocFile(state.ownerId, id);
+    if (doc) return { ownerId: state.ownerId, role, doc, state };
+  }
+  return null;
+}
+async function requireAccess(userId: string, id: string, edit = false) {
+  const access = await resolveAccess(userId, id);
+  if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+  if (edit && !rolePermissions(access.role).edit) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Your role on this shared document does not allow editing',
+    });
+  }
+  return access;
+}
+async function load(userId: string, id: string): Promise<ImageDocument> {
+  const access = await resolveAccess(userId, id);
+  if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+  return access.doc;
+}
 async function store(userId: string, doc: ImageDocument): Promise<ImageDocument> {
+  const state = await loadCollaborationState(doc.id);
+  let ownerId = userId;
+  if (state) {
+    const role = effectiveRole(state, { id: userId });
+    if (!rolePermissions(role).edit) {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'Your role on this shared document does not allow editing',
+      });
+    }
+    ownerId = state.ownerId;
+  }
   doc.updatedAt = new Date().toISOString();
-  await mkdir(dirFor(userId), { recursive: true });
-  await writeFile(fileFor(userId, doc.id), JSON.stringify(doc));
+  await mkdir(dirFor(ownerId), { recursive: true });
+  await writeFile(fileFor(ownerId, doc.id), JSON.stringify(doc));
   return doc;
 }
 const historyFileFor = (userId: string, id: string) =>
   join(dirFor(userId), `${id.replace(/[^\w-]/g, '')}.history.json`);
+interface HistoryState {
+  label: string;
+  at: string;
+  doc: ImageDocument;
+}
 interface History {
-  undo: ImageDocument[];
-  redo: ImageDocument[];
+  undo: HistoryState[];
+  redo: HistoryState[];
 }
 async function loadHistory(userId: string, id: string): Promise<History> {
   try {
-    return JSON.parse(await readFile(historyFileFor(userId, id), 'utf8')) as History;
+    const raw = JSON.parse(await readFile(historyFileFor(userId, id), 'utf8')) as {
+      undo: (HistoryState | ImageDocument)[];
+      redo: (HistoryState | ImageDocument)[];
+    };
+    // Pre-slice-9 history files stored bare documents; normalise on read.
+    const norm = (entries: (HistoryState | ImageDocument)[]): HistoryState[] =>
+      entries.map((e) =>
+        'doc' in e && e.doc
+          ? (e as HistoryState)
+          : { label: 'Edit', at: (e as ImageDocument).updatedAt, doc: e as ImageDocument },
+      );
+    return { undo: norm(raw.undo ?? []), redo: norm(raw.redo ?? []) };
   } catch {
     return { undo: [], redo: [] };
   }
@@ -131,19 +359,51 @@ async function storeHistory(userId: string, id: string, history: History) {
   await mkdir(dirFor(userId), { recursive: true });
   await writeFile(historyFileFor(userId, id), JSON.stringify(history));
 }
-/** Every document mutation records the prior state (cap 30) for undo/redo. */
+const historyOptionsOf = (doc: ImageDocument) =>
+  clampHistoryOptions(doc.historyOptions ?? DEFAULT_HISTORY_OPTIONS);
+/** Every document mutation records the prior state as a labelled history
+ * state (cap from history options), appends to the edit log, and creates
+ * the opening snapshot on first edit when that option is on. Non-linear
+ * history keeps the redo branch instead of clearing it. */
 async function mutate(
   userId: string,
   id: string,
   fn: (doc: ImageDocument) => Promise<ImageDocument> | ImageDocument,
+  label = 'Edit',
 ): Promise<ImageDocument> {
-  const doc = await load(userId, id);
-  const history = await loadHistory(userId, id);
-  history.undo.push(doc);
-  history.undo = history.undo.slice(-30);
-  history.redo = [];
+  const access = await resolveAccess(userId, id);
+  if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+  if (!rolePermissions(access.role).edit) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Your role on this shared document does not allow editing',
+    });
+  }
+  const doc = access.doc;
+  const options = historyOptionsOf(doc);
+  const history = await loadHistory(access.ownerId, id);
+  if (options.autoFirstSnapshot && !history.undo.length && !(doc.snapshots ?? []).length) {
+    doc.snapshots = [
+      {
+        id: crypto.randomUUID(),
+        name: 'Opening state',
+        kind: 'full',
+        createdAt: new Date().toISOString(),
+        width: doc.width,
+        height: doc.height,
+        layers: structuredClone(doc.layers),
+        selection: doc.selection ?? null,
+      },
+    ];
+  }
+  history.undo.push({ label, at: new Date().toISOString(), doc: structuredClone(doc) });
+  history.undo = history.undo.slice(-options.states);
+  if (!options.nonLinear) history.redo = [];
   const next = await fn(doc);
-  await storeHistory(userId, id, history);
+  next.editLog = [...(next.editLog ?? []), { at: new Date().toISOString(), action: label }].slice(
+    -500,
+  );
+  await storeHistory(access.ownerId, id, history);
   return store(userId, next);
 }
 const layerOf = (doc: ImageDocument, layerId: string) => {
@@ -484,26 +744,70 @@ const rawMaskInput = z.object({
   settings: rawSettingsInput,
 });
 
+/** Slice 13 helpers: collaboration state with token hashes stripped for
+ * clients, and access+state resolution (owner's first visit registers the
+ * cloud document record). */
+const publicCollaborationState = (state: CollaborationState) => ({
+  ...state,
+  links: state.links.map(({ tokenHash: _tokenHash, ...link }) => link),
+});
+async function collabFor(user: { id: string; email?: string | null }, id: string, edit = false) {
+  const access = await requireAccess(user.id, id, edit);
+  let state = await loadCollaborationState(id);
+  if (!state) {
+    if (access.role !== 'owner') {
+      throw new TRPCError({ code: 'NOT_FOUND', message: 'Collaboration record not found' });
+    }
+    state = await saveCollaborationState(
+      await ensureCollaborationState(id, user.id, user.email ?? null),
+    );
+  }
+  return { access, state };
+}
+const requireSharePermission = (role: string) => {
+  if (!rolePermissions(role as never).share) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the owner can share this document' });
+  }
+};
+
 export const imageRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
+    const userId = ctx.session.user.id;
+    let own: ImageDocument[] = [];
     try {
-      const files = await readdir(dirFor(ctx.session.user.id));
-      const docs = await Promise.all(
+      const files = await readdir(dirFor(userId));
+      own = await Promise.all(
         files
-          .filter((f) => f.endsWith('.json') && !f.endsWith('.history.json'))
+          .filter((f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'))
           .map(
             async (f) =>
-              JSON.parse(
-                await readFile(join(dirFor(ctx.session.user.id), f), 'utf8'),
-              ) as ImageDocument,
+              JSON.parse(await readFile(join(dirFor(userId), f), 'utf8')) as ImageDocument,
           ),
       );
-      return docs
-        .map(({ layers: _layers, ...rest }) => ({ ...rest, layerCount: _layers.length }))
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     } catch {
-      return [];
+      own = [];
     }
+    // Slice 13: documents shared with this account ride the same list.
+    const shared: { doc: ImageDocument; ownerId: string; role: string }[] = [];
+    for (const state of await listCollaborationStates()) {
+      if (state.ownerId === userId) continue;
+      const role = effectiveRole(state, { id: userId, email: ctx.session.user.email });
+      if (!role) continue;
+      const doc = await readDocFile(state.ownerId, state.documentId);
+      if (doc) shared.push({ doc, ownerId: state.ownerId, role });
+    }
+    const ownIds = new Set(own.map((d) => d.id));
+    return [
+      ...own.map((doc) => ({ doc, ownerId: userId, role: 'owner' })),
+      ...shared.filter((s) => !ownIds.has(s.doc.id)),
+    ]
+      .map(({ doc: { layers: _layers, ...rest }, ownerId, role }) => ({
+        ...rest,
+        layerCount: _layers.length,
+        ownerId,
+        sharedRole: role,
+      }))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }),
   get: protectedProcedure
     .input(idInput)
@@ -526,8 +830,16 @@ export const imageRouter = t.router({
       ),
     ),
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
-    await rm(fileFor(ctx.session.user.id, input.id), { force: true });
-    await rm(historyFileFor(ctx.session.user.id, input.id), { force: true });
+    const access = await requireAccess(ctx.session.user.id, input.id);
+    if (access.role !== 'owner') {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'Only the owner can delete this document',
+      });
+    }
+    await rm(fileFor(access.ownerId, input.id), { force: true });
+    await rm(historyFileFor(access.ownerId, input.id), { force: true });
+    await deleteCollaborationState(input.id);
     return { ok: true };
   }),
   openPsd: protectedProcedure
@@ -547,7 +859,30 @@ export const imageRouter = t.router({
       ),
     ),
   savePsd: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
-    const doc = await load(ctx.session.user.id, input.id);
+    let doc = await load(ctx.session.user.id, input.id);
+    if (historyOptionsOf(doc).snapshotOnSave) {
+      doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          d.snapshots = [
+            ...(d.snapshots ?? []),
+            {
+              id: crypto.randomUUID(),
+              name: `Saved ${new Date().toISOString()}`,
+              kind: 'full' as const,
+              createdAt: new Date().toISOString(),
+              width: d.width,
+              height: d.height,
+              layers: structuredClone(d.layers),
+              selection: d.selection ?? null,
+            },
+          ].slice(-50);
+          return d;
+        },
+        'Snapshot on save',
+      );
+    }
     return {
       name: `${doc.name.replace(/\.psd$/i, '')}.psd`,
       dataBase64: (await savePsd(doc)).toString('base64'),
@@ -1843,7 +2178,19 @@ export const imageRouter = t.router({
       z.object({
         id: z.string(),
         layerIds: z.array(z.string()).min(1).max(32),
-        mode: z.enum(['mean', 'median', 'minimum', 'maximum', 'stddev', 'range', 'sum']),
+        mode: z.enum([
+          'mean',
+          'median',
+          'minimum',
+          'maximum',
+          'stddev',
+          'range',
+          'sum',
+          'variance',
+          'skewness',
+          'kurtosis',
+          'entropy',
+        ]),
       }),
     )
     .mutation(({ ctx, input }) =>
@@ -2067,26 +2414,2848 @@ export const imageRouter = t.router({
     const png = embedCredentials(await exportPng(doc), provenanceManifest(doc));
     return { pngBase64: png.toString('base64'), manifest: provenanceManifest(doc) };
   }),
+  // --- Slice 9: history, snapshots, analysis & measurement (§18/§19) ---
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
-    const history = await loadHistory(ctx.session.user.id, input.id);
-    return { undoDepth: history.undo.length, redoDepth: history.redo.length };
+    const access = await requireAccess(ctx.session.user.id, input.id);
+    const doc = access.doc;
+    const history = await loadHistory(access.ownerId, input.id);
+    const summarize = (states: HistoryState[]) => states.map((s) => ({ label: s.label, at: s.at }));
+    return {
+      undoDepth: history.undo.length,
+      redoDepth: history.redo.length,
+      undoStates: summarize(history.undo),
+      redoStates: summarize(history.redo),
+      options: historyOptionsOf(doc),
+      snapshots: (doc.snapshots ?? []).map((s) => ({
+        id: s.id,
+        name: s.name,
+        kind: s.kind,
+        createdAt: s.createdAt,
+        width: s.width,
+        height: s.height,
+        layerCount: s.layers.length,
+      })),
+      editLog: doc.editLog ?? [],
+    };
   }),
   undo: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
-    const history = await loadHistory(userId, input.id);
+    const access = await requireAccess(userId, input.id, true);
+    const history = await loadHistory(access.ownerId, input.id);
     const previous = history.undo.pop();
     if (!previous) return load(userId, input.id);
-    history.redo.push(await load(userId, input.id));
-    await storeHistory(userId, input.id, history);
-    return store(userId, previous);
+    history.redo.push({
+      label: previous.label,
+      at: new Date().toISOString(),
+      doc: await load(userId, input.id),
+    });
+    await storeHistory(access.ownerId, input.id, history);
+    return store(userId, previous.doc);
   }),
   redo: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
-    const history = await loadHistory(userId, input.id);
+    const access = await requireAccess(userId, input.id, true);
+    const history = await loadHistory(access.ownerId, input.id);
     const next = history.redo.pop();
     if (!next) return load(userId, input.id);
-    history.undo.push(await load(userId, input.id));
-    await storeHistory(userId, input.id, history);
-    return store(userId, next);
+    history.undo.push({
+      label: next.label,
+      at: new Date().toISOString(),
+      doc: await load(userId, input.id),
+    });
+    await storeHistory(access.ownerId, input.id, history);
+    return store(userId, next.doc);
   }),
+  /** Click-to-revert: negative steps undo, positive steps redo. */
+  historyJump: protectedProcedure
+    .input(z.object({ id: z.string(), steps: z.number().int().min(-200).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const access = await requireAccess(userId, input.id, true);
+      const history = await loadHistory(access.ownerId, input.id);
+      let current = await load(userId, input.id);
+      let remaining = input.steps;
+      while (remaining < 0 && history.undo.length) {
+        const previous = history.undo.pop()!;
+        history.redo.push({ label: previous.label, at: new Date().toISOString(), doc: current });
+        current = previous.doc;
+        remaining++;
+      }
+      while (remaining > 0 && history.redo.length) {
+        const next = history.redo.pop()!;
+        history.undo.push({ label: next.label, at: new Date().toISOString(), doc: current });
+        current = next.doc;
+        remaining--;
+      }
+      await storeHistory(access.ownerId, input.id, history);
+      return store(userId, current);
+    }),
+  purgeHistory: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const access = await requireAccess(ctx.session.user.id, input.id, true);
+    await storeHistory(access.ownerId, input.id, { undo: [], redo: [] });
+    return { purged: true };
+  }),
+  setHistoryOptions: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        states: z.number().int().min(1).max(1000).optional(),
+        autoFirstSnapshot: z.boolean().optional(),
+        snapshotOnSave: z.boolean().optional(),
+        nonLinear: z.boolean().optional(),
+        visibilityUndoable: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.historyOptions = clampHistoryOptions({ ...historyOptionsOf(doc), ...input });
+          return doc;
+        },
+        'History options',
+      ),
+    ),
+  createSnapshot: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(200),
+        kind: z.enum(['full', 'merged', 'layer']).default('full'),
+        layerId: z.string().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const layers =
+            input.kind === 'merged'
+              ? [
+                  {
+                    id: crypto.randomUUID(),
+                    name: 'Merged',
+                    visible: true,
+                    opacity: 1,
+                    blendMode: 'normal' as const,
+                    pngBase64: (await exportPng(doc)).toString('base64'),
+                  },
+                ]
+              : input.kind === 'layer'
+                ? [structuredClone(layerOf(doc, input.layerId ?? ''))]
+                : structuredClone(doc.layers);
+          doc.snapshots = [
+            ...(doc.snapshots ?? []),
+            {
+              id: crypto.randomUUID(),
+              name: input.name,
+              kind: input.kind,
+              createdAt: new Date().toISOString(),
+              width: doc.width,
+              height: doc.height,
+              layers,
+              selection: doc.selection ?? null,
+            },
+          ].slice(-50);
+          return doc;
+        },
+        `Snapshot ${input.name}`,
+      ),
+    ),
+  renameSnapshot: protectedProcedure
+    .input(z.object({ id: z.string(), snapshotId: z.string(), name: z.string().min(1).max(200) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const snapshot = (doc.snapshots ?? []).find((s) => s.id === input.snapshotId);
+          if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+          snapshot.name = input.name;
+          return doc;
+        },
+        'Rename snapshot',
+      ),
+    ),
+  deleteSnapshot: protectedProcedure
+    .input(z.object({ id: z.string(), snapshotId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.snapshots = (doc.snapshots ?? []).filter((s) => s.id !== input.snapshotId);
+          return doc;
+        },
+        'Delete snapshot',
+      ),
+    ),
+  restoreSnapshot: protectedProcedure
+    .input(z.object({ id: z.string(), snapshotId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const snapshot = (doc.snapshots ?? []).find((s) => s.id === input.snapshotId);
+          if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+          doc.width = snapshot.width;
+          doc.height = snapshot.height;
+          doc.layers = structuredClone(snapshot.layers);
+          doc.selection = snapshot.selection ?? null;
+          return doc;
+        },
+        'Restore snapshot',
+      ),
+    ),
+  /** New document from a snapshot (Photoshop duplicate state/snapshot). */
+  documentFromSnapshot: protectedProcedure
+    .input(
+      z.object({ id: z.string(), snapshotId: z.string(), name: z.string().max(200).optional() }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const snapshot = (doc.snapshots ?? []).find((s) => s.id === input.snapshotId);
+      if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+      return store(ctx.session.user.id, {
+        ...structuredClone(doc),
+        id: crypto.randomUUID(),
+        name: input.name ?? `${doc.name} (${snapshot.name})`,
+        width: snapshot.width,
+        height: snapshot.height,
+        layers: structuredClone(snapshot.layers),
+        selection: snapshot.selection ?? null,
+        snapshots: [],
+        editLog: [
+          { at: new Date().toISOString(), action: `Created from snapshot ${snapshot.name}` },
+        ],
+      });
+    }),
+  /** History / art-history brush painting from a snapshot source. */
+  historyBrush: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        snapshotId: z.string().optional(),
+        points: z
+          .array(z.object({ x: z.number(), y: z.number() }))
+          .min(1)
+          .max(5000),
+        size: z.number().min(1).max(2000).default(40),
+        hardness: z.number().min(0).max(1).default(0.5),
+        opacity: z.number().min(0).max(1).default(1),
+        mode: z.enum(['history', 'art-history']).default('history'),
+        seed: z.number().int().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const snapshot = input.snapshotId
+            ? (doc.snapshots ?? []).find((s) => s.id === input.snapshotId)
+            : (doc.snapshots ?? [])[0];
+          if (!snapshot)
+            throw new TRPCError({
+              code: 'NOT_FOUND',
+              message: 'No snapshot to paint from; create a snapshot first',
+            });
+          const sourcePng =
+            snapshot.kind === 'full'
+              ? (
+                  await exportPng({
+                    ...doc,
+                    width: snapshot.width,
+                    height: snapshot.height,
+                    layers: snapshot.layers,
+                  })
+                ).toString('base64')
+              : snapshot.layers[0]!.pngBase64;
+          const layer = layerOf(doc, input.layerId);
+          const painted = await historyBrushStroke(doc, layer, sourcePng, input);
+          doc.layers = doc.layers.map((l) => (l.id === layer.id ? painted : l));
+          return doc;
+        },
+        input.mode === 'art-history' ? 'Art history brush' : 'History brush',
+      ),
+    ),
+  setMeasurementScale: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        scale: z
+          .object({
+            pixels: z.number().positive().max(1_000_000),
+            logicalLength: z.number().positive().max(1_000_000),
+            unit: z.string().min(1).max(20),
+          })
+          .nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.measurementScale = input.scale;
+          return doc;
+        },
+        'Set measurement scale',
+      ),
+    ),
+  addColorSampler: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        x: z.number().int().min(0).max(100_000),
+        y: z.number().int().min(0).max(100_000),
+        size: z.number().int().min(1).max(101).default(3),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const samplers = doc.colorSamplers ?? [];
+          if (samplers.length >= 10)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Maximum 10 colour samplers' });
+          doc.colorSamplers = [
+            ...samplers,
+            { id: crypto.randomUUID(), x: input.x, y: input.y, size: input.size },
+          ];
+          return doc;
+        },
+        'Add colour sampler',
+      ),
+    ),
+  deleteColorSampler: protectedProcedure
+    .input(z.object({ id: z.string(), samplerId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.colorSamplers = (doc.colorSamplers ?? []).filter((s) => s.id !== input.samplerId);
+          return doc;
+        },
+        'Delete colour sampler',
+      ),
+    ),
+  clearColorSamplers: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        doc.colorSamplers = [];
+        return doc;
+      },
+      'Clear colour samplers',
+    ),
+  ),
+  samplerReadouts: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => samplerReadouts(await load(ctx.session.user.id, input.id))),
+  createCountGroup: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().min(1).max(200), color: rgbInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.countGroups = [
+            ...(doc.countGroups ?? []),
+            { id: crypto.randomUUID(), name: input.name, color: input.color, marks: [] },
+          ].slice(-50);
+          return doc;
+        },
+        'Create count group',
+      ),
+    ),
+  updateCountGroup: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        groupId: z.string(),
+        name: z.string().min(1).max(200).optional(),
+        color: rgbInput.optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Count group not found' });
+          if (input.name) group.name = input.name;
+          if (input.color) group.color = input.color;
+          return doc;
+        },
+        'Update count group',
+      ),
+    ),
+  addCountMark: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string(), x: z.number(), y: z.number() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Count group not found' });
+          group.marks = [...group.marks, { x: input.x, y: input.y }].slice(-10_000);
+          return doc;
+        },
+        'Count mark',
+      ),
+    ),
+  deleteCountMark: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string(), index: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Count group not found' });
+          group.marks = group.marks.filter((_, i) => i !== input.index);
+          return doc;
+        },
+        'Delete count mark',
+      ),
+    ),
+  clearCountGroup: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (group) group.marks = [];
+          return doc;
+        },
+        'Clear count group',
+      ),
+    ),
+  deleteCountGroup: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.countGroups = (doc.countGroups ?? []).filter((g) => g.id !== input.groupId);
+          return doc;
+        },
+        'Delete count group',
+      ),
+    ),
+  countSummary: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return countGroupSummary(doc.countGroups ?? []);
+  }),
+  recordMeasurement: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['distance', 'angle', 'area', 'count', 'selection', 'ruler']),
+        label: z.string().min(1).max(200),
+        pixels: z.number().finite(),
+        detail: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const { logical, unit } = toLogical(
+            input.pixels,
+            input.kind,
+            doc.measurementScale ?? null,
+            doc.resolution ?? 72,
+          );
+          doc.measurements = [
+            ...(doc.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: input.kind,
+              label: input.label,
+              pixels: input.pixels,
+              logical,
+              unit,
+              recordedAt: new Date().toISOString(),
+              ...(input.detail ? { detail: input.detail } : {}),
+            },
+          ].slice(-1000);
+          return doc;
+        },
+        'Record measurement',
+      ),
+    ),
+  measureDistance: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        a: z.object({ x: z.number(), y: z.number() }),
+        b: z.object({ x: z.number(), y: z.number() }),
+        label: z.string().max(200).default('Distance'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const pixels = distancePx(input.a, input.b);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const { logical, unit } = toLogical(
+            pixels,
+            'distance',
+            d.measurementScale ?? null,
+            d.resolution ?? 72,
+          );
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'distance' as const,
+              label: input.label,
+              pixels,
+              logical,
+              unit,
+              recordedAt: new Date().toISOString(),
+              detail: `(${input.a.x},${input.a.y}) to (${input.b.x},${input.b.y})`,
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Measure distance',
+      );
+      return { doc, pixels, measurement: doc.measurements![doc.measurements!.length - 1] };
+    }),
+  measureAngle: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        vertex: z.object({ x: z.number(), y: z.number() }),
+        a: z.object({ x: z.number(), y: z.number() }),
+        b: z.object({ x: z.number(), y: z.number() }),
+        label: z.string().max(200).default('Angle'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const degrees = angleDegrees(input.vertex, input.a, input.b);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'angle' as const,
+              label: input.label,
+              pixels: degrees,
+              logical: degrees,
+              unit: 'deg',
+              recordedAt: new Date().toISOString(),
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Measure angle',
+      );
+      return { doc, degrees, measurement: doc.measurements![doc.measurements!.length - 1] };
+    }),
+  measurePolygon: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        points: z
+          .array(z.object({ x: z.number(), y: z.number() }))
+          .min(3)
+          .max(1000),
+        label: z.string().max(200).default('Polygon'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const areaPx = polygonAreaPx(input.points);
+      const perimeterPx = polygonPerimeterPx(input.points);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const at = new Date().toISOString();
+          const area = toLogical(areaPx, 'area', d.measurementScale ?? null, d.resolution ?? 72);
+          const perimeter = toLogical(
+            perimeterPx,
+            'distance',
+            d.measurementScale ?? null,
+            d.resolution ?? 72,
+          );
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'area' as const,
+              label: `${input.label} area`,
+              pixels: areaPx,
+              logical: area.logical,
+              unit: area.unit,
+              recordedAt: at,
+            },
+            {
+              id: crypto.randomUUID(),
+              kind: 'distance' as const,
+              label: `${input.label} perimeter`,
+              pixels: perimeterPx,
+              logical: perimeter.logical,
+              unit: perimeter.unit,
+              recordedAt: at,
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Measure polygon',
+      );
+      return { doc, areaPx, perimeterPx };
+    }),
+  measureSelection: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => measureSelection(await load(ctx.session.user.id, input.id))),
+  recordSelectionMeasurement: protectedProcedure
+    .input(z.object({ id: z.string(), label: z.string().max(200).default('Selection') }))
+    .mutation(async ({ ctx, input }) => {
+      const before = await load(ctx.session.user.id, input.id);
+      const measured = await measureSelection(before);
+      if (!measured)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No active selection to measure' });
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'selection' as const,
+              label: input.label,
+              pixels: measured.areaPx,
+              logical: measured.area.logical,
+              unit: measured.area.unit,
+              recordedAt: new Date().toISOString(),
+              detail: `perimeter ${measured.perimeterPx}px, centroid (${measured.centroid.x.toFixed(1)},${measured.centroid.y.toFixed(1)})`,
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Record selection measurement',
+      );
+      return { doc, measured };
+    }),
+  measurementLog: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const entries = doc.measurements ?? [];
+    return { entries, csv: measurementLogCsv(entries) };
+  }),
+  deleteMeasurement: protectedProcedure
+    .input(z.object({ id: z.string(), measurementId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.measurements = (doc.measurements ?? []).filter((m) => m.id !== input.measurementId);
+          return doc;
+        },
+        'Delete measurement',
+      ),
+    ),
+  clearMeasurements: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        doc.measurements = [];
+        return doc;
+      },
+      'Clear measurements',
+    ),
+  ),
+  /** DICOM window/level + FITS stretch display transform as a new layer. */
+  windowLevel: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        mode: z.enum(['window', 'asinh', 'log', 'sqrt', 'histogram-equalize']).default('window'),
+        center: z.number().min(-1000).max(1000).default(128),
+        width: z.number().positive().max(4000).default(255),
+        invert: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `Window/level (${input.mode})`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await windowLevelLayer(doc, input),
+          });
+          return doc;
+        },
+        'Window/level',
+      ),
+    ),
+  // ---- Slice 10: frame/video timeline + variables ----
+  timelineState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+    return {
+      timeline,
+      durationMs: timelineDurationMs(timeline),
+      durationSec: timelineDurationSec(timeline),
+      cinemagraph: cinemagraphPlan(timeline),
+      variables: doc.variables ?? [],
+      dataSets: doc.dataSets ?? [],
+      dataSetIssues: validateDataSets(doc.variables ?? [], doc.dataSets ?? []),
+    };
+  }),
+  setTimeline: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['frames', 'video']).optional(),
+        fps: z.number().min(1).max(120).optional(),
+        loopCount: z.number().int().min(0).max(65535).optional(),
+        workArea: z
+          .object({ startFrame: z.number().int().min(0), endFrame: z.number().int().min(0) })
+          .nullable()
+          .optional(),
+        onionSkin: z
+          .object({
+            enabled: z.boolean(),
+            before: z.number().int().min(0).max(10),
+            after: z.number().int().min(0).max(10),
+            opacity: z.number().min(0.05).max(1),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline: ImageTimeline = {
+            ...(doc.timeline ?? structuredClone(DEFAULT_TIMELINE)),
+            ...(input.kind ? { kind: input.kind } : {}),
+            ...(input.fps ? { fps: input.fps } : {}),
+            ...(input.loopCount !== undefined ? { loopCount: input.loopCount } : {}),
+            ...(input.workArea !== undefined ? { workArea: input.workArea } : {}),
+            ...(input.onionSkin ? { onionSkin: input.onionSkin } : {}),
+          };
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Timeline settings',
+      ),
+    ),
+  createFrameAnimation: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        fromLayers: z.boolean().default(false),
+        delayMs: z.number().min(0).max(60000).default(100),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const stateOf = (onlyId?: string) =>
+            Object.fromEntries(
+              doc.layers.map((l) => [
+                l.id,
+                { visible: onlyId ? l.id === onlyId : l.visible, opacity: l.opacity },
+              ]),
+            );
+          const frames = input.fromLayers
+            ? doc.layers.map((l, i) => ({
+                id: crypto.randomUUID(),
+                name: `Frame ${i + 1} (${l.name})`,
+                delayMs: input.delayMs,
+                layerState: stateOf(l.id),
+              }))
+            : [
+                {
+                  id: crypto.randomUUID(),
+                  name: 'Frame 1',
+                  delayMs: input.delayMs,
+                  layerState: stateOf(),
+                },
+              ];
+          doc.timeline = clampTimeline({
+            ...(doc.timeline ?? structuredClone(DEFAULT_TIMELINE)),
+            kind: 'frames',
+            frames,
+          });
+          return doc;
+        },
+        input.fromLayers ? 'Make frames from layers' : 'Create frame animation',
+      ),
+    ),
+  addFrame: protectedProcedure
+    .input(z.object({ id: z.string(), duplicateIndex: z.number().int().min(0).optional() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          const source =
+            input.duplicateIndex !== undefined
+              ? timeline.frames[input.duplicateIndex]
+              : timeline.frames[timeline.frames.length - 1];
+          const frame = source
+            ? { ...structuredClone(source), id: crypto.randomUUID(), name: `${source.name} copy` }
+            : {
+                id: crypto.randomUUID(),
+                name: 'Frame 1',
+                delayMs: 100,
+                layerState: Object.fromEntries(
+                  doc.layers.map((l) => [l.id, { visible: l.visible, opacity: l.opacity }]),
+                ),
+              };
+          timeline.frames.push(frame);
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Add frame',
+      ),
+    ),
+  deleteFrame: protectedProcedure
+    .input(z.object({ id: z.string(), index: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          if (doc.timeline) doc.timeline.frames.splice(input.index, 1);
+          return doc;
+        },
+        'Delete frame',
+      ),
+    ),
+  setFrameDelay: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        index: z.number().int().min(0).optional(),
+        delayMs: z.number().min(0).max(60000),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          for (const [i, frame] of (doc.timeline?.frames ?? []).entries())
+            if (input.index === undefined || input.index === i) frame.delayMs = input.delayMs;
+          return doc;
+        },
+        'Frame delay',
+      ),
+    ),
+  reorderFrame: protectedProcedure
+    .input(z.object({ id: z.string(), from: z.number().int().min(0), to: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const frames = doc.timeline?.frames ?? [];
+          const [moved] = frames.splice(input.from, 1);
+          if (moved) frames.splice(Math.min(input.to, frames.length), 0, moved);
+          return doc;
+        },
+        'Reorder frame',
+      ),
+    ),
+  reverseFrames: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        doc.timeline?.frames.reverse();
+        return doc;
+      },
+      'Reverse frames',
+    ),
+  ),
+  tweenFrames: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        fromIndex: z.number().int().min(0),
+        steps: z.number().int().min(1).max(200),
+        position: z.boolean().default(true),
+        opacity: z.boolean().default(true),
+        effects: z.boolean().default(true),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const frames = doc.timeline?.frames ?? [];
+          const a = frames[input.fromIndex];
+          const b = frames[input.fromIndex + 1];
+          if (!a || !b)
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: 'Tween needs two adjacent frames',
+            });
+          frames.splice(
+            input.fromIndex + 1,
+            0,
+            ...tweenFrames(a, b, input.steps, input, () => crypto.randomUUID()),
+          );
+          if (doc.timeline) doc.timeline = clampTimeline(doc.timeline);
+          return doc;
+        },
+        'Tween animation',
+      ),
+    ),
+  optimizeAnimation: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        if (doc.timeline) doc.timeline.frames = optimizeFrames(doc.timeline.frames);
+        return doc;
+      },
+      'Optimise animation',
+    ),
+  ),
+  flattenFramesIntoLayers: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      async (doc) => {
+        const frames = doc.timeline?.frames ?? [];
+        for (const frame of frames)
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: frame.name,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: (await renderFramePng(doc, frame)).toString('base64'),
+          });
+        return doc;
+      },
+      'Flatten frames into layers',
+    ),
+  ),
+  framePreview: protectedProcedure
+    .input(z.object({ id: z.string(), index: z.number().int().min(0) }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+      const frame = timeline.frames[input.index];
+      if (!frame) throw new TRPCError({ code: 'NOT_FOUND', message: 'Frame not found' });
+      const onion = [];
+      for (const skin of onionSkinPlan(timeline, input.index)) {
+        const skinFrame = timeline.frames[skin.index]!;
+        onion.push({
+          index: skin.index,
+          opacity: skin.opacity,
+          pngBase64: (await renderFramePng(doc, skinFrame)).toString('base64'),
+        });
+      }
+      return { pngBase64: (await renderFramePng(doc, frame)).toString('base64'), onion };
+    }),
+  applyFrame: protectedProcedure
+    .input(z.object({ id: z.string(), index: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const frame = doc.timeline?.frames[input.index];
+          if (!frame) throw new TRPCError({ code: 'NOT_FOUND', message: 'Frame not found' });
+          const at = await docAtFrame(doc, frame);
+          doc.layers = at.layers;
+          return doc;
+        },
+        'Apply frame state',
+      ),
+    ),
+  addVideoClip: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        name: z.string().max(200).optional(),
+        startSec: z.number().min(0).default(0),
+        durationSec: z.number().positive().max(86400).default(5),
+        sourceFps: z.number().min(1).max(240).default(24),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const layer = layerOf(doc, input.layerId);
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          timeline.kind = 'video';
+          timeline.clips.push({
+            id: crypto.randomUUID(),
+            layerId: layer.id,
+            name: input.name ?? layer.name,
+            startSec: input.startSec,
+            durationSec: input.durationSec,
+            inSec: 0,
+            outSec: input.durationSec,
+            sourceFps: input.sourceFps,
+            interpretFps: input.sourceFps,
+            alphaMode: 'straight',
+            keyframes: [],
+          });
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Add video clip',
+      ),
+    ),
+  importVideo: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().max(200), dataBase64: b64 }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const probe = await probeVideo(input.dataBase64);
+          const poster = await extractVideoFrame(input.dataBase64, 0, doc.width, doc.height);
+          const layer = {
+            id: crypto.randomUUID(),
+            name: input.name,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal' as const,
+            pngBase64: poster,
+          };
+          doc.layers.push(layer);
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          timeline.kind = 'video';
+          timeline.clips.push({
+            id: crypto.randomUUID(),
+            layerId: layer.id,
+            name: input.name,
+            startSec: 0,
+            durationSec: probe.durationSec || 5,
+            inSec: 0,
+            outSec: probe.durationSec || 5,
+            sourceFps: probe.fps || 24,
+            interpretFps: probe.fps || 24,
+            alphaMode: 'straight',
+            keyframes: [],
+          });
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Import video',
+      ),
+    ),
+  replaceFootage: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), dataBase64: b64 }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          const probe = await probeVideo(input.dataBase64);
+          const layer = layerOf(doc, clip.layerId);
+          layer.pngBase64 = await extractVideoFrame(
+            input.dataBase64,
+            clip.inSec,
+            doc.width,
+            doc.height,
+          );
+          clip.outSec = Math.max(clip.inSec + clip.durationSec, probe.durationSec);
+          clip.sourceFps = probe.fps || clip.sourceFps;
+          return doc;
+        },
+        'Replace footage',
+      ),
+    ),
+  interpretFootage: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        interpretFps: z.number().min(1).max(240).optional(),
+        alphaMode: z.enum(['straight', 'premultiplied', 'ignore']).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          if (input.interpretFps) clip.interpretFps = input.interpretFps;
+          if (input.alphaMode) clip.alphaMode = input.alphaMode;
+          return doc;
+        },
+        'Interpret footage',
+      ),
+    ),
+  trimClip: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        edge: z.enum(['head', 'tail']),
+        deltaSec: z.number().min(-86400).max(86400),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline;
+          const index = timeline?.clips.findIndex((c) => c.id === input.clipId) ?? -1;
+          if (!timeline || index < 0)
+            throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          timeline.clips[index] = trimClip(timeline.clips[index]!, input.edge, input.deltaSec);
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Trim clip',
+      ),
+    ),
+  splitClipAt: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), atSec: z.number().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline;
+          const index = timeline?.clips.findIndex((c) => c.id === input.clipId) ?? -1;
+          if (!timeline || index < 0)
+            throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          const parts = splitClip(timeline.clips[index]!, input.atSec, () => crypto.randomUUID());
+          if (!parts)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Playhead is outside the clip' });
+          timeline.clips.splice(index, 1, ...parts);
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Split clip',
+      ),
+    ),
+  removeClip: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), mode: z.enum(['lift', 'extract']) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          if (doc.timeline)
+            doc.timeline.clips = removeClip(doc.timeline.clips, input.clipId, input.mode);
+          return doc;
+        },
+        input.mode === 'lift' ? 'Lift clip' : 'Extract clip',
+      ),
+    ),
+  setKeyframe: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        property: z.enum([
+          'opacity',
+          'positionX',
+          'positionY',
+          'styleOpacity',
+          'maskX',
+          'maskY',
+          'filterAmount',
+        ]),
+        timeSec: z.number().min(0),
+        value: z.number().finite(),
+        interpolation: z.enum(['hold', 'linear']).default('linear'),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          clip.keyframes = clip.keyframes.filter(
+            (k) => !(k.property === input.property && Math.abs(k.timeSec - input.timeSec) < 1e-6),
+          );
+          clip.keyframes.push({
+            id: crypto.randomUUID(),
+            property: input.property,
+            timeSec: input.timeSec,
+            value: input.value,
+            interpolation: input.interpolation,
+          });
+          if (doc.timeline) doc.timeline = clampTimeline(doc.timeline);
+          return doc;
+        },
+        'Set keyframe',
+      ),
+    ),
+  deleteKeyframe: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), keyframeId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (clip) clip.keyframes = clip.keyframes.filter((k) => k.id !== input.keyframeId);
+          return doc;
+        },
+        'Delete keyframe',
+      ),
+    ),
+  keyframeNav: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        timeSec: z.number().min(0),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+      if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+      return { timeSec: adjacentKeyframeTime(clip, input.timeSec, input.direction) };
+    }),
+  setAudioTrack: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().max(200).default('Audio'),
+        volume: z.number().min(0).max(2).default(1),
+        fadeInSec: z.number().min(0).max(60).default(0),
+        fadeOutSec: z.number().min(0).max(60).default(0),
+        muted: z.boolean().default(false),
+        dataBase64: z
+          .string()
+          .max(48 * 1024 * 1024)
+          .optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          timeline.audio = {
+            name: input.name,
+            volume: input.volume,
+            fadeInSec: input.fadeInSec,
+            fadeOutSec: input.fadeOutSec,
+            muted: input.muted,
+            ...(input.dataBase64
+              ? { dataBase64: input.dataBase64 }
+              : timeline.audio?.dataBase64
+                ? { dataBase64: timeline.audio.dataBase64 }
+                : {}),
+          };
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Audio track',
+      ),
+    ),
+  exportGif: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        dither: z.boolean().default(true),
+        width: z.number().int().min(1).max(16384).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+      const gif = await exportAnimatedGif(doc, timeline, input);
+      return { gifBase64: gif.toString('base64'), bytes: gif.length };
+    }),
+  exportVideo: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        format: z.enum(['mp4', 'webm']).default('mp4'),
+        fps: z.number().min(1).max(60).optional(),
+        width: z.number().int().min(2).max(16384).optional(),
+        range: z.object({ startSec: z.number().min(0), endSec: z.number().positive() }).optional(),
+        alpha: z.boolean().default(false),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+      const video = await exportTimelineVideo(doc, timeline, input);
+      return { videoBase64: video.toString('base64'), bytes: video.length, format: input.format };
+    }),
+  normalMapLayer: protectedProcedure
+    .input(layerInput.extend({ strength: z.number().min(0.1).max(10).default(2) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const layer = layerOf(doc, input.layerId);
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `${layer.name} normal map`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await normalMapFromLayer(doc, layer, input.strength),
+          });
+          return doc;
+        },
+        'Generate normal map',
+      ),
+    ),
+  heightfieldObj: protectedProcedure
+    .input(
+      layerInput.extend({
+        depth: z.number().min(0.01).max(100).default(1),
+        step: z.number().int().min(1).max(1024).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const layer = layerOf(doc, input.layerId);
+      return { obj: await heightfieldObj(doc, layer, input) };
+    }),
+  defineVariable: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(100),
+        kind: z.enum(['visibility', 'text', 'pixel']),
+        layerId: z.string(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          layerOf(doc, input.layerId);
+          doc.variables = [
+            ...(doc.variables ?? []).filter((v) => v.name !== input.name),
+            { id: crypto.randomUUID(), name: input.name, kind: input.kind, layerId: input.layerId },
+          ];
+          return doc;
+        },
+        'Define variable',
+      ),
+    ),
+  deleteVariable: protectedProcedure
+    .input(z.object({ id: z.string(), variableId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.variables = (doc.variables ?? []).filter((v) => v.id !== input.variableId);
+          return doc;
+        },
+        'Delete variable',
+      ),
+    ),
+  importDataSets: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        csv: z.string().max(4 * 1024 * 1024),
+        replace: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const parsed = parseDataSetCsv(input.csv);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const sets = parsed.rows.map((row) => ({ ...row, id: crypto.randomUUID() }));
+          d.dataSets = input.replace ? sets : [...(d.dataSets ?? []), ...sets];
+          return d;
+        },
+        'Import data sets',
+      );
+      return {
+        doc,
+        variables: parsed.variables,
+        issues: validateDataSets(doc.variables ?? [], doc.dataSets ?? []),
+      };
+    }),
+  applyDataSet: protectedProcedure
+    .input(z.object({ id: z.string(), dataSetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      let report: { applied: string[]; skipped: string[] } = { applied: [], skipped: [] };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const set = (d.dataSets ?? []).find((s) => s.id === input.dataSetId);
+          if (!set) throw new TRPCError({ code: 'NOT_FOUND', message: 'Data set not found' });
+          const result = await applyDataSet(d, d.variables ?? [], set);
+          report = { applied: result.applied, skipped: result.skipped };
+          return result.doc;
+        },
+        'Apply data set',
+      );
+      return { doc, ...report };
+    }),
+  exportDataSets: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const files = [];
+    for (const set of doc.dataSets ?? []) {
+      const { doc: applied } = await applyDataSet(doc, doc.variables ?? [], set);
+      const raw = await compositeRaw(applied);
+      const { default: sharp } = await import('sharp');
+      const png = await sharp(raw.data, {
+        raw: { width: raw.width, height: raw.height, channels: 4 },
+      })
+        .png()
+        .toBuffer();
+      files.push({
+        name: `${set.name.replace(/[^\w-]+/g, '_')}.png`,
+        pngBase64: png.toString('base64'),
+      });
+    }
+    return { files };
+  }),
+  // --- Slice 11: actions / batch / scripts / plugins (§21) ---
+  automationState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return { automation: normalizeAutomationState(doc.automation), sampleSets: sampleActionSets() };
+  }),
+  saveAutomation: protectedProcedure
+    .input(z.object({ id: z.string(), automation: z.unknown() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.automation = normalizeAutomationState(input.automation as never);
+          return doc;
+        },
+        'Save automation',
+      ),
+    ),
+  playAction: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        actionId: z.string().max(200),
+        mode: z.enum(['accelerated', 'step-by-step', 'pause']).optional(),
+        pauseMs: z.number().int().min(0).max(60000).optional(),
+        confirmStops: z.boolean().optional(),
+        useSampleSets: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      let report = {
+        log: [] as string[],
+        warnings: [] as string[],
+        stoppedAt: undefined as string | undefined,
+      };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const sets = [
+            ...normalizeAutomationState(d.automation).actionSets,
+            ...(input.useSampleSets ? sampleActionSets() : []),
+          ];
+          const result = await playAction(d, sets, input.actionId, input);
+          report = { log: result.log, warnings: result.warnings, stoppedAt: result.stoppedAt };
+          return result.doc;
+        },
+        `Play action ${input.actionId}`,
+      );
+      return { doc, ...report };
+    }),
+  exportActionSet: protectedProcedure
+    .input(z.object({ id: z.string(), setId: z.string().max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const set =
+        normalizeAutomationState(doc.automation).actionSets.find((s) => s.id === input.setId) ??
+        sampleActionSets().find((s) => s.id === input.setId);
+      if (!set) throw new TRPCError({ code: 'NOT_FOUND', message: 'Action set not found' });
+      return {
+        name: `${set.name.replace(/[^\w-]+/g, '_')}.atn`,
+        content: exportActionSetFile(set),
+      };
+    }),
+  importActionSet: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        content: z.string().max(4 * 1024 * 1024),
+        replace: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const sets = importActionSetFile(input.content);
+          const state = normalizeAutomationState(doc.automation);
+          doc.automation = {
+            ...state,
+            actionSets: input.replace ? sets : [...state.actionSets, ...sets],
+          };
+          return doc;
+        },
+        'Import action set',
+      ),
+    ),
+  batchProcess: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(50),
+        actionId: z.string().max(200).optional(),
+        useSampleSets: z.boolean().optional(),
+        formats: z
+          .array(
+            z.object({
+              format: z.enum(['jpeg', 'psd', 'tiff', 'png', 'webp']),
+              quality: z.number().int().min(1).max(100).optional(),
+              resizeToFit: z
+                .object({
+                  width: z.number().int().min(1).max(16384),
+                  height: z.number().int().min(1).max(16384),
+                })
+                .optional(),
+              convertToSrgb: z.boolean().optional(),
+            }),
+          )
+          .min(1)
+          .max(5),
+        nameTemplate: z.string().max(200).optional(),
+        startSerial: z.number().int().min(0).max(100000).optional(),
+        copyright: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      const sets = [
+        ...normalizeAutomationState(docs[0]?.automation).actionSets,
+        ...(input.useSampleSets ? sampleActionSets() : []),
+      ];
+      return imageProcessor(docs, sets, {
+        formats: input.formats,
+        naming: { template: input.nameTemplate ?? '{name}', startSerial: input.startSerial },
+        copyright: input.copyright,
+        actionId: input.actionId,
+      });
+    }),
+  runDroplet: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        dropletId: z.string().max(200),
+        ids: z.array(z.string()).min(1).max(50),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const owner = await load(ctx.session.user.id, input.id);
+      const state = normalizeAutomationState(owner.automation);
+      const droplet = state.droplets.find((d) => d.id === input.dropletId);
+      if (!droplet) throw new TRPCError({ code: 'NOT_FOUND', message: 'Droplet not found' });
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      return imageProcessor(docs, [...state.actionSets, ...sampleActionSets()], {
+        ...droplet.processor,
+        actionId: droplet.actionId ?? droplet.processor.actionId,
+      });
+    }),
+  runScript: protectedProcedure
+    .input(z.object({ id: z.string(), script: z.string().max(100000) }))
+    .mutation(async ({ ctx, input }) => {
+      let report = { log: [] as string[], operations: [] as string[] };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const result = await runImageScript(d, input.script);
+          report = { log: result.log, operations: result.operations };
+          return result.doc;
+        },
+        'Run script',
+      );
+      return { doc, ...report };
+    }),
+  triggerScriptEvent: protectedProcedure
+    .input(z.object({ id: z.string(), event: z.string().max(60) }))
+    .mutation(async ({ ctx, input }) => {
+      const ran: string[] = [];
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const state = normalizeAutomationState(d.automation);
+          let current = d;
+          for (const binding of bindingsForEvent(state.scriptEvents, input.event)) {
+            if (binding.actionId) {
+              current = (
+                await playAction(
+                  current,
+                  [...state.actionSets, ...sampleActionSets()],
+                  binding.actionId,
+                  {
+                    confirmStops: true,
+                  },
+                )
+              ).doc;
+              ran.push(`action:${binding.actionId}`);
+            }
+            if (binding.script) {
+              current = (await runImageScript(current, binding.script)).doc;
+              ran.push(`script:${binding.id}`);
+            }
+          }
+          return current;
+        },
+        `Script event ${input.event}`,
+      );
+      return { doc, ran };
+    }),
+  registerPlugin: protectedProcedure
+    .input(z.object({ id: z.string(), manifest: z.unknown() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const { plugin, errors } = validatePluginManifest(input.manifest);
+          if (!plugin) throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
+          const state = normalizeAutomationState(doc.automation);
+          doc.automation = {
+            ...state,
+            plugins: [...state.plugins.filter((p) => p.id !== plugin.id), plugin],
+          };
+          return doc;
+        },
+        'Register plugin',
+      ),
+    ),
+  runPlugin: protectedProcedure
+    .input(z.object({ id: z.string(), pluginId: z.string().max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      let report = { log: [] as string[], exportFormat: undefined as string | undefined };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const plugin = normalizeAutomationState(d.automation).plugins.find(
+            (p) => p.id === input.pluginId,
+          );
+          if (!plugin) throw new TRPCError({ code: 'NOT_FOUND', message: 'Plugin not found' });
+          const result = await runPlugin(d, plugin);
+          report = { log: result.log, exportFormat: result.exportFormat };
+          return result.doc;
+        },
+        `Run plugin ${input.pluginId}`,
+      );
+      return { doc, ...report };
+    }),
+  contactSheet: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(100),
+        columns: z.number().int().min(1).max(12).optional(),
+        labels: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      const png = await contactSheet(docs, input);
+      return { name: 'contact-sheet.png', pngBase64: png.toString('base64') };
+    }),
+  picturePackage: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        sizes: z
+          .array(
+            z.object({
+              width: z.number().int().min(10).max(2000),
+              height: z.number().int().min(10).max(2000),
+              count: z.number().int().min(1).max(24),
+            }),
+          )
+          .min(1)
+          .max(8),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const png = await picturePackage(doc, input.sizes);
+      return { name: 'picture-package.png', pngBase64: png.toString('base64') };
+    }),
+  pdfPresentation: protectedProcedure
+    .input(z.object({ ids: z.array(z.string()).min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      const pdf = await pdfPresentation(docs);
+      return { name: 'presentation.pdf', dataBase64: pdf.toString('base64') };
+    }),
+  // --- Slice 12: workspace, preferences, performance (§22/§23/§25) ---
+  workspaceState: protectedProcedure.query(async ({ ctx }) => {
+    const state = await loadWorkspaceState(ctx.session.user.id);
+    return {
+      state,
+      workspaces: allWorkspaces(state),
+      active: activeWorkspace(state),
+      panels: IMAGE_PANELS,
+      menus: IMAGE_MENUS,
+      shortcutConflicts: shortcutConflicts(state.shortcutSet.bindings),
+      preferenceDiffs: preferenceDiffs(state.preferences),
+    };
+  }),
+  setActiveWorkspace: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      if (!allWorkspaces(state).some((w) => w.id === input.workspaceId)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+      }
+      return saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        activeWorkspaceId: input.workspaceId,
+      });
+    }),
+  saveWorkspace: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        panels: z.array(z.string().max(60)).max(60),
+        iconicPanels: z.array(z.string().max(60)).max(60).optional(),
+        optionsBar: z.boolean().optional(),
+        toolbar: z.enum(['single', 'double', 'simplified']).optional(),
+        shortcut: z.string().max(40).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, saveCustomWorkspace(state, input));
+    }),
+  deleteWorkspace: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(
+        ctx.session.user.id,
+        deleteCustomWorkspace(state, input.workspaceId),
+      );
+    }),
+  resetWorkspace: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, resetWorkspace(state, input.workspaceId));
+    }),
+  toggleWorkspacePanel: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80), panelId: z.string().max(60) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      if (state.locked) throw new TRPCError({ code: 'FORBIDDEN', message: 'Workspace is locked' });
+      return saveWorkspaceState(
+        ctx.session.user.id,
+        toggleWorkspacePanel(state, input.workspaceId, input.panelId),
+      );
+    }),
+  setWorkspaceFlags: protectedProcedure
+    .input(
+      z.object({
+        locked: z.boolean().optional(),
+        presentationMode: z.boolean().optional(),
+        touchWorkspace: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, { ...state, ...input });
+    }),
+  saveMenuCustomisation: protectedProcedure
+    .input(
+      z.object({
+        hidden: z.array(z.string().max(120)).max(200),
+        colours: z.record(z.string().max(120), z.string().max(20)),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        menuCustomisation: normalizeMenuCustomisation(input),
+      });
+    }),
+  saveShortcutSet: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        bindings: z.record(z.string().max(80), z.string().max(40)),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const saved = await saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        shortcutSet: input,
+      });
+      return { state: saved, conflicts: shortcutConflicts(saved.shortcutSet.bindings) };
+    }),
+  exportShortcutSet: protectedProcedure.mutation(async ({ ctx }) => {
+    const state = await loadWorkspaceState(ctx.session.user.id);
+    const { kys, summary } = exportShortcutSet(state.shortcutSet);
+    return {
+      name: `${state.shortcutSet.name.replace(/[^\w-]+/g, '_')}.kys`,
+      kys,
+      summary,
+      conflicts: shortcutConflicts(state.shortcutSet.bindings),
+    };
+  }),
+  importShortcutSet: protectedProcedure
+    .input(z.object({ content: z.string().max(1024 * 1024) }))
+    .mutation(async ({ ctx, input }) => {
+      let shortcutSet: ReturnType<typeof importShortcutSet>;
+      try {
+        shortcutSet = importShortcutSet(input.content);
+      } catch {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not a shortcut set file' });
+      }
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const saved = await saveWorkspaceState(ctx.session.user.id, { ...state, shortcutSet });
+      return { state: saved, conflicts: shortcutConflicts(saved.shortcutSet.bindings) };
+    }),
+  preferences: protectedProcedure.query(async ({ ctx }) => {
+    const state = await loadWorkspaceState(ctx.session.user.id);
+    return { preferences: state.preferences, diffs: preferenceDiffs(state.preferences) };
+  }),
+  savePreferences: protectedProcedure
+    .input(z.object({ preferences: z.unknown() }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const merged = normalizePreferences({
+        ...state.preferences,
+        ...(input.preferences as Record<string, unknown>),
+      });
+      const saved = await saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        preferences: merged,
+      });
+      return { preferences: saved.preferences, diffs: preferenceDiffs(saved.preferences) };
+    }),
+  resetPreferences: protectedProcedure
+    .input(z.object({ category: z.string().max(40).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const saved = await saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        preferences: resetPreferences(state.preferences, input.category),
+      });
+      return { preferences: saved.preferences, diffs: preferenceDiffs(saved.preferences) };
+    }),
+  performanceReadout: protectedProcedure
+    .input(z.object({ id: z.string().optional() }))
+    .query(async ({ ctx, input }) => {
+      const doc = input.id ? await load(ctx.session.user.id, input.id) : null;
+      return performanceReadout(
+        ctx.session.user.id,
+        doc ? { width: doc.width, height: doc.height, layerCount: doc.layers.length } : null,
+      );
+    }),
+  homeScreen: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }))
+    .query(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      let docs: {
+        id: string;
+        name: string;
+        width: number;
+        height: number;
+        updatedAt: string;
+        layerCount: number;
+      }[] = [];
+      try {
+        const files = await readdir(dirFor(ctx.session.user.id));
+        docs = await Promise.all(
+          files
+            .filter(
+              (f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'),
+            )
+            .map(async (f) => {
+              const doc = JSON.parse(
+                await readFile(join(dirFor(ctx.session.user.id), f), 'utf8'),
+              ) as ImageDocument;
+              return {
+                id: doc.id,
+                name: doc.name,
+                width: doc.width,
+                height: doc.height,
+                updatedAt: doc.updatedAt,
+                layerCount: doc.layers.length,
+              };
+            }),
+        );
+      } catch {
+        docs = [];
+      }
+      return {
+        recent: homeRecent(
+          docs,
+          Number(state.preferences.workspace.recentFileListCount),
+          input.query ?? '',
+        ),
+        tutorials: HOME_TUTORIALS,
+        workspaces: BUILTIN_WORKSPACES.map((w) => ({ id: w.id, name: w.name })),
+      };
+    }),
+  convertUnits: protectedProcedure
+    .input(
+      z.object({
+        value: z.number(),
+        from: z.enum(['pixels', 'inches', 'cm', 'mm', 'points', 'picas', 'percent']),
+        to: z.enum(['pixels', 'inches', 'cm', 'mm', 'points', 'picas', 'percent']),
+        resolutionPpi: z.number().min(1).max(2400).optional(),
+        documentPx: z.number().min(1).max(100000).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      value: convertUnit(input.value, input.from, input.to, input.resolutionPpi, input.documentPx),
+    })),
+  rulerTicks: protectedProcedure
+    .input(
+      z.object({
+        lengthPx: z.number().min(1).max(100000),
+        unit: z.enum(['pixels', 'inches', 'cm', 'mm', 'points', 'picas', 'percent']),
+        resolutionPpi: z.number().min(1).max(2400).optional(),
+      }),
+    )
+    .query(({ input }) => ({ ticks: rulerTicks(input.lengthPx, input.unit, input.resolutionPpi) })),
+  simulateColourVision: protectedProcedure
+    .input(
+      z.object({
+        r: z.number().int().min(0).max(255),
+        g: z.number().int().min(0).max(255),
+        b: z.number().int().min(0).max(255),
+        vision: z.enum(['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia']),
+      }),
+    )
+    .query(({ input }) => simulateColourVision(input, input.vision)),
+  // --- Slice 13: collaboration, cloud & sharing (§24) ---
+  collaborationState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    return {
+      state: publicCollaborationState(state),
+      role: access.role,
+      permissions: rolePermissions(access.role),
+      comments: commentSummary(state),
+      presence: activePresence(state),
+      lock: lockStatus(state),
+      sync: syncStatus({
+        localUpdatedAt: access.doc.updatedAt,
+        cloudUpdatedAt: state.updatedAt,
+        lastSyncedAt: state.sync.lastSyncedAt,
+        queuedOps: state.sync.queuedOps.length,
+        offline: state.sync.offline,
+      }),
+    };
+  }),
+  inviteToEdit: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        email: z.string().min(3).max(200),
+        role: z.enum(['viewer', 'commenter', 'editor']),
+        expiresDays: z.number().int().min(1).max(365).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      try {
+        const next = upsertInvite(state, {
+          id: crypto.randomUUID(),
+          email: input.email,
+          role: input.role,
+          expiresDays: input.expiresDays,
+        });
+        return publicCollaborationState(await saveCollaborationState(next));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  respondToInvite: protectedProcedure
+    .input(z.object({ id: z.string(), accept: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadCollaborationState(input.id);
+      const email = ctx.session.user.email?.toLowerCase();
+      const invite = state?.invites.find((i) => i.email === email && i.status === 'pending');
+      if (!state || !invite || inviteExpired(invite)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'No pending invite for your account' });
+      }
+      const next = setInviteStatus(state, invite.id, input.accept ? 'accepted' : 'declined', {
+        id: ctx.session.user.id,
+        name: ctx.session.user.name,
+      });
+      const saved = await saveCollaborationState(next);
+      return {
+        state: publicCollaborationState(saved),
+        role: effectiveRole(saved, { id: ctx.session.user.id, email }),
+      };
+    }),
+  revokeInvite: protectedProcedure
+    .input(z.object({ id: z.string(), inviteId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      return publicCollaborationState(
+        await saveCollaborationState(setInviteStatus(state, input.inviteId, 'revoked', null)),
+      );
+    }),
+  createShareLink: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        role: z.enum(['viewer', 'commenter']),
+        label: z.string().max(100).optional(),
+        allowGuestComment: z.boolean().optional(),
+        expiresDays: z.number().int().min(1).max(365).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      const { token, tokenHash } = generateShareToken();
+      const linkId = crypto.randomUUID();
+      const saved = await saveCollaborationState(
+        addShareLink(state, {
+          id: linkId,
+          tokenHash,
+          role: input.role,
+          label: input.label,
+          allowGuestComment: input.allowGuestComment,
+          expiresDays: input.expiresDays,
+        }),
+      );
+      // The bearer token is returned exactly once; only its hash is stored.
+      return { token, link: publicCollaborationState(saved).links.find((l) => l.id === linkId) };
+    }),
+  revokeShareLink: protectedProcedure
+    .input(z.object({ id: z.string(), linkId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      const next = {
+        ...state,
+        links: state.links.map((l) =>
+          l.id === input.linkId ? { ...l, revokedAt: new Date().toISOString() } : l,
+        ),
+      };
+      return publicCollaborationState(await saveCollaborationState(next));
+    }),
+  redeemShareLink: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        token: z.string().min(10).max(200),
+        displayName: z.string().max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadCollaborationState(input.id);
+      const link = state ? redeemableLink(state, hashShareToken(input.token)) : null;
+      if (!state || !link) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Share link is invalid, expired or revoked',
+        });
+      }
+      const user = ctx.session.user;
+      if (user.id === state.ownerId) return { role: 'owner' as const, documentId: input.id };
+      const role = link.role === 'commenter' || link.allowGuestComment ? 'commenter' : 'viewer';
+      let next = upsertInvite(state, {
+        id: crypto.randomUUID(),
+        email: user.email,
+        role,
+      });
+      const invite = next.invites.find((i) => i.email === user.email.toLowerCase())!;
+      next = setInviteStatus(next, invite.id, 'accepted', {
+        id: user.id,
+        name: input.displayName ?? user.name,
+      });
+      next = {
+        ...next,
+        links: next.links.map((l) =>
+          l.id === link.id ? { ...l, redeemCount: l.redeemCount + 1 } : l,
+        ),
+      };
+      await saveCollaborationState(next);
+      return { role, documentId: input.id };
+    }),
+  sharedWithMe: protectedProcedure.query(async ({ ctx }) => {
+    const user = ctx.session.user;
+    const out = [];
+    for (const state of await listCollaborationStates()) {
+      if (state.ownerId === user.id) continue;
+      const invite = state.invites.find((i) => i.email === user.email.toLowerCase());
+      const role = effectiveRole(state, { id: user.id, email: user.email });
+      if (!invite && !role) continue;
+      const doc = await readDocFile(state.ownerId, state.documentId);
+      out.push({
+        documentId: state.documentId,
+        name: doc?.name ?? 'Shared document',
+        ownerId: state.ownerId,
+        ownerEmail: state.ownerEmail,
+        role: role ?? invite!.role,
+        status: invite?.status ?? 'accepted',
+        updatedAt: doc?.updatedAt ?? state.updatedAt,
+        unresolvedComments: commentSummary(state).unresolved,
+      });
+    }
+    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }),
+  addComment: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        layerId: z.string().nullable().optional(),
+        body: z.string().min(1).max(4000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      if (!rolePermissions(access.role).comment) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Your role does not allow commenting' });
+      }
+      const next = addComment(state, {
+        id: crypto.randomUUID(),
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        x: input.x,
+        y: input.y,
+        layerId: input.layerId ?? null,
+        body: input.body,
+      });
+      const saved = await saveCollaborationState(next);
+      return { comment: saved.comments[saved.comments.length - 1], summary: commentSummary(saved) };
+    }),
+  replyComment: protectedProcedure
+    .input(z.object({ id: z.string(), commentId: z.string(), body: z.string().min(1).max(4000) }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      if (!rolePermissions(access.role).comment) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Your role does not allow commenting' });
+      }
+      if (!state.comments.some((c) => c.id === input.commentId)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      }
+      const saved = await saveCollaborationState(
+        replyToComment(state, input.commentId, {
+          id: crypto.randomUUID(),
+          authorId: ctx.session.user.id,
+          authorName: ctx.session.user.name,
+          body: input.body,
+        }),
+      );
+      return { summary: commentSummary(saved) };
+    }),
+  resolveComment: protectedProcedure
+    .input(z.object({ id: z.string(), commentId: z.string(), resolved: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      const comment = state.comments.find((c) => c.id === input.commentId);
+      if (!comment) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      if (
+        comment.authorId !== ctx.session.user.id &&
+        !rolePermissions(access.role).resolveAnyComment
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Only the author or an editor can resolve this comment',
+        });
+      }
+      const saved = await saveCollaborationState(
+        setCommentResolved(state, input.commentId, input.resolved, ctx.session.user.id),
+      );
+      return { summary: commentSummary(saved) };
+    }),
+  deleteComment: protectedProcedure
+    .input(z.object({ id: z.string(), commentId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      const comment = state.comments.find((c) => c.id === input.commentId);
+      if (!comment) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      if (
+        comment.authorId !== ctx.session.user.id &&
+        !rolePermissions(access.role).resolveAnyComment
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Only the author or an editor can delete this comment',
+        });
+      }
+      const saved = await saveCollaborationState({
+        ...state,
+        comments: state.comments.filter((c) => c.id !== input.commentId),
+      });
+      return { summary: commentSummary(saved) };
+    }),
+  presenceHeartbeat: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        cursor: z
+          .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+          .nullable()
+          .optional(),
+        selectionLabel: z.string().max(200).nullable().optional(),
+        layerId: z.string().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const saved = await saveCollaborationState(
+        upsertPresence(state, {
+          userId: ctx.session.user.id,
+          name: ctx.session.user.name,
+          cursor: input.cursor ?? null,
+          selectionLabel: input.selectionLabel ?? null,
+          layerId: input.layerId ?? null,
+        }),
+      );
+      return { presence: activePresence(saved), lock: lockStatus(saved) };
+    }),
+  acquireEditLock: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const { state } = await collabFor(ctx.session.user, input.id, true);
+    const result = acquireLock(state, { id: ctx.session.user.id, name: ctx.session.user.name });
+    if (result.acquired) await saveCollaborationState(result.state);
+    return { acquired: result.acquired, lock: result.heldBy };
+  }),
+  releaseEditLock: protectedProcedure
+    .input(z.object({ id: z.string(), force: z.boolean().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      const force = input.force === true && access.role === 'owner';
+      const saved = await saveCollaborationState(releaseLock(state, ctx.session.user.id, force));
+      return { lock: lockStatus(saved) };
+    }),
+  cloudDocument: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    return {
+      documentId: input.id,
+      name: access.doc.name,
+      role: access.role,
+      ownerId: access.ownerId,
+      updatedAt: access.doc.updatedAt,
+      versions: [...state.versions].reverse(),
+      sync: syncStatus({
+        localUpdatedAt: access.doc.updatedAt,
+        cloudUpdatedAt: state.updatedAt,
+        lastSyncedAt: state.sync.lastSyncedAt,
+        queuedOps: state.sync.queuedOps.length,
+        offline: state.sync.offline,
+      }),
+      queuedOps: state.sync.queuedOps,
+      offline: state.sync.offline,
+      lastSyncedAt: state.sync.lastSyncedAt,
+    };
+  }),
+  saveCloudVersion: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        label: z.string().max(120).optional(),
+        note: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id, true);
+      const versionId = crypto.randomUUID();
+      const sizeBytes = await saveVersionSnapshot(input.id, versionId, access.doc);
+      const entry = {
+        id: versionId,
+        label: input.label?.trim() || `Version ${state.versions.length + 1}`,
+        note: input.note ?? '',
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        createdAt: new Date().toISOString(),
+        checksum: contentChecksum(JSON.stringify(access.doc)),
+        sizeBytes,
+        layerCount: access.doc.layers.length,
+        width: access.doc.width,
+        height: access.doc.height,
+      };
+      const next = addVersionEntry(state, entry);
+      const kept = new Set(next.versions.map((v) => v.id));
+      for (const old of state.versions) {
+        if (!kept.has(old.id)) await deleteVersionSnapshot(input.id, old.id);
+      }
+      await saveCollaborationState(next);
+      return { version: entry, versions: [...next.versions].reverse() };
+    }),
+  restoreCloudVersion: protectedProcedure
+    .input(z.object({ id: z.string(), versionId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      if (!state.versions.some((v) => v.id === input.versionId)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Version not found' });
+      }
+      const snapshot = await loadVersionSnapshot(input.id, input.versionId);
+      if (!snapshot)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Version snapshot missing' });
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (current) => ({ ...structuredClone(snapshot), id: current.id }),
+        'Restore cloud version',
+      );
+      return { doc, versionId: input.versionId };
+    }),
+  deleteCloudVersion: protectedProcedure
+    .input(z.object({ id: z.string(), versionId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      await deleteVersionSnapshot(input.id, input.versionId);
+      const saved = await saveCollaborationState({
+        ...state,
+        versions: state.versions.filter((v) => v.id !== input.versionId),
+      });
+      return { versions: [...saved.versions].reverse() };
+    }),
+  queueOfflineOperation: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.string().min(1).max(80),
+        label: z.string().min(1).max(200),
+        target: z.string().max(120).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const saved = await saveCollaborationState(
+        queueOfflineOp(state, {
+          id: crypto.randomUUID(),
+          kind: input.kind,
+          label: input.label,
+          target: input.target ?? null,
+          queuedAt: new Date().toISOString(),
+        }),
+      );
+      return { queuedOps: saved.sync.queuedOps, offline: saved.sync.offline };
+    }),
+  flushOfflineQueue: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const { state } = await collabFor(ctx.session.user, input.id);
+    const { flushed, state: next } = flushOfflineQueue(state);
+    const saved = await saveCollaborationState(next);
+    return { flushed, lastSyncedAt: saved.sync.lastSyncedAt, queuedOps: saved.sync.queuedOps };
+  }),
+  setOfflineMode: protectedProcedure
+    .input(z.object({ id: z.string(), offline: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const saved = await saveCollaborationState({
+        ...state,
+        sync: { ...state.sync, offline: input.offline },
+      });
+      return { offline: saved.sync.offline, queuedOps: saved.sync.queuedOps };
+    }),
+  shareLibrary: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(120),
+        kind: z.enum([
+          'library',
+          'presets',
+          'swatches',
+          'brushes',
+          'gradients',
+          'styles',
+          'actions',
+        ]),
+        visibility: z.enum(['team', 'invite-only']),
+        sharedWith: z
+          .array(
+            z.object({
+              email: z.string().max(200),
+              role: z.enum(['viewer', 'commenter', 'editor']),
+            }),
+          )
+          .max(100),
+        itemCount: z.number().int().min(0).max(100000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      const saved = await saveCollaborationState(
+        shareLibrary(state, {
+          id: crypto.randomUUID(),
+          name: input.name,
+          kind: input.kind,
+          ownerId: ctx.session.user.id,
+          visibility: input.visibility,
+          sharedWith: input.sharedWith,
+          itemCount: input.itemCount,
+        }),
+      );
+      return { libraries: saved.libraries };
+    }),
+  sharedLibraries: protectedProcedure.query(async ({ ctx }) => {
+    const user = ctx.session.user;
+    const libraries = [];
+    for (const state of await listCollaborationStates()) {
+      for (const library of state.libraries) {
+        if (
+          library.ownerId === user.id ||
+          library.visibility === 'team' ||
+          library.sharedWith.some((s) => s.email === user.email.toLowerCase())
+        ) {
+          libraries.push({ ...library, documentId: state.documentId });
+        }
+      }
+    }
+    return libraries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }),
+  documentFonts: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    const used = documentFonts(access.doc.layers);
+    const available = listFonts().map((f) => f.family);
+    return {
+      used,
+      available,
+      activated: state.activatedFonts,
+      status: fontSyncStatus(used, available, state.activatedFonts),
+    };
+  }),
+  activateFont: protectedProcedure
+    .input(z.object({ id: z.string(), family: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id, true);
+      const available = listFonts().map((f) => f.family);
+      const match = available.find((f) => f.toLowerCase() === input.family.toLowerCase());
+      if (!match) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: `Font ${input.family} is not in the server font library`,
+        });
+      }
+      const saved = await saveCollaborationState({
+        ...state,
+        activatedFonts: [...new Set([...state.activatedFonts, match])],
+      });
+      return {
+        activated: saved.activatedFonts,
+        status: fontSyncStatus(documentFonts(access.doc.layers), available, saved.activatedFonts),
+      };
+    }),
+  searchStock: protectedProcedure
+    .input(
+      z.object({ query: z.string().max(200).optional(), category: z.string().max(80).optional() }),
+    )
+    .query(({ input }) => ({
+      assets: searchStock(input.query ?? '', input.category),
+      categories: [...new Set(STOCK_ASSETS.map((a) => a.category))],
+    })),
+  stockPreview: protectedProcedure
+    .input(z.object({ assetId: z.string(), width: z.number().int().min(64).max(1200).optional() }))
+    .query(async ({ input }) => {
+      const asset = STOCK_ASSETS.find((a) => a.id === input.assetId);
+      if (!asset) throw new TRPCError({ code: 'NOT_FOUND', message: 'Stock asset not found' });
+      const png = await renderStockAsset(asset, { width: input.width ?? 640, watermark: true });
+      return { asset, plan: stockWatermarkPlan(asset, false), pngBase64: png.toString('base64') };
+    }),
+  placeStock: protectedProcedure
+    .input(z.object({ id: z.string(), assetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const asset = STOCK_ASSETS.find((a) => a.id === input.assetId);
+      if (!asset) throw new TRPCError({ code: 'NOT_FOUND', message: 'Stock asset not found' });
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      const licensed = state.licenses.some((l) => l.assetId === asset.id);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (current) => {
+          const png = await renderStockAsset(asset, {
+            width: current.width,
+            height: current.height,
+            watermark: !licensed,
+          });
+          current.layers.push({
+            id: crypto.randomUUID(),
+            name: asset.title,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: png.toString('base64'),
+            stock: { assetId: asset.id, licensed },
+          });
+          return current;
+        },
+        `Place stock ${asset.title}`,
+      );
+      return { doc, plan: stockWatermarkPlan(asset, licensed) };
+    }),
+  licenseStock: protectedProcedure
+    .input(z.object({ id: z.string(), assetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const asset = STOCK_ASSETS.find((a) => a.id === input.assetId);
+      if (!asset) throw new TRPCError({ code: 'NOT_FOUND', message: 'Stock asset not found' });
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      const saved = await saveCollaborationState(
+        licenseStockAsset(state, {
+          id: crypto.randomUUID(),
+          assetId: asset.id,
+          licensedBy: ctx.session.user.id,
+          terms: asset.license,
+        }),
+      );
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (current) => {
+          for (const layer of current.layers) {
+            if (layer.stock?.assetId === asset.id && !layer.stock.licensed) {
+              const png = await renderStockAsset(asset, {
+                width: current.width,
+                height: current.height,
+                watermark: false,
+              });
+              layer.pngBase64 = png.toString('base64');
+              layer.stock = { assetId: asset.id, licensed: true };
+            }
+          }
+          return current;
+        },
+        `License stock ${asset.title}`,
+      );
+      return { doc, licenses: saved.licenses, plan: stockWatermarkPlan(asset, true) };
+    }),
+  stockLicenseStatus: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    const placed = access.doc.layers
+      .filter((l) => l.stock)
+      .map((l) => {
+        const asset = STOCK_ASSETS.find((a) => a.id === l.stock!.assetId);
+        return {
+          layerId: l.id,
+          layerName: l.name,
+          assetId: l.stock!.assetId,
+          licensed: l.stock!.licensed,
+          plan: asset ? stockWatermarkPlan(asset, l.stock!.licensed) : null,
+        };
+      });
+    return { placed, licenses: state.licenses };
+  }),
+  teamWorkspace: protectedProcedure.query(async ({ ctx }) => {
+    const states = await listCollaborationStates();
+    return {
+      summary: teamWorkspaceSummary(states, {
+        id: ctx.session.user.id,
+        email: ctx.session.user.email,
+      }),
+      documents: states
+        .filter(
+          (s) =>
+            s.ownerId === ctx.session.user.id ||
+            effectiveRole(s, { id: ctx.session.user.id, email: ctx.session.user.email }) !== null ||
+            s.invites.some((i) => i.email === ctx.session.user.email.toLowerCase()),
+        )
+        .map((s) => ({
+          documentId: s.documentId,
+          ownerId: s.ownerId,
+          role: effectiveRole(s, { id: ctx.session.user.id, email: ctx.session.user.email }),
+          unresolvedComments: commentSummary(s).unresolved,
+          presence: activePresence(s).length,
+          libraries: s.libraries.length,
+          updatedAt: s.updatedAt,
+        })),
+    };
+  }),
+  webCompanionStatus: protectedProcedure
+    .input(z.object({ width: z.number().min(0).max(20000), touch: z.boolean().optional() }))
+    .query(({ input }) => responsiveStatus(input.width, input.touch === true)),
+  // --- Slice 14: accessibility, i18n & formats (§25/§26) ---
+  accessibilityPrefs: protectedProcedure.query(({ ctx }) =>
+    loadAccessibilityPrefs(ctx.session.user.id),
+  ),
+  saveAccessibilityPrefs: protectedProcedure
+    .input(z.object({ prefs: z.record(z.string(), z.unknown()) }))
+    .mutation(({ ctx, input }) => saveAccessibilityPrefs(ctx.session.user.id, input.prefs)),
+  keyboardCommands: protectedProcedure
+    .input(z.object({ locale: z.enum(['en', 'cs', 'sk']).optional() }).optional())
+    .query(({ input }) => ({
+      commands: KEYBOARD_COMMANDS.map((c) => ({
+        id: c.id,
+        keys: c.keys,
+        group: c.group,
+        label: c.label[input?.locale ?? 'en'],
+      })),
+    })),
+  nextFocusRegion: protectedProcedure
+    .input(z.object({ current: z.string().max(64), backwards: z.boolean().optional() }))
+    .query(({ input }) => ({ region: nextFocusRegion(input.current, input.backwards) })),
+  describeDocument: protectedProcedure
+    .input(z.object({ id: z.string(), locale: z.enum(['en', 'cs', 'sk']).optional() }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const locale = input.locale ?? 'en';
+      return {
+        description: describeDocument(doc, locale),
+        layers: doc.layers.map((layer) => ({
+          id: layer.id,
+          name: layer.name,
+          description: describeLayer(layer, locale),
+          altText: layer.altText ?? null,
+        })),
+        altText: doc.altText ?? null,
+      };
+    }),
+  setAltText: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string().optional(),
+        altText: z.string().max(2000).nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          if (input.layerId) {
+            const layer = doc.layers.find((l) => l.id === input.layerId);
+            if (!layer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
+            layer.altText = input.altText;
+          } else doc.altText = input.altText;
+          return doc;
+        },
+        'Set alt text',
+      ),
+    ),
+  announceLayer: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        action: z.enum(['selected', 'added', 'deleted', 'renamed', 'visibility']),
+        locale: z.enum(['en', 'cs', 'sk']).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const layer = doc.layers.find((l) => l.id === input.layerId);
+      if (!layer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
+      return { announcement: layerAnnouncement(input.action, layer, input.locale ?? 'en') };
+    }),
+  contrastCheck: protectedProcedure
+    .input(z.object({ foreground: z.string().max(16), background: z.string().max(16) }))
+    .query(({ input }) => {
+      const fg = hexToRgb(input.foreground);
+      const bg = hexToRgb(input.background);
+      if (!fg || !bg) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Use #rrggbb colours' });
+      return contrastGrade(contrastRatio(fg, bg));
+    }),
+  highContrastPalette: protectedProcedure.query(() => HIGH_CONTRAST_PALETTE),
+  localeFormat: protectedProcedure
+    .input(
+      z.object({
+        locale: z.enum(['en', 'cs', 'sk']),
+        number: z.number().optional(),
+        bytes: z.number().min(0).optional(),
+        isoDate: z.string().max(64).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      number: input.number === undefined ? null : formatLocaleNumber(input.number, input.locale),
+      bytes: input.bytes === undefined ? null : formatLocaleBytes(input.bytes, input.locale),
+      date: input.isoDate ? formatLocaleDate(input.isoDate, input.locale) : null,
+      diacriticsSample: DIACRITICS_SAMPLE,
+    })),
+  toolTooltip: protectedProcedure
+    .input(z.object({ tool: z.string().max(64), locale: z.enum(['en', 'cs', 'sk']) }))
+    .query(({ input }) => toolTooltip(input.tool, input.locale)),
+  rtlPlan: protectedProcedure
+    .input(z.object({ enabled: z.boolean() }))
+    .query(({ input }) => rtlPlan(input.enabled)),
+  formatCatalogue: protectedProcedure.query(() => ({ formats: FORMAT_REGISTRY })),
+  detectFormat: protectedProcedure
+    .input(z.object({ dataBase64: z.string().max(2_000_000) }))
+    .query(({ input }) => ({
+      format: detectFormat(new Uint8Array(Buffer.from(input.dataBase64, 'base64'))),
+    })),
+  exportFormat: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        format: z.enum(EXPORT_FORMATS),
+        quality: z.number().int().min(1).max(100).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return exportDocumentFormat(doc, input.format, input.quality ?? 90);
+    }),
+  importFormat: protectedProcedure
+    .input(z.object({ name: z.string().min(1).max(255), dataBase64: z.string().max(64_000_000) }))
+    .mutation(async ({ ctx, input }) => {
+      let imported: Awaited<ReturnType<typeof importDocumentFormat>>;
+      try {
+        imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+      return { doc: await store(ctx.session.user.id, imported.doc), format: imported.format };
+    }),
+  fidelityReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return psdFidelityReport(doc);
+  }),
+  exportSwatches: protectedProcedure
+    .input(
+      z.object({
+        format: z.enum(['aco', 'ase']),
+        swatches: z
+          .array(
+            z.object({
+              name: z.string().max(200),
+              r: z.number().int().min(0).max(255),
+              g: z.number().int().min(0).max(255),
+              b: z.number().int().min(0).max(255),
+            }),
+          )
+          .min(1)
+          .max(1024),
+      }),
+    )
+    .query(({ input }) => ({
+      name: `swatches.${input.format}`,
+      dataBase64: Buffer.from(
+        input.format === 'aco' ? encodeAco(input.swatches) : encodeAse(input.swatches),
+      ).toString('base64'),
+    })),
+  importSwatches: protectedProcedure
+    .input(z.object({ format: z.enum(['aco', 'ase']), dataBase64: z.string().max(8_000_000) }))
+    .query(({ input }) => {
+      const bytes = new Uint8Array(Buffer.from(input.dataBase64, 'base64'));
+      try {
+        return { swatches: input.format === 'aco' ? decodeAco(bytes) : decodeAse(bytes) };
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  exportCubeLut: protectedProcedure
+    .input(
+      z.object({
+        grade: z.enum(['identity', 'warm', 'cool', 'mono', 'contrast']),
+        size: z.number().int().min(2).max(64).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      name: `${input.grade}.cube`,
+      text: serializeCubeLut(generateCubeLut(input.size ?? 17, input.grade)),
+    })),
+  applyCubeLut: protectedProcedure
+    .input(z.object({ id: z.string(), text: z.string().max(16_000_000) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          let lut: ReturnType<typeof parseCubeLut>;
+          try {
+            lut = parseCubeLut(input.text);
+          } catch (e) {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+          }
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `LUT: ${lut.title}`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await lutLayerPng(doc, lut),
+          });
+          return doc;
+        },
+        'Apply colour lookup',
+      ),
+    ),
+  clipboardPlan: protectedProcedure
+    .input(
+      z.object({
+        kind: z.enum(['copy', 'copy-merged', 'paste']),
+        hasSelection: z.boolean().optional(),
+      }),
+    )
+    .query(({ input }) => clipboardPlan(input.kind, input.hasSelection === true)),
+  dropPlan: protectedProcedure
+    .input(z.object({ fileNames: z.array(z.string().max(255)).max(64) }))
+    .query(({ input }) => ({ plan: dropPlan(input.fileNames) })),
+  copyLayerToDocument: protectedProcedure
+    .input(z.object({ id: z.string(), layerId: z.string(), targetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const source = await load(ctx.session.user.id, input.id);
+      const layer = source.layers.find((l) => l.id === input.layerId);
+      if (!layer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
+      return mutate(
+        ctx.session.user.id,
+        input.targetId,
+        (doc) => {
+          doc.layers.push({ ...structuredClone(layer), id: crypto.randomUUID() });
+          return doc;
+        },
+        'Copy layer from document',
+      );
+    }),
 });

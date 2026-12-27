@@ -270,15 +270,30 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–2 built
-602-item checklist in `docs/parity/photoshop.md`; plan+contract
-`docs/plans/photoshop-editor.md` (panel `image`, WebGPU tile renderer,
-server document, latency tiers). Patrik chose WebGPU + ag-psd + sharp +
-custom brush. Slice 1: layers/blend, brush/eraser, PSD open/save, PNG
-export. Slice 2: selections, layer masks, gradient/fill, eyedropper,
-undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
-multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
-procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
+### 5.13b Image (Photoshop parity) — slices 1–14 built
+602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
+(panel `image`, WebGPU tile renderer, server document, latency tiers).
+Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
+brush/PSD, 2 selections/masks/adjustments/export, 3 non-destructive stack
+(adjustment/fill layers, clipping, 27 blend modes, styles, comps),
+4 retouch + 45 filters + smart filters, 5 colour modes/proof/print/actions,
+6 type/shapes/paths/frames, 7 Camera Raw + HDR/photomerge/focus stack,
+8 AI segmentation/generative/neural/provenance, 9 history states/snapshots/
+history brush + analysis/measurement/samplers/count/stack modes/window-level,
+10 frame/video timeline (tween/keyframes/clips/audio, GIF + MP4/WebM render),
+normal-map/heightfield bridge, variables + data sets,
+11 actions/batch/Image Processor/droplets, sandboxed scripting +
+script events, declarative plugins, contact sheet/picture package/PDF
+presentation, 12 workspaces/panel catalogue/menu+shortcut customisation,
+full preferences model, performance readout, units/rulers, colour-blind
+proof simulation, home-screen recents, 13 collaboration/cloud/sharing
+(role-enforced shared editing, invites, share-for-review links, comment
+pins, presence + edit lock, cloud versions, offline queue/sync, shared
+libraries, document-font activation, local stock place/license,
+web/mobile companion status), 14 accessibility/i18n/formats (preferences, keyboard catalogue, alt text/descriptions, contrast, format registry + BMP/TGA/PNM/ICO/WBMP/ACO/ASE/.cube codecs, fidelity report).
+All `image.*` tRPC procedures auto-expose as MCP tools; verified by
+`scripts/image-smoke.ts` + unit tests.
 
 ### 5.13c Vector (Illustrator parity) — slices 1–10 built
 714-item checklist in `docs/parity/illustrator.md` (204 checked); plan +
