@@ -6,6 +6,7 @@ import {
   Code2,
   ExternalLink,
   Home,
+  KanbanSquare,
   Search,
   Settings,
   Unplug,
@@ -40,6 +41,7 @@ import { FileDetail } from './github/code';
 import { DiscussionDetail } from './github/discussions';
 import { GistDetail, GistList } from './github/gists';
 import { OrgDetail, OrgList } from './github/orgs';
+import { ProjectDetail, ProjectList } from './github/projects';
 import { RepoDetail } from './github/repo-detail';
 import { RepoList } from './github/repo-list';
 import { GlobalSearch, Notifications } from './github/search-notifications';
@@ -214,6 +216,13 @@ export function GitHubBrowser({
             icon: Settings,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'account' }),
+          },
+          {
+            id: 'github.projects',
+            label: 'Projects',
+            icon: KanbanSquare,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'projects' }),
           },
           {
             id: 'github.orgs',
@@ -409,6 +418,14 @@ export function GitHubBrowser({
           size="sm"
           variant="ghost"
           className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'projects' })}
+        >
+          <KanbanSquare className="size-3.5" /> Projects
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' })}
         >
           <UserRound className="size-3.5" /> Profile
@@ -443,6 +460,10 @@ export function GitHubBrowser({
       <OrgList navigate={navigate} />
     ) : route.kind === 'org' ? (
       <OrgDetail org={route.org} navigate={navigate} />
+    ) : route.kind === 'projects' ? (
+      <ProjectList scope={route.scope} owner={route.owner} repo={route.repo} navigate={navigate} />
+    ) : route.kind === 'project' ? (
+      <ProjectDetail id={route.id} owner={route.owner} number={route.number} navigate={navigate} />
     ) : route.kind === 'account' ? (
       <AccountSettings navigate={navigate} />
     ) : route.kind === 'profile' ? (

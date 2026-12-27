@@ -17,6 +17,7 @@ export type GitHubRepoTab =
   | 'actions'
   | 'releases'
   | 'security'
+  | 'projects'
   | 'settings';
 
 export type GitHubRoute =
@@ -33,7 +34,9 @@ export type GitHubRoute =
   | { kind: 'org'; org: string }
   | { kind: 'discussion'; repo: string; number: number }
   | { kind: 'profile'; login: string }
-  | { kind: 'account' };
+  | { kind: 'account' }
+  | { kind: 'projects'; scope?: 'viewer' | 'owner' | 'repo'; owner?: string; repo?: string }
+  | { kind: 'project'; id?: string; owner?: string; number?: number };
 
 const RESERVED_PROFILE_SEGMENTS = new Set([
   'about',
@@ -76,6 +79,7 @@ const REPO_TABS: Record<string, GitHubRepoTab> = {
   actions: 'actions',
   releases: 'releases',
   security: 'security',
+  projects: 'projects',
   settings: 'settings',
 };
 
@@ -128,6 +132,13 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
     // trailing segment is treated as a gist id.
     return parts[1] ? { kind: 'gist', id: parts[1] } : { kind: 'gists' };
   }
+  // Project URLs: /users/<login>/projects/<n>, /orgs/<org>/projects/<n>,
+  // and the list forms without a number.
+  if ((parts[0] === 'users' || parts[0] === 'orgs') && parts[1] && parts[2] === 'projects') {
+    const number = Number(parts[3]);
+    if (Number.isInteger(number) && number > 0) return { kind: 'project', owner: parts[1], number };
+    return { kind: 'projects', scope: 'owner', owner: parts[1] };
+  }
   if (parts[0] === 'orgs' && parts[1]) return { kind: 'org', org: parts[1] };
   if (parts.length === 1 && parts[0] === 'orgs') return { kind: 'orgs' };
   // A lone segment is a user profile, unless it is a reserved GitHub path.
@@ -177,6 +188,14 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
       return `https://github.com/${route.login}`;
     case 'account':
       return 'https://github.com/settings/keys';
+    case 'projects':
+      return route.owner
+        ? `https://github.com/orgs/${route.owner}/projects`
+        : 'https://github.com/projects';
+    case 'project':
+      return route.owner && route.number
+        ? `https://github.com/orgs/${route.owner}/projects/${route.number}`
+        : 'https://github.com/projects';
     case 'discussion':
       return `https://github.com/${route.repo}/discussions/${route.number}`;
     case 'issue':

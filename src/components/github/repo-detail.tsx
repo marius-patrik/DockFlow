@@ -34,6 +34,7 @@ import { useTRPC } from '@/lib/trpc';
 import { ActionsTab } from './actions';
 import { BranchFromIssueHost } from './branch-from-issue';
 import { DiscussionsTab } from './discussions';
+import { ProjectList } from './projects';
 import { BranchesTab, CommitsTab, TagsTab } from './refs';
 import { ReleasesTab } from './releases';
 import { CodeSearchBox, RepoHomeSidebar } from './repo-home';
@@ -62,6 +63,7 @@ const TABS: Array<[GitHubRepoTab, string]> = [
   ['actions', 'Actions'],
   ['releases', 'Releases'],
   ['security', 'Security'],
+  ['projects', 'Projects'],
   ['settings', 'Settings'],
 ];
 
@@ -448,6 +450,10 @@ export function RepoDetail({
 
         <TabsContent value="security" className="flex min-h-0 flex-1 flex-col">
           <SecurityTab fullName={fullName} />
+        </TabsContent>
+
+        <TabsContent value="projects" className="flex min-h-0 flex-1 flex-col">
+          <ProjectList scope="repo" owner={owner} repo={repo} navigate={navigate} />
         </TabsContent>
 
         <TabsContent value="settings" className="flex min-h-0 flex-1 flex-col">

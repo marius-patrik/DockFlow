@@ -1,0 +1,215 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { KanbanSquare, Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import { PanelError } from '@/components/PanelStates';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/toast';
+import type { GitHubRoute } from '@/lib/github-route';
+import { useTRPC } from '@/lib/trpc';
+import { githubErrorToast, relativeTime, ToggleChips, useInvalidateGitHub } from './shared';
+
+/** GitHub Projects list for viewer/owner/repo scopes (parity slice 11). */
+
+type Navigate = (route: GitHubRoute) => void;
+type Scope = 'viewer' | 'owner' | 'repo';
+
+function splitFullName(fullName: string): { owner: string; repo: string } | null {
+  const [owner, repo] = fullName.trim().split('/');
+  return owner && repo ? { owner, repo } : null;
+}
+
+export function ProjectList({
+  scope: initialScope = 'viewer',
+  owner: initialOwner,
+  repo: initialRepo,
+  navigate,
+}: {
+  scope?: Scope;
+  owner?: string;
+  repo?: string;
+  navigate: Navigate;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const [scope, setScope] = useState<Scope>(initialScope);
+  const [owner, setOwner] = useState(initialOwner ?? '');
+  const [repoFull, setRepoFull] = useState(
+    initialOwner && initialRepo ? `${initialOwner}/${initialRepo}` : '',
+  );
+  const [query, setQuery] = useState('');
+  const [state, setState] = useState<'OPEN' | 'CLOSED' | 'ALL'>('ALL');
+  const [title, setTitle] = useState('');
+  const repoParts = splitFullName(repoFull);
+  const ready =
+    scope === 'viewer' || (scope === 'owner' ? Boolean(owner.trim()) : Boolean(repoParts));
+  const projects = useQuery({
+    ...trpc.integrations.githubProjects.queryOptions({
+      scope,
+      owner: scope === 'repo' ? repoParts?.owner : owner.trim() || undefined,
+      repo: scope === 'repo' ? repoParts?.repo : undefined,
+      query,
+      state,
+    }),
+    enabled: ready,
+  });
+  const create = useMutation(
+    trpc.integrations.githubCreateProject.mutationOptions({
+      onSuccess: (project) => {
+        invalidate();
+        setTitle('');
+        toast.add({ title: `Project “${project.title}” created` });
+        navigate({
+          kind: 'project',
+          id: project.id,
+          owner: project.ownerLogin,
+          number: project.number,
+        });
+      },
+      onError: githubErrorToast('Could not create project'),
+    }),
+  );
+
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+        <KanbanSquare className="size-4 text-muted-foreground" />
+        <span className="text-sm font-medium">Projects</span>
+        <ToggleChips
+          ariaLabel="Project scope"
+          value={scope}
+          onChange={setScope}
+          options={[
+            ['viewer', 'Mine'],
+            ['owner', 'User / org'],
+            ['repo', 'Repository'],
+          ]}
+        />
+        {scope === 'owner' ? (
+          <Input
+            className="h-7 w-40 text-xs"
+            placeholder="user or org login"
+            value={owner}
+            onChange={(event) => setOwner(event.target.value)}
+          />
+        ) : null}
+        {scope === 'repo' ? (
+          <Input
+            className="h-7 w-48 text-xs"
+            placeholder="owner/repository"
+            value={repoFull}
+            onChange={(event) => setRepoFull(event.target.value)}
+          />
+        ) : null}
+        <span className="relative">
+          <Search className="absolute top-1.5 left-1.5 size-3.5 text-muted-foreground" />
+          <Input
+            className="h-7 w-44 pl-6 text-xs"
+            placeholder="Search projects…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </span>
+        <ToggleChips
+          ariaLabel="Project state"
+          value={state}
+          onChange={setState}
+          options={[
+            ['ALL', 'All'],
+            ['OPEN', 'Open'],
+            ['CLOSED', 'Closed'],
+          ]}
+        />
+      </div>
+      <form
+        className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!title.trim()) return;
+          create.mutate({
+            title: title.trim(),
+            ownerLogin: scope === 'owner' && owner.trim() ? owner.trim() : undefined,
+            repository: scope === 'repo' && repoParts ? repoParts : undefined,
+          });
+        }}
+      >
+        <Input
+          className="h-7 w-64 text-xs"
+          placeholder="New project title…"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+        <Button
+          size="sm"
+          className="h-7"
+          type="submit"
+          disabled={create.isPending || !title.trim()}
+        >
+          <Plus className="size-3.5" /> Create project
+        </Button>
+        <span className="text-[11px] text-muted-foreground">
+          {scope === 'repo'
+            ? 'Created under your account and linked to the repository.'
+            : scope === 'owner'
+              ? 'Created under the named user/org (needs permission).'
+              : 'Created under your account.'}
+        </span>
+      </form>
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="grid gap-1 p-2">
+          {!ready ? (
+            <p className="px-2 py-3 text-sm text-muted-foreground">
+              Enter {scope === 'owner' ? 'a user or org login' : 'owner/repository'} to list
+              projects.
+            </p>
+          ) : projects.isPending ? (
+            <>
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </>
+          ) : projects.isError ? (
+            <PanelError title="Could not load projects" error={projects.error} />
+          ) : projects.data.projects.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-muted-foreground">No projects found.</p>
+          ) : (
+            projects.data.projects.map((project) => (
+              <button
+                key={project.id}
+                type="button"
+                className="min-w-0 rounded-md border border-border px-3 py-2 text-left hover:bg-accent"
+                onClick={() =>
+                  navigate({
+                    kind: 'project',
+                    id: project.id,
+                    owner: project.ownerLogin,
+                    number: project.number,
+                  })
+                }
+              >
+                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="min-w-0 truncate text-sm font-medium">{project.title}</span>
+                  <Badge variant="secondary" className="text-[10px]">
+                    #{project.number}
+                  </Badge>
+                  {project.closed ? <Badge variant="outline">closed</Badge> : null}
+                  {project.public ? <Badge variant="outline">public</Badge> : null}
+                  {project.template ? <Badge variant="outline">template</Badge> : null}
+                  <span className="ml-auto text-[11px] text-muted-foreground">
+                    {project.itemCount} items · updated {relativeTime(project.updatedAt)}
+                  </span>
+                </span>
+                <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                  {project.ownerLogin}
+                  {project.shortDescription ? ` — ${project.shortDescription}` : ''}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
