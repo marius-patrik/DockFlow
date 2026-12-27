@@ -3631,3 +3631,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   exportIges/importIges, panel Import section, EN/CS/SK. Unit 14/14
   new, cad-smoke all ok (IGES round-trip, mesh solid + join, screw).
   15 parity boxes flipped (408 checked / 312 open).
+
+- 2026-12-27: CAD parity slice 23 export (§1, stacked on slice 22):
+  unified `cad.export.*` (10 tools, auto-MCP) + Export sidebar
+  section EN/CS/SK. Kernel XCAF STEP writer (AP203/AP214/AP242,
+  assembly root, instance names, per-body colours; writer must exist
+  before setting the schema static), IGES assembly compound, new
+  `exportBodies` op (per-instance tessellation at deviation/angle +
+  mass). Pure writers STL binary/ASCII (+max-edge subdivision),
+  3MF basematerials, OBJ+MTL, glTF Y-up PBR, USDA, PLY, sketch DXF
+  layers/$INSUNITS, BOM rows/CSV (XLSX via exceljs), parameters
+  table, CAM tool list; selected-instance export (root selectable,
+  phantom explicit-only), per-component batch ZIP, flat-pattern DXF
+  + bend table, CAM setup sheet, simulation report + drawing PDF
+  surfaced; honest writer-status catalogue (SAT/Parasolid/Fusion/
+  DWG/3D-PDF). Unit 13/13 new, cad-smoke export checks (per-body
+  mass, STL/BOM, STEP schemas/names/colours, selection, IGES).
+  13 parity boxes flipped (420 checked / 298 open of 718).

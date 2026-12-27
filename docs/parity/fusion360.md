@@ -125,26 +125,26 @@
 
 ### Export
 
-- [ ] Export STEP AP203/AP214/AP242 with assembly structure, names, colours
-- [ ] Export IGES surfaces/solids
-- [ ] Export SAT (ACIS) solids
-- [ ] Export Parasolid (.x_t)
-- [ ] Export Fusion archive (.f3d/.f3z) with full history
-- [ ] Export DWG/DXF from sketch (layers, units)
-- [ ] Export DWG/DXF flat pattern from sheet metal (§7)
-- [ ] Export STL (binary/ASCII, refinement controls: deviation, angle, edge length)
-- [ ] Export 3MF with per-body colour/material
-- [ ] Export OBJ with materials
-- [ ] Export USD / glTF for visualisation pipelines
-- [ ] Export PDF of drawing (§14) and 3D PDF of model
+- [x] Export STEP AP203/AP214/AP242 with assembly structure, names, colours — XCAF writer, assembly root + NEXT_ASSEMBLY_USAGE, per-body colour (slice 23, smoke-verified FILE_SCHEMA per schema)
+- [x] Export IGES surfaces/solids — OCCT writer, single body + assembly compound (slice 23)
+- [ ] Export SAT (ACIS) solids — status: no ACIS kernel; dependency decision, STEP path today (slice 23 catalogue)
+- [ ] Export Parasolid (.x_t) — status: no Parasolid kernel; dependency decision, STEP path today (slice 23 catalogue)
+- [ ] Export Fusion archive (.f3d/.f3z) with full history — status: proprietary container, no public writer; native document preserves timeline (slice 23 catalogue)
+- [ ] Export DWG/DXF from sketch (layers, units) — DXF done (layer per sketch, $INSUNITS, slice 23); DWG status: binary writer decision (libredwg GPL)
+- [ ] Export DWG/DXF flat pattern from sheet metal (§7) — DXF done (slice 23, bend layers below); DWG status as above
+- [x] Export STL (binary/ASCII, refinement controls: deviation, angle, edge length) — kernel deviation/angle + max-edge subdivision, unit scaling (slice 23)
+- [x] Export 3MF with per-body colour/material — basematerials + build items, units (slice 23)
+- [x] Export OBJ with materials — OBJ+MTL zip, per-body object/material, vertex normals (slice 23)
+- [x] Export USD / glTF for visualisation pipelines — USDA Z-up + glTF 2.0 Y-up PBR, embedded buffer (slice 23); PLY vertex colours too
+- [ ] Export PDF of drawing (§14) and 3D PDF of model — drawing PDF done (slice 23 export surface); 3D PDF status: PRC/U3D writer decision, glTF/USD today
 - [x] Export image: PNG/JPG viewport render at chosen resolution (§15)
-- [ ] Export selected bodies/components only
-- [ ] Export each component as separate file (batch)
-- [ ] Export BOM as CSV/XLSX (§14)
-- [ ] Export parameters table as CSV (§9)
-- [ ] Export flat pattern DXF with bend lines on separate layer
-- [ ] Export CAM setup sheet / tool list (§13)
-- [ ] Export simulation report PDF (§11)
+- [x] Export selected bodies/components only — instance selection incl. root body, phantom only when explicit (slice 23)
+- [x] Export each component as separate file (batch) — per-component files in one ZIP, any selectable format (slice 23)
+- [x] Export BOM as CSV/XLSX (§14) — quantity/material/volume/mass each+total from kernel bodies (slice 23)
+- [x] Export parameters table as CSV (§9) — design + model parameters in one table (slice 23)
+- [x] Export flat pattern DXF with bend lines on separate layer — OUTLINE/BEND_UP/BEND_DOWN + bend-table CSV (slice 23)
+- [x] Export CAM setup sheet / tool list (§13) — HTML setup sheet + tool-list CSV (slice 23)
+- [x] Export simulation report PDF (§11) — solved-study report via export surface (slice 23)
 
 ### Round-trip fidelity (open → save → reopen in Fusion, no loss)
 

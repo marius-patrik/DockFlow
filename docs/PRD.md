@@ -495,8 +495,16 @@ heal/stitch, import as base feature/new body/new component/new
 design, editable `kind:import` timeline feature, insert linked
 component from another design, ISO standard-part catalogue generated
 as editable features, decoder-status catalogue for SAT/Parasolid/
-Fusion/native/DWG/Rhino/SketchUp, `cad.import.*` auto-MCP) —
-408/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+Fusion/native/DWG/Rhino/SketchUp, `cad.import.*` auto-MCP), export
+(STEP AP203/AP214/AP242 XCAF with assembly structure/names/colours,
+IGES, STL binary/ASCII with deviation/angle/max-edge refinement,
+3MF per-body colour/material, OBJ+MTL, glTF Y-up PBR, USDA, PLY,
+selected-instance export, per-component batch ZIP, sketch DXF with
+layers/units, flat-pattern DXF bend layers + bend table, BOM
+CSV/XLSX with mass, parameters table CSV, CAM setup sheet + tool
+list, simulation report + drawing PDF, writer-status catalogue for
+SAT/Parasolid/Fusion/DWG/3D-PDF, `cad.export.*` auto-MCP) —
+420/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

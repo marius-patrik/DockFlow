@@ -1,7 +1,8 @@
 # CAD export breadth — contract (Fusion parity §1, slice 23)
 
-Status: building 2026-12-27, stacked on slice 22 (import). Parity
-408/720 at slice start.
+Status: built 2026-12-27, merge-pending stacked on slice 22
+(import). Parity 407 → 420/718 (13 boxes flipped; DWG and 3D PDF
+remain status-annotated inside their compound boxes).
 
 ## Scope
 
