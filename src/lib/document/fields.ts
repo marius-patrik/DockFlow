@@ -242,8 +242,9 @@ export function formatNumericPicture(value: number, picture: string): string {
   const [intPart = '0', fracPart] = fixed.split('.');
   const grouped = grouping ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : intPart;
   const number = fracPart !== undefined ? `${grouped}.${fracPart}` : grouped;
-  const prefix = section.match(/^[^#0.,%]*/)?.[0] ?? '';
-  const suffix = section.match(/[^#0.,%]*$/)?.[0] ?? '';
+  const unquote = (text: string) => text.replace(/"([^"]*)"/g, '$1');
+  const prefix = unquote(section.match(/^[^#0.,%]*/)?.[0] ?? '');
+  const suffix = unquote(section.match(/[^#0.,%]*$/)?.[0] ?? '');
   const sign = value < 0 && !sections[1] ? '-' : '';
   return `${sign}${prefix}${number}${percent ? '%' : ''}${suffix}`;
 }
