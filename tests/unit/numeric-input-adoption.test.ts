@@ -10,7 +10,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  * bars, Keychain OTP, canvas inspectors) renders it with real
  * bounds instead of raw number inputs writing on every keystroke.
  */
-describe('numeric input adoption (phases 34-36)', () => {
+describe('numeric input adoption (phases 34-38)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -88,5 +88,36 @@ describe('numeric input adoption (phases 34-36)', () => {
     expect(source).toContain('htmlFor={id}');
     expect(source).not.toContain('type="number"');
     expect(source).not.toContain('defaultValue={value}');
+  });
+
+  test('CAD sections render NumericInput, no keystroke writes (phase 38)', () => {
+    const adopted = [
+      'CamSection',
+      'CamAdvancedSection',
+      'CustomisationSection',
+      'DocumentsSection',
+      'DrawingSection',
+      'ElectronicsSection',
+      'GenerativeSection',
+      'HistorySection',
+      'MaterialsSection',
+      'SheetMetalSection',
+      'SimulationSection',
+    ];
+    for (const name of adopted) {
+      const source = read(`src/components/cad/${name}.tsx`);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('Number(event.target.value) || 0');
+      expect(source).not.toContain('Number(event.target.value) || 1');
+    }
+    // Bounds/steps the old markup declared or precision needs.
+    expect(read('src/components/cad/CamSection.tsx')).toContain('0.001,');
+    expect(read('src/components/cad/GenerativeSection.tsx')).toContain('min={5}');
+    expect(read('src/components/cad/GenerativeSection.tsx')).toContain('max={100}');
+    expect(read('src/components/cad/DocumentsSection.tsx')).toContain('max={120}');
+    expect(read('src/components/cad/HistorySection.tsx')).not.toContain('defaultValue={String(');
+    // Optional/string fields stay raw until an optional-value variant.
+    expect(read('src/components/cad/ElectronicsSection.tsx')).toContain('powerW');
+    expect(read('src/components/cad/GenerativeSection.tsx')).toContain('maxMass');
   });
 });

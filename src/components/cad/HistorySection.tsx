@@ -1,5 +1,6 @@
 import { Download, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -341,17 +342,14 @@ export function HistorySection({
                 className="flex items-center gap-2 text-xs text-muted-foreground"
               >
                 <span className="w-24 shrink-0 truncate">{parameter.name}</span>
-                <Input
-                  type="number"
+                <NumericInput
+                  id={`cad-config-${activeConfiguration.id}-${parameter.name}`}
                   aria-label={`${activeConfiguration.name} ${parameter.name}`}
+                  step={0.01}
                   className="h-6 text-xs"
-                  defaultValue={String(
-                    activeConfiguration.parameterValues?.[parameter.name] ?? parameter.value,
-                  )}
+                  value={activeConfiguration.parameterValues?.[parameter.name] ?? parameter.value}
                   key={`${activeConfiguration.id}-${parameter.name}`}
-                  onBlur={(event) => {
-                    const value = Number(event.target.value);
-                    if (!Number.isFinite(value)) return;
+                  onChange={(value) => {
                     onChange({
                       ...design,
                       configurations: configurations.map((entry) =>

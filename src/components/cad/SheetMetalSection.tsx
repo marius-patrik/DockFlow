@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
 import type { CadFlatPattern, CadNestingResult } from '@/lib/cad/sheet-metal';
 import type { CadDesign, CadSheetMetalRule } from '@/lib/cad-types';
@@ -108,20 +108,22 @@ export function SheetMetalSection({
       </div>
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
         <span className="shrink-0">Stock</span>
-        <Input
-          type="number"
+        <NumericInput
+          id="cad-sheet-stock-width"
           aria-label="Stock sheet width (mm)"
+          step={0.01}
           className="h-6 text-xs"
           value={stockWidth}
-          onChange={(event) => setStockWidth(Number(event.target.value))}
+          onChange={setStockWidth}
         />
         <span>×</span>
-        <Input
-          type="number"
+        <NumericInput
+          id="cad-sheet-stock-height"
           aria-label="Stock sheet height (mm)"
+          step={0.01}
           className="h-6 text-xs"
           value={stockHeight}
-          onChange={(event) => setStockHeight(Number(event.target.value))}
+          onChange={setStockHeight}
         />
         <Button size="sm" className="h-6 shrink-0 px-2 text-xs" onClick={() => void generate()}>
           Flat pattern

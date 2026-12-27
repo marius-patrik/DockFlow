@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { GENERATIVE_METHODS } from '@/lib/cad/generative';
@@ -271,27 +272,25 @@ export function GenerativeSection({
           <div className="grid grid-cols-2 gap-1">
             <div className="block text-xs text-muted-foreground">
               Mass target %
-              <Input
-                type="number"
+              <NumericInput
+                id="cad-generative-mass-target"
                 min={5}
                 max={100}
+                step={1}
+                unit="%"
                 value={Math.round((study.massTargetFraction ?? 0.5) * 100)}
-                onChange={(event) =>
-                  update({ ...study, massTargetFraction: Number(event.target.value) / 100 })
-                }
+                onChange={(percent) => update({ ...study, massTargetFraction: percent / 100 })}
                 aria-label="Mass target percent"
               />
             </div>
             <div className="block text-xs text-muted-foreground">
               Safety factor target
-              <Input
-                type="number"
+              <NumericInput
+                id="cad-generative-safety-factor"
                 min={0.1}
                 step={0.1}
                 value={study.safetyFactorTarget ?? 2}
-                onChange={(event) =>
-                  update({ ...study, safetyFactorTarget: Number(event.target.value) })
-                }
+                onChange={(safetyFactorTarget) => update({ ...study, safetyFactorTarget })}
                 aria-label="Safety factor target"
               />
             </div>
@@ -342,10 +341,11 @@ export function GenerativeSection({
             )}
             <div className="block text-xs text-muted-foreground">
               Force Z (N)
-              <Input
-                type="number"
+              <NumericInput
+                id="cad-generative-force-z"
+                step={0.01}
                 value={loadCase.loads[0]?.vector?.[2] ?? -100}
-                onChange={(event) =>
+                onChange={(forceZ) =>
                   update({
                     ...study,
                     loadCases: [
@@ -360,7 +360,7 @@ export function GenerativeSection({
                               axis: 0,
                               side: 'max',
                             },
-                            vector: [0, 0, Number(event.target.value)],
+                            vector: [0, 0, forceZ],
                           },
                         ],
                       },
@@ -406,19 +406,18 @@ export function GenerativeSection({
                       {material.name}
                     </label>
                     {candidate && (
-                      <Input
-                        type="number"
+                      <NumericInput
+                        id={`cad-generative-cost-${materialId}`}
                         min={0}
+                        step={0.01}
                         className="h-6 w-20"
                         aria-label={`${material.name} cost per kg`}
                         value={candidate.costPerKg ?? 10}
-                        onChange={(event) =>
+                        onChange={(costPerKg) =>
                           update({
                             ...study,
                             materialCandidates: study.materialCandidates.map((entry) =>
-                              entry.materialId === materialId
-                                ? { ...entry, costPerKg: Number(event.target.value) }
-                                : entry,
+                              entry.materialId === materialId ? { ...entry, costPerKg } : entry,
                             ),
                           })
                         }

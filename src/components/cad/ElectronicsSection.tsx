@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { CircuitBoard, Download, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ELECTRONICS_SCOPE } from '@/lib/cad/electronics';
@@ -184,14 +185,15 @@ export function ElectronicsSection({
                 className="text-[11px] text-muted-foreground"
               >
                 Origin {axis}
-                <Input
+                <NumericInput
                   id={`cad-pcb-origin-${axis}`}
-                  type="number"
+                  aria-label={`Origin ${axis}`}
+                  step={0.01}
                   className="h-7 text-xs"
-                  value={link.placement.origin[i]}
-                  onChange={(event) => {
+                  value={link.placement.origin[i] ?? 0}
+                  onChange={(value) => {
                     const origin = [...link.placement.origin] as [number, number, number];
-                    origin[i] = Number(event.target.value) || 0;
+                    origin[i] = value;
                     updateLink({ ...link, placement: { ...link.placement, origin } });
                   }}
                 />
@@ -201,29 +203,26 @@ export function ElectronicsSection({
           <div className="grid grid-cols-2 gap-1">
             <label htmlFor="cad-pcb-rotation" className="text-[11px] text-muted-foreground">
               Rotation °
-              <Input
+              <NumericInput
                 id="cad-pcb-rotation"
-                type="number"
+                aria-label="Rotation °"
+                step={0.01}
                 className="h-7 text-xs"
                 value={link.placement.rotationDeg}
-                onChange={(event) =>
-                  updateLink({
-                    ...link,
-                    placement: { ...link.placement, rotationDeg: Number(event.target.value) || 0 },
-                  })
+                onChange={(rotationDeg) =>
+                  updateLink({ ...link, placement: { ...link.placement, rotationDeg } })
                 }
               />
             </label>
             <label htmlFor="cad-pcb-clearance" className="text-[11px] text-muted-foreground">
               Wall clearance mm
-              <Input
+              <NumericInput
                 id="cad-pcb-clearance"
-                type="number"
+                aria-label="Wall clearance mm"
+                step={0.01}
                 className="h-7 text-xs"
                 value={link.enclosureClearanceMm}
-                onChange={(event) =>
-                  updateLink({ ...link, enclosureClearanceMm: Number(event.target.value) || 0 })
-                }
+                onChange={(enclosureClearanceMm) => updateLink({ ...link, enclosureClearanceMm })}
               />
             </label>
           </div>

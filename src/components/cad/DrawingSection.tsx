@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   createDefaultDrawing,
   DRAWING_SHEET_PRESETS,
@@ -601,13 +601,13 @@ export function DrawingSection({
               htmlFor="drawing-print-mm"
             >
               Printed calibration bar (mm, expect 100)
-              <Input
+              <NumericInput
                 id="drawing-print-mm"
-                type="number"
-                step="any"
+                aria-label="Printed calibration bar (mm, expect 100)"
+                step={0.01}
                 className="h-7 text-xs"
                 value={measuredMm}
-                onChange={(event) => setMeasuredMm(Number(event.target.value))}
+                onChange={setMeasuredMm}
               />
             </label>
             <Button
