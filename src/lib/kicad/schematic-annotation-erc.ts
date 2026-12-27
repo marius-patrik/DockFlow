@@ -14,7 +14,6 @@ import {
   type Schematic,
   symbolDefFor,
 } from './schematic';
-import {
   annotateSchematic,
   defaultPinConflict,
   pinConflictKey,

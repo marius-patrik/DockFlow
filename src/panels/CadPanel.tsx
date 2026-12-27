@@ -46,7 +46,6 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
-import {
   altTextFor,
   cadAnnouncement,
   normalizeCadAccessibility,
@@ -57,7 +56,6 @@ import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
 import { cycleColour, focalToFov, normalizeCadViewport } from '@/lib/cad/viewport';
-import {
   type CadConstraint,
   type CadDesign,
   type CadFeature,
