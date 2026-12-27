@@ -307,7 +307,10 @@ export function defaultRenderSettings(): BlenderRenderSettings {
 
 /** Junk-tolerant normalisation: persisted/legacy shapes parse
  * defensively, unknown keys dropped, values clamped. */
+const normalizedSettings = new WeakSet<object>();
+
 export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSettings {
+  if (document.render && normalizedSettings.has(document.render)) return document.render;
   const d = defaultRenderSettings();
   const r = obj(document.render);
   const eevee = obj(r.eevee);
@@ -653,6 +656,7 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
     settings.output.frameEnd = settings.output.frameStart;
   }
   document.render = settings;
+  normalizedSettings.add(settings);
   return settings;
 }
 

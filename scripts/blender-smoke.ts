@@ -4,6 +4,11 @@ import {
   evaluateGreasePencil,
 } from '../src/lib/blender/grease-pencil';
 import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
+import {
+  applyRenderOperator,
+  evaluateCompositor,
+  renderPlan,
+} from '../src/lib/blender/rendering';
 import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
   builtinBrushAssets,
@@ -1444,6 +1449,26 @@ check(
   (applyGreasePencilOperator(materialDoc, 'exportSvg', { frame: 1 }).svg ?? '').includes('<path'),
 );
 
+applyRenderOperator(materialDoc, 'updateSettings', {
+  settings: { engine: 'cycles', output: { width: 640, height: 360, frameEnd: 3 } },
+});
+check(
+  'render plan tiles/frames/output',
+  renderPlan(materialDoc).frameCount === 3 &&
+    renderPlan(materialDoc).outputPaths[0] === '/tmp/render_0001.png',
+);
+applyRenderOperator(materialDoc, 'togglePass', { pass: 'z' });
+check('render pass toggle', renderPlan(materialDoc).passCount === 2);
+check(
+  'compositor evaluates default graph',
+  evaluateCompositor(materialDoc, { width: 4, height: 2 }).meanColor[0] === 0.5,
+);
+applyRenderOperator(materialDoc, 'queueJob');
+check(
+  'render job queues',
+  (materialDoc.render?.jobs.length ?? 0) === 1,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1563,6 +1588,9 @@ for (const expected of [
   'dockflow_blender_greasePencils',
   'dockflow_blender_greasePencilEvaluate',
   'dockflow_blender_greasePencilOperator',
+  'dockflow_blender_renderSettings',
+  'dockflow_blender_renderPlan',
+  'dockflow_blender_renderOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
