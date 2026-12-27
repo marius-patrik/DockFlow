@@ -272,6 +272,11 @@ Waiting on Patrik.
       declined; public GitHub push now instructed)
 - [ ] **66** Pre-commit hook inactive (`core.hooksPath=/dev/null` runtime-set;
       enforcement is dispatch/merge-queue/guard — do not retry)
+- [x] **88** Dev branch + protection (Patrik 22:43): `dev` created
+      from `main`, GitHub-protected (PR-merge only, no direct/force
+      push, no deletion, admins included); worktrees branch off `dev`
+      and merge into `dev`; `main` is release/promotion only
+      (PR dev -> main). CI `Verify` not a required check yet (red)
 - [ ] **67** Live client: Mac 127.0.0.1:5173 + tailnet Serve :8443 +
       Space; stack self-recovers (systemd + watchdog); health
       flapping from parallel API restarts is known

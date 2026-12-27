@@ -5214,3 +5214,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   verify gate. Unit tests 7/7, autonomy-smoke checks added; first
   live run flagged all four unmerged autonomy branches colliding
   on `scripts/autonomy-smoke.ts`.
+- 2026-12-27 dev branch model (Patrik 22:43): `dev` created from
+  `main` as the integration branch, GitHub-protected (PR-merge only,
+  no direct/force push, no deletion, admins included); worktrees
+  branch off `dev` (`agent-slot`) and merge into `dev`
+  (`merge-queue`); direct `dev`/`main` commits blocked
+  (`worktree-guard`); `main` is release/promotion only via PR
+  dev -> main. CI `Verify` not required yet (currently red).

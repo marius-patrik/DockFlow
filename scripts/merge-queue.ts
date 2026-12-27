@@ -1,11 +1,17 @@
 /**
  * Serial integration queue (docs/plans/autonomy.md phase 2): merges
- * one agent branch into main at a time under an integration lock,
+ * one agent branch into dev at a time under an integration lock,
  * then runs the fast deterministic gates on the merged tree. A
  * failed gate leaves the merge in place and reports — reverting is a
  * human/integration decision, never silent. Refuses to run with a
- * dirty main checkout (that is how slices got swept into each
- * other's commits) or from anywhere but the main worktree.
+ * dirty integration checkout (that is how slices got swept into
+ * each other's commits) or from anywhere but the dev worktree.
+ * Branch model (Patrik 2026-12-27): worktrees branch off dev and
+ * merge into dev; main is the release/promotion branch, updated
+ * only by promoting dev (PR dev -> main), never by slice merges.
+ * On GitHub dev is protected (PR-merge only, no direct/force push,
+ * no deletion, admins included), so the local merge-queue result
+ * reaches GitHub dev via a PR, not a direct push.
  *
  * Usage:
  *   bun scripts/merge-queue.ts <branch> [--dry-run] [--skip-gates]
@@ -50,15 +56,13 @@ process.on('exit', () => rmSync(lockDir, { recursive: true, force: true }));
 
 try {
   const current = (await git(['branch', '--show-current'], true)).out.trim();
-  if (current !== 'main') {
-    console.error(
-      `merge-queue: run from the main worktree (currently on ${current || 'detached'})`,
-    );
+  if (current !== 'dev') {
+    console.error(`merge-queue: run from the dev worktree (currently on ${current || 'detached'})`);
     process.exit(1);
   }
   const dirty = (await git(['status', '--porcelain'], true)).out.trim();
   if (dirty) {
-    console.error('merge-queue: main checkout is dirty — commit/stash slices atomically first:');
+    console.error('merge-queue: dev checkout is dirty — commit/stash slices atomically first:');
     console.error(dirty.split('\n').slice(0, 20).join('\n'));
     process.exit(1);
   }
@@ -67,8 +71,8 @@ try {
     console.error(`merge-queue: branch ${branch} not found`);
     process.exit(1);
   }
-  const ahead = (await git(['rev-list', '--count', `main..${branch}`], true)).out.trim();
-  console.log(`merge-queue: ${branch} is ${ahead} commit(s) ahead of main`);
+  const ahead = (await git(['rev-list', '--count', `dev..${branch}`], true)).out.trim();
+  console.log(`merge-queue: ${branch} is ${ahead} commit(s) ahead of dev`);
   if (ahead === '0') {
     console.log('merge-queue: nothing to merge (already integrated)');
     process.exit(0);
@@ -80,7 +84,7 @@ try {
   const merge = await git(['merge', '--no-edit', branch]);
   if (merge.code !== 0) {
     console.error(
-      'merge-queue: merge conflict — resolve in main, or abort and send back to the slot',
+      'merge-queue: merge conflict — resolve in dev, or abort and send back to the slot',
     );
     process.exit(1);
   }
@@ -99,7 +103,7 @@ try {
       }
     }
   }
-  console.log(`merge-queue: ${branch} integrated into main, gates green`);
+  console.log(`merge-queue: ${branch} integrated into dev, gates green`);
   console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );
