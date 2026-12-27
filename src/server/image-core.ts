@@ -10,6 +10,7 @@ import type {
 import type { AutomationState } from '../lib/image-automation';
 import type { DataSet, ImageTimeline, ImageVariable } from '../lib/image-timeline';
 import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
+import { omitUndefined } from '../lib/omit-undefined';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
 import type { RawMask, RawPreset, RawSettings } from './image-raw';
@@ -77,86 +78,108 @@ export type AdjustmentType =
   | 'threshold'
   | 'gradient-map';
 export interface AdjustmentParams {
-  brightness?: number;
-  contrast?: number;
-  saturation?: number;
-  hue?: number;
-  lightness?: number;
-  vibrance?: number;
-  exposure?: number;
-  offset?: number;
-  gamma?: number;
-  levels?: number;
-  threshold?: number;
-  inputBlack?: number;
-  inputWhite?: number;
-  outputBlack?: number;
-  outputWhite?: number;
-  curvePoints?: { x: number; y: number }[];
-  color?: { r: number; g: number; b: number };
-  density?: number;
-  shadows?: number[];
-  midtones?: number[];
-  highlights?: number[];
-  mixer?: number[][];
-  colorA?: { r: number; g: number; b: number };
-  colorB?: { r: number; g: number; b: number };
-  reverse?: boolean;
+  brightness?: number | undefined;
+  contrast?: number | undefined;
+  saturation?: number | undefined;
+  hue?: number | undefined;
+  lightness?: number | undefined;
+  vibrance?: number | undefined;
+  exposure?: number | undefined;
+  offset?: number | undefined;
+  gamma?: number | undefined;
+  levels?: number | undefined;
+  threshold?: number | undefined;
+  inputBlack?: number | undefined;
+  inputWhite?: number | undefined;
+  outputBlack?: number | undefined;
+  outputWhite?: number | undefined;
+  curvePoints?: { x: number; y: number }[] | undefined;
+  color?: { r: number; g: number; b: number } | undefined;
+  density?: number | undefined;
+  shadows?: number[] | undefined;
+  midtones?: number[] | undefined;
+  highlights?: number[] | undefined;
+  mixer?: number[][] | undefined;
+  colorA?: { r: number; g: number; b: number } | undefined;
+  colorB?: { r: number; g: number; b: number } | undefined;
+  reverse?: boolean | undefined;
 }
 export interface LayerStyle {
-  dropShadow?: {
-    enabled: boolean;
-    color: RgbLike;
-    opacity: number;
-    angle: number;
-    distance: number;
-    size: number;
-    spread?: number;
-  };
-  outerGlow?: { enabled: boolean; color: RgbLike; opacity: number; size: number; spread?: number };
-  innerShadow?: {
-    enabled: boolean;
-    color: RgbLike;
-    opacity: number;
-    angle: number;
-    distance: number;
-    size: number;
-  };
-  innerGlow?: { enabled: boolean; color: RgbLike; opacity: number; size: number };
-  stroke?: {
-    enabled: boolean;
-    color: RgbLike;
-    opacity: number;
-    size: number;
-    position: 'outside' | 'inside' | 'center';
-  };
-  colorOverlay?: { enabled: boolean; color: RgbLike; opacity: number; blendMode?: BlendMode };
-  gradientOverlay?: {
-    enabled: boolean;
-    colorA: RgbLike;
-    colorB: RgbLike;
-    opacity: number;
-    angle: number;
-    style: 'linear' | 'radial';
-    reverse?: boolean;
-  };
-  satin?: {
-    enabled: boolean;
-    color: RgbLike;
-    opacity: number;
-    angle: number;
-    distance: number;
-    size: number;
-    invert?: boolean;
-  };
-  bevel?: {
-    enabled: boolean;
-    depth: number;
-    size: number;
-    angle: number;
-    highlightOpacity: number;
-    shadowOpacity: number;
-  };
+  dropShadow?:
+    | {
+        enabled: boolean;
+        color: RgbLike;
+        opacity: number;
+        angle: number;
+        distance: number;
+        size: number;
+        spread?: number | undefined;
+      }
+    | undefined;
+  outerGlow?:
+    | {
+        enabled: boolean;
+        color: RgbLike;
+        opacity: number;
+        size: number;
+        spread?: number | undefined;
+      }
+    | undefined;
+  innerShadow?:
+    | {
+        enabled: boolean;
+        color: RgbLike;
+        opacity: number;
+        angle: number;
+        distance: number;
+        size: number;
+      }
+    | undefined;
+  innerGlow?: { enabled: boolean; color: RgbLike; opacity: number; size: number } | undefined;
+  stroke?:
+    | {
+        enabled: boolean;
+        color: RgbLike;
+        opacity: number;
+        size: number;
+        position: 'outside' | 'inside' | 'center';
+      }
+    | undefined;
+  colorOverlay?:
+    | { enabled: boolean; color: RgbLike; opacity: number; blendMode?: BlendMode | undefined }
+    | undefined;
+  gradientOverlay?:
+    | {
+        enabled: boolean;
+        colorA: RgbLike;
+        colorB: RgbLike;
+        opacity: number;
+        angle: number;
+        style: 'linear' | 'radial';
+        reverse?: boolean | undefined;
+      }
+    | undefined;
+  satin?:
+    | {
+        enabled: boolean;
+        color: RgbLike;
+        opacity: number;
+        angle: number;
+        distance: number;
+        size: number;
+        invert?: boolean | undefined;
+      }
+    | undefined;
+  bevel?:
+    | {
+        enabled: boolean;
+        depth: number;
+        size: number;
+        angle: number;
+        highlightOpacity: number;
+        shadowOpacity: number;
+      }
+    | undefined;
 }
 type RgbLike = { r: number; g: number; b: number };
 export interface ImageLayer {
@@ -166,42 +189,44 @@ export interface ImageLayer {
   opacity: number;
   blendMode: BlendMode;
   pngBase64: string;
-  maskPngBase64?: string | null;
-  maskEnabled?: boolean;
-  kind?: 'raster' | 'adjustment' | 'fill' | 'smart' | 'text' | 'shape' | 'frame' | 'generative';
   /** Generative layer state (slice 8): prompt, seed, variations. */
-  generative?: GenerativeParams;
+  generative?: GenerativeParams | undefined;
+  maskPngBase64?: string | null | undefined;
+  maskEnabled?: boolean | undefined;
+  kind?: 'raster' | 'adjustment' | 'fill' | 'smart' | 'text' | 'shape' | 'frame' | 'generative' | undefined;
   /** Type/shape/frame parameters (slice 6); pngBase64 is the rendered cache. */
-  text?: TextParams;
-  shape?: ShapeParams;
-  frame?: FrameParams;
-  adjustment?: { type: AdjustmentType; params: AdjustmentParams };
-  fill?: {
-    type: 'solid' | 'gradient';
-    color: RgbLike;
-    colorB?: RgbLike;
-    angle?: number;
-    style?: 'linear' | 'radial';
-    reverse?: boolean;
-  };
-  clipped?: boolean;
-  fillOpacity?: number;
-  styles?: LayerStyle;
-  smartSourcePngBase64?: string;
+  text?: TextParams | undefined;
+  shape?: ShapeParams | undefined;
+  frame?: FrameParams | undefined;
+  adjustment?: { type: AdjustmentType; params: AdjustmentParams } | undefined;
+  fill?:
+    | {
+        type: 'solid' | 'gradient';
+        color: RgbLike;
+        colorB?: RgbLike | undefined;
+        angle?: number | undefined;
+        style?: 'linear' | 'radial' | undefined;
+        reverse?: boolean | undefined;
+      }
+    | undefined;
+  clipped?: boolean | undefined;
+  fillOpacity?: number | undefined;
+  styles?: LayerStyle | undefined;
+  smartSourcePngBase64?: string | undefined;
   /** Non-destructive filter stack (slice 4), applied in order at composite. */
-  smartFilters?: SmartFilter[];
+  smartFilters?: SmartFilter[] | undefined;
   /** Camera Raw develop state (slice 7): untouched source + settings. */
-  rawSourcePngBase64?: string;
-  rawSettings?: RawSettings;
-  rawMasks?: RawMask[];
-  groupId?: string | null;
-  groupName?: string;
-  locked?: boolean;
-  colorLabel?: string | null;
   /** Placed stock asset (slice 13); watermarked pixels until licensed. */
-  stock?: { assetId: string; licensed: boolean };
+  stock?: { assetId: string; licensed: boolean } | undefined;
   /** Screen-reader description (slice 14, §25). */
-  altText?: string | null;
+  altText?: string | null | undefined;
+  rawSourcePngBase64?: string | undefined;
+  rawSettings?: RawSettings | undefined;
+  rawMasks?: RawMask[] | undefined;
+  groupId?: string | null | undefined;
+  groupName?: string | undefined;
+  locked?: boolean | undefined;
+  colorLabel?: string | null | undefined;
 }
 export interface ImageSelection {
   kind: 'rect' | 'ellipse' | 'polygon' | 'mask';
@@ -209,11 +234,11 @@ export interface ImageSelection {
   y: number;
   width: number;
   height: number;
-  points?: { x: number; y: number }[];
-  inverted?: boolean;
-  feather?: number;
   /** Raw per-pixel alpha (width*height bytes, base64) for AI mask selections (slice 8). */
-  maskAlphaBase64?: string;
+  maskAlphaBase64?: string | undefined;
+  points?: { x: number; y: number }[] | undefined;
+  inverted?: boolean | undefined;
+  feather?: number | undefined;
 }
 export interface ImageDocument {
   id: string;
@@ -222,45 +247,45 @@ export interface ImageDocument {
   height: number;
   layers: ImageLayer[];
   updatedAt: string;
-  resolution?: number;
-  selection?: ImageSelection | null;
-  comps?: {
-    id: string;
-    name: string;
-    state: Record<string, { visible: boolean; opacity: number }>;
-  }[];
+  resolution?: number | undefined;
+  selection?: ImageSelection | null | undefined;
+  comps?:
+    | {
+        id: string;
+        name: string;
+        state: Record<string, { visible: boolean; opacity: number }>;
+      }[]
+    | undefined;
   /** Colour + print state (slice 5). Absent = RGB / 8-bit / sRGB. */
-  colorMode?: ColorMode;
-  bitDepth?: BitDepth;
-  profile?: WorkingProfile;
-  proof?: ProofSetup | null;
-  indexedPalette?: { r: number; g: number; b: number }[];
-  duotoneInks?: DuotoneInk[];
+  colorMode?: ColorMode | undefined;
+  bitDepth?: BitDepth | undefined;
+  profile?: WorkingProfile | undefined;
+  proof?: ProofSetup | null | undefined;
+  indexedPalette?: { r: number; g: number; b: number }[] | undefined;
+  duotoneInks?: DuotoneInk[] | undefined;
   /** Saved work paths (slice 6). */
-  paths?: WorkPath[];
+  paths?: WorkPath[] | undefined;
   /** Camera Raw presets + snapshots (slice 7). */
-  rawPresets?: RawPreset[];
-  rawSnapshots?: { id: string; name: string; settings: RawSettings; masks: RawMask[] }[];
   /** AI provenance chain + prompt history (slice 8). */
-  provenance?: ProvenanceRecord[];
-  aiPromptHistory?: string[];
+  provenance?: ProvenanceRecord[] | undefined;
+  aiPromptHistory?: string[] | undefined;
   /** Analysis + measurement state (slice 9). */
-  measurementScale?: MeasurementScale | null;
-  colorSamplers?: ColorSampler[];
-  countGroups?: CountGroup[];
-  measurements?: MeasurementEntry[];
+  measurementScale?: MeasurementScale | null | undefined;
+  colorSamplers?: ColorSampler[] | undefined;
+  countGroups?: CountGroup[] | undefined;
+  measurements?: MeasurementEntry[] | undefined;
   /** History options + snapshots + edit log (slice 9). */
-  historyOptions?: HistoryOptions;
-  snapshots?: ImageSnapshot[];
-  editLog?: { at: string; action: string }[];
+  historyOptions?: HistoryOptions | undefined;
+  snapshots?: ImageSnapshot[] | undefined;
+  editLog?: { at: string; action: string }[] | undefined;
   /** Frame/video timeline + variables/data sets (slice 10). */
-  timeline?: ImageTimeline;
-  variables?: ImageVariable[];
-  dataSets?: DataSet[];
+  timeline?: ImageTimeline | undefined;
+  variables?: ImageVariable[] | undefined;
+  dataSets?: DataSet[] | undefined;
   /** Actions/batch/scripts/plugins state (slice 11). */
-  automation?: AutomationState;
+  automation?: AutomationState | undefined;
   /** Screen-reader description (slice 14, §25). */
-  altText?: string | null;
+  altText?: string | null | undefined;
 }
 
 /** History snapshot (slice 9): full document, merged composite, or one
@@ -273,7 +298,11 @@ export interface ImageSnapshot {
   width: number;
   height: number;
   layers: ImageLayer[];
-  selection?: ImageSelection | null;
+  selection?: ImageSelection | null | undefined;
+  rawPresets?: RawPreset[] | undefined;
+  rawSnapshots?:
+    | { id: string; name: string; settings: RawSettings; masks: RawMask[] }[]
+    | undefined;
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>
@@ -1154,7 +1183,7 @@ export async function adjustmentLayer(
   type: AdjustmentType,
   params: AdjustmentParams,
 ): Promise<ImageLayer> {
-  return {
+  return omitUndefined({
     id: newId(),
     name: type.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     visible: true,
@@ -1178,13 +1207,13 @@ export async function adjustmentLayer(
         doc.selection ? 'selection' : 'reveal',
       )
     ).maskPngBase64,
-  };
+  });
 }
 export async function fillLayerFromParams(
   doc: ImageDocument,
   fill: NonNullable<ImageLayer['fill']>,
 ): Promise<ImageLayer> {
-  return {
+  return omitUndefined({
     id: newId(),
     name: fill.type === 'solid' ? 'Color Fill' : 'Gradient Fill',
     visible: true,
@@ -1208,7 +1237,7 @@ export async function fillLayerFromParams(
         'reveal',
       )
     ).maskPngBase64,
-  };
+  });
 }
 /** Free-transform layer content (translate/scale/rotate/flip) server-side. */
 export async function transformLayer(
@@ -1281,17 +1310,17 @@ export async function transformLayer(
         .toBuffer()
     ).toString('base64');
   };
-  return {
+  return omitUndefined({
     ...layer,
     pngBase64: await apply(layer.pngBase64),
     maskPngBase64: layer.maskPngBase64 ? await apply(layer.maskPngBase64) : layer.maskPngBase64,
-  };
+  });
 }
 export function convertToSmartObject(layer: ImageLayer): ImageLayer {
   return { ...layer, kind: 'smart', smartSourcePngBase64: layer.pngBase64, name: layer.name };
 }
 export function rasterizeLayer(layer: ImageLayer): ImageLayer {
-  return {
+  return omitUndefined({
     ...layer,
     kind: 'raster',
     adjustment: undefined,
@@ -1302,7 +1331,7 @@ export function rasterizeLayer(layer: ImageLayer): ImageLayer {
     text: undefined,
     shape: undefined,
     frame: undefined,
-  };
+  });
 }
 
 export async function importImage(name: string, buffer: Buffer): Promise<ImageDocument> {

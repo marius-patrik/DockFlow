@@ -1,3 +1,4 @@
+import { omitUndefined } from '../lib/omit-undefined';
 import type { RawPreset, RawProfile, RawSettings, WhiteBalancePreset } from './image-raw';
 import { luma } from './image-raw';
 
@@ -177,12 +178,15 @@ export function parseXmpSettings(xmp: string): RawSettings {
     dehaze: num('Dehaze'),
     vibrance: num('Vibrance'),
     saturation: num('Saturation'),
-    detail: {
+    detail: omitUndefined({
       sharpenAmount: num('Sharpness'),
       noiseLuminance: num('LuminanceSmoothing'),
       noiseColor: num('ColorNoiseReduction'),
-    },
-    effects: { vignetteAmount: num('PostCropVignetteAmount'), grainAmount: num('GrainAmount') },
+    }),
+    effects: omitUndefined({
+      vignetteAmount: num('PostCropVignetteAmount'),
+      grainAmount: num('GrainAmount'),
+    }),
     profile: profile as RawProfile | undefined,
   };
 }

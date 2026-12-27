@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { omitUndefined } from '../lib/omit-undefined';
 import {
   clipboardPlan,
   contrastGrade,
@@ -898,7 +899,7 @@ export const imageRouter = t.router({
     .mutation(async ({ ctx, input }) =>
       store(
         ctx.session.user.id,
-        await createDocument(input.name, input.width, input.height, input),
+        await createDocument(input.name, input.width, input.height, omitUndefined(input)),
       ),
     ),
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
@@ -1100,7 +1101,7 @@ export const imageRouter = t.router({
       mutate(ctx.session.user.id, input.id, async (doc) => {
         const i = doc.layers.findIndex((l) => l.id === input.layerId);
         if (i < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
-        doc.layers[i] = await applyBrushStroke(doc.layers[i]!, doc, input);
+        doc.layers[i] = await applyBrushStroke(doc.layers[i]!, doc, omitUndefined(input));
         return doc;
       }),
     ),
@@ -1133,7 +1134,7 @@ export const imageRouter = t.router({
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, async (doc) => {
         const i = doc.layers.findIndex((l) => l.id === input.layerId);
-        doc.layers[i] = await gradientFill(layerOf(doc, input.layerId), doc, input);
+        doc.layers[i] = await gradientFill(layerOf(doc, input.layerId), doc, omitUndefined(input));
         return doc;
       }),
     ),
@@ -1280,7 +1281,7 @@ export const imageRouter = t.router({
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, async (doc) => {
         const i = doc.layers.findIndex((l) => l.id === input.layerId);
-        doc.layers[i] = await adjustLayer(layerOf(doc, input.layerId), doc, input);
+        doc.layers[i] = await adjustLayer(layerOf(doc, input.layerId), doc, omitUndefined(input));
         return doc;
       }),
     ),
@@ -1366,7 +1367,7 @@ export const imageRouter = t.router({
     )
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, async (doc) => {
-        const layer = await fillLayerFromParams(doc, input.fill);
+        const layer = await fillLayerFromParams(doc, omitUndefined(input.fill));
         layer.clipped = input.clipped;
         doc.layers.push(layer);
         return doc;
@@ -1414,7 +1415,11 @@ export const imageRouter = t.router({
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, async (doc) => {
         const i = doc.layers.findIndex((l) => l.id === input.layerId);
-        doc.layers[i] = await transformLayer(layerOf(doc, input.layerId), doc, input);
+        doc.layers[i] = await transformLayer(
+          layerOf(doc, input.layerId),
+          doc,
+          omitUndefined(input),
+        );
         return doc;
       }),
     ),
@@ -1501,7 +1506,7 @@ export const imageRouter = t.router({
             {
               id: crypto.randomUUID(),
               filter: input.filter as FilterId,
-              params: input.params,
+              params: omitUndefined(input.params),
               enabled: true,
               opacity: input.opacity ?? 1,
             },
@@ -1511,7 +1516,7 @@ export const imageRouter = t.router({
           doc.layers[i] = await applyFilterToLayer(
             layer,
             input.filter as FilterId,
-            input.params,
+            omitUndefined(input.params),
             selectionMask(doc),
           );
         }
@@ -1604,7 +1609,7 @@ export const imageRouter = t.router({
         const i = doc.layers.findIndex((l) => l.id === input.layerId);
         doc.layers[i] = await applyRetouchStroke(
           layerOf(doc, input.layerId),
-          input,
+          omitUndefined(input),
           selectionMask(doc),
         );
         return doc;
@@ -1676,7 +1681,9 @@ export const imageRouter = t.router({
       }),
     )
     .mutation(({ ctx, input }) =>
-      mutate(ctx.session.user.id, input.id, (doc) => convertColorMode(doc, input.mode, input)),
+      mutate(ctx.session.user.id, input.id, (doc) =>
+        convertColorMode(doc, input.mode, omitUndefined(input)),
+      ),
     ),
   setBitDepth: protectedProcedure
     .input(idInput.extend({ bitDepth: z.union([z.literal(8), z.literal(16), z.literal(32)]) }))
@@ -1754,7 +1761,7 @@ export const imageRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       const doc = await load(ctx.session.user.id, input.id);
-      const out = await saveForWeb(doc, input);
+      const out = await saveForWeb(doc, omitUndefined(input));
       const ext = input.format === 'jpeg' ? 'jpg' : input.format;
       return {
         name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
@@ -1776,7 +1783,7 @@ export const imageRouter = t.router({
       const doc = await load(ctx.session.user.id, input.id);
       return {
         name: `${doc.name.replace(/\.[^.]+$/, '')}.pdf`,
-        dataBase64: (await exportPdf(doc, input)).toString('base64'),
+        dataBase64: (await exportPdf(doc, omitUndefined(input))).toString('base64'),
       };
     }),
   runAction: protectedProcedure
@@ -1847,7 +1854,7 @@ export const imageRouter = t.router({
       const files = [];
       for (const [index, id] of input.ids.entries()) {
         const doc = await load(ctx.session.user.id, id);
-        const out = await saveForWeb(doc, input);
+        const out = await saveForWeb(doc, omitUndefined(input));
         const ext = input.format === 'jpeg' ? 'jpg' : input.format;
         const base = doc.name.replace(/\.[^.]+$/, '');
         const name = (input.nameTemplate ?? '{name}')
@@ -1878,7 +1885,7 @@ export const imageRouter = t.router({
     .input(z.object({ id: z.string(), text: textParamsInput }))
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, async (doc) => {
-        const { pngBase64 } = await renderTextLayer(doc, input.text);
+        const { pngBase64 } = await renderTextLayer(doc, omitUndefined(input.text));
         doc.layers.push({
           id: crypto.randomUUID(),
           name: input.text.text.split('\n')[0]?.slice(0, 40) || 'Type',
@@ -1886,7 +1893,7 @@ export const imageRouter = t.router({
           opacity: 1,
           blendMode: 'normal',
           kind: 'text',
-          text: input.text,
+          text: omitUndefined(input.text),
           pngBase64,
         });
         return doc;
@@ -1899,7 +1906,7 @@ export const imageRouter = t.router({
         const layer = layerOf(doc, input.layerId);
         layer.kind = 'text';
         layer.text = input.text;
-        layer.pngBase64 = (await renderTextLayer(doc, input.text)).pngBase64;
+        layer.pngBase64 = (await renderTextLayer(doc, omitUndefined(input.text))).pngBase64;
         return doc;
       }),
     ),
@@ -1914,8 +1921,8 @@ export const imageRouter = t.router({
           opacity: 1,
           blendMode: 'normal',
           kind: 'shape',
-          shape: input.shape,
-          pngBase64: await renderShapeLayer(doc, input.shape),
+          shape: omitUndefined(input.shape),
+          pngBase64: await renderShapeLayer(doc, omitUndefined(input.shape)),
         });
         return doc;
       }),
@@ -1927,7 +1934,7 @@ export const imageRouter = t.router({
         const layer = layerOf(doc, input.layerId);
         layer.kind = 'shape';
         layer.shape = input.shape;
-        layer.pngBase64 = await renderShapeLayer(doc, input.shape);
+        layer.pngBase64 = await renderShapeLayer(doc, omitUndefined(input.shape));
         return doc;
       }),
     ),
@@ -1942,8 +1949,8 @@ export const imageRouter = t.router({
           opacity: 1,
           blendMode: 'normal',
           kind: 'frame',
-          frame: input.frame,
-          pngBase64: await renderFrameLayer(doc, input.frame),
+          frame: omitUndefined(input.frame),
+          pngBase64: await renderFrameLayer(doc, omitUndefined(input.frame)),
         });
         return doc;
       }),
@@ -1955,7 +1962,7 @@ export const imageRouter = t.router({
         const layer = layerOf(doc, input.layerId);
         layer.kind = 'frame';
         layer.frame = input.frame;
-        layer.pngBase64 = await renderFrameLayer(doc, input.frame);
+        layer.pngBase64 = await renderFrameLayer(doc, omitUndefined(input.frame));
         return doc;
       }),
     ),
@@ -2176,7 +2183,7 @@ export const imageRouter = t.router({
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, async (doc) => {
         const layers = input.layerIds.map((layerId) => layerOf(doc, layerId));
-        const merged = await mergeHdrLayers(layers, input);
+        const merged = await mergeHdrLayers(layers, omitUndefined(input));
         doc.bitDepth = 32;
         doc.layers.push({
           id: crypto.randomUUID(),

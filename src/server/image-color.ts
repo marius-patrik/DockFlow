@@ -1,5 +1,6 @@
 import { PDFDocument, rgb as pdfRgb } from 'pdf-lib';
 import sharp from 'sharp';
+import { omitUndefined } from '../lib/omit-undefined';
 import {
   adjustLayer,
   compositeRaw,
@@ -34,7 +35,7 @@ export type RenderingIntent = 'perceptual' | 'relative' | 'saturation' | 'absolu
 export interface DuotoneInk {
   color: { r: number; g: number; b: number };
   /** Curve exponent: >1 holds the ink back in highlights. */
-  gamma?: number;
+  gamma?: number | undefined;
 }
 export interface ProofSetup {
   simulate: 'cmyk' | WorkingProfile;
@@ -332,13 +333,13 @@ export function adaptivePalette(
 }
 
 export interface ModeOptions {
-  colors?: number;
-  dither?: 'none' | 'diffusion' | 'pattern';
-  method?: 'threshold' | 'diffusion' | 'pattern' | 'halftone';
-  threshold?: number;
-  inks?: DuotoneInk[];
-  inkLimit?: number; // percent, e.g. 300
-  matte?: { r: number; g: number; b: number };
+  colors?: number | undefined;
+  dither?: 'none' | 'diffusion' | 'pattern' | undefined;
+  method?: 'threshold' | 'diffusion' | 'pattern' | 'halftone' | undefined;
+  threshold?: number | undefined;
+  inks?: DuotoneInk[] | undefined;
+  inkLimit?: number | undefined; // percent, e.g. 300
+  matte?: { r: number; g: number; b: number } | undefined;
 }
 
 const BAYER = [
@@ -443,7 +444,7 @@ export function convertModeRaw(
       data[i + 2] = clamp255(b);
       data[i + 3] = mode === 'bitmap' || mode === 'indexed' ? (a <= 8 ? 0 : 255) : a;
     }
-  return { raw: { data, width, height }, palette };
+  return omitUndefined({ raw: { data, width, height }, palette });
 }
 
 const flatLayer = async (doc: ImageDocument, raw: Raw, name: string): Promise<ImageLayer> => ({
@@ -485,14 +486,14 @@ export async function convertColorMode(
       layers.push({ ...layer, pngBase64: await pngBase64Of(converted.raw) });
     }
   }
-  return {
+  return omitUndefined({
     ...doc,
     layers,
     colorMode: mode,
     indexedPalette: mode === 'indexed' ? palette : undefined,
     duotoneInks: mode === 'duotone' ? (options.inks ?? doc.duotoneInks) : doc.duotoneInks,
     selection: null,
-  };
+  });
 }
 
 /** Assign = reinterpret numbers under a new profile (no pixel change). */
@@ -542,7 +543,7 @@ export async function convertToProfile(
           ) as { r: number; g: number; b: number },
         }
       : layer.fill;
-    layers.push({ ...layer, fill, pngBase64: await pngBase64Of(raw) });
+    layers.push(omitUndefined({ ...layer, fill, pngBase64: await pngBase64Of(raw) }));
   }
   return { ...doc, layers, profile };
 }
@@ -705,11 +706,11 @@ export async function separations(doc: ImageDocument, inkLimitPct = 300) {
 
 export interface SaveForWebOptions {
   format: 'jpeg' | 'png' | 'gif' | 'webp';
-  quality?: number;
-  width?: number;
-  colors?: number;
-  matte?: { r: number; g: number; b: number };
-  convertToSrgb?: boolean;
+  quality?: number | undefined;
+  width?: number | undefined;
+  colors?: number | undefined;
+  matte?: { r: number; g: number; b: number } | undefined;
+  convertToSrgb?: boolean | undefined;
 }
 
 /** Save for Web (legacy): optimised web export with size readout. */
@@ -874,7 +875,7 @@ export async function runAction(doc: ImageDocument, steps: ActionStep[]): Promis
     } else if (step.kind === 'resize') {
       current = await resizeImage(current, step.width, step.height);
     } else if (step.kind === 'convertMode') {
-      current = await convertColorMode(current, step.mode, { colors: step.colors });
+      current = await convertColorMode(current, step.mode, omitUndefined({ colors: step.colors }));
     } else if (step.kind === 'convertProfile') {
       current = await convertToProfile(current, step.profile, step.intent);
     } else if (step.kind === 'flatten') {
