@@ -1,4 +1,3 @@
-# Dockflow is not on GitHub yet; this workflow activates on the first push.
 # CI intentionally runs the same verification entry point used locally.
 # Add or change checks in scripts/verify.ts, not by duplicating steps here.
 name: CI
@@ -16,6 +15,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  up-to-date:
+    # Required strict check on dev+main (Patrik 2026-12-28): a PR merges
+    # only when its head contains the current base tip. Contract:
+    # .agents/notes/plans/ci-up-to-date-branches.md
+    name: Up to date with base
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Head contains base tip
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch origin "$BASE"
+          if git merge-base --is-ancestor "origin/$BASE" HEAD; then
+            echo "Up to date with $BASE ($(git rev-parse --short "origin/$BASE"))."
+          else
+            echo "::error::Branch is behind $BASE. Comment /update-branch (merge $BASE in) or /rebase (rebase onto $BASE), or use the Update branch button."
+            exit 1
+          fi
+
   verify:
     name: Verify
     runs-on: ubuntu-24.04
