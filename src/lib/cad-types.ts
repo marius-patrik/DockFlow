@@ -823,6 +823,26 @@ export interface CadMotionLink {
   offset?: number;
 }
 
+/** Accessibility preferences (parity §18); engine in `cad/accessibility`. */
+export interface CadAccessibilityPrefs {
+  announce: boolean;
+  highContrastViewport: boolean;
+  colourMap: 'viridis' | 'cividis' | 'monochrome';
+  motion: 'system' | 'reduced' | 'full';
+  largeTargets: boolean;
+  /** Sidebar text scale, clamped 1..1.5 by the engine. */
+  textScale: number;
+}
+
+export interface CadAccessibilityState {
+  prefs: CadAccessibilityPrefs;
+  designAltText: string;
+  /** Component instance id -> alt text. */
+  componentAltText: Record<string, string>;
+  /** Render gallery entry id -> alt text. */
+  renderAltText: Record<string, string>;
+}
+
 export interface CadDesign {
   version: 1;
   units: 'mm';
@@ -872,6 +892,8 @@ export interface CadDesign {
   electronicsLinks?: CadElectronicsLink[];
   /** Customisation: toolbar/shortcut/marking/preferences (parity §17). */
   customisation?: CadCustomisation;
+  /** Accessibility prefs + alt text (parity §18). */
+  accessibility?: CadAccessibilityState;
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
