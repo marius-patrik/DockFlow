@@ -3634,3 +3634,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   U1A canvas labels, annotate/ERC package-aware. Verified unit
   tests 12/12 (74 expectations) + `scripts/kicad-smoke.ts` slice-27
   checks; 17 parity boxes flipped (311 checked / 220 open).
+- 2026-12-27: Repository parity slice 33 — i18n Codespaces/Copilot/
+  connect-dialog surfaces (`repository.codespaces/copilot/
+  connectDialog.*`, +110 keys, 950 total, parity-gated): codespace
+  list/create/machine picker/secrets, organisation Copilot
+  plan/policies/seats, device-flow connect dialog (one-time code
+  steps, hostname, connected/disconnected). State/plan/policy and
+  secret-name validation labels localise in-component with raw
+  pass-through; connectDialog named to avoid the `repository.connect`
+  nav-label string. Smoke slice-33 wiring check added (59/59; slice
+  25/26 checks updated from English literals to i18n keys); unit
+  github-i18n + i18n-parity + codespaces/enterprise 24/24.
+  Remaining deep surfaces annotated in parity; box stays open.
+  Parity 170/176, 6 open.

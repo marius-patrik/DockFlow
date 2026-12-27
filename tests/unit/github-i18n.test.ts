@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-32)', () => {
+describe('github i18n (Repository slices 27-33)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-32)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(800);
+    expect(keys.en.length).toBeGreaterThan(900);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -106,6 +106,16 @@ describe('github i18n (Repository slices 27-32)', () => {
       'repository.releases.downloads',
       'repository.releases.compareSummary',
       'repository.releases.moreCommits',
+      'repository.codespaces.used',
+      'repository.codespaces.start',
+      'repository.codespaces.deleteSecret',
+      'repository.copilot.seatsCount',
+      'repository.copilot.seatsSummary',
+      'repository.copilot.activeIn',
+      'repository.connectDialog.connectedAs',
+      'repository.connectDialog.openDevice',
+      'repository.connectDialog.expiresIn',
+      'repository.connectDialog.disconnectNote',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -210,5 +220,36 @@ describe('github i18n (Repository slices 27-32)', () => {
     expect(locales.en['repository.tab.insights']).toBe('Insights');
     expect(locales.en['repository.tab.packages']).toBe('Packages');
     expect(locales.en['repository.tab.releases']).toBe('Releases');
+  });
+
+  test('slice 33 codespaces/copilot/connect surfaces are localised and actually translated', () => {
+    for (const prefix of [
+      'repository.codespaces.',
+      'repository.copilot.',
+      'repository.connectDialog.',
+    ]) {
+      const count = Object.keys(locales.en).filter((key) => key.startsWith(prefix)).length;
+      expect(count).toBeGreaterThan(25);
+    }
+    expect(locales.cs['repository.codespaces.newCodespace']).not.toBe(
+      locales.en['repository.codespaces.newCodespace'],
+    );
+    expect(locales.sk['repository.codespaces.secretsTitle']).not.toBe(
+      locales.en['repository.codespaces.secretsTitle'],
+    );
+    expect(locales.cs['repository.copilot.assignSeats']).not.toBe(
+      locales.en['repository.copilot.assignSeats'],
+    );
+    expect(locales.sk['repository.copilot.noOrgs']).not.toBe(
+      locales.en['repository.copilot.noOrgs'],
+    );
+    expect(locales.cs['repository.connectDialog.title']).not.toBe(
+      locales.en['repository.connectDialog.title'],
+    );
+    expect(locales.sk['repository.connectDialog.waiting']).not.toBe(
+      locales.en['repository.connectDialog.waiting'],
+    );
+    // The connect nav label stays a string beside the connectDialog namespace.
+    expect(locales.en['repository.connect']).toBe('Connect GitHub');
   });
 });

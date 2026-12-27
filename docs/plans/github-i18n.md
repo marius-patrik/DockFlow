@@ -1,4 +1,4 @@
-# Repository i18n (slices 27-32)
+# Repository i18n (slices 27-33)
 
 Contract for the last actionable Repository parity box
 (`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
@@ -91,9 +91,23 @@ toasts, placeholders, aria labels, empty states and interpolated
 counts. Server-returned unavailable notes, package types/names, tags,
 release names/notes and asset names stay untranslated.
 
+Slice 33 moves Codespaces, Copilot and the GitHub connect dialog onto
+the same namespace (`repository.codespaces.*`, `repository.copilot.*`,
+`repository.connectDialog.*` — named to avoid the `repository.connect`
+nav-label string — +110 keys, 950 total): codespace list/create/machine
+picker/secrets, organisation Copilot plan/policies/seats, and the
+device-flow connect dialog (one-time code steps, hostname field,
+connected/disconnected states), including toasts, placeholders, aria
+labels, empty states and interpolated counts. Codespace state, Copilot
+plan/policy and secret-name validation messages localise through
+`codespaceStateLabel`/`copilotPlanLabel`/`copilotPolicyLabel`/
+`codespaceSecretErrorLabel` in the component with unknown values
+passing through raw; the shared pure-engine labels stay for server/test
+use. Server-returned notes and GitHub/user content stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
 them onto the same namespace: settings/admin,
 projects, orgs, code, refs,
-search/notifications, account, codespaces/copilot, connect dialog,
+search/notifications, account,
 issue relations, PR readiness/files. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.
