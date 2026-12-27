@@ -282,9 +282,10 @@ export function packUvIslands(
   mesh: BlenderMesh,
   map: BlenderUvMap,
   options: UvEditOptions = {},
+  islandsOverride?: number[][],
 ): void {
   const margin = clamp(options.margin ?? 0.01, 0, 0.25);
-  const islands = uvIslands(mesh, map);
+  const islands = islandsOverride ?? uvIslands(mesh, map);
   if (islands.length === 0) return;
   const boxes = islands.map((island) => ({ island, bounds: islandBounds(map, island) }));
   // Normalise so the widest island fits the unit width, then shelf
@@ -547,7 +548,17 @@ export function unwrapMesh(
           return [pos[uAxis] as number, pos[vAxis] as number] as Vec2;
         });
       });
-      break;
+      // Adjacent cube faces share projected edge coordinates, so
+      // pack each face as its own island (Blender cube projection
+      // yields one island per face).
+      if (options.pack !== false)
+        packUvIslands(
+          result,
+          map,
+          { margin: options.margin, rotatePack: options.rotatePack, udimTile: options.udimTile },
+          result.faces.map((_, faceIndex) => [faceIndex]),
+        );
+      return result;
     }
     case 'cylinder':
     case 'sphere': {
@@ -572,6 +583,20 @@ export function unwrapMesh(
         const us = uvs.map(([u]) => u);
         if (Math.max(...us) - Math.min(...us) > 0.5)
           map.uvs[faceIndex] = uvs.map(([u, v]) => [u < 0.5 ? u + 1 : u, v] as Vec2);
+      });
+      // Axis vertices (caps/poles) take the mean u of their face.
+      result.faces.forEach((face, faceIndex) => {
+        const uvs = map.uvs[faceIndex] as Vec2[];
+        face.forEach((vertex, corner) => {
+          const rel = sub3(result.vertices[vertex] as Vec3, center);
+          if (Math.hypot(rel[0], rel[2]) > EPS) return;
+          const others = uvs.filter((_, index) => index !== corner);
+          if (others.length)
+            uvs[corner] = [
+              others.reduce((sum, [u]) => sum + u, 0) / others.length,
+              (uvs[corner] as Vec2)[1],
+            ];
+        });
       });
       return result;
     }
