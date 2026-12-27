@@ -63,8 +63,8 @@ order.
       Patrik's auth
 - [ ] **12** Desktop tiling + floating windows, both first-class —
       slices 1–6 merged (tiling/floating peers, workspaces, window
-      rules + editor, sticky/show-desktop, scratchpad), slice 7
-      layout presets + slice 8 display zones built merge-pending
+      rules + editor, sticky/show-desktop, scratchpad), slices 7 layout presets + 8 display zones + 9 focus
+      policy/history built merge-pending (stack tip slice 9)
 - [ ] **13** Zed theme/profile (`agent/zed-profile` built,
       merge-pending) — Zed One Dark/Light exact hex as layer data,
       Zed theme JSON import

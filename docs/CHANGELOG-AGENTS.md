@@ -4880,3 +4880,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   move-to-next/previous-display mod+alt+shift+[/] preserving
   relative geometry, overview picker, EN/CS/SK); unit
   window-manager 4 new tests (48/48). Client-only.
+
+- 2026-12-27: Desktop tiling slice 9 focus policy + history (`focus-policy.ts`): `general.windowFocusMode` click|sloppy|strict + `general.windowAutoRaiseDelayMs`, hover wiring in layout.ts (drag never steals, strict clears, autoraise cancellable), focus history cap 50 with back/forward commands mod+alt+,/. , overview picker EN/CS/SK, settings.json + defaults + theme-managed keys; unit tests 4 new.

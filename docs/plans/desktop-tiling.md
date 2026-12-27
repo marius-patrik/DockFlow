@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–8 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–9 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -186,5 +186,15 @@ groups/floating/serialisation compatibility; a WM library for floating
    (`window.move-to-next/previous-display`, mod+alt+shift+[/]);
    tiled windows snap-float into the adjacent zone. This is the
    multi-monitor move semantic ahead of native displays.
-9. Next: multi-monitor/Tauri native window parity when desktop
-   build lands.
+9. **This slice**: focus policy + history (`focus-policy.ts`) —
+   `general.windowFocusMode` click|sloppy|strict (theme-managed,
+   overview picker + Settings, `window.cycle-focus-mode`): sloppy
+   focus-follows-mouse keeps focus over empty desktop, strict clears
+   it; dragging never steals focus; hover-focused floating windows
+   autoraise after `general.windowAutoRaiseDelayMs` (default 250,
+   cancelled on pointer leave). Focus history (cap 50, recorded on
+   activation, forward branch truncates, closed panels skipped/
+   pruned) navigable with `window.focus-back`/`-forward`
+   (mod+alt+, / .).
+10. Next: multi-monitor/Tauri native window parity when desktop
+    build lands.
