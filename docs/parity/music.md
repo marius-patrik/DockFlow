@@ -212,10 +212,10 @@
 - [x] Clear queue
 - [x] Queue history (previously played, replay from history)
 - [x] Queue persistence across reload/restart
-- [ ] Queue from album/playlist/artist/radio with context label
-- [ ] Context-aware next (continues album/playlist after queued items)
+- [x] Queue from album/playlist/artist/radio with context label (slice 31: context items marked `origin: context`, label in queue header + per-item From-label)
+- [x] Context-aware next (continues album/playlist after queued items) (slice 31: manual queue is a FIFO block after current; context resumes after it, nothing skipped)
 - [x] Save queue as playlist
-- [ ] Queue total duration and end time
+- [x] Queue total duration and end time (slice 31: total + remaining + locale ends-at in header; repeat/unknown durations stated)
 - [x] Jump to queue item
 - [x] Shuffle queue in place
 - [x] Deduplicate queue action

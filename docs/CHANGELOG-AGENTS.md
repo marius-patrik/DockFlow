@@ -4084,3 +4084,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.*` auto-MCP procedures. Verified unit tests 12/12 new
   (38/38 combined), illustrator smoke all ok incl. slice-22 checks.
   Parity 361 → 372/714 checked.
+- 2026-12-27: Music parity slice 31 queue context & timing
+  (docs/plans/music-queue-context.md): queue item origins
+  (context/queued/autoplay, persisted via setQueue zod, legacy =
+  context), manual queue as FIFO block after current so context
+  resumes unskipped, queueTiming engine (total/remaining/ends-at,
+  repeat + unknown durations stated), queue view header + origin
+  badges + resume line, EN/CS/SK. Parity 259 → 262 checked / 226 open.
+  Unit tests 5/5 new, i18n parity green.
