@@ -176,7 +176,19 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    292 → 142, all remaining mass is pre-existing non-flag errors
    (github unknown payloads, diagram missing imports, podcast
    onError typing).
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 142,
+   Slice 5 (replay + new surfaces) 2026-12-27: slices 2-4 replayed
+   onto current main (the stacked branch no longer merged), then
+   diagnostics-targeted widening for surfaces added since slice 4
+   (CAD CAM/drawings, kicad symbol/footprint/spice, image
+   collaboration/formats, music social/podcast, illustrator
+   structure/automation, toast/notification options). Measured on
+   current main: 525 -> 437 diagnostics (exact-optional TS2375/2379
+   189 -> 93); the 142 figure was measured on the older main slice 4
+   branched from, and main has since added surfaces plus pre-existing
+   non-flag errors (missing imports from god-file splits, github
+   unknown payloads). Baseline re-measured to 437 so the ratchet
+   binds again; it only shrinks from here.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 437,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays

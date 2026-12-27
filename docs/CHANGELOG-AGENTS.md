@@ -2922,3 +2922,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   baseline shrunk 292 → 142. Remaining mass is pre-existing non-flag
   errors only (github unknown payloads, diagram missing imports,
   podcast onError, toast manager typing).
+- 2026-12-27: strict exact-optional slice 5: slices 2-4 replayed onto
+  current main (stacked branch conflicted in 20+ files), conflict
+  resolutions unioned (newer fields kept + widened; CadParameter
+  expression/comment restored), then diagnostics-targeted widening for
+  post-slice-4 surfaces. Measured 525 -> 437 diagnostics on current
+  main (TS2375/2379 189 -> 93); baseline re-measured 142 -> 437 (142
+  was on the older main slice 4 branched from). Unit tests
+  omit-undefined + diagram-model 14/14.
