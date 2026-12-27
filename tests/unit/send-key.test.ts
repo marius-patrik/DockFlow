@@ -32,10 +32,10 @@ describe('decideComposerEnter — enter mode (stock)', () => {
     expect(decideComposerEnter('enter', key({ shiftKey: true }))).toBe('newline');
   });
 
-  test('Cmd/Ctrl+Enter sends, even with Shift', () => {
+  test('Cmd/Ctrl+Enter sends; Shift always adds a line', () => {
     expect(decideComposerEnter('enter', key({ metaKey: true }))).toBe('send');
     expect(decideComposerEnter('enter', key({ ctrlKey: true }))).toBe('send');
-    expect(decideComposerEnter('enter', key({ ctrlKey: true, shiftKey: true }))).toBe('send');
+    expect(decideComposerEnter('enter', key({ ctrlKey: true, shiftKey: true }))).toBe('newline');
   });
 });
 
@@ -45,7 +45,7 @@ describe('decideComposerEnter — mod-enter mode', () => {
     expect(decideComposerEnter('mod-enter', key({ shiftKey: true }))).toBe('newline');
     expect(decideComposerEnter('mod-enter', key({ metaKey: true }))).toBe('send');
     expect(decideComposerEnter('mod-enter', key({ ctrlKey: true }))).toBe('send');
-    expect(decideComposerEnter('mod-enter', key({ metaKey: true, shiftKey: true }))).toBe('send');
+    expect(decideComposerEnter('mod-enter', key({ metaKey: true, shiftKey: true }))).toBe('newline');
   });
 });
 

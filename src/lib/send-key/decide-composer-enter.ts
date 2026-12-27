@@ -2,8 +2,8 @@ import type { ComposerEnterDecision, ComposerKeyEvent, SendKeyMode } from './sen
 
 /**
  * Enter contract for chat composers (UX phase 28).
- * - `enter` (stock): Enter sends, Shift+Enter adds a line,
- *   Cmd/Ctrl+Enter sends too.
+ * - `enter` (stock): Enter and Cmd/Ctrl+Enter send, Shift+Enter
+ *   adds a line.
  * - `mod-enter`: Enter and Shift+Enter add a line, Cmd/Ctrl+Enter
  *   sends — long prompts cannot send half-written.
  * IME composition and Alt+Enter never send in either mode.
@@ -16,6 +16,7 @@ export function decideComposerEnter(
   if (event.isComposing) return 'ignore';
   if (event.altKey) return 'newline';
   const mod = event.ctrlKey || event.metaKey;
+  if (event.shiftKey) return 'newline';
   if (mode === 'mod-enter') return mod ? 'send' : 'newline';
-  return event.shiftKey && !mod ? 'newline' : 'send';
+  return 'send';
 }
