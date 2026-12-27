@@ -43,6 +43,8 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { latticeProcedures } from './blender-lattice';
+import { materialProcedures } from './blender-materials';
+import { materialInput, materialSlotInput } from './blender-materials-input';
 import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
@@ -114,6 +116,7 @@ const meshInput = z.object({
       seams: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])).max(400000),
     })
     .optional(),
+  faceMaterialIndices: z.array(z.number().int().min(0).max(255)).max(200000).optional(),
 });
 
 const axesInput = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
@@ -226,6 +229,8 @@ const objectInput = z.object({
   transform: transformInput,
   modifiers: z.array(modifierInput).max(100).optional(),
   constraints: z.array(constraintInput).max(100).optional(),
+  materialSlots: z.array(materialSlotInput).max(256).optional(),
+  activeMaterialSlot: z.number().int().min(0).max(255).optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   visible: z.boolean(),
 });
@@ -254,6 +259,7 @@ const documentInput = z
       )
       .max(200)
       .optional(),
+    materials: z.array(materialInput).max(10000).optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -923,6 +929,7 @@ export const blenderRouter = t.router({
   ...sculptProcedures,
   ...paintProcedures,
   ...uvProcedures,
+  ...materialProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
