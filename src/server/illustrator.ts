@@ -13,10 +13,34 @@ import {
 import { harmonyColors } from '../lib/illustrator/colour';
 import {
   flattenSubpath,
+  nodeSubpaths,
   normalizeDocument,
   type Subpath,
   type VectorNode,
 } from '../lib/illustrator/model';
+import {
+  type AlignMode,
+  addAnchorPoints,
+  alignNodes,
+  averageAnchors,
+  cleanUpNodes,
+  distributeNodes,
+  joinNodes,
+  makeCompoundPath,
+  reflectMatrix,
+  releaseCompoundPath,
+  reverseSubpaths,
+  rotateMatrix,
+  selectionCentre,
+  simplifySubpaths,
+  transformNode,
+} from '../lib/illustrator/path-ops';
+import {
+  fromClipperPaths,
+  pathfinder,
+  type Ring,
+  toClipperPaths,
+} from '../lib/illustrator/pathfinder';
 import { exportSvg, importSvg, parsePathData } from '../lib/illustrator/svg';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
@@ -53,9 +77,9 @@ interface ClipperModule {
   };
   PathD: new () => { push_back(p: unknown): void };
   PointD: new (x: number, y: number, z: number) => unknown;
-  FillRule: { NonZero: unknown };
-  JoinType: { Round: unknown; Miter: unknown; Square: unknown };
-  EndType: { Polygon: unknown };
+  FillRule: { NonZero: unknown; EvenOdd: unknown };
+  JoinType: { Round: unknown; Miter: unknown; Square: unknown; Bevel: unknown };
+  EndType: { Polygon: unknown; Butt: unknown; Round: unknown; Square: unknown; Joined: unknown };
   UnionD(
     a: unknown,
     b: unknown,
@@ -83,32 +107,8 @@ function loadClipper(): Promise<ClipperModule> {
   ).then((m) => (m.default as () => Promise<ClipperModule>)());
   return clipperPromise;
 }
-type Ring = [number, number][];
-function toPaths(c: ClipperModule, rings: Ring[]) {
-  const paths = new c.PathsD();
-  for (const ring of rings) {
-    const path = new c.PathD();
-    for (const [x, y] of ring) path.push_back(new c.PointD(x, y, 0));
-    paths.push_back(path);
-  }
-  return paths;
-}
-function fromPaths(paths: {
-  size(): number;
-  get(i: number): { size(): number; get(j: number): { x: number; y: number } };
-}): Ring[] {
-  const rings: Ring[] = [];
-  for (let i = 0; i < paths.size(); i++) {
-    const path = paths.get(i);
-    const ring: Ring = [];
-    for (let j = 0; j < path.size(); j++) {
-      const p = path.get(j);
-      ring.push([p.x, p.y]);
-    }
-    if (ring.length >= 3) rings.push(ring);
-  }
-  return rings;
-}
+const toPaths = toClipperPaths;
+const fromPaths = fromClipperPaths;
 const ringsToSubpaths = (rings: Ring[]): Subpath[] =>
   rings.map((ring) => ({ closed: true, anchors: ring.map(([x, y]) => ({ point: { x, y } })) }));
 
@@ -272,22 +272,217 @@ export const illustratorRouter = t.router({
       const rings = fromPaths(result);
       return { rings, subpaths: ringsToSubpaths(rings) };
     }),
-  /** Offset path (Clipper2 InflatePaths). */
+  /** Offset path (Clipper2 InflatePaths) with join type + miter limit. */
   offset: protectedProcedure
-    .input(z.object({ rings: ringsInput, delta: z.number().min(-10000).max(10000) }))
+    .input(
+      z.object({
+        rings: ringsInput,
+        delta: z.number().min(-10000).max(10000),
+        join: z.enum(['round', 'miter', 'bevel']).default('round'),
+        miterLimit: z.number().min(1).max(100).default(4),
+      }),
+    )
     .mutation(async ({ input }) => {
       const c = await loadClipper();
+      const join = { round: c.JoinType.Round, miter: c.JoinType.Miter, bevel: c.JoinType.Bevel }[
+        input.join
+      ];
       const result = c.InflatePathsD(
         toPaths(c, input.rings),
         input.delta,
-        c.JoinType.Round,
+        join,
         c.EndType.Polygon,
-        2,
+        input.miterLimit,
         3,
         0.25,
       ) as never;
       const rings = fromPaths(result);
       return { rings, subpaths: ringsToSubpaths(rings) };
+    }),
+  /**
+   * Full Pathfinder set over bottom-to-top operands (parity §6). Returns
+   * pieces with the operand index whose appearance each inherits;
+   * `outline` pieces are stroked outlines of the divided faces.
+   */
+  pathfinder: protectedProcedure
+    .input(
+      z.object({
+        op: z.enum([
+          'unite',
+          'minusFront',
+          'minusBack',
+          'intersect',
+          'exclude',
+          'divide',
+          'trim',
+          'merge',
+          'crop',
+          'outline',
+        ]),
+        operands: z.array(ringsInput).min(2).max(64),
+        groupKeys: z.array(z.string().max(128)).max(64).default([]),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const c = await loadClipper();
+      const pieces = pathfinder(c, input.op, input.operands, input.groupKeys);
+      return {
+        pieces: pieces
+          .filter((piece) => piece.rings.length > 0)
+          .map((piece) => ({ ...piece, subpaths: ringsToSubpaths(piece.rings) })),
+      };
+    }),
+  /** Outline Stroke: open/closed polylines → filled outline rings. */
+  outlineStroke: protectedProcedure
+    .input(
+      z.object({
+        lines: z
+          .array(
+            z.object({
+              points: z
+                .array(z.tuple([z.number(), z.number()]))
+                .min(2)
+                .max(20000),
+              closed: z.boolean().default(false),
+            }),
+          )
+          .min(1)
+          .max(512),
+        weight: z.number().min(0.01).max(10000),
+        cap: z.enum(['butt', 'round', 'projecting']).default('butt'),
+        join: z.enum(['round', 'miter', 'bevel']).default('miter'),
+        miterLimit: z.number().min(1).max(100).default(4),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const c = await loadClipper();
+      const join = { round: c.JoinType.Round, miter: c.JoinType.Miter, bevel: c.JoinType.Bevel }[
+        input.join
+      ];
+      const rings: Ring[] = [];
+      for (const line of input.lines) {
+        const end = line.closed
+          ? c.EndType.Joined
+          : { butt: c.EndType.Butt, round: c.EndType.Round, projecting: c.EndType.Square }[
+              input.cap
+            ];
+        const result = c.InflatePathsD(
+          toPaths(c, [line.points]),
+          input.weight / 2,
+          join,
+          end,
+          input.miterLimit,
+          3,
+          0.25,
+        ) as never;
+        rings.push(...fromPaths(result));
+      }
+      return { rings, subpaths: ringsToSubpaths(rings) };
+    }),
+  /**
+   * Document-level path/transform operations (parity §6/§14) over the
+   * shared pure lib, so agents get exactly the panel's operations.
+   */
+  pathOp: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(128)).min(1).max(512),
+        op: z.enum([
+          'align-left',
+          'align-centre-x',
+          'align-right',
+          'align-top',
+          'align-centre-y',
+          'align-bottom',
+          'distribute-horizontal',
+          'distribute-vertical',
+          'flip-horizontal',
+          'flip-vertical',
+          'rotate-90',
+          'rotate-180',
+          'add-anchors',
+          'reverse',
+          'simplify',
+          'join',
+          'join-average',
+          'average-both',
+          'compound-make',
+          'compound-release',
+          'clean-up',
+        ]),
+        precision: z.number().min(0).max(100).default(80),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const selected = doc.nodes.filter((n) => input.ids.includes(n.id));
+      if (selected.length === 0) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No matching objects' });
+      }
+      const rest = doc.nodes.filter((n) => !input.ids.includes(n.id));
+      const centre = selectionCentre(selected);
+      const replace = (nodes: VectorNode[]) => ({
+        document: { ...doc, nodes: [...rest, ...nodes] },
+      });
+      const mapSubpaths = (fn: (sp: Subpath[]) => Subpath[]) =>
+        selected.map((node) =>
+          node.kind === 'path'
+            ? { ...node, subpaths: fn(node.subpaths) }
+            : {
+                kind: 'path' as const,
+                id: node.id,
+                name: node.name,
+                subpaths: fn(nodeSubpaths(node)),
+                appearance: node.appearance,
+                visible: node.visible,
+                locked: node.locked,
+              },
+        );
+      switch (input.op) {
+        case 'align-left':
+        case 'align-centre-x':
+        case 'align-right':
+        case 'align-top':
+        case 'align-centre-y':
+        case 'align-bottom':
+          return replace(alignNodes(selected, input.op.slice(6) as AlignMode));
+        case 'distribute-horizontal':
+          return replace(distributeNodes(selected, 'horizontal'));
+        case 'distribute-vertical':
+          return replace(distributeNodes(selected, 'vertical'));
+        case 'flip-horizontal':
+          return replace(
+            selected.map((n) => transformNode(n, reflectMatrix('horizontal', centre))),
+          );
+        case 'flip-vertical':
+          return replace(selected.map((n) => transformNode(n, reflectMatrix('vertical', centre))));
+        case 'rotate-90':
+          return replace(selected.map((n) => transformNode(n, rotateMatrix(90, centre))));
+        case 'rotate-180':
+          return replace(selected.map((n) => transformNode(n, rotateMatrix(180, centre))));
+        case 'add-anchors':
+          return replace(mapSubpaths(addAnchorPoints));
+        case 'reverse':
+          return replace(mapSubpaths(reverseSubpaths));
+        case 'simplify':
+          return replace(mapSubpaths((sp) => simplifySubpaths(sp, input.precision)));
+        case 'average-both':
+          return replace(mapSubpaths((sp) => averageAnchors(sp, 'both')));
+        case 'join':
+        case 'join-average': {
+          const joined = joinNodes(selected, input.op === 'join-average');
+          return replace(joined ? [joined] : selected);
+        }
+        case 'compound-make': {
+          const compound = makeCompoundPath(selected);
+          return replace(compound ? [compound] : selected);
+        }
+        case 'compound-release':
+          return replace(selected.flatMap((n) => releaseCompoundPath(n)));
+        case 'clean-up':
+          return { document: { ...doc, nodes: cleanUpNodes(doc.nodes) } };
+      }
     }),
   /** Shape live text with HarfBuzz; returns glyph outline subpaths in em units. */
   shapeText: protectedProcedure

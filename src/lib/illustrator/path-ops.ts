@@ -64,7 +64,11 @@ export const scaleMatrix = (sx: number, sy: number, pivot: Vec): Matrix =>
 export const reflectMatrix = (axis: 'horizontal' | 'vertical', pivot: Vec): Matrix =>
   scaleMatrix(axis === 'horizontal' ? -1 : 1, axis === 'vertical' ? -1 : 1, pivot);
 /** Shear by angle (degrees) along an axis through the pivot. */
-export const shearMatrix = (degrees: number, axis: 'horizontal' | 'vertical', pivot: Vec): Matrix => {
+export const shearMatrix = (
+  degrees: number,
+  axis: 'horizontal' | 'vertical',
+  pivot: Vec,
+): Matrix => {
   const t = Math.tan((degrees * Math.PI) / 180);
   return around(
     pivot,
@@ -166,7 +170,10 @@ export function alignNodes(nodes: VectorNode[], mode: AlignMode): VectorNode[] {
   });
 }
 /** Distribute centres evenly between the outermost objects. */
-export function distributeNodes(nodes: VectorNode[], axis: 'horizontal' | 'vertical'): VectorNode[] {
+export function distributeNodes(
+  nodes: VectorNode[],
+  axis: 'horizontal' | 'vertical',
+): VectorNode[] {
   if (nodes.length < 3) return nodes;
   const centres = nodes.map((n) => {
     const b = nodeBounds(n);
@@ -242,9 +249,7 @@ export function splitSegment(a: Anchor, b: Anchor, t = 0.5): { a: Anchor; mid: A
   const curved = Boolean(a.outHandle || b.inHandle);
   return {
     a: { ...a, outHandle: curved ? p01 : undefined },
-    mid: curved
-      ? { point: mid, inHandle: p012, outHandle: p123, smooth: true }
-      : { point: mid },
+    mid: curved ? { point: mid, inHandle: p012, outHandle: p123, smooth: true } : { point: mid },
     b: { ...b, inHandle: curved ? p23 : undefined },
   };
 }
@@ -261,7 +266,8 @@ export function addAnchorPoints(subpaths: Subpath[]): Subpath[] {
       const split = splitSegment(a, b);
       anchors.push(split.a, split.mid);
       if (i === segments - 1 && !sp.closed) anchors.push(split.b);
-      else if (i === segments - 1 && sp.closed) anchors[0] = { ...anchors[0], inHandle: split.b.inHandle };
+      else if (i === segments - 1 && sp.closed)
+        anchors[0] = { ...anchors[0], inHandle: split.b.inHandle };
     }
     return { closed: sp.closed, anchors };
   });
@@ -350,7 +356,10 @@ function mergeEnds(a: Subpath, b: Subpath, average: boolean): Subpath {
   return { closed: false, anchors };
 }
 /** Average anchors: move every anchor of the given subpaths to the mean on the chosen axes. */
-export function averageAnchors(subpaths: Subpath[], axis: 'horizontal' | 'vertical' | 'both'): Subpath[] {
+export function averageAnchors(
+  subpaths: Subpath[],
+  axis: 'horizontal' | 'vertical' | 'both',
+): Subpath[] {
   const points = subpaths.flatMap((sp) => sp.anchors.map((a) => a.point));
   if (points.length === 0) return subpaths;
   const mean = {
@@ -523,8 +532,16 @@ export function scissorsCut(node: VectorNode, at: Vec): VectorNode[] | null {
       ? [{ ...opened, subpaths: [...rest, ...(opened.kind === 'path' ? opened.subpaths : [])] }]
       : [opened];
   }
-  const left = [...sp.anchors.slice(0, cut.segment), split.a, { ...split.mid, outHandle: undefined }];
-  const right = [{ ...split.mid, inHandle: undefined }, split.b, ...sp.anchors.slice(cut.segment + 2)];
+  const left = [
+    ...sp.anchors.slice(0, cut.segment),
+    split.a,
+    { ...split.mid, outHandle: undefined },
+  ];
+  const right = [
+    { ...split.mid, inHandle: undefined },
+    split.b,
+    ...sp.anchors.slice(cut.segment + 2),
+  ];
   const pieces = [mk(left, `${node.name} 1`), mk(right, `${node.name} 2`)];
   if (rest.length) {
     pieces[0] = {
@@ -536,12 +553,31 @@ export function scissorsCut(node: VectorNode, at: Vec): VectorNode[] | null {
 }
 
 /** Shaper recognition: rough freehand stroke → rect / ellipse / triangle / polygon. */
-export function recogniseShape(points: Vec[]): { shape: 'rect' | 'ellipse' | 'polygon'; sides: number } {
+export function recogniseShape(points: Vec[]): {
+  shape: 'rect' | 'ellipse' | 'polygon';
+  sides: number;
+} {
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
   const w = Math.max(...xs) - Math.min(...xs) || 1;
   const h = Math.max(...ys) - Math.min(...ys) || 1;
-  const corners = simplifyPolyline([...points, points[0]], Math.max(w, h) * 0.08).length - 1;
+  // Corner count: local turning-angle maxima on a strided resample.
+  const stride = Math.max(1, Math.floor(points.length / 60));
+  const sampled = points.filter((_, i) => i % stride === 0);
+  let corners = 0;
+  const k = 2;
+  for (let i = 0; i < sampled.length; i++) {
+    const prev = sampled[(i - k + sampled.length) % sampled.length];
+    const cur = sampled[i];
+    const next = sampled[(i + k) % sampled.length];
+    const v1 = { x: cur.x - prev.x, y: cur.y - prev.y };
+    const v2 = { x: next.x - cur.x, y: next.y - cur.y };
+    const len1 = Math.hypot(v1.x, v1.y) || 1;
+    const len2 = Math.hypot(v2.x, v2.y) || 1;
+    const cos = (v1.x * v2.x + v1.y * v2.y) / (len1 * len2);
+    if (cos < 0.5) corners++;
+  }
+  corners = Math.min(corners, 12);
   // Fill ratio of the stroke's convex-ish hull area vs bounding box:
   // ellipse ≈ π/4 ≈ 0.785, rect ≈ 1, triangle ≈ 0.5.
   let area = 0;
@@ -551,7 +587,7 @@ export function recogniseShape(points: Vec[]): { shape: 'rect' | 'ellipse' | 'po
     area += a.x * b.y - b.x * a.y;
   }
   const ratio = Math.abs(area / 2) / (w * h);
-  if (corners <= 3 || ratio < 0.62) return { shape: 'polygon', sides: 3 };
+  if (ratio < 0.62) return { shape: 'polygon', sides: 3 };
   if (ratio > 0.9) return { shape: 'rect', sides: 4 };
   if (corners >= 5 && ratio > 0.82) return { shape: 'polygon', sides: corners };
   return { shape: 'ellipse', sides: 0 };
