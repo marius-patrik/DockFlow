@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Disc3,
   Download,
-  Heart,
   Link2,
   ListMusic,
   ListPlus,
@@ -19,7 +18,6 @@ import {
   SkipBack,
   SkipForward,
   Sparkles,
-  Trash2,
   Upload,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -337,7 +335,7 @@ export function MusicPanel() {
   useEffect(() => {
     localStorage.setItem('dockflow.music.playback', JSON.stringify(prefs));
     const audio = audioRef.current;
-    if (audio) {
+    if (audio && nowPlaying) {
       audio.volume = prefs.volume;
       audio.muted = prefs.muted;
       audio.playbackRate = prefs.speed;
@@ -1238,7 +1236,9 @@ export function MusicPanel() {
                 const nextUrl =
                   nextTrack?.residency === 'server' ? streamUrlFor(nextTrack.id) : nextItem?.url;
                 return nextUrl ? (
-                  <audio key={nextUrl} src={nextUrl} preload="auto" className="hidden" />
+                  <audio key={nextUrl} src={nextUrl} preload="auto" className="hidden">
+                    <track kind="captions" />
+                  </audio>
                 ) : null;
               })()}
             </div>
@@ -1777,7 +1777,7 @@ export function MusicPanel() {
               <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
                 {parseSyncedLyrics(lyrics.data.synced).map((line, index, lines) => (
                   <button
-                    key={`${line.atMs}-${index}`}
+                    key={`${line.atMs}-${line.text}`}
                     type="button"
                     className={`text-left text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
                     onClick={() => {

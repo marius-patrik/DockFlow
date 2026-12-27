@@ -127,7 +127,10 @@ export function Board3dView({ board }: { board: Board }) {
     faces.sort((a, b) => a.depth - b.depth);
     for (const face of faces) {
       ctx.beginPath();
-      face.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      face.pts.forEach(([x, y], i) => {
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      });
       ctx.closePath();
       ctx.fillStyle = face.colour;
       ctx.fill();

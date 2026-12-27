@@ -21,14 +21,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
+import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { type SettingField, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
+  createShellInstance,
   findShellInstance,
   isShellElementPlaced,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGIONS,
+  type ShellElementInstance,
+  type ShellRegionId,
   withShellRegionVisible,
 } from '@/lib/shell-layout';
 import {

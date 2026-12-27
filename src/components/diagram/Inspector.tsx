@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import type { ArrowKind, Direction, EdgeLine, EdgeRouting } from '@/lib/diagram-model';
-import type { AlignMode, DEdge, DNode, VisualPrefs } from './diagram-types';
+import type { AlignMode, DEdge, DNode, EdgeData, NodeData, VisualPrefs } from './diagram-types';
 import { SHAPE_OPTIONS } from './Palette';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

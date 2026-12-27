@@ -1,6 +1,6 @@
 /**
  * Readonly editor tabs (VS Code parity slice 8 remainder), as general
- * customisation: any editor file can be toggled readonly for the
+ * customisation — every editor file can be toggled readonly for the
  * session (tab context menu, `editor.toggle-readonly` command, toolbar).
  * The set of readonly paths lives in the app store (persisted locally);
  * Monaco receives `readOnly`, Save/undo/redo disable, and the tab shows

@@ -843,7 +843,8 @@ function CreateFileBar({
     }
   };
   return (
-    <div
+    <section
+      aria-label="New file or drop files to upload"
       className="flex items-center gap-1.5 px-3 pt-2"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
@@ -918,6 +919,6 @@ function CreateFileBar({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }

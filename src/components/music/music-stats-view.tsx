@@ -183,7 +183,7 @@ export function MusicStatsView(props: Props) {
           <div className="overflow-x-auto">
             <div className="grid min-w-[560px] grid-cols-[2rem_repeat(24,minmax(0,1fr))] gap-0.5">
               <span />
-              {listening.byHour.map((_, hour) => (
+              {Array.from({ length: 24 }, (_, hour) => hour).map((hour) => (
                 <span
                   key={`hour-${hour}`}
                   className="text-center text-[10px] text-muted-foreground"
@@ -191,22 +191,26 @@ export function MusicStatsView(props: Props) {
                   {hour % 3 === 0 ? hour : ''}
                 </span>
               ))}
-              {listening.heatmap.map((row, weekday) => (
-                <Fragment key={`weekday-${weekday}`}>
-                  <span className="text-xs text-muted-foreground">
-                    {t(`music.weekday_${weekday}`)}
-                  </span>
-                  {row.map((count, hour) => (
-                    <span
-                      key={`${weekday}-${hour}`}
-                      role="img"
-                      aria-label={`${t(`music.weekday_${weekday}`)} ${hour}:00 — ${count}`}
-                      className="aspect-square rounded-sm bg-primary"
-                      style={{ opacity: count === 0 ? 0.08 : 0.25 + 0.75 * (count / heatMax) }}
-                    />
-                  ))}
-                </Fragment>
-              ))}
+              {listening.heatmap
+                .map((row, weekday) => ({ row, weekday }))
+                .map(({ row, weekday }) => (
+                  <Fragment key={`weekday-${weekday}`}>
+                    <span className="text-xs text-muted-foreground">
+                      {t(`music.weekday_${weekday}`)}
+                    </span>
+                    {row
+                      .map((count, hour) => ({ count, hour }))
+                      .map(({ count, hour }) => (
+                        <span
+                          key={`${weekday}-${hour}`}
+                          role="img"
+                          aria-label={`${t(`music.weekday_${weekday}`)} ${hour}:00 — ${count}`}
+                          className="aspect-square rounded-sm bg-primary"
+                          style={{ opacity: count === 0 ? 0.08 : 0.25 + 0.75 * (count / heatMax) }}
+                        />
+                      ))}
+                  </Fragment>
+                ))}
             </div>
           </div>
 

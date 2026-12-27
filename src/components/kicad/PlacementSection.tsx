@@ -54,9 +54,13 @@ export function PlacementSection({
     }
   };
   const numberField = (label: string, value: number, set: (value: number) => void) => (
-    <label className="flex items-center justify-between gap-2 text-xs">
+    <label
+      htmlFor={`placement-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+      className="flex items-center justify-between gap-2 text-xs"
+    >
       <span>{label}</span>
       <Input
+        id={`placement-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
         type="number"
         className="h-7 w-20"
         value={value}
@@ -89,9 +93,14 @@ export function PlacementSection({
             {primary.locked ? ' · locked' : ''}
           </p>
           {(['x', 'y', 'angle'] as const).map((key) => (
-            <label key={key} className="flex items-center justify-between gap-2 text-xs">
+            <label
+              key={key}
+              htmlFor={`placement-${key}`}
+              className="flex items-center justify-between gap-2 text-xs"
+            >
               <span>{key === 'angle' ? 'Angle °' : `${key.toUpperCase()} mm`}</span>
               <Input
+                id={`placement-${key}`}
                 type="number"
                 step="0.25"
                 className="h-7 w-24"
@@ -100,7 +109,9 @@ export function PlacementSection({
                 disabled={primary.locked}
                 onBlur={(event) =>
                   run(() =>
-                    setFootprintPosition(board, primary.uuid, { [key]: Number(event.target.value) }),
+                    setFootprintPosition(board, primary.uuid, {
+                      [key]: Number(event.target.value),
+                    }),
                   )
                 }
               />
@@ -126,9 +137,7 @@ export function PlacementSection({
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() =>
-                run(() => setFootprintsLocked(board, selectedUuids, !primary.locked))
-              }
+              onClick={() => run(() => setFootprintsLocked(board, selectedUuids, !primary.locked))}
             >
               {primary.locked ? 'Unlock' : 'Lock'}
             </Button>

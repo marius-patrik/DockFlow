@@ -1,4 +1,4 @@
-import type { VisualModel } from '@/lib/diagram-model';
+import type { DiagramNode, VisualModel } from '@/lib/diagram-model';
 import type { DNode } from './diagram-types';
 export function toRfNodes(model: VisualModel, selectedIds = new Set<string>()): DNode[] {
   const depth = (node: DiagramNode): number => {

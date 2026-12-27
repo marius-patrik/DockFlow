@@ -23,7 +23,8 @@ import { THEME_VARIABLES } from '../src/lib/theme-registry';
 const root = path.resolve(import.meta.dir, '..');
 const baselinePath = path.join(root, 'theme-drift-baseline.json');
 
-const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+const normalize = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
 
 /** Custom-property declarations inside one top-level CSS block. */
 function cssBlockVars(css: string, selector: string): Map<string, string> {

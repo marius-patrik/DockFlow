@@ -12,6 +12,9 @@ interface BrowserSocketState {
 }
 const socketStates = new WeakMap<object, BrowserSocketState>();
 
+/** Control frames to the client shim are NUL-prefixed JSON. */
+const WS_CONTROL_PREFIX = '\u0000dockflow:';
+
 type BunSocket = Bun.ServerWebSocket<BrowserSocketData>;
 
 /** DOM-WebSocket-shaped shim so wisp-js ServerConnection runs on Bun WS. */

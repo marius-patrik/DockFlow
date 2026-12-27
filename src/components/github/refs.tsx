@@ -316,9 +316,10 @@ function ProtectionDialog({
           <p className="text-sm text-muted-foreground">No protection rule on this branch.</p>
         )}
         <div className="grid gap-2 text-sm">
-          <label className="flex items-center gap-2">
+          <label htmlFor="required-approving-reviews" className="flex items-center gap-2">
             Required approving reviews
             <Input
+              id="required-approving-reviews"
               type="number"
               min={0}
               max={6}
@@ -372,9 +373,7 @@ function ProtectionDialog({
 export function CommitsTab({ fullName, refName }: { fullName: string; refName?: string }) {
   const trpc = useTRPC();
   const base = splitRepo(fullName);
-  const commits = useQuery(
-    trpc.integrations.githubCommits.queryOptions({ ...base, ref: refName }),
-  );
+  const commits = useQuery(trpc.integrations.githubCommits.queryOptions({ ...base, ref: refName }));
   const [selected, setSelected] = useState<string | null>(null);
   if (commits.isPending) return <Skeleton className="m-3 h-24" />;
   if (commits.isError) return <PanelError title="Could not load commits" error={commits.error} />;
@@ -518,9 +517,7 @@ function CommitDialog({
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() =>
-                      react.mutate({ ...base, commentId: entry.id, reaction: '+1' })
-                    }
+                    onClick={() => react.mutate({ ...base, commentId: entry.id, reaction: '+1' })}
                   >
                     👍 {entry.reactions?.plusOne ?? 0}
                   </Button>

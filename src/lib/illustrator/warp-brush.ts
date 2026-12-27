@@ -1,11 +1,5 @@
 import { densifySubpaths, mapNodesById, mapSubpathPoints, seededRandom } from './effects';
-import {
-  type Subpath,
-  shapeToSubpaths,
-  type Vec,
-  type VectorDocument,
-  type VectorNode,
-} from './model';
+import { type Subpath, shapeToSubpaths, type Vec, type VectorDocument } from './model';
 
 /**
  * Warp tool group + Reshape (parity §14): deform path geometry inside

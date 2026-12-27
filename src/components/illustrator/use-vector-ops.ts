@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { cloneAppearance, paintBaseColor, proxyPaint } from '@/lib/illustrator/appearance';
 import {
-  defaultAppearance,
   fillItem,
   flattenSubpath,
   newId,

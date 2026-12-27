@@ -25,16 +25,21 @@ import {
 import { Copy, Redo, Undo, X } from '@/components/AnimatedIcon';
 import { DiagramEdgeView } from '@/components/diagram/DiagramEdgeView';
 import { DiagramNodeView } from '@/components/diagram/DiagramNodeView';
+import { dashArray } from '@/components/diagram/dash-array';
 import {
   type DEdge,
   type DNode,
+  type EdgeData,
   EditorContext,
+  type EditorContextValue,
   loadPrefs,
+  type NodeData,
   type VisualPrefs,
 } from '@/components/diagram/diagram-types';
 import { DIAGRAM_VISUAL_CSS } from '@/components/diagram/diagram-visual-css';
 import { fromRf } from '@/components/diagram/from-rf';
 import { Inspector } from '@/components/diagram/Inspector';
+import { marker } from '@/components/diagram/marker';
 import { Palette } from '@/components/diagram/Palette';
 import { toRfEdges } from '@/components/diagram/to-rf-edges';
 import { toRfNodes } from '@/components/diagram/to-rf-nodes';
