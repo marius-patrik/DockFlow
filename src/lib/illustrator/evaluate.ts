@@ -32,7 +32,9 @@ import {
   type VectorNode,
 } from './model';
 import { applyMatrix, rotateMatrix } from './path-ops';
+import { effectiveLayerState } from './structure';
 import { symbolBounds } from './symbols';
+import { evaluateThreeD, shadeColor, threeDFrontBounds } from './three-d';
 
 /**
  * Document evaluation (parity §11/§12/§14/§16/§17): flatten groups, symbol
@@ -113,6 +115,9 @@ function toPathNode(node: LeafNode, subpaths: Subpath[], appearance?: Appearance
     appearance: appearance ?? node.appearance,
     visible: node.visible,
     locked: node.locked,
+    altText: node.altText,
+    decorative: node.decorative,
+    hyperlink: node.hyperlink,
   };
 }
 
@@ -141,16 +146,59 @@ function applyEffects(doc: VectorDocument, node: LeafNode, ctx: Context): Evalua
   for (const effect of effects) {
     const next: LeafNode[] = [];
     for (const item of current) {
-      next.push(...applyOneEffect(item, effect));
+      next.push(...applyOneEffect(doc, item, effect));
     }
     current = next;
   }
   return current.flatMap((item) => withContext(doc, item, ctx));
 }
 
-function applyOneEffect(node: LeafNode, effect: LiveEffect): LeafNode[] {
+function applyOneEffect(doc: VectorDocument, node: LeafNode, effect: LiveEffect): LeafNode[] {
   const subpaths = nodeSubpaths(node);
   const bounds = subpaths.length > 0 ? subpathsBounds(subpaths) : nodeBounds(node);
+  if (
+    effect.kind === '3d-extrude' ||
+    effect.kind === '3d-revolve' ||
+    effect.kind === '3d-inflate' ||
+    effect.kind === '3d-rotate'
+  ) {
+    const faces = evaluateThreeD(subpaths, effect);
+    const fill = node.appearance.items.find((item) => item.kind === 'fill' && item.visible);
+    const baseColor = (fill && paintBaseColor(fill.paint, doc.swatches)) || '#4f8ff7';
+    const result: LeafNode[] = faces.map((face) => {
+      const faceSubpaths: Subpath[] = [
+        { closed: true, anchors: face.points.map((point) => ({ point })) },
+      ];
+      if (effect.surface === 'wireframe') {
+        return toPathNode(node, faceSubpaths, {
+          items: [strokeItem(solidPaint(baseColor), 1)],
+          opacity: node.appearance.opacity,
+        });
+      }
+      return toPathNode(node, faceSubpaths, {
+        items: [fillItem(solidPaint(shadeColor(baseColor, face.shade)))],
+        opacity: node.appearance.opacity,
+      });
+    });
+    // Map art: symbol artwork scaled onto the front-face bounds.
+    const symbol = effect.mapArtSymbolId
+      ? doc.symbols.find((s) => s.id === effect.mapArtSymbolId)
+      : undefined;
+    if (symbol && faces.length > 0) {
+      const target = threeDFrontBounds(faces);
+      const symbolBoundsBox = symbolBounds(symbol);
+      const sx = target.width / Math.max(1, symbolBoundsBox.width);
+      const sy = target.height / Math.max(1, symbolBoundsBox.height);
+      for (const entry of evaluateNodes(doc, symbol.nodes, { opacity: 1 })) {
+        const mapped = mapSubpaths(nodeSubpaths(entry.node), (p) => ({
+          x: target.x + (p.x - symbolBoundsBox.x) * sx,
+          y: target.y + (p.y - symbolBoundsBox.y) * sy,
+        }));
+        result.push(toPathNode(entry.node, mapped));
+      }
+    }
+    return result;
+  }
   const geometry = applyGeometryEffect(subpaths, effect, bounds);
   if (geometry) {
     if (effect.kind === 'scribble') {
@@ -594,8 +642,39 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
 }
 
 /** Flatten the whole document to renderable nodes (paint order). */
-export function evaluateDocument(doc: VectorDocument): EvaluatedNode[] {
-  return evaluateNodes(doc, doc.nodes, { opacity: 1 });
+export function evaluateDocument(
+  doc: VectorDocument,
+  options: { forPrint?: boolean } = {},
+): EvaluatedNode[] {
+  // Layers (§13): hidden layers never render; template layers dim on
+  // screen and, with non-printing layers, drop out of print/export;
+  // outline layers render stroke-only in the layer colour; layer
+  // appearance opacity multiplies contained artwork.
+  const result: EvaluatedNode[] = [];
+  for (const node of doc.nodes) {
+    const state = effectiveLayerState(doc, node.layerId);
+    if (!state.visible) continue;
+    if (options.forPrint && !state.print) continue;
+    const layer = doc.layers.find((l) => l.id === node.layerId);
+    const opacity =
+      (layer?.appearance?.opacity ?? 1) * (state.template ? state.dimImages / 100 : 1);
+    const evaluated = evaluateNodes(doc, [node], { opacity });
+    if (state.outline) {
+      for (const entry of evaluated) {
+        result.push({
+          ...entry,
+          node: {
+            ...entry.node,
+            appearance: {
+              items: [strokeItem(solidPaint(state.color), 1)],
+              opacity: entry.node.appearance.opacity,
+            },
+          },
+        });
+      }
+    } else result.push(...evaluated);
+  }
+  return result;
 }
 
 /** Expand one symbol instance to plain nodes (break link / expand). */

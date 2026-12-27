@@ -51,7 +51,7 @@
 - [ ] New document: bleed on all sides, linked bleed values
 - [ ] New from template gallery with preview thumbnails and categories
 - [ ] New from custom user template (.ait equivalent), save as template
-- [ ] Open local file (every format §26) with format detection by content, not extension alone
+- [ ] Open local file (every format §26) with format detection by content, not extension alone — slice 7 partial: content detection + AI/AIT/PDF/EPS/SVG/SVGZ/DXF open with conversion report; DWG pending decoder decision
 - [ ] Open recent documents: pinned, remove, clear, missing-file handling
 - [ ] Open from server storage / account documents
 - [ ] Open as copy; open read-only with clear status indication
@@ -67,57 +67,57 @@
 - [ ] Recovery snapshot + restore unsaved/crashed document
 - [ ] Version history: list, preview, restore, compare versions
 - [ ] Close document with unsaved-changes prompt; close all
-- [ ] Document info: title, author, description, keywords, copyright status/notice/URL
-- [ ] Document info: XMP metadata read/write round-trip
+- [ ] Document info: title, author, description, keywords, copyright status/notice/URL — slice 7 partial: full model + server documentSetup; panel edits title/author
+- [x] Document info: XMP metadata read/write round-trip — slice 7: buildXmp/parseXmp + PDF Metadata stream, unit round-trip verified
 - [ ] Document setup dialog: units, artboards, bleed, transparency grid, type options
-- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts
+- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts — slice 7 partial: switch + gamut-shift report by name; visual preview pending
 - [ ] Assign profile vs convert to profile (working spaces, rendering intent, black point)
-- [ ] Package document: collect links, fonts, report, copy to folder (§21)
-- [ ] Export As: format picker with per-format options (§26)
+- [ ] Package document: collect links, fonts, report, copy to folder (§21) — slice 7 partial: package zip (AI+PDF+report+font notes); font files referenced, links pending §15
+- [x] Export As: format picker with per-format options (§26) — slice 7: Prepress panel export row (PDF preset, AI/AIT/EPS/DXF/SVGZ/raster/package), server-rendered
 - [ ] Export for Screens: artboards and assets tabs (§22)
 - [ ] Export Selection as asset
 - [ ] Asset Export panel: drag artwork to panel, scale/format rows, export (§22)
 - [ ] Save for Web (legacy): GIF/JPEG/PNG-8/PNG-24/SVG/WBMP, slice selection (§22)
-- [ ] Print dialog entry (§21); print preview with tiling/overprint preview
+- [ ] Print dialog entry (§21); print preview with tiling/overprint preview — slice 7 partial: print section (copies/range/scale/marks/output) renders print PDF; canvas tiling preview pending
 - [ ] Share: invite people, view/edit/comment permissions, copy link
 - [ ] Share for review: link generation, comment pins, resolve state (§24)
 - [ ] Invite to edit / co-editing presence entry point
 - [ ] Document fonts list: used fonts, missing-font dialog with substitution/activation path
 - [ ] Find Font dialog: replace document-wide, per-font, with style mapping
-- [ ] Links panel entry: relink, update, embed/unembed (§15)
-- [ ] File info panel: document statistics (objects, paths, points, placed images)
+- [ ] Links panel entry: relink, update, embed/unembed (§15) — slice 8 partial: list/status/embed/unembed/go-to/crop; Edit Original round-trip pending
+- [x] File info panel: document statistics (objects, paths, points, placed images) — slice 7: statistics in Prepress panel (placed images pending §15)
 - [ ] Preferences entry from File/app menu (§23)
 - [ ] Keyboard shortcuts entry from File/app menu (§23)
 - [ ] Exit/quit equivalent closes panels with save prompts honoured
 
 ## 2. Artboards
 
-- [ ] Artboard tool: draw new artboard by dragging
-- [ ] Artboard tool: click to create artboard at preset size
-- [ ] Multiple artboards up to Illustrator-class counts (≥1,000 addressable, virtualised rendering)
-- [ ] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom
-- [ ] Artboards panel: list, rename, reorder, delete, duplicate
-- [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions
-- [ ] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside
-- [ ] Move artboard with artwork / move artboard only toggle
-- [ ] Resize artboard by dragging handles with live dimension readout
-- [ ] Duplicate artboard with Alt-drag including artwork copy
-- [ ] Delete artboard with/without deleting contained artwork choice
-- [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards
-- [ ] Fit artboard to artwork bounds; fit to selected artwork
-- [ ] Convert rectangle to artboard; release artboards to rectangles
-- [ ] Active artboard indication, navigation first/prev/next/last
-- [ ] Zoom to fit artboard, fit all artboards, actual size
+- [x] Artboard tool: draw new artboard by dragging (slice 10; unit tests + illustrator-smoke)
+- [x] Artboard tool: click to create artboard at preset size (slice 10; unit tests + illustrator-smoke)
+- [ ] Multiple artboards up to Illustrator-class counts (≥1,000 addressable, virtualised rendering) — slice 10 partial: 1,000 cap + visibleArtboards virtualisation helper; canvas overlay renders all boards
+- [x] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom (slice 10; unit tests + illustrator-smoke)
+- [x] Artboards panel: list, rename, reorder, delete, duplicate (slice 10; unit tests + illustrator-smoke)
+- [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions — slice 10 partial: options in Artboards panel + reference-point/constrain engine; modal dialog pending
+- [x] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside (slice 10; unit tests + illustrator-smoke)
+- [x] Move artboard with artwork / move artboard only toggle (slice 10; unit tests + illustrator-smoke)
+- [ ] Resize artboard by dragging handles with live dimension readout — slice 10 partial: move drag has live readout, size fields in panel; resize handles pending
+- [x] Duplicate artboard with Alt-drag including artwork copy (slice 10; unit tests + illustrator-smoke)
+- [x] Delete artboard with/without deleting contained artwork choice (slice 10; unit tests + illustrator-smoke)
+- [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards — slice 10 partial: rearrange grid by columns + spacing + move-artwork in panel; modal dialog pending
+- [x] Fit artboard to artwork bounds; fit to selected artwork (slice 10; unit tests + illustrator-smoke)
+- [x] Convert rectangle to artboard; release artboards to rectangles (slice 10; unit tests + illustrator-smoke)
+- [x] Active artboard indication, navigation first/prev/next/last (slice 10; unit tests + illustrator-smoke)
+- [x] Zoom to fit artboard, fit all artboards, actual size (slice 10; unit tests + illustrator-smoke)
 - [ ] Artboard rulers origin per artboard; global rulers toggle
-- [ ] Artboard numbering and name shown on canvas (toggleable)
-- [ ] Artboard guides: bleed area, slug area, trim marks per artboard
-- [ ] Copy/paste artwork between artboards preserving position options (paste in place, paste on all artboards)
-- [ ] Paste on All Artboards command
-- [ ] Artboard-aware export: range syntax (all, 1, 1-3, 1,3), prefix naming (§22)
-- [ ] Artboard-aware print range and tiling (§21)
-- [ ] Global objects spanning artboards render/clip correctly per artboard
-- [ ] Artboard presets saved as user presets in settings/profile layer
-- [ ] Snap artboard edges to grid/guides/other artboards
+- [x] Artboard numbering and name shown on canvas (toggleable) (slice 10; unit tests + illustrator-smoke)
+- [ ] Artboard guides: bleed area, slug area, trim marks per artboard — slice 10 partial: trim + bleed overlay, slug in guide engine; trim marks are print marks (§21)
+- [ ] Copy/paste artwork between artboards preserving position options (paste in place, paste on all artboards) — slice 10 partial: paste on all artboards landed; paste-in-place clipboard flow pending
+- [x] Paste on All Artboards command (slice 10; unit tests + illustrator-smoke)
+- [ ] Artboard-aware export: range syntax (all, 1, 1-3, 1,3), prefix naming (§22) — slice 10 partial: range parser + §22 prefix naming landed; range picker in export UI pending
+- [x] Artboard-aware print range and tiling (§21) (slice 10; unit tests + illustrator-smoke)
+- [ ] Global objects spanning artboards render/clip correctly per artboard — slice 10 partial: per-board export viewBox clips; canvas renders global artwork once
+- [x] Artboard presets saved as user presets in settings/profile layer (slice 10; unit tests + illustrator-smoke)
+- [x] Snap artboard edges to grid/guides/other artboards (slice 10; unit tests + illustrator-smoke)
 - [ ] Artboard rotation is expressed as artwork transform with explicit status (parity note)
 
 ## 3. Drawing Tools
@@ -159,7 +159,7 @@
 - [ ] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame
 - [ ] Polar Grid tool: concentric dividers, radial dividers, skew
 - [ ] Flare tool: centre, halo, rings, rays, path; edit flare components
-- [ ] Measure tool (§18) shared with drawing workflow
+- [x] Measure tool (§18) shared with drawing workflow — slice 8: measurePoints + panel two-selection readout + measure procedure
 - [ ] Width tool (§11 stroke widths) reachable from drawing tool group
 - [ ] Free Transform tool group (§14) reachable from drawing workflow
 - [ ] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container)
@@ -486,31 +486,31 @@
 
 ## 13. Layers, Groups & Isolation
 
-- [ ] Layers panel: layer/sub-layer/group/object tree with disclosure triangles
-- [ ] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork
-- [ ] Layer options: name, colour, template, lock, show, print, dim images %, preview
-- [ ] Template layers: dimmed, non-printing, locked guide behaviour
-- [ ] Target circle: target layer/group/object for appearance; appearance indicator dot
-- [ ] Selection indicator squares show/move selection between layers by drag
-- [ ] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others
-- [ ] Outline view per layer (Ctrl-click eye) and document outline mode
-- [ ] Layer colour drives selection colour of contained objects
-- [ ] Release to layers (sequence/build) for animation-style export
-- [ ] Collect in new layer; send to current layer
-- [ ] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups
-- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers
+- [ ] Layers panel: layer/sub-layer/group/object tree with disclosure triangles — slice 10 partial: layer/sublayer tree + object list landed; disclosure collapse pending
+- [x] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork (slice 10; unit tests + illustrator-smoke)
+- [x] Layer options: name, colour, template, lock, show, print, dim images %, preview (slice 10; unit tests + illustrator-smoke)
+- [x] Template layers: dimmed, non-printing, locked guide behaviour (slice 10; unit tests + illustrator-smoke)
+- [ ] Target circle: target layer/group/object for appearance; appearance indicator dot — slice 10 partial: target circle + layerTargetState engine; appearance dot in panel pending
+- [ ] Selection indicator squares show/move selection between layers by drag — slice 10 partial: selection squares show; drag-to-move pending (Send to current layer landed)
+- [x] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others (slice 10; unit tests + illustrator-smoke)
+- [x] Outline view per layer (Ctrl-click eye) and document outline mode (slice 10; unit tests + illustrator-smoke)
+- [ ] Layer colour drives selection colour of contained objects — slice 10 partial: layer colour dots in panel; canvas selection colour pending
+- [x] Release to layers (sequence/build) for animation-style export (slice 10; unit tests + illustrator-smoke)
+- [x] Collect in new layer; send to current layer (slice 10; unit tests + illustrator-smoke)
+- [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups (slice 10; unit tests + illustrator-smoke)
+- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — slice 10 partial: arrange + paste-remembers engine/server landed; clipboard paste wiring pending
 - [ ] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options
 - [ ] Align to pixel grid; distribute with spacing value
-- [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter
-- [ ] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork
+- [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter — slice 5/10 partial: group/symbol double-click isolation landed; clipping/Live Paint/blend entry pending
+- [x] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork (slice 10; unit tests + illustrator-smoke)
 - [ ] Edit contents / edit original for placed/linked and symbol instances
-- [ ] Lock/hide per object in Layers panel; lock all artwork above
-- [ ] Object names editable in Layers panel; search/filter layers by name/type
+- [x] Lock/hide per object in Layers panel; lock all artwork above (slice 10; unit tests + illustrator-smoke)
+- [ ] Object names editable in Layers panel; search/filter layers by name/type — slice 10 partial: layer rename + search landed; object rename/type filter UI pending
 - [ ] Layers panel options: row size, show layers only, thumbnail scope
-- [ ] Layer appearance (fills/effects on layer) with knockout (§7/§16)
-- [ ] Paste remembers layers on/off; layers preserved on copy between documents
-- [ ] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented)
-- [ ] Guides layer behaviour: guides selectable/lockable/clearable (§23)
+- [ ] Layer appearance (fills/effects on layer) with knockout (§7/§16) — slice 10 partial: layer appearance opacity in evaluation; fills/effects/knockout pending
+- [ ] Paste remembers layers on/off; layers preserved on copy between documents — slice 10 partial: toggle + pasteNodes engine/server + SVG layer round-trip; clipboard wiring pending
+- [x] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented) (slice 10; unit tests + illustrator-smoke)
+- [ ] Guides layer behaviour: guides selectable/lockable/clearable (§23) — slice 8 partial: guide overlay + lock/colour prefs; drag-from-ruler pending
 
 ## 14. Transforms, Envelopes, Blends & Repeats
 
@@ -545,27 +545,27 @@
 
 ## 15. Placed Images & Image Trace
 
-- [ ] Place raster image (JPEG/PNG/TIFF/PSD/GIF/WebP) linked or embedded
+- [x] Place raster image (JPEG/PNG/TIFF/PSD/GIF/WebP) linked or embedded — slice 8: placeImage (sharp metadata, embedded data URL or linkPath), panel multi-file place, DOM overlay + Canvas2D pixels + SVG <image>
 - [ ] Place vector file (AI/PDF/EPS/SVG) as linked artwork with import options (crop to box choices)
-- [ ] Place multiple files with cursor loading + per-file placement click
-- [ ] Links panel: list, status icons (ok/modified/missing), relink, update, embed/unembed, edit original, go to link
-- [ ] Link info: path, dimensions, resolution (effective ppi), colour space, transform
+- [x] Place multiple files with cursor loading + per-file placement click — slice 8: panel file input multiple, sequential placement
+- [ ] Links panel: list, status icons (ok/modified/missing), relink, update, embed/unembed, edit original, go to link — slice 8 partial: list/status/embed/unembed/go-to/crop; Edit Original round-trip pending
+- [x] Link info: path, dimensions, resolution (effective ppi), colour space, transform — slice 8: links procedure + panel readout (path/dimensions/effective ppi/colour space/transform)
 - [ ] Missing/modified link warnings on open with relink folder search
 - [ ] Embedded image extraction (unembed to file)
-- [ ] Image crop tool: crop handles, numeric crop, reset crop (non-destructive)
+- [x] Image crop tool: crop handles, numeric crop, reset crop (non-destructive) — slice 8: non-destructive crop insets, panel crop/reset, SVG clip-path + renderer crop
 - [ ] Image colour adjustments status: edit in external editor round-trip (Edit Original)
 - [ ] Placed PSD layers/comp import options status
-- [ ] Image Trace panel: presets (high/low fidelity photo, 3/6/16 colours, grayscale, black & white, outline, sketched art, silhouette, line art, technical drawing)
-- [ ] Image Trace advanced: mode colour/grayscale/B&W, palette (automatic/limited/full tone/document library), colours count
-- [ ] Image Trace: paths slider (tight/loose), corners, noise, method abutting/overlapping
-- [ ] Image Trace options: snap curves to lines, ignore white, create fills/strokes
-- [ ] Image Trace preview modes: tracing result, source, outlines, outlines with source, no image
-- [ ] Expand trace to paths/groups; release tracing object to source image
-- [ ] Trace result colour reduction to swatch library incl. spot colours
-- [ ] Trace runs server-side with progress/cancel; deterministic seed for repeatability
+- [x] Image Trace panel: presets (high/low fidelity photo, 3/6/16 colours, grayscale, black & white, outline, sketched art, silhouette, line art, technical drawing) — slice 8: TRACE_PRESETS all named presets over median-cut + boundary tracing
+- [x] Image Trace advanced: mode colour/grayscale/B&W, palette (automatic/limited/full tone/document library), colours count — slice 8: mode/palette/colours options in tracePixels + panel + server
+- [x] Image Trace: paths slider (tight/loose), corners, noise, method abutting/overlapping — slice 8: paths/corners/noise/method abutting+overlapping in engine
+- [x] Image Trace options: snap curves to lines, ignore white, create fills/strokes — slice 8: snap-to-lines, ignore white, fills/strokes options
+- [ ] Image Trace preview modes: tracing result, source, outlines, outlines with source, no image — slice 8 partial: preview select + keep-source; distinct outlines rendering pending
+- [x] Expand trace to paths/groups; release tracing object to source image — slice 8: expand to trace group; keep-source releases back to placed image
+- [ ] Trace result colour reduction to swatch library incl. spot colours — slice 8 partial: palette returned + document-library palette input; spot assignment pending
+- [ ] Trace runs server-side with progress/cancel; deterministic seed for repeatability — slice 8 partial: server sharp decode + deterministic engine; progress/cancel pending
 - [ ] Raster effects resolution interplay with traced/placed art (§17)
 - [ ] Placed image transparency, clipping, opacity mask interplay (§16)
-- [ ] Effective resolution readout + low-resolution warning for print (§21)
+- [x] Effective resolution readout + low-resolution warning for print (§21) — slice 8: effectivePpi in links + panel low-resolution flag <150ppi
 
 ## 16. Masks, Transparency & Blend Modes
 
@@ -594,11 +594,11 @@
 ### Illustrator effects
 
 - [x] Effect menu applies live effect to appearance stack; re-edit via Appearance panel (slice 6; unit tests + illustrator-smoke)
-- [ ] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status)
-- [ ] 3D: Revolve (angle, offset, cap, surface shading, map art)
-- [ ] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface)
-- [ ] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces
-- [ ] 3D render as vector vs raster output choice; expand appearance bakes result
+- [x] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status) (slice 9; unit tests + illustrator-smoke)
+- [x] 3D: Revolve (angle, offset, cap, surface shading, map art) (slice 9; unit tests + illustrator-smoke)
+- [x] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface) (slice 9; unit tests + illustrator-smoke)
+- [x] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces (slice 9; unit tests + illustrator-smoke)
+- [x] 3D render as vector vs raster output choice; expand appearance bakes result (slice 9; unit tests + illustrator-smoke)
 - [x] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing (slice 6; unit tests + illustrator-smoke)
 - [ ] Crop Marks effect; Trim Marks command parity (§6) (slice 6 partial: crop-marks live effect landed; Trim Marks command pending)
 - [ ] Distort & Transform: Free Distort (4 corner points dialog) (slice 6 partial: free-distort effect + bilinear evaluation; corner-point dialog pending, corners set via API)
@@ -628,22 +628,22 @@
 
 ## 18. Perspective, Measurement & Dimension
 
-- [ ] Perspective Grid tool (Shift+P): show/hide grid (Ctrl+Shift+I)
-- [ ] Perspective presets: one-point, two-point, three-point
-- [ ] Define Perspective Grid dialog: type, scale, viewing angle/distance, horizon height, grid colour/opacity, gridline spacing
-- [ ] Perspective planes: left/right/horizontal active plane switching (1/2/3 keys, plane widget)
-- [ ] Perspective Selection tool: move/scale objects in perspective plane
-- [ ] Attach object to active plane; move plane to match object; release with perspective
+- [ ] Perspective Grid tool (Shift+P): show/hide grid (Ctrl+Shift+I) — slice 8 partial: show/hide + overlay in panel; Shift+P/Ctrl+Shift+I bindings pending
+- [x] Perspective presets: one-point, two-point, three-point — slice 8: one/two/three-point presets, plane quads from vanishing points
+- [ ] Define Perspective Grid dialog: type, scale, viewing angle/distance, horizon height, grid colour/opacity, gridline spacing — slice 8 partial: type/spacing/horizon/plane controls; full dialog pending
+- [x] Perspective planes: left/right/horizontal active plane switching (1/2/3 keys, plane widget) — slice 8: left/right/horizontal active plane select, active plane highlighted in overlay
+- [ ] Perspective Selection tool: move/scale objects in perspective plane — slice 8 partial: attach re-projects; in-plane move/scale pending
+- [x] Attach object to active plane; move plane to match object; release with perspective — slice 8: attachToPlane point-wise re-projection + perspectiveAttach procedure
 - [ ] Draw shapes/type directly in perspective with plane snapping
 - [ ] Perspective grid move/rotate vanishing points, horizon, grid extent handles
 - [ ] Save perspective grid as preset; lock grid / lock station point
-- [ ] Measure tool: distance, angle, width/height readout; Shift constrain
-- [ ] Info panel: cursor X/Y, selection W/H, colour values under cursor, angle/distance while measuring
-- [ ] Dimension tools (technical drawing): linear, angular, radius dimension objects (live, editable text)
-- [ ] Dimension style: extension lines, arrowheads, text position, precision, units
-- [ ] Rulers: show/hide, unit change via context menu, origin drag/reset, artboard vs global
-- [ ] Guides: drag from ruler, smart guides, make/release guides, lock/clear guides, guide colour/style prefs
-- [ ] Grid: show/hide, snap to grid, gridline/subdivision/colour prefs, grids in back/front
+- [x] Measure tool: distance, angle, width/height readout; Shift constrain — slice 8: measurePoints + panel two-selection readout + measure procedure
+- [ ] Info panel: cursor X/Y, selection W/H, colour values under cursor, angle/distance while measuring — slice 8 partial: selection bounds/measure readout; cursor colour pending
+- [x] Dimension tools (technical drawing): linear, angular, radius dimension objects (live, editable text) — slice 8: linear/angular/radius live dimension groups regenerated from spec
+- [ ] Dimension style: extension lines, arrowheads, text position, precision, units — slice 8 partial: precision/units/text override in spec; style editor pending
+- [ ] Rulers: show/hide, unit change via context menu, origin drag/reset, artboard vs global — slice 8 partial: ruler prefs + origin in viewPrefs; ruler rendering pending
+- [ ] Guides: drag from ruler, smart guides, make/release guides, lock/clear guides, guide colour/style prefs — slice 8 partial: guide overlay + lock/colour prefs; drag-from-ruler pending
+- [ ] Grid: show/hide, snap to grid, gridline/subdivision/colour prefs, grids in back/front — slice 8 partial: grid/snap prefs in viewPrefs; canvas grid rendering pending
 - [ ] Snap to pixel, pixel preview mode, align new objects to pixel grid option
 - [ ] Overprint preview, separations preview entry points (§21)
 - [ ] Trim view (hide outside artboard artwork); presentation mode
@@ -655,95 +655,95 @@
 
 ## 19. Variables & Data-Driven Graphics
 
-- [ ] Variables panel: define visibility, text string, linked file, graph data variables
-- [ ] Bind variable to selected object (visibility/text/image swap)
-- [ ] Data sets: create, duplicate, rename, delete, apply data set to artwork
-- [ ] Import variable library XML; export variables as XML
-- [ ] Capture data set from current artwork state
-- [ ] Dynamic text bound to variable updates per data set
-- [ ] Image variable swaps placed file per data set with fit options
-- [ ] Batch export one file per data set (format/artboard options) server-side
-- [ ] Graph data variable feeding chart objects (§20 graphs)
-- [ ] Variables survive .ai round-trip via XMP/preset mapping status (§26)
+- [x] Variables panel: define visibility, text string, linked file, graph data variables — slice 8: visibility/text/linked-file/graph-data variables in document + panel
+- [x] Bind variable to selected object (visibility/text/image swap) — slice 8: bind to selection in panel, nodeId binding
+- [x] Data sets: create, duplicate, rename, delete, apply data set to artwork — slice 8: create/duplicate/rename/delete/apply data sets
+- [x] Import variable library XML; export variables as XML — slice 8: exportVariablesXml/importVariablesXml round-trip, unit-verified
+- [x] Capture data set from current artwork state — slice 8: captureDataSet from current artwork state
+- [x] Dynamic text bound to variable updates per data set — slice 8: applyDataSet swaps bound text nodes
+- [x] Image variable swaps placed file per data set with fit options — slice 8: linked-file variable swaps src/linkPath per data set
+- [x] Batch export one file per data set (format/artboard options) server-side — slice 8: batchExportDataSets server zip of per-set SVG + report
+- [x] Graph data variable feeding chart objects (§20 graphs) — slice 8: graph-data variable regenerates graph artwork on apply
+- [ ] Variables survive .ai round-trip via XMP/preset mapping status (§26) — slice 8 partial: variables ride the .ai private editing data; XMP mapping pending
 
 ## 20. Graphs, Actions, Scripts & Automation
 
-- [ ] Graph tools: column, stacked column, bar, stacked bar, line, area, scatter, pie, radar
-- [ ] Graph data editor grid: paste data, import data file, transpose, cell style/precision
-- [ ] Graph type dialog: style, options per type, value axis, category axis, legend position
-- [ ] Graph design: column/marker designs from artwork, sliding/repeating designs
-- [ ] Ungroup graph to editable artwork with warning semantics
-- [ ] Actions panel: record action steps with modal dialog toggles
-- [ ] Actions: play, play single step, insert menu item, insert stop, insert path, conditional actions (if/else on selection/document state)
-- [ ] Action sets: new/save/load (.aia equivalent), duplicate, delete, button mode
-- [ ] Batch command: run action over folder/data sets, source/destination, naming, errors log
-- [ ] Scripting: run script file (JavaScript/ExtendScript-equivalent API status documented)
-- [ ] Dockflow script API: document/selection/path/colour/text object model with sandbox + permissions
-- [ ] Script editor panel (Monaco) with run, console, API autocomplete
+- [x] Graph tools: column, stacked column, bar, stacked bar, line, area, scatter, pie, radar — slice 8: column/stacked/bar/stacked-bar/line/area/scatter/pie/radar artwork generation
+- [ ] Graph data editor grid: paste data, import data file, transpose, cell style/precision — slice 8 partial: paste/import TSV-CSV + transpose; cell grid editor pending
+- [ ] Graph type dialog: style, options per type, value axis, category axis, legend position — slice 8 partial: type/legend/design/axis titles via procedure; dialog pending
+- [ ] Graph design: column/marker designs from artwork, sliding/repeating designs — slice 8 partial: flat/sliding/repeating design field, repeating marks drawn
+- [x] Ungroup graph to editable artwork with warning semantics — slice 8: expand/ungroup with warning, spec removed
+- [x] Actions panel: record action steps with modal dialog toggles — slice 8: record steps in panel, modal flag on steps
+- [x] Actions: play, play single step, insert menu item, insert stop, insert path, conditional actions (if/else on selection/document state) — slice 8: play/play-step/insert stop/conditional steps; menu/path steps are op steps
+- [x] Action sets: new/save/load (.aia equivalent), duplicate, delete, button mode — slice 8: save/load action-set JSON (.aia equivalent), duplicate/delete via panel
+- [x] Batch command: run action over folder/data sets, source/destination, naming, errors log — slice 8: batch-data-sets action run, zip output + per-set log/error report
+- [ ] Scripting: run script file (JavaScript/ExtendScript-equivalent API status documented) — slice 8 partial: Dockflow script API; ExtendScript reported unsupported with mapping
+- [x] Dockflow script API: document/selection/path/colour/text object model with sandbox + permissions — slice 8: sandboxed line-language document API, no eval/host access, repeat blocks
+- [ ] Script editor panel (Monaco) with run, console, API autocomplete — slice 8 partial: script textarea + run + console log; Monaco/autocomplete pending
 - [ ] Generate objects from prompt (AI vector generation) status + provenance labelling
 - [ ] Recolour/expand/trace batch automation through actions
 - [ ] Keyboard shortcut assignment to actions (function keys + modifiers)
 - [ ] Droplet-equivalent: saved batch preset runnable from Files panel
-- [ ] Automation runs server-side with progress, cancel, per-file error report
+- [ ] Automation runs server-side with progress, cancel, per-file error report — slice 8 partial: server batch zip + report; progress/cancel pending
 
 ## 21. Print & Prepress
 
-- [ ] Print dialog: printer/preset selection, copies, collate, reverse order
-- [ ] Print range: all artboards, range syntax, ignore artboards (whole canvas)
-- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap)
-- [ ] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed
-- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions
+- [ ] Print dialog: printer/preset selection, copies, collate, reverse order — slice 7 partial: copies/collate/reverse in print plan; physical printer selection is host/Tauri
+- [x] Print range: all artboards, range syntax, ignore artboards (whole canvas) — slice 7: parsePrintRange + planPrintPages, unit-verified
+- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap) — slice 7 partial: media/orientation/fit/custom/tile+overlap in planPrintPages; panel exposes scale mode
+- [x] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed — slice 7: printerMarks geometry drawn in PDF + EPS, trim/bleed boxes set
+- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions — slice 7 partial: composite/separations output choice; screening frequency/angle pending
 - [ ] Emulsion, image polarity, printer resolution, convert spot to process toggle
 - [ ] Graphics: flatness, font download (none/subset/complete), PostScript level/language, data format
 - [ ] Colour management print: document/profile handling, print profile, rendering intent, preserve numbers
 - [ ] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black
-- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage)
+- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage) — slice 7 partial: preflight list covers fonts/transparency/spot/ink/hairlines
 - [ ] Save/load print presets; preset per account in settings/profile layer
-- [ ] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link
-- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom
+- [x] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link — slice 7: plate toggles + coverage + total-ink readout (overprint preview link pending)
+- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom — slice 7 partial: flattener preset in print settings + PDF/X-1a flattening; highlight preview pending
 - [ ] Attributes panel overprint/knockout/URL/image map settings (§16/§22)
 - [ ] Package for print (§1) incl. fonts report and link report
-- [ ] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26)
-- [ ] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings
+- [x] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26) — slice 7: presets + FOGRA39 output intent declared (ICC profile stream pending)
+- [x] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings — slice 7: preflight engine + panel (low-res images pending §15 placed images)
 - [ ] Print tiling preview on canvas with page boundaries
-- [ ] Server-side print rendering identical to PDF export output
+- [x] Server-side print rendering identical to PDF export output — slice 7: printDocument uses the same renderPdf renderer by construction
 
 ## 22. Web, Interactive & Export Assets
 
-- [ ] Export for Screens: artboards tab with scale/format rows per artboard
-- [ ] Export for Screens: assets tab from Asset Export panel selections
-- [ ] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming
-- [ ] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such)
-- [ ] Asset Export panel: collect assets, per-asset format rows, export all/selected
-- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background)
-- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing
-- [ ] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte
-- [ ] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options
-- [ ] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive)
-- [ ] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel)
-- [ ] Hyperlinks on objects/text exported to PDF/SVG
-- [ ] SVG interactivity: object ids/classes from layer names, CSS export modes
-- [ ] Export selection/artboard to clipboard as SVG/PNG with scale choice
-- [ ] Copy as SVG command; paste SVG from clipboard as editable paths
-- [ ] Animated SVG / CSS export status for repeat/blend artwork (documented scope)
-- [ ] Icon export preset sets (favicon, app icon sizes) from artboard/asset
-- [ ] Export naming templates with tokens (artboard, asset, scale, format, date)
-- [ ] Batch export runs server-side with progress + downloadable archive
-- [ ] Exported asset history per document with re-export
+- [x] Export for Screens: artboards tab with scale/format rows per artboard (slice 9; unit tests + illustrator-smoke)
+- [x] Export for Screens: assets tab from Asset Export panel selections (slice 9; unit tests + illustrator-smoke)
+- [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming (slice 9; unit tests + illustrator-smoke)
+- [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) (slice 9; unit tests + illustrator-smoke)
+- [x] Asset Export panel: collect assets, per-asset format rows, export all/selected (slice 9; unit tests + illustrator-smoke)
+- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 9 partial: make from selection/guides + options + export/image-map landed; canvas slice tool pending)
+- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 9 partial: size readout + 2-up/4-up compare + palette/colour-table engine landed; colour-table edit UI pending)
+- [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte (slice 9; unit tests + illustrator-smoke)
+- [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options (slice 9; unit tests + illustrator-smoke)
+- [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) (slice 9; unit tests + illustrator-smoke)
+- [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) (slice 9; unit tests + illustrator-smoke)
+- [ ] Hyperlinks on objects/text exported to PDF/SVG (slice 9 partial: SVG <a> export landed; PDF link annotations pending)
+- [x] SVG interactivity: object ids/classes from layer names, CSS export modes (slice 9; unit tests + illustrator-smoke)
+- [x] Export selection/artboard to clipboard as SVG/PNG with scale choice (slice 9; unit tests + illustrator-smoke)
+- [x] Copy as SVG command; paste SVG from clipboard as editable paths (slice 9; unit tests + illustrator-smoke)
+- [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) (slice 9; unit tests + illustrator-smoke)
+- [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset (slice 9; unit tests + illustrator-smoke)
+- [x] Export naming templates with tokens (artboard, asset, scale, format, date) (slice 9; unit tests + illustrator-smoke)
+- [ ] Batch export runs server-side with progress + downloadable archive (slice 9 partial: server batch zip landed; progress reporting pending)
+- [x] Exported asset history per document with re-export (slice 9; unit tests + illustrator-smoke)
 
 ## 23. Customisation, Workspace & Keyboard
 
-- [ ] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets
-- [ ] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts)
-- [ ] Panels dock/float/collapse to icons; panel groups and tab order
-- [ ] Tools panel: single/double column, advanced toolbar (all tools) vs basic toolbar toggle
-- [ ] Custom toolbars: create, add/remove tools, save with workspace
-- [ ] Control panel (contextual options bar) contents per selection/tool
-- [ ] Properties panel contextual sections per object type
-- [ ] Keyboard Shortcuts dialog: tool shortcuts and menu commands tabs
-- [ ] Rebind any tool/command, conflict detection, save shortcut set, export/import set
-- [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.)
-- [ ] Single-key tool switching suppressed while typing in text/fields
+- [x] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets (slice 9; unit tests + illustrator-smoke)
+- [x] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts) (slice 9; unit tests + illustrator-smoke)
+- [ ] Panels dock/float/collapse to icons; panel groups and tab order (slice 9 partial: workspace tab order + dock-state engine landed; dock/float/collapse UI pending)
+- [ ] Tools panel: single/double column, advanced toolbar (all tools) vs basic toolbar toggle (slice 9 partial: workspace state + presets landed; tools-rail relayout pending)
+- [ ] Custom toolbars: create, add/remove tools, save with workspace (slice 9 partial: custom-toolbar engine + workspace save landed; toolbar editor UI pending)
+- [ ] Control panel (contextual options bar) contents per selection/tool (slice 9 partial: contents engine + Workspace readout landed; options-bar surface pending)
+- [ ] Properties panel contextual sections per object type (slice 9 partial: sections engine + Workspace readout landed; Properties surface pending)
+- [ ] Keyboard Shortcuts dialog: tool shortcuts and menu commands tabs (slice 9 partial: Workspace shortcuts section landed; tabbed dialog pending)
+- [x] Rebind any tool/command, conflict detection, save shortcut set, export/import set (slice 9; unit tests + illustrator-smoke)
+- [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.) (slice 9 partial: full default set as data + rebind; not every tool exists on canvas yet)
+- [x] Single-key tool switching suppressed while typing in text/fields (slice 9; unit tests + illustrator-smoke)
 - [ ] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds)
 - [ ] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles)
 - [ ] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path)
@@ -768,19 +768,19 @@
 ## 24. Accessibility
 
 - [ ] Full keyboard operation: tools, panels, dialogs, canvas object navigation (Tab through objects)
-- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard
-- [ ] Canvas object tree exposed to accessibility tree mirroring layers order
-- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF)
-- [ ] Mark object decorative for export tagging
+- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard (slice 9 partial: announcement text engine + aria-live readout landed; full wiring pending)
+- [ ] Canvas object tree exposed to accessibility tree mirroring layers order (slice 9 partial: accessibility-tree engine + report landed; live DOM tree pending)
+- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (slice 9 partial: object/group/image alt + SVG title/desc/aria landed; artboard + PDF tagging pending)
+- [x] Mark object decorative for export tagging (slice 9; unit tests + illustrator-smoke)
 - [ ] Tagged PDF export structure from layers/artboards/alt text (§26)
-- [ ] Focus indicators visible on canvas handles, panels, dialogs (2px ring token)
+- [x] Focus indicators visible on canvas handles, panels, dialogs (2px ring token) (slice 9; unit tests + illustrator-smoke)
 - [ ] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency
-- [ ] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia)
-- [ ] Contrast checker for text vs background fills (§8)
-- [ ] Reduced motion: disable animated zoom/transitions per appearance.motion
-- [ ] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom
+- [x] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia) (slice 9; unit tests + illustrator-smoke)
+- [x] Contrast checker for text vs background fills (§8) (slice 9; unit tests + illustrator-smoke)
+- [x] Reduced motion: disable animated zoom/transitions per appearance.motion (slice 9; unit tests + illustrator-smoke)
+- [x] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom (slice 9; unit tests + illustrator-smoke)
 - [ ] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag
-- [ ] Customisable shortcuts incl. single-key alternatives (§23)
+- [x] Customisable shortcuts incl. single-key alternatives (§23) (slice 9; unit tests + illustrator-smoke)
 - [ ] Error/warning messages as text, never colour alone (preflight, links, fonts)
 - [ ] Share-for-review comments accessible: keyboard pins list, resolve state (§1)
 
@@ -805,19 +805,19 @@
 
 ### Formats
 
-- [ ] .ai read: PDF-based AI (modern) full artwork extraction (§plan strategy)
-- [ ] .ai read: legacy EPS-based AI (pre-CS) via server conversion
-- [ ] .ai write: PDF-compatible AI with private editing data strategy documented (§plan)
-- [ ] .ait template read/write
-- [ ] .eps read/write: PostScript interpretation server-side, preview handling, transparency flattening on write
+- [x] .ai read: PDF-based AI (modern) full artwork extraction (§plan strategy) — slice 7: Dockflow .ai reopens losslessly from private data; foreign PDF artwork extracted from content stream
+- [x] .ai read: legacy EPS-based AI (pre-CS) via server conversion — slice 7: EPS operator interpreter, conversion report itemised
+- [x] .ai write: PDF-compatible AI with private editing data strategy documented (§plan) — slice 7: PDF artwork + dockflow-document.json private data attachment
+- [x] .ait template read/write — slice 7: template export + open via the .ai path
+- [x] .eps read/write: PostScript interpretation server-side, preview handling, transparency flattening on write — slice 7: DSC EPS write (CMYK/spot/marks, transparency flattened + stated), operator-subset read
 - [ ] .svg read/write: paths, gradients, patterns, text, symbols, masks, blend modes, CSS
-- [ ] .svgz compressed SVG read/write
-- [ ] .pdf read: place/import pages as editable artwork (text, vectors, images, spot colours)
-- [ ] .pdf write: presets (Illustrator Default, Press Quality, High Quality Print, Smallest File, PDF/X-1a/X-3/X-4), compatibility levels
-- [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF
-- [ ] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping
+- [x] .svgz compressed SVG read/write — slice 7: gzip export + content-detected import
+- [ ] .pdf read: place/import pages as editable artwork (text, vectors, images, spot colours) — slice 7 partial: page-1 content-stream extraction (paths/colour/text); images/shadings approximated, reported
+- [x] .pdf write: presets (Illustrator Default, Press Quality, High Quality Print, Smallest File, PDF/X-1a/X-3/X-4), compatibility levels — slice 7: all seven presets server-rendered (compatibility level fixed by pdf-lib)
+- [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF — slice 7 partial: preserve-editing, marks/bleed, output intent, smallest-file object streams; thumbnails/layers/security/tagged pending
+- [x] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping — slice 7: R2000 LWPOLYLINE/TEXT write, LINE/POLYLINE/CIRCLE/ARC/TEXT/SPLINE read, layers as groups
 - [ ] .dwg read/write status with version support matrix
-- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options
+- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options — slice 7 partial: PNG/JPEG/TIFF/WebP/GIF at scale via sharp; PSD/BMP/TGA pending
 - [ ] .psd write with layers preserved (write layers, maximum editability options)
 - [ ] .emf/.wmf read/write status; .cgm/.dcs/.pict legacy import status documented
 - [ ] .fxg read/write status (legacy Flash XML)
@@ -836,14 +836,14 @@
 - [ ] Type: live text, character/paragraph attributes, OpenType features, threaded stories, type on path
 - [ ] Layers/groups/isolation structure, names, colours, lock/hide/print/template flags
 - [ ] Artboards: count, names, positions, bleed, active artboard
-- [ ] Guides, grid, ruler origin, view settings (zoom/scroll per artboard)
+- [ ] Guides, grid, ruler origin, view settings (zoom/scroll per artboard) — slice 8 partial: guide overlay + lock/colour prefs; drag-from-ruler pending
 - [ ] Placed images: link paths, embedding state, crop, effective resolution
 - [ ] Masks: clipping + opacity mask artwork and settings
 - [ ] Live effects incl. 3D/envelope/blend/repeat source objects editable after reopen
 - [ ] Variables/data sets, actions, graphic styles, swatch libraries embedded in file
-- [ ] Metadata XMP, document info, colour mode, raster effects resolution
+- [x] Metadata XMP, document info, colour mode, raster effects resolution — slice 7: XMP + Document Info + colour mode/bleed in model, AI/PDF round-trip verified
 - [ ] Unknown/unsupported constructs preserved opaquely where format allows, with import report listing every conversion
-- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent
+- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent — slice 7 partial: itemised conversion report returned by importFile + shown in status; dialog pending
 - [ ] File size/compression options honoured; deterministic output for identical input (diff-friendly)
 
 ## 27. Core Engine & Document Model

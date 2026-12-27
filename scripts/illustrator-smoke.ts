@@ -877,5 +877,224 @@ check(
     'warpBrush' in illustratorEffectsProcedures,
 );
 
+// Slice 7: formats + prepress.
+const { exportDxf, exportEps, importDxf, importEps } = await import(
+  '../src/lib/illustrator/formats'
+);
+const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
+  '../src/lib/illustrator/prepress'
+);
+const slice7Doc = createDocument('Slice 7');
+slice7Doc.colorMode = 'cmyk';
+slice7Doc.bleed = { top: 9, right: 9, bottom: 9, left: 9 };
+slice7Doc.nodes = [
+  {
+    kind: 'shape',
+    id: 's7-box',
+    name: 'Box',
+    shape: 'rect',
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 150,
+    appearance: { items: [fillItem(solidPaint('#ff0000'))], opacity: 1 },
+    visible: true,
+    locked: false,
+  },
+];
+check('separations plates', separations(slice7Doc).plates.length === 4);
+check('preflight runs', preflight(slice7Doc).summary.plates === 4);
+check(
+  'print tiling plan',
+  planPrintPages(slice7Doc, {
+    ...defaultPrintSettings(),
+    scaleMode: 'tile',
+    mediaWidth: 300,
+    mediaHeight: 300,
+  }).length > 1,
+);
+const eps = exportEps(slice7Doc, {
+  marks: { trim: true, registration: true, colorBars: true, pageInfo: true },
+});
+check('eps export cmyk + marks', eps.includes('setcmykcolor') && eps.includes('%%BoundingBox'));
+check('eps import round-trip', importEps(eps).document.nodes.length >= 1);
+check('dxf round-trip', importDxf(exportDxf(slice7Doc)).report.objects === 1);
+process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
+const { illustratorFormatsProcedures, renderPdf, importPdf } = await import(
+  '../src/server/illustrator-formats'
+);
+check(
+  'slice-7 procedures present for MCP projection',
+  'exportPdf' in illustratorFormatsProcedures &&
+    'exportAi' in illustratorFormatsProcedures &&
+    'importFile' in illustratorFormatsProcedures &&
+    'separations' in illustratorFormatsProcedures &&
+    'preflight' in illustratorFormatsProcedures &&
+    'printDocument' in illustratorFormatsProcedures &&
+    'packageDocument' in illustratorFormatsProcedures,
+);
+const aiPdf = await renderPdf(slice7Doc, { preset: 'pdfx-4', embedPrivateData: true });
+check('pdfx render bytes', aiPdf.bytes.length > 1000 && aiPdf.notes.length > 0);
+const aiBack = await importPdf(aiPdf.bytes, 'Slice 7');
+check(
+  'ai private-data round-trip lossless',
+  aiBack.document.nodes.length === 1 && aiBack.report.format === 'ai',
+);
+const foreignPdf = await renderPdf(slice7Doc, {});
+const foreignBack = await importPdf(foreignPdf.bytes, 'Foreign');
+check('foreign pdf artwork extraction', foreignBack.document.nodes.length >= 1);
+
+// Slice 8: trace, perspective, variables, graphs, actions, script.
+const { tracePixels, defaultTraceOptions } = await import('../src/lib/illustrator/trace');
+const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
+  '../src/lib/illustrator/automation'
+);
+const { illustratorAutomationProcedures } = await import('../src/server/illustrator-automation');
+check(
+  'slice-8 procedures present for MCP projection',
+  'placeImage' in illustratorAutomationProcedures &&
+    'traceImage' in illustratorAutomationProcedures &&
+    'links' in illustratorAutomationProcedures &&
+    'variables' in illustratorAutomationProcedures &&
+    'graph' in illustratorAutomationProcedures &&
+    'actions' in illustratorAutomationProcedures &&
+    'runScript' in illustratorAutomationProcedures &&
+    'batchExportDataSets' in illustratorAutomationProcedures,
+);
+const traceData = new Uint8ClampedArray(20 * 20 * 4);
+for (let y = 0; y < 20; y++)
+  for (let x = 0; x < 20; x++) {
+    const o = (y * 20 + x) * 4;
+    traceData[o] = x < 10 ? 220 : 30;
+    traceData[o + 1] = 40;
+    traceData[o + 2] = x < 10 ? 30 : 220;
+    traceData[o + 3] = 255;
+  }
+const traced = tracePixels(
+  traceData,
+  20,
+  20,
+  { x: 0, y: 0, width: 200, height: 200 },
+  {
+    ...defaultTraceOptions(),
+    colors: 2,
+    noise: 2,
+  },
+);
+check('trace two colour regions', traced.nodes.length === 2 && traced.palette.length === 2);
+const graphResult = createGraph(
+  slice7Doc,
+  'column',
+  [
+    [10, 4],
+    [20, 8],
+  ],
+  ['Q1', 'Q2'],
+  ['A', 'B'],
+);
+check('graph artwork generated', graphResult.document.graphs.length === 1);
+const scriptResult = runScript(slice7Doc, 'addRect(10, 10, 40, 40, "#2f9e44")');
+check('script adds artwork', scriptResult.document.nodes.length === slice7Doc.nodes.length + 1);
+const actionResult = playAction(slice7Doc, {
+  id: 'smoke',
+  name: 'Smoke',
+  set: 'Default',
+  steps: [
+    { type: 'op', op: 'select-all' },
+    { type: 'op', op: 'move', params: { dx: 3, dy: 0 } },
+  ],
+});
+check('action plays', actionResult.log.length === 2);
+const varDoc = {
+  ...slice7Doc,
+  variables: [
+    { id: 'v1', name: 'Show', kind: 'visibility' as const, nodeId: slice7Doc.nodes[0].id },
+  ],
+};
+const captured = captureDataSet(varDoc, 'Smoke set');
+check(
+  'dataset capture/apply',
+  applyDataSet(varDoc, { ...captured, values: { v1: false } }).nodes[0].visible === false,
+);
+
+// Slice 9: 3D effects, web/export, workspaces, accessibility.
+const { evaluateThreeD } = await import('../src/lib/illustrator/three-d');
+const { defaultEffect: defaultEffect9 } = await import('../src/lib/illustrator/effect-catalog');
+const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
+  '../src/lib/illustrator/web-export'
+);
+const { illustratorWebProcedures } = await import('../src/server/illustrator-web');
+check(
+  'slice-9 procedures present for MCP projection',
+  'exportForScreens' in illustratorWebProcedures &&
+    'exportAssets' in illustratorWebProcedures &&
+    'makeSlices' in illustratorWebProcedures &&
+    'saveForWeb' in illustratorWebProcedures &&
+    'exportIcons' in illustratorWebProcedures &&
+    'batchExport' in illustratorWebProcedures &&
+    'reExport' in illustratorWebProcedures &&
+    'copyAsSvg' in illustratorWebProcedures &&
+    'pasteSvg' in illustratorWebProcedures &&
+    'accessibility' in illustratorWebProcedures &&
+    'workspaceData' in illustratorWebProcedures,
+);
+const rect9 = [
+  {
+    closed: true,
+    anchors: [
+      { point: { x: 0, y: 0 } },
+      { point: { x: 100, y: 0 } },
+      { point: { x: 100, y: 80 } },
+      { point: { x: 0, y: 80 } },
+    ],
+  },
+];
+check(
+  '3d extrude faces',
+  evaluateThreeD(rect9, defaultEffect9('3d-extrude') as never).some((f) => f.role === 'front'),
+);
+check('3d revolve faces', evaluateThreeD(rect9, defaultEffect9('3d-revolve') as never).length > 50);
+check(
+  'export for screens plan',
+  planArtboardExports(slice7Doc, {}).some((plan) => plan.filename.endsWith('@2x.png')),
+);
+check(
+  'save for web palette',
+  quantizePalette(['#ff0000', '#00ff00', '#0000ff'], 2, 'perceptual').palette.length === 2,
+);
+check('slices from guides', slicesFromGuides(slice7Doc).length >= 1);
+
+// Slice 10: artboards + layers structure.
+const structure = await import('../src/lib/illustrator/structure');
+const { illustratorStructureProcedures } = await import('../src/server/illustrator-structure');
+check(
+  'slice-10 procedures present for MCP projection',
+  'artboards' in illustratorStructureProcedures &&
+    'createArtboard' in illustratorStructureProcedures &&
+    'rearrangeArtboards' in illustratorStructureProcedures &&
+    'pasteOnAllArtboards' in illustratorStructureProcedures &&
+    'layers' in illustratorStructureProcedures &&
+    'createLayer' in illustratorStructureProcedures &&
+    'releaseToLayers' in illustratorStructureProcedures &&
+    'layerComp' in illustratorStructureProcedures &&
+    'pasteNodes' in illustratorStructureProcedures,
+);
+const structureDoc10 = structure.createArtboard(slice7Doc, { preset: 'A4' });
+check(
+  'artboard preset created',
+  structureDoc10.artboards.length === slice7Doc.artboards.length + 1,
+);
+check('artboard range parse', structure.parseArtboardRange('1,3-4', 5).join(',') === '0,2,3');
+const layered10 = structure.createLayer(structureDoc10, { name: 'Smoke layer' });
+check(
+  'layer created + tree',
+  structure.layerTree(layered10).some((row) => row.layer.name === 'Smoke layer'),
+);
+check(
+  'release to layers sequence',
+  structure.releaseToLayers(slice7Doc, slice7Doc.activeLayerId, 'sequence').layers.length >
+    slice7Doc.layers.length,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

@@ -2017,3 +2017,37 @@ Older entries: `docs/maintenance-log-archive.md`.
   public API; new unit tests 13/13, browser + keychain smokes pass.
   GlobalContextMenu/App skipped this slice — unmerged VS Code status
   pickers touch both.
+- 2026-12-27: Vector parity slice 7 (formats + prepress): colour
+  mode/bleed/Document Info+XMP in the model, pure prepress engine
+  (detection, separations, preflight, print tiling/marks, package
+  report) + EPS/DXF codecs with itemised import reports, server PDF
+  renderer (7 presets incl. PDF/X, trim/bleed boxes, marks,
+  overprint/transparency states), .ai/.ait private-data round-trip,
+  foreign PDF extraction, SVGZ + raster export, print + package,
+  Prepress panel; 12 new illustrator.* procedures auto-MCP;
+  parity 94 -> 112/714.
+- 2026-12-27: Vector slice 8 (trace, perspective, data, automation):
+  placed-image node + links/crop/effective-ppi, deterministic Image
+  Trace (presets, abutting/overlapping, server sharp decode),
+  perspective grid + attach, measure + live dimensions,
+  variables/data sets + XML + batch export, nine graph types,
+  actions + batch, sandboxed script API; `illustrator.*` auto-MCP,
+  Trace & Data panel. Parity 112 -> 144/714 (32 boxes flipped).
+- 2026-12-27: Vector slice 9 (3D + web/export + polish): 3D live
+  effects (extrude/revolve/inflate/rotate, presets, lighting,
+  materials, map art) as shaded faces in the evaluated form; Export
+  for Screens/Asset Export/slices/image maps/Save for Web/icons/
+  batch+history/copy-paste SVG/animated SVG; alt/decorative/
+  hyperlinks in SVG, colour-vision + contrast + a11y tree; workspace
+  presets/custom, shortcuts rebind/conflicts, preferences schema;
+  16 new illustrator.* procedures auto-MCP, Export + Workspace
+  panels, zoom 6400%. Parity 144 -> 176/714 (32 boxes flipped).
+- 2026-12-27: Vector slice 10 (artboards + layers): layer/sublayer model
+  (template/print/dim/outline/colour, comps, paste-remembers), active
+  artboard/layer + user presets in the document; pure structure engine
+  (presets, rearrange/fit/convert/release, range syntax, paste-on-all,
+  snap, release-to-layers sequence/build, merge/flatten, group/arrange);
+  evaluation honours hidden/template/outline layers, print drops
+  non-printing; SVG round-trips artboards + layers; Artboard tool
+  (Shift+O) + canvas overlay + Artboards/Layers panel; 28 new
+  illustrator.* procedures auto-MCP. Parity 176 -> 204/714 (28 boxes).

@@ -121,6 +121,8 @@ export interface AppearanceItem {
   stroke?: StrokeStyle;
   /** Brush definition applied to this stroke item (parity §11). */
   brushId?: string;
+  /** Overprint this fill/stroke in print output (Attributes panel, §21). */
+  overprint?: boolean;
 }
 /** Warp styles (parity §14/§17): the 15 Illustrator warp presets. */
 export type WarpStyle =
@@ -163,6 +165,38 @@ export const WARP_STYLES: WarpStyle[] = [
  * Expand Appearance bakes the result. Bend/amount fields are percent
  * (-100..100) unless noted; distances are points.
  */
+/** 3D and Materials / classic 3D parameters (parity §17, slice 9). */
+export interface ThreeDParams {
+  /** Extrude depth / inflate depth, points. */
+  depth: number;
+  bevelHeight: number;
+  bevelShape: 'none' | 'round' | 'angle';
+  cap: boolean;
+  /** Perspective foreshortening, 0..100. */
+  perspective: number;
+  rotationX: number; // degrees
+  rotationY: number;
+  rotationZ: number;
+  /** Revolve sweep, degrees 0..360. */
+  revolveAngle: number;
+  /** Revolve axis offset from the profile's left edge, points. */
+  offset: number;
+  /** Inflate volume, percent 0..100. */
+  volume: number;
+  surface: 'wireframe' | 'no-shading' | 'diffuse' | 'plastic';
+  output: 'vector' | 'raster';
+  /** Lighting: intensity percent, azimuth degrees, elevation degrees. */
+  lightingIntensity: number;
+  lightingAngle: number;
+  lightingElevation: number;
+  /** Material: roughness / metalness, percent 0..100. */
+  materialRoughness: number;
+  materialMetalness: number;
+  /** Map-art symbol placed on the front surface (classic 3D). */
+  mapArtSymbolId?: string;
+  /** Position preset name that produced the rotation (classic 3D). */
+  positionPreset?: string;
+}
 export type LiveEffect = { id: string; visible: boolean } & (
   | { kind: 'warp'; style: WarpStyle; bend: number; horizontal: number; vertical: number }
   | { kind: 'pucker-bloat'; amount: number }
@@ -235,6 +269,10 @@ export type LiveEffect = { id: string; visible: boolean } & (
       antiAlias: 'none' | 'art-optimized' | 'type-optimized';
     }
   | { kind: 'svg-filter'; name: string; xml?: string }
+  | ({ kind: '3d-extrude' } & ThreeDParams)
+  | ({ kind: '3d-revolve' } & ThreeDParams)
+  | ({ kind: '3d-inflate' } & ThreeDParams)
+  | ({ kind: '3d-rotate' } & ThreeDParams)
 );
 export type LiveEffectKind = LiveEffect['kind'];
 /** Envelope Distort spec on a group (parity §14). */
@@ -453,6 +491,12 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'shape';
@@ -467,6 +511,12 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'text';
@@ -498,6 +548,12 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'group';
@@ -520,6 +576,12 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'symbol';
@@ -536,6 +598,44 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
+    }
+  | {
+      kind: 'image';
+      id: string;
+      name: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      /** Embedded raster as a data URL; absent when only linked. */
+      src?: string;
+      /** Workspace-relative linked file path (Links panel, §15). */
+      linkPath?: string;
+      embedded: boolean;
+      /** Source pixel dimensions + colour space from placement. */
+      naturalWidth: number;
+      naturalHeight: number;
+      colorSpace: string;
+      format: string;
+      /** Non-destructive crop, fractions of the source (0..1 insets). */
+      crop?: { top: number; right: number; bottom: number; left: number };
+      /** Link health at last check (§15). */
+      linkStatus?: 'ok' | 'modified' | 'missing';
+      appearance: Appearance;
+      visible: boolean;
+      locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
 export type SymbolNode = Extract<VectorNode, { kind: 'symbol' }>;
@@ -546,11 +646,209 @@ export interface Artboard {
   y: number;
   width: number;
   height: number;
+  altText?: string;
+  /** Preset the board was created from (§2). */
+  preset?: string;
+  showCenterMark?: boolean;
+  showCrossHairs?: boolean;
+  videoSafeAreas?: boolean;
+  fadeOutside?: boolean;
+  /** Per-artboard bleed/slug in points; absent = document bleed, no slug. */
+  bleed?: number;
+  slug?: number;
+}
+/** User-saved artboard preset (§2), stored in the document/profile layer. */
+export interface ArtboardPreset {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+}
+/**
+ * Layer (parity §13): top-level nodes carry `layerId`; sublayers nest via
+ * `parentId`. Paint order stays node order; layer order is panel order
+ * (first = topmost in the panel). Template layers dim + lock + never print.
+ */
+export interface LayerDef {
+  id: string;
+  name: string;
+  parentId?: string;
+  color: string;
+  visible: boolean;
+  locked: boolean;
+  template: boolean;
+  print: boolean;
+  /** Template dimming, percent 0..100. */
+  dimImages: number;
+  preview: boolean;
+  outline: boolean;
+  /** Layer appearance: opacity/blend applied to contained artwork. */
+  appearance?: Appearance;
+}
+/** Saved visibility state (§13 layer-comp equivalent). */
+export interface LayerComp {
+  id: string;
+  name: string;
+  visibility: Record<string, boolean>;
+  nodeVisibility: Record<string, boolean>;
+}
+/** Web slice (parity §22): export region with link options. */
+export interface SliceDef {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  type: 'image' | 'no-image' | 'html-text';
+  url?: string;
+  target?: string;
+  altText?: string;
+  background?: string;
+}
+/** One export format row (Export for Screens / Asset Export, §22). */
+export interface ExportFormatRow {
+  format: 'png' | 'jpeg' | 'svg' | 'pdf' | 'webp' | 'avif' | 'gif';
+  scaleMode: 'scale' | 'width' | 'height' | 'fit';
+  scale: number;
+  width?: number;
+  height?: number;
+  suffix: string;
+  quality?: number;
+}
+/** Collected export asset (Asset Export panel, §22). */
+export interface ExportAsset {
+  id: string;
+  name: string;
+  nodeIds: string[];
+  rows: ExportFormatRow[];
+}
+/** Recorded export run (asset history + re-export, §22). */
+export interface ExportHistoryEntry {
+  id: string;
+  at: string;
+  kind: 'screens' | 'assets' | 'slices' | 'icons' | 'save-for-web' | 'batch';
+  filenames: string[];
+  totalBytes: number;
+  /** Serialised plan so the run can be re-exported as-is. */
+  plan: string;
+}
+export interface DocumentMetadata {
+  title: string;
+  author: string;
+  description: string;
+  keywords: string[];
+  copyrightStatus: 'unknown' | 'copyrighted' | 'public-domain';
+  copyrightNotice: string;
+  copyrightUrl: string;
+}
+/** Variable definition (parity §19): bound to one object. */
+export interface VariableDef {
+  id: string;
+  name: string;
+  kind: 'visibility' | 'text' | 'linked-file' | 'graph-data';
+  nodeId?: string;
+}
+export interface DataSet {
+  id: string;
+  name: string;
+  values: Record<string, string | boolean>;
+}
+/** One recorded action step (parity §20). */
+export interface ActionStep {
+  type: 'op' | 'menu' | 'stop' | 'path' | 'conditional';
+  /** Operation name for op/menu steps (see automation engine). */
+  op?: string;
+  params?: Record<string, string | number | boolean>;
+  message?: string;
+  /** Conditional: run `op` only when the test holds. */
+  condition?: 'has-selection' | 'no-selection' | 'has-text' | 'document-nonempty';
+  modal?: boolean;
+}
+export interface ActionDef {
+  id: string;
+  name: string;
+  set: string;
+  steps: ActionStep[];
+  shortcut?: string;
+}
+export type GraphType =
+  | 'column'
+  | 'stacked-column'
+  | 'bar'
+  | 'stacked-bar'
+  | 'line'
+  | 'area'
+  | 'scatter'
+  | 'pie'
+  | 'radar';
+/** Live graph object spec (parity §20); artwork is a generated group. */
+export interface GraphSpec {
+  id: string;
+  nodeId: string;
+  type: GraphType;
+  /** Rows are categories, columns are series. */
+  data: number[][];
+  categories: string[];
+  seriesNames: string[];
+  legend: 'none' | 'right' | 'bottom';
+  valueAxisTitle: string;
+  categoryAxisTitle: string;
+  design: 'flat' | 'sliding' | 'repeating';
+}
+/** Live dimension object spec (parity §18); artwork is a generated group. */
+export interface DimensionSpec {
+  id: string;
+  nodeId: string;
+  kind: 'linear' | 'angular' | 'radius';
+  p1: Vec;
+  p2: Vec;
+  center?: Vec;
+  offset: number;
+  precision: number;
+  units: 'pt' | 'mm' | 'cm' | 'in' | 'px';
+  textOverride?: string;
+}
+/** Perspective grid state (parity §18). */
+export interface PerspectiveGrid {
+  visible: boolean;
+  type: 'one-point' | 'two-point' | 'three-point';
+  horizonY: number;
+  vanishingLeft: Vec;
+  vanishingRight: Vec;
+  vanishingVertical: Vec;
+  spacing: number;
+  scale: number;
+  viewingAngle: number;
+  viewingDistance: number;
+  color: string;
+  opacity: number;
+  activePlane: 'left' | 'right' | 'horizontal';
+  locked: boolean;
+  lockStationPoint: boolean;
+  presetName?: string;
+}
+export interface GuideDef {
+  id: string;
+  orientation: 'horizontal' | 'vertical';
+  position: number;
 }
 export interface VectorDocument {
   version: 2;
   name: string;
+  /** Document colour mode (Document Setup / print, §1/§21). */
+  colorMode: 'rgb' | 'cmyk';
+  /** Bleed per side in points (Document Setup, §1/§21). */
+  bleed: { top: number; right: number; bottom: number; left: number };
+  /** Document Info / XMP metadata (§1/§26). */
+  metadata: DocumentMetadata;
   artboards: Artboard[];
+  activeArtboardId: string;
+  artboardPresets: ArtboardPreset[];
+  layers: LayerDef[];
+  activeLayerId: string;
+  layerComps: LayerComp[];
+  pasteRemembersLayers: boolean;
   nodes: VectorNode[];
   swatches: Swatch[];
   graphicStyles: GraphicStyle[];
@@ -565,6 +863,35 @@ export interface VectorDocument {
   /** Transparency grid (Document Setup, §16). */
   transparencyGrid: { show: boolean; size: number; light: string; dark: string };
   recentColors: string[];
+  /** Variables + data sets (§19), actions (§20), live graphs/dimensions. */
+  variables: VariableDef[];
+  dataSets: DataSet[];
+  actions: ActionDef[];
+  graphs: GraphSpec[];
+  dimensions: DimensionSpec[];
+  perspective: PerspectiveGrid;
+  guides: GuideDef[];
+  /** Web slices, collected assets, export history (parity §22). */
+  slices: SliceDef[];
+  assets: ExportAsset[];
+  exportHistory: ExportHistoryEntry[];
+  viewPrefs: {
+    rulers: boolean;
+    rulerUnit: 'pt' | 'mm' | 'cm' | 'in' | 'px';
+    rulerOrigin: Vec;
+    grid: boolean;
+    gridSpacing: number;
+    gridSubdivisions: number;
+    snapToGrid: boolean;
+    snapToPixel: boolean;
+    guidesLocked: boolean;
+    guideColor: string;
+    trimView: boolean;
+    outlinePreview: boolean;
+    showArtboardNames: boolean;
+    globalRulers: boolean;
+    viewRotation: number;
+  };
 }
 let counter = 0;
 export function newId(prefix = 'node'): string {
@@ -828,11 +1155,42 @@ export function builtinSymbols(): SymbolDef[] {
     },
   ];
 }
+export function defaultLayer(id = 'layer-1', name = 'Layer 1'): LayerDef {
+  return {
+    id,
+    name,
+    color: '#4f8ff7',
+    visible: true,
+    locked: false,
+    template: false,
+    print: true,
+    dimImages: 50,
+    preview: true,
+    outline: false,
+  };
+}
 export function createDocument(name = 'Untitled artwork'): VectorDocument {
   return {
     version: 2,
     name,
-    artboards: [{ id: newId('artboard'), name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 }],
+    colorMode: 'rgb',
+    bleed: { top: 0, right: 0, bottom: 0, left: 0 },
+    metadata: {
+      title: name,
+      author: '',
+      description: '',
+      keywords: [],
+      copyrightStatus: 'unknown',
+      copyrightNotice: '',
+      copyrightUrl: '',
+    },
+    artboards: [{ id: 'artboard-1', name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 }],
+    activeArtboardId: 'artboard-1',
+    artboardPresets: [],
+    layers: [defaultLayer()],
+    activeLayerId: 'layer-1',
+    layerComps: [],
+    pasteRemembersLayers: false,
     nodes: [],
     swatches: structuredClone(DEFAULT_SWATCHES),
     graphicStyles: [],
@@ -844,6 +1202,49 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
     rasterEffectsResolution: 300,
     transparencyGrid: { show: false, size: 16, light: '#ffffff', dark: '#cccccc' },
     recentColors: [],
+    variables: [],
+    dataSets: [],
+    actions: [],
+    graphs: [],
+    dimensions: [],
+    perspective: {
+      visible: false,
+      type: 'two-point',
+      horizonY: 300,
+      vanishingLeft: { x: -400, y: 300 },
+      vanishingRight: { x: 1200, y: 300 },
+      vanishingVertical: { x: 400, y: -900 },
+      spacing: 50,
+      scale: 1,
+      viewingAngle: 45,
+      viewingDistance: 1000,
+      color: '#1971c2',
+      opacity: 0.5,
+      activePlane: 'left',
+      locked: false,
+      lockStationPoint: false,
+    },
+    guides: [],
+    slices: [],
+    assets: [],
+    exportHistory: [],
+    viewPrefs: {
+      rulers: false,
+      rulerUnit: 'pt',
+      rulerOrigin: { x: 0, y: 0 },
+      grid: false,
+      gridSpacing: 36,
+      gridSubdivisions: 4,
+      snapToGrid: false,
+      snapToPixel: false,
+      guidesLocked: false,
+      guideColor: '#4dabf7',
+      trimView: false,
+      outlinePreview: false,
+      showArtboardNames: true,
+      globalRulers: true,
+      viewRotation: 0,
+    },
   };
 }
 /** Migrate a slice-1 (version 1) document or partial input to version 2. */
@@ -851,8 +1252,32 @@ export function normalizeDocument(input: unknown): VectorDocument {
   const raw = (input ?? {}) as Record<string, unknown>;
   const doc = createDocument(typeof raw.name === 'string' ? raw.name : 'Untitled artwork');
   if (Array.isArray(raw.artboards) && raw.artboards.length > 0) {
-    doc.artboards = raw.artboards as Artboard[];
+    doc.artboards = (raw.artboards as Artboard[]).map((board, index) => ({
+      ...board,
+      id: board.id ?? `artboard-${index + 1}`,
+      name: board.name ?? `Artboard ${index + 1}`,
+      width: Math.max(1, board.width || 800),
+      height: Math.max(1, board.height || 600),
+    }));
   }
+  doc.activeArtboardId =
+    typeof raw.activeArtboardId === 'string' &&
+    doc.artboards.some((b) => b.id === raw.activeArtboardId)
+      ? raw.activeArtboardId
+      : doc.artboards[0].id;
+  if (Array.isArray(raw.artboardPresets))
+    doc.artboardPresets = raw.artboardPresets as ArtboardPreset[];
+  if (Array.isArray(raw.layers) && raw.layers.length > 0)
+    doc.layers = (raw.layers as LayerDef[]).map((layer, index) => ({
+      ...defaultLayer(layer.id ?? `layer-${index + 1}`, layer.name ?? `Layer ${index + 1}`),
+      ...layer,
+    }));
+  doc.activeLayerId =
+    typeof raw.activeLayerId === 'string' && doc.layers.some((l) => l.id === raw.activeLayerId)
+      ? raw.activeLayerId
+      : doc.layers[0].id;
+  if (Array.isArray(raw.layerComps)) doc.layerComps = raw.layerComps as LayerComp[];
+  doc.pasteRemembersLayers = raw.pasteRemembersLayers === true;
   if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
   if (Array.isArray(raw.graphicStyles)) doc.graphicStyles = raw.graphicStyles as GraphicStyle[];
   if (Array.isArray(raw.characterStyles))
@@ -870,12 +1295,63 @@ export function normalizeDocument(input: unknown): VectorDocument {
   if (Array.isArray(raw.symbols)) doc.symbols = raw.symbols as SymbolDef[];
   if (Array.isArray(raw.widthProfiles))
     doc.widthProfiles = raw.widthProfiles as VectorDocument['widthProfiles'];
+  if (raw.colorMode === 'cmyk' || raw.colorMode === 'rgb') doc.colorMode = raw.colorMode;
+  if (raw.bleed && typeof raw.bleed === 'object') {
+    const bleed = raw.bleed as Record<string, unknown>;
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      const value = bleed[side];
+      if (typeof value === 'number' && Number.isFinite(value))
+        doc.bleed[side] = Math.min(2000, Math.max(0, value));
+    }
+  }
+  if (raw.metadata && typeof raw.metadata === 'object') {
+    const meta = raw.metadata as Record<string, unknown>;
+    for (const key of [
+      'title',
+      'author',
+      'description',
+      'copyrightNotice',
+      'copyrightUrl',
+    ] as const) {
+      if (typeof meta[key] === 'string') doc.metadata[key] = meta[key] as string;
+    }
+    if (Array.isArray(meta.keywords))
+      doc.metadata.keywords = meta.keywords.filter((k): k is string => typeof k === 'string');
+    if (
+      meta.copyrightStatus === 'copyrighted' ||
+      meta.copyrightStatus === 'public-domain' ||
+      meta.copyrightStatus === 'unknown'
+    )
+      doc.metadata.copyrightStatus = meta.copyrightStatus;
+  }
   if (typeof raw.rasterEffectsResolution === 'number')
     doc.rasterEffectsResolution = raw.rasterEffectsResolution;
   if (raw.transparencyGrid && typeof raw.transparencyGrid === 'object')
     doc.transparencyGrid = { ...doc.transparencyGrid, ...(raw.transparencyGrid as object) };
+  for (const key of [
+    'variables',
+    'dataSets',
+    'actions',
+    'graphs',
+    'dimensions',
+    'guides',
+    'slices',
+    'assets',
+    'exportHistory',
+  ] as const) {
+    if (Array.isArray(raw[key])) doc[key] = raw[key] as never;
+  }
+  if (raw.perspective && typeof raw.perspective === 'object')
+    doc.perspective = { ...doc.perspective, ...(raw.perspective as object) };
+  if (raw.viewPrefs && typeof raw.viewPrefs === 'object')
+    doc.viewPrefs = { ...doc.viewPrefs, ...(raw.viewPrefs as object) };
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
-  doc.nodes = nodes.map(normalizeNode);
+  doc.nodes = nodes.map((node) => {
+    const normalized = normalizeNode(node);
+    return normalized.layerId && doc.layers.some((l) => l.id === normalized.layerId)
+      ? normalized
+      : { ...normalized, layerId: doc.activeLayerId };
+  });
   doc.symbols = doc.symbols.map((s) => ({ ...s, nodes: (s.nodes ?? []).map(normalizeNode) }));
   return doc;
 }
@@ -984,8 +1460,8 @@ export function nodeSubpaths(node: VectorNode): Subpath[] {
   if (node.kind === 'path') return node.subpaths;
   if (node.kind === 'shape') return shapeToSubpaths(node);
   if (node.kind === 'group') return node.children.flatMap((child) => nodeSubpaths(child));
-  if (node.kind === 'symbol') {
-    // Instance box; evaluated artwork comes from evaluateDocument.
+  if (node.kind === 'symbol' || node.kind === 'image') {
+    // Instance/placed-image box; evaluated artwork comes from evaluateDocument.
     return [
       {
         closed: true,

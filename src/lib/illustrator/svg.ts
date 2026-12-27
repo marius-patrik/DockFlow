@@ -23,6 +23,8 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
+import { effectiveLayerState } from './structure';
+import { svgSlug } from './web-export';
 
 /** SVG import/export for the Vector scene model: path/rect/circle/ellipse/
  * line/polygon/polyline/text/groups, transforms, appearance stacks
@@ -378,12 +380,21 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       if (parsed.transparencyGrid) doc.transparencyGrid = parsed.transparencyGrid;
       if (typeof parsed.rasterEffectsResolution === 'number')
         doc.rasterEffectsResolution = parsed.rasterEffectsResolution;
+      if (Array.isArray(parsed.artboards) && parsed.artboards.length > 0)
+        doc.artboards = parsed.artboards;
+      if (typeof parsed.activeArtboardId === 'string')
+        doc.activeArtboardId = parsed.activeArtboardId;
+      if (Array.isArray(parsed.artboardPresets)) doc.artboardPresets = parsed.artboardPresets;
+      if (Array.isArray(parsed.layers) && parsed.layers.length > 0) doc.layers = parsed.layers;
+      if (typeof parsed.activeLayerId === 'string') doc.activeLayerId = parsed.activeLayerId;
+      if (Array.isArray(parsed.layerComps)) doc.layerComps = parsed.layerComps;
+      doc.pasteRemembersLayers = parsed.pasteRemembersLayers === true;
     } catch {
       /* foreign metadata */
     }
   }
   const nodes: VectorNode[] = [];
-  const stack: { matrix: Matrix; appearance: Appearance }[] = [
+  const stack: { matrix: Matrix; appearance: Appearance; layerId?: string }[] = [
     {
       matrix: IDENTITY,
       appearance: { items: [fillItem(solidPaint('#000000'))], opacity: 1 },
@@ -409,10 +420,18 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     const matrix = multiply(parent.matrix, parseTransform(a.transform));
     const appearance = appearanceOf(a, parent.appearance, defs);
     if (tag === 'g') {
-      if (!selfClose) stack.push({ matrix, appearance });
+      if (!selfClose)
+        stack.push({ matrix, appearance, layerId: a['data-dockflow-layer'] ?? parent.layerId });
       continue;
     }
-    const base = { id: newId(), name: a.id ?? tag, appearance, visible: true, locked: false };
+    const base = {
+      id: newId(),
+      name: a.id ?? tag,
+      appearance,
+      visible: true,
+      locked: false,
+      layerId: parent.layerId ?? doc.activeLayerId,
+    };
     if (tag === 'use') {
       const href = (a.href ?? a['xlink:href'] ?? '').replace(/^#/, '');
       const symbol =
@@ -537,8 +556,18 @@ function strokeAttrs(style: StrokeStyle): string {
     .filter(Boolean)
     .join(' ');
 }
-export function exportSvg(doc: VectorDocument): string {
-  const board = doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600, name: 'Artboard' };
+export interface ExportSvgOptions {
+  /** Render region (artboard/asset/slice export); default first artboard. */
+  viewBox?: { x: number; y: number; width: number; height: number };
+  /** Only these top-level nodes (asset export). */
+  nodeIds?: string[];
+  /** Background rect colour (slice/matte background). */
+  background?: string;
+}
+
+export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): string {
+  const board = options.viewBox ??
+    doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600, name: 'Artboard' };
   const defs: string[] = [];
   let defCounter = 0;
   const paintRef = (paint: Paint, node: VectorNode): string => {
@@ -590,6 +619,25 @@ export function exportSvg(doc: VectorDocument): string {
     return `url(#${id})`;
   };
   const renderNode = (node: VectorNode, indent: string): string[] => {
+    const parts = renderNodeRaw(node, indent);
+    if (parts.length === 0) return parts;
+    // Accessibility + web (§22/§24): alt/title/desc, decorative, hyperlink.
+    const label = node.decorative ? '' : (node.altText ?? '');
+    const title = label ? `${indent}<title>${esc(label)}</title>` : '';
+    const desc = label ? `${indent}<desc>${esc(label)}</desc>` : '';
+    const aria = node.decorative
+      ? ' aria-hidden="true"'
+      : label
+        ? ` role="img" aria-label="${esc(label)}"`
+        : '';
+    if (!node.hyperlink && !label && !node.decorative) return parts;
+    const inner = [title, desc, ...parts].filter(Boolean);
+    if (node.hyperlink) {
+      return [`${indent}<a href="${esc(node.hyperlink)}"${aria}>`, ...inner, `${indent}</a>`];
+    }
+    return [`${indent}<g${aria}>`, ...inner, `${indent}</g>`];
+  };
+  const renderNodeRaw = (node: VectorNode, indent: string): string[] => {
     if (!node.visible) return [];
     // Live effects and envelope/blend/repeat containers export as their
     // evaluated artwork (parameters stay in the Dockflow document).
@@ -600,7 +648,7 @@ export function exportSvg(doc: VectorDocument): string {
       );
     }
     if (node.kind === 'group') {
-      const attrs: string[] = [`id="${esc(node.name)}"`];
+      const attrs: string[] = [`id="${svgSlug(node.name)}" class="${svgSlug(node.name)}"`];
       if (node.appearance.opacity < 1) attrs.push(`opacity="${round(node.appearance.opacity)}"`);
       const styles: string[] = [];
       if (node.appearance.blendMode && node.appearance.blendMode !== 'normal')
@@ -650,6 +698,19 @@ export function exportSvg(doc: VectorDocument): string {
         `${indent}<use href="#symbol-${esc(node.symbolId)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}"${transform}${fill}${opacity}/>`,
       ];
     }
+    if (node.kind === 'image') {
+      const href = node.src ?? node.linkPath ?? '';
+      const crop = node.crop ?? { top: 0, right: 0, bottom: 0, left: 0 };
+      const opacity =
+        node.appearance.opacity < 1 ? ` opacity="${round(node.appearance.opacity)}"` : '';
+      const clip =
+        crop.top || crop.right || crop.bottom || crop.left
+          ? ` clip-path="inset(${round(crop.top * 100)}% ${round(crop.right * 100)}% ${round(crop.bottom * 100)}% ${round(crop.left * 100)}%)"`
+          : '';
+      return [
+        `${indent}<image id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" href="${esc(href)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}" preserveAspectRatio="none"${opacity}${clip}/>`,
+      ];
+    }
     const parts: string[] = [];
     const d = nodeSubpaths(node).map(subpathToPathData).join(' ');
     // Stack stored top-first; SVG paints in document order.
@@ -696,12 +757,12 @@ export function exportSvg(doc: VectorDocument): string {
         const rule =
           node.kind === 'path' && node.fillRule === 'evenodd' ? ' fill-rule="evenodd"' : '';
         parts.push(
-          `${indent}<path id="${esc(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
+          `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
         );
       } else {
         const style = item.stroke ?? defaultStrokeStyle();
         parts.push(
-          `${indent}<path id="${esc(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
+          `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
         );
       }
     }
@@ -721,7 +782,22 @@ export function exportSvg(doc: VectorDocument): string {
       '    </symbol>',
     );
   }
-  const parts = doc.nodes.flatMap((node) => renderNode(node, '  '));
+  const exportNodes = (
+    options.nodeIds ? doc.nodes.filter((node) => options.nodeIds?.includes(node.id)) : doc.nodes
+  ).filter((node) => {
+    const state = effectiveLayerState(doc, node.layerId);
+    return state.visible && state.print;
+  });
+  const parts = exportNodes.flatMap((node) => [
+    `  <g data-dockflow-layer="${esc(node.layerId ?? doc.activeLayerId)}">`,
+    ...renderNode(node, '    '),
+    '  </g>',
+  ]);
+  if (options.background) {
+    parts.unshift(
+      `  <rect x="${board.x}" y="${board.y}" width="${board.width}" height="${board.height}" fill="${esc(options.background)}"/>`,
+    );
+  }
   const metadata = encodeURIComponent(
     JSON.stringify({
       swatches: doc.swatches,
@@ -734,6 +810,13 @@ export function exportSvg(doc: VectorDocument): string {
       transparencyGrid: doc.transparencyGrid,
       rasterEffectsResolution: doc.rasterEffectsResolution,
       recentColors: doc.recentColors,
+      artboards: doc.artboards,
+      activeArtboardId: doc.activeArtboardId,
+      artboardPresets: doc.artboardPresets,
+      layers: doc.layers,
+      activeLayerId: doc.activeLayerId,
+      layerComps: doc.layerComps,
+      pasteRemembersLayers: doc.pasteRemembersLayers,
     }),
   );
   return [

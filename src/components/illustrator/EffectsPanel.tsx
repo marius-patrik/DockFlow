@@ -28,9 +28,32 @@ import {
   type VectorNode,
   WARP_STYLES,
 } from '@/lib/illustrator/model';
+import { THREE_D_POSITION_PRESETS } from '@/lib/illustrator/three-d';
 import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
+const THREE_D_NUMERIC: [string, string, number][] = [
+  ['depth', 'Depth', 1],
+  ['bevelHeight', 'Bevel height', 1],
+  ['perspective', 'Perspective %', 1],
+  ['rotationX', 'Rotation X °', 1],
+  ['rotationY', 'Rotation Y °', 1],
+  ['rotationZ', 'Rotation Z °', 1],
+  ['revolveAngle', 'Revolve angle °', 1],
+  ['offset', 'Revolve offset', 1],
+  ['volume', 'Inflate volume %', 1],
+  ['lightingIntensity', 'Lighting intensity %', 5],
+  ['lightingAngle', 'Lighting angle °', 5],
+  ['lightingElevation', 'Lighting elevation °', 5],
+  ['materialRoughness', 'Material roughness %', 5],
+  ['materialMetalness', 'Material metalness %', 5],
+];
+const THREE_D_SELECT: [string, string, string[]][] = [
+  ['bevelShape', 'Bevel shape', ['none', 'round', 'angle']],
+  ['surface', 'Surface', ['wireframe', 'no-shading', 'diffuse', 'plastic']],
+  ['output', 'Output', ['vector', 'raster']],
+  ['positionPreset', 'Position preset', ['', ...Object.keys(THREE_D_POSITION_PRESETS)]],
+];
 const NUMERIC_FIELDS: Partial<Record<LiveEffectKind, [string, string, number][]>> = {
   warp: [
     ['bend', 'Bend %', 1],
@@ -100,6 +123,10 @@ const NUMERIC_FIELDS: Partial<Record<LiveEffectKind, [string, string, number][]>
   'add-arrowheads': [['scale', 'Scale %', 5]],
   'puppet-warp': [['expansion', 'Expansion', 1]],
   rasterize: [['resolution', 'Resolution ppi', 1]],
+  '3d-extrude': THREE_D_NUMERIC,
+  '3d-revolve': THREE_D_NUMERIC,
+  '3d-inflate': THREE_D_NUMERIC,
+  '3d-rotate': THREE_D_NUMERIC,
 };
 
 const SELECT_FIELDS: Partial<Record<LiveEffectKind, [string, string, string[]][]>> = {
@@ -122,6 +149,10 @@ const SELECT_FIELDS: Partial<Record<LiveEffectKind, [string, string, string[]][]
     ['background', 'Background', ['white', 'black', 'transparent']],
     ['antiAlias', 'Anti-alias', ['none', 'art-optimized', 'type-optimized']],
   ],
+  '3d-extrude': THREE_D_SELECT,
+  '3d-revolve': THREE_D_SELECT,
+  '3d-inflate': THREE_D_SELECT,
+  '3d-rotate': THREE_D_SELECT,
 };
 
 const BOOL_FIELDS: Partial<Record<LiveEffectKind, [string, string][]>> = {
@@ -131,6 +162,10 @@ const BOOL_FIELDS: Partial<Record<LiveEffectKind, [string, string][]>> = {
     ['random', 'Random'],
   ],
   'puppet-warp': [['showMesh', 'Show mesh']],
+  '3d-extrude': [['cap', 'Cap']],
+  '3d-revolve': [['cap', 'Cap']],
+  '3d-inflate': [['cap', 'Cap']],
+  '3d-rotate': [['cap', 'Cap']],
 };
 
 export interface WarpBrushOptions {
@@ -170,7 +205,12 @@ export function EffectsPanel({
   const ids = selection.map((node) => node.id);
 
   const patchEffect = (effect: LiveEffect, patch: Record<string, unknown>) => {
-    if (selected) onDoc(updateEffect(doc, selected.id, effect.id, patch));
+    if (!selected) return;
+    const preset =
+      typeof patch.positionPreset === 'string' && patch.positionPreset
+        ? THREE_D_POSITION_PRESETS[patch.positionPreset]
+        : undefined;
+    onDoc(updateEffect(doc, selected.id, effect.id, preset ? { ...patch, ...preset } : patch));
   };
   const expandSelected = () => {
     if (!selected) return;
@@ -289,6 +329,17 @@ export function EffectsPanel({
                     onBlur={(event) => patchEffect(effect, { name: event.target.value })}
                   />
                 </label>
+              )}
+              {effect.kind.startsWith('3d-') && (
+                <Sel
+                  label="Map art symbol"
+                  value={String((effect as Record<string, unknown>).mapArtSymbolId ?? '')}
+                  options={[
+                    ['', 'None'],
+                    ...doc.symbols.map((symbol) => [symbol.id, symbol.name] as [string, string]),
+                  ]}
+                  onCommit={(value) => patchEffect(effect, { mapArtSymbolId: value || undefined })}
+                />
               )}
             </div>
           ))}

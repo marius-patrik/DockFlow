@@ -81,8 +81,12 @@ import {
 } from '../lib/illustrator/text';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { illustratorAutomationProcedures } from './illustrator-automation';
 import { illustratorEffectsProcedures } from './illustrator-effects';
+import { illustratorFormatsProcedures } from './illustrator-formats';
+import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
+import { illustratorWebProcedures } from './illustrator-web';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -937,4 +941,8 @@ export const illustratorRouter = t.router({
       document: flattenTransparency(normalizeDocument(input.document), input.preset),
     })),
   ...illustratorEffectsProcedures,
+  ...illustratorFormatsProcedures,
+  ...illustratorAutomationProcedures,
+  ...illustratorWebProcedures,
+  ...illustratorStructureProcedures,
 });
