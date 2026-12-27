@@ -1339,3 +1339,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   repository has not enabled answer `unavailable`, matching alerts.
   Live GitHub data not exercised (no test token; Patrik's account
   untouched).
+- 2026-12-27: Repository parity slice 13 (Insights + Packages,
+  128→131/176): `src/server/github-insights.ts`
+  (`githubInsightsProcedures`, auto-MCP via integrations spread) —
+  insights aggregate (pulse, contributor statistics, commit activity,
+  code frequency, participation, punch card, traffic
+  views/clones/top paths/referrers, fork network; HTTP 202
+  statistics-still-computing and traffic without push access answer
+  `unavailable` per section) and owner packages (list across
+  container/npm/maven/nuget/rubygems/docker with this-repository
+  filter, detail, versions active/deleted, delete/restore package +
+  version; user-vs-org resolved server-side). Pure summaries
+  `src/lib/github-insights.ts` (unit-tested); UI Insights + Packages
+  repo tabs (`insights.tsx`, `packages.tsx`); insights/packages URLs
+  route in-app. Live GitHub data not exercised (no test token;
+  Patrik's account untouched).

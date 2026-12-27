@@ -63,11 +63,11 @@
 - [ ] GeoJSON/3D (STL) preview
 - [x] Code search within repo (and global code search) — slice 8 (repo-scoped UI; server supports global)
 - [ ] Symbol navigation / definitions (where API provides)
-- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar — latest commit/contributors/languages/latest release slice 8; packages pending
+- [x] Latest commit banner, contributors, languages bar, releases/packages sidebar — slice 8 sidebar; packages tab slice 13
 - [ ] About sidebar edit, environments, deployments list — deployments list slice 8; about edit pending
 - [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone-to-workspace pending
 - [x] Download ZIP/tarball of ref — slice 8 (32 MiB cap)
-- [ ] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks
+- [x] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks — slice 13 Insights tab (pulse, contributors, commit activity, code frequency, participation, punch card, traffic views/clones/top paths/referrers, fork network; dependency graph slice 12; 202-computing + push-access sections degrade independently)
 - [x] Community standards checklist, licence detection — slice 8 (health % + checklist; licence slice 1)
 
 ## 4. Branches / tags / commits
@@ -154,7 +154,7 @@
 - [x] Release detail rendered notes, asset download — slice 3
 - [x] Create/edit/delete release, generate notes, draft publish — slice 3
 - [ ] Compare tags from release
-- [ ] Packages list (container/npm/etc.), versions, delete
+- [x] Packages list (container/npm/etc.), versions, delete — slice 13 Packages tab (owner packages across container/npm/maven/nuget/rubygems/docker, this-repository filter, type/search, versions active/deleted, delete/restore package + version with confirmation)
 
 ## 9. Notifications
 

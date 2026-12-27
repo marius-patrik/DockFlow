@@ -463,5 +463,46 @@ check(
   ),
 );
 
+check(
+  'slice 13 insights + packages procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-insights.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/insights.tsx',
+      '../src/components/github/packages.tsx',
+      '../src/components/github/repo-detail.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, insights, packages, detail]) =>
+      [
+        'githubInsights',
+        'githubPackages',
+        'githubPackage',
+        'githubPackageVersions',
+        'githubDeletePackage',
+        'githubDeletePackageVersion',
+        'githubRestorePackage',
+        'githubRestorePackageVersion',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubInsightsProcedures') &&
+      insights.includes('InsightsTab') &&
+      packages.includes('PackagesTab') &&
+      detail.includes("'insights'") &&
+      detail.includes("'packages'"),
+  ),
+);
+check(
+  'insights/packages urls route in-app',
+  JSON.stringify(parseGitHubUrl('https://github.com/acme/app/insights')) ===
+    JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'insights' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/pulse')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'insights' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/network')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'insights' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/packages')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'packages' }),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

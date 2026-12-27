@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-11 implemented 2026-12-27 (slice 11: Projects (ProjectV2) — viewer/owner/repo list, board/table/roadmap detail from the project's own views, create/copy/edit/delete, fields, items/drafts, field values, archive, workflows + status updates, project URLs route in-app, repo Projects tab; views/workflows read-only in the GraphQL API and annotated; slice 10: account settings — SSH authentication/signing keys, GPG keys, emails + primary-email privacy, blocked users, social accounts, Sponsors state, `settings/keys`-style URLs route in-app; PATs/sessions have no user-token API and are annotated, not faked; slice 9: global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions, sort, syntax help, saved searches) + notifications inbox (done/save/unsubscribe, group by repo/date, search, per-repo watch level, unread pinned-app badge with 60s polling); slice 8: code browsing — Monaco read-only file view with line numbers, blame (GraphQL ranges) + file history, raw/permalink/raw-URL copy, image/CSV-TSV/PDF/notebook previews, edit/create/delete/rename/upload files with commit dialogs, code search with text-match fragments, repo-home sidebar (clone URLs HTTPS/SSH/CLI + copy, ZIP/tarball download, latest commit, languages bar, contributors, latest release, deployments, community-standards checklist); slice 7: repository Settings tab — general/feature/merge settings, rename/visibility/default branch, collaborators/invitations/teams, rulesets, webhooks+deliveries, deploy keys, Actions permissions, secrets/variables at repo/org/environment scope with server-side sealed-box encryption (`src/server/github-sealed-box.ts`, Node X25519 + @noble/ciphers, no new dependency), environments+protection, deployment approvals in Actions run detail, Pages, interaction limits, danger zone transfer/archive/delete with typed confirmation; slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-13 implemented 2026-12-27 (slice 11: Projects (ProjectV2) — viewer/owner/repo list, board/table/roadmap detail from the project's own views, create/copy/edit/delete, fields, items/drafts, field values, archive, workflows + status updates, project URLs route in-app, repo Projects tab; views/workflows read-only in the GraphQL API and annotated; slice 10: account settings — SSH authentication/signing keys, GPG keys, emails + primary-email privacy, blocked users, social accounts, Sponsors state, `settings/keys`-style URLs route in-app; PATs/sessions have no user-token API and are annotated, not faked; slice 9: global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions, sort, syntax help, saved searches) + notifications inbox (done/save/unsubscribe, group by repo/date, search, per-repo watch level, unread pinned-app badge with 60s polling); slice 8: code browsing — Monaco read-only file view with line numbers, blame (GraphQL ranges) + file history, raw/permalink/raw-URL copy, image/CSV-TSV/PDF/notebook previews, edit/create/delete/rename/upload files with commit dialogs, code search with text-match fragments, repo-home sidebar (clone URLs HTTPS/SSH/CLI + copy, ZIP/tarball download, latest commit, languages bar, contributors, latest release, deployments, community-standards checklist); slice 7: repository Settings tab — general/feature/merge settings, rename/visibility/default branch, collaborators/invitations/teams, rulesets, webhooks+deliveries, deploy keys, Actions permissions, secrets/variables at repo/org/environment scope with server-side sealed-box encryption (`src/server/github-sealed-box.ts`, Node X25519 + @noble/ciphers, no new dependency), environments+protection, deployment approvals in Actions run detail, Pages, interaction limits, danger zone transfer/archive/delete with typed confirmation; slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 
@@ -136,9 +136,22 @@ without secret values). Features a repository has not enabled answer
 (Alerts/Policy/Advisories/Dependencies/CodeQL/Bypass requests) in
 `security.tsx` + `security-sections.tsx` + `security-dependencies.tsx`.
 
-Later slices add: packages, wiki, insights, GeoJSON/3D preview,
-clone-to-workspace. Each lands with its parity boxes flipped only
-after verification.
+Slice 13 procedures live in `src/server/github-insights.ts`
+(`githubInsightsProcedures`, spread into `integrations`, auto-MCP):
+repository insights aggregate (pulse, contributor statistics, commit
+activity, code frequency, participation, punch card, traffic
+views/clones/top paths/referrers, fork network; each section answers
+`unavailable` independently for HTTP 202 statistics-still-computing
+and traffic without push access) and owner packages (list across
+container/npm/maven/nuget/rubygems/docker with this-repository
+filter, package detail, versions active/deleted, delete/restore
+package and version; user-vs-org resolved server-side). Pure
+summaries in `src/lib/github-insights.ts` (unit-tested); client in
+`insights.tsx` + `packages.tsx` repo tabs; `/insights`, `/pulse`,
+`/graphs`, `/network` and `/packages` URLs route in-app.
+
+Later slices add: wiki, GeoJSON/3D preview, clone-to-workspace.
+Each lands with its parity boxes flipped only after verification.
 
 ### 2. Client (`src/components/GitHubBrowser.tsx` + `src/components/github/`)
 
