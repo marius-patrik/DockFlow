@@ -1107,3 +1107,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`src/components/image/TypeShapeSection.tsx`). All `image.*` auto-MCP;
   verified `scripts/image-smoke.ts`. Compound parity boxes stay unchecked
   (602 open) until every clause verifies.
+- 2026-12-27: Document parity character-advanced slice: Font-dialog
+  advanced scale/spacing/position/kerning, text effects
+  (outline/shadow/reflection/glow + colour) and character
+  shading/border as `characterFormat` mark attrs with a Character
+  advanced toolbar submenu; server Typst round-trips
+  `#text(tracking:/kerning:)`, `#scale`, `#move`, `#box(fill:/stroke:)`
+  and a text-effect marker (balanced-bracket wrapper parser).
+  Unit tests 22/22 document suites, Typst compile verified.
+  3 parity boxes flipped (35 checked / 754 remain).

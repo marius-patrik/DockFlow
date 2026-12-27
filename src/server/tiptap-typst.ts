@@ -131,12 +131,36 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   const textArgs: string[] = [];
   if (character.fontFamily) textArgs.push(`font: "${escapeTypstString(character.fontFamily)}"`);
   if (character.fontSizePt) textArgs.push(`size: ${character.fontSizePt}pt`);
+  if (character.spacingPt) textArgs.push(`tracking: ${character.spacingPt}pt`);
+  if (character.kerningPt) textArgs.push('kerning: true');
   const textColour = marks.find((mark) => mark.type === 'textColour');
   if (textColour) {
     const colour = String(textColour.attrs?.color ?? '');
     if (/^#[0-9a-f]{6}$/i.test(colour)) textArgs.push(`fill: rgb("${colour}")`);
   }
   if (textArgs.length) out = `#text(${textArgs.join(', ')})[${out}]`;
+  // Character shading/border: inline box around the run.
+  if (character.shadingColor || character.borderColor) {
+    const boxArgs: string[] = [];
+    if (character.shadingColor) boxArgs.push(`fill: rgb("${character.shadingColor}")`);
+    if (character.borderColor) {
+      boxArgs.push(`stroke: (paint: rgb("${character.borderColor}"), thickness: 0.5pt)`);
+    }
+    boxArgs.push('inset: (x: 2pt)', 'outset: (y: 2pt)');
+    out = `#box(${boxArgs.join(', ')})[${out}]`;
+  }
+  if (character.scalePercent) {
+    out = `#scale(x: ${character.scalePercent}%, reflow: true)[${out}]`;
+  }
+  if (character.positionPt) {
+    // Raised text moves up: Typst dy grows downward.
+    out = `#move(dy: ${-character.positionPt}pt)[${out}]`;
+  }
+  if (character.textEffect) {
+    // Typst has no text shadow/glow/reflection/outline: the marker
+    // round-trips the effect; PDF rendering omits it.
+    out = `#box[/* text-effect: ${character.textEffect} ${character.effectColor ?? '#808080'} */${out}]`;
+  }
   const link = marks.find((mark) => mark.type === 'link');
   if (link) {
     const href = String(link.attrs?.href ?? '');
@@ -506,11 +530,13 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         handle: (m) => {
           const font = /font: "((?:[^"\\]|\\.)*)"/.exec(m[1])?.[1];
           const size = /size: ([0-9.]+)pt/.exec(m[1])?.[1];
+          const tracking = /tracking: (-?[0-9.]+)pt/.exec(m[1])?.[1];
+          const kerning = /kerning: true/.test(m[1]);
           const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1])?.[1];
           out.push(
             ...parseTypstInlines(m[2]).map((node) => {
               const marks = [...(node.marks ?? [])];
-              if (font || size) {
+              if (font || size || tracking || kerning) {
                 marks.push({
                   type: 'characterFormat',
                   attrs: {
@@ -518,6 +544,10 @@ export function parseTypstInlines(input: string): TiptapNode[] {
                     fontSizePt: size ? Number(size) : null,
                     underlineStyle: null,
                     underlineColor: null,
+                    spacingPt: tracking ? Number(tracking) : null,
+                    // Typst kerning is boolean; Word's size threshold
+                    // re-imports as the 12pt dialog default.
+                    kerningPt: kerning ? 12 : null,
                   },
                 });
               }
@@ -569,6 +599,76 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         handle: (m) => out.push(textNode(m[1], [{ type: 'code' }])),
       },
     ];
+    // Character-advanced wrappers (#box effect/shading/border, #scale,
+    // #move) nest arbitrarily deep, so scan balanced brackets instead
+    // of matching content with a regex.
+    const wrapperHead = /^#(box|scale|move)/.exec(rest);
+    let wrapper: { name: string; args: string; open: number } | null = null;
+    if (wrapperHead) {
+      let i = wrapperHead[0].length;
+      let args = '';
+      if (rest[i] === '(') {
+        let parenDepth = 0;
+        const start = i;
+        for (; i < rest.length; i++) {
+          if (rest[i] === '(') parenDepth++;
+          else if (rest[i] === ')' && --parenDepth === 0) {
+            i++;
+            break;
+          }
+        }
+        args = rest.slice(start, i);
+      }
+      if (rest[i] === '[') wrapper = { name: wrapperHead[1], args, open: i };
+    }
+    if (wrapper) {
+      const open = wrapper.open;
+      let depth = 0;
+      let close = -1;
+      for (let i = open; i < rest.length; i++) {
+        if (rest[i] === '[') depth++;
+        else if (rest[i] === ']' && --depth === 0) {
+          close = i;
+          break;
+        }
+      }
+      if (close > open) {
+        let inner = rest.slice(open + 1, close);
+        const args = wrapper.args;
+        let attrs: Record<string, unknown> | null = null;
+        const effect =
+          /^\/\* text-effect: (outline|shadow|reflection|glow) (#[0-9a-fA-F]{6}) \*\//.exec(inner);
+        if (wrapper.name === 'box' && effect) {
+          attrs = { textEffect: effect[1], effectColor: effect[2].toLowerCase() };
+          inner = inner.slice(effect[0].length);
+        } else if (wrapper.name === 'box' && args) {
+          const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(args)?.[1];
+          const stroke = /stroke: \(paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(args)?.[1];
+          if (fill || stroke) {
+            attrs = {
+              shadingColor: fill?.toLowerCase() ?? null,
+              borderColor: stroke?.toLowerCase() ?? null,
+            };
+          }
+        } else if (wrapper.name === 'scale') {
+          const scale = /x: ([0-9.]+)%/.exec(args)?.[1];
+          if (scale) attrs = { scalePercent: Number(scale) };
+        } else if (wrapper.name === 'move') {
+          const dy = /dy: (-?[0-9.]+)pt/.exec(args)?.[1];
+          if (dy) attrs = { positionPt: -Number(dy) };
+        }
+        if (attrs) {
+          out.push(
+            ...parseTypstInlines(inner).map((node) => ({
+              ...node,
+              marks: [...(node.marks ?? []), { type: 'characterFormat', attrs }],
+            })),
+          );
+          rest = rest.slice(close + 1);
+          continue;
+        }
+      }
+    }
     let matched = false;
     for (const { re, handle } of patterns) {
       const m = re.exec(rest);

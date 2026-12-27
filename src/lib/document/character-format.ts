@@ -1,6 +1,7 @@
 /**
- * Character formatting (Word Home > Font): run-level font family, font
- * size and underline style/colour, stored as attrs on the
+ * Character formatting (Word Home > Font + Font dialog): run-level font
+ * family/size, underline style/colour, advanced scale/spacing/position/
+ * kerning, text effects and character shading/border, stored as attrs on the
  * `characterFormat` mark. Pure helpers shared by the editor extension
  * and the server Typst serializer/parser.
  */
@@ -35,11 +36,34 @@ export const FONT_SIZES_PT = [
 export const MIN_FONT_SIZE_PT = 1;
 export const MAX_FONT_SIZE_PT = 1638;
 
+export type TextEffect = 'outline' | 'shadow' | 'reflection' | 'glow';
+export const TEXT_EFFECTS: TextEffect[] = ['outline', 'shadow', 'reflection', 'glow'];
+
+/** Word Font dialog > Advanced bounds. */
+export const MIN_SCALE_PERCENT = 1;
+export const MAX_SCALE_PERCENT = 600;
+export const MAX_SPACING_PT = 100;
+export const MAX_POSITION_PT = 100;
+
 export interface CharacterFormat {
   fontFamily: string | null;
   fontSizePt: number | null;
   underlineStyle: UnderlineStyle | null;
   underlineColor: string | null;
+  /** Horizontal scale % (100 = normal, stored null). */
+  scalePercent: number | null;
+  /** Expanded (+) / condensed (-) character spacing in pt. */
+  spacingPt: number | null;
+  /** Raised (+) / lowered (-) baseline position in pt. */
+  positionPt: number | null;
+  /** Kerning for fonts at/above this size pt; null = off. */
+  kerningPt: number | null;
+  textEffect: TextEffect | null;
+  effectColor: string | null;
+  /** Character shading fill (Word Borders and Shading > apply to text). */
+  shadingColor: string | null;
+  /** Character border colour (0.5pt solid box around the run). */
+  borderColor: string | null;
 }
 
 export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
@@ -47,7 +71,21 @@ export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
   fontSizePt: null,
   underlineStyle: null,
   underlineColor: null,
+  scalePercent: null,
+  spacingPt: null,
+  positionPt: null,
+  kerningPt: null,
+  textEffect: null,
+  effectColor: null,
+  shadingColor: null,
+  borderColor: null,
 };
+
+function clampedNumber(value: unknown, min: number, max: number): number | null {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, value))
+    : null;
+}
 
 function hexColour(value: unknown): string | null {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
@@ -68,18 +106,30 @@ export function normalizeCharacterFormat(
   const style = UNDERLINE_STYLES.includes(raw.underlineStyle as UnderlineStyle)
     ? (raw.underlineStyle as UnderlineStyle)
     : null;
+  const scale = clampedNumber(raw.scalePercent, MIN_SCALE_PERCENT, MAX_SCALE_PERCENT);
+  const spacing = clampedNumber(raw.spacingPt, -MAX_SPACING_PT, MAX_SPACING_PT);
+  const position = clampedNumber(raw.positionPt, -MAX_POSITION_PT, MAX_POSITION_PT);
+  const effect = TEXT_EFFECTS.includes(raw.textEffect as TextEffect)
+    ? (raw.textEffect as TextEffect)
+    : null;
   return {
     fontFamily: family,
     fontSizePt: size,
     underlineStyle: style,
     underlineColor: style ? hexColour(raw.underlineColor) : null,
+    scalePercent: scale === 100 ? null : scale,
+    spacingPt: spacing === 0 ? null : spacing,
+    positionPt: position === 0 ? null : position,
+    kerningPt: clampedNumber(raw.kerningPt, MIN_FONT_SIZE_PT, MAX_FONT_SIZE_PT),
+    textEffect: effect,
+    effectColor: effect ? hexColour(raw.effectColor) : null,
+    shadingColor: hexColour(raw.shadingColor),
+    borderColor: hexColour(raw.borderColor),
   };
 }
 
 export function isEmptyCharacterFormat(format: CharacterFormat): boolean {
-  return (
-    !format.fontFamily && !format.fontSizePt && !format.underlineStyle && !format.underlineColor
-  );
+  return Object.values(format).every((value) => value === null);
 }
 
 /** Inline CSS for the editor span; empty string when nothing set. */
@@ -91,6 +141,29 @@ export function characterFormatStyle(format: CharacterFormat): string {
     const cssStyle = format.underlineStyle === 'single' ? 'solid' : format.underlineStyle;
     parts.push('text-decoration-line: underline', `text-decoration-style: ${cssStyle}`);
     if (format.underlineColor) parts.push(`text-decoration-color: ${format.underlineColor}`);
+  }
+  if (format.spacingPt) parts.push(`letter-spacing: ${format.spacingPt}pt`);
+  if (format.positionPt) parts.push(`vertical-align: ${format.positionPt}pt`);
+  if (format.kerningPt) parts.push('font-kerning: normal');
+  if (format.scalePercent) {
+    parts.push(
+      'display: inline-block',
+      `transform: scaleX(${format.scalePercent / 100})`,
+      'transform-origin: left center',
+    );
+  }
+  if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
+  if (format.borderColor) {
+    parts.push(`border: 0.5pt solid ${format.borderColor}`, 'padding: 0 1pt');
+  }
+  if (format.textEffect) {
+    const colour = format.effectColor ?? '#808080';
+    if (format.textEffect === 'outline') parts.push(`-webkit-text-stroke: 0.5pt ${colour}`);
+    if (format.textEffect === 'shadow') parts.push(`text-shadow: 1pt 1pt 1pt ${colour}`);
+    if (format.textEffect === 'glow') parts.push(`text-shadow: 0 0 4pt ${colour}`);
+    if (format.textEffect === 'reflection') {
+      parts.push('-webkit-box-reflect: below 0 linear-gradient(transparent 60%, rgba(0,0,0,0.35))');
+    }
   }
   return parts.join('; ');
 }
