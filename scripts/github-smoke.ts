@@ -589,5 +589,32 @@ check(
   ),
 );
 
+check(
+  'slice 17 shell integration wired',
+  await Promise.all(
+    [
+      '../src/lib/github-shell.ts',
+      '../src/components/GitHubBrowser.tsx',
+      '../src/components/ContextProducers.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/panels/GitHubPanel.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, browser, producers, detail, panel]) =>
+      lib.includes('pushRouteHistory') &&
+      lib.includes('extractGitHubRouteFromText') &&
+      lib.includes('parsePersistedRoute') &&
+      browser.includes('github.back') &&
+      browser.includes('github.new-issue') &&
+      browser.includes('interceptPaste') &&
+      browser.includes('repos.clone') &&
+      browser.includes('persistedRouteKey') &&
+      producers.includes('renderGitHubThreadContext') &&
+      producers.includes('githubPullRequest.query') &&
+      detail.includes('dockflow:github-create') &&
+      panel.includes('extractGitHubRouteFromText'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

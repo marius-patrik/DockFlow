@@ -1382,3 +1382,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   the comment composer (local), convert-to-discussion recreate flow
   (no GitHub convert API, annotated partial). Parity 140→144/176.
   Unit tests 9/9, github-smoke slice-16 wiring check.
+
+- 2026-12-27: Repository parity slice 17 (shell integration):
+  in-panel route history (back/forward buttons, toolbar, rebindable
+  keybindings), toolbar follows the focused route (new issue/PR,
+  notifications, clone, refresh, route readout), paste + omnibar
+  github.com deep links, clone into workspace (toolbar + context
+  action, activates the clone), last route persisted per account,
+  context-bus capture fetches full issue/PR/repo server-side for
+  Chat/Percy/ACP; Source Control integration box evidenced
+  (GitHubSection). Parity 144→152/176. Unit tests 8/8,
+  github-smoke slice-17 wiring check.

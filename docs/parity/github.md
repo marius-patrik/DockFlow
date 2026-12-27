@@ -65,7 +65,7 @@
 - [ ] Symbol navigation / definitions (where API provides)
 - [x] Latest commit banner, contributors, languages bar, releases/packages sidebar — slice 8 sidebar; packages tab slice 13
 - [ ] About sidebar edit, environments, deployments list — deployments list slice 8; about edit pending
-- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone-to-workspace pending
+- [x] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone into workspace slice 17 (toolbar + context action, activates the clone)
 - [x] Download ZIP/tarball of ref — slice 8 (32 MiB cap)
 - [x] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks — slice 13 Insights tab (pulse, contributors, commit activity, code frequency, participation, punch card, traffic views/clones/top paths/referrers, fork network; dependency graph slice 12; 202-computing + push-access sections degrade independently)
 - [x] Community standards checklist, licence detection — slice 8 (health % + checklist; licence slice 1)
@@ -228,11 +228,11 @@
 - [x] Everything in-app; external open only via explicit "Open in browser tab" — slice 1
 - [x] Context targets: repo/issue/PR/notification — slice 1 (repo pre-existing)
 - [x] Omnibar search routes in-app — slice 1
-- [ ] Toolbar follows focused route (new issue/PR, notifications, refresh)
-- [ ] Keybindings: back/forward navigation, new issue, notifications
-- [ ] Deep links: github.com URLs pasted/opened route into GitHub tab
-- [ ] Send issue/PR/repo to Chat/Percy/ACP (context bus)
-- [ ] Source Control integration: branch PR status, create PR from branch, checks
-- [ ] Clone repo into workspace from GitHub tab
-- [ ] Persist last route/repo per account
+- [x] Toolbar follows focused route (new issue/PR, notifications, refresh) — slice 17 (back/forward, new issue/PR for the route's repo, notifications with unread count, clone, refresh, route status readout)
+- [x] Keybindings: back/forward navigation, new issue, notifications — slice 17 (rebindable github.back/forward/new-issue/notifications, active-panel gated)
+- [x] Deep links: github.com URLs pasted/opened route into GitHub tab — slice 17 (paste anywhere in the panel outside text fields, omnibar submit; markdown/notification links already routed)
+- [x] Send issue/PR/repo to Chat/Percy/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
+- [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17
+- [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files)
+- [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open)
 - [ ] i18n EN/CS/SK for all GitHub strings
