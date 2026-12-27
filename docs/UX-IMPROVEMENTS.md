@@ -567,8 +567,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   bar (width/height) and Keychain OTP digits/period/counter now
   render the shared control; clearing a size no longer commits 0
   and clearing OTP digits no longer commits the fallback 6 —
-  adoption pins extended. Remaining: the long tail of panel
-  numeric fields (canvas-editor inspectors).)
+  adoption pins extended. Phase 36, docs/plans/ux-phase36.md:
+  adoption wave 3 — the Slide inspector `Num` helper (12 fields,
+  bounds matching the old handler clamps, durations unit-aware)
+  and the Vector side-panel `Num` helper shared by ten panels now
+  render the shared control with `useId` field ids; clearing a
+  shape width no longer collapses the shape mid-edit.
+  Remaining: the long tail of panel numeric fields (per-panel
+  helpers in 3D/CAD/PCB/Image/Video/Music/Document bars).)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

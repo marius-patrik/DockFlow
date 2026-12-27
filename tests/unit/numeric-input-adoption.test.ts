@@ -6,11 +6,11 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
 
 /**
  * UX phase 34 wiring pins: one shared NumericInput, Settings
- * delegates to it, and the first adoption wave (port fields,
- * Document table bar) renders it with real bounds instead of raw
- * number/text inputs writing on every keystroke.
+ * delegates to it, and each adoption wave (port fields, Document
+ * bars, Keychain OTP, canvas inspectors) renders it with real
+ * bounds instead of raw number inputs writing on every keystroke.
  */
-describe('numeric input adoption (phases 34-35)', () => {
+describe('numeric input adoption (phases 34-36)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -65,5 +65,28 @@ describe('numeric input adoption (phases 34-35)', () => {
     expect(source).toContain('id="keychain-otp-counter"');
     expect(source).not.toContain('type="number"');
     expect(source).not.toContain('Number(value) || 6');
+  });
+
+  test('Slide inspector Num renders NumericInput with handler-matching bounds (phase 36)', () => {
+    const source = read('src/components/slide/SlideInspector.tsx');
+    expect(source).toContain('<NumericInput');
+    expect(source).toContain('useId');
+    expect(source).not.toContain('type="number"');
+    expect(source).not.toContain('Number(e.target.value) || 0');
+    // Bounds the handlers used to clamp after the fact.
+    expect(source).toContain('min={0.05}');
+    expect(source).toContain('min={0.02}');
+    expect(source).toContain('max={1}');
+    expect(source).toContain('unit="s"');
+    expect(source).not.toContain('Math.max(0, v * 1000)');
+  });
+
+  test('Vector panel-controls Num renders NumericInput (phase 36)', () => {
+    const source = read('src/components/illustrator/panel-controls.tsx');
+    expect(source).toContain('<NumericInput');
+    expect(source).toContain('useId');
+    expect(source).toContain('htmlFor={id}');
+    expect(source).not.toContain('type="number"');
+    expect(source).not.toContain('defaultValue={value}');
   });
 });

@@ -3343,3 +3343,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   Range + transcode pipe), toolbar Cast picker, Chromecast/AirPlay
   browser pickers with honest status; 6 parity boxes flipped
   (228/474); unit 12/12 new, video-smoke all ok.
+- 2026-12-27: UX phase 36 numeric-input adoption wave 3
+  (docs/plans/ux-phase36.md): Slide inspector and Vector
+  panel-controls `Num` helpers render the shared NumericInput
+  (`useId` ids, Slide bounds matching the old handler clamps,
+  durations unit-aware); no raw type=number left in either
+  helper; adoption pins extended.
