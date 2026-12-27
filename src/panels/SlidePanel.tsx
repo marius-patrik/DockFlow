@@ -74,6 +74,7 @@ import {
 } from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
+import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import {
   type InkPoint,
   isInk,
@@ -160,6 +161,7 @@ export function SlidePanel() {
   const [recovery, setRecovery] = useState<SlideDeck | null>(null);
   const [presenting, setPresenting] = useState(false);
   const [presentStep, setPresentStep] = useState(0);
+  const [zoomReturn, setZoomReturn] = useState<number | null>(null);
   const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
   const [sorter, setSorter] = useState(false);
   const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
@@ -419,11 +421,16 @@ export function SlidePanel() {
       if (next !== undefined) {
         setSlideIndex(next);
         setPresentStep(direction === 1 ? 0 : 99);
+      } else if (direction === 1 && zoomReturn !== null) {
+        // Zoom links return to the linking slide after the target.
+        setSlideIndex(zoomReturn);
+        setZoomReturn(null);
+        setPresentStep(99);
       } else if (direction === 1) {
         setPresenting(false);
       }
     },
-    [presentStep, clickSteps, visibleIndexes, slideIndex],
+    [presentStep, clickSteps, visibleIndexes, slideIndex, zoomReturn],
   );
 
   const startPresent = useCallback(
@@ -436,6 +443,31 @@ export function SlidePanel() {
       setPresenting(true);
     },
     [visibleIndexes, slide.hidden, slideIndex],
+  );
+
+  const followLink = useCallback(
+    (shape: SlideShape) => {
+      if (shape.actionKind !== 'none' && shape.actionKind !== 'hyperlink') {
+        toast.add({ title: actionVerdict(shape).reason });
+        return;
+      }
+      const resolved = resolveLink(deck, shape, slideIndex);
+      if (resolved.action === 'url') window.open(resolved.href, '_blank', 'noreferrer');
+      else if (resolved.action === 'slide') {
+        if (resolved.returnTo !== undefined) setZoomReturn(resolved.returnTo);
+        setSlideIndex(resolved.slideIndex);
+        setPresentStep(0);
+      } else if (resolved.action === 'customShow') {
+        setSlideIndex(resolved.slideIndexes[0]);
+        setPresentStep(0);
+        toast.add({ title: `${resolved.name}: ${resolved.slideIndexes.length} slides` });
+      } else if (resolved.action === 'file') {
+        toast.add({ title: `File link: ${resolved.path}` });
+      } else if (resolved.action === 'newDocument') {
+        toast.add({ title: `New document link: ${resolved.name}` });
+      } else toast.add({ title: resolved.reason });
+    },
+    [deck, slideIndex],
   );
 
   useEffect(() => {
@@ -1408,6 +1440,7 @@ export function SlidePanel() {
                 mutateShape(s.id, { ...patch, text: next });
               }}
               onShapePatch={(s, patch) => mutateShape(s.id, patch)}
+              onFollowLink={followLink}
               onEditEnd={() => setEditingId(null)}
             />
           );

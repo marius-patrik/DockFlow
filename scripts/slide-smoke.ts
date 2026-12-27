@@ -26,6 +26,17 @@ import {
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
+  chartToGrid,
+  gridToChart,
+  illustrationsCatalogue,
+  makeGalleryChartShape,
+  makeIconShape,
+  makeSmartArtShape,
+  makeZoomShape,
+  resolveLink,
+  searchIcons,
+} from '../src/lib/slide-illustrations';
+import {
   inkToShape,
   lassoSelectIds,
   makeInkShape,
@@ -574,6 +585,48 @@ const inkDeck = {
 const inkBack = await importPptxToDeck(await exportDeckToPptx(inkDeck));
 const backInk = inkBack.slides[0].shapes.filter((sh) => sh.kind === 'ink');
 assert(backInk.length === 2 && backInk[0].inkPoints.length >= 2, 'pptx ink custGeom round-trip');
+
+// --- Slice 12: Illustrations + Links ---------------------------------------
+assert(searchIcons('chart').length >= 1, 'icon search');
+assert(illustrationsCatalogue().smartArt.length === 16, 'smartart catalogue');
+const iconShape = makeIconShape('target', pitch, '#dc2626');
+const smartShape = makeSmartArtShape('basic-process', pitch);
+const chartShape = makeGalleryChartShape('doughnut', pitch);
+assert(iconShape?.kind === 'icon' && smartShape?.kind === 'smartart', 'illustration shapes');
+if (!chartShape.chart) throw new Error('chart missing');
+assert(
+  gridToChart(chartToGrid(chartShape.chart), chartShape.chart).series[0].values[0] === 4.3,
+  'chart grid round-trip',
+);
+const linkShape = {
+  ...makeZoomShape('zoomSlide', pitch.slides[1].id, 'Zoom', pitch),
+  screenTip: 'Go there',
+};
+assert(resolveLink(pitch, linkShape, 0).action === 'slide', 'zoom link resolves');
+const illDeck = {
+  ...pitch,
+  slides: [
+    { ...pitch.slides[0], shapes: [iconShape, smartShape, chartShape, linkShape] },
+    ...pitch.slides.slice(1),
+  ],
+};
+const illBytes = await exportDeckToPptx(illDeck as never);
+const illBack = await importPptxToDeck(illBytes);
+assert(
+  illBack.slides[0].shapes.some((sh) => sh.kind === 'icon' && sh.iconId === 'target'),
+  'pptx icon round-trip',
+);
+assert(
+  illBack.slides[0].shapes.some((sh) => sh.kind === 'chart' && sh.chart?.chartType === 'doughnut'),
+  'pptx doughnut chart round-trip',
+);
+assert(
+  illBack.slides[0].shapes.some((sh) => sh.name.startsWith('SmartArtNode:basic-process')),
+  'pptx smartart nodes exported',
+);
+const illZip = await JSZip.loadAsync(illBytes);
+const illSlideXml = await illZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(illSlideXml?.includes('tooltip="Go there"') ?? false, 'pptx screentip tooltip exported');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

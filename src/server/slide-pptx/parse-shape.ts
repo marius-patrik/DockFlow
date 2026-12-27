@@ -1,3 +1,4 @@
+import { SLIDE_ICONS } from '../../lib/slide-illustrations';
 import { makeSlideShape, type SlideShape } from '../../lib/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
@@ -124,6 +125,14 @@ export function parseShape(
     })(),
     opacity: alpha ? Number(alpha) / 100000 : 1,
     hyperlink: hlinkId ? (rels.get(hlinkId) ?? '') : '',
+    linkKind:
+      hlinkId && rels.get(hlinkId)?.startsWith('mailto:')
+        ? 'email'
+        : hlinkId && rels.get(hlinkId)
+          ? 'web'
+          : 'none',
+    linkTarget: hlinkId ? (rels.get(hlinkId) ?? '').replace(/^mailto:/, '') : '',
+    screenTip: decodeXml(xml.match(/<a:hlinkClick[^>]*tooltip="([^"]*)"/)?.[1] ?? ''),
     italic: /i="1"/.test(xml),
     underline: /u="sng"/.test(xml),
     strike: /strike="sngStrike"/.test(xml),
@@ -156,6 +165,12 @@ export function parseShape(
           90,
           Math.max(0, Number(srcRect.match(new RegExp(`${attr}="(-?\\d+)"`))?.[1] ?? 0) / 1000),
         );
+      const iconMatch = shape.name.startsWith('Icon: ')
+        ? SLIDE_ICONS.find((entry) => entry.title === shape.name.slice(6))
+        : undefined;
+      if (iconMatch) {
+        return { ...shape, kind: 'icon', iconId: iconMatch.id, imageDataUrl: undefined };
+      }
       return {
         ...shape,
         kind: 'image',

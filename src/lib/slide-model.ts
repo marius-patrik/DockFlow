@@ -29,7 +29,28 @@ export const slideTableSchema = z.object({
 });
 
 export const slideChartSchema = z.object({
-  chartType: z.enum(['bar', 'line', 'pie']).default('bar'),
+  chartType: z
+    .enum([
+      'column',
+      'bar',
+      'line',
+      'area',
+      'pie',
+      'doughnut',
+      'scatter',
+      'radar',
+      'waterfall',
+      'funnel',
+      'histogram',
+      'treemap',
+      'sunburst',
+      'stock',
+      'surface',
+      'map',
+      'boxWhisker',
+      'combo',
+    ])
+    .default('column'),
   categories: z.array(z.string().max(200)).max(50).default([]),
   series: z
     .array(
@@ -58,6 +79,8 @@ export const slideShapeSchema = z.object({
     'table',
     'chart',
     'ink',
+    'icon',
+    'smartart',
   ]),
   x: z.number().min(-20).max(40),
   y: z.number().min(-20).max(40),
@@ -220,6 +243,35 @@ export const slideShapeSchema = z.object({
     .default([]),
   /** Closed freeform (converted ink / polygon scribble). */
   inkClosed: z.boolean().default(false),
+  /** Illustrations (slice 12, §3.2): icon + SmartArt shapes. */
+  iconId: z.string().max(64).default(''),
+  iconColor: z.string().max(32).default('#2563eb'),
+  smartArtLayout: z.string().max(64).default(''),
+  smartArtItems: z.array(z.string().max(500)).max(50).default([]),
+  /** Links (slice 12, §3.3): hyperlink + action settings + zoom. */
+  linkKind: z
+    .enum([
+      'none',
+      'web',
+      'email',
+      'slide',
+      'file',
+      'newDocument',
+      'bookmark',
+      'customShow',
+      'zoomSlide',
+      'zoomSection',
+      'zoomSummary',
+    ])
+    .default('none'),
+  /** URL / email / slide id / file path / bookmark / section name. */
+  linkTarget: z.string().max(2_000).default(''),
+  screenTip: z.string().max(500).default(''),
+  actionOn: z.enum(['none', 'click', 'hover']).default('none'),
+  actionKind: z
+    .enum(['none', 'hyperlink', 'runProgram', 'runMacro', 'playSound', 'oleAction'])
+    .default('none'),
+  actionTarget: z.string().max(2_000).default(''),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 
@@ -249,6 +301,10 @@ export const slideSchema = z.object({
   notes: z.string().max(20_000).default(''),
   layout: slideLayoutSchema.default('title-content'),
   hidden: z.boolean().default(false),
+  /** Named bookmark for hyperlink / zoom targeting (slice 12). */
+  bookmark: z.string().max(100).default(''),
+  /** Section name for Section Zoom (slice 12). */
+  section: z.string().max(100).default(''),
   transition: slideTransitionSchema.prefault({}),
   shapes: z.array(slideShapeSchema).max(500),
 });
@@ -289,6 +345,16 @@ export const slideDeckSchema = z.object({
   showSlideNumber: z.boolean().default(false),
   showFooter: z.boolean().default(false),
   showDate: z.boolean().default(false),
+  /** Custom shows (slice 12): named slide subsets for links. */
+  customShows: z
+    .array(
+      z.object({
+        name: z.string().max(100).default('Custom show'),
+        slideIds: z.array(z.string().max(64)).max(500).default([]),
+      }),
+    )
+    .max(50)
+    .default([]),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;

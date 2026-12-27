@@ -44,6 +44,19 @@ import {
   stepFontSize,
 } from '../lib/slide-font';
 import {
+  actionVerdict,
+  chartToGrid,
+  gridToChart,
+  illustrationsCatalogue,
+  makeGalleryChartShape,
+  makeIconShape,
+  makeSmartArtShape,
+  makeZoomShape,
+  normaliseLink,
+  resolveLink,
+  searchIcons,
+} from '../lib/slide-illustrations';
+import {
   buildPhotoAlbumDeck,
   drawnTableShape,
   evaluateSheetCells,
@@ -960,6 +973,97 @@ export const presentationsRouter = t.router({
         return { provider: 'openverse', status: 'unreachable', results: [] };
       }
     }),
+  /** Illustrations catalogue (slice 12): icons, SmartArt, charts. */
+  illustrationsCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).default('') }).default({ query: '' }))
+    .query(({ input }) => ({
+      ...illustrationsCatalogue(),
+      icons: searchIcons(input.query).map(({ id, title, category, keywords }) => ({
+        id,
+        title,
+        category,
+        keywords,
+      })),
+    })),
+  /** Insert illustration (slice 12): icon, SmartArt, chart or zoom. */
+  insertIllustration: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['icon', 'smartart', 'chart', 'zoom']).default('icon'),
+        id: z.string().max(64).default(''),
+        color: z.string().max(32).default('#2563eb'),
+        chartType: z
+          .enum([
+            'column',
+            'bar',
+            'line',
+            'area',
+            'pie',
+            'doughnut',
+            'scatter',
+            'radar',
+            'waterfall',
+            'funnel',
+            'histogram',
+            'treemap',
+            'sunburst',
+            'stock',
+            'surface',
+            'map',
+            'boxWhisker',
+            'combo',
+          ])
+          .default('column'),
+        zoomKind: z.enum(['zoomSlide', 'zoomSection', 'zoomSummary']).default('zoomSlide'),
+        target: z.string().max(2_000).default(''),
+        label: z.string().max(200).default('Zoom'),
+      }),
+    )
+    .mutation(({ input }) => {
+      const shape =
+        input.mode === 'icon'
+          ? makeIconShape(input.id, input.deck, input.color)
+          : input.mode === 'smartart'
+            ? makeSmartArtShape(input.id, input.deck)
+            : input.mode === 'chart'
+              ? makeGalleryChartShape(input.chartType, input.deck)
+              : makeZoomShape(input.zoomKind, input.target, input.label, input.deck);
+      if (!shape) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown illustration' });
+      return { shape };
+    }),
+  /** Chart data grid (slice 12): read or apply the embedded-sheet grid. */
+  chartData: protectedProcedure
+    .input(
+      z.object({
+        shape: slideShapeSchema,
+        grid: z
+          .array(z.array(z.string().max(500)).max(20))
+          .max(100)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      if (!input.shape.chart) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Shape has no chart data' });
+      }
+      const chart = input.grid ? gridToChart(input.grid, input.shape.chart) : input.shape.chart;
+      return { chart, grid: chartToGrid(chart) };
+    }),
+  /** Link resolve (slice 12): verdict + resolution + action verdict. */
+  linkResolve: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        shape: slideShapeSchema,
+        fromIndex: z.number().int().min(0).max(500).default(0),
+      }),
+    )
+    .query(({ input }) => ({
+      verdict: normaliseLink(input.shape.linkKind, input.shape.linkTarget),
+      resolution: resolveLink(input.deck, input.shape, input.fromIndex),
+      action: actionVerdict(input.shape),
+    })),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
     .mutation(async ({ input }) => {

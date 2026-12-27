@@ -10,9 +10,11 @@ import {
 } from '@/components/slide/SlideEditingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
+import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrationsSection';
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
+import { CHART_TYPES } from '@/lib/slide-illustrations';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
@@ -150,6 +152,15 @@ export function SlideInspector(props: SlideInspectorProps) {
         drawTable={props.drawTable}
         onDrawTable={props.onDrawTable}
         onFinishDrawTable={props.onFinishDrawTable}
+      />
+      <SlideIllustrationsSection
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+        onSlide={props.onSlide}
+        onDeck={props.onDeck}
       />
       <SlideDrawSection
         slide={slide}
@@ -399,9 +410,11 @@ export function SlideInspector(props: SlideInspectorProps) {
                     })
                   }
                 >
-                  <option value="bar">Bar</option>
-                  <option value="line">Line</option>
-                  <option value="pie">Pie</option>
+                  {CHART_TYPES.map((chart) => (
+                    <option key={chart.id} value={chart.id}>
+                      {chart.title}
+                    </option>
+                  ))}
                 </select>
               </Field>
               <Field label="Data (label, value per line)">
