@@ -223,7 +223,9 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
           {secrets.data?.items.map((secret) => (
             <div key={secret.name} className="flex items-center gap-2 text-sm">
               <code className="min-w-0 flex-1 truncate">{secret.name}</code>
-              {secret.visibility ? <Badge variant="outline">{secret.visibility}</Badge> : null}
+              {secret.visibility ? (
+                <Badge variant="outline">{String(secret.visibility)}</Badge>
+              ) : null}
               <span className="text-xs text-muted-foreground">
                 updated {relativeTime(secret.updatedAt)}
               </span>
@@ -275,7 +277,9 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
               <span className="min-w-0 flex-1 truncate text-muted-foreground">
                 {variable.value}
               </span>
-              {variable.visibility ? <Badge variant="outline">{variable.visibility}</Badge> : null}
+              {variable.visibility ? (
+                <Badge variant="outline">{String(variable.visibility)}</Badge>
+              ) : null}
               <Button
                 size="icon"
                 variant="ghost"

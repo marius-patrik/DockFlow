@@ -173,7 +173,7 @@ export function SchematicSymbolsSection(props: Props) {
   const [changeLibId, setChangeLibId] = useState('Device:R');
   const [swapUnit, setSwapUnit] = useState(2);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
-  type Draft = NonNullable<ReturnType<typeof symbolProperties>> & {
+  type Draft = Omit<NonNullable<ReturnType<typeof symbolProperties>>, 'fields'> & {
     fields: Array<{ name: string; value: string; visible: boolean; _id: string }>;
   };
   const [draft, setDraft] = useState<Draft | null>(null);

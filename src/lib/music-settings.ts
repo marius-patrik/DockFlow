@@ -221,8 +221,8 @@ export function resolveMusicSettings(values: Record<string, unknown>): MusicSett
 }
 
 export interface NetworkState {
-  saveData?: boolean;
-  effectiveType?: string;
+  saveData?: boolean | undefined;
+  effectiveType?: string | undefined;
   type?: string | undefined;
 }
 

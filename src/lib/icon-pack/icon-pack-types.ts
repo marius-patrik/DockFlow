@@ -12,7 +12,7 @@ export interface IconPackIcon {
 
 export interface IconPackMapping {
   icon: string;
-  color?: string;
+  color?: string | undefined;
 }
 
 export type IconPackSource = 'dockflow' | 'vscode-file' | 'vscode-product';

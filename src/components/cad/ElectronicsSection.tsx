@@ -37,7 +37,7 @@ export function ElectronicsSection({
 }: {
   design: CadDesign;
   designName: string;
-  bbox: { min: number[]; max: number[] } | null;
+  bbox: { min: [number, number, number]; max: [number, number, number] } | null;
   onChange: (design: CadDesign) => void;
   onNotice: (message: string | null) => void;
 }) {
@@ -315,7 +315,7 @@ export function ElectronicsSection({
                   ...design,
                   simulationStudies: [
                     ...(design.simulationStudies ?? []).filter((s) => s.id !== result.study.id),
-                    result.study as CadDesign['simulationStudies'][number],
+                    result.study as NonNullable<CadDesign['simulationStudies']>[number],
                   ],
                 });
                 setReport(

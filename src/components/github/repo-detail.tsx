@@ -518,7 +518,8 @@ export function RepoDetail({
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         #{pull.number} · <UserChip user={pull.author} />
                         {'headRef' in pull ? ` · ${pull.headRef} → ${pull.baseRef}` : ''} ·{' '}
-                        {relativeTime(pull.updatedAt)} · {pull.comments} comments
+                        {relativeTime(pull.updatedAt)} · {'comments' in pull ? pull.comments : 0}{' '}
+                        comments
                       </span>
                     </span>
                     <StateBadge

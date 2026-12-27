@@ -1,6 +1,6 @@
 import { normalizeHeaderFooter } from '@/lib/document/header-footer';
 import type { DocumentStyle } from '@/lib/document/styles';
-import { DEFAULT_PAGE_SETUP, DEFAULT_PAGE_SETUP, type PageSetup, type PageSetup } from '@/lib/document-types';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
 

@@ -700,7 +700,7 @@ export type VectorNode =
       colorSpace: string;
       format: string;
       /** Non-destructive crop, fractions of the source (0..1 insets). */
-      crop?: { top: number; right: number; bottom: number; left: number };
+      crop?: { top: number; right: number; bottom: number; left: number } | undefined;
       /** Link health at last check (§15). */
       linkStatus?: 'ok' | 'modified' | 'missing' | undefined;
       appearance: Appearance;

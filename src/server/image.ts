@@ -1163,6 +1163,8 @@ export const imageRouter = t.router({
             'saturation',
             'color',
             'luminosity',
+            'behind',
+            'clear',
           ])
           .optional(),
         maskEnabled: z.boolean().optional(),

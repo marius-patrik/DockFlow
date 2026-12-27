@@ -30,7 +30,13 @@ const ARTWORK_CACHE_DIR = path.join(process.cwd(), 'data', 'music', 'artwork-cac
 
 interface CachedPage {
   at: number;
-  payload: unknown;
+  payload: {
+    tracks: (typeof musicTracks.$inferSelect)[];
+    total: number;
+    offset: number;
+    limit: number;
+    nextOffset: number | null;
+  };
 }
 
 const pageCache = new BoundedCache<string, CachedPage>(
@@ -106,7 +112,7 @@ export const musicPerformanceProcedures = {
       const cached = pageCache.get(cacheKey);
       if (cached && Date.now() - cached.at < MUSIC_PERFORMANCE_BUDGETS.searchCacheTtlMs) {
         return {
-          ...(cached.payload as Record<string, unknown>),
+          ...cached.payload,
           cached: true,
           elapsedMs: Math.round((performance.now() - started) * 10) / 10,
         };

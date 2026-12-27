@@ -122,7 +122,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
       return;
     }
     setError('');
-    replace({ ...chart, ...parsed, hiddenCategories: [] });
+    replace(normalizeChart({ ...chart, ...parsed, hiddenCategories: [] }));
   };
 
   const selectField = (

@@ -292,6 +292,7 @@ function ProtectionDialog({
     }),
   );
   const data = protection.data;
+  const protectionData = data?.protected ? data : null;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -302,21 +303,22 @@ function ProtectionDialog({
           <Skeleton className="h-24" />
         ) : protection.isError ? (
           <PanelError title="Could not load protection" error={protection.error} />
-        ) : data?.protected ? (
+        ) : protectionData ? (
           <dl className="grid gap-1 text-sm">
-            <p>Required reviews: {data.requiredReviews?.count ?? 'none'}</p>
+            <p>Required reviews: {protectionData.requiredReviews?.count ?? 'none'}</p>
             <p>
               Status checks:{' '}
-              {data.requiredStatusChecks
-                ? data.requiredStatusChecks.contexts.join(', ') || 'required'
+              {protectionData.requiredStatusChecks
+                ? protectionData.requiredStatusChecks.contexts.join(', ') || 'required'
                 : 'none'}
             </p>
-            <p>Enforce for admins: {data.enforceAdmins ? 'yes' : 'no'}</p>
-            <p>Linear history: {data.requiredLinearHistory ? 'yes' : 'no'}</p>
-            <p>Force pushes: {data.allowForcePushes ? 'allowed' : 'blocked'}</p>
-            <p>Deletions: {data.allowDeletions ? 'allowed' : 'blocked'}</p>
+            <p>Enforce for admins: {protectionData.enforceAdmins ? 'yes' : 'no'}</p>
+            <p>Linear history: {protectionData.requiredLinearHistory ? 'yes' : 'no'}</p>
+            <p>Force pushes: {protectionData.allowForcePushes ? 'allowed' : 'blocked'}</p>
+            <p>Deletions: {protectionData.allowDeletions ? 'allowed' : 'blocked'}</p>
             <p>
-              Conversation resolution: {data.requiredConversationResolution ? 'required' : 'no'}
+              Conversation resolution:{' '}
+              {protectionData.requiredConversationResolution ? 'required' : 'no'}
             </p>
           </dl>
         ) : (

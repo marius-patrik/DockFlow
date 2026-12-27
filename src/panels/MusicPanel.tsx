@@ -42,6 +42,7 @@ import {
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
 import { MusicPrivacyView } from '@/components/music/music-privacy-view';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
 const MusicNowPlayingView = lazy(() =>
@@ -1709,7 +1710,7 @@ export function MusicPanel() {
             onClose={() => setMetadataTracks(null)}
             onSave={(ids, patch) =>
               updateMetadata.mutate(
-                { ids, patch },
+                { ids, patch: omitUndefined(patch) },
                 {
                   onSuccess: () => {
                     setMetadataTracks(null);

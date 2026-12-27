@@ -317,7 +317,8 @@ export function TerminalPanel() {
     terminal.options.fontFamily =
       (typeof fontFamilySetting === 'string' && fontFamilySetting.trim()) ||
       computedThemeVar('--font-mono') ||
-      terminal.options.fontFamily;
+      terminal.options.fontFamily ||
+      'monospace';
     const geometry = terminalGeometry();
     terminal.options.lineHeight = geometry.lineHeight;
     terminal.options.letterSpacing = geometry.letterSpacing;

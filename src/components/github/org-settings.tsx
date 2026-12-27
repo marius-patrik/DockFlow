@@ -97,7 +97,9 @@ function OrgSecrets({ org }: { org: string }) {
         (secrets.data?.items ?? []).map((secret) => (
           <span key={secret.name} className="flex items-center gap-2 text-sm">
             <span className="min-w-0 flex-1 truncate font-mono text-xs">{secret.name}</span>
-            {secret.visibility ? <Badge variant="outline">{secret.visibility}</Badge> : null}
+            {secret.visibility ? (
+              <Badge variant="outline">{String(secret.visibility)}</Badge>
+            ) : null}
             <span className="text-xs text-muted-foreground">
               updated {relativeTime(secret.updatedAt)}
             </span>
@@ -118,7 +120,9 @@ function OrgSecrets({ org }: { org: string }) {
           <span className="min-w-0 flex-1 truncate font-mono text-xs">
             {variable.name} = {variable.value}
           </span>
-          {variable.visibility ? <Badge variant="outline">{variable.visibility}</Badge> : null}
+          {variable.visibility ? (
+            <Badge variant="outline">{String(variable.visibility)}</Badge>
+          ) : null}
           <Button
             size="sm"
             variant="ghost"
@@ -184,7 +188,10 @@ function OrgAuditLog({ org }: { org: string }) {
   const trpc = useTRPC();
   const [actor, setActor] = useState('');
   const [action, setAction] = useState('');
-  const [applied, setApplied] = useState<{ actor?: string | undefined; action?: string }>({});
+  const [applied, setApplied] = useState<{
+    actor?: string | undefined;
+    action?: string | undefined;
+  }>({});
   const audit = useQuery(
     trpc.integrations.githubOrgAuditLog.queryOptions({ org, ...applied, perPage: 50 }),
   );

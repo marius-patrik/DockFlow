@@ -49,7 +49,7 @@ function Toggle({
   onClick: () => void;
 }) {
   return (
-    <Tip label={title}>
+    <Tip content={title}>
       <button
         type="button"
         aria-pressed={active}

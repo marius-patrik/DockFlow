@@ -1054,7 +1054,7 @@ export function IllustratorPanel() {
         setStatus('Cut with scissors');
       }
     } else if (tool === 'add-anchor' || tool === 'delete-anchor' || tool === 'anchor-point') {
-      const point = snappedPoint(point);
+      const anchorPoint = snappedPoint(point);
       const tol = 12 / view.scale;
       const candidate = [...doc.nodes]
         .reverse()
@@ -1063,17 +1063,17 @@ export function IllustratorPanel() {
             (n.kind === 'path' || n.kind === 'shape') &&
             n.visible &&
             !n.locked &&
-            nearestAnchor(nodeSubpaths(n), point, tol * 2),
+            nearestAnchor(nodeSubpaths(n), anchorPoint, tol * 2),
         );
-      const target = candidate ?? hitNode(doc, point);
+      const target = candidate ?? hitNode(doc, anchorPoint);
       if (target && (target.kind === 'path' || target.kind === 'shape')) {
         if (tool === 'anchor-point') {
-          dragRef.current = { start: point, anchorNodeId: target.id };
+          dragRef.current = { start: anchorPoint, anchorNodeId: target.id };
         } else {
           const next =
             tool === 'add-anchor'
-              ? addAnchorAtPoint(target, point, tol * 2)
-              : deleteAnchorAtPoint(target, point, tol);
+              ? addAnchorAtPoint(target, anchorPoint, tol * 2)
+              : deleteAnchorAtPoint(target, anchorPoint, tol);
           if (next) {
             commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === target.id ? next : n)) });
             selectOnly(target.id);
@@ -1861,7 +1861,7 @@ export function IllustratorPanel() {
             }),
           };
         }
-        const frozen = drag.shapeSpec.frozenBounds;
+        const frozen = drag.shapeSpec.frozenBounds ?? dragShapeBounds(drag.start, point, {});
         drag.shapeSpec = {
           ...drag.shapeSpec,
           starInnerRatio: starCreationRatio(drag.shapeSpec.sides ?? 5, {
