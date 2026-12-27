@@ -184,8 +184,8 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/
   mirror/patterns/scale/move), parameters+expressions server-resolved,
   timeline suppress/reorder, feature error states keep previous body.
-  Slice 4: sweep/loft/coil/pipe/split features, extrude taper, revolve
-  symmetric (49 parity boxes, analytic smoke volumes).
+  Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
+  sheet metal (rule/flange/hem/bend/punch/unfold, flat pattern DXF) (86).
   Custom LM sketch solver stands in for planegcs (Patrik confirmation
   pending); FEA/CAM dependency choices wait for Patrik.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names

@@ -19,7 +19,28 @@ verified by analytic volumes in `scripts/cad-smoke.ts`); slice 4 landed
 sections at heights with ruled option, coil with taper/section
 shape/handedness, hollow pipe along path, split body by origin plane
 keep both/positive/negative, extrude taper angle, revolve symmetric;
-49 parity boxes checked, analytic smoke volumes). Implementation tracked in
+49 parity boxes checked, analytic smoke volumes); slice 5 landed
+2026-12-27 (construction plane offset/angle/three-points/midplane
+hosting sketches via `planeId`, construction axis/point, reference
+geometry in every recompute + panel browser with visibility; surface
+extrude/revolve/loft, patch, offset surface, reverse normal, stitch
+closed shell to solid, unstitch, thicken inside/outside/both; extrude
+thin-wall, through-all and to-object extents, rib/web, offset/replace/
+split face, spotface hole; splitter Build fix so split keep-both truly
+splits; 71 parity boxes checked, analytic smoke volumes/areas); slice 6
+landed 2026-12-27 (sheet metal §7: design rule + built-in material rule
+library, base flange, edge flange multi-edge with bend position/relief/
+corner treatment, hem closed/open/teardrop/rolled, contour flange along
+a straight edge, bend feature from flat distance, sheet punch
+circle/slot/rectangle, unfold feature flattening all bends to the blank
+solid; flat-pattern engine `src/lib/cad/sheet-metal.ts` — bend
+allowance/deduction + table, developed blank outline, bend lines,
+extents/area/mass, DXF OUTLINE/BEND_UP/BEND_DOWN layers, bend-table CSV,
+stock nesting, feasibility warnings — via `cad.sheetMetalFlatPattern` /
+`cad.sheetMetalRules` auto-MCP and the panel Sheet Metal menu + sidebar
+section; 86 parity boxes checked, analytic smoke volumes, flat pattern
+agrees with unfold blank).
+Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and

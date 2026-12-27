@@ -7,7 +7,11 @@ exportStep, importStep. Units are millimetres throughout.
 
 The design document is a feature program (docs/plans/fusion360-editor.md):
 sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
-mirror, pattern, scale, move, sweep, loft, coil, pipe, split. Features recompute in timeline order; a
+mirror, pattern, scale, move, sweep, loft, coil, pipe, split,
+construction plane/axis/point, surface extrude/revolve/loft, patch,
+offset surface, reverse normal, stitch, unstitch, thicken, rib/web,
+offset/replace/split face, sheet metal (flange, edge flange, hem,
+contour flange, bend, punch, unfold). Features recompute in timeline order; a
 failing feature after a body exists records an error state and the body
 keeps its previous shape, so downstream features still recompute.
 """
@@ -26,11 +30,14 @@ from OCP.BRepAlgoAPI import (
     BRepAlgoAPI_Fuse,
     BRepAlgoAPI_Splitter,
 )
+from OCP.BRep import BRep_Builder
 from OCP.BRepBuilderAPI import (
     BRepBuilderAPI_GTransform,
     BRepBuilderAPI_MakeEdge,
     BRepBuilderAPI_MakeFace,
+    BRepBuilderAPI_MakeSolid,
     BRepBuilderAPI_MakeWire,
+    BRepBuilderAPI_Sewing,
     BRepBuilderAPI_Transform,
 )
 from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer, BRepFilletAPI_MakeFillet
@@ -38,6 +45,7 @@ from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepOffsetAPI import (
     BRepOffsetAPI_DraftAngle,
+    BRepOffsetAPI_MakeOffsetShape,
     BRepOffsetAPI_MakePipe,
     BRepOffsetAPI_MakeThickSolid,
     BRepOffsetAPI_ThruSections,
@@ -63,7 +71,7 @@ from OCP.STEPControl import (
     STEPControl_Reader,
     STEPControl_Writer,
 )
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
 from OCP.collections import (
@@ -73,6 +81,7 @@ from OCP.collections import (
 from OCP.gp import (
     gp_Ax1,
     gp_Ax2,
+    gp_Ax3,
     gp_Circ,
     gp_Dir,
     gp_GTrsf,
@@ -131,6 +140,144 @@ def combine(shape, body, operation):
     return BRepAlgoAPI_Fuse(shape, body).Shape()
 
 
+def vec_sub(a, b):
+    return tuple(a[i] - b[i] for i in range(3))
+
+
+def vec_cross(a, b):
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
+
+
+def vec_norm(a, label):
+    length = math.sqrt(sum(v * v for v in a))
+    if length < 1e-12:
+        raise ValueError(f"{label} has zero length")
+    return tuple(v / length for v in a)
+
+
+def vec_rotate(a, axis, angle_degrees):
+    axis = vec_norm(axis, "rotation axis")
+    angle = math.radians(angle_degrees)
+    cos_a, sin_a = math.cos(angle), math.sin(angle)
+    cross = vec_cross(axis, a)
+    dot = sum(axis[i] * a[i] for i in range(3))
+    return tuple(
+        a[i] * cos_a + cross[i] * sin_a + axis[i] * dot * (1 - cos_a) for i in range(3)
+    )
+
+
+# Right-handed base frames: x cross y = normal.
+BASE_FRAMES = {
+    "XY": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    "XZ": ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0), (0.0, 1.0, 0.0)),
+    "YZ": ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)),
+}
+
+
+def plane_frame(feature):
+    """Construction plane -> (origin, x_axis, y_axis, normal)."""
+    mode = feature.get("mode", "offset")
+    if mode == "three-points":
+        points = feature.get("points") or []
+        if len(points) != 3:
+            raise ValueError("three-points plane needs exactly three points")
+        origin = tuple(float(v) for v in points[0])
+        x_axis = vec_norm(vec_sub(points[1], points[0]), "plane X direction")
+        normal = vec_norm(
+            vec_cross(x_axis, vec_sub(points[2], points[0])), "plane normal"
+        )
+        return origin, x_axis, vec_cross(normal, x_axis), normal
+    x_axis, y_axis, normal = BASE_FRAMES[feature.get("basePlane", "XY")]
+    offset = float(feature.get("offset", 0))
+    if mode == "midplane":
+        offset = (offset + float(feature.get("offset2", offset))) / 2
+    origin = tuple(offset * component for component in normal)
+    if mode == "angle":
+        axis = AXES[feature.get("rotationAxis", "x")]
+        angle = float(feature.get("angle", 0))
+        x_axis = vec_rotate(x_axis, axis, angle)
+        y_axis = vec_rotate(y_axis, axis, angle)
+        normal = vec_rotate(normal, axis, angle)
+    elif mode not in ("offset", "midplane"):
+        raise ValueError(f"unknown construction plane mode: {mode}")
+    return origin, x_axis, y_axis, normal
+
+
+def axis_frame(feature):
+    """Construction axis -> (origin, direction)."""
+    mode = feature.get("mode", "two-points")
+    origin = tuple(float(v) for v in feature.get("origin", [0, 0, 0]))
+    if mode == "origin":
+        return origin, AXES[feature.get("axis", "z")]
+    end = feature.get("end")
+    if end is None:
+        raise ValueError(f"construction axis mode {mode} needs an end/direction")
+    if mode == "two-points":
+        return origin, vec_norm(vec_sub(end, origin), "axis direction")
+    if mode == "direction":
+        return origin, vec_norm(tuple(float(v) for v in end), "axis direction")
+    raise ValueError(f"unknown construction axis mode: {mode}")
+
+
+def reference_geometry(design):
+    entries = []
+    for feature in design.get("features", []):
+        kind = feature.get("kind")
+        if feature.get("suppressed") or kind not in (
+            "constructionPlane",
+            "constructionAxis",
+            "constructionPoint",
+        ):
+            continue
+        entry = {
+            "id": feature["id"],
+            "kind": kind,
+            "name": feature.get("name", kind),
+            "visible": feature.get("visible", True),
+        }
+        if kind == "constructionPlane":
+            origin, x_axis, y_axis, normal = plane_frame(feature)
+            entry.update(
+                origin=list(origin),
+                xAxis=list(x_axis),
+                yAxis=list(y_axis),
+                normal=list(normal),
+            )
+        elif kind == "constructionAxis":
+            origin, direction = axis_frame(feature)
+            entry.update(origin=list(origin), direction=list(direction))
+        else:
+            entry["origin"] = [float(v) for v in feature.get("position", [0, 0, 0])]
+        entries.append(entry)
+    return entries
+
+
+def construction_planes(design):
+    return {
+        f["id"]: plane_frame(f)
+        for f in design.get("features", [])
+        if f.get("kind") == "constructionPlane" and not f.get("suppressed")
+    }
+
+
+def on_frame(shape, frame):
+    """Map XY-plane geometry onto a construction-plane frame."""
+    origin, x_axis, _y_axis, normal = frame
+    trsf = gp_Trsf()
+    # OCCT SetTransformation(from, to) maps coordinates expressed in
+    # `to` back into `from`; passing (construction, world) therefore
+    # places XY geometry onto the construction frame.
+    trsf.SetTransformation(
+        gp_Ax3(pnt(*origin), gp_Dir(*normal), gp_Dir(*x_axis)),
+        gp_Ax3(pnt(0, 0, 0), gp_Dir(0, 0, 1), gp_Dir(1, 0, 0)),
+    )
+    return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
+
+
 def sketch_faces(entities):
     """Closed profile faces from sketch entities (line/arc chains + circles)."""
     faces = []
@@ -165,11 +312,70 @@ def sketch_faces(entities):
     return faces
 
 
-def profile_body(feature, sketches):
+def sketch_of(feature, sketches):
     sketch = sketches.get(feature.get("sketchId"))
     if sketch is None:
         raise ValueError(f"{feature.get('name')} references a missing sketch")
-    return sketch_faces(sketch.get("entities", []))
+    return sketch
+
+
+def sketch_frame(sketch, planes):
+    plane_id = sketch.get("planeId")
+    if not plane_id:
+        return None
+    frame = planes.get(plane_id)
+    if frame is None:
+        raise ValueError(f"sketch {sketch.get('name')} references a missing construction plane")
+    return frame
+
+
+def profile_body(feature, sketches, planes=None):
+    sketch = sketch_of(feature, sketches)
+    faces = sketch_faces(sketch.get("entities", []))
+    frame = sketch_frame(sketch, planes or {})
+    if frame is not None:
+        faces = [on_frame(face, frame) for face in faces]
+    return faces
+
+
+def sketch_wires(entities):
+    """Profile wires, open or closed (surface/rib profiles)."""
+    wires = []
+    builder = BRepBuilderAPI_MakeWire()
+    has_wire = False
+    for e in entities:
+        kind = e.get("type")
+        if kind == "line":
+            builder.Add(
+                BRepBuilderAPI_MakeEdge(pnt(e["x1"], e["y1"]), pnt(e["x2"], e["y2"])).Edge()
+            )
+            has_wire = True
+        elif kind == "arc":
+            arc = GC_MakeArcOfCircle(
+                pnt(e["x1"], e["y1"]), pnt(e["xm"], e["ym"]), pnt(e["x2"], e["y2"])
+            ).Value()
+            builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
+            has_wire = True
+        elif kind == "circle":
+            axis = gp_Ax2(pnt(e["cx"], e["cy"]), gp_Dir(0, 0, 1))
+            circ = gp_Circ(axis, float(e["r"]))
+            wires.append(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(circ).Edge()).Wire())
+        else:
+            raise ValueError(f"unknown sketch entity type: {kind}")
+    if has_wire:
+        wires.append(builder.Wire())
+    if not wires:
+        raise ValueError("sketch has no profile")
+    return wires
+
+
+def profile_wires(feature, sketches, planes=None):
+    sketch = sketch_of(feature, sketches)
+    wires = sketch_wires(sketch.get("entities", []))
+    frame = sketch_frame(sketch, planes or {})
+    if frame is not None:
+        wires = [on_frame(wire, frame) for wire in wires]
+    return wires, frame
 
 
 def fuse_all(shapes):
@@ -179,10 +385,14 @@ def fuse_all(shapes):
     return body
 
 
-def extrude_tool(feature, sketches):
+def extrude_tool(feature, sketches, planes=None, shape=None):
     depth = float(feature.get("depth", 10))
     if depth == 0:
         raise ValueError("extrude depth must be non-zero")
+    sketch = sketch_of(feature, sketches)
+    frame = sketch_frame(sketch, planes or {})
+    normal = frame[3] if frame else (0.0, 0.0, 1.0)
+    origin_z = frame[0][2] if frame else 0.0
     extent = feature.get("extent", "distance")
     depth2 = float(feature.get("depth2", 0))
     if extent == "symmetric":
@@ -191,33 +401,90 @@ def extrude_tool(feature, sketches):
         total, shift = depth + depth2, -depth2
         if total == 0:
             raise ValueError("two-sided extrude total depth must be non-zero")
+    elif extent == "through-all":
+        if shape is None:
+            raise ValueError("through-all extrude needs a body first")
+        (_, _, zmin), (_, _, zmax) = bbox(shape)
+        # Span the whole body along the normal, starting below it.
+        total = (zmax - zmin + 2) * (1 if depth > 0 else -1)
+        shift = (zmin - 1 - origin_z) if depth > 0 else (zmax + 1 - origin_z)
+    elif extent == "to-object":
+        target_z = feature.get("targetZ")
+        if target_z is None:
+            raise ValueError("to-object extrude needs targetZ")
+        if abs(normal[2]) < 0.999:
+            raise ValueError("to-object extrude needs a Z-facing sketch plane")
+        total, shift = float(target_z) - origin_z, 0.0
+        if total == 0:
+            raise ValueError("to-object extrude target is on the sketch plane")
     else:
         total, shift = depth, 0.0
+    vector = gp_Vec(*(component * total for component in normal))
     solids = [
-        BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, total)).Shape()
-        for face in profile_body(feature, sketches)
+        BRepPrimAPI_MakePrism(face, vector).Shape()
+        for face in profile_body(feature, sketches, planes)
     ]
     body = fuse_all(solids)
     if shift:
-        body = translated(body, 0, 0, shift)
+        body = translated(body, *(component * shift for component in normal))
+    thin_wall = float(feature.get("thinWall", 0))
+    if thin_wall:
+        body = thin_wall_body(body, thin_wall, feature.get("thinSide", "inside"))
     taper = float(feature.get("taperAngle", 0))
     if taper:
         body = draft_body(body, {"angle": taper})
     return body
 
 
-def revolve_tool(feature, sketches):
+def thin_wall_body(body, thickness, side):
+    """Hollow a prism into a thin wall open at both ends."""
+    positive(thickness, "thin wall thickness")
+    if side == "inside":
+        return shell_body(
+            body, {"thickness": thickness, "direction": "inside", "openFaces": "top-bottom"}
+        )
+    if side == "outside":
+        return shell_body(
+            body, {"thickness": thickness, "direction": "outside", "openFaces": "top-bottom"}
+        )
+    if side == "both":
+        half = thickness / 2
+        return fuse_all(
+            [
+                shell_body(
+                    body,
+                    {"thickness": half, "direction": "inside", "openFaces": "top-bottom"},
+                ),
+                shell_body(
+                    body,
+                    {"thickness": half, "direction": "outside", "openFaces": "top-bottom"},
+                ),
+            ]
+        )
+    raise ValueError(f"unknown thin wall side: {side}")
+
+
+def revolve_tool(feature, sketches, planes=None):
     angle = float(feature.get("angle", 360))
     if angle == 0 or abs(angle) > 360:
         raise ValueError("revolve angle must be within ±360 degrees")
-    axis = gp_Ax1(pnt(0, 0, 0), gp_Dir(*AXES[feature.get("axis", "y")]))
+    sketch = sketch_of(feature, sketches)
+    frame = sketch_frame(sketch, planes or {})
+    if frame is not None:
+        origin = frame[0]
+        direction = frame[1] if feature.get("axis", "y") == "x" else frame[2]
+    else:
+        origin, direction = (0.0, 0.0, 0.0), AXES[feature.get("axis", "y")]
+    axis = gp_Ax1(pnt(*origin), gp_Dir(*direction))
     solids = [
         BRepPrimAPI_MakeRevol(face, axis, math.radians(angle)).Shape()
-        for face in profile_body(feature, sketches)
+        for face in profile_body(feature, sketches, planes)
     ]
     body = fuse_all(solids)
     if feature.get("symmetric") and abs(angle) < 360:
-        body = rotated(body, feature.get("axis", "y"), -angle / 2)
+        trsf = gp_Trsf()
+        trsf.SetRotation(axis, math.radians(-angle / 2))
+        body = BRepBuilderAPI_Transform(body, trsf, True).Shape()
     return body
 
 
@@ -387,7 +654,7 @@ def hole_tool(shape, feature):
     top = zmax + 1 if through else zmax
     tools = [cylinder_tool(x, y, top - depth, diameter / 2, depth)]
     hole_type = feature.get("holeType", "simple")
-    if hole_type == "counterbore":
+    if hole_type in ("counterbore", "spotface"):
         cb_diameter = positive(feature.get("counterboreDiameter", diameter * 2), "counterbore diameter")
         cb_depth = positive(feature.get("counterboreDepth", 2), "counterbore depth")
         if cb_diameter <= diameter:
@@ -500,11 +767,15 @@ def path_wire(path, label):
     return builder.Wire(), points
 
 
-def sweep_tool(feature, sketches):
+def sweep_tool(feature, sketches, planes=None):
     spine, points = path_wire(feature.get("path", []), "sweep")
+    sketch = sketch_of(feature, sketches)
+    frame = sketch_frame(sketch, planes or {})
+    origin = frame[0] if frame else (0.0, 0.0, 0.0)
+    shift = tuple(points[0][i] - origin[i] for i in range(3))
     solids = []
-    for face in profile_body(feature, sketches):
-        placed = translated(face, *points[0]) if any(points[0]) else face
+    for face in profile_body(feature, sketches, planes):
+        placed = translated(face, *shift) if any(shift) else face
         solids.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
     return fuse_all(solids)
 
@@ -539,10 +810,7 @@ def sketch_wire_at(sketch, z, scale):
         else:
             raise ValueError(f"unknown sketch entity type: {kind}")
     if has_wire:
-        wire = builder.Wire()
-        if not wire.Closed():
-            raise ValueError("loft section profile is not closed")
-        wires.append(wire)
+        wires.append(builder.Wire())
     if not wires:
         raise ValueError("loft section sketch has no closed profile")
     return wires
@@ -689,7 +957,7 @@ def split_body(shape, feature):
         tools.Append(face)
         splitter.SetArguments(arguments)
         splitter.SetTools(tools)
-        splitter.Perform()
+        splitter.Build()
         result = splitter.Shape()
     else:
         raise ValueError(f"unknown split keep mode: {keep}")
@@ -700,16 +968,593 @@ def split_body(shape, feature):
     return result
 
 
-def apply_feature(shape, feature, sketches):
+def surface_extrude_tool(feature, sketches, planes):
+    depth = float(feature.get("depth", 10))
+    if depth == 0:
+        raise ValueError("surface extrude depth must be non-zero")
+    wires, frame = profile_wires(feature, sketches, planes)
+    normal = frame[3] if frame else (0.0, 0.0, 1.0)
+    vector = gp_Vec(*(component * depth for component in normal))
+    return fuse_all([BRepPrimAPI_MakePrism(wire, vector).Shape() for wire in wires])
+
+
+def surface_revolve_tool(feature, sketches, planes):
+    angle = float(feature.get("angle", 360))
+    if angle == 0 or abs(angle) > 360:
+        raise ValueError("surface revolve angle must be within ±360 degrees")
+    wires, frame = profile_wires(feature, sketches, planes)
+    if frame is not None:
+        origin = frame[0]
+        direction = frame[1] if feature.get("axis", "y") == "x" else frame[2]
+    else:
+        origin, direction = (0.0, 0.0, 0.0), AXES[feature.get("axis", "y")]
+    axis = gp_Ax1(pnt(*origin), gp_Dir(*direction))
+    return fuse_all(
+        [BRepPrimAPI_MakeRevol(wire, axis, math.radians(angle)).Shape() for wire in wires]
+    )
+
+
+def surface_loft_tool(feature, sketches):
+    sections = feature.get("sections", [])
+    if len(sections) < 2:
+        raise ValueError("surface loft needs at least two sections")
+    per_section = []
+    for section in sections:
+        sketch = sketches.get(section.get("sketchId"))
+        if sketch is None:
+            raise ValueError(f"{feature.get('name')} references a missing sketch")
+        scale = positive(section.get("scale", 1), "surface loft section scale")
+        per_section.append(sketch_wire_at(sketch, float(section.get("z", 0)), scale))
+    count = min(len(wires) for wires in per_section)
+    sheets = []
+    for index in range(count):
+        maker = BRepOffsetAPI_ThruSections(False, bool(feature.get("ruled")), 1e-6)
+        for wires in per_section:
+            maker.AddWire(wires[index])
+        maker.Build()
+        if not maker.IsDone():
+            raise ValueError("surface loft failed: sections may be incompatible")
+        sheets.append(maker.Shape())
+    return fuse_all(sheets)
+
+
+def patch_tool(feature, sketches, planes):
+    faces = profile_body(feature, sketches, planes)
+    z = float(feature.get("z", 0))
+    if z:
+        faces = [translated(face, 0, 0, z) for face in faces]
+    return fuse_all(faces)
+
+
+def offset_surface_body(shape, feature):
+    distance = float(feature.get("distance", 1))
+    if distance == 0:
+        raise ValueError("offset surface distance must be non-zero")
+    signed = -distance if feature.get("flip") else distance
+    maker = BRepOffsetAPI_MakeOffsetShape()
+    maker.PerformByJoin(shape, signed, 1e-6)
+    if not maker.IsDone():
+        raise ValueError("offset surface failed for this body and distance")
+    return maker.Shape()
+
+
+def stitch_body(shape, feature):
+    tolerance = positive(feature.get("tolerance", 1e-6), "stitch tolerance")
+    sewing = BRepBuilderAPI_Sewing(tolerance)
+    faces = subshapes(shape, TopAbs_FACE)
+    if not faces:
+        raise ValueError("stitch: body has no faces")
+    for face in faces:
+        sewing.Add(face)
+    sewing.Perform()
+    sewed = sewing.SewedShape()
+    # A closed sewed shell becomes a solid (boundary fill).
+    for shell in subshapes(sewed, TopAbs_SHELL):
+        try:
+            solid = BRepBuilderAPI_MakeSolid(TopoDS.Shell(shell)).Solid()
+        except Exception:
+            continue
+        props = GProp_GProps()
+        BRepGProp.VolumeProperties_s(solid, props)
+        if abs(props.Mass()) > 1e-9:
+            return solid.Reversed() if props.Mass() < 0 else solid
+    return sewed
+
+
+def unstitch_body(shape):
+    builder = BRep_Builder()
+    compound = TopoDS.Compound()
+    builder.MakeCompound(compound)
+    faces = subshapes(shape, TopAbs_FACE)
+    if not faces:
+        raise ValueError("unstitch: body has no faces")
+    for face in faces:
+        builder.Add(compound, face)
+    return compound
+
+
+def thicken_sheet(sheet, thickness, side):
+    """Sheet -> solid. Positive thickness follows the sheet normal."""
+    positive(thickness, "thicken thickness")
+    if side == "both":
+        return fuse_all(
+            [
+                thicken_sheet(sheet, thickness / 2, "outside"),
+                thicken_sheet(sheet, thickness / 2, "inside"),
+            ]
+        )
+    signed = thickness if side == "outside" else -thickness
+    if side not in ("outside", "inside"):
+        raise ValueError(f"unknown thicken side: {side}")
+    maker = BRepOffsetAPI_MakeThickSolid()
+    maker.MakeThickSolidBySimple(sheet, signed)
+    if not maker.IsDone():
+        raise ValueError("thicken failed for this sheet and thickness")
+    solid = maker.Shape()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(solid, props)
+    if abs(props.Mass()) < 1e-12:
+        raise ValueError("thicken produced no volume (body is already solid?)")
+    return solid.Reversed() if props.Mass() < 0 else solid
+
+
+def rib_tool(feature, sketches, planes):
+    thickness = positive(feature.get("thickness", 2), "rib thickness")
+    depth = float(feature.get("depth", 10))
+    if depth == 0:
+        raise ValueError("rib depth must be non-zero")
+    wires, frame = profile_wires(feature, sketches, planes)
+    normal = frame[3] if frame else (0.0, 0.0, 1.0)
+    vector = gp_Vec(*(component * depth for component in normal))
+    sheet = fuse_all([BRepPrimAPI_MakePrism(wire, vector).Shape() for wire in wires])
+    return thicken_sheet(sheet, thickness, "both")
+
+
+def offset_face_body(shape, face_name, distance):
+    if distance == 0:
+        raise ValueError("offset face distance must be non-zero")
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    face_z = zmax if face_name == "top" else zmin
+    outward = 1.0 if face_name == "top" else -1.0
+    faces = planar_faces_at(shape, face_z)
+    if not faces:
+        raise ValueError(f"offset face: no planar {face_name} face on the body")
+    tool = fuse_all(
+        [BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, outward * distance)).Shape() for face in faces]
+    )
+    return BRepAlgoAPI_Fuse(shape, tool).Shape() if distance > 0 else BRepAlgoAPI_Cut(
+        shape, tool
+    ).Shape()
+
+
+def split_face_body(shape, feature):
+    plane = feature.get("plane", "XY")
+    offset = float(feature.get("offset", 0))
+    normal = PLANES[plane]
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    span = max(xmax - xmin, ymax - ymin, zmax - zmin, 1.0) * 2 + 10
+    face = BRepBuilderAPI_MakeFace(
+        gp_Pln(pnt(*(offset * c for c in normal)), gp_Dir(*normal)), -span, span, -span, span
+    ).Face()
+    splitter = BRepAlgoAPI_Splitter()
+    arguments = List_TopoDS_Shape()
+    arguments.Append(shape)
+    tools = List_TopoDS_Shape()
+    tools.Append(face)
+    splitter.SetArguments(arguments)
+    splitter.SetTools(tools)
+    splitter.Build()
+    result = splitter.Shape()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(result, props)
+    if abs(props.Mass()) < 1e-9:
+        raise ValueError("split face plane misses the body")
+    return result
+
+
+# --- Sheet metal (parity §7) -------------------------------------------
+# Folded geometry definitions shared with src/lib/cad/sheet-metal.ts:
+# base flange occupies z in [zmin, zmin+thickness]; an edge flange bends
+# about an inside radius r with the bend centre r above the base top and
+# (r + thickness) inside the base edge (bend position "inside").
+
+SHEET_RULE_DEFAULTS = {"thickness": 2.0, "bendRadius": 2.0, "kFactor": 0.44, "reliefWidth": 0.0}
+HEM_ANGLES = {"closed": 180.0, "open": 180.0, "teardrop": 225.0, "rolled": 270.0}
+
+
+def sheet_rule(design):
+    rule = dict(SHEET_RULE_DEFAULTS)
+    if design:
+        rule.update(design.get("sheetMetalRule") or {})
+    return rule
+
+
+def sheet_value(feature, rule, key):
+    value = feature.get(key)
+    return float(rule[key] if value is None else value)
+
+
+def flange_tool(feature, sketches, planes, rule):
+    thickness = positive(sheet_value(feature, rule, "thickness"), "flange thickness")
+    solids = [
+        BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, thickness)).Shape()
+        for face in profile_body(feature, sketches, planes)
+    ]
+    return fuse_all(solids)
+
+
+def sheet_edge_frame(shape, edge):
+    """(outward, along, base corner at span start, span, edge coord)."""
+    (xmin, ymin, _), (xmax, ymax, _) = bbox(shape)
+    if edge == "north":
+        return (0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (xmin, ymax), xmax - xmin
+    if edge == "south":
+        return (0.0, -1.0, 0.0), (-1.0, 0.0, 0.0), (xmax, ymin), xmax - xmin
+    if edge == "east":
+        return (1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (xmax, ymax), ymax - ymin
+    if edge == "west":
+        return (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (xmin, ymin), ymax - ymin
+    raise ValueError(f"unknown sheet edge: {edge}")
+
+
+def bend_profile_face(radius, thickness, angle_degrees, leg_straight):
+    """Bend + leg cross-section face in local (outward, up) coordinates,
+    bend centre at the origin, base top at v = -radius."""
+    if leg_straight <= 0.01:
+        raise ValueError("flange height must exceed the bend radius")
+    theta = math.radians(angle_degrees)
+    sin_t, cos_t = math.sin(theta), math.cos(theta)
+    radial = (sin_t, -cos_t)  # centre -> leg inner face at bend end
+    leg_dir = (cos_t, sin_t)
+    inner_start = (0.0, -radius)
+    inner_end = (radius * radial[0], radius * radial[1])
+    inner_tip = (
+        inner_end[0] + leg_straight * leg_dir[0],
+        inner_end[1] + leg_straight * leg_dir[1],
+    )
+    outer_tip = (inner_tip[0] + thickness * radial[0], inner_tip[1] + thickness * radial[1])
+    outer_end = ((radius + thickness) * radial[0], (radius + thickness) * radial[1])
+    outer_start = (0.0, -(radius + thickness))
+    mid_angle = theta / 2 - math.pi / 2
+    builder = BRepBuilderAPI_MakeWire()
+    inner_arc = GC_MakeArcOfCircle(
+        pnt(*inner_start),
+        pnt(radius * math.cos(mid_angle), radius * math.sin(mid_angle)),
+        pnt(*inner_end),
+    ).Value()
+    builder.Add(BRepBuilderAPI_MakeEdge(inner_arc).Edge())
+    builder.Add(BRepBuilderAPI_MakeEdge(pnt(*inner_end), pnt(*inner_tip)).Edge())
+    builder.Add(BRepBuilderAPI_MakeEdge(pnt(*inner_tip), pnt(*outer_tip)).Edge())
+    builder.Add(BRepBuilderAPI_MakeEdge(pnt(*outer_tip), pnt(*outer_end)).Edge())
+    outer_arc = GC_MakeArcOfCircle(
+        pnt(*outer_end),
+        pnt(
+            (radius + thickness) * math.cos(mid_angle),
+            (radius + thickness) * math.sin(mid_angle),
+        ),
+        pnt(*outer_start),
+    ).Value()
+    builder.Add(BRepBuilderAPI_MakeEdge(outer_arc).Edge())
+    builder.Add(BRepBuilderAPI_MakeEdge(pnt(*outer_start), pnt(*inner_start)).Edge())
+    wire = builder.Wire()
+    return BRepBuilderAPI_MakeFace(gp_Pln(pnt(0, 0), gp_Dir(0, 0, 1)), wire).Face()
+
+
+def edge_flange_body(shape, edge, height, angle, radius, thickness, relief, position):
+    """Trim the base at the bend tangent and fuse bend + leg."""
+    positive(thickness, "sheet thickness")
+    positive(radius, "bend radius")
+    if not 0 < angle <= 270:
+        raise ValueError("flange angle must be in (0, 270] degrees")
+    outward, along, corner, span = sheet_edge_frame(shape, edge)
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    length = span - 2 * relief
+    if length <= 0:
+        raise ValueError("relief width consumes the whole flange edge")
+    shift = {"inside": 0.0, "outside": thickness, "tangent": radius + thickness}.get(position)
+    if shift is None:
+        raise ValueError(f"unknown bend position: {position}")
+    # Trim everything outward of the bend tangent plane.
+    trim_offset = shift - (radius + thickness)  # from the base edge, outward+
+    (xmin, ymin, _), (xmax, ymax, _) = bbox(shape)
+    pad = span + abs(trim_offset) + 100
+    if edge == "north":
+        trim = BRepPrimAPI_MakeBox(
+            pnt(xmin - pad, ymax + trim_offset, zmin - pad),
+            pnt(xmax + pad, ymax + pad, zmax + pad),
+        ).Shape()
+    elif edge == "south":
+        trim = BRepPrimAPI_MakeBox(
+            pnt(xmin - pad, ymin - pad, zmin - pad),
+            pnt(xmax + pad, ymin - trim_offset, zmax + pad),
+        ).Shape()
+    elif edge == "east":
+        trim = BRepPrimAPI_MakeBox(
+            pnt(xmax + trim_offset, ymin - pad, zmin - pad),
+            pnt(xmax + pad, ymax + pad, zmax + pad),
+        ).Shape()
+    else:
+        trim = BRepPrimAPI_MakeBox(
+            pnt(xmin - pad, ymin - pad, zmin - pad),
+            pnt(xmin - trim_offset, ymax + pad, zmax + pad),
+        ).Shape()
+    trimmed = BRepAlgoAPI_Cut(shape, trim).Shape()
+    face = bend_profile_face(radius, thickness, angle, height - radius)
+    prism = BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, length)).Shape()
+    origin = (
+        corner[0] + along[0] * relief + outward[0] * trim_offset,
+        corner[1] + along[1] * relief + outward[1] * trim_offset,
+        zmin + thickness + radius,
+    )
+    tool = on_frame(prism, (origin, outward, (0.0, 0.0, 1.0), along))
+    return BRepAlgoAPI_Fuse(trimmed, tool).Shape()
+
+
+def edge_flange_feature_body(shape, feature, rule):
+    radius = sheet_value(feature, rule, "bendRadius")
+    thickness = sheet_value(feature, rule, "thickness")
+    relief = sheet_value(feature, rule, "reliefWidth")
+    edges = feature.get("edges") or []
+    if not edges:
+        raise ValueError("edge flange needs at least one edge")
+    if len(edges) > 1 and feature.get("cornerTreatment", "miter") == "miter":
+        relief = max(relief, radius + thickness)
+    for edge in edges:
+        shape = edge_flange_body(
+            shape,
+            edge,
+            float(feature.get("height", 20)),
+            float(feature.get("angle", 90)),
+            radius,
+            thickness,
+            relief,
+            feature.get("bendPosition", "inside"),
+        )
+    return shape
+
+
+def hem_body(shape, feature, rule):
+    radius = sheet_value(feature, rule, "bendRadius")
+    thickness = sheet_value(feature, rule, "thickness")
+    angle = HEM_ANGLES.get(feature.get("hemType", "closed"))
+    if angle is None:
+        raise ValueError(f"unknown hem type: {feature.get('hemType')}")
+    if feature.get("hemType") == "open":
+        radius = max(radius, thickness)
+    return edge_flange_body(
+        shape,
+        feature.get("edge", "north"),
+        float(feature.get("length", 10)) + radius,
+        angle,
+        radius,
+        thickness,
+        sheet_value(feature, rule, "reliefWidth"),
+        "inside",
+    )
+
+
+def bend_feature_body(shape, feature, rule):
+    radius = sheet_value(feature, rule, "bendRadius")
+    thickness = sheet_value(feature, rule, "thickness")
+    angle = float(feature.get("angle", 90))
+    allowance = math.radians(abs(angle)) * (radius + float(rule["kFactor"]) * thickness)
+    leg_straight = float(feature.get("distanceFromEdge", 20)) - allowance
+    return edge_flange_body(
+        shape,
+        feature.get("edge", "north"),
+        leg_straight + radius,
+        angle,
+        radius,
+        thickness,
+        sheet_value(feature, rule, "reliefWidth"),
+        "inside",
+    )
+
+
+def contour_flange_body(shape, feature, rule):
+    thickness = positive(sheet_value(feature, rule, "thickness"), "sheet thickness")
+    relief = sheet_value(feature, rule, "reliefWidth")
+    profile = [(float(p[0]), float(p[1])) for p in feature.get("profile") or []]
+    if len(profile) < 2:
+        raise ValueError("contour flange profile needs at least two points")
+    # Ribbon polygon: centreline profile offset ±thickness/2 on normals.
+    offsets = []
+    for i, point in enumerate(profile):
+        prev_p = profile[max(i - 1, 0)]
+        next_p = profile[min(i + 1, len(profile) - 1)]
+        dx, dy = next_p[0] - prev_p[0], next_p[1] - prev_p[1]
+        norm = math.hypot(dx, dy) or 1.0
+        offsets.append((-dy / norm * thickness / 2, dx / norm * thickness / 2))
+    polygon = [(p[0] + o[0], p[1] + o[1]) for p, o in zip(profile, offsets)] + [
+        (p[0] - o[0], p[1] - o[1]) for p, o in reversed(list(zip(profile, offsets)))
+    ]
+    builder = BRepBuilderAPI_MakeWire()
+    for i, point in enumerate(polygon):
+        nxt = polygon[(i + 1) % len(polygon)]
+        builder.Add(BRepBuilderAPI_MakeEdge(pnt(*point), pnt(*nxt)).Edge())
+    face = BRepBuilderAPI_MakeFace(gp_Pln(pnt(0, 0), gp_Dir(0, 0, 1)), builder.Wire()).Face()
+    outward, along, corner, span = sheet_edge_frame(shape, feature.get("edge", "north"))
+    (_, _, zmin), _ = bbox(shape)
+    length = span - 2 * relief
+    if length <= 0:
+        raise ValueError("relief width consumes the whole flange edge")
+    prism = BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, length)).Shape()
+    origin = (
+        corner[0] + along[0] * relief,
+        corner[1] + along[1] * relief,
+        zmin + thickness,
+    )
+    tool = on_frame(prism, (origin, outward, (0.0, 0.0, 1.0), along))
+    return BRepAlgoAPI_Fuse(shape, tool).Shape()
+
+
+def punch_body(shape, feature):
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    x, y = (float(v) for v in feature.get("position", [0, 0]))
+    diameter = positive(feature.get("diameter", 6), "punch diameter")
+    size = float(feature.get("size", diameter))
+    height = zmax - zmin + 2
+    shape_kind = feature.get("shape", "circle")
+    if shape_kind == "circle":
+        tool = cylinder_tool(x, y, zmin - 1, diameter / 2, height)
+    elif shape_kind == "slot":
+        straight = max(size - diameter, 0)
+        parts = [
+            BRepPrimAPI_MakeBox(
+                pnt(x - diameter / 2, y - straight / 2, zmin - 1),
+                pnt(x + diameter / 2, y + straight / 2, zmax + 1),
+            ).Shape(),
+            cylinder_tool(x, y - straight / 2, zmin - 1, diameter / 2, height),
+            cylinder_tool(x, y + straight / 2, zmin - 1, diameter / 2, height),
+        ]
+        tool = fuse_all(parts)
+    elif shape_kind == "rectangle":
+        radius = min(float(feature.get("cornerRadius", 0)), diameter / 2, size / 2)
+        if radius <= 0:
+            tool = BRepPrimAPI_MakeBox(
+                pnt(x - diameter / 2, y - size / 2, zmin - 1),
+                pnt(x + diameter / 2, y + size / 2, zmax + 1),
+            ).Shape()
+        else:
+            parts = [
+                BRepPrimAPI_MakeBox(
+                    pnt(x - diameter / 2 + radius, y - size / 2, zmin - 1),
+                    pnt(x + diameter / 2 - radius, y + size / 2, zmax + 1),
+                ).Shape(),
+                BRepPrimAPI_MakeBox(
+                    pnt(x - diameter / 2, y - size / 2 + radius, zmin - 1),
+                    pnt(x + diameter / 2, y + size / 2 - radius, zmax + 1),
+                ).Shape(),
+            ]
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    parts.append(
+                        cylinder_tool(
+                            x + sx * (diameter / 2 - radius),
+                            y + sy * (size / 2 - radius),
+                            zmin - 1,
+                            radius,
+                            height,
+                        )
+                    )
+            tool = fuse_all(parts)
+    else:
+        raise ValueError(f"unknown punch shape: {shape_kind}")
+    return BRepAlgoAPI_Cut(shape, tool).Shape()
+
+
+def unfold_body(design, upto_index, sketches):
+    """Flat-pattern blank solid from the sheet features before `upto_index`
+    (same developed-length definitions as the TS flat-pattern engine)."""
+    rule = sheet_rule(design)
+    features = design.get("features", [])[:upto_index]
+    flange = next(
+        (f for f in features if f.get("kind") == "flange" and not f.get("suppressed")), None
+    )
+    if flange is None:
+        raise ValueError("unfold needs a base flange first")
+    sketch = sketches.get(flange.get("sketchId"))
+    if sketch is None:
+        raise ValueError("unfold: base flange sketch is missing")
+    xs, ys = [], []
+    for entity in sketch.get("entities", []):
+        if entity.get("type") == "circle":
+            xs += [entity["cx"] - entity["r"], entity["cx"] + entity["r"]]
+            ys += [entity["cy"] - entity["r"], entity["cy"] + entity["r"]]
+        else:
+            xs += [entity["x1"], entity["x2"]]
+            ys += [entity["y1"], entity["y2"]]
+    expansion = {"north": 0.0, "south": 0.0, "east": 0.0, "west": 0.0}
+
+    def developed(angle, radius, thickness, leg_straight):
+        allowance = math.radians(abs(angle)) * (radius + float(rule["kFactor"]) * thickness)
+        return max(allowance + leg_straight - (radius + thickness), 0.0)
+
+    for feature in features:
+        if feature.get("suppressed"):
+            continue
+        kind = feature.get("kind")
+        radius = sheet_value(feature, rule, "bendRadius") if kind != "contourFlange" else 0
+        thickness = sheet_value(feature, rule, "thickness") if kind != "sketch" else 0
+        if kind == "edgeFlange":
+            for edge in feature.get("edges") or []:
+                expansion[edge] += developed(
+                    float(feature.get("angle", 90)),
+                    radius,
+                    thickness,
+                    max(float(feature.get("height", 20)) - radius, 0),
+                )
+        elif kind == "hem":
+            expansion[feature.get("edge", "north")] += developed(
+                HEM_ANGLES[feature.get("hemType", "closed")],
+                radius,
+                thickness,
+                float(feature.get("length", 10)),
+            )
+        elif kind == "bend":
+            angle = float(feature.get("angle", 90))
+            allowance = math.radians(abs(angle)) * (radius + float(rule["kFactor"]) * thickness)
+            expansion[feature.get("edge", "north")] += developed(
+                angle,
+                radius,
+                thickness,
+                max(float(feature.get("distanceFromEdge", 20)) - allowance, 0),
+            )
+        elif kind == "contourFlange":
+            profile = feature.get("profile") or []
+            length = sum(
+                math.hypot(profile[i][0] - profile[i - 1][0], profile[i][1] - profile[i - 1][1])
+                for i in range(1, len(profile))
+            )
+            expansion[feature.get("edge", "north")] += max(length - thickness, 0)
+    thickness = positive(sheet_value(flange, rule, "thickness"), "flange thickness")
+    return BRepPrimAPI_MakeBox(
+        pnt(min(xs) - expansion["west"], min(ys) - expansion["south"], 0),
+        pnt(max(xs) + expansion["east"], max(ys) + expansion["north"], thickness),
+    ).Shape()
+
+
+def apply_feature(shape, feature, sketches, planes=None, design=None):
     kind = feature.get("kind")
+    planes = planes or {}
+    if kind in ("constructionPlane", "constructionAxis", "constructionPoint"):
+        # Reference geometry: validate the frame, body unchanged.
+        reference_geometry({"features": [feature]})
+        return shape
     if kind == "extrude":
-        return combine(shape, extrude_tool(feature, sketches), feature.get("operation", "join"))
+        return combine(
+            shape, extrude_tool(feature, sketches, planes, shape), feature.get("operation", "join")
+        )
     if kind == "revolve":
-        return combine(shape, revolve_tool(feature, sketches), feature.get("operation", "join"))
+        return combine(
+            shape, revolve_tool(feature, sketches, planes), feature.get("operation", "join")
+        )
+    if kind == "surfaceExtrude":
+        return combine(
+            shape, surface_extrude_tool(feature, sketches, planes), feature.get("operation", "new")
+        )
+    if kind == "surfaceRevolve":
+        return combine(
+            shape, surface_revolve_tool(feature, sketches, planes), feature.get("operation", "new")
+        )
+    if kind == "surfaceLoft":
+        return combine(
+            shape, surface_loft_tool(feature, sketches), feature.get("operation", "new")
+        )
+    if kind == "patch":
+        return combine(shape, patch_tool(feature, sketches, planes), feature.get("operation", "new"))
+    if kind == "rib":
+        return combine(shape, rib_tool(feature, sketches, planes), feature.get("operation", "join"))
+    if kind == "flange":
+        return combine(
+            shape,
+            flange_tool(feature, sketches, planes, sheet_rule(design)),
+            feature.get("operation", "new"),
+        )
     if kind == "primitive":
         return combine(shape, primitive_tool(feature), feature.get("operation", "join"))
     if kind == "sweep":
-        return combine(shape, sweep_tool(feature, sketches), feature.get("operation", "join"))
+        return combine(shape, sweep_tool(feature, sketches, planes), feature.get("operation", "join"))
     if kind == "loft":
         return combine(shape, loft_tool(feature, sketches), feature.get("operation", "join"))
     if kind == "coil":
@@ -738,21 +1583,59 @@ def apply_feature(shape, feature, sketches):
         return move_body(shape, feature)
     if kind == "split":
         return split_body(shape, feature)
+    if kind == "offsetSurface":
+        return offset_surface_body(shape, feature)
+    if kind == "reverseNormal":
+        return shape.Reversed()
+    if kind == "stitch":
+        return stitch_body(shape, feature)
+    if kind == "unstitch":
+        return unstitch_body(shape)
+    if kind == "thicken":
+        return thicken_sheet(
+            shape, float(feature.get("thickness", 2)), feature.get("side", "outside")
+        )
+    if kind == "offsetFace":
+        return offset_face_body(
+            shape, feature.get("face", "top"), float(feature.get("distance", 1))
+        )
+    if kind == "replaceFace":
+        (_, _, zmin), (_, _, zmax) = bbox(shape)
+        face_name = feature.get("face", "top")
+        target_z = float(feature.get("targetZ", zmax))
+        distance = target_z - zmax if face_name == "top" else zmin - target_z
+        return offset_face_body(shape, face_name, distance)
+    if kind == "splitFace":
+        return split_face_body(shape, feature)
+    if kind == "edgeFlange":
+        return edge_flange_feature_body(shape, feature, sheet_rule(design))
+    if kind == "hem":
+        return hem_body(shape, feature, sheet_rule(design))
+    if kind == "bend":
+        return bend_feature_body(shape, feature, sheet_rule(design))
+    if kind == "contourFlange":
+        return contour_flange_body(shape, feature, sheet_rule(design))
+    if kind == "punch":
+        return punch_body(shape, feature)
     raise ValueError(f"unknown feature kind: {kind}")
 
 
 def recompute_shape(design):
     sketches = {f["id"]: f for f in design.get("features", []) if f.get("kind") == "sketch"}
+    planes = construction_planes(design)
     shape = None
     states = []
-    for feature in design.get("features", []):
+    for index, feature in enumerate(design.get("features", [])):
         if feature.get("kind") == "sketch":
             continue
         if feature.get("suppressed"):
             states.append({"featureId": feature["id"], "status": "suppressed"})
             continue
         try:
-            shape = apply_feature(shape, feature, sketches)
+            if feature.get("kind") == "unfold":
+                shape = unfold_body(design, index, sketches)
+            else:
+                shape = apply_feature(shape, feature, sketches, planes, design)
             states.append({"featureId": feature["id"], "status": "ok"})
         except Exception as error:
             if shape is None:
@@ -794,7 +1677,12 @@ def mass_properties(shape):
     BRepGProp.VolumeProperties_s(shape, volume_props)
     area_props = GProp_GProps()
     BRepGProp.SurfaceProperties_s(shape, area_props)
-    centre = volume_props.CentreOfMass()
+    # Sheet bodies have no volume: report the surface centroid.
+    centre = (
+        volume_props.CentreOfMass()
+        if abs(volume_props.Mass()) > 1e-12
+        else area_props.CentreOfMass()
+    )
     inertia = volume_props.MatrixOfInertia()
     (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
     return {
@@ -806,12 +1694,13 @@ def mass_properties(shape):
     }
 
 
-def shape_result(shape, states=None):
+def shape_result(shape, states=None, reference=None):
     positions, indices = tessellate(shape)
     return {
         "mesh": {"positions": positions, "indices": indices},
         "mass": mass_properties(shape),
         "featureStates": states or [],
+        "referenceGeometry": reference or [],
     }
 
 
@@ -858,9 +1747,14 @@ def handle(request):
         return {"kernel": "occt", "ok": True}
     if op == "recompute":
         shape, states = recompute_shape(request["design"])
+        reference = reference_geometry(request["design"])
         if request.get("massOnly"):
-            return {"mass": mass_properties(shape), "featureStates": states}
-        return shape_result(shape, states)
+            return {
+                "mass": mass_properties(shape),
+                "featureStates": states,
+                "referenceGeometry": reference,
+            }
+        return shape_result(shape, states, reference)
     if op == "exportStep":
         shape, _ = recompute_shape(request["design"])
         return {"dataBase64": export_step(shape), "mass": mass_properties(shape)}

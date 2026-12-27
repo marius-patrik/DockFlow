@@ -1220,3 +1220,25 @@ Older entries: `docs/maintenance-log-archive.md`.
   Paragraph `textDirection` LTR/RTL (editor direction + `dir`, Typst
   `#text(dir:)`). Toolbar OpenType submenu + Paragraph direction items;
   parity 35→38 checked, unit tests + typst compile verified.
+- 2026-12-27 CAD slice 5 (Fusion parity 49→71/720): construction
+  plane (offset/angle/three-points/midplane) hosting sketches via
+  `planeId`, construction axis/point, `referenceGeometry` in every
+  recompute + panel reference browser with visibility; surface
+  extrude/revolve/loft, patch, offset surface, reverse normal, stitch
+  (closed shell becomes solid), unstitch, thicken inside/outside/both;
+  extrude thin-wall/through-all/to-object, rib/web, offset/replace/
+  split face, spotface hole. Kernel splitter now calls Build (split
+  keep-both previously error-kept the body). Verified analytic
+  volumes/areas in `scripts/cad-smoke.ts` (66 checks).
+- 2026-12-27 CAD slice 6 (Fusion parity 71→86/720): sheet metal —
+  design rule + material rule library (`cad.sheetMetalRules`), base
+  flange, edge flange (multi-edge, angle, bend position
+  inside/outside/tangent, relief, miter/overlap corners), hem
+  closed/open/teardrop/rolled, contour flange, bend from flat distance,
+  punch circle/slot/rectangle, unfold to blank solid (suppress refolds);
+  flat-pattern engine (allowance/deduction table, developed outline,
+  bend lines, extents/area/mass, DXF layers, bend-table CSV, nesting,
+  feasibility warnings) via `cad.sheetMetalFlatPattern` auto-MCP; panel
+  Sheet Metal menu + sidebar section with preview/downloads. Verified
+  analytic volumes + flat-pattern/unfold agreement in
+  `scripts/cad-smoke.ts`, unit tests `tests/unit/cad-sheet-metal.test.ts`.

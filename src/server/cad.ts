@@ -3,6 +3,11 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
+import {
+  nestFlatPattern,
+  SHEET_METAL_RULE_LIBRARY,
+  sheetMetalFlatPattern,
+} from '../lib/cad/sheet-metal';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadConstraint,
@@ -148,12 +153,14 @@ const solidBase = {
   suppressed: z.boolean().optional(),
   expressions: z.record(z.string().max(50), z.string().max(500)).optional(),
 };
+const sheetEdge = z.enum(['north', 'south', 'east', 'west']);
 const featureInput = z.discriminatedUnion('kind', [
   z.object({
     id: featureId,
     kind: z.literal('sketch'),
     name: featureName,
     plane: z.literal('XY'),
+    planeId: featureId.optional(),
     entities: z.array(entityInput).max(10000),
     constraints: z.array(constraintInput).max(10000).optional(),
   }),
@@ -162,8 +169,11 @@ const featureInput = z.discriminatedUnion('kind', [
     kind: z.literal('extrude'),
     sketchId: featureId,
     depth: num.refine((value) => value !== 0, 'depth must be non-zero'),
-    extent: z.enum(['distance', 'symmetric', 'two-sided']).optional(),
+    extent: z.enum(['distance', 'symmetric', 'two-sided', 'through-all', 'to-object']).optional(),
     depth2: num.optional(),
+    targetZ: num.optional(),
+    thinWall: num.optional(),
+    thinSide: z.enum(['inside', 'outside', 'both']).optional(),
     taperAngle: num.optional(),
     operation,
   }),
@@ -207,7 +217,7 @@ const featureInput = z.discriminatedUnion('kind', [
     diameter: num,
     depth: num,
     throughAll: z.boolean().optional(),
-    holeType: z.enum(['simple', 'counterbore', 'countersink']),
+    holeType: z.enum(['simple', 'counterbore', 'countersink', 'spotface']),
     counterboreDiameter: num.optional(),
     counterboreDepth: num.optional(),
     countersinkDiameter: num.optional(),
@@ -286,11 +296,185 @@ const featureInput = z.discriminatedUnion('kind', [
     offset: num,
     keep: z.enum(['both', 'positive', 'negative']),
   }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('constructionPlane'),
+    mode: z.enum(['offset', 'angle', 'three-points', 'midplane']),
+    basePlane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
+    offset2: num.optional(),
+    angle: num.optional(),
+    rotationAxis: z.enum(['x', 'y', 'z']).optional(),
+    points: z.tuple([vec3, vec3, vec3]).optional(),
+    visible: z.boolean().optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('constructionAxis'),
+    mode: z.enum(['two-points', 'origin', 'direction']),
+    origin: vec3,
+    end: vec3.optional(),
+    axis: z.enum(['x', 'y', 'z']).optional(),
+    visible: z.boolean().optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('constructionPoint'),
+    position: vec3,
+    visible: z.boolean().optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('surfaceExtrude'),
+    sketchId: featureId,
+    depth: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('surfaceRevolve'),
+    sketchId: featureId,
+    axis: z.enum(['x', 'y']),
+    angle: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('surfaceLoft'),
+    sections: z
+      .array(z.object({ sketchId: featureId, z: num, scale: num.optional() }))
+      .min(2)
+      .max(100),
+    ruled: z.boolean().optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('patch'),
+    sketchId: featureId,
+    z: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('offsetSurface'),
+    distance: num,
+    flip: z.boolean().optional(),
+  }),
+  z.object({ ...solidBase, kind: z.literal('reverseNormal') }),
+  z.object({ ...solidBase, kind: z.literal('stitch'), tolerance: num }),
+  z.object({ ...solidBase, kind: z.literal('unstitch') }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('thicken'),
+    thickness: num,
+    side: z.enum(['inside', 'outside', 'both']).optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('rib'),
+    sketchId: featureId,
+    ribType: z.enum(['rib', 'web']).optional(),
+    thickness: num,
+    depth: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('offsetFace'),
+    face: z.enum(['top', 'bottom']),
+    distance: num,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('replaceFace'),
+    face: z.enum(['top', 'bottom']),
+    targetZ: num,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('splitFace'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('flange'),
+    sketchId: featureId,
+    thickness: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('edgeFlange'),
+    edges: z.array(sheetEdge).min(1).max(4),
+    height: num,
+    angle: num.optional(),
+    bendRadius: num.optional(),
+    thickness: num.optional(),
+    bendPosition: z.enum(['inside', 'outside', 'tangent']).optional(),
+    reliefWidth: num.optional(),
+    cornerTreatment: z.enum(['miter', 'overlap']).optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('hem'),
+    edge: sheetEdge,
+    hemType: z.enum(['closed', 'open', 'teardrop', 'rolled']),
+    length: num,
+    bendRadius: num.optional(),
+    thickness: num.optional(),
+    reliefWidth: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('contourFlange'),
+    edge: sheetEdge,
+    profile: z
+      .array(z.tuple([num, num]))
+      .min(2)
+      .max(1000),
+    thickness: num.optional(),
+    reliefWidth: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('bend'),
+    edge: sheetEdge,
+    distanceFromEdge: num,
+    angle: num.optional(),
+    bendRadius: num.optional(),
+    thickness: num.optional(),
+    reliefWidth: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('punch'),
+    shape: z.enum(['circle', 'slot', 'rectangle']),
+    position: z.tuple([num, num]),
+    diameter: num,
+    size: num.optional(),
+    cornerRadius: num.optional(),
+  }),
+  z.object({ ...solidBase, kind: z.literal('unfold') }),
 ]);
 const designInput = z
   .object({
     version: z.literal(1),
     units: z.literal('mm'),
+    sheetMetalRule: z
+      .object({
+        name: z.string().trim().min(1).max(200),
+        material: z.string().trim().min(1).max(200),
+        thickness: num.positive(),
+        bendRadius: num.positive(),
+        kFactor: num.min(0).max(1),
+        reliefShape: z.enum(['rectangular', 'round', 'tear']),
+        reliefWidth: num.min(0),
+        reliefDepth: num.min(0),
+        density: num.positive(),
+      })
+      .optional(),
     parameters: z
       .array(
         z.object({
@@ -498,5 +682,33 @@ export const cadRouter = t.router({
         dataBase64: input.dataBase64,
       });
       return { name: input.name, ...result };
+    }),
+  sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
+  sheetMetalFlatPattern: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        stockWidth: num.positive().optional(),
+        stockHeight: num.positive().optional(),
+        nestGap: num.min(0).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const pattern = sheetMetalFlatPattern(prepareDesign(input.document as CadDesign));
+        return {
+          ...pattern,
+          nesting:
+            input.stockWidth && input.stockHeight
+              ? nestFlatPattern(pattern, input.stockWidth, input.stockHeight, input.nestGap ?? 5)
+              : null,
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'flat pattern failed',
+        });
+      }
     }),
 });
