@@ -47,6 +47,7 @@ import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
+import { paintBrushInput } from './blender-paint-input';
 import { paintProcedures } from './blender-paint';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {
@@ -59,6 +60,7 @@ import {
 } from './blender-scene-objects-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
 import { sculptProcedures } from './blender-sculpt';
+import { sculptBrushInput } from './blender-sculpt-input';
 import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
@@ -221,6 +223,18 @@ const documentInput = z
         dataBase64: z.string().max(MAX_IMPORT_BYTES * 2),
       }),
     ),
+    brushAssets: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(100),
+          name: z.string().trim().min(1).max(80),
+          mode: z.enum(['sculpt', 'vertex', 'weight']),
+          sculptBrush: sculptBrushInput.optional(),
+          paintBrush: paintBrushInput.optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',

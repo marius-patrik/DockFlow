@@ -594,6 +594,8 @@ export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
   assets: Record<string, BlenderAsset>;
+  /** Saved brush assets per mode (slice 19); absent on older scenes. */
+  brushAssets?: import('./brush-assets').BrushAsset[];
 }
 
 export const identityTransform = (): BlenderTransform => ({

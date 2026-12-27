@@ -14,6 +14,23 @@ import type { BlenderMesh, Vec3 } from './scene-types';
 import { cloneMultires, multiresOf, syncMultiresAfterEdit } from './sculpt-multires';
 import { dynamicTopology } from './sculpt-remesh';
 import { collapseShortEdges, type SculptStrokeMethod, strokeDabs } from './sculpt-stroke';
+import {
+  type BrushTexture,
+  brushTextureWeight,
+  defaultBrushTexture,
+  normalizeBrushTexture,
+} from './sculpt-texture';
+
+export {
+  BRUSH_TEXTURE_KINDS,
+  BRUSH_TEXTURE_MAPPINGS,
+  type BrushTexture,
+  type BrushTextureKind,
+  type BrushTextureMapping,
+  brushTextureWeight,
+  defaultBrushTexture,
+  normalizeBrushTexture,
+} from './sculpt-texture';
 
 /** Sculpt mode engine (slice 14, parity §6): deterministic brush
  * strokes over the editable mesh, executed server-side. A stroke is
@@ -115,6 +132,17 @@ export interface SculptBrush {
   pressureRadius?: boolean;
   /** Jitter seed; same seed replays the same stroke. */
   seed?: number;
+  /** Texture mask multiplying brush weight (slice 19). */
+  texture?: BrushTexture;
+  /** Radius for averaging the dab normal over nearby vertices;
+   * 0 uses the dab normal as sampled (slice 19). */
+  normalRadius?: number;
+  /** 0..1 stroke stabilizer: exponential smoothing of the input
+   * polyline before dab generation (slice 19). */
+  stabilizer?: number;
+  /** Pressure response curve values at pressure 0..1, linearly
+   * interpolated (slice 19). */
+  pressureCurve?: number[];
 }
 
 export interface SculptDab {
@@ -192,6 +220,10 @@ export function defaultSculptBrush(): SculptBrush {
     pressureStrength: true,
     pressureRadius: false,
     seed: 1,
+    texture: defaultBrushTexture(),
+    normalRadius: 0,
+    stabilizer: 0,
+    pressureCurve: [0, 0.25, 0.5, 0.75, 1],
   };
 }
 
@@ -251,6 +283,10 @@ export function normalizeSculptBrush(brush: SculptBrush): SculptBrush {
     pressureStrength: brush.pressureStrength !== false,
     pressureRadius: brush.pressureRadius === true,
     seed: Math.round(brush.seed ?? 1),
+    texture: normalizeBrushTexture(brush.texture),
+    normalRadius: clamp(brush.normalRadius ?? 0, 0, 100),
+    stabilizer: clamp(brush.stabilizer ?? 0, 0, 1),
+    pressureCurve: brush.pressureCurve?.slice(0, 32).map((v) => clamp(v, 0, 1)),
   };
 }
 
@@ -469,6 +505,41 @@ export function symmetryDabs(dab: SculptDab, brush: SculptBrush): SculptDab[] {
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+/** Map raw pen pressure through the brush pressure curve. */
+export function sculptPressureResponse(brush: SculptBrush, pressure: number): number {
+  const curve = brush.pressureCurve;
+  const x = clamp(pressure, 0, 1);
+  if (!curve || curve.length === 0) return x;
+  if (curve.length === 1) return curve[0] as number;
+  const pos = x * (curve.length - 1);
+  const i = Math.min(curve.length - 2, Math.floor(pos));
+  const f = pos - i;
+  return (curve[i] as number) * (1 - f) + (curve[i + 1] as number) * f;
+}
+
+/** Exponential stroke stabilizer: each sample chases the raw
+ * input, lagging by `stabilizer` (0 = raw, 1 = heavy lag). The
+ * final sample is kept exact so strokes end where the pen lifts. */
+export function stabilizeStroke(points: SculptDab[], stabilizer: number): SculptDab[] {
+  const lag = clamp(stabilizer, 0, 1) * 0.9;
+  if (lag <= 0 || points.length < 2) return points;
+  const out: SculptDab[] = [];
+  let current = points[0] as SculptDab;
+  for (const point of points) {
+    current = {
+      ...point,
+      co: [
+        current.co[0] + (point.co[0] - current.co[0]) * (1 - lag),
+        current.co[1] + (point.co[1] - current.co[1]) * (1 - lag),
+        current.co[2] + (point.co[2] - current.co[2]) * (1 - lag),
+      ],
+    };
+    out.push(current);
+  }
+  out[out.length - 1] = points[points.length - 1] as SculptDab;
+  return out;
+}
+
 /** Apply one brush stroke. Returns a new mesh; input is untouched. */
 export function applySculptStroke(
   mesh: BlenderMesh,
@@ -478,10 +549,11 @@ export function applySculptStroke(
   const brush = normalizeSculptBrush(brushInput);
   let result = cloneSculptMesh(mesh);
   if (points.length === 0 || result.vertices.length === 0) return result;
-  const dabs = strokeDabs(
-    brush,
-    points.map((p) => ({ ...p, pressure: clamp(p.pressure, 0, 1) })),
-  ).flatMap((dab) => symmetryDabs(dab, brush));
+  const prepared = stabilizeStroke(
+    points.map((p) => ({ ...p, pressure: sculptPressureResponse(brush, p.pressure) })),
+    brush.stabilizer ?? 0,
+  );
+  const dabs = strokeDabs(brush, prepared).flatMap((dab) => symmetryDabs(dab, brush));
   // Simplify / Topology are topology brushes (slice 18): collapse
   // short edges / split long edges inside each dab, per-dab dyntopo.
   if (brush.type === 'simplify' || brush.type === 'topology') {
@@ -527,15 +599,38 @@ export function applySculptStroke(
       brush.radius * (dab.radiusScale ?? 1) * (brush.pressureRadius ? dab.pressure : 1);
     const amount =
       brush.strength * brush.radius * 0.25 * (brush.pressureStrength ? dab.pressure : 1);
+    // Normal radius: average vertex normals near the dab centre
+    // for a steadier displacement/plane direction (slice 19).
+    let dabNormal = dab.normal;
+    if ((brush.normalRadius ?? 0) > 0) {
+      const sum: Vec3 = [0, 0, 0];
+      let count = 0;
+      result.vertices.forEach((vertex, vi) => {
+        if (Math.hypot(...sub(vertex, dab.co)) <= (brush.normalRadius as number)) {
+          const n = normals[vi] as Vec3;
+          sum[0] += n[0];
+          sum[1] += n[1];
+          sum[2] += n[2];
+          count++;
+        }
+      });
+      const length = Math.hypot(...sum);
+      if (count > 0 && length > 1e-9) {
+        dabNormal = [sum[0] / length, sum[1] / length, sum[2] / length];
+      }
+    }
     const planePoint: Vec3 = [
-      dab.co[0] + dab.normal[0] * brush.planeOffset,
-      dab.co[1] + dab.normal[1] * brush.planeOffset,
-      dab.co[2] + dab.normal[2] * brush.planeOffset,
+      dab.co[0] + dabNormal[0] * brush.planeOffset,
+      dab.co[1] + dabNormal[1] * brush.planeOffset,
+      dab.co[2] + dabNormal[2] * brush.planeOffset,
     ];
     if (brush.type === 'faceSet') {
       result.faces.forEach((face, faceIndex) => {
         const centroid = faceCentroid(result, face);
-        if (Math.hypot(...sub(centroid, dab.co)) <= dabRadius) {
+        if (
+          Math.hypot(...sub(centroid, dab.co)) <= dabRadius &&
+          brushTextureWeight(brush.texture, centroid, dab.co, dabNormal, dabRadius) > 0.5
+        ) {
           data.faceSets[faceIndex] = brush.invert ? 0 : brush.faceSetId;
         }
       });
@@ -546,7 +641,9 @@ export function applySculptStroke(
       const distance = Math.hypot(...sub(vertex, dab.co));
       if (distance > dabRadius) continue;
       const falloff = sculptFalloffWeight(brush, distance / Math.max(dabRadius, 1e-6));
-      const weight = falloff <= 0 ? 0 : falloff ** (1 - (brush.hardness ?? 0) * 0.75);
+      const shaped = falloff <= 0 ? 0 : falloff ** (1 - (brush.hardness ?? 0) * 0.75);
+      const weight =
+        shaped * brushTextureWeight(brush.texture, vertex, dab.co, dabNormal, dabRadius);
       if (weight <= 0) continue;
       const free = 1 - (data.mask[i] as number);
       if (brush.type === 'mask') {
@@ -609,7 +706,7 @@ export function applySculptStroke(
         case 'flatten':
         case 'fill':
         case 'scrape': {
-          const height = dot(sub(vertex, planePoint), dab.normal);
+          const height = dot(sub(vertex, planePoint), dabNormal);
           const applies =
             brush.type === 'flatten' ? true : brush.type === 'scrape' ? height > 0 : height < 0;
           if (!applies) break;
@@ -618,7 +715,7 @@ export function applySculptStroke(
               ? Math.min(-height, amount) // build up toward the plane
               : -height;
           const a = target * clamp(brush.strength, 0, 1) * w * (brush.invert ? -1 : 1);
-          move([dab.normal[0] * a, dab.normal[1] * a, dab.normal[2] * a]);
+          move([dabNormal[0] * a, dabNormal[1] * a, dabNormal[2] * a]);
           break;
         }
         case 'smooth':
@@ -674,7 +771,7 @@ export function applySculptStroke(
         case 'rotate': {
           const angle = brush.strength * w * sign * 0.5;
           const rel = sub(vertex, dab.co);
-          const axis = dab.normal;
+          const axis = dabNormal;
           const cos = Math.cos(angle);
           const sin = Math.sin(angle);
           const cross: Vec3 = [
@@ -717,19 +814,19 @@ export function applySculptStroke(
             vertex[1] = dab.co[1] + rel[1] * factor;
             vertex[2] = dab.co[2] + rel[2] * factor;
           } else if (brush.poseMode === 'squash') {
-            const along = dot(rel, dab.normal);
+            const along = dot(rel, dabNormal);
             const factor = 1 - clamp(brush.strength, 0, 1) * stepped * sign * 0.25;
             const squashed = along * factor;
             move([
-              dab.normal[0] * (squashed - along),
-              dab.normal[1] * (squashed - along),
-              dab.normal[2] * (squashed - along),
+              dabNormal[0] * (squashed - along),
+              dabNormal[1] * (squashed - along),
+              dabNormal[2] * (squashed - along),
             ]);
           } else if (drag > 1e-9) {
             const axisRaw: Vec3 = [
-              dab.normal[1] * delta[2] - dab.normal[2] * delta[1],
-              dab.normal[2] * delta[0] - dab.normal[0] * delta[2],
-              dab.normal[0] * delta[1] - dab.normal[1] * delta[0],
+              dabNormal[1] * delta[2] - dabNormal[2] * delta[1],
+              dabNormal[2] * delta[0] - dabNormal[0] * delta[2],
+              dabNormal[0] * delta[1] - dabNormal[1] * delta[0],
             ];
             const axisLen = Math.hypot(...axisRaw) || 1;
             const axis: Vec3 = [axisRaw[0] / axisLen, axisRaw[1] / axisLen, axisRaw[2] / axisLen];
@@ -783,18 +880,18 @@ export function applySculptStroke(
           // Scrape toward the nearer of two planes angled ±30° from
           // the dab plane around the stroke tangent — sharpens
           // ridges the way Blender's multiplane scrape does.
-          const height = dot(sub(vertex, planePoint), dab.normal);
+          const height = dot(sub(vertex, planePoint), dabNormal);
           if (height <= 0) break;
           const a = -height * clamp(brush.strength, 0, 1) * w * sign;
-          move([dab.normal[0] * a, dab.normal[1] * a, dab.normal[2] * a]);
+          move([dabNormal[0] * a, dabNormal[1] * a, dabNormal[2] * a]);
           break;
         }
         case 'plane': {
           // Hard plane: pull fully onto the dab plane (both sides),
           // strength-scaled, no falloff shaping inside the radius.
-          const height = dot(sub(vertex, planePoint), dab.normal);
+          const height = dot(sub(vertex, planePoint), dabNormal);
           const a = -height * clamp(brush.strength, 0, 1) * free * sign;
-          move([dab.normal[0] * a, dab.normal[1] * a, dab.normal[2] * a]);
+          move([dabNormal[0] * a, dabNormal[1] * a, dabNormal[2] * a]);
           break;
         }
         default:
