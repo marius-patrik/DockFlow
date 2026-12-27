@@ -64,8 +64,8 @@ const KeychainBridgeHost = lazy(() =>
 );
 
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
-import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
+import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,

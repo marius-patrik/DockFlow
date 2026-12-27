@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { clearContextKeys, getContextKeys, setContextKey } from '@/lib/keybinding-when/context-keys';
+import {
+  clearContextKeys,
+  getContextKeys,
+  setContextKey,
+} from '@/lib/keybinding-when/context-keys';
 import { whenClauseMatches } from '@/lib/keybinding-when/evaluate-when-clause';
 import { parseWhenClause } from '@/lib/keybinding-when/parse-when-clause';
 import { whenClausesAreDisjoint } from '@/lib/keybinding-when/when-clauses-are-disjoint';
@@ -53,12 +57,10 @@ describe('when-clause evaluation', () => {
 describe('when-clause disjointness', () => {
   test('negation and contradictory equality are disjoint', () => {
     expect(whenClausesAreDisjoint('editorTextFocus', '!editorTextFocus')).toBe(true);
-    expect(
-      whenClausesAreDisjoint("activePanelId == 'terminal'", "activePanelId == 'files'"),
-    ).toBe(true);
-    expect(
-      whenClausesAreDisjoint('a && editorTextFocus', 'b && !editorTextFocus'),
-    ).toBe(true);
+    expect(whenClausesAreDisjoint("activePanelId == 'terminal'", "activePanelId == 'files'")).toBe(
+      true,
+    );
+    expect(whenClausesAreDisjoint('a && editorTextFocus', 'b && !editorTextFocus')).toBe(true);
   });
 
   test('overlapping or unconditional clauses are not disjoint', () => {

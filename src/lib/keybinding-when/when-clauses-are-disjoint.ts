@@ -23,10 +23,7 @@ function isContradictoryEquality(a: WhenClauseNode, b: WhenClauseNode): boolean 
  * negation and same-key-different-value equality (including inside
  * `&&` conjunctions) count; anything else may overlap.
  */
-export function whenClausesAreDisjoint(
-  a: string | undefined,
-  b: string | undefined,
-): boolean {
+export function whenClausesAreDisjoint(a: string | undefined, b: string | undefined): boolean {
   if (!a?.trim() || !b?.trim()) return false;
   const parsedA = parseWhenClause(a);
   const parsedB = parseWhenClause(b);

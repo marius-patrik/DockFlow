@@ -718,9 +718,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   }
   const whenClauses = values['keybindings.whenClauses'];
   setWhenClauseOverrides(
-    whenClauses && typeof whenClauses === 'object'
-      ? (whenClauses as Record<string, string>)
-      : {},
+    whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},
   );
   emitSettings();
 }

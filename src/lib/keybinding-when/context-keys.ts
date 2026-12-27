@@ -1,4 +1,4 @@
-import type { ContextKeyValue, ContextKeys } from './when-clause-types';
+import type { ContextKeys, ContextKeyValue } from './when-clause-types';
 
 /**
  * Context-key registry for when-clauses: surfaces publish named

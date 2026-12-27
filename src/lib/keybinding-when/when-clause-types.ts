@@ -15,5 +15,4 @@ export type WhenClauseNode =
   | { kind: 'in'; value: WhenClauseValue; name: string };
 
 export type ParseWhenClauseResult =
-  | { ok: true; node: WhenClauseNode }
-  | { ok: false; error: string };
+  { ok: true; node: WhenClauseNode } | { ok: false; error: string };

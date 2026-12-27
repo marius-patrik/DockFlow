@@ -59,10 +59,7 @@ const parseCache = new Map<string, WhenClauseNode | null>();
  * always true; a malformed expression is false (never throws at
  * keydown time — the editor surfaces the parse error instead).
  */
-export function whenClauseMatches(
-  expression: string | undefined,
-  context: ContextKeys,
-): boolean {
+export function whenClauseMatches(expression: string | undefined, context: ContextKeys): boolean {
   if (!expression?.trim()) return true;
   let node = parseCache.get(expression);
   if (node === undefined) {

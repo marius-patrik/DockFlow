@@ -624,16 +624,10 @@ function mergeLayerSettings(
         parseContextMenuConfig(target[key]),
         parseContextMenuConfig(value),
       );
-    } else if (key === 'keybindings.overrides') {
-      target[key] = {
-        ...parseKeybindingOverrides(target[key]),
-        ...parseKeybindingOverrides(value),
-      };
-    } else if (key === 'keybindings.whenClauses') {
-      target[key] = {
-        ...parseKeybindingWhenClauses(target[key]),
-        ...parseKeybindingWhenClauses(value),
-      };
+    } else if (key === 'keybindings.overrides' || key === 'keybindings.whenClauses') {
+      const parse =
+        key === 'keybindings.overrides' ? parseKeybindingOverrides : parseKeybindingWhenClauses;
+      target[key] = { ...parse(target[key]), ...parse(value) };
     } else if (
       (key === 'appearance.panelIconMappings' || key === 'appearance.fileIconMappings') &&
       isRecord(value)

@@ -22,8 +22,7 @@ export function findDuplicateBindings(
     const conflicting = group.filter((command) =>
       group.some(
         (other) =>
-          other.id !== command.id &&
-          !whenClausesAreDisjoint(command.whenClause, other.whenClause),
+          other.id !== command.id && !whenClausesAreDisjoint(command.whenClause, other.whenClause),
       ),
     );
     if (conflicting.length > 1) {
