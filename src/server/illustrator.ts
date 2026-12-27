@@ -104,6 +104,7 @@ import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
+import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -1003,4 +1004,5 @@ export const illustratorRouter = t.router({
   ...illustratorPatternProcedures,
   ...illustratorTypeProcedures,
   ...illustratorTransformProcedures,
+  ...illustratorViewProcedures,
 });
