@@ -25,9 +25,11 @@ import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
+import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
+import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -35,7 +37,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { metaballFamily } from '@/lib/blender/evaluate-metaball';
+import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
+import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import type {
   BlenderObject,
@@ -117,6 +121,10 @@ export function BlenderPanel() {
   const updateLight = useMutation(trpc.blender.updateLight.mutationOptions());
   const updateCamera = useMutation(trpc.blender.updateCamera.mutationOptions());
   const updateSpeaker = useMutation(trpc.blender.updateSpeaker.mutationOptions());
+  const updateVolume = useMutation(trpc.blender.updateVolume.mutationOptions());
+  const volumeOperator = useMutation(trpc.blender.volumeOperator.mutationOptions());
+  const updatePointCloud = useMutation(trpc.blender.updatePointCloud.mutationOptions());
+  const pointCloudOperator = useMutation(trpc.blender.pointCloudOperator.mutationOptions());
   const convertTextToCurve = useMutation(trpc.blender.convertTextToCurve.mutationOptions());
   const textFonts = useQuery({
     ...trpc.blender.textFonts.queryOptions(),
@@ -311,13 +319,17 @@ export function BlenderPanel() {
       | 'camera'
       | 'light'
       | 'empty'
-      | 'speaker',
+      | 'speaker'
+      | 'volume'
+      | 'pointCloud',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
     metaballPreset?: MetaballElementType,
     surfacePreset?: SurfacePreset,
     lightPreset?: LightType,
     emptyPreset?: EmptyDisplayType,
+    volumePreset?: VolumePreset,
+    pointCloudPreset?: PointCloudPreset,
   ) => {
     if (sceneId === null) return;
     void runOperator(async () => {
@@ -330,6 +342,8 @@ export function BlenderPanel() {
         surfacePreset,
         lightPreset,
         emptyPreset,
+        volumePreset,
+        pointCloudPreset,
       });
       setSelectedId(result.object.id);
       return result;
@@ -444,6 +458,51 @@ export function BlenderPanel() {
             icon: Volume2,
             onSelect: () => add('speaker'),
           },
+          ...(
+            [
+              ['smoke', 'Volume Smoke'],
+              ['fog', 'Volume Fog'],
+              ['cloud', 'Volume Cloud'],
+              ['empty', 'Volume Empty'],
+            ] as Array<[VolumePreset, string]>
+          ).map(([volumePreset, label]) => ({
+            id: `blender.add.volume.${volumePreset}`,
+            label,
+            onSelect: () =>
+              add(
+                'volume',
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                volumePreset,
+              ),
+          })),
+          ...(
+            [
+              ['sphere', 'Point Cloud Sphere'],
+              ['grid', 'Point Cloud Grid'],
+              ['box', 'Point Cloud Box'],
+              ['helix', 'Point Cloud Helix'],
+            ] as Array<[PointCloudPreset, string]>
+          ).map(([pointCloudPreset, label]) => ({
+            id: `blender.add.pointCloud.${pointCloudPreset}`,
+            label,
+            onSelect: () =>
+              add(
+                'pointCloud',
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                pointCloudPreset,
+              ),
+          })),
         ],
       },
       {
@@ -1056,6 +1115,46 @@ export function BlenderPanel() {
                   }
                 />
               )}
+            {sceneId !== null && selected.kind === 'volume' && selected.volume && (
+              <VolumeProperties
+                volume={selected.volume}
+                onUpdateVolume={(volume) =>
+                  void runOperator(() =>
+                    updateVolume.mutateAsync({ sceneId, objectId: selected.id, volume }),
+                  )
+                }
+                onVolumeOperator={(operator) =>
+                  void runOperator(() =>
+                    volumeOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'pointCloud' && selected.pointCloud && (
+              <PointCloudProperties
+                pointCloud={selected.pointCloud}
+                onUpdatePointCloud={(pointCloud) =>
+                  void runOperator(() =>
+                    updatePointCloud.mutateAsync({ sceneId, objectId: selected.id, pointCloud }),
+                  )
+                }
+                onPointCloudOperator={(operator) =>
+                  void runOperator(() =>
+                    pointCloudOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
             {sceneId !== null && (
               <ModifierConstraintStack
                 object={selected}

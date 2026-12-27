@@ -12,7 +12,9 @@ import {
   metaballFamily,
 } from '@/lib/blender/evaluate-metaball';
 import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
+import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
+import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type {
@@ -72,7 +74,11 @@ export function evaluatedMesh(
         ? evaluateSurfaceMesh(object.surface)
         : object.kind === 'metaball' && document && object.metaball?.display !== 'bounds'
           ? evaluateMetaballFamilyMesh(document, object)
-          : null);
+          : object.kind === 'volume' &&
+              object.volume &&
+              (object.volume.display === 'mesh' || object.volume.display === 'wire')
+            ? evaluateVolumeMesh(object.volume)
+            : null);
   if (!base) return null;
   return (object.modifiers?.length ?? 0) > 0
     ? evaluateModifiers(base, object.modifiers, { object, objects: document?.objects ?? [] })
@@ -247,7 +253,13 @@ export function BlenderViewport(props: Props) {
                   .map((candidate) => [candidate.id, candidate.transform, candidate.lattice]),
               )
             : '';
-        const signature = `${editing}:${familySignature}:${latticeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const volumeSignature =
+          object.kind === 'volume' && object.volume
+            ? `${object.volume.resolution.join('x')}:${object.volume.size.join(',')}:${object.volume.threshold}:${object.volume.clipMin}:${object.volume.clipMax}:${object.volume.display}:${object.volume.sliceAxis}:${object.volume.slicePosition}:${object.volume.grids.map((grid) => `${grid.name}:${grid.values.length}:${grid.values.reduce((sum, value) => sum + value, 0).toFixed(3)}`).join('|')}`
+            : object.kind === 'pointCloud' && object.pointCloud
+              ? `${object.pointCloud.points.length}:${object.pointCloud.displaySize}:${object.pointCloud.points.reduce((sum, point) => sum + point.co[0] + point.co[1] + point.co[2] + point.radius, 0).toFixed(3)}:${object.pointCloud.points[0]?.color ?? ''}`
+              : '';
+        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -268,7 +280,11 @@ export function BlenderViewport(props: Props) {
                     ? new Three.Color(palette.selection).multiplyScalar(0.25)
                     : new Three.Color(0x000000),
                 side: Three.DoubleSide,
-                wireframe: object.kind === 'metaball' && object.metaball?.display === 'wire',
+                wireframe:
+                  (object.kind === 'metaball' && object.metaball?.display === 'wire') ||
+                  (object.kind === 'volume' && object.volume?.display === 'wire'),
+                transparent: object.kind === 'volume',
+                opacity: object.kind === 'volume' ? 0.55 : 1,
               }),
             );
             mesh.userData.blenderId = object.id;
@@ -448,6 +464,71 @@ export function BlenderViewport(props: Props) {
                 new Three.PointsMaterial({ color: palette.foreground, size: 0.06 }),
               ),
             );
+          } else if (object.kind === 'pointCloud' && object.pointCloud) {
+            // Points with per-point colour; size from mean radius.
+            const cloud = normalizePointCloud(object.pointCloud);
+            const geometry = new Three.BufferGeometry();
+            geometry.setAttribute(
+              'position',
+              new Three.Float32BufferAttribute(
+                cloud.points.flatMap((point) => point.co),
+                3,
+              ),
+            );
+            geometry.setAttribute(
+              'color',
+              new Three.Float32BufferAttribute(
+                cloud.points.flatMap((point) => {
+                  const colour = new Three.Color(point.color);
+                  return [colour.r, colour.g, colour.b];
+                }),
+                3,
+              ),
+            );
+            const meanRadius =
+              cloud.points.reduce((sum, point) => sum + point.radius, 0) /
+              Math.max(1, cloud.points.length);
+            const points = new Three.Points(
+              geometry,
+              new Three.PointsMaterial({
+                vertexColors: true,
+                size: Math.max(0.01, meanRadius * 2 * cloud.displaySize),
+                sizeAttenuation: true,
+              }),
+            );
+            points.userData.blenderId = object.id;
+            node.add(points);
+          } else if (object.kind === 'volume' && object.volume) {
+            // Bounds/slice display (or empty threshold mesh): domain
+            // box, plus the slice plane when in slice display.
+            const volume = object.volume;
+            const box = new Three.LineSegments(
+              new Three.EdgesGeometry(new Three.BoxGeometry(...volume.size)),
+              new Three.LineBasicMaterial({
+                color: object.id === selected ? palette.selection : object.color,
+              }),
+            );
+            box.userData.blenderId = object.id;
+            node.add(box);
+            if (volume.display === 'slice') {
+              const axis = volume.sliceAxis;
+              const planeSize: Vec3 = [...volume.size] as Vec3;
+              planeSize[axis] = 0.001;
+              const plane = new Three.Mesh(
+                new Three.BoxGeometry(...planeSize),
+                new Three.MeshBasicMaterial({
+                  color: palette.selection,
+                  transparent: true,
+                  opacity: 0.25,
+                  side: Three.DoubleSide,
+                }),
+              );
+              const offset: Vec3 = [0, 0, 0];
+              offset[axis] = (volume.slicePosition - 0.5) * (volume.size[axis] as number);
+              plane.position.set(...offset);
+              plane.userData.blenderId = object.id;
+              node.add(plane);
+            }
           } else if (
             object.kind === 'light' ||
             object.kind === 'camera' ||
