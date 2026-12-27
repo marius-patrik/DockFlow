@@ -25,6 +25,7 @@ import { CustomisationSection } from '@/components/cad/CustomisationSection';
 import { DocumentsSection } from '@/components/cad/DocumentsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
+import { ExportSection } from '@/components/cad/ExportSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { ImportSection } from '@/components/cad/ImportSection';
@@ -2214,6 +2215,7 @@ export function CadPanel() {
             void list.refetch();
           }}
         />
+        <ExportSection design={design} designName={name} onNotice={setError} />
         <VerificationSection onNotice={setError} />
         {(list.data?.length ?? 0) > 1 && (
           <div>
