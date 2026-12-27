@@ -1,0 +1,97 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  lineSpacingFromTypstLeading,
+  normalizeParagraphFormat,
+  paragraphFormatStyle,
+  typstLeading,
+} from '../../src/lib/document/paragraph-format';
+import { tiptapToTypst, typstToTiptap } from '../../src/server/tiptap-typst';
+
+describe('paragraph format', () => {
+  test('normalizes and clamps attrs', () => {
+    const format = normalizeParagraphFormat({
+      lineSpacingMode: 'multiple',
+      lineSpacingMultiple: 99,
+      spaceBeforePt: -4,
+      indentLevel: 2.6,
+      bogus: 1,
+    });
+    expect(format.lineSpacingMultiple).toBe(5);
+    expect(format.spaceBeforePt).toBe(0);
+    expect(format.indentLevel).toBe(3);
+    expect(normalizeParagraphFormat(undefined).lineSpacingMode).toBeNull();
+    expect(normalizeParagraphFormat({ lineSpacingMode: 'nope' }).lineSpacingMode).toBeNull();
+  });
+
+  test('renders editor CSS for each spacing mode', () => {
+    const base = normalizeParagraphFormat({});
+    expect(
+      paragraphFormatStyle({ ...base, lineSpacingMode: 'multiple', lineSpacingMultiple: 1.5 }),
+    ).toContain('line-height: 1.5');
+    expect(
+      paragraphFormatStyle({ ...base, lineSpacingMode: 'exact', lineSpacingPt: 18 }),
+    ).toContain('line-height: 18pt');
+    expect(
+      paragraphFormatStyle({ ...base, lineSpacingMode: 'atLeast', lineSpacingPt: 18 }),
+    ).toContain('max(1.65em, 18pt)');
+    expect(
+      paragraphFormatStyle({ ...base, spaceBeforePt: 12, spaceAfterPt: 6, indentLevel: 2 }),
+    ).toBe('margin-top: 12pt; margin-bottom: 6pt; margin-left: 2.54cm');
+  });
+
+  test('typst leading round-trips', () => {
+    const multiple = normalizeParagraphFormat({
+      lineSpacingMode: 'multiple',
+      lineSpacingMultiple: 1.15,
+    });
+    expect(typstLeading(multiple)).toBe('0.18em');
+    expect(lineSpacingFromTypstLeading(0.18, 'em').lineSpacingMultiple).toBe(1.15);
+    expect(lineSpacingFromTypstLeading(18, 'pt')).toEqual({
+      lineSpacingMode: 'exact',
+      lineSpacingMultiple: null,
+      lineSpacingPt: 18,
+    });
+  });
+
+  test('tiptap <-> typst preserves paragraph format and alignment', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: {
+            textAlign: 'center',
+            lineSpacingMode: 'multiple',
+            lineSpacingMultiple: 1.5,
+            spaceBeforePt: 12,
+            spaceAfterPt: 6,
+            indentLevel: 2,
+          },
+          content: [{ type: 'text', text: 'Hello world' }],
+        },
+        {
+          type: 'heading',
+          attrs: { level: 2, lineSpacingMode: 'exact', lineSpacingPt: 18 },
+          content: [{ type: 'text', text: 'Title' }],
+        },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    const back = typstToTiptap(source).doc;
+    const paragraph = back.content?.[0];
+    expect(paragraph?.attrs).toMatchObject({
+      textAlign: 'center',
+      lineSpacingMode: 'multiple',
+      lineSpacingMultiple: 1.5,
+      spaceBeforePt: 12,
+      spaceAfterPt: 6,
+      indentLevel: 2,
+    });
+    expect(back.content?.[1].attrs).toMatchObject({
+      level: 2,
+      lineSpacingMode: 'exact',
+      lineSpacingPt: 18,
+    });
+  });
+});
