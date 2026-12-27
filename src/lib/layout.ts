@@ -51,6 +51,17 @@ import {
 } from '@/lib/window-manager/display-zones';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
+  clampAutoRaiseDelayMs,
+  cycleWindowFocusMode,
+  decideHoverFocus,
+  emptyFocusHistory,
+  isWindowFocusMode,
+  pruneFocusHistory,
+  recordFocus,
+  stepFocusHistory,
+  type WindowFocusMode,
+} from '@/lib/window-manager/focus-policy';
+import {
   nextPresetName,
   removeLayoutPreset,
   renameLayoutPreset,
@@ -648,6 +659,7 @@ export function ensureLayoutWiring() {
   if (!api && globalSlot.__dockflowApi) api = globalSlot.__dockflowApi;
   if (api) {
     registerEditorOpener((path, options) => openFileInEditor(path, options));
+    installHoverFocus();
     syncStore();
   }
 }
@@ -716,7 +728,12 @@ function syncStore() {
     store.setPinnedPanelIds(pinnedPanelIds);
   }
   const activePanelId = api.activePanel?.id ?? null;
-  if (activePanelId !== store.activePanelId) store.setActivePanelId(activePanelId);
+  if (activePanelId && !navigatingFocusHistory) {
+    focusHistory = recordFocus(focusHistory, activePanelId);
+  }
+  if (strictFocusCleared && activePanelId === strictClearedPanelId) {
+    if (store.activePanelId !== null) store.setActivePanelId(null);
+  } else if (activePanelId !== store.activePanelId) store.setActivePanelId(activePanelId);
   const openFiles = panelIds
     .map((id) => pathFromPanelId(id))
     .filter((path): path is string => path !== null);
@@ -1986,6 +2003,106 @@ function activeWindowIndex(windows: WindowInfo[]): number {
   const activeId = api?.activePanel?.id;
   const index = windows.findIndex((entry) => entry.panelIds.includes(activeId ?? ''));
   return index >= 0 ? index : 0;
+}
+
+// --- Focus policy + history (slice 9) -----------------------------------
+let focusHistory = emptyFocusHistory();
+let navigatingFocusHistory = false;
+let strictFocusCleared = false;
+let strictClearedPanelId: string | null = null;
+let hoverFocusInstalled = false;
+let autoRaiseTimer: ReturnType<typeof setTimeout> | null = null;
+let lastHoveredPanelId: string | null = null;
+
+export { WINDOW_FOCUS_MODES } from '@/lib/window-manager/focus-policy';
+
+export function windowFocusMode(): WindowFocusMode {
+  const value = getSettingsValues()['general.windowFocusMode'];
+  return isWindowFocusMode(value) ? value : 'click';
+}
+
+export function setWindowFocusMode(mode: WindowFocusMode): WindowFocusMode {
+  updateSettingsValues({ 'general.windowFocusMode': mode });
+  if (mode !== 'strict') strictFocusCleared = false;
+  return mode;
+}
+
+export function cycleWindowFocusModeSetting(): WindowFocusMode {
+  return setWindowFocusMode(cycleWindowFocusMode(windowFocusMode()));
+}
+
+/** Back/forward through focus history (skips closed panels). */
+export function navigateFocusHistory(delta: -1 | 1): boolean {
+  if (!api) return false;
+  focusHistory = pruneFocusHistory(focusHistory, (id) => Boolean(api?.getPanel(id)));
+  const stepped = stepFocusHistory(focusHistory, delta, (id) => Boolean(api?.getPanel(id)));
+  if (!stepped.panelId) return false;
+  focusHistory = stepped.history;
+  strictFocusCleared = false;
+  navigatingFocusHistory = true;
+  try {
+    activatePanelById(stepped.panelId);
+    raiseFloatingWindow(stepped.panelId);
+  } finally {
+    navigatingFocusHistory = false;
+  }
+  return true;
+}
+
+function hoveredWindowPanelId(x: number, y: number): string | null {
+  const candidates = listWindows().filter(
+    (entry) =>
+      entry.mode !== 'minimized' &&
+      entry.rect &&
+      x >= entry.rect.x &&
+      x < entry.rect.x + entry.rect.width &&
+      y >= entry.rect.y &&
+      y < entry.rect.y + entry.rect.height,
+  );
+  // Floating peers sit above tiled: prefer floating, then smallest area.
+  candidates.sort((a, b) => {
+    const rank = (entry: (typeof candidates)[number]) => (entry.mode === 'floating' ? 0 : 1);
+    const area = (entry: (typeof candidates)[number]) =>
+      entry.rect ? entry.rect.width * entry.rect.height : Number.MAX_SAFE_INTEGER;
+    return rank(a) - rank(b) || area(a) - area(b);
+  });
+  return candidates[0]?.activePanelId ?? null;
+}
+
+function installHoverFocus() {
+  if (hoverFocusInstalled || typeof document === 'undefined') return;
+  hoverFocusInstalled = true;
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      const mode = windowFocusMode();
+      if (mode === 'click') return;
+      const hovered = hoveredWindowPanelId(event.clientX, event.clientY);
+      if (hovered === lastHoveredPanelId && hovered !== null) return;
+      lastHoveredPanelId = hovered;
+      if (autoRaiseTimer) clearTimeout(autoRaiseTimer);
+      const decision = decideHoverFocus({
+        mode,
+        hoveredPanelId: hovered,
+        activePanelId: strictFocusCleared ? null : (api?.activePanel?.id ?? null),
+        dragging: event.buttons !== 0,
+      });
+      if (decision.action === 'focus') {
+        strictFocusCleared = false;
+        activatePanelById(decision.panelId);
+        const delay = clampAutoRaiseDelayMs(getSettingsValues()['general.windowAutoRaiseDelayMs']);
+        autoRaiseTimer = setTimeout(() => {
+          if (lastHoveredPanelId === decision.panelId) raiseFloatingWindow(decision.panelId);
+        }, delay);
+      } else if (decision.action === 'clear') {
+        strictFocusCleared = true;
+        strictClearedPanelId = api?.activePanel?.id ?? null;
+        useAppStore.getState().setActivePanelId(null);
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      }
+    },
+    { passive: true },
+  );
 }
 
 /** Directional focus across tiled, floating and edge windows alike. */

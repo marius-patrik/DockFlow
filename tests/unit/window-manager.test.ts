@@ -19,6 +19,16 @@ import {
 } from '@/lib/window-manager/display-zones';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
+  clampAutoRaiseDelayMs,
+  cycleWindowFocusMode,
+  decideHoverFocus,
+  emptyFocusHistory,
+  isWindowFocusMode,
+  pruneFocusHistory,
+  recordFocus,
+  stepFocusHistory,
+} from '@/lib/window-manager/focus-policy';
+import {
   MAX_LAYOUT_PRESETS,
   nextPresetName,
   parseLayoutPresets,
@@ -569,5 +579,59 @@ describe('display zones (slice 8)', () => {
     expect(parseWindowsMeta({ displayZones: 'quadrants' }).displayZones).toBe('quadrants');
     expect(parseWindowsMeta({ displayZones: 'junk' }).displayZones).toBe('single');
     expect(defaultWindowsMeta().displayZones).toBe('single');
+  });
+});
+
+describe('focus policy + history (slice 9)', () => {
+  test('hover decision per mode; drag never steals; strict clears', () => {
+    const base = { hoveredPanelId: 'b', activePanelId: 'a' };
+    expect(decideHoverFocus({ mode: 'click', ...base })).toEqual({ action: 'keep' });
+    expect(decideHoverFocus({ mode: 'sloppy', ...base })).toEqual({
+      action: 'focus',
+      panelId: 'b',
+    });
+    expect(decideHoverFocus({ mode: 'sloppy', hoveredPanelId: 'a', activePanelId: 'a' })).toEqual({
+      action: 'keep',
+    });
+    expect(decideHoverFocus({ mode: 'sloppy', hoveredPanelId: null, activePanelId: 'a' })).toEqual({
+      action: 'keep',
+    });
+    expect(decideHoverFocus({ mode: 'strict', hoveredPanelId: null, activePanelId: 'a' })).toEqual({
+      action: 'clear',
+    });
+    expect(decideHoverFocus({ mode: 'strict', hoveredPanelId: null, activePanelId: null })).toEqual(
+      { action: 'keep' },
+    );
+    expect(decideHoverFocus({ mode: 'sloppy', ...base, dragging: true })).toEqual({
+      action: 'keep',
+    });
+  });
+  test('mode cycle/guard + autoraise clamp', () => {
+    expect(cycleWindowFocusMode('click')).toBe('sloppy');
+    expect(cycleWindowFocusMode('strict')).toBe('click');
+    expect(isWindowFocusMode('sloppy')).toBe(true);
+    expect(isWindowFocusMode('junk')).toBe(false);
+    expect(clampAutoRaiseDelayMs(-5)).toBe(0);
+    expect(clampAutoRaiseDelayMs(99999)).toBe(2000);
+    expect(clampAutoRaiseDelayMs('junk')).toBe(250);
+  });
+  test('history record truncates forward, dedupes current, caps', () => {
+    let history = emptyFocusHistory();
+    for (const id of ['a', 'b', 'c', 'c']) history = recordFocus(history, id);
+    expect(history).toEqual({ entries: ['a', 'b', 'c'], index: 2 });
+    history = stepFocusHistory(history, -1, () => true).history;
+    history = recordFocus(history, 'd');
+    expect(history).toEqual({ entries: ['a', 'b', 'd'], index: 2 });
+    for (let i = 0; i < 80; i++) history = recordFocus(history, `p${i}`);
+    expect(history.entries.length).toBe(50);
+  });
+  test('step skips closed panels; prune keeps cursor entry', () => {
+    let history = emptyFocusHistory();
+    for (const id of ['a', 'gone', 'c']) history = recordFocus(history, id);
+    const back = stepFocusHistory(history, -1, (id) => id !== 'gone');
+    expect(back.panelId).toBe('a');
+    expect(stepFocusHistory(back.history, -1, () => true).panelId).toBeNull();
+    const pruned = pruneFocusHistory(history, (id) => id !== 'gone');
+    expect(pruned).toEqual({ entries: ['a', 'c'], index: 1 });
   });
 });
