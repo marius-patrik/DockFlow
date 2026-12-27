@@ -75,7 +75,11 @@ describe('text object normalisation + galleries', () => {
     );
     expect(signature.signedAt).toBe('2026-12-27T12:00:00.000Z');
     expect(textObjectSvg(signature)).toContain('Patrik M');
-    const object = { ...defaultEmbeddedObject('spreadsheet'), displayAsIcon: true, fileName: 'a.xlsx' };
+    const object = {
+      ...defaultEmbeddedObject('spreadsheet'),
+      displayAsIcon: true,
+      fileName: 'a.xlsx',
+    };
     expect(textObjectSvg(object)).toContain('a.xlsx');
     expect(convertEmbeddedObject(object, 'chart').objectType).toBe('chart');
   });
@@ -123,7 +127,9 @@ describe('quick parts / building blocks', () => {
     });
     const found = searchBuildingBlocks([...BUILDING_BLOCKS, custom], 'dobry');
     expect(found.map((item) => item.name)).toContain('Pozdrav');
-    expect(searchBuildingBlocks(BUILDING_BLOCKS, '', 'field').every((i) => i.category === 'field')).toBe(true);
+    expect(
+      searchBuildingBlocks(BUILDING_BLOCKS, '', 'field').every((i) => i.category === 'field'),
+    ).toBe(true);
   });
 
   test('organizer upsert/delete keeps built-ins; resolve properties/fields', () => {

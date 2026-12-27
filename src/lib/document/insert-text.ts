@@ -365,12 +365,14 @@ export const WORDART_GALLERY: WordArtStyle[] = [
   },
 ];
 
-export function applyWordArtStyle(
-  object: DocumentTextObject,
-  styleId: string,
-): DocumentTextObject {
+export function applyWordArtStyle(object: DocumentTextObject, styleId: string): DocumentTextObject {
   const style = WORDART_GALLERY.find((item) => item.id === styleId) ?? WORDART_GALLERY[0];
-  return normalizeTextObject({ ...object, kind: 'wordart', wordArtStyle: style.id, ...style.object });
+  return normalizeTextObject({
+    ...object,
+    kind: 'wordart',
+    wordArtStyle: style.id,
+    ...style.object,
+  });
 }
 
 export function defaultWordArt(textValue = 'WordArt'): DocumentTextObject {
@@ -415,7 +417,9 @@ function wrapLines(textValue: string, charsPerLine: number): string[] {
 /** Estimated character capacity of one box (linked-flow estimate). */
 export function textBoxCapacity(object: DocumentTextObject): number {
   const usableWidth =
-    object.widthCm - object.marginLeftCm - object.marginRightCm -
+    object.widthCm -
+    object.marginLeftCm -
+    object.marginRightCm -
     (object.columns - 1) * object.columnGapCm;
   const columnWidth = Math.max(0.5, usableWidth / object.columns);
   // ~0.5 em average glyph advance; 1pt = 0.0353cm.
@@ -426,7 +430,11 @@ export function textBoxCapacity(object: DocumentTextObject): number {
 }
 
 function dashArray(dash: DocumentTextObject['outlineDash']): string {
-  return dash === 'dashed' ? ' stroke-dasharray="6 4"' : dash === 'dotted' ? ' stroke-dasharray="2 3"' : '';
+  return dash === 'dashed'
+    ? ' stroke-dasharray="6 4"'
+    : dash === 'dotted'
+      ? ' stroke-dasharray="2 3"'
+      : '';
 }
 
 function effectFilter(object: DocumentTextObject, id: string): string {
@@ -515,7 +523,10 @@ export function textObjectSvg(raw: unknown): string {
           ? `<text x="${width / 2}" y="126" text-anchor="middle" font-size="11" fill="#595959">linked</text>`
           : '');
     } else {
-      const lines = wrapLines(object.content || object.text || label, Math.max(8, Math.floor(width / 9))).slice(0, 12);
+      const lines = wrapLines(
+        object.content || object.text || label,
+        Math.max(8, Math.floor(width / 9)),
+      ).slice(0, 12);
       body =
         `<rect width="${width}" height="${height}" fill="#ffffff" stroke="${object.outline}" stroke-width="1.5"/>` +
         `<rect width="${width}" height="24" fill="${object.gradientTo}"/>` +
@@ -546,7 +557,8 @@ export function textObjectSvg(raw: unknown): string {
     const marginRight = object.marginRightCm * 40;
     const marginTop = object.marginTopCm * 40;
     const gap = object.columnGapCm * 40;
-    const columnWidth = (width - marginX - marginRight - (object.columns - 1) * gap) / object.columns;
+    const columnWidth =
+      (width - marginX - marginRight - (object.columns - 1) * gap) / object.columns;
     const charsPerLine = Math.max(4, Math.floor(columnWidth / (object.fontSizePt * 0.72)));
     const lineHeight = object.fontSizePt * 1.55;
     const linesPerColumn = Math.max(
@@ -589,11 +601,7 @@ export function textObjectSvg(raw: unknown): string {
 
 export function textObjectBoxStyle(raw: unknown): string {
   const object = normalizeTextObject(raw);
-  const parts = [
-    `width:${object.widthCm}cm`,
-    `height:${object.heightCm}cm`,
-    'max-width:100%',
-  ];
+  const parts = [`width:${object.widthCm}cm`, `height:${object.heightCm}cm`, 'max-width:100%'];
   if (object.rotation) parts.push(`transform:rotate(${object.rotation}deg)`);
   if (object.wrap === 'square' || object.wrap === 'tight' || object.wrap === 'through') {
     parts.push('float:left', 'margin:0.2cm 0.4cm 0.2cm 0');
@@ -651,10 +659,7 @@ export function linkTextBoxes(
   );
 }
 
-export function breakTextBoxLink(
-  objects: DocumentTextObject[],
-  id: string,
-): DocumentTextObject[] {
+export function breakTextBoxLink(objects: DocumentTextObject[], id: string): DocumentTextObject[] {
   const target = objects.find((item) => item.id === id);
   if (!target) return objects;
   return objects.map((item) => {
@@ -665,10 +670,7 @@ export function breakTextBoxLink(
   });
 }
 
-export function textBoxChain(
-  objects: DocumentTextObject[],
-  id: string,
-): DocumentTextObject[] {
+export function textBoxChain(objects: DocumentTextObject[], id: string): DocumentTextObject[] {
   const byId = new Map(objects.map((item) => [item.id, item]));
   let head = byId.get(id);
   if (!head) return [];
@@ -923,11 +925,7 @@ export const DATE_TIME_FORMATS = [
 ] as const;
 export type DateTimeFormatId = (typeof DATE_TIME_FORMATS)[number]['id'];
 
-export function formatDateTime(
-  date: Date,
-  formatId: string,
-  locale = 'en-GB',
-): string {
+export function formatDateTime(date: Date, formatId: string, locale = 'en-GB'): string {
   const format = DATE_TIME_FORMATS.find((item) => item.id === formatId) ?? DATE_TIME_FORMATS[0];
   if (format.id === 'date-iso') return date.toISOString().slice(0, 10);
   try {
@@ -946,11 +944,7 @@ export function dateTimeFieldToken(formatId: string): string {
   return `{datetime:${DATE_TIME_FORMATS.some((item) => item.id === formatId) ? formatId : 'date-long'}}`;
 }
 
-export function resolveDateTimeTokens(
-  value: string,
-  date: Date,
-  locale = 'en-GB',
-): string {
+export function resolveDateTimeTokens(value: string, date: Date, locale = 'en-GB'): string {
   return value.replace(/\{datetime:([a-z-]+)\}/g, (_match, formatId: string) =>
     formatDateTime(date, formatId, locale),
   );
@@ -1020,7 +1014,8 @@ export const HORIZONTAL_LINE_STYLES = [
 ] as const;
 
 export function horizontalLineObject(styleId = 'solid'): DocumentTextObject {
-  const style = HORIZONTAL_LINE_STYLES.find((item) => item.id === styleId) ?? HORIZONTAL_LINE_STYLES[0];
+  const style =
+    HORIZONTAL_LINE_STYLES.find((item) => item.id === styleId) ?? HORIZONTAL_LINE_STYLES[0];
   return normalizeTextObject({
     id: newTextObjectId('textbox'),
     kind: 'textbox',
@@ -1032,7 +1027,14 @@ export function horizontalLineObject(styleId = 'solid'): DocumentTextObject {
     gradientTo: style.colour,
     outline: style.colour,
     outlineWidthPt: style.widthPt,
-    outlineDash: style.id === 'double' ? 'double' : style.id === 'dashed' ? 'dashed' : style.id === 'dotted' ? 'dotted' : 'solid',
+    outlineDash:
+      style.id === 'double'
+        ? 'double'
+        : style.id === 'dashed'
+          ? 'dashed'
+          : style.id === 'dotted'
+            ? 'dotted'
+            : 'solid',
     marginTopCm: 0,
     marginBottomCm: 0,
     marginLeftCm: 0,
