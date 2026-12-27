@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -130,21 +131,27 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
     </label>
   );
 
+  // Shared NumericInput (UX phase 35): draft-until-commit, so
+  // clearing a size never commits 0 mid-edit; bounds match
+  // normalizeSmartArt.
   const numberField = (
     id: string,
     label: string,
     value: number,
+    min: number,
+    max: number,
     onChange: (value: number) => void,
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
         step={0.1}
+        min={min}
+        max={max}
         className="h-7 w-16 text-xs"
         value={value}
-        onChange={(event) => onChange(Number(event.target.value) || 0)}
+        onChange={onChange}
       />
     </label>
   );
@@ -235,12 +242,16 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
               'document-smartart-width',
               t('document.pictureWidth', 'Width (cm)'),
               graphic.widthCm,
+              4,
+              40,
               (v) => replace({ ...graphic, widthCm: v }),
             )}
             {numberField(
               'document-smartart-height',
               t('document.pictureHeight', 'Height (cm)'),
               graphic.heightCm,
+              3,
+              40,
               (v) => replace({ ...graphic, heightCm: v }),
             )}
             <Input
