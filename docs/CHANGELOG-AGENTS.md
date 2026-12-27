@@ -1039,3 +1039,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   (all/before/range) auto-MCP, stats dashboard component with period
   picker + private listening mode (recordPlay gated, localStorage).
   Verified `scripts/music-stats-smoke.ts`. Parity 63/488.
+- 2026-12-27: Document parity Paragraph-dialog slice: left/right/
+  first-line/hanging indents, keep-with-next/keep-lines/widow-orphan/
+  page-break-before/don't-hyphenate/suppress-line-numbers toggles and
+  outline level 1-9 as paragraph/heading attrs
+  (`src/lib/document/paragraph-format.ts`, pure + unit-tested), Paragraph
+  submenu controls, server Typst round-trip (par first-line-indent,
+  block sticky/breakable/inset, pagebreak, text hyphenate; marker
+  comment for widow/outline/suppress/indent-left). Marker comments now
+  suffix block args without commas (previous `, /*...*/,` was invalid
+  Typst when more args followed). 1 parity box flipped (32 checked /
+  757 remain), indents + outline annotated partial.

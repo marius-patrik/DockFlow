@@ -143,4 +143,79 @@ describe('paragraph format', () => {
       });
     }
   });
+
+  test('paragraph-dialog fields normalize, render and round-trip', () => {
+    const format = normalizeParagraphFormat({
+      indentLeftCm: 99,
+      indentRightCm: 2.54,
+      firstLineIndentCm: -1.27,
+      keepWithNext: 'true',
+      widowControl: false,
+      outlineLevel: 12,
+      dontHyphenate: true,
+    });
+    expect(format.indentLeftCm).toBe(10);
+    expect(format.keepWithNext).toBe(true);
+    expect(format.widowControl).toBe(false);
+    expect(format.outlineLevel).toBe(9);
+    const style = paragraphFormatStyle(
+      normalizeParagraphFormat({
+        indentLevel: 1,
+        indentLeftCm: 1.27,
+        indentRightCm: 2.54,
+        firstLineIndentCm: -1.27,
+        keepWithNext: true,
+        keepLines: true,
+        widowControl: false,
+        pageBreakBefore: true,
+        dontHyphenate: true,
+      }),
+    );
+    expect(style).toContain('margin-left: 2.54cm');
+    expect(style).toContain('margin-right: 2.54cm');
+    expect(style).toContain('text-indent: -1.27cm');
+    expect(style).toContain('break-before: page');
+    expect(style).toContain('break-after: avoid');
+    expect(style).toContain('break-inside: avoid');
+    expect(style).toContain('widows: 1; orphans: 1');
+    expect(style).toContain('hyphens: none');
+
+    const attrs = {
+      indentLevel: 1,
+      indentLeftCm: 1.27,
+      indentRightCm: 2.54,
+      firstLineIndentCm: -1.27,
+      keepWithNext: true,
+      keepLines: true,
+      widowControl: false,
+      pageBreakBefore: true,
+      outlineLevel: 3,
+      dontHyphenate: true,
+      suppressLineNumbers: true,
+    };
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', attrs, content: [{ type: 'text', text: 'Kept' }] },
+        {
+          type: 'paragraph',
+          attrs: { firstLineIndentCm: 1.27, pageBreakBefore: true },
+          content: [{ type: 'text', text: 'Plain break' }],
+        },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('#pagebreak()');
+    expect(source).toContain('sticky: true');
+    expect(source).toContain('breakable: false');
+    expect(source).toContain('first-line-indent: -1.27cm');
+    expect(source).toContain('#text(hyphenate: false)');
+    const back = typstToTiptap(source).doc;
+    expect(back.content?.[0].attrs).toMatchObject(attrs);
+    expect(back.content?.[1].attrs).toMatchObject({
+      firstLineIndentCm: 1.27,
+      pageBreakBefore: true,
+    });
+  });
 });

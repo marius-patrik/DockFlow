@@ -152,9 +152,9 @@
 - [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph — partial 2026-12-27: style/width/colour in Paragraph submenu; dialog + apply-to-text remain
 - [ ] Page border (§6)
 - [x] Horizontal line insertion — verified headless <hr> 2026-12-27
-- [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment
-- [ ] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate
-- [ ] Paragraph dialog: outline level, text direction, Asian typography options
+- [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment — partial 2026-12-27: left/right indent presets (0/1.27/2.54cm) + first-line/hanging in Paragraph submenu, editor CSS + Typst inset/first-line-indent round-trip unit-tested + typst compile verified; arbitrary-value dialog entry remains
+- [x] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate — Paragraph submenu toggles, editor break/widow/hyphens CSS, Typst sticky/breakable/pagebreak/hyphenate round-trip unit-tested + typst compile verified 2026-12-27 (widow/suppress ride Typst marker comment; no line-number rendering yet)
+- [ ] Paragraph dialog: outline level, text direction, Asian typography options — partial 2026-12-27: outline level body-text/1–9 stored + Typst marker round-trip; text direction + Asian typography remain
 - [ ] Tabs dialog: tab stops, alignment, leader dots
 - [ ] Ruler tab-stop drag, indent markers drag (§10)
 
