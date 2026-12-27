@@ -404,7 +404,7 @@ function DockflowShell() {
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
   const pinnedPlacement = usePinnedPlacement();
-  const pinnedActivityBarSideSetting = useSetting<string>('general.pinnedActivityBarSide');
+  const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
   // Vertical pinned surfaces (activity bar / side edge dock) sit in the
   // shell row at their own edge, independent of the main sidebar side:
   // DOM-first is the left edge in a row, the right edge in row-reverse.

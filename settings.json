@@ -1,109 +1,137 @@
 {
   "sections": [
     {
+      "id": "general",
+      "title": "General",
       "description": "Language and behaviour that applies across Dockflow.",
       "fields": [
         {
-          "default": "en",
-          "description": "Interface language. Applies immediately.",
           "key": "general.language",
           "label": "Language",
+          "description": "Interface language. Applies immediately.",
+          "type": "select",
+          "default": "en",
           "options": [
             {
               "label": "English",
               "value": "en"
             },
             {
-              "label": "\u010ce\u0161tina",
+              "label": "Čeština",
               "value": "cs"
             },
             {
-              "label": "Sloven\u010dina",
+              "label": "Slovenčina",
               "value": "sk"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": true,
-          "description": "Save changes automatically instead of waiting for the Save button.",
           "key": "general.autosave",
           "label": "Autosave settings",
-          "type": "boolean"
+          "description": "Save changes automatically instead of waiting for the Save button.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": true,
-          "description": "Ask before dropping tables, deleting files and similar irreversible actions.",
-          "key": "general.confirmDestructive",
-          "label": "Confirm destructive actions",
-          "type": "boolean"
-        },
-        {
-          "default": "none",
-          "description": "Panel opened on launch when no layout is remembered. None = empty workspace.",
           "key": "general.startPanel",
           "label": "Start panel",
+          "description": "Panel opened on launch when no layout is remembered. None = empty workspace.",
+          "type": "select",
+          "default": "none",
           "options": [
             {
-              "label": "None (empty workspace)",
-              "value": "none"
+              "value": "none",
+              "label": "None (empty workspace)"
             },
             {
-              "label": "Files",
-              "value": "files"
+              "value": "files",
+              "label": "Explorer"
             },
             {
-              "label": "Git",
-              "value": "git"
+              "value": "git",
+              "label": "Source Control"
             },
             {
-              "label": "GitHub",
-              "value": "github"
+              "value": "github",
+              "label": "Repository"
             },
             {
-              "label": "Code",
-              "value": "editor"
+              "value": "editor",
+              "label": "Code"
             },
             {
-              "label": "Diagram",
-              "value": "flow"
+              "value": "flow",
+              "label": "Diagram"
             },
             {
-              "label": "Database",
-              "value": "data"
+              "value": "data",
+              "label": "Database"
             },
             {
-              "label": "Chat",
-              "value": "chat"
+              "value": "chat",
+              "label": "Chat"
             },
             {
-              "label": "Browser",
-              "value": "browser"
+              "value": "browser",
+              "label": "Browser"
             },
             {
-              "label": "Keychain",
-              "value": "keychain"
+              "value": "keychain",
+              "label": "Keychain"
             },
             {
-              "label": "Document",
-              "value": "document"
+              "value": "document",
+              "label": "Document"
             },
             {
-              "label": "Terminal",
-              "value": "terminal"
+              "value": "image",
+              "label": "Image"
             },
             {
-              "label": "Settings",
-              "value": "settings"
+              "value": "slide",
+              "label": "Slide"
+            },
+            {
+              "value": "sheet",
+              "label": "Sheet"
+            },
+            {
+              "value": "illustrator",
+              "label": "Vector"
+            },
+            {
+              "value": "terminal",
+              "label": "Terminal"
+            },
+            {
+              "value": "blender",
+              "label": "3D Model"
+            },
+            {
+              "value": "kicad",
+              "label": "PCB"
+            },
+            {
+              "value": "cad",
+              "label": "CAD"
+            },
+            {
+              "value": "video",
+              "label": "Video"
+            },
+            {
+              "value": "settings",
+              "label": "Settings"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "pinned",
-          "description": "Which panel chunks warm up on idle so first opens are instant. Pinned warms pinned apps, Recents warms panels in your saved layout, All warms every panel, Off warms none. Hovering a pinned app always warms it.",
           "key": "general.prefetchStrategy",
           "label": "Panel prefetch",
+          "description": "Which panel chunks warm up on idle so first opens are instant. Pinned warms pinned apps, Recents warms panels in your saved layout, All warms every panel, Off warms none. Hovering a pinned app always warms it.",
+          "type": "select",
+          "default": "pinned",
           "options": [
             {
               "label": "Pinned apps",
@@ -121,46 +149,38 @@
               "label": "Off",
               "value": "off"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "statusbar",
-          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
-          "key": "general.omnibarLocation",
-          "label": "Omnibar location",
-          "options": [
-            {
-              "label": "Titlebar",
-              "value": "header"
-            },
-            {
-              "label": "Status bar",
-              "value": "statusbar"
-            },
-            {
-              "label": "Activity bar",
-              "value": "activity-bar"
-            },
-            {
-              "label": "Floating (draggable)",
-              "value": "floating"
-            },
-            {
-              "label": "Hidden",
-              "value": "hidden"
-            }
-          ],
-          "type": "select"
+          "key": "general.confirmDestructive",
+          "label": "Confirm destructive actions",
+          "description": "Ask before dropping tables, deleting files and similar irreversible actions.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": "files",
-          "description": "View shown in the sidebar lower section. Switch it from the section header dropdown in the sidebar.",
+          "key": "general.confirmCloseDirty",
+          "label": "Confirm closing unsaved files",
+          "description": "Ask before closing an editor tab with unsaved changes.",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "title": "Layout",
+      "description": "Shell layout: sidebar, secondary areas, pinned apps, omnibar and button placement. Profiles set these; your choices override.",
+      "fields": [
+        {
           "key": "general.sidebarSection",
           "label": "Sidebar section",
+          "description": "View shown in the sidebar lower section. Switch it from the section header dropdown in the sidebar.",
+          "type": "select",
+          "default": "files",
           "options": [
             {
-              "label": "Files",
+              "label": "Explorer",
               "value": "files"
             },
             {
@@ -168,7 +188,7 @@
               "value": "source-control"
             },
             {
-              "label": "GitHub",
+              "label": "Repository",
               "value": "github"
             },
             {
@@ -179,21 +199,89 @@
               "label": "Search",
               "value": "search"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": true,
-          "description": "The secondary panel area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "key": "appearance.sidebarPosition",
+          "label": "Sidebar position",
+          "description": "Which edge the main sidebar sits on.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "appearance.sidebarCollapsed",
+          "label": "Collapse sidebar by default",
+          "description": "Start with the sidebar collapsed to its rail.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.sidebarWidth",
+          "label": "Sidebar width (px)",
+          "description": "Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset.",
+          "type": "slider",
+          "default": 256,
+          "min": 180,
+          "max": 480,
+          "step": 4
+        },
+        {
+          "key": "appearance.titlebarPlacement",
+          "label": "Titlebar placement",
+          "description": "Full width spans over the sidebar; next to sidebar insets it beside the sidebar.",
+          "type": "select",
+          "default": "inset",
+          "options": [
+            {
+              "label": "Full width",
+              "value": "full"
+            },
+            {
+              "label": "Next to sidebar",
+              "value": "inset"
+            }
+          ]
+        },
+        {
+          "key": "appearance.statusbarPlacement",
+          "label": "Status bar placement",
+          "description": "Full width spans under the sidebar; next to sidebar insets it beside the sidebar.",
+          "type": "select",
+          "default": "inset",
+          "options": [
+            {
+              "label": "Full width",
+              "value": "full"
+            },
+            {
+              "label": "Next to sidebar",
+              "value": "inset"
+            }
+          ]
+        },
+        {
           "key": "general.secondaryPanelEnabled",
           "label": "Secondary panel",
-          "type": "boolean"
+          "description": "The secondary panel area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": "bottom",
-          "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. If the secondary sidebar is on the same side, the sidebar flips to the opposite side (only one tab area fits per side). Toggle it with the secondary panel button or its keybinding.",
           "key": "general.secondaryPanelLocation",
           "label": "Secondary panel location",
+          "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. If the secondary sidebar is on the same side, the sidebar flips to the opposite side (only one tab area fits per side). Toggle it with the secondary panel button or its keybinding.",
+          "type": "select",
+          "default": "bottom",
           "options": [
             {
               "label": "Bottom",
@@ -211,14 +299,14 @@
               "label": "Top",
               "value": "top"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "statusbar",
-          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
           "key": "general.secondaryPanelToggleLocation",
           "label": "Secondary panel toggle location",
+          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "type": "select",
+          "default": "statusbar",
           "options": [
             {
               "label": "Status bar",
@@ -236,21 +324,21 @@
               "label": "Hidden",
               "value": "hidden"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": true,
-          "description": "The secondary sidebar tab area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
           "key": "general.secondarySidebarEnabled",
           "label": "Secondary sidebar",
-          "type": "boolean"
+          "description": "The secondary sidebar tab area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": "left",
-          "description": "Which side the secondary sidebar tab area opens on, independent of the main sidebar. Applies immediately, moving its tabs. If the secondary panel is on the same side, the panel flips to the opposite side (only one tab area fits per side). Toggle it with the secondary sidebar button or its keybinding.",
           "key": "general.secondarySidebarSide",
           "label": "Secondary sidebar side",
+          "description": "Which side the secondary sidebar tab area opens on, independent of the main sidebar. Applies immediately, moving its tabs. If the secondary panel is on the same side, the panel flips to the opposite side (only one tab area fits per side). Toggle it with the secondary sidebar button or its keybinding.",
+          "type": "select",
+          "default": "left",
           "options": [
             {
               "label": "Left",
@@ -260,24 +348,24 @@
               "label": "Right",
               "value": "right"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": 280,
-          "description": "Default width of the secondary sidebar in pixels. Applies immediately when it is open; drag its edge to resize freely afterwards.",
           "key": "general.secondarySidebarWidth",
           "label": "Secondary sidebar width",
-          "max": 640,
+          "description": "Default width of the secondary sidebar in pixels. Applies immediately when it is open; drag its edge to resize freely afterwards.",
+          "type": "number",
+          "default": 280,
           "min": 160,
-          "step": 4,
-          "type": "number"
+          "max": 640,
+          "step": 4
         },
         {
-          "default": "statusbar",
-          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
           "key": "general.secondarySidebarToggleLocation",
           "label": "Secondary sidebar toggle location",
+          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "type": "select",
+          "default": "statusbar",
           "options": [
             {
               "label": "Status bar",
@@ -294,24 +382,6 @@
             {
               "label": "Hidden",
               "value": "hidden"
-            }
-          ],
-          "type": "select"
-        },
-        {
-          "key": "general.toolbarLabels",
-          "label": "Global toolbar labels",
-          "description": "The global toolbar in the titlebar shows the focused target's actions, then the active tab's tools. Icons only, or icons with text labels. Move or remove the toolbar itself in shell layout edit mode.",
-          "type": "select",
-          "default": "icons",
-          "options": [
-            {
-              "label": "Icons only",
-              "value": "icons"
-            },
-            {
-              "label": "Icons and labels",
-              "value": "icons-labels"
             }
           ]
         },
@@ -349,7 +419,7 @@
           ]
         },
         {
-          "key": "general.pinnedActivityBarSide",
+          "key": "general.activityBarSide",
           "label": "Activity bar side",
           "description": "Which edge the activity bar sits on, independent of the main sidebar position.",
           "type": "select",
@@ -386,6 +456,13 @@
           "key": "general.activityBarStartButton",
           "label": "Activity bar start button",
           "description": "Show an app-grid button at the leading edge of a horizontal activity bar that opens the command palette (Windows Start-style).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.activityBarLabels",
+          "label": "Activity bar labels",
+          "description": "Show app names next to icons in a horizontal activity bar, taskbar-style.",
           "type": "boolean",
           "default": false
         },
@@ -428,18 +505,50 @@
           "default": true
         },
         {
-          "key": "general.pinnedDockLabels",
-          "label": "Activity bar labels",
-          "description": "Show app names next to icons in a horizontal activity bar, taskbar-style.",
-          "type": "boolean",
-          "default": false
+          "key": "general.omnibarLocation",
+          "label": "Omnibar location",
+          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
+          "type": "select",
+          "default": "statusbar",
+          "options": [
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Activity bar",
+              "value": "activity-bar"
+            },
+            {
+              "label": "Floating (draggable)",
+              "value": "floating"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
         },
         {
-          "key": "general.confirmCloseDirty",
-          "label": "Confirm closing unsaved files",
-          "description": "Ask before closing an editor tab with unsaved changes.",
-          "type": "boolean",
-          "default": true
+          "key": "general.toolbarLabels",
+          "label": "Global toolbar labels",
+          "description": "The global toolbar in the titlebar shows the focused target's actions, then the active tab's tools. Icons only, or icons with text labels. Move or remove the toolbar itself in shell layout edit mode.",
+          "type": "select",
+          "default": "icons",
+          "options": [
+            {
+              "label": "Icons only",
+              "value": "icons"
+            },
+            {
+              "label": "Icons and labels",
+              "value": "icons-labels"
+            }
+          ]
         },
         {
           "key": "general.settingsButtonLocation",
@@ -490,70 +599,20 @@
               "value": "hidden"
             }
           ]
-        },
-        {
-          "key": "general.omnibarBackdropStyle",
-          "label": "Omnibar backdrop style",
-          "description": "Backdrop behind the command palette when focused. None disables blur (default).",
-          "type": "select",
-          "default": "none",
-          "options": [
-            {
-              "label": "None (no blur)",
-              "value": "none"
-            },
-            {
-              "label": "Blur",
-              "value": "blur"
-            },
-            {
-              "label": "Frosted glass",
-              "value": "frosted"
-            },
-            {
-              "label": "Colour",
-              "value": "color"
-            }
-          ]
-        },
-        {
-          "key": "general.omnibarBackdropBlur",
-          "label": "Omnibar backdrop blur (px)",
-          "description": "Blur amount for the blur and frosted backdrop styles.",
-          "type": "slider",
-          "default": 12,
-          "min": 0,
-          "max": 40,
-          "step": 1
-        },
-        {
-          "key": "general.omnibarBackdropColor",
-          "label": "Omnibar backdrop colour",
-          "description": "Colour for the colour backdrop style (also tints frosted glass).",
-          "type": "color",
-          "default": "#000000"
-        },
-        {
-          "key": "general.omnibarBackdropOpacity",
-          "label": "Omnibar backdrop opacity (%)",
-          "description": "Opacity of the backdrop colour/tint.",
-          "type": "slider",
-          "default": 45,
-          "min": 0,
-          "max": 100,
-          "step": 1
         }
-      ],
-      "id": "general",
-      "title": "General"
+      ]
     },
     {
-      "description": "Theme and density of the shell.",
+      "id": "appearance",
+      "title": "Appearance",
+      "description": "Theme, density, tabs, icons and motion of the shell.",
       "fields": [
         {
-          "default": "dark",
           "key": "appearance.theme",
           "label": "Theme",
+          "description": "Colour mode for the whole shell. System follows your OS.",
+          "type": "select",
+          "default": "dark",
           "options": [
             {
               "label": "Dark",
@@ -567,20 +626,21 @@
               "label": "System",
               "value": "system"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "#7c6cf0",
-          "description": "Primary accent used for highlights.",
           "key": "appearance.accentColor",
           "label": "Accent colour",
-          "type": "color"
+          "description": "Primary accent used for highlights.",
+          "type": "color",
+          "default": "#7c6cf0"
         },
         {
-          "default": "comfortable",
           "key": "appearance.density",
           "label": "Density",
+          "description": "Control height and padding scale across the shell.",
+          "type": "select",
+          "default": "comfortable",
           "options": [
             {
               "label": "Compact",
@@ -594,29 +654,24 @@
               "label": "Spacious",
               "value": "spacious"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": 14,
           "key": "appearance.fontSize",
           "label": "UI font size",
-          "max": 20,
+          "description": "Base interface font size in pixels.",
+          "type": "slider",
+          "default": 14,
           "min": 11,
-          "step": 1,
-          "type": "slider"
+          "max": 20,
+          "step": 1
         },
         {
-          "default": false,
-          "key": "appearance.sidebarCollapsed",
-          "label": "Collapse sidebar by default",
-          "type": "boolean"
-        },
-        {
-          "default": "icon-text",
-          "description": "How Dockview panel tabs are labelled. Applies immediately.",
           "key": "appearance.tabDisplay",
           "label": "Tab display",
+          "description": "How Dockview panel tabs are labelled. Applies immediately.",
+          "type": "select",
+          "default": "icon-text",
           "options": [
             {
               "label": "Icon + text",
@@ -630,14 +685,14 @@
               "label": "Text only",
               "value": "text"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "pill",
-          "description": "Shape of panel tabs only \u2014 how the active tab is marked is the highlight style below. Applies immediately.",
           "key": "appearance.tabStyle",
           "label": "Tab style",
+          "description": "Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.",
+          "type": "select",
+          "default": "pill",
           "options": [
             {
               "label": "Pill",
@@ -655,14 +710,14 @@
               "label": "Flat",
               "value": "flat"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "fill",
-          "description": "How the active/selected item is marked everywhere: sidebar, tabs, settings nav, menus, lists, file tree and the command palette. Colour and thickness come from the Highlight theme variables. Applies immediately.",
           "key": "appearance.highlightStyle",
           "label": "Highlight style",
+          "description": "How the active/selected item is marked everywhere: sidebar, tabs, settings nav, menus, lists, file tree and the command palette. Colour and thickness come from the Highlight theme variables. Applies immediately.",
+          "type": "select",
+          "default": "fill",
           "options": [
             {
               "label": "Fill",
@@ -692,14 +747,14 @@
               "label": "Glow",
               "value": "glow"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "right",
-          "description": "Where the + button sits in each tab bar: with the layout controls on the right, or immediately after the last tab. Applies immediately.",
           "key": "appearance.tabPlusAlignment",
           "label": "New tab button",
+          "description": "Where the + button sits in each tab bar: with the layout controls on the right, or immediately after the last tab. Applies immediately.",
+          "type": "select",
+          "default": "right",
           "options": [
             {
               "label": "Right, with layout controls",
@@ -708,116 +763,6 @@
             {
               "label": "After last tab",
               "value": "after-tabs"
-            }
-          ],
-          "type": "select"
-        },
-        {
-          "default": true,
-          "description": "Animate icons on hover. Respects your system reduced-motion setting.",
-          "key": "appearance.animateIcons",
-          "label": "Animate icons",
-          "type": "boolean"
-        },
-        {
-          "default": "system",
-          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Applies immediately.",
-          "key": "appearance.motion",
-          "label": "Motion",
-          "options": [
-            {
-              "label": "System",
-              "value": "system"
-            },
-            {
-              "label": "Full",
-              "value": "full"
-            },
-            {
-              "label": "Reduced",
-              "value": "reduced"
-            },
-            {
-              "label": "Off",
-              "value": "off"
-            }
-          ],
-          "type": "select"
-        },
-        {
-          "key": "appearance.sidebarPosition",
-          "label": "Sidebar position",
-          "type": "select",
-          "default": "right",
-          "options": [
-            {
-              "label": "Left",
-              "value": "left"
-            },
-            {
-              "label": "Right",
-              "value": "right"
-            }
-          ]
-        },
-        {
-          "key": "appearance.tooltipsEnabled",
-          "label": "Tooltips",
-          "description": "Show custom tooltips on icon buttons and tabs.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "appearance.tooltipDelay",
-          "label": "Tooltip delay (ms)",
-          "description": "How long to hover before a tooltip appears.",
-          "type": "slider",
-          "default": 400,
-          "min": 0,
-          "max": 1500,
-          "step": 50
-        },
-        {
-          "key": "appearance.sidebarWidth",
-          "label": "Sidebar width (px)",
-          "description": "Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset.",
-          "type": "slider",
-          "default": 256,
-          "min": 180,
-          "max": 480,
-          "step": 4
-        },
-        {
-          "key": "appearance.titlebarPlacement",
-          "label": "Titlebar placement",
-          "description": "Full width spans over the sidebar; next to sidebar insets it beside the sidebar.",
-          "type": "select",
-          "default": "inset",
-          "options": [
-            {
-              "label": "Full width",
-              "value": "full"
-            },
-            {
-              "label": "Next to sidebar",
-              "value": "inset"
-            }
-          ]
-        },
-        {
-          "key": "appearance.statusbarPlacement",
-          "label": "Status bar placement",
-          "description": "Full width spans under the sidebar; next to sidebar insets it beside the sidebar.",
-          "type": "select",
-          "default": "inset",
-          "options": [
-            {
-              "label": "Full width",
-              "value": "full"
-            },
-            {
-              "label": "Next to sidebar",
-              "value": "inset"
             }
           ]
         },
@@ -877,6 +822,107 @@
           ]
         },
         {
+          "key": "appearance.motion",
+          "label": "Motion",
+          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Applies immediately.",
+          "type": "select",
+          "default": "system",
+          "options": [
+            {
+              "label": "System",
+              "value": "system"
+            },
+            {
+              "label": "Full",
+              "value": "full"
+            },
+            {
+              "label": "Reduced",
+              "value": "reduced"
+            },
+            {
+              "label": "Off",
+              "value": "off"
+            }
+          ]
+        },
+        {
+          "key": "appearance.animateIcons",
+          "label": "Animate icons",
+          "description": "Animate icons on hover. Respects your system reduced-motion setting.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "appearance.tooltipsEnabled",
+          "label": "Tooltips",
+          "description": "Show custom tooltips on icon buttons and tabs.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "appearance.tooltipDelay",
+          "label": "Tooltip delay (ms)",
+          "description": "How long to hover before a tooltip appears.",
+          "type": "slider",
+          "default": 400,
+          "min": 0,
+          "max": 1500,
+          "step": 50
+        },
+        {
+          "key": "general.omnibarBackdropStyle",
+          "label": "Omnibar backdrop style",
+          "description": "Backdrop behind the command palette when focused. None disables blur (default).",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "label": "None (no blur)",
+              "value": "none"
+            },
+            {
+              "label": "Blur",
+              "value": "blur"
+            },
+            {
+              "label": "Frosted glass",
+              "value": "frosted"
+            },
+            {
+              "label": "Colour",
+              "value": "color"
+            }
+          ]
+        },
+        {
+          "key": "general.omnibarBackdropBlur",
+          "label": "Omnibar backdrop blur (px)",
+          "description": "Blur amount for the blur and frosted backdrop styles.",
+          "type": "slider",
+          "default": 12,
+          "min": 0,
+          "max": 40,
+          "step": 1
+        },
+        {
+          "key": "general.omnibarBackdropColor",
+          "label": "Omnibar backdrop colour",
+          "description": "Colour for the colour backdrop style (also tints frosted glass).",
+          "type": "color",
+          "default": "#000000"
+        },
+        {
+          "key": "general.omnibarBackdropOpacity",
+          "label": "Omnibar backdrop opacity (%)",
+          "description": "Opacity of the backdrop colour/tint.",
+          "type": "slider",
+          "default": 45,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
           "key": "appearance.uiIconPack",
           "label": "UI icon pack",
           "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.",
@@ -934,6 +980,7 @@
         {
           "key": "appearance.uiIconTint",
           "label": "UI icon tint",
+          "description": "Tint colour used when UI icon colour is set to Tint.",
           "type": "color",
           "default": "#7c6cf0"
         },
@@ -961,6 +1008,7 @@
         {
           "key": "appearance.fileIconTint",
           "label": "File icon tint",
+          "description": "Tint colour used when file icon colour is set to Tint.",
           "type": "color",
           "default": "#7c6cf0"
         },
@@ -984,54 +1032,60 @@
           "max": 3,
           "step": 0.25
         }
-      ],
-      "id": "appearance",
-      "title": "Appearance"
+      ]
     },
     {
-      "description": "Monaco editor preferences.",
+      "id": "editor",
+      "title": "Editor",
+      "description": "Code editor preferences.",
       "fields": [
         {
-          "default": 2,
           "key": "editor.tabSize",
           "label": "Tab size",
-          "max": 8,
+          "description": "Spaces per indentation level in the code editor.",
+          "type": "number",
+          "default": 2,
           "min": 1,
-          "step": 1,
-          "type": "number"
+          "max": 8,
+          "step": 1
         },
         {
-          "default": true,
           "key": "editor.wordWrap",
           "label": "Word wrap",
-          "type": "boolean"
+          "description": "Wrap long lines instead of scrolling horizontally.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": false,
           "key": "editor.minimap",
           "label": "Minimap",
-          "type": "boolean"
+          "description": "Show the code minimap on the right of the editor.",
+          "type": "boolean",
+          "default": false
         },
         {
-          "default": 13,
           "key": "editor.fontSize",
           "label": "Editor font size",
-          "max": 24,
+          "description": "Code editor font size in pixels.",
+          "type": "slider",
+          "default": 13,
           "min": 10,
-          "step": 1,
-          "type": "slider"
+          "max": 24,
+          "step": 1
         },
         {
-          "default": true,
           "key": "editor.formatOnSave",
           "label": "Format on save",
-          "type": "boolean"
+          "description": "Run the formatter when saving a file from the editor.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": ["80"],
-          "description": "Column guides to show in the editor.",
           "key": "editor.rulers",
           "label": "Rulers",
+          "description": "Column guides to show in the editor.",
+          "type": "multiselect",
+          "default": ["80"],
           "options": [
             {
               "label": "80",
@@ -1045,29 +1099,31 @@
               "label": "120",
               "value": "120"
             }
-          ],
-          "type": "multiselect"
+          ]
         }
-      ],
-      "id": "editor",
-      "title": "Editor"
+      ]
     },
     {
-      "description": "xterm.js terminal preferences.",
+      "id": "terminal",
+      "title": "Terminal",
+      "description": "Terminal preferences.",
       "fields": [
         {
-          "default": 13,
           "key": "terminal.fontSize",
           "label": "Terminal font size",
-          "max": 24,
+          "description": "Terminal font size in pixels.",
+          "type": "slider",
+          "default": 13,
           "min": 10,
-          "step": 1,
-          "type": "slider"
+          "max": 24,
+          "step": 1
         },
         {
-          "default": "block",
           "key": "terminal.cursorStyle",
           "label": "Cursor style",
+          "description": "Shape of the terminal cursor.",
+          "type": "select",
+          "default": "block",
           "options": [
             {
               "label": "Block",
@@ -1081,29 +1137,31 @@
               "label": "Underline",
               "value": "underline"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": true,
           "key": "terminal.cursorBlink",
           "label": "Blinking cursor",
-          "type": "boolean"
+          "description": "Blink the terminal cursor.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "default": 5000,
           "key": "terminal.scrollback",
           "label": "Scrollback lines",
-          "max": 100000,
+          "description": "Lines of terminal output kept for scrolling back.",
+          "type": "number",
+          "default": 5000,
           "min": 100,
-          "step": 100,
-          "type": "number"
+          "max": 100000,
+          "step": 100
         },
         {
-          "default": "webgl",
-          "description": "WebGL is hardware-accelerated; falls back to DOM automatically if the GPU context is lost or unavailable.",
           "key": "terminal.renderer",
           "label": "Renderer",
+          "description": "WebGL is hardware-accelerated; falls back to DOM automatically if the GPU context is lost or unavailable.",
+          "type": "select",
+          "default": "webgl",
           "options": [
             {
               "label": "WebGL (accelerated)",
@@ -1113,62 +1171,27 @@
               "label": "DOM",
               "value": "dom"
             }
-          ],
-          "type": "select"
+          ]
         },
         {
-          "default": "",
-          "description": "Leave empty for the server default shell.",
           "key": "terminal.shell",
           "label": "Shell",
-          "placeholder": "/bin/bash",
-          "type": "text"
-        }
-      ],
-      "id": "terminal",
-      "title": "Terminal"
-    },
-    {
-      "description": "AI chat, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
-      "fields": [
-        {
+          "description": "Leave empty for the server default shell.",
+          "type": "text",
           "default": "",
-          "description": "Model used for new chats, e.g. a LiteLLM model name. Empty = server default (LITELLM_DEFAULT_MODEL). The picker in the Chat panel overrides this per conversation.",
-          "key": "chat.defaultModel",
-          "label": "Default model",
-          "placeholder": "e.g. gpt-4o-mini",
-          "type": "text"
-        },
-        {
-          "default": "",
-          "description": "System prompt sent with every model chat request. Empty = none.",
-          "key": "chat.systemPrompt",
-          "label": "System prompt",
-          "placeholder": "You are a helpful assistant\u2026",
-          "type": "textarea"
-        },
-        {
-          "default": 0.7,
-          "description": "Sampling temperature for model chats (0 = deterministic, 2 = wild).",
-          "key": "chat.temperature",
-          "label": "Temperature",
-          "max": 2,
-          "min": 0,
-          "step": 0.1,
-          "type": "slider"
+          "placeholder": "/bin/bash"
         }
-      ],
-      "id": "chat",
-      "title": "Chat"
+      ]
     },
     {
       "id": "browser",
       "title": "Browser",
-      "description": "Proxied web browser (scramjet) behaviour.",
+      "description": "Proxied web browser behaviour.",
       "fields": [
         {
           "key": "browser.searchEngine",
           "label": "Search engine",
+          "description": "Engine used for address-bar searches in the Browser panel.",
           "type": "select",
           "default": "duckduckgo",
           "options": [
@@ -1201,52 +1224,166 @@
         {
           "key": "browser.homepage",
           "label": "Homepage",
+          "description": "URL opened by the Home button. about:newtab shows the new-tab page.",
           "type": "text",
-          "default": "about:newtab",
-          "description": "URL opened by the Home button. about:newtab shows the new-tab page."
+          "default": "about:newtab"
         },
         {
           "key": "browser.adBlock",
           "label": "Block ads & trackers",
+          "description": "Built-in domain blocklist enforced in the service worker, fetch transport and wisp endpoint.",
           "type": "boolean",
-          "default": true,
-          "description": "Built-in domain blocklist enforced in the service worker, fetch transport and wisp endpoint."
+          "default": true
         },
         {
           "key": "browser.allowLocalNetwork",
           "label": "Allow local network sites",
+          "description": "Allow browsing localhost / LAN addresses. Off blocks private and loopback destinations (SSRF guard).",
           "type": "boolean",
-          "default": false,
-          "description": "Allow browsing localhost / LAN addresses. Off blocks private and loopback destinations (SSRF guard)."
+          "default": false
         },
         {
           "key": "browser.pdfHandoff",
           "label": "Open PDFs in the Document panel",
+          "description": "Open PDF links and downloads in the Document panel instead of the browser.",
           "type": "boolean",
           "default": true
         },
         {
           "key": "browser.restoreSession",
           "label": "Restore tabs on launch",
+          "description": "Persist open tabs (localStorage + account) and offer restore on the new-tab page.",
           "type": "boolean",
-          "default": true,
-          "description": "Persist open tabs (localStorage + account) and offer restore on the new-tab page."
+          "default": true
         },
         {
           "key": "browser.keychainAutofill",
           "label": "Keychain autofill",
+          "description": "Detect login forms and install the navigator.credentials bridge for the keychain.",
           "type": "boolean",
-          "default": true,
-          "description": "Detect login forms and install the navigator.credentials bridge for the keychain."
+          "default": true
         },
         {
           "key": "browser.defaultZoom",
           "label": "Default zoom",
+          "description": "Zoom level new browser tabs start at (1 = 100%).",
           "type": "slider",
           "default": 1,
           "min": 0.25,
           "max": 3,
           "step": 0.05
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "title": "Chat",
+      "description": "AI chat, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
+      "fields": [
+        {
+          "key": "chat.defaultModel",
+          "label": "Default model",
+          "description": "Model used for new chats, e.g. a LiteLLM model name. Empty = server default (LITELLM_DEFAULT_MODEL). The picker in the Chat panel overrides this per conversation.",
+          "type": "text",
+          "default": "",
+          "placeholder": "e.g. gpt-4o-mini"
+        },
+        {
+          "key": "chat.systemPrompt",
+          "label": "System prompt",
+          "description": "System prompt sent with every model chat request. Empty = none.",
+          "type": "textarea",
+          "default": "",
+          "placeholder": "You are a helpful assistant…"
+        },
+        {
+          "key": "chat.temperature",
+          "label": "Temperature",
+          "description": "Sampling temperature for model chats (0 = deterministic, 2 = wild).",
+          "type": "slider",
+          "default": 0.7,
+          "min": 0,
+          "max": 2,
+          "step": 0.1
+        }
+      ]
+    },
+    {
+      "id": "document",
+      "title": "Document",
+      "description": "Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).",
+      "fields": [
+        {
+          "key": "document.defaultMode",
+          "label": "Open source files in",
+          "description": "How Typst, LaTeX and Markdown files open by default.",
+          "type": "select",
+          "default": "source",
+          "options": [
+            {
+              "label": "Source editor (Typst/LaTeX/Markdown)",
+              "value": "source"
+            },
+            {
+              "label": "Visual editor",
+              "value": "wysiwyg"
+            }
+          ]
+        },
+        {
+          "key": "document.autosave",
+          "label": "Autosave",
+          "description": "Save to the workspace file and your account as you type.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "document.autosaveInterval",
+          "label": "Autosave interval (seconds)",
+          "description": "How long after your last edit Autosave waits before saving. 0 saves immediately. Applies while Autosave is on.",
+          "type": "number",
+          "default": 2,
+          "min": 0,
+          "max": 3600,
+          "step": 1
+        },
+        {
+          "key": "document.pdfDefaultZoom",
+          "label": "PDF default zoom",
+          "description": "Zoom PDFs open at in the Document panel.",
+          "type": "select",
+          "default": "fit-width",
+          "options": [
+            {
+              "label": "Fit width",
+              "value": "fit-width"
+            },
+            {
+              "label": "Fit page",
+              "value": "fit-page"
+            }
+          ]
+        },
+        {
+          "key": "document.pdfInvertInDarkMode",
+          "label": "Invert PDF pages in dark mode",
+          "description": "Invert PDF page colours while the shell is in dark mode.",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "title": "Database",
+      "description": "Database client preferences.",
+      "fields": [
+        {
+          "key": "database.showInternalTables",
+          "label": "Show app-internal tables",
+          "description": "Machine-owner account only: reveal Dockflow's own tables (auth, keychain, saved connections, per-user app data) in the built-in database. Off hides them and blocks access (raw SQL runs under a restricted role); saved external connections are unaffected.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },
@@ -1314,82 +1451,6 @@
           "key": "clipboard.clearOnKeychainLock",
           "label": "Clear when keychain locks",
           "description": "Clear clipboard history (keeping pinned) when the keychain vault locks.",
-          "type": "boolean",
-          "default": false
-        }
-      ]
-    },
-    {
-      "id": "database",
-      "title": "Database",
-      "description": "Database client preferences.",
-      "fields": [
-        {
-          "key": "database.showInternalTables",
-          "label": "Show app-internal tables",
-          "type": "boolean",
-          "default": false,
-          "description": "Machine-owner account only: reveal Dockflow's own tables (auth, keychain, saved connections, per-user app data) in the built-in database. Off hides them and blocks access (raw SQL runs under a restricted role); saved external connections are unaffected."
-        }
-      ]
-    },
-    {
-      "id": "document",
-      "title": "Document",
-      "description": "Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).",
-      "fields": [
-        {
-          "key": "document.defaultMode",
-          "label": "Open source files in",
-          "type": "select",
-          "default": "source",
-          "options": [
-            {
-              "label": "Source editor (Typst/LaTeX/Markdown)",
-              "value": "source"
-            },
-            {
-              "label": "Visual editor",
-              "value": "wysiwyg"
-            }
-          ]
-        },
-        {
-          "key": "document.autosave",
-          "label": "Autosave",
-          "type": "boolean",
-          "default": true,
-          "description": "Save to the workspace file and your account as you type."
-        },
-        {
-          "key": "document.autosaveInterval",
-          "label": "Autosave interval (seconds)",
-          "type": "number",
-          "default": 2,
-          "min": 0,
-          "max": 3600,
-          "step": 1,
-          "description": "How long after your last edit Autosave waits before saving. 0 saves immediately. Applies while Autosave is on."
-        },
-        {
-          "key": "pdf.defaultZoom",
-          "label": "PDF default zoom",
-          "type": "select",
-          "default": "fit-width",
-          "options": [
-            {
-              "label": "Fit width",
-              "value": "fit-width"
-            },
-            {
-              "label": "Fit page",
-              "value": "fit-page"
-            }
-          ]
-        },
-        {
-          "key": "pdf.invertInDarkMode",
-          "label": "Invert PDF pages in dark mode",
           "type": "boolean",
           "default": false
         }

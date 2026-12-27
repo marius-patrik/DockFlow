@@ -3,6 +3,7 @@ import { z } from 'zod';
 import i18n from '@/i18n';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import { setBindingOverrides } from '@/lib/keybindings';
+import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import {
@@ -109,7 +110,8 @@ export function defaultValues(): SettingsValues {
 }
 
 /** Keep only known keys, filling missing ones from schema defaults. */
-export function mergeWithDefaults(values: SettingsValues | null | undefined): SettingsValues {
+export function mergeWithDefaults(rawValues: SettingsValues | null | undefined): SettingsValues {
+  const values = rawValues ? migrateSettingKeys(rawValues) : rawValues;
   const merged = defaultValues();
   if (values) {
     for (const field of ALL_FIELDS) {
@@ -368,7 +370,8 @@ function validAccent(values: SettingsValues): string | null {
 }
 
 /** Apply every setting that has real app behaviour. */
-export function applySettings(rawValues: SettingsValues): void {
+export function applySettings(unmigratedValues: SettingsValues): void {
+  const rawValues = migrateSettingKeys(unmigratedValues);
   // Theme stack resolution: defaults -> stack layers -> user overrides
   // (diff vs the stack base). Everything below reads the effective values.
   const values = resolveThemedValues(

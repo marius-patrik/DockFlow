@@ -16,7 +16,7 @@ export function AppSidebar() {
   const titlebarPlacement = useSetting<string>('appearance.titlebarPlacement');
   const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
-  const pinnedActivityBarSide = useSetting<string>('general.pinnedActivityBarSide');
+  const pinnedActivityBarSide = useSetting<string>('general.activityBarSide');
   // The sidebar container is fixed to its window edge; a vertical
   // activity bar on the SAME edge sits in flow
   // beside it, so the fixed sidebar must start after it — otherwise it

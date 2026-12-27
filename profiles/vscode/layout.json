@@ -25,9 +25,9 @@
     "general.secondarySidebarSide": "right",
     "general.secondarySidebarWidth": 300,
     "general.secondarySidebarToggleLocation": "header",
-    "general.toolbarLabels": false,
+    "general.toolbarLabels": "icons",
     "general.pinnedPlacement": "activity-bar",
-    "general.pinnedActivityBarSide": "left",
+    "general.activityBarSide": "left",
     "general.pinnedPanels": [
       "files",
       "git",

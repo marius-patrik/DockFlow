@@ -32,6 +32,7 @@ import {
   parseContextMenuConfig,
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
+import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import chatgptColor from '../../profiles/chatgpt/color.json';
 import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
 import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
@@ -239,13 +240,13 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.toolbarLabels',
   'general.pinnedPanels',
   'general.pinnedPlacement',
-  'general.pinnedActivityBarSide',
+  'general.activityBarSide',
   'general.activityBarAlign',
   'general.activityBarStartButton',
   'general.pinnedDockPosition',
   'general.pinnedDockSize',
   'general.pinnedDockMagnification',
-  'general.pinnedDockLabels',
+  'general.activityBarLabels',
   'editor.fontSize',
   'editor.minimap',
   'terminal.fontSize',
@@ -286,7 +287,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function parseLayerDoc(raw: unknown, kind: ThemeLayerKind): ThemeLayerDoc | null {
   if (!isRecord(raw) || !isRecord(raw.settings)) return null;
   const settings: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(raw.settings)) {
+  for (const [key, value] of Object.entries(migrateSettingKeys(raw.settings))) {
     if (MANAGED.has(key)) settings[key] = value;
   }
   return {
@@ -349,7 +350,7 @@ export function parseProfileState(raw: unknown): ProfileState {
       if (bucket !== NO_PROFILE_BUCKET && !/^[a-z0-9][a-z0-9-_]*$/i.test(bucket)) continue;
       if (!isRecord(snapshot)) continue;
       const clean: ProfileSettingsSnapshot = {};
-      for (const [key, value] of Object.entries(snapshot)) {
+      for (const [key, value] of Object.entries(migrateSettingKeys(snapshot))) {
         if (key !== 'appearance.profileState' && value !== undefined) clean[key] = value;
       }
       settingsByProfile[bucket] = clean;
@@ -359,7 +360,7 @@ export function parseProfileState(raw: unknown): ProfileState {
     activeProfileId: typeof raw.activeProfileId === 'string' ? raw.activeProfileId : null,
     stack,
     userProfiles,
-    base: isRecord(raw.base) ? raw.base : {},
+    base: isRecord(raw.base) ? migrateSettingKeys(raw.base) : {},
     settingsByProfile,
   };
 }

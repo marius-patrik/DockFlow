@@ -275,7 +275,7 @@ function useEditOutline() {
  * zero gap, dimmed inactive icons, white active edge border). Account
  * and settings sit at the bottom, like VS Code. */
 export function PinnedActivityBar() {
-  const sideSetting = useSetting<string>('general.pinnedActivityBarSide');
+  const sideSetting = useSetting<string>('general.activityBarSide');
   const side = isPinnedActivityBarSide(sideSetting) ? sideSetting : 'left';
   const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
@@ -337,7 +337,7 @@ function useDockSettings() {
   const positionSetting = useSetting<string>('general.pinnedDockPosition');
   const sizeSetting = useSetting<number>('general.pinnedDockSize');
   const magnification = useSetting<boolean>('general.pinnedDockMagnification');
-  const labels = useSetting<boolean>('general.pinnedDockLabels');
+  const labels = useSetting<boolean>('general.activityBarLabels');
   return {
     position: (isPinnedDockPosition(positionSetting)
       ? positionSetting

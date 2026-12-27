@@ -202,8 +202,8 @@ export function PdfViewer({
   const trpcClient = useTRPCClient();
   const pdfClient = useMemo(() => asPdfClient(trpcClient), [trpcClient]);
 
-  const defaultZoomSetting = useSetting<unknown>('pdf.defaultZoom');
-  const invertSetting = useSetting<unknown>('pdf.invertInDarkMode');
+  const defaultZoomSetting = useSetting<unknown>('document.pdfDefaultZoom');
+  const invertSetting = useSetting<unknown>('document.pdfInvertInDarkMode');
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
 
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);

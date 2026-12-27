@@ -18,7 +18,7 @@
     "general.pinnedPlacement": "activity-bar-bottom",
     "general.activityBarAlign": "center",
     "general.activityBarStartButton": true,
-    "general.pinnedDockLabels": false,
+    "general.activityBarLabels": false,
     "general.shellLayout": {
       "version": 6,
       "regions": {
