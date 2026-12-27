@@ -50,6 +50,12 @@ import {
   materialStatistics,
 } from '../src/lib/blender/materials';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
+import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+  SHADER_NODE_CATALOGUE,
+} from '../src/lib/blender/shader-nodes';
 import {
   applyPaintOperator,
   applyPaintStroke,
@@ -1109,6 +1115,31 @@ check(
     materialPreviewSvg(materialDoc.materials[0] as never).includes('<svg'),
 );
 
+// Shader nodes (slice 22).
+const shaderMaterial = defaultMaterial('shader', 'Shader');
+shaderMaterial.nodeTree = defaultShaderTree(shaderMaterial);
+applyShaderNodeOperator(shaderMaterial, 'add', { nodeType: 'noiseTexture' });
+const noiseNode = shaderMaterial.nodeTree.nodes.find((n) => n.type === 'noiseTexture');
+const principledNode = shaderMaterial.nodeTree.nodes.find((n) => n.type === 'principled');
+applyShaderNodeOperator(shaderMaterial, 'link', {
+  link: {
+    fromNode: noiseNode?.id as string,
+    fromSocket: 'Color',
+    toNode: principledNode?.id as string,
+    toSocket: 'Base Color',
+  },
+});
+const shaderEvalA = evaluateShaderTree(shaderMaterial, { uv: [0.1, 0.2] });
+const shaderEvalB = evaluateShaderTree(shaderMaterial, { uv: [0.8, 0.9] });
+check(
+  'shader nodes catalogue + graph evaluation + preview',
+  SHADER_NODE_CATALOGUE.length >= 60 &&
+    shaderEvalA.nodeCount === 3 &&
+    JSON.stringify(shaderEvalA.principled.baseColor) !==
+      JSON.stringify(shaderEvalB.principled.baseColor) &&
+    shaderPreviewSvg(shaderMaterial, 64, 8).includes('<rect'),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1185,6 +1216,11 @@ for (const expected of [
   'dockflow_blender_materialSelectFaces',
   'dockflow_blender_materialPreview',
   'dockflow_blender_materialStatistics',
+  'dockflow_blender_shaderNodeCatalogue',
+  'dockflow_blender_materialNodeTree',
+  'dockflow_blender_materialNodeOperator',
+  'dockflow_blender_materialNodeEvaluate',
+  'dockflow_blender_materialNodePreview',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

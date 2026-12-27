@@ -272,9 +272,9 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
   if (node.muted && def) {
     // Muted: pass the first compatible input through each output.
     for (const socket of def.outputs) {
-      const input = def.inputs.find(
-        (i) => i.type === socket.type || (i.type !== 'shader' && socket.type !== 'shader'),
-      );
+      const input =
+        def.inputs.find((i) => i.type === socket.type) ??
+        def.inputs.find((i) => i.type !== 'shader' && socket.type !== 'shader');
       const value = input ? inputValue(ctx, node, input.name) : undefined;
       if (value) out.set(socket.name, convert(value, socket.type));
     }
