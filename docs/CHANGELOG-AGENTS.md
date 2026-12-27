@@ -722,3 +722,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   switches (settings + OS media), forced-colours mapping, scrollbar/link/
   pressed/drag/drop/tooltip/font-feature/per-surface-font vars registered
   (Material group) and consumed. Theme-managed, per-profile.
+
+- 2026-12-27 Document paragraph shading + borders: ParagraphFormat gains shadingColor/borderPreset/borderColor/borderWidthPt/borderStyle, Paragraph submenu palette/presets, Typst #block fill/stroke round-trip unit-tested (5/5). Parity 20→22 checked.
