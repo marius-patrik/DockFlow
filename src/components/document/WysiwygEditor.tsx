@@ -51,6 +51,8 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
+import { DocumentChartNode } from '@/components/document/chart-extension';
+import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
@@ -893,6 +895,7 @@ export function WysiwygEditor({
   const [linksTab, setLinksTab] = useState<DocumentLinksTab | null>(null);
   const [shapesTab, setShapesTab] = useState<'shapes' | 'icons' | null>(null);
   const [smartArtOpen, setSmartArtOpen] = useState(false);
+  const [chartOpen, setChartOpen] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -969,6 +972,7 @@ export function WysiwygEditor({
       PictureImage.configure({ allowBase64: true }),
       DocumentShapeNode,
       DocumentSmartArtNode,
+      DocumentChartNode,
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -3117,6 +3121,12 @@ export function WysiwygEditor({
                 onSelect: () => setSmartArtOpen(true),
               },
               {
+                id: 'document.insert.chart',
+                label: t('document.chart', 'Chart'),
+                checked: chartOpen,
+                onSelect: () => setChartOpen(true),
+              },
+              {
                 id: 'document.insert.icons',
                 label: t('document.icons', 'Icons'),
                 checked: shapesTab === 'icons',
@@ -3570,6 +3580,9 @@ export function WysiwygEditor({
       ) : null}
       {toolBar === 'picture' && editor ? (
         <DocumentPictureBar editor={editor} onClose={() => setToolBar(null)} />
+      ) : null}
+      {chartOpen && editor ? (
+        <DocumentChartBar editor={editor} onClose={() => setChartOpen(false)} />
       ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
