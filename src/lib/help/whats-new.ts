@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB custom design rules: write .kicad_dru rules in Board Setup with syntax highlighting, live error reporting and import/export, test which rules apply to an item pair, and DRC enforces clearance, creepage, track width, via, hole, edge, silk, courtyard, diff-pair, length, skew and zone-connection constraints',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },

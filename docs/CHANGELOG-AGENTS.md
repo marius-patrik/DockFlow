@@ -4776,3 +4776,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   backlog order Styling, Repository, God-files, Autonomy,
   Strict-plus, then rest. Counts/slices refreshed from tonight's
   merges (parity 2,298/5,012 merged). AGENTS rule updated.
+
+- 2026-12-27: PCB parity slice 35 custom design rules
+  (`docs/plans/kicad-custom-rules.md`): `.kicad_dru` engine
+  (`custom-rules.ts` — parser/serializer, condition language,
+  14-constraint catalogue, resolution with provenance, board item
+  descriptors), DRC enforcement in `runDrcFull`, 4 new
+  `kicad.setup.customRules*` procedures (395 kicad tools), Board
+  Setup editor + tester EN/CS/SK. Parity 394/137.

@@ -1672,6 +1672,30 @@ check(
   ),
 );
 
+// Slice 35: custom design rules (.kicad_dru) + MCP.
+const rules35 = await import('../src/lib/kicad/custom-rules');
+const parsed35 = rules35.parseCustomRules(rules35.CUSTOM_RULES_EXAMPLE);
+const resolved35 = rules35.resolveCustomConstraints(
+  parsed35.rules,
+  rules35.emptyRuleItem({ netClass: 'HV' }),
+  rules35.emptyRuleItem({ netClass: 'LV' }),
+);
+check(
+  'custom rules parse/resolve/serialize (slice 35)',
+  parsed35.errors.length === 0 &&
+    resolved35.matching.includes('HV clearance') &&
+    resolved35.constraints.clearance?.min === 1 &&
+    rules35.parseCustomRules(rules35.serializeCustomRules(parsed35.rules)).errors.length === 0 &&
+    rules35.parseCustomRules('(rule "x" (constraint nope (min 1mm)))').errors.length > 0,
+);
+check(
+  'MCP custom rules tools projected (slice 35)',
+  ['customRulesCatalogue', 'customRulesParse', 'customRulesTest', 'customRulesResolve'].every(
+    (name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_setup_${name}`),
+  ),
+);
+
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

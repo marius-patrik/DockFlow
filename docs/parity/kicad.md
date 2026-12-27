@@ -348,12 +348,12 @@
 - [x] Net classes: clearance, track width, via, diff pair width/gap — slice 9, verified tests/unit/kicad-board-setup.test.ts + scripts/kicad-smoke.ts
 - [x] Net class assignment by net name pattern and by membership list — slice 9, verified tests/unit/kicad-board-setup.test.ts (membership beats pattern)
 - [ ] Net class colours and visibility
-- [ ] Custom design rules (`.kicad_dru` language): condition + constraint
-- [ ] Rule constraints: clearance, creepage, track width, via count/size
-- [ ] Rule constraints: length/skew, diff pair gap, zone connection
-- [ ] Rule constraints: hole size, courtyard, silk, edge clearance
-- [ ] Rule editor with syntax highlighting and error reporting
-- [ ] Rule tester: which rules apply to a selected item pair
+- [x] Custom design rules (`.kicad_dru` language): condition + constraint — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule constraints: clearance, creepage, track width, via count/size — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule constraints: length/skew, diff pair gap, zone connection — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule constraints: hole size, courtyard, silk, edge clearance — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule editor with syntax highlighting and error reporting — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule tester: which rules apply to a selected item pair — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
 - [ ] Predefined sizes: track widths, via sizes, diff pair dimensions — partial slice 9: predefined lists in setup model/API; routing UI pickers pending
 - [ ] Teardrop settings (global, per net class, per pad/via)
 - [ ] Tuning profile definitions (delay per unit length per layer)
