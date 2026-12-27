@@ -76,6 +76,7 @@ function useKeybindingsVersionLabel(commandId: string): string {
 }
 
 import {
+  applyEditorGroupLayout,
   applySecondaryEnabledSettings,
   applyZenModeAreas,
   closeActivePanel,
@@ -105,6 +106,7 @@ import {
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
+import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
@@ -729,6 +731,15 @@ function DockflowShell() {
         defaultBinding: 'mod+shift+\\',
         handler: () => splitPanel('below'),
       }),
+      ...EDITOR_GROUP_LAYOUTS.map((preset) =>
+        registerCommand({
+          id: `view.editor-layout-${preset.id}`,
+          label: `Editor Layout: ${preset.label}`,
+          category: 'View',
+          defaultBinding: '',
+          handler: () => applyEditorGroupLayout(preset.id),
+        }),
+      ),
       registerCommand({
         id: 'view.toggle-secondary-panel',
         label: 'Toggle secondary panel',
