@@ -530,7 +530,7 @@ export function evaluateTextMesh(
     const rings = [contour.points, ...contour.holes];
     // Vertex ids per level per ring point.
     const levelIds: number[][][] = levels.map(([z, levelOffset]) =>
-      rings.map((ring, ringIndex) => {
+      rings.map((ring) => {
         // offsetPolygon expands CCW rings and shrinks CW holes for a
         // positive distance: both fatten the glyph, as Blender offset does.
         const plain = offsetPolygon(ring, text.offset + levelOffset);
