@@ -818,12 +818,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   0 or a fallback mid-edit. Remaining: 14 raw number fields in
   KiCad/VS Code/Music/CAD and the theme-var editor.
   Adoption wave 19 (TODO row 53): Music podcast speech speed and
-  residency file cap, CAD standard-part length (typed cm converts
-  to mm) and VS Code Testing debounce (typed s converts to ms)
-  and indent render the shared control with existing bounds;
-  clearing no longer commits 0 or a fallback mid-edit.
-  Remaining: 9 raw number fields in KiCad and the theme-var
-  editor.
+  residency file cap, every KiCad and theme-var numeric field
+  (stackup thickness/epsilon, origin/grid axes, schematic
+  margins/scale, shadow offsets, easing curve, length amount and
+  multiplier), CAD standard-part length and VS Code Testing
+  debounce and indent render the shared control with existing
+  bounds; typed cm converts to mm, typed s converts to ms,
+  clearing no longer commits 0, NaN or a fallback mid-edit.
+  Remaining: 0 raw number fields.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit. (TODO row 53: shared
   `src/lib/multi-step-flow/` progress/back/summary engine +
