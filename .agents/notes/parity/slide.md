@@ -431,9 +431,9 @@
 
 ### 11.2 Master views
 
-- [ ] Slide Master view (see §12)
-- [ ] Handout Master view (see §12, §19)
-- [ ] Notes Master view (see §12)
+- [x] Slide Master view (see §12) (slice 22: Masters inspector section, layout thumbnails)
+- [x] Handout Master view (see §12, §19) (slice 22: per-page + placeholders; print surface §19)
+- [x] Notes Master view (see §12) (slice 22: slide-image/body/header placeholders)
 
 ### 11.3 Show / zoom / window
 
@@ -468,26 +468,26 @@
 
 ## 12. Slide Layouts, Masters & Themes
 
-- [ ] Slide Master view: master slide + layout thumbnails, edit master placeholders
-- [ ] Insert Slide Master, insert Layout, duplicate layout, delete master/layout, rename master/layout
-- [ ] Master placeholders: title, body (levels 1–9), date, footer, slide number; insert placeholder types (content, text, picture, chart, table, SmartArt, media, online image)
-- [ ] Layout placeholders: insert/remove/reposition, placeholder prompt text editing
-- [ ] Preserve master (prevent auto-deletion), master title style / text styles
-- [ ] Themes in master view: theme gallery, colours, fonts, effects, background styles
-- [ ] Slide size in master view; page setup
-- [ ] Close Master view; changes propagate to slides using master/layout
-- [ ] Built-in layouts: Title Slide, Title and Content, Section Header, Two Content, Title Only, Blank, Content with Caption, Picture with Caption, Title and Vertical Text, Vertical Title and Text, Comparison, etc. (full set)
-- [ ] Layout reflow: switching layout keeps text/pictures, maps placeholders, no data loss
-- [ ] Custom layout creation and reuse; layout shown/hidden in New Slide gallery
-- [ ] Multiple masters: apply master to selected slides, preserve unused masters, delete unused
-- [ ] Master shapes/background graphics hidden per slide (see §5)
-- [ ] Handout Master: placeholders (header, date, footer, page number), handout layout (slides per page), background, theme
-- [ ] Notes Master: placeholders (slide image, body, header, date, footer, page number), background, theme
-- [ ] Edit theme colours/fonts/effects and save as `.thmx`; apply `.thmx` to presentation
-- [ ] Theme fonts: heading/body per script (Latin, East Asian, complex script)
-- [ ] Background styles 1–12 mapping to theme colours
-- [ ] Default text box / shape / line styles set from master (Set as Default)
-- [ ] Slide master bullet/numbering styles per level round-trip
+- [x] Slide Master view: master slide + layout thumbnails, edit master placeholders (slice 22, slide-masters unit + smoke; inspector surface, shell master canvas pending)
+- [x] Insert Slide Master, insert Layout, duplicate layout, delete master/layout, rename master/layout (slice 22)
+- [x] Master placeholders: title, body (levels 1–9), date, footer, slide number; insert placeholder types (content, text, picture, chart, table, SmartArt, media, online image) (slice 22: 13 placeholder types, body level styles 1–9)
+- [x] Layout placeholders: insert/remove/reposition, placeholder prompt text editing (slice 22)
+- [x] Preserve master (prevent auto-deletion), master title style / text styles (slice 22)
+- [x] Themes in master view: theme gallery, colours, fonts, effects, background styles (slice 22 + slice 15 Design)
+- [x] Slide size in master view; page setup (slice 22: presets in Masters section, resize engine slice 15)
+- [x] Close Master view; changes propagate to slides using master/layout (slice 22: propagate + apply master/layout; view mode slice 21)
+- [x] Built-in layouts: Title Slide, Title and Content, Section Header, Two Content, Title Only, Blank, Content with Caption, Picture with Caption, Title and Vertical Text, Vertical Title and Text, Comparison, etc. (full set) (slice 22: all 11)
+- [x] Layout reflow: switching layout keeps text/pictures, maps placeholders, no data loss (slice 22: surplus content kept, unit-verified)
+- [x] Custom layout creation and reuse; layout shown/hidden in New Slide gallery (slice 22)
+- [x] Multiple masters: apply master to selected slides, preserve unused masters, delete unused (slice 22: model + editor; multi-master PPTX parts §23)
+- [x] Master shapes/background graphics hidden per slide (see §5) (slice 22 + slice 15 hide toggle)
+- [x] Handout Master: placeholders (header, date, footer, page number), handout layout (slides per page), background, theme (slice 22; print rendering §19)
+- [x] Notes Master: placeholders (slide image, body, header, date, footer, page number), background, theme (slice 22)
+- [x] Edit theme colours/fonts/effects and save as `.thmx`; apply `.thmx` to presentation (slice 15 + slice 22 script fonts in theme XML)
+- [x] Theme fonts: heading/body per script (Latin, East Asian, complex script) (slice 22: ea/cs theme XML round-trip)
+- [x] Background styles 1–12 mapping to theme colours (slice 22)
+- [x] Default text box / shape / line styles set from master (Set as Default) (slice 22: set from selected shape + engine apply)
+- [ ] Slide master bullet/numbering styles per level round-trip (slice 22: per-level styles in model; PPTX master-part round-trip §23)
 
 ## 13. Shapes, Geometry, Fills & Effects
 
