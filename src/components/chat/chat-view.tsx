@@ -57,6 +57,7 @@ interface ChatViewProps {
   system: string;
   temperature: number;
   onPersisted: () => void;
+  onBranched?: ((conversation: Conversation) => void) | undefined;
 }
 
 function ModelPicker({
@@ -180,6 +181,7 @@ function ChatConversation({
   system,
   temperature,
   onPersisted,
+  onBranched,
   draft,
   setDraft,
   appendDraft,
@@ -378,6 +380,23 @@ function ChatConversation({
     attachments.setFromParts(partsArray(message.parts));
   };
 
+  const branchFrom = async (index: number) => {
+    try {
+      const branched = await client.chat.conversations.branch.mutate({
+        id: conversation.id,
+        messageCount: index + 1,
+        titleSuffix: t('branchTitleSuffix'),
+      });
+      toast.add({ title: t('conversationBranched') });
+      onBranched?.(branched as Conversation);
+    } catch (branchError) {
+      toast.add({
+        title: t('branchFailed'),
+        description: branchError instanceof Error ? branchError.message : undefined,
+      });
+    }
+  };
+
   const stickKey = `${chat.messages.length}:${chat.messages
     .map((message) => textOfParts(message.parts).length)
     .join(',')}:${chat.status}`;
@@ -420,6 +439,7 @@ function ChatConversation({
               onEdit={!busy && index === lastUserIndex ? () => startEdit(message) : undefined}
               onRegenerate={!busy && index === lastAssistantIndex ? regenerate : undefined}
               onQuote={(text) => appendDraft((current) => quoteMessage(current, text))}
+              onBranch={!busy ? () => void branchFrom(index) : undefined}
             />
           ))
         )}

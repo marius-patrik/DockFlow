@@ -379,6 +379,10 @@ export function ChatPanel() {
             system={system}
             temperature={temperature}
             onPersisted={invalidateConversations}
+            onBranched={(branched) => {
+              invalidateConversations();
+              select(branched);
+            }}
           />
         ) : selected?.kind === 'acp' ? (
           <AcpView

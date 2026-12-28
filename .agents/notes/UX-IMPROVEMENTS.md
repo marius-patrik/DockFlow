@@ -999,7 +999,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Cmd/Ctrl+Enter in Settings → Chat, pure `src/lib/send-key/`
   decision engine gating all three composers, IME/Alt/Shift
   never send, not theme-managed — unit tests 7/7.
-  Attachments/chips are not persisted.)
+  Attachments/chips are not persisted. TODO row 63 slice:
+  @-context chips now persist per account beside the draft text
+  (`src/lib/context-chips/`) — restored on composer mount after
+  panel close/reload, sensitive sources re-dropped on parse,
+  captures expire after 7 days, account switch replaces rather
+  than merges, send/clear removes the stored copy; unit tests in
+  `tests/unit/context-chip-persist.test.ts`. Attachments remain
+  session-only.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (Search + rename in sidebar; Export as Markdown from panel menu and
   conversation context menu, server transcript, attachments named.
@@ -1012,8 +1019,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   (Message copy + quote-in-reply shipped: hover action and context menu
   on user/assistant messages in chat/assistant/ACP, quote appends a
   blockquote to the live draft without destroying it —
-  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Search/rename/
-  archive/export, branch, and code-block run/open remain.)
+  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Message branch
+  shipped: hover + context-menu "Branch from here" on any chat message
+  copies persisted history up to that message into a new same-model
+  conversation (seq renumbered, read cursor at tip, localised "(branch)"
+  title EN/CS/SK) and selects it; Assistant/ACP do not branch.
+  Search/rename/archive/export and code-block run/open remain in their
+  stacks.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail.
 - [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:
