@@ -177,6 +177,7 @@ Form follows function.
   160 open at 2026-12-28 audit vs the 2026-12-27 DB design research;
   46 tables, owner-scoped single-user foundation checked, workspaces/
   nodes/RLS/migrations/search/blobs/audit/backup/DB-tests open).
+  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
