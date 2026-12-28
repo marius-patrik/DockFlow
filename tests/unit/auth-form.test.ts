@@ -33,8 +33,8 @@ describe('auth form validation', () => {
   });
 
   test('confirm password: required and must match', () => {
-    expect(validateAuthConfirmPassword('secret123', '')).toContain('Repeat your password');
-    expect(validateAuthConfirmPassword('secret123', 'secret124')).toContain('do not match');
+    expect(validateAuthConfirmPassword('secret123', '')).toBe('required');
+    expect(validateAuthConfirmPassword('secret123', 'secret124')).toBe('mismatch');
     expect(validateAuthConfirmPassword('secret123', 'secret123')).toBeNull();
   });
 
