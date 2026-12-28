@@ -18,6 +18,7 @@ import { notificationAllowed } from '@/lib/notification-preferences/notification
 import { recordNotification } from '@/lib/notifications';
 import { announceOsNotification } from '@/lib/os-notifications/os-notification-gate';
 import { announceToast } from '@/lib/sound-cues/sound-gate';
+import { applyToastRules } from '@/lib/toast/apply-toast-rules';
 
 const toastManager = ToastPrimitive.createToastManager();
 
@@ -97,7 +98,18 @@ const toast: typeof toastManager & {
     }
     if (options.id) suppressedToasts.delete(options.id);
     announceToast(options.type);
-    const id = toastManager.add(options);
+    const ruled = applyToastRules(options);
+    const callerOnRemove = ruled.onRemove;
+    const id = toastManager.add({
+      ...ruled,
+      onRemove: () => {
+        // Auto-expired toasts never pass through close(); drop the
+        // live mirrors here so they cannot leak or go stale.
+        liveToastTypes.delete(id);
+        liveToastContent.delete(id);
+        callerOnRemove?.();
+      },
+    });
     recordToast(id, options);
     liveToastTypes.set(id, options.type);
     liveToastContent.set(id, { title: options.title, description: options.description });
@@ -134,7 +146,7 @@ const toast: typeof toastManager & {
           title: merged.title,
           description: merged.description,
         });
-        toastManager.add({ ...merged, id });
+        toastManager.add(applyToastRules({ ...merged, id }));
       } else {
         suppressedToasts.set(id, merged);
       }

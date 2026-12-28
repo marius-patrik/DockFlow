@@ -456,7 +456,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   statusbar indicators — no competing channels.
 - [ ] **P0** Toast rules: max stack, pause on hover/focus, action +
   dismiss, never for errors needing decisions (those are dialogs/inbox),
-  screen-reader announced.
+  screen-reader announced. (TODO row 49 slice: provider limit 3 +
+  hover/focus pause were already primitive behaviour; now enforced at
+  the one manager via `applyToastRules` — error/warning announce
+  urgently, action toasts (Undo/Retry) never auto-expire, explicit
+  caller priority/timeout wins, auto-expired toasts clean their live
+  mirrors via onRemove; unit tests in `tests/unit/toast.test.ts`.
+  Remaining: decision errors routed to dialogs/inbox, screenshot
+  evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context.
 - [x] **P1** Notification preferences per category; quiet hours; badge

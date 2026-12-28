@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { applyToastRules } from '@/lib/toast/apply-toast-rules';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { resolveToastPosition, TOAST_POSITIONS } from '@/lib/toast/resolve-toast-position';
 
@@ -32,5 +33,41 @@ describe('resolveToastDurationMs', () => {
     expect(resolveToastDurationMs(undefined)).toBe(6000);
     expect(resolveToastDurationMs('6')).toBe(6000);
     expect(resolveToastDurationMs(Number.NaN)).toBe(6000);
+  });
+});
+
+describe('applyToastRules', () => {
+  test('errors and warnings announce urgently, the rest politely', () => {
+    expect(applyToastRules({ type: 'error' }).priority).toBe('high');
+    expect(applyToastRules({ type: 'warning' }).priority).toBe('high');
+    expect(applyToastRules({ type: 'success' }).priority).toBe('low');
+    expect(applyToastRules({}).priority).toBe('low');
+  });
+
+  test('an action toast stays until acted on or closed', () => {
+    const ruled = applyToastRules({
+      type: 'success',
+      actionProps: { children: 'Undo' },
+    });
+    expect(ruled.timeout).toBe(0);
+  });
+
+  test('explicit caller priority and timeout win', () => {
+    const ruled = applyToastRules({
+      type: 'error',
+      priority: 'low',
+      timeout: 3000,
+      actionProps: { children: 'Retry' },
+    });
+    expect(ruled.priority).toBe('low');
+    expect(ruled.timeout).toBe(3000);
+  });
+
+  test('plain toasts keep the provider timeout and input is untouched', () => {
+    const input = { type: 'info', title: 'Saved' };
+    const ruled = applyToastRules(input);
+    expect(ruled.timeout).toBeUndefined();
+    expect(ruled.title).toBe('Saved');
+    expect(input).toEqual({ type: 'info', title: 'Saved' });
   });
 });
