@@ -212,8 +212,6 @@
     "files.encoding": "utf8",
     "workbench.panel.alignment": "center",
     "workbench.editor.editorActionsLocation": "default",
-    "workbench.preferredDarkColorTheme": "Default Dark Modern",
-    "workbench.preferredLightColorTheme": "Default Light Modern",
     "files.hotExit": "onExit",
     "terminal.integrated.tabs.enabled": true,
     "files.watcherExclude": "**/.git/objects/**,**/.git/subtree-cache/**,**/node_modules/*/**",
