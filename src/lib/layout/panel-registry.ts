@@ -142,7 +142,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'chat',
     component: lazyPanel(
       () => import('@/panels/ChatPanel').then((module) => ({ default: module.ChatPanel })),
-      'Loading chat…',
+      'Loading agent…',
     ),
   },
   browser: {

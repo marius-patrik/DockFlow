@@ -102,7 +102,7 @@ try {
     }
   }
   console.log(
-    `FAIL diagnostic sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
+    `e2e diagnostic sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
   );
   if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
@@ -129,7 +129,7 @@ try {
         return `email=${email?.value ?? 'missing'} passwordLength=${password?.value.length ?? -1} submit=${submit ? `${submit.textContent?.trim()}/disabled=${submit.disabled}` : 'missing'}`;
       })
       .catch(() => 'evaluate failed');
-    console.log(`FAIL diagnostic auth-filled: ${filled}`);
+    console.log(`e2e diagnostic auth-filled: ${filled}`);
     await page.locator('#auth-password').press('Enter');
     await page
       .locator('#auth-email')
@@ -141,7 +141,7 @@ try {
       .innerText()
       .catch(() => '');
     console.log(
-      `FAIL diagnostic auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
+      `e2e diagnostic auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
     );
     if (
       await page

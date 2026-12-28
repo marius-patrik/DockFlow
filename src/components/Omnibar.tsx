@@ -633,11 +633,11 @@ export function CommandCentre() {
         </button>
       </Tip>
       {chatEnabled ? (
-        <Tip content={t('chat', { defaultValue: 'Chat' })}>
+        <Tip content={t('chat', { defaultValue: 'Agent' })}>
           <button
             type="button"
             onClick={() => openPanel('chat')}
-            aria-label={t('chat', { defaultValue: 'Chat' })}
+            aria-label={t('chat', { defaultValue: 'Agent' })}
             className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />

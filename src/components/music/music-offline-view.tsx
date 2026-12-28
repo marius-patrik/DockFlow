@@ -17,6 +17,8 @@ import {
   summarizeCachedDownloads,
 } from '@/lib/music-offline';
 import { resolveMusicSettings } from '@/lib/music-settings';
+import { endpointCredentials } from '@/lib/remote-servers/active-endpoint';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -201,7 +203,9 @@ export function MusicOfflineView() {
       const { default: JSZip } = await import('jszip');
       const zip = new JSZip();
       for (const entry of manifest.entries) {
-        const response = await fetch(entry.url, { credentials: 'same-origin' });
+        const response = await fetch(endpointMediaUrl(entry.url) ?? entry.url, {
+          credentials: endpointCredentials(),
+        });
         if (!response.ok) throw new Error(String(response.status));
         zip.file(entry.path, await response.blob());
       }

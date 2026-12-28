@@ -74,6 +74,12 @@
       'transport.js',
       'inject.js',
       'scramjet.js',
+      // Full asset paths too: inject script URLs carry query strings
+      // (?v=, ?init=, ?adblock=), so basename-only masking misses them
+      // and the client logs "unrewriteurl: unexpected url" per load.
+      '/scramjet/transport.js',
+      '/scramjet/inject.js',
+      '/api/browser/assets/scramjet.js',
     ]);
     return {
       config: config,

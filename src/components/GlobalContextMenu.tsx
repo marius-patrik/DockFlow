@@ -285,7 +285,7 @@ export function GlobalContextMenu({
               },
               {
                 id: 'context.send-chat',
-                label: 'Chat',
+                label: 'Agent',
                 onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'chat' }),
               },
               {
