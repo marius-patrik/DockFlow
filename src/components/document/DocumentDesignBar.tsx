@@ -1,19 +1,14 @@
 import { XIcon } from 'lucide-animated';
-import { useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
-import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { downloadBytes } from '@/lib/document';
 import { FONT_FAMILIES } from '@/lib/document/character-format';
 import {
   applyColourSet,
   applyFontPair,
   applySpacingSet,
-  BACKGROUND_PATTERNS,
-  BACKGROUND_TEXTURES,
   BORDER_ART,
   COLOUR_SETS,
   DEFAULT_DESIGN_STORAGE_KEY,
@@ -23,39 +18,16 @@ import {
   EFFECTS_SETS,
   FONT_PAIRS,
   normalizeDocumentDesign,
-  normalizeSavedThemes,
-  parseThmxXml,
-  SAVED_THEMES_STORAGE_KEY,
-  type SavedTheme,
   SPACING_SETS,
   STYLE_SETS,
   saveThemeToLibrary,
-  themeToThmxXml,
-  WATERMARK_GALLERY,
 } from '@/lib/document/design';
 import type { DocumentDesign, PageSetup, ThemeColours } from '@/lib/document-types';
+import type { DesignTab } from './DocumentDesignBar/use-document-design-bar';
+import { useDocumentDesignBar } from './DocumentDesignBar/use-document-design-bar';
+import { DocumentDesignWatermarkBackground } from './DocumentDesignBar/watermark-background';
 
-/**
- * Transient Design bar (Word Design tab, parity §5): theme / colour /
- * font / effects / style-set / spacing galleries with live previews,
- * custom theme colours and fonts, saved themes + .thmx browse/save,
- * watermark gallery + custom text/picture, page colour and page
- * borders, print-background toggle, set-as-default and reset.
- * Engine: src/lib/document/design.ts; contract
- * docs/plans/document-design.md. Applying writes pageSetup.design
- * (plus synced default font/size) through onPageSetup.
- */
-
-export type DesignTab =
-  | 'themes'
-  | 'colours'
-  | 'fonts'
-  | 'effects'
-  | 'styles'
-  | 'spacing'
-  | 'watermark'
-  | 'background'
-  | 'borders';
+export type { DesignTab } from './DocumentDesignBar/use-document-design-bar';
 
 const TABS: DesignTab[] = [
   'themes',
@@ -82,14 +54,6 @@ const COLOUR_FIELDS: Array<keyof ThemeColours> = [
   'followedHyperlink',
 ];
 
-function loadSavedThemes(): SavedTheme[] {
-  try {
-    return normalizeSavedThemes(JSON.parse(localStorage.getItem(SAVED_THEMES_STORAGE_KEY) ?? '[]'));
-  } catch {
-    return [];
-  }
-}
-
 export function loadDefaultDesign(): DocumentDesign | null {
   try {
     const raw = localStorage.getItem(DEFAULT_DESIGN_STORAGE_KEY);
@@ -98,16 +62,6 @@ export function loadDefaultDesign(): DocumentDesign | null {
     return null;
   }
 }
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
 export function DocumentDesignBar({
   pageSetup,
   initialTab,
@@ -121,127 +75,36 @@ export function DocumentDesignBar({
   onOpenHeaderFooter?: (() => void) | undefined;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
-  const [tab, setTab] = useState<DesignTab>(initialTab);
-  const [savedThemes, setSavedThemes] = useState<SavedTheme[]>(loadSavedThemes);
-  const [saveName, setSaveName] = useState('');
-  const [status, setStatus] = useState('');
-  const [colourField, setColourField] = useState<keyof ThemeColours>('accent1');
-  const themeFileRef = useRef<HTMLInputElement>(null);
-  const watermarkFileRef = useRef<HTMLInputElement>(null);
-  const backgroundFileRef = useRef<HTMLInputElement>(null);
-  const design = pageSetup.design
-    ? normalizeDocumentDesign(pageSetup.design)
-    : DEFAULT_DOCUMENT_DESIGN;
-
-  const apply = (next: DocumentDesign) =>
-    onPageSetup({
-      ...pageSetup,
-      design: next,
-      fontFamily: next.defaults.fontFamily,
-      fontSizePt: next.defaults.fontSizePt,
-    });
-  const patch = (partial: Partial<DocumentDesign>) =>
-    apply(normalizeDocumentDesign({ ...design, ...partial }));
-
-  const persistSaved = (library: SavedTheme[]) => {
-    setSavedThemes(library);
-    try {
-      localStorage.setItem(SAVED_THEMES_STORAGE_KEY, JSON.stringify(library));
-    } catch {
-      // Library persistence is best-effort.
-    }
-  };
-
-  const exportThmx = async () => {
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
-    zip.file(
-      '[Content_Types].xml',
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>',
-    );
-    zip.file(
-      '_rels/.rels',
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="theme/theme1.xml"/></Relationships>',
-    );
-    zip.file('theme/theme1.xml', themeToThmxXml(design));
-    const bytes = await zip.generateAsync({ type: 'uint8array' });
-    downloadBytes(bytes, `${design.themeName || 'theme'}.thmx`, 'application/octet-stream');
-    setStatus(t('document.designThemeSaved', 'Theme saved.'));
-  };
-
-  const importThmx = async (file: File) => {
-    try {
-      const { default: JSZip } = await import('jszip');
-      const zip = await JSZip.loadAsync(await file.arrayBuffer());
-      const entry =
-        zip.file('theme/theme1.xml') ??
-        Object.values(zip.files).find((candidate) => /theme\d*\.xml$/.test(candidate.name));
-      if (!entry) throw new Error('no theme part');
-      const parsed = parseThmxXml(await entry.async('string'));
-      if (!parsed) throw new Error('no scheme');
-      apply({
-        ...design,
-        ...parsed,
-        watermark: design.watermark,
-        pageBackground: design.pageBackground,
-        pageBorder: design.pageBorder,
-      });
-      setStatus(t('document.designThemeLoaded', 'Theme loaded.'));
-    } catch {
-      setStatus(t('document.designThemeInvalid', 'That file is not a readable .thmx theme.'));
-    }
-  };
-
-  const preview = (colours: ThemeColours, heading: string, body: string, name: string) => (
-    <span
-      className="block rounded border bg-white p-2 text-left"
-      style={{ background: colours.background }}
-    >
-      <span
-        className="block text-sm font-semibold"
-        style={{ color: colours.accent1, fontFamily: heading }}
-      >
-        {name}
-      </span>
-      <span className="block text-xs" style={{ color: colours.text, fontFamily: body }}>
-        Aa Bb Cc
-      </span>
-      <span className="mt-1 flex gap-0.5">
-        {[
-          colours.accent1,
-          colours.accent2,
-          colours.accent3,
-          colours.accent4,
-          colours.accent5,
-          colours.accent6,
-        ].map((colour) => (
-          <span key={colour} className="h-2.5 flex-1 rounded-sm" style={{ background: colour }} />
-        ))}
-      </span>
-    </span>
-  );
-
-  const galleryButton = (
-    key: string,
-    checked: boolean,
-    onSelect: () => void,
-    content: React.ReactNode,
-  ) => (
-    <button
-      key={key}
-      type="button"
-      aria-pressed={checked}
-      onClick={onSelect}
-      className={`min-w-0 rounded-md p-1 text-left ${checked ? 'ring-2 ring-primary' : 'hover:bg-muted'}`}
-    >
-      {content}
-    </button>
-  );
-
-  const selectClass = 'h-8 rounded-md border bg-background px-2 text-sm';
-  const labelClass = 'flex items-center gap-2 text-sm';
-
+  const core = useDocumentDesignBar({
+    pageSetup,
+    initialTab,
+    onPageSetup,
+    onOpenHeaderFooter,
+    onClose,
+  });
+  const {
+    t,
+    tab,
+    setTab,
+    savedThemes,
+    saveName,
+    setSaveName,
+    status,
+    setStatus,
+    colourField,
+    setColourField,
+    themeFileRef,
+    design,
+    apply,
+    patch,
+    persistSaved,
+    exportThmx,
+    importThmx,
+    preview,
+    galleryButton,
+    selectClass,
+    labelClass,
+  } = core;
   return (
     <div className="border-b bg-muted/30 px-4 py-3">
       <div className="mb-2 flex flex-wrap items-center gap-1">
@@ -580,303 +443,7 @@ export function DocumentDesignBar({
         </div>
       ) : null}
 
-      {tab === 'watermark' ? (
-        <div className="grid gap-3">
-          <div className="flex flex-wrap gap-1">
-            {WATERMARK_GALLERY.map((entry) => (
-              <Button
-                key={entry.id}
-                size="sm"
-                variant={
-                  design.watermark.kind === 'text' && design.watermark.text === entry.text
-                    ? 'default'
-                    : 'outline'
-                }
-                className="h-8 text-xs"
-                onClick={() =>
-                  patch({ watermark: { ...design.watermark, kind: 'text', text: entry.text } })
-                }
-              >
-                {entry.name}
-              </Button>
-            ))}
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-8 text-xs"
-              onClick={() => patch({ watermark: { ...design.watermark, kind: 'none' } })}
-            >
-              {t('document.designWatermarkRemove', 'Remove watermark')}
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className={labelClass} htmlFor="design-watermark-text">
-              {t('document.designWatermarkText', 'Text')}
-              <Input
-                id="design-watermark-text"
-                className="h-8 w-40 text-sm"
-                value={design.watermark.text}
-                onChange={(event) =>
-                  patch({
-                    watermark: { ...design.watermark, kind: 'text', text: event.target.value },
-                  })
-                }
-              />
-            </label>
-            <label className={labelClass}>
-              {t('document.designWatermarkFont', 'Font')}
-              <select
-                className={selectClass}
-                value={design.watermark.fontFamily}
-                onChange={(event) =>
-                  patch({ watermark: { ...design.watermark, fontFamily: event.target.value } })
-                }
-              >
-                {FONT_FAMILIES.map((family) => (
-                  <option key={family.name} value={family.name}>
-                    {family.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={labelClass} htmlFor="design-number-2">
-              {t('document.designWatermarkSize', 'Size pt')}
-              <NumericInput
-                id="design-number-2"
-                value={design.watermark.sizePt}
-                min={8}
-                max={288}
-                step={2}
-                onChange={(value) => patch({ watermark: { ...design.watermark, sizePt: value } })}
-                aria-label={t('document.designWatermarkSize', 'Size pt')}
-                className="h-8 w-20"
-              />
-            </label>
-            <label className={labelClass}>
-              {t('document.designWatermarkLayout', 'Layout')}
-              <select
-                className={selectClass}
-                value={design.watermark.layout}
-                onChange={(event) =>
-                  patch({
-                    watermark: {
-                      ...design.watermark,
-                      layout: event.target.value as 'diagonal' | 'horizontal',
-                    },
-                  })
-                }
-              >
-                <option value="diagonal">{t('document.designDiagonal', 'Diagonal')}</option>
-                <option value="horizontal">{t('document.designHorizontal', 'Horizontal')}</option>
-              </select>
-            </label>
-            <label className={labelClass} htmlFor="design-number-3">
-              {t('document.designOpacity', 'Opacity')}
-              <NumericInput
-                id="design-number-3"
-                value={Math.round(design.watermark.opacity * 100)}
-                min={5}
-                max={100}
-                step={5}
-                unit="%"
-                onChange={(value) =>
-                  patch({ watermark: { ...design.watermark, opacity: value / 100 } })
-                }
-                aria-label={t('document.designOpacity', 'Opacity')}
-                className="h-8 w-20"
-              />
-            </label>
-            <HexColorPicker
-              color={design.watermark.colour}
-              onChange={(value) => patch({ watermark: { ...design.watermark, colour: value } })}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 text-xs"
-              onClick={() => watermarkFileRef.current?.click()}
-            >
-              {t('document.designWatermarkPicture', 'Picture watermark…')}
-            </Button>
-            <input
-              ref={watermarkFileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              aria-label={t('document.designWatermarkPicture', 'Picture watermark…')}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) {
-                  void readFileAsDataUrl(file).then((picture) =>
-                    patch({ watermark: { ...design.watermark, kind: 'picture', picture } }),
-                  );
-                }
-                event.target.value = '';
-              }}
-            />
-            <label className={labelClass} htmlFor="design-number-4">
-              {t('document.designWatermarkScale', 'Scale %')}
-              <NumericInput
-                id="design-number-4"
-                value={Math.round(design.watermark.scale * 100)}
-                min={10}
-                max={100}
-                step={5}
-                unit="%"
-                onChange={(value) =>
-                  patch({ watermark: { ...design.watermark, scale: value / 100 } })
-                }
-                aria-label={t('document.designWatermarkScale', 'Scale %')}
-                className="h-8 w-20"
-              />
-            </label>
-            <label className={labelClass}>
-              <input
-                type="checkbox"
-                checked={design.watermark.washout}
-                onChange={(event) =>
-                  patch({ watermark: { ...design.watermark, washout: event.target.checked } })
-                }
-              />
-              {t('document.designWashout', 'Washout')}
-            </label>
-          </div>
-        </div>
-      ) : null}
-
-      {tab === 'background' ? (
-        <div className="grid gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className={labelClass}>
-              {t('document.designPageColour', 'Page colour')}
-              <select
-                className={selectClass}
-                value={design.pageBackground.kind}
-                onChange={(event) =>
-                  patch({
-                    pageBackground: {
-                      ...design.pageBackground,
-                      kind: event.target.value as DocumentDesign['pageBackground']['kind'],
-                    },
-                  })
-                }
-              >
-                {(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture'] as const).map(
-                  (kind) => (
-                    <option key={kind} value={kind}>
-                      {t(`document.designBackgroundKind.${kind}`, kind)}
-                    </option>
-                  ),
-                )}
-              </select>
-            </label>
-            {(design.pageBackground.kind === 'pattern' ||
-              design.pageBackground.kind === 'texture') && (
-              <label className={labelClass}>
-                {t('document.designPattern', 'Pattern')}
-                <select
-                  className={selectClass}
-                  value={design.pageBackground.pattern}
-                  onChange={(event) =>
-                    patch({
-                      pageBackground: { ...design.pageBackground, pattern: event.target.value },
-                    })
-                  }
-                >
-                  {(design.pageBackground.kind === 'pattern'
-                    ? BACKGROUND_PATTERNS
-                    : BACKGROUND_TEXTURES
-                  ).map((pattern) => (
-                    <option key={pattern} value={pattern}>
-                      {pattern}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {design.pageBackground.kind === 'gradient' && (
-              <label className={labelClass} htmlFor="design-number-5">
-                {t('document.designAngle', 'Angle°')}
-                <NumericInput
-                  id="design-number-5"
-                  value={design.pageBackground.angle}
-                  min={0}
-                  max={360}
-                  step={15}
-                  onChange={(value) =>
-                    patch({ pageBackground: { ...design.pageBackground, angle: value } })
-                  }
-                  aria-label={t('document.designAngle', 'Angle°')}
-                  className="h-8 w-20"
-                />
-              </label>
-            )}
-            {design.pageBackground.kind === 'picture' && (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-8 text-xs"
-                  onClick={() => backgroundFileRef.current?.click()}
-                >
-                  {t('document.designBackgroundPicture', 'Picture…')}
-                </Button>
-                <input
-                  ref={backgroundFileRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  aria-label={t('document.designBackgroundPicture', 'Picture…')}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      void readFileAsDataUrl(file).then((picture) =>
-                        patch({ pageBackground: { ...design.pageBackground, picture } }),
-                      );
-                    }
-                    event.target.value = '';
-                  }}
-                />
-              </>
-            )}
-            <label className={labelClass}>
-              <input
-                type="checkbox"
-                checked={design.printBackground}
-                onChange={(event) => patch({ printBackground: event.target.checked })}
-              />
-              {t('document.designPrintBackground', 'Show in print / export')}
-            </label>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <div>
-              <div className="mb-1 text-xs text-muted-foreground">
-                {t('document.designColourA', 'Colour')}
-              </div>
-              <HexColorPicker
-                color={design.pageBackground.colour}
-                onChange={(value) =>
-                  patch({ pageBackground: { ...design.pageBackground, colour: value } })
-                }
-              />
-            </div>
-            <div>
-              <div className="mb-1 text-xs text-muted-foreground">
-                {t('document.designColourB', 'Second colour')}
-              </div>
-              <HexColorPicker
-                color={design.pageBackground.colour2}
-                onChange={(value) =>
-                  patch({ pageBackground: { ...design.pageBackground, colour2: value } })
-                }
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
-
+      <DocumentDesignWatermarkBackground {...core} />
       {tab === 'borders' ? (
         <div className="flex flex-wrap items-start gap-4">
           <div className="grid gap-2">
