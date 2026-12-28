@@ -183,7 +183,17 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      # Pinned release tarballs, cached by version: a hit skips both
+      # downloads; the probe below still proves the binaries exist.
+      - name: Cache document smoke-test tools
+        id: doc-tools
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/dockflow-tools
+          key: ${{ runner.os }}-${{ runner.arch }}-doc-tools-pandoc-${{ env.PANDOC_VERSION }}-typst-${{ env.TYPST_VERSION }}
+
       - name: Install document smoke-test tools
+        if: steps.doc-tools.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -198,6 +208,13 @@ jobs:
             "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
             | tar --extract --xz --directory "$tools_dir"
 
+      - name: Point smoke tests at document tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools_dir="$RUNNER_TEMP/dockflow-tools"
+          test -x "$tools_dir/pandoc-${PANDOC_VERSION}/bin/pandoc"
+          test -x "$tools_dir/typst-x86_64-unknown-linux-musl/typst"
           {
             echo "PANDOC_BIN=$tools_dir/pandoc-${PANDOC_VERSION}/bin/pandoc"
             echo "TYPST_BIN=$tools_dir/typst-x86_64-unknown-linux-musl/typst"
