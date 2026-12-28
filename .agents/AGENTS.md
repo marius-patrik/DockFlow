@@ -277,7 +277,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   available. Contract: `.agents/notes/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
-- CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections (`scripts/verify-shards.ts` partition, unit-tested: every section exactly once) across parallel docs/static-tests/build/headless jobs (`--shard=…`, headless `--require-headless`, Postgres/API/dev-server/Chrome only there) plus named Typecheck/Lint/Format/Dead code jobs running the identical package scripts for the code/dead-code sections; the `Verify` aggregator needs all of them, and Verify + those four + Up-to-date are required on `dev`+`main`. Docs-only (all-Markdown, `scripts/ci-changes.ts`, fail-safe to full CI) runs only the dependency-free docs shard + aggregator; named checks are explicit jobs, never a matrix (a skipped matrix never expands, so required names would not report). PR runs cancel superseded pushes; dev/main pushes queue. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
+- CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections (`scripts/verify-shards.ts` partition, unit-tested: every section exactly once) across parallel docs/static-tests/build/headless jobs (`--shard=…`, headless `--require-headless`, Postgres/API/dev-server/Chrome only there) plus named Typecheck/Lint/Format/Dead code jobs running the identical package scripts for the code/dead-code sections; the `Verify` aggregator needs all of them, and Verify + those four + Up-to-date are required on `main` (promotion PR); `dev` runs the same CI on push with no required-check gate (direct integrator push, below). Docs-only (all-Markdown, `scripts/ci-changes.ts`, fail-safe to full CI) runs only the dependency-free docs shard + aggregator; named checks are explicit jobs, never a matrix (a skipped matrix never expands, so required names would not report). PR runs cancel superseded pushes; dev/main pushes queue. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
 - Product requirements: `.agents/PRD.md` (symlinked as root `PRD.md`) — notes live in `.agents/notes/`; self-maintaining, update in the
   same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
@@ -297,24 +297,36 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `tests/acceptance/` or baselines to make your own change pass.
 - Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- bun run
   typecheck` (max 2 concurrent; editing/reading unlimited).
-- Branch model (Patrik 2026-12-27): `dev` = integration (live checkout
-  runs `dev`), `main` = promotion only (PR dev -> main); NO other
-  merges/commits to `main`. Worktrees branch off `dev`, merge into
-  `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
-  only, no direct/force push/deletion, admins incl.; `main` requires
-  green CI `Verify`; strict: PR head contains current base tip (`Up to date with base`, manual `/rebase` only). Every commit pushed at once (`bun scripts/github-push.ts`). Hygiene is automatic (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts` runs every 30 min (GitHub workflow remote half + VM systemd timer local half, runner worktree pinned to `origin/dev`) — syncs
-  local<->remote, deletes merged/ancestor/duplicate branches +
-  clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
-  (batch PRs + oldest landable PR into `dev`, excess disarmed;
-  `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
-  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt). **PR stacks are the default for dependent work** (Patrik 2026-12-28, native GitHub feature): a task needing unlanded work stacks on it — `bun scripts/dispatch.ts <task> --stack-on <parent-branch>` branches off the parent tip and the PR bases on the parent, not dev; stacks on stacks and branches off stack branches are normal, several independent streams run at once. Landing is bottom-up (`scripts/pr-stack.ts` graph is the one mechanism dispatch/land-all/hygiene read): only roots (base dev) land or arm auto-merge, children wait behind their open parent and are retargeted to dev when it merges (land-all + hygiene do this; `bun scripts/pr-stack.ts` prints the graph, `--retarget <branch> --apply` by hand). Never land a child straight into dev over its open parent, never arm a child (auto-merge would merge it into the parent branch). Independent work still bases on dev. **Land train (Patrik 2026-12-28):** a slice is done only when merged, branch/worktree cleaned and dev verified — PR opened is not done. Production rate is capped by landing rate: when open PRs exceed the WIP limit, no new slices start and all capacity goes to consolidation, duplicate closure, root update/arm and batch landing. Consolidate stack chains into one batch PR per root so full CI runs once per batch, not once per slice; only the batch/root at the front of the train is updated against dev, never every root on every merge. Docs freshness is part of the train: land a genuine `.agents/AGENTS.md`/PRD/ADR update before the 25-commit gate blocks otherwise-green roots, then update roots from dev to inherit it.
+- Branch model (Patrik 2026-12-28, do whatever makes it better):
+  `dev` = integration, `main` = promotion only (PR dev -> main,
+  strict + full required checks, admins incl.; NO other merges to
+  `main`). Slices are local worktree commits off `dev` (dependent
+  work branches off its parent slice locally); a slice is done when
+  it is merged to `dev`, pushed, CI-green on the dev push, cleaned
+  up and live on the client — opening a PR is not done. The single
+  integrator batch-merges slice branches into `dev` locally and
+  serially (3-way merges, conflicts resolved once in the batch),
+  verifies once per batch (preflight + targeted tests + verify
+  sections the batch touches), then pushes `dev` directly; CI runs
+  on the dev push and a red dev is fixed forward immediately.
+  `dev` protection: no PR requirement, no strict up-to-date, no
+  required status checks; force-push/deletion blocked, admins
+  incl. (`scripts/branch-protection.ts --apply` encodes both
+  branches). PRs are only for dev->main promotion, external
+  contributions, and risky schema/auth/deps/gate changes needing
+  review. Production is capped by landing: a new slice starts only
+  when WIP (unmerged slice branches) is under the cap in
+  `scripts/dispatch.ts`; max load means max landed, not max
+  started. Hygiene stays automatic: merged/ancestor/duplicate
+  branches + clean worktrees deleted, local branches match GitHub.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev`, or off the stack parent with `--stack-on <branch>`, +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
   branch/port/schema. Direct `dev`/`main` commits blocked by
   `scripts/worktree-guard.ts` + `.githooks/pre-commit` (escape
-  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrate serially into `dev` via
-  `bun scripts/merge-queue.ts <branch>`; release slot after merge.
+  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrator merges serially into `dev` locally
+  (`bun scripts/merge-queue.ts <branch>`), verifies the batch,
+  pushes `dev`; release slot after merge.
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
