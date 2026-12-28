@@ -27,6 +27,12 @@ import {
   ommlToEquation,
 } from '../src/lib/document/equations';
 import {
+  bookletSides,
+  parsePageRange as parsePrintRange,
+  planPrintJob,
+  printWhatContent,
+} from '../src/lib/document/printing';
+import {
   convertToPdf,
   pandocConvert,
   toolVersions,
@@ -353,6 +359,25 @@ check(
 check(
   'accessibility: WebVTT captions validate',
   validateCaptions('WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n').valid,
+);
+
+// 10. Printing §18 ----------------------------------------------------------
+check(
+  'printing: section page ranges',
+  parsePrintRange('p1s2,1,5-6', 8, [
+    { startPage: 1, pageCount: 3 },
+    { startPage: 4, pageCount: 5 },
+  ]).pages.join(',') === '4,1,5,6',
+);
+check(
+  'printing: booklet imposition + collated plan',
+  bookletSides([1, 2, 3, 4])[0].join(',') === '4,1' &&
+    planPrintJob({ copies: 2, collate: true }, { pageCount: 2 }).summary.sheets === 4,
+);
+check(
+  'printing: print-what styles listing',
+  printWhatContent('styles', { styles: [{ name: 'Normal', kind: 'paragraph' }] }).lines[0] ===
+    'Normal (paragraph)',
 );
 
 console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);
