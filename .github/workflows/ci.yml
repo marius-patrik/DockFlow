@@ -19,7 +19,11 @@
 name: CI
 
 "on":
+  # Push only dev/main: PR branches already run CI via pull_request.
+  # Unfiltered push duplicated every PR run (measured 2026-12-28:
+  # 45/100 runs were push duplicates, median CI 5.7m, 22 cancelled).
   push:
+    branches: [dev, main]
   pull_request:
   workflow_dispatch:
 

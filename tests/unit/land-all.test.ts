@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  defaultBatches,
   mergeJsonValues,
   mergeThreeWay,
   partitionBatches,
@@ -34,6 +35,15 @@ describe('land-all union resolvers', () => {
     expect(out).toContain('| 2 | ours |');
     expect(out).toContain('| 3 | theirs |');
     expect(out.match(/\| 1 \|/g)).toHaveLength(1);
+  });
+
+  test('defaultBatches: batched by default, serial opt-out', () => {
+    expect(defaultBatches(12, null, false)).toBe(4);
+    expect(defaultBatches(2, null, false)).toBe(2);
+    expect(defaultBatches(1, null, false)).toBe(0);
+    expect(defaultBatches(12, 8, false)).toBe(8);
+    expect(defaultBatches(12, 0, false)).toBe(0);
+    expect(defaultBatches(12, null, true)).toBe(0);
   });
 
   test('partitionBatches balances total size across batches', () => {
