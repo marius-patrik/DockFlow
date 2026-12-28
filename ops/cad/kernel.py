@@ -87,6 +87,7 @@ from OCP.TopAbs import (
     TopAbs_SHELL,
     TopAbs_SOLID,
     TopAbs_VERTEX,
+    TopAbs_WIRE,
 )
 from OCP.TopoDS import TopoDS_Compound
 from OCP.TopExp import TopExp, TopExp_Explorer
@@ -605,6 +606,19 @@ def subshapes(shape, kind):
     shape_map = IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher()
     TopExp.MapShapes_s(shape, kind, shape_map)
     return [shape_map.FindKey(i) for i in range(1, shape_map.Extent() + 1)]
+
+
+def as_wire(shape):
+    """TopoDS_Wire for ThruSections.AddWire: transforms (translated /
+    scaled / on-frame) return a plain TopoDS_Shape, which OCP rejects
+    even when the underlying shape is a wire — cast, or extract the
+    single wire from a compound."""
+    if shape.ShapeType() == TopAbs_WIRE:
+        return TopoDS.Wire(shape)
+    wires = subshapes(shape, TopAbs_WIRE)
+    if len(wires) != 1:
+        raise ValueError(f"expected a single wire, found {len(wires)}")
+    return TopoDS.Wire(wires[0])
 
 
 def edge_matches(edge, selector):
@@ -1425,7 +1439,7 @@ def loft_tool(feature, sketches):
     for index in range(count):
         maker = BRepOffsetAPI_ThruSections(True, bool(feature.get("ruled")), 1e-6)
         for wires in per_section:
-            maker.AddWire(wires[index])
+            maker.AddWire(as_wire(wires[index]))
         maker.Build()
         if not maker.IsDone():
             raise ValueError("loft failed: sections may be incompatible")
@@ -1601,7 +1615,7 @@ def surface_loft_tool(feature, sketches):
     for index in range(count):
         maker = BRepOffsetAPI_ThruSections(False, bool(feature.get("ruled")), 1e-6)
         for wires in per_section:
-            maker.AddWire(wires[index])
+            maker.AddWire(as_wire(wires[index]))
         maker.Build()
         if not maker.IsDone():
             raise ValueError("surface loft failed: sections may be incompatible")
@@ -1626,8 +1640,8 @@ def patch_tool(feature, sketches, planes):
         crown = sketch_wire_at(sketch, top, 0.25)
         for index in range(min(len(boundary), len(crown))):
             maker = BRepOffsetAPI_ThruSections(False, False, 1e-6)
-            maker.AddWire(boundary[index])
-            maker.AddWire(crown[index])
+            maker.AddWire(as_wire(boundary[index]))
+            maker.AddWire(as_wire(crown[index]))
             maker.Build()
             if not maker.IsDone():
                 raise ValueError("guide-point patch loft failed")
@@ -1662,8 +1676,8 @@ def surface_sweep_tool(feature, sketches, planes):
             )
             end_wire = translated(scaled, *end_shift)
             maker = BRepOffsetAPI_ThruSections(False, True, 1e-6)
-            maker.AddWire(placed)
-            maker.AddWire(end_wire)
+            maker.AddWire(as_wire(placed))
+            maker.AddWire(as_wire(end_wire))
             maker.Build()
             if not maker.IsDone():
                 raise ValueError("guided surface sweep failed")
