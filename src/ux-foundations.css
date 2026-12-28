@@ -128,3 +128,25 @@ html {
     box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
     background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
+
+/* §6 elevation/divider completion (TODO row 41): every floating
+   surface resolves its shadow from the per-surface token scale.
+   Preview cards are popovers, so they take the popover radius,
+   shadow and border style like popover/tooltip content in
+   index.css; the generic separator takes the one hairline system
+   (menu-separator height/colour) instead of a fixed 1px bg-border,
+   so profiles restyle every divider from the same tokens. */
+[data-slot="preview-card-content"] {
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+  border-style: var(--border-style);
+}
+[data-slot="separator"] {
+  background: var(--menu-separator-color);
+}
+[data-slot="separator"][data-orientation="horizontal"] {
+  height: var(--menu-separator-height);
+}
+[data-slot="separator"][data-orientation="vertical"] {
+  width: var(--menu-separator-height);
+}
