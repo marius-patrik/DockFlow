@@ -36,3 +36,4 @@
 - [ADR-0030: Context bus + create-PR loop](0030-context-bus-create-pr-loop.md) — Accepted 2026-12-27
 - [ADR-0031: One server-side LSP host for editor and agents](0031-lsp-host-editor-and-agents.md) — Proposed 2026-12-27
 - [ADR-0032: Managed tailscaled per account, Remote tab](0032-managed-tailscaled-remote-tab.md) — Accepted 2026-12-27
+- [ADR-0033: Percy bridge via file mailbox](0033-percy-bridge.md) — Superseded by ADR-0013 (renumbered from duplicate 0013, 2026-12-28)
