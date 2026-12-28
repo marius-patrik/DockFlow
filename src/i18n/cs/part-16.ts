@@ -619,6 +619,9 @@ export default {
     updateCheckFailed: 'Aktualizace se nepodařilo zkontrolovat',
     snippetsFailed: 'Uživatelské úryvky se nepodařilo otevřít',
     uiZoom: 'Celé rozhraní lze přiblížit od 80 % do 150 %, nezávisle na přiblížení prohlížeče.',
+    a11yAuditClean: 'Audit přístupnosti bez nálezů — zkontrolováno {{count}} ovládacích prvků',
+    a11yAuditFindings: 'Audit přístupnosti: {{count}} nálezů v {{controls}} ovládacích prvcích',
+    a11yAuditCopied: 'Nálezy byly zkopírovány do schránky jako zpráva.',
   },
   greasePencil: {
     title: 'Grease Pencil',

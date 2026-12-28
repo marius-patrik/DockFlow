@@ -631,6 +631,9 @@ export default {
     updateCheckFailed: 'Could not check for updates',
     snippetsFailed: 'Could not open user snippets',
     uiZoom: 'The whole interface zooms from 80% to 150%, independent of browser zoom.',
+    a11yAuditClean: 'Accessibility audit clean — {{count}} controls checked',
+    a11yAuditFindings: 'Accessibility audit: {{count}} findings in {{controls}} controls',
+    a11yAuditCopied: 'Findings copied to the clipboard as a report.',
   },
   greasePencil: {
     title: 'Grease Pencil',
