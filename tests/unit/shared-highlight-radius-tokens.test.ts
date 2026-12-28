@@ -18,7 +18,7 @@ describe('shared highlight/radius tokens', () => {
     );
   });
 
-  test('active pill tab derives from highlight tokens, no tab-only solid', () => {
+  test('active pill tab derives from the one highlight token', () => {
     const css = read('src/theme-defaults.generated.css');
     expect(css).toContain('--tab-pill-active-background: var(--highlight-fill);');
     expect(css).toContain('--tab-pill-active-foreground: var(--highlight-foreground);');

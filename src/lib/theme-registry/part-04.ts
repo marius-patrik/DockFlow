@@ -86,16 +86,6 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--foreground)',
     'var(--foreground)',
   ),
-  // Text on a solid highlight surface (pill/filled active tab): contrast
-  // ink derived from the highlight colour's lightness, like the accent
-  // foreground derivation in accentDerivedVars below.
-  color(
-    'Highlight',
-    'highlight-solid-foreground',
-    'Highlight solid foreground',
-    'oklch(from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0)',
-    'oklch(from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0)',
-  ),
   length('Highlight', 'highlight-width', 'Highlight line/border width', '2px', 1, 6, 0.5),
   length('Highlight', 'highlight-glow-blur', 'Highlight glow blur', '12px', 0, 32, 1),
 

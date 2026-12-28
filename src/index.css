@@ -5455,6 +5455,10 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
 [data-slot="tabs-trigger"] {
   border-radius: var(--segmented-trigger-radius);
 }
+[data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-active] {
+  background: var(--segmented-active-background);
+  color: var(--segmented-active-foreground);
+}
 
 /* Menubar items + layout-controls cluster (STYLING-ENGINE §L): font,
    radius and hover from vars in every region; trigger height stays the
