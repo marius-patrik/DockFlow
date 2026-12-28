@@ -5,8 +5,9 @@
  * tip of a kept branch. Protected, open-PR head/base, dirty-worktree
  * and current branches are never deletable.
  */
-import { stackRootsToArm } from './pr-stack';
+
 import { type ClientFreeze, freezeAllowsPr, isBatchBranch, NO_FREEZE } from './client-freeze';
+import { stackRootsToArm } from './pr-stack';
 
 export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
 

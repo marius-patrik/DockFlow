@@ -70,8 +70,8 @@ import {
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
-import { buildStackGraph, retargetPlan } from './pr-stack';
 import { loadClientFreeze } from './client-freeze';
+import { buildStackGraph, retargetPlan } from './pr-stack';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
