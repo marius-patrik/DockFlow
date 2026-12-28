@@ -36,9 +36,9 @@ describe('music-social split helpers', () => {
       isrc: null,
       artworkUrl: null,
       previewUrl: null,
-      genre: null,
+      genre: '',
       year: 2026,
-    } as Parameters<typeof snapshotTrack>[0];
+    } as unknown as Parameters<typeof snapshotTrack>[0];
     expect(snapshotTrack(row)).toEqual({
       title: 'T',
       artist: 'A',
@@ -47,7 +47,7 @@ describe('music-social split helpers', () => {
       isrc: null,
       artworkUrl: null,
       previewUrl: null,
-      genre: null,
+      genre: '',
       year: 2026,
     });
   });

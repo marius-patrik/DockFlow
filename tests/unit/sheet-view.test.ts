@@ -84,8 +84,8 @@ describe('sheet view (slice 23)', () => {
     sheet.pageSetup.orientation = 'portrait';
     showCustomView(wb, { id: customView.id });
     expect(sheet.rowData['2'].hd).toBe(1);
-    expect(sheet.autoFilter?.range.endRow).toBe(9);
-    expect(sheet.pageSetup.orientation).toBe('landscape');
+    expect(wb.sheets['sheet-1'].autoFilter?.range.endRow).toBe(9);
+    expect(wb.sheets['sheet-1'].pageSetup.orientation).toBe('landscape');
     expect(() => addCustomView(wb, { name: 'print' })).toThrow();
   });
 

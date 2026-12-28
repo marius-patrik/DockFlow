@@ -1,12 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { readSourceWithParts } from './read-source-with-parts';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const read = readSourceWithParts;
-const yamlDoc = (path: string) => parseYaml(read(path));
+type ProfileDoc = {
+  settings: {
+    'appearance.themeVars': Record<string, Record<string, string>>;
+    'general.shellLayout': { regions: { titlebar: Array<{ elementId: string }> } };
+  };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileDoc>(read(path));
 
 describe('window title element (STYLING-ENGINE §L)', () => {
   test('template expands, else panel title, else app name; junk is unset', () => {

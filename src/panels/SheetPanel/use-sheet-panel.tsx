@@ -298,7 +298,7 @@ export function useSheetPanel() {
   };
   const structureMutations: Record<
     SheetStructureOp,
-    { mutateAsync: (input: never) => Promise<{ workbook: SheetWorkbook }> }
+    { mutateAsync: (input: never) => Promise<unknown> }
   > = {
     insertCells: useMutation(trpc.sheet.insertCells.mutationOptions()),
     deleteCells: useMutation(trpc.sheet.deleteCells.mutationOptions()),

@@ -284,7 +284,9 @@ export interface BlenderWorkspace {
   addonFilter: string[];
   propertiesTab: string;
 }
-export interface BlenderWorkspacePreferences {
+// Type alias, not interface: aliases carry an implicit index signature,
+// so this is assignable to the Record<string, unknown> workspace input.
+export type BlenderWorkspacePreferences = {
   resolutionScale: number;
   lineWidth: number;
   showSplash: boolean;
@@ -308,7 +310,7 @@ export interface BlenderWorkspacePreferences {
   viewport: { quality: string; showGizmos: boolean; textSize: number };
   lights: { studioLight: string; matcap: string };
   colourManagement: { viewTransform: string; look: string; exposure: number; gamma: number };
-}
+};
 export interface BlenderWorkspaces {
   workspaces: BlenderWorkspace[];
   activeWorkspaceId: string;
@@ -361,7 +363,8 @@ export interface BlenderModalKeymap {
   axisZ: string;
   numericEntry: boolean;
 }
-export interface BlenderInputPreferences {
+// Type alias for the same Record<string, unknown> input reason as above.
+export type BlenderInputPreferences = {
   numpadEmulation: boolean;
   emulateThreeButtonMouse: boolean;
   selectMouse: 'left' | 'right';
@@ -378,7 +381,7 @@ export interface BlenderInputPreferences {
   spacebarAction: 'play' | 'tools' | 'search';
   pieOnDrag: boolean;
   shortcutOs: 'auto' | 'mac' | 'windows';
-}
+};
 export interface BlenderInput {
   preset: BlenderKeymapPreset;
   bindings: BlenderKeyBinding[];

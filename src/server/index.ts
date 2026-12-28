@@ -139,7 +139,6 @@ const server = Bun.serve<SocketData>({
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
   // timing out mid-request surfaces as proxy 504s in the client.
   idleTimeout: 120,
-  // @ts-expect-error Bun fetch returns undefined after a successful WS upgrade
   async fetch(request, bunServer) {
     const url = new URL(request.url);
     // CORS preflight + CSRF/CSWSH origin gate (cors.ts): exact-origin
@@ -148,7 +147,7 @@ const server = Bun.serve<SocketData>({
     const gate = corsGate(request, serverConfig.trustedOrigins);
     if (gate) return gate;
     const cors = (response: Response | null | undefined) =>
-      response ? withCorsHeaders(request, response, serverConfig.trustedOrigins) : response;
+      response ? withCorsHeaders(request, response, serverConfig.trustedOrigins) : undefined;
 
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);

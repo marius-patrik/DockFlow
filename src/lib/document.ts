@@ -298,7 +298,6 @@ export function marginPresetFor(setup: DocumentPageSetup): MarginPresetId | 'cus
  * `applyPageSetupToTypstSource`, and persisted in the local mirror.
  */
 export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
-  const { margins: _margins, mirroredMargins: _mirrored, ...rest } = setup;
   const paper: PageSetup['paper'] =
     setup.paper === 'a4' ||
     setup.paper === 'us-letter' ||
@@ -306,20 +305,29 @@ export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
     setup.paper === 'a3'
       ? setup.paper
       : 'a4';
-  const design = rest.design
-    ? {
-        ...rest.design,
-        pageBorder: {
-          ...rest.design.pageBorder,
-          art: (['stars', 'diamonds', 'leaves', 'hearts', 'waves', 'checks'] as const).includes(
-            rest.design.pageBorder.art as 'stars',
-          )
-            ? (rest.design.pageBorder.art as 'stars')
-            : ('stars' as const),
-        },
-      }
-    : rest.design;
-  return { ...rest, paper, design };
+  return {
+    paper,
+    marginCm: setup.marginCm,
+    fontFamily: setup.fontFamily,
+    fontSizePt: setup.fontSizePt,
+    header: setup.header,
+    footer: setup.footer,
+    pageNumbers: setup.pageNumbers,
+    headerFooter: setup.headerFooter,
+    design: setup.design
+      ? {
+          ...setup.design,
+          pageBorder: {
+            ...setup.design.pageBorder,
+            art: (['stars', 'diamonds', 'leaves', 'hearts', 'waves', 'checks'] as const).includes(
+              setup.design.pageBorder.art as 'stars',
+            )
+              ? (setup.design.pageBorder.art as 'stars')
+              : ('stars' as const),
+          },
+        }
+      : setup.design,
+  };
 }
 
 export interface DocumentComment {

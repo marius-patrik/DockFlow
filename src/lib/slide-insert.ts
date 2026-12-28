@@ -1,13 +1,13 @@
 import {
   blankDeck,
+  makeSlide,
   makeSlideShape,
+  makeSlideTransition,
   newSlideId,
   type Slide,
   type SlideDeck,
   type SlideShape,
-  slideSchema,
 } from './slide-model';
-import { blankTransition } from './slide-transitions';
 
 /** Insert §3.1 engine (slice 10): tables (grid/dialog/drawn/embedded
  * sheet), pictures (device/stock/online/icons/screenshot), photo
@@ -491,19 +491,13 @@ export function buildPhotoAlbumDeck(
 ): SlideDeck {
   const deck = blankDeck();
   deck.title = options.title || 'Photo album';
-  const titleSlide: Slide = slideSchema.parse({
+  const titleSlide: Slide = makeSlide({
     id: newSlideId(),
     background: '#111827',
     notes: '',
     layout: 'title',
     hidden: false,
-    transition: {
-      ...blankTransition(),
-      kind: 'fade',
-      durationMs: 700,
-      advanceOnClick: true,
-      advanceAfterMs: 0,
-    },
+    transition: makeSlideTransition({ kind: 'fade' }),
     shapes: [
       makeSlideShape({
         kind: 'text',
@@ -567,19 +561,13 @@ export function buildPhotoAlbumDeck(
       }
     });
     slides.push(
-      slideSchema.parse({
+      makeSlide({
         id: newSlideId(),
         background: '#ffffff',
         notes: '',
         layout: 'blank',
         hidden: false,
-        transition: {
-          ...blankTransition(),
-          kind: 'fade',
-          durationMs: 700,
-          advanceOnClick: true,
-          advanceAfterMs: 0,
-        },
+        transition: makeSlideTransition({ kind: 'fade' }),
         shapes,
       }),
     );

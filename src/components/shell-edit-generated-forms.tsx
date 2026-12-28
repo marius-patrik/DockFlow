@@ -179,7 +179,7 @@ export function GeneratedSettingField({ field }: { field: SettingField }) {
       </div>
       {control}
       {field.description ? (
-        <p className="text-caption leading-snug text-muted-foreground">{field.description}</p>
+        <p className="text-caption leading-ui text-muted-foreground">{field.description}</p>
       ) : null}
     </div>
   );

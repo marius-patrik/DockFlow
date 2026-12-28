@@ -188,7 +188,7 @@ export const objectInput = z.object({
   speaker: speakerInput.optional(),
   volume: volumeInput.optional(),
   pointCloud: pointCloudInput.optional(),
-  greasePencil: z.unknown().optional(),
+  greasePencil: greasePencilInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,

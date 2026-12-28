@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { readSourceWithParts } from './read-source-with-parts';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const read = readSourceWithParts;
-const yamlDoc = (path: string) => parseYaml(read(path));
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileColorDoc>(read(path));
 
 const VARS: Record<string, string> = {
   '--account-control-height': '3rem',

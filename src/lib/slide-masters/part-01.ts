@@ -1,5 +1,7 @@
 /** Part 1 of 2 — split from ../slide-masters.ts; entry re-exports all parts. */
+
 import { backgroundStyleFill, themeColors } from '../slide-design';
+import { SLIDE_FONT_SIZE } from '../slide-font';
 import { createSlideFromLayout, SLIDE_LAYOUTS } from '../slide-layouts';
 import {
   makeSlideShape,
@@ -102,7 +104,7 @@ export function makeMaster(theme: SlideTheme, name = 'Slide master'): SlideMaste
     backgroundFill: { kind: 'solid', color: theme.background },
     titleStyle: {
       fontFamily: theme.headingFont,
-      fontSize: 40,
+      fontSize: SLIDE_FONT_SIZE.title,
       color: theme.text,
       bold: true,
       listType: 'none',
@@ -321,7 +323,7 @@ export function insertLayout(
               y: 0.5,
               w: 11.9,
               h: 1.1,
-              fontSize: 40,
+              fontSize: SLIDE_FONT_SIZE.title,
             },
             {
               id: newSlideId(),
@@ -331,7 +333,7 @@ export function insertLayout(
               y: 1.9,
               w: 11.9,
               h: 4.5,
-              fontSize: 24,
+              fontSize: SLIDE_FONT_SIZE.heading,
             },
           ],
     });

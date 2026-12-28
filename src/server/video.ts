@@ -29,10 +29,5 @@ export { ladderFor } from './video/ladder-for';
 export { probeFile } from './video/probe-file';
 export { videoRouter } from './video/router';
 export { ensureSegments } from './video/segments';
-export {
-  extractFrames,
-  snapshotFrame,
-  storyboard,
-  takeSnapshot,
-} from './video/snapshot';
+export { extractFrames, snapshotFrame, storyboard, takeSnapshot } from './video/snapshot';
 export { DEFAULT_VIDEO_OPTIONS } from './video/video-types';

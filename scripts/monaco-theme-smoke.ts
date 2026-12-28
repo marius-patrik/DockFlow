@@ -103,9 +103,9 @@ check(
 
 // Every built-in profile (except Dockflow, which derives) pins editor vars.
 for (const profile of ['vscode', 'claude', 'chatgpt', 'macos', 'windows']) {
-  const color = parseYaml(
-    readFileSync(`.data/resourcepacks/${profile}/profiles/color.yaml`, 'utf8'),
-  ) as unknown as { settings: Record<string, { dark: Record<string, string> }> };
+  const color = parseYaml<{
+    settings: { 'appearance.themeVars': { dark: Record<string, string> } };
+  }>(readFileSync(`.data/resourcepacks/${profile}/profiles/color.yaml`, 'utf8'));
   const darkVars = color.settings['appearance.themeVars'].dark;
   check(
     `${profile} profile editor+syntax+mono vars`,

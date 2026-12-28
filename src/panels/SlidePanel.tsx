@@ -5,15 +5,10 @@ import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { saveEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { toast } from '@/components/ui/toast';
-import {
-  captureFormat,
-  moveSlides,
-  PASTE_MODES,
-  type PasteMode,
-  type SlideClipboardPayload,
-} from '@/lib/slide-clipboard';
+import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
   autoCorrectText,
   autoFormatLine,
@@ -23,7 +18,7 @@ import {
 } from '@/lib/slide-editing';
 import { drawnTableShape } from '@/lib/slide-insert';
 import { applyLayoutToSlide } from '@/lib/slide-layouts';
-import { makeSlideShape, type Slide, type SlideDeck, type SlideShape } from '@/lib/slide-model';
+import { makeSlideShape, type Slide, type SlideShape } from '@/lib/slide-model';
 import {
   type AlignMode,
   type ArrangeMode,
@@ -228,13 +223,19 @@ export function SlidePanel() {
 
   const toolButton = (tool: typeof showTool, label: string) => (
     <button
+      key={tool}
       type="button"
-      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-white text-black' : ''}`}
-      onClick={() => setShowTool(tool)}
+      aria-pressed={showTool === tool}
+      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        setShowTool(tool);
+      }}
     >
       {label}
     </button>
   );
+
   if (presenting) {
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
@@ -586,7 +587,7 @@ export function SlidePanel() {
             clipboard.doPaste(clipboard.pasteOptions, mode);
           }}
           onDismissPasteOptions={() => clipboard.setPasteOptions(null)}
-          final={deck.final}
+          final={deck.final ?? false}
         />
         {sorter ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
@@ -707,74 +708,5 @@ export function SlidePanel() {
         onJumpToSlide={(index) => setSlideIndex(index)}
       />
     </div>
-  );
-}
-
-function SlidePanelBanners({
-  recovery,
-  onRestoreRecovery,
-  onDiscardRecovery,
-  pasteOptions,
-  onPasteOption,
-  onDismissPasteOptions,
-  final,
-}: {
-  recovery: SlideDeck | null;
-  onRestoreRecovery: () => void;
-  onDiscardRecovery: () => void;
-  pasteOptions: SlideClipboardPayload | null;
-  onPasteOption: (mode: PasteMode) => void;
-  onDismissPasteOptions: () => void;
-  final: boolean | undefined;
-}) {
-  return (
-    <>
-      {recovery && (
-        <div className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
-          <span className="flex-1">A newer recovered copy of this presentation is available.</span>
-          <button
-            type="button"
-            className="rounded border px-2 py-1 text-xs"
-            onClick={onRestoreRecovery}
-          >
-            Restore
-          </button>
-          <button
-            type="button"
-            className="rounded border px-2 py-1 text-xs"
-            onClick={onDiscardRecovery}
-          >
-            Discard
-          </button>
-        </div>
-      )}
-      {pasteOptions && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
-          <span>Paste options:</span>
-          {PASTE_MODES.map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className="rounded border px-2 py-1 text-xs"
-              onClick={() => onPasteOption(mode)}
-            >
-              {mode}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="ml-auto rounded border px-2 py-1 text-xs"
-            onClick={onDismissPasteOptions}
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-      {final && (
-        <div className="rounded-md border px-3 py-2 text-sm">
-          This presentation is marked final.
-        </div>
-      )}
-    </>
   );
 }

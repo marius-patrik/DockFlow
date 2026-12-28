@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { readSourceWithParts } from './read-source-with-parts';
 import { parseYaml } from '@/lib/parse-yaml';
 import { clampPinnedHoverDelay } from '@/lib/pinned-hover/clamp-pinned-hover-delay';
 import { resolvePinnedHoverCard } from '@/lib/pinned-hover/resolve-pinned-hover-card';
@@ -8,6 +7,7 @@ import { resolvePinnedHoverMode } from '@/lib/pinned-hover/resolve-pinned-hover-
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { readSourceWithParts } from './read-source-with-parts';
 
 describe('resolvePinnedHoverMode', () => {
   test('modes map to preview/jump-list parts', () => {
@@ -83,11 +83,13 @@ describe('settings, profile data, theme vars', () => {
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
   test('Windows ships both, macOS ships preview, as data', () => {
-    const windows = parseYaml(
+    const windows = parseYaml<{ settings: Record<string, unknown> }>(
       readFileSync('.data/resourcepacks/windows/profiles/layout.yaml', 'utf8'),
     );
     expect(windows.settings['general.pinnedHoverPreview']).toBe('both');
-    const macos = parseYaml(readFileSync('.data/resourcepacks/macos/profiles/layout.yaml', 'utf8'));
+    const macos = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/macos/profiles/layout.yaml', 'utf8'),
+    );
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {

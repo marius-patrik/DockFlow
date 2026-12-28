@@ -181,11 +181,9 @@ describe('command aliases', () => {
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
     expect(THEME_MANAGED_KEYS).toContain('keybindings.overrides');
-    const layout = parseYaml(
+    const layout = parseYaml<{ settings: Record<string, Record<string, string>> }>(
       readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
-    ) as {
-      settings: Record<string, Record<string, string>>;
-    };
+    );
     const keymap = layout.settings['keybindings.overrides'];
     expect(keymap['workbench.action.showCommands']).toBe('mod+shift+p');
     expect(keymap['workbench.action.quickOpen']).toBe('mod+p');

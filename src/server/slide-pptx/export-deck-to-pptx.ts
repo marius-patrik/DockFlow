@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
+import { SLIDE_FONT_SIZE } from '../../lib/slide-font';
 import {
   chartTypeInfo,
   histogramBins,
@@ -194,7 +195,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             color: 'FFFFFF',
             align: 'center',
             valign: 'middle',
-            fontSize: 14,
+            fontSize: SLIDE_FONT_SIZE.caption,
             objectName: `SmartArtNode:${shape.smartArtLayout}:${nodeIndex}`,
           } as never);
         }
@@ -228,7 +229,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
           color: 'FFFFFF',
           align: 'center',
           valign: 'middle',
-          fontSize: 16,
+          fontSize: SLIDE_FONT_SIZE.small,
         } as never);
       } else if (shape.kind === 'table' && shape.table) {
         const cellRows = shape.table.embeddedSheet
@@ -376,7 +377,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
         y: deck.heightIn - 0.45,
         w: deck.widthIn / 2,
         h: 0.3,
-        fontSize: 12,
+        fontSize: SLIDE_FONT_SIZE.footnote,
         color: hexColor(deck.theme.text),
       });
     }
@@ -386,7 +387,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
         y: deck.heightIn - 0.45,
         w: deck.widthIn / 2 - 1,
         h: 0.3,
-        fontSize: 12,
+        fontSize: SLIDE_FONT_SIZE.footnote,
         align: 'right',
         color: hexColor(deck.theme.text),
       });
@@ -397,7 +398,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
         y: deck.heightIn - 0.45,
         w: 0.5,
         h: 0.3,
-        fontSize: 12,
+        fontSize: SLIDE_FONT_SIZE.footnote,
         color: hexColor(deck.theme.text),
       };
     }

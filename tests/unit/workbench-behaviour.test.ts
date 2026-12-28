@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readSourceWithParts } from './read-source-with-parts';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
@@ -9,6 +8,7 @@ import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-option
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import type { SettingField } from '../../src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const KEYS = [
   'workbench.activityBarCompact',

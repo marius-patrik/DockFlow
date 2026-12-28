@@ -51,6 +51,7 @@ export function resolveWithDirect(
       if (layer[key] !== null && layer[key] !== undefined)
         (character as unknown as Record<string, unknown>)[key] = layer[key];
     }
+    if (layer.color !== null && layer.color !== undefined) character.color = layer.color;
     for (const [key, value] of Object.entries(layer.format ?? {})) {
       if (value !== null && value !== undefined) {
         (character.format as unknown as Record<string, unknown>)[key] = value;

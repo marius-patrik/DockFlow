@@ -247,7 +247,7 @@ export function chartData(
   for (const series of seriesData) {
     // Pie/doughnut: share of the series total; otherwise share of
     // the category total across series (percent-stacked).
-    const seriesTotal = series.values.reduce((a: number, v) => a + Math.abs(v ?? 0), 0);
+    const seriesTotal = series.values.reduce<number>((a, v) => a + Math.abs(v ?? 0), 0);
     const pieLike = chart.type === 'pie' || chart.type === 'doughnut';
     series.percents = series.values.map((v, i) => {
       const denominator = pieLike ? seriesTotal : totals[i];

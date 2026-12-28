@@ -305,7 +305,7 @@ export function CommandPalette({
         {omnibarContribution ? (
           <div className="flex items-center gap-1.5 px-2 pt-1.5 text-caption text-muted-foreground">
             <span className="flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 font-medium text-accent-foreground">
-              <Search size={14} />
+              <Search className="size-3.5" />
               {t('omnibar.global', { defaultValue: 'Global' })}
             </span>
             <span>
@@ -380,7 +380,7 @@ export function CommandPalette({
                     value={`panel-${id}`}
                     onSelect={() => run(`panel-${id}`, () => openPanel(id))}
                   >
-                    <Icon size={16} animateOnHover />
+                    <Icon className="size-4" animateOnHover />
                     Open {panelTitle(id)}
                   </CommandItem>
                 );

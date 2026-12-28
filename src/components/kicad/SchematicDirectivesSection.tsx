@@ -143,15 +143,19 @@ export function SchematicDirectivesSection(props: Props) {
       <div className="grid grid-cols-3 gap-1">
         <div className="flex flex-col gap-0.5">
           <span>{t('kicadDirectives.clearance')}</span>
-          <NumericInput value={clearance} onChange={setClearance} />
+          <NumericInput id="kicad-directive-clearance" value={clearance} onChange={setClearance} />
         </div>
         <div className="flex flex-col gap-0.5">
           <span>{t('kicadDirectives.trackWidth')}</span>
-          <NumericInput value={trackWidth} onChange={setTrackWidth} />
+          <NumericInput
+            id="kicad-directive-track-width"
+            value={trackWidth}
+            onChange={setTrackWidth}
+          />
         </div>
         <div className="flex flex-col gap-0.5">
           <span>{t('kicadDirectives.priority')}</span>
-          <NumericInput value={priority} onChange={setPriority} />
+          <NumericInput id="kicad-directive-priority" value={priority} onChange={setPriority} />
         </div>
       </div>
       <Button

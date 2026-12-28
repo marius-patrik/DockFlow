@@ -1,5 +1,7 @@
 /** Part 2 of 2 — split from ../slide-model.ts; entry re-exports all parts. */
+
 import { z } from 'zod';
+import { SLIDE_FONT_SIZE } from '../slide-font';
 import type { SlideShape } from './part-01';
 import {
   slideBackgroundFillSchema,
@@ -213,7 +215,7 @@ export const slideMasterSchema = z.object({
   backgroundFill: slideBackgroundFillSchema.prefault({}),
   /** Master graphics shown on slides using this master. */
   shapes: z.array(slideShapeSchema).max(200).default([]),
-  titleStyle: slideMasterTextStyleSchema.prefault({ fontSize: 40, bold: true }),
+  titleStyle: slideMasterTextStyleSchema.prefault({ fontSize: SLIDE_FONT_SIZE.title, bold: true }),
   /** Body levels 1-9. */
   bodyStyles: z.array(slideMasterTextStyleSchema).max(9).default([]),
   defaultTextStyle: slideDefaultStyleSchema.prefault({}),
@@ -353,10 +355,28 @@ export function newSlideId(): string {
 }
 
 /** A shape with every model default filled in; callers override what differs. */
-export function makeSlideShape(
-  partial: Partial<SlideShape> & Pick<SlideShape, 'kind'>,
-): SlideShape {
-  return slideShapeSchema.parse({ id: newSlideId(), x: 1, y: 1, w: 4, h: 1, ...partial });
+export function makeSlideShape(partial: Partial<z.input<typeof slideShapeSchema>>): SlideShape {
+  return slideShapeSchema.parse({
+    id: newSlideId(),
+    kind: 'text',
+    x: 1,
+    y: 1,
+    w: 4,
+    h: 1,
+    ...partial,
+  });
+}
+
+/** A transition with every model default filled in; callers override what differs. */
+export function makeSlideTransition(
+  partial: Partial<z.input<typeof slideTransitionSchema>> = {},
+): z.infer<typeof slideTransitionSchema> {
+  return slideTransitionSchema.parse(partial);
+}
+
+/** A slide with every model default filled in; callers override what differs. */
+export function makeSlide(partial: Partial<z.input<typeof slideSchema>> = {}): Slide {
+  return slideSchema.parse({ id: newSlideId(), ...partial });
 }
 
 export function blankSlide(title = 'Click to add title'): Slide {
@@ -372,7 +392,7 @@ export function blankSlide(title = 'Click to add title'): Slide {
         w: 11.9,
         h: 1.1,
         text: title,
-        fontSize: 40,
+        fontSize: SLIDE_FONT_SIZE.title,
         bold: true,
       }),
       makeSlideShape({
@@ -384,7 +404,7 @@ export function blankSlide(title = 'Click to add title'): Slide {
         w: 11.9,
         h: 4.5,
         text: 'Click to add text',
-        fontSize: 24,
+        fontSize: SLIDE_FONT_SIZE.heading,
         color: '#333333',
       }),
     ],

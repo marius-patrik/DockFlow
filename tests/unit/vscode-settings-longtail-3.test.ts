@@ -14,7 +14,10 @@ import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../settings.yaml';
 
-const schemaJson: any = parseYaml(schemaJsonYaml);
+interface SettingsSchemaDoc {
+  sections: Array<{ fields: Array<{ key: string }> }>;
+}
+const schemaJson = parseYaml<SettingsSchemaDoc>(schemaJsonYaml);
 
 const KEYS = [
   'files.encoding',
@@ -63,16 +66,16 @@ describe('files.watcherExclude', () => {
 });
 
 const PORCELAIN = [
-  'a'.repeat(40) + ' 1 1 2',
+  `${'a'.repeat(40)} 1 1 2`,
   'author Patrik',
   'author-mail <p@example.com>',
   'author-time 1700000000',
   'summary first commit',
   'filename src/a.ts',
   '\tline one',
-  'a'.repeat(40) + ' 2 2 1',
+  `${'a'.repeat(40)} 2 2 1`,
   '\tline two',
-  '0'.repeat(40) + ' 3 3 1',
+  `${'0'.repeat(40)} 3 3 1`,
   'author Not Committed Yet',
   'author-time 1700001000',
   'summary Version of src/a.ts from src/a.ts',
