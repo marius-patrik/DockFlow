@@ -35,6 +35,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
+      'Video gains Audio codecs & tracks: every audio codec family with direct-vs-transcode route, mono-to-7.1 downmix, language-preference track choice, video-only audio disable, and honest Atmos/DTS:X and passthrough status',
+    surface: 'Video sidebar → Audio codecs & tracks',
   },
   {
     date: '2026-12-28',
@@ -92,6 +94,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'Explorer sidebar: the stacked tree section now shows the workspace name instead of a second Explorer header, symlinked files and folders (PLAN.md, docs) carry a link marker, and the account stack is separated from the tree',
+    surface: 'Explorer',
   },
   {
     date: '2026-12-27',
@@ -158,6 +162,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -608,6 +614,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD sketches can sit on XY/XZ/YZ, construction planes, top/bottom faces or tangent to a cylinder, with flip/swap orientation, construction/centreline/reference entity roles, sketch points, text that explodes to profile geometry (straight or on a path), projected origin axes, and DXF/SVG curve import into the active sketch',
     surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'GitHub team, Actions secret and variable forms now explain blank fields inline with a summary and focus, instead of sitting on a silently disabled button',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
@@ -1733,6 +1745,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
@@ -1745,6 +1762,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
       'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
     surface: 'Slide panel',
   },
   {
@@ -1773,9 +1796,23 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
       'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
     surface: 'Slide panel',
   },
   {
@@ -1816,6 +1853,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
     surface: 'Sheet panel',
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',

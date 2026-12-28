@@ -1,7 +1,7 @@
 # Plan + contract: Slide app (PowerPoint parity)
 
 Patrik chose custom Slide editor + PptxGenJS export + pptx parser import
-(2026-12-27). Checklist: `docs/parity/slide.md` (596 items).
+(2026-12-27). Checklist: `.agents/notes/parity/slide.md` (596 items).
 
 ## Contract
 
@@ -39,9 +39,13 @@ geometry/fill/line/font/underline/strike/hyperlink/alt-text, pictures,
 tables, charts, speaker notes, hidden slides, transitions and entrance
 animations; returns deck, optionally saved).
 
-Client (`src/panels/SlidePanel.tsx`, panel id `slide`;
-`src/components/slide/SlideShapeView.tsx` renders every shape kind incl.
-table/chart; `SlideInspector.tsx` is the format pane): slide-list sidebar
+Client (`src/panels/SlidePanel.tsx`, panel id `slide`, orchestration only;
+split sections in `src/components/slide/`: `SlideCanvas` (incl. Draw Table
+overlay), `SlideThumbnail`, `SlideShapeView` (every shape kind incl.
+table/chart), `SlideInspector` hosting the File/Insert/Font/Paragraph/
+Drawing/Editing sections, `SlideClipboardPane`, `SlidePanelBanners`, and
+hooks `use-slide-contributions` / `use-slide-keybindings` /
+`use-slide-clipboard`): slide-list sidebar
 (drag reorder, transition star, hidden dimming), canvas editor (drag move,
 corner resize, double-click text edit, zoom, gridlines + snap), slide
 sorter view, inspector (layout, background, transition, theme, size,

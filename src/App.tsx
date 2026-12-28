@@ -1534,26 +1534,7 @@ export default function App() {
   );
 }
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
-import i18n from '@/i18n';
-import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
-import { APP_VERSION } from '@/lib/help/app-version';
-import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
-  activatePanelById,
-  editorPanelId,
-  focusFirstEditorGroup,
-  moveActivePanelToSecondarySidebar,
-import { requestLineReveal } from '@/lib/outline';
-import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
-import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
-import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
-import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
-  parseWorkspaceSymbolResults,
-  WORKSPACE_SYMBOL_QUERY,
-} from '@/lib/symbols/parse-workspace-symbol-results';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
-import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
   const pinnedPlacement = usePinnedPlacement();
@@ -1583,6 +1564,31 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
     if (typeof secondarySidebarWidthSetting === 'number') {
       setSecondarySidebarWidth(secondarySidebarWidthSetting);
   }, [secondarySidebarWidthSetting]);
+            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+import i18n from '@/i18n';
+import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
+import { APP_VERSION } from '@/lib/help/app-version';
+import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
+  activatePanelById,
+  editorPanelId,
+  focusFirstEditorGroup,
+  moveActivePanelToSecondarySidebar,
+import { requestLineReveal } from '@/lib/outline';
+import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
+import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '@/lib/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
+import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
   // Placement to restore when the activity bar is toggled back on.
   const lastPinnedPlacement = useRef('activity-bar');
           ['git.branch-command', 'Create branch', 'git.new-branch'],
@@ -1765,9 +1771,3 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
       window.removeEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
   }, [client]);
       className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
-            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
-                    pinnedTabs={{
-                      enabled: true,
-                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
-                      contextMenuItem: false,
-            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}

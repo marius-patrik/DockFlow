@@ -6,12 +6,32 @@ import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { loadLocalSlideDeck } from '@/components/slide/load-local-slide-deck';
 import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
 import { SlideCanvas } from '@/components/slide/SlideCanvas';
+import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
+import {
+  loadEditingPrefs,
+  type SlideEditingPrefs,
+  saveEditingPrefs,
+} from '@/components/slide/SlideEditingSection';
+import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
+import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
 import { useSlideContributions } from '@/components/slide/use-slide-contributions';
 import { useSlideKeybindings } from '@/components/slide/use-slide-keybindings';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { applyFormat, captureFormat, moveSlides } from '@/lib/slide-clipboard';
+import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
+import {
+  autoCorrectText,
+  autoFormatLine,
+  autoFormatText,
+  detectHyperlink,
+  type SlideTextMatch,
+} from '@/lib/slide-editing';
+import { shouldOfferRecovery } from '@/lib/slide-file';
+import { drawnTableShape } from '@/lib/slide-insert';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -33,11 +53,12 @@ import {
   alignShapeToSlide,
   arrangeShape,
   duplicateSlide,
-  replaceSlideText,
   visibleSlideIndexes,
 } from '@/lib/slide-operations';
 import { createDeckFromTemplate } from '@/lib/slide-templates';
 import { useTRPC } from '@/lib/trpc';
+
+const RECOVERY_KEY = 'dockflow-slide-recovery';
 
 export function SlidePanel() {
   const { t } = useTranslation();
@@ -49,23 +70,37 @@ export function SlidePanel() {
   const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | undefined>();
   const [slideIndex, setSlideIndex] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [recovery, setRecovery] = useState<SlideDeck | null>(null);
   const [presenting, setPresenting] = useState(false);
   const [presentStep, setPresentStep] = useState(0);
   const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
   const [sorter, setSorter] = useState(false);
+  const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
   const [zoom, setZoom] = useState(1);
+  const [editingPrefs, setEditingPrefs] = useState<SlideEditingPrefs>(loadEditingPrefs);
+  const [findQuery, setFindQuery] = useState('');
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [repeatAction, setRepeatAction] = useState<{
+    label: string;
+    patch: Partial<SlideShape>;
+  } | null>(null);
   const [showGrid, setShowGrid] = useState(false);
+  const [drawTable, setDrawTable] = useState<DrawTableState>(IDLE_DRAW_TABLE);
   const [canvasWidth, setCanvasWidth] = useState(960);
   const canvasRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const historyRef = useRef<{ past: SlideDeck[]; future: SlideDeck[] }>({ past: [], future: [] });
+  const historyRef = useRef<{
+    past: { deck: SlideDeck; label: string }[];
+    future: { deck: SlideDeck; label: string }[];
+  }>({ past: [], future: [] });
   const deckRef = useRef(deck);
   deckRef.current = deck;
   const dragRef = useRef<{
     id: string;
-    mode: 'move' | 'resize';
+    mode: 'move' | 'resize' | 'rotate';
     startX: number;
     startY: number;
     orig: SlideShape;
@@ -79,6 +114,7 @@ export function SlidePanel() {
   const importPptx = useMutation(trpc.presentations.importPptx.mutationOptions());
   const duplicateDeck = useMutation(trpc.presentations.duplicate.mutationOptions());
 
+  void historyVersion;
   const slide = deck.slides[Math.min(slideIndex, deck.slides.length - 1)];
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
   const fontScale = canvasWidth / deck.widthIn / 72;
@@ -92,11 +128,26 @@ export function SlidePanel() {
     return () => observer.disconnect();
   }, [presenting, sorter]);
 
-  const mutate = useCallback((next: SlideDeck, recordHistory = true) => {
+  // AutoRecover: snapshot unsaved work every 30s; offered on open when newer.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (dirty) {
+        localStorage.setItem(
+          RECOVERY_KEY,
+          JSON.stringify({ deckId, savedAt: Date.now(), deck: deckRef.current }),
+        );
+      }
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [dirty, deckId]);
+
+  const mutate = useCallback((next: SlideDeck, recordHistory = true, label = 'Edit') => {
+    if (recordHistory && deckRef.current.final && next.final) return;
     if (recordHistory) {
-      historyRef.current.past.push(deckRef.current);
+      historyRef.current.past.push({ deck: deckRef.current, label });
       if (historyRef.current.past.length > 100) historyRef.current.past.shift();
       historyRef.current.future = [];
+      setHistoryVersion((v) => v + 1);
     }
     setDeck(next);
     setDirty(true);
@@ -113,6 +164,12 @@ export function SlidePanel() {
   );
   const mutateShape = useCallback(
     (id: string, patch: Partial<SlideShape>) => {
+      const formatKeys = Object.keys(patch).filter(
+        (key) => !['text', 'x', 'y', 'w', 'h', 'listLevels'].includes(key),
+      );
+      if (formatKeys.length > 0) {
+        setRepeatAction({ label: formatKeys.join(', '), patch });
+      }
       mutateSlide((s) => ({
         ...s,
         shapes: s.shapes.map((sh) => (sh.id === id ? { ...sh, ...patch } : sh)),
@@ -120,22 +177,51 @@ export function SlidePanel() {
     },
     [mutateSlide],
   );
-  const undo = useCallback(() => {
-    const previous = historyRef.current.past.pop();
-    if (!previous) return;
-    historyRef.current.future.push(deckRef.current);
-    setDeck(previous);
-    setDirty(true);
-    persistSlideDeck(previous);
-  }, []);
-  const redo = useCallback(() => {
-    const next = historyRef.current.future.pop();
-    if (!next) return;
-    historyRef.current.past.push(deckRef.current);
+  const applyHistoryDeck = useCallback((next: SlideDeck) => {
     setDeck(next);
     setDirty(true);
     persistSlideDeck(next);
+    setHistoryVersion((v) => v + 1);
   }, []);
+  const undo = useCallback(() => {
+    const previous = historyRef.current.past.pop();
+    if (!previous) return;
+    historyRef.current.future.push({ deck: deckRef.current, label: previous.label });
+    applyHistoryDeck(previous.deck);
+  }, [applyHistoryDeck]);
+  const redo = useCallback(() => {
+    const next = historyRef.current.future.pop();
+    if (!next) return;
+    historyRef.current.past.push({ deck: deckRef.current, label: next.label });
+    applyHistoryDeck(next.deck);
+  }, [applyHistoryDeck]);
+  const historyJump = useCallback(
+    (steps: number) => {
+      // Negative: undo that many steps; positive: redo (slice 9 history dropdown).
+      let current = deckRef.current;
+      if (steps < 0) {
+        for (let i = 0; i < -steps; i++) {
+          const previous = historyRef.current.past.pop();
+          if (!previous) break;
+          historyRef.current.future.push({ deck: current, label: previous.label });
+          current = previous.deck;
+        }
+      } else {
+        for (let i = 0; i < steps; i++) {
+          const next = historyRef.current.future.pop();
+          if (!next) break;
+          historyRef.current.past.push({ deck: current, label: next.label });
+          current = next.deck;
+        }
+      }
+      applyHistoryDeck(current);
+    },
+    [applyHistoryDeck],
+  );
+  const repeatLast = useCallback(() => {
+    if (!repeatAction || !selectedId) return;
+    mutateShape(selectedId, repeatAction.patch);
+  }, [mutateShape, repeatAction, selectedId]);
 
   const save = useCallback(async () => {
     if (!session) return;
@@ -216,6 +302,55 @@ export function SlidePanel() {
     return () => clearTimeout(timer);
   }, [presenting, slide, presentAdvance]);
 
+  const addShape = (shape: SlideShape) => {
+    mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
+    setSelectedId(shape.id);
+  };
+  const insertKind = (kind: SlideShape['kind']) =>
+    addShape(
+      makeSlideShape({
+        kind,
+        name: kind,
+        x: 4.5,
+        y: 2.8,
+        w: kind === 'text' ? 4.5 : 2.5,
+        h: kind === 'text' ? 0.8 : kind === 'line' ? 0.05 : 1.6,
+        text: kind === 'text' ? 'Text' : '',
+        fontSize: 28,
+        color: deck.theme.text,
+        fontFamily: deck.theme.bodyFont,
+        fill: kind === 'text' || kind === 'line' ? 'transparent' : deck.theme.accent,
+        lineColor: kind === 'line' ? deck.theme.accent : 'transparent',
+      }),
+    );
+
+  const insertGalleryShape = (preset: string) => {
+    const shape = makeGalleryShape(preset, deckRef.current.theme);
+    addShape(shape);
+    setSelectedIds([shape.id]);
+  };
+  const selectShapes = (ids: string[]) => {
+    setSelectedIds(ids);
+    setSelectedId(ids[ids.length - 1] ?? null);
+  };
+
+  const clipboard = useSlideClipboard({
+    deckRef,
+    slideIndex,
+    selected,
+    selectedId,
+    selectedSlides,
+    presenting,
+    editingId,
+    mutate,
+    mutateSlide,
+    mutateShape,
+    setSlideIndex,
+    setSelectedId,
+    setSelectedSlides,
+    addShape,
+  });
+
   useSlideKeybindings({
     deck,
     slide,
@@ -239,29 +374,18 @@ export function SlidePanel() {
     mutate,
     mutateSlide,
     mutateShape,
+    sorter,
+    painterArmed: Boolean(clipboard.painter),
+    clearPainter: () => clipboard.setPainter(null),
+    copySelection: clipboard.copySelection,
+    cutSelection: clipboard.cutSelection,
+    pasteFromHistory: clipboard.pasteFromHistory,
+    hasClipboardHistory: clipboard.clipboardHistory.length > 0,
+    repeatLast,
+    canRedo: historyRef.current.future.length > 0,
+    setSelectedIds,
+    setSelectedSlides,
   });
-
-  const addShape = (shape: SlideShape) => {
-    mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
-    setSelectedId(shape.id);
-  };
-  const insertKind = (kind: SlideShape['kind']) =>
-    addShape(
-      makeSlideShape({
-        kind,
-        name: kind,
-        x: 4.5,
-        y: 2.8,
-        w: kind === 'text' ? 4.5 : 2.5,
-        h: kind === 'text' ? 0.8 : kind === 'line' ? 0.05 : 1.6,
-        text: kind === 'text' ? 'Text' : '',
-        fontSize: 28,
-        color: deck.theme.text,
-        fontFamily: deck.theme.bodyFont,
-        fill: kind === 'text' || kind === 'line' ? 'transparent' : deck.theme.accent,
-        lineColor: kind === 'line' ? deck.theme.accent : 'transparent',
-      }),
-    );
 
   const doExport = async () => {
     const result = await exportPptx.mutateAsync({ deck });
@@ -305,6 +429,24 @@ export function SlidePanel() {
     setBaseUpdatedAt(row.updatedAt);
     setSlideIndex(0);
     setDirty(false);
+    try {
+      const raw = localStorage.getItem(RECOVERY_KEY);
+      const snapshot = raw ? JSON.parse(raw) : null;
+      if (
+        snapshot?.deckId === row.id &&
+        shouldOfferRecovery(
+          { ...snapshot, deck: slideDeckSchema.parse(snapshot.deck) },
+          slideDeckSchema.parse(row.deck),
+          row.updatedAt,
+        )
+      ) {
+        setRecovery(slideDeckSchema.parse(snapshot.deck));
+      } else {
+        setRecovery(null);
+      }
+    } catch {
+      setRecovery(null);
+    }
   };
   useSlideContributions({
     deck,
@@ -356,6 +498,22 @@ export function SlidePanel() {
         .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
     },
     importPptx: () => fileRef.current?.click(),
+    repeatLabel: repeatAction?.label ?? '',
+    repeatLast,
+    selectShapes,
+    copySelection: clipboard.copySelection,
+    cutSelection: clipboard.cutSelection,
+    pasteFromHistory: clipboard.pasteFromHistory,
+    pasteSpecial: (mode) => {
+      const payload = clipboard.clipboardHistory[0];
+      if (payload) clipboard.doPaste(payload, mode);
+      else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
+    },
+    copyPayload: clipboard.copyPayload,
+    clipboardOpen: clipboard.clipboardOpen,
+    setClipboardOpen: clipboard.setClipboardOpen,
+    painter: clipboard.painter,
+    setPainter: clipboard.setPainter,
   });
 
   if (isPending) return <PanelLoading label="Loading Slide…" />;
@@ -363,11 +521,38 @@ export function SlidePanel() {
 
   const scale = canvasWidth / deck.widthIn;
   const snap = (v: number) => (showGrid ? Math.round(v * 10) / 10 : v);
-  const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => {
+  const onPointerDown = (
+    e: React.PointerEvent,
+    shape: SlideShape,
+    mode: 'move' | 'resize' | 'rotate',
+  ) => {
     e.stopPropagation();
-    setSelectedId(shape.id);
-    if (shape.locked) return;
-    dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
+    if (clipboard.painter && mode === 'move') {
+      mutateShape(shape.id, applyFormat(shape, clipboard.painter.paint));
+      if (!clipboard.painter.locked) clipboard.setPainter(null);
+      setSelectedId(shape.id);
+      return;
+    }
+    // Ctrl/Cmd-drag copies the shape, then drags the copy.
+    if ((e.ctrlKey || e.metaKey) && mode === 'move' && !shape.locked) {
+      const copy = { ...shape, id: Math.random().toString(36).slice(2, 10), role: 'none' as const };
+      mutateSlide((sl) => ({ ...sl, shapes: [...sl.shapes, copy] }));
+      setSelectedId(copy.id);
+      dragRef.current = { id: copy.id, mode, startX: e.clientX, startY: e.clientY, orig: copy };
+    } else {
+      if (e.shiftKey && mode === 'move') {
+        setSelectedIds((prev) =>
+          prev.includes(shape.id) ? prev.filter((id) => id !== shape.id) : [...prev, shape.id],
+        );
+        setSelectedId(shape.id);
+        return;
+      }
+      const members = groupMemberIds(slide.shapes, shape.id);
+      setSelectedIds(members);
+      setSelectedId(shape.id);
+      if (shape.locked) return;
+      dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
+    }
     const move = (ev: PointerEvent) => {
       const drag = dragRef.current;
       if (!drag) return;
@@ -386,10 +571,24 @@ export function SlidePanel() {
                         ...sh,
                         ...(drag.mode === 'move'
                           ? { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
-                          : {
-                              w: Math.max(0.2, snap(drag.orig.w + dx)),
-                              h: Math.max(0.15, snap(drag.orig.h + dy)),
-                            }),
+                          : drag.mode === 'rotate'
+                            ? {
+                                rotation:
+                                  Math.round(
+                                    ((Math.atan2(
+                                      ev.clientY - (drag.startY + (drag.orig.h / 2) * scale + 24),
+                                      ev.clientX - drag.startX,
+                                    ) *
+                                      180) /
+                                      Math.PI +
+                                      90) %
+                                      360,
+                                  ) || 0,
+                              }
+                            : {
+                                w: Math.max(0.2, snap(drag.orig.w + dx)),
+                                h: Math.max(0.15, snap(drag.orig.h + dy)),
+                              }),
                       }
                     : sh,
                 ),
@@ -406,8 +605,9 @@ export function SlidePanel() {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
     };
-    historyRef.current.past.push(deckRef.current);
+    historyRef.current.past.push({ deck: deckRef.current, label: 'Move shape' });
     historyRef.current.future = [];
+    setHistoryVersion((v) => v + 1);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
@@ -424,15 +624,41 @@ export function SlidePanel() {
       scale={scale}
       fontScale={fontScale}
       selectedId={selectedId}
+      selectedIds={selectedIds}
       editingId={editingId}
+      findQuery={findQuery}
+      spellcheck={editingPrefs.spellcheck}
+      drawTable={drawTable}
+      onDrawTable={setDrawTable}
       canvasRef={canvasRef}
       onPointerDown={onPointerDown}
       onBackgroundPointerDown={() => {
         setSelectedId(null);
+        setSelectedIds([]);
         setEditingId(null);
       }}
       onDoubleClick={(s) => setEditingId(s.id)}
-      onTextChange={(s, text) => mutateShape(s.id, { text })}
+      onTextChange={(s, text) => {
+        // AutoCorrect/AutoFormat on word boundaries (slice 9, §2.6).
+        let next = text;
+        const patch: Partial<SlideShape> = {};
+        if (/[\s.,;:!?)]$/.test(text)) {
+          next = autoCorrectText(next, editingPrefs).text;
+          if (editingPrefs.autoFormat) next = autoFormatText(next);
+          const firstLine = next.split('\n')[0] ?? '';
+          const formatted = autoFormatLine(firstLine);
+          if (editingPrefs.autoFormat && formatted.listType !== 'none' && s.listType === 'none') {
+            patch.listType = formatted.listType;
+            patch.bulletChar = formatted.bulletChar;
+            patch.numberStart = formatted.numberStart;
+            next = [formatted.text, ...next.split('\n').slice(1)].join('\n');
+          }
+          const link = detectHyperlink(next);
+          if (link && !s.hyperlink) patch.hyperlink = link;
+        }
+        mutateShape(s.id, { ...patch, text: next });
+      }}
+      onShapePatch={(s, patch) => mutateShape(s.id, patch)}
       onEditEnd={() => setEditingId(null)}
     />
   );
@@ -444,17 +670,43 @@ export function SlidePanel() {
       slide={s}
       index={i}
       active={i === slideIndex}
+      multiSelected={selectedSlides.includes(i)}
       dragSlideRef={dragSlideRef}
-      onSelect={(index) => {
+      onSelect={(index, e) => {
+        setSelectedId(null);
+        if (e.shiftKey) {
+          const from = Math.min(slideIndex, index);
+          const to = Math.max(slideIndex, index);
+          setSelectedSlides(Array.from({ length: to - from + 1 }, (_, k) => from + k));
+        } else if (e.ctrlKey || e.metaKey) {
+          setSelectedSlides((prev) =>
+            prev.includes(index)
+              ? prev.filter((x) => x !== index)
+              : [...prev, index].sort((a, b) => a - b),
+          );
+          setSlideIndex(index);
+        } else {
+          setSelectedSlides([]);
+          setSlideIndex(index);
+        }
+      }}
+      onContextMenu={(index) => {
+        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
         setSlideIndex(index);
         setSelectedId(null);
+        clipboard.setClipboardOpen(true);
       }}
-      onReorder={(from, to) => {
-        const slides = [...deck.slides];
-        const [moved] = slides.splice(from, 1);
-        slides.splice(to, 0, moved);
-        mutate({ ...deck, slides });
+      onDragStartSlide={(index) => {
+        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
+      }}
+      onDropSlide={(to) => {
+        const from = dragSlideRef.current;
+        dragSlideRef.current = null;
+        if (from === null) return;
+        const indexes = selectedSlides.includes(from) ? selectedSlides : [from];
+        mutate(moveSlides(deck, indexes, to));
         setSlideIndex(to);
+        setSelectedSlides([]);
       }}
     />
   );
@@ -492,10 +744,33 @@ export function SlidePanel() {
           e.target.value = '';
         }}
       />
+      {clipboard.clipboardOpen && (
+        <SlideClipboardPane
+          history={clipboard.clipboardHistory}
+          defaultMode={clipboard.defaultPasteMode}
+          painterArmed={Boolean(clipboard.painter)}
+          painterLocked={Boolean(clipboard.painter?.locked)}
+          onPaste={clipboard.doPaste}
+          onPasteAll={clipboard.pasteAll}
+          onClear={() => clipboard.setClipboardHistory([])}
+          onRemove={(index) =>
+            clipboard.setClipboardHistory((history) => history.filter((_, i) => i !== index))
+          }
+          onDefaultMode={clipboard.setDefaultPasteMode}
+          onPainter={(lock) => {
+            if (clipboard.painter && !lock) clipboard.setPainter(null);
+            else if (selected)
+              clipboard.setPainter({ paint: captureFormat(selected), locked: lock });
+            else toast.add({ title: 'Select a shape to copy its formatting' });
+          }}
+          onClose={() => clipboard.setClipboardOpen(false)}
+        />
+      )}
       <aside className="flex w-44 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
         <input
           className="w-full rounded-md border bg-transparent px-2 py-1 text-sm"
           value={deck.title}
+          disabled={deck.final}
           onChange={(e) => mutate({ ...deck, title: e.target.value }, false)}
           aria-label="Presentation title"
         />
@@ -558,6 +833,27 @@ export function SlidePanel() {
         </label>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
+        <SlidePanelBanners
+          recovery={recovery}
+          onRestoreRecovery={() => {
+            if (recovery) mutate(recovery, false);
+            setRecovery(null);
+            setDirty(true);
+          }}
+          onDiscardRecovery={() => {
+            localStorage.removeItem(RECOVERY_KEY);
+            setRecovery(null);
+          }}
+          pasteOptions={clipboard.pasteOptions}
+          onPasteOption={(mode) => {
+            // Re-paste in the chosen mode instead of the last paste.
+            if (!clipboard.pasteOptions) return;
+            undo();
+            clipboard.doPaste(clipboard.pasteOptions, mode);
+          }}
+          onDismissPasteOptions={() => clipboard.setPasteOptions(null)}
+          final={deck.final}
+        />
         {sorter ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
             {deck.slides.map(thumbnail)}
@@ -633,11 +929,76 @@ export function SlidePanel() {
               ),
             }));
         }}
-        onReplaceAll={(query, replacement) => mutate(replaceSlideText(deck, query, replacement))}
+        editingPrefs={editingPrefs}
+        onEditingPrefs={(prefs) => {
+          setEditingPrefs(prefs);
+          saveEditingPrefs(prefs);
+        }}
+        findQuery={findQuery}
+        onFindQuery={setFindQuery}
+        onJumpToMatch={(match: SlideTextMatch) => {
+          setSlideIndex(match.slideIndex);
+          setSelectedId(match.shapeId || null);
+          setSelectedIds(match.shapeId ? [match.shapeId] : []);
+        }}
+        historyLabels={{
+          past: historyRef.current.past.map((entry) => entry.label),
+          future: historyRef.current.future.map((entry) => entry.label),
+        }}
+        onHistoryJump={historyJump}
+        repeatLabel={repeatAction?.label ?? ''}
+        onRepeat={repeatLast}
+        selectedIds={selectedIds}
+        onShapes={(shapes) => mutateSlide((s) => ({ ...s, shapes }))}
+        onInsertShape={insertGalleryShape}
+        onSelectShapes={selectShapes}
+        deckId={deckId}
+        onNewSlide={() => addSlide()}
+        onInsertShapeObject={addShape}
+        drawTable={drawTable}
+        onDrawTable={setDrawTable}
+        onFinishDrawTable={() => {
+          if (drawTable.rect) {
+            addShape(drawnTableShape(drawTable.rect, drawTable.colDividers, drawTable.rowDividers));
+          }
+          setDrawTable(IDLE_DRAW_TABLE);
+        }}
+        onReplaceDeck={(next) => mutate(next)}
+        onOpenPresentation={(id) => void openDeck(id)}
+        onSavedCopy={(id, updatedAt) => {
+          setDeckId(id);
+          setBaseUpdatedAt(updatedAt);
+          setDirty(false);
+        }}
       />
     </div>
   );
 }
+  replaceSlideText,
+  const historyRef = useRef<{ past: SlideDeck[]; future: SlideDeck[] }>({ past: [], future: [] });
+    mode: 'move' | 'resize';
+  const mutate = useCallback((next: SlideDeck, recordHistory = true) => {
+      historyRef.current.past.push(deckRef.current);
+    historyRef.current.future.push(deckRef.current);
+    setDeck(previous);
+    persistSlideDeck(previous);
+    historyRef.current.past.push(deckRef.current);
+  const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => {
+    if (shape.locked) return;
+    dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
+                          : {
+                              w: Math.max(0.2, snap(drag.orig.w + dx)),
+                              h: Math.max(0.15, snap(drag.orig.h + dy)),
+                            }),
+    historyRef.current.past.push(deckRef.current);
+      onTextChange={(s, text) => mutateShape(s.id, { text })}
+      onSelect={(index) => {
+      onReorder={(from, to) => {
+        const slides = [...deck.slides];
+        const [moved] = slides.splice(from, 1);
+        slides.splice(to, 0, moved);
+        mutate({ ...deck, slides });
+        onReplaceAll={(query, replacement) => mutate(replaceSlideText(deck, query, replacement))}
   BarChart3,
   Bold,
   Circle,
@@ -669,11 +1030,6 @@ export function SlidePanel() {
 } from 'lucide-react';
 import { pasteModeLabel, SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { type DrawState, IDLE_DRAW } from '@/components/slide/SlideDrawSection';
-  loadEditingPrefs,
-  type SlideEditingPrefs,
-  saveEditingPrefs,
-} from '@/components/slide/SlideEditingSection';
-import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { animationTags, clickStepCount, shapePlayback } from '@/lib/slide-animations';
@@ -694,17 +1050,9 @@ import { animationTags, clickStepCount, shapePlayback } from '@/lib/slide-animat
 } from '@/lib/slide-clipboard';
 import { resolveHeaderFooter } from '@/lib/slide-comments-text';
 import { backgroundCss, visibleSlideShapes } from '@/lib/slide-design';
-import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
-  autoCorrectText,
-  autoFormatLine,
-  autoFormatText,
-  detectHyperlink,
-  type SlideTextMatch,
   selectAllShapeIds,
   selectObjectIds,
   smartPasteSpacing,
-} from '@/lib/slide-editing';
-import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
   type InkPoint,
@@ -746,7 +1094,6 @@ import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 const LOCAL_KEY = 'dockflow-slide-deck';
-const RECOVERY_KEY = 'dockflow-slide-recovery';
 const PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
 function loadLocal(): SlideDeck {
   try {
@@ -756,8 +1103,6 @@ function loadLocal(): SlideDeck {
     /* fresh deck */
   return blankDeck();
   const [deck, setDeck] = useState<SlideDeck>(loadLocal);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [recovery, setRecovery] = useState<SlideDeck | null>(null);
   const [zoomReturn, setZoomReturn] = useState<number | null>(null);
   const [showTool, setShowTool] = useState<'arrow' | 'pen' | 'highlighter' | 'laser' | 'eraser'>('arrow');
   const [showInk, setShowInk] = useState<ShowInkStroke[]>([]);
@@ -776,7 +1121,6 @@ function loadLocal(): SlideDeck {
   const [transitionPainter, setTransitionPainter] = useState<{
     from: number;
     locked: boolean;
-  const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
   const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
   const [clipboardOpen, setClipboardOpen] = useState(false);
   const [defaultPasteMode, setDefaultPasteMode] = useState<PasteMode>(() => {
@@ -784,74 +1128,13 @@ function loadLocal(): SlideDeck {
     return PASTE_MODES.includes(stored as PasteMode) ? (stored as PasteMode) : 'keep-source';
   const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
   const [pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
-  const [editingPrefs, setEditingPrefs] = useState<SlideEditingPrefs>(loadEditingPrefs);
-  const [findQuery, setFindQuery] = useState('');
-  const [historyVersion, setHistoryVersion] = useState(0);
-  const [repeatAction, setRepeatAction] = useState<{
-    label: string;
-    patch: Partial<SlideShape>;
-  const [drawTable, setDrawTable] = useState<DrawTableState>(IDLE_DRAW_TABLE);
   const [draw, setDraw] = useState<DrawState>(IDLE_DRAW);
   const [liveStroke, setLiveStroke] = useState<InkPoint[]>([]);
   const strokeStartRef = useRef(0);
   const drawDragRef = useRef<{ x: number; y: number } | null>(null);
-  const historyRef = useRef<{
-    past: { deck: SlideDeck; label: string }[];
-    future: { deck: SlideDeck; label: string }[];
-  }>({ past: [], future: [] });
-    mode: 'move' | 'resize' | 'rotate';
   const addShapeRef = useRef<(shape: SlideShape) => void>(() => {});
-  void historyVersion;
-  // AutoRecover: snapshot unsaved work every 30s; offered on open when newer.
-    const timer = setInterval(() => {
-      if (dirty) {
-        localStorage.setItem(
-          RECOVERY_KEY,
-          JSON.stringify({ deckId, savedAt: Date.now(), deck: deckRef.current }),
-        );
-    }, 30_000);
-    return () => clearInterval(timer);
-  }, [dirty, deckId]);
-  const mutate = useCallback((next: SlideDeck, recordHistory = true, label = 'Edit') => {
-    if (recordHistory && deckRef.current.final && next.final) return;
-      historyRef.current.past.push({ deck: deckRef.current, label });
-      setHistoryVersion((v) => v + 1);
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-      const formatKeys = Object.keys(patch).filter(
-        (key) => !['text', 'x', 'y', 'w', 'h', 'listLevels'].includes(key),
-      if (formatKeys.length > 0) {
-        setRepeatAction({ label: formatKeys.join(', '), patch });
-  const applyHistoryDeck = useCallback((next: SlideDeck) => {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-    setHistoryVersion((v) => v + 1);
-    historyRef.current.future.push({ deck: deckRef.current, label: previous.label });
-    applyHistoryDeck(previous.deck);
-  }, [applyHistoryDeck]);
-    historyRef.current.past.push({ deck: deckRef.current, label: next.label });
-    applyHistoryDeck(next.deck);
-  }, [applyHistoryDeck]);
-  const historyJump = useCallback(
-    (steps: number) => {
-      // Negative: undo that many steps; positive: redo (slice 9 history dropdown).
-      let current = deckRef.current;
-      if (steps < 0) {
-        for (let i = 0; i < -steps; i++) {
-          const previous = historyRef.current.past.pop();
-          if (!previous) break;
-          historyRef.current.future.push({ deck: current, label: previous.label });
-          current = previous.deck;
-      } else {
-        for (let i = 0; i < steps; i++) {
-          const next = historyRef.current.future.pop();
-          if (!next) break;
-          historyRef.current.past.push({ deck: current, label: next.label });
-          current = next.deck;
-      applyHistoryDeck(current);
-    [applyHistoryDeck],
-  const repeatLast = useCallback(() => {
-    if (!repeatAction || !selectedId) return;
-    mutateShape(selectedId, repeatAction.patch);
-  }, [mutateShape, repeatAction, selectedId]);
   const copyPayload = useCallback((payload: SlideClipboardPayload) => {
     setClipboardHistory((history) => pushClipboardHistory(history, payload));
     void navigator.clipboard?.writeText(serializeClipboardPayload(payload)).catch(() => {});
@@ -954,7 +1237,6 @@ function loadLocal(): SlideDeck {
       audio = new Audio(slide.transition.soundDataUrl);
       audio.loop = slide.transition.soundLoop;
       void audio.play().catch(() => {});
-    } else {
       const snd = transitionSound(slide.transition.sound);
       if (snd && snd.seconds > 0) {
         ctx = new AudioContext();
@@ -965,7 +1247,6 @@ function loadLocal(): SlideDeck {
         osc.frequency.exponentialRampToValueAtTime(
           Math.max(1, snd.toHz),
           ctx.currentTime + snd.seconds,
-        );
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + snd.seconds);
         osc.connect(gain).connect(ctx.destination);
@@ -982,7 +1263,6 @@ function loadLocal(): SlideDeck {
   }, [presenting, slide]);
     if (!presenting) return;
     const timer = setInterval(() => setShowElapsed(Date.now() - showStartedRef.current), 500);
-    return () => clearInterval(timer);
   }, [presenting]);
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -1066,7 +1346,6 @@ function loadLocal(): SlideDeck {
           const copy = duplicateShape(selected);
           mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
           setSelectedId(copy.id);
-        } else {
             slides: [
               ...deck.slides.slice(0, slideIndex + 1),
               duplicateSlide(slide),
@@ -1077,7 +1356,6 @@ function loadLocal(): SlideDeck {
         selected &&
         (e.metaKey || e.ctrlKey) &&
         ['b', 'i', 'u'].includes(e.key.toLowerCase())
-      ) {
         e.preventDefault();
         const key = e.key.toLowerCase();
         mutateShape(
@@ -1087,7 +1365,6 @@ function loadLocal(): SlideDeck {
             : key === 'i'
               ? { italic: !selected.italic }
               : { underline: !selected.underline },
-        );
       } else if (selected && (e.metaKey || e.ctrlKey) && (e.key === ']' || e.key === '[')) {
         e.preventDefault();
         mutateShape(selected.id, {
@@ -1097,7 +1374,6 @@ function loadLocal(): SlideDeck {
         selected &&
         (e.metaKey || e.ctrlKey) &&
         ['l', 'e', 'r', 'j'].includes(e.key.toLowerCase())
-      ) {
         // Paragraph alignment Ctrl+L/E/R/J (slice 7, §2.4).
         e.preventDefault();
         const align = { l: 'left', e: 'center', r: 'right', j: 'justify' }[
@@ -1109,7 +1385,6 @@ function loadLocal(): SlideDeck {
         e.altKey &&
         e.shiftKey &&
         (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
-      ) {
         // Multilevel list promote/demote (slice 7, §2.4).
         e.preventDefault();
         const all = selected.text.split('\n').map((_, i) => i);
@@ -1133,7 +1408,6 @@ function loadLocal(): SlideDeck {
     cutSelection,
     clipboardHistory,
     pasteFromHistory,
-    repeatLast,
     typedNumber,
     showSettings.type,
     rehearsing,
@@ -1142,7 +1416,6 @@ function loadLocal(): SlideDeck {
   // Cross-app paste: Dockflow payloads, plain/HTML text and images.
     const onPaste = (e: ClipboardEvent) => {
       const target = e.target as HTMLElement;
-      if (
         presenting ||
         editingId ||
         target instanceof HTMLInputElement ||
@@ -1171,7 +1444,6 @@ function loadLocal(): SlideDeck {
               h: 3.5,
               imageDataUrl: String(reader.result),
             }),
-          );
         reader.readAsDataURL(image);
       const html = data.getData('text/html');
       const text = data.getData('text/plain') || html.replace(/<[^>]+>/g, ' ').trim();
@@ -1182,34 +1454,11 @@ function loadLocal(): SlideDeck {
         if (target && target.kind !== 'table' && target.kind !== 'chart') {
           // Smart cut-and-paste spacing into the selected shape.
           mutateShape(target.id, { text: smartPasteSpacing(target.text, text, '') });
-        } else {
           doPaste({ kind: 'text', text });
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
   }, [presenting, editingId, doPaste, mutateShape, selectedId, slideIndex]);
   addShapeRef.current = addShape;
-  const insertGalleryShape = (preset: string) => {
-    const shape = makeGalleryShape(preset, deckRef.current.theme);
-    addShape(shape);
-    setSelectedIds([shape.id]);
-  const selectShapes = (ids: string[]) => {
-    setSelectedIds(ids);
-    setSelectedId(ids[ids.length - 1] ?? null);
-      const raw = localStorage.getItem(RECOVERY_KEY);
-      const snapshot = raw ? JSON.parse(raw) : null;
-      if (
-        snapshot?.deckId === row.id &&
-        shouldOfferRecovery(
-          { ...snapshot, deck: slideDeckSchema.parse(snapshot.deck) },
-          slideDeckSchema.parse(row.deck),
-          row.updatedAt,
-        )
-      ) {
-        setRecovery(slideDeckSchema.parse(snapshot.deck));
-      } else {
-        setRecovery(null);
-    } catch {
-      setRecovery(null);
   useOmnibarContribution('slide', {
     placeholder: t('slide.search', { defaultValue: 'Search presentations…' }),
     modeLabel: t('slide.title', { defaultValue: 'Slide' }),
@@ -1462,7 +1711,6 @@ function loadLocal(): SlideDeck {
           onSelect: () => {
             if (painter) setPainter(null);
             else if (selected) setPainter({ paint: captureFormat(selected), locked: false });
-            else toast.add({ title: 'Select a shape to copy its formatting' });
           },
         },
       ],
@@ -1602,50 +1850,12 @@ function loadLocal(): SlideDeck {
         label: `${slideIndex + 1} / ${deck.slides.length}${slide.hidden ? ' (hidden)' : ''}${dirty ? ' • unsaved' : ''}`,
       },
     ],
-  const onPointerDown = (
-    e: React.PointerEvent,
-    shape: SlideShape,
-    mode: 'move' | 'resize' | 'rotate',
-  ) => {
     if (painter && mode === 'move') {
       mutateShape(shape.id, applyFormat(shape, painter.paint));
       if (!painter.locked) setPainter(null);
-      setSelectedId(shape.id);
-      return;
-    // Ctrl/Cmd-drag copies the shape, then drags the copy.
-    if ((e.ctrlKey || e.metaKey) && mode === 'move' && !shape.locked) {
-      const copy = { ...shape, id: Math.random().toString(36).slice(2, 10), role: 'none' as const };
-      mutateSlide((sl) => ({ ...sl, shapes: [...sl.shapes, copy] }));
-      setSelectedId(copy.id);
-      dragRef.current = { id: copy.id, mode, startX: e.clientX, startY: e.clientY, orig: copy };
-    } else {
-      if (e.shiftKey && mode === 'move') {
-        setSelectedIds((prev) =>
-          prev.includes(shape.id) ? prev.filter((id) => id !== shape.id) : [...prev, shape.id],
-        );
-        setSelectedId(shape.id);
-      const members = groupMemberIds(slide.shapes, shape.id);
-      setSelectedIds(members);
-      setSelectedId(shape.id);
-      if (shape.locked) return;
-      dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
                           ? isInk(drag.orig)
                             ? moveInk(drag.orig, snap(dx), snap(dy))
                             : { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
-                          : drag.mode === 'rotate'
-                            ? {
-                                rotation:
-                                  Math.round(
-                                    ((Math.atan2(
-                                      ev.clientY - (drag.startY + (drag.orig.h / 2) * scale + 24),
-                                      ev.clientX - drag.startX,
-                                    ) *
-                                      180) /
-                                      Math.PI +
-                                      90) %
-                                      360,
-                                  ) || 0,
-                              }
                             : isInk(drag.orig)
                               ? resizeInk(
                                   drag.orig,
@@ -1771,7 +1981,6 @@ function loadLocal(): SlideDeck {
               onShapePatch={(s, patch) => mutateShape(s.id, patch)}
               onFollowLink={followLink}
               onEditEnd={() => setEditingId(null)}
-          );
         })}
         {presenting && (
           <style>
@@ -1973,17 +2182,10 @@ function loadLocal(): SlideDeck {
           if (!transitionPainter.locked) setTransitionPainter(null);
           setSlideIndex(i);
           return;
-        if (e.shiftKey) {
           const from = Math.min(slideIndex, i);
           const to = Math.max(slideIndex, i);
-          setSelectedSlides(Array.from({ length: to - from + 1 }, (_, k) => from + k));
-        } else if (e.ctrlKey || e.metaKey) {
-          setSelectedSlides((prev) =>
             prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i].sort((a, b) => a - b),
-          );
           setSlideIndex(i);
-        } else {
-          setSelectedSlides([]);
           setSlideIndex(i);
       onContextMenu={(e) => {
         e.preventDefault();
@@ -1995,13 +2197,8 @@ function loadLocal(): SlideDeck {
         if (!selectedSlides.includes(i)) setSelectedSlides([i]);
       onDragOver={(e) => e.preventDefault()}
       onDrop={() => {
-        const from = dragSlideRef.current;
-        dragSlideRef.current = null;
-        if (from === null) return;
-        const indexes = selectedSlides.includes(from) ? selectedSlides : [from];
         mutate(moveSlides(deck, indexes, i));
         setSlideIndex(i);
-        setSelectedSlides([]);
     >
         className="relative w-full overflow-hidden"
         style={{
@@ -2121,7 +2318,6 @@ function loadLocal(): SlideDeck {
           <span className="text-xs">{rehearsing ? `Rehearsing ${formatShowClock(showElapsed)}` : `${presenter.position}/${presenter.total}`}{typedNumber ? ` · go to ${typedNumber}` : ''}</span>
           <button type="button" className="ml-auto rounded border px-2 py-1 text-xs" onClick={endShow}>End show</button>
       {clipboardOpen && (
-        <SlideClipboardPane
           history={clipboardHistory}
           defaultMode={defaultPasteMode}
           painterArmed={Boolean(painter)}
@@ -2137,23 +2333,14 @@ function loadLocal(): SlideDeck {
             }
             mutate(next);
             setSlideIndex(index);
-          }}
           onClear={() => setClipboardHistory([])}
-          onRemove={(index) =>
             setClipboardHistory((history) => history.filter((_, i) => i !== index))
-          }
           onDefaultMode={(mode) => {
             setDefaultPasteMode(mode);
             localStorage.setItem(PASTE_MODE_KEY, mode);
-          }}
-          onPainter={(lock) => {
             if (painter && !lock) setPainter(null);
             else if (selected) setPainter({ paint: captureFormat(selected), locked: lock });
-            else toast.add({ title: 'Select a shape to copy its formatting' });
-          }}
           onClose={() => setClipboardOpen(false)}
-      )}
-          disabled={deck.final}
         {recovery && (
           <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
             <span className="flex-1">AutoRecover found a newer unsaved version.</span>
@@ -2209,43 +2396,7 @@ function loadLocal(): SlideDeck {
         onArmTransitionPainter={(locked) =>
           setTransitionPainter((prev) => (prev && !locked ? null : { from: slideIndex, locked }))
         transitionPainterArmed={transitionPainter !== null}
-        editingPrefs={editingPrefs}
-        onEditingPrefs={(prefs) => {
-          setEditingPrefs(prefs);
-          saveEditingPrefs(prefs);
-        findQuery={findQuery}
-        onFindQuery={setFindQuery}
-        onJumpToMatch={(match: SlideTextMatch) => {
-          setSlideIndex(match.slideIndex);
-          setSelectedId(match.shapeId || null);
-          setSelectedIds(match.shapeId ? [match.shapeId] : []);
-        historyLabels={{
-          past: historyRef.current.past.map((entry) => entry.label),
-          future: historyRef.current.future.map((entry) => entry.label),
-        onHistoryJump={historyJump}
-        repeatLabel={repeatAction?.label ?? ''}
-        onRepeat={repeatLast}
-        selectedIds={selectedIds}
-        onShapes={(shapes) => mutateSlide((s) => ({ ...s, shapes }))}
-        onInsertShape={insertGalleryShape}
-        onSelectShapes={selectShapes}
-        deckId={deckId}
-        onNewSlide={() => addSlide()}
-        onInsertShapeObject={addShape}
-        drawTable={drawTable}
         draw={draw}
         onDraw={setDraw}
-        onDrawTable={setDrawTable}
-        onFinishDrawTable={() => {
-          if (drawTable.rect) {
-            addShape(drawnTableShape(drawTable.rect, drawTable.colDividers, drawTable.rowDividers));
-          }
-          setDrawTable(IDLE_DRAW_TABLE);
-        onReplaceDeck={(next) => mutate(next)}
         onPresent={(fromBeginning) => startPresent(fromBeginning)}
         onRehearse={() => { setRehearsing(true); startPresent(true); }}
-        onOpenPresentation={(id) => void openDeck(id)}
-        onSavedCopy={(id, updatedAt) => {
-          setDeckId(id);
-          setBaseUpdatedAt(updatedAt);
-          setDirty(false);

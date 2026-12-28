@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +31,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { OrgSettings } from './org-settings';
@@ -168,6 +170,7 @@ function TeamDialog({
     team?.privacy === 'secret' ? 'secret' : 'closed',
   );
   const [parentTeamId, setParentTeamId] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const done = (title: string) => () => {
     toast.add({ title });
     invalidate();
@@ -186,6 +189,36 @@ function TeamDialog({
     }),
   );
   const pending = create.isPending || update.isPending;
+  const errors = submitted
+    ? validateRequiredText(
+        [{ fieldId: 'github-team-name', label: t('repository.orgsPage.teamName'), value: name }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submit = () => {
+    setSubmitted(true);
+    if (!name.trim()) {
+      focusFormField('github-team-name');
+      return;
+    }
+    if (team) {
+      update.mutate({
+        org,
+        teamSlug: team.slug,
+        name: name.trim(),
+        description: description.trim(),
+        privacy,
+      });
+    } else {
+      create.mutate({
+        org,
+        name: name.trim(),
+        description: description.trim() || undefined,
+        privacy,
+        parentTeamId: parentTeamId ? Number(parentTeamId) : undefined,
+      });
+    }
+  };
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
@@ -197,12 +230,30 @@ function TeamDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t('repository.orgsPage.teamName')}
-            aria-label={t('repository.orgsPage.teamName')}
-          />
+          <FormErrorSummary errors={errors} />
+          <span className="grid gap-1">
+            <label htmlFor="github-team-name" className="text-xs text-muted-foreground">
+              {t('repository.orgsPage.teamName')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="github-team-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t('repository.orgsPage.teamName')}
+              aria-required="true"
+              aria-invalid={errors.length > 0}
+              aria-describedby={errors.length ? 'github-team-name-error' : undefined}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submit();
+              }}
+            />
+            {errors.length > 0 && (
+              <span id="github-team-name-error" className="text-xs text-destructive">
+                {errors[0]?.message}
+              </span>
+            )}
+          </span>
           <Textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
@@ -247,26 +298,7 @@ function TeamDialog({
           <Button variant="outline" onClick={onClose}>
             {t('repository.cancel')}
           </Button>
-          <Button
-            disabled={!name.trim() || pending}
-            onClick={() =>
-              team
-                ? update.mutate({
-                    org,
-                    teamSlug: team.slug,
-                    name: name.trim(),
-                    description: description.trim(),
-                    privacy,
-                  })
-                : create.mutate({
-                    org,
-                    name: name.trim(),
-                    description: description.trim() || undefined,
-                    privacy,
-                    parentTeamId: parentTeamId ? Number(parentTeamId) : undefined,
-                  })
-            }
-          >
+          <Button disabled={pending} onClick={submit}>
             {pending
               ? t('repository.saving')
               : team

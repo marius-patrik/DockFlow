@@ -83,7 +83,7 @@ export function RedactOverlay({
           <div
             // biome-ignore lint/suspicious/noArrayIndexKey: rects are positional
             key={index}
-            className="absolute bg-black/85 outline outline-1 outline-red-500"
+            className="absolute bg-black/85 outline outline-1 outline-destructive"
             style={{
               left: `${rect.x * 100}%`,
               top: `${rect.y * 100}%`,
