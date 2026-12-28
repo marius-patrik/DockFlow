@@ -24,7 +24,6 @@ describe('resolveWorkbenchOptions', () => {
       fontAliasing: 'default',
       editorLabelFormat: 'short',
       windowTitle: '',
-      autoDetectColorScheme: false,
     });
   });
 
@@ -35,14 +34,12 @@ describe('resolveWorkbenchOptions', () => {
       'workbench.fontAliasing': 'antialiased',
       'workbench.editorLabelFormat': 'medium',
       'window.title': ' ${activeEditorShort} ',
-      'window.autoDetectColorScheme': true,
     });
     expect(options.treeIndent).toBe(8);
     expect(options.treeRenderIndentGuides).toBe('always');
     expect(options.fontAliasing).toBe('antialiased');
     expect(options.editorLabelFormat).toBe('medium');
     expect(options.windowTitle).toBe('${activeEditorShort}');
-    expect(options.autoDetectColorScheme).toBe(true);
     expect(resolveWorkbenchOptions({ 'workbench.treeIndent': 999 }).treeIndent).toBe(40);
     expect(resolveWorkbenchOptions({ 'workbench.fontAliasing': 'blurry' }).fontAliasing).toBe(
       'default',

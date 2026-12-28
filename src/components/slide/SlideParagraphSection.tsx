@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { List, Workflow } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
+import { detectShellKind } from '@/lib/detect-shell-kind';
 import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 import {
@@ -135,29 +137,34 @@ function Ruler({
             )}
           </span>
         ))}
-        <span
-          className="absolute top-0 text-[9px]"
-          style={{ left: pct(selected.marginLeftIn + selected.indentLeftIn) }}
-          title="Left indent"
-        >
-          ▽
-        </span>
-        <span
-          className="absolute top-0 text-[9px]"
-          style={{ left: pct(selected.marginLeftIn + selected.indentFirstLineIn) }}
-          title="First line indent"
-        >
-          △
-        </span>
-        {selected.tabStops.map((stop) => (
+        <Tip content="Left indent">
           <span
-            key={`${stop.posIn}-${stop.align}`}
-            className="absolute top-0 text-[10px] font-bold"
-            style={{ left: pct(stop.posIn) }}
-            title={`Tab stop ${stop.posIn}in (${stop.align})`}
+            className="absolute top-0 text-[9px]"
+            style={{ left: pct(selected.marginLeftIn + selected.indentLeftIn) }}
           >
-            {stop.align === 'center' ? '⊥' : stop.align === 'right' ? '┘' : 'L'}
+            ▽
           </span>
+        </Tip>
+        <Tip content="First line indent">
+          <span
+            className="absolute top-0 text-[9px]"
+            style={{ left: pct(selected.marginLeftIn + selected.indentFirstLineIn) }}
+          >
+            △
+          </span>
+        </Tip>
+        {selected.tabStops.map((stop) => (
+          <Tip
+            key={`${stop.posIn}-${stop.align}`}
+            content={`Tab stop ${stop.posIn}in (${stop.align})`}
+          >
+            <span
+              className="absolute top-0 text-[10px] font-bold"
+              style={{ left: pct(stop.posIn) }}
+            >
+              {stop.align === 'center' ? '⊥' : stop.align === 'right' ? '┘' : 'L'}
+            </span>
+          </Tip>
         ))}
       </button>
       {selected.tabStops.length > 0 && (
@@ -645,10 +652,17 @@ export function SlideParagraphSection({
       <fieldset className="flex flex-wrap gap-1" aria-label="Paragraph alignment">
         {(
           [
-            ['left', 'Left (Ctrl+L)'],
-            ['center', 'Centre (Ctrl+E)'],
-            ['right', 'Right (Ctrl+R)'],
-            ['justify', 'Justify (Ctrl+J)'],
+            // Shell-aware align shortcut labels (TODO 55).
+            ['left', `Left (${detectShellKind() === 'native' ? 'Ctrl+L' : 'Ctrl+Alt+Shift+L'})`],
+            [
+              'center',
+              `Centre (${detectShellKind() === 'native' ? 'Ctrl+E' : 'Ctrl+Alt+Shift+E'})`,
+            ],
+            ['right', `Right (${detectShellKind() === 'native' ? 'Ctrl+R' : 'Ctrl+Alt+Shift+R'})`],
+            [
+              'justify',
+              `Justify (${detectShellKind() === 'native' ? 'Ctrl+J' : 'Ctrl+Alt+Shift+J'})`,
+            ],
             ['distributed', 'Distributed'],
           ] as [SlideShape['align'], string][]
         ).map(([align, label]) => (

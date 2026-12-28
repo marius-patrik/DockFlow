@@ -7,6 +7,9 @@ const SECRET_PREFIXES = ['keychain.', 'githubAuth.'];
  *  tag write-back, wholesale playlist replacement/merge, and webhook
  *  management (server calls a user-chosen URL). */
 const GATED_PATHS = new Set([
+  'mcp.createToken',
+  'workspaces.createInvite',
+  'workspaces.acceptInvite',
   'music.updateTrackMetadata',
   'music.setPlaylistTracks',
   'music.mergePlaylists',

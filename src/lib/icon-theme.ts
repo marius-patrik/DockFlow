@@ -12,7 +12,6 @@
 import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
-import { resolveProductIconTheme } from '@/lib/workbench-options/resolve-product-icon-theme';
 
 export { sanitizeSvg };
 
@@ -28,8 +27,8 @@ export interface IconMapping {
 }
 
 export interface IconTheme {
-  uiPack: 'animated' | 'static';
-  filePack: 'brand' | 'generic';
+  uiPack: 'animated' | 'static' | 'codicons';
+  filePack: 'brand' | 'generic' | 'seti';
   uiColorMode: 'inherit' | 'monochrome' | 'tint';
   fileColorMode: 'brand' | 'monochrome' | 'tint';
   uiTint: string;
@@ -59,7 +58,6 @@ export function parseCustomIcons(raw: unknown): CustomIcon[] {
 
 export function useIconTheme(): IconTheme {
   const uiPack = useSetting<string>('appearance.uiIconPack');
-  const productIconTheme = useSetting<string>('workbench.productIconTheme');
   const filePack = useSetting<string>('appearance.fileIconPack');
   const uiColorMode = useSetting<string>('appearance.uiIconColorMode');
   const fileColorMode = useSetting<string>('appearance.fileIconColorMode');
@@ -71,8 +69,8 @@ export function useIconTheme(): IconTheme {
   const fileMappings = useSetting<unknown>('appearance.fileIconMappings');
   const customIcons = useSetting<unknown>('appearance.customIcons');
   return {
-    uiPack: resolveProductIconTheme(productIconTheme, uiPack),
-    filePack: filePack === 'generic' ? 'generic' : 'brand',
+    uiPack: uiPack === 'static' || uiPack === 'codicons' ? uiPack : 'animated',
+    filePack: filePack === 'generic' || filePack === 'seti' ? filePack : 'brand',
     uiColorMode: uiColorMode === 'monochrome' || uiColorMode === 'tint' ? uiColorMode : 'inherit',
     fileColorMode:
       fileColorMode === 'monochrome' || fileColorMode === 'tint' ? fileColorMode : 'brand',

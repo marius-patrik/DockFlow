@@ -9,7 +9,7 @@ export const PANEL_CATALOGUE = [
   { id: 'github', title: 'Repository' },
   { id: 'flow', title: 'Diagram' },
   { id: 'data', title: 'Database' },
-  { id: 'chat', title: 'Chat' },
+  { id: 'chat', title: 'Agent' },
   { id: 'browser', title: 'Browser' },
   { id: 'keychain', title: 'Keychain' },
   { id: 'document', title: 'Document' },
@@ -24,5 +24,6 @@ export const PANEL_CATALOGUE = [
   { id: 'cad', title: 'CAD' },
   { id: 'music', title: 'Music' },
   { id: 'video', title: 'Video' },
-  { id: 'settings', title: 'Settings' },
+  { id: 'settings', title: 'Preferences' },
+  { id: 'appearance', title: 'Appearance' },
 ] as const;

@@ -3,18 +3,18 @@
 export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number }[]> = {
   '--accent': [
     {
-      area: 'index.css',
-      count: 14,
-    },
-    {
       area: 'components',
       count: 3,
+    },
+    {
+      area: 'index.css',
+      count: 1,
     },
   ],
   '--accent-foreground': [
     {
       area: 'index.css',
-      count: 2,
+      count: 1,
     },
   ],
   '--account-control-gap': [
@@ -102,7 +102,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--activitybar-foreground': [
     {
       area: 'index.css',
-      count: 5,
+      count: 4,
     },
     {
       area: 'components',
@@ -124,7 +124,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--activitybar-hover-background': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
   ],
   '--activitybar-inactive-foreground': [
@@ -189,12 +189,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--background': [
     {
-      area: 'index.css',
-      count: 12,
-    },
-    {
       area: 'components',
       count: 5,
+    },
+    {
+      area: 'index.css',
+      count: 3,
     },
     {
       area: 'lib',
@@ -237,12 +237,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--border': [
     {
-      area: 'index.css',
-      count: 22,
-    },
-    {
       area: 'components',
       count: 10,
+    },
+    {
+      area: 'index.css',
+      count: 6,
     },
   ],
   '--border-style': [
@@ -254,10 +254,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border-width': [
     {
       area: 'index.css',
-      count: 17,
+      count: 16,
     },
     {
-      area: 'App.tsx',
+      area: 'components',
       count: 3,
     },
   ],
@@ -294,7 +294,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--breadcrumb-foreground': [
     {
       area: 'index.css',
-      count: 2,
+      count: 1,
     },
   ],
   '--breadcrumb-gap': [
@@ -378,17 +378,17 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--button-radius': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
   ],
   '--card': [
     {
-      area: 'index.css',
-      count: 9,
-    },
-    {
       area: 'components',
       count: 2,
+    },
+    {
+      area: 'index.css',
+      count: 1,
     },
   ],
   '--card-foreground': [

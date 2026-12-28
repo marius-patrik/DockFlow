@@ -1,17 +1,9 @@
 {
   "counts": {
-    "exports": 58,
-    "types": 2
+    "exports": 49,
+    "types": 1
   },
   "items": [
-    "exports:src/components/AnimatedIcon.tsx:PanelRightOpen",
-    "exports:src/components/ColorPicker.tsx:cssColorToHex",
-    "exports:src/components/ColorPicker.tsx:parseCssColor",
-    "exports:src/components/ColorPicker.tsx:rgbaToHex",
-    "exports:src/components/Omnibar.tsx:HeaderOmnibar",
-    "exports:src/components/Omnibar.tsx:StatusBarOmnibar",
-    "exports:src/components/Tip.tsx:registerTooltip",
-    "exports:src/components/Tip.tsx:useTooltip",
     "exports:src/components/ui/alert-dialog.tsx:AlertDialogMedia",
     "exports:src/components/ui/alert-dialog.tsx:AlertDialogTrigger",
     "exports:src/components/ui/alert.tsx:AlertAction",
@@ -61,7 +53,6 @@
     "exports:src/components/ui/table.tsx:TableFooter",
     "exports:src/components/ui/toast.tsx:createToastManager",
     "exports:src/components/ui/toast.tsx:useToastManager",
-    "types:src/lib/browser-bridge.ts:AutofillField",
-    "types:src/lib/pdf-engine.ts:PDFPageProxy"
+    "types:src/lib/browser-bridge.ts:AutofillField"
   ]
 }

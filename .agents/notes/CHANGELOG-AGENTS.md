@@ -6616,3 +6616,37 @@ Older entries: `docs/maintenance-log-archive.md`.
   pre-existing union corruption in src/server/video.ts:1878; live
   provider search/download not verified (no real key). Boxes stay
   unchecked.
+
+- 2026-12-28: UX phase 56 form-error adoption wave 14
+  (`.agents/notes/plans/ux-phase56.md`): CAD viewport named view,
+  selection set and rename node gain visible labels, required
+  markers, inline + summary errors (blank and missing selection
+  explained in field order) and focus-on-first-error; missing
+  `cadViewport` i18n keys added EN/CS/SK; silent-disabled submits
+  115 → 112 measured; form-adoption 31/31, i18n-parity 4/4.
+- 2026-12-28: UX phase 54 form-error adoption wave 12
+  (`.agents/notes/plans/ux-phase54.md`): GitHub thread new
+  label/milestone, Sheet custom theme name, Music artwork URL +
+  genre rename gain visible labels, required markers, inline +
+  summary errors and focus-on-first-error; silent-disabled submits
+  107 → 102 measured; form-adoption unit tests 33/33.
+
+- 2026-12-28: UX phase 55 form-error adoption wave 13
+  (`.agents/notes/plans/ux-phase55.md`): Document open-by-path/URL
+  and new style-set name gain visible labels, required markers,
+  inline + summary errors and focus-on-first-error; silent-disabled
+  submits 102 → 99 measured; form-adoption unit tests 35/35.
+- 2026-12-28 styling/UX land wave: 28 P0 slices batch-landed via
+  `agent/p0-ux-wave-land` (prompt/confirm dialogs, DatePicker,
+  native-title→Tip, a11y names, focus ring, forced colours,
+  colour-vision palette, contrast AA, scrollbars, truncation,
+  tabular numbers, transient viewport caps, SearchView names,
+  UX phase 56 forms, appearance/preferences, default layout,
+  layout-editor tab, decorative chevrons, secondary sidebar,
+  account submenu, theme-var gates, screenshot diff, geometry
+  probe, shell compact, omnibar stacking, UX checklist audit).
+  Union artefacts reconciled (TODO dedupe 72→44 rows, rows 88/196
+  removed done, UX 28/182, styling 262/3); merge-artefacts clean,
+  preflight PASS, changed unit tests 127/127, theme-drift ok.
+  Excluded PR #546 (competing secondary-sidebar implementation,
+  superseded by #551).

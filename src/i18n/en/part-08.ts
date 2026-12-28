@@ -650,7 +650,8 @@ export default {
       preview: 'State-timeline preview',
     },
   },
-  settings: 'Settings',
+  settings: 'Preferences',
+  appearance: 'Appearance',
   settingsProfileScope:
     'Settings for the {{profile}} profile — each profile keeps its own settings.',
   settingsNoProfileScope:
@@ -658,7 +659,7 @@ export default {
   settingsAppVersion: 'Dockflow version {{version}}',
   data: 'Data',
   database: 'Database',
-  chat: 'Chat',
+  chat: 'Agent',
   newChat: 'New chat',
   newAgentChat: 'New agent chat',
   searchChats: 'Search conversations…',
@@ -674,6 +675,7 @@ export default {
   formErrorSummary: 'Please fix the following:',
   formRequired: 'required',
   formFieldRequired: 'Enter a value.',
+  kicadSheetSelectSymbolsFirst: 'Select symbols in the schematic first.',
   formPortRange: 'Enter a port between 1 and 65535.',
   formPrBaseSame: 'Choose a base branch different from the head branch.',
   settingsNumberInvalid: 'Enter a number — the previous value was kept.',

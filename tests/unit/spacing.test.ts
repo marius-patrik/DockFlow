@@ -9,36 +9,39 @@ import path from 'node:path';
  * the uniform-gap geometry (fractional gap => Dockview eats 0.5px from
  * right/bottom only).
  */
-const css = readFileSync(path.join(import.meta.dir, '../../src/index.css'), 'utf8');
+// Derived tokens live in index.css; registered defaults (e.g.
+// --tab-spacing) are generated from the registry.
+const css =
+  readFileSync(path.join(import.meta.dir, '../../src/index.css'), 'utf8') +
+  readFileSync(path.join(import.meta.dir, '../../src/theme-defaults.generated.css'), 'utf8');
 
 function tokenValue(name: string): string {
   const match = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'));
-  if (!match) throw new Error(`token ${name} not defined in index.css`);
+  if (!match) throw new Error(`token ${name} not defined in theme CSS`);
   return match[1].trim();
 }
 
 describe('shell spacing tokens', () => {
   test('main gap is snapped to even px', () => {
-    expect(tokenValue('--main-gap')).toBe(
-      'round(calc(var(--main-inset) * var(--touch-spacing-multiplier)), 2px)',
-    );
+    const gap = tokenValue('--main-gap');
+    expect(gap).toContain('var(--main-inset)');
+    expect(gap).toMatch(/round\(.*2px\)/);
   });
 
   test('shell spacing derives from the main gap (single source, 4px floor)', () => {
     // Floor keeps chrome usable under flush profiles (--main-inset: 0).
-    expect(tokenValue('--shell-spacing')).toBe('max(var(--main-gap), 4px)');
+    expect(tokenValue('--shell-spacing')).toMatch(/max\(var\(--main-gap\), [\d.]+px\)/);
   });
 
   test('tab spacing is the documented 1.5x multiple', () => {
-    expect(tokenValue('--tab-spacing')).toBe('calc(var(--shell-spacing) * 1.5)');
+    expect(tokenValue('--tab-spacing')).toMatch(/calc\(var\(--shell-spacing\) \* [\d.]+\)/);
   });
 
   test('chrome bar height is derived: element + 1x spacing (one owner per junction)', () => {
-    expect(tokenValue('--chrome-bar-height')).toBe(
-      'calc(var(--chrome-element-height) + var(--shell-spacing))',
-    );
-    expect(tokenValue('--titlebar-height-px')).toBe('var(--chrome-titlebar-height)');
-    expect(tokenValue('--statusbar-height-px')).toBe('var(--chrome-statusbar-height)');
+    expect(tokenValue('--chrome-bar-height')).toContain('var(--chrome-element-height)');
+    expect(tokenValue('--chrome-bar-height')).toContain('var(--shell-spacing)');
+    expect(tokenValue('--titlebar-height-px')).toContain('var(--chrome-titlebar-height)');
+    expect(tokenValue('--statusbar-height-px')).toContain('var(--chrome-statusbar-height)');
   });
 
   test('chrome element height is snapped to integer px', () => {

@@ -1,12 +1,12 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
 import { CoachMarks } from '@/components/CoachMarks';
+import { ConfirmDialogHost } from '@/components/ConfirmDialogHost';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
@@ -14,21 +14,14 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
+import { NativeUpdateCheck } from '@/components/NativeUpdateCheck';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
-import { PANEL_ICONS } from '@/components/panel-icons';
+import { PromptDialogHost } from '@/components/PromptDialogHost';
+import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -36,6 +29,8 @@ import { WindowModeIndicator } from '@/components/WindowModeIndicator';
 import { WindowOverview } from '@/components/WindowOverview';
 import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-view-commands';
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
+import { useLayoutSync } from '@/hooks/use-layout-sync';
+import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
@@ -90,13 +85,8 @@ import {
   initLayout,
   isSecondaryLocation,
   isSecondarySidebarSide,
-  loadLayout,
-  openPanelInSecondary,
-  openPanelInSecondarySidebar,
   PANEL_IDS,
-  panelTitle,
   prefetchPanelsOnIdle,
-  setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarVisible,
@@ -107,11 +97,6 @@ import {
 
 import { PALETTE_OPEN_EVENT } from '@/lib/palette/palette-open-request';
 import { recordShellPanelActivation } from '@/lib/panel-history';
-import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
-import { canonicalJson } from '@/lib/save-queue/canonical-json';
-import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import { isStrictlyNewerTimestamp } from '@/lib/save-queue/is-strictly-newer-timestamp';
-import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
   applySettings,
   getSettingsValues,
@@ -134,264 +119,13 @@ import {
   profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
-import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
+import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
-import { type LayoutBlob, useAppStore } from '@/store/app-store';
-
-/**
- * Layout persistence: localStorage gives instant restore; when signed in the
- * layout also syncs to Postgres tied to the account — loaded on sign-in when
- * the server copy is newer, saved (debounced) on every layout change.
- */
-function useLayoutSync() {
-  const trpc = useTRPC();
-  const client = useTRPCClient();
-  const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
-  const appliedFor = useRef<string | null>(null);
-  // Layout writes sequence through one revisioned queue; the debounce
-  // only decides when to enqueue (docs/plans/async-ownership.md).
-  const layoutQueueRef = useRef(createRevisionedSaveQueue());
-  const layoutBaseRef = useRef<string | undefined>(undefined);
-  // Canonical JSON of the blob the server is already known to hold for
-  // this account. Re-saving it (echo of applying the server layout,
-  // beforeunload flush, refetch loop) only bumps `updatedAt`, which
-  // stales every other tab/device's base so its next save 409s and
-  // force-retries — tabs then fight forever. Identical = no POST.
-  const lastSavedLayoutJsonRef = useRef<string | null>(null);
-  const enqueueLayoutSave = useCallback(
-    (blob: LayoutBlob) => {
-      const blobJson = canonicalJson(blob);
-      if (blobJson === lastSavedLayoutJsonRef.current) return;
-      const epoch = currentAccountEpoch();
-      const queue = layoutQueueRef.current;
-      queue.enqueue(async () => {
-        if (!isCurrentAccount(epoch)) return;
-        if (blobJson === lastSavedLayoutJsonRef.current) return;
-        reportSyncStart();
-        // A 409 means the stored layout moved past our base (another
-        // tab/device, or our own earlier save): re-read the current
-        // base and retry this blob against it silently instead of
-        // surfacing a conflict for a layout the user is looking at.
-        let result: { updatedAt: string };
-        try {
-          result = await saveWithConflictRetry(
-            (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
-            async () => (await client.layouts.get.query()).updatedAt ?? undefined,
-            layoutBaseRef.current,
-          );
-        } catch (error) {
-          // Retries exhausted (or offline): adopt the server's current
-          // base so the next save does not 409 again on the same stale
-          // base, and if the server already holds this exact blob
-          // (another tab saved it), that is success, not a conflict.
-          const current = await client.layouts.get.query().catch(() => null);
-          if (current?.updatedAt) {
-            layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, current.updatedAt);
-          }
-          if (!current?.data || canonicalJson(current.data) !== blobJson) throw error;
-          result = { updatedAt: current.updatedAt ?? new Date().toISOString() };
-        }
-        reportSyncSuccess();
-        layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, result.updatedAt);
-        if (isCurrentAccount(epoch)) {
-          lastSavedLayoutJsonRef.current = blobJson;
-          useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
-        }
-      });
-      void queue.flush().catch((error: unknown) => {
-        // Offline / conflict / signed out mid-save: local copy stands,
-        // sync-status element shows which.
-        reportSyncFailure(error);
-      });
-    },
-    [client],
-  );
-
-  const serverLayout = useQuery({
-    ...trpc.layouts.get.queryOptions(),
-    enabled: Boolean(userId),
-  });
-
-  // Account switch: base/dedupe/applied markers belong to the previous
-  // account's row and must never gate or suppress this account's saves.
-  const layoutSyncUserRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (layoutSyncUserRef.current === userId) return;
-    layoutSyncUserRef.current = userId;
-    appliedFor.current = null;
-    layoutBaseRef.current = undefined;
-    lastSavedLayoutJsonRef.current = null;
-  }, [userId]);
-
-  useEffect(() => {
-    if (!userId) {
-      setLayoutSyncHandler(null);
-      appliedFor.current = null;
-      return;
-    }
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    setLayoutSyncHandler((blob: LayoutBlob) => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => enqueueLayoutSave(blob), 800);
-    });
-    return () => {
-      if (timer) clearTimeout(timer);
-      setLayoutSyncHandler(null);
-    };
-  }, [userId, enqueueLayoutSave]);
-
-  useEffect(() => {
-    if (!userId || serverLayout.isPending) return;
-    if (!serverLayout.data?.data || !serverLayout.data.updatedAt) {
-      const local = useAppStore.getState().layoutBlob;
-      if (local && appliedFor.current !== `${userId}:empty`) {
-        appliedFor.current = `${userId}:empty`;
-        enqueueLayoutSave(local);
-      }
-      return;
-    }
-    const key = `${userId}:${serverLayout.data.updatedAt}`;
-    if (appliedFor.current === key) return;
-    appliedFor.current = key;
-    layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, serverLayout.data.updatedAt);
-    const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
-    const serverNewer =
-      !localUpdatedAt ||
-      new Date(serverLayout.data.updatedAt).getTime() > new Date(localUpdatedAt).getTime();
-    if (serverNewer && loadLayout(serverLayout.data.data)) {
-      // Applying the server layout echoes back as a layout change;
-      // remember the server already holds this blob so the echo does
-      // not re-save it (and stale every other client's base).
-      lastSavedLayoutJsonRef.current = canonicalJson(serverLayout.data.data);
-      useAppStore
-        .getState()
-        .setLayoutBlob(serverLayout.data.data as LayoutBlob, serverLayout.data.updatedAt);
-    } else if (isStrictlyNewerTimestamp(localUpdatedAt, serverLayout.data.updatedAt)) {
-      // Local copy is strictly newer: push it up so the account
-      // catches up. Equal timestamps = already synced; pushing then
-      // re-saves on every refetch, each save bumping `updatedAt` so
-      // the next refetch pushes again (409-spam loop across tabs).
-      const local = useAppStore.getState().layoutBlob;
-      if (local) enqueueLayoutSave(local);
-    } else if (
-      canonicalJson(useAppStore.getState().layoutBlob) === canonicalJson(serverLayout.data.data)
-    ) {
-      lastSavedLayoutJsonRef.current = canonicalJson(serverLayout.data.data);
-    }
-  }, [userId, serverLayout.data, serverLayout.isPending, enqueueLayoutSave]);
-}
-
-/**
- * Empty edge area (secondary panel / secondary sidebar): hint + "+"
- * tab-type dropdown, overlaid on the edge group's content area (below
- * its tab bar). The tab bar's own + (GroupHeaderActions) works too;
- * this is the discoverable empty state. Default is empty — no panel
- * is auto-opened here.
- */
-function EdgeAreaEmptyHint({
-  name,
-  open,
-  empty,
-  location,
-  size,
-  onOpenPanel,
-}: {
-  /** e.g. 'Secondary panel' / 'Secondary sidebar'. */
-  name: string;
-  open: boolean;
-  empty: boolean;
-  location: 'bottom' | 'right' | 'left' | 'top';
-  size: number;
-  onOpenPanel: (id: (typeof PANEL_IDS)[number]) => void;
-}) {
-  if (!open || !empty || size <= 0) return null;
-  // Exact content box of the area card (index.css): the edge slot is
-  // padded half --main-gap, the card border is --border-width, and the
-  // header (always on top) is --tabbar-height tall including its
-  // border. Centring in the raw slot instead left the hint half a gap
-  // + half a header off the visible content area.
-  const inset = 'calc(var(--main-gap) / 2 + var(--border-width))';
-  const belowHeader = 'calc(var(--main-gap) / 2 + var(--tabbar-height))';
-  const contentHeight = `calc(${size}px - var(--main-gap) - var(--border-width) - var(--tabbar-height))`;
-  const contentWidth = `calc(${size}px - var(--main-gap) - 2 * var(--border-width))`;
-  const style: React.CSSProperties =
-    location === 'bottom'
-      ? { left: inset, right: inset, bottom: inset, height: contentHeight }
-      : location === 'top'
-        ? { left: inset, right: inset, top: belowHeader, height: contentHeight }
-        : location === 'left'
-          ? { left: inset, top: belowHeader, bottom: inset, width: contentWidth }
-          : { right: inset, top: belowHeader, bottom: inset, width: contentWidth };
-  return (
-    <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 overflow-hidden px-4 text-center"
-      style={style}
-    >
-      <p className="max-w-xs text-sm text-muted-foreground">
-        {name} is empty. Drag a tab here, or add one:
-      </p>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="outline" size="sm" className="pointer-events-auto">
-              <Plus className="size-4" /> Add tab
-            </Button>
-          }
-        />
-        <DropdownMenuContent align="center" className="w-52">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Open in {name.toLowerCase()}</DropdownMenuLabel>
-            {PANEL_IDS.map((id) => {
-              const Icon = PANEL_ICONS[id];
-              return (
-                <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
-                  <Icon className="size-4" animateOnHover />
-                  {panelTitle(id)}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-function SecondaryEmptyHints() {
-  const panelOpen = useAppStore((state) => state.secondaryOpen);
-  const panelEmpty = useAppStore((state) => state.secondaryEmpty);
-  const panelLocation = useAppStore((state) => state.secondaryLocation);
-  const panelSize = useAppStore((state) => state.secondarySize);
-  const sidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
-  const sidebarEmpty = useAppStore((state) => state.secondarySidebarEmpty);
-  const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const sidebarSize = useAppStore((state) => state.secondarySidebarSize);
-  return (
-    <>
-      <EdgeAreaEmptyHint
-        name="Secondary panel"
-        open={panelOpen}
-        empty={panelEmpty}
-        location={panelLocation}
-        size={panelSize}
-        onOpenPanel={openPanelInSecondary}
-      />
-      <EdgeAreaEmptyHint
-        name="Secondary sidebar"
-        open={sidebarOpen}
-        empty={sidebarEmpty}
-        location={sidebarSide}
-        size={sidebarSize}
-        onOpenPanel={openPanelInSecondarySidebar}
-      />
-    </>
-  );
-}
+import { useAppStore } from '@/store/app-store';
 
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -414,11 +148,10 @@ function DockflowShell() {
   const secondaryLocationSetting = useSetting<string>('general.secondaryPanelLocation');
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const sidebarWidthSetting = useSetting<number>('appearance.sidebarWidth');
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
-  const autoDetectColorScheme = useSetting<boolean>('window.autoDetectColorScheme');
+  const themeSetting = useSetting<string>('appearance.theme');
   const preferredDarkColorTheme = useSetting<string>('workbench.preferredDarkColorTheme');
   const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
@@ -437,6 +170,7 @@ function DockflowShell() {
   const notificationsDoNotDisturb =
     useSetting<boolean>('general.notificationsDoNotDisturb') === true;
   const toastDuration = useSetting<number>('appearance.toastDuration');
+  useWhatsNewPrompt();
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -499,7 +233,7 @@ function DockflowShell() {
     }
   }, [secondaryLocationSetting]);
 
-  // Preferred colour themes: while auto-detect colour scheme is on,
+  // Preferred colour themes: while Theme is System,
   // the profile named for the resolved OS scheme is activated through
   // the same path as the profile picker (docs/plans/
   // vscode-panel-preferred-themes.md). Guarded so a manual profile
@@ -508,7 +242,7 @@ function DockflowShell() {
   useEffect(() => {
     const state = parseProfileState(profileStateSetting);
     const target = preferredProfileForScheme({
-      autoDetectColorScheme,
+      theme: themeSetting,
       scheme: resolvedTheme,
       preferredDarkColorTheme,
       preferredLightColorTheme,
@@ -526,7 +260,7 @@ function DockflowShell() {
       else preferredSwitchRef.current = null;
     })();
   }, [
-    autoDetectColorScheme,
+    themeSetting,
     preferredDarkColorTheme,
     preferredLightColorTheme,
     profileStateSetting,
@@ -539,55 +273,27 @@ function DockflowShell() {
     applySecondaryEnabledSettings();
   }, [secondaryPanelEnabled, secondarySidebarEnabled]);
 
-  // One sidebar slot: the tab area follows the canonical sidebar
-  // position live (legacy secondary side is a fallback in layout.ts).
+  // Secondary sidebar side is independent of the primary sidebar
+  // (appearance.sidebarPosition): primary-right + secondary-left shows
+  // both at once, and opening the secondary never closes the primary.
+  // The setting applies live, including on load, so a layout blob
+  // saved while the sides were coupled cannot keep it on the wrong
+  // side.
   useEffect(() => {
     if (
-      isSecondarySidebarSide(sidebarPosition) &&
-      sidebarPosition !== useAppStore.getState().secondarySidebarSide
-    ) {
-      setSecondarySidebarSide(sidebarPosition);
-    }
-  }, [sidebarPosition]);
-
-  // Legacy secondary sidebar side/width apply live when the canonical
-  // appearance.sidebar* values are unset (migration fallbacks; the
-  // canonical values win when present). First run is skipped so a
-  // restored layout is not overridden on load.
-  const legacySecondarySeen = useRef(false);
-  useEffect(() => {
-    if (!legacySecondarySeen.current) {
-      legacySecondarySeen.current = true;
-      return;
-    }
-    if (
-      !isSecondarySidebarSide(sidebarPosition) &&
       isSecondarySidebarSide(secondarySidebarSideSetting) &&
       secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
     ) {
       setSecondarySidebarSide(secondarySidebarSideSetting);
     }
-  }, [secondarySidebarSideSetting, sidebarPosition]);
-  const legacySecondaryWidthSeen = useRef(false);
-  useEffect(() => {
-    if (!legacySecondaryWidthSeen.current) {
-      legacySecondaryWidthSeen.current = true;
-      return;
-    }
-    if (
-      typeof sidebarWidthSetting !== 'number' &&
-      typeof secondarySidebarWidthSetting === 'number'
-    ) {
-      setSecondarySidebarWidth(secondarySidebarWidthSetting);
-    }
-  }, [secondarySidebarWidthSetting, sidebarWidthSetting]);
+  }, [secondarySidebarSideSetting]);
 
-  // Canonical sidebar width applies live to the tab area when open. First run
-  // is skipped: a restored layout's dragged width wins over the
-  // default until the user actually changes the setting.
+  // Secondary sidebar width applies live when changed. First run is
+  // skipped: a restored layout's dragged width wins over the default
+  // until the user actually changes the setting.
   // workbench.secondarySideBarDefaultVisibility: a default, not a
   // lock — the restored layout wins on load (first value skipped,
-  // like the width setting below); changing it shows/hides now.
+  // like the width setting); changing it shows/hides now.
   const defaultVisibilitySeen = useRef(false);
   useEffect(() => {
     if (!defaultVisibilitySeen.current) {
@@ -599,16 +305,16 @@ function DockflowShell() {
     );
   }, [secondarySidebarDefaultVisibility]);
 
-  const widthSettingSeen = useRef(false);
+  const secondaryWidthSeen = useRef(false);
   useEffect(() => {
-    if (!widthSettingSeen.current) {
-      widthSettingSeen.current = true;
+    if (!secondaryWidthSeen.current) {
+      secondaryWidthSeen.current = true;
       return;
     }
-    if (typeof sidebarWidthSetting === 'number') {
-      setSecondarySidebarWidth(sidebarWidthSetting);
+    if (typeof secondarySidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
     }
-  }, [sidebarWidthSetting]);
+  }, [secondarySidebarWidthSetting]);
 
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
@@ -946,10 +652,13 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
+      <NativeUpdateCheck />
+      <ConfirmDialogHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />
       )}
+      <PromptDialogHost />
     </div>
   );
 }

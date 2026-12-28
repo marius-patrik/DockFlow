@@ -28,7 +28,7 @@ import type {
   CadStoryboard,
 } from '../../lib/cad-types';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
-import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
+import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
 
 /**
  * CAD editor (Fusion parity, docs/plans/fusion360-editor.md): design
@@ -64,6 +64,19 @@ export async function kernel<T>(request: Record<string, unknown>): Promise<T> {
       message: error instanceof Error ? error.message : 'CAD kernel error',
     });
   }
+}
+
+export async function recomputeDesign(
+  userId: string,
+  document: CadDesign,
+  prepared: PreparedDesign,
+): Promise<CadRecomputeResult> {
+  if (!cadKernelInstalled()) return kernelUnavailableResult();
+  if (hasAssembly(document)) {
+    const { instances } = await assemblyRequest(userId, prepared.document, prepareDesign);
+    return kernel<CadRecomputeResult>({ op: 'assembly', instances });
+  }
+  return kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document });
 }
 
 /**

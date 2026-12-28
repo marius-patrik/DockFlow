@@ -7,6 +7,9 @@
  *
  * Usage:
  *   bun scripts/agent-slot.ts claim <task-slug> [--no-worktree]
+ *     [--base <branch>]  stack on a parent branch instead of dev:
+ *     the new branch starts at the parent tip and its PR bases on
+ *     the parent (native GitHub PR stack, scripts/pr-stack.ts)
  *     (worktree-by-default since autonomy phase 2: claim always
  *     creates the slot worktree/branch; --no-worktree is the
  *     explicit opt-out for read-only/docs slots only. Coordinators
@@ -30,6 +33,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import {
+  evaluateLoad,
+  type LoadEvaluation,
+  parseLoadThresholds,
+  readLoadSample,
+} from './load-aware';
 
 const root = process.env.DOCKFLOW_SLOT_REPO ?? path.resolve(import.meta.dir, '..');
 const statePath = process.env.DOCKFLOW_SLOT_STATE ?? path.join(root, 'data', 'agent-slots.json');
@@ -154,7 +163,33 @@ const [command, arg] = process.argv.slice(2);
 
 if (command === 'claim') {
   if (!arg) throw new Error('usage: agent-slot claim <task-slug> [--no-worktree]');
+  // Load management (TODO row 112): do not start another agent on an
+  // overloaded box — that is what made the live client 504. Fail
+  // closed with EX_TEMPFAIL (75, same as heavy-gate); coordinators
+  // queue and retry. Explicit override for landing/cleanup work:
+  // DOCKFLOW_ALLOW_OVER_LOAD=1 or --allow-over-load.
+  if (!process.env.DOCKFLOW_ALLOW_OVER_LOAD && !process.argv.includes('--allow-over-load')) {
+    let evaluation: LoadEvaluation;
+    try {
+      evaluation = evaluateLoad(readLoadSample(), parseLoadThresholds());
+    } catch (error) {
+      console.error(`agent-slot: ${error instanceof Error ? error.message : String(error)}`);
+      process.exit(64);
+    }
+    if (!evaluation.ok) {
+      console.error(
+        `agent-slot: overloaded, claim refused — ${evaluation.reasons.join('; ')}. ` +
+          'Queue and retry, or override with DOCKFLOW_ALLOW_OVER_LOAD=1.',
+      );
+      process.exit(75);
+    }
+  }
   const withWorktree = !process.argv.includes('--no-worktree');
+  const baseAt = process.argv.indexOf('--base');
+  const stackBase = baseAt >= 0 ? process.argv[baseAt + 1] : undefined;
+  if (baseAt >= 0 && !stackBase) throw new Error('usage: agent-slot claim <task> --base <branch>');
+  if (stackBase && !branchExists(stackBase) && !branchExists(`origin/${stackBase}`))
+    throw new Error(`agent-slot: stack base ${stackBase} does not exist locally or on origin`);
   const slot = await withLock(() => {
     git(['worktree', 'prune']);
     const slots = load();
@@ -170,16 +205,24 @@ if (command === 'claim') {
         continue;
       }
       if (withWorktree) {
-        // Branch model: every slot worktree branches off dev (main is
-        // release/promotion only); merges land back in dev. Fallback to
-        // HEAD only where no dev exists yet (fresh clone / smoke repo).
+        // Branch model: slot worktrees branch off dev, or off a stack
+        // parent with --base (dependent work: PR bases on the parent,
+        // lands bottom-up). Main is release/promotion only. Fallback
+        // to HEAD only where no dev exists yet (fresh clone / smoke).
+        const startPoint = stackBase
+          ? branchExists(stackBase)
+            ? stackBase
+            : `origin/${stackBase}`
+          : branchExists('dev')
+            ? 'dev'
+            : undefined;
         const added = git([
           'worktree',
           'add',
           candidate.worktree,
           '-b',
           candidate.branch,
-          ...(branchExists('dev') ? ['dev'] : []),
+          ...(startPoint ? [startPoint] : []),
         ]);
         if (!added.ok) {
           stale.push(`slot ${n}: worktree add failed: ${added.err.trim()}`);

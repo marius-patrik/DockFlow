@@ -1,6 +1,7 @@
 /**
  * Static database-design audit (docs/plans/database-design.md).
- * Checks every Drizzle table in src/db/*-schema.ts + schema.ts for:
+ * Checks every Drizzle table in src/db/*-schema.ts + schema.ts +
+ * src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
  *  - an index whose first column covers each FK / owner column
  *  - timestamptz (withTimezone) on app tables
@@ -58,6 +59,16 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
   'video_playlists',
 ];
 
+/**
+ * Tables that are global by design and carry no owner column:
+ * ownership is enforced through the referencing rows. `blobs` is
+ * content-addressed (DB-8) — identical bytes are one object whoever
+ * uploaded them; `file_versions`/`media_derivatives` carry the
+ * workspace scoping. Entries need the same justification; this is
+ * not a way to skip scoping on tenant data.
+ */
+export const GLOBAL_TABLES: readonly string[] = ['blobs'];
+
 export interface DbAuditResult {
   tableCount: number;
   serialCount: number;
@@ -95,7 +106,7 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
     ...block.matchAll(/(\w+): (?:text|integer|uuid)\('(\w+)'\)[^;]*?\.references\(/gs),
   ].map((m) => m[1]);
   const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(table\.(\w+)/g)].map((m) => m[1]),
+    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map((m) => m[1]),
   );
   const pkCols = new Set(
     [
@@ -104,7 +115,7 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       ),
     ].map((m) => m[1]),
   );
-  if (!isAuth && ownerCols.length === 0 && fkCols.length === 0) {
+  if (!isAuth && !GLOBAL_TABLES.includes(table) && ownerCols.length === 0 && fkCols.length === 0) {
     errors.push(`${table}: no owner/FK scoping column`);
   }
   for (const col of new Set([...fkCols])) {
@@ -161,9 +172,17 @@ export function auditDbSources(
 
 if (import.meta.main) {
   const dir = join(import.meta.dir, '..', 'src', 'db');
-  const sources = readdirSync(dir)
-    .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
-    .map((file) => ({ file, src: readFileSync(join(dir, file), 'utf8') }));
+  const sources = [
+    ...readdirSync(dir)
+      .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
+      .map((file) => ({ file, src: readFileSync(join(dir, file), 'utf8') })),
+    ...readdirSync(join(dir, 'tables'))
+      .filter((f) => f.endsWith('.ts'))
+      .map((file) => ({
+        file: `tables/${file}`,
+        src: readFileSync(join(dir, 'tables', file), 'utf8'),
+      })),
+  ];
   const { tableCount, serialCount, errors } = auditDbSources(sources);
   for (const error of errors) console.error(`ERROR ${error}`);
   console.log(

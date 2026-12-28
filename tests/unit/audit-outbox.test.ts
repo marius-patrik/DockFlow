@@ -1,0 +1,68 @@
+import { describe, expect, test } from 'bun:test';
+import { getTableConfig } from 'drizzle-orm/pg-core';
+import { auditEvents, outboxEvents } from '../../src/db/audit-schema';
+import { type AuditOutboxTx, writeAuditAndOutbox } from '../../src/server/audit-outbox';
+
+function fakeTx() {
+  const inserts: { table: unknown; row: Record<string, unknown> }[] = [];
+  const executed: unknown[] = [];
+  const tx: AuditOutboxTx = {
+    insert: (table) => ({
+      values: async (row) => {
+        inserts.push({ table, row });
+      },
+    }),
+    execute: async (query) => {
+      executed.push(query);
+    },
+  };
+  return { tx, inserts, executed };
+}
+
+describe('audit + outbox schema (row 116)', () => {
+  test('tables carry identity PK, timestamptz and pending partial index', () => {
+    const audit = getTableConfig(auditEvents);
+    const outbox = getTableConfig(outboxEvents);
+    expect(audit.name).toBe('audit_events');
+    expect(outbox.name).toBe('outbox_events');
+    expect(audit.columns.find((c) => c.name === 'created_at')?.columnType).toContain('Timestamp');
+    expect(outbox.indexes.map((i) => i.config.name)).toContain('outbox_events_pending_idx');
+    expect(audit.checks.map((c) => c.name)).toContain('audit_events_actor_type');
+  });
+});
+
+describe('writeAuditAndOutbox', () => {
+  test('inserts audit then outbox then NOTIFY poke, defaults applied', async () => {
+    const { tx, inserts, executed } = fakeTx();
+    await writeAuditAndOutbox(tx, {
+      userId: 'u1',
+      actorType: 'token',
+      action: 'document.update',
+      topic: 'document.changed',
+    });
+    expect(inserts).toHaveLength(2);
+    expect(inserts[0]?.table).toBe(auditEvents);
+    expect(inserts[0]?.row).toMatchObject({
+      userId: 'u1',
+      actorType: 'token',
+      action: 'document.update',
+      metadata: {},
+    });
+    expect(inserts[1]?.table).toBe(outboxEvents);
+    expect(inserts[1]?.row).toMatchObject({ topic: 'document.changed', payload: {} });
+    expect(executed).toHaveLength(1);
+  });
+
+  test('fail-closed: empty action/topic or unknown actor inserts nothing', async () => {
+    for (const bad of [
+      { actorType: 'user' as const, action: ' ', topic: 'x' },
+      { actorType: 'user' as const, action: 'x', topic: '' },
+      { actorType: 'root' as never, action: 'x', topic: 'y' },
+    ]) {
+      const { tx, inserts, executed } = fakeTx();
+      await expect(writeAuditAndOutbox(tx, bad)).rejects.toThrow('audit-outbox:');
+      expect(inserts).toHaveLength(0);
+      expect(executed).toHaveLength(0);
+    }
+  });
+});

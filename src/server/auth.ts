@@ -2,11 +2,13 @@ import { sign } from 'node:crypto';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
 import { decideSignupAllowed } from './decide-signup-allowed';
+import { type PasskeyConfig, resolvePasskeyConfig } from './resolve-passkey-config';
 import { resolveServerConfig, type ServerConfig } from './resolve-server-config';
 
 let serverConfigInstance: ServerConfig | undefined;
@@ -71,13 +73,20 @@ const appleConfigured = Boolean(
       (process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY)),
 );
 
-// Passkeys bind to one RP ID (registrable domain); env-configured and
-// off until both are set, never hardcoded (docs/plans/passkeys.md D2).
-const passkeyRpId = process.env.PASSKEY_RP_ID?.trim();
-const passkeyOrigins = process.env.PASSKEY_ORIGIN?.split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
-export const passkeyConfigured = Boolean(passkeyRpId && passkeyOrigins?.length);
+// Passkeys bind to one RP ID (registrable domain), never hardcoded:
+// explicit PASSKEY_RP_ID/PASSKEY_ORIGIN win, otherwise the config
+// derives from the deployment's trusted https origins
+// (resolve-passkey-config.ts, TODO row 150). Lazy like server config:
+// resolving validates env, so import stays side-effect free.
+let passkeyConfigInstance: PasskeyConfig | undefined;
+let passkeyConfigResolved = false;
+export function getPasskeyConfig(): PasskeyConfig | undefined {
+  if (!passkeyConfigResolved) {
+    passkeyConfigInstance = resolvePasskeyConfig(process.env, getServerConfig());
+    passkeyConfigResolved = true;
+  }
+  return passkeyConfigInstance;
+}
 
 export const configuredProviders = {
   github: githubConfigured,
@@ -92,6 +101,7 @@ function createAuth() {
   }
   const appleSecret = appleClientSecret();
   const serverConfig = getServerConfig();
+  const passkeyConfig = getPasskeyConfig();
   return betterAuth({
     appName: 'Dockflow',
     baseURL: serverConfig.publicUrl,
@@ -126,12 +136,12 @@ function createAuth() {
     // off: no mail sender is configured, so it would fake a channel.
     plugins: [
       twoFactor({ issuer: 'Dockflow' }),
-      ...(passkeyConfigured
+      ...(passkeyConfig
         ? [
             passkey({
-              rpID: passkeyRpId as string,
+              rpID: passkeyConfig.rpId,
               rpName: 'Dockflow',
-              origin: passkeyOrigins as string[],
+              origin: passkeyConfig.origins,
               registration: { requireSession: true },
             }),
           ]
@@ -165,7 +175,14 @@ function createAuth() {
               email: newUser.email,
               ownerEmail: serverConfig.ownerEmail,
             });
-            return allowed ? undefined : false;
+            if (!allowed) {
+              throw new APIError('FORBIDDEN', {
+                code: 'SIGNUP_CLOSED',
+                message:
+                  'Sign-up is closed on this server — an account already exists. Sign in instead, or ask the server owner for an invite.',
+              });
+            }
+            return undefined;
           },
         },
       },
@@ -178,6 +195,12 @@ function createAuth() {
           type: 'boolean',
           required: false,
           defaultValue: false,
+          input: false,
+        },
+        role: {
+          type: 'string',
+          required: false,
+          defaultValue: 'member',
           input: false,
         },
       },

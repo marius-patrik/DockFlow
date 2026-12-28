@@ -55,7 +55,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     1,
     'rem',
   ),
-  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.25rem', 0, 2, 0.125, 'rem'),
   length(
     'Shell',
     'setup-checklist-row-padding-block',
@@ -362,8 +362,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   color('Dock', 'dock-border', 'Dock border', 'var(--border)', 'var(--border)'),
   length('Dock', 'dock-border-width', 'Dock border width', '1px', 0, 4, 1),
   length('Dock', 'dock-radius', 'Dock corner radius', '1rem', 0, 2, 0.125, 'rem'),
-  length('Dock', 'dock-padding', 'Dock padding', '4px', 0, 32, 1),
-  length('Dock', 'dock-gap', 'Dock icon gap', '4px', 0, 32, 1),
+  length('Dock', 'dock-padding', 'Dock padding', 'var(--shell-spacing)', 0, 32, 1),
+  length('Dock', 'dock-gap', 'Dock icon gap', 'var(--shell-spacing)', 0, 32, 1),
   length('Dock', 'dock-blur', 'Dock backdrop blur', '12px', 0, 64, 1),
   {
     group: 'Dock',
@@ -572,6 +572,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'var(--chrome-element-height)',
     light: 'var(--chrome-element-height)',
   },
+  // ONE uniform inline spacing inside every tab, every style/display
+  // mode/density: edge→icon = icon→text = text→close = close→edge.
+  // Pill subtracts its 1px border from the padding (see pill rule in
+  // index.css). 1.5x --shell-spacing is the one documented multiple,
+  // shared with sidebar menu/label inline inset.
   {
     group: 'Tabs',
     name: '--tab-spacing',
@@ -601,6 +606,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--background)',
   ),
   color('Shell', 'omnibar-border', 'Omnibar border', 'var(--border)', 'var(--border)'),
+  color('Shell', 'omnibar-backdrop', 'Omnibar backdrop', 'var(--overlay)', 'var(--overlay)'),
+  {
+    group: 'Shell',
+    name: '--omnibar-backdrop-filter',
+    label: 'Omnibar backdrop filter',
+    type: 'text',
+    dark: 'none',
+    light: 'none',
+  },
   // Omnibar/palette geometry (§Q): defaults reproduce stock widths
   // (header w-96, statusbar w-72, palette sm:max-w-sm, list max-h-72).
   length(

@@ -102,6 +102,8 @@ export interface ConnectRemoteServerDeps {
   /** Persist a trusted fingerprint; defaults to known-host-keys. */
   trustHostKey?: (entry: RemoteServerEntry, fingerprint: string, target: string) => void;
   handshakeTimeoutMs?: number;
+  /** Origin serving this client; defaults to location.origin. */
+  currentOrigin?: string | null;
 }
 
 let state: RemoteSessionState = { status: 'same-origin' };
@@ -553,6 +555,12 @@ export async function restorePersistedRemoteServer(
   restoreAttempted = true;
   const entry = activeRemoteServer(registry);
   if (!entry || getActiveRemoteServer()?.id === entry.id) return state;
+  // The seeded current-origin entry IS this deployment: same-origin
+  // session handling already covers it. Connecting to it as a remote
+  // server would park a needs-auth dialog over the normal sign-in.
+  const currentOrigin =
+    deps.currentOrigin ?? (typeof location === 'undefined' ? null : location.origin);
+  if (currentOrigin && entry.origin === currentOrigin) return state;
   return connectRemoteServer(entry, deps);
 }
 

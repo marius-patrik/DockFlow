@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   type DictationSegment,
+  defaultDictationLanguage,
   dictationCommandHelp,
   dictationLanguages,
   parseDictation,
@@ -77,7 +78,9 @@ export function insertDictation(editor: Editor, segments: DictationSegment[]) {
 export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const [language, setLanguage] = useState(
-    () => localStorage.getItem('dockflow-document-dictate-language') ?? 'en-GB',
+    () =>
+      localStorage.getItem('dockflow-document-dictate-language') ??
+      defaultDictationLanguage([i18n.language, ...navigator.languages]),
   );
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState('');
@@ -207,8 +210,8 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          disabled={!draft.trim()}
           onClick={() => {
+            if (!draft.trim()) return;
             applyTranscript(draft);
             setDraft('');
           }}

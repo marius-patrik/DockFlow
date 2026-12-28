@@ -1,5 +1,9 @@
 /** Czech translations, part 17 of 17 — merged by ../cs.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Zrušit',
+    confirm: 'Potvrdit',
+  },
   kicadView3d: {
     explode: 'Rozložit',
     paste: 'pasta',
@@ -527,5 +531,32 @@ export default {
     title: 'Buňky a listy',
     visibility: 'Viditelnost',
     visible: 'Viditelný',
+  },
+  confirmDialog: {
+    cancel: 'Zrušit',
+    confirm: 'Potvrdit',
+    closeDirtyTitle: 'Zavřít {{label}} s neuloženými změnami?',
+    closeDirtyBody: 'Neuložené změny v {{label}} budou ztraceny.',
+    closeAnyway: 'Přesto zavřít',
+    closeGroupTitle: 'Zavřít skupinu s neuloženými změnami?',
+    closeGroupBody: 'Neuložené změny v {{files}} budou ztraceny.',
+    syncTitle: 'Synchronizovat změny?',
+    syncBody: 'Stáhnout vzdálené změny a poté odeslat místní commity.',
+    sync: 'Synchronizovat',
+  },
+  authForm: {
+    confirmPassword: 'Potvrďte heslo',
+    repeatPassword: 'Zopakujte své heslo.',
+    passwordsDoNotMatch: 'Hesla se neshodují.',
+    passwordsMatch: 'Hesla se shodují.',
+    showPassword: 'Zobrazit heslo',
+    hidePassword: 'Skrýt heslo',
+    capsLockOn: 'Caps Lock je zapnutý.',
+    passwordStrength: 'Síla hesla: {{label}}',
+    strengthWeak: 'Slabé',
+    strengthFair: 'Střední',
+    strengthGood: 'Dobré',
+    strengthStrong: 'Silné',
+    atLeastCharacters: 'Alespoň {{count}} znaků',
   },
 };

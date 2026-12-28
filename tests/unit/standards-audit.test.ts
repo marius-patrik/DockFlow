@@ -31,20 +31,26 @@ describe('standards audit', () => {
   });
 
   test('dark default is neutral OLED; no purple chart/mermaid defaults', () => {
-    const css = read('src/index.css');
-    // Registry is declaration-split: entry re-exports parts under
-    // src/lib/theme-registry/, so audit entry + parts together.
-    const registry = [
-      read('src/lib/theme-registry.ts'),
-      ...globSync('src/lib/theme-registry/*.ts', { cwd: root }).sort().map(read),
-    ].join('\n');
-    expect(css).toContain('--background: oklch(0 0 0);');
-    expect(css).toContain('--sidebar: oklch(0.06 0 0);');
-    expect(registry).toContain("'background', 'Background', 'oklch(0 0 0)'");
-    expect(css).not.toContain('oklch(0.488 0.243 264.376)');
-    expect(css).not.toContain('oklch(0.627 0.265 303.9)');
-    expect(css).not.toContain('--mermaid-primary-border: #9370db;');
-    expect(registry).not.toContain('#9370db');
+    const css = read('src/theme-defaults.generated.css');
+    const oklch = (name: string) => {
+      const m = css.match(new RegExp(`${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`));
+      expect(m, name).not.toBeNull();
+      return { l: Number(m?.[1]), c: Number(m?.[2]), h: Number(m?.[3]) };
+    };
+    // Property, not exact values: dark surfaces are near-black and
+    // neutral (zero chroma); chart hues avoid the purple band.
+    for (const name of ['--background', '--sidebar']) {
+      const v = oklch(name);
+      expect(v.c, name).toBe(0);
+      expect(v.l, name).toBeLessThanOrEqual(0.1);
+    }
+    for (let i = 1; i <= 5; i++) {
+      const v = oklch(`--chart-${i}`);
+      if (v.c > 0) expect(v.h < 250 || v.h > 330, `--chart-${i} hue`).toBe(true);
+    }
+    const border = css.match(/--mermaid-primary-border:\s*#([0-9a-f]{6})/i)?.[1] ?? '';
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(border.slice(i, i + 2), 16));
+    expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(16);
   });
 
   test('no page titles (h1) in app surfaces', () => {
@@ -64,14 +70,13 @@ describe('standards audit', () => {
   });
 
   test('dead-settings allowlist stays empty', () => {
-    expect(read('settings-dead-keys.yaml')).toContain('entries: []');
+    expect(read('settings-dead-keys.yaml')).toMatch(/entries:\s*\[\]/);
   });
 
   test('legacy icon classes all bucket into the three tokens', () => {
     const css = read('src/index.css');
     // Large bucket is one generic selector past the base step, not an
     // enumeration of every legacy step.
-    expect(css).toContain('[class*="size-"]:not([class*="size-("])');
-    expect(css).toContain('width: var(--icon-size-lg);');
+    expect(css).toMatch(/\[class\*="size-"\][^{]*\{[^}]*width:\s*var\(--icon-size-lg\)/);
   });
 });

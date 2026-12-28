@@ -93,6 +93,27 @@ export function DocumentStylesPane({
   const [newKind, setNewKind] = useState<DocumentStyleKind>('paragraph');
   const [newSetName, setNewSetName] = useState('');
   const [createSubmitted, setCreateSubmitted] = useState(false);
+  const [setSubmitted, setSetSubmitted] = useState(false);
+  const setErrors = setSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-new-style-set-name',
+          label: t('document.newStyleSetName', 'New style set name'),
+          message: newSetName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const submitStyleSet = () => {
+    setSetSubmitted(true);
+    if (!newSetName.trim()) {
+      focusFormField('document-new-style-set-name');
+      return;
+    }
+    const set = saveAsStyleSet(newSetName, customStyles, Math.random().toString(36).slice(2, 8));
+    onStyleSetStateChange([...savedStyleSets, set], set.id);
+    setNewSetName('');
+    setSetSubmitted(false);
+  };
   const createErrors = createSubmitted
     ? collectFormErrors([
         {
@@ -244,28 +265,39 @@ export function DocumentStylesPane({
             );
           })}
         </div>
-        <div className="flex gap-1">
-          <Input
-            value={newSetName}
-            className="h-7 min-w-0 flex-1 text-xs"
-            placeholder={t('document.newStyleSetName', 'New style set name')}
-            aria-label={t('document.newStyleSetName', 'New style set name')}
-            onChange={(event) => setNewSetName(event.target.value)}
-          />
+        <FormErrorSummary errors={setErrors} />
+        <div className="flex items-end gap-1">
+          <div className="grid min-w-0 flex-1 gap-1">
+            <label htmlFor="document-new-style-set-name" className="text-xs font-medium">
+              {t('document.newStyleSetName', 'New style set name')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="document-new-style-set-name"
+              value={newSetName}
+              aria-required
+              aria-invalid={setErrors.length > 0 || undefined}
+              aria-describedby={
+                setErrors.length > 0 ? 'document-new-style-set-name-error' : undefined
+              }
+              className="h-7 min-w-0 text-xs"
+              placeholder={t('document.newStyleSetName', 'New style set name')}
+              onChange={(event) => setNewSetName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submitStyleSet();
+              }}
+            />
+            {setErrors[0] ? (
+              <p id="document-new-style-set-name-error" className="text-xs text-destructive">
+                {setErrors[0].message}
+              </p>
+            ) : null}
+          </div>
           <Button
             size="sm"
             variant="secondary"
             className="h-7 shrink-0 text-xs"
-            disabled={!newSetName.trim()}
-            onClick={() => {
-              const set = saveAsStyleSet(
-                newSetName,
-                customStyles,
-                Math.random().toString(36).slice(2, 8),
-              );
-              onStyleSetStateChange([...savedStyleSets, set], set.id);
-              setNewSetName('');
-            }}
+            onClick={submitStyleSet}
           >
             {t('document.saveAsStyleSet', 'Save as set')}
           </Button>

@@ -449,6 +449,18 @@ export default {
     sharedNode: 'sdílené',
     bugReport: 'ID hlášení chyby',
     bugReportCopied: 'ID hlášení chyby zkopírováno',
+    checkForUpdates: 'Zkontrolovat aktualizace',
+    updateAvailable: 'Je dostupná aktualizace Tailscale',
+    upToDate: 'Tailscale je aktuální',
+    updateUnknown: 'Stav aktualizace Tailscale se nepodařilo zjistit',
+  },
+  nativeUpdate: {
+    available: 'Je dostupná verze Dockflow {{version}}',
+    availableHint: 'Podepsaná aktualizace, před instalací ověřená.',
+    install: 'Nainstalovat aktualizaci',
+    installed: 'Aktualizace nainstalována',
+    restart: 'Restartovat nyní',
+    failed: 'Aktualizace se nezdařila — zkuste to při dalším spuštění',
   },
   mruSwitcher: {
     label: 'Přepnout editor',

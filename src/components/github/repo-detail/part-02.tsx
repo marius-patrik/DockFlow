@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +15,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
   type GitHubTemplate,
@@ -49,6 +52,7 @@ export function CreateDialog({
   const [draft, setDraft] = useState(false);
   const [templatePath, setTemplatePath] = useState('');
   const [formValues, setFormValues] = useState<Record<string, string | string[]>>({});
+  const [submitted, setSubmitted] = useState(false);
   const templates = useQuery({
     ...trpc.integrations.githubTemplates.queryOptions({
       owner,
@@ -98,6 +102,67 @@ export function CreateDialog({
     }),
   );
   const pending = createIssue.isPending || createPull.isPending;
+  const validate = () =>
+    collectFormErrors([
+      ...(kind === 'pull'
+        ? [
+            {
+              fieldId: 'github-create-head',
+              label: t('repository.detailPage.headBranch'),
+              message: head ? null : t('formFieldRequired'),
+            },
+          ]
+        : []),
+      {
+        fieldId: 'github-create-template',
+        label: t('repository.detailPage.template'),
+        message: !blankAllowed && !template ? t('repository.detailPage.templateRequired') : null,
+      },
+      {
+        fieldId: 'github-create-title',
+        label: t('repository.detailPage.titlePlaceholder'),
+        message: title.trim() ? null : t('formFieldRequired'),
+      },
+      {
+        fieldId: 'github-create-template-fields',
+        label: t('repository.detailPage.template'),
+        message:
+          missing.length > 0
+            ? t('repository.detailPage.required', { fields: missing.join(', ') })
+            : null,
+      },
+    ]);
+  const formErrors = submitted ? validate() : [];
+  const headError = formErrors.find((e) => e.fieldId === 'github-create-head');
+  const templateError = formErrors.find((e) => e.fieldId === 'github-create-template');
+  const titleError = formErrors.find((e) => e.fieldId === 'github-create-title');
+  const submitCreate = () => {
+    setSubmitted(true);
+    const first = validate()[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    if (kind === 'issue')
+      createIssue.mutate({
+        owner,
+        repo,
+        title: title.trim(),
+        body: effectiveBody,
+        labels: template?.labels ?? [],
+        assignees: template?.assignees ?? [],
+      });
+    else
+      createPull.mutate({
+        owner,
+        repo,
+        title: title.trim(),
+        body: effectiveBody,
+        head,
+        base: baseBranch,
+        draft,
+      });
+  };
 
   return (
     <Dialog open={kind !== null} onOpenChange={(open) => !open && onClose()}>
@@ -108,21 +173,36 @@ export function CreateDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
+          <FormErrorSummary errors={formErrors} />
           {kind === 'pull' ? (
-            <div className="flex items-center gap-2 text-xs">
-              <select
-                aria-label={t('repository.detailPage.headBranch')}
-                className={selectClassName}
-                value={head}
-                onChange={(event) => setHead(event.target.value)}
-              >
-                <option value="">{t('repository.detailPage.headBranchPlaceholder')}</option>
-                {branches.map((branch) => (
-                  <option key={branch} value={branch}>
-                    {branch}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-wrap items-end gap-2 text-xs">
+              <span className="grid gap-1">
+                <label htmlFor="github-create-head" className="text-muted-foreground">
+                  {t('repository.detailPage.headBranch')}
+                  <RequiredMark />
+                </label>
+                <select
+                  id="github-create-head"
+                  className={selectClassName}
+                  value={head}
+                  onChange={(event) => setHead(event.target.value)}
+                  aria-required="true"
+                  aria-invalid={!!headError}
+                  aria-describedby={headError ? 'github-create-head-error' : undefined}
+                >
+                  <option value="">{t('repository.detailPage.headBranchPlaceholder')}</option>
+                  {branches.map((branch) => (
+                    <option key={branch} value={branch}>
+                      {branch}
+                    </option>
+                  ))}
+                </select>
+                {headError ? (
+                  <span id="github-create-head-error" className="text-destructive">
+                    {headError.message}
+                  </span>
+                ) : null}
+              </span>
               <span>→</span>
               <select
                 aria-label={t('repository.detailPage.baseBranch')}
@@ -150,11 +230,18 @@ export function CreateDialog({
           ) : null}
           {templates.data && templates.data.templates.length > 0 ? (
             <div className="grid gap-1">
+              <label htmlFor="github-create-template" className="text-xs text-muted-foreground">
+                {t('repository.detailPage.template')}
+                {!blankAllowed ? <RequiredMark /> : null}
+              </label>
               <select
-                aria-label={t('repository.detailPage.template')}
+                id="github-create-template"
                 className={selectClassName}
                 value={templatePath}
                 onChange={(event) => chooseTemplate(event.target.value)}
+                aria-required={!blankAllowed || undefined}
+                aria-invalid={!!templateError}
+                aria-describedby={templateError ? 'github-create-template-error' : undefined}
               >
                 {blankAllowed ? (
                   <option value="">
@@ -170,9 +257,9 @@ export function CreateDialog({
                   </option>
                 ))}
               </select>
-              {!blankAllowed && !template ? (
-                <span className="text-[11px] text-muted-foreground">
-                  {t('repository.detailPage.templateRequired')}
+              {templateError ? (
+                <span id="github-create-template-error" className="text-xs text-destructive">
+                  {templateError.message}
                 </span>
               ) : null}
               {templates.data.config.contactLinks.map((link) => (
@@ -182,13 +269,40 @@ export function CreateDialog({
               ))}
             </div>
           ) : null}
-          <Input
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder={t('repository.detailPage.titlePlaceholder')}
-          />
+          <span className="grid gap-1">
+            <label htmlFor="github-create-title" className="text-xs text-muted-foreground">
+              {t('repository.detailPage.titlePlaceholder')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="github-create-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  submitCreate();
+                }
+              }}
+              placeholder={t('repository.detailPage.titlePlaceholder')}
+              aria-required="true"
+              aria-invalid={!!titleError}
+              aria-describedby={titleError ? 'github-create-title-error' : undefined}
+            />
+            {titleError ? (
+              <span id="github-create-title-error" className="text-xs text-destructive">
+                {titleError.message}
+              </span>
+            ) : null}
+          </span>
           {template?.form ? (
-            <TemplateFormFields template={template} values={formValues} onChange={setFormValues} />
+            <div id="github-create-template-fields" tabIndex={-1}>
+              <TemplateFormFields
+                template={template}
+                values={formValues}
+                onChange={setFormValues}
+              />
+            </div>
           ) : (
             <Textarea
               value={body}
@@ -197,7 +311,7 @@ export function CreateDialog({
               rows={6}
             />
           )}
-          {missing.length > 0 ? (
+          {submitted && missing.length > 0 ? (
             <span className="text-[11px] text-destructive">
               {t('repository.detailPage.required', { fields: missing.join(', ') })}
             </span>
@@ -220,35 +334,7 @@ export function CreateDialog({
           <Button variant="outline" onClick={onClose}>
             {t('repository.cancel')}
           </Button>
-          <Button
-            disabled={
-              pending ||
-              !title.trim() ||
-              missing.length > 0 ||
-              (!blankAllowed && !template) ||
-              (kind === 'pull' && !head)
-            }
-            onClick={() =>
-              kind === 'issue'
-                ? createIssue.mutate({
-                    owner,
-                    repo,
-                    title: title.trim(),
-                    body: effectiveBody,
-                    labels: template?.labels ?? [],
-                    assignees: template?.assignees ?? [],
-                  })
-                : createPull.mutate({
-                    owner,
-                    repo,
-                    title: title.trim(),
-                    body: effectiveBody,
-                    head,
-                    base: baseBranch,
-                    draft,
-                  })
-            }
-          >
+          <Button disabled={pending} onClick={submitCreate}>
             {pending
               ? t('repository.creating')
               : kind === 'issue'
@@ -280,6 +366,7 @@ export function CreateFileBar({
   const [name, setName] = useState('');
   const [content, setContent] = useState('');
   const [message, setMessage] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const fail = (error: { message: string }) =>
     toast.add({ title: t('repository.detailPage.writeFailed'), description: error.message });
   const write = useMutation(
@@ -303,6 +390,45 @@ export function CreateFileBar({
       onError: fail,
     }),
   );
+  const formErrors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-new-file-name',
+            label: t('repository.detailPage.filePath'),
+            value: name,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const nameError = formErrors[0];
+  const submitFile = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-new-file-name',
+          label: t('repository.detailPage.filePath'),
+          value: name,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    write.mutate({
+      owner,
+      repo,
+      path: directory ? `${directory}/${name.trim()}` : name.trim(),
+      content,
+      message: message.trim() || t('repository.detailPage.createNamed', { name: name.trim() }),
+      branch,
+    });
+  };
   const uploadFiles = async (files: FileList | File[]) => {
     for (const file of [...files].slice(0, 10)) {
       const buffer = await file.arrayBuffer();
@@ -331,7 +457,15 @@ export function CreateFileBar({
         void uploadFiles(event.dataTransfer.files);
       }}
     >
-      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpen(true)}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 text-xs"
+        onClick={() => {
+          setSubmitted(false);
+          setOpen(true);
+        }}
+      >
         <Plus className="size-3.5" /> {t('repository.detailPage.newFile')}
       </Button>
       <label className="inline-flex h-7 cursor-pointer items-center rounded-md border border-border px-2 text-xs hover:bg-accent">
@@ -362,12 +496,33 @@ export function CreateFileBar({
             </DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="path/to/file.txt"
-              aria-label={t('repository.detailPage.filePath')}
-            />
+            <FormErrorSummary errors={formErrors} />
+            <span className="grid gap-1">
+              <label htmlFor="github-new-file-name" className="text-xs text-muted-foreground">
+                {t('repository.detailPage.filePath')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-new-file-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submitFile();
+                  }
+                }}
+                placeholder="path/to/file.txt"
+                aria-required="true"
+                aria-invalid={!!nameError}
+                aria-describedby={nameError ? 'github-new-file-name-error' : undefined}
+              />
+              {nameError ? (
+                <span id="github-new-file-name-error" className="text-xs text-destructive">
+                  {nameError.message}
+                </span>
+              ) : null}
+            </span>
             <Textarea
               value={content}
               onChange={(event) => setContent(event.target.value)}
@@ -390,20 +545,7 @@ export function CreateFileBar({
             <Button variant="outline" onClick={() => setOpen(false)}>
               {t('repository.cancel')}
             </Button>
-            <Button
-              disabled={write.isPending || !name.trim()}
-              onClick={() =>
-                write.mutate({
-                  owner,
-                  repo,
-                  path: directory ? `${directory}/${name.trim()}` : name.trim(),
-                  content,
-                  message:
-                    message.trim() || t('repository.detailPage.createNamed', { name: name.trim() }),
-                  branch,
-                })
-              }
-            >
+            <Button disabled={write.isPending} onClick={submitFile}>
               {write.isPending
                 ? t('repository.detailPage.committing')
                 : t('repository.detailPage.createFile')}

@@ -108,6 +108,15 @@ export default {
     contextEmpty:
       'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
     whatsNewOpen: 'Open',
+    tutorialTitle: 'Panel tutorials',
+    tutorialHint:
+      'Open the panel, try each step there, then tick it off. Progress is saved on this device.',
+    tutorialProgress: '{{done}} of {{total}} steps done',
+    tutorialComplete: 'Tutorial complete',
+    tutorialReset: 'Start again',
+    tutorialStepDone: 'Mark step done',
+    whatsNewPromptTitle: "What's new: {{count}} update(s) since your last visit",
+    whatsNewPromptAction: "See what's new",
     aboutVersionUpdated: 'Version {{version}} · Updated {{date}}',
     context: {
       keychain: {

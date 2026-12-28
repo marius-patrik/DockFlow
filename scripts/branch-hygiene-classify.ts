@@ -5,6 +5,8 @@
  * tip of a kept branch. Protected, open-PR head/base, dirty-worktree
  * and current branches are never deletable.
  */
+import { stackRootsToArm } from './pr-stack';
+
 export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
 
 export interface BranchInfo {
@@ -102,25 +104,116 @@ export function classifyBranches(input: {
   };
 }
 
-/** Ready PRs that should land themselves once checks pass. */
-export function selectAutoMerge(input: {
-  prs: {
-    number: number;
-    baseRefName: string;
-    isDraft: boolean;
-    labels: { name: string }[];
-    autoMergeRequest: unknown;
-  }[];
-}): number[] {
-  return input.prs
-    .filter(
-      (pr) =>
-        pr.baseRefName === 'dev' &&
-        !pr.isDraft &&
-        !pr.autoMergeRequest &&
-        !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge'),
-    )
-    .map((pr) => pr.number);
+/**
+ * Branches sync must never push/create/fast-forward: everything
+ * classified deletable. Syncing first resurrected merged local-only
+ * branches on GitHub (delete-branch-on-merge had already removed
+ * them) only to delete them again in the same run — and if the
+ * delete half failed, the merged branch stayed back on GitHub.
+ */
+export function syncExclusions(result: Classification): Set<string> {
+  return new Set([...result.deletableMerged, ...result.deletableAncestor]);
+}
+
+/** land-all batch PRs: arming them is land-all's own safety net. */
+export const isBatchPr = (headRefName: string | undefined): boolean =>
+  (headRefName ?? '').startsWith('agent/land-batch-');
+
+export interface AutoMergePr {
+  number: number;
+  headRefName?: string;
+  baseRefName: string;
+  isDraft: boolean;
+  labels: { name: string }[];
+  autoMergeRequest: unknown;
+  mergeStateStatus?: string;
+}
+
+/**
+ * How landable a regular PR is right now, from mergeStateStatus.
+ * CLEAN/HAS_HOOKS can merge the moment armed; UNSTABLE/BLOCKED are
+ * up to date and merge when pending required checks pass; UNKNOWN
+ * is GitHub still computing. BEHIND/DIRTY can never merge under
+ * strict protection until the branch is updated (new head, new CI),
+ * so arming them only churns — they are never the keeper.
+ */
+export function mergeableTier(mergeStateStatus: string | undefined): number {
+  switch (mergeStateStatus) {
+    case 'CLEAN':
+    case 'HAS_HOOKS':
+      return 0;
+    case 'UNSTABLE':
+    case 'BLOCKED':
+      return 1;
+    case 'UNKNOWN':
+    case undefined:
+      return 2;
+    default: // BEHIND, DIRTY, DRAFT, anything new: not landable as-is
+      return 3;
+  }
+}
+
+/**
+ * Auto-merge plan (landing efficiency, 2026-12-28: 87 armed PRs
+ * under strict protection — only the PR containing the dev tip can
+ * ever merge, the rest just churn merge attempts and queue noise).
+ * Keep armed: every eligible land-all batch PR (batch landing is
+ * the mechanism that drains the pile, and an armed batch PR still
+ * lands if the land-all process dies), the bottom PR of every PR
+ * stack (each independent stream drains bottom-up; children are
+ * never armed — auto-merge would merge them into their parent
+ * branch), plus ONE regular PR — the oldest landable one
+ * (mergeableTier, then lowest number), not merely the oldest,
+ * which is usually BEHIND/DIRTY and unlandable.
+ * Every other armed regular PR into dev is DISARMED, so the pile
+ * armed before the cap existed drains instead of staying armed
+ * forever. Hygiene runs every 30 min and on dev push, so the
+ * single slot refills as PRs land; everything else lands via
+ * land-all batches. PRs into other bases are never touched.
+ */
+export function planAutoMerge(input: { prs: AutoMergePr[] }): {
+  arm: number[];
+  disarm: number[];
+} {
+  const eligible = (pr: AutoMergePr) =>
+    pr.baseRefName === 'dev' &&
+    !pr.isDraft &&
+    !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge');
+  const keeper = input.prs
+    .filter((pr) => eligible(pr) && !isBatchPr(pr.headRefName))
+    .filter((pr) => mergeableTier(pr.mergeStateStatus) < 3)
+    .sort(
+      (a, b) =>
+        mergeableTier(a.mergeStateStatus) - mergeableTier(b.mergeStateStatus) ||
+        a.number - b.number,
+    )[0];
+  const stackRoots = new Set(
+    stackRootsToArm(
+      input.prs.filter(
+        (pr): pr is AutoMergePr & { headRefName: string } => pr.headRefName !== undefined,
+      ),
+    ).map((pr) => pr.number),
+  );
+  const keepArmed = (pr: AutoMergePr) =>
+    (isBatchPr(pr.headRefName) && eligible(pr)) ||
+    pr.number === keeper?.number ||
+    (stackRoots.has(pr.number) && eligible(pr) && mergeableTier(pr.mergeStateStatus) < 3);
+  const arm = input.prs
+    .filter((pr) => eligible(pr) && !pr.autoMergeRequest)
+    .filter((pr) => keepArmed(pr))
+    .map((pr) => pr.number)
+    .sort((a, b) => a - b);
+  const disarm = input.prs
+    .filter((pr) => pr.baseRefName === 'dev' && pr.autoMergeRequest)
+    .filter((pr) => !keepArmed(pr))
+    .map((pr) => pr.number)
+    .sort((a, b) => a - b);
+  return { arm, disarm };
+}
+
+/** Ready PRs hygiene should arm auto-merge on (see planAutoMerge). */
+export function selectAutoMerge(input: { prs: AutoMergePr[] }): number[] {
+  return planAutoMerge(input).arm;
 }
 
 /** WIP limit: new dispatch is refused while unlanded tips pile up. */

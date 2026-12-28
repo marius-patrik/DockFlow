@@ -31,9 +31,34 @@ describe('tauri desktop config (row 111)', () => {
     }
   });
 
-  test('capabilities stay minimal: core defaults only, no shell/fs', () => {
+  test('capabilities stay minimal: core defaults + signed updater only', () => {
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
-    expect(capability.permissions).toEqual(['core:default']);
+    expect(capability.permissions).toEqual(['core:default', 'updater:default']);
+  });
+
+  test('CSP is set and fail-closed (row 111)', () => {
+    const csp: string = config.app.security.csp;
+    expect(typeof csp).toBe('string');
+    const directives = new Map(
+      csp.split(';').map((part) => {
+        const [name, ...values] = part.trim().split(/\s+/);
+        return [name, values] as const;
+      }),
+    );
+    // Tauri IPC + asset protocol stay reachable; everything else
+    // defaults to the bundled frontend only.
+    expect(directives.get('default-src')).toContain("'self'");
+    expect(directives.get('default-src')).toContain('ipc:');
+    expect(directives.get('object-src')).toEqual(["'none'"]);
+    expect(directives.get('base-uri')).toEqual(["'self'"]);
+    // No blanket script execution: no unsafe-eval / unsafe-inline
+    // scripts (wasm-unsafe-eval is the scoped Monaco/WASM allowance).
+    expect(directives.get('script-src')).not.toContain("'unsafe-eval'");
+    expect(directives.get('script-src')).not.toContain("'unsafe-inline'");
+    expect(directives.get('script-src')).not.toContain('*');
+    // Server pairing is loopback/https only, never plain remote http.
+    expect(directives.get('connect-src')).not.toContain('http:');
+    expect(directives.get('connect-src')).toContain('https:');
   });
 
   test('no scaffold commands are exposed to the frontend', () => {

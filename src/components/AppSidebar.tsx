@@ -8,10 +8,11 @@ import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The one shell sidebar (docs/plans/one-shell-sidebar.md): pinned rail
- * section (activity-bar placement) + shell-layout content column, or
- * the secondary tab area swapped into the same slot. One position,
- * width and visibility, all layer-adjustable via appearance.sidebar*.
+ * The primary shell sidebar (.agents/notes/plans/one-shell-sidebar.md):
+ * pinned rail section (activity-bar placement) + shell-layout content
+ * column, positioned/sized via appearance.sidebar*. The secondary tab
+ * sidebar is independent (own side/width) and opening it never closes
+ * or swaps this sidebar.
  */
 export function AppSidebar() {
   const { toggleSidebar, state: sidebarState, setOpen } = useSidebar();
@@ -31,13 +32,14 @@ export function AppSidebar() {
     // Provider state folds in responsive auto-collapse; edit mode
     // always shows the content column so it stays editable.
     sidebarCollapsed: !shellEditMode && sidebarState === 'collapsed',
+    sidebarCollapseMode: useSetting<string>('appearance.sidebarCollapseMode'),
     sidebarRegionHidden: sidebarHidden && !shellEditMode,
     pinnedPlacement,
     activityBarSide: useSetting<string>('general.activityBarSide'),
     secondarySidebarOpen: secondarySidebarOpen && !shellEditMode,
     secondarySidebarEnabled: useSetting<boolean>('general.secondarySidebarEnabled'),
-    legacySecondarySide: useSetting<string>('general.secondarySidebarSide'),
-    legacySecondaryWidth: useSetting<number>('general.secondarySidebarWidth'),
+    secondarySidebarSide: useSetting<string>('general.secondarySidebarSide'),
+    secondarySidebarWidth: useSetting<number>('general.secondarySidebarWidth'),
   });
   const titlebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const statusbarHidden = useAppStore((state) =>
@@ -76,8 +78,11 @@ export function AppSidebar() {
     setOpen(true);
   };
 
-  // Nothing to show: content hidden/tabs-swapped and no rail section.
-  // (Tabs render in the Dockview edge group at this same side/width.)
+  // Collapsed in hidden mode: no sidebar, no rail, no leftover icons
+  // (edit mode already forced expanded above, so it stays editable).
+  if (sidebar.collapsedHidden) return null;
+  // Nothing to show: content hidden and no rail section. (Secondary
+  // tabs render in their own Dockview edge group, at their own side.)
   if (!sidebar.rail && sidebar.content !== 'shell') return null;
 
   const railWidth = compactRail
@@ -97,6 +102,7 @@ export function AppSidebar() {
   const content = showContent ? (
     <div
       data-sidebar-column=""
+      data-shell-region-chrome="sidebar"
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize ${
         shellEditMode
           ? 'min-w-56 outline-1 outline-dashed outline-primary/60 -outline-offset-1'

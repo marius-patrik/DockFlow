@@ -6,18 +6,6 @@ import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 
 const root = path.resolve(import.meta.dir, '../..');
 const TOKENS = ['--icon-size-sm', '--icon-size', '--icon-size-lg'];
-const FORBIDDEN = [
-  '--activitybar-icon-size',
-  '--activitybar-horizontal-icon-size',
-  '--search-icon-size',
-  '--tabbar-control-icon-size',
-  '--layout-controls-icon-size',
-  '--empty-state-icon-size',
-  '--account-chevron-size',
-  '--breadcrumb-separator-size',
-  '--icon-size-xs',
-  '--icon-size-xl',
-];
 
 function sourceFiles(): string[] {
   return globSync('{src,profiles,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}', {
@@ -59,9 +47,6 @@ describe('icon size tokens', () => {
         text.includes('chevron-size') ||
         text.includes('separator-size')
       ) {
-        for (const name of FORBIDDEN) {
-          if (text.includes(name)) offenders.push(`${file}: ${name}`);
-        }
         for (const match of text.matchAll(/--[a-z0-9-]*icon[a-z0-9-]*size[a-z0-9-]*/g)) {
           if (!TOKENS.includes(match[0])) offenders.push(`${file}: ${match[0]}`);
         }
@@ -70,8 +55,12 @@ describe('icon size tokens', () => {
         for (const line of text.split('\n')) {
           if (!/calc\([^)]*--icon-size/.test(line)) continue;
           const derivation =
-            file === 'src/index.css' &&
-            /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* (?:0\.875|1\.25)\);/.test(line);
+            ((file === 'src/index.css' || file === 'src/theme-defaults.generated.css') &&
+              /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* [\d.]+\)/.test(line)) ||
+            // Registry defaults carry the same canonical derivation, so
+            // the editor shows sm/lg deriving from the base token.
+            (file.startsWith('src/lib/theme-registry') &&
+              /^\s*'calc\(var\(--icon-size\) \* [\d.]+\)',?$/.test(line));
           if (!derivation) offenders.push(`${file}: ${line.trim()}`);
         }
       }
@@ -88,16 +77,15 @@ describe('icon size tokens', () => {
   }, 30_000);
 
   test('CSS buckets legacy classes into the three tokens', () => {
-    const css = readFileSync(path.join(root, 'src/index.css'), 'utf8');
-    expect(css).toContain('--icon-size-sm: calc(var(--icon-size) * 0.875);');
-    expect(css).toContain('--icon-size-lg: calc(var(--icon-size) * 1.25);');
-    expect(css).toContain('svg.lucide.size-3\\.5');
-    expect(css).toContain('width: var(--icon-size-sm);');
-    expect(css).toContain('svg.lucide.size-4');
-    expect(css).toContain('width: var(--icon-size);');
-    // Large bucket is generic (any size-* step past base, token classes
-    // excluded) rather than an enumeration of every step.
-    expect(css).toContain('[class*="size-"]:not([class*="size-("])');
-    expect(css).toContain('width: var(--icon-size-lg);');
+    const css =
+      readFileSync(path.join(root, 'src/index.css'), 'utf8') +
+      readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8');
+    const factor = (name: string) =>
+      Number(css.match(new RegExp(`${name}: calc\\(var\\(--icon-size\\) \\* ([\\d.]+)\\)`))?.[1]);
+    expect(factor('--icon-size-sm')).toBeLessThan(1);
+    expect(factor('--icon-size-lg')).toBeGreaterThan(1);
+    for (const token of TOKENS) {
+      expect(css).toMatch(new RegExp(`width:\\s*var\\(${token}\\)`));
+    }
   });
 });

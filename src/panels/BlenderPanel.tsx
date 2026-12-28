@@ -118,7 +118,7 @@ export function BlenderPanel() {
   // Open the most recent scene, or create the default scene on first run.
   useEffect(() => {
     if (!session || sceneId !== null || list.isPending) return;
-    (async () => {
+    void (async () => {
       try {
         const first = list.data?.[0];
         const scene = first

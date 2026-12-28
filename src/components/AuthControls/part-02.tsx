@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
@@ -18,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signIn, signUp, twoFactor } from '@/lib/auth-client';
 import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
+import { passkeyCeremonyOutcome } from '@/lib/auth-form/passkey-ceremony-outcome';
 import { validateAuthConfirmPassword } from '@/lib/auth-form/validate-auth-confirm-password';
 import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
@@ -33,6 +35,7 @@ import {
 
 /** Global sign-in dialog, mounted once in App and opened via the store. */
 export function AuthDialog() {
+  const { t } = useTranslation();
   const open = useAppStore((state) => state.authDialogOpen);
   const setOpen = useAppStore((state) => state.setAuthDialogOpen);
   const availableProviders = useAvailableProviders();
@@ -55,18 +58,49 @@ export function AuthDialog() {
 
   const emailError = touched.email ? validateAuthEmail(email) : null;
   const passwordError = touched.password ? validateAuthPassword(password, mode) : null;
-  const confirmError =
+  const confirmErrorCode =
     mode === 'sign-up' && touched.confirm
       ? validateAuthConfirmPassword(password, confirmPassword)
       : null;
+  const confirmMessage = (code: ReturnType<typeof validateAuthConfirmPassword>) =>
+    code === 'required'
+      ? t('authForm.repeatPassword')
+      : code === 'mismatch'
+        ? t('authForm.passwordsDoNotMatch')
+        : null;
+  const confirmError = confirmMessage(confirmErrorCode);
   // Summary mirrors the inline errors once a submit has failed
   // (UX phase 30); it clears itself as fields are fixed.
+  const twoFactorLabel = twoFactorStep === 'backup' ? 'Backup code' : 'Authenticator code';
+  const twoFactorError = twoFactorStep
+    ? twoFactorStep === 'totp'
+      ? twoFactorCode.length === 6
+        ? null
+        : 'Enter the 6-digit code from your authenticator app.'
+      : twoFactorCode.trim()
+        ? null
+        : 'Enter one of your backup codes.'
+    : null;
   const formErrors = submitAttempted
-    ? collectFormErrors([
-        { fieldId: 'auth-email', label: 'Email', message: emailError },
-        { fieldId: 'auth-password', label: 'Password', message: passwordError },
-        { fieldId: 'auth-confirm-password', label: 'Confirm password', message: confirmError },
-      ])
+    ? collectFormErrors(
+        twoFactorStep
+          ? [
+              {
+                fieldId: 'auth-two-factor-code',
+                label: twoFactorLabel,
+                message: twoFactorError,
+              },
+            ]
+          : [
+              { fieldId: 'auth-email', label: 'Email', message: emailError },
+              { fieldId: 'auth-password', label: 'Password', message: passwordError },
+              {
+                fieldId: 'auth-confirm-password',
+                label: t('authForm.confirmPassword'),
+                message: confirmError,
+              },
+            ],
+      )
     : [];
 
   const close = (next: boolean) => {
@@ -93,8 +127,9 @@ export function AuthDialog() {
     if (!autoFill) setBusy(false);
     if (result.error) {
       // Cancelled ceremony / no credential for autofill: silent.
-      if (!autoFill && result.error.status !== 400) {
-        setError('Passkey sign-in was not accepted. Try again or use email.');
+      if (!autoFill) {
+        const outcome = passkeyCeremonyOutcome(result.error, 'sign-in');
+        if (outcome.kind === 'failed') setError(outcome.message);
       }
       return;
     }
@@ -113,6 +148,16 @@ export function AuthDialog() {
 
   const submit = async () => {
     if (twoFactorStep) {
+      const errors = collectFormErrors([
+        { fieldId: 'auth-two-factor-code', label: twoFactorLabel, message: twoFactorError },
+      ]);
+      if (errors.length > 0) {
+        setSubmitAttempted(true);
+        const firstFieldId = firstFormErrorFieldId(errors);
+        if (firstFieldId) focusFormField(firstFieldId);
+        return;
+      }
+      setSubmitAttempted(false);
       setBusy(true);
       setError(null);
       const result =
@@ -144,8 +189,8 @@ export function AuthDialog() {
         ? [
             {
               fieldId: 'auth-confirm-password',
-              label: 'Confirm password',
-              message: validateAuthConfirmPassword(password, confirmPassword),
+              label: t('authForm.confirmPassword'),
+              message: confirmMessage(validateAuthConfirmPassword(password, confirmPassword)),
             },
           ]
         : []),
@@ -179,6 +224,7 @@ export function AuthDialog() {
     ) {
       setPassword('');
       setTwoFactorCode('');
+      setSubmitAttempted(false);
       setTwoFactorStep('totp');
       return;
     }
@@ -235,12 +281,18 @@ export function AuthDialog() {
         >
           {twoFactorStep ? (
             <div className="grid gap-1.5">
+              <FormErrorSummary errors={formErrors} />
               <Label htmlFor="auth-two-factor-code">
-                {twoFactorStep === 'totp' ? 'Authenticator code' : 'Backup code'}
+                {twoFactorLabel}
                 <RequiredMark />
               </Label>
               <Input
                 id="auth-two-factor-code"
+                aria-required
+                aria-invalid={submitAttempted && twoFactorError ? true : undefined}
+                aria-describedby={
+                  submitAttempted && twoFactorError ? 'auth-two-factor-code-error' : undefined
+                }
                 inputMode={twoFactorStep === 'totp' ? 'numeric' : 'text'}
                 autoComplete="one-time-code"
                 autoFocus
@@ -254,6 +306,11 @@ export function AuthDialog() {
                 }
                 placeholder={twoFactorStep === 'totp' ? '123456' : 'xxxx-xxxx'}
               />
+              {submitAttempted && twoFactorError ? (
+                <p id="auth-two-factor-code-error" className="text-xs text-destructive">
+                  {twoFactorError}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {!twoFactorStep && mode === 'sign-up' ? (
@@ -326,23 +383,31 @@ export function AuthDialog() {
                   }
                   className="pr-9"
                 />
-                <Tip content={showPassword ? 'Hide password' : 'Show password'}>
+                <Tip
+                  content={showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')}
+                >
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')
+                    }
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((prev) => !prev)}
                   >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    {showPassword ? (
+                      <EyeOff className="size-(--icon-size)" />
+                    ) : (
+                      <Eye className="size-(--icon-size)" />
+                    )}
                   </Button>
                 </Tip>
               </div>
               {capsLock ? (
                 <p aria-live="polite" className="text-xs text-muted-foreground">
-                  Caps Lock is on.
+                  {t('authForm.capsLockOn')}
                 </p>
               ) : null}
               {passwordError ? (
@@ -357,7 +422,7 @@ export function AuthDialog() {
           {!twoFactorStep && mode === 'sign-up' ? (
             <div className="grid gap-1.5">
               <Label htmlFor="auth-confirm-password">
-                Confirm password
+                {t('authForm.confirmPassword')}
                 <RequiredMark />
               </Label>
               <Input
@@ -369,14 +434,26 @@ export function AuthDialog() {
                 autoComplete="new-password"
                 aria-required="true"
                 aria-invalid={confirmError ? true : undefined}
-                aria-describedby={confirmError ? 'auth-confirm-password-error' : undefined}
+                aria-describedby={
+                  confirmError
+                    ? 'auth-confirm-password-error'
+                    : confirmPassword && confirmPassword === password
+                      ? 'auth-confirm-password-match'
+                      : undefined
+                }
               />
               {confirmError ? (
                 <p id="auth-confirm-password-error" className="text-xs text-destructive">
                   {confirmError}
                 </p>
               ) : confirmPassword && confirmPassword === password ? (
-                <p className="text-xs text-muted-foreground">Passwords match.</p>
+                <p
+                  id="auth-confirm-password-match"
+                  aria-live="polite"
+                  className="text-xs text-muted-foreground"
+                >
+                  {t('authForm.passwordsMatch')}
+                </p>
               ) : null}
             </div>
           ) : null}
@@ -386,14 +463,7 @@ export function AuthDialog() {
             </p>
           ) : null}
           <DialogFooter className="flex-col gap-2 sm:flex-col">
-            <Button
-              type="submit"
-              disabled={
-                busy ||
-                (twoFactorStep === 'totp' && twoFactorCode.length !== 6) ||
-                (twoFactorStep === 'backup' && !twoFactorCode.trim())
-              }
-            >
+            <Button type="submit" disabled={busy}>
               {busy
                 ? 'Working…'
                 : twoFactorStep
@@ -419,6 +489,7 @@ export function AuthDialog() {
                 onClick={() => {
                   setTwoFactorStep(twoFactorStep === 'totp' ? 'backup' : 'totp');
                   setTwoFactorCode('');
+                  setSubmitAttempted(false);
                   setError(null);
                 }}
               >

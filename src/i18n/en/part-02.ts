@@ -449,6 +449,18 @@ export default {
     sharedNode: 'shared',
     bugReport: 'Bug report ID',
     bugReportCopied: 'Bug report ID copied',
+    checkForUpdates: 'Check for updates',
+    updateAvailable: 'Tailscale update available',
+    upToDate: 'Tailscale is up to date',
+    updateUnknown: 'Could not determine Tailscale update state',
+  },
+  nativeUpdate: {
+    available: 'Dockflow {{version}} is available',
+    availableHint: 'Signed update, verified before install.',
+    install: 'Install update',
+    installed: 'Update installed',
+    restart: 'Restart now',
+    failed: 'Update failed — try again next launch',
   },
   mruSwitcher: {
     label: 'Switch editor',
