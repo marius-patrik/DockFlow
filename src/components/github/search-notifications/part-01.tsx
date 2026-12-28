@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
   GITHUB_SEARCH_TYPES,
@@ -133,6 +135,7 @@ export function GlobalSearch({
   const [page, setPage] = useState(1);
   const [saved, setSaved] = useState<SavedGitHubSearch[]>(loadSavedSearches);
   const [showHelp, setShowHelp] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const results = useQuery({
     ...trpc.integrations.githubGlobalSearch.queryOptions({
@@ -153,15 +156,49 @@ export function GlobalSearch({
     setPage(1);
   };
 
+  const formErrors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-global-search',
+            label: t('repository.globalSearch.aria'),
+            value: draft,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const draftError = formErrors[0];
+  const validateDraft = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-global-search',
+          label: t('repository.globalSearch.aria'),
+          value: draft,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) focusFormField(first.fieldId);
+    return !first;
+  };
+  const submitSearch = () => {
+    if (validateDraft()) runSearch(draft, type);
+  };
+
   const saveCurrent = () => {
-    if (!query.trim()) return;
+    if (!validateDraft()) return;
+    runSearch(draft, type);
     const next = upsertSavedSearch(saved, {
       name: t('repository.globalSearch.savedName', {
         type: t(SEARCH_TYPE_KEYS[type]),
-        query: query.trim(),
+        query: draft.trim(),
       }),
       type,
-      query,
+      query: draft,
     });
     setSaved(next);
     try {
@@ -185,19 +222,34 @@ export function GlobalSearch({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="grid gap-2 border-b p-3">
+        <FormErrorSummary errors={formErrors} />
         <form
-          className="flex gap-2"
+          className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            runSearch(draft, type);
+            submitSearch();
           }}
         >
-          <Input
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={t('repository.globalSearch.placeholder')}
-            aria-label={t('repository.globalSearch.aria')}
-          />
+          <span className="grid min-w-0 flex-1 gap-1">
+            <label htmlFor="github-global-search" className="text-xs text-muted-foreground">
+              {t('repository.globalSearch.aria')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="github-global-search"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={t('repository.globalSearch.placeholder')}
+              aria-required="true"
+              aria-invalid={!!draftError}
+              aria-describedby={draftError ? 'github-global-search-error' : undefined}
+            />
+            {draftError ? (
+              <span id="github-global-search-error" className="text-xs text-destructive">
+                {draftError.message}
+              </span>
+            ) : null}
+          </span>
           <Button type="submit" size="sm" className="h-9 shrink-0">
             <Search className="size-3.5" /> {t('repository.globalSearch.search')}
           </Button>
@@ -206,7 +258,6 @@ export function GlobalSearch({
             size="sm"
             variant="outline"
             className="h-9 shrink-0"
-            disabled={!query.trim()}
             onClick={saveCurrent}
           >
             <Bookmark className="size-3.5" /> {t('repository.globalSearch.save')}

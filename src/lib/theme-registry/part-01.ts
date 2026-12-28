@@ -21,10 +21,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'oklch(0.205 0 0)',
   ),
   color('Core', 'muted', 'Muted', 'oklch(0.269 0 0)', 'oklch(0.97 0 0)'),
-  color('Core', 'muted-foreground', 'Muted foreground', 'oklch(0.708 0 0)', 'oklch(0.556 0 0)'),
+  color('Core', 'muted-foreground', 'Muted foreground', 'oklch(0.708 0 0)', 'oklch(0.525 0 0)'),
   color('Core', 'accent', 'Accent / hover', 'oklch(0.269 0 0)', 'oklch(0.97 0 0)'),
   color('Core', 'accent-foreground', 'Accent foreground', 'oklch(0.985 0 0)', 'oklch(0.205 0 0)'),
-  color('Core', 'destructive', 'Destructive', 'oklch(0.6 0.21 25)', 'oklch(0.577 0.245 27.325)'),
+  color('Core', 'destructive', 'Destructive', 'oklch(0.565 0.21 25)', 'oklch(0.577 0.245 27.325)'),
   color(
     'Core',
     'destructive-foreground',

@@ -1,9 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Camera, Circle, Disc3, MonitorUp, Play, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -14,8 +18,10 @@ import { useTRPC } from '@/lib/trpc';
  * capture devices listed with honest status.
  */
 export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: string) => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [discPath, setDiscPath] = useState('');
+  const [discSubmitted, setDiscSubmitted] = useState(false);
   const inspect = useMutation(
     trpc.video.discInspect.mutationOptions({
       onError: (error) => toast.add({ title: error.message }),
@@ -144,6 +150,23 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
     setRecording(true);
   };
 
+  const discErrors = discSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'video-disc-path', label: 'Disc path', value: discPath }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitInspect = () => {
+    setDiscSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'video-disc-path', label: 'Disc path', value: discPath }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    inspect.mutate({ path: discPath.trim() });
+  };
+
   const [angles, setAngles] = useState<Record<string, number>>({});
   const disc = inspect.data;
   return (
@@ -151,21 +174,30 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
       <h3 className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
         <Disc3 className="size-4" /> Disc &amp; capture
       </h3>
-      <div className="flex gap-1">
-        <Input
-          value={discPath}
-          onChange={(event) => setDiscPath(event.target.value)}
-          onKeyDown={(event) =>
-            event.key === 'Enter' && discPath.trim() && inspect.mutate({ path: discPath.trim() })
-          }
-          placeholder="Disc folder, .iso or .cue path"
-          aria-label="Disc path"
-        />
-        <Button
-          size="sm"
-          disabled={!discPath.trim() || inspect.isPending}
-          onClick={() => inspect.mutate({ path: discPath.trim() })}
-        >
+      <FormErrorSummary errors={discErrors} />
+      <div className="flex items-end gap-1">
+        <label className="grid flex-1 gap-0.5" htmlFor="video-disc-path">
+          <span className="text-xs text-muted-foreground">
+            Disc path
+            <RequiredMark />
+          </span>
+          <Input
+            id="video-disc-path"
+            value={discPath}
+            onChange={(event) => setDiscPath(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && submitInspect()}
+            placeholder="Disc folder, .iso or .cue path"
+            aria-required
+            aria-invalid={discErrors[0] ? true : undefined}
+            aria-describedby={discErrors[0] ? 'video-disc-path-error' : undefined}
+          />
+          {discErrors[0] ? (
+            <span id="video-disc-path-error" className="text-xs text-destructive">
+              {discErrors[0].message}
+            </span>
+          ) : null}
+        </label>
+        <Button size="sm" disabled={inspect.isPending} onClick={submitInspect}>
           Inspect
         </Button>
       </div>

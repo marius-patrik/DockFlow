@@ -1,0 +1,30 @@
+import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
+
+/** Internet radio stations per account (music slice 8): custom URLs and
+ *  Radio Browser directory picks, with favourites + recent plays. */
+export const musicStations = pgTable(
+  'music_stations',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    streamUrl: text('stream_url').notNull(),
+    homepage: text('homepage').notNull().default(''),
+    favicon: text('favicon').notNull().default(''),
+    country: text('country').notNull().default(''),
+    language: text('language').notNull().default(''),
+    tags: text('tags').notNull().default(''),
+    codec: text('codec').notNull().default(''),
+    bitrate: integer('bitrate').notNull().default(0),
+    source: text('source').notNull().default('custom'),
+    externalId: text('external_id').notNull().default(''),
+    favourite: boolean('favourite').notNull().default(false),
+    playCount: integer('play_count').notNull().default(0),
+    lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('music_stations_user_idx').on(table.userId)],
+);
