@@ -5740,3 +5740,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-27: Music slice 38 dynamic mixes: pure engine
+  (`music-dynamic-mixes.ts`) — daily/weekly day/week-seeded affinity,
+  on-repeat, repeat-rewind, discover (unplayed + external candidates),
+  release radar (followed), blend (two taste profiles, fair
+  alternation), time capsule/decade, mood from audio features,
+  smart shuffle seed; `music.dynamicMix*`/`tasteProfile`/
+  `saveDynamicMix` auto-MCP, Mixes section, EN/CS/SK.
+  8 boxes flipped (322/166).
+
+- 2026-12-27: Music slice 39 library sources & ingestion: pure `music-library-sources` engine (10-kind catalogue, junk-tolerant source records with credentials never retained, ingest classification, incremental/full manifest scan diff, watch-event debounce coalescing, scan progress/ETA, chunked resumable-upload plan, Subsonic/Jellyfin/WebDAV/S3/SMB config validation with endpoints + redaction, viewer/player/editor share access + isolation), `music.librarySourceCatalogue/classifyIngest/planLibraryScan/watchPlan/scanProgress/uploadPlan/validateRemoteSource/libraryShareAccess` auto-MCP, Music → Sources sidebar section with drag-and-drop import; unit 9/9, smoke ok; 8 parity boxes flipped (330 checked / 158 open). Live remote mirror/watcher/chunk transport remain stated partials.
+
+- 2026-12-27: Music slice 40 lyrics depth: pure `music-lyrics-depth` engine (A2 enhanced word-tag LRC parse with metadata/offset, karaoke active-word progress, USLT/SYLT/LYRICS/©lyr embedded extraction, sidecar `.lrc` naming/validation, translation alignment with coverage, Cyrillic/Greek romanisation + script detection with CJK honesty, availability badge, snippet card, LRC serialise + tag/sidecar save plan), `music.parseLyrics/embeddedLyrics/sidecarLyrics/alignLyricsTranslation/romaniseLyrics/lyricsAvailability/shareLyricSnippet/planLyricsSave` auto-MCP, Music → Lyrics sidebar section, EN/CS/SK; unit 9/9, smoke ok; 8 parity boxes flipped (338 checked / 150 open). Vocal reduction/stem separation and mini-player lyrics remain open.
+- 2026-12-27: Music slice 41 podcast depth: pure `music-podcast-depth` engine (Podcasting 2.0 chapters, SRT/VTT/JSON transcripts + folded search, retention/auto-download plans with reasons, episode queue, speech parameters, audiobook plan), 8 `music.*` auto-MCP procedures, Podcasts depth section EN/CS/SK; unit 6/6, smoke ok; 5 parity boxes flipped (343 checked / 145 open). Auto-download/retention transport remains open.
+
+- 2026-12-27 music slice 42: radio depth — seeded song/artist/genre/mood radio (artist spacing, endless refill), ICY artwork lookup, recording-plan validation; parity 347/141.

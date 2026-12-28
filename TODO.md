@@ -194,6 +194,10 @@ order.
 - [ ] **21** Video 32 (29+30+31 merged: 306/168, home/storage + menus + effects)
 - [ ] **22** Image 31 (30 built stacked, §45 selection & masking,
       368 image tools; compound boxes 0/652 by convention)
+- [ ] **20** Music 43 (42 built stacked: 347/141, radio depth)
+- [ ] **21** Video 29 (25–28 merged: 289/185, privacy/performance/hard-limits/server-pipeline)
+- [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
+      351 image tools; compound boxes 0/616 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 12 (slice 11 built: 112/742, Home formatting)
