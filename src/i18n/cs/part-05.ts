@@ -13,7 +13,8 @@ export default {
     automationTestOk: 'Webhook doručen',
     automationTestFailed: 'Doručení webhooku selhalo',
     automationDeleteHook: 'Smazat hook',
-    automationHooksEmpty: 'Zatím žádné webhook hooky.',
+    automationHooksEmpty:
+      'Zatím žádné webhook hooky — přidejte jeden výše pro události přehrávání.',
     automationMcpTitle: 'MCP zdroje a prompty',
     automationMcpHint:
       'Každá music.* procedura je MCP nástroj; tyto zdroje a prompty jsou registrované pro agenty.',

@@ -229,7 +229,10 @@ export function SourceControl({
     try {
       await pull.mutateAsync();
       await push.mutateAsync();
-      toast.add({ title: 'Synced' });
+      toast.successCopy({
+        done: 'Pulled and pushed changes',
+        detail: 'Your branch matches the remote',
+      });
     } catch {
       // mutationOptions onError already toasted.
     }

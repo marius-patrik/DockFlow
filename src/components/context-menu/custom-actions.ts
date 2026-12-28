@@ -1,4 +1,6 @@
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { type ContextMenuConfig, fillContextTemplate } from '@/lib/context-menu-config';
 import type { ContextTarget } from '@/lib/context-target';
 import { runCommandById } from '@/lib/keybindings';
@@ -13,9 +15,16 @@ export function buildCustomActions(
 ): ToolbarAction[] {
   // Custom actions from the customization layer, executed against the
   // clicked target (templates filled from its payload).
-  const runCustomAction = (kind: string, value: string, confirm?: boolean) => {
+  const runCustomAction = async (kind: string, value: string, confirm?: boolean) => {
     const filled = fillContextTemplate(value, targetInfo?.payload ?? {}, targetInfo?.label);
-    if (confirm && !window.confirm(`Run “${filled}”?`)) return;
+    if (
+      confirm &&
+      !(await requestConfirm({
+        title: i18n.t('confirmDialog.runCustomTitle', { action: filled }),
+        actionLabel: i18n.t('confirmDialog.runCustom'),
+      }))
+    )
+      return;
     switch (kind) {
       case 'command':
         if (!runCommandById(filled) && !runActiveToolbarAction(filled)) {
@@ -64,7 +73,7 @@ export function buildCustomActions(
           id: `custom:${action.id}`,
           label: action.label,
           group: action.group,
-          onSelect: () => runCustomAction(action.kind, action.value, action.confirm),
+          onSelect: () => void runCustomAction(action.kind, action.value, action.confirm),
         }))
     : [];
 }

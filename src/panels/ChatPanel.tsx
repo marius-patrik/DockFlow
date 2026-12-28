@@ -20,6 +20,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Chat panel: model chats (LiteLLM gateway via /api/chat), ACP coding
@@ -109,6 +110,19 @@ export function ChatPanel() {
       saveMirror({ model: conversation.model });
     }
   }, []);
+
+  // Agent notification deep link: select the conversation it names.
+  const conversationRequest = useAppStore((state) => state.conversationRequest);
+  const handledConversationRequest = useRef<number | null>(null);
+  useEffect(() => {
+    if (!conversationRequest || handledConversationRequest.current === conversationRequest.nonce) {
+      return;
+    }
+    const target = conversations.find((entry) => entry.id === conversationRequest.id);
+    if (!target) return;
+    handledConversationRequest.current = conversationRequest.nonce;
+    select(target);
+  }, [conversationRequest, conversations, select]);
 
   // Keep the selection valid once the server list lands: Assistant first,
   // then the most recently updated conversation. Only re-validate when a

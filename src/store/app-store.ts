@@ -149,6 +149,9 @@ interface AppState {
   /** Table selected in the Database panel, mirrored for the location
    * breadcrumbs (UX §2); transient, never persisted. */
   activeDatabaseTable: { schema: string; table: string } | null;
+  /** Pending one-shot "open this conversation" request (agent
+   * completion/permission notification deep link). Transient. */
+  conversationRequest: { id: number; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
   setPanelIds: (ids: string[]) => void;
   setSelectedFile: (path: string | null) => void;
@@ -192,6 +195,7 @@ interface AppState {
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
   setActiveDatabaseTable: (table: { schema: string; table: string } | null) => void;
+  requestConversation: (id: number) => void;
 }
 
 /**
@@ -246,6 +250,7 @@ export const useAppStore = create<AppState>()(
       diagramRequest: null,
       dbTableRequest: null,
       activeDatabaseTable: null,
+      conversationRequest: null,
       setActivePanelId: (id) =>
         set((state) => {
           // A reveal request lives until a different file's editor
@@ -352,6 +357,7 @@ export const useAppStore = create<AppState>()(
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
       setActiveDatabaseTable: (table) => set({ activeDatabaseTable: table }),
+      requestConversation: (id) => set({ conversationRequest: { id, nonce: Date.now() } }),
     }),
     {
       name: 'dockflow-store',

@@ -330,7 +330,7 @@ export default {
     nextMatch: 'Next match',
     nextPage: 'Next page',
     noAnnotations: 'No annotations yet. Select text and highlight it, or add a note.',
-    noOutline: 'This document has no outline.',
+    noOutline: 'This PDF has no outline — use page thumbnails to navigate.',
     noResults: 'No results',
     note: 'Note',
     notePlaceholder: 'Write a note…',

@@ -173,7 +173,7 @@ export default {
       backToCurrent: 'Späť na aktuálnu',
       noHistory: 'Žiadna história.',
       couldNotLoadPage: 'Stránku sa nepodarilo načítať',
-      pageEmpty: 'Táto stránka je prázdna.',
+      pageEmpty: 'Táto stránka je prázdna — upravte ju na GitHube a pridajte obsah.',
       deletePageQuestion: 'Zmazať stránku wiki?',
       deletePageDescription:
         '„{{title}}“ bude odstránená v novom commite do repozitára wiki. Zostane obnoviteľná z histórie.',
@@ -287,7 +287,7 @@ export default {
       createdUpdated: 'vytvorené {{created}} · aktualizované {{updated}}',
       publicBadge: 'verejný',
       truncated: 'Tento súbor je na GitHube skrátený.',
-      emptyFile: 'Prázdny súbor.',
+      emptyFile: 'Tento súbor gistu je prázdny — otvorte ho na GitHube a pridajte obsah.',
       revisions: 'Revizie',
       deleteQuestion: 'Zmazať tento gist?',
       deleteDescription: 'Gist a jeho komentáre budú trvalo zmazané. Túto akciu nemožno vrátiť.',

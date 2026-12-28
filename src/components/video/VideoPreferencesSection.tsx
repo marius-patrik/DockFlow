@@ -138,7 +138,12 @@ export function VideoPreferencesSection() {
           (result.rejected.length ? `, ignored ${result.rejected.length} unknown` : ''),
       );
     } catch {
-      toast.error('That file is not a video preferences JSON');
+      toast.errorCopy({
+        what: 'Those preferences were not imported',
+        why: 'That file is not a video preferences JSON',
+        action: 'Export preferences from Dockflow and import that file',
+        preserved: 'Your current preferences are unchanged',
+      });
     }
   };
 

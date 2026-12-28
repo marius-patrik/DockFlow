@@ -321,23 +321,48 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
-- [x] **P0** Error copy template: what happened, why, what to do, what
+- [ ] **P0** Error copy template: what happened, why, what to do, what
   was preserved ("Your draft is saved"). (`composeErrorCopy` in
-  `src/lib/microcopy/`, rendered by the shared `PanelError` surface;
-  unit-tested.)
+  `src/lib/microcopy/`, rendered by the shared `PanelError` surface,
+  unit-tested; `errorCopy` (`src/lib/microcopy/error-copy.ts`) +
+  `toast.errorCopy` compose the four parts in order, wired at video
+  job and video preferences import errors. Remaining: migrate the
+  other raw `toast.error(error.message)` sites, then flip.)
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields.
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
-  no tooltip repeats the visible label verbatim.
-- [x] **P1** Confirmation dialogs: title is the question, body is the
+  no tooltip repeats the visible label verbatim. (Row 39 slice:
+  `resolveTooltipCopy` drops an action line that repeats the visible
+  label, keeping shortcut/consequence, and renders no tooltip when
+  nothing is added; `Tip` and `ToolbarAction` carry `consequence`,
+  wired for browser clear-data, clipboard-item and custom-action
+  deletes; unit tests `resolve-tooltip-copy`. Remaining: consequence
+  audit over the other destructive `Tip` sites, then flip.)
+- [ ] **P1** Confirmation dialogs: title is the question, body is the
   consequence, buttons are the outcomes (never Yes/No). (Shared
   `requestConfirm` host plus the keychain/chat/browser dialogs audited:
   question titles, consequence bodies, outcome labels — "Close anyway",
-  "Delete forever", "Fill"; the voice wordlist flags Yes/No.)
+  "Delete forever", "Fill"; the voice wordlist flags Yes/No. Row 39
+  slice: every `window.confirm` call site migrated to the themed
+  `requestConfirm` host — GitHub deletes, custom actions, illustrator
+  artboard/layer/recovery/open, slide timings/ink, video resume — with
+  outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
+  "Discard timings", "Start over"), EN/CS/SK copy; remaining bespoke
+  AlertDialogs still to audit before flipping.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
-  in 30 s"), action where useful.
+  in 30 s"), action where useful. Mechanism landed: `successCopy`
+  (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
+  action?)` compose done/detail/next with an optional action button;
+  wired at video snapshot (Reveal/Open snapshot), git commit/sync and
+  layout save. Remaining: migrate the other vague one-word
+  `toast.add({ title })` success sites, then flip.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
-  "Nothing here yet" without a next step.
+  "Nothing here yet" without a next step. (Row 39 slice: the bare
+  empties — music library/artists/podcast, automation hooks, sheet
+  outline/links, wiki/gist, repository table/project/webhooks, PDF
+  outline — now name what is missing and the next step, EN/CS/SK
+  together. Remaining: audit the rest of the empty keys per panel,
+  then flip.)
 - [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
   within the guide; zero jokes in errors/security.
 
@@ -765,12 +790,29 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   screen-reader announced. (`Toaster` limit 3, Base UI primitive pauses
   auto-dismiss on hover/focus and announces via live region, every
   toast renders action + close; decision errors go through the
-  `requestConfirm` dialog system and the bell inbox.)
+  `requestConfirm` dialog system and the bell inbox. TODO row 49
+  slice: now enforced at the one manager via `applyToastRules` —
+  error/warning announce urgently, action toasts (Undo/Retry) never
+  auto-expire, explicit caller priority/timeout wins, auto-expired
+  toasts clean their live mirrors via onRemove; unit tests in
+  `tests/unit/toast.test.ts`. Decision slice: error/warning toasts
+  carrying an action are decisions (`isDecisionToast`) and also land
+  in the notification centre inbox with their action — unread
+  through read-all, retained through clear-all and the history cap,
+  labelled "Needs your decision" in the bell, and resolved only
+  when the action runs from toast or bell; dismissing the toast
+  leaves the decision owed. Remaining: screenshot evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context. (Deep-link mechanism
-  done: `toast.add({ data: { panelId } })` records a bell entry that
-  opens that panel, unit-tested. Remaining: emit it from agent/
-  background completions and queue permission requests visibly.)
+  permission requests queue visibly with context. (Deep-link mechanism:
+  `toast.add({ data: { panelId } })` records a bell entry that opens
+  that panel, unit-tested. TODO row 49 slice: ACP turn completion
+  and each new permission request toast only when the window is
+  hidden or another panel is active (`resolveAgentNotification`);
+  completion is transient, permission waits; both carry an
+  Open-conversation action deep-linking via `conversationRequest` +
+  `openPanel('chat')`, and 2+ waiting requests show a queue count
+  above the cards. Remaining: non-ACP background tasks, screenshot
+  evidence.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles

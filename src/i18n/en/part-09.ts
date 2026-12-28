@@ -171,7 +171,7 @@ export default {
       backToCurrent: 'Back to current',
       noHistory: 'No history.',
       couldNotLoadPage: 'Could not load page',
-      pageEmpty: 'This page is empty.',
+      pageEmpty: 'This page is empty — edit it on GitHub to add content.',
       deletePageQuestion: 'Delete wiki page?',
       deletePageDescription:
         '“{{title}}” will be removed in a new commit to the wiki repository. It stays recoverable from history.',
@@ -285,7 +285,7 @@ export default {
       createdUpdated: 'created {{created}} · updated {{updated}}',
       publicBadge: 'public',
       truncated: 'This file is truncated by GitHub.',
-      emptyFile: 'Empty file.',
+      emptyFile: 'This gist file is empty — open it on GitHub to add content.',
       revisions: 'Revisions',
       deleteQuestion: 'Delete this gist?',
       deleteDescription:
