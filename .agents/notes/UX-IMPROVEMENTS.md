@@ -148,7 +148,7 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   globals by id so Save enables where saving works; Cut/Copy/Paste/
   Select-all now read the live binding. Verified by typecheck + unit
   suite; headless screenshot pending.)
-- [ ] **P1** Search everything from omnibar with scoped chips
+- [x] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
   previews. (Scope chips All/Commands/Panels/Files/Settings/Help with
   per-chip counts, Tab/Shift+Tab cycling, reset on close —
@@ -158,8 +158,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   updated-date preview and opens the selected conversation. Tables
   scope searches public-schema database tables with row-estimate
   preview and opens the selected table in the Database panel
-  (internal tables hidden server-side unless revealed).
-  Remaining: history scope.)
+  (internal tables hidden server-side unless revealed). History
+  scope searches browser history by title/URL with URL preview and
+  reopens the selected page in a Browser tab — every named scope
+  (files/commands/settings/history/tables/conversations) now rides
+  the one omnibar with per-chip counts; unit tests palette-scope,
+  TODO row 37.)
 - [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,

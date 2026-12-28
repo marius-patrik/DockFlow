@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Columns2,
   Database,
+  History,
   Keyboard,
   MessageSquare,
   PanelBottom,
@@ -39,6 +40,7 @@ import {
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
+import { openBrowserTab } from '@/lib/browser-engine';
 import { openClipboardManager } from '@/lib/clipboard';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
@@ -180,6 +182,14 @@ export function CommandPalette({
     enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
   });
 
+  // History scope (UX §2): search browser history by title/URL from
+  // the same omnibar; selecting one reopens it in a Browser tab.
+  // Server-side ilike narrows; palette ranking orders the preview.
+  const historySearch = useQuery({
+    ...trpc.browser.history.list.queryOptions({ query: debounced, limit: 50 }),
+    enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
+  });
+
   const gitAction = (label: string) => ({
     onSuccess: async (data: { output: string }) => {
       toast.add({ title: label, description: data.output.trim() || 'Done' });
@@ -305,6 +315,14 @@ export function CommandPalette({
           (table) => `public.${table.name}`,
         ).slice(0, 8)
       : [];
+  const historyItems =
+    query && !argumentStep
+      ? byScore(
+          historySearch.data ?? [],
+          (entry) => `history-${entry.id}`,
+          (entry) => `${entry.title} ${entry.url}`,
+        ).slice(0, 8)
+      : [];
   const panelActions = byScore(
     flattenToolbarActions(contributions).filter(({ action }) => !action.disabled),
     ({ action }) => `action-${action.id}`,
@@ -344,6 +362,7 @@ export function CommandPalette({
     files: fileResults.length,
     conversations: conversationItems.length,
     tables: tableItems.length,
+    history: historyItems.length,
   });
   const shows = (group: Parameters<typeof scopeShowsGroup>[1]) => scopeShowsGroup(scope, group);
 
@@ -358,6 +377,7 @@ export function CommandPalette({
     fileResults.length === 0 &&
     conversationItems.length === 0 &&
     tableItems.length === 0 &&
+    historyItems.length === 0 &&
     profileItems.length === 0 &&
     !signOutVisible;
 
@@ -733,6 +753,27 @@ export function CommandPalette({
                   <span className="min-w-0 flex-1 truncate">public.{table.name}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     ~{table.rowEstimate.toLocaleString()}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+          {shows('history') && historyItems.length > 0 ? (
+            <CommandGroup heading={t('omnibar.scope.history')}>
+              {historyItems.map((entry) => (
+                <CommandItem
+                  key={entry.id}
+                  value={`history-${entry.id}`}
+                  onSelect={() =>
+                    run(`history-${entry.id}`, () =>
+                      openBrowserTab({ url: entry.url, title: entry.title || entry.url }),
+                    )
+                  }
+                >
+                  <History />
+                  <span className="min-w-0 flex-1 truncate">{entry.title || entry.url}</span>
+                  <span className="max-w-56 truncate text-xs text-muted-foreground">
+                    {entry.url}
                   </span>
                 </CommandItem>
               ))}

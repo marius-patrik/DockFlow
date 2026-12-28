@@ -274,6 +274,7 @@ export default {
       files: 'Soubory',
       conversations: 'Konverzace',
       tables: 'Tabulky',
+      history: 'Historie',
       settings: 'Nastavení',
       help: 'Nápověda',
     },

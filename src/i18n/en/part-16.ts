@@ -274,6 +274,7 @@ export default {
       files: 'Files',
       conversations: 'Conversations',
       tables: 'Tables',
+      history: 'History',
       settings: 'Settings',
       help: 'Help',
     },

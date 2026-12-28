@@ -5,7 +5,15 @@
  * in the user's mental model, so they ride the Commands scope.
  */
 export type PaletteScope =
-  'all' | 'commands' | 'panels' | 'files' | 'conversations' | 'tables' | 'settings' | 'help';
+  | 'all'
+  | 'commands'
+  | 'panels'
+  | 'files'
+  | 'conversations'
+  | 'tables'
+  | 'history'
+  | 'settings'
+  | 'help';
 
 export type PaletteGroup =
   | 'panel-actions'
@@ -19,6 +27,7 @@ export type PaletteGroup =
   | 'help'
   | 'conversations'
   | 'tables'
+  | 'history'
   | 'files';
 
 export const PALETTE_SCOPES: PaletteScope[] = [
@@ -28,6 +37,7 @@ export const PALETTE_SCOPES: PaletteScope[] = [
   'files',
   'conversations',
   'tables',
+  'history',
   'settings',
   'help',
 ];
@@ -38,6 +48,7 @@ export const PALETTE_SCOPE_GROUPS: Record<Exclude<PaletteScope, 'all'>, PaletteG
   files: ['files'],
   conversations: ['conversations'],
   tables: ['tables'],
+  history: ['history'],
   settings: ['settings'],
   help: ['help'],
 };
