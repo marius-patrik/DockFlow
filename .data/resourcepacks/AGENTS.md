@@ -3,6 +3,8 @@
 Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only pack-local gotchas; keep it short.
 
+Form follows function.
+
 - A built-in profile is a resource pack: `.data/resourcepacks/<pack>/`
   with subfolders `languages/`, `layouts/`, `profiles/`,
   `icons/file/`, `icons/ui/`, `themes/`. Files are named per pack:

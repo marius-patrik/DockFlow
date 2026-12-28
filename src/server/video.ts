@@ -54,7 +54,7 @@ import {
   snapshotDimensions,
   snapshotExtension,
 } from '../lib/video-snapshot';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
 import { fetchRemoteToCache } from './hosts/remote-source';
@@ -1701,7 +1701,7 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
   if (network) return network;
   const capture = await handleCaptureRequest(request);
   if (capture) return capture;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   if (!(await hasHostAccess(session.user.id))) {
     return Response.json({ error: 'host access required' }, { status: 403 });
