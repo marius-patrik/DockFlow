@@ -80,6 +80,7 @@ export const PANEL_IDS = [
   'video',
   'settings',
   'layout',
+  'appearance',
 ] as const;
 
 export const BROWSER_PAGE_PREFIX = 'browser:';
@@ -271,7 +272,18 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'settings',
     component: lazyPanel(
       () => import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
-      'Loading settings…',
+      'Loading preferences…',
+    ),
+  },
+  appearance: {
+    id: 'appearance',
+    titleKey: 'appearance',
+    component: lazyPanel(
+      () =>
+        import('@/panels/AppearancePanel').then((module) => ({
+          default: module.AppearancePanel,
+        })),
+      'Loading appearance…',
     ),
   },
   layout: {
@@ -397,6 +409,7 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () => import('@/panels/SettingsPanel'),
+  appearance: () => import('@/panels/AppearancePanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
   problems: () => import('@/panels/ProblemsPanel'),

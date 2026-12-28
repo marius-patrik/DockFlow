@@ -6617,6 +6617,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   provider search/download not verified (no real key). Boxes stay
   unchecked.
 
+- 2026-12-28: UX phase 56 form-error adoption wave 14
+  (`.agents/notes/plans/ux-phase56.md`): CAD viewport named view,
+  selection set and rename node gain visible labels, required
+  markers, inline + summary errors (blank and missing selection
+  explained in field order) and focus-on-first-error; missing
+  `cadViewport` i18n keys added EN/CS/SK; silent-disabled submits
+  115 → 112 measured; form-adoption 31/31, i18n-parity 4/4.
 - 2026-12-28: UX phase 54 form-error adoption wave 12
   (`.agents/notes/plans/ux-phase54.md`): GitHub thread new
   label/milestone, Sheet custom theme name, Music artwork URL +

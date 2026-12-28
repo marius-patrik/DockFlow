@@ -74,6 +74,7 @@ Binaries in `~/workspace/tools/`.
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
 - **Design principle** (Patrik 2026-12-28): Form follows function.
+- **Appearance vs Preferences** (Patrik 2026-12-28 15:31): Appearance tab (`appearance` panel) owns all appearance settings (Layout+Appearance sections, Profiles & themes, Theme, Pinned panels, Window rules, shell-layout editing); Settings panel is renamed **Preferences** and holds everything else. Partition in `src/lib/settings-surface.ts`, total + disjoint, gate-tested — never duplicate a setting/view across both.
 - **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:

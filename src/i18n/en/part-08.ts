@@ -650,7 +650,8 @@ export default {
       preview: 'State-timeline preview',
     },
   },
-  settings: 'Settings',
+  settings: 'Preferences',
+  appearance: 'Appearance',
   settingsProfileScope:
     'Settings for the {{profile}} profile — each profile keeps its own settings.',
   settingsNoProfileScope:

@@ -8,6 +8,7 @@ import './colour-vision.css';
 import './focus-ring.css';
 import './forced-colors.css';
 import './scrollbars.css';
+import './text-flow.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');

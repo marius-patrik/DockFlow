@@ -147,7 +147,7 @@ export function PinnedActivityBar({
             <AccountMenu variant="activity" />
           </div>
           <ExtraButton
-            label="Settings"
+            label="Preferences"
             tooltipSide={side === 'left' ? 'right' : 'left'}
             buttonSize={buttonSize}
             onClick={() => openPanel('settings')}
@@ -451,7 +451,7 @@ export function PinnedFloatingDock() {
         <>
           {separators.beforeSettings ? <DockSeparator horizontal={horizontal} /> : null}
           <ExtraButton
-            label="Settings"
+            label="Preferences"
             tooltipSide={geo.tooltipSide}
             buttonSize={size}
             onClick={() => openPanel('settings')}
@@ -650,7 +650,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
         <AccountMenu variant="activity" />
       </div>
       <ExtraButton
-        label="Settings"
+        label="Preferences"
         tooltipSide={position === 'top' ? 'bottom' : 'top'}
         buttonSize={buttonSize}
         onClick={() => openPanel('settings')}

@@ -215,9 +215,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   prose, ≥1.25 for UI rows; user font-size setting scales the scale.
 - [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
   mono) with metric-compatible fallbacks; no FOUT layout shift.
-- [ ] **P1** Tabular numbers in tables/status/clocks (done 2026-12-28:
-  one base CSS rule + `tests/unit/tabular-numbers.test.ts`); proper
-  ellipsis, hyphenation and truncation with full-text tooltip remain.
+- [x] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
+  hyphenation and truncation with full-text tooltip. (Done 2026-12-28:
+  tabular via one base CSS rule + `tests/unit/tabular-numbers.test.ts`;
+  `TruncatedText` measures clipping and tooltips full text only when
+  clipped, adopted on tab labels + MRU rows; prose hyphenates via
+  `src/text-flow.css`.)
 - [ ] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
@@ -251,8 +254,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
   audit in verify over theme vars. Audit live in verify
-  (`scripts/contrast-audit.ts`, shrink-only baseline); 35 exact-match
-  profile failures pinned 2026-12-27, box flips at zero.
+  (`scripts/contrast-audit.ts`, shrink-only baseline); pinned failures
+  32 -> 18 on 2026-12-28 (Dockflow profile pairs fixed: light
+  muted-foreground, dark destructive, status-error foreground mix);
+  remaining pins are exact-match brand primaries, box flips at zero.
 - [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
   never raw palette values.
@@ -280,9 +285,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   focus trapped in dialogs/menus/palette and restored on close.
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
-- [ ] **P0** Every icon-only control has an accessible name; every input
-  a label; live regions announce toasts, save state, chat streaming
-  completion, terminal bell (opt-in).
+- [ ] **P0** Every icon-only control has an accessible name (done
+  2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
+  every input a label; live regions announce toasts, save state, chat
+  streaming completion, terminal bell (opt-in).
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.
@@ -953,6 +959,12 @@ Boxes flip only with verification evidence named in the same change.
   Document open-by-path/URL and new style-set name (visible labels,
   blank explained, Enter submits); silent-disabled submits 102 → 99
   measured; wiring pins in form-adoption tests.)
+  Phase 56, .agents/notes/plans/ux-phase56.md: adoption wave 14 —
+  CAD viewport named view, selection set and rename node (visible
+  labels, blank and missing selection explained in field order,
+  Enter submits); missing cadViewport i18n keys added EN/CS/SK;
+  silent-disabled submits 115 → 112 measured; wiring pins in
+  form-adoption tests.
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;

@@ -592,7 +592,7 @@ function GeometryProbeSection() {
 const EDIT_TABS = [
   { id: 'layout', label: 'Layout' },
   { id: 'tab-bar', label: 'Tab bar' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'settings', label: 'Preferences' },
   { id: 'theme', label: 'Theme' },
 ] as const;
 type EditTabId = (typeof EDIT_TABS)[number]['id'];
