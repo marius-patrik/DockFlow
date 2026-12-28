@@ -515,7 +515,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   sub-24 px shell targets fixed or padded.
 - [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
   panel; canvas surfaces (diagram, PDF, terminal) expose text
-  alternatives/summaries.
+  alternatives/summaries. (Terminal: xterm screenReaderMode on by
+  default via `terminal.screenReaderMode`, live-applied, rows exposed
+  as text with output announced; resolver gate-tested. VoiceOver/NVDA
+  passes remain, box stays open.)
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
