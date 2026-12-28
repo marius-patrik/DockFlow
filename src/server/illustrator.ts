@@ -98,11 +98,13 @@ import { illustratorI18nProcedures } from './illustrator-i18n';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
+import { illustratorI18nProcedures } from './illustrator-i18n';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
 import { illustratorPatternProcedures } from './illustrator-patterns';
 import { illustratorPreferencesProcedures } from './illustrator-preferences';
+import { illustratorPrintProcedures } from './illustrator-print';
 import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
@@ -1011,6 +1013,7 @@ export const illustratorRouter = t.router({
   ...illustratorTransformProcedures,
   ...illustratorViewProcedures,
   ...illustratorPreferencesProcedures,
+  ...illustratorPrintProcedures,
   ...illustratorAccessibilityProcedures,
   ...illustratorI18nProcedures,
   ...illustratorFormatFidelityProcedures,
