@@ -418,6 +418,8 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    openCodeInEditor: 'Open in editor',
+    openCodeFailed: 'Could not open code in editor',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',

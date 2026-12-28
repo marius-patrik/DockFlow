@@ -590,6 +590,8 @@ export default {
     diagramConnected: 'Tvary prepojené.',
     diagramAligned: 'Výber zarovnaný.',
     diagramDistributed: 'Výber rozložený.',
+    openCodeInEditor: 'Otvoriť v editore',
+    openCodeFailed: 'Kód sa nepodarilo otvoriť v editore',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',

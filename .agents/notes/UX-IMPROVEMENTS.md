@@ -857,6 +857,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Attachments/chips are not persisted.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
+  (Code blocks: Copy + Open in editor — writes a uniquified scratch
+  snippet under `.dockflow/snippets/` with the fence language's
+  extension, reuses an identical snippet, never overwrites; EN/CS/SK;
+  unit tests 3/3. Remaining: run, conversation search/archive/export.)
   (Message copy + quote-in-reply shipped: hover action and context menu
   on user/assistant messages in chat/assistant/ACP, quote appends a
   blockquote to the live draft without destroying it —
