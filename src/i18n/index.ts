@@ -4991,7 +4991,7 @@ export const resources = {
           milestone: 'Milestone',
           milestoneFilter: 'Milestone filter',
           draftFilter: 'Draft filter',
-          draftAny: 'Draft: any',
+          draftAny: 'Draft: all',
           draftOnly: 'Draft only',
           readyOnly: 'Ready only',
           filter: 'Filter',

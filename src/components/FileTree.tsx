@@ -646,10 +646,10 @@ export function FileTree({
               decorationsColors &&
                 decorationFor(entry.path) &&
                 (decorationFor(entry.path) === 'U'
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-success'
                   : decorationFor(entry.path) === 'D'
                     ? 'text-destructive line-through'
-                    : 'text-amber-600 dark:text-amber-400'),
+                    : 'text-warning'),
             )}
           >
             {entry.name}

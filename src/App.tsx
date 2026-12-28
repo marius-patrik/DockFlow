@@ -1533,3 +1533,40 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
+import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const pinnedPlacement = usePinnedPlacement();
+  const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
+  // Vertical pinned surfaces (activity bar / side edge dock) sit in the
+  // shell row at their own edge, independent of the main sidebar side:
+  // DOM-first is the left edge in a row, the right edge in row-reverse.
+  const pinnedSurfaceSide =
+    pinnedPlacement === 'activity-bar'
+      ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
+        ? pinnedActivityBarSideSetting
+        : 'left'
+      : null;
+  const pinnedSurface = pinnedPlacement === 'activity-bar' ? <PinnedActivityBar /> : null;
+  const pinnedSurfaceFirst =
+    pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
+  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
+        : 'pinned';
+  // Secondary sidebar side setting applies live (moves its tabs;
+  // independent of the main sidebar's side).
+      isSecondarySidebarSide(secondarySidebarSideSetting) &&
+      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+      setSecondarySidebarSide(secondarySidebarSideSetting);
+  }, [secondarySidebarSideSetting]);
+  // Secondary sidebar width setting applies live when open. First run
+    if (typeof secondarySidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+  }, [secondarySidebarWidthSetting]);
+            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}

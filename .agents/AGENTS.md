@@ -699,3 +699,14 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   stacks parents first, `keybindings.json` is a layer kind. Icon packs/
   mappings/custom SVGs are settings layers; theme editor has a structured
   control per var shape + where-used index (`scripts/theme-var-usage.ts`).
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:56): numbered sections, lettered entries, stable IDs (1a, 2b…; moves keep ID, never reused), emojis on section headers only, one Active + Decisions section. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- Tab style = shape only; highlight style = active indication, consistent across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
+- Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word)
+  KiCad PCB (`docs/parity/kicad.md`, contract `docs/plans/kicad-editor.md`;
+  Clipper2, custom router, ngspice, three.js/OCCT), Blender 3D
+  (`docs/parity/blender.md`, `docs/plans/blender-editor.md`, server-side
+  `src/lib/blender/`) and Fusion 360 CAD (`docs/parity/fusion360.md`,
+  `docs/plans/fusion360-editor.md`, OCCT worker; custom LM solver pending)
+  likewise; slice detail lives in those docs, not here. All auto-MCP.
+- Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/tests/profiles) add local gotchas only; this file stays binding.
+  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`, `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings. Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
