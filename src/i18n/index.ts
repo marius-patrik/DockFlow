@@ -9175,3 +9175,75 @@ export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en')
             conflictOverwrite: 'Overwrite',
             conflictRename: 'Rename',
             mergeResult: 'Added {{added}}, skipped {{skipped}}, overwritten {{overwritten}}, renamed {{renamed}}',
+        charts: {
+          title: "Charts",
+          range: "Data range (e.g. A1:C5)",
+          type: "Chart type",
+          chartTitle: "Chart title (optional)",
+          seriesInRows: "Series in rows",
+          create: "Insert chart",
+          recommended: "Recommended",
+          select: "Chart",
+          labelsValue: "Value labels",
+          labelsCategory: "Category labels",
+          labelsSeries: "Series labels",
+          labelsPercent: "Percent labels",
+          labelsLeaderLines: "Leader lines",
+          gridlines: "Gridlines",
+          showHidden: "Show hidden data",
+          monochromatic: "Monochromatic",
+          gapWidth: "Gap width",
+          overlap: "Overlap",
+          width: "Width",
+          height: "Height",
+          switchRowColumn: "Switch row/column",
+          seriesValues: "Series values (e.g. B2:B5)",
+          addSeries: "Add series",
+          removeSeries: "Remove {{ref}}",
+          delete: "Delete chart",
+          empty: "No charts yet — insert one from a range.",
+          legend: {
+            none: "No legend",
+            right: "Legend right",
+            bottom: "Legend bottom",
+            top: "Legend top",
+            left: "Legend left",
+          emptyMode: {
+            gap: "Empty: gap",
+            zero: "Empty: zero",
+            span: "Empty: span",
+          types: {
+            column: "Clustered column",
+            columnStacked: "Stacked column",
+            columnPercentStacked: "100% stacked column",
+            bar: "Clustered bar",
+            barStacked: "Stacked bar",
+            barPercentStacked: "100% stacked bar",
+            line: "Line",
+            lineMarkers: "Line with markers",
+            lineStacked: "Stacked line",
+            linePercentStacked: "100% stacked line",
+            area: "Area",
+            areaStacked: "Stacked area",
+            areaPercentStacked: "100% stacked area",
+            pie: "Pie",
+            doughnut: "Doughnut",
+            scatter: "Scatter",
+            scatterLines: "Scatter with straight lines",
+            scatterSmooth: "Scatter with smooth lines",
+        themes: 
+        designTab: 
+        designColour: 
+        designFont: heading: 'Heading font', body: 'Body font' ,
+        designBackgroundKind: 
+        designBorderKind: 
+        queueContext: 
+        audioCodecs: 
+      slide: 
+      workbenchCommands: 
+      video: title: 'Video' ,
+      sheet: title: 'Sheet', saved: 'Workbook saved' ,
+      vectorPrint: 
+      remoteServers: 
+        auth: "ssh-key": "SSH key", "system-login": "System login" ,
+        transport: "direct": "Direct", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,

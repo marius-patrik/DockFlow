@@ -365,3 +365,5 @@ import { addCellStylesToXlsx } from './cell-styles-xml';
   return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
   const styled = await addCellStylesToXlsx(buffer, workbook);
   return postProcessPageSetup(computed, styled);
+  const processed = await postProcessPageSetup(computed, buffer);
+  return addCellStylesToXlsx(processed, workbook);

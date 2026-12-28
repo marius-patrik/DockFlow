@@ -9077,3 +9077,75 @@ export default {
     'system-login': 'Systémové prihlásenie',
     direct: 'Priamy',
     'ssh-forward': 'SSH forward',
+    charts: {
+      title: "Grafy",
+      range: "Oblasť údajov (napr. A1:C5)",
+      type: "Typ grafu",
+      chartTitle: "Názov grafu (voliteľný)",
+      seriesInRows: "Rady v riadkoch",
+      create: "Vložiť graf",
+      recommended: "Odporúčané",
+      select: "Graf",
+      labelsValue: "Popisky hodnôt",
+      labelsCategory: "Popisky kategórií",
+      labelsSeries: "Popisky radov",
+      labelsPercent: "Popisky percent",
+      labelsLeaderLines: "Vodiace čiary",
+      gridlines: "Mriežka",
+      showHidden: "Zobraziť skryté údaje",
+      monochromatic: "Jednofarebné",
+      gapWidth: "Šírka medzery",
+      overlap: "Prekrytie",
+      width: "Šírka",
+      height: "Výška",
+      switchRowColumn: "Prepnúť riadok/stĺpec",
+      seriesValues: "Hodnoty radu (napr. B2:B5)",
+      addSeries: "Pridať rad",
+      removeSeries: "Odobrať {{ref}}",
+      delete: "Zmazať graf",
+      empty: "Zatiaľ žiadne grafy — vložte graf z oblasti.",
+      legend: {
+        none: "Bez legendy",
+        right: "Legenda vpravo",
+        bottom: "Legenda dole",
+        top: "Legenda hore",
+        left: "Legenda vľavo",
+      emptyMode: {
+        gap: "Prázdne: medzera",
+        zero: "Prázdne: nula",
+        span: "Prázdne: spojiť",
+      types: {
+        column: "Zoskupený stĺpcový",
+        columnStacked: "Skladaný stĺpcový",
+        columnPercentStacked: "100% skladaný stĺpcový",
+        bar: "Zoskupený pruhový",
+        barStacked: "Skladaný pruhový",
+        barPercentStacked: "100% skladaný pruhový",
+        line: "Spojnicový",
+        lineMarkers: "Spojnicový so značkami",
+        lineStacked: "Skladaný spojnicový",
+        linePercentStacked: "100% skladaný spojnicový",
+        area: "Plošný",
+        areaStacked: "Skladaný plošný",
+        areaPercentStacked: "100% skladaný plošný",
+        pie: "Výsečový",
+        doughnut: "Prstencový",
+        scatter: "Bodový",
+        scatterLines: "Bodový s rovnými čiarami",
+        scatterSmooth: "Bodový s hladkými čiarami",
+    themes: 
+    designTab: 
+    designColour: 
+    designFont: heading: 'Písmo nadpisov', body: 'Písmo textu' ,
+    designBackgroundKind: 
+    designBorderKind: 
+    queueContext: 
+    audioCodecs: 
+  slide: 
+  workbenchCommands: 
+  video: title: 'Video' ,
+  sheet: title: 'Sheet', saved: 'Zošit uložený' ,
+  vectorPrint: 
+      'Zlomy oddielov prídu s viacerými oddielmi; zlomy strany/stĺpca platia teraz.',;;
+    auth: "ssh-key": "SSH kľúč", "system-login": "Systémové prihlásenie" ,
+    transport: "direct": "Priamy", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
