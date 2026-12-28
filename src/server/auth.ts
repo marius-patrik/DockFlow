@@ -81,6 +81,187 @@ function createAuth() {
   const appleSecret = appleClientSecret();
   return betterAuth({
     appName: 'Dockflow',
+    baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
+    secret: process.env.BETTER_AUTH_SECRET,
+    trustedOrigins: [
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:3001',
+      // Extra origins (e.g. Tailscale Serve HTTPS) via comma-separated env.
+      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
+        .map((o) => o.trim())
+        .filter(Boolean) ?? []),
+    ],
+    database: drizzleAdapter(db, {
+      provider: 'pg',
+      schema: authSchema,
+    }),
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+    },
+    // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
+    // off: no mail sender is configured, so it would fake a channel.
+    plugins: [
+      twoFactor({ issuer: 'Dockflow' }),
+      ...(passkeyConfigured
+        ? [
+            passkey({
+              rpID: passkeyRpId as string,
+              rpName: 'Dockflow',
+              origin: passkeyOrigins as string[],
+              registration: { requireSession: true },
+            }),
+          ]
+        : []),
+    ],
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 30,
+      customRules: {
+        '/sign-in/email': { window: 60, max: 10 },
+        '/sign-up/email': { window: 60, max: 10 },
+        '/two-factor/verify-totp': { window: 60, max: 10 },
+        '/two-factor/verify-backup-code': { window: 60, max: 10 },
+        '/passkey/verify-authentication': { window: 60, max: 10 },
+        '/passkey/verify-registration': { window: 60, max: 10 },
+        '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+export const auth = betterAuth({
+  appName: 'Dockflow',
+  baseURL: serverConfig.publicUrl,
+  secret: serverConfig.authSecret,
+  trustedOrigins: serverConfig.trustedOrigins,
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema: authSchema,
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+  // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
+  // off: no mail sender is configured, so it would fake a channel.
+  plugins: [
+    twoFactor({ issuer: 'Dockflow' }),
+    ...(passkeyConfigured
+      ? [
+          passkey({
+            rpID: passkeyRpId as string,
+            rpName: 'Dockflow',
+            origin: passkeyOrigins as string[],
+            registration: { requireSession: true },
+          }),
+        ]
+      : []),
+  ],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      '/sign-in/email': { window: 60, max: 10 },
+      '/sign-up/email': { window: 60, max: 10 },
+      '/two-factor/verify-totp': { window: 60, max: 10 },
+      '/two-factor/verify-backup-code': { window: 60, max: 10 },
+      '/passkey/verify-authentication': { window: 60, max: 10 },
+      '/passkey/verify-registration': { window: 60, max: 10 },
+      '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Sign-up guard (slice 2B): covers email and social sign-up.
+        // Returning false refuses the new account; the first account
+        // is the machine owner, so bootstrap closes after it exists.
+        before: async (newUser) => {
+          const [row] = await db.select({ value: count() }).from(authSchema.user);
+          const allowed = decideSignupAllowed({
+            mode: serverConfig.signupMode,
+            existingUserCount: row?.value ?? 0,
+            email: newUser.email,
+            ownerEmail: serverConfig.ownerEmail,
+          });
+          return allowed ? undefined : false;
+        },
+      },
+    },
+  },
+  user: {
+    additionalFields: {
+      // Read-only on the session user; clients cannot set it at
+      // sign-up or profile update (docs/plans/host-access.md).
+      hostAccess: {
+        type: 'boolean',
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+    user: {
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ['github', 'google', 'apple'],
+    },
+  },
+  socialProviders: {
+    ...(githubConfigured
+      ? {
+          github: {
+            clientId: process.env.GITHUB_CLIENT_ID as string,
+            clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+            // repo/workflow let Dockflow actually use the GitHub API with
+            // the stored token, not just sign the user in.
+            scope: ['read:user', 'user:email', 'repo', 'read:org', 'workflow'],
+          },
+        }
+      : {}),
+    ...(googleConfigured
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+            accessType: 'offline' as const,
+            prompt: 'consent',
+            scope: [
+              'https://www.googleapis.com/auth/drive.readonly',
+              'https://www.googleapis.com/auth/calendar.readonly',
+              'https://www.googleapis.com/auth/gmail.readonly',
+            ],
+          },
+        }
+      : {}),
+    ...(appleConfigured
+      ? {
+          apple: {
+            clientId: process.env.APPLE_CLIENT_ID as string,
+            clientSecret: appleSecret as string,
+            appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID,
+          },
+        }
+      : {}),
+  },
+});
+
+export type Session = typeof auth.$Infer.Session;
+// Presence only: signing the Apple secret happens in createAuth(), so
+// importing this module never throws (CI smokes import the tRPC router
+// with no DATABASE_URL/.env; auth is constructed on first real use).
+const appleConfigured = Boolean(
+  process.env.APPLE_CLIENT_ID &&
+    (process.env.APPLE_CLIENT_SECRET ||
+      (process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY)),
+);
+function createAuth() {
+  const db = getDb();
+  if (!db) {
+    throw new Error('DATABASE_URL is required for Better Auth');
+  }
+  const appleSecret = appleClientSecret();
+  return betterAuth({
+    appName: 'Dockflow',
     baseURL: serverConfig.publicUrl,
     secret: serverConfig.authSecret,
     trustedOrigins: serverConfig.trustedOrigins,
@@ -138,6 +319,8 @@ function createAuth() {
             return allowed ? undefined : false;
           },
         },
+      },
+    },
       },
     },
     user: {

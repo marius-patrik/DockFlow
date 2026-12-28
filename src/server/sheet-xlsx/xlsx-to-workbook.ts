@@ -11,9 +11,9 @@ import {
 } from '../../lib/sheet-model';
 import { paperSizeFromCode } from '../../lib/sheet-page-setup';
 import { themeFromXml } from '../../lib/sheet-theme-xml';
-import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
+import { parseCellStylesFromXlsx } from './parse-cell-styles-from-xlsx';
 
 /**
  * ExcelJS drops rowBreaks in its worksheet model setter on import,
@@ -403,9 +403,9 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
-  const namedStyles = await readCellStylesFromXlsx(bytes);
+  const parsedStyles = await parseCellStylesFromXlsx(bytes).catch(() => null);
   const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
-  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+  for (const [index, assignments] of Object.entries(parsedStyles?.assignmentsBySheetIndex ?? {})) {
     const sheetId = sheetOrder[Number(index)];
     if (sheetId) cellStyleAssignments[sheetId] = assignments;
   }
@@ -438,8 +438,8 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     customThemes: [],
     final: false,
     customLists: [],
-    cellStyles: namedStyles.cellStyles,
-    deletedBuiltInCellStyles: [],
+    cellStyles: parsedStyles?.cellStyles ?? [],
+    deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
     cellStyleAssignments,
   };
 }

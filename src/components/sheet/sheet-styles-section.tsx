@@ -13,6 +13,22 @@ import {
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
 const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+const DENSITY_KEY = 'dockflow-sheet-styles-density';
+/** Catalogue category names (display or key form) -> sheet.styles.category.* keys. */
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  'Good, Bad and Neutral': 'goodBadNeutral',
+  goodBadNeutral: 'goodBadNeutral',
+  'Data and Model': 'dataModel',
+  dataModel: 'dataModel',
+  'Titles and Headings': 'titlesHeadings',
+  titlesHeadings: 'titlesHeadings',
+  'Themed Cell Styles': 'themed',
+  themed: 'themed',
+  'Number Format': 'numberFormat',
+  numberFormat: 'numberFormat',
+  Custom: 'custom',
+  custom: 'custom',
+};
 
 /**
  * Richer cell-style operations (slice 15). Optional: when supplied they
@@ -101,6 +117,19 @@ export interface Props {
   /** Saved workbooks offered as merge sources (slice 15). */
   savedWorkbooks?: { id: number; name: string }[];
   loadSaved?: (id: number) => Promise<SheetWorkbook>;
+  /** Modify the selected style's colours/bold (named-style engine). */
+  modifyCellStyle?: (
+    workbook: SheetWorkbook,
+    styleName: string,
+    patch: { fontColor: string; fillColor: string; bold: boolean },
+  ) => Promise<{ workbook: SheetWorkbook }>;
+  /** Saved workbooks offered as merge sources (named-style engine). */
+  mergeSources?: { id: number; name: string }[];
+  mergeFromWorkbook?: (
+    workbook: SheetWorkbook,
+    sourceId: number,
+    onConflict: 'skip' | 'overwrite' | 'rename',
+  ) => Promise<{ workbook: SheetWorkbook; outcomes: { name: string; action: string }[] }>;
 }
 
 function previewStyle(style: CellStyleEntry): CSSProperties {
@@ -155,6 +184,9 @@ export function SheetStylesSection(props: Props) {
   const [mergeResult, setMergeResult] = useState('');
   // Catalogue re-read after each mutation so custom styles appear.
   const [refresh, setRefresh] = useState(0);
+  const [density, setDensity] = useState<'compact' | 'comfortable'>(() =>
+    localStorage.getItem(DENSITY_KEY) === 'comfortable' ? 'comfortable' : 'compact',
+  );
   const workbook = useMemo(() => {
     void refresh;
     return props.peek();
@@ -178,6 +210,12 @@ export function SheetStylesSection(props: Props) {
       });
   }, [workbook]);
   const categories = useMemo(() => [...new Set(cellStyles.map((s) => s.category))], [cellStyles]);
+  const assignedCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const cells of Object.values(workbook?.cellStyleAssignments ?? {}))
+      for (const styleName of Object.values(cells)) counts[styleName] = (counts[styleName] ?? 0) + 1;
+    return counts;
+  }, [workbook]);
   const customTableStyles = workbook?.tableStyles ?? [];
 
   const run = <T extends { workbook: SheetWorkbook }>(
@@ -253,6 +291,30 @@ export function SheetStylesSection(props: Props) {
       },
     );
 
+  const mergeFromId = props.mergeFromWorkbook
+    ? (sourceId: number) =>
+        run(
+          (wb) => props.mergeFromWorkbook?.(wb, sourceId, onConflict) as Promise<{
+            workbook: SheetWorkbook;
+            outcomes: { name: string; action: string }[];
+          }>,
+          (result) => {
+            const count = (action: string) =>
+              result.outcomes.filter((o) => o.action === action).length;
+            setMergeResult(
+              t('sheet.styles.mergeResult', {
+                defaultValue:
+                  'Added {{added}}, skipped {{skipped}}, overwritten {{overwritten}}, renamed {{renamed}}',
+                added: count('added'),
+                skipped: count('skipped'),
+                overwritten: count('overwritten'),
+                renamed: count('renamed'),
+              }),
+            );
+          },
+        )
+    : undefined;
+
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.styles.title')}</p>
@@ -296,6 +358,17 @@ export function SheetStylesSection(props: Props) {
         <button
           type="button"
           className={btnCls}
+          onClick={() => {
+            const next = density === 'compact' ? 'comfortable' : 'compact';
+            setDensity(next);
+            localStorage.setItem(DENSITY_KEY, next);
+          }}
+        >
+          {t(`sheet.styles.${density}`)}
+        </button>
+        <button
+          type="button"
+          className={btnCls}
           onClick={() =>
             run(
               (wb) =>
@@ -327,6 +400,8 @@ export function SheetStylesSection(props: Props) {
         categories={categories}
         cellStyles={cellStyles}
         styleName={styleName}
+        density={density}
+        assignedCounts={assignedCounts}
         onPick={(style) => {
           select(style);
           applyStyle(style.name);
@@ -418,6 +493,23 @@ export function SheetStylesSection(props: Props) {
             {t('sheet.styles.save', { defaultValue: 'Save style' })}
           </button>
         ) : null}
+        {props.modifyCellStyle ? (
+          <button
+            type="button"
+            className={btnCls}
+            onClick={() =>
+              run((wb) =>
+                props.modifyCellStyle?.(wb, styleName, {
+                  fontColor: fontColor || '#000000',
+                  fillColor: fillColor || '#ffff00',
+                  bold,
+                }) as Promise<{ workbook: SheetWorkbook }>,
+              )
+            }
+          >
+            {t('sheet.styles.modify', { defaultValue: 'Modify style' })}
+          </button>
+        ) : null}
         <button
           type="button"
           className={btnCls}
@@ -435,9 +527,10 @@ export function SheetStylesSection(props: Props) {
       <MergeControls
         onConflict={onConflict}
         setOnConflict={setOnConflict}
-        savedWorkbooks={savedWorkbooks}
+        savedWorkbooks={props.mergeSources ?? savedWorkbooks}
         loadSaved={loadSaved}
         mergeFrom={mergeFrom}
+        mergeFromId={mergeFromId}
         mergeResult={mergeResult}
       />
       <TableStyleControls
@@ -602,6 +695,7 @@ interface MergeControlsProps {
   savedWorkbooks?: { id: number; name: string }[];
   loadSaved?: (id: number) => Promise<SheetWorkbook>;
   mergeFrom: (source: SheetWorkbook) => void;
+  mergeFromId?: (sourceId: number) => void;
   mergeResult: string;
 }
 
@@ -612,6 +706,7 @@ function MergeControls({
   savedWorkbooks,
   loadSaved,
   mergeFrom,
+  mergeFromId,
   mergeResult,
 }: MergeControlsProps) {
   const { t } = useTranslation();
@@ -636,7 +731,7 @@ function MergeControls({
           {t('sheet.styles.conflictRename', { defaultValue: 'Rename' })}
         </option>
       </select>
-      {savedWorkbooks && loadSaved ? (
+      {savedWorkbooks && (loadSaved || mergeFromId) ? (
         <div className="flex gap-1.5">
           <select
             className={inputCls}
@@ -658,7 +753,11 @@ function MergeControls({
             className={btnCls}
             onClick={() => {
               if (!mergeSourceId) return;
-              void loadSaved(Number(mergeSourceId))
+              if (mergeFromId) {
+                mergeFromId(Number(mergeSourceId));
+                return;
+              }
+              void loadSaved?.(Number(mergeSourceId))
                 .then((sourceWorkbook) => mergeFrom(sourceWorkbook))
                 .catch((error: unknown) =>
                   toast.add({
@@ -705,11 +804,14 @@ interface StyleGalleryProps {
   categories: string[];
   cellStyles: CellStyleEntry[];
   styleName: string;
+  density: 'compact' | 'comfortable';
+  assignedCounts: Record<string, number>;
   onPick: (style: CellStyleEntry) => void;
 }
 
 /** Preview gallery: clicking a style selects it and applies it to the range. */
-function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGalleryProps) {
+function StyleGallery({ categories, cellStyles, styleName, density, assignedCounts, onPick }: StyleGalleryProps) {
+  const swatchPadding = density === 'comfortable' ? 'px-2 py-2' : 'px-1.5 py-1';
   const { t } = useTranslation();
   return (
     <>
@@ -723,7 +825,11 @@ function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGaller
       ) : null}
       {categories.map((category) => (
         <div key={category} className="flex flex-col gap-1">
-          <p className="px-1 text-[11px] text-muted-foreground">{category}</p>
+          <p className="px-1 text-[11px] text-muted-foreground">
+            {t(`sheet.styles.category.${CATEGORY_LABEL_KEYS[category] ?? category}`, {
+              defaultValue: category,
+            })}
+          </p>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1">
             {cellStyles
               .filter((style) => style.category === category)
@@ -731,13 +837,14 @@ function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGaller
                 <button
                   key={style.name}
                   type="button"
-                  className={`min-w-0 shrink truncate rounded-md border px-1.5 py-1 text-xs whitespace-normal hover:bg-accent ${
+                  className={`min-w-0 shrink truncate rounded-md border ${swatchPadding} text-xs whitespace-normal hover:bg-accent ${
                     styleName === style.name ? 'ring-1 ring-ring' : ''
                   }`}
                   style={previewStyle(style)}
                   onClick={() => onPick(style)}
                 >
                   {style.name}
+                  {assignedCounts[style.name] ? ` (${assignedCounts[style.name]})` : ''}
                 </button>
               ))}
           </div>
