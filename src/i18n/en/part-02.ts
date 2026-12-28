@@ -162,6 +162,9 @@ export default {
     selected: 'selected {{items}}',
     mentions: 'Mentions of you',
     emailPlaceholder: 'Invite by email',
+    emailInvalid: 'Enter a valid email address.',
+    queueNeedsSavedVersion:
+      'Save the design first so the queued comment has a version to sync against.',
     role: 'Role',
     roles: {
       view: 'View',
