@@ -44,6 +44,15 @@ import {
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
 import {
+  applyXmlMapping,
+  canEditContentControl,
+  canEditLegacyFormField,
+  collectContentControls,
+  contentControlCatalogue,
+  normalizeContentControl,
+  validateContentControl,
+} from '../lib/document/content-controls';
+import {
   BACKGROUND_PATTERNS,
   BACKGROUND_TEXTURES,
   BORDER_ART,
@@ -460,6 +469,63 @@ const headerFooterInput = z.object({
   }),
 });
 
+const themeColourInput = z.string().regex(/^#[0-9a-f]{6}$/i);
+const designInput = z.object({
+  themeId: z.string().max(80),
+  themeName: z.string().max(80),
+  colours: z.object({
+    text: themeColourInput,
+    background: themeColourInput,
+    accent1: themeColourInput,
+    accent2: themeColourInput,
+    accent3: themeColourInput,
+    accent4: themeColourInput,
+    accent5: themeColourInput,
+    accent6: themeColourInput,
+    hyperlink: themeColourInput,
+    followedHyperlink: themeColourInput,
+  }),
+  fonts: z.object({ heading: z.string().max(100), body: z.string().max(100) }),
+  effects: z.enum(['none', 'subtle', 'moderate', 'intense']),
+  styleSet: z.string().max(40),
+  spacing: z.string().max(40),
+  defaults: z.object({
+    fontFamily: z.string().max(100),
+    fontSizePt: z.number().min(6).max(36),
+    spaceAfterPt: z.number().min(0).max(72),
+    lineSpacing: z.number().min(0.5).max(4),
+  }),
+  watermark: z.object({
+    kind: z.enum(['none', 'text', 'picture']),
+    text: z.string().max(100),
+    fontFamily: z.string().max(100),
+    sizePt: z.number().min(8).max(288),
+    colour: themeColourInput,
+    opacity: z.number().min(0.05).max(1),
+    layout: z.enum(['diagonal', 'horizontal']),
+    picture: z.string().max(2_000_000),
+    scale: z.number().min(0.1).max(1),
+    washout: z.boolean(),
+  }),
+  pageBackground: z.object({
+    kind: z.enum(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture']),
+    colour: themeColourInput,
+    colour2: themeColourInput,
+    angle: z.number().min(0).max(360),
+    pattern: z.string().max(40),
+    picture: z.string().max(2_000_000),
+  }),
+  pageBorder: z.object({
+    style: z.enum(['none', 'solid', 'double', 'dashed', 'dotted', 'art']),
+    colour: themeColourInput,
+    widthPt: z.number().min(0.25).max(12),
+    art: z.enum(BORDER_ART),
+    offsetPt: z.number().min(0).max(144),
+    applyTo: z.enum(['all', 'first', 'section']),
+  }),
+  printBackground: z.boolean(),
+});
+
 const pageSetupInput = z.object({
   paper: z.enum(['a4', 'us-letter', 'a5', 'a3']),
   marginCm: z.number().min(0).max(10),
@@ -469,6 +535,7 @@ const pageSetupInput = z.object({
   footer: z.string().max(500),
   pageNumbers: z.boolean(),
   headerFooter: headerFooterInput.optional(),
+  design: designInput.optional(),
 });
 
 const commentInput = z.object({
@@ -862,7 +929,7 @@ const sectionsProcedures = t.router({
         sectPr: sections.map((section) => sectPrXml(section)),
       };
     }),
-  apply: protectedProcedure
+  applyOp: protectedProcedure
     .input(
       z.object({
         doc: z.unknown(),
@@ -1101,63 +1168,6 @@ const referencesProcedures = t.router({
     .mutation(({ input }) => ({
       marks: concordanceMarks(asTiptapNode(input.doc), input.concordance),
     })),
-});
-
-const themeColourInput = z.string().regex(/^#[0-9a-f]{6}$/i);
-const designInput = z.object({
-  themeId: z.string().max(80),
-  themeName: z.string().max(80),
-  colours: z.object({
-    text: themeColourInput,
-    background: themeColourInput,
-    accent1: themeColourInput,
-    accent2: themeColourInput,
-    accent3: themeColourInput,
-    accent4: themeColourInput,
-    accent5: themeColourInput,
-    accent6: themeColourInput,
-    hyperlink: themeColourInput,
-    followedHyperlink: themeColourInput,
-  }),
-  fonts: z.object({ heading: z.string().max(100), body: z.string().max(100) }),
-  effects: z.enum(['none', 'subtle', 'moderate', 'intense']),
-  styleSet: z.string().max(40),
-  spacing: z.string().max(40),
-  defaults: z.object({
-    fontFamily: z.string().max(100),
-    fontSizePt: z.number().min(6).max(36),
-    spaceAfterPt: z.number().min(0).max(72),
-    lineSpacing: z.number().min(0.5).max(4),
-  }),
-  watermark: z.object({
-    kind: z.enum(['none', 'text', 'picture']),
-    text: z.string().max(100),
-    fontFamily: z.string().max(100),
-    sizePt: z.number().min(8).max(288),
-    colour: themeColourInput,
-    opacity: z.number().min(0.05).max(1),
-    layout: z.enum(['diagonal', 'horizontal']),
-    picture: z.string().max(2_000_000),
-    scale: z.number().min(0.1).max(1),
-    washout: z.boolean(),
-  }),
-  pageBackground: z.object({
-    kind: z.enum(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture']),
-    colour: themeColourInput,
-    colour2: themeColourInput,
-    angle: z.number().min(0).max(360),
-    pattern: z.string().max(40),
-    picture: z.string().max(2_000_000),
-  }),
-  pageBorder: z.object({
-    style: z.enum(['none', 'solid', 'double', 'dashed', 'dotted', 'art']),
-    colour: themeColourInput,
-    widthPt: z.number().min(0.25).max(12),
-    art: z.enum(BORDER_ART),
-    offsetPt: z.number().min(0).max(144),
-    applyTo: z.enum(['all', 'first', 'section']),
-  }),
-  printBackground: z.boolean(),
 });
 
 const designProcedures = t.router({
@@ -1775,6 +1785,52 @@ export const documentRouter = t.router({
     announce: protectedProcedure.input(z.object({ event: z.unknown() })).mutation(({ input }) => ({
       announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
     })),
+  }),
+  /** Content controls (docs/plans/document-content-controls.md); pure. */
+  contentControls: t.router({
+    catalogue: protectedProcedure.query(() => contentControlCatalogue()),
+    normalize: protectedProcedure
+      .input(z.object({ control: z.unknown() }))
+      .mutation(({ input }) => ({
+        control: normalizeContentControl(input.control),
+        validation: validateContentControl(input.control),
+      })),
+    collect: protectedProcedure
+      .input(z.object({ doc: z.unknown() }))
+      .mutation(({ input }) => ({ controls: collectContentControls(input.doc) })),
+    applyXmlMapping: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          customXml: z.record(z.string().max(500), z.string().max(100_000)).optional(),
+          direction: z.enum(['to-controls', 'to-xml']),
+        }),
+      )
+      .mutation(({ input }) => applyXmlMapping(input.doc, input.customXml ?? {}, input.direction)),
+    protectCheck: protectedProcedure
+      .input(
+        z.object({
+          settings: z.record(z.string(), z.unknown()),
+          control: z.unknown().optional(),
+          instruction: z.string().max(2000).optional(),
+          action: z.enum(['edit-value', 'delete', 'edit-properties']).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const protect = normalizeProtect(input.settings);
+        return {
+          control: input.control
+            ? canEditContentControl(
+                protect,
+                normalizeContentControl(input.control),
+                input.action ?? 'edit-value',
+              )
+            : null,
+          legacyField: input.instruction
+            ? canEditLegacyFormField(protect, input.instruction)
+            : null,
+        };
+      }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({

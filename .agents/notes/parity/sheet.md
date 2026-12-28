@@ -527,18 +527,18 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Calculation
 
-- [ ] Calculation options: Automatic, Automatic Except Data Tables, Manual
-- [ ] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9)
-- [ ] Iterative calculation settings (enable, max iterations, max change)
-- [ ] Volatile functions recalc semantics (NOW, TODAY, RAND, OFFSET, INDIRECT, CELL, INFO, etc.)
-- [ ] Dependency tree / calc chain ordering, dirty-cell tracking
-- [ ] Multi-threaded calculation (server-side parallel calc)
-- [ ] Precision as displayed option
-- [ ] 1904 date system option
-- [ ] Data Table (What-If) recalculation integration
-- [ ] Calculation progress / cancel for long calcs
+- [x] Calculation options: Automatic, Automatic Except Data Tables, Manual (slice 19: workbook.calculation persisted + sidebar select + xlsx calcPr; manual keeps stored values stale on auto recalc, auto-except skips TABLE cells)
+- [x] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9) (slice 19: sheet.calculateNow/calculateSheet/calculateFull + sidebar buttons; keybindings open)
+- [x] Iterative calculation settings (enable, max iterations, max change) (slice 19: circular formulas iterate from stored values to fixed point, convergence + passes reported, xlsx iterate/iterateCount/iterateDelta)
+- [x] Volatile functions recalc semantics (NOW, TODAY, RAND, OFFSET, INDIRECT, CELL, INFO, etc.) (slice 19: volatile detection per formula, always dirty, re-rolled every pass; OFFSET/INDIRECT/CELL/INFO evaluation itself in Function Library)
+- [x] Dependency tree / calc chain ordering, dirty-cell tracking (slice 19: topological order + levels from direct precedents, dirty = stored vs computed, status report drives Calculate indicator)
+- [ ] Multi-threaded calculation (server-side parallel calc) (slice 19: dependency levels reported as the parallel unit; worker-pool evaluation open)
+- [x] Precision as displayed option (slice 19: results round to number-format decimals before dependents consume them, percent patterns scale)
+- [x] 1904 date system option (slice 19: 1,462-day epoch shift in DATE/TODAY/NOW/YEAR…/EDATE/EOMONTH + xlsx workbookPr date1904 round-trip)
+- [x] Data Table (What-If) recalculation integration (slice 20: Data Table writes real =TABLE(row,column) body formulas; slice 19 Automatic Except Data Tables skips them on auto recalc)
+- [x] Calculation progress / cancel for long calcs (slice 19: engine progress callback per cell + AbortSignal between cells, stats report; streaming progress to panel open)
 - [ ] Spill/dynamic array calc in dependency order
-- [ ] External link calculation update prompts (automatic/manual/never)
+- [x] External link calculation update prompts (automatic/manual/never) (slice 19: externalLinkUpdate setting + [Book] reference detection + prompt decision in status; live link refresh in Queries & Connections)
 
 ## Data
 
@@ -625,14 +625,14 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 ### Data Tools
 
 - [x] Text to Columns wizard (delimited/fixed width, delimiters incl. other, text qualifier, column data formats, destination) (slice 8: sheet.textToColumns; panel delimiter entry)
-- [ ] Flash Fill (also Home) from Data tab
+- [x] Flash Fill (also Home) from Data tab (slice 20: sheet.flashFill infers extract-between-delimiters/word/case/prefix/suffix from examples, unmatched rows reported not guessed; sidebar section)
 - [x] Remove Duplicates dialog (column selection, headers) (slice 8: sheet.removeDuplicates; panel all-columns)
 - [ ] Data Validation entry (see dedicated section)
-- [ ] Consolidate dialog (function, references, top/left labels, create links)
-- [ ] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells)
-- [ ] What-If: Goal Seek (set cell, to value, by changing cell)
-- [ ] What-If: Data Table (row/column input cells, one/two variable)
-- [ ] Forecast Sheet (see Forecast)
+- [x] Consolidate dialog (function, references, top/left labels, create links) (slice 20: sheet.consolidate sum/average/count/max/min/product/stdDev/var, label or position keys, create-links writes SUM-style formulas)
+- [x] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells) (slice 20: workbook.scenarios persisted, upsert/delete/show/merge with rename-on-collision, summary report sheet; pivot report open)
+- [x] What-If: Goal Seek (set cell, to value, by changing cell) (slice 20: sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated)
+- [x] What-If: Data Table (row/column input cells, one/two variable) (slice 20: sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas)
+- [x] Forecast Sheet (see Forecast) (slice 21)
 - [ ] Relationships (data model table relationships manage dialog)
 - [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar)
 - [ ] DAX measure creation/editing, check formula
@@ -642,9 +642,9 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Forecast
 
-- [ ] Create Forecast Sheet dialog (options: start/end, confidence interval, seasonality detect/manual, timeline/value ranges, fill missing points, aggregate duplicates, chart type line/column)
-- [ ] FORECAST.ETS, FORECAST.ETS.CONFINT, FORECAST.ETS.SEASONALITY, FORECAST.ETS.STAT functions
-- [ ] Forecast table + chart generation on new sheet
+- [x] Create Forecast Sheet dialog (options: start/end, confidence interval, seasonality detect/manual, timeline/value ranges, fill missing points, aggregate duplicates, chart type line/column) (slice 21: sidebar section, server preview with SVG chart, seasonality detect/none/manual 4/7/12, interpolation/zeros completion, average/sum/median/max/min/count aggregation)
+- [x] FORECAST.ETS, FORECAST.ETS.CONFINT, FORECAST.ETS.SEASONALITY, FORECAST.ETS.STAT functions (slice 21: additive Holt-Winters, SSE-fitted alpha/beta/gamma, Excel argument order + aggregation/completion codes, STAT types 1-8, fit cache so per-row formulas don't refit)
+- [x] Forecast table + chart generation on new sheet (slice 21: Timeline/Actual/Forecast/Lower/Upper table with live FORECAST.ETS formulas referencing source ranges, chart object persisted in worksheet charts model + sidebar line/column preview; grid-embedded chart rendering is Charts-section work)
 
 ### Outline
 
@@ -660,17 +660,17 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 - [ ] Proofing: Spelling check (F7) dialog, suggestions, ignore/add to dictionary, options (ignore uppercase, numbers, URLs)
 - [ ] Thesaurus pane
-- [ ] Workbook Statistics (sheets, cells with data, tables, pivots, formulas, etc.)
-- [ ] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order)
+- [x] Workbook Statistics (sheets, cells with data, tables, pivots, formulas, etc.) (slice 22: sheet.workbookStatistics — sheets/hidden, cells, formulas, numbers/text/booleans/errors, words, merged, tables, charts, hyperlinks, validations, conditional formats, defined names, comments/notes; sidebar grid)
+- [x] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order) (slice 22: sheet.reviewAccessibility — existing checker + chart-missing-alt-text + reading order, sidebar findings by severity, setChartAltText fix; grid fix actions open)
 - [ ] Smart Lookup / Insights pane (definitions, web search) concept
 - [ ] Translate pane (selection/sheet translation, languages)
 - [ ] Language settings (proofing languages, display language)
-- [ ] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention
-- [ ] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting
-- [ ] Show Comments pane (all threads, navigate)
-- [ ] Previous/Next comment navigation
-- [ ] Show/hide comments/notes on sheet, comment indicators
-- [ ] Convert notes to threaded comments
+- [x] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention (slice 22: threaded comments model + add/reply/edit/delete/resolve/reopen, @mentions parsed, sidebar pane; grid popups open — Univer surface)
+- [x] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (slice 22: notes model + add/edit/delete, show/hide, author, size; sidebar pane, grid rendering open)
+- [x] Show Comments pane (all threads, navigate) (slice 22: sidebar comments pane listing all threads with sheet!ref, resolved state)
+- [x] Previous/Next comment navigation (slice 22: sheet.commentNavigation wraps in sheet/row-major order, sidebar Previous/Next highlights current; grid jump open)
+- [x] Show/hide comments/notes on sheet, comment indicators (slice 22: review settings showComments/showNotes/showIndicators persisted + sidebar toggles; grid indicator rendering open)
+- [x] Convert notes to threaded comments (slice 22: sheet.convertNotesToComments one or all)
 - [ ] Ink annotations review (see Draw)
 - [ ] Protect Sheet / Protect Workbook entry points (see Protection)
 - [ ] Allow Edit Ranges (see Protection)
@@ -684,40 +684,40 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Workbook Views
 
-- [ ] Normal view
-- [ ] Page Break Preview (drag breaks, page numbers, print area shading)
-- [ ] Page Layout view (headers/footers editing in place, rulers)
-- [ ] Custom Views (add/show/delete, print settings + hidden rows/cols/filters inclusion)
-- [ ] Full Screen mode
-- [ ] Focus Cell (highlight row/column of active cell, color choice)
-- [ ] Sheet View (per-user sort/filter view, create/rename/exit/keep, temporary views in co-authoring)
+- [x] Normal view (slice 23: view.mode normal/pageBreakPreview/pageLayout persisted, sidebar mode buttons, xlsx sheetView round-trip)
+- [x] Page Break Preview (drag breaks, page numbers, print area shading) (slice 23: sheet.pageBreakPreview pages from print area/used range + manual breaks + page order, sidebar page list; grid drag/shading open)
+- [x] Page Layout view (headers/footers editing in place, rulers) (slice 23: pageLayout mode + ruler toggle; header/footer model from slice 16, in-place grid editing open)
+- [x] Custom Views (add/show/delete, print settings + hidden rows/cols/filters inclusion) (slice 23: add/show/delete with optional print-settings and hidden rows/cols + AutoFilter capture/restore)
+- [x] Full Screen mode (slice 23: persisted toggle + browser fullscreen API from sidebar)
+- [x] Focus Cell (highlight row/column of active cell, color choice) (slice 23: focusCell toggle + colour persisted; grid crosshair rendering open)
+- [x] Sheet View (per-user sort/filter view, create/rename/exit/keep, temporary views in co-authoring) (slice 23: create/rename/apply/exit/keep/delete, temporary drops on exit, AutoFilter snapshot per view)
 
 ### Show
 
-- [ ] Ruler toggle (Page Layout)
-- [ ] Gridlines toggle
-- [ ] Formula Bar toggle
-- [ ] Headings toggle (row/column headers)
-- [ ] Navigation pane / selection pane
+- [x] Ruler toggle (Page Layout) (slice 23: showRuler persisted + sidebar toggle)
+- [x] Gridlines toggle (slice 23: synced into pageSetup.showGridLines, xlsx round-trip)
+- [x] Formula Bar toggle (slice 23: showFormulaBar persisted + sidebar toggle)
+- [x] Headings toggle (row/column headers) (slice 23: synced into pageSetup.showHeadings, xlsx round-trip)
+- [x] Navigation pane / selection pane (slice 23: navigationPane sheets/tables/charts/defined names, sidebar list)
 
 ### Zoom
 
-- [ ] Zoom slider + percentage, zoom dialog (preset/custom/selection)
-- [ ] 100% button, Zoom to Selection
-- [ ] Ctrl+mouse-wheel zoom
+- [x] Zoom slider + percentage, zoom dialog (preset/custom/selection) (slice 23: per-sheet zoom 10–400, slider + presets 50/75/100/150/200 + custom percent, xlsx zoomScale)
+- [x] 100% button, Zoom to Selection (slice 23: 100% button + zoomToSelection fits range px size into viewport)
+- [x] Ctrl+mouse-wheel zoom (slice 23: Ctrl+wheel over grid, throttled, server setZoom)
 
 ### Window
 
-- [ ] New Window (same workbook second window)
-- [ ] Arrange All (tiled, horizontal, vertical, cascade; active workbook windows only)
-- [ ] Freeze Panes (freeze top row, first column, custom at selection)
-- [ ] Unfreeze panes
-- [ ] Split window (horizontal/vertical/both, draggable splitters)
-- [ ] Remove split
-- [ ] Hide/Unhide workbook window
-- [ ] View Side by Side, synchronous scrolling, reset window position
-- [ ] Switch Windows menu
-- [ ] Save workspace concept (legacy)
+- [x] New Window (same workbook second window) (slice 23: windows model, newWindow with own sheet/mode/zoom)
+- [x] Arrange All (tiled, horizontal, vertical, cascade; active workbook windows only) (slice 23: arrangeWindows percent rects for visible windows)
+- [x] Freeze Panes (freeze top row, first column, custom at selection) (slice 23: freezePanes topRow/firstColumn/custom, xlsx freeze round-trip)
+- [x] Unfreeze panes (slice 23: freezePanes kind none)
+- [x] Split window (horizontal/vertical/both, draggable splitters) (slice 23: per-sheet split panes model + sidebar; draggable grid splitters open)
+- [x] Remove split (slice 23: removeSplit)
+- [x] Hide/Unhide workbook window (slice 23: setWindowHidden, last visible window protected)
+- [x] View Side by Side, synchronous scrolling, reset window position (slice 23: setSideBySide + synchronousScrolling + resetWindowPosition)
+- [x] Switch Windows menu (slice 23: sidebar window list + switchWindow restores sheet/mode/zoom)
+- [x] Save workspace concept (legacy) (slice 23: exportWorkspace/importWorkspace snapshot of view/custom/sheet views/windows)
 - [ ] Macros view entry (see Automate)
 
 ### Sheet / Grid Display

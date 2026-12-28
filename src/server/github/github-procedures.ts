@@ -8,15 +8,16 @@ import { githubRepoProcedures } from './repo-procedures';
 import { githubReviewProcedures } from './review-procedures';
 import { githubSecurityProcedures } from './security-procedures';
 
-/** GitHub procedures, spread into the integrations router. */
+/** Composed GitHub procedure groups (split from github.ts god file),
+ * spread into the integrations router. */
 export const githubProcedures = {
   ...githubRepoProcedures,
   ...githubIssueProcedures,
   ...githubPullProcedures,
-  ...githubActivityProcedures,
   ...githubReviewProcedures,
-  ...githubGistProcedures,
+  ...githubActivityProcedures,
   ...githubOrgProcedures,
+  ...githubGistProcedures,
   ...githubDiscussionProcedures,
   ...githubSecurityProcedures,
 };

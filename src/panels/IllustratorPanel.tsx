@@ -225,7 +225,6 @@ import {
   zoomAtPoint,
 } from '@/lib/illustrator/view-system';
 import { applyWarpBrushToSelection, type WarpBrushTool } from '@/lib/illustrator/warp-brush';
-import { addSliceFromDrag } from '@/lib/illustrator/web-export';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -277,7 +276,6 @@ type Tool =
   | 'eyedropper'
   | 'gradient'
   | 'mesh'
-  | 'slice'
   | 'artboard';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
@@ -327,7 +325,6 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
   { id: 'gradient', label: 'Gradient', shortcut: 'G' },
   { id: 'mesh', label: 'Mesh', shortcut: 'U' },
-  { id: 'slice', label: 'Slice', shortcut: 'Shift+K' },
   { id: 'artboard', label: 'Artboard', shortcut: 'Shift+O' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
@@ -997,9 +994,6 @@ export function IllustratorPanel() {
           setStatus('Free Transform: drag a handle (outside a corner rotates)');
         } else setStatus('Free Transform: select artwork first');
       }
-    } else if (tool === 'slice') {
-      dragRef.current = { start: snappedPoint(point), creating: 'slice-new' };
-      setStatus('Slice: drag a region (Shift square, Alt from centre)');
     } else if (tool === 'artboard') {
       const hitBoard = [...doc.artboards]
         .reverse()
@@ -1944,7 +1938,6 @@ export function IllustratorPanel() {
     if (!drag) return;
     const point =
       drag.creating === 'pen-anchor' && event.shiftKey
-        ? constrainDrawingPoint(drag.start, rawPoint, true, vectorConstrainAngle(vectorPrefs, drawingOptions.constrainAngle))
         ? constrainDrawingPoint(
             drag.start,
             rawPoint,
@@ -2448,22 +2441,6 @@ export function IllustratorPanel() {
     }
     if ((tool === 'pencil' || tool === 'shaper') && drag?.pen && drag.pen.length > 2) {
       finishFreehand(drag.pen, tool, drag.pressures ?? []);
-      dragRef.current = null;
-      return;
-    }
-    if (tool === 'slice' && drag?.creating === 'slice-new') {
-      const end = snappedPoint(toCanvas(event));
-      const result = addSliceFromDrag(doc, drag.start, end, {
-        square: event.shiftKey,
-        fromCentre: event.altKey,
-      });
-      if (result.slice) {
-        commit(result.document);
-        setSidebarTab('export');
-        setStatus(
-          `Slice ${result.slice.name} ${Math.round(result.slice.width)}×${Math.round(result.slice.height)} — set URL/alt in Export`,
-        );
-      } else setStatus('Slice: drag a region');
       dragRef.current = null;
       return;
     }
@@ -3145,7 +3122,6 @@ export function IllustratorPanel() {
         else if (key === 'p') setTool('pen');
         else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
         else if (key === 'm' && event.shiftKey) setTool('shape-builder');
-        else if (key === 'k' && event.shiftKey) setTool('slice');
         else if (key === 'k') setTool('live-paint');
         else if (key === 'l' && event.shiftKey) setTool('live-paint-select');
         else if (key === 'c') setTool('scissors');
@@ -3441,28 +3417,6 @@ export function IllustratorPanel() {
                     </g>
                   );
                 })}
-                {doc.slices.map((slice) => (
-                  <g key={slice.id}>
-                    <rect
-                      x={slice.x * view.scale + view.offsetX}
-                      y={slice.y * view.scale + view.offsetY}
-                      width={slice.width * view.scale}
-                      height={slice.height * view.scale}
-                      fill="none"
-                      stroke="#0ca678"
-                      strokeDasharray="6 3"
-                      strokeWidth={1}
-                    />
-                    <text
-                      x={slice.x * view.scale + view.offsetX + 3}
-                      y={slice.y * view.scale + view.offsetY + 12}
-                      fontSize={10}
-                      fill="#0ca678"
-                    >
-                      {slice.name}
-                    </text>
-                  </g>
-                ))}
                 {doc.perspective.visible &&
                   perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line) => (
                     <line

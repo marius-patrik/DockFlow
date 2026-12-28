@@ -213,10 +213,6 @@ export function FootprintEditor({
               {pcbGridPositions(preferences, 'footprint', bounds.minX - pad, bounds.maxX + pad).map(
                 (x) =>
                   preferences.gridStyle === 'lines' ? (
-                    <line key={`gx${x}`} x1={x} x2={x} y1={bounds.minY - pad} y2={bounds.maxY + pad} stroke="currentColor" strokeOpacity={0.15} strokeWidth={0.02} />
-                  ) : (
-                    pcbGridPositions(preferences, 'footprint', bounds.minY - pad, bounds.maxY + pad).map((y) => (
-                      <circle key={`g${x},${y}`} cx={x} cy={y} r={0.04} fill="currentColor" fillOpacity={0.25} />
                     <line
                       key={`gx${x}`}
                       x1={x}
@@ -227,6 +223,7 @@ export function FootprintEditor({
                       strokeOpacity={0.15}
                       strokeWidth={0.02}
                     />
+                  ) : (
                     pcbGridPositions(
                       preferences,
                       'footprint',
@@ -245,8 +242,6 @@ export function FootprintEditor({
                   ),
               )}
               {preferences.gridStyle === 'lines' &&
-                pcbGridPositions(preferences, 'footprint', bounds.minY - pad, bounds.maxY + pad).map((y) => (
-                  <line key={`gy${y}`} x1={bounds.minX - pad} x2={bounds.maxX + pad} y1={y} y2={y} stroke="currentColor" strokeOpacity={0.15} strokeWidth={0.02} />
                 pcbGridPositions(
                   preferences,
                   'footprint',

@@ -22,12 +22,7 @@ import { resolveNotificationPreferences } from '@/lib/notification-preferences/r
 import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import {
-  defaultShellLayout,
-  parseShellLayout,
-  shellRegionForLocation,
-  withShellElementLocation,
-} from '@/lib/shell-layout';
+import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
@@ -60,7 +55,6 @@ import {
   resolveWalkthroughsOpenOnInstall,
 } from '@/lib/workbench-options/resolve-settings-batch4';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
-import { resolveTerminalTabsEnabled } from '@/lib/workbench-options/resolve-settings-batch3';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -299,7 +293,6 @@ export function saveLocalSettings(
 // single entry point that updates the snapshot, the DOM, and the app store.
 
 let currentValues: SettingsValues = defaultValues();
-let settingsAppliedOnce = false;
 const settingsListeners = new Set<() => void>();
 function emitSettings() {
   for (const listener of settingsListeners) listener();
@@ -849,44 +842,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   ) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
   }
-  // terminal.integrated.tabs.enabled: hide the Terminal tab in tab
-  // strips (index.css [data-terminal-tabs="off"]).
-  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
-    merged['terminal.integrated.tabs.enabled'],
-  )
-    ? 'on'
-    : 'off';
-  // Location settings keep applying after the shell layout is
-  // customised: a changed location moves/removes its element in the
-  // stored layout (which then persists on the next save via
-  // currentValues). The first apply only records the loaded values,
-  // so a stored layout is never rearranged on startup.
-  if (settingsAppliedOnce) {
-    const storedLayout = parseShellLayout(currentValues['general.shellLayout']);
-    if (storedLayout) {
-      let nextLayout = storedLayout;
-      for (const [key, elementId] of [
-        ['general.omnibarLocation', 'omnibar'],
-        ['general.settingsButtonLocation', 'settings-button'],
-        ['general.languageMenuLocation', 'language-menu'],
-        ['general.secondaryPanelToggleLocation', 'secondary-panel-toggle'],
-        ['general.secondarySidebarToggleLocation', 'secondary-sidebar-toggle'],
-      ] as const) {
-        if (key in values && values[key] !== previousValues[key]) {
-          nextLayout = withShellElementLocation(
-            nextLayout,
-            elementId,
-            shellRegionForLocation(values[key]),
-          );
-        }
-      }
-      if (nextLayout !== storedLayout) {
-        currentValues['general.shellLayout'] = nextLayout;
-        merged['general.shellLayout'] = nextLayout;
-      }
-    }
-  }
-  settingsAppliedOnce = true;
   // Shell layout: stored config wins; otherwise seed from location settings.
   // Identity-stable: an unchanged config keeps the previous object, so a
   // settings write never remounts the shell (deterministic instance ids
@@ -932,12 +887,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     );
   }
   const overrides = values['keybindings.overrides'];
-  // Absent = no overrides: clear, so removing the last override (or
-  // switching to a profile/account without any) takes effect instead
-  // of leaving the previous bindings live.
-  setBindingOverrides(
-    overrides && typeof overrides === 'object' ? (overrides as Record<string, string>) : {},
-  );
+  if (overrides && typeof overrides === 'object') {
+    setBindingOverrides(overrides as Record<string, string>);
+  }
   const whenClauses = values['keybindings.whenClauses'];
   setWhenClauseOverrides(
     whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},

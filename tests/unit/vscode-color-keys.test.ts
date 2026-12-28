@@ -12,6 +12,22 @@ const darkVars = (
 ).dark;
 
 describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
+  test('batch 6 keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch6: Record<string, [string, string]> = {
+      'statusBar.debuggingBackground': ['--statusbar-debugging-background', '#cc6633'],
+      'statusBar.noFolderBackground': ['--statusbar-no-folder-background', '#68217a'],
+      'debugToolBar.background': ['--debug-toolbar-background', '#333333'],
+      'testing.iconPassed': ['--testing-icon-passed', '#73c991'],
+      'testing.iconFailed': ['--testing-icon-failed', '#f14c4c'],
+      'chart.line': ['--chart-line', '#cccccc33'],
+      contrastBorder: ['--contrast-border', 'transparent'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch6)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+  });
+
   test('covers at least 100 VS Code colour keys', () => {
     expect(Object.keys(VSCODE_COLOR_MAP).length).toBeGreaterThanOrEqual(100);
   });

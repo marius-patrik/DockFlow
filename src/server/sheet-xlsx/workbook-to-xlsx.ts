@@ -1,12 +1,13 @@
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { formatA1Range } from '../../lib/sheet-a1-range';
-import { columnLetters, type SheetWorkbook } from '../../lib/sheet-model';
+import { columnLetters, defaultCalculation, type SheetWorkbook } from '../../lib/sheet-model';
 import { paperSizeCode, printTitlesRefs } from '../../lib/sheet-page-setup';
 import { themeToXml } from '../../lib/sheet-theme-xml';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
+import { addCellStylesToXlsx } from './cell-styles-xml';
 import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
 
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
@@ -259,6 +260,14 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     const viewToggles = setup
       ? { showGridLines: setup.showGridLines, showRowColHeaders: setup.showHeadings }
       : {};
+    // Slice 23: per-sheet zoom + workbook view mode ride the sheetView.
+    const zoom = workbook.view?.zooms?.[sheetId];
+    const viewExtras = {
+      ...(zoom && zoom !== 100 ? { zoomScale: zoom } : {}),
+      ...(workbook.view?.mode && workbook.view.mode !== 'normal'
+        ? { view: workbook.view.mode }
+        : {}),
+    };
     if (sheet.freeze && (sheet.freeze.xSplit || sheet.freeze.ySplit)) {
       ws.views = [
         {
@@ -266,18 +275,27 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
           xSplit: sheet.freeze.xSplit,
           ySplit: sheet.freeze.ySplit,
           ...viewToggles,
-        },
+          ...viewExtras,
+        } as never,
       ];
-    } else if (setup && (!setup.showGridLines || !setup.showHeadings)) {
-      ws.views = [{ state: 'normal', ...viewToggles }];
+    } else if (
+      (setup && (!setup.showGridLines || !setup.showHeadings)) ||
+      Object.keys(viewExtras).length
+    ) {
+      ws.views = [{ state: 'normal', ...viewToggles, ...viewExtras } as never];
     }
   }
   for (const defined of computed.definedNames) {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
   const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+  return postProcessPageSetup(computed, buffer);
+  const styled = await addCellStylesToXlsx(buffer, workbook);
+  const paged = await postProcessPageSetup(computed, styled);
+  return injectCellStylesIntoXlsx(paged, workbook);
   // Named cell styles (slice 15) inject after page-setup post-processing.
   return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
+  return addCellStylesToXlsx(await postProcessPageSetup(computed, buffer), workbook);
 }
 
 /**
@@ -300,6 +318,38 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
   // Workbook theme (slice 17): ExcelJS writes its default theme part;
   // overwrite it with ours (content type + rel already present).
   if (workbook.theme) zip.file('xl/theme/theme1.xml', themeToXml(workbook.theme));
+  // Calculation options (slice 19): calcPr + workbookPr date1904.
+  {
+    const calc = { ...defaultCalculation(), ...(workbook.calculation ?? {}) };
+    const calcMode =
+      calc.mode === 'manual'
+        ? 'manual'
+        : calc.mode === 'autoExceptDataTables'
+          ? 'autoNoTable'
+          : 'auto';
+    const calcPr =
+      `<calcPr calcId="191029" calcMode="${calcMode}"` +
+      (calc.fullCalcOnLoad ? ' fullCalcOnLoad="1"' : '') +
+      (calc.iterate
+        ? ` iterateCount="${calc.maxIterations}" refMode="A1" iterate="1" iterateDelta="${calc.maxChange}"`
+        : '') +
+      '/>';
+    let xml = await zip.file('xl/workbook.xml')?.async('string');
+    if (xml) {
+      xml = /<calcPr\b[^>]*\/>/.test(xml)
+        ? xml.replace(/<calcPr\b[^>]*\/>/, calcPr)
+        : xml.replace('</workbook>', `${calcPr}</workbook>`);
+      if (/<workbookPr\b[^>]*\/>/.test(xml))
+        xml = xml.replace(
+          /<workbookPr\b([^>]*)\/>/,
+          (_m, attrs: string) =>
+            `<workbookPr${attrs.replace(/\s*date1904="[^"]*"/, '')}${calc.date1904 ? ' date1904="1"' : ''}/>`,
+        );
+      else if (calc.date1904)
+        xml = xml.replace(/(<workbook[^>]*>)/, '$1<workbookPr date1904="1"/>');
+      zip.file('xl/workbook.xml', xml);
+    }
+  }
   const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
   const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
   if (!workbookXml || !relsXml) return buffer;
@@ -354,6 +404,21 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
           : (xml as string).replace('</definedNames>', `${element}</definedNames>`);
       });
       zip.file('xl/workbook.xml', xml);
+    }
+  }
+  // View mode (slice 23): ExcelJS drops sheetView/@view, inject it.
+  const viewMode = workbook.view?.mode;
+  if (viewMode && viewMode !== 'normal') {
+    for (const target of sheetTargets) {
+      const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
+      const xml = await zip.file(path)?.async('string');
+      if (!xml) continue;
+      zip.file(
+        path,
+        /<sheetView\b[^>]*\bview="/.test(xml)
+          ? xml.replace(/(<sheetView\b[^>]*\bview=")[^"]*(")/, `$1${viewMode}$2`)
+          : xml.replace(/<sheetView\b/, `<sheetView view="${viewMode}"`),
+      );
     }
   }
   return zip.generateAsync({ type: 'nodebuffer' });

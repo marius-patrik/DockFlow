@@ -694,7 +694,7 @@ svg.lucide.size-40,
   --panel-sidebar-default-width: 0px;
   --panel-sidebar-min-width: 0px;
   --panel-sidebar-max-width: 0px;
-  --empty-state-media-size: 2.5rem;
+  --empty-state-media-size: calc(var(--icon-size-lg) * 2);
   --empty-state-radius: var(--radius-lg);
   --empty-state-gap: 1rem;
   --empty-state-padding: 1.5rem;
@@ -819,6 +819,7 @@ svg.lucide.size-40,
   --panel-menu-row-gap: 2px;
   --panel-menu-row-radius: var(--radius-md);
   --panel-menu-row-padding-x: 0.5rem;
+  --panel-menu-icon-size: var(--icon-size);
   --panel-menu-font-size: 0.8125rem;
   --panel-menu-hover-background: var(--sidebar-accent);
   --panel-menu-active-background: var(--sidebar-accent);
@@ -6250,6 +6251,15 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
    window controls/tooltip, panel/tab alignment). Grouped by
    selector; :root vars precede their .light counterparts. */
 :root {
+  --icon-size-xs: calc(var(--icon-size) * 0.75);
+  --icon-size-xl: calc(var(--icon-size) * 1.5);
+  --empty-state-icon-size: 40px;
+  --activitybar-icon-size: 20px;
+  --account-chevron-size: 1rem;
+  --search-icon-size: 1rem;
+  --tabbar-control-icon-size: 1rem;
+  --breadcrumb-separator-size: 12px;
+  --layout-controls-icon-size: 1rem;
   --kbd-border: color-mix(in oklch, var(--foreground) 12%, transparent);
   --kbd-shadow: inset 0 -1px 0 color-mix(in oklch, var(--foreground) 10%, transparent);
   --kbd-gap: 0.1875rem;
@@ -6342,10 +6352,68 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --tooltip-kbd-padding-y: 0.0625rem;
   --tooltip-kbd-font-size: 0.625rem;
 }
+svg.lucide.size-2,
+[data-icon].size-2 {
+  width: calc(var(--icon-size) * 0.5);
+  height: calc(var(--icon-size) * 0.5);
+}
+svg.lucide.size-2\.5,
+[data-icon].size-2\.5 {
+  width: calc(var(--icon-size) * 0.625);
+  height: calc(var(--icon-size) * 0.625);
+}
+svg.lucide.size-3,
+[data-icon].size-3 {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+svg.lucide.size-3\.5,
+[data-icon].size-3\.5 {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+svg.lucide.size-5,
+[data-icon].size-5 {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+svg.lucide.size-6,
+[data-icon].size-6 {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+}
+svg.lucide.size-7,
+[data-icon].size-7 {
+  width: calc(var(--icon-size) * 1.75);
+  height: calc(var(--icon-size) * 1.75);
+}
+svg.lucide.size-8,
+[data-icon].size-8 {
+  width: calc(var(--icon-size) * 2);
+  height: calc(var(--icon-size) * 2);
+}
+svg.lucide.size-9,
+[data-icon].size-9 {
+  width: calc(var(--icon-size) * 2.25);
+  height: calc(var(--icon-size) * 2.25);
+}
+svg.lucide.size-10,
+[data-icon].size-10 {
+  width: calc(var(--icon-size) * 2.5);
+  height: calc(var(--icon-size) * 2.5);
+}
+svg.lucide.size-12,
+[data-icon].size-12 {
+  width: calc(var(--icon-size) * 3);
+  height: calc(var(--icon-size) * 3);
+}
 [data-sidebar="menu-button"][data-size="default"],
 [data-slot="sidebar-group-label"],
 [data-slot="sidebar-menu-skeleton"] {
   height: var(--list-row-height);
+}
+html[data-tab-style="pill"] {
+  --tabbar-control-icon-size: 0.875rem;
 }
 *::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);

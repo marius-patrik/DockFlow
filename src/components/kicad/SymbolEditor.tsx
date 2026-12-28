@@ -205,10 +205,6 @@ export function SymbolEditor({
               {pcbGridPositions(preferences, 'symbol', bounds.minX - pad, bounds.maxX + pad).map(
                 (x) =>
                   preferences.gridStyle === 'lines' ? (
-                    <line key={`gx${x}`} x1={x} x2={x} y1={-(bounds.maxY + pad)} y2={-(bounds.minY - pad)} stroke="currentColor" strokeOpacity={0.15} strokeWidth={0.03} />
-                  ) : (
-                    pcbGridPositions(preferences, 'symbol', bounds.minY - pad, bounds.maxY + pad).map((y) => (
-                      <circle key={`g${x},${y}`} cx={x} cy={-y} r={0.06} fill="currentColor" fillOpacity={0.25} />
                     <line
                       key={`gx${x}`}
                       x1={x}
@@ -219,6 +215,7 @@ export function SymbolEditor({
                       strokeOpacity={0.15}
                       strokeWidth={0.03}
                     />
+                  ) : (
                     pcbGridPositions(
                       preferences,
                       'symbol',
@@ -237,9 +234,6 @@ export function SymbolEditor({
                   ),
               )}
               {preferences.gridStyle === 'lines' &&
-                pcbGridPositions(preferences, 'symbol', bounds.minY - pad, bounds.maxY + pad).map((y) => (
-                  <line key={`gy${y}`} x1={bounds.minX - pad} x2={bounds.maxX + pad} y1={-y} y2={-y} stroke="currentColor" strokeOpacity={0.15} strokeWidth={0.03} />
-                ))}
                 pcbGridPositions(preferences, 'symbol', bounds.minY - pad, bounds.maxY + pad).map(
                   (y) => (
                     <line

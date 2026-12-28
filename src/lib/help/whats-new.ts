@@ -64,6 +64,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle',
+    surface: 'Sheet → Formula Auditing',
+    target: { kind: 'panel', panelId: 'sheet' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Git blame annotation now uses the exact VS Code setting git.blame.editorDecoration.enabled and speaks your language: relative age and the uncommitted label in English, Czech and Slovak',
     surface: 'Editor / Source Control',
   },
@@ -219,6 +226,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Slide panel',
   },
   {
+    date: '2026-12-28',
+    title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
+  },
+  {
     date: '2026-12-27',
     title:
       'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
@@ -252,7 +265,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
-    surface: 'Settings → Profiles / Styling / Settings → Appearance',
+    surface: 'Settings → Profiles',
+    surface: 'Styling',
   },
   {
     date: '2026-12-27',
@@ -403,6 +417,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
@@ -2238,7 +2258,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts / Repository',
+    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',

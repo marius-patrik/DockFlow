@@ -175,7 +175,6 @@ export function FileTree({
   const decorationsColors = gitDecorationsEnabled && colorsSetting;
   const excludePatterns = parseFilesExclude(useSetting('files.exclude'));
   const compactFolders = useSetting<boolean>('explorer.compactFolders') === true;
-  const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
   const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
   const confirmDragAndDrop = useSetting<boolean>('explorer.confirmDragAndDrop') !== false;
   const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
@@ -188,6 +187,7 @@ export function FileTree({
     text: '',
     timer: null,
   });
+  const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
   const nestingPatternSetting = useSetting('explorer.fileNesting.patterns');
   const nestingPatterns = fileNestingEnabled
     ? parseFileNestingPatterns(nestingPatternSetting)
@@ -675,6 +675,7 @@ export function FileTree({
           </span>
           {entry.symlink ? (
             <span
+              role="img"
               className="ml-auto shrink-0 text-[10px] text-muted-foreground"
               aria-label="Symbolic link"
             >
@@ -1082,6 +1083,7 @@ function DirectoryNode({
       </span>
       {entry.symlink ? (
         <span
+          role="img"
           className="ml-auto shrink-0 text-[10px] text-muted-foreground"
           aria-label="Symbolic link"
         >

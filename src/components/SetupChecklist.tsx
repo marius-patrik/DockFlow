@@ -27,7 +27,9 @@ import { useAppStore } from '@/store/app-store';
  * the --setup-* theme vars (docs/plans/setup-panel-redesign.md):
  * profiles restyle it with data only. Flat list: no outer card surface
  * by default (transparent --setup-background/border/shadow); the
- * --setup-checklist-* geometry vars remain as fallbacks.
+ * --setup-checklist-* geometry vars remain as fallbacks. Embedded in a
+ * dialog the dialog title is the heading, so the checklist heading is
+ * suppressed.
  */
 
 /** Shared setup.status query (checklist + setup-status shell element). */
@@ -172,7 +174,10 @@ export function SetupChecklist({
         boxShadow: 'var(--setup-shadow)',
       }}
     >
-      <div className="flex items-baseline justify-between pr-10">
+      <div
+        className="flex items-baseline justify-between pr-10"
+        style={{ gap: 'var(--setup-row-gap)' }}
+      >
         {embedded ? (
           <span />
         ) : (
@@ -183,7 +188,10 @@ export function SetupChecklist({
             Get set up
           </h2>
         )}
-        <span className="text-base tabular-nums" style={{ color: 'var(--setup-hint-foreground)' }}>
+        <span
+          className="shrink-0 text-base tabular-nums"
+          style={{ color: 'var(--setup-hint-foreground)' }}
+        >
           {doneCount} of {steps.length} done
         </span>
       </div>
@@ -250,11 +258,11 @@ export function SetupChecklist({
                       : 'var(--setup-chip-foreground)',
                   }}
                 >
-                  {done ? <Check size={20} /> : <Icon size={20} animateOnHover />}
+                  {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block truncate font-medium ${done ? 'line-through' : ''}`}
+                    className={`block truncate ${next ? 'font-semibold' : 'font-medium'} ${done ? 'line-through' : ''}`}
                     style={{
                       fontSize: 'var(--setup-label-size)',
                       lineHeight: 1.4,
@@ -282,7 +290,7 @@ export function SetupChecklist({
                   </span>
                 ) : null}
                 <ChevronRight
-                  size={20}
+                  size={18}
                   className="shrink-0"
                   style={{ color: 'var(--setup-hint-foreground)' }}
                 />

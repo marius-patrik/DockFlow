@@ -4,6 +4,7 @@ import {
   abstractNumXml,
   applyNumberingValue,
   levelMarker,
+  BUILTIN_LIST_STYLES,
   normalizeMultilevel,
   outlineNumber,
   parseAbstractNumXml,

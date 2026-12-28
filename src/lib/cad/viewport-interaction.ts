@@ -294,13 +294,6 @@ export function undercutAnalysis(
 // --- Browser tree ----------------------------------------------------------
 
 export type CadBrowserNodeKind =
-  | 'root'
-  | 'component'
-  | 'body'
-  | 'sketch'
-  | 'origin'
-  | 'joint'
-  | 'feature';
   'root' | 'component' | 'body' | 'sketch' | 'origin' | 'joint' | 'feature';
 
 export interface CadBrowserNode {
@@ -503,7 +496,6 @@ export function shortcutBarCommands(
     : defaultCustomisation();
   return customisation.shortcutBar.map((commandId) => {
     const command = CAD_COMMANDS.find((entry) => entry.id === commandId);
-    return { commandId, label: command?.label ?? commandId, workspace: command?.workspace ?? 'design' };
     return {
       commandId,
       label: command?.label ?? commandId,

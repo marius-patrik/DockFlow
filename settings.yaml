@@ -3440,3 +3440,48 @@ sections:
             label: Play / pause
           - value: none
             label: Nothing
+      - key: video.clockSync
+        label: Clock synchronisation
+        description: Reference clock for A/V sync.
+        type: select
+        default: audio
+        options:
+          - value: audio
+            label: Audio clock
+          - value: video
+            label: Video clock
+          - value: system
+            label: System clock
+      - key: video.hardwareAcceleration
+        label: Hardware acceleration
+        description: Server decode/encode acceleration (status in Capabilities).
+        type: select
+        default: auto
+        options:
+          - value: auto
+            label: Auto
+          - value: off
+            label: Off (software)
+          - value: vaapi
+            label: VAAPI
+          - value: nvenc
+            label: NVENC
+          - value: qsv
+            label: QuickSync
+          - value: videotoolbox
+            label: VideoToolbox
+      - key: video.streamChain
+        label: Default stream chain
+        description: Sout chain applied to new stream outputs. Empty = direct.
+        type: text
+        default: ""
+      - key: video.hotkeyProfile
+        label: Hotkey profile
+        description: Keybinding set for the player (rebindable in Settings → Keybindings).
+        type: select
+        default: dockflow
+        options:
+          - value: dockflow
+            label: Dockflow
+          - value: vlc
+            label: VLC defaults

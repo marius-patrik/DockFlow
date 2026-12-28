@@ -50,11 +50,6 @@ const RemoteServerStartupGate = lazy(() =>
     default: m.RemoteServerStartupGate,
   })),
 );
-const RemoteHostKeyPromptDialog = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((m) => ({
-    default: m.RemoteHostKeyPromptDialog,
-  })),
-);
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
@@ -1934,8 +1929,11 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
+                    // dockview-enterprise (PinnedTabs module) is not
+                    // bundled; enabling logs a missing-module error.
+                    // editor.pinnedTabSizing stays for when it lands.
                     pinnedTabs={{
-                      enabled: true,
+                      enabled: false,
                       compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
                       contextMenuItem: false,
                     }}
@@ -1964,7 +1962,6 @@ function DockflowShell() {
       <CoachMarks />
       <Suspense fallback={null}>
         <RemoteServerStartupGate />
-        <RemoteHostKeyPromptDialog />
       </Suspense>
       <ClipboardSync />
       <MruSwitcher />

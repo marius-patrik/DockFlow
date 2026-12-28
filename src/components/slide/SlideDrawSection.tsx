@@ -63,22 +63,30 @@ export function SlideDrawSection(props: {
   const duration = replayDurationMs(slide.shapes);
   const pad = draw.touchMode ? 'px-3 py-2.5 text-sm' : 'px-2 py-1 text-xs';
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop restarts on play/speed/duration only; draw/props.onDraw are the loop's own output, adding them would restart it every frame
+  // Replay loop: each frame writes replayAtMs back through onDraw, so
+  // depending on draw/onDraw would tear down and restart the loop on
+  // every frame. Read the latest draw/onDraw through refs instead;
+  // the loop itself is keyed to playing/speed/duration only.
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  const onDrawRef = useRef(props.onDraw);
+  onDrawRef.current = props.onDraw;
   useEffect(() => {
     if (!playing) return;
-    const start = performance.now() - (draw.replayAtMs ?? 0) / speed;
+    const start = performance.now() - (drawRef.current.replayAtMs ?? 0) / speed;
     const tick = () => {
       const at = (performance.now() - start) * speed;
       if (at >= duration) {
-        props.onDraw({ ...draw, replayAtMs: duration });
+        onDrawRef.current({ ...drawRef.current, replayAtMs: duration });
         setPlaying(false);
         return;
       }
-      props.onDraw({ ...draw, replayAtMs: at });
+      onDrawRef.current({ ...drawRef.current, replayAtMs: at });
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop reads latest draw via closure restart
   }, [playing, speed, duration]);
 
   const setPen = (pen: PenPreset) => props.onDraw({ ...draw, pen, tool: pen.tool });
@@ -116,9 +124,8 @@ export function SlideDrawSection(props: {
       )}
       {draw.rulerReadout && <p className="text-xs">{draw.rulerReadout}</p>}
 
-      <div
-        className="flex flex-wrap gap-1"
-        role="group"
+      <fieldset
+        className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0"
         aria-label={t('slide.drawPenSets', { defaultValue: 'Pen sets' })}
       >
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
@@ -141,7 +148,7 @@ export function SlideDrawSection(props: {
             {pen.label}
           </button>
         ))}
-      </div>
+      </fieldset>
       <div className="flex items-center gap-2">
         <ColorPicker
           value={draw.pen.color}
@@ -389,48 +396,3 @@ export function SlideDrawSection(props: {
     </section>
   );
 }
-const TOOLS: Array<{ id: DrawTool; label: string }> = [
-  { id: 'pen', label: 'Pen' },
-  { id: 'highlighter', label: 'Highlighter' },
-  { id: 'pencil', label: 'Pencil' },
-  { id: 'freeform', label: 'Freeform' },
-  { id: 'stroke-eraser', label: 'Stroke eraser' },
-  { id: 'point-eraser', label: 'Point eraser' },
-  { id: 'lasso', label: 'Lasso select' },
-  { id: 'ruler', label: 'Ruler line' },
-  // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop restarts on play/speed/duration only; draw/props.onDraw are the loop's own output, adding them would restart it every frame
-      <h3 className="font-medium">Draw</h3>
-        {TOOLS.map((t) => (
-            key={t.id}
-            aria-pressed={draw.tool === t.id}
-            className={`rounded-md border ${pad} ${draw.tool === t.id ? 'bg-accent' : ''}`}
-                tool: draw.tool === t.id ? null : t.id,
-                  t.id === 'pen' || t.id === 'highlighter' || t.id === 'pencil'
-                    ? { ...draw.pen, tool: t.id }
-            {t.label}
-      {draw.tool && <p className="text-xs text-muted-foreground">Draw on the slide canvas.</p>}
-      <fieldset className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0" aria-label="Pen sets">
-      </fieldset>
-          onChange={(color) => setPen({ ...draw.pen, id: 'custom', label: 'Custom', color })}
-          aria-label="Ink thickness"
-            setPen({ ...draw.pen, id: 'custom', label: 'Custom', widthPt: Number(e.target.value) })
-                  label: `My pen ${draw.customPens.length + 1}`,
-          Add pen
-            Remove pen
-        <span className="text-xs text-muted-foreground">Transparency</span>
-              label: 'Custom',
-        Touch mode (larger spacing)
-        Draw with stylus only (pressure + tilt)
-          Erase all ink ({inkShapes.length})
-          Ink to Shape{recognised ? ` (${recognised})` : ' / Freeform'}
-          <span className="text-xs text-muted-foreground">Ink formatting</span>
-              aria-label="Selected ink thickness"
-              aria-label="Selected ink line style"
-              <option value="solid">Solid</option>
-              <option value="dash">Dash</option>
-              <option value="dot">Dot</option>
-          Ink Replay{duration ? ` · ${(duration / 1000).toFixed(1)}s` : ''}
-            {playing ? 'Pause' : 'Play'}
-            aria-label="Replay speed"
-            Show all
-            aria-label="Replay position"

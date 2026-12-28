@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
   applyCellStyle,
+  builtinCellStyles,
   cellStyleCatalogue,
   cellStyleFromSelection,
   deleteCellStyle,
+  duplicateCellStyle,
+  isValidCellStyleName,
+  listCellStyles,
   mergeCellStyles,
   upsertCellStyle,
 } from '../../src/lib/sheet-cell-styles';
@@ -14,6 +18,8 @@ function seeded(): SheetWorkbook {
   const workbook = blankWorkbook('Styles');
   const sheet = workbook.sheets['sheet-1'] as NonNullable<SheetWorkbook['sheets'][string]>;
   sheet.cellData = {
+    '0': { '0': { v: 'Head', t: 1 }, '1': { v: 1234.5, t: 2 } },
+    '1': { '0': { v: 'x', t: 1 }, '1': { v: 0.25, t: 2 } },
     '0': { '0': { v: 'Head', t: 1 }, '1': { v: 5, t: 2 } },
     '1': { '0': { v: 'x', t: 1 }, '1': { v: 7, t: 2 } },
   };
@@ -39,6 +45,8 @@ describe('sheet cell styles engine', () => {
       'Check Cell',
       'Linked Cell',
       'Heading 1',
+      'Heading 2',
+      'Heading 3',
       'Heading 4',
       'Title',
       'Total',
@@ -50,6 +58,37 @@ describe('sheet cell styles engine', () => {
     ]) {
       expect(names).toContain(expected);
     }
+  });
+
+  test('catalogue completeness', () => {
+    const names = builtinCellStyles().map((s) => s.name);
+    for (const name of [
+      'Normal',
+      'Good',
+      'Bad',
+      'Neutral',
+      'Input',
+      'Calculation',
+      'Check Cell',
+      'Linked Cell',
+      'Heading 1',
+      'Heading 2',
+      'Heading 3',
+      'Heading 4',
+      'Title',
+      'Total',
+      'Accent1',
+      'Accent6',
+      'Accent1 20%',
+      'Accent6 60%',
+      'Currency',
+      'Percent',
+      'Comma',
+    ]) {
+      expect(names).toContain(name);
+    }
+    expect(new Set(names).size).toBe(names.length);
+    expect(listCellStyles(seeded()).length).toBe(names.length);
   });
 
   test('old snapshots parse with style defaults', () => {
@@ -87,10 +126,44 @@ describe('sheet cell styles engine', () => {
     expect(styleOf(empty.workbook, 2, 2)?.bg).toEqual({ rgb: '#ffc7ce' });
   });
 
+  test('apply materialises format + assignment; Normal clears first', () => {
+    const applied = applyCellStyle(seeded(), { range: 'A1:B1', styleName: 'Good' });
+    expect(applied.applied).toBe(2);
+    expect(styleOf(applied.workbook, 0, 0)?.bg).toEqual({ rgb: '#c6efce' });
+    expect(styleOf(applied.workbook, 0, 0)?.cl).toEqual({ rgb: '#006100' });
+    expect(applied.workbook.cellStyleAssignments['sheet-1']).toEqual({
+      '0,0': 'Good',
+      '0,1': 'Good',
+    });
+    expect(applied.workbook.cellStyles.map((s) => s.name)).toContain('Good');
+    const normal = applyCellStyle(applied.workbook, { range: 'A1', styleName: 'Normal' });
+    expect(styleOf(normal.workbook, 0, 0)?.bg).toBeUndefined();
+    // No assignment is Normal: applying it clears the assignment.
+    expect(normal.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBeUndefined();
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: 'Nope' })).toThrow();
+  });
+
   test('apply Normal clears assignment', () => {
     const styled = applyCellStyle(seeded(), { range: 'A1', styleName: 'Good' }).workbook;
     const cleared = applyCellStyle(styled, { range: 'A1', styleName: 'Normal' }).workbook;
     expect(cleared.cellStyleAssignments['sheet-1']).toBeUndefined();
+  });
+
+  test('apply materialises format + assignment; Normal clears first', () => {
+    const applied = applyCellStyle(seeded(), { range: 'A1:B1', styleName: 'Good' });
+    expect(applied.applied).toBe(2);
+    expect(styleOf(applied.workbook, 0, 0)?.bg).toEqual({ rgb: '#c6efce' });
+    expect(styleOf(applied.workbook, 0, 0)?.cl).toEqual({ rgb: '#006100' });
+    expect(applied.workbook.cellStyleAssignments['sheet-1']).toEqual({
+      '0,0': 'Good',
+      '0,1': 'Good',
+    });
+    expect(applied.workbook.cellStyles.map((s) => s.name)).toContain('Good');
+    const normal = applyCellStyle(applied.workbook, { range: 'A1', styleName: 'Normal' });
+    expect(styleOf(normal.workbook, 0, 0)?.bg).toBeUndefined();
+    // Normal clears the assignment (xlsx import skips Normal linkage).
+    expect(normal.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBeUndefined();
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: 'Nope' })).toThrow();
   });
 
   test('modify re-applies to assigned cells only', () => {
@@ -103,6 +176,23 @@ describe('sheet cell styles engine', () => {
     expect(styleOf(workbook, 0, 0)?.bg).toEqual({ rgb: '#0000ff' });
     expect(styleOf(workbook, 0, 0)?.bl).toBe(1);
     expect(styleOf(workbook, 0, 1)).toBeUndefined();
+  });
+
+  test('modify re-applies to assigned cells only (slice 15)', () => {
+  test('modify re-applies to assigned cells only (gallery view)', () => {
+    const applied = applyCellStyle(seeded(), { range: 'A1', styleName: 'Good' }).workbook;
+    const modified = upsertCellStyle(applied, {
+      name: 'Good',
+      format: { fontColor: '#111111', fillColor: '#222222', bold: true },
+    });
+    expect(modified.created).toBe(false);
+    expect(modified.reapplied).toBe(1);
+    expect(styleOf(modified.workbook, 0, 0)?.bg).toEqual({ rgb: '#222222' });
+    expect(styleOf(modified.workbook, 0, 0)?.bl).toBe(1);
+    expect(styleOf(modified.workbook, 0, 1)).toBeUndefined();
+    expect(listCellStyles(modified.workbook).find((s) => s.name === 'Good')?.format.fillColor).toBe(
+      '#222222',
+    );
   });
 
   test('duplicate uniquifies by name and rejects collisions', () => {
@@ -118,6 +208,24 @@ describe('sheet cell styles engine', () => {
     expect(() => upsertCellStyle(seeded(), { name: 'X', sourceName: 'Nope' })).toThrow('not found');
   });
 
+  test('create, duplicate uniquified, delete keeps direct formatting', () => {
+    const created = upsertCellStyle(seeded(), {
+      name: 'Mine',
+      format: { fillColor: '#abcdef', bold: true },
+      protection: { locked: false, hidden: true },
+    });
+    expect(created.created).toBe(true);
+    const applied = applyCellStyle(created.workbook, { range: 'B2', styleName: 'Mine' }).workbook;
+    const dup = duplicateCellStyle(applied, { sourceName: 'Mine' });
+    expect(dup.name).toBe('Mine Copy');
+    const dup2 = duplicateCellStyle(dup.workbook, { sourceName: 'Mine', name: 'Mine Copy' });
+    expect(dup2.name).toBe('Mine Copy 2');
+    const deleted = deleteCellStyle(applied, { name: 'Mine' });
+    expect(deleted.unassigned).toBe(1);
+    expect(styleOf(deleted.workbook, 1, 1)?.bg).toEqual({ rgb: '#abcdef' });
+    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Mine');
+  });
+
   test('delete keeps direct formatting, drops assignment, tombstones built-in', () => {
     const styled = applyCellStyle(seeded(), { range: 'A1:B1', styleName: 'Good' }).workbook;
     const { workbook, unassigned } = deleteCellStyle(styled, { name: 'Good' });
@@ -129,6 +237,18 @@ describe('sheet cell styles engine', () => {
     expect(() => deleteCellStyle(workbook, { name: 'Good' })).toThrow('not found');
   });
 
+  test('delete built-in tombstones it; Normal delete refused', () => {
+    const deleted = deleteCellStyle(seeded(), { name: 'Bad' });
+    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Bad');
+    const restored = upsertCellStyle(deleted.workbook, {
+      name: 'Bad',
+      format: { fillColor: '#ff0000' },
+    });
+    expect(listCellStyles(restored.workbook).map((s) => s.name)).toContain('Bad');
+    expect(() => deleteCellStyle(seeded(), { name: 'Normal' })).toThrow();
+    expect(() => deleteCellStyle(seeded(), { name: 'Nope' })).toThrow();
+  });
+
   test('new style from selection captures format and protection', () => {
     const formatted = applyCellFormat(seeded(), {
       range: 'A1',
@@ -136,6 +256,7 @@ describe('sheet cell styles engine', () => {
         fontFamily: 'Georgia',
         fontSize: 14,
         bold: true,
+        italic: true,
         underline: 'double',
         fontColor: '#ff0000',
         fillColor: '#ffff00',
@@ -158,10 +279,6 @@ describe('sheet cell styles engine', () => {
       underline: 'double',
       fontColor: '#ff0000',
       fillColor: '#ffff00',
-      horizontal: 'center',
-      vertical: 'middle',
-      wrap: true,
-      numberFormat: '0.00%',
     });
     expect(style.format.border?.edges).toEqual({
       top: true,
@@ -175,6 +292,57 @@ describe('sheet cell styles engine', () => {
     const applied = applyCellStyle(workbook, { range: 'B2', styleName: 'Captured' }).workbook;
     expect(styleOf(applied, 1, 1)?.bg).toEqual({ rgb: '#ffff00' });
     expect(styleOf(applied, 1, 1)?.n).toEqual({ pattern: '0.00%' });
+  });
+
+  test('new style from selection captures format + protection', () => {
+    const formatted = applyCellFormat(seeded(), {
+      range: 'A1',
+      format: {
+        fontFamily: 'Georgia',
+        fontSize: 14,
+        bold: true,
+        italic: true,
+        underline: 'double',
+        fontColor: '#112233',
+        fillColor: '#445566',
+        border: { preset: 'all', style: 'medium', color: '#778899' },
+        horizontal: 'center',
+        vertical: 'middle',
+        wrap: true,
+        numberFormat: '0.00%',
+      },
+    }).workbook;
+    const created = cellStyleFromSelection(formatted, {
+      range: 'A1:B1',
+      name: 'From A1',
+      protection: { locked: false, hidden: true },
+    });
+    expect(created.style.format).toMatchObject({
+      fontFamily: 'Georgia',
+      fontSize: 14,
+      bold: true,
+      italic: true,
+      underline: 'double',
+      fontColor: '#112233',
+      fillColor: '#445566',
+      horizontal: 'center',
+      vertical: 'middle',
+      wrap: true,
+      numberFormat: '0.00%',
+    });
+    expect(created.style.format.border?.edges).toEqual({
+      top: true,
+      right: true,
+      bottom: true,
+      left: true,
+    });
+    expect(created.style.format.border?.style).toBe('medium');
+    expect(created.style.protection).toEqual({ locked: false, hidden: true });
+    expect(created.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBe('From A1');
+    expect(created.workbook.cellStyles.map((s) => s.name)).toContain('From A1');
+    expect(() =>
+      cellStyleFromSelection(created.workbook, { range: 'A1', name: 'From A1' }),
+    ).toThrow();
   });
 
   test('merge styles with skip, overwrite and rename conflicts', () => {
@@ -218,6 +386,159 @@ describe('sheet cell styles engine', () => {
     expect(() => upsertCellStyle(seeded(), { name: '' })).toThrow('Invalid');
     expect(() => cellStyleFromSelection(seeded(), { range: 'A1', name: 'Good' })).toThrow(
       'already exists',
+  });
+});
+
+describe('sheet cell styles engine (slice 15)', () => {
+  test('slice-15 catalogue completeness', () => {
+    const names = builtinCellStyles().map((s) => s.name);
+    for (const name of ['Heading 2', 'Heading 3', 'Accent6', 'Accent1 20%', 'Accent6 60%']) {
+      expect(names).toContain(name);
+    }
+    expect(new Set(names).size).toBe(names.length);
+    // The gallery list unions both catalogues, so it covers every built-in.
+    const listed = listCellStyles(seeded()).map((s) => s.name);
+    for (const name of names) expect(listed).toContain(name);
+  test('apply Normal clears formatting and assignment', () => {
+    const applied = applyCellStyle(seeded(), { range: 'A1:B1', styleName: 'Good' });
+    expect(applied.applied).toBe(2);
+    expect(styleOf(applied.workbook, 0, 0)?.bg).toEqual({ rgb: '#c6efce' });
+    expect(styleOf(applied.workbook, 0, 0)?.cl).toEqual({ rgb: '#006100' });
+    expect(applied.workbook.cellStyleAssignments['sheet-1']).toEqual({
+      '0,0': 'Good',
+      '0,1': 'Good',
+    });
+    expect(applied.workbook.cellStyles.map((s) => s.name)).toContain('Good');
+    const normal = applyCellStyle(applied.workbook, { range: 'A1', styleName: 'Normal' });
+    expect(styleOf(normal.workbook, 0, 0)?.bg).toBeUndefined();
+    expect(normal.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBeUndefined();
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: 'Nope' })).toThrow();
+  test('modify reports created=false and re-applies', () => {
+    const applied = applyCellStyle(seeded(), { range: 'A1', styleName: 'Good' }).workbook;
+    const modified = upsertCellStyle(applied, {
+      name: 'Good',
+      format: { fontColor: '#111111', fillColor: '#222222', bold: true },
+    expect(modified.created).toBe(false);
+    expect(modified.reapplied).toBe(1);
+    expect(styleOf(modified.workbook, 0, 0)?.bg).toEqual({ rgb: '#222222' });
+    expect(styleOf(modified.workbook, 0, 0)?.bl).toBe(1);
+    expect(styleOf(modified.workbook, 0, 1)).toBeUndefined();
+    expect(listCellStyles(modified.workbook).find((s) => s.name === 'Good')?.format.fillColor).toBe(
+      '#222222',
+  test('create, duplicate uniquified, delete keeps direct formatting', () => {
+    const created = upsertCellStyle(seeded(), {
+      name: 'Mine',
+      format: { fillColor: '#abcdef', bold: true },
+    expect(created.created).toBe(true);
+    const applied = applyCellStyle(created.workbook, { range: 'B2', styleName: 'Mine' }).workbook;
+    const dup = duplicateCellStyle(applied, { sourceName: 'Mine' });
+    expect(dup.name).toBe('Mine Copy');
+    const dup2 = duplicateCellStyle(dup.workbook, { sourceName: 'Mine', name: 'Mine Copy' });
+    expect(dup2.name).toBe('Mine Copy 2');
+    const deleted = deleteCellStyle(applied, { name: 'Mine' });
+    expect(deleted.unassigned).toBe(1);
+    expect(styleOf(deleted.workbook, 1, 1)?.bg).toEqual({ rgb: '#abcdef' });
+    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Mine');
+  test('delete built-in tombstones it; upsert restores; Normal delete refused', () => {
+    const deleted = deleteCellStyle(seeded(), { name: 'Bad' });
+    expect(listCellStyles(deleted.workbook).map((s) => s.name)).not.toContain('Bad');
+    const restored = upsertCellStyle(deleted.workbook, {
+      name: 'Bad',
+      format: { fillColor: '#ff0000' },
+    expect(listCellStyles(restored.workbook).map((s) => s.name)).toContain('Bad');
+    expect(() => deleteCellStyle(seeded(), { name: 'Normal' })).toThrow();
+    expect(() => deleteCellStyle(seeded(), { name: 'Nope' })).toThrow();
+  test('new style from selection captures format, protection and assignment', () => {
+    const formatted = applyCellFormat(seeded(), {
+      range: 'A1',
+      format: {
+        italic: true,
+        fontColor: '#112233',
+        fillColor: '#445566',
+        border: { preset: 'all', style: 'medium', color: '#778899' },
+      },
+    }).workbook;
+    const created = cellStyleFromSelection(formatted, {
+      name: 'From A1',
+      protection: { locked: false, hidden: true },
+    expect(created.style.format).toMatchObject({
+      italic: true,
+      fontColor: '#112233',
+      fillColor: '#445566',
+    expect(created.style.format.border?.edges).toEqual({
+      top: true,
+      right: true,
+      bottom: true,
+      left: true,
+    expect(created.style.format.border?.style).toBe('medium');
+    expect(created.style.protection).toEqual({ locked: false, hidden: true });
+    expect(created.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBe('From A1');
+    expect(() =>
+      cellStyleFromSelection(created.workbook, { range: 'A1', name: 'From A1' }),
+    ).toThrow();
+  test('merge skip / overwrite / rename conflict outcomes', () => {
+    const source = upsertCellStyle(seeded(), {
+      name: 'Shared',
+      format: { fillColor: '#101010' },
+    }).workbook;
+    const source2 = upsertCellStyle(source, {
+      name: 'Only Source',
+      format: { fillColor: '#202020' },
+    }).workbook;
+    const target = applyCellStyle(
+      upsertCellStyle(seeded(), { name: 'Shared', format: { fillColor: '#999999' } }).workbook,
+      { range: 'A1', styleName: 'Shared' },
+    ).workbook;
+
+    const skipped = mergeCellStyles(target, { sourceWorkbook: source2 });
+    expect(skipped.added).toEqual(['Only Source']);
+    expect(skipped.skipped).toEqual(['Shared']);
+    expect(styleOf(skipped.workbook, 0, 0)?.bg).toEqual({ rgb: '#999999' });
+    const overwritten = mergeCellStyles(target, {
+      sourceWorkbook: source2,
+      onConflict: 'overwrite',
+    });
+    expect(overwritten.overwritten).toEqual(['Shared']);
+    expect(styleOf(overwritten.workbook, 0, 0)?.bg).toEqual({ rgb: '#101010' });
+    const renamed = mergeCellStyles(target, { sourceWorkbook: source2, onConflict: 'rename' });
+    expect(renamed.renamed).toEqual([{ from: 'Shared', to: 'Shared 2' }]);
+    expect(listCellStyles(renamed.workbook).map((s) => s.name)).toContain('Shared 2');
+  });
+  test('invalid names and ranges are rejected', () => {
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: '  ' })).toThrow('Invalid');
+    expect(() => applyCellStyle(seeded(), { range: 'nope', styleName: 'Good' })).toThrow(
+      'Invalid range',
     );
+    expect(() => upsertCellStyle(seeded(), { name: '' })).toThrow('Invalid');
+    expect(() => cellStyleFromSelection(seeded(), { range: 'A1', name: 'Good' })).toThrow(
+      'already exists',
+    );
+  });
+
+  test('invalid names and ranges are rejected', () => {
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: '  ' })).toThrow('Invalid');
+    expect(() => applyCellStyle(seeded(), { range: 'nope', styleName: 'Good' })).toThrow(
+      'Invalid range',
+    );
+    expect(() => upsertCellStyle(seeded(), { name: '' })).toThrow('Invalid');
+    expect(() => cellStyleFromSelection(seeded(), { range: 'A1', name: 'Good' })).toThrow(
+      'already exists',
+    );
+  });
+
+  test('invalid names rejected; old snapshots get defaults', () => {
+    expect(isValidCellStyleName('Good')).toBe(true);
+    expect(isValidCellStyleName('')).toBe(false);
+    expect(isValidCellStyleName('a/b')).toBe(false);
+    expect(isValidCellStyleName('a:b')).toBe(false);
+    expect(() => upsertCellStyle(seeded(), { name: 'bad/name', format: {} })).toThrow();
+    const legacy = { ...seeded() } as Record<string, unknown>;
+    delete legacy.cellStyles;
+    delete legacy.deletedBuiltInCellStyles;
+    delete legacy.cellStyleAssignments;
+    const parsed = sheetWorkbookSchema.parse(legacy);
+    expect(parsed.cellStyles).toEqual([]);
+    expect(parsed.deletedBuiltInCellStyles).toEqual([]);
+    expect(parsed.cellStyleAssignments).toEqual({});
   });
 });

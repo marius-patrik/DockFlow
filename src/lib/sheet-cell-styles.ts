@@ -62,6 +62,15 @@ function sameName(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
 }
 
+/** Keep `format` and the slice-12 `patch` record in sync (mutates). */
+function mirrorPatch(style: SheetCellStyle): SheetCellStyle {
+  if (!style.format || !Object.keys(style.format).length) {
+    style.format = structuredClone(style.patch ?? {}) as SheetCellStyle['format'];
+  }
+  style.patch = structuredClone(style.format) as Record<string, unknown>;
+  return style;
+}
+
 function tint(hex: string, amount: number): string {
   const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
   const mixed = channels.map((c) => Math.round(c + (255 - c) * amount));
@@ -100,7 +109,7 @@ export function builtinCellStyles(): SheetCellStyle[] {
       });
     }
   });
-  return styles;
+  return styles.map((style) => mirrorPatch(style));
 }
 
 function builtInStyle(name: string): SheetCellStyle | undefined {
@@ -135,14 +144,14 @@ export function listCellStyles(workbook: SheetWorkbook): SheetCellStyle[] {
   for (const style of builtinCellStyles()) {
     const override = materialised.get(style.name.toLowerCase());
     if (override) {
-      out.push(structuredClone(override));
+      out.push(mirrorPatch(structuredClone(override)));
       materialised.delete(style.name.toLowerCase());
     } else if (!tombstoned.has(style.name.toLowerCase())) {
       out.push(style);
     }
   }
   for (const style of workbook.cellStyles) {
-    if (materialised.has(style.name.toLowerCase())) out.push(structuredClone(style));
+    if (materialised.has(style.name.toLowerCase())) out.push(mirrorPatch(structuredClone(style)));
   }
   return out;
 }
@@ -157,7 +166,7 @@ export function cellStyleCatalogue(workbook?: SheetWorkbook) {
     const style = defined ?? builtIn;
     seen.add(style.name.toLowerCase());
     styles.push({
-      ...structuredClone(style),
+      ...mirrorPatch(structuredClone(style)),
       assigned: workbook ? assignedCount(workbook, style.name) : 0,
     });
   }
@@ -165,7 +174,7 @@ export function cellStyleCatalogue(workbook?: SheetWorkbook) {
     if (seen.has(defined.name.toLowerCase())) continue;
     seen.add(defined.name.toLowerCase());
     styles.push({
-      ...structuredClone(defined),
+      ...mirrorPatch(structuredClone(defined)),
       assigned: workbook ? assignedCount(workbook, defined.name) : 0,
     });
   }
@@ -370,19 +379,19 @@ function uniquifiedName(workbook: SheetWorkbook, base: string): string {
 export function duplicateCellStyle(
   workbook: SheetWorkbook,
   options: { sourceName: string; name?: string },
-): { workbook: SheetWorkbook; name: string } {
+): { workbook: SheetWorkbook; name: string; style: SheetCellStyle } {
   const source = findCellStyle(workbook, normalizeCellStyleName(options.sourceName));
   if (!source) throw new Error(`Cell style not found: ${options.sourceName}`);
   const base = options.name ? normalizeCellStyleName(options.name) : `${source.name} Copy`;
   const next = structuredClone(workbook);
   const name = uniquifiedName(next, base);
-  materialise(next, {
+  const stored = materialise(next, {
     name,
     category: source.category ?? 'custom',
     format: styleFormat(source),
     ...(source.protection ? { protection: structuredClone(source.protection) } : {}),
   });
-  return { workbook: next, name };
+  return { workbook: next, name, style: structuredClone(stored) };
 }
 
 export function deleteCellStyle(
@@ -481,7 +490,7 @@ function borderFormatFromStyleObject(
     const edge = bd[key];
     if (!edge?.s) continue;
     edges[edgeName] = true;
-    borderStyle ??= BORDER_BY_CODE[edge.s];
+    borderStyle ??= BORDER_BY_CODE[edge.s] ?? 'thin';
     borderColor ??= edge.cl?.rgb;
   }
   if (!Object.keys(edges).length) return undefined;
@@ -560,6 +569,11 @@ export function cellStyleFromSelection(
   if (findCellStyle(workbook, name)) throw new Error(`Cell style already exists: ${name}`);
   const parsed = parseA1Range(options.range);
   if (!parsed) throw new Error(`Invalid range: ${options.range}`);
+  const cellCount =
+    (parsed.endRow - parsed.startRow + 1) * (parsed.endColumn - parsed.startColumn + 1);
+  if (cellCount > MAX_STYLE_CELLS) {
+    throw new Error(`Range too large for a cell style: ${cellCount} cells`);
+  }
   const next = structuredClone(workbook);
   const sheet = findSheet(next, options.sheetName);
   const anchor = sheet.cellData[String(parsed.startRow)]?.[String(parsed.startColumn)];
@@ -570,6 +584,14 @@ export function cellStyleFromSelection(
     protection: options.protection ?? { locked: true },
   };
   const stored = materialise(next, style);
+  // The new style is assigned to the selection it was captured from.
+  next.cellStyleAssignments[sheet.id] ??= {};
+  const assignments = next.cellStyleAssignments[sheet.id] as Record<string, string>;
+  for (let row = parsed.startRow; row <= parsed.endRow; row++) {
+    for (let column = parsed.startColumn; column <= parsed.endColumn; column++) {
+      assignments[`${row},${column}`] = stored.name;
+    }
+  }
   return { workbook: next, style: structuredClone(stored) };
 }
 
