@@ -20,6 +20,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -65,7 +67,20 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
   );
 
   const run = () => {
-    if (sql.trim()) runQuery.mutate({ connectionId, sql, readOnly });
+    if (!sql.trim()) return;
+    const verdict = readOnly ? null : classifyDestructiveSql(sql);
+    if (verdict?.destructive) {
+      void requestConfirm({
+        title: `Run destructive SQL?`,
+        description: `${verdict.summary} — this cannot be undone. Read-only mode is off.`,
+        actionLabel: 'Run anyway',
+        destructive: true,
+      }).then((confirmed) => {
+        if (confirmed) runQuery.mutate({ connectionId, sql, readOnly });
+      });
+      return;
+    }
+    runQuery.mutate({ connectionId, sql, readOnly });
   };
 
   useToolbarContributions('data', {
