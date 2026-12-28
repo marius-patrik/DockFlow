@@ -8,6 +8,13 @@
       "when": 1798467941893,
       "tag": "0000_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798471988254,
+      "tag": "0001_batch_tables",
+      "breakpoints": true
     }
   ]
 }
