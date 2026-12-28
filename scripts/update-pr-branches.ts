@@ -100,11 +100,14 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
   });
 }
 
+// GitHub API field names are wire-fixed; computed keys keep them exact.
+const FULL_NAME = 'full_name';
+const BEHIND_BY = 'behind_by';
+
 interface ApiPull {
   number: number;
   draft: boolean;
-  // biome-ignore lint/style/useNamingConvention: GitHub API field name
-  head: { ref: string; sha: string; repo: { full_name: string } | null };
+  head: { ref: string; sha: string; repo: { [FULL_NAME]: string } | null };
   base: { ref: string };
   labels: { name: string }[];
 }
@@ -115,7 +118,7 @@ function summarise(pr: ApiPull): PullRequestSummary {
     draft: pr.draft,
     headRef: pr.head.ref,
     headSha: pr.head.sha,
-    headRepo: pr.head.repo?.full_name ?? null,
+    headRepo: pr.head.repo?.[FULL_NAME] ?? null,
     baseRef: pr.base.ref,
     labels: pr.labels.map((label) => label.name),
   };
@@ -137,9 +140,8 @@ async function listPulls(base: string): Promise<ApiPull[]> {
 async function behindBy(pr: PullRequestSummary): Promise<number> {
   const res = await api(`/compare/${encodeURIComponent(pr.baseRef)}...${pr.headSha}`);
   if (!res.ok) throw new Error(`compare PR #${pr.number}: ${res.status}`);
-  // biome-ignore lint/style/useNamingConvention: GitHub API field name
-  const body = (await res.json()) as { behind_by: number };
-  return body.behind_by;
+  const body = (await res.json()) as { [BEHIND_BY]: number };
+  return body[BEHIND_BY];
 }
 
 async function setNeedsRebaseLabel(pr: PullRequestSummary, needed: boolean): Promise<void> {

@@ -37,6 +37,6 @@ describe('panel icons', () => {
   });
 
   test('icon resolution never renders undefined', () => {
-    expect(source).toContain('??\n      STATIC[iconName] ??\n      CircleAlert');
+    expect(source).toContain('??\n    STATIC[iconName] ??\n    CircleAlert');
   });
 });

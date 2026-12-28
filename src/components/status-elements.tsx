@@ -55,7 +55,7 @@ export interface StatusElementProps {
 }
 
 const statusButtonClass = (region: ShellRegionId) =>
-  `flex h-full items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) text-xs whitespace-nowrap hover:bg-(--statusbar-item-hover-background) hover:text-foreground ${
+  `flex h-full items-center rounded-(--statusbar-item-radius) gap-(--tab-spacing) px-(--statusbar-item-padding-x) text-xs whitespace-nowrap hover:bg-(--statusbar-item-hover-background) hover:text-foreground ${
     region === 'sidebar' ? 'w-full py-1' : ''
   }`;
 
