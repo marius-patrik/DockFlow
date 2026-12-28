@@ -18,7 +18,10 @@ const check = (name: string, ok: boolean) => {
 };
 
 await Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id)));
-check('builtin profiles present', BUILTIN_PROFILES.length >= 6);
+check(
+  'builtin profiles present incl. windows-xp',
+  BUILTIN_PROFILES.length >= 7 && BUILTIN_PROFILES.some((p) => p.manifest.id === 'windows-xp'),
+);
 for (const profile of BUILTIN_PROFILES) {
   check(`${profile.manifest.id} has 4 layers`, Object.keys(profile.layers).length >= 4);
 }
