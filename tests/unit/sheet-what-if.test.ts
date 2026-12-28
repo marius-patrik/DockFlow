@@ -45,6 +45,27 @@ describe('sheet what-if (slice 20)', () => {
     );
   });
 
+  test('goal seek leaves the changing cell alone when already solved or unsolvable', () => {
+    const constant = workbook();
+    constant.sheets['sheet-1'].cellData['0']['1'] = { f: '=5', v: 5 };
+    const solved = goalSeek(constant, { setCell: 'B1', toValue: 5, byChangingCell: 'A1' });
+    expect(solved.found).toBe(true);
+    expect(solved.iterations).toBe(0);
+    expect(solved.changingValue).toBe(2);
+    expect(cell(solved.workbook, 0, 0)?.v).toBe(2);
+
+    // Callers apply the returned workbook unconditionally, so a failed
+    // seek must not write back the last (wrong) secant iterate.
+    const failed = goalSeek(constant, { setCell: 'B1', toValue: 9, byChangingCell: 'A1' });
+    expect(failed.found).toBe(false);
+    expect(failed.changingValue).toBe(2);
+    expect(failed.resultValue).toBe(5);
+    expect(cell(failed.workbook, 0, 0)?.v).toBe(2);
+    expect(() =>
+      goalSeek(workbook(), { setCell: 'B1', toValue: Number.NaN, byChangingCell: 'A1' }),
+    ).toThrow('finite');
+  });
+
   test('data table one-variable column writes TABLE formulas + values', () => {
     const { workbook: out, cells } = dataTable(workbook(), {
       resultCell: 'B1',
@@ -77,6 +98,52 @@ describe('sheet what-if (slice 20)', () => {
     expect(cell(out, 1, 5)?.v).toBe(40);
     expect(cell(out, 2, 4)?.v).toBe(30);
     expect(cell(out, 2, 5)?.f).toBe('=TABLE(A2,A1)');
+  });
+
+  test('data table qualifies cross-sheet input cells in TABLE formulas', () => {
+    const wb = workbook();
+    const inputs = structuredClone(wb.sheets['sheet-1']);
+    inputs.id = 'sheet-2';
+    inputs.name = 'My Inputs';
+    inputs.cellData = { '0': { '0': { v: 2 } } };
+    wb.sheets['sheet-2'] = inputs;
+    wb.sheetOrder.push('sheet-2');
+    wb.sheets['sheet-1'].cellData['0']['1'] = { f: "='My Inputs'!A1*3", v: 6 };
+    const { workbook: out } = dataTable(wb, {
+      resultCell: 'B1',
+      destination: 'D1',
+      columnInputCell: "'My Inputs'!A1",
+      columnValues: [1, 2],
+    });
+    expect(cell(out, 1, 4)?.f).toBe("=TABLE(,'My Inputs'!A1)");
+    expect(cell(out, 1, 4)?.v).toBe(3);
+    expect(cell(out, 2, 4)?.v).toBe(6);
+  });
+
+  test('consolidate accepts quoted sheet names with spaces, refuses 3D ranges', () => {
+    const wb = workbook();
+    wb.sheets['sheet-1'].name = 'My Sheet';
+    wb.sheets['sheet-1'].cellData = { '0': { '0': { v: 1 }, '1': { v: 2 } } };
+    const { workbook: out } = consolidate(wb, {
+      function: 'sum',
+      references: ["'My Sheet'!A1:B1"],
+      destination: 'D1',
+      createLinks: true,
+    });
+    expect(cell(out, 0, 3)?.v).toBe(1);
+    expect(cell(out, 0, 3)?.f).toContain("'My Sheet'!A1");
+    const other = structuredClone(wb.sheets['sheet-1']);
+    other.id = 'sheet-2';
+    other.name = 'Other';
+    wb.sheets['sheet-2'] = other;
+    wb.sheetOrder.push('sheet-2');
+    expect(() =>
+      consolidate(wb, {
+        function: 'sum',
+        references: ["'My Sheet'!A1:Other!B1"],
+        destination: 'D1',
+      }),
+    ).toThrow('multiple sheets');
   });
 
   test('scenarios add/show/delete/merge/summary', () => {
