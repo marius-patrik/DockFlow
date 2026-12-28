@@ -4,7 +4,7 @@ Split from `.agents/TODO.md` 2026-12-28 (Patrik). Holds backlog (any priority) p
 
 Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Priority rule: audits/fixes/improvements are P0, planning/research P1 with Patrik approval before implementation (`needs-patrik-approval`).
 
-Split 2026-12-28: 86 rows here of 145 total (40 TODO + 86 BACKLOG + 19 DECISIONS).
+Updated 2026-12-28 14:07: approved decision rows moved here from DECISIONS (52/53/54/55/56/57/58/118/136/137 + new 192 Pantone, 193 chat→agent rename).
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
@@ -94,3 +94,15 @@ Split 2026-12-28: 86 rows here of 145 total (40 TODO + 86 BACKLOG + 19 DECISIONS
 | 27. Repository remainder — 5 boxes with no GitHub API (PATs, sessions, pin/unpin, social-preview upload, native convert-to-discussion) | P3 | no | — | `docs/parity/github.md` | 171 checked / 5 open · Issue #304 |
 | 46. Land UX phases | P2 | no | — | `scripts/merge-queue.ts`, `docs/UX-IMPROVEMENTS.md` | Phases 47/48/49/50/51/53 (52 merged) · Issue #312 |
 | 47. Land code-quality splits | P2 | no | — | `scripts/merge-queue.ts`, `agent/code-quality-github`, `agent/code-quality-video`, `docs/CODE-QUALITY.md` | GitHub, github-wiki, video, music-social, sheet (+ older splits landed 21:56) · Issue #313 |
+| 118. DB slice 5: workspaces + workspace_id + RLS defense-in-depth + cross-tenant tests | P1 | no | — | `docs/plans/database-design.md` | Approved by Patrik 2026-12-28 13:59 (keep backlog) · Gated on sharing/collaboration call; user_id is tenant key until then · Issue #322 |
+| 136. Database contracts: workspaces/nodes/RLS/JSONB/migrations/outbox/search/blobs, slices DB-1…DB-12 | P1 | no | — | `docs/plans/database-contracts.md` | Approved by Patrik 2026-12-28 14:00 (DB contracts yes) · Contract written 2026-12-28; decisions D1–D11 (blob backend, pgvector/embeddings, human chat, link shares, filename case, trash retention, workspace UI, Yjs, quota, audit retention, kind registry) await Patrik; proposed defaults let DB-1 start · Issue #323 |
+| 137. VS Code format extended — icons/file-icons/settings/keybindings/profiles (.code-profile) lossless import/export | P1 | yes | — | `docs/plans/vscode-format-extended.md` | Approved by Patrik 2026-12-28 14:00 (VS Code format yes) · Plan only 23:31; D1–D6 decisions pending · Issue #324 |
+| 52. Codicons / Seti file icons bundled dependency (VS Code profile) | P1 | no | — | `docs/parity/vscode.md`, `.data/resourcepacks/vscode/` | Approved by Patrik 2026-12-28 14:00 (bundle Codicons/Seti yes) · Icon-pack import exists; bundling is the pick · Issue #325 |
+| 53. CAD solver: adopt planegcs, replace custom LM | P1 | no | — | `docs/parity/fusion360.md` | Decided by Patrik 2026-12-28 14:00: planegcs (battle-tested FreeCAD solver, GPL/AGPL-compatible), replace custom LM · Custom solver shipped; confirmation pending · Issue #326 |
+| 54. Stryker mutation + fast-check installs; type-aware lint | P1 | no | — | `docs/plans/autonomy.md` | Approved backlog by Patrik 2026-12-28 14:01: fast-check yes, Stryker later, type-aware lint spike · Dependency picks, discuss trade-offs first · Issue #327 |
+| 55. Document align shortcuts: remap for web, Word-style native | P1 | no | — | `docs/parity/document.md` | Decided by Patrik 2026-12-28 14:02: remap align shortcuts for web (Ctrl+L/J browser-reserved), Word-style Ctrl+L/E/R/J native · Shortcut conflict needs Patrik call · Issue #328 |
+| 56. Image server-side decoders (RAW/HEIC/JXL/EXR/PSB) + AI via shared provider system (BYO key + local) | P1 | no | — | `docs/parity/photoshop.md` | Decided by Patrik 2026-12-28 14:03-14:04: server-side decoders (sharp/libvips, LibRaw, heif); image AI via same provider system as everything else, support both BYO key and local models · Status-only until decoder/licence picks · Issue #329 |
+| 57. Vector DWG decoder via LibreDWG server-side | P1 | no | — | `docs/parity/illustrator.md` | Decided by Patrik 2026-12-28 14:04: LibreDWG server-side (GPLv3, AGPL-compatible); split from Pantone row 192 · Status-only until picks · Issue #330 |
+| 58. CAD import: open formats STEP/IGES/STL + LibreDWG, proprietary status-only | P1 | no | — | `docs/parity/fusion360.md`, `docs/plans/cad-import.md` | Decided by Patrik 2026-12-28 14:05: open formats STEP/IGES/STL + LibreDWG, proprietary native formats status-only · Status-only until picks · Issue #331 |
+| 192. Licensed colour books (Pantone etc.): import-only, never bundled | P1 | no | — | `docs/parity/illustrator.md` | Decided by Patrik 2026-12-28 14:04 (option 1 import-only); split from row 57 · Issue #330 |
+| 193. Rename chat plugin/package/editor/tab to agent | P1 | no | — | ChatPanel, chat plugin/package, editor/tab labels | Requested by Patrik 2026-12-28 14:04; rename everywhere (plugin/package/editor/tab), persisted ids migration care · Issue #455 |
