@@ -5,7 +5,7 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
-import { getAuth } from './auth';
+import { getAuth, serverConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
@@ -27,7 +27,6 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
-const port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
 // lazy so importing the router (CI smokes, no .env) never throws.
 getAuth();
@@ -126,10 +125,10 @@ function ensureWatcher(): void {
 }
 
 const server = Bun.serve<SocketData>({
-  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
-  // release on the network (docs/plans/release-assets.md).
-  hostname: process.env.HOST ?? '127.0.0.1',
-  port,
+  // Bind from env config (resolve-server-config.ts): loopback by
+  // default, HOST=0.0.0.0 exposes a standalone server release.
+  hostname: serverConfig.host,
+  port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
   // timing out mid-request surfaces as proxy 504s in the client.
   idleTimeout: 120,
@@ -309,7 +308,7 @@ const server = Bun.serve<SocketData>({
     // Standalone server release: serve the built web client (dist/)
     // same-origin so relative /api calls work (release-assets plan).
     // Absent in dev, where Rsbuild serves the client and proxies /api.
-    const webClient = serveWebClient(request, ROOT);
+    const webClient = serveWebClient(request, ROOT, serverConfig.clientDist);
     if (webClient) return webClient;
 
     return Response.json({ error: 'not found' }, { status: 404 });
@@ -465,4 +464,6 @@ const server = Bun.serve<SocketData>({
   },
 });
 
-console.log(`Dockflow API (tRPC + terminal/watch WS) listening on http://127.0.0.1:${server.port}`);
+console.log(
+  `Dockflow listening on http://${serverConfig.host}:${server.port} (public ${serverConfig.publicUrl}, sign-up ${serverConfig.signupMode})`,
+);

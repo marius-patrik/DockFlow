@@ -3,8 +3,14 @@ import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { twoFactor } from 'better-auth/plugins';
+import { count } from 'drizzle-orm';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
+import { decideSignupAllowed } from './decide-signup-allowed';
+import { resolveServerConfig } from './resolve-server-config';
+
+/** Resolved once at startup; invalid/unsafe env fails fast here. */
+export const serverConfig = resolveServerConfig(process.env);
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString('base64url');
@@ -75,16 +81,9 @@ function createAuth() {
   const appleSecret = appleClientSecret();
   return betterAuth({
     appName: 'Dockflow',
-    baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
-    secret: process.env.BETTER_AUTH_SECRET,
-    trustedOrigins: [
-      'http://127.0.0.1:5173',
-      'http://127.0.0.1:3001',
-      // Extra origins (e.g. Tailscale Serve HTTPS) via comma-separated env.
-      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
-        .map((o) => o.trim())
-        .filter(Boolean) ?? []),
-    ],
+    baseURL: serverConfig.publicUrl,
+    secret: serverConfig.authSecret,
+    trustedOrigins: serverConfig.trustedOrigins,
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: authSchema,
@@ -120,6 +119,23 @@ function createAuth() {
         '/passkey/verify-authentication': { window: 60, max: 10 },
         '/passkey/verify-registration': { window: 60, max: 10 },
         '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+    databaseHooks: {
+      user: {
+        create: {
+          // Sign-up guard (slice 2B): covers email and social sign-up.
+          before: async (newUser) => {
+            const [row] = await db.select({ value: count() }).from(authSchema.user);
+            const allowed = decideSignupAllowed({
+              mode: serverConfig.signupMode,
+              existingUserCount: row?.value ?? 0,
+              email: newUser.email,
+              ownerEmail: serverConfig.ownerEmail,
+            });
+            return allowed ? undefined : false;
+          },
+        },
+      },
+    },
       },
     },
     user: {
