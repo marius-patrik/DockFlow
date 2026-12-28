@@ -19,6 +19,7 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
+import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { editorPanelId } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -626,6 +627,7 @@ export function RealFileEditor({ path }: { path: string }) {
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             registerSnippetCompletions(monaco);
+            registerFallbackDocumentSymbols(monaco);
             publishEditorActions(editor, editorPanelId(path));
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);

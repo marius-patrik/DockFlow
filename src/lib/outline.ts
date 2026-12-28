@@ -1,7 +1,7 @@
 /**
  * Regex outline of a source file (no LSP/Monaco document-symbol provider
- * is wired up): functions, classes, interfaces, types, enums, consts and
- * markdown headings, with 1-based line numbers. Shared by the Code
+ * is wired up): functions, classes, interfaces, types, enums, consts,
+ * Python/Rust/Go/shell declarations and markdown headings, with 1-based line numbers. Shared by the Code
  * panel's omnibar and the sidebar Outline view.
  */
 
@@ -22,6 +22,13 @@ export function scanSymbols(content: string): EditorSymbol[] {
     [/^\s*(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*[=<]/, 'type'],
     [/^\s*(?:export\s+)?enum\s+([A-Za-z_$][\w$]*)/, 'enum'],
     [/^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*[:=]/, 'const'],
+    [/^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)/, 'function'],
+    [/^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)/, 'function'],
+    [/^\s*(?:pub(?:\([^)]*\))?\s+)?struct\s+([A-Za-z_]\w*)/, 'struct'],
+    [/^\s*(?:pub(?:\([^)]*\))?\s+)?trait\s+([A-Za-z_]\w*)/, 'trait'],
+    [/^\s*impl(?:<[^>]*>)?\s+(?:[\w:]+\s+for\s+)?([A-Za-z_]\w*)/, 'impl'],
+    [/^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)/, 'function'],
+    [/^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\s*\)\s*\{/, 'function'],
     [/^(#{1,6})\s+(.+?)\s*#*$/, 'heading'],
   ];
   const lines = content.split('\n', 5000);

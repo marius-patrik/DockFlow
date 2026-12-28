@@ -789,6 +789,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Code editor
 - [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+  (Go-to-symbol fallback: Monaco quick-outline now answers from the
+  regex outline for Python/Rust/Go/shell/Markdown when no LSP server
+  is connected, and stays silent when one is — unit tests 4/4.
+  Remaining: toolbar/shortcut audit per action, screenshot.)
   (Minimap/word-wrap toggles are palette commands flipping the real
   `editor.minimap`/`editor.wordWrap` settings, bindable by command id;
   toolbar buttons remain.)
