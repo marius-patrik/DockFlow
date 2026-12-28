@@ -28,6 +28,7 @@ import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
+import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
@@ -440,7 +441,7 @@ export function registerShellViewCommands(deps: {
           });
           return;
         }
-        void fetch('/api/health')
+        void fetch(endpointUrl('/api/health'), { credentials: endpointCredentials() })
           .then((response) => {
             if (!response.ok) throw new Error(String(response.status));
             toast.add({

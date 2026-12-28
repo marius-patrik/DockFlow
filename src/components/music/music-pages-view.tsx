@@ -13,6 +13,7 @@ import {
   parseVisibleColumns,
 } from '@/lib/music-browsing-depth';
 import { requestMusicPlayback } from '@/lib/music-shell';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC } from '@/lib/trpc';
 
 type PageRef =
@@ -216,7 +217,7 @@ export function MusicPagesView() {
             >
               {group.artworkUrl ? (
                 <img
-                  src={group.artworkUrl}
+                  src={endpointMediaUrl(group.artworkUrl)}
                   alt=""
                   className="rounded"
                   style={{ width: density.artworkPx / 3, height: density.artworkPx / 3 }}

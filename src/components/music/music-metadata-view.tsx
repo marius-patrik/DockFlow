@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { deriveSortName, splitArtists } from '@/lib/music-metadata-depth';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC } from '@/lib/trpc';
 
 type UndoEntries = Array<Record<string, unknown>>;
@@ -184,7 +185,11 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
           <section className="rounded-md border p-3">
             <div className="flex flex-wrap gap-4">
               {track.artworkUrl ? (
-                <img src={track.artworkUrl} alt="" className="size-28 rounded-md object-cover" />
+                <img
+                  src={endpointMediaUrl(track.artworkUrl)}
+                  alt=""
+                  className="size-28 rounded-md object-cover"
+                />
               ) : (
                 <span className="flex size-28 items-center justify-center rounded-md bg-muted">
                   <Disc3 className="size-8 text-muted-foreground" />
@@ -192,7 +197,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
               )}
               {detail.data?.artistImageUrl && (
                 <img
-                  src={detail.data.artistImageUrl}
+                  src={endpointMediaUrl(detail.data.artistImageUrl)}
                   alt=""
                   className="size-28 rounded-md object-cover"
                 />
