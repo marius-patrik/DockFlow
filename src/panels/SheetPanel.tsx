@@ -1065,3 +1065,44 @@ function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
     cellStyleAssignments: workbook.cellStyleAssignments,
     deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
   const extrasRef = useRef<WorkbookExtras | null>(null);
+// Workbook-level extras Univer's snapshot does not carry: preserved
+// across grid snapshots so they survive edits and saves.
+function workbookExtras(workbook: SheetWorkbook): Partial<SheetWorkbook> {
+    tableStyles: workbook.tableStyles,
+    recentSymbols: workbook.recentSymbols,
+    theme: workbook.theme,
+    customThemes: workbook.customThemes,
+    watches: workbook.watches,
+  const deleteNamedCellStyleMut = useMutation(trpc.sheet.deleteNamedCellStyle.mutationOptions());
+            upsertNamedCellStyleMut.mutateAsync({ workbook, ...options })
+            deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName })
+              upsertCellStyleMut.mutateAsync({
+                patch: format,
+            duplicate: async (workbook, sourceName, styleName) => {
+              const result = await duplicateCellStyleMut.mutateAsync({
+                styleName: sourceName,
+                newName: styleName,
+              return { workbook: result.workbook, name: result.style.name };
+            },
+              deleteCellStyleMut.mutateAsync({ workbook, styleName }),
+            merge: async (workbook, sourceWorkbook, onConflict) => {
+              const result = await mergeNamedCellStylesMut.mutateAsync({
+                source: sourceWorkbook,
+                onConflict,
+              const names = (action: string) =>
+                result.outcomes
+                  .filter((outcome) => outcome.action === action)
+                  .map((outcome) => outcome.name);
+              return {
+                workbook: result.workbook,
+                added: names('added'),
+                skipped: names('skipped'),
+                overwritten: names('overwritten'),
+                renamed: result.outcomes
+                  .filter((outcome) => outcome.action === 'renamed')
+                  .map((outcome) => ({
+                    from: outcome.name,
+                    to: outcome.finalName ?? outcome.name,
+                  })),
+              };
+            },

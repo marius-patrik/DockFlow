@@ -8978,3 +8978,4 @@ export default {
     'Priečinok aktív (relatívny k pracovnému priestoru, prázdne = predvolené)',
   'imageGenerators.noAssets':
     'Zatiaľ žiadne generátorové vrstvy - pomenujte vrstvu napr. hero.png alebo 200% hero.jpg-80',
+    cellStyles: {

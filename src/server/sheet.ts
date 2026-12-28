@@ -609,6 +609,11 @@ export const sheetRouter = t.router({
   ...sheetStructureProcedures,
   ...sheetFormatProcedures,
   ...sheetStylesProcedures,
+  // Slice-15 named-style catalogue + from-selection (unique to the
+  // cell-style procedure group; the shared apply/upsert/duplicate/
+  // delete/merge names keep the slice-12 inputs the panel calls).
+  cellStyleCatalogue: sheetCellStyleProcedures.cellStyleCatalogue,
+  cellStyleFromSelection: sheetCellStyleProcedures.cellStyleFromSelection,
   ...sheetTablesProcedures,
   ...sheetOutlineProcedures,
   ...sheetLinksProcedures,

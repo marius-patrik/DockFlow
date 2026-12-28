@@ -1145,3 +1145,24 @@ function gitFiles(args: string[], cwd: string): string[] {
     console.log(JSON.stringify({ files: files.length, scanned: files.length, findings }, null, 2));
   } else if (findings.length === 0) {
       `merge-artefacts: ${findings.length} finding(s) in ${files.length} files — split/union the fused content, never allowlist`,
+ * panel, two whats-new entries fused into one object (orphaning a
+ * title string and duplicating `surface`, losing a date/title; see
+ * scripts/AGENTS.md), and profile JSON fused into invalid JSON or
+ * duplicate keys (the later value silently wins, so the loss is
+ * invisible at runtime).
+ *                                             (e.g. a.ts b.json)
+ * Verify runs the tracked-files mode. Findings print
+ * `path:line [rule] detail`; exit 1 on any finding, 0 clean. There
+ * is no baseline: a merge artefact is never intentional, so the fix
+ * is always to split/union the fused content properly, never to
+ * allowlist it. Binary files (NUL byte / known binary extension) and
+ * files over 5 MB are skipped. A marker example in docs must be
+ * indented or fenced mid-line: a line that is exactly a marker is a
+ * finding.
+/** Alias kept for the `find*`/`check*` API family; same shape. */
+export type MergeArtefactFinding = ArtefactFinding;
+  return scanConflictMarkers(filePath, text);
+// --- What's-new fused entries (scan* family) -------------------------------
+      const count = entry.body.match(new RegExp(`^\\s{4}${key}:`, 'gm'))?.length ?? 0;
+    const targets = entry.body.match(/^\s{4}target:/gm)?.length ?? 0;
+// --- What's-new fused entries (check* family) ------------------------------

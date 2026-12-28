@@ -928,3 +928,13 @@ export function EditorPanel() {
   // git.blameEditorDecorationEnabled: current-line blame annotation.
     const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
   }, [blameEnabled, blame.data, cursor.line, content]);
+    minimap: { enabled: minimap === true },
+    wordWrap: wordWrap === false ? 'off' : 'on',
+      // files.encoding: non-UTF-8 default reads with that encoding
+      // until the status-bar picker overrides it per file.
+      ...((reopenEncoding ?? (defaultEncoding !== 'utf8' ? defaultEncoding : null))
+        ? { encoding: reopenEncoding ?? defaultEncoding }
+        : {}),
+    minimap: { enabled: minimap === true },
+    wordWrap: wordWrap === false ? 'off' : 'on',
+            publishEditorActions(editor, panelId);

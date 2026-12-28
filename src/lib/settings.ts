@@ -877,3 +877,21 @@ export function confirmDestructiveEnabled(): boolean {
 }
   const editorShowTabsRaw =
   document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);
+  resolvePanelAlignment as resolveCanonicalPanelAlignment,
+    const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light'
+      : 'dark';
+        systemMode === 'dark'
+          ? 'workbench.preferredDarkColorTheme'
+          : 'workbench.preferredLightColorTheme'
+      systemMode,
+    return preferredThemeMode(preferred, systemMode);
+  // Canonical VS Code key (workbench.editor.showTabs) wins when present.
+  if ('workbench.editor.showTabs' in values) {
+    document.documentElement.dataset.showTabs = resolveShowTabs(
+      merged['workbench.editor.showTabs'],
+  // Canonical VS Code keys (settings batches 3/4): same datasets, the
+  // dotted canonical spelling wins when a profile/settings file uses it.
+  if ('workbench.panel.alignment' in values) {
+    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
+      merged['workbench.panel.alignment'],

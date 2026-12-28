@@ -8963,3 +8963,4 @@ export default {
     'new': 'Nový dokument',
   'imageGenerators.noAssets':
     'Zatím žádné generátorové vrstvy - pojmenujte vrstvu např. hero.png nebo 200% hero.jpg-80',
+    cellStyles: {
