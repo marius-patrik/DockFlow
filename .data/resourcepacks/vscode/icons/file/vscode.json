@@ -2,7 +2,7 @@
   "kind": "file-icons",
   "label": "VS Code file icons",
   "settings": {
-    "appearance.fileIconPack": "brand",
+    "appearance.fileIconPack": "seti",
     "appearance.fileIconColorMode": "brand"
   }
 }

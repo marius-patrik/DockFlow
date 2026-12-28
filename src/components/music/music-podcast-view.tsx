@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { MusicPodcastDepthSection } from './music-podcast-depth-view';
@@ -212,7 +213,7 @@ export function MusicPodcastView({
               >
                 {podcast.artworkUrl ? (
                   <img
-                    src={podcast.artworkUrl}
+                    src={endpointMediaUrl(podcast.artworkUrl)}
                     alt=""
                     className="size-10 shrink-0 rounded object-cover"
                   />
@@ -597,7 +598,7 @@ export function MusicPodcastView({
                   >
                     {result.artworkUrl ? (
                       <img
-                        src={result.artworkUrl}
+                        src={endpointMediaUrl(result.artworkUrl)}
                         alt=""
                         className="size-10 shrink-0 rounded object-cover"
                       />

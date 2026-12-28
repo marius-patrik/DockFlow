@@ -80,7 +80,14 @@ import {
   restPrToPr,
   withRateLimitBackoff,
 } from './landing-automation';
-import { isTodoPath, mergeTodoTables, TODO_PATHS } from './todo-table';
+import {
+  isTodoPath,
+  mergeTodoTables,
+  parseTodoRows,
+  TODO_PATHS,
+  todoItemKey,
+  todoRowNumber,
+} from './todo-table';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -559,9 +566,45 @@ type BatchResult = {
 };
 
 /** Merge one ref into dir, union-resolving conflicts. True on success. */
+/**
+ * A clean textual merge of TODO/BACKLOG/DECISIONS can still duplicate
+ * rows (both sides edited different rows; 2026-12-28 batches #574/#585
+ * each re-duplicated 18 rows and failed merge-artefacts in CI).
+ * Canonicalise the tables after every merge, clean or conflicted.
+ */
+async function canonicaliseTodoFiles(dir: string): Promise<void> {
+  const changed: string[] = [];
+  for (const file of TODO_PATHS) {
+    const full = path.join(dir, file);
+    if (!existsSync(full)) continue;
+    const text = readFileSync(full, 'utf8');
+    // Only rewrite when duplicates actually fused in: the canonical
+    // form re-sorts rows, so unconditional rewriting churns every merge.
+    const rows = parseTodoRows(text);
+    const unique = new Set(rows.map((r) => todoRowNumber(r.cells)));
+    const uniqueItems = new Set(rows.map((r) => todoItemKey(r.cells[0])));
+    if (unique.size === rows.length && uniqueItems.size === rows.length) continue;
+    const canonical = mergeTodoTables(text);
+    if (canonical !== text) {
+      writeFileSync(full, canonical);
+      changed.push(file);
+    }
+  }
+  if (changed.length === 0) return;
+  await git(['add', ...changed], dir);
+  await git(
+    ['commit', '--no-edit', '-m', 'fix(land): canonicalise TODO tables after union merge'],
+    dir,
+  );
+  console.log(`  canonicalised ${changed.join(', ')} (duplicate rows from textual merge)`);
+}
+
 async function mergeUnion(dir: string, ref: string, label: string): Promise<boolean> {
   const merge = await git(['merge', '--no-edit', ref], dir);
-  if (merge.code === 0) return true;
+  if (merge.code === 0) {
+    await canonicaliseTodoFiles(dir);
+    return true;
+  }
   const resolved = await resolveConflicts(dir);
   const still = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
   if (still.length > 0) {
@@ -576,6 +619,7 @@ async function mergeUnion(dir: string, ref: string, label: string): Promise<bool
     await git(['merge', '--abort'], dir);
     return false;
   }
+  await canonicaliseTodoFiles(dir);
   return true;
 }
 

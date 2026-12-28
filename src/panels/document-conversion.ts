@@ -131,7 +131,6 @@ export function useDocumentConversion({
           .source;
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, currentDoc, pandoc, t]);
 
   const extractToDoc = useCallback(async (): Promise<unknown> => {
