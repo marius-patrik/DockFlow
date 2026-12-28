@@ -79,3 +79,110 @@ describe('remote server registry', () => {
     expect(registry.activeServerId).toBe('desktop');
   });
 });
+
+import { probeRemoteServer } from '../../src/lib/remote-servers/probe-remote-server';
+import {
+  activeRemoteServer,
+  moveRemoteServer,
+  removeRemoteServer,
+  selectRemoteServer,
+  upsertRemoteServer,
+} from '../../src/lib/remote-servers/remote-server-registry-ops';
+import {
+  newRemoteServerSession,
+  planRemoteServerLogin,
+  transitionRemoteServerSession,
+} from '../../src/lib/remote-servers/remote-server-session';
+import {
+  loadRemoteServerRegistry,
+  saveRemoteServerRegistry,
+} from '../../src/lib/remote-servers/remote-server-store';
+
+describe('remote server registry ops + session', () => {
+  const two = normalizeRemoteServerRegistry({
+    servers: [entry, { ...entry, id: 'desktop', name: 'Desktop', origin: 'http://d.local:5173' }],
+    activeServerId: 'mac',
+  });
+
+  test('upsert/remove/select/move are pure and junk-tolerant', () => {
+    expect(upsertRemoteServer(two, { junk: true })).toBe(two);
+    const renamed = upsertRemoteServer(two, { ...entry, name: 'Mac 2' });
+    expect(renamed.servers[0]?.name).toBe('Mac 2');
+    expect(two.servers[0]?.name).toBe('Mac');
+    expect(selectRemoteServer(two, 'missing')).toBe(two);
+    expect(activeRemoteServer(selectRemoteServer(two, 'desktop'))?.id).toBe('desktop');
+    expect(removeRemoteServer(two, 'mac').activeServerId).toBeNull();
+    expect(moveRemoteServer(two, 'desktop', -1).servers.map((s) => s.id)).toEqual([
+      'desktop',
+      'mac',
+    ]);
+    expect(moveRemoteServer(two, 'mac', -1)).toBe(two);
+  });
+
+  test('registry persists client-side and reloads normalised', () => {
+    const backing = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => backing.get(key) ?? null,
+      setItem: (key: string, value: string) => void backing.set(key, value),
+    };
+    expect(saveRemoteServerRegistry(two, storage)).toBe(true);
+    expect(loadRemoteServerRegistry(storage)).toEqual(two);
+    backing.set([...backing.keys()][0] as string, '{broken');
+    expect(loadRemoteServerRegistry(storage)).toEqual({ servers: [], activeServerId: null });
+  });
+
+  test('session transitions are guarded; logout clears verified user', () => {
+    const session = newRemoteServerSession('mac', 1);
+    expect(transitionRemoteServerSession(session, 'connected', 2)).toBe(session);
+    const connected = transitionRemoteServerSession(
+      transitionRemoteServerSession(
+        transitionRemoteServerSession(session, 'connecting', 2),
+        'authenticating',
+        3,
+      ),
+      'connected',
+      4,
+      { verifiedUsername: 'patrik' },
+    );
+    expect(connected.verifiedUsername).toBe('patrik');
+    const out = transitionRemoteServerSession(connected, 'disconnected', 5);
+    expect(out.verifiedUsername).toBeNull();
+    expect(out.error).toBeNull();
+  });
+
+  test('login plan: direct origin vs ssh-forward argv, no stored secret', () => {
+    const direct = normalizeRemoteServerEntry(entry);
+    if (!direct) throw new Error('entry should parse');
+    expect(planRemoteServerLogin(direct)).toEqual({
+      kind: 'direct-origin',
+      origin: 'https://mac.example.ts.net:8443',
+      sshArgv: null,
+      interactive: false,
+    });
+    const forwarded = { ...direct, transport: 'ssh-forward' as const };
+    const keyPlan = planRemoteServerLogin(forwarded, { localForwardPort: 16000 });
+    expect(keyPlan?.origin).toBe('http://127.0.0.1:16000');
+    expect(keyPlan?.sshArgv).toContain('BatchMode=yes');
+    expect(keyPlan?.sshArgv).toContain('16000:127.0.0.1:8443');
+    expect(keyPlan?.sshArgv?.at(-1)).toBe('patrik@mac.example.ts.net');
+    expect(keyPlan?.interactive).toBe(false);
+    const systemPlan = planRemoteServerLogin({ ...forwarded, authMethod: 'system-login' });
+    expect(systemPlan?.sshArgv).not.toContain('BatchMode=yes');
+    expect(systemPlan?.interactive).toBe(true);
+    expect(planRemoteServerLogin({ ...forwarded, ssh: null })).toBeNull();
+  });
+
+  test('health probe reports reachability honestly', async () => {
+    const parsed = normalizeRemoteServerEntry(entry);
+    if (!parsed) throw new Error('entry should parse');
+    const ok = await probeRemoteServer(parsed, { fetchFn: async () => ({ status: 200 }) });
+    expect(ok).toEqual({ ok: true, status: 200, error: null });
+    const down = await probeRemoteServer(parsed, {
+      fetchFn: async () => {
+        throw new Error('refused');
+      },
+    });
+    expect(down.ok).toBe(false);
+    expect(down.error).toBe('refused');
+  });
+});

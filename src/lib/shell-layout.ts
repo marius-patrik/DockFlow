@@ -170,6 +170,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'remote-server-switcher',
+    label: 'Remote server switcher',
+    description:
+      'Pick the Dockflow server to log in to (system login or SSH key, wherever it runs). No server is built in; add/manage from its dialog or Settings.',
+    allowedRegions: ALL,
+  },
+  {
     id: 'repo-selector',
     label: 'Repo selector',
     description:
@@ -505,6 +512,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : []),
       ],
       statusbar: [
+        inst('remote-server-switcher', 'statusbar'),
         inst('host-switcher', 'statusbar'),
         inst('repo-selector', 'statusbar'),
         inst('location-switcher', 'statusbar'),
