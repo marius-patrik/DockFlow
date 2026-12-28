@@ -36,7 +36,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
     trpc.image.importCatalogue.queryOptions(query ? { query } : undefined),
   );
   const verifyQuery = useQuery({ ...trpc.image.verifyImport.queryOptions(), enabled: false });
-  const fail = (error: Error) => setNote(error.message);
+  const fail = (error: { message: string }) => setNote(error.message);
   const place = useMutation(
     trpc.image.placeImage.mutationOptions({
       onSuccess: () => {

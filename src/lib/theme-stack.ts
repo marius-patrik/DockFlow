@@ -846,10 +846,14 @@ function mergeLayerSettings(
       const merged: Record<string, unknown> = { ...current };
       for (const mode of ['dark', 'light'] as const) {
         if (isRecord(value[mode])) {
-          merged[mode] = migrateThemeVars({
-            ...(isRecord(current[mode]) ? current[mode] : {}),
-            ...(value[mode] as Record<string, string>),
-          });
+          const vars: Record<string, string> = {};
+          for (const source of [current[mode], value[mode]]) {
+            if (!isRecord(source)) continue;
+            for (const [name, entry] of Object.entries(source)) {
+              if (typeof entry === 'string') vars[name] = entry;
+            }
+          }
+          merged[mode] = migrateThemeVars(vars);
         }
       }
       if (typeof value.preset === 'string') merged.preset = value.preset;
