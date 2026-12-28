@@ -7,15 +7,7 @@
  * Contract: docs/plans/document-symbols.md.
  */
 
-export type {
-  EmojiCategory,
-  Equation,
-  EquationPreset,
-  SpecialCharacter,
-  SymbolEntry,
-  SymbolFont,
-  SymbolSubset,
-} from './symbols/part-01';
+export type { EquationPreset } from './symbols/part-01';
 /** Split into declaration parts under ./symbols/ so no single file is a god-file. */
 export {
   assignSymbolAutoCorrect,
@@ -23,7 +15,6 @@ export {
   normalizeEquation,
   normalizeRecentSymbols,
   pushRecentSymbol,
-  RECENT_SYMBOL_LIMIT,
   SPECIAL_CHARACTERS,
   SYMBOL_FONTS,
   SYMBOL_SUBSETS,
@@ -31,7 +22,7 @@ export {
   searchSymbols,
   symbolCatalogue,
 } from './symbols/part-01';
-export type { InkCandidate, InkPoint, InkStroke } from './symbols/part-02';
+export type { InkStroke } from './symbols/part-02';
 export {
   EQUATION_GALLERY,
   equationPreview,

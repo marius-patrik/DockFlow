@@ -12,7 +12,6 @@
 export type {
   DocumentStyle,
   DocumentStyleKind,
-  ResolvedDocumentStyle,
   StyleCharacter,
   StyleTextAlign,
 } from './styles/part-01';
@@ -27,9 +26,8 @@ export {
   paragraphStyleCss,
   resolveDocumentStyle,
   styleCatalogue,
-  styleCharacterCss,
 } from './styles/part-01';
-export type { CapturedFormatting, StyleShortcutEvent } from './styles/part-02';
+export type { CapturedFormatting } from './styles/part-02';
 export {
   customStyleCssRules,
   exportStylesJson,

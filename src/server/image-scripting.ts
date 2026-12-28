@@ -4,9 +4,13 @@
  * to a clone through the same step engine as actions — a failing script or
  * plugin leaves the document byte-identical (crash isolation). */
 
-export type { ScriptExtras, ScriptResult } from './image-scripting/part-01';
 /** Split into declaration parts under ./image-scripting/ so no single file is a god-file. */
-export { scriptDocumentSummary } from './image-scripting/part-01';
-export type { ScriptApiProbeResult } from './image-scripting/part-02';
-export { runImageScript, runPlugin } from './image-scripting/part-02';
-export { scriptApiProbe, verifyScriptApi } from './image-scripting/part-03';
+
+export {
+  runImageScript,
+  runPlugin,
+} from './image-scripting/part-02';
+export {
+  scriptApiProbe,
+  verifyScriptApi,
+} from './image-scripting/part-03';

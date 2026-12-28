@@ -13,32 +13,21 @@
  * planning. No I/O here; the server renders/persists.
  */
 
-export type {
-  AccessibilityPrefs,
-  DescribableDocument,
-  DescribableLayer,
-  ImageLocale,
-  KeyboardCommand,
-  Rgb,
-} from './image-access-formats/part-01';
+export type { AccessibilityPrefs } from './image-access-formats/part-01';
 /** Split into declaration parts under ./image-access-formats/ so no single file is a god-file. */
 export {
   contrastGrade,
   contrastRatio,
-  DEFAULT_ACCESSIBILITY,
   describeDocument,
   describeLayer,
   effectiveReducedMotion,
-  FOCUS_ORDER,
   hexToRgb,
-  IMAGE_LOCALES,
   KEYBOARD_COMMANDS,
   layerAnnouncement,
   nextFocusRegion,
   normalizeAccessibility,
-  relativeLuminance,
 } from './image-access-formats/part-01';
-export type { FormatEntry, FormatStatus, RawImage } from './image-access-formats/part-02';
+export type { RawImage } from './image-access-formats/part-02';
 export {
   DIACRITICS_SAMPLE,
   decodeBmp,
@@ -53,10 +42,9 @@ export {
   HIGH_CONTRAST_PALETTE,
   hasDiacritics,
   rtlPlan,
-  TOOL_TOOLTIPS,
   toolTooltip,
 } from './image-access-formats/part-02';
-export type { CubeLut, FidelityFeature, Swatch } from './image-access-formats/part-03';
+
 export {
   applyCubeLut,
   decodeAco,
@@ -74,4 +62,8 @@ export {
   parseCubeLut,
   serializeCubeLut,
 } from './image-access-formats/part-03';
-export { clipboardPlan, dropPlan, psdFidelityReport } from './image-access-formats/part-04';
+export {
+  clipboardPlan,
+  dropPlan,
+  psdFidelityReport,
+} from './image-access-formats/part-04';

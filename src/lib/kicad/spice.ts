@@ -8,15 +8,10 @@
  */
 
 export type {
-  NetlistOptions,
-  NetlistResult,
   OptionsPreset,
   SimAnalysis,
   SimModelAssignment,
-  SimModelEntry,
-  SimProbe,
   SimulationResult,
-  WaveformTrace,
 } from './spice/part-01';
 /** Split into declaration parts under ./spice/ so no single file is a god-file. */
 export {
@@ -24,20 +19,13 @@ export {
   BUILTIN_SPICE_MODELS,
   buildSpiceNetlist,
   formatSpiceValue,
-  OPTIONS_PRESETS,
   parseDirective,
   parseSpiceValue,
   SIMULATION_SYMBOLS,
   searchSpiceModels,
-  spiceNode,
   validateSpiceText,
 } from './spice/part-01';
-export type {
-  ConvergenceDiagnostic,
-  SimulationSetup,
-  SweepPlan,
-  TraceMeasurements,
-} from './spice/part-02';
+export type { SimulationSetup } from './spice/part-02';
 export {
   acMagnitudePhase,
   cursorValue,
@@ -49,7 +37,6 @@ export {
   parameterSweep,
   parseNgspiceRaw,
   parseSetup,
-  seededRandom,
   serializeSetup,
   waveformCsv,
 } from './spice/part-02';

@@ -25,26 +25,20 @@
  */
 
 /** Split into declaration parts under ./image-options/ so no single file is a god-file. */
-export type { OptionFieldKind, ToolOptionField, ToolOptionsDef } from './image-options/part-01';
+export type { ToolOptionField } from './image-options/part-01';
 export { TOOL_OPTIONS_CATALOGUE } from './image-options/part-02';
 export type {
-  DialogDef,
-  DialogSession,
-  Rect,
   ToolOptionsState,
   ToolOptionValues,
 } from './image-options/part-03';
 export {
   alignRects,
   brushDynamics,
-  CROP_RATIO_PRESETS,
   combineSelectionMask,
   cropRectForRatio,
   DIALOG_CATALOGUE,
-  defaultToolOptions,
   diffToolOptions,
   distributeRects,
-  normalizeOptionValue,
   normalizeToolOptionsState,
   openDialog,
   resetToolOptions,
@@ -54,16 +48,9 @@ export {
   smoothStrokePoints,
   straightenAngle,
   symmetryPoints,
-  toolOptionsDef,
   zoomScale,
 } from './image-options/part-03';
-export type {
-  MissingResource,
-  PresetItem,
-  PresetLibrary,
-  PresetType,
-  ResolutionDecision,
-} from './image-options/part-04';
+export type { PresetLibrary } from './image-options/part-04';
 export {
   dialogCancel,
   dialogCommit,

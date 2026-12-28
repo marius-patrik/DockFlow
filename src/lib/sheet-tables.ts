@@ -7,13 +7,14 @@
  * server-side.
  */
 
-export type { CreateTableOptions, TableInfo, TableTotalFunction } from './sheet-tables/part-01';
+export type {
+  TableInfo,
+  TableTotalFunction,
+} from './sheet-tables/part-01';
 /** Split into declaration parts under ./sheet-tables/ so no single file is a god-file. */
 export {
-  allTables,
   convertTableToRange,
   createTable,
-  escapeColumnName,
   listTables,
   removeTableDuplicates,
   renameTable,

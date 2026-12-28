@@ -9,12 +9,10 @@
  * Matching itself is the pure engine in lib/document/find-replace.
  */
 
-export type { DocumentFindMode, EditorFindMatch } from './DocumentFindBar/part-01';
+export type { DocumentFindMode } from './DocumentFindBar/part-01';
 /** Split into declaration parts under ./DocumentFindBar/ so no single file is a god-file. */
 export {
-  clearFindHighlights,
   FindHighlightExtension,
   findEditorMatches,
-  goToEditorTarget,
 } from './DocumentFindBar/part-01';
 export { DocumentFindBar } from './DocumentFindBar/part-02';

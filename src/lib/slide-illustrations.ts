@@ -3,21 +3,11 @@
  * hyperlink/action/zoom resolution. Pure, shared by panel, server
  * procedures and smoke tests. No new dependencies. */
 
-export type {
-  ChartTypeId,
-  ChartTypeInfo,
-  IconCategory,
-  SlideIcon,
-  SmartArtCategory,
-  SmartArtLayout,
-  SmartArtNode,
-} from './slide-illustrations/part-01';
+export type { IconCategory } from './slide-illustrations/part-01';
 /** Split into declaration parts under ./slide-illustrations/ so no single file is a god-file. */
 export {
-  foldText,
   ICON_CATEGORIES,
   iconSvgDataUrl,
-  iconSvgMarkup,
   makeIconShape,
   makeSmartArtShape,
   SLIDE_ICONS,
@@ -28,12 +18,7 @@ export {
   smartArtLayout,
   smartArtNodes,
 } from './slide-illustrations/part-01';
-export type {
-  ActionVerdict,
-  LinkKind,
-  LinkResolution,
-  LinkVerdict,
-} from './slide-illustrations/part-02';
+
 export {
   actionVerdict,
   CHART_TYPES,

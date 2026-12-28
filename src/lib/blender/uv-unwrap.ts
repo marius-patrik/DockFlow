@@ -21,10 +21,18 @@ export type {
 export {
   generatedCoordinates,
   normalizeUvData,
-  packUvIslands,
   seamIslands,
   uvIslands,
 } from './uv-unwrap/part-01';
-export { applyUvMapOperator, applyUvSeamOperator, unwrapMesh } from './uv-unwrap/part-02';
-export type { UvStatistics } from './uv-unwrap/part-03';
-export { applyUvEditOperator, uvLayoutSvg, uvStatistics, uvTestGridSvg } from './uv-unwrap/part-03';
+export {
+  applyUvMapOperator,
+  applyUvSeamOperator,
+  unwrapMesh,
+} from './uv-unwrap/part-02';
+
+export {
+  applyUvEditOperator,
+  uvLayoutSvg,
+  uvStatistics,
+  uvTestGridSvg,
+} from './uv-unwrap/part-03';

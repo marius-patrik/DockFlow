@@ -64,7 +64,7 @@ export function rotateEuler(v: Vec3, euler: Vec3): Vec3 {
   return [a, b, c];
 }
 
-export let counter = 0;
+let counter = 0;
 export const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
 
 export const identityPose = (): BlenderPoseTransform => ({

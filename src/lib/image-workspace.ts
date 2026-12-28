@@ -10,23 +10,12 @@
  * workspace/preference surface inside it, with no profile special cases.
  */
 
-export type {
-  ImagePanelInfo,
-  ImagePreferences,
-  ImageWorkspace,
-  MenuCustomisation,
-  PerformanceEstimate,
-  PrefValue,
-  ShortcutSet,
-  WorkspaceState,
-} from './image-workspace/part-01';
+export type { WorkspaceState } from './image-workspace/part-01';
 /** Split into declaration parts under ./image-workspace/ so no single file is a god-file. */
 export {
   activeWorkspace,
   allWorkspaces,
   BUILTIN_WORKSPACES,
-  DEFAULT_PREFERENCES,
-  DEFAULT_SHORTCUTS,
   deleteCustomWorkspace,
   exportShortcutSet,
   IMAGE_MENUS,
@@ -34,7 +23,6 @@ export {
   importShortcutSet,
   normalizeMenuCustomisation,
   normalizePreferences,
-  normalizeWorkspace,
   preferenceDiffs,
   resetPreferences,
   resetWorkspace,
@@ -42,7 +30,7 @@ export {
   shortcutConflicts,
   toggleWorkspacePanel,
 } from './image-workspace/part-01';
-export type { ColourVision, ImageUnit, RecentDocument } from './image-workspace/part-02';
+
 export {
   convertUnit,
   defaultWorkspaceState,

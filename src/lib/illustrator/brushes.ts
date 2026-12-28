@@ -6,22 +6,16 @@
  * same stroke renders identically everywhere and on every reload.
  */
 
-export type { PathSample } from './brushes/part-01';
 /** Split into declaration parts under ./brushes/ so no single file is a god-file. */
 export {
-  bristleSubpaths,
   calligraphicSubpaths,
-  colorizeAppearance,
-  sampleSubpath,
   seededUnit,
-  subpathLength,
   WIDTH_PROFILES,
   widthAt,
   widthOutlineSubpaths,
 } from './brushes/part-01';
 export {
   applyBrush,
-  artworkFromNodes,
   createBrush,
   deleteUnusedBrushes,
   distanceAtPosition,
@@ -29,5 +23,4 @@ export {
   expandStrokeItem,
   nearestPathPosition,
   setWidthPoints,
-  usedBrushIds,
 } from './brushes/part-02';

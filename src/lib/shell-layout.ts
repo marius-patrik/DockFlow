@@ -9,11 +9,9 @@
  */
 
 export type {
-  ShellElementDef,
   ShellElementInstance,
   ShellElementStyle,
   ShellLayoutConfig,
-  ShellLayoutSeed,
   ShellRegionId,
 } from './shell-layout/part-01';
 /** Split into declaration parts under ./shell-layout/ so no single file is a god-file. */

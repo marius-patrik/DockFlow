@@ -14,10 +14,7 @@
 
 export type {
   CornerMode,
-  Point,
   RouterMode,
-  RoutingCollision,
-  RoutingOptions,
   ViaSize,
   ViaType,
 } from './routing/part-01';
@@ -35,18 +32,11 @@ export {
   shoveTracks,
   snapRoutePoint,
   tracksFromPath,
-  VIA_TYPE_CYCLE,
   viaSpan,
   walkAroundPath,
   widthChoices,
 } from './routing/part-01';
-export type {
-  CleanupReport,
-  DiffPairRoute,
-  NetLengthReadout,
-  TuningSettings,
-  UnrouteScope,
-} from './routing/part-02';
+
 export {
   breakTrack,
   delayPs,
@@ -59,7 +49,6 @@ export {
   meanderPath,
   netHighlightView,
   netLengthReadout,
-  offsetPath,
   routeDiffPair,
   routeWithLayerSwitch,
   swapDiffPairPolarity,

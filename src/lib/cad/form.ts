@@ -13,21 +13,10 @@
  */
 
 /** Split into declaration parts under ./form/ so no single file is a god-file. */
-export type {
-  CadFormBody,
-  CadFormConvertTarget,
-  CadFormDisplayMode,
-  CadFormOperation,
-  CadFormPrimitive,
-  CadFormSelectionMode,
-  CadFormSymmetry,
-} from '../cad-types';
-export type { FormNet, FormState, FormSymmetryPlane, Vec3 } from './form/part-01';
+
 export {
-  edgeKey,
   FORM_CONVERT_TARGETS,
   FORM_DISPLAY_MODES,
-  FORM_OPERATIONS,
   FORM_PRIMITIVES,
   FORM_SELECTION_MODES,
   FORM_SYMMETRY_PLANES,
@@ -35,14 +24,13 @@ export {
   formNetFromRect,
   formPrimitiveNet,
 } from './form/part-01';
-export type { FormAnalysis, ResolvedForm } from './form/part-02';
+
 export {
   analyzeForm,
   applyFormOperations,
   normalizeFormBody,
-  weldCoincident,
 } from './form/part-02';
-export type { FormEdge } from './form/part-03';
+
 export {
   bridgeForm,
   clearFormSymmetry,

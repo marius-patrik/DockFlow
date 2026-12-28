@@ -12,15 +12,6 @@
 export type {
   DocumentSmartArt,
   SmartArtCategory,
-  SmartArtColour,
-  SmartArtColourScheme,
-  SmartArtConnector,
-  SmartArtGeometry,
-  SmartArtItem,
-  SmartArtLayout,
-  SmartArtNode,
-  SmartArtNodeShape,
-  SmartArtStyle,
 } from './smartart/part-01';
 /** Split into declaration parts under ./smartart/ so no single file is a god-file. */
 export {
@@ -35,10 +26,8 @@ export {
   SMARTART_COLOUR_SCHEMES,
   SMARTART_LAYOUTS,
   SMARTART_STYLES,
-  sampleSmartArtItems,
   setSmartArtItemLevel,
   setSmartArtItemText,
-  smartArtLayout,
   smartArtToText,
 } from './smartart/part-01';
 export {

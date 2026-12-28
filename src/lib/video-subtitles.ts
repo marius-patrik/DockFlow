@@ -9,13 +9,8 @@
  */
 
 export type {
-  CueIssue,
-  SubtitleCandidate,
-  SubtitleCharset,
-  SubtitleFormat,
   SubtitlePreferences,
   SubtitleStyle,
-  SubtitleTrackInfo,
 } from './video-subtitles/part-01';
 /** Split into declaration parts under ./video-subtitles/ so no single file is a god-file. */
 export {
@@ -36,16 +31,12 @@ export {
   parseSubtitleText,
   rankAutoLoadCandidates,
   SUBTITLE_CHARSETS,
-  SUBTITLE_EXTENSIONS,
   shiftCues,
   subtitleCueCss,
   subtitleDirection,
   validateCues,
 } from './video-subtitles/part-01';
 export type {
-  CaptionStatus,
-  ProviderConfigStatus,
-  ProviderCredentialSource,
   ProviderCredentials,
   ProviderSubtitleResult,
 } from './video-subtitles/part-02';
@@ -54,7 +45,6 @@ export {
   editCue,
   mergeCues,
   mergeProviderCredentials,
-  normalizeProviderCredentials,
   openSubtitlesHash,
   providerConfigStatus,
   rankProviderResults,

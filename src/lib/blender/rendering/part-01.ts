@@ -113,7 +113,7 @@ export const rgba = (value: unknown, fallback: [number, number, number, number])
   ];
 };
 
-export let counter = 0;
+let counter = 0;
 export const newId = (prefix: string): string =>
   `${prefix}-${Date.now().toString(36)}-${counter++}`;
 

@@ -29,18 +29,8 @@
  */
 
 export type {
-  BitDepthPath,
   EngineJob,
-  JobKind,
-  JobStatus,
   JournalEntry,
-  LayerBounds,
-  MenuGroup,
-  MenuItem,
-  MenuItemStatus,
-  MipLevel,
-  StackLayerLike,
-  TileRect,
 } from './image-engine/part-01';
 /** Split into declaration parts under ./image-engine/ so no single file is a god-file. */
 export {
@@ -57,22 +47,17 @@ export {
   mipLevels,
   nextRunnableJob,
   nonDestructiveAudit,
-  PSB_MAX_SIDE,
-  PSD_MAX_SIDE,
   precisionPath,
   renderChecksum,
-  TILE_SIZE,
   tileGrid,
   tileRect,
   tilesForRect,
   validateCanvasSize,
 } from './image-engine/part-01';
-export type { MenuCustomisationEntry, ShortcutBinding } from './image-engine/part-02';
+
 export {
   applyMenuCustomisation,
   cycleTool,
-  flattenMenus,
-  MENU_CATALOGUE,
   macKeys,
   menuSummary,
   SHORTCUT_CATALOGUE,
@@ -81,12 +66,9 @@ export {
   TOOL_GROUPS,
 } from './image-engine/part-02';
 export {
-  BLEND_MODE_LETTERS,
-  BLEND_MODE_ORDER,
   blendModeForLetter,
   cycleBlendMode,
   numberKeyPercent,
-  SHELL_BINDINGS,
   searchShortcuts,
   shortcutConflicts,
   validateShortcutSet,

@@ -6,12 +6,7 @@
  * procedures share them.
  */
 
-export type {
-  AddSheetInput,
-  HierarchyIssue,
-  ProjectNet,
-  SheetTreeNode,
-} from './schematic-hierarchy/part-01';
+export type { SheetTreeNode } from './schematic-hierarchy/part-01';
 /** Split into declaration parts under ./schematic-hierarchy/ so no single file is a god-file. */
 export {
   addSheet,
@@ -19,7 +14,6 @@ export {
   compileProjectNets,
   createSheetFromSelection,
   importSheet,
-  instanceReference,
   removeSheet,
   removeSheetPin,
   renameHierarchicalLabel,
@@ -29,7 +23,7 @@ export {
   syncSheetPins,
   updateSheet,
 } from './schematic-hierarchy/part-01';
-export type { IntersheetRef, NetHighlightLocation } from './schematic-hierarchy/part-02';
+
 export {
   annotateInstances,
   hierarchyIssues,

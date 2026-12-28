@@ -1,6 +1,10 @@
 /** Split into declaration parts under ./drawings/ so no single file is a god-file. */
 
-export { fitDeviations, generalToleranceMm, renumberBalloons } from './drawing-tables';
+export {
+  fitDeviations,
+  generalToleranceMm,
+  renumberBalloons,
+} from './drawing-tables';
 export type {
   DrawingBendRow,
   DrawingBomRow,
@@ -8,8 +12,6 @@ export type {
   DrawingPrimitive,
   GeneratedDrawing,
   RenderedDrawingSheet,
-  Vec2,
-  Vec3,
 } from './drawings/part-01';
 export {
   createDefaultDrawing,

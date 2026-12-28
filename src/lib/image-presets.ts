@@ -16,32 +16,29 @@
  * file status. Pure logic only — persistence is the server's job.
  */
 
-export type { PresetContentItem, PresetContentType, PresetSet } from './image-presets/part-01';
+export type { PresetContentType } from './image-presets/part-01';
 /** Split into declaration parts under ./image-presets/ so no single file is a god-file. */
 export { PRESET_CONTENT_TYPES } from './image-presets/part-01';
 export { BUILTIN_PRESET_SETS } from './image-presets/part-02';
 export type {
   PresetContentOp,
   PresetContentState,
-  PresetSearchHit,
-  PresetThumbnail,
-  SampleImage,
   ThumbnailSize,
-  UserPresetItem,
 } from './image-presets/part-03';
 export {
   BUILTIN_PRESET_ITEMS,
   exportPresetFile,
   importPresetFile,
   normalizePresetContentState,
-  PRESET_FILE_FORMAT,
   presetApplyPlan,
   presetCatalogueSummary,
   presetContentOp,
   presetThumbnail,
   SAMPLE_IMAGES,
   searchPresets,
-  THUMBNAIL_SIZES,
 } from './image-presets/part-03';
-export type { Tutorial } from './image-presets/part-04';
-export { sampleSvg, TUTORIALS } from './image-presets/part-04';
+
+export {
+  sampleSvg,
+  TUTORIALS,
+} from './image-presets/part-04';

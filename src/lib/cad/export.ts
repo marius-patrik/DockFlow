@@ -10,8 +10,6 @@
 
 export type {
   CadExportBody,
-  CadExportFormat,
-  CadExportKind,
   CadExportUnit,
 } from './export/part-01';
 /** Split into declaration parts under ./export/ so no single file is a god-file. */
@@ -22,15 +20,13 @@ export {
   bodiesToStlBinary,
   CAD_EXPORT_FORMATS,
   cadExportFormat,
-  dxfInsunits,
   exportBodyAppearance,
   exportUnitScale,
   hexToRgb01,
   safeExportFilename,
   subdivideMeshToMaxEdge,
-  triangleNormal,
 } from './export/part-01';
-export type { CadBomRow } from './export/part-02';
+
 export {
   arcCentre,
   bodiesToGltf,

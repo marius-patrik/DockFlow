@@ -7,15 +7,11 @@
  */
 
 export type {
-  BarcodePayload,
   Board,
   BoardGraphic,
   BoardGraphicKind,
   BoardGroup,
   BoardLayer,
-  BoardNet,
-  BoardSetup,
-  DimensionKind,
   DimensionPayload,
   DrcMarker,
   FootprintInstance,
@@ -23,10 +19,7 @@ export type {
   Track,
   Via,
   Zone,
-  ZoneFillMode,
-  ZoneIslandRemoval,
   ZoneKeepout,
-  ZonePadConnection,
 } from './board/part-01';
 /** Split into declaration parts under ./board/ so no single file is a god-file. */
 export {
@@ -44,5 +37,9 @@ export {
   ratsnest,
   updateBoardFromSchematic,
 } from './board/part-01';
-export { parseBoard, routePoints, runDrc } from './board/part-02';
+export {
+  parseBoard,
+  routePoints,
+  runDrc,
+} from './board/part-02';
 export { serializeBoard } from './board/part-03';

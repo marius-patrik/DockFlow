@@ -4,26 +4,17 @@
  * effects, SVG/convert. Pure + deterministic; contract
  * docs/plans/blender-grease-pencil.md. */
 
-export type {
-  GreasePencilBrush,
-  GreasePencilBrushSettings,
-  GreasePencilSculptBrush,
-} from './grease-pencil/part-01';
+export type { GreasePencilBrush } from './grease-pencil/part-01';
 /** Split into declaration parts under ./grease-pencil/ so no single file is a god-file. */
 export {
   createGreasePencil,
-  defaultGreasePencilMaterial,
   GREASE_PENCIL_BRUSHES,
   GREASE_PENCIL_CATALOGUE,
-  keyframeAt,
-  lineArtStrokes,
   normalizeGreasePencils,
 } from './grease-pencil/part-01';
 export type {
-  GreasePencilEvaluation,
   GreasePencilOperator,
   GreasePencilOperatorOptions,
-  GreasePencilOperatorResult,
 } from './grease-pencil/part-02';
 export {
   captureStroke,
@@ -31,4 +22,7 @@ export {
   greasePencilMesh,
   pressureFactor,
 } from './grease-pencil/part-02';
-export { applyGreasePencilOperator, strokesToSvg, svgToStrokes } from './grease-pencil/part-03';
+export {
+  applyGreasePencilOperator,
+  svgToStrokes,
+} from './grease-pencil/part-03';

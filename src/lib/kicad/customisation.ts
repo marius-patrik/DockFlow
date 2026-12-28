@@ -13,22 +13,17 @@
  * MCP tools, so agents and humans share one contract.
  */
 
-export type { PcbCommand, PcbEditorId } from './customisation/part-01';
 /** Split into declaration parts under ./customisation/ so no single file is a god-file. */
 export { PCB_EDITORS } from './customisation/part-01';
-export type { KeymapPreset, ResolvedBinding } from './customisation/part-02';
-export { PCB_COMMANDS, validateBinding } from './customisation/part-02';
+
+export {
+  PCB_COMMANDS,
+  validateBinding,
+} from './customisation/part-02';
 export type {
-  BoardThemeColours,
   CursorStyle,
-  GridStyle,
-  KeymapConflict,
   MeasurementUnit,
-  PcbHelpTopic,
   PcbPreferences,
-  PcbTheme,
-  SchematicThemeColours,
-  ThemeContrastEntry,
   WheelAction,
 } from './customisation/part-03';
 export {
@@ -41,20 +36,12 @@ export {
   normalizePcbPreferences,
   PCB_THEMES,
   parseMeasurement,
-  relativeLuminance,
   resolveKeymap,
   snapValue,
   themeById,
   themeContrastReport,
 } from './customisation/part-03';
-export type {
-  AnnouncementLocale,
-  PcbContextTargetType,
-  PcbHelpResult,
-  PcbOmnibarEntry,
-  PcbOmnibarIndex,
-  PlaceableItem,
-} from './customisation/part-04';
+export type { PlaceableItem } from './customisation/part-04';
 export {
   contextCommandIdsFor,
   cycleSelection,

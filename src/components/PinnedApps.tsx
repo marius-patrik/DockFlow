@@ -17,14 +17,10 @@
 
 /** Split into declaration parts under ./PinnedApps/ so no single file is a god-file. */
 export {
-  setPinnedPanels,
-  usePinnedContextActions,
   usePinnedDragReorder,
   usePinnedPlacement,
 } from './PinnedApps/part-01';
 export {
   PinnedActivityBar,
-  PinnedActivityBarHorizontal,
   PinnedAppsHost,
-  PinnedFloatingDock,
 } from './PinnedApps/part-02';

@@ -6,7 +6,10 @@
  * with BVH shadow rays, hemisphere AO from geometry, active-world
  * environment), not a path tracer. */
 
-export type { BakeResult, BakeSettings, BakeType, BakeTypeInfo } from './baking/part-01';
+export type {
+  BakeSettings,
+  BakeType,
+} from './baking/part-01';
 /** Split into declaration parts under ./baking/ so no single file is a god-file. */
 export {
   BAKE_TYPE_CATALOGUE,

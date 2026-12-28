@@ -6,7 +6,10 @@
  * Mutations run server-side via blender.workspacesOperator. */
 
 /** Split into declaration parts under ./workspaces/ so no single file is a god-file. */
-export { PIE_MENUS, WORKSPACES_CATALOGUE } from './workspaces/part-01';
+export {
+  PIE_MENUS,
+  WORKSPACES_CATALOGUE,
+} from './workspaces/part-01';
 export {
   activeWorkspace,
   applyThemePreset,
@@ -33,7 +36,6 @@ export {
   blenderStudioLightIntensity,
   blenderToneExposure,
   blenderZoomToMouse,
-  integrationContract,
   pushLayoutHistory,
   restoreLayout,
   serializeLayout,

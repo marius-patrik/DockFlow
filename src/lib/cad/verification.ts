@@ -10,11 +10,8 @@
  */
 
 export type {
-  CadFeatureMatrixEntry,
-  CadFixture,
   CadHarnessId,
   CadVerificationCheck,
-  CadVerificationReport,
 } from './verification/part-01';
 /** Split into declaration parts under ./verification/ so no single file is a god-file. */
 export {
@@ -25,15 +22,9 @@ export {
   compareStepRoundTrip,
 } from './verification/part-01';
 export {
-  assemblyHarness,
   boxOverlapVolume,
-  camHarness,
   compareFeatureMatrix,
-  drawingHarness,
   runPureVerification,
-  sheetMetalHarness,
-  simulationHarness,
-  sketchSolverHarness,
   verificationCatalogue,
   verificationReport,
 } from './verification/part-02';

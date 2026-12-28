@@ -3,12 +3,6 @@
  * compare/revisions, ink, restrict editing, proofing, Editor pane,
  * compatibility/inspect. Pure; built-in dictionaries/glossaries. */
 
-export type {
-  AccessibilityIssue,
-  CommentRef,
-  ReviewText,
-  SpellingIssue,
-} from './slide-review/part-01';
 /** Split into declaration parts under ./slide-review/ so no single file is a god-file. */
 export {
   accessibilityCheck,
@@ -17,8 +11,6 @@ export {
   applyAutoCorrect,
   changeSpelling,
   checkSpelling,
-  commentRefs,
-  contrastRatio,
   deleteReviewComment,
   detectLanguage,
   fixReadingOrder,
@@ -30,14 +22,12 @@ export {
   reviewCatalogue,
   reviewStatistics,
   reviewTexts,
-  reviewWords,
   setAltText,
-  spellingSuggestions,
   thesaurusLookup,
   translateDeck,
   translateText,
 } from './slide-review/part-01';
-export type { EditorIssue } from './slide-review/part-02';
+
 export {
   canEditReview,
   cleanDocument,

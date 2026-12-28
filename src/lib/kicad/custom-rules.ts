@@ -9,12 +9,6 @@
  */
 
 export type {
-  ConstraintSpec,
-  CustomConstraint,
-  CustomConstraintKind,
-  CustomRule,
-  CustomRuleError,
-  ParsedCustomRules,
   RuleItem,
   RuleItemType,
 } from './custom-rules/part-01';
@@ -26,10 +20,9 @@ export {
   CUSTOM_RULES_EXAMPLE,
   emptyRuleItem,
   parseCustomRules,
-  parseRuleLength,
   serializeCustomRules,
 } from './custom-rules/part-01';
-export type { ResolvedConstraint, RuleResolution } from './custom-rules/part-02';
+
 export {
   boardRuleItems,
   compileCondition,

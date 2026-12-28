@@ -1,7 +1,6 @@
 /** Part 3 of 3 — split from ../image-ai.ts; entry re-exports all parts. */
 import { createHash } from 'node:crypto';
 import type { ImageDocument } from '../image-core';
-import { pngOf, rawOf } from './part-01';
 
 export function provenanceManifest(doc: ImageDocument) {
   return {
@@ -77,4 +76,3 @@ export function extractCredentials(png: Buffer): unknown | null {
   }
   return null;
 }
-export { pngOf as aiPngOf, rawOf as aiRawOf };
