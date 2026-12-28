@@ -555,7 +555,10 @@ async function canonicaliseTodoFiles(dir: string): Promise<void> {
   }
   if (changed.length === 0) return;
   await git(['add', ...changed], dir);
-  await git(['commit', '--no-edit', '-m', 'fix(land): canonicalise TODO tables after union merge'], dir);
+  await git(
+    ['commit', '--no-edit', '-m', 'fix(land): canonicalise TODO tables after union merge'],
+    dir,
+  );
   console.log(`  canonicalised ${changed.join(', ')} (duplicate rows from textual merge)`);
 }
 
