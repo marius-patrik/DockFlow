@@ -14,9 +14,7 @@ export interface PasskeyCeremonyError {
   status?: number | undefined;
 }
 
-export type PasskeyCeremonyOutcome =
-  | { kind: 'cancelled' }
-  | { kind: 'failed'; message: string };
+export type PasskeyCeremonyOutcome = { kind: 'cancelled' } | { kind: 'failed'; message: string };
 
 const CANCELLED_MARKERS = [
   'notallowederror',

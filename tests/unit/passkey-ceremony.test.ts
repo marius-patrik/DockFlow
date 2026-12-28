@@ -4,12 +4,12 @@ import { passkeyDeleteWarning } from '../../src/lib/auth-form/passkey-delete-war
 
 describe('passkey ceremony outcome', () => {
   test('cancelled enrol returns silently to the form', () => {
-    expect(
-      passkeyCeremonyOutcome({ code: 'NotAllowedError', status: 400 }, 'enrol'),
-    ).toEqual({ kind: 'cancelled' });
-    expect(
-      passkeyCeremonyOutcome({ message: 'The operation was aborted' }, 'enrol'),
-    ).toEqual({ kind: 'cancelled' });
+    expect(passkeyCeremonyOutcome({ code: 'NotAllowedError', status: 400 }, 'enrol')).toEqual({
+      kind: 'cancelled',
+    });
+    expect(passkeyCeremonyOutcome({ message: 'The operation was aborted' }, 'enrol')).toEqual({
+      kind: 'cancelled',
+    });
   });
 
   test('cancelled sign-in returns silently to the form', () => {
@@ -19,9 +19,7 @@ describe('passkey ceremony outcome', () => {
   });
 
   test('duplicate credential explains itself', () => {
-    expect(
-      passkeyCeremonyOutcome({ message: 'Credential already registered' }, 'enrol'),
-    ).toEqual({
+    expect(passkeyCeremonyOutcome({ message: 'Credential already registered' }, 'enrol')).toEqual({
       kind: 'failed',
       message: 'That passkey is already registered on this account.',
     });
