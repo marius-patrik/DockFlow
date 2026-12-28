@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import type { Board } from '@/lib/kicad/board';
@@ -215,12 +216,12 @@ export function RoutingSection({
       <div className="flex items-center justify-between gap-2 text-xs">
         <span>{t('kicadRouting.netColour')}</span>
         <span className="flex items-center gap-1">
-          <input
-            type="color"
-            aria-label={t('kicadRouting.netColour')}
+          <ColorPicker
+            compact
+            label={t('kicadRouting.netColour')}
             disabled={highlightNet === null}
             value={netColour ?? '#d8b13a'}
-            onChange={(event) => onNetColour(event.target.value)}
+            onChange={(value) => onNetColour(value)}
           />
           {netColour && (
             <Button type="button" size="sm" variant="outline" onClick={() => onNetColour(null)}>

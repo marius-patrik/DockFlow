@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -247,14 +248,13 @@ export function BoardAppearanceSection({
             >
               ★
             </Button>
-            <input
-              aria-label={`${layer.name} colour`}
-              type="color"
-              className="h-6 w-8 shrink-0"
+            <ColorPicker
+              compact
+              label={`${layer.name} colour`}
               value={colours[layer.name] ?? '#888888'}
-              onChange={(event) =>
+              onChange={(value) =>
                 patchAppearance({
-                  customColours: { ...appearance.customColours, [layer.name]: event.target.value },
+                  customColours: { ...appearance.customColours, [layer.name]: value },
                 })
               }
             />

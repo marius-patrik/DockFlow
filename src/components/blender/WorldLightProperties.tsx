@@ -216,15 +216,15 @@ function TreeEditor({
                   />
                 )}
                 {!link && (socket.type === 'color' || socket.type === 'vector') && (
-                  <input
-                    aria-label={`${socket.name} colour`}
-                    type="color"
+                  <ColorPicker
+                    compact
+                    label={`${socket.name} colour`}
                     value={linearToHex((raw as Vec3) ?? [0.8, 0.8, 0.8])}
-                    onChange={(e) =>
+                    onChange={(value) =>
                       onOperator('setInput', {
                         nodeId: selected.id,
                         socket: socket.name,
-                        value: hexToLinear(e.target.value),
+                        value: hexToLinear(value),
                       })
                     }
                   />
