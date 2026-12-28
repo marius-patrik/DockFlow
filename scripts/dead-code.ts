@@ -3,8 +3,7 @@
  * typecheck, lint, format and dead-code checks, required on main).
  * Single source of truth — `scripts/verify.ts` and the CI "Dead code"
  * job both run this file, so local and CI results match.
- * Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
- * files/deps/exports beyond baseline fail; fewer warn (shrink the baseline).
+ * Baseline is zero: any dead file/dep/export fails.
  * Exit 1 on new dead code or missing knip/baseline, 0 otherwise.
  */
 import { existsSync, readFileSync } from 'node:fs';

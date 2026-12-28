@@ -268,8 +268,8 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `bun run test`; pure libs — theme-stack, context-menu config, colour,
   spacing tokens, diagram parser, keychain crypto; always run incl.
   `--quick`), build, dead-code check (knip, config
-  `knip.json`, baseline `knip-baseline.json` for intentional exports —
-  new dead files/deps/exports fail, shrink baseline when items are deleted),
+  `knip.json`, baseline `knip-baseline.json` at zero —
+  new dead files/deps/exports fail),
   smoke tests (`scripts/*-smoke.ts`),
   headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
   `bun run test:e2e`: sign in as `e2e-test@example.com`, open panels,

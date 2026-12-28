@@ -50,13 +50,16 @@
  * The PDF panel listens for that event.
  */
 
-export interface AutofillField {
+interface AutofillField {
   selector?: string;
   autocomplete?: string;
   name?: string | undefined;
   type?: string | undefined;
   value: string;
 }
+
+/** Bridge command payload; `fields` carries the autofill command's values. */
+type BrowserCommandPayload = Record<string, unknown> & { fields?: AutofillField[] };
 
 export interface BrowserPageField {
   type: string;
@@ -129,7 +132,7 @@ function ensureResultListener() {
 export function sendBrowserCommand<T = unknown>(
   iframe: HTMLIFrameElement | null,
   command: string,
-  payload: Record<string, unknown> = {},
+  payload: BrowserCommandPayload = {},
   timeoutMs = 5000,
 ): Promise<T | null> {
   ensureResultListener();
