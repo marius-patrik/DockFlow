@@ -55,6 +55,7 @@ import { DocumentChartNode } from '@/components/document/chart-extension';
 import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentCollaborationBar } from '@/components/document/DocumentCollaborationBar';
+import { DocumentCoreEditingBar } from '@/components/document/DocumentCoreEditingBar';
 import { DocumentFormatsBar } from '@/components/document/DocumentFormatsBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
@@ -970,6 +971,7 @@ export function WysiwygEditor({
   const [macrosOpen, setMacrosOpen] = useState(false);
   const [collaborationOpen, setCollaborationOpen] = useState(false);
   const [formatsOpen, setFormatsOpen] = useState(false);
+  const [coreEditingOpen, setCoreEditingOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -4019,6 +4021,12 @@ export function WysiwygEditor({
                 onSelect: () => setFormatsOpen((open) => !open),
               },
               {
+                id: 'document.view.coreEditing',
+                label: t('document.coreEditing', 'Core editing'),
+                checked: coreEditingOpen,
+                onSelect: () => setCoreEditingOpen((open) => !open),
+              },
+              {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
                 checked: viewSettings.split,
@@ -4163,6 +4171,9 @@ export function WysiwygEditor({
       ) : null}
       {formatsOpen && editor ? (
         <DocumentFormatsBar editor={editor} onClose={() => setFormatsOpen(false)} />
+      ) : null}
+      {coreEditingOpen && editor ? (
+        <DocumentCoreEditingBar editor={editor} onClose={() => setCoreEditingOpen(false)} />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
