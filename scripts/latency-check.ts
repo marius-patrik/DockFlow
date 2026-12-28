@@ -235,20 +235,6 @@ try {
           `${shifts.filter((shift) => !shift.hadRecentInput).length} counted shifts)`
         : 'observer never ran (client unobserved)'),
   );
-  // CLS on panel opens (UX §10): user-input shifts excluded by spec.
-  const clsEntries = await page
-    .evaluate(
-      () =>
-        (window as unknown as { __dockflowCls?: { value: number; hadRecentInput: boolean }[] })
-          .__dockflowCls ?? [],
-    )
-    .catch(() => []);
-  const cls = sumLayoutShift(clsEntries);
-  const clsVerdict = evaluateLatencyBudget(cls, PERF_BUDGET.cls);
-  if (clsVerdict === 'fail') failures++;
-  console.log(
-    `${clsVerdict === 'fail' ? 'FAIL' : clsVerdict === 'warn' ? 'warn' : 'ok  '} cls panel opens — ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls})`,
-  );
 } finally {
   await browser.close();
 }
