@@ -4,7 +4,7 @@
 
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
-import { i18n } from '@/i18n';
+import i18n from '@/i18n';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { APP_VERSION } from '@/lib/help/app-version';
