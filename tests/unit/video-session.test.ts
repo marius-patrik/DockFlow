@@ -46,11 +46,9 @@ describe('video session/state (§37)', () => {
   test('recovery restores paused, reports age/stale/wasPlaying', () => {
     const plan = recoverSession(
       {
-        savedAt: 0,
+        savedAt: 1000,
         players: [{ source: '/a.mkv', playing: true, queue: ['/a.mkv', '/b.mkv'], queueIndex: 1 }],
       },
-      8 * 24 * 3600 * 1000,
-        savedAt: 1000,
       1000 + 8 * 24 * 3600 * 1000,
     );
     expect(plan.players[0].playing).toBe(false);

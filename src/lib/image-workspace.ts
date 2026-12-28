@@ -813,8 +813,6 @@ export function imageWheelZooms(
 
 /* settings-dead-b2: interface/tools/transparency preferences wired. */
 
-const prefBool = (prefs: ImagePreferences | undefined, cat: string, key: string, fallback: boolean) =>
-  typeof prefs?.[cat]?.[key] === 'boolean' ? (prefs[cat][key] as boolean) : fallback;
 const prefBool = (
   prefs: ImagePreferences | undefined,
   cat: string,
@@ -835,10 +833,6 @@ export function imageShowTooltips(prefs: ImagePreferences | undefined): boolean 
 }
 
 /** Canvas cursor: hand grabs; precise/rich cursor prefs shape the rest. */
-export function imageCanvasCursor(
-  prefs: ImagePreferences | undefined,
-  tool: string,
-): string {
 export function imageCanvasCursor(prefs: ImagePreferences | undefined, tool: string): string {
   if (tool === 'hand') return 'grab';
   if (prefBool(prefs, 'tools', 'preciseCursors', false)) return 'crosshair';

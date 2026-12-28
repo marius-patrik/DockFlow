@@ -2,10 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { measureGeometry } from '@/lib/geometry-probe/measure-geometry';
 import type { ProbeInput, ProbeRect } from '@/lib/geometry-probe/probe-types';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const jsonDoc = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path)) as any;
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
   id,
@@ -71,7 +72,6 @@ describe('minimum target size var (STYLING-ENGINE §J)', () => {
   });
 
   test('VS Code ships its 22px floor as data in both modes', () => {
-    const color = jsonDoc('.data/resourcepacks/vscode/themes/vscode.json');
     const color = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       expect(color.settings['appearance.themeVars'][mode]['--min-target-size']).toBe('22px');
