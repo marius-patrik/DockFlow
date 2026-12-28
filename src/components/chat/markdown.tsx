@@ -256,7 +256,11 @@ function MarkdownBlock({
       const level = (heading[1] ?? '#').length;
       const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
       blocks.push(
-        <Tag key={key()} className={`${HEADING_CLASSES[level - 1]} mt-2 first:mt-0`}>
+        <Tag
+          key={key()}
+          data-heading={level}
+          className={`${HEADING_CLASSES[level - 1]} mt-2 first:mt-0`}
+        >
           {renderInline(heading[2] ?? '', key())}
         </Tag>,
       );

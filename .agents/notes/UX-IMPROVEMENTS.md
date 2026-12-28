@@ -394,11 +394,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   shown in its own font, custom stack, live preview line with
   ligature pairs and confusable glyphs — `src/lib/font-picker/`,
   unit tests `font-picker.test.ts`, EN/CS/SK copy.)
-- [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
-  measure (line length) capped for prose surfaces. (Chat markdown
-  headings use one scale and now opt into the 72ch `data-prose`
-  measure in `src/ux-foundations.css`; Document/Settings heading
-  audit remains.)
+- [x] **P1** Heading hierarchy consistent in Document/Chat/Settings;
+  measure (line length) capped for prose surfaces. (Done 2026-12-28,
+  TODO row 41: one heading scale —
+  `src/lib/typography/heading-scale-step.ts` mirrored as
+  `--heading-*` vars in `src/ux-foundations.css`, gate
+  `tests/unit/heading-scale.test.ts`. Chat markdown headings render
+  `data-heading` steps, Settings section legends are step 3 and
+  section descriptions take the 72ch `data-prose` measure, Document
+  headings keep their em-relative page scale with monotonic sizes
+  and scale-defined small caps at h6.)
 - [x] **P2** Optical sizing/letter-spacing per size step; small-caps
   labels only where the scale defines them. (Done 2026-12-28:
   `font-optical-sizing: auto`, heading tracking tightens per step,
