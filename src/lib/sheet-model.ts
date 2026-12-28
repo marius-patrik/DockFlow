@@ -289,6 +289,7 @@ export const sheetChartSchema = z.object({
   kind: z.enum(['line', 'column']),
   title: z.string().max(255).default(''),
   categoryRange: z.string().max(512).optional(),
+  altText: z.string().max(1024).optional(),
   series: z
     .array(z.object({ name: z.string().max(255), range: z.string().min(1).max(512) }))
     .max(255)
@@ -614,6 +615,44 @@ export const sheetScenarioSchema = z.object({
 });
 export type SheetScenario = z.infer<typeof sheetScenarioSchema>;
 
+/** Threaded comment (slice 22, docs/plans/sheet-review.md). */
+export const sheetCommentMessageSchema = z.object({
+  id: z.string().min(1).max(128),
+  author: z.string().min(1).max(255),
+  text: z.string().min(1).max(8192),
+  createdAt: z.string().max(64),
+  mentions: z.array(z.string().max(255)).max(64).default([]),
+});
+export type SheetCommentMessage = z.infer<typeof sheetCommentMessageSchema>;
+export const sheetCommentSchema = z.object({
+  id: z.string().min(1).max(128),
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+  resolved: z.boolean().default(false),
+  createdAt: z.string().max(64),
+  messages: z.array(sheetCommentMessageSchema).min(1).max(1024),
+});
+export type SheetComment = z.infer<typeof sheetCommentSchema>;
+/** Legacy note (slice 22). */
+export const sheetNoteSchema = z.object({
+  id: z.string().min(1).max(128),
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+  author: z.string().min(1).max(255),
+  text: z.string().min(1).max(8192),
+  visible: z.boolean().default(false),
+  width: z.number().min(40).max(2000).default(192),
+  height: z.number().min(24).max(2000).default(72),
+});
+export type SheetNote = z.infer<typeof sheetNoteSchema>;
+export const sheetReviewSettingsSchema = z.object({
+  showComments: z.boolean().default(true),
+  showNotes: z.boolean().default(true),
+  showIndicators: z.boolean().default(true),
+});
+export type SheetReviewSettings = z.infer<typeof sheetReviewSettingsSchema>;
+export const defaultReviewSettings = (): SheetReviewSettings => sheetReviewSettingsSchema.parse({});
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -648,6 +687,12 @@ export const sheetWorkbookSchema = z.object({
   calculation: sheetCalculationSchema.default(defaultCalculation),
   /** What-If scenarios (slice 20). */
   scenarios: z.array(sheetScenarioSchema).max(256).default([]),
+  /** Threaded comments (slice 22). */
+  comments: z.array(sheetCommentSchema).max(65536).default([]),
+  /** Legacy notes (slice 22). */
+  notes: z.array(sheetNoteSchema).max(65536).default([]),
+  /** Review display settings (slice 22). */
+  review: sheetReviewSettingsSchema.default(defaultReviewSettings),
   /** Built-in cell styles deleted from the gallery (slice 15). */
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
   /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
@@ -679,6 +724,9 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     watches: [],
     calculation: defaultCalculation(),
     scenarios: [],
+    comments: [],
+    notes: [],
+    review: defaultReviewSettings(),
     deletedBuiltInCellStyles: [],
     cellStyleAssignments: {},
     sheets: {
