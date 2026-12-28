@@ -3,6 +3,32 @@ description: Propose a new capability or an improvement to an existing one.
 title: "[Feature] "
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing this. Please do not include secrets, tokens, or `.env` values.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Dockflow would this change?
+      options:
+        - Shell / layout / themes
+        - Files / Code / Document
+        - Source Control / GitHub / Repository
+        - Database / Diagram
+        - Chat / agents
+        - Browser
+        - Sheet / Slide / Image / Vector / Video / Music
+        - CAD / PCB / 3D
+        - Settings / accounts / auth
+        - Server / API / deployment
+        - Tauri desktop
+        - Docs
+        - New app / panel
+        - Other / not sure
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:

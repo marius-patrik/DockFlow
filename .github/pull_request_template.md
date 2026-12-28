@@ -4,6 +4,7 @@
 
 - TODO row / issue:
 - Base branch: `dev`
+- Risk tier (`bun scripts/risk-tier.ts`, see `AGENTS.md`):
 
 ## Scope
 
@@ -20,6 +21,11 @@
 - [ ] `bun run lint` / format on touched files
 - [ ] UI change: screenshot or live check attached, or marked not verified live
 - [ ] `.agents/TODO.md` updated in this change (status/counts/branch)
+- [ ] Docs updated in this change (`README.md` / `AGENTS.md` / `docs/`)
+      where behaviour, architecture, or conventions changed
+- [ ] No secrets, tokens, or `.env` values in the diff
+- [ ] Third-party code/assets: none added, or source + licence named
+      below (the repo licence choice is still pending — see `README.md`)
 
 ## Notes
 
