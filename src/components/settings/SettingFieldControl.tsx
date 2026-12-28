@@ -2,6 +2,7 @@ import { cn } from 'cn';
 import { lazy, memo, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw } from '@/components/AnimatedIcon';
+import { DatePicker } from '@/components/DatePicker';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -313,14 +314,14 @@ function renderControl(
       );
     case 'date':
       return (
-        <Input
+        <DatePicker
           id={id}
-          name={field.key}
-          type="date"
+          label={field.label}
           required={field.required}
-          {...aria}
+          ariaDescribedBy={a11y.describedBy}
+          ariaInvalid={a11y.invalid}
           value={typeof value === 'string' ? value : ''}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={onChange}
         />
       );
     case 'password':
