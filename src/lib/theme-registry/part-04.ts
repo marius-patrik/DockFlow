@@ -11,6 +11,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'var(--shell-spacing)',
     light: 'var(--shell-spacing)',
   },
+  length(
+    'Shell',
+    'statusbar-item-radius',
+    'Status item radius',
+    'var(--button-radius)',
+    0,
+    999,
+    0.0625,
+    'rem',
+  ),
   color(
     'Shell',
     'statusbar-item-hover-background',

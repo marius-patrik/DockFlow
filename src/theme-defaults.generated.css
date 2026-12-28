@@ -401,6 +401,7 @@
   /* Shell */
   --statusbar-item-padding-x: calc(var(--shell-spacing) * 1.5);
   --statusbar-item-gap: var(--shell-spacing);
+  --statusbar-item-radius: var(--button-radius);
   --statusbar-item-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --statusbar-item-active-background: var(--highlight-fill);
   --statusbar-remote-background: var(--primary);
@@ -718,6 +719,12 @@
   --leading-code: 1.5;
   --leading-list: 1.45;
   --leading-flat: 1;
+  --leading-compact: 1.25;
+  --leading-kbd: 1.2;
+  --leading-badge: 0.875rem;
+  --leading-badge-compact: 0.75rem;
+  --leading-caption: 1rem;
+  --leading-row: 1.25rem;
   --tracking-code: 0.2em;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
