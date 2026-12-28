@@ -4,7 +4,7 @@ Split from `.agents/TODO.md` 2026-12-28 (Patrik). Holds backlog (any priority) p
 
 **Frozen parity:** app-parity rows only, Active: no, until P0 infra/styling/UX/DB/anyone/planning/audits/fixes in `TODO.md` are done (Patrik 2026-12-28 14:16 CET). Then move rows into TODO as work proceeds, keeping numbers.
 
-Reconciled 2026-12-28 batch land: audited parity umbrellas only (#457), frozen per #461 rule. Split counts: 63 open rows = 44 TODO + 13 BACKLOG + 6 DECISIONS.
+Reconciled 2026-12-28 batch land: audited parity umbrellas only (#457), frozen per #461 rule. Split counts: 62 open rows = 43 TODO + 13 BACKLOG + 6 DECISIONS.
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
