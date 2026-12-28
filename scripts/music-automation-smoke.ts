@@ -29,6 +29,11 @@ const fixture = [
     title: 'Old Favourite',
     artist: 'A',
     album: '',
+    durationMs: null,
+    artworkUrl: null,
+    residency: 'local',
+    format: 'flac',
+    sizeBytes: null,
     favourite: true,
     plays: 5,
     lastPlayedAt: new Date(Date.now() - 200 * 86_400_000),
@@ -39,6 +44,11 @@ const fixture = [
     title: 'Recent Favourite',
     artist: 'B',
     album: '',
+    durationMs: null,
+    artworkUrl: null,
+    residency: 'local',
+    format: 'flac',
+    sizeBytes: null,
     favourite: true,
     plays: 9,
     lastPlayedAt: new Date(),
@@ -124,11 +134,14 @@ for (let attempt = 0; attempt < 50 && !received; attempt++) {
   await Bun.sleep(100);
 }
 check('webhook delivered', received !== null);
-if (received) {
-  const expected = `sha256=${createHmac('sha256', secret).update(received.body).digest('hex')}`;
-  check('webhook signature', received.signature === expected);
-  check('webhook event header', received.event === 'track.change');
-  const payload = JSON.parse(received.body) as { data?: { title?: string } };
+// Assignment happens inside the server closure, which control-flow
+// analysis cannot see — snapshot through the declared type.
+const delivered = received as { body: string; signature: string | null; event: string | null } | null;
+if (delivered) {
+  const expected = `sha256=${createHmac('sha256', secret).update(delivered.body).digest('hex')}`;
+  check('webhook signature', delivered.signature === expected);
+  check('webhook event header', delivered.event === 'track.change');
+  const payload = JSON.parse(delivered.body) as { data?: { title?: string } };
   check('webhook payload', payload.data?.title === 'Co Ty Oči??');
 }
 await Bun.sleep(300);

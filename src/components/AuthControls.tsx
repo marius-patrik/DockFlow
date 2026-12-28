@@ -206,7 +206,7 @@ export function AccountMenu({
       );
     }
     return (
-      <SidebarMenu className="gap-0.5">
+      <SidebarMenu className="shrink-0 gap-0.5 border-t border-sidebar-border pt-1">
         <SidebarMenuItem>
           <SignedOutSettingsButton />
         </SidebarMenuItem>
@@ -253,13 +253,13 @@ export function AccountMenu({
       }
       align="end"
       sideOffset={4}
-      className="w-60"
+      className="w-(--account-menu-width)"
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
-          <span className="grid text-sm leading-tight">
-            <span className="font-medium">{session.user.name}</span>
-            <span className="text-xs text-muted-foreground">{session.user.email}</span>
+          <span className="grid min-w-0 text-sm leading-tight">
+            <span className="truncate font-medium">{session.user.name}</span>
+            <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
           </span>
         </DropdownMenuLabel>
       </DropdownMenuGroup>
@@ -398,7 +398,7 @@ export function AccountMenu({
 
   return (
     <>
-      <SidebarMenu className="gap-0.5">
+      <SidebarMenu className="shrink-0 gap-0.5 border-t border-sidebar-border pt-1">
         {/* Discoverability (audit UX 1/8): signed-in keeps the same
             Settings / Language / Edit-layout rows signed-out has, instead
             of hiding them inside the account dropdown. They respect the

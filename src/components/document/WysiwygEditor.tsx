@@ -4456,3 +4456,124 @@ import { REFERENCE_NODES } from '@/components/document/references-extension';
                 {zoneRow(resolved.footer, 'mt-6')}
               </>
           })()}
+              id: `document.review.${id}`,
+              checked: reviewTab === id,
+              onSelect: () => setReviewTab(id),
+            })).concat([
+                id: 'document.review.accessibility',
+                label: t('document.a11yTitle', 'Accessibility'),
+                checked: accessibilityOpen,
+                onSelect: () => setAccessibilityOpen((open) => !open),
+            ]),
+import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
+  borderArtGlyph,
+  designCssVariables,
+  designStyleOverrides,
+  normalizeDocumentDesign,
+  pageBackgroundCss,
+  pageBorderCss,
+} from '@/lib/document/design';
+  const design = pageSetup.design ? normalizeDocumentDesign(pageSetup.design) : null;
+  const effectiveStyles = design
+    ? [...designStyleOverrides(design), ...customStyles]
+    : customStyles;
+  const catalogue = styleCatalogue(effectiveStyles);
+  const [designTab, setDesignTab] = useState<DesignTab | null>(null);
+            id: 'document.design',
+            label: t('document.design', 'Design'),
+                'themes',
+                'colours',
+                'fonts',
+                'effects',
+                'styles',
+                'spacing',
+                'watermark',
+                'background',
+                'borders',
+              ] as DesignTab[]
+            ).map((designTabId) => ({
+              id: `document.design.${designTabId}`,
+              label: t(`document.designTab.${designTabId}`, designTabId),
+              checked: designTab === designTabId,
+              onSelect: () => setDesignTab(designTabId),
+      {effectiveStyles.length ? <style>{customStyleCssRules(effectiveStyles)}</style> : null}
+            value={customSize}
+            type="number"
+            step="0.5"
+            placeholder="pt"
+            onChange={(event) => setCustomSize(event.target.value)}
+            value={fitDraft}
+            type="number"
+            step="0.1"
+            placeholder="cm"
+            onChange={(event) => setFitDraft(event.target.value)}
+      {designTab && onPageSetup ? (
+        <DocumentDesignBar
+          key={designTab}
+          initialTab={designTab}
+          onOpenHeaderFooter={() => {
+            setDesignTab(null);
+            setHeaderFooterTab('header');
+          onClose={() => setDesignTab(null)}
+              key={zoom}
+              type="number"
+              defaultValue={zoom}
+              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+            <span className="text-xs text-muted-foreground">%</span>
+          className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={
+              width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+              padding: `${pageSetup.marginCm}cm`,
+              fontFamily: pageSetup.fontFamily,
+              fontSize: `${pageSetup.fontSizePt}pt`,
+              ...(design
+                ? {
+                    ...designCssVariables(design),
+                    color: design.colours.text,
+                    background:
+                      pageBackgroundCss(design.pageBackground) || design.colours.background,
+                : {}),
+            } as React.CSSProperties
+          {design && design.watermark.kind === 'text' ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                style={{
+                  fontFamily: design.watermark.fontFamily,
+                  fontSize: `${design.watermark.sizePt}pt`,
+                  color: design.watermark.colour,
+                  opacity: design.watermark.opacity,
+                  transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                  whiteSpace: 'nowrap',
+              >
+                {design.watermark.text}
+          {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+              <img
+                src={design.watermark.picture}
+                alt=""
+                style={{
+                  width: `${design.watermark.scale * 100}%`,
+                  opacity: design.watermark.opacity,
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+          {design && pageBorderCss(design.pageBorder) ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                border: pageBorderCss(design.pageBorder)?.border,
+                outline: pageBorderCss(design.pageBorder)?.outline,
+              {design.pageBorder.style === 'art' ? (
+                <span
+                  className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                  style={{ color: design.pageBorder.colour }}
+                  {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                </span>
+              ) : null}
+          <div className="relative">
+                  <EditorContent editor={editor} />

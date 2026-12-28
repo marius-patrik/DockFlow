@@ -35,13 +35,14 @@ export async function remoteList(host: HostInfo, inputPath: string) {
     .split('\0')
     .filter(Boolean)
     .map((record) => {
-      const [type, size, mtime, ...rest] = record.split('\t');
+      const [type, size, mtime, link, ...rest] = record.split('\t');
       const name = rest.join('\t');
       return {
         name,
         path: rel ? `${rel}/${name}` : name,
         type: type === 'directory' ? ('directory' as const) : ('file' as const),
         size: type === 'directory' ? 0 : Number(size) || 0,
+        symlink: link === '1',
         modifiedAt: new Date((Number(mtime) || 0) * 1000).toISOString(),
       };
     })
