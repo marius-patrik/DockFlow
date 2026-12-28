@@ -1,6 +1,6 @@
 # TODO — Dockflow canonical todo list
 
-Patrik's rules (2026-12-27 21:46; table format 22:07–22:09): this file is the single canonical todo list. When Patrik asks for the todo list, the answer is this file, complete — absolutely everything, no abbreviated sample. Every slice/agent completion, merge, new request and decision updates this file in the same change (see `.agents/AGENTS.md`). Lives at `.agents/TODO.md`; root `PLAN.md` is a symlink to it.
+Patrik's rules (2026-12-27 21:46; table format 22:07–22:09): this file is the single canonical todo list. When Patrik asks for the todo list, the answer is this file, complete — absolutely everything, no abbreviated sample. Every slice/agent completion, merge, new request and decision updates this file in the same change (see `.agents/AGENTS.md`). Lives at `.agents/TODO.md`.
 
 **Format:** one table for everything. **Priority:** P0 critical/blocking now, P1 high, P2 normal, P3 later/deferred, — done. **Active:** yes/no. **Branch:** branch/worktree carrying the item, or —. Numbers are stable and globally unique; moving a row changes position, never number; completed numbers are never reused; new rows take the next unused number. Row order is priority order. Parity counts are checked/open from the checklists, labelled merged vs built stack.
 
