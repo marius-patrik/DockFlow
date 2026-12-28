@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   buildPhotoAlbumDeck,
   clipRect,
@@ -163,9 +164,15 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
       <h3 className="font-medium">{t('slide.insert', { defaultValue: 'Insert' })}</h3>
-      <button type="button" className={buttonClass} onClick={props.onNewSlide}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={buttonClass}
+        onClick={props.onNewSlide}
+      >
         {t('slide.newSlide', { defaultValue: 'New Slide (Ctrl+M)' })}
-      </button>
+      </Button>
 
       <h4 className="mt-1 font-medium">{t('slide.table', { defaultValue: 'Table' })}</h4>
       <div
@@ -177,7 +184,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           const col = (i % TABLE_GRID_COLS) + 1;
           const active = row <= gridHover.rows && col <= gridHover.cols;
           return (
-            <button
+            <Button
+              variant="default"
+              size="default"
               key={`${row}x${col}`}
               type="button"
               aria-label={`${col} × ${row} table`}
@@ -221,16 +230,20 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             onChange={setDialogRows}
           />
         </div>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeInsertTable(dialogRows, dialogCols, deck))}
         >
           {t('slide.insertTable', { defaultValue: 'Insert Table…' })}
-        </button>
+        </Button>
       </div>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -240,10 +253,12 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           }
         >
           {props.drawTable.active ? 'Cancel Draw Table' : 'Draw Table'}
-        </button>
+        </Button>
         {props.drawTable.active && (
           <>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() =>
@@ -251,19 +266,27 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               }
             >
               {props.drawTable.eraser ? 'Eraser on' : 'Eraser'}
-            </button>
-            <button type="button" className={buttonClass} onClick={props.onFinishDrawTable}>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={buttonClass}
+              onClick={props.onFinishDrawTable}
+            >
               Finish table
-            </button>
+            </Button>
           </>
         )}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeEmbeddedSheetShape(deck))}
         >
           {t('slide.embeddedSheet', { defaultValue: 'Excel spreadsheet' })}
-        </button>
+        </Button>
       </div>
       {props.drawTable.active && (
         <p className="text-xs text-muted-foreground">
@@ -282,22 +305,42 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         onChange={(e) => void insertPictures(e.target.files)}
       />
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} onClick={() => pictureRef.current?.click()}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => pictureRef.current?.click()}
+        >
           {t('slide.picturesFromDevice', { defaultValue: 'Pictures from device…' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makePicturePlaceholder(deck))}
         >
           {t('slide.picturePlaceholder', { defaultValue: 'Picture placeholder' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={() => void captureScreenshot(false)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => void captureScreenshot(false)}
+        >
           Screenshot
-        </button>
-        <button type="button" className={buttonClass} onClick={() => void captureScreenshot(true)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => void captureScreenshot(true)}
+        >
           Screen clipping
-        </button>
+        </Button>
       </div>
       {clipFrame && (
         <img
@@ -336,9 +379,15 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               });
             }}
           />
-          <button type="button" className={buttonClass} onClick={() => replaceRef.current?.click()}>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={buttonClass}
+            onClick={() => replaceRef.current?.click()}
+          >
             {t('slide.replacePicture', { defaultValue: 'Replace picture…' })}
-          </button>
+          </Button>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -415,7 +464,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       <div className="grid grid-cols-3 gap-1">
         {stock.map((img) => (
           <Tip key={img.id} content={`${img.title} (${img.category})`}>
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               onClick={() =>
                 props.onInsertShape(
@@ -424,7 +475,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               }
             >
               <img src={img.dataUrl} alt={img.title} className="w-full rounded border" />
-            </button>
+            </Button>
           </Tip>
         ))}
       </div>
@@ -442,13 +493,15 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             if (e.key === 'Enter') setOnlineSubmitted(onlineQuery.trim());
           }}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => setOnlineSubmitted(onlineQuery.trim())}
         >
           Search
-        </button>
+        </Button>
       </div>
       <p className="text-xs text-muted-foreground">
         {ONLINE_PICTURE_PROVIDERS.map((p) => `${p.label}: ${p.status}`).join(' · ')}
@@ -460,7 +513,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       <div className="grid grid-cols-3 gap-1">
         {(online.data?.results ?? []).map((result) => (
           <Tip key={result.id} content={`${result.title} — ${result.creator} (${result.licence})`}>
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               onClick={() =>
                 props.onInsertShape(
@@ -474,7 +529,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               }
             >
               <img src={result.thumbnail} alt={result.title} className="w-full rounded border" />
-            </button>
+            </Button>
           </Tip>
         ))}
       </div>
@@ -483,7 +538,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       <div className="flex flex-wrap gap-1">
         {ICON_PICTURES.map((icon) => (
           <Tip key={icon.id} content={icon.title}>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="rounded border p-1"
               onClick={() => {
@@ -492,7 +549,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               }}
             >
               <img src={icon.dataUrl} alt={icon.title} className="h-6 w-6" />
-            </button>
+            </Button>
           </Tip>
         ))}
       </div>
@@ -519,9 +576,15 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           ).then(setAlbumImages);
         }}
       />
-      <button type="button" className={buttonClass} onClick={() => albumRef.current?.click()}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={buttonClass}
+        onClick={() => albumRef.current?.click()}
+      >
         Choose album photos…
-      </button>
+      </Button>
       {albumImages.length > 0 && (
         <>
           <div className="flex flex-col gap-1">
@@ -539,7 +602,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                   }
                 />
                 <Tip content="Move up">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Move up"
                     onClick={() =>
@@ -556,10 +621,12 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                     }
                   >
                     ↑
-                  </button>
+                  </Button>
                 </Tip>
                 <Tip content="Rotate">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Rotate"
                     onClick={() =>
@@ -571,16 +638,18 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                     }
                   >
                     ⟳
-                  </button>
+                  </Button>
                 </Tip>
                 <Tip content="Remove">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Remove"
                     onClick={() => setAlbumImages((all) => all.filter((_, j) => j !== i))}
                   >
                     ✕
-                  </button>
+                  </Button>
                 </Tip>
               </div>
             ))}
@@ -652,7 +721,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             />
             All black &amp; white
           </label>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() =>
@@ -667,7 +738,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             }
           >
             Create photo album ({albumImages.length} photos)
-          </button>
+          </Button>
         </>
       )}
       {status && <p className="text-xs text-muted-foreground">{status}</p>}

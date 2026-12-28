@@ -292,7 +292,9 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
         {data.parent ? (
           <span className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-muted-foreground">{t('repository.relations.parent')}</span>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="font-medium hover:underline"
               onClick={() =>
@@ -304,13 +306,15 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
               }
             >
               #{data.parent.number} {data.parent.title}
-            </button>
+            </Button>
             <StateBadge state={data.parent.state} />
           </span>
         ) : null}
         {data.subIssues.map((sub) => (
           <span key={sub.id} className="flex flex-wrap items-center gap-2 text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 truncate font-medium hover:underline"
               onClick={() =>
@@ -322,7 +326,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
               }
             >
               #{sub.number} {sub.title}
-            </button>
+            </Button>
             <StateBadge state={sub.state} />
             {sub.assignees.map((assignee) =>
               assignee ? <UserChip key={assignee.login} user={assignee} /> : null,
@@ -458,7 +462,9 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             key={`${pr.owner}/${pr.repo}#${pr.number}`}
             className="flex flex-wrap items-center gap-2 text-xs"
           >
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 truncate font-medium hover:underline"
               onClick={() =>
@@ -466,7 +472,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
               }
             >
               {pr.owner}/{pr.repo}#{pr.number} {pr.title}
-            </button>
+            </Button>
             <StateBadge state={pr.merged ? 'merged' : pr.state} />
           </span>
         ))}

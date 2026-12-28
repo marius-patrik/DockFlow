@@ -431,7 +431,9 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
         </div>
         {doc.characterStyles.map((style) => (
           <div key={style.id} className="flex items-center justify-between text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="hover:underline"
               onClick={() =>
@@ -445,8 +447,10 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
             >
               {style.name}
               {node.characterStyleId === style.id ? (node.character ? ' +' : ' ✓') : ''}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Delete ${style.name}`}
               onClick={() =>
@@ -457,12 +461,14 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
               }
             >
               ×
-            </button>
+            </Button>
           </div>
         ))}
         {doc.paragraphStyles.map((style) => (
           <div key={style.id} className="flex items-center justify-between text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="hover:underline"
               onClick={() =>
@@ -477,8 +483,10 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
             >
               ¶ {style.name}
               {node.paragraphStyleId === style.id ? (node.paragraph ? ' +' : ' ✓') : ''}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Delete ${style.name}`}
               onClick={() =>
@@ -489,7 +497,7 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
               }
             >
               ×
-            </button>
+            </Button>
           </div>
         ))}
         {(node.characterStyleId || node.paragraphStyleId) && (

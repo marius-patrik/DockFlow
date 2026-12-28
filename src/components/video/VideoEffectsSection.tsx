@@ -93,14 +93,16 @@ export function VideoEffectsSection() {
             <span className="min-w-0 truncate">{effect.label}</span>
             <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
               {effect.ffmpeg} · {effect.live} · {effect.cpuCost}
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`${t('video.effects.add')} ${effect.label}`}
                 disabled={chain.some((entry) => entry.id === effect.id)}
                 onClick={() => setChain(chainAdd(chain, effect.id))}
               >
                 +
-              </button>
+              </Button>
             </span>
           </div>
         ))}
@@ -122,36 +124,44 @@ export function VideoEffectsSection() {
             >
               {index + 1}. {entry.id}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Move ${entry.id} up`}
               disabled={index === 0}
               onClick={() => setChain(chainMove(chain, entry.id, -1))}
             >
               ↑
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Move ${entry.id} down`}
               disabled={index === chain.length - 1}
               onClick={() => setChain(chainMove(chain, entry.id, 1))}
             >
               ↓
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`${t('video.effects.bypass')} ${entry.id}`}
               onClick={() => setChain(chainToggleBypass(chain, entry.id))}
             >
               {entry.bypassed ? t('video.effects.enable') : t('video.effects.bypass')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`${t('video.effects.remove')} ${entry.id}`}
               onClick={() => setChain(chainRemove(chain, entry.id))}
             >
               ×
-            </button>
+            </Button>
           </div>
         ))
       )}

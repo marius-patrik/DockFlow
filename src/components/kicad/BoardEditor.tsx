@@ -217,7 +217,9 @@ export function BoardEditor(props: BoardEditorProps) {
             {board.vias.length} vias
           </p>
           {drc.slice(0, 6).map((marker) => (
-            <button
+            <Button
+              variant="destructive"
+              size="default"
               key={`${marker.rule}-${marker.message}`}
               type="button"
               className="block text-left text-destructive"
@@ -231,7 +233,7 @@ export function BoardEditor(props: BoardEditorProps) {
               }
             >
               {marker.message}
-            </button>
+            </Button>
           ))}
         </div>
       </PanelSidebar>

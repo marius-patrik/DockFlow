@@ -230,7 +230,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
         <span className="flex flex-wrap gap-1">
           {(labels.data?.items ?? []).map((label) => (
             <span key={label.name} className="group inline-flex items-center">
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-pressed={activeLabels.has(label.name)}
                 disabled={setLabels.isPending}
@@ -247,15 +249,17 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 }}
               >
                 {label.name}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={t('repository.thread.deleteLabel', { name: label.name })}
                 className="hidden px-0.5 text-muted-foreground group-hover:inline"
                 onClick={() => deleteLabel.mutate({ owner, repo, name: label.name })}
               >
                 <X className="size-3" />
-              </button>
+              </Button>
             </span>
           ))}
           {labels.isPending ? (
@@ -317,7 +321,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
             assignee ? (
               <span key={assignee.login} className="inline-flex items-center gap-1">
                 <UserChip user={assignee} />
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   aria-label={t('repository.thread.unassign', { login: assignee.login })}
                   className="text-muted-foreground hover:text-foreground"
@@ -326,7 +332,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   }
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               </span>
             ) : null,
           )}
@@ -391,7 +397,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 <Badge variant="outline">
                   {project.title} #{project.number}
                 </Badge>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   aria-label={t('repository.thread.removeFromProject', { title: project.title })}
                   className="text-muted-foreground hover:text-foreground"
@@ -408,7 +416,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   }
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               </span>
             ))}
             {(prProjects.data?.linked.length ?? 0) === 0 ? (
@@ -632,7 +640,9 @@ export function ReactionsBar({
         const matching = items.filter((reaction) => reaction.content === content);
         const mine = matching.find((reaction) => reaction.user?.login === viewer.data?.login);
         return (
-          <button
+          <Button
+            variant="outline"
+            size="default"
             key={content}
             type="button"
             aria-pressed={Boolean(mine)}
@@ -658,7 +668,7 @@ export function ReactionsBar({
           >
             {glyph}
             {matching.length ? ` ${matching.length}` : ''}
-          </button>
+          </Button>
         );
       })}
     </span>

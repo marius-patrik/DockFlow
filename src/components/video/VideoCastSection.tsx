@@ -282,7 +282,9 @@ export function VideoCastSection({
             </p>
             {browse.data.items.map((item) =>
               item.kind === 'container' ? (
-                <button
+                <Button
+                  variant="row"
+                  size="sm"
                   key={item.id}
                   type="button"
                   className="block w-full truncate text-left hover:bg-accent"
@@ -290,16 +292,18 @@ export function VideoCastSection({
                 >
                   {item.title}
                   {item.childCount != null ? ` (${item.childCount})` : ''}
-                </button>
+                </Button>
               ) : item.resourceUrl ? (
-                <button
+                <Button
+                  variant="row"
+                  size="sm"
                   key={item.id}
                   type="button"
                   className="block w-full truncate text-left hover:bg-accent"
                   onClick={() => onPlayUrl(item.resourceUrl as string)}
                 >
                   {item.title}
-                </button>
+                </Button>
               ) : (
                 <p key={item.id} className="truncate">
                   {item.title}

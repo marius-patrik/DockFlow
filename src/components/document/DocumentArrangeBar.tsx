@@ -499,7 +499,9 @@ export function DocumentArrangeBar({
                   )
                 }
               />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="underline-offset-2 hover:underline"
                 onClick={() => {
@@ -510,8 +512,10 @@ export function DocumentArrangeBar({
               >
                 {object.name}
                 {object.arrange.groupId ? ` (${object.arrange.groupId})` : ''}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`${t('document.arrangeToggleVisible', 'Show/hide')} ${object.name}`}
                 onClick={() =>
@@ -529,7 +533,7 @@ export function DocumentArrangeBar({
                 }
               >
                 {object.arrange.hidden ? '○' : '●'}
-              </button>
+              </Button>
             </span>
           ))}
       </div>

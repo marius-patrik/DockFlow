@@ -84,7 +84,9 @@ export function SymbolsPanel({
       </div>
       <div className={view === 'grid' ? 'grid grid-cols-3 gap-1' : 'space-y-1'}>
         {symbols.map((symbol) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={symbol.id}
             type="button"
             aria-pressed={symbol.id === currentId}
@@ -98,7 +100,7 @@ export function SymbolsPanel({
             <span className="text-muted-foreground">
               {symbol.kind} · {symbolInstanceCount(doc, symbol.id)} instances
             </span>
-          </button>
+          </Button>
         ))}
         {symbols.length === 0 && <p className="text-xs text-muted-foreground">No symbols match.</p>}
       </div>
@@ -236,7 +238,9 @@ export function SymbolsPanel({
               aria-label="Registration point"
             >
               {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={i}
                   type="button"
                   aria-pressed={current.registration === i}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   type AlignBounds,
   type AlignMode,
@@ -110,14 +111,16 @@ export function TransformPanel(props: {
     </label>
   );
   const button = (label: string, onClick: () => void) => (
-    <button
+    <Button
+      variant="ghost"
+      size="sm"
       type="button"
       disabled={disabled}
       className="rounded border px-1.5 py-1 text-xs hover:bg-accent disabled:opacity-50"
       onClick={onClick}
     >
       {label}
-    </button>
+    </Button>
   );
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs">

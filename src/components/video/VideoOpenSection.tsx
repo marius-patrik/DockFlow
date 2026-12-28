@@ -120,7 +120,9 @@ export function VideoOpenSection({
       </div>
       <div className="max-h-56 overflow-y-auto rounded border">
         {(browse.data?.folders ?? []).map((entry) => (
-          <button
+          <Button
+            variant="row"
+            size="sm"
             key={entry.path}
             type="button"
             className="flex w-full items-center gap-2 px-2 py-1 text-left text-sm hover:bg-accent"
@@ -128,7 +130,7 @@ export function VideoOpenSection({
           >
             <Folder className="size-4 shrink-0" />
             <span className="truncate">{entry.name}</span>
-          </button>
+          </Button>
         ))}
         {(browse.data?.files ?? []).map((entry) => (
           <label
@@ -239,14 +241,16 @@ export function VideoOpenSection({
           </div>
           <div className="max-h-40 overflow-y-auto">
             {queue.map((item, index) => (
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 key={item.target}
                 type="button"
                 className={`flex w-full px-2 py-1 text-left text-sm hover:bg-accent ${index === queueIndex ? 'bg-accent font-medium' : ''}`}
                 onClick={() => onPlayQueueIndex(index)}
               >
                 <span className="truncate">{item.title}</span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -272,13 +276,15 @@ export function VideoOpenSection({
           />
           {searchRecentMedia(recent, recentSearch).map((item) => (
             <div key={item.target} className="flex items-center gap-1 text-sm">
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="min-w-0 flex-1 truncate px-1 py-0.5 text-left hover:bg-accent"
                 onClick={() => onPlayRecent(item)}
               >
                 {item.title}
-              </button>
+              </Button>
               <Button
                 size="icon"
                 variant={item.pinned ? 'secondary' : 'ghost'}

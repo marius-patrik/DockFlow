@@ -7,6 +7,7 @@ import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
@@ -222,7 +223,9 @@ export function SlidePanel() {
   );
 
   const toolButton = (tool: typeof showTool, label: string) => (
-    <button
+    <Button
+      variant="secondary"
+      size="sm"
       key={tool}
       type="button"
       aria-pressed={showTool === tool}
@@ -233,7 +236,7 @@ export function SlidePanel() {
       }}
     >
       {label}
-    </button>
+    </Button>
   );
 
   if (presenting) {
@@ -379,7 +382,9 @@ export function SlidePanel() {
                   </div>
                 )}
                 <div className="whitespace-pre-wrap text-sm">{presenter.notes || 'No notes'}</div>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="rounded border px-2 py-1 text-xs"
                   onClick={(e) => {
@@ -388,11 +393,13 @@ export function SlidePanel() {
                   }}
                 >
                   See all slides
-                </button>
+                </Button>
                 {showAllSlides && (
                   <div className="grid grid-cols-3 gap-1">
                     {presenter.sequence.map((i) => (
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         key={i}
                         type="button"
                         className="rounded border p-1 text-xs"
@@ -404,7 +411,7 @@ export function SlidePanel() {
                         }}
                       >
                         {i + 1}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 )}
@@ -424,61 +431,75 @@ export function SlidePanel() {
           {toolButton('highlighter', 'Highlighter')}
           {toolButton('laser', 'Laser')}
           {toolButton('eraser', 'Eraser')}
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setBlankScreen(blankScreen === 'black' ? null : 'black')}
           >
             Black
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setBlankScreen(blankScreen === 'white' ? null : 'white')}
           >
             White
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setShowPaused((v) => !v)}
           >
             {showPaused ? 'Resume' : 'Pause'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setShowZoom((v) => !v)}
           >
             Zoom
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => presentAdvance(-1)}
           >
             Previous
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => presentAdvance(1)}
           >
             Next
-          </button>
+          </Button>
           <span className="text-xs">
             {rehearsing
               ? `Rehearsing ${formatShowClock(showElapsed)}`
               : `${presenter.position}/${presenter.total}`}
             {typedNumber ? ` · go to ${typedNumber}` : ''}
           </span>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="ml-auto rounded border px-2 py-1 text-xs"
             onClick={endShow}
           >
             End show
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -529,7 +550,9 @@ export function SlidePanel() {
         />
         {deck.slides.map(thumbnail)}
         <div className="flex gap-1">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
             onClick={() => {
@@ -545,8 +568,10 @@ export function SlidePanel() {
             }}
           >
             Duplicate
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
             disabled={deck.slides.length <= 1}
@@ -556,7 +581,7 @@ export function SlidePanel() {
             }}
           >
             Delete
-          </button>
+          </Button>
         </div>
         <label className="mt-auto flex cursor-pointer items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm">
           <ImagePlus className="h-4 w-4" /> Insert image
@@ -632,13 +657,15 @@ export function SlidePanel() {
                 aria-label="Canvas zoom"
               />
               <span>{Math.round(zoom * 100)}%</span>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="rounded border px-2 py-0.5"
                 onClick={() => setZoom(1)}
               >
                 Fit
-              </button>
+              </Button>
             </div>
             <textarea
               className="min-h-16 w-full rounded-md border bg-background p-2 text-sm"

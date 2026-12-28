@@ -1,4 +1,5 @@
 import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 import type { LivePaintGapSize } from '@/lib/illustrator/model';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -105,25 +106,36 @@ export function PaintPanel({
         />
       )}
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={btn} disabled={!hasSelection} onClick={onMakeLivePaint}>
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          className={btn}
+          disabled={!hasSelection}
+          onClick={onMakeLivePaint}
+        >
           Make Live Paint
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           disabled={!livePaintGroupId}
           onClick={onExpandLivePaint}
         >
           Expand
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           disabled={!livePaintGroupId}
           onClick={onReleaseLivePaint}
         >
           Release
-        </button>
+        </Button>
       </div>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Merge same-fill faces on expand</span>
@@ -138,9 +150,15 @@ export function PaintPanel({
           <span className="text-muted-foreground">
             {paintSelection.edgeId ? 'Edge selected' : 'Face selected'}
           </span>
-          <button type="button" className={btn} onClick={onRecolourSelection}>
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            className={btn}
+            onClick={onRecolourSelection}
+          >
             Recolour with current fill
-          </button>
+          </Button>
         </div>
       )}
       <h3 className={panelHeading}>Shaper group</h3>
@@ -155,41 +173,51 @@ export function PaintPanel({
         <div key={child.id} className="flex items-center justify-between gap-1 text-xs">
           <span className="min-w-0 truncate">{child.name}</span>
           <span className="flex shrink-0 gap-1">
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => onEditShaperChild(child.id, { dx: -10 })}
             >
               ←
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => onEditShaperChild(child.id, { dx: 10 })}
             >
               →
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => onEditShaperChild(child.id, { scale: 1.1 })}
             >
               Grow
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => onEditShaperChild(child.id, { scale: 0.9 })}
             >
               Shrink
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => onEditShaperChild(child.id, { recolour: true })}
             >
               Recolour
-            </button>
+            </Button>
           </span>
         </div>
       ))}

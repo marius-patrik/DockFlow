@@ -1,4 +1,5 @@
 import { pasteModeLabel } from '@/components/slide/SlideClipboardPane';
+import { Button } from '@/components/ui/button';
 import { PASTE_MODES, type PasteMode, type SlideClipboardPayload } from '@/lib/slide-clipboard';
 import type { SlideDeck } from '@/lib/slide-model';
 
@@ -28,34 +29,50 @@ export function SlidePanelBanners(props: SlidePanelBannersProps) {
       {recovery && (
         <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
           <span className="flex-1">AutoRecover found a newer unsaved version.</span>
-          <button type="button" className="rounded border px-2 py-1" onClick={onRestoreRecovery}>
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            className="rounded border px-2 py-1"
+            onClick={onRestoreRecovery}
+          >
             Restore
-          </button>
-          <button type="button" className="rounded border px-2 py-1" onClick={onDiscardRecovery}>
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            className="rounded border px-2 py-1"
+            onClick={onDiscardRecovery}
+          >
             Discard
-          </button>
+          </Button>
         </div>
       )}
       {pasteOptions && (
         <div className="flex flex-wrap items-center gap-1 rounded-md border bg-background px-3 py-2 text-xs">
           <span className="mr-1 text-muted-foreground">Paste options:</span>
           {PASTE_MODES.map((mode) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={mode}
               type="button"
               className="rounded border px-2 py-0.5"
               onClick={() => onPasteOption(mode)}
             >
               {pasteModeLabel(mode)}
-            </button>
+            </Button>
           ))}
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="ml-auto rounded border px-2 py-0.5"
             onClick={onDismissPasteOptions}
           >
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
       {final && (

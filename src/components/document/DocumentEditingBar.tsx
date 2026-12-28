@@ -228,7 +228,9 @@ export function DocumentEditingBar({
           <span className="font-medium">{t('document.exceptions', 'Exceptions')}</span>
           <div className="flex max-w-72 flex-wrap gap-1">
             {options.exceptions.map((exception) => (
-              <button
+              <Button
+                variant="outline"
+                size="default"
                 key={exception}
                 type="button"
                 className="cursor-pointer rounded-sm border border-border px-1"
@@ -241,7 +243,7 @@ export function DocumentEditingBar({
                 }
               >
                 {exception} ×
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex items-end gap-1">
@@ -263,7 +265,9 @@ export function DocumentEditingBar({
           <span className="font-medium">{t('document.replacements', 'Replace as you type')}</span>
           <div className="flex flex-wrap gap-1">
             {Object.entries(options.replacements).map(([from, to]) => (
-              <button
+              <Button
+                variant="outline"
+                size="default"
                 key={from}
                 type="button"
                 className="cursor-pointer rounded-sm border border-border px-1"
@@ -275,7 +279,7 @@ export function DocumentEditingBar({
                 }}
               >
                 {from} → {to} ×
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex items-end gap-1">
@@ -320,7 +324,9 @@ export function DocumentEditingBar({
                   {name}
                 </Button>
                 {name in userAutoText ? (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="cursor-pointer px-0.5"
                     aria-label={`${t('document.remove', 'Remove')} ${name}`}
@@ -331,7 +337,7 @@ export function DocumentEditingBar({
                     }}
                   >
                     ×
-                  </button>
+                  </Button>
                 ) : null}
               </span>
             ))}

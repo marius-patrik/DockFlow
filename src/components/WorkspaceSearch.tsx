@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 import { Copy } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
@@ -203,7 +204,9 @@ export function WorkspaceSearchResults({
         key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
         className="group relative"
       >
-        <button
+        <Button
+          variant="secondary"
+          size="default"
           type="button"
           {...ctxAttrs('search-result', {
             path: result.path,
@@ -274,26 +277,30 @@ export function WorkspaceSearchResults({
                 ) : null;
               })()
             : null}
-        </button>
+        </Button>
         {replacePreview?.onReplaceSingle && result.line !== null ? (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             aria-label="Replace this match"
             onClick={() => replacePreview.onReplaceSingle?.(result)}
             className="absolute top-0.5 right-6 hidden rounded px-1 text-caption text-muted-foreground hover:bg-accent group-hover:block"
           >
             Replace
-          </button>
+          </Button>
         ) : null}
         {onDismiss ? (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             aria-label="Dismiss match"
             onClick={() => onDismiss(`${result.path}:${result.line ?? ''}`)}
             className="absolute top-0.5 right-0.5 hidden rounded px-1 text-xs text-muted-foreground hover:bg-accent group-hover:block"
           >
             ×
-          </button>
+          </Button>
         ) : null}
       </div>
     );
@@ -301,13 +308,15 @@ export function WorkspaceSearchResults({
 
   const footer = hasMore ? (
     <div ref={sentinelRef} className="flex justify-center p-2">
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         onClick={() => setRenderCount((current) => nextRenderCount(current, cappedTotal))}
         className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
       >
         Show more results ({shownCount} of {cappedTotal})
-      </button>
+      </Button>
     </div>
   ) : null;
 
@@ -328,7 +337,9 @@ export function WorkspaceSearchResults({
           <div key={group.path} className="min-w-0">
             <div className="group flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1">
               {onToggleGroup ? (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={collapsedPaths?.has(group.path) ? 'Expand file' : 'Collapse file'}
                   aria-expanded={!collapsedPaths?.has(group.path)}
@@ -336,9 +347,11 @@ export function WorkspaceSearchResults({
                   className="shrink-0 rounded px-0.5 text-mini text-muted-foreground hover:bg-accent"
                 >
                   {collapsedPaths?.has(group.path) ? '▸' : '▾'}
-                </button>
+                </Button>
               ) : null}
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 onClick={() => open(group.path, group.matches[0]?.line ?? null)}
                 className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm"
@@ -351,16 +364,18 @@ export function WorkspaceSearchResults({
                 <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 text-mini text-muted-foreground">
                   {group.matches.length}
                 </span>
-              </button>
+              </Button>
               {onDismiss ? (
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   aria-label="Dismiss file"
                   onClick={() => onDismiss(group.path)}
                   className="hidden rounded px-1 text-xs text-muted-foreground hover:bg-accent group-hover:block"
                 >
                   ×
-                </button>
+                </Button>
               ) : null}
             </div>
             {collapsedPaths?.has(group.path) ? null : (

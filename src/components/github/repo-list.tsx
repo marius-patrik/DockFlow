@@ -7,6 +7,7 @@ import { Github } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
 import { RelativeTime } from '@/components/RelativeTime';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -173,7 +174,9 @@ export function RepoList({
               const active = selectedRepo === repo.fullName;
               return (
                 <div key={repo.id} className="flex min-w-0 items-start">
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="default"
                     type="button"
                     {...ctxAttrs('github-repo', {
                       'full-name': repo.fullName,
@@ -241,7 +244,7 @@ export function RepoList({
                         </span>
                       </span>
                     ) : null}
-                  </button>
+                  </Button>
                   {!compact ? <StarToggle fullName={repo.fullName} /> : null}
                 </div>
               );

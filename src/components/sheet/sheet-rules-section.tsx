@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { formatA1Range, parseA1Range } from '@/lib/sheet-a1-range';
 import type { SheetWorkbook } from '@/lib/sheet-model';
@@ -75,9 +76,15 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
     return (
       <div>
         <p className={headCls}>{t('sheet.rules.title')}</p>
-        <button type="button" className={`${btnCls} mt-1`} onClick={refresh}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={`${btnCls} mt-1`}
+          onClick={refresh}
+        >
           {t('sheet.rules.open')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -115,7 +122,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
                 : ''}
             </span>
           </Tip>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() =>
@@ -123,7 +132,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             }
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
       <input
@@ -160,7 +169,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -176,7 +187,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         }
       >
         {t('sheet.rules.define')}
-      </button>
+      </Button>
       <div className="flex gap-1">
         <input
           aria-label={t('sheet.rules.selectionRange')}
@@ -184,7 +195,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           value={selectionRange}
           onChange={(e) => setSelectionRange(e.target.value)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={`${btnCls} shrink-0`}
           onClick={() => {
@@ -198,7 +211,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           }}
         >
           {t('sheet.rules.fromTopRow')}
-        </button>
+        </Button>
       </div>
 
       <p className={headCls}>{t('sheet.rules.conditional')}</p>
@@ -212,7 +225,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             {rule.operator ? ` ${rule.operator}` : ''} {rule.formulae.join(' ')}
             {rule.stopIfTrue ? ' ⛔' : ''}
           </span>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() =>
@@ -220,7 +235,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             }
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
       <input
@@ -293,7 +308,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         {t('sheet.rules.stopIfTrue')}
       </label>
       <div className="flex gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={`${btnCls} flex-1`}
           onClick={() => {
@@ -316,8 +333,10 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           }}
         >
           {t('sheet.rules.addRule')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -325,7 +344,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           }
         >
           {t('sheet.rules.clear')}
-        </button>
+        </Button>
       </div>
 
       <p className={headCls}>{t('sheet.rules.validation')}</p>
@@ -338,7 +357,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             {formatA1Range(rule.range)} {rule.type}
             {rule.operator ? ` ${rule.operator}` : ''} {rule.formulae.join(' ')}
           </span>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() =>
@@ -346,7 +367,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             }
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
       <input
@@ -440,7 +461,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           </option>
         ))}
       </select>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() => {
@@ -465,8 +488,10 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         }}
       >
         {t('sheet.rules.addRule')}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -482,15 +507,15 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         }
       >
         {t('sheet.rules.circleInvalid')}
-      </button>
+      </Button>
       {invalid !== null && (
         <p className="px-1 text-xs text-muted-foreground">
           {invalid.length ? invalid.join(', ') : t('sheet.rules.noInvalid')}
         </p>
       )}
-      <button type="button" className={btnCls} onClick={refresh}>
+      <Button variant="outline" size="sm" type="button" className={btnCls} onClick={refresh}>
         {t('sheet.rules.refresh')}
-      </button>
+      </Button>
     </div>
   );
 }

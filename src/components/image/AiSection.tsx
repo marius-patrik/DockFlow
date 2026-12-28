@@ -241,7 +241,9 @@ export function AiSection({
           </div>
           <div className="flex gap-1">
             {layer.generative.variations.map((variation, index) => (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 key={variation.seed}
                 type="button"
                 className={
@@ -256,7 +258,7 @@ export function AiSection({
                   className="h-12 w-12 object-cover"
                   src={`data:image/png;base64,${variation.pngBase64}`}
                 />
-              </button>
+              </Button>
             ))}
           </div>
         </div>

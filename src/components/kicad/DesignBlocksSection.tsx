@@ -147,13 +147,15 @@ export function DesignBlocksSection(props: Props) {
             alt=""
             className="h-8 w-10 shrink-0 rounded border bg-white object-contain"
           />
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="min-w-0 flex-1 truncate text-left"
             onClick={() => setSelectedBlockId(block.id)}
           >
             {block.name} · {block.symbols.length} · {block.scope}
-          </button>
+          </Button>
           <Button size="sm" variant="outline" onClick={() => place(block)}>
             {t('kicadDesignBlocks.place')}
           </Button>

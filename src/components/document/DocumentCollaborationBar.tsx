@@ -197,14 +197,16 @@ export function DocumentCollaborationBar({
           />
           {t('document.collabOfflineQueue', 'Queue edits offline')}
         </label>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={t('document.collabClose', 'Close collaboration')}
           className="ml-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />
-        </button>
+        </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs">{t('document.collabShareLink', 'Share link')}</span>

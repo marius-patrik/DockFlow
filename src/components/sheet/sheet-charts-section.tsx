@@ -1,6 +1,7 @@
 import { BarChart3, PieChart, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   CHART_TYPES,
@@ -511,14 +512,16 @@ export function SheetChartsSection(props: Props) {
     if (chart) run((wb) => props.updateChart(wb, chart.id, value));
   };
   const toggle = (label: string, active: boolean, onClick: () => void) => (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       type="button"
       className={`${btnCls} ${active ? 'bg-(--highlight-fill)' : ''}`}
       aria-pressed={active}
       onClick={onClick}
     >
       {label}
-    </button>
+    </Button>
   );
 
   return (
@@ -559,7 +562,9 @@ export function SheetChartsSection(props: Props) {
         placeholder={t('sheet.charts.chartTitle')}
       />
       <div className="flex gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -567,8 +572,10 @@ export function SheetChartsSection(props: Props) {
           }
         >
           {t('sheet.charts.create')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => {
@@ -586,19 +593,21 @@ export function SheetChartsSection(props: Props) {
           }}
         >
           {t('sheet.charts.recommended')}
-        </button>
+        </Button>
       </div>
       {recommendations.length ? (
         <div className="flex flex-wrap gap-1.5">
           {recommendations.map((entry) => (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               key={entry.type}
               type="button"
               className={`${btnCls} ${type === entry.type ? 'bg-accent' : ''}`}
               onClick={() => setType(entry.type)}
             >
               {t(`sheet.charts.types.${entry.type}`)}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}
@@ -725,13 +734,15 @@ export function SheetChartsSection(props: Props) {
                 patch({ emptyCells: mode }),
               ),
             )}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => run((wb) => props.switchChartRowColumn(wb, chart.id))}
             >
               {t('sheet.charts.switchRowColumn')}
-            </button>
+            </Button>
           </div>
           <div className="flex gap-1.5">
             <input
@@ -741,7 +752,9 @@ export function SheetChartsSection(props: Props) {
               aria-label={t('sheet.charts.seriesValues')}
               placeholder={t('sheet.charts.seriesValues')}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() =>
@@ -749,28 +762,32 @@ export function SheetChartsSection(props: Props) {
               }
             >
               {t('sheet.charts.addSeries')}
-            </button>
+            </Button>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {chartObject.series.map((series, index) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={`${series.name ?? series.valuesRef}-${series.valuesRef}`}
                 type="button"
                 className={btnCls}
                 onClick={() => run((wb) => props.removeChartSeries(wb, chart.id, index))}
               >
                 {t('sheet.charts.removeSeries', { ref: series.valuesRef })}
-              </button>
+              </Button>
             ))}
           </div>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={`${btnCls} flex items-center gap-1.5`}
             onClick={() => run((wb) => props.deleteChart(wb, chart.id))}
           >
             <Trash2 className={iconCls} aria-hidden />
             {t('sheet.charts.delete')}
-          </button>
+          </Button>
         </>
       ) : (
         <p className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">

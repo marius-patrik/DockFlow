@@ -99,7 +99,9 @@ export function VideoMoreSection({
             {query ? ` · ${transcript.data.hits.length} hits` : ''}
           </p>
           {(query ? transcript.data.hits : transcript.data.cues.slice(0, 100)).map((cue) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={`${cue.startSec}-${cue.text}`}
               type="button"
               className="block w-full truncate text-left hover:bg-accent"
@@ -109,7 +111,7 @@ export function VideoMoreSection({
                 {formatTimestamp(cue.startSec)}
               </span>{' '}
               {cue.text}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}
@@ -135,7 +137,9 @@ export function VideoMoreSection({
       {scenes.data ? (
         <div className="max-h-32 overflow-y-auto text-xs">
           {scenes.data.skip.map((segment) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={`${segment.kind}-${segment.startSec}`}
               type="button"
               className="block w-full text-left font-medium hover:bg-accent"
@@ -144,10 +148,12 @@ export function VideoMoreSection({
               Skip {segment.kind} ({formatTimestamp(segment.startSec)}–
               {formatTimestamp(segment.endSec)}
               {segment.source === 'heuristic' ? ', suggested' : ''})
-            </button>
+            </Button>
           ))}
           {scenes.data.chapters.map((chapter) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={chapter.startSec}
               type="button"
               className="block w-full text-left hover:bg-accent"
@@ -157,7 +163,7 @@ export function VideoMoreSection({
                 {formatTimestamp(chapter.startSec)}
               </span>{' '}
               {chapter.title}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}

@@ -167,14 +167,16 @@ export function ProjectItemCard({
   };
   return (
     <article className="grid min-w-0 gap-1.5 rounded-md border border-border bg-background px-2.5 py-2">
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         className="min-w-0 text-left text-sm font-medium hover:underline disabled:no-underline"
         disabled={item.content.kind === 'draft' || item.content.kind === 'redacted'}
         onClick={open}
       >
         {item.content.title}
-      </button>
+      </Button>
       <div className="flex flex-wrap items-center gap-1.5 text-caption text-muted-foreground">
         <Badge variant="secondary" className="text-mini">
           {projectKindLabel(t, item.content.kind)}

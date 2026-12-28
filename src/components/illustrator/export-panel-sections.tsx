@@ -112,7 +112,9 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
           <div>
             <p className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">{t('vectorWeb.colourTable')}</span>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="underline"
                 onClick={() => {
@@ -121,7 +123,7 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
                 }}
               >
                 {t('vectorWeb.resetColourTable')}
-              </button>
+              </Button>
             </p>
             <div className="mt-1 grid grid-cols-2 gap-1">
               {colourRows.map((row) => {

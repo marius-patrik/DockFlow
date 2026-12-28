@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Heart, Play, Plus, Radio, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 
@@ -45,26 +46,32 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
             <span className="block truncate text-sm font-medium">{row.name}</span>
             <span className="block truncate text-xs text-muted-foreground">{row.meta}</span>
           </span>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={`${t('music.playAll')}: ${row.name}`}
             onClick={row.onPlay}
           >
             <Play className="size-4" />
-          </button>
+          </Button>
           {row.onAdd && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={t('music.radioAdd')}
               onClick={row.onAdd}
             >
               <Plus className="size-4" />
-            </button>
+            </Button>
           )}
           {row.onFavourite && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={t('music.favourite')}
@@ -72,17 +79,19 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
               onClick={row.onFavourite}
             >
               <Heart className={`size-4 ${row.favourite ? 'fill-current' : ''}`} />
-            </button>
+            </Button>
           )}
           {row.onRemove && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={t('music.remove')}
               onClick={row.onRemove}
             >
               <Trash2 className="size-4" />
-            </button>
+            </Button>
           )}
         </li>
       ))}
@@ -219,12 +228,14 @@ export function MusicRadioView({
             placeholder={t('music.radioLanguage')}
             className={inputClass}
           />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="submit"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
             <Search className="size-4" /> {t('music.radioSearch')}
-          </button>
+          </Button>
         </div>
         {submitted !== null && (
           <div className="mt-3">
@@ -294,13 +305,15 @@ export function MusicRadioView({
             className={`${inputClass} basis-72`}
             required
           />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="submit"
             disabled={addStation.isPending}
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
           >
             <Plus className="size-4" /> {t('music.radioAdd')}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -370,20 +383,24 @@ function SeededRadio({
             required
           />
         )}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="submit"
           className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
         >
           {t('music.radioGenerate')}
-        </button>
+        </Button>
         {(radio.data?.picks.length ?? 0) > 0 && (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => onPlayLocalIds?.(radio.data!.picks.map((p) => p.id))}
           >
             <Play className="size-4" /> {t('music.radioPlay')}
-          </button>
+          </Button>
         )}
       </div>
       {radio.data && (

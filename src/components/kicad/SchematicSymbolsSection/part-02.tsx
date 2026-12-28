@@ -127,7 +127,9 @@ export function SchematicSymbolsSection(props: Props) {
     const { def } = entry;
     return (
       <div key={def.libId} className="flex items-center gap-1">
-        <button
+        <Button
+          variant="secondary"
+          size="default"
           type="button"
           {...ctxAttrs('kicad-symbol', { label: def.libId, 'lib-id': def.libId })}
           onClick={() => arm(def)}
@@ -142,7 +144,7 @@ export function SchematicSymbolsSection(props: Props) {
             {entry.unitCount > 1 ? ` · ${entry.unitCount} units` : ''}
           </span>
           <span className="text-xs text-muted-foreground">{def.description}</span>
-        </button>
+        </Button>
         <Button
           size="sm"
           variant="ghost"

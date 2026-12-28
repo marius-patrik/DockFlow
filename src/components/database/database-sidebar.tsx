@@ -226,7 +226,9 @@ export function DatabaseSidebar({
             </div>
           ) : (
             visibleEntries.map((entry) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={entry.name}
                 type="button"
                 {...ctxAttrs('db-table', { name: entry.name, label: entry.name })}
@@ -252,7 +254,7 @@ export function DatabaseSidebar({
                     ~{formatCount(entry.rowEstimate, i18n.language)}
                   </span>
                 ) : null}
-              </button>
+              </Button>
             ))
           )}
           {!tablesPending && tablesError === null && visibleEntries.length === 0 ? (

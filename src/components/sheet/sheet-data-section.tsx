@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { parseA1Range } from '@/lib/sheet-a1-range';
 import type { SheetWorkbook } from '@/lib/sheet-model';
@@ -109,7 +110,9 @@ export function SheetDataSection({
         {t('sheet.data.hasHeaders')}
       </label>
       <div className="flex gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -121,8 +124,10 @@ export function SheetDataSection({
           }
         >
           {t('sheet.data.sort')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -137,7 +142,7 @@ export function SheetDataSection({
           }
         >
           {t('sheet.data.removeDuplicates')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.data.filter')}</p>
       <input
@@ -148,7 +153,9 @@ export function SheetDataSection({
         placeholder={t('sheet.data.contains')}
       />
       <div className="flex gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -164,8 +171,10 @@ export function SheetDataSection({
           }
         >
           {t('sheet.data.applyFilter')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -176,7 +185,7 @@ export function SheetDataSection({
           }
         >
           {t('sheet.data.clearFilter')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.data.textToColumns')}</p>
       <div className="flex gap-1.5">
@@ -187,7 +196,9 @@ export function SheetDataSection({
           aria-label={t('sheet.data.delimiter')}
           placeholder={t('sheet.data.delimiter')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={`${btnCls} shrink-0`}
           onClick={() =>
@@ -202,7 +213,7 @@ export function SheetDataSection({
           }
         >
           {t('sheet.data.splitAction')}
-        </button>
+        </Button>
       </div>
     </div>
   );

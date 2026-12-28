@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Pause, Play, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
@@ -112,48 +113,58 @@ export function MusicAnalysisView() {
         {running ? (
           <>
             {job?.state === 'running' ? (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => control.mutate({ action: 'pause' })}
               >
                 <Pause className="size-4" /> {t('music.analysisPause')}
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => control.mutate({ action: 'resume' })}
               >
                 <Play className="size-4" /> {t('music.analysisResume')}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               onClick={() => control.mutate({ action: 'cancel' })}
             >
               <Square className="size-4" /> {t('music.analysisCancel')}
-            </button>
+            </Button>
           </>
         ) : (
           <>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={analyzeLibrary.isPending}
               onClick={() => analyzeLibrary.mutate({ onlyMissing: true, limit: 500 })}
             >
               {t('music.analysisRunMissing')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={analyzeLibrary.isPending}
               onClick={() => analyzeLibrary.mutate({ onlyMissing: false, limit: 500 })}
             >
               {t('music.analysisRunAll')}
-            </button>
+            </Button>
           </>
         )}
       </div>

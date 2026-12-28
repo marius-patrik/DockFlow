@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import type { Slide, SlideDeck, SlideTransition, TransitionKind } from '@/lib/slide-model';
 import {
   applyTransitionToAll,
@@ -57,7 +58,9 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
   const gallery = (category: 'subtle' | 'exciting') => (
     <div className="grid grid-cols-3 gap-1">
       {TRANSITION_CATALOGUE.filter((c) => c.category === category).map((c) => (
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           key={c.kind}
           type="button"
           aria-pressed={tr.kind === c.kind}
@@ -65,7 +68,7 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           onClick={() => set({ kind: c.kind as TransitionKind })}
         >
           {c.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -74,14 +77,16 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
     <section className="flex flex-col gap-2 border-t pt-3">
       <h3 className="font-medium">{t('slide.transitions', { defaultValue: 'Transitions' })}</h3>
       <p className="text-xs text-muted-foreground">{transitionSummary(tr)}</p>
-      <button
+      <Button
+        variant="secondary"
+        size="sm"
         type="button"
         aria-pressed={tr.kind === 'none'}
         className={`${buttonClass} ${tr.kind === 'none' ? 'bg-accent font-medium' : ''}`}
         onClick={() => set(blankTransition())}
       >
         {t('slide.transitionNone', { defaultValue: 'None' })}
-      </button>
+      </Button>
       <h4 className="text-xs font-medium text-muted-foreground">
         {t('slide.transitionSubtle', { defaultValue: 'Subtle' })}
       </h4>
@@ -222,16 +227,24 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
       )}
 
       <div className="flex gap-2">
-        <button type="button" className={buttonClass} onClick={props.onPreview}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={props.onPreview}
+        >
           {t('slide.transitionPreview', { defaultValue: 'Preview' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           type="button"
           className={`${buttonClass} ${props.painterArmed ? 'bg-accent font-medium' : ''}`}
           onClick={(e) => props.onArmPainter(e.detail >= 2)}
         >
           {t('slide.transitionPainter', { defaultValue: 'Transition Painter' })}
-        </button>
+        </Button>
       </div>
       {props.painterArmed && (
         <p className="text-xs text-muted-foreground">
@@ -347,23 +360,33 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(applyTransitionToAll(deck, tr))}
         >
           {t('slide.transitionApplyAll', { defaultValue: 'Apply to all' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(applyTransitionToSection(deck, props.slideIndex, tr))}
         >
           {t('slide.transitionApplySection', { defaultValue: 'Apply to section' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={() => set(blankTransition())}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => set(blankTransition())}
+        >
           {t('slide.transitionRemove', { defaultValue: 'Remove transition' })}
-        </button>
+        </Button>
       </div>
     </section>
   );

@@ -380,7 +380,9 @@ export function CalculatorsPanel({
         aria-label="Calculators"
       >
         {CALCULATORS.map((calculator) => (
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             key={calculator.id}
             type="button"
             role="option"
@@ -391,7 +393,7 @@ export function CalculatorsPanel({
             }`}
           >
             {calculator.title}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="min-w-0 flex-1 overflow-y-auto p-4">

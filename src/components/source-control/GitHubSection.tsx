@@ -159,14 +159,16 @@ export function GitHubSection({
           <p className="pt-1 text-muted-foreground">{branchPr.error.message}</p>
         ) : pr ? (
           <div className="grid gap-1 pt-1">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 truncate text-left font-medium hover:underline"
               onClick={() => openBrowserTab({ url: pr.url })}
             >
               #{pr.number} {pr.title}
               {pr.draft ? ' (draft)' : ''}
-            </button>
+            </Button>
             <div className="flex flex-wrap items-center gap-1">
               <Badge variant="outline" className="px-1 text-mini">
                 <Check className="size-3" /> {pr.checks.passing}
@@ -483,7 +485,9 @@ function CreatePullRequestDialog({
             <div className="flex flex-wrap items-center gap-1">
               <span className="text-xs text-muted-foreground">Labels</span>
               {labels.slice(0, 24).map((label) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   key={label.name}
                   type="button"
                   aria-pressed={pickedLabels.includes(label.name)}
@@ -495,7 +499,7 @@ function CreatePullRequestDialog({
                   >
                     {label.name}
                   </Badge>
-                </button>
+                </Button>
               ))}
             </div>
           ) : null}
@@ -503,7 +507,9 @@ function CreatePullRequestDialog({
             <div className="flex flex-wrap items-center gap-1">
               <span className="text-xs text-muted-foreground">Reviewers</span>
               {collaborators.slice(0, 24).map((user) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   key={user.login}
                   type="button"
                   aria-pressed={pickedReviewers.includes(user.login)}
@@ -515,7 +521,7 @@ function CreatePullRequestDialog({
                   >
                     {user.login}
                   </Badge>
-                </button>
+                </Button>
               ))}
             </div>
           ) : null}

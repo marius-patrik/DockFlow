@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BrowserBookmark, BrowserDownload, BrowserHistoryEntry } from '@/lib/browser-client';
@@ -75,7 +76,9 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
       className="group flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
     >
       <Tip content={url}>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
           onClick={() => props.onNavigate(url)}
@@ -88,7 +91,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           <span className="max-w-24 shrink-0 truncate text-caption text-(--shell-foreground)/50">
             {detail ?? hostnameOf(url)}
           </span>
-        </button>
+        </Button>
       </Tip>
       <BrowserIconButton
         icon={BrowserIcons.close}
