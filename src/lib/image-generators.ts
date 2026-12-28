@@ -367,7 +367,6 @@ export const DEFAULT_EXPORT_SETTINGS: ExportSettings = {
   prefix: '',
 };
 
-export const EXPORT_SCALE_PRESETS = [0.5, 0.75, 1, 1.5, 2, 3, 4];
 
 const MATTE_RE = /^#[0-9a-f]{6}$/i;
 
