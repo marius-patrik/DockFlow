@@ -715,20 +715,24 @@
 - [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming (slice 9; unit tests + illustrator-smoke)
 - [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) (slice 9; unit tests + illustrator-smoke)
 - [x] Asset Export panel: collect assets, per-asset format rows, export all/selected (slice 9; unit tests + illustrator-smoke)
-- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 9 partial: make from selection/guides + options + export/image-map landed; canvas slice tool pending)
-- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 9 partial: size readout + 2-up/4-up compare + palette/colour-table engine landed; colour-table edit UI pending)
+- [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 36; unit tests vector-web-depth)
+- [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 36; unit tests vector-web-depth)
+- [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) — slice 36: canvas Slice tool (Shift+K, drag/square/centre, pixel snap, canvas overlay) + per-slice options editor (name/URL/target/alt/background/type/geometry) in Export panel; unit tests + illustrator-smoke
+- [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing — slice 36: colour-table editor UI (swatch edit, lock, reset, persisted edits/locks, applied/ignored reporting; locked/invalid refused server-side)
 - [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte (slice 9; unit tests + illustrator-smoke)
 - [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options (slice 9; unit tests + illustrator-smoke)
 - [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) (slice 9; unit tests + illustrator-smoke)
 - [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) (slice 9; unit tests + illustrator-smoke)
-- [ ] Hyperlinks on objects/text exported to PDF/SVG (slice 9 partial: SVG <a> export landed; PDF link annotations pending)
+- [x] Hyperlinks on objects/text exported to PDF/SVG (slice 36; unit tests vector-web-depth)
+- [x] Hyperlinks on objects/text exported to PDF/SVG — slice 36: PDF /Link annotations (objects + slices, board-clipped, alt as /Contents) in renderPdf + web PDF export, same target list as SVG <a>/image maps
 - [x] SVG interactivity: object ids/classes from layer names, CSS export modes (slice 9; unit tests + illustrator-smoke)
 - [x] Export selection/artboard to clipboard as SVG/PNG with scale choice (slice 9; unit tests + illustrator-smoke)
 - [x] Copy as SVG command; paste SVG from clipboard as editable paths (slice 9; unit tests + illustrator-smoke)
 - [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) (slice 9; unit tests + illustrator-smoke)
 - [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset (slice 9; unit tests + illustrator-smoke)
 - [x] Export naming templates with tokens (artboard, asset, scale, format, date) (slice 9; unit tests + illustrator-smoke)
-- [ ] Batch export runs server-side with progress + downloadable archive (slice 9 partial: server batch zip landed; progress reporting pending)
+- [x] Batch export runs server-side with progress + downloadable archive (slice 36; unit tests vector-web-depth)
+- [x] Batch export runs server-side with progress + downloadable archive — slice 36: batchExportStart/Status server job (progress percent/file, cancel, TTL/cap), panel progress bar with persisted show-file toggle
 - [x] Exported asset history per document with re-export (slice 9; unit tests + illustrator-smoke)
 
 ## 23. Customisation, Workspace & Keyboard

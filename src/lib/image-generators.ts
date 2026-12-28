@@ -367,6 +367,7 @@ export const DEFAULT_EXPORT_SETTINGS: ExportSettings = {
   prefix: '',
 };
 
+
 const MATTE_RE = /^#[0-9a-f]{6}$/i;
 
 export function normalizeExportSettings(

@@ -2221,6 +2221,87 @@ export interface BlenderInput {
   eyedropperSample: string;
 }
 
+/** Performance & large scenes (slice 39, §21). Engine in
+ * performance.ts; mutated server-side, persisted in the document. */
+export type BlenderPerfJobKind = 'simulation' | 'render' | 'bake';
+export type BlenderPerfJobStatus = 'queued' | 'running' | 'paused' | 'cancelled' | 'done';
+export interface BlenderPerfJob {
+  id: string;
+  kind: BlenderPerfJobKind;
+  label: string;
+  /** Higher runs first. */
+  priority: number;
+  status: BlenderPerfJobStatus;
+  /** 0..1 */
+  progress: number;
+  resumable: boolean;
+  createdAt: number;
+}
+export interface BlenderPerfUndoStep {
+  id: string;
+  label: string;
+  kind: 'mesh' | 'sculpt' | 'transform' | 'other';
+  /** Stored delta bytes (delta undo) vs full snapshot bytes. */
+  deltaBytes: number;
+  snapshotBytes: number;
+  at: number;
+}
+export interface BlenderPerfPresence {
+  actorId: string;
+  name: string;
+  color: string;
+  selectedObjectIds: string[];
+  activeObjectId: string;
+  lastSeenAt: number;
+}
+export interface BlenderPerformance {
+  frameBudget: { targetFps: number; referenceTriangles: number };
+  simplify: {
+    enabled: boolean;
+    subdivLevelsViewport: number;
+    subdivLevelsRender: number;
+    textureSizeLimit: number;
+    childParticleRatio: number;
+    aoSteps: number;
+    volumeSteps: number;
+    cullCameraFrustum: boolean;
+  };
+  streaming: {
+    chunkSizeKb: number;
+    compression: 'none' | 'gzip' | 'brotli';
+    lodEnabled: boolean;
+    lodDistances: number[];
+    proxyRatio: number;
+  };
+  depsgraph: { parallelEvaluation: boolean; workerCount: number };
+  undo: {
+    stepLimit: number;
+    memoryBudgetMb: number;
+    deltaUndo: boolean;
+    steps: BlenderPerfUndoStep[];
+  };
+  jobs: { maxConcurrent: number; queue: BlenderPerfJob[] };
+  save: { backgroundSave: boolean; autosaveMinutes: number };
+  load: { progressive: boolean; placeholderBounds: boolean; objectsPerBatch: number };
+  textureCache: {
+    budgetMb: number;
+    eviction: 'lru' | 'lfu';
+    lastUsed: Record<string, number>;
+    useCounts: Record<string, number>;
+  };
+  renderer: {
+    path: 'auto' | 'webgpu' | 'webgl2';
+    panelLazyLoad: boolean;
+    panelChunkBudgetKb: number;
+  };
+  collaboration: {
+    presenceEnabled: boolean;
+    remoteSelection: boolean;
+    conflictStrategy: 'lastWriter' | 'actorTiebreak';
+    presence: BlenderPerfPresence[];
+  };
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -2260,6 +2341,8 @@ export interface BlenderSceneDocument {
   workspaces?: BlenderWorkspaces | undefined;
   /** Keyboard/mouse/input (slice 38, §20); absent on older scenes. */
   input?: BlenderInput | undefined;
+  /** Performance & large scenes (slice 39, §21); absent on older scenes. */
+  performance?: BlenderPerformance | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({

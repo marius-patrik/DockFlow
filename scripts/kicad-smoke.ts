@@ -2086,6 +2086,61 @@ check(
   ),
 );
 
+
+// PCB slice 42: routing remainder (predefined sizes, via shove,
+// snap/optimize, mid-route via, net highlight, skew tuning) + MCP.
+const routing42 = await import('../src/lib/kicad/routing');
+const setup42 = await import('../src/lib/kicad/board-setup');
+const board42 = {
+  ...board40.emptyBoard(),
+  nets: [
+    { id: 1, name: 'SIG' },
+    { id: 2, name: 'GND' },
+    { id: 3, name: 'USB_P' },
+    { id: 4, name: 'USB_N' },
+  ],
+  tracks: [
+    { uuid: 'stub42', start: [5, 0.3], end: [5, 4], width: 0.25, layer: 'F.Cu', netId: 2 },
+    { uuid: 'p42', start: [0, 10], end: [20, 10], width: 0.2, layer: 'F.Cu', netId: 3 },
+    { uuid: 'n42', start: [0, 12], end: [14, 12], width: 0.2, layer: 'F.Cu', netId: 4 },
+  ],
+  vias: [
+    { uuid: 'via42', x: 5, y: 0.3, size: 0.6, drill: 0.3, layers: ['F.Cu', 'B.Cu'], netId: 2 },
+  ],
+};
+const sizes42 = routing42.predefinedSizeChoices(setup42.defaultBoardDesignSetup(), 'SIG');
+const shoved42 = routing42.shoveTracks(board42, [[0, 0], [10, 0]], 0.25, 'F.Cu', 1, 0.2);
+const midVia42 = routing42.midRouteVia(
+  board42, [8, 8], 1, 'through', 'F.Cu', setup42.defaultBoardDesignSetup(),
+  { diameter: 0.8, drill: 0.4 },
+);
+const skew42 = routing42.tuneDiffPairSkew(board42, 'USB');
+check(
+  'routing remainder predefined/shove-via/snap-optimize/mid-via/highlight/skew (PCB slice 42)',
+  Boolean(
+    sizes42.viaSizes.length > 1 &&
+      sizes42.diffPairs[0]?.source === 'net-class' &&
+      shoved42.moved.includes('via42') &&
+      (shoved42.board.vias[0]?.y ?? 0) > 0.3 &&
+      routing42.optimizeRoutePoints([[0, 0], [5, 0], [10, 0]], {
+        optimize: false,
+        removeRedundant: true,
+      }).length === 2 &&
+      midVia42.valid &&
+      midVia42.continueLayer === 'B.Cu' &&
+      midVia42.via.size === 0.8 &&
+      routing42.netHighlightView(board42, 1, { 1: '#12ab34' }, true)
+        .find((entry) => entry.netId === 2)?.visible === false &&
+      skew42.ok &&
+      skew42.skewAfterMm < skew42.skewBeforeMm,
+  ),
+);
+check(
+  'MCP routing remainder tools projected (PCB slice 42)',
+  ['predefinedSizes', 'optimizePath', 'midRouteVia', 'netHighlight', 'tuneSkew'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_routing_${name}`),
+  ),
+);
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

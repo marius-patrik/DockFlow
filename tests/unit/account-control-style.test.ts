@@ -14,7 +14,6 @@ const VARS: Record<string, string> = {
   '--account-avatar-font-size': '0.75rem',
   '--account-name-font-size': '0.875rem',
   '--account-detail-font-size': '0.75rem',
-  '--account-chevron-size': '1rem',
   '--account-bar-avatar-size': '1.5rem',
   '--account-bar-avatar-radius': 'var(--radius-md)',
   '--account-bar-avatar-font-size': '0.625rem',
@@ -55,14 +54,14 @@ describe('account control size vars (STYLING-ENGINE §M)', () => {
 
   test('profiles ship avatar shape/size as data in both modes, no branches', () => {
     for (const profile of ['macos', 'chatgpt'] as const) {
-      const color = yamlDoc(`profiles/${profile}/color.yaml`);
+      const color = yamlDoc(`.data/resourcepacks/${profile}/profiles/color.yaml`);
       for (const mode of ['dark', 'light'] as const) {
         expect(color.settings['appearance.themeVars'][mode]['--account-avatar-radius']).toBe(
           '999px',
         );
       }
     }
-    const vscode = yamlDoc('profiles/vscode/color.yaml');
+    const vscode = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = vscode.settings['appearance.themeVars'][mode];
       expect(vars['--account-control-height']).toBe('2.5rem');
@@ -73,6 +72,3 @@ describe('account control size vars (STYLING-ENGINE §M)', () => {
     expect(auth).not.toMatch(/profile\s*===/);
   });
 });
-const json = (path: string) => JSON.parse(read(path));
-const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);
-const vscode = json('.data/resourcepacks/vscode/themes/vscode.json');

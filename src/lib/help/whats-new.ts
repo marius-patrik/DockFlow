@@ -16,6 +16,32 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      '3D Model Performance: scene statistics with instancing draw-call analysis, frame-budget estimate, simplify/streaming/LOD plans, dependency-graph tagging, undo memory budget, simulation/render/bake job queue, texture cache and deterministic scene hash',
+    surface: '3D Model sidebar → Performance & large scenes',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Image Filters verification: blur/distort/noise/pixelate/render/sharpen/stylize/gallery catalogue with server probes, smart-filter stack and fade, availability matrix and composite preview',
+    surface: 'Image panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'PCB canvas navigation: zoom stays anchored under your cursor, drag to box-select (left-to-right contained, right-to-left intersecting), click repeatedly to cycle overlapping pads/footprints/tracks, PageUp/PageDown switch copper layers, Shift+PageUp swaps the routing layer pair, M flips the board view for bottom-side work, and the ratsnest/zone-fill/footprint-text toggles now change the canvas',
+    surface: 'PCB → Board canvas',
+    target: { kind: 'panel', panelId: 'kicad' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Image export extras: export a colour lookup table (.cube/.3dl) baked from your adjustment layers, package a document with its linked assets and a fonts report, and export work paths to Illustrator (.ai/.eps)',
+    surface: 'Image → Package, LUT & paths',
+    target: { kind: 'panel', panelId: 'image' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
     surface: 'Remote',
     target: { kind: 'panel', panelId: 'remote' },
@@ -26,6 +52,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
     surface: 'Vector → Prepress',
   },
+  { date: '2026-12-28', title: 'Vector web export completed: canvas Slice tool (Shift+K) with per-slice URL/alt/background options, Save for Web colour-table editor with locks, clickable PDF hyperlink annotations, and batch export with live progress and cancel', surface: 'Vector → Export', target: { kind: 'panel', panelId: 'illustrator' } },
+  {
+    date: '2026-12-28',
+    title:
+      'Video subtitle provider: add your own OpenSubtitles API key and account in the Subtitles section — stored server-side on your account, never shown again; search/download state plainly when unconfigured',
+    surface: 'Video sidebar → Subtitles',
+    target: { kind: 'panel', panelId: 'video' },
+  },
+  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   {
     date: '2026-12-28',
     title:
@@ -181,6 +216,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
   },
@@ -224,6 +265,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
+    surface: 'Settings → Profiles',
     surface: 'Styling',
   },
   {
@@ -375,6 +417,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',

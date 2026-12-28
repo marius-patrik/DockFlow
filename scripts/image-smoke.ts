@@ -2252,6 +2252,49 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   });
   assert(hooks.hooks.length === 1, 'generator pipeline hook registered');
   await caller.generatorHooks({ hooks: [] });
+  // Slice 38: export extras (§1) — LUT, package, paths
+  const extrasCatalogue = await caller.exportExtrasCatalogue();
+  assert(extrasCatalogue.summary.cases === 6, 'export extras catalogue');
+  assert(
+    extrasCatalogue.lutFormats.find((f) => f.format === 'look')?.supported === false,
+    '.look honest status',
+  );
+  await caller.addAdjustmentLayer({ id: genDoc.id, type: 'invert', params: {} });
+  const lut = await caller.exportColourLookup({ id: genDoc.id, format: 'cube', size: 2 });
+  const lutText = Buffer.from(lut.base64, 'base64').toString('utf8');
+  assert(lut.entries === 8 && lutText.includes('LUT_3D_SIZE 2'), 'cube LUT baked');
+  assert(lutText.includes('1.000000 1.000000 1.000000'), 'invert LUT maps black to white');
+  const lut3dl = await caller.exportColourLookup({ id: genDoc.id, format: '3dl', size: 2 });
+  assert(
+    Buffer.from(lut3dl.base64, 'base64').toString('utf8').includes('4095 4095 4095'),
+    '3dl LUT baked',
+  );
+  await caller.savePath({
+    id: genDoc.id,
+    name: 'Smoke outline',
+    path: {
+      closed: true,
+      points: [
+        { x: 2, y: 2, outX: 12, outY: 2 },
+        { x: 38, y: 2, inX: 28, inY: 2 },
+        { x: 38, y: 28 },
+      ],
+    },
+  });
+  const pathsAi = await caller.exportPaths({ id: genDoc.id, format: 'ai' });
+  assert(
+    Buffer.from(pathsAi.base64, 'base64').subarray(0, 4).toString() === '%PDF',
+    'paths .ai is PDF-compatible',
+  );
+  const pathsEps = await caller.exportPaths({ id: genDoc.id, format: 'eps' });
+  assert(
+    Buffer.from(pathsEps.base64, 'base64').toString('utf8').includes('curveto'),
+    'paths EPS has curves',
+  );
+  const packaged = await caller.packageDocument({ id: genDoc.id });
+  assert(packaged.files.includes('package-manifest.txt'), 'package manifest written');
+  assert(packaged.files.includes('fonts-report.txt'), 'package fonts report written');
+  assert(packaged.errors.length === 0, 'package has no errors');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2511,6 +2554,10 @@ for (const name of [
   'dockflow_image_quickExport',
   'dockflow_image_exportAs',
   'dockflow_image_generatorHooks',
+  'dockflow_image_exportExtrasCatalogue',
+  'dockflow_image_exportColourLookup',
+  'dockflow_image_packageDocument',
+  'dockflow_image_exportPaths',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

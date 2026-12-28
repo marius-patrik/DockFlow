@@ -20,7 +20,9 @@ const FORBIDDEN = [
 ];
 
 function sourceFiles(): string[] {
-  return globSync('{src,profiles}/**/*.{ts,tsx,css,json}', { cwd: root }).filter(
+  return globSync('{src,profiles,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}', {
+    cwd: root,
+  }).filter(
     (file) => !file.includes('components/hairline/') && !file.includes('components/react-bits/'),
   );
 }
@@ -51,20 +53,29 @@ describe('icon size tokens', () => {
     const offenders: string[] = [];
     for (const file of sourceFiles()) {
       const text = readFileSync(path.join(root, file), 'utf8');
-      for (const name of FORBIDDEN) {
-        if (text.includes(name)) offenders.push(`${file}: ${name}`);
+      // Cheap guards first: most files mention no icon-size var at all.
+      if (
+        text.includes('icon') ||
+        text.includes('chevron-size') ||
+        text.includes('separator-size')
+      ) {
+        for (const name of FORBIDDEN) {
+          if (text.includes(name)) offenders.push(`${file}: ${name}`);
+        }
+        for (const match of text.matchAll(/--[a-z0-9-]*icon[a-z0-9-]*size[a-z0-9-]*/g)) {
+          if (!TOKENS.includes(match[0])) offenders.push(`${file}: ${match[0]}`);
+        }
       }
-      for (const match of text.matchAll(/--[a-z0-9-]*icon[a-z0-9-]*size[a-z0-9-]*/g)) {
-        if (!TOKENS.includes(match[0])) offenders.push(`${file}: ${match[0]}`);
+      if (text.includes('calc(') && text.includes('--icon-size')) {
+        for (const line of text.split('\n')) {
+          if (!/calc\([^)]*--icon-size/.test(line)) continue;
+          const derivation =
+            file === 'src/index.css' &&
+            /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* (?:0\.875|1\.25)\);/.test(line);
+          if (!derivation) offenders.push(`${file}: ${line.trim()}`);
+        }
       }
-      for (const line of text.split('\n')) {
-        if (!/calc\([^)]*--icon-size/.test(line)) continue;
-        const derivation =
-          file === 'src/index.css' &&
-          /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* (?:0\.875|1\.25)\);/.test(line);
-        if (!derivation) offenders.push(`${file}: ${line.trim()}`);
-      }
-      if (file.endsWith('.tsx')) {
+      if (file.endsWith('.tsx') && text.includes('size={')) {
         for (const match of text.matchAll(/size=\{(\d+)\}/g)) {
           // size={1} is the diagram background dot, not an icon.
           if (!['1', '14', '16', '20'].includes(match[1])) {

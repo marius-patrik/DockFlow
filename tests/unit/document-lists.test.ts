@@ -4,13 +4,13 @@ import {
   abstractNumXml,
   applyNumberingValue,
   levelMarker,
+  BUILTIN_LIST_STYLES,
   normalizeMultilevel,
   outlineNumber,
   parseAbstractNumXml,
   promoteDemote,
   removeListStyle,
   upsertListStyle,
-  BUILTIN_LIST_STYLES,
 } from '../../src/lib/document/lists';
 
 describe('document lists §15', () => {

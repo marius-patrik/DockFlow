@@ -185,7 +185,7 @@ Form follows function.
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
   placement align/distribute/arrange/arrays + properties/swap/groups/halos, 3D viewer scene/collision/
-glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing, project home recent/tree/gallery/title-block, schematic canvas pan/zoom-to-cursor/grid/snap-override/cursor/rulers, schematic clipboard copy/cut/paste-special + drag-keep-connections), `kicad.*` auto-MCP;
+glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing, project home recent/tree/gallery/title-block, schematic canvas pan/zoom-to-cursor/grid/snap-override/cursor/rulers, schematic clipboard copy/cut/paste-special + drag-keep-connections, routing remainder: predefined-size pickers/via shove/snap-optimize toggles/V mid-route via/net colour+isolated/skew tuning), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slices 1–28 live 2026-12-27:
@@ -203,7 +203,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   motion links, interference/clearance/BOM), history/configurations,
   materials/appearance, simulation, generative SIMP outcomes, CAM
   setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
-  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference, hole/thread + dress-up depth, patterns/mirror, surfaces creation+boundary (slice 32, 535/718). Custom LM solver pending.
+  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference, hole/thread + dress-up depth, patterns/mirror, surfaces creation+boundary (slice 32, 535/718). Bodies/components (§4, `agent/annie-cad-33-bodies`): many bodies per component (New Body = compound solids, kernel per-body split), per-body name/material/properties, body↔component conversion, active-component feature stamping, ground/rigid groups, independent component origins (`cad.bodies.*`, BodiesSection). Custom LM solver pending.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file
@@ -280,6 +280,14 @@ reference/history load just-in-time). Update it same-change.
   in-memory snapshot, which holds DEFAULTS until `applySettings` runs —
   persisting a setting during `initLayout` through it wipes user settings;
   merge into `loadLocalSettings().values` instead (see `persistSetting`).
+- Settings schema is `settings.yaml` only (`settings.json` is a stale
+  duplicate; keys defined only there are dead — the form never shows
+  them and `mergeWithDefaults` drops stored values). Every yaml key
+  needs a live consumer; `settings-defaults.ts` is generated from the
+  yaml and asserted equal by test. Location settings
+  (omnibar/settings/language/secondary toggles) move their element in
+  a customised shell layout on change (`withShellElementLocation`);
+  `general.tilingLayout` re-tiles on edit and commands write it back.
 - Base UI variants: `data-horizontal:` not `data-orientation` (giant tabs).
 - cmdk: use `data-[selected=true]`, not presence selector.
 - HMR resets module-level Dockview api — api on globalThis +

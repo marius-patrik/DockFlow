@@ -24,6 +24,33 @@ export interface ComputedCell {
   error?: string | undefined;
 }
 
+/** Calculation options (slice 19); defaults read workbook.calculation. */
+export interface SheetCalculatorOptions {
+  /** Seed values keyed `sheetId:row:col` for iterative passes. */
+  seed?: Map<string, CellValue>;
+  /** Circular refs read their seed (or 0) instead of throwing #CYCLE!. */
+  iterative?: boolean;
+  date1904?: boolean;
+  precisionAsDisplayed?: boolean;
+}
+/** Days between the 1900 and 1904 Excel date systems. */
+export const DATE1904_OFFSET = 1462;
+
+/** Decimals a number-format pattern displays; null = leave value alone. */
+export function displayedDecimals(pattern: string | undefined): number | null {
+  if (!pattern || /^general$/i.test(pattern.trim())) return null;
+  const section = pattern
+    .split(';')[0]
+    .replace(/"[^"]*"/g, '')
+    .replace(/\[[^\]]*\]/g, '');
+  if (/E[+-]0/i.test(section) || section.includes('/')) return null;
+  if (/[ymdhHs]/.test(section) && !/[0#]/.test(section)) return null;
+  const dot = section.indexOf('.');
+  if (dot === -1) return /[0#]/.test(section) ? 0 : null;
+  const decimals = /^[0#?]+/.exec(section.slice(dot + 1))?.[0].length ?? 0;
+  return section.includes('%') ? decimals + 2 : decimals;
+}
+
 function toNumber(value: CellValue): number {
   if (value === null || value === '') return 0;
   if (typeof value === 'number') return value;
@@ -48,12 +75,50 @@ export class SheetCalculator {
   private visiting = new Set<string>();
   private visitingNames = new Set<string>();
   private byName = new Map<string, string>();
+  private seed: Map<string, CellValue>;
+  private iterative: boolean;
+  private date1904: boolean;
+  private precisionAsDisplayed: boolean;
 
-  constructor(private workbook: SheetWorkbook) {
+  constructor(
+    private workbook: SheetWorkbook,
+    options: SheetCalculatorOptions = {},
+  ) {
     for (const id of workbook.sheetOrder) {
       const sheet = workbook.sheets[id];
       if (sheet) this.byName.set(sheet.name.toLowerCase(), id);
     }
+    const settings = workbook.calculation;
+    this.seed = options.seed ?? new Map();
+    this.iterative = options.iterative ?? settings?.iterate ?? false;
+    this.date1904 = options.date1904 ?? settings?.date1904 ?? false;
+    this.precisionAsDisplayed =
+      options.precisionAsDisplayed ?? settings?.precisionAsDisplayed ?? false;
+  }
+
+  /** Serial in the workbook's date system for a UTC date. */
+  private serialFromDate(date: Date): number {
+    return dateToExcelSerial(date) - (this.date1904 ? DATE1904_OFFSET : 0);
+  }
+  private dateFromSerial(serial: number): Date {
+    return excelSerialToDate(serial + (this.date1904 ? DATE1904_OFFSET : 0));
+  }
+
+  /** Precision as displayed: round to the pattern's decimals (slice 19). */
+  private displayed(sheetId: string, row: number, col: number, value: CellValue): CellValue {
+    if (!this.precisionAsDisplayed || typeof value !== 'number') return value;
+    const cell = this.workbook.sheets[sheetId]?.cellData[String(row)]?.[String(col)];
+    const style =
+      typeof cell?.s === 'object'
+        ? cell.s
+        : typeof cell?.s === 'string'
+          ? (this.workbook.styles[cell.s] as Record<string, unknown> | undefined)
+          : undefined;
+    const pattern = (style?.n as { pattern?: string } | undefined)?.pattern;
+    const decimals = displayedDecimals(pattern);
+    if (decimals === null) return value;
+    const factor = 10 ** decimals;
+    return Math.round(value * factor) / factor;
   }
 
   private sheetId(name: string | undefined, current: string): string {
@@ -69,13 +134,22 @@ export class SheetCalculator {
     const cell = this.workbook.sheets[sheetId]?.cellData[String(row)]?.[String(col)];
     if (!cell) return null;
     if (!cell.f) return cell.v ?? null;
-    if (this.visiting.has(key)) throw new FormulaError('#CYCLE!');
+    if (this.visiting.has(key)) {
+      // Iterative calculation reads the previous pass's value (slice 19).
+      if (this.iterative) return this.seed.get(key) ?? (typeof cell.v === 'number' ? cell.v : 0);
+      throw new FormulaError('#CYCLE!');
+    }
     this.visiting.add(key);
     try {
       const raw = cell.f.startsWith('=') ? cell.f.slice(1) : cell.f;
       const formula = this.expand(raw, sheetId, row);
       const value = this.eval(new FormulaParser(formula).parse(), sheetId);
-      const scalar = Array.isArray(value) ? (value[0] ?? null) : value;
+      const scalar = this.displayed(
+        sheetId,
+        row,
+        col,
+        Array.isArray(value) ? (value[0] ?? null) : value,
+      );
       this.cache.set(key, scalar);
       return scalar;
     } finally {
@@ -494,9 +568,9 @@ export class SheetCalculator {
       case 'PI':
         return Math.PI;
       case 'TODAY':
-        return Math.floor(Date.now() / 86_400_000) + 25_569;
+        return Math.floor(Date.now() / 86_400_000) + 25_569 - (this.date1904 ? DATE1904_OFFSET : 0);
       case 'NOW':
-        return Date.now() / 86_400_000 + 25_569;
+        return Date.now() / 86_400_000 + 25_569 - (this.date1904 ? DATE1904_OFFSET : 0);
 
       case 'XOR':
         return values.filter(truthy).length % 2 === 1;
@@ -641,7 +715,7 @@ export class SheetCalculator {
         return String(values[0]).includes('%') ? n / 100 : n;
       }
       case 'DATE':
-        return dateToExcelSerial(
+        return this.serialFromDate(
           new Date(
             Date.UTC(
               Math.trunc(toNumber(values[0])),
@@ -655,29 +729,29 @@ export class SheetCalculator {
           (toNumber(values[0]) * 3600 + toNumber(values[1]) * 60 + toNumber(values[2] ?? 0)) / 86400
         );
       case 'YEAR':
-        return excelSerialToDate(first()).getUTCFullYear();
+        return this.dateFromSerial(first()).getUTCFullYear();
       case 'MONTH':
-        return excelSerialToDate(first()).getUTCMonth() + 1;
+        return this.dateFromSerial(first()).getUTCMonth() + 1;
       case 'DAY':
-        return excelSerialToDate(first()).getUTCDate();
+        return this.dateFromSerial(first()).getUTCDate();
       case 'HOUR':
-        return excelSerialToDate(first()).getUTCHours();
+        return this.dateFromSerial(first()).getUTCHours();
       case 'MINUTE':
-        return excelSerialToDate(first()).getUTCMinutes();
+        return this.dateFromSerial(first()).getUTCMinutes();
       case 'SECOND':
-        return excelSerialToDate(first()).getUTCSeconds();
+        return this.dateFromSerial(first()).getUTCSeconds();
       case 'WEEKDAY': {
-        const d = excelSerialToDate(first()).getUTCDay();
+        const d = this.dateFromSerial(first()).getUTCDay();
         const type = Math.trunc(toNumber(values[1] ?? 1));
         return type === 2 ? ((d + 6) % 7) + 1 : type === 3 ? (d + 6) % 7 : d + 1;
       }
       case 'EDATE': {
-        const d = excelSerialToDate(first());
+        const d = this.dateFromSerial(first());
         d.setUTCMonth(d.getUTCMonth() + Math.trunc(toNumber(values[1] ?? 0)));
-        return dateToExcelSerial(d);
+        return this.serialFromDate(d);
       }
       case 'EOMONTH': {
-        const d = excelSerialToDate(first());
+        const d = this.dateFromSerial(first());
         const out = new Date(
           Date.UTC(
             d.getUTCFullYear(),
@@ -685,7 +759,7 @@ export class SheetCalculator {
             0,
           ),
         );
-        return dateToExcelSerial(out);
+        return this.serialFromDate(out);
       }
       case 'DAYS':
         return Math.trunc(first()) - Math.trunc(toNumber(values[1] ?? 0));

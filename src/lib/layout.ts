@@ -36,7 +36,12 @@ import {
 } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
-import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
+import {
+  getSettingsValues,
+  loadLocalSettings,
+  subscribeSettings,
+  updateSettingsValues,
+} from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import {
@@ -86,6 +91,7 @@ import {
   setScratchpadShown,
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
+import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
 import {
   applyStackingOp,
   normalizeStackingOrder,
@@ -126,6 +132,7 @@ import {
   moveWorkspaceSlot,
   renameWorkspaceSlot,
 } from '@/lib/window-manager/workspace-ops';
+import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
@@ -147,6 +154,7 @@ export type {
   WindowModeState,
   WindowModeState,
 } from '@/lib/window-manager/window-mode';
+export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
@@ -1496,15 +1504,21 @@ export function activatePanelById(id: string) {
   syncStore();
 }
 
-/** Focus the first editor group: activate its active panel. Edge
- * groups (secondary panel/sidebar) are not editor groups. */
-export function focusFirstEditorGroup(): boolean {
+/** Focus an editor group by 1-based number or 'last': activate its
+ * active panel. Edge groups (secondary panel/sidebar) are not editor
+ * groups. A numbered group that does not exist leaves focus unchanged. */
+export function focusEditorGroup(target: EditorGroupFocusTarget): boolean {
   if (!api) return false;
-  const group = api.groups.find((entry) => !areaOfGroup(entry) && entry.activePanel);
+  const groups = api.groups.filter((entry) => !areaOfGroup(entry) && entry.activePanel);
+  const group = groups[editorGroupFocusIndex(groups.length, target)];
   if (!group?.activePanel) return false;
   group.activePanel.api.setActive();
   syncStore();
   return true;
+}
+
+export function focusFirstEditorGroup(): boolean {
+  return focusEditorGroup(1);
 }
 
 /** Move the active panel into the secondary sidebar. Only plain
@@ -2062,6 +2076,19 @@ function mainStackRatio(): number {
  * stacks first split into one window per panel.
  */
 export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false): boolean {
+  // Record the choice first (workspace meta + general.tilingLayout
+  // setting stay in sync) even when there is nothing to tile yet, so
+  // the next tile/palette command uses the chosen layout.
+  setWindowsMeta({
+    ...windowsMeta,
+    tilingLayout: layout,
+    workspaces: windowsMeta.workspaces.map((slot) =>
+      slot.id === windowsMeta.activeWorkspaceId ? { ...slot, tilingLayout: layout } : slot,
+    ),
+  });
+  if (getSettingsValues()['general.tilingLayout'] !== layout) {
+    updateSettingsValues({ 'general.tilingLayout': layout });
+  }
   if (!api) return false;
   const gridGroups = api.groups.filter(
     (group) => group.api.location.type === 'grid' && group.panels.length > 0,
@@ -2071,13 +2098,6 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
   const windows: string[][] = tileAllPanels
     ? gridGroups.flatMap((group) => group.panels.map((panel) => [panel.id]))
     : gridGroups.map((group) => group.panels.map((panel) => panel.id));
-  setWindowsMeta({
-    ...windowsMeta,
-    tilingLayout: layout,
-    workspaces: windowsMeta.workspaces.map((slot) =>
-      slot.id === windowsMeta.activeWorkspaceId ? { ...slot, tilingLayout: layout } : slot,
-    ),
-  });
 
   if (layout === 'monocle') {
     const target = gridGroups[0];
@@ -2135,6 +2155,18 @@ export function cycleTilingLayout(): TilingLayoutId {
 export function equalizeSplits(): boolean {
   return applyTilingLayout(windowsMeta.tilingLayout);
 }
+
+// Editing general.tilingLayout in Settings re-tiles immediately;
+// applyTilingLayout writes the setting back when a command changes
+// it. tilingLayoutToApply guards startup (restored layout wins) and
+// the write-back loop.
+let lastTilingSetting: unknown = getSettingsValues()['general.tilingLayout'];
+subscribeSettings(() => {
+  const next = getSettingsValues()['general.tilingLayout'];
+  const toApply = tilingLayoutToApply(lastTilingSetting, next, windowsMeta.tilingLayout);
+  lastTilingSetting = next;
+  if (toApply) applyTilingLayout(toApply);
+});
 
 function activeWindowIndex(windows: WindowInfo[]): number {
   const activeId = api?.activePanel?.id;

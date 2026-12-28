@@ -864,20 +864,20 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 21. Performance & Large Scenes
 
-- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on Patrik's Mac browser
-- [ ] Instancing renders 100k instances without per-instance draw calls
-- [ ] Evaluated-geometry streaming: per-object buffer diffs, compression, level-of-detail proxies while editing
-- [ ] Simplify settings: subdiv levels, texture size limit, child particles, AO/volume steps, cull camera-frustum objects
-- [ ] Dependency graph: tagged updates only (transform-only edits skip geometry re-evaluation), parallel evaluation server-side
-- [ ] Undo memory management: delta undo for mesh/sculpt strokes, step limit, memory readout
-- [ ] Large-file open: progressive scene load with object streaming and placeholder bounds
-- [ ] Texture streaming/mipmaps; image cache eviction with memory budget
-- [ ] Simulation/render/bake jobs: queue, priority, cancel, resume, progress streaming (§11, §15)
-- [ ] Background save and autosave without viewport hitch
-- [ ] Panel chunk lazy-loads; shell bundle budget unchanged when 3D panel is closed
-- [ ] WebGPU renderer path with WebGL2 fallback feature matrix documented in plan
-- [ ] Deterministic evaluation: same scene state yields identical evaluated geometry hashes
-- [ ] Collaboration: presence, remote selection, operator-level sync, conflict resolution server-side
+- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on Patrik's Mac browser (slice 39: frame-budget model (target fps, 1M-tri reference, documented cost coefficients, within/over verdict); live 60 fps measurement on Patrik's Mac remains; compound box stays open)
+- [ ] Instancing renders 100k instances without per-instance draw calls (slice 39: instance groups by shared geometry signature — 100k instances collapse to 1 draw call in statistics/estimate (unit-tested); GPU instanced rendering remains viewport; compound box stays open)
+- [ ] Evaluated-geometry streaming: per-object buffer diffs, compression, level-of-detail proxies while editing (slice 39: per-object chunk plan (chunk size, gzip/brotli estimate), LOD distance bands + proxy bytes; socket streaming remains runtime; compound box stays open)
+- [ ] Simplify settings: subdiv levels, texture size limit, child particles, AO/volume steps, cull camera-frustum objects (slice 39: simplify model + plan — viewport/render subdiv caps, texture size limit applied per image, child-particle ratio, AO/volume steps, frustum-cull factor live; compound box stays open)
+- [ ] Dependency graph: tagged updates only (transform-only edits skip geometry re-evaluation), parallel evaluation server-side (slice 39: tagged updates — transform-only edits skip geometry re-evaluation, parent-link dependents, parallel batches capped at worker count live; compound box stays open)
+- [ ] Undo memory management: delta undo for mesh/sculpt strokes, step limit, memory readout (slice 39: delta-undo step ledger priced vs snapshot, step-limit + memory-budget eviction oldest-first, used/saved readout live; compound box stays open)
+- [ ] Large-file open: progressive scene load with object streaming and placeholder bounds (slice 39: progressive load plan — visible-first batches, placeholder bounds, cumulative bytes live; compound box stays open)
+- [ ] Texture streaming/mipmaps; image cache eviction with memory budget (slice 39: texture cache accounting with mip-chain bytes, budget, LRU/LFU eviction order from touch ledger live; GPU upload remains viewport; compound box stays open)
+- [ ] Simulation/render/bake jobs: queue, priority, cancel, resume, progress streaming (§11, §15) (slice 39: job queue — priority order, max-concurrent slots, pause/resume/cancel/advance with progress live; worker execution remains runtime; compound box stays open)
+- [ ] Background save and autosave without viewport hitch (slice 39: background-save + autosave interval settings modelled; background file writes remain runtime; compound box stays open)
+- [ ] Panel chunk lazy-loads; shell bundle budget unchanged when 3D panel is closed (slice 39: panel lazy-load toggle + chunk budget setting modelled; bundle measurement remains verify; compound box stays open)
+- [ ] WebGPU renderer path with WebGL2 fallback feature matrix documented in plan (slice 39: renderer path auto/webgpu/webgl2 with 10-feature WebGPU-vs-WebGL2 matrix live; WebGPU renderer remains viewport; compound box stays open)
+- [ ] Deterministic evaluation: same scene state yields identical evaluated geometry hashes (slice 39: deterministic evaluated-summary hash (FNV-1a+cyrb53), stable for same state, changes with scene (unit-tested); compound box stays open; compound box stays open)
+- [ ] Collaboration: presence, remote selection, operator-level sync, conflict resolution server-side (slice 39: presence join/leave/select + remote-selection model, deterministic last-writer/actor-tiebreak conflict resolution live; live multi-client sync remains runtime; compound box stays open)
 
 ## 22. Accessibility
 

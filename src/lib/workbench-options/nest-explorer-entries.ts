@@ -3,7 +3,9 @@
  * Explorer (e.g. `app.js` + `app.d.ts` under `app.ts`). Pure engine:
  * parse the pattern setting, then group one directory listing.
  *
- * Pattern text format (a JSON object string is also accepted):
+ * Pattern text format (a JSON object string is also accepted; the
+ * legacy `parent = child` spelling parses too, matching
+ * `parse-file-nesting-patterns`, the live FileTree consumer):
  *   `*.ts: ${capture}.js, ${capture}.d.ts; package.json: package-lock.json`
  * Entries separated by `;`, child patterns comma-separated, `${capture}`
  * expands to whatever the parent pattern's `*` matched.
@@ -65,9 +67,9 @@ export function parseFileNestingPatterns(value: unknown): FileNestingPattern[] {
   }
   return cleanPatterns(
     trimmed.split(';').map((segment) => {
-      const colon = segment.indexOf(':');
-      if (colon === -1) return ['', []] as const;
-      return [segment.slice(0, colon), segment.slice(colon + 1).split(',')] as const;
+      const sep = segment.search(/[=:]/);
+      if (sep === -1) return ['', []] as const;
+      return [segment.slice(0, sep), segment.slice(sep + 1).split(',')] as const;
     }),
   );
 }

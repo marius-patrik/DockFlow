@@ -52,7 +52,7 @@ describe('form control padding/gap vars (STYLING-ENGINE §C)', () => {
   });
 
   test('VS Code ships tighter form geometry as data in both modes', () => {
-    const color = yamlDoc('profiles/vscode/color.yaml');
+    const color = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = color.settings['appearance.themeVars'][mode];
       expect(vars['--input-padding-x']).toBe('0.375rem');

@@ -80,7 +80,7 @@ class Parser {
   }
 
   private parseNode(): VrmlNode | null {
-    let token = this.peek();
+    const token = this.peek();
     if (token === 'DEF') {
       this.take();
       const name = this.take() ?? '';

@@ -33,6 +33,7 @@ import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
+import { PerformanceProperties } from '@/components/blender/PerformanceProperties';
 import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { RenderProperties } from '@/components/blender/RenderProperties';
@@ -223,6 +224,7 @@ export function BlenderPanel() {
   const scriptingOperator = useMutation(trpc.blender.scriptingOperator.mutationOptions());
   const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
   const inputOperator = useMutation(trpc.blender.inputOperator.mutationOptions());
+  const performanceOperator = useMutation(trpc.blender.performanceOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1620,6 +1622,28 @@ export function BlenderPanel() {
                     ...(input.value !== undefined ? { value: input.value } : {}),
                     ...(input.source !== undefined ? { source: input.source } : {}),
                     ...(input.color ? { color: input.color } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <PerformanceProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  performanceOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.key ? { key: input.key } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                    ...(input.jobId ? { jobId: input.jobId } : {}),
+                    ...(input.kind ? { kind: input.kind } : {}),
+                    ...(input.label ? { label: input.label } : {}),
+                    ...(input.priority !== undefined ? { priority: input.priority } : {}),
+                    ...(input.progress !== undefined ? { progress: input.progress } : {}),
                   }),
                 )
               }

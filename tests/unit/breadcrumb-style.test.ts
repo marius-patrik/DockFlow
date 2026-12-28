@@ -16,7 +16,6 @@ const VARS: Record<string, string> = {
   '--breadcrumb-foreground': 'var(--muted-foreground)',
   '--breadcrumb-active-foreground': 'var(--foreground)',
   '--breadcrumb-separator-color': 'var(--breadcrumb-foreground)',
-  '--breadcrumb-separator-size': '12px',
   '--breadcrumb-hover-background': 'var(--accent)',
   '--breadcrumb-hover-foreground': 'var(--accent-foreground)',
   '--breadcrumb-item-padding-x': '4px',
@@ -46,6 +45,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
     for (const name of Object.keys(VARS)) {
       expect(rules).toContain(`var(${name})`);
     }
+    expect(rules).toContain('width: var(--icon-size-sm);');
     expect(rules).toContain('button[data-breadcrumb-item]:hover');
     expect(rules).toContain('[aria-current="page"]');
   });
@@ -53,7 +53,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
   test('component carries no hard-coded size/colour classes', () => {
     const component = read('src/components/EditorBreadcrumbs.tsx');
     expect(component).toContain('data-editor-breadcrumbs');
-    expect(component).toContain('size-(--breadcrumb-separator-size)');
+    expect(component).toContain('size-3.5'); // small icon token bucket
     for (const hard of [
       'px-2',
       'py-0.5',
@@ -62,7 +62,6 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
       'gap-0.5',
       'rounded-sm',
       'hover:bg-accent',
-      'size-3',
     ]) {
       expect(component).not.toContain(hard);
     }
@@ -72,7 +71,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
   });
 
   test('VS Code values are profile data in both modes, no branch', () => {
-    const colour = yamlDoc('profiles/vscode/color.yaml');
+    const colour = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = colour.settings['appearance.themeVars'][mode];
       expect(vars['--breadcrumb-height']).toBe('22px');
@@ -86,6 +85,3 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
     expect(read('src/components/EditorBreadcrumbs.tsx')).not.toMatch(/profile\s*===/);
   });
 });
-const json = (path: string) => JSON.parse(read(path));
-expect(rules).toContain("[aria-current='page']");
-const colour = json('.data/resourcepacks/vscode/themes/vscode.json');

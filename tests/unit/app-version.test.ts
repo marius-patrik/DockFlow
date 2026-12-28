@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { APP_COMMIT_COUNT, APP_VERSION } from '@/lib/help/app-version';
 import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
 import { formatAppVersion } from '@/lib/help/format-app-version';
@@ -9,14 +10,24 @@ import {
   isShellRegionHidden,
   parseShellLayout,
 } from '@/lib/shell-layout';
+import { parseYaml } from '@/lib/parse-yaml';
 import packageJson from '../../package.json';
-import chatgptLayout from '../../profiles/chatgpt/layout.json';
-import claudeLayout from '../../profiles/claude/layout.json';
-import dockflowLayout from '../../profiles/dockflow/layout.json';
-import macosLayout from '../../profiles/macos/layout.json';
-import vscodeLayout from '../../profiles/vscode/layout.json';
-import windowsLayout from '../../profiles/windows/layout.json';
 import tauriConf from '../../src-tauri/tauri.conf.json';
+
+// Built-in profiles ship as resource packs; the layout layer is YAML.
+const layoutDoc = (pack: string) =>
+  parseYaml(
+    readFileSync(
+      new URL(`../../.data/resourcepacks/${pack}/profiles/layout.yaml`, import.meta.url),
+      'utf8',
+    ),
+  );
+const chatgptLayout = layoutDoc('chatgpt');
+const claudeLayout = layoutDoc('claude');
+const dockflowLayout = layoutDoc('dockflow');
+const macosLayout = layoutDoc('macos');
+const vscodeLayout = layoutDoc('vscode');
+const windowsLayout = layoutDoc('windows');
 
 function profileShellLayout(layout: { settings: Record<string, unknown> }) {
   return parseShellLayout(layout.settings['general.shellLayout']);

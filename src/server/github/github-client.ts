@@ -5,11 +5,11 @@ import { getStoredGitHubConnection } from '../github-auth';
 import { providerAccessToken } from '../procedure';
 
 /**
- * GitHub client procedures (contract: docs/plans/github-client.md).
- * Octokit for the signed-in user: Better Auth OAuth provider token when
- * GitHub is linked that way, else the encrypted token stored by the
- * GitHub CLI device flow (src/server/github-auth.ts), which needs no
- * OAuth app. All GitHub traffic is server-side; the client renders.
+ * GitHub client (contract: docs/plans/github-client.md). Octokit for
+ * the signed-in user: Better Auth OAuth provider token when GitHub is
+ * linked that way, else the encrypted token stored by the GitHub CLI
+ * device flow (src/server/github-auth.ts), which needs no OAuth app.
+ * All GitHub traffic is server-side; the client renders.
  */
 export async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
   let accessToken: string;

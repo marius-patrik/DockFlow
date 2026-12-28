@@ -36,8 +36,8 @@ export interface MusicQueueState {
   items: MusicQueueItem[];
   currentIndex: number;
   contextLabel: string;
-  /** Slice 43: kind behind contextLabel; session-level (label persists).
-   * Absent = other (queues persisted before kinds existed). */
+  /** Slice 43: kind behind contextLabel; session-level (label persists);
+   * absent = other (legacy). */
   contextKind?: MusicQueueContextKind | undefined;
   shuffle: boolean;
   repeat: MusicRepeat;

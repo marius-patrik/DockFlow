@@ -81,7 +81,10 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [useCustom, setUseCustom] = useState(false);
   const [custom, setCustom] = useState({
-    container: 'mp4' as (typeof CONTAINERS)[number],
+    // video.streamMuxer seeds the output container (hls = stream-out).
+    container: (initial.streamMuxer === 'hls'
+      ? 'mp4'
+      : initial.streamMuxer) as (typeof CONTAINERS)[number],
     videoCodec: 'libx264' as (typeof VIDEO_CODECS)[number] | null,
     audioCodec: 'aac' as (typeof AUDIO_CODECS)[number] | null,
     crf: '20',
@@ -118,8 +121,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const [behindSec, setBehindSec] = useState('');
   const [alsoRecord, setAlsoRecord] = useState(false);
   const [duplicatePush, setDuplicatePush] = useState(false);
-  const [sapAnnounce, setSapAnnounce] = useState(false);
-  const [ttl, setTtl] = useState('');
+  const [sapAnnounce, setSapAnnounce] = useState(initial.sapAnnounce);
+  const [ttl, setTtl] = useState(initial.streamTtl > 1 ? String(initial.streamTtl) : '');
   const [lastSoutUrl, setLastSoutUrl] = useState<string | null>(null);
 
   const profiles = useQuery(trpc.video.convertProfiles.queryOptions());

@@ -57,7 +57,7 @@ settings:
       --activitybar-border-width: 1px
       --activitybar-horizontal-height: 48px
       --activitybar-button-size: 40px
-      --activitybar-icon-size: 24px
+      --icon-size-lg: 24px
       --activitybar-gap: 4px
       --window-control-close: "#e81123"
       --window-control-minimize: transparent
@@ -142,7 +142,7 @@ settings:
       --activitybar-border-width: 1px
       --activitybar-horizontal-height: 48px
       --activitybar-button-size: 40px
-      --activitybar-icon-size: 24px
+      --icon-size-lg: 24px
       --activitybar-gap: 4px
       --window-control-close: "#e81123"
       --window-control-minimize: transparent

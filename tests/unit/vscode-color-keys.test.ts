@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vscodeThemeProfile } from '@/lib/theme-stack';
 import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
-import vscodeColor from '../../profiles/vscode/color.json';
+import vscodeColor from '../../.data/resourcepacks/vscode/themes/vscode.json';
 
 const darkVars = (
   vscodeColor.settings['appearance.themeVars'] as {
@@ -12,6 +12,22 @@ const darkVars = (
 ).dark;
 
 describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
+  test('batch 6 keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch6: Record<string, [string, string]> = {
+      'statusBar.debuggingBackground': ['--statusbar-debugging-background', '#cc6633'],
+      'statusBar.noFolderBackground': ['--statusbar-no-folder-background', '#68217a'],
+      'debugToolBar.background': ['--debug-toolbar-background', '#333333'],
+      'testing.iconPassed': ['--testing-icon-passed', '#73c991'],
+      'testing.iconFailed': ['--testing-icon-failed', '#f14c4c'],
+      'chart.line': ['--chart-line', '#cccccc33'],
+      contrastBorder: ['--contrast-border', 'transparent'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch6)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+  });
+
   test('covers at least 100 VS Code colour keys', () => {
     expect(Object.keys(VSCODE_COLOR_MAP).length).toBeGreaterThanOrEqual(100);
   });
@@ -84,7 +100,7 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
       'menu.selectionBackground': ['--menu-selection-background', '#04395e'],
       'quickInputList.focusBackground': ['--quick-input-list-focus-background', '#04395e'],
       'notificationCenterHeader.background': ['--notification-center-header-background', '#303031'],
-      'breadcrumb.foreground': ['--breadcrumb-foreground', '#cccccc'],
+      'breadcrumb.foreground': ['--breadcrumb-foreground', '#a9a9a9'],
       'breadcrumb.focusForeground': ['--breadcrumb-focus-foreground', '#e8e8e8'],
       'tree.indentGuidesStroke': ['--tree-indent-guides-stroke', '#585858'],
       'gitDecoration.modifiedResourceForeground': [

@@ -30,12 +30,22 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
       ? `#metadata("dockflow-equation:${marker}") $ ${math} $`
       : `#metadata("dockflow-equation:${marker}") $${math}$`;
   }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
+  }
   if (node.type === 'footnoteReference') {
     const text = String(node.attrs?.text ?? '');
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     // Endnotes render as footnotes in Typst (no endnote primitive);
     // the marker preserves kind for round-trip.
     return `#metadata("dockflow-note:${marker}");#footnote[${escapeTypst(text)}]`;
+  }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
   }
   if (node.type === 'citation') {
     const source = normalizeSource(node.attrs?.source);
@@ -62,6 +72,11 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   if (node.type === 'tocEntryMark' || node.type === 'indexMark' || node.type === 'authorityMark') {
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     return `#metadata("dockflow-${node.type}:${marker}");`;
+  }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
   }
   if (node.type === 'image') {
     const src = String(node.attrs?.src ?? '');

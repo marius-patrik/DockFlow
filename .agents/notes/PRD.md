@@ -1149,6 +1149,23 @@ sculpting depth (primitive control nets, edit triad + soft
 falloff, insert/subdivide/bridge/fill/crease/weld, mirror +
 circular symmetry, thicken, finish-form solid/surface,
 star/T-junction/self-intersection analysis) — 553/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+Slice 39 (§21 performance & large scenes, stacked on 38):
+scene statistics (objects/vertices/faces/triangles/bytes) with
+instancing analysis (100k identical instances = 1 draw call),
+frame-budget estimate vs target fps + 1M-triangle reference,
+simplify settings (subdivision caps, texture limit, child
+particles, AO/volume steps, frustum culling), evaluated-geometry
+streaming chunks + compression + LOD proxy bands, progressive
+load batches with placeholder bounds, dependency-graph tagged
+updates (transform-only edits skip geometry) with parallel
+batches, delta-undo memory budgeting with eviction,
+simulation/render/bake job queue (priority, concurrency,
+pause/resume/cancel), texture-cache budget with LRU/LFU
+eviction, WebGPU/WebGL2 feature matrix, deterministic
+evaluated-geometry hash, collaboration presence + deterministic
+conflict resolution, Performance sidebar section (EN/CS/SK);
+`blender.performance/performanceEvaluate/performanceOperator`
+auto-MCP.
 Slice 38 (§20 keyboard, mouse & input, stacked on 37):
 blender + industry-compatible keymap presets with an 87-binding
 catalogue across §2–§19, keymap editor (search, rebind, add/

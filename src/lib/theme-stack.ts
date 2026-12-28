@@ -1,15 +1,45 @@
 /**
  * Stacking themes + profiles.
  *
- * A profile is a FOLDER of JSON documents:
- *   profiles/<id>/profile.yaml    manifest {id,label,description,stack}
- *   profiles/<id>/layout.yaml     {kind:'layout',  label, settings:{…}}
- *   profiles/<id>/color.yaml      {kind:'color',   label, settings:{…}}
- *   profiles/<id>/ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
- *   profiles/<id>/file-icons.yaml {kind:'file-icons',label,settings:{…}}
- *   profiles/<id>/context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   profiles/<id>/keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   profiles/<id>/video.yaml      {kind:'video', label, settings:{'video.*':…}}
+ * A profile is a FOLDER of YAML documents. Built-ins ship as resource
+ * packs under .data/resourcepacks/<pack>/profiles/ (the zed pack still
+ * ships as profiles/zed/*.json); user profiles use the same names:
+ * A built-in profile is a RESOURCE PACK: YAML documents under
+ * .data/resourcepacks/<pack>/profiles/ (the zed pack still ships as
+ * profiles/zed/*.json). A user profile folder is YAML documents:
+ *   profile.yaml    manifest {id,label,description,stack}
+ *   layout.yaml     {kind:'layout',  label, settings:{…}}
+ *   color.yaml      {kind:'color',   label, settings:{…}}
+ *   ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
+ *   file-icons.yaml {kind:'file-icons',label,settings:{…}}
+ *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   video.yaml      {kind:'video', label, settings:{'video.*':…}}
+ * A built-in profile is a RESOURCE PACK: a folder of YAML documents
+ * under .data/resourcepacks/<pack>/profiles/ (the zed pack still
+ * ships as profiles/zed/*.json); a user profile folder is the same
+ * YAML document shape:
+ *   profile.yaml      manifest {id,label,description,stack}
+ *   layout.yaml       {kind:'layout',  label, settings:{…}}
+ *   color.yaml        {kind:'color',   label, settings:{…}}
+ *   ui-icons.yaml     {kind:'ui-icons',label, settings:{…}}
+ *   file-icons.yaml   {kind:'file-icons',label,settings:{…}}
+ *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   video.yaml        {kind:'video', label, settings:{'video.*':…}}
+ * A built-in profile is a RESOURCE PACK: a folder of documents under
+ * .data/resourcepacks/<pack>/ (manifest in profiles/, layers in
+ * layouts/ themes/ icons/ profiles/; the zed pack still ships as
+ * profiles/zed/*.json). The profile documents are YAML:
+ *   profiles/profile.yaml    manifest {id,label,description,stack}
+ *   profiles/layout.yaml     {kind:'layout',  label, settings:{…}}
+ *   profiles/color.yaml      {kind:'color',   label, settings:{…}}
+ *   profiles/ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
+ *   profiles/file-icons.yaml {kind:'file-icons',label,settings:{…}}
+ *   profiles/context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   profiles/keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   profiles/video.yaml      {kind:'video', label, settings:{'video.*':…}}
+ * A user profile folder is the same YAML documents.
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/
  * styling-profile-inheritance.md).
@@ -622,6 +652,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.autofetch',
   'git.autofetchPeriod',
   'git.blame.editorDecoration.enabled',
+  'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
@@ -685,33 +716,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'extensions.ignoreRecommendations',
   // video preferences (video.json layer)
   ...VIDEO_MANAGED_KEYS,
-  'general.windowFocusMode',
-  'general.windowAutoRaiseDelayMs',
-  'editor.wordWrap',
-  'editor.wordWrapColumn',
-  'editor.wrappingIndent',
-  'editor.lineNumbers',
-  'editor.glyphMargin',
-  'editor.overviewRuler',
-  'editor.renderLineHighlight',
-  'editor.cursorWidth',
-  'editor.minimapSide',
-  'editor.minimapScale',
-  'editor.minimapShowSlider',
-  'editor.unicodeHighlightInvisible',
-  'editor.guidesBracketPairsHorizontal',
-  'editor.scrollBeyondLastColumn',
-  'editor.dragAndDrop',
-  'workbench.editor.showTabs',
-  'explorer.fileNesting.expand',
-  'workbench.panel.alignment',
-  'workbench.editor.editorActionsLocation',
-  'terminal.integrated.tabs.enabled',
-  'workbench.welcomePage.walkthroughs.openOnInstall',
-  'telemetry.telemetryLevel',
-  'update.channel',
-  'extensions.autoUpdate',
-  'extensions.ignoreRecommendations',
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
@@ -1033,13 +1037,15 @@ const PROFILE_META_KEYS = new Set([
 ]);
 
 /**
- * Empty defaults for non-schema extras, applied on a profile switch
+ * Stock defaults for non-schema extras, applied on a profile switch
  * before the stack and the target snapshot, so a key the target
- * profile never set cannot leak in from the outgoing profile.
+ * profile never set cannot leak in from the outgoing profile. The
+ * shell layout default is the Dockflow profile's own layout: the
+ * Dockflow profile is the defaults, so its diff is empty.
  */
 export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   'general.pinnedPanels': [...DEFAULT_PINNED_PANELS],
-  'general.shellLayout': null,
+  'general.shellLayout': (dockflowLayout as ThemeLayerDoc).settings['general.shellLayout'],
   'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
   'keybindings.overrides': {},
   'keybindings.whenClauses': {},

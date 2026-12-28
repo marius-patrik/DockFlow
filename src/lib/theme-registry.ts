@@ -567,6 +567,31 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--shell-foreground)',
     'var(--shell-foreground)',
   ),
+  color(
+    'Shell',
+    'statusbar-debugging-background',
+    'Status bar debugging background',
+    'var(--statusbar-background)',
+    'var(--statusbar-background)',
+  ),
+  color(
+    'Shell',
+    'statusbar-no-folder-background',
+    'Status bar no-folder background',
+    'var(--statusbar-background)',
+    'var(--statusbar-background)',
+  ),
+  color('Shell', 'debug-toolbar-background', 'Debug toolbar background', 'var(--card)', 'var(--card)'),
+  color('Shell', 'testing-icon-passed', 'Testing passed icon', 'var(--success)', 'var(--success)'),
+  color(
+    'Shell',
+    'testing-icon-failed',
+    'Testing failed icon',
+    'var(--destructive)',
+    'var(--destructive)',
+  ),
+  color('Shell', 'chart-line', 'Chart line', 'var(--border)', 'var(--border)'),
+  color('Shell', 'contrast-border', 'Contrast border', 'transparent', 'transparent'),
   length('Shell', 'titlebar-height', 'Titlebar height', '2.5rem', 2, 4, 0.125, 'rem'),
   length('Shell', 'statusbar-height', 'Status bar height', '2rem', 1.5, 3.5, 0.125, 'rem'),
   length('Shell', 'sidebar-width-icon', 'Collapsed sidebar width', '3rem', 2.5, 4.5, 0.25, 'rem'),
@@ -1119,18 +1144,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length('Setup', 'setup-title-size', 'Title font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
-  length(
-    'Setup',
-    'setup-label-size',
-    'Step label font size',
-    '0.9375rem',
-    0.75,
-    1.5,
-    0.0625,
-    'rem',
-  ),
-  length('Setup', 'setup-hint-size', 'Step hint font size', '0.875rem', 0.75, 1.5, 0.0625, 'rem'),
   color(
     'Setup',
     'setup-hint-foreground',
@@ -1151,8 +1164,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Setup', 'setup-progress-background', 'Progress track', 'var(--muted)', 'var(--muted)'),
   color('Setup', 'setup-progress-fill', 'Progress fill', 'var(--primary)', 'var(--primary)'),
   length('Setup', 'setup-row-radius', 'Step row radius', 'var(--radius-lg)', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.75rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '0.8125rem', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-row-gap', 'Step row gap', '0.875rem', 0, 2, 0.125, 'rem'),
   color('Setup', 'setup-row-hover-background', 'Step row hover', 'var(--accent)', 'var(--accent)'),
   color('Setup', 'setup-row-next-background', 'Next step background', 'transparent', 'transparent'),
@@ -1202,7 +1213,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'rem',
   ),
   length('Panel menu', 'panel-menu-row-padding-x', 'Row padding X', '0.5rem', 0, 2, 0.125, 'rem'),
-  length('Panel menu', 'panel-menu-icon-size', 'Row icon size', '1rem', 0.75, 2, 0.125, 'rem'),
   length(
     'Panel menu',
     'panel-menu-font-size',
@@ -3756,44 +3766,9 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
-  // Icon-size tokens + chrome icon sizes (union-merge unique entries;
-  // setup/icon-size duplicates keep the card/base entries above).
-  length('Activity bar', 'activitybar-icon-size', 'Activity icon size', '20px', 12, 48, 1),
-  length(
-    'Activity bar',
-    'activitybar-horizontal-icon-size',
-    'Horizontal activity icon size',
-    '20px',
-    12,
-    48,
-    1,
-  ),
-  length('Shell', 'account-chevron-size', 'Account chevron size', '1rem', 0.5, 2, 0.125, 'rem'),
-  length('Omnibar', 'search-icon-size', 'Search icon size', '1rem', 0.625, 1.5, 0.0625, 'rem'),
-  length(
-    'Tabs',
-    'tabbar-control-icon-size',
-    'Group control icon size',
-    '1rem',
-    0.875,
-    1.5,
-    0.0625,
-    'rem',
-  ),
-  length('Editor', 'breadcrumb-separator-size', 'Breadcrumb separator size', '12px', 8, 24, 1),
-  length(
-    'Shell',
-    'layout-controls-icon-size',
-    'Layout controls icon size',
-    '1rem',
-    0,
-    2,
-    0.0625,
-    'rem',
-  ),
-  length('Shape', 'empty-state-icon-size', 'Empty-state icon size', '40px', 16, 128, 4),
-  length('Shape', 'icon-size-xs', 'Icon size XS', '0.75rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-xl', 'Icon size XL', '1.5rem', 0.75, 2.5, 0.0625, 'rem'),
+  // Chrome icon sizes bucket into the three shared icon-size tokens
+  // (--icon-size-sm/--icon-size/--icon-size-lg above); no surface-specific
+  // icon-size variables.
 ];
 
 export const THEME_GROUPS: string[] = [...new Set(THEME_VARIABLES.map((v) => v.group))];
@@ -3928,3 +3903,72 @@ export const THEME_PRESETS: ThemePreset[] = [
     'mermaid-primary-border': '#b07d4f',
   }),
 ];
+
+/**
+ * Entries recovered from land-batch union-merge fusion: this tail sat
+ * after THEME_PRESETS with fragmented entries (missing length()/color()
+ * openers and trailing args, restored from the setup/icon-token
+ * branches) and no longer parsed. These are the newer setup/icon-token
+ * values (matching the live index.css defaults), so they override
+ * same-name entries in THEME_VARIABLES and append the rest. The
+ * surface-specific icon-size entries in the same tail were dropped:
+ * they were deliberately deleted by the three-icon-token collapse
+ * (tests/unit/icon-size-tokens.test.ts). Fold back
+ * into THEME_VARIABLES when touching them; never union-merge this file.
+ */
+const RECOVERED_THEME_VARIABLES: ThemeVariable[] = [
+  // Setup checklist (flat list) + dialog (docs/plans/setup-panel-redesign.md).
+  length('Setup', 'setup-width', 'List width', '30rem', 16, 48, 1, 'rem'),
+  length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-padding', 'Surface padding', '0px', 0, 3, 0.125, 'rem'),
+  length('Setup', 'setup-gap', 'Section gap', '1.25rem', 0, 2, 0.125, 'rem'),
+  color('Setup', 'setup-background', 'Surface background', 'transparent', 'transparent'),
+  color('Setup', 'setup-border', 'Surface border', 'transparent', 'transparent'),
+  {
+    group: 'Setup',
+    name: '--setup-shadow',
+    label: 'Surface shadow',
+    type: 'text',
+    dark: 'none',
+    light: 'none',
+  },
+  length('Setup', 'setup-title-size', 'Title font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
+  length(
+    'Setup',
+    'setup-label-size',
+    'Step label font size',
+    '0.9375rem',
+    0.75,
+    1.5,
+    0.0625,
+    'rem',
+  ),
+  length('Setup', 'setup-hint-size', 'Step hint font size', '0.875rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.75rem', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '0.8125rem', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
+  color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),
+  color(
+    'Setup',
+    'setup-chip-done-background',
+    'Done icon background',
+    'transparent',
+    'transparent',
+  ),
+  color(
+    'Setup',
+    'setup-chip-done-foreground',
+    'Done icon foreground',
+    'var(--primary)',
+    'var(--primary)',
+  ),
+  length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-lg', 'Icon size LG', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+];
+for (const recovered of RECOVERED_THEME_VARIABLES) {
+  const existing = THEME_VARIABLES.findIndex((v) => v.name === recovered.name);
+  if (existing >= 0) THEME_VARIABLES[existing] = recovered;
+  else THEME_VARIABLES.push(recovered);
+  if (!THEME_GROUPS.includes(recovered.group)) THEME_GROUPS.push(recovered.group);
+}

@@ -354,7 +354,7 @@
 - [x] Rule constraints: hole size, courtyard, silk, edge clearance — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule editor with syntax highlighting and error reporting — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule tester: which rules apply to a selected item pair — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
-- [ ] Predefined sizes: track widths, via sizes, diff pair dimensions — partial slice 9: predefined lists in setup model/API; routing UI pickers pending
+- [x] Predefined sizes: track widths, via sizes, diff pair dimensions — slice 42: Routing sidebar pickers (net-class first) drive canvas route/via tools + diff-pair width apply, `kicad.routing.predefinedSizes`, verified tests/unit/kicad-routing.test.ts slice-42 + scripts/kicad-smoke.ts PCB slice-42 checks
 - [x] Teardrop settings (global, per net class, per pad/via) — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
 - [x] Tuning profile definitions (delay per unit length per layer) — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
 - [x] Via protection: tenting, covering, plugging, filling settings — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
@@ -382,17 +382,17 @@
 
 - [x] Route single track (X): click-click, 45°/90°/free-angle modes — slice 23, verified tests/unit/kicad-routing.test.ts + Routing sidebar corner-mode picker driving the canvas route tool
 - [x] Interactive router modes: highlight collisions, shove, walk-around — slice 23 (collision readout on place, shove moves tracks, walk-around detours the clearance halo), verified tests/unit/kicad-routing.test.ts
-- [ ] Push-and-shove: tracks and vias pushed, corner smoothing — partial slice 23: tracks pushed by exact clearance deficit + heal corner smoothing; via pushing pending
+- [x] Push-and-shove: tracks and vias pushed, corner smoothing — slice 42: vias pushed by exact clearance deficit carrying connected track endpoints, pads block, heal corner smoothing, verified tests/unit/kicad-routing.test.ts slice-42
 - [x] Walk-around obstacles with clearance halo — slice 23 (inflated-halo bounding-box detour, shorter clear side wins), verified tests/unit/kicad-routing.test.ts
-- [ ] Router settings: corner mode, snap, optimize, remove redundant — partial slice 23: options model + panel corner/router/via/width; snap/optimize toggles not yet panel-exposed
-- [ ] Via placement while routing (V), via type cycle (through/blind/buried) — partial slice 23: via tool places typed vias, sidebar cycles type, layer-switch routing inserts the via; V key mid-route pending
+- [x] Router settings: corner mode, snap, optimize, remove redundant — slice 42: snap-to-pads/optimize/remove-redundant toggles in Routing sidebar drive canvas route commit + `kicad.routing.optimizePath`/`route` options, verified tests/unit/kicad-routing.test.ts slice-42
+- [x] Via placement while routing (V), via type cycle (through/blind/buried) — slice 42: V mid-route places via at cursor, switches active layer, route continues; Shift+V cycles type; `kicad.routing.midRouteVia`, verified tests/unit/kicad-routing.test.ts slice-42
 - [x] Microvia placement with stackup rules — slice 23 (adjacent-layer span enforced, laser drill size), verified tests/unit/kicad-routing.test.ts
 - [x] Track width switching mid-route (net class, predefined, custom) — slice 23 width choices + sidebar picker, verified tests/unit/kicad-routing.test.ts
 - [x] Layer switching while routing with automatic via — slice 23 `routeWithLayerSwitch` + `kicad.routing.routeLayerSwitch`, verified tests/unit/kicad-routing.test.ts
 - [x] Route differential pair (6): width/gap from net class, via pair — slice 23 engine + `kicad.routing.diffPair`, verified tests/unit/kicad-routing.test.ts
 - [x] Diff pair polarity swap and pair skew readout — slice 23 (swap P/N tracks+vias, skew mm+ps in sidebar/report), verified tests/unit/kicad-routing.test.ts
 - [x] Length tuning: single track serpentine (meander) tool — slice 23 (serpentine + sawtooth, sidebar Tune length), verified tests/unit/kicad-routing.test.ts
-- [ ] Length tuning: diff pair skew tuning tool — partial slice 23: skew report + tune-shorter-side via length tuning; dedicated pair tool pending
+- [x] Length tuning: diff pair skew tuning tool — slice 42: per-pair Tune skew in Routing sidebar meanders shorter side, skew before/after reported, `kicad.routing.tuneSkew`, verified tests/unit/kicad-routing.test.ts slice-42
 - [x] Tuning settings: target length/delay, amplitude, spacing, style — slice 23 engine/API settings, panel target; verified tests/unit/kicad-routing.test.ts
 - [x] Live length/delay readout while routing and tuning — slice 23 sidebar net length/delay/via readout + skew, verified tests/unit/kicad-routing.test.ts
 - [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track selection pending
@@ -403,7 +403,7 @@
 - [ ] Autorouter integration surface (§5 autorouting, plan decision)
 - [x] Fanout tool for BGA/QFN escape routing — slice 23 (45° dog-bone stubs + escape vias, sidebar Fanout selected), verified tests/unit/kicad-routing.test.ts
 - [x] Track arc routing (arc tracks for RF bends) — slice 23 arc polyline + true arc length engine/API, verified tests/unit/kicad-routing.test.ts
-- [ ] Net highlighting, net colour override, isolated net view — partial slice 23: highlight/dim + colour-override/isolated view-state model; panel picker pending
+- [x] Net highlighting, net colour override, isolated net view — slice 42: colour picker + isolated toggle in Routing sidebar drive canvas track/via/pad/zone rendering, `kicad.routing.netHighlight`, verified tests/unit/kicad-routing.test.ts slice-42
 
 ### Zones, keepouts, and copper
 
@@ -455,16 +455,16 @@
 
 ### PCB canvas and navigation
 
-- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board — partial slice 2 pan/zoom + slice 40 zoom-fit engine/panel Fit board/selection buttons; canvas gesture parity pending
-- [ ] Selection: click cycling through overlapping items, drag box — partial slice 40: smallest-first cycling + intersect/contain box select engine + `kicad.navigation.cycle/boxSelect`; canvas gesture wiring pending
+- [x] Pan/zoom parity with schematic canvas; zoom to selection/fit board — slice 44 anchored wheel zoom (cursor board point fixed, pinch-aware), pan, Home fit board / End fit selection, verified tests/unit/kicad-board-canvas.test.ts
+- [x] Selection: click cycling through overlapping items, drag box — slice 44 canvas wiring: click cycles smallest-first via `cycleAtPoint`, drag empty/Shift-drag box-selects (left→right contain, right→left intersect, live overlay, kind filter shared with Navigate & inspect, Shift adds)
 - [x] Selection filter by item type and layer — slice 40: junk-tolerant filter, kind toggles with counts in Navigate & inspect, layer filter in engine/procedures
 - [x] Find footprint/net/text; jump and highlight — slice 40: diacritics-folded ranked find (exact>prefix>substring), click selects footprint / highlights net and jumps view
 - [ ] Undo/redo with named history steps
 - [ ] Copy/paste items, paste special (keep nets / new nets)
 - [ ] Properties panel for selection with multi-edit
-- [ ] Layer switch hotkeys, layer pair switching for routing
-- [ ] Flip board view (mirror) for bottom-side work
-- [ ] Ratsnest, zone fill, footprint text visibility toggles — partial slice 40: visibility state model + panel toggles; canvas rendering consumers pending
+- [x] Layer switch hotkeys, layer pair switching for routing — slice 44 PageUp/PageDown cycle copper layers, Shift+PageUp swaps routing layer pair (status shows active/secondary), verified tests/unit/kicad-board-canvas.test.ts
+- [x] Flip board view (mirror) for bottom-side work — slice 44 M / toolbar Flip board view mirrors rendering + pointer conversion about board centre, footprint glyphs counter-mirror
+- [x] Ratsnest, zone fill, footprint text visibility toggles — slice 44 visibility state lifted to BoardEditor, renderer consumes all three (ratsnest skipped, zone outline-only, references hidden)
 - [ ] Teardrops: add/remove on pads and vias, shape settings — partial slice 23: teardrop polygon engine/API; board rendering/settings pending
 - [x] Via stitching: grid fill of a zone/net with vias — slice 23 staggered grid inside polygon engine/API, verified tests/unit/kicad-routing.test.ts
 - [x] Via shielding along a track or zone edge — slice 23 flanking via rows engine/API, verified tests/unit/kicad-routing.test.ts

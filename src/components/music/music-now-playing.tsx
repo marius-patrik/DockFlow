@@ -21,6 +21,7 @@ import {
 } from '@/lib/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { seekBarModel } from '@/lib/music-playback-engine';
+import { resolveMusicSettings, visualizerModeForDefault } from '@/lib/music-settings';
 import {
   type ArtworkPalette,
   artworkPalette,
@@ -36,6 +37,7 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '@/lib/music-visualizer';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;
@@ -116,24 +118,47 @@ export function MusicNowPlayingView(props: Props) {
   );
   const motionDecision = reducedMotionDecision(a11y.motion, systemReducedMotion);
   const reducedMotion = motionDecision.reduced;
-  const [prefs, setPrefs] = useState<VisualizerPrefs>(() =>
-    parseVisualizerPrefs(localStorage.getItem('dockflow.music.visualizer')),
+  // music.visualizerDefault seeds the mode until the user picks one
+  // here; 'off' hides the visualizer until a preset/mode is chosen.
+  const [visualizerOff, setVisualizerOff] = useState(
+    () =>
+      localStorage.getItem('dockflow.music.visualizer') === null &&
+      visualizerModeForDefault(resolveMusicSettings(getSettingsValues()).visualizerDefault) ===
+        null,
   );
+  const [prefs, setPrefs] = useState<VisualizerPrefs>(() => {
+    const stored = localStorage.getItem('dockflow.music.visualizer');
+    const parsed = parseVisualizerPrefs(stored);
+    if (stored !== null) return parsed;
+    const mode = visualizerModeForDefault(
+      resolveMusicSettings(getSettingsValues()).visualizerDefault,
+    );
+    return mode === null ? parsed : { ...parsed, mode };
+  });
   const [offsets, setOffsets] = useState(() =>
     parseLyricsOffsets(localStorage.getItem('dockflow.music.lyricsOffsets')),
   );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const palette = useArtworkPalette(props.track.artworkUrl);
+  // music.artworkAccent: off keeps the profile theme colours untouched.
+  const artworkAccent = useSetting<boolean>('music.artworkAccent') !== false;
   const accent = isColourblindPalette(a11y.palette)
     ? paletteColourAt(a11y.palette, 0.6)
-    : prefs.palette === 'artwork' && palette
+    : artworkAccent && prefs.palette === 'artwork' && palette
       ? palette.vibrant
       : 'var(--primary)';
   const offsetKey = lyricsOffsetKey(props.track.artist, props.track.title);
   const offsetMs = offsets[offsetKey] ?? 0;
 
+  const visualizerPersisted = useRef(false);
   useEffect(() => {
+    // Skip the mount write so music.visualizerDefault stays the seed
+    // until the user actually picks a mode/preset here.
+    if (!visualizerPersisted.current) {
+      visualizerPersisted.current = true;
+      return;
+    }
     localStorage.setItem('dockflow.music.visualizer', JSON.stringify(prefs));
   }, [prefs]);
   useEffect(() => {
@@ -173,12 +198,12 @@ export function MusicNowPlayingView(props: Props) {
       if (analyser && analyser.fftSize !== prefs.fftSize) analyser.fftSize = prefs.fftSize;
       const colour = isColourblindPalette(a11y.palette)
         ? paletteColourAt(a11y.palette, 0.6)
-        : prefs.palette === 'artwork' && palette
+        : artworkAccent && prefs.palette === 'artwork' && palette
           ? palette.vibrant
           : getComputedStyle(canvas).getPropertyValue('--primary') || '#888';
       const muted = isColourblindPalette(a11y.palette)
         ? paletteColourAt(a11y.palette, 0.25)
-        : prefs.palette === 'artwork' && palette
+        : artworkAccent && prefs.palette === 'artwork' && palette
           ? palette.muted
           : colour;
       const freq = new Uint8Array(analyser?.frequencyBinCount ?? 0);
@@ -255,7 +280,7 @@ export function MusicNowPlayingView(props: Props) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [getAnalyser, playing, prefs, palette, reducedMotion, a11y, motionDecision.fpsCap]);
+  }, [getAnalyser, playing, prefs, palette, reducedMotion, a11y, motionDecision.fpsCap, artworkAccent]);
 
   const syncedLines = props.lyrics?.synced ? parseSyncedLyrics(props.lyrics.synced) : [];
   const activeLine = syncedLines.length
@@ -292,7 +317,7 @@ export function MusicNowPlayingView(props: Props) {
       <div
         className="relative flex flex-col gap-4 p-5"
         style={
-          palette && prefs.palette === 'artwork'
+          artworkAccent && palette && prefs.palette === 'artwork'
             ? { background: `linear-gradient(160deg, ${palette.dominant}33, transparent 65%)` }
             : undefined
         }
@@ -469,11 +494,13 @@ export function MusicNowPlayingView(props: Props) {
           </div>
         </div>
 
-        <canvas
-          ref={canvasRef}
-          className="h-36 w-full rounded-lg bg-background/40"
-          aria-label={t('music.visualizer')}
-        />
+        {!visualizerOff && (
+          <canvas
+            ref={canvasRef}
+            className="h-36 w-full rounded-lg bg-background/40"
+            aria-label={t('music.visualizer')}
+          />
+        )}
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">{t('music.visualizer')}</span>
           {VISUALIZER_PRESETS.map((preset) => (
@@ -482,15 +509,16 @@ export function MusicNowPlayingView(props: Props) {
               type="button"
               aria-pressed={prefs.mode === preset.mode && prefs.palette === preset.palette}
               className={`rounded-md border px-2 py-1 ${prefs.mode === preset.mode ? 'bg-muted font-medium' : ''}`}
-              onClick={() =>
+              onClick={() => {
+                setVisualizerOff(false);
                 setPrefs((current) => ({
                   ...current,
                   mode: preset.mode,
                   fpsCap: preset.fpsCap,
                   fftSize: preset.fftSize,
                   palette: preset.palette,
-                }))
-              }
+                }));
+              }}
             >
               {t(`music.visualizer_${preset.id}`)}
             </button>
@@ -499,12 +527,13 @@ export function MusicNowPlayingView(props: Props) {
             aria-label={t('music.visualizerMode')}
             className="rounded-md border bg-background px-2 py-1"
             value={prefs.mode}
-            onChange={(event) =>
+            onChange={(event) => {
+              setVisualizerOff(false);
               setPrefs((current) => ({
                 ...current,
                 mode: event.target.value as VisualizerPrefs['mode'],
-              }))
-            }
+              }));
+            }}
           >
             {VISUALIZER_MODES.map((mode) => (
               <option key={mode} value={mode}>

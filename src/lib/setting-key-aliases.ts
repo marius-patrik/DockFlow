@@ -13,4 +13,5 @@ export const SETTING_KEY_ALIASES: Readonly<Record<string, string>> = Object.free
   'general.pinnedActivityBarSide': 'general.activityBarSide',
   'pdf.defaultZoom': 'document.pdfDefaultZoom',
   'pdf.invertInDarkMode': 'document.pdfInvertInDarkMode',
+  'git.blameEditorDecorationEnabled': 'git.blame.editorDecoration.enabled',
 });

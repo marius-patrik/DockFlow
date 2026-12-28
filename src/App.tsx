@@ -1929,8 +1929,11 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
+                    // dockview-enterprise (PinnedTabs module) is not
+                    // bundled; enabling logs a missing-module error.
+                    // editor.pinnedTabSizing stays for when it lands.
                     pinnedTabs={{
-                      enabled: true,
+                      enabled: false,
                       compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
                       contextMenuItem: false,
                     }}

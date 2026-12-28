@@ -1,0 +1,262 @@
+import {
+  columnIndex,
+  type SheetComment,
+  type SheetNote,
+  type SheetReviewSettings,
+  type SheetWorkbook,
+} from '../lib/sheet-model';
+import { checkAccessibility } from '../lib/sheet-workbook-file';
+
+/**
+ * Review > Comments / Notes / Statistics / Accessibility (slice 22,
+ * docs/plans/sheet-review.md). Pure workbook transforms; procedures in
+ * sheet-review-procedures.ts auto-project as MCP tools.
+ */
+const now = () => new Date().toISOString();
+const uid = (prefix: string) =>
+  `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+export function parseMentions(text: string): string[] {
+  return [...new Set([...text.matchAll(/@([\w.+-]+(?:@[\w-]+(?:\.[\w-]+)+)?)/g)].map((m) => m[1]))];
+}
+
+function sheetOrThrow(workbook: SheetWorkbook, sheetId: string) {
+  const sheet = workbook.sheets[sheetId];
+  if (!sheet) throw new Error(`Unknown sheet ${sheetId}`);
+  return sheet;
+}
+function commentOrThrow(workbook: SheetWorkbook, id: string): SheetComment {
+  const comment = workbook.comments.find((c) => c.id === id);
+  if (!comment) throw new Error(`Unknown comment ${id}`);
+  return comment;
+}
+const message = (author: string, text: string) => ({
+  id: uid('msg'),
+  author,
+  text,
+  createdAt: now(),
+  mentions: parseMentions(text),
+});
+
+export function addComment(
+  workbook: SheetWorkbook,
+  input: { sheetId: string; ref: string; author: string; text: string },
+): { workbook: SheetWorkbook; comment: SheetComment } {
+  sheetOrThrow(workbook, input.sheetId);
+  const comment: SheetComment = {
+    id: uid('comment'),
+    sheetId: input.sheetId,
+    ref: input.ref.toUpperCase(),
+    resolved: false,
+    createdAt: now(),
+    messages: [message(input.author, input.text)],
+  };
+  workbook.comments.push(comment);
+  return { workbook, comment };
+}
+
+export function replyComment(
+  workbook: SheetWorkbook,
+  input: { id: string; author: string; text: string },
+) {
+  const comment = commentOrThrow(workbook, input.id);
+  comment.messages.push(message(input.author, input.text));
+  comment.resolved = false;
+  return { workbook, comment };
+}
+
+export function editCommentMessage(
+  workbook: SheetWorkbook,
+  input: { id: string; messageId: string; text: string },
+) {
+  const comment = commentOrThrow(workbook, input.id);
+  const target = comment.messages.find((m) => m.id === input.messageId);
+  if (!target) throw new Error(`Unknown message ${input.messageId}`);
+  target.text = input.text;
+  target.mentions = parseMentions(input.text);
+  return { workbook, comment };
+}
+
+export function deleteComment(workbook: SheetWorkbook, input: { id: string }) {
+  commentOrThrow(workbook, input.id);
+  workbook.comments = workbook.comments.filter((c) => c.id !== input.id);
+  return { workbook };
+}
+
+export function setCommentResolved(
+  workbook: SheetWorkbook,
+  input: { id: string; resolved: boolean },
+) {
+  const comment = commentOrThrow(workbook, input.id);
+  comment.resolved = input.resolved;
+  return { workbook, comment };
+}
+
+export function addNote(
+  workbook: SheetWorkbook,
+  input: { sheetId: string; ref: string; author: string; text: string; visible?: boolean },
+): { workbook: SheetWorkbook; note: SheetNote } {
+  sheetOrThrow(workbook, input.sheetId);
+  const note: SheetNote = {
+    id: uid('note'),
+    sheetId: input.sheetId,
+    ref: input.ref.toUpperCase(),
+    author: input.author,
+    text: input.text,
+    visible: input.visible ?? false,
+    width: 192,
+    height: 72,
+  };
+  workbook.notes.push(note);
+  return { workbook, note };
+}
+
+export function editNote(
+  workbook: SheetWorkbook,
+  input: { id: string; text?: string; visible?: boolean; width?: number; height?: number },
+) {
+  const note = workbook.notes.find((n) => n.id === input.id);
+  if (!note) throw new Error(`Unknown note ${input.id}`);
+  if (input.text !== undefined) note.text = input.text;
+  if (input.visible !== undefined) note.visible = input.visible;
+  if (input.width !== undefined) note.width = input.width;
+  if (input.height !== undefined) note.height = input.height;
+  return { workbook, note };
+}
+
+export function deleteNote(workbook: SheetWorkbook, input: { id: string }) {
+  if (!workbook.notes.some((n) => n.id === input.id)) throw new Error(`Unknown note ${input.id}`);
+  workbook.notes = workbook.notes.filter((n) => n.id !== input.id);
+  return { workbook };
+}
+
+/** Convert one note (or all when id omitted) to threaded comments. */
+export function convertNotesToComments(workbook: SheetWorkbook, input: { id?: string }) {
+  const targets = input.id ? workbook.notes.filter((n) => n.id === input.id) : [...workbook.notes];
+  if (input.id && targets.length === 0) throw new Error(`Unknown note ${input.id}`);
+  for (const note of targets)
+    addComment(workbook, {
+      sheetId: note.sheetId,
+      ref: note.ref,
+      author: note.author,
+      text: note.text,
+    });
+  const converted = new Set(targets.map((n) => n.id));
+  workbook.notes = workbook.notes.filter((n) => !converted.has(n.id));
+  return { workbook, converted: targets.length };
+}
+
+const refOrder = (ref: string) => {
+  const match = /^([A-Z]+)(\d+)$/.exec(ref.toUpperCase());
+  return match ? Number(match[2]) * 16384 + columnIndex(match[1]) : 0;
+};
+
+/** Comments in reading order: sheet order, then row-major ref. */
+export function sortedComments(workbook: SheetWorkbook): SheetComment[] {
+  const order = new Map(workbook.sheetOrder.map((id, i) => [id, i]));
+  return [...workbook.comments].sort(
+    (a, b) =>
+      (order.get(a.sheetId) ?? 0) - (order.get(b.sheetId) ?? 0) ||
+      refOrder(a.ref) - refOrder(b.ref),
+  );
+}
+
+/** Previous/next comment navigation, wrapping (Excel Review > Previous/Next). */
+export function commentNavigation(
+  workbook: SheetWorkbook,
+  input: { currentId?: string; direction: 'previous' | 'next' },
+) {
+  const sorted = sortedComments(workbook);
+  if (sorted.length === 0) return { comment: null, index: -1, total: 0 };
+  const current = sorted.findIndex((c) => c.id === input.currentId);
+  const step = input.direction === 'next' ? 1 : -1;
+  const index =
+    current === -1
+      ? step === 1
+        ? 0
+        : sorted.length - 1
+      : (current + step + sorted.length) % sorted.length;
+  return { comment: sorted[index], index, total: sorted.length };
+}
+
+export function workbookStatistics(workbook: SheetWorkbook) {
+  const stats = {
+    sheets: workbook.sheetOrder.length,
+    hiddenSheets: 0,
+    cellsWithData: 0,
+    formulas: 0,
+    numbers: 0,
+    textCells: 0,
+    booleans: 0,
+    errors: 0,
+    words: 0,
+    mergedRanges: 0,
+    tables: 0,
+    charts: 0,
+    hyperlinks: 0,
+    dataValidations: 0,
+    conditionalFormats: 0,
+    definedNames: workbook.definedNames.length,
+    comments: workbook.comments.length,
+    unresolvedComments: workbook.comments.filter((c) => !c.resolved).length,
+    notes: workbook.notes.length,
+  };
+  for (const sheet of Object.values(workbook.sheets)) {
+    if (sheet.hidden) stats.hiddenSheets++;
+    stats.mergedRanges += sheet.mergeData.length;
+    stats.tables += sheet.tables.length;
+    stats.charts += sheet.charts.length;
+    stats.hyperlinks += sheet.hyperlinks.length;
+    stats.dataValidations += sheet.dataValidations.length;
+    stats.conditionalFormats += sheet.conditionalFormats.length;
+    for (const cols of Object.values(sheet.cellData))
+      for (const cell of Object.values(cols)) {
+        if (cell.v === undefined && !cell.f) continue;
+        stats.cellsWithData++;
+        if (cell.f) stats.formulas++;
+        if (typeof cell.v === 'number') stats.numbers++;
+        if (typeof cell.v === 'boolean') stats.booleans++;
+        if (typeof cell.v === 'string') {
+          stats.textCells++;
+          if (/^#(DIV\/0!|N\/A|NAME\?|NULL!|NUM!|REF!|VALUE!|GETTING_DATA)$/.test(cell.v))
+            stats.errors++;
+          stats.words += cell.v.split(/\s+/).filter(Boolean).length;
+        }
+      }
+  }
+  return stats;
+}
+
+/** Accessibility pane data: checker findings + chart alt text + reading order. */
+export function reviewAccessibility(workbook: SheetWorkbook) {
+  const findings = checkAccessibility(workbook).map((f) => ({ ...f }));
+  for (const sheet of Object.values(workbook.sheets))
+    for (const chart of sheet.charts)
+      if (!chart.altText)
+        findings.push({
+          kind: 'chart-missing-alt-text',
+          severity: 'warning' as const,
+          message: `Chart “${chart.title || chart.id}” on ${sheet.name} has no alt text`,
+          location: sheet.name,
+        });
+  return {
+    findings,
+    readingOrder: workbook.sheetOrder.map((id) => workbook.sheets[id]?.name ?? id),
+  };
+}
+
+export function setChartAltText(
+  workbook: SheetWorkbook,
+  input: { sheetId: string; chartId: string; altText: string },
+) {
+  const sheet = sheetOrThrow(workbook, input.sheetId);
+  const chart = sheet.charts.find((c) => c.id === input.chartId);
+  if (!chart) throw new Error(`Unknown chart ${input.chartId}`);
+  chart.altText = input.altText || undefined;
+  return { workbook };
+}
+
+export function setReviewSettings(workbook: SheetWorkbook, input: Partial<SheetReviewSettings>) {
+  workbook.review = { ...workbook.review, ...input };
+  return { workbook, review: workbook.review };
+}

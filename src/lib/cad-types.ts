@@ -220,6 +220,8 @@ interface CadSolidFeatureBase {
   name: string;
   suppressed?: boolean;
   expressions?: Record<string, string>;
+  /** Owning component instance id; absent = root (parity §4). */
+  componentId?: string | undefined;
 }
 
 export interface CadExtrudeFeature extends CadSolidFeatureBase {
@@ -238,7 +240,7 @@ export interface CadExtrudeFeature extends CadSolidFeatureBase {
   /** Thin-wall extrude: wall thickness instead of a filled profile. */
   thinWall?: number;
   thinSide?: 'inside' | 'outside' | 'both';
-  /** Draft angle (degrees) applied to the extrude walls. */
+  /** Draft/taper angle: degrees; positive tapers vertical faces inward going up. */
   taperAngle?: number;
   operation: CadBooleanOperation;
 }
@@ -326,7 +328,7 @@ export interface CadShellFeature extends CadSolidFeatureBase {
 
 export interface CadDraftFeature extends CadSolidFeatureBase {
   kind: 'draft';
-  /** Degrees; positive tapers side faces inward along the pull. */
+  /** Degrees; positive tapers vertical/side faces inward going up along the pull. */
   angle: number;
   /** Pull direction axis (slice 31; default z). */
   pullAxis?: CadAxis | undefined;
@@ -620,7 +622,23 @@ export interface CadSurfaceSweepFeature extends CadSolidFeatureBase {
 }
 
 /**
+ * Sweep surface with rails (parity §5, slice 32): open profile swept
+ * along `path`; the first rail pins the profile end and the second
+ * rail pins the profile start at every path station.
+ */
+export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'sweepSurface';
+  profile?: Array<[number, number, number]> | undefined;
+  sketchId?: string | undefined;
+  path?: Array<[number, number, number]> | undefined;
+  rails?: Array<Array<[number, number, number]>> | undefined;
+  orientation?: 'tangent' | 'fixed' | undefined;
+  operation: CadBooleanOperation;
+}
+
+/**
  * Patch: face filling a closed sketch profile at height `z`.
+ * Patch: planar face filling a closed sketch profile at height `z`.
  * Guide points dome the patch through an internal section;
  * edgeCondition records the boundary continuity intent (§5).
  * With `boundary` set (slice 32) the patch instead fills that closed
@@ -630,10 +648,23 @@ export interface CadSurfaceSweepFeature extends CadSolidFeatureBase {
  */
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
-  sketchId: string;
-  z: number;
+  /** Legacy sketch patch: closed sketch profile at height `z`. */
+  sketchId?: string | undefined;
+  z?: number | undefined;
   edgeCondition?: CadPatchEdgeCondition | undefined;
   guidePoints?: Array<[number, number, number]> | undefined;
+  /**
+   * Slice 32: with `boundary` set the patch instead fills that closed
+   * loop; `edgeConditions` are per boundary segment, `guides` /
+   * `guidePoints` are internal curves/points the surface passes
+   * through. Legacy sketch patch unchanged when `boundary` is absent.
+   */
+  boundary?: Array<[number, number, number]> | undefined;
+  edgeConditions?: CadPatchEdgeCondition[] | undefined;
+  guides?: Array<Array<[number, number, number]>> | undefined;
+  /** Slice 32: closed boundary loop filled instead of the sketch profile. */
+  /** Per-boundary-segment continuity conditions. */
+  /** Internal guide curves the surface passes through. */
   operation: CadBooleanOperation;
   boundary?: Array<[number, number, number]> | undefined;
   edgeConditions?: CadPatchEdgeCondition[] | undefined;
@@ -705,7 +736,7 @@ export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
  */
 export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
   kind: 'extendSurface';
-  distance: number;
+  distance?: number | undefined;
   extensionType?: CadSurfaceExtensionType | undefined;
   edge?: CadExtendEdge | undefined;
   edgePoints?: Array<[number, number, number]> | undefined;
@@ -1049,12 +1080,14 @@ export type CadSolidFeature =
   | CadSurfaceRevolveFeature
   | CadSurfaceLoftFeature
   | CadSurfaceSweepFeature
+  | CadSweepSurfaceFeature
   | CadPatchFeature
   | CadSweepSurfaceFeature
   | CadRuledSurfaceFeature
   | CadTrimSurfaceFeature
   | CadUntrimSurfaceFeature
   | CadExtendSurfaceFeature
+  | CadUntrimSurfaceFeature
   | CadSurfaceFilletFeature
   | CadSurfaceChamferFeature
   | CadSplitSurfaceFeature
@@ -1258,6 +1291,9 @@ export interface CadTransform {
 export interface CadComponentDefinition {
   id: string;
   name: string;
+  /** Independent component origin (parity §4): applied inside the
+   * instance transform, so origin planes/axes need not match root. */
+  origin?: CadTransform | undefined;
   features?: CadFeature[] | undefined;
   externalDesignId?: number | undefined;
   deriveFeatureIds?: string[] | undefined;
@@ -1318,6 +1354,32 @@ export interface CadMotionLink {
   drivenJointId: string;
   ratio: number;
   offset?: number;
+}
+
+/**
+ * Body record (parity §4): one solid/sheet body inside a component.
+ * A component holds many bodies; metadata order per component maps
+ * to kernel solids in compound order at recompute. Engine in
+ * `cad/bodies`.
+ */
+export interface CadBody {
+  id: string;
+  name: string;
+  /** Owning component instance id; absent = root component. */
+  componentId?: string | undefined;
+  /** Per-body physical material (§10); falls back to component/body. */
+  materialId?: string | undefined;
+  appearanceId?: string | undefined;
+  visible?: boolean | undefined;
+  /** Features that produce this body (conversion moves them). */
+  featureIds?: string[] | undefined;
+}
+
+/** Rigid group (parity §4): instances that move as one unit. */
+export interface CadRigidGroup {
+  id: string;
+  name: string;
+  instanceIds: string[];
 }
 
 /** Accessibility preferences (parity §18); engine in `cad/accessibility`. */
@@ -1467,6 +1529,12 @@ export interface CadDesign {
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[] | undefined;
   components?: CadComponentInstance[] | undefined;
+  /** Body records, many per component (parity §4). */
+  bodies?: CadBody[] | undefined;
+  rigidGroups?: CadRigidGroup[] | undefined;
+  /** Active component instance id; absent/'root' = root (§4). New
+   * features land in the active component timeline. */
+  activeComponentId?: string | undefined;
   joints?: CadJoint[] | undefined;
   motionLinks?: CadMotionLink[] | undefined;
 }
@@ -1618,11 +1686,34 @@ export interface CadAssemblyInstanceResult {
   phantom: boolean;
   matrix: number[];
   mass: CadMassProperties;
+  /** Per-body kernel split of this instance (parity §4). */
+  bodies?: CadKernelBody[] | undefined;
+}
+
+/** One kernel solid/sheet of a recomputed compound (parity §4). */
+export interface CadKernelBody {
+  index: number;
+  kind: 'solid' | 'sheet';
+  mass: CadMassProperties;
+}
+
+/** Kernel body enriched with document metadata + material (§4). */
+export interface CadBodyResult extends CadKernelBody {
+  bodyId: string;
+  name: string;
+  componentId?: string | undefined;
+  materialId?: string | undefined;
+  materialName?: string | undefined;
+  visible: boolean;
+  /** Mass in grams from volume × material density; null unassigned. */
+  massGrams: number | null;
 }
 
 export interface CadRecomputeResult {
   mesh: { positions: number[]; indices: number[] };
   mass: CadMassProperties;
+  /** Per-body properties, enriched server-side (parity §4). */
+  bodies?: CadBodyResult[] | undefined;
   featureStates: Array<{ featureId: string; status: string; message?: string }>;
   /** Non-fatal recompute warnings (redundant constraints, stale
    * configuration references, rolled-back marker) — parity §9. */
