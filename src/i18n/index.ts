@@ -9061,3 +9061,7 @@ export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en')
           decimal: 'Decimal multilevel',
       'imageGenerators.noAssets':
         'No generator layers yet - name a layer like hero.png or 200% hero.jpg-80',
+        'ssh-key': 'SSH key',
+        'system-login': 'System login',
+        direct: 'Direct',
+        'ssh-forward': 'SSH forward',

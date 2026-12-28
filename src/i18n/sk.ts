@@ -8979,3 +8979,7 @@ export default {
   'imageGenerators.noAssets':
     'Zatiaľ žiadne generátorové vrstvy - pomenujte vrstvu napr. hero.png alebo 200% hero.jpg-80',
     cellStyles: {
+    'ssh-key': 'SSH kľúč',
+    'system-login': 'Systémové prihlásenie',
+    direct: 'Priamy',
+    'ssh-forward': 'SSH forward',

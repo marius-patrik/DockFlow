@@ -8964,3 +8964,7 @@ export default {
   'imageGenerators.noAssets':
     'Zatím žádné generátorové vrstvy - pojmenujte vrstvu např. hero.png nebo 200% hero.jpg-80',
     cellStyles: {
+    'ssh-key': 'SSH klíč',
+    'system-login': 'Systémové přihlášení',
+    direct: 'Přímý',
+    'ssh-forward': 'SSH forward',
