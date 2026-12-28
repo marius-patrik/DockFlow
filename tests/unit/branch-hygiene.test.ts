@@ -91,26 +91,46 @@ describe('branch-hygiene classify', () => {
     expect(r.kept).toEqual(['agent/base', 'agent/div']);
   });
 
-  test('auto-merge only ready dev PRs without hold', () => {
+  test('auto-merge capped: batch PRs + oldest ready dev PR only', () => {
     const pr = (partial: object) => ({
       number: 1,
+      headRefName: 'agent/slice',
       baseRefName: 'dev',
       isDraft: false,
       labels: [],
       autoMergeRequest: null,
       ...partial,
     });
+    // Eligibility: draft/main/hold/already-armed never selected;
+    // of the eligible regular PRs only the oldest is armed.
     expect(
       selectAutoMerge({
         prs: [
+          pr({ number: 9 }),
           pr({ number: 1 }),
           pr({ number: 2, isDraft: true }),
           pr({ number: 3, baseRefName: 'main' }),
           pr({ number: 4, labels: [{ name: 'hold' }] }),
           pr({ number: 5, autoMergeRequest: { enabledAt: 'x' } }),
+          pr({ number: 6, labels: [{ name: 'no-auto-merge' }] }),
         ],
       }),
     ).toEqual([1]);
+    // land-all batch PRs are always armed (its safety net), on top
+    // of the single oldest regular PR; ineligible batches are not.
+    expect(
+      selectAutoMerge({
+        prs: [
+          pr({ number: 20 }),
+          pr({ number: 21 }),
+          pr({ number: 30, headRefName: 'agent/land-batch-202612281600-1' }),
+          pr({ number: 31, headRefName: 'agent/land-batch-202612281600-2' }),
+          pr({ number: 32, headRefName: 'agent/land-batch-x', isDraft: true }),
+          pr({ number: 33, headRefName: 'agent/land-batch-y', labels: [{ name: 'hold' }] }),
+        ],
+      }),
+    ).toEqual([20, 30, 31]);
+    expect(selectAutoMerge({ prs: [] })).toEqual([]);
   });
 });
 

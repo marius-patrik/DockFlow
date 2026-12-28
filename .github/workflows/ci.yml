@@ -16,6 +16,16 @@
 # and the aggregator enforces the docs shard actually succeeded).
 # The workflow itself always triggers — path filters would leave
 # required checks pending forever.
+#
+# Landing-efficiency pass (2026-12-28, 90 open PRs / 73 BEHIND,
+# CI median ~12-15m wall on runner queue): draft PRs run nothing
+# (job-level `if`, so every required name reports skipped;
+# ready_for_review triggers the full run), and PRs whose head does
+# not contain the base tip (compare behind/diverged) skip the heavy
+# shards + named jobs — strict protection + the required
+# Up-to-date check still block the merge, and updating the branch
+# creates a new head SHA that re-runs full CI, so no stale-head
+# green can ever land. No gate weakened, no check renamed.
 name: CI
 
 "on":
@@ -25,6 +35,9 @@ name: CI
   push:
     branches: [dev, main]
   pull_request:
+    # Default types + ready_for_review: drafts skip every job, so
+    # marking ready must trigger the first full run.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -45,10 +58,12 @@ concurrency:
 jobs:
   changes:
     name: Changes
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
+      behind: ${{ steps.classify.outputs.behind }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -58,7 +73,7 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      # Fail-safe classifier: unknown/diverged/huge => full CI.
+      # Fail-safe classifier: unknown/huge => full CI; behind/diverged => heavy skip (see header).
       - name: Classify change (docs-only?)
         id: classify
         env:
@@ -70,7 +85,9 @@ jobs:
 
   docs:
     name: Verify (docs)
-    needs: changes
+    # No needs:changes — the docs shard reads no classifier output,
+    # so it starts immediately instead of queueing behind Changes.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -92,7 +109,10 @@ jobs:
   static-tests:
     name: Verify (static+tests)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -115,7 +135,10 @@ jobs:
   build:
     name: Verify (build+smoke)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -194,7 +217,10 @@ jobs:
   headless:
     name: Verify (headless e2e)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -316,7 +342,10 @@ jobs:
   typecheck:
     name: Typecheck
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -332,7 +361,10 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -348,7 +380,10 @@ jobs:
   format:
     name: Format
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -364,7 +399,10 @@ jobs:
   dead-code:
     name: Dead code
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -378,16 +416,20 @@ jobs:
         run: bun run dead-code
 
   # Required status check. Green only when every shard + named job
-  # succeeded — or, for docs-only changes, when the docs shard
-  # succeeded and the rest were skipped by the fast path.
+  # succeeded — or, for docs-only / behind-base changes, when the
+  # docs shard succeeded and the rest were skipped by the fast
+  # path. Behind-base green cannot land: Up-to-date still fails.
   verify:
     name: Verify
     needs: [changes, docs, static-tests, build, headless, typecheck, lint, format, dead-code]
-    if: always() && !cancelled()
+    if: >-
+      always() && !cancelled() &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+      BEHIND: ${{ needs.changes.outputs.behind }}
       NEEDS: ${{ toJSON(needs) }}
     steps:
       - name: All verify shards green
@@ -395,7 +437,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          echo "docs_only=$DOCS_ONLY"
+          echo "docs_only=$DOCS_ONLY behind=$BEHIND"
           result() { echo "$NEEDS" | jq -r --arg job "$1" '.[$job].result'; }
           fail=0
           for job in changes docs; do
@@ -403,7 +445,7 @@ jobs:
           done
           for job in static-tests build headless typecheck lint format dead-code; do
             r="$(result "$job")"
-            if [ "$DOCS_ONLY" = "true" ]; then
+            if [ "$DOCS_ONLY" = "true" ] || [ "$BEHIND" = "true" ]; then
               case "$r" in success|skipped) ;; *) fail=1 ;; esac
             else
               [ "$r" = "success" ] || fail=1

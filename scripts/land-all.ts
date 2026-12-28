@@ -42,6 +42,12 @@
  *      update-merge-push cycle if dev moved underneath;
  *   5. fetch the new origin/dev and continue with the next tip.
  *
+ * Batch landing is fail-fast (2026-12-28): the batch PR gets
+ * auto-merge armed, then landBatch polls mergeStateStatus +
+ * statusCheckRollup and aborts the batch the moment a required
+ * check fails (naming it) instead of blind-polling merge for
+ * 10 minutes; only BEHIND/DIRTY re-updates and retries.
+ *
  * Safety: integration lock (shared with merge-queue), dirty
  * worktrees are skipped untouched (running agents), a branch whose
  * tip moved mid-land is skipped, dev/main/current never touched,
@@ -595,6 +601,76 @@ async function buildBatch(
   return { branch, dir, landed, failed };
 }
 
+/** Required checks on dev (strict protection); names are contract. */
+export const REQUIRED_CHECKS = [
+  'Verify',
+  'Typecheck',
+  'Lint',
+  'Format',
+  'Dead code',
+  'Up to date with base',
+] as const;
+
+export interface RollupEntry {
+  __typename?: string;
+  name?: string;
+  context?: string;
+  status?: string;
+  conclusion?: string;
+  state?: string;
+}
+
+export type BatchPoll =
+  | { kind: 'merged' }
+  | { kind: 'failed'; checks: string[] }
+  | { kind: 'behind' }
+  | { kind: 'ready' }
+  | { kind: 'pending'; waiting: string[] };
+
+/**
+ * Pure verdict for one landBatch poll. A required FAILURE/TIMED_OUT/
+ * CANCELLED on the current head is terminal for the batch (fail
+ * fast, name it) — except Up-to-date, which means dev moved and a
+ * re-update can fix it. SKIPPED/NEUTRAL count as pass (docs/behind
+ * fast paths report skipped required names). Missing entries are
+ * pending, never ready: checks may not have reported yet.
+ */
+export function classifyBatchPoll(input: {
+  state?: string;
+  mergeStateStatus?: string;
+  statusCheckRollup?: RollupEntry[] | null;
+}): BatchPoll {
+  if (input.state === 'MERGED') return { kind: 'merged' };
+  const byName = new Map<string, RollupEntry>();
+  for (const e of input.statusCheckRollup ?? []) {
+    const name = e.name ?? e.context;
+    if (name) byName.set(name, e);
+  }
+  const failed: string[] = [];
+  const waiting: string[] = [];
+  for (const name of REQUIRED_CHECKS) {
+    const e = byName.get(name);
+    if (!e) {
+      waiting.push(name);
+      continue;
+    }
+    const conclusion = (e.conclusion ?? e.state ?? '').toUpperCase();
+    if (['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(conclusion)) continue;
+    if (['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ERROR'].includes(conclusion)) {
+      failed.push(name);
+      continue;
+    }
+    waiting.push(name); // QUEUED/IN_PROGRESS/PENDING/EXPECTED/unknown
+  }
+  const upToDateFailed = failed.includes('Up to date with base');
+  const hardFailed = failed.filter((n) => n !== 'Up to date with base');
+  if (hardFailed.length > 0) return { kind: 'failed', checks: hardFailed };
+  if (upToDateFailed || input.mergeStateStatus === 'BEHIND' || input.mergeStateStatus === 'DIRTY')
+    return { kind: 'behind' };
+  if (waiting.length > 0) return { kind: 'pending', waiting };
+  return { kind: 'ready' };
+}
+
 async function landBatch(batch: BatchResult): Promise<boolean> {
   for (let attempt = 1; attempt <= 4; attempt++) {
     await git(['fetch', 'origin', base]);
@@ -619,15 +695,47 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
       '--body',
       `Parallel union pre-merge batch (scripts/land-all.ts --batches).\n\nStacks:\n${batch.landed.map((t) => `- ${t}`).join('\n')}`,
     ]);
-    // Poll mergeability: required check reports in seconds-minutes;
-    // merge the moment GitHub allows, re-update if dev moved.
-    for (let wait = 0; wait < 60; wait++) {
-      const merged = await gh(['pr', 'merge', batch.branch, '--repo', repoSlug, '--merge']);
-      if (merged.code === 0) return true;
-      if (/behind|out of date/i.test(merged.out)) break;
-      if (!/Required status check|not mergeable|mergeable/i.test(merged.out)) {
-        console.log(`  ${batch.branch}: pr merge: ${merged.out.trim().slice(-300)}`);
+    // Arm auto-merge: GitHub lands it the moment required checks
+    // pass, even if this process dies while polling.
+    const armed = await gh(['pr', 'merge', batch.branch, '--repo', repoSlug, '--auto', '--merge']);
+    if (armed.code !== 0)
+      console.log(`  ${batch.branch}: auto-merge arm failed: ${armed.out.trim().slice(-200)}`);
+    // Fail-fast poll (was: blind `pr merge` every 10s for 10 min):
+    // abort on required-check failure, re-update only on BEHIND.
+    let reupdate = false;
+    for (let wait = 0; wait < 40 && !reupdate; wait++) {
+      const view = await gh([
+        'pr',
+        'view',
+        batch.branch,
+        '--repo',
+        repoSlug,
+        '--json',
+        'state,mergeStateStatus,statusCheckRollup',
+      ]);
+      let poll: BatchPoll = { kind: 'pending', waiting: ['unreadable PR state'] };
+      try {
+        poll = classifyBatchPoll(JSON.parse(view.out));
+      } catch {}
+      if (poll.kind === 'merged') return true;
+      if (poll.kind === 'failed') {
+        console.log(
+          `  ${batch.branch}: required check(s) failed: ${poll.checks.join(', ')} — aborting batch (fail-fast, no blind poll)`,
+        );
+        return false;
+      }
+      if (poll.kind === 'behind') {
+        reupdate = true;
         break;
+      }
+      if (poll.kind === 'ready') {
+        const merged = await gh(['pr', 'merge', batch.branch, '--repo', repoSlug, '--merge']);
+        if (merged.code === 0) return true;
+        if (/behind|out of date/i.test(merged.out)) {
+          reupdate = true;
+          break;
+        }
+        console.log(`  ${batch.branch}: pr merge: ${merged.out.trim().slice(-300)}`);
       }
       // Workflow runs can park in action_required; approve ours.
       const runs = await gh([
@@ -652,7 +760,7 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
               `repos/${repoSlug}/actions/runs/${r.databaseId}/approve`,
             ]);
       } catch {}
-      await Bun.sleep(10_000);
+      await Bun.sleep(15_000);
     }
     console.log(`  ${batch.branch}: ${base} moved or check pending; re-updating (${attempt})`);
   }
