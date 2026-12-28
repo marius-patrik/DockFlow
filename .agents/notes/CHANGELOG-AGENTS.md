@@ -5779,3 +5779,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/server/github/` (client/run-github/inputs/mappers + 9 procedure
   groups in original order, 61 procedures identical); migration barrel,
   importers untouched. Helper unit tests 4/4, github-smoke 64/64.
+- 2026-12-27 code-quality: `src/server/github-wiki.ts` (547) split one function per file into `src/server/github-wiki/` (17 files, migration barrel, procedure names/order identical 6, helpers renamed descriptively); new unit tests 4/4, github-smoke wiki wiring updated to split files.
