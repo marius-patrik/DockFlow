@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../src/lib/sheet-model';
+import { blankWorkbook, sheetChartSchema } from '../../src/lib/sheet-model';
 import {
   addComment,
   addNote,
@@ -75,7 +75,15 @@ describe('sheet review (slice 22)', () => {
 
   test('accessibility flags chart without alt text until set', () => {
     const wb = blankWorkbook('Review');
-    wb.sheets['sheet-1'].charts = [{ id: 'c1', kind: 'line', title: 'Sales', series: [] }];
+    wb.sheets['sheet-1'].charts = [
+      sheetChartSchema.parse({
+        id: 'c1',
+        name: 'Sales chart',
+        type: 'line',
+        title: 'Sales',
+        series: [{ name: 'Sales', valuesRef: 'B2:B5' }],
+      }),
+    ];
     const before = reviewAccessibility(wb);
     expect(before.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(true);
     expect(before.readingOrder).toEqual(['Sheet1']);
