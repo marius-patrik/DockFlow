@@ -6,7 +6,10 @@
  * never in the client.
  */
 
-export type { ChartData, ChartInfo, ChartPatch, ChartSeriesData } from './sheet-charts/part-01';
+export type {
+  ChartData,
+  ChartInfo,
+} from './sheet-charts/part-01';
 /** Split into declaration parts under ./sheet-charts/ so no single file is a god-file. */
 export {
   addChartSeries,
@@ -14,7 +17,6 @@ export {
   chartFamily,
   createChart,
   deleteChart,
-  deriveSeries,
   isPercentStacked,
   isStacked,
   listCharts,

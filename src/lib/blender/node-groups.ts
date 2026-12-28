@@ -6,20 +6,15 @@
 
 /** Split into declaration parts under ./node-groups/ so no single file is a god-file. */
 export {
-  createEmptyNodeGroup,
-  createGroupFromSelection,
-  createGroupInstance,
   expandShaderTree,
-  MAX_GROUP_DEPTH,
   nodeGroupUsers,
-  normalizeGroupSocket,
-  normalizeNodeGroup,
   normalizeNodeGroups,
-  uniqueGroupName,
 } from './node-groups/part-01';
 export type {
-  NodeGroupAsset,
   NodeGroupOperator,
   NodeGroupOperatorOptions,
 } from './node-groups/part-02';
-export { applyNodeGroupOperator, exportNodeGroup, ungroupInstance } from './node-groups/part-02';
+export {
+  applyNodeGroupOperator,
+  exportNodeGroup,
+} from './node-groups/part-02';

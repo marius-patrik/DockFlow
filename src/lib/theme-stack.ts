@@ -63,17 +63,12 @@
 
 export type {
   ProfileFolder,
-  ProfileManifest,
-  ProfileSettingsSnapshot,
   ProfileState,
-  StackLayerRef,
-  ThemeLayerDoc,
   ThemeLayerKind,
 } from './theme-stack/part-01';
 /** Split into declaration parts under ./theme-stack/ so no single file is a god-file. */
 export {
   BUILTIN_PROFILES,
-  builtinProfileLoaded,
   EMPTY_PROFILE_STATE,
   ensureBuiltinProfile,
   ensureStackProfiles,
@@ -91,12 +86,10 @@ export {
   profileChain,
   resolveStack,
   SCHEMA_DEFAULTS,
-  settingsBucketId,
   THEME_MANAGED_KEYS,
   userOverrides,
 } from './theme-stack/part-02';
 export {
-  importedThemeProfile,
   migrateLegacyProfileSettings,
   PROFILE_EXTRA_DEFAULTS,
   profileActivationPatch,

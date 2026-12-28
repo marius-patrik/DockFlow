@@ -7,10 +7,9 @@
  * native gradients/patterns/composite operations.
  */
 
-export type { VertexBatch, ViewTransform } from './webgpu-renderer/part-01';
+export type { ViewTransform } from './webgpu-renderer/part-01';
 /** Split into declaration parts under ./webgpu-renderer/ so no single file is a god-file. */
 export {
-  buildVertexBatches,
   dashPolyline,
   strokePolygons,
   triangulateRings,

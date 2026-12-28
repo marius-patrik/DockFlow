@@ -112,7 +112,7 @@ export const BUNDLED_ADDONS: [string, string, string][] = [
   ['light_manager', 'Light Manager', 'Lighting'],
 ];
 
-export let counter = 0;
+let counter = 0;
 export const scriptingId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
 export const clamp = (v: number, lo: number, hi: number) =>
   Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;

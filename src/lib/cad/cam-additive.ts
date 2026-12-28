@@ -9,13 +9,7 @@
  * the server zips the 3MF parts. Units: mm.
  */
 
-export type {
-  AdditiveBuildResult,
-  AdditiveMachine,
-  AdditiveShape,
-  CuttingProcess,
-  OrientationCandidate,
-} from './cam-additive/part-01';
+export type { CuttingProcess } from './cam-additive/part-01';
 /** Split into declaration parts under ./cam-additive/ so no single file is a god-file. */
 export {
   ADDITIVE_MACHINES,
@@ -23,12 +17,7 @@ export {
   additiveOrientationCandidates,
   CUTTING_PROCESSES,
 } from './cam-additive/part-01';
-export type {
-  CuttingResult,
-  InspectionResult,
-  NestingPart,
-  NestingResult,
-} from './cam-additive/part-02';
+
 export {
   cuttingParameters,
   cuttingToolpath,

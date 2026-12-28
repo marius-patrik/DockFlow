@@ -10,38 +10,22 @@
 
 export type {
   A11yMetadata,
-  A11yRule,
   A11ySettings,
-  A11ySeverity,
-  AltText,
-  AltTextKind,
-  AltTextTarget,
-  GeneratedAlt,
   HeadingEntry,
-  ReadingOrderEntry,
 } from './accessibility/part-01';
 /** Split into declaration parts under ./accessibility/ so no single file is a god-file. */
 export {
   A11Y_LANGUAGES,
-  A11Y_RULES,
   applyAltText,
   collectAltTextTargets,
   contrastRatio,
   generateAltDescription,
   headingTree,
   isValidLanguageTag,
-  nodeText,
   normalizeA11yMetadata,
   normalizeA11ySettings,
-  normalizeAltText,
 } from './accessibility/part-01';
-export type {
-  A11yIssue,
-  A11yReport,
-  AnnouncementEvent,
-  CaptionCue,
-  StructureNode,
-} from './accessibility/part-02';
+
 export {
   accessibilityCatalogue,
   accessibilityGate,

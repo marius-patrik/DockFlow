@@ -8,7 +8,6 @@
  * behind the same procedures, so swapping in a gateway/local ONNX model
  * later changes the engine, not the API. */
 
-export type { AiModelInfo, NeuralFilterId, SegmentKind } from './image-ai/part-01';
 /** Split into declaration parts under ./image-ai/ so no single file is a god-file. */
 export {
   AI_MODELS,
@@ -20,9 +19,7 @@ export {
   pngOf as aiPngOf,
   promptGuardrail,
   rawOf as aiRawOf,
-  seedFromPrompt,
   segmentMask,
-  skyPixels,
 } from './image-ai/part-01';
 export {
   aiGenerativeExpand,

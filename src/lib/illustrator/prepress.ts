@@ -4,20 +4,15 @@
  * document statistics, XMP metadata and the package manifest. */
 
 export type {
-  InkPlate,
   LinkEntry,
-  PreflightIssue,
   PrintPage,
   PrintPlacement,
   PrintSettings,
   ResolvedPrintSettings,
-  ScreeningSettings,
-  VectorFormat,
 } from './prepress/part-01';
 /** Split into declaration parts under ./prepress/ so no single file is a god-file. */
 export {
   defaultPrintSettings,
-  defaultScreening,
   detectVectorFormat,
   linkInventory,
   parsePrintRange,
@@ -26,7 +21,7 @@ export {
   resolvePrintSettings,
   separations,
 } from './prepress/part-01';
-export type { PrinterMark } from './prepress/part-02';
+
 export {
   buildXmp,
   convertColorMode,

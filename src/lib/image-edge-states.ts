@@ -8,14 +8,8 @@
  */
 
 export type {
-  EdgeCase,
-  EdgeGroup,
-  GuardDecision,
   HealthFinding,
-  HealthInput,
-  HealthLayer,
   OpenDiagnosis,
-  PsdHeader,
 } from './image-edge-states/part-01';
 /** Split into declaration parts under ./image-edge-states/ so no single file is a god-file. */
 export {
@@ -29,7 +23,7 @@ export {
   parsePsdHeader,
   searchEdgeCases,
 } from './image-edge-states/part-01';
-export type { ConflictLayer, QueuedOp } from './image-edge-states/part-02';
+
 export {
   conflictPlan,
   guardBrush,

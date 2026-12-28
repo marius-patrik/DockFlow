@@ -6,12 +6,8 @@
  */
 
 export type {
-  BusAlias,
-  BusEntry,
-  ErcExclusion,
   ErcSettings,
   LabelShape,
-  Net,
   NetClassRuleParams,
   PlacedSymbol,
   Schematic,
@@ -28,7 +24,6 @@ export {
   expandBusMembers,
   isBusName,
   newUuid,
-  parseRuleParamValue,
   parseSchematic,
   placedPins,
   symbolDefFor,
@@ -41,4 +36,4 @@ export {
   runErc,
   serializeSchematic,
 } from './schematic/part-02';
-export type { PageSetup, SchematicGraphic } from './schematic-graphics';
+export type { SchematicGraphic } from './schematic-graphics';

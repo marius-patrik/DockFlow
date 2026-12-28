@@ -8,7 +8,6 @@
  * Typst preamble.
  */
 
-export type { ColourSet, DocumentTheme, FontPair, SpacingSet, StyleSet } from './design/part-01';
 /** Split into declaration parts under ./design/ so no single file is a god-file. */
 export {
   applyColourSet,
@@ -19,19 +18,13 @@ export {
   BORDER_ART,
   COLOUR_SETS,
   DEFAULT_DOCUMENT_DESIGN,
-  DEFAULT_PAGE_BACKGROUND,
-  DEFAULT_PAGE_BORDER,
-  DEFAULT_WATERMARK,
   DOCUMENT_THEMES,
   designFromTheme,
   EFFECTS_SETS,
   FONT_PAIRS,
   normalizeDocumentDesign,
-  normalizeThemeColours,
   SPACING_SETS,
   STYLE_SETS,
-  spacingSetOf,
-  styleSetOf,
   WATERMARK_GALLERY,
 } from './design/part-01';
 export type { SavedTheme } from './design/part-02';

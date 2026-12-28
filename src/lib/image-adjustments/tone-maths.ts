@@ -7,20 +7,7 @@
  * highlights radius blur) are modelled, not byte-identical.
  */
 
-export type {
-  BlackWhiteWeights,
-  ColourBalanceParams,
-  CurvePoint,
-  GradientStop,
-  Hsl,
-  HslShift,
-  HueRange,
-  LevelsParams,
-  MixerRow,
-  Rgb,
-  SelectiveRange,
-  ShadowsHighlightsParams,
-} from './tone-maths/part-01';
+export type { Rgb } from './tone-maths/part-01';
 /** Split into declaration parts under ./tone-maths/ so no single file is a god-file. */
 export {
   autoLevelsEndpoints,
@@ -29,7 +16,6 @@ export {
   brightnessContrastValue,
   CURVE_PRESETS,
   channelMixer,
-  clamp255,
   colourBalance,
   colourize,
   colourLookup,
@@ -39,7 +25,6 @@ export {
   exposureValue,
   eyedropperLevels,
   gradientMap,
-  HUE_RANGE_CENTRES,
   histogram,
   hslToRgb,
   hueRangeWeight,
@@ -48,7 +33,6 @@ export {
   levelsLut,
   levelsValue,
   luminance,
-  mapRgb,
   photoFilter,
   posterizeValue,
   rgbToHsl,
@@ -58,17 +42,9 @@ export {
   thresholdValue,
   vibrance,
 } from './tone-maths/part-01';
-export type {
-  ApplyBlendMode,
-  ApplyImageParams,
-  CalculationsResult,
-  ChannelStats,
-  HdrToningMethod,
-  VariationsDirection,
-} from './tone-maths/part-02';
+
 export {
   adjustmentLayerMix,
-  applyBlendValue,
   applyImage,
   autoAdjust,
   CALCULATIONS_RESULTS,

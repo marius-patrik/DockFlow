@@ -5,7 +5,7 @@ import type {
   CadCamSetup,
 } from '@/lib/cad-types';
 
-export let counter = 0;
+let counter = 0;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
 export const selectClass = 'h-7 w-full rounded-md border border-border bg-background px-1 text-xs';
 export const POSTS: CadCamPostId[] = ['fanuc', 'haas', 'mazak', 'grbl', 'marlin'];

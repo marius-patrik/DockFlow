@@ -10,11 +10,8 @@
  */
 
 export type {
-  AnchorHit,
-  CurvatureEdit,
   DrawingOptions,
   PenAnchorInput,
-  SegmentHit,
 } from './drawing/part-01';
 /** Split into declaration parts under ./drawing/ so no single file is a god-file. */
 export {
@@ -31,13 +28,16 @@ export {
   erasePathSections,
   findOpenEndpoint,
   nearestAnchor,
-  nearestSegment,
   normalizeDrawingOptions,
-  penAnchor,
   pencilSubpath,
   smoothSubpaths,
 } from './drawing/part-01';
-export type { DrawingMode, SmartGuide, SnapResult, StylusSample } from './drawing/part-02';
+export type {
+  DrawingMode,
+  SmartGuide,
+  SnapResult,
+  StylusSample,
+} from './drawing/part-02';
 export {
   blobOutline,
   constrainDrawingPoint,

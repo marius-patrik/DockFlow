@@ -18,15 +18,6 @@
  * surface inside the shell customisation layer, exactly like §22–§32.
  */
 
-export type {
-  Mask,
-  PenAnchor,
-  ProbeImage,
-  ToolbarState,
-  ToolInventoryEntry,
-  ToolProbeResult,
-  ToolSurface,
-} from './image-tools/part-01';
 /** Split into declaration parts under ./image-tools/ so no single file is a god-file. */
 export {
   brushDab,
@@ -36,7 +27,6 @@ export {
   penOp,
   polygonMask,
   probeFixture,
-  probeImage,
   rulerMeasure,
   sampleAverage,
   searchTools,
@@ -46,4 +36,7 @@ export {
   toolInventorySummary,
   viewTransform,
 } from './image-tools/part-01';
-export { verifyTool, verifyToolInventory } from './image-tools/part-02';
+export {
+  verifyTool,
+  verifyToolInventory,
+} from './image-tools/part-02';

@@ -21,16 +21,10 @@ export type {
 /** Split into declaration parts under ./video-preferences/ so no single file is a god-file. */
 export {
   defaultVideoPreferences,
-  VIDEO_PREFERENCE_AREA_LABELS,
   VIDEO_PREFERENCE_AREAS,
-  VIDEO_PREFERENCE_KEYS,
   VIDEO_PREFERENCES,
 } from './video-preferences/part-01';
-export type {
-  VideoPreferenceDiffEntry,
-  VideoPreferencesExport,
-  VideoPreferencesImportResult,
-} from './video-preferences/part-02';
+
 export {
   deriveVideoPreferenceEffects,
   diffVideoPreferences,

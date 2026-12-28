@@ -7,15 +7,7 @@
  * tree. Rendering (sharp/pdf-lib/zip) lives server-side.
  */
 
-export type {
-  AccessibilityNode,
-  ColourVisionType,
-  ExportSize,
-  PaletteMethod,
-  PlannedExport,
-  SliceDragOptions,
-  SvgWebOptions,
-} from './web-export/part-01';
+export type { PlannedExport } from './web-export/part-01';
 /** Split into declaration parts under ./web-export/ so no single file is a god-file. */
 export {
   accessibilityTree,
@@ -23,7 +15,6 @@ export {
   collectAsset,
   defaultExportRows,
   exportFilename,
-  formatExtension,
   iconPresetRows,
   imageMapHtml,
   optimizeSvg,
@@ -31,7 +22,6 @@ export {
   planAssetExports,
   quantizePalette,
   resolveExportSize,
-  sanitizeFilename,
   setObjectWebAttributes,
   simulateColourVision,
   simulateDocumentPalette,
@@ -40,13 +30,7 @@ export {
   svgSlug,
   textContrastReport,
 } from './web-export/part-01';
-export type {
-  BatchExportPhase,
-  BatchExportProgress,
-  ColourTableResult,
-  ColourTableRow,
-  HyperlinkTarget,
-} from './web-export/part-02';
+export type { BatchExportProgress } from './web-export/part-02';
 export {
   addSliceFromDrag,
   advanceBatchProgress,

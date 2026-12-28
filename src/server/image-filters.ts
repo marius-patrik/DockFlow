@@ -7,7 +7,18 @@
  */
 
 /** Split into declaration parts under ./image-filters/ so no single file is a god-file. */
-export type { ClassicFilterId, FilterId, FilterParams, SmartFilter } from './image-filters/part-01';
-export type { RetouchStroke, RetouchTool } from './image-filters/part-02';
-export { applyFilterRaw, applyFilterToLayer } from './image-filters/part-02';
-export { applyRetouchStroke, contentAwareFillLayer, patchLayer } from './image-filters/part-03';
+export type {
+  FilterId,
+  FilterParams,
+  SmartFilter,
+} from './image-filters/part-01';
+
+export {
+  applyFilterRaw,
+  applyFilterToLayer,
+} from './image-filters/part-02';
+export {
+  applyRetouchStroke,
+  contentAwareFillLayer,
+  patchLayer,
+} from './image-filters/part-03';

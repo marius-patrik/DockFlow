@@ -6,10 +6,9 @@
  * to line/arc segments at an explicit resolution.
  */
 
-export type { SketchHealth, SketchPoint, SketchProfile } from './sketch-geometry/part-01';
+export type { SketchPoint } from './sketch-geometry/part-01';
 /** Split into declaration parts under ./sketch-geometry/ so no single file is a god-file. */
 export {
-  arcSweep,
   breakEntity,
   buildArc,
   buildCircle,
@@ -23,9 +22,7 @@ export {
   chamferCorner,
   circleThrough,
   circularPattern,
-  entityEndpoints,
   entityLength,
-  entityMidpoint,
   filletCorner,
   mirrorEntities,
   moveCopyEntities,
@@ -35,7 +32,7 @@ export {
   scaleEntities,
   trimExtendLine,
 } from './sketch-geometry/part-01';
-export type { SnapCandidate } from './sketch-geometry/part-02';
+
 export {
   CAD_SKETCH_BUILDERS,
   CAD_SKETCH_TRANSFORMS,

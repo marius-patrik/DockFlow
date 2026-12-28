@@ -1,14 +1,8 @@
 /** Split into declaration parts under ./image-core/ so no single file is a god-file. */
 
 export type {
-  AdjustmentParams,
-  AdjustmentType,
-  BlendMode,
   ImageDocument,
   ImageLayer,
-  ImageSelection,
-  ImageSnapshot,
-  LayerStyle,
 } from './image-core/part-01';
 export {
   applyBrushStroke,
@@ -35,11 +29,10 @@ export {
   gradientFill,
   importImage,
   rasterizeLayer,
-  selectionAlpha,
   selectionMask,
   transformLayer,
 } from './image-core/part-03';
-export type { ExportFormat } from './image-core/part-04';
+
 export {
   addLayerMask,
   adjustLayer,
@@ -55,4 +48,3 @@ export {
   sampleColor,
   trimDocument,
 } from './image-core/part-04';
-export type { SmartFilter } from './image-filters';

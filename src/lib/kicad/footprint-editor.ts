@@ -17,12 +17,8 @@ export {
   pinPadMapping,
 } from './footprint-checks';
 export type {
-  CreateFootprintOptions,
   EditableFootprint,
   EditorPad,
-  FootprintWizardKind,
-  FootprintWizardOptions,
-  PadArrayOptions,
   PadShape,
   PadType,
 } from './footprint-editor/part-01';
@@ -30,10 +26,8 @@ export type {
 export {
   bgaBallMap,
   createFootprint,
-  defFromEditable,
   depopulateBalls,
   editableFromBoardFootprint,
-  editableFromDef,
   generateCourtyard,
   generateSilkscreen,
   PAD_SHAPES,
@@ -56,4 +50,7 @@ export {
   footprintLibraryTree,
   searchFootprints,
 } from './footprint-library-tree';
-export { applyPadTable, padTableTsv } from './footprint-pad-table';
+export {
+  applyPadTable,
+  padTableTsv,
+} from './footprint-pad-table';

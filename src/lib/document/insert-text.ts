@@ -9,19 +9,12 @@
  * Contract: docs/plans/document-insert-text.md.
  */
 
-export type {
-  DocumentTextObject,
-  TextBoxGalleryEntry,
-  TextObjectKind,
-  WordArtStyle,
-  WordArtTransform,
-} from './insert-text/part-01';
+export type { DocumentTextObject } from './insert-text/part-01';
 /** Split into declaration parts under ./insert-text/ so no single file is a god-file. */
 export {
   applyTextBoxGallery,
   applyWordArtStyle,
   defaultWordArt,
-  newTextObjectId,
   normalizeTextObject,
   TEXT_BOX_AUTOFIT,
   TEXT_BOX_EFFECTS,
@@ -30,7 +23,6 @@ export {
   TEXT_BOX_OUTLINE_DASHES,
   TEXT_BOX_VERTICAL_ALIGN,
   TEXT_BOX_WRAP,
-  TEXT_OBJECT_KINDS,
   textBoxCapacity,
   textObjectBoxStyle,
   textObjectSvg,
@@ -41,10 +33,6 @@ export {
 export type {
   BuildingBlock,
   BuildingBlockCategory,
-  BuildingBlockContext,
-  DropCap,
-  DropCapMode,
-  LinkedFlowResult,
 } from './insert-text/part-02';
 export {
   BUILDING_BLOCK_CATEGORIES,
@@ -53,7 +41,6 @@ export {
   convertEmbeddedObject,
   DATE_TIME_FORMATS,
   DOCUMENT_PROPERTIES,
-  DROP_CAP_MODES,
   dateTimeFieldToken,
   defaultEmbeddedObject,
   defaultSignatureLine,
@@ -70,7 +57,6 @@ export {
   OBJECT_TYPES,
   resolveBuildingBlock,
   resolveDateTimeTokens,
-  resolveField,
   searchBuildingBlocks,
   signSignatureLine,
   textBoxChain,

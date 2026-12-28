@@ -12,9 +12,6 @@ export {
   blurFilter,
   blurMoreFilter,
   boxBlur,
-  clamp255,
-  clampRadius,
-  cloneImage,
   cloudsFilter,
   colourHalftone,
   convolve,
@@ -36,7 +33,6 @@ export {
   polarCoordinates,
   radialBlur,
   rippleFilter,
-  seededRandom,
   sharpenEdges,
   sharpenFilter,
   sharpenMoreFilter,
@@ -52,7 +48,7 @@ export {
   windFilter,
   zigzagFilter,
 } from './filter-maths/part-01';
-export type { ColourMode, LastFilter, SmartFilterEntry } from './filter-maths/part-02';
+
 export {
   cutoutFilter,
   diffStats,

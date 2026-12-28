@@ -5,5 +5,5 @@
  */
 
 /** Split into declaration parts under ./shell-elements/ so no single file is a god-file. */
-export type { ShellElementProps } from './shell-elements/part-01';
+
 export { SHELL_ELEMENT_RENDERERS } from './shell-elements/part-02';

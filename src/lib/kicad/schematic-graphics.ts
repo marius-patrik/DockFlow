@@ -6,13 +6,9 @@
  */
 
 export type {
-  GraphicFill,
   GraphicOp,
-  GraphicStroke,
-  GraphicTextStyle,
   PageSetup,
   SchematicGraphic,
-  TableCell,
   TitleBlockFields,
 } from './schematic-graphics/part-01';
 /** Split into declaration parts under ./schematic-graphics/ so no single file is a god-file. */
@@ -28,5 +24,9 @@ export {
   parseGraphic,
   parsePageSetup,
 } from './schematic-graphics/part-01';
-export type { PlotSheetOptions } from './schematic-graphics/part-02';
-export { applyGraphicOp, graphicHyperlinks, plotSchematic } from './schematic-graphics/part-02';
+
+export {
+  applyGraphicOp,
+  graphicHyperlinks,
+  plotSchematic,
+} from './schematic-graphics/part-02';

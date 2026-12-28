@@ -9,8 +9,6 @@
  */
 
 export type {
-  CurvePoint,
-  GradeWheel,
   RawMask,
   RawPreset,
   RawProfile,
@@ -23,7 +21,6 @@ export {
   clamp255,
   luma,
   s100,
-  WB_TEMPERATURES,
   whiteBalanceGains,
 } from './image-raw/part-01';
 export {

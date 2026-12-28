@@ -8,12 +8,9 @@
  * The sculpt mask protects painting too (masked = locked surface). */
 
 export type {
-  PaintBlendMode,
   PaintBrush,
   PaintMode,
   PaintOperator,
-  PaintOperatorOptions,
-  PaintTool,
 } from './paint/part-01';
 /** Split into declaration parts under ./paint/ so no single file is a god-file. */
 export {
@@ -26,10 +23,9 @@ export {
   PAINT_BLEND_MODES,
   PAINT_OPERATORS,
   PAINT_TOOLS,
-  paintDataOf,
   weightToColor,
 } from './paint/part-01';
-export type { PaintSample, PaintStatistics, VertexGroupOperator } from './paint/part-02';
+export type { VertexGroupOperator } from './paint/part-02';
 export {
   applyPaintOperator,
   applyVertexGroupOperator,
