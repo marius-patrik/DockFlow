@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eraser, Link2, Table2, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -51,6 +51,7 @@ import { useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -60,7 +61,11 @@ export function DatabasePanel() {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateDb();
+  // §10 intent prefetch: dwelling on a table row warms its schema
+  // and first rows page (the rows tab's defaults) before the click.
+  const intentPrefetch = useRef(createIntentPrefetch()).current;
 
   const [connectionId, setConnectionId] = useState<number | null>(() => {
     const stored = localStorage.getItem('dockflow-db-connection');
@@ -137,6 +142,28 @@ export function DatabasePanel() {
     void invalidate();
   }, [showInternalTables, invalidate]);
 
+  const prefetchTable = (name: string) => {
+    intentPrefetch.schedule(`table:${connectionId}:${schema}:${name}`, async () => {
+      await Promise.all([
+        queryClient.prefetchQuery(
+          trpc.db.table.queryOptions({ connectionId, schema, table: name }),
+        ),
+        queryClient.prefetchQuery(
+          trpc.db.rows.queryOptions({
+            connectionId,
+            schema,
+            table: name,
+            limit: 50,
+            offset: 0,
+            orderBy: undefined,
+            orderDir: 'asc',
+            filter: undefined,
+          }),
+        ),
+      ]);
+    });
+  };
+
   const switchConnection = (id: number | null) => {
     setConnectionId(id);
     if (id) localStorage.setItem('dockflow-db-connection', String(id));
@@ -194,6 +221,14 @@ export function DatabasePanel() {
       });
     }
   };
+
+  // Mirror the selection for the location breadcrumbs (UX §2): the
+  // command centre trail reads workspace › Database › schema.table.
+  const setActiveDatabaseTable = useAppStore((state) => state.setActiveDatabaseTable);
+  useEffect(() => {
+    setActiveDatabaseTable(table ? { schema, table } : null);
+    return () => setActiveDatabaseTable(null);
+  }, [schema, table, setActiveDatabaseTable]);
 
   const tableEntries = tables.data?.tables ?? [];
   const dbTableRequest = useAppStore((state) => state.dbTableRequest);
@@ -581,6 +616,10 @@ export function DatabasePanel() {
           entries={tableEntries}
           selectedTable={table}
           onSelectTable={setTable}
+          onPrefetchTable={prefetchTable}
+          onCancelPrefetchTable={(name) =>
+            intentPrefetch.cancel(`table:${connectionId}:${schema}:${name}`)
+          }
           hiddenInternal={tables.data?.hiddenInternal ?? 0}
         />
       ) : (

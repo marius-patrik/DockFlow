@@ -16,7 +16,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { admissionDecision, refillDecision } from './branch-hygiene-classify';
+import { admissionDecision, classifyBranches, refillDecision } from './branch-hygiene-classify';
 import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '..');
@@ -48,14 +48,47 @@ let admission: ReturnType<typeof admissionDecision>;
   // Pile count is informational only: cheap unmerged-branch count,
   // no per-branch containment walks (that was dispatch latency).
   const merged = new Set(git(['branch', '--merged', 'origin/dev', '--format=%(refname:short)']));
-  const tips = git(['for-each-ref', 'refs/heads', '--format=%(refname:short)']).filter(
-    (name) =>
-      !merged.has(name) &&
-      name !== 'dev' &&
-      name !== 'main' &&
-      !name.startsWith('df-') &&
-      !name.startsWith('agent/land-batch-'),
-  );
+  const branches = git([
+    'for-each-ref',
+    'refs/heads',
+    '--format=%(refname:short)%09%(objectname)%09%(committerdate:unix)',
+  ]).map((line) => {
+    const [name, sha, unix] = line.split('\t');
+    return {
+      name: name ?? '',
+      sha: sha ?? '',
+      committerUnix: Number(unix) || 0,
+      merged: merged.has(name ?? ''),
+      containedBy: git(['branch', '--contains', sha ?? '', '--format=%(refname:short)']).filter(
+        (s) => s !== name,
+      ),
+    };
+  });
+  const { tips } = classifyBranches({
+    branches,
+    openPrHeads: new Set(),
+    openPrBases: new Set(),
+    dirty: new Set(),
+    current: '',
+    nowUnix: Math.floor(Date.now() / 1000),
+    minAgeMinutes: 0,
+  });
+  // Dirty worktrees count toward WIP (was hardcoded 0: dispatch
+  // admitted past the limit while agents held dirty trees).
+  // Early-stop once dirty alone reaches the limit.
+  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24;
+  let dirtyCount = 0;
+  const wtPaths = git(['worktree', 'list', '--porcelain'])
+    .filter((l) => l.startsWith('worktree '))
+    .map((l) => l.slice(9));
+  for (const wt of wtPaths) {
+    if (tips.length + dirtyCount >= wipLimit) break;
+    const status = Bun.spawnSync(['git', '-C', wt, 'status', '--porcelain'], {
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    if (status.exitCode === 0 && status.stdout.toString().trim()) dirtyCount++;
+  }
   const load = evaluateLoad(readLoadSample(), parseLoadThresholds());
   // CI queue: one sparing REST call; unknown fails open (recorded).
   let ciQueued: number | null =
@@ -83,7 +116,7 @@ let admission: ReturnType<typeof admissionDecision>;
     ciQueued,
     ciQueueLimit,
     tips: tips.length,
-    dirty: 0,
+    dirty: dirtyCount,
   });
   if (checkOnly) {
     const refill = refillDecision({
@@ -117,7 +150,9 @@ const proc = Bun.spawn(
 );
 const out = await new Response(proc.stdout).text();
 if ((await proc.exited) !== 0) {
-  console.error('dispatch: slot claim failed — queue the task, do not share a checkout');
+  console.error(
+    'dispatch: slot claim failed (load-aware admission may have refused, exit 75) — queue the task, do not share a checkout',
+  );
   process.exit(1);
 }
 const slot = JSON.parse(out.slice(out.indexOf('{'))) as {

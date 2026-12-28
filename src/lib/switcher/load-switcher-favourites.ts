@@ -1,0 +1,15 @@
+export const SWITCHER_FAVOURITES_KEY = 'dockflow.switcherFavourites.v1';
+
+/** Favourite panel ids for the MRU switcher, persisted per browser
+ * profile like palette frecency; storage failure reads as empty. */
+export function loadSwitcherFavourites(): string[] {
+  try {
+    const raw = localStorage.getItem(SWITCHER_FAVOURITES_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((entry): entry is string => typeof entry === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}

@@ -42,6 +42,7 @@
     "theme:css": "bun scripts/generate-theme-css.ts",
     "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises src scripts tests",
     "stacks": "bun run scripts/pr-stack.ts",
+    "screenshots:pr": "bun run scripts/pr-screenshots.ts",
     "client:ready": "bun run scripts/client-readiness-check.ts"
   },
   "type": "module",

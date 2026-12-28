@@ -32,3 +32,43 @@ html,
   width: var(--scrollbar-width);
   height: var(--scrollbar-width);
 }
+
+/*
+ * Scroll shadows (UX checklist §6, TODO row 41): the shared
+ * ScrollArea renders a fade at each edge exactly while more
+ * content lies beyond it (resolve-scroll-shadow). The tint derives
+ * from --foreground so it reads as shadow on any surface/profile,
+ * and the overlay never intercepts input or shifts layout.
+ */
+.scroll-shadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  z-index: 1;
+}
+
+.scroll-shadow-visible {
+  opacity: 1;
+}
+
+.scroll-shadow-top {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--foreground) 14%, transparent),
+    transparent
+  );
+}
+
+.scroll-shadow-bottom {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklch, var(--foreground) 14%, transparent),
+    transparent
+  );
+}

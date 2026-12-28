@@ -52,7 +52,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.zenSilentNotifications': 'zen focus notifications quiet mute ticho',
   'general.settingsButtonLocation': 'gear cog preferences nastavenia nastaveni',
   'appearance.theme':
-    'dark light mode colour scheme color scheme night tmavy svetly rezim vzhled vzhlad',
+    'dark light mode colour scheme color scheme night scheduled schedule sunrise sunset tmavy svetly rezim vzhled vzhlad planovany rozvrh',
   'appearance.accentColor': 'accent color colour highlight farba barva',
   'appearance.accentPreset': 'colour blind colorblind daltonism farboslepost barvoslepost',
   'appearance.density': 'compact comfortable spacious spacing hustota',
@@ -75,7 +75,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',
   'appearance.increaseContrast': 'contrast accessibility viditelnost kontrast',
   'appearance.colourVisionSafe':
-    'colour vision colorblind colourblind deuteranopia protanopia diff status palette farboslepost barvoslepost',
+    'colour vision colorblind colourblind deuteranopia protanopia tritanopia red-green blue-yellow diff status palette farboslepost barvoslepost',
   'appearance.animateIcons': 'animated icons motion ikony',
   'appearance.tooltipsEnabled': 'tooltips hints hover popisky napoveda',
   'appearance.tooltipDelay': 'tooltip hover delay wait oneskorenie zpozdeni',

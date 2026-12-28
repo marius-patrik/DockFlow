@@ -206,6 +206,9 @@ if (inSection('tests'))
 if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
 if (inSection('static')) await run('copy lint', ['bun', 'scripts/copy-lint.ts']);
+// Production-grade bar (TODO row 35): measured criteria report;
+// --strict is the flip condition for the bar boxes.
+if (inSection('static')) await run('production bar report', ['bun', 'scripts/production-bar.ts']);
 // DB design audit: owner scoping, FK indexes, timestamptz, and the
 // UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).

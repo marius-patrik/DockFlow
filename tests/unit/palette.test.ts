@@ -21,6 +21,13 @@ describe('normalizeSearchText', () => {
     expect(normalizeSearchText('Průzkumník')).toBe('pruzkumnik');
     expect(normalizeSearchText('Nastavenia')).toBe('nastavenia');
   });
+
+  test('folds letters NFD cannot decompose', () => {
+    expect(normalizeSearchText('Straße')).toBe('strasse');
+    expect(normalizeSearchText('Łódź Æsop Œuvre Øya')).toBe('lodz aesop oeuvre oya');
+    expect(fuzzyScore('strasse', 'Straße')).not.toBeNull();
+    expect(fuzzyScore('lodz', 'Łódź')).not.toBeNull();
+  });
 });
 
 describe('fuzzyScore', () => {

@@ -185,7 +185,10 @@ export function PdfViewer({
         }}
       />
       {searchOpen ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)">
+        <div
+          className="flex shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)"
+          style={{ height: 'var(--density-control-height-lg)' }}
+        >
           <HoverAnimatedIcon icon={SearchIcon} className="size-3.5" />
           <Input
             ref={searchInputRef}

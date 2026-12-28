@@ -1,0 +1,205 @@
+/*
+ * UX foundations (checklist §§5/6/8/9, TODO row 42). Separate file
+ * imported after index.css: index.css is a god-file (row 28) and
+ * touching it trips the per-file line gate. Profile theme vars are
+ * stamped inline on <html>, so every default here yields to a profile
+ * that sets the same var.
+ */
+
+/* §6 Pixel-snapped hairline fallback (TODO row 41): one device pixel;
+   installPixelSnapVars restamps --df-hairline on the physical grid at
+   fractional scaling, and the registry's --border-width default
+   consumes it. */
+:root {
+  --df-hairline: 1px;
+}
+
+/* §5 Typography: optical sizing follows the rendered size (SF/Segoe/
+   Inter all ship optical axes); tracking tightens as size grows, per
+   type-scale step instead of one global value. */
+html {
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  /* §9: no grey tap flash, no double-tap-zoom delay on controls —
+     pressed feedback lands within the frame of the touch. */
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+[data-heading="1"] {
+  letter-spacing: -0.02em;
+}
+h2,
+[data-heading="2"] {
+  letter-spacing: -0.015em;
+}
+h3,
+[data-heading="3"] {
+  letter-spacing: -0.01em;
+}
+h4,
+h5,
+h6,
+[data-heading="4"] {
+  letter-spacing: 0;
+}
+/* Small caps are a scale-defined label style, opted into explicitly —
+   never an ad-hoc uppercase transform on arbitrary text. */
+[data-caps="small"] {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+/* §5: prose measure capped so lines stay readable on wide panels;
+   chat/document surfaces opt in with data-prose. */
+[data-prose] {
+  max-width: 72ch;
+}
+
+/* §6: concentric nested radii — an inner surface inset by one spacing
+   step uses the outer radius minus that inset, floored at square. */
+html {
+  --radius-inner-sm: max(0px, calc(var(--radius-sm) - var(--spacing)));
+  --radius-inner-md: max(0px, calc(var(--radius-md) - var(--spacing)));
+  --radius-inner-lg: max(0px, calc(var(--radius-lg) - var(--spacing)));
+  --radius-inner-xl: max(0px, calc(var(--radius-xl) - var(--spacing)));
+}
+
+/* §6: scroll containers contain their overscroll — wheeling to the
+   end of a sidebar list must not chain into the panel behind it. */
+.overflow-y-auto,
+.overflow-auto,
+.overflow-x-auto,
+.overflow-scroll,
+.overflow-y-scroll,
+.overflow-x-scroll {
+  overscroll-behavior: contain;
+}
+
+/* §6: touch density auto on coarse pointers. The comfortable default
+   (or no explicit choice) adopts the spacious metrics; an explicit
+   compact/spacious choice in Preferences is respected, and Touch
+   mode Off (data-touch-mode="off", TODO row 41) opts out entirely. */
+@media (pointer: coarse) {
+  html[data-density="comfortable"]:not([data-touch-mode="off"]),
+  html[data-density="default"]:not([data-touch-mode="off"]),
+  html:not([data-density]):not([data-touch-mode="off"]) {
+    --density-pad: 1.25;
+    --density-control-height: 2.5rem;
+    --density-control-height-xs: 2rem;
+    --density-control-height-sm: 2.25rem;
+    --density-control-height-lg: 2.75rem;
+    --density-row-height: 2.5rem;
+    --density-row-height-sm: 2.25rem;
+    --density-row-height-lg: 3rem;
+  }
+}
+
+/* §8: a keyboard-focused element scrolled into view keeps clear of
+   sticky title/tab/status bars instead of hiding under them. */
+:focus-visible {
+  scroll-margin-block: 3rem;
+  scroll-margin-inline: 1rem;
+}
+/* §8: text-spacing overrides (WCAG 1.4.12) wrap instead of clipping
+   in prose-bearing elements. */
+li,
+td,
+th,
+dd,
+dt,
+figcaption,
+blockquote {
+  overflow-wrap: break-word;
+}
+
+/* §9: pressed feedback on every control kind, not just <button>.
+   --pressed-scale defaulted to 1 (no feedback at all); 0.97 is the
+   stock value now, profiles may still restyle or disable it inline. */
+html {
+  --pressed-scale: 0.97;
+}
+:is(button, a, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+  touch-action: manipulation;
+}
+:is(a, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active:not(
+  [aria-disabled="true"]
+) {
+  scale: var(--pressed-scale);
+}
+/* §9: drag ghost never intercepts the pointer; the drop indicator
+   eases between targets instead of snapping. Reduced-motion collapse
+   in index.css already zeroes these durations. */
+[data-drag-ghost] {
+  pointer-events: none;
+}
+[data-drop-indicator] {
+  transition:
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+/* §6 elevation/divider completion (TODO row 41): every floating
+   surface resolves its shadow from the per-surface token scale.
+   Preview cards are popovers, so they take the popover radius,
+   shadow and border style like popover/tooltip content in
+   index.css; the generic separator takes the one hairline system
+   (menu-separator height/colour) instead of a fixed 1px bg-border,
+   so profiles restyle every divider from the same tokens. */
+[data-slot="preview-card-content"] {
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+  border-style: var(--border-style);
+}
+[data-slot="separator"] {
+  background: var(--menu-separator-color);
+}
+[data-slot="separator"][data-orientation="horizontal"] {
+  height: var(--menu-separator-height);
+}
+[data-slot="separator"][data-orientation="vertical"] {
+  width: var(--menu-separator-height);
+}
+
+/* §6: density reaches every panel control, not just shell chrome.
+   Input/select height classes map onto the density control scale the
+   same way button heights already do in index.css (h-8 was the only
+   mapped input height, so h-7 NumericInputs and h-9 selects in panels
+   stayed fixed at every density); raw <select> elements get the same
+   mapping. List rows opt in with data-list-row instead of a fixed
+   height utility, so compact/comfortable/spacious and touch density
+   scale panel lists exactly like sidebar rows. */
+[data-slot="input"][class~="h-6"],
+[data-slot="native-select"][class~="h-6"],
+select[class~="h-6"] {
+  height: var(--density-control-height-xs);
+}
+[data-slot="input"][class~="h-7"],
+[data-slot="native-select"][class~="h-7"],
+[data-slot="input-group"][class~="h-7"]:not(:has(textarea)),
+select[class~="h-7"] {
+  height: var(--density-control-height-sm);
+}
+select[class~="h-8"] {
+  height: var(--density-control-height);
+}
+[data-slot="input"][class~="h-9"],
+[data-slot="native-select"][class~="h-9"],
+[data-slot="input-group"][class~="h-9"]:not(:has(textarea)),
+select[class~="h-9"] {
+  height: var(--density-control-height-lg);
+}
+[data-slot="input"][class~="h-10"],
+[data-slot="native-select"][class~="h-10"],
+select[class~="h-10"] {
+  height: calc(var(--density-control-height-lg) + var(--density-pad-y));
+}
+[data-list-row] {
+  height: var(--list-row-height);
+  padding-inline: var(--list-row-padding-x);
+  gap: var(--list-row-gap);
+}
+[data-list-row="sm"] {
+  height: var(--list-row-height-sm);
+}
+[data-list-row="lg"] {
+  height: var(--list-row-height-lg);
+}

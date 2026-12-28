@@ -26,6 +26,7 @@ import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
 import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
 import { isMusicAudioPath } from '@/lib/music-shell';
+import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';
 import type { ToolbarAction } from '@/lib/toolbar';
@@ -89,6 +90,15 @@ export function FileTree({
   const revealPath = explorerRevealRequest?.path ?? null;
   const revealNonce = explorerRevealRequest?.nonce;
   const treeRef = useRef<HTMLDivElement>(null);
+  // §10 intent prefetch: dwelling on a file row warms its contents
+  // (server read cap is 1 MB) so the click opens from cache.
+  const intentPrefetch = useRef(createIntentPrefetch()).current;
+  const prefetchFile = (entry: FileEntry) => {
+    if (entry.size > 1_000_000) return;
+    intentPrefetch.schedule(`file:${entry.path}`, () =>
+      queryClient.prefetchQuery(trpc.files.read.queryOptions({ path: entry.path })),
+    );
+  };
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dialogValue, setDialogValue] = useState('');
   const dialogToken = useRef(0);
@@ -511,6 +521,10 @@ export function FileTree({
             setDropTargetPath(null);
           }}
           aria-expanded={nested.length > 0 ? nestedOpen : undefined}
+          onMouseEnter={() => prefetchFile(entry)}
+          onMouseLeave={() => intentPrefetch.cancel(`file:${entry.path}`)}
+          onFocus={() => prefetchFile(entry)}
+          onBlur={() => intentPrefetch.cancel(`file:${entry.path}`)}
           aria-pressed={selectedPaths.has(entry.path) || undefined}
           data-multi-selected={selectedPaths.has(entry.path) || undefined}
           onClick={(event) => {

@@ -20,13 +20,22 @@ import { resolveWhatsNewTarget } from '@/lib/help/resolve-whats-new-target';
 import { toggleTutorialStep } from '@/lib/help/toggle-tutorial-step';
 import { tutorialProgress } from '@/lib/help/tutorial-progress';
 import { WHATS_NEW, type WhatsNewTarget } from '@/lib/help/whats-new';
+import { PRD_HELP_CORPUS } from '@/lib/help-search/prd-help-corpus';
 import { openPanel, type PanelId } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { useAppStore } from '@/store/app-store';
 
-export type HelpSection = 'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report';
+export type HelpSection = 'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report';
 
-const SECTIONS: HelpSection[] = ['context', 'tour', 'setup', 'whats-new', 'about', 'report'];
+const SECTIONS: HelpSection[] = [
+  'context',
+  'tour',
+  'setup',
+  'whats-new',
+  'docs',
+  'about',
+  'report',
+];
 
 /**
  * Help centre (UX phases 4 + 10, §16): contextual explanation for the
@@ -331,6 +340,18 @@ export function HelpCenterDialog({
                   </li>
                 );
               })}
+            </ul>
+          ) : null}
+          {section === 'docs' ? (
+            <ul className="grid gap-3">
+              {PRD_HELP_CORPUS.map((entry) => (
+                <li key={entry.title} className="grid gap-0.5">
+                  <p className="text-sm font-medium">{entry.title}</p>
+                  {entry.body ? (
+                    <p className="text-xs text-muted-foreground">{entry.body}</p>
+                  ) : null}
+                </li>
+              ))}
             </ul>
           ) : null}
           {section === 'about' ? (
