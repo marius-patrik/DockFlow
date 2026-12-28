@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
+import { canonicalJson } from '@/lib/save-queue/canonical-json';
+import { isStrictlyNewerTimestamp } from '@/lib/save-queue/is-strictly-newer-timestamp';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 
 const conflict = () =>
@@ -97,5 +99,40 @@ describe('saveWithConflictRetry', () => {
       ),
     ).rejects.toThrow('offline');
     expect(attempts).toBe(1);
+  });
+});
+
+describe('canonicalJson (identical layout re-save detection)', () => {
+  test('key order does not matter, nested included', () => {
+    expect(canonicalJson({ b: 1, a: { d: [1, 2], c: 'x' } })).toBe(
+      canonicalJson({ a: { c: 'x', d: [1, 2] }, b: 1 }),
+    );
+  });
+
+  test('array order and values do matter', () => {
+    expect(canonicalJson({ a: [1, 2] })).not.toBe(canonicalJson({ a: [2, 1] }));
+    expect(canonicalJson({ a: 1 })).not.toBe(canonicalJson({ a: 2 }));
+    expect(canonicalJson({ a: null })).not.toBe(canonicalJson({}));
+  });
+
+  test('undefined object values are dropped like JSON', () => {
+    expect(canonicalJson({ a: 1, b: undefined })).toBe(canonicalJson({ a: 1 }));
+  });
+});
+
+describe('isStrictlyNewerTimestamp (no equal-timestamp re-push loop)', () => {
+  const t = '2026-12-28T03:00:00.000Z';
+  test('equal timestamps are already synced, never a re-push', () => {
+    expect(isStrictlyNewerTimestamp(t, t)).toBe(false);
+  });
+  test('strictly later is newer, earlier is not', () => {
+    expect(isStrictlyNewerTimestamp('2026-12-28T03:00:01.000Z', t)).toBe(true);
+    expect(isStrictlyNewerTimestamp('2026-12-28T02:59:59.000Z', t)).toBe(false);
+  });
+  test('missing or unparseable timestamps never push', () => {
+    expect(isStrictlyNewerTimestamp(null, t)).toBe(false);
+    expect(isStrictlyNewerTimestamp(t, undefined)).toBe(false);
+    expect(isStrictlyNewerTimestamp('not-a-date', t)).toBe(false);
+    expect(isStrictlyNewerTimestamp(t, 'not-a-date')).toBe(false);
   });
 });
