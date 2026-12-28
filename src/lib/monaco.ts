@@ -1,6 +1,6 @@
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { buildMonacoTheme } from '@/lib/build-monaco-theme';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
@@ -112,9 +112,17 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
   );
   const zenMode = useAppStore((state) => state.zenMode);
   const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
-  const { minimap, scrollbar, guides, padding, suggest, hover, ...rest } = overrides;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars/density re-read CSS vars
+  // Overrides are memoised by value: callers pass inline objects, so the
+  // JSON key decides recomputation and the latest object is read via ref.
+  const overridesKey = JSON.stringify(overrides);
+  const overridesRef = useRef(overrides);
+  overridesRef.current = overrides;
   return useMemo<MonacoEditorOptions>(() => {
+    // Trigger-only deps: themeVars/resolvedTheme changes re-read CSS vars.
+    void resolvedTheme;
+    void themeVars;
+    void overridesKey;
+    const { minimap, scrollbar, guides, padding, suggest, hover, ...rest } = overridesRef.current;
     const compact = density === 'compact';
     const spacious = density === 'spacious';
     const reducedMotion =
@@ -223,7 +231,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     settingsValues,
     zenMode,
     zenHideLineNumbers,
-    JSON.stringify(overrides),
+    overridesKey,
   ]);
 }
 

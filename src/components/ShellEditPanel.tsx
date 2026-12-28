@@ -437,7 +437,7 @@ function RegionElementRow({
     <div
       ref={setNodeRef}
       className={`flex items-center gap-1 px-1.5 py-0.5 ${isDragging ? 'opacity-40' : ''} ${
-        selected ? 'bg-primary/10' : 'hover:bg-muted/60'
+        selected ? 'bg-(--highlight-fill)' : 'hover:bg-muted/60'
       }`}
     >
       <button

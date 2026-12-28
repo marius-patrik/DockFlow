@@ -103,14 +103,19 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const activePanelId = active?.activePanelId ?? null;
 
   // Seed/reset the uncontrolled value when the driving panel changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset keyed by panel/registration only
-  useEffect(() => {
+  // Adjusting state during render (React's prop-change pattern) instead of
+  // an effect: the reset is keyed by panel/registration, while the seed
+  // value itself may change without clobbering what the user typed.
+  const seedKey = `${registrationKey ?? ''}:${activePanelId ?? ''}`;
+  const [seededFor, setSeededFor] = useState<string | null>(null);
+  if (seededFor !== seedKey) {
+    setSeededFor(seedKey);
     setInternalValue(active?.contribution.defaultValue ?? '');
     setSubmitSubmitted(false);
     setSuggestions([]);
     setDropdownOpen(false);
     setHighlighted(-1);
-  }, [registrationKey, activePanelId]);
+  }
 
   // Focus handler for mod+l (omnibar.focus): focus the bar as configured
   // by the navigator select — panel input in panel context, the global

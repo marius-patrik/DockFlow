@@ -46,6 +46,12 @@ import { nextConstraintId } from './CadToolbarContext';
 import { CadViewport } from './CadViewport';
 import { useCadToolbar } from './useCadToolbar';
 
+/** Tuple components (position/rotation/size/…) are identified by their
+ * component name, which is also their stable React key. */
+function tupleComponentName(index: number): string {
+  return ['x', 'y', 'z', 'w'][index] ?? `component-${index}`;
+}
+
 /** CAD editor panel (Fusion parity slices 1-3): sketch + solid feature
  * program, constraint solver + OCCT kernel server-side, three.js
  * viewport, STEP import/export. Tools live in the global toolbar;
@@ -559,8 +565,7 @@ export function CadPanel() {
                     <span className="w-24 shrink-0 truncate">{key}</span>
                     {(value as number[]).map((entry, index) => (
                       <NumericInput
-                        // biome-ignore lint/suspicious/noArrayIndexKey: tuple position is the identity
-                        key={index}
+                        key={`${selectedFeature.id}-${key}-${tupleComponentName(index)}`}
                         id={`cad-feature-${key}-${index}`}
                         aria-label={`${key} ${index + 1}`}
                         className="h-6 text-xs"

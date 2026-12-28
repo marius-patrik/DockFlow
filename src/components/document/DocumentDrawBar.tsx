@@ -513,10 +513,11 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
       >
-        <div
-          className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: engine SVG from normalised model
-          dangerouslySetInnerHTML={{ __html: drawingSvg(display) }}
+        <img
+          alt={display.altText || 'Drawing'}
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          src={`data:image/svg+xml;utf8,${encodeURIComponent(drawingSvg(display))}`}
         />
         {rulerOn ? (
           <div

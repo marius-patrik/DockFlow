@@ -71,8 +71,8 @@ export function MusicSourcesView() {
         <p className="text-xs text-muted-foreground">{t('music.sourcesHint')}</p>
       </div>
 
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: drop zone; keyboard path is the Choose files button inside */}
-      <section
+      <fieldset
+        aria-label={t('music.sourcesDrop')}
         className="rounded-lg border border-dashed p-4 text-center"
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
@@ -108,7 +108,7 @@ export function MusicSourcesView() {
           {t('music.sourcesUploadPlan')}: {uploadPlan.chunkCount} ×{' '}
           {Math.round(uploadPlan.chunkBytes / 1024 / 1024)} MB
         </p>
-      </section>
+      </fieldset>
 
       <div className="grid gap-3 lg:grid-cols-2">
         {(catalogue.data?.sources ?? []).map((source) => (

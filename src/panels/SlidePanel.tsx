@@ -238,11 +238,25 @@ export function SlidePanel() {
 
   if (presenting) {
     return (
-      // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
-      // biome-ignore lint/a11y/useKeyWithClickEvents: arrow keys handled globally
+      // Application region: click advances, and Enter/Space on the
+      // focused presentation surface do the same. The global show-key
+      // handler owns every other key (arrows, digits, blank, end), so
+      // the local handler stops propagation for the keys it handles
+      // and leaves typed-number/kiosk/rehearsal cases to the global one.
       <div
-        className="flex h-full flex-col p-4"
+        role="application"
+        aria-label="Presentation"
+        tabIndex={-1}
+        className="flex h-full flex-col p-4 outline-none"
         style={{ background: blankScreen ?? '#000000', cursor: pointerHidden ? 'none' : undefined }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          if (typedNumber || rehearsing || showSettings.type === 'kiosk') return;
+          e.preventDefault();
+          e.stopPropagation();
+          presentAdvance(1);
+        }}
         onClick={(e) => {
           if (e.ctrlKey) {
             setShowTool('laser');

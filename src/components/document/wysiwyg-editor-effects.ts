@@ -1,7 +1,7 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   applyContentControlDesign,
   loadContentControlsSettings,
@@ -102,14 +102,18 @@ export function useWysiwygEditorEffects({
     }
   }, [editor, fieldsSettingsRef]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: register once per editor instance; onReady identity is not a dependency
+  // Register once per editor instance; always call the latest onReady.
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
   useEffect(() => {
     if (!editor) return;
     const storage = editor.storage.characterCount as
       | { words: () => number; characters: () => number }
       | undefined;
     if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
-    onReady({
+    onReadyRef.current({
       editor,
       applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
       applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
@@ -140,8 +144,8 @@ export function useWysiwygEditorEffects({
         }
       },
     });
-    return () => onReady(null);
-  }, [editor]);
+    return () => onReadyRef.current(null);
+  }, [editor, callbacks, styleActionsRef]);
 
   useEffect(() => {
     if (findSignal > 0) setFindMode('find');

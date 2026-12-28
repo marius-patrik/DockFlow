@@ -17,15 +17,10 @@ export function DiagramNodeView({ id, data, selected }: NodeProps<DNode>) {
   const fill =
     data.fill ?? (isGroup ? 'color-mix(in oklch, var(--muted) 45%, transparent)' : 'var(--card)');
   const stroke = selected ? 'var(--ring)' : (data.stroke ?? 'var(--muted-foreground)');
+  // Double-click-to-edit is handled by ReactFlow's onNodeDoubleClick in
+  // DiagramVisualEditor; the label textarea stops its own double-clicks.
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: double-click to edit label; keyboard path is the inspector
-    <div
-      className={cn('relative h-full w-full', isGroup && 'rounded-md')}
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-        editor.setEditingNodeId(id);
-      }}
-    >
+    <div className={cn('relative h-full w-full', isGroup && 'rounded-md')}>
       <NodeResizer
         isVisible={selected}
         minWidth={isGroup ? 180 : 64}
