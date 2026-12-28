@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import {
   type SimpleIcon,
@@ -30,8 +31,9 @@ import {
   siYarn,
 } from '@/lib/brand-icons';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
+import { setiColor, setiSvg } from '@/lib/icon-pack/seti-file-icon';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
-import { useIconTheme } from '@/lib/icon-theme';
+import { sanitizeSvg, useIconTheme } from '@/lib/icon-theme';
 
 const byExtension: Record<string, SimpleIcon> = {
   ts: siTypescript,
@@ -147,6 +149,33 @@ export function BrandIcon({
   );
 }
 
+type SetiIcon = { svg: string; color: string };
+let setiModule: Promise<typeof import('seti-icons')> | undefined;
+
+/** Lazy Seti pack: null until loaded (generic glyph shows meanwhile). */
+function useSetiIcon(name: string | null): SetiIcon | null {
+  const [icon, setIcon] = useState<SetiIcon | null>(null);
+  useEffect(() => {
+    if (!name) {
+      setIcon(null);
+      return;
+    }
+    let live = true;
+    setiModule ??= import('seti-icons');
+    void setiModule.then((mod) => {
+      if (!live) return;
+      const found = mod.getIcon(name);
+      setIcon(
+        found?.svg ? { svg: sanitizeSvg(setiSvg(found.svg)), color: setiColor(found.color) } : null,
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [name]);
+  return name ? icon : null;
+}
+
 const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'avif']);
 const textExtensions = new Set(['txt', 'log', 'env', 'example', 'lock', 'gitignore']);
 
@@ -158,6 +187,7 @@ export function FileTypeIcon({
   className?: string | undefined;
 }) {
   const theme = useIconTheme();
+  const seti = useSetiIcon(theme.filePack === 'seti' ? name : null);
   const lower = name.toLowerCase();
   const extension = lower.includes('.') ? (lower.split('.').pop() ?? '') : '';
   const mapping = theme.fileMappings[lower] ?? theme.fileMappings[extension];
@@ -188,6 +218,16 @@ export function FileTypeIcon({
         <BrandIcon icon={brand} className={className} color={mappingColor} size={theme.size} />
       );
     }
+  }
+  if (seti) {
+    return (
+      <CustomSvgIcon
+        svg={seti.svg}
+        size={theme.size}
+        className={className}
+        color={mappingColor ?? seti.color}
+      />
+    );
   }
   const brand = theme.filePack === 'brand' ? simpleIconForFile(name) : null;
   if (brand) {
