@@ -281,6 +281,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   omnibar, drag ghost, window-mode indicator/overview, diagram and
   shapes popovers, terminal chips) consume semantic elevation tokens
   instead of raw shadow utilities — `tests/unit/elevation-scale.test.ts`.)
+  `tests/unit/ux-foundations.test.ts`. Completion: preview-card
+  content joins the popover elevation tokens, the generic separator
+  joins the menu-separator hairline tokens, and redundant stock
+  shadow utilities leave popover/select/preview-card/toast/sheet so
+  the token is the sole shadow owner.)
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens
