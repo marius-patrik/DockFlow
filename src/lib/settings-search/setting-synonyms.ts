@@ -137,6 +137,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'editor.cursorStyle': 'caret cursor shape kurzor',
   'editor.cursorBlinking': 'caret blink cursor blikanie blikani kurzor',
   'editor.smoothScrolling': 'smooth scroll plynule posuvanie posouvani',
+  'editor.splitSyncScroll': 'split sync scroll synchronised synchronizovane posuvanie posouvani',
   'editor.stickyScroll': 'sticky headers pinned scope',
   'editor.folding': 'collapse fold regions zbalenie sbaleni kodu',
   'editor.bracketPairColorization': 'brackets rainbow zatvorky zavorky',

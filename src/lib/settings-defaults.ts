@@ -241,6 +241,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'editor.lineHeight': 0,
   'editor.detectIndentation': false,
   'editor.smoothScrolling': true,
+  'editor.splitSyncScroll': false,
   'editor.scrollBeyondLastLine': false,
   'editor.renderWhitespace': 'selection',
   'editor.renderControlCharacters': false,

@@ -795,7 +795,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
 - [ ] **P1** Problems panel, formatting on save option, editor settings
-  preview; split-editor sync scroll option.
+  preview; split-editor sync scroll option. (Split sync scroll:
+  `editor.splitSyncScroll` setting, split editors of the same file
+  scroll together with echo suppression, unit tests 3/3. Problems
+  panel and format-on-save already shipped; editor settings preview
+  remains, box stays open.)
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control
