@@ -5780,3 +5780,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   groups in original order, 61 procedures identical); migration barrel,
   importers untouched. Helper unit tests 4/4, github-smoke 64/64.
 - 2026-12-27 code-quality: `src/server/github-wiki.ts` (547) split one function per file into `src/server/github-wiki/` (17 files, migration barrel, procedure names/order identical 6, helpers renamed descriptively); new unit tests 4/4, github-smoke wiki wiring updated to split files.
+- 2026-12-27: Canonical todo is now a table (#/Item/Section/Priority/Active/Branch/Related/Status, rows 1–100) at `.agents/TODO.md`, symlinked at root as `PLAN.md`; AGENTS rule updated same-change.
