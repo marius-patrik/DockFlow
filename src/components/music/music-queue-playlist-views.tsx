@@ -1,15 +1,4 @@
-import {
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Disc3,
-  ListMusic,
-  Pencil,
-  Play,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Disc3, ListMusic, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +9,7 @@ import {
   moveQueueItem,
   queueDurationMs,
   queueItemOrigin,
+  queueTiming,
   removeQueueItem,
   shuffleQueue,
 } from '@/lib/music-queue';
@@ -28,7 +18,6 @@ import {
   type MusicQueueDepthPrefs,
   parseQueueDepthPrefs,
   queueSummary,
-  queueTiming,
   returnToContextIndex,
 } from '@/lib/music-queue-depth';
 
@@ -40,6 +29,8 @@ export function formatMusicDuration(ms: number | null | undefined): string {
 
 interface QueueViewProps {
   queue: MusicQueueState;
+  /** Playhead inside the current item, for remaining/end-time (slice 43). */
+  positionMs?: number;
   onQueueChange: (queue: MusicQueueState) => void;
   onPlayItem: (index: number, item: MusicQueueItem) => void;
   onSaveAsPlaylist: () => void;
@@ -66,9 +57,9 @@ export function MusicQueueView({
   }, [prefs]);
   const formatDuration = formatMusicDuration;
   const summary = queueSummary(queue);
-  const timing = queueTiming(queue, { nowMs: Date.now(), positionMs });
+  const timing = queueTiming(queue, positionMs);
   const endsAt =
-    prefs.showEndTime && timing.endsAtMs != null
+    prefs.showEndTime && timing.endsAtMs != null && timing.remainingCount > 0
       ? new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(
           timing.endsAtMs,
         )
@@ -84,25 +75,31 @@ export function MusicQueueView({
             ? ` — ${t(`music.queueContext.${summary.contextKind}`)}: ${queue.contextLabel}`
             : ''}{' '}
           · {queue.items.length} · {formatDuration(queueDurationMs(queue.items))}
-          {timing.remainingMs > 0 && (
-            <>
-              {' '}
-              · {formatDuration(timing.remainingMs)} {t('music.queueRemaining')}
-            </>
-          )}
+          {timing.remainingCount > 0 &&
+            ` · ${t('music.queueRemaining', { duration: formatDuration(timing.remainingMs) })}`}
           {endsAt && (
             <span className="flex items-center gap-1 text-muted-foreground">
-              <Clock className="size-4" /> {t('music.queueEndsAt')} {endsAt}
+              <Clock className="size-4" /> {t('music.queueEndsAt', { time: endsAt })}
               {timing.unknownDurationCount > 0 ? '+' : ''}
             </span>
           )}
         </p>
         {summary.queuedUpNextCount > 0 && (
-          <p className="text-xs text-muted-foreground">
+          <p className="w-full text-xs text-muted-foreground">
             {t('music.queueQueuedNext', { count: summary.queuedUpNextCount })}
             {summary.resumesContextAt >= 0 && queue.contextLabel
               ? ` · ${t('music.queueThenContext', { label: queue.contextLabel })}`
               : ''}
+          </p>
+        )}
+        {timing.resumesContextLabel && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('music.queueResumes', { label: timing.resumesContextLabel })}
+          </p>
+        )}
+        {timing.unknownDurationCount > 0 && timing.remainingCount > 0 && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('music.queueUnknownDurations', { count: timing.unknownDurationCount })}
           </p>
         )}
         <button
@@ -226,7 +223,6 @@ export function MusicQueueView({
               </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {item.artist} · {formatDuration(item.durationMs)}
-                {queueItemOrigin(item) === 'queued' && ` · ${t('music.queueQueuedBadge')}`}
                 {queueItemOrigin(item) === 'autoplay' && ` · ${t('music.queueAutoplayBadge')}`}
                 {queueItemOrigin(item) === 'context' &&
                   queue.contextLabel &&
@@ -262,138 +258,3 @@ export function MusicQueueView({
     </section>
   );
 }
-
-export interface MusicPlaylistTrack {
-  id: number;
-  title: string;
-  artist: string;
-  artworkUrl: string | null;
-  durationMs: number | null;
-}
-
-interface PlaylistViewProps {
-  name: string;
-  trackIds: number[];
-  tracks: MusicPlaylistTrack[];
-  onPlay: (index: number) => void;
-  onRename: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-  onSetTracks: (trackIds: number[]) => void;
-  onBrowse: () => void;
-}
-
-export function MusicPlaylistView({
-  name,
-  trackIds,
-  tracks,
-  onPlay,
-  onRename,
-  onDuplicate,
-  onDelete,
-  onSetTracks,
-  onBrowse,
-}: PlaylistViewProps) {
-  const { t } = useTranslation();
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const formatDuration = formatMusicDuration;
-  return (
-    <section className="mb-4 rounded-lg border p-3">
-      <div className="mb-2 flex flex-wrap items-center gap-3">
-        <p className="text-sm font-medium">
-          {name} · {tracks.length} ·{' '}
-          {formatDuration(tracks.reduce((sum, track) => sum + (track.durationMs ?? 0), 0))}
-        </p>
-        <button
-          type="button"
-          className="flex items-center gap-1 text-xs underline"
-          disabled={!tracks.length}
-          onClick={() => onPlay(0)}
-        >
-          <Play className="size-3" /> {t('music.playAll')}
-        </button>
-        <button
-          type="button"
-          className="flex items-center gap-1 text-xs underline"
-          onClick={onRename}
-        >
-          <Pencil className="size-3" /> {t('music.rename')}
-        </button>
-        <button
-          type="button"
-          className="flex items-center gap-1 text-xs underline"
-          onClick={onDuplicate}
-        >
-          <Copy className="size-3" /> {t('music.duplicate')}
-        </button>
-        <button
-          type="button"
-          className="flex items-center gap-1 text-xs underline"
-          onClick={onDelete}
-        >
-          <Trash2 className="size-3" /> {t('music.delete')}
-        </button>
-        <button type="button" className="text-xs underline" onClick={onBrowse}>
-          {t('music.browse')}
-        </button>
-      </div>
-      {tracks.length === 0 && (
-        <p className="text-sm text-muted-foreground">{t('music.playlistEmpty')}</p>
-      )}
-      <ul>
-        {tracks.map((track, index) => (
-          <li
-            key={`${track.id}-${tracks.slice(0, index).filter((q) => q.id === track.id).length}`}
-            draggable
-            onDragStart={() => setDragIndex(index)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={() => {
-              if (dragIndex == null || dragIndex === index) return;
-              const ids = [...trackIds];
-              const [moved] = ids.splice(dragIndex, 1);
-              if (moved != null) ids.splice(index, 0, moved);
-              onSetTracks(ids);
-              setDragIndex(null);
-            }}
-            className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
-          >
-            {track.artworkUrl ? (
-              <img src={track.artworkUrl} alt="" className="size-8 rounded" />
-            ) : (
-              <Disc3 className="size-8 shrink-0 text-muted-foreground" />
-            )}
-            <button
-              type="button"
-              className="min-w-0 flex-1 text-left"
-              onClick={() => onPlay(index)}
-            >
-              <span className="block truncate text-sm">{track.title}</span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {track.artist} · {formatDuration(track.durationMs)}
-              </span>
-            </button>
-            <button
-              type="button"
-              aria-label={t('music.removeFromPlaylist')}
-              onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
-            >
-              <X className="size-4" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-  const timing = queueTiming(queue, positionMs);
-    prefs.showEndTime && timing.endsAtMs != null && timing.remainingCount > 0
-          {timing.remainingCount > 0 &&
-            ` · ${t('music.queueRemaining', { duration: formatDuration(timing.remainingMs) })}`}
-              <Clock className="size-4" /> {t('music.queueEndsAt', { time: endsAt })}
-          <p className="w-full text-xs text-muted-foreground">
-        {timing.resumesContextLabel && (
-          <p className="w-full text-xs text-muted-foreground">
-            {t('music.queueResumes', { label: timing.resumesContextLabel })}
-        {timing.unknownDurationCount > 0 && timing.remainingCount > 0 && (
-          <p className="w-full text-xs text-muted-foreground">
-            {t('music.queueUnknownDurations', { count: timing.unknownDurationCount })}

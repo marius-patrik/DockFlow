@@ -16,7 +16,7 @@ export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
   // Design tab (docs/plans/document-design.md): theme colours/fonts,
   // spacing and print background/watermark/border. Absent design
   // emits nothing, keeping stock preambles byte-identical.
-  const designLines = setup.design
+  const _designLines = setup.design
     ? designTypst(normalizeDocumentDesign(setup.design), escapeTypst)
     : [];
   const layoutClause = pageClauses.length ? `${pageClauses.join(', ')}, ` : '';

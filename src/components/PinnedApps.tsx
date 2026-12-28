@@ -63,8 +63,9 @@ import { useAppStore } from '@/store/app-store';
 /**
  * Pinned apps surfaces (general.pinnedPlacement):
  * - sidebar: the pinned-list shell element (shell-elements.tsx)
- * - activity-bar: VS Code-style vertical icon rail as a section of
- *   the one shell sidebar (docs/plans/one-shell-sidebar.md)
+ * - activity-bar: VS Code-style vertical icon bar on either edge,
+ *   independent of the main sidebar's side, as a section of the one
+ *   shell sidebar (docs/plans/one-shell-sidebar.md)
  * - activity-bar-top/bottom: horizontal activity bar; bottom +
  *   centred alignment + omnibar in the bar is the Windows taskbar
  *   look — general customisation, no taskbar component
@@ -601,23 +602,6 @@ function RailOverflowMenu({
   );
 }
 
-function useEditOutline() {
-  const editMode = useAppStore((state) => state.shellEditMode);
-  return editMode ? 'outline-1 outline-dashed outline-offset-1 outline-muted-foreground/40' : '';
-}
-
-/** Dock/taskbar section separator (general.pinnedDockSeparator). */
-function DockSeparator({ horizontal }: { horizontal: boolean }) {
-  return (
-    <div
-      aria-hidden
-      data-dock-separator=""
-      className={`shrink-0 ${horizontal ? 'mx-0.5 h-8 w-px self-center' : 'my-0.5 h-px w-8 self-center'}`}
-      style={{ background: 'var(--dock-separator)' }}
-    />
-  );
-}
-
 /** VS Code-style activity rail: a section of the one shell sidebar,
  * rendered inside AppSidebar (never a separate surface). Geometry/
  * colours come from --activitybar-* theme vars (defaults: 44px bar,
@@ -1008,6 +992,17 @@ export function PinnedFloatingDock() {
           transformOrigin={geo.origin}
         />
       ))}
+      <RailOverflowMenu
+        overflow={partition.overflow}
+        activePanelId={activePanelId}
+        panelIds={panelIds}
+        changedCount={changedCount}
+        githubUnreadCount={githubUnreadCount}
+        buttonSize={size}
+        iconSize={Math.round(size * 0.55)}
+        horizontal={horizontal}
+        menuSide={geo.tooltipSide}
+      />
       {dock.showSettings ? (
         <>
           {separators.beforeSettings ? <DockSeparator horizontal={horizontal} /> : null}
@@ -1084,6 +1079,9 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
     hasRecents: recents.length > 0,
     showSettings: false,
   });
+  const drag = usePinnedDragReorder(pinnedPanels);
+  const outline = useEditOutline();
+  const SettingsIcon = PANEL_ICONS.settings;
   const rail = useAxisExtent('width', railOverflow === 'menu');
   const partition =
     railOverflow === 'menu' && rail.extent > 0
@@ -1100,12 +1098,9 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
                   (compact ? 0.75 : 1),
               ),
           gap: computedPx(rail.ref.current, '--activitybar-gap', 0),
-          reserved: recents.length * 40,
+          reserved: recents.length * 40 + (separators.beforeRecents ? 9 : 0),
         })
       : { visible: pinned, overflow: [] as PanelId[] };
-  const drag = usePinnedDragReorder(pinnedPanels);
-  const outline = useEditOutline();
-  const SettingsIcon = PANEL_ICONS.settings;
   return (
     <nav
       ref={barRef}
@@ -1132,7 +1127,6 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
       }}
     >
       <ActivityBarOmnibar />
-      {align === 'center' ? <div className="flex-1" /> : null}
       {startButton ? (
         <ExtraButton
           label="Apps / command palette"
@@ -1149,7 +1143,10 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           rail.ref.current = element;
         }}
         className="flex min-w-0 flex-1 items-center"
-        style={{ gap: 'var(--activitybar-gap)' }}
+        style={{
+          gap: 'var(--activitybar-gap)',
+          justifyContent: align === 'center' ? 'center' : 'flex-start',
+        }}
       >
         {partition.visible.map((id) => (
           <PinnedAppButton
@@ -1219,11 +1216,3 @@ export function PinnedAppsHost({ position = 'bottom' }: { position?: 'top' | 'bo
   if (placement === 'dock-floating') return <PinnedFloatingDock />;
   return null;
 }
- * - activity-bar: VS Code-style vertical icon bar on either edge,
- *   independent of the main sidebar's side, as a section of the one
- *   shell sidebar (docs/plans/one-shell-sidebar.md)
-  const horizontalDock = position === 'bottom' || position === 'top';
-          available: (horizontalDock ? viewport.width : viewport.height) - 2 * offset - 16,
-          reserved: recents.length * 40 + (separators.beforeRecents ? 9 : 0),
-          gap: 'var(--activitybar-gap)',
-          justifyContent: align === 'center' ? 'center' : 'flex-start',

@@ -106,8 +106,8 @@ export function SheetPanel() {
       customLists: workbook.customLists,
       final: workbook.final,
       cellStyles: workbook.cellStyles,
-      cellStyleAssignments: workbook.cellStyleAssignments,
       deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+      cellStyleAssignments: workbook.cellStyleAssignments,
       tableStyles: workbook.tableStyles,
       recentSymbols: workbook.recentSymbols,
       theme: workbook.theme,
@@ -289,7 +289,6 @@ export function SheetPanel() {
     try {
       const saved = univerRef.current?.save();
       return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
-      return saved ? { ...saved, ...extrasRef.current } : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
@@ -316,14 +315,6 @@ export function SheetPanel() {
     },
     [rememberExtras],
   );
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    extrasRef.current = workbookExtras(workbook);
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
-  }, []);
 
   const save = useCallback(async () => {
     const workbook = snapshot();
@@ -886,34 +877,37 @@ export function SheetPanel() {
             importThemeMut.mutateAsync({ workbook, dataBase64 })
           }
         />
-          catalogue={async (workbook) =>
-            queryClient.fetchQuery(
-              trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
-            )
-          }
-          applyStyle={async (workbook, range, styleName) =>
-            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
-          }
-          upsert={async (workbook, options) =>
-            upsertCellStyleMut.mutateAsync({ workbook, ...options })
-          }
-          deleteStyle={async (workbook, styleName) =>
-            deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
-          }
-          fromSelection={async (workbook, range, styleName) =>
-            cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
-          }
-          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
-          mergeFrom={async (workbook, sourceId, onConflict) => {
-            const source = await queryClient.fetchQuery(
-              trpc.sheet.get.queryOptions({ id: sourceId }),
-            );
-            return mergeCellStylesMut.mutateAsync({
-              workbook,
-              source: source.workbook,
-              onConflict,
-            });
-          }}
+        catalogue=
+        {async (workbook) =>
+          queryClient.fetchQuery(
+            trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
+          )
+        }
+        applyStyle=
+        {async (workbook, range, styleName) =>
+          applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+        }
+        upsert=
+        {async (workbook, options) => upsertCellStyleMut.mutateAsync({ workbook, ...options })}
+        deleteStyle=
+        {async (workbook, styleName) =>
+          deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
+        }
+        fromSelection=
+        {async (workbook, range, styleName) =>
+          cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
+        }
+        mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+        mergeFrom={async (workbook, sourceId, onConflict) => {
+          const source = await queryClient.fetchQuery(
+            trpc.sheet.get.queryOptions({ id: sourceId }),
+          );
+          return mergeCellStylesMut.mutateAsync({
+            workbook,
+            source: source.workbook,
+            onConflict,
+          });
+        }}
         <SheetAuditSection
           snapshot={snapshot}
           apply={(workbook) => {
@@ -984,154 +978,3 @@ export function SheetPanel() {
     </div>
   );
 }
-  // Named cell styles live outside Univer's snapshot shape (slice 15):
-  // preserve them across Univer save/load as a sidecar.
-  const cellStylesRef = useRef<{
-    cellStyles: SheetWorkbook['cellStyles'];
-    deletedBuiltInCellStyles: SheetWorkbook['deletedBuiltInCellStyles'];
-    cellStyleAssignments: SheetWorkbook['cellStyleAssignments'];
-  }>({ cellStyles: [], deletedBuiltInCellStyles: [], cellStyleAssignments: {} });
-  const cellStyleFromSelectionMut = useMutation(
-    trpc.sheet.cellStyleFromSelection.mutationOptions(),
-    cellStylesRef.current = {
-      cellStyles: initial.cellStyles,
-      deletedBuiltInCellStyles: initial.deletedBuiltInCellStyles,
-      cellStyleAssignments: initial.cellStyleAssignments,
-        localStorage.setItem(
-          LOCAL_KEY,
-          JSON.stringify({ ...handle.save(), ...cellStylesRef.current }),
-        );
-      return saved ? { ...saved, ...cellStylesRef.current } : null;
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    cellStylesRef.current = {
-      cellStyles: workbook.cellStyles ?? [],
-      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
-      cellStyleAssignments: workbook.cellStyleAssignments ?? {},
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
-          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
-          loadSaved={async (id) => {
-            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
-          actions={{
-            applyStyle: async (workbook, range, styleName) =>
-              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
-            upsert: async (workbook, styleName, format, protection) =>
-              upsertCellStyleMut.mutateAsync({ workbook, name: styleName, format, protection }),
-            duplicate: async (workbook, sourceName, styleName) =>
-              duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
-            remove: async (workbook, styleName) =>
-              deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
-            fromSelection: async (workbook, range, styleName, protection) =>
-              cellStyleFromSelectionMut.mutateAsync({
-                workbook,
-                range,
-                name: styleName,
-                protection,
-              }),
-            merge: async (workbook, sourceWorkbook, onConflict) =>
-              mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
-          JSON.stringify({ ...handle.save(), ...extrasRef.current, ...cellStylesRef.current }),
-      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
-      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
-      cellStylesRef.current = {
-        cellStyles: workbook.cellStyles ?? [],
-        deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
-        cellStyleAssignments: workbook.cellStyleAssignments ?? {},
-      };
- * Workbook-level fields Univer does not own (defined names, properties,
- * custom lists, named cell styles): preserved in a sidecar ref across
- * Univer save/load so they survive grid edits.
-type WorkbookExtras = Pick<
-  SheetWorkbook,
-  | 'definedNames'
-  | 'properties'
-  | 'customProperties'
-  | 'final'
-  | 'customLists'
-  | 'cellStyles'
-  | 'cellStyleAssignments'
-  | 'deletedBuiltInCellStyles'
->;
-function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
-    definedNames: workbook.definedNames,
-    properties: workbook.properties,
-    customProperties: workbook.customProperties,
-    final: workbook.final,
-    customLists: workbook.customLists,
-    cellStyles: workbook.cellStyles,
-    cellStyleAssignments: workbook.cellStyleAssignments,
-    deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
-  const extrasRef = useRef<WorkbookExtras | null>(null);
-// Workbook-level extras Univer's snapshot does not carry: preserved
-// across grid snapshots so they survive edits and saves.
-function workbookExtras(workbook: SheetWorkbook): Partial<SheetWorkbook> {
-    tableStyles: workbook.tableStyles,
-    recentSymbols: workbook.recentSymbols,
-    theme: workbook.theme,
-    customThemes: workbook.customThemes,
-    watches: workbook.watches,
-  const deleteNamedCellStyleMut = useMutation(trpc.sheet.deleteNamedCellStyle.mutationOptions());
-            upsertNamedCellStyleMut.mutateAsync({ workbook, ...options })
-            deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName })
-              upsertCellStyleMut.mutateAsync({
-                patch: format,
-            duplicate: async (workbook, sourceName, styleName) => {
-              const result = await duplicateCellStyleMut.mutateAsync({
-                styleName: sourceName,
-                newName: styleName,
-              return { workbook: result.workbook, name: result.style.name };
-            },
-              deleteCellStyleMut.mutateAsync({ workbook, styleName }),
-            merge: async (workbook, sourceWorkbook, onConflict) => {
-              const result = await mergeNamedCellStylesMut.mutateAsync({
-                source: sourceWorkbook,
-                onConflict,
-              const names = (action: string) =>
-                result.outcomes
-                  .filter((outcome) => outcome.action === action)
-                  .map((outcome) => outcome.name);
-              return {
-                workbook: result.workbook,
-                added: names('added'),
-                skipped: names('skipped'),
-                overwritten: names('overwritten'),
-                renamed: result.outcomes
-                  .filter((outcome) => outcome.action === 'renamed')
-                  .map((outcome) => ({
-                    from: outcome.name,
-                    to: outcome.finalName ?? outcome.name,
-                  })),
-              };
-            },
-import { SheetChartsSection } from '@/components/sheet/sheet-charts-section';
-  const chartsRef = useRef<Record<string, SheetWorkbook['sheets'][string]['charts']>>({});
-    chartsRef.current = Object.fromEntries(
-      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.charts ?? []]),
-      sheet.charts = chartsRef.current[sheet.id] ?? sheet.charts ?? [];
-  const createChartMut = useMutation(trpc.sheet.createChart.mutationOptions());
-  const recommendedChartsMut = useMutation(trpc.sheet.recommendedCharts.mutationOptions());
-  const updateChartMut = useMutation(trpc.sheet.updateChart.mutationOptions());
-  const deleteChartMut = useMutation(trpc.sheet.deleteChart.mutationOptions());
-  const switchChartMut = useMutation(trpc.sheet.switchChartRowColumn.mutationOptions());
-  const addChartSeriesMut = useMutation(trpc.sheet.addChartSeries.mutationOptions());
-  const removeChartSeriesMut = useMutation(trpc.sheet.removeChartSeries.mutationOptions());
-  const chartDataMut = useMutation(trpc.sheet.chartData.mutationOptions());
-        <SheetChartsSection
-          createChart={async (workbook, input) =>
-            createChartMut.mutateAsync({ workbook, ...input })
-          recommendedCharts={async (workbook, range) =>
-            recommendedChartsMut.mutateAsync({ workbook, range })
-          updateChart={async (workbook, chartId, patch) =>
-            updateChartMut.mutateAsync({ workbook, chartId, patch })
-          deleteChart={async (workbook, chartId) =>
-            deleteChartMut.mutateAsync({ workbook, chartId })
-          switchChartRowColumn={async (workbook, chartId) =>
-            switchChartMut.mutateAsync({ workbook, chartId })
-          addChartSeries={async (workbook, chartId, input) =>
-            addChartSeriesMut.mutateAsync({ workbook, chartId, ...input })
-          removeChartSeries={async (workbook, chartId, index) =>
-            removeChartSeriesMut.mutateAsync({ workbook, chartId, index })
-          chartData={async (workbook, chartId) => chartDataMut.mutateAsync({ workbook, chartId })}

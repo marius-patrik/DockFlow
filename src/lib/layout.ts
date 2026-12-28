@@ -141,6 +141,12 @@ import {
 
 export * from '@/lib/layout/panel-registry';
 export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
+export type {
+  WindowModeKind,
+  WindowModeKind,
+  WindowModeState,
+  WindowModeState,
+} from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
@@ -150,7 +156,6 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { SecondaryPanelLocation, SecondarySidebarSide };
 export { windowIndexAtPoint };
 
@@ -2541,12 +2546,6 @@ function floatingWindowKeys(): string[] {
 
 function stackingKeyForPanel(panelId: string): string | null {
   const panel = api?.getPanel(panelId);
-  if (panel?.api.location.type !== 'floating') return;
-  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
-  const index = floating.findIndex((group) => group.id === panel.group.id);
-  const element = floatingElements()[index];
-  if (element) element.style.zIndex = String(++floatingZCounter);
-  applyAlwaysOnTop();
   if (!panel || panel.api.location.type !== 'floating') return null;
   return panel.group.panels[0]?.id ?? null;
 }
@@ -3137,6 +3136,10 @@ export function clearWindowRule(match: string): void {
   saveLayout();
 }
 
+export function windowRuleForPanel(id: string): WindowRule | null {
+  return matchWindowRule(windowsMeta.rules, id);
+}
+
 /** Apply the matching rule to a just-opened panel. Returns applied. */
 export function applyWindowRuleForPanel(id: string): boolean {
   const panel = api?.getPanel(id);
@@ -3286,6 +3289,3 @@ export function moveActivePanelToAdjacentDisplayZone(delta: -1 | 1): boolean {
   saveLayout();
   return true;
 }
-    const tree = tilingSplitTree(layout, windows.length);
-export function windowRuleForPanel(id: string): WindowRule | null {
-  return matchWindowRule(windowsMeta.rules, id);
