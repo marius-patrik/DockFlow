@@ -215,8 +215,14 @@ function resolveStyle(
   return { ...cell.s };
 }
 
-/** Clamp whole-row/column ranges to the used extent (min 1 cell). */
+/**
+ * Clamp whole-row/column ranges to the used extent (min 1 cell).
+ * Ordinary finite ranges keep their full extent so formatting empty
+ * cells works; only huge ranges (whole row/column) clamp.
+ */
 function clampRange(sheet: SheetWorksheet, range: SheetRange): SheetRange {
+  const area = (range.endRow - range.startRow + 1) * (range.endColumn - range.startColumn + 1);
+  if (area <= 100_000) return range;
   let maxRow = 0;
   let maxColumn = 0;
   for (const [rowKey, row] of Object.entries(sheet.cellData)) {
@@ -473,6 +479,48 @@ export function applyCellFormat(
       formatted++;
     }
     if (!Object.keys(rowData).length) delete sheet.cellData[rowKey];
+  }
+  return { workbook: next, formatted };
+}
+
+/**
+ * Apply a format patch to an explicit cell list with per-cell border
+ * semantics (named cell styles: each cell gets the style's edges).
+ * Clones the workbook once.
+ */
+export function applyCellFormatToCells(
+  workbook: SheetWorkbook,
+  options: { sheetName?: string; cells: [number, number][]; format: SheetFormatPatch },
+): { workbook: SheetWorkbook; formatted: number } {
+  const next = cloneWorkbook(workbook);
+  const sheet = findSheet(next, options.sheetName);
+  let formatted = 0;
+  for (const [row, column] of options.cells) {
+    const rowKey = String(row);
+    const columnKey = String(column);
+    sheet.cellData[rowKey] ??= {};
+    const rowData = sheet.cellData[rowKey] as Record<string, { s?: unknown }>;
+    rowData[columnKey] ??= {};
+    const cell = rowData[columnKey] as {
+      s?: string | Record<string, unknown>;
+      v?: unknown;
+      f?: string;
+      t?: number;
+    };
+    const single: SheetRange = {
+      startRow: row,
+      startColumn: column,
+      endRow: row,
+      endColumn: column,
+    };
+    const style = patchStyle(resolveStyle(next, cell), options.format, row, column, single);
+    if (Object.keys(style).length) cell.s = style;
+    else delete cell.s;
+    if (cell.v === undefined && !cell.f && !cell.s) delete rowData[columnKey];
+    formatted++;
+  }
+  for (const rowKey of Object.keys(sheet.cellData)) {
+    if (!Object.keys(sheet.cellData[rowKey] as object).length) delete sheet.cellData[rowKey];
   }
   return { workbook: next, formatted };
 }
