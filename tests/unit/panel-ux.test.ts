@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { branchTitle } from '../../src/lib/panel-ux/branch-title';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
@@ -76,5 +78,44 @@ describe('panel UX helpers (§20)', () => {
     expect(nextDiagramSelection(['a', 'b', 'c'], 'a', -1)).toBe('c');
     expect(nextDiagramSelection(['a', 'b'], null, 1)).toBe('a');
     expect(nextDiagramSelection([], null, 1)).toBeNull();
+  });
+
+  test('suggested prompts match attached context kinds', () => {
+    expect(suggestedPrompts(['diff'])).toEqual(['reviewDiff', 'summariseDiff', 'findBugs']);
+    expect(suggestedPrompts(['terminal'])).toEqual(['explainError', 'fixCommand']);
+    expect(suggestedPrompts(['db-schema'])).toEqual(['explainQuery', 'optimiseQuery']);
+    expect(suggestedPrompts(['image'])).toEqual(['describeImage', 'extractText']);
+  });
+
+  test('suggested prompts dedupe across chips and cap the list', () => {
+    expect(suggestedPrompts(['selection', 'file', 'diff'])).toEqual([
+      'explainContext',
+      'findBugs',
+      'writeTests',
+      'reviewDiff',
+    ]);
+    expect(suggestedPrompts(['page', 'issue', 'text'], 3)).toHaveLength(3);
+  });
+
+  test('suggested prompts fall back to generic starters with no context', () => {
+    expect(suggestedPrompts([])).toEqual(['planTask', 'explainTopic', 'draftText', 'brainstorm']);
+  });
+});
+
+describe('branchTitle (TODO row 63 message branch)', () => {
+  test('appends the localised suffix to the source title', () => {
+    expect(branchTitle('Fix the parser', '(branch)')).toBe('Fix the parser (branch)');
+    expect(branchTitle('Opravit parser', '(větev)')).toBe('Opravit parser (větev)');
+  });
+
+  test('an untitled source branches to the suffix alone', () => {
+    expect(branchTitle('', '(branch)')).toBe('(branch)');
+    expect(branchTitle('   ', '(vetva)')).toBe('(vetva)');
+  });
+
+  test('a long title trims to fit the 200-character cap, suffix intact', () => {
+    const title = branchTitle('x'.repeat(250), '(branch)');
+    expect(title).toHaveLength(200);
+    expect(title.endsWith(' (branch)')).toBe(true);
   });
 });
