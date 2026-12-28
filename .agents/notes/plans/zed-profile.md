@@ -1,6 +1,6 @@
 # Zed profile
 
-Built-in `profiles/zed/` folder, same layer system as every profile
+Built-in `.data/resourcepacks/zed/profiles/` folder, same layer system as every profile
 (layout/color/ui-icons/file-icons/context-menu/keybindings/video), no
 profile special-case components — Zed's chrome is expressed as data
 over the shared shell.
