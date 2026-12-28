@@ -235,22 +235,157 @@ export function selectAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFree
   return planAutoMerge(input).arm;
 }
 
-/** WIP limit: new dispatch is refused while unlanded tips pile up. */
+/**
+ * Admission (Patrik 2026-12-28 16:57: waiting for the pile to drain
+ * does not get it done faster): production starts while batches
+ * land. The pile (unlanded tips + dirty) is informational, never a
+ * blocker; admission is capped only by machine load headroom and
+ * CI queue depth. Integration tasks always dispatch. Every new
+ * slice is auto-assigned to the next land batch (land-all picks up
+ * unmerged tips), so production never waits for a drain.
+ */
+export function admissionDecision(input: {
+  slug: string;
+  loadOk: boolean;
+  loadReasons?: string[];
+  /** Queued CI runs; null = unknown (API unavailable, fail open). */
+  ciQueued: number | null;
+  ciQueueLimit: number;
+  tips: number;
+  dirty: number;
+}): { allowed: boolean; wip: number; batch: string; reason: string } {
+  const wip = input.tips + input.dirty;
+  const batch = 'next-land-batch';
+  if (/land|cleanup|hygiene|merge|sync/.test(input.slug)) {
+    return { allowed: true, wip, batch, reason: 'integration task' };
+  }
+  if (!input.loadOk) {
+    return {
+      allowed: false,
+      wip,
+      batch,
+      reason: `load headroom: ${(input.loadReasons ?? []).join('; ') || 'overloaded'}`,
+    };
+  }
+  if (input.ciQueued !== null && input.ciQueued >= input.ciQueueLimit) {
+    return {
+      allowed: false,
+      wip,
+      batch,
+      reason: `CI queue ${input.ciQueued} >= limit ${input.ciQueueLimit}`,
+    };
+  }
+  return {
+    allowed: true,
+    wip,
+    batch,
+    reason: `admitted parallel to landing (pile ${wip} informational, batch ${batch})`,
+  };
+}
+
+/**
+ * Refill: hygiene/cron checks call this when a slot frees; refill
+ * immediately up to free slots and queued tasks while load/CI have
+ * headroom. Pile size never reduces refill.
+ */
+export function refillDecision(input: {
+  freeSlots: number;
+  queuedTasks: number;
+  loadOk: boolean;
+  ciQueued: number | null;
+  ciQueueLimit: number;
+}): { refill: number; reason: string } {
+  if (!input.loadOk) return { refill: 0, reason: 'load headroom' };
+  if (input.ciQueued !== null && input.ciQueued >= input.ciQueueLimit) {
+    return { refill: 0, reason: `CI queue ${input.ciQueued} >= limit ${input.ciQueueLimit}` };
+  }
+  const refill = Math.max(0, Math.min(input.freeSlots, input.queuedTasks));
+  return { refill, reason: refill > 0 ? 'refill now, parallel to landing' : 'no free slot/task' };
+}
+
+/** Back-compat report shape: pile is informational, never blocks. */
 export function wipDecision(input: { tips: number; dirty: number; limit: number; slug: string }): {
   allowed: boolean;
   wip: number;
   reason: string;
 } {
   const wip = input.tips + input.dirty;
-  const integrationTask = /land|cleanup|hygiene|merge|sync/.test(input.slug);
-  if (wip < input.limit || integrationTask) {
-    return { allowed: true, wip, reason: integrationTask ? 'integration task' : 'under limit' };
+  return { allowed: true, wip, reason: `pile ${wip} informational (admission by load/CI)` };
+}
+
+export interface BatchStack {
+  branch: string;
+  /** Constituent head sha recorded by land-all at batch build. */
+  sha?: string | undefined;
+}
+
+/** Parse the `Stacks:` list land-all writes into a batch PR body. */
+export function parseBatchStacks(body: string): BatchStack[] {
+  const out: BatchStack[] = [];
+  for (const line of body.split('\n')) {
+    const m = line.match(/^-\s+(\S+)(?:\s+@\s+([0-9a-f]{7,40}))?\s*$/);
+    if (m?.[1]) out.push({ branch: m[1], sha: m[2] });
   }
-  return {
-    allowed: false,
-    wip,
-    reason: `WIP ${wip} >= limit ${input.limit}: land/clean existing tips before dispatching new work`,
-  };
+  return out;
+}
+
+export interface SupersededPr {
+  number: number;
+  headRefName: string;
+  headSha: string;
+  labels: { name: string }[];
+}
+
+/**
+ * Superseded-close plan (Patrik 2026-12-28: "close superseded now
+ * no? and it should be automatic"). A constituent PR closes itself
+ * once its content is in dev, proven mechanically — never by title
+ * or age: its head sha is the exact sha a merged batch recorded,
+ * its head is already an ancestor of the base, or every non-merge
+ * commit is patch-equivalent in the base (`git cherry` clean) and
+ * it was a merged batch's constituent (or a leftover batch branch
+ * itself). A constituent that advanced after its batch merged has
+ * new work and stays open; `hold`/`no-auto-merge` opts out.
+ */
+export function planSupersededClose(input: {
+  openPrs: SupersededPr[];
+  mergedBatches: { number: number; stacks: BatchStack[] }[];
+  /** Open PR numbers whose head is an ancestor of the base. */
+  ancestorOfBase: Set<number>;
+  /** Open PR numbers with no patch-new commit vs the base. */
+  patchEquivalent: Set<number>;
+  dirty: Set<string>;
+}): { number: number; headRefName: string; reason: string }[] {
+  const recorded = new Map<string, { batch: number; sha?: string | undefined }>();
+  for (const b of input.mergedBatches)
+    for (const s of b.stacks) recorded.set(s.branch, { batch: b.number, sha: s.sha });
+  const out: { number: number; headRefName: string; reason: string }[] = [];
+  for (const pr of input.openPrs) {
+    if (pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge')) continue;
+    if (input.dirty.has(pr.headRefName)) continue;
+    const rec = recorded.get(pr.headRefName);
+    if (rec?.sha && rec.sha === pr.headSha)
+      out.push({
+        number: pr.number,
+        headRefName: pr.headRefName,
+        reason: `constituent of merged batch #${rec.batch} at recorded head`,
+      });
+    else if (input.ancestorOfBase.has(pr.number))
+      out.push({
+        number: pr.number,
+        headRefName: pr.headRefName,
+        reason: 'head already merged into base',
+      });
+    else if (input.patchEquivalent.has(pr.number) && (rec || isBatchPr(pr.headRefName)))
+      out.push({
+        number: pr.number,
+        headRefName: pr.headRefName,
+        reason: rec
+          ? `constituent of merged batch #${rec.batch}, patch-equivalent in base`
+          : 'leftover batch branch, patch-equivalent in base',
+      });
+  }
+  return out.sort((a, b) => a.number - b.number);
 }
 
 /** Tips with no commit for `staleHours`: forgotten-work alarm. */

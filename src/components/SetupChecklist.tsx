@@ -138,13 +138,13 @@ export function SetupChecklist({
       id: 'ai',
       icon: Sparkles,
       label: 'Add an AI provider',
-      hint: serverItem('chat')?.detail ?? 'Chat with any model through the built-in gateway.',
-      action: () => openPanel('chat'),
+      hint: serverItem('agent')?.detail ?? 'Agent with any model through the built-in gateway.',
+      action: () => openPanel('agent'),
     },
     {
       id: 'first',
       icon: FolderOpen,
-      label: 'Open your first file, chat or document',
+      label: 'Open your first file, agent or document',
       hint: 'Everything lives in tabs you can split, float and rearrange.',
       action: () => openPanel('files'),
     },
@@ -153,7 +153,7 @@ export function SetupChecklist({
     state.done.includes(id) ||
     (id === 'account' && !!session) ||
     (id === 'github' && serverItem('github')?.state === 'ok') ||
-    (id === 'ai' && serverItem('chat')?.state === 'ok');
+    (id === 'ai' && serverItem('agent')?.state === 'ok');
   const doneCount = steps.filter((step) => isDone(step.id)).length;
 
   if (state.dismissed && dismissible) {

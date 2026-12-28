@@ -1,7 +1,7 @@
 # Document Fields (§11) — contract
 
 Status: built 2026-12-27 (parity 285 checked / 504 open); content
-controls built 2026-12-28 (`docs/plans/document-content-controls.md`),
+controls built 2026-12-28 (`.agents/notes/plans/document-content-controls.md`),
 legacy form-field protection live verification remains open.
 
 Word field system for the Document panel: one shared engine
@@ -93,7 +93,7 @@ updated doc + per-field report out). Pure computation, bounded zod.
 ## Honest limits
 
 - Content controls (structured document tags) live in
-  `docs/plans/document-content-controls.md`; legacy form-field
+  `.agents/notes/plans/document-content-controls.md`; legacy form-field
   protection interplay is built and unit-tested, live-editor
   verification stays open (§11 box 720).
 - EMBED/LINK/SHAPE/DATABASE/INCLUDETEXT/INCLUDEPICTURE/BARCODE/

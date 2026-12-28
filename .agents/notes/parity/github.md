@@ -5,7 +5,7 @@
 > by default; "Open in browser tab" is an explicit context-menu choice that
 > targets Dockflow's own Browser tab.
 >
-> Contract: `docs/plans/github-client.md`. Flip boxes in the same change
+> Contract: `.agents/notes/plans/github-client.md`. Flip boxes in the same change
 > that lands + verifies the item, with verification method/date.
 > All processing is server-side (Octokit + device-flow token); the client
 > is frontend only.
@@ -91,7 +91,7 @@
 - [x] Create issue (title/body) — slice 1
 - [x] Issue templates / forms support — slice 14 (.github/ISSUE_TEMPLATE markdown + YAML forms with fields/required/dropdown/checkboxes, config.yml blank-issues + contact links, labels/assignees applied, GitHub-style ### body rendering)
 - [x] Comment on issue — slice 1
-- [x] Edit/delete own comments, edit issue title/body — slice 6; slice 47 minimize/hide comments with reason (spam/abuse/off-topic/outdated/duplicate/resolved) + unhide across issue/PR, inline review and discussion comments/replies, minimized state via GraphQL Minimizable, collapsed rendering with peek (`docs/plans/github-comment-minimize.md`)
+- [x] Edit/delete own comments, edit issue title/body — slice 6; slice 47 minimize/hide comments with reason (spam/abuse/off-topic/outdated/duplicate/resolved) + unhide across issue/PR, inline review and discussion comments/replies, minimized state via GraphQL Minimizable, collapsed rendering with peek (`.agents/notes/plans/github-comment-minimize.md`)
 - [x] Close/reopen issue — slice 1
 - [x] Close as completed/not planned, reopen reasons — slice 6
 - [x] Labels: apply/remove, create/edit/delete labels — slice 6
@@ -117,7 +117,7 @@
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
 - [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
-- [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved); slice 46 comment edit/delete on own comments (viewer-gated, edited marker) + 8-reaction bar with add/remove (`docs/plans/github-review-comment-actions.md`)
+- [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved); slice 46 comment edit/delete on own comments (viewer-gated, edited marker) + 8-reaction bar with add/remove (`.agents/notes/plans/github-review-comment-actions.md`)
 - [x] Reviews list (state, author) — slice 1
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
 - [x] Request reviewers (users/teams), re-request — slice 2; slice 43 Request Copilot review button (REST bot reviewer login)
@@ -198,7 +198,7 @@
 ## 14. Discussions / wiki
 
 - [x] Discussion categories + list, detail, comments/replies, mark answer — slice 2
-- [x] Create/edit discussion — slice 2; polls/reactions/labels slice 42 (label picker add/remove via GraphQL labelable mutations, 8-reaction bar add/remove, upvote toggle, poll display with percentages + vote via addDiscussionPollVote, close/reopen/delete gated on viewerCan*; poll creation has no GraphQL mutation, stated in plan); slice 45 comment/reply reactions + upvote toggles and comment edit/delete gated on viewerCanUpdate/Delete (`docs/plans/github-discussion-comments.md`)
+- [x] Create/edit discussion — slice 2; polls/reactions/labels slice 42 (label picker add/remove via GraphQL labelable mutations, 8-reaction bar add/remove, upvote toggle, poll display with percentages + vote via addDiscussionPollVote, close/reopen/delete gated on viewerCan*; poll creation has no GraphQL mutation, stated in plan); slice 45 comment/reply reactions + upvote toggles and comment edit/delete gated on viewerCanUpdate/Delete (`.agents/notes/plans/github-discussion-comments.md`)
 - [x] Wiki pages list/view/edit/history — slice 22 (no wiki API exists: server clones <repo>.wiki.git per account, fetch+reset before reads, commit+push edits with viewer identity, token via askpass env only; page list with Home/sidebar/footer/header, rendered view with [[wiki-link]] navigation, full-text search, create/edit/rename/delete, first-page creation, per-page history + revision view; wiki URLs route in-app)
 
 ## 15. Security / quality

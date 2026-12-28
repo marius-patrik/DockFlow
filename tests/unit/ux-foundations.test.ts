@@ -31,7 +31,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(css).toContain('[data-caps="small"]');
     expect(css).toContain('font-variant-caps: small-caps');
     // Chat markdown opts into the prose measure.
-    expect(read('src/components/chat/markdown.tsx')).toContain('data-prose');
+    expect(read('src/components/agent/markdown.tsx')).toContain('data-prose');
   });
 
   test('§5 every profile font stack ends in a metric-compatible generic family', () => {

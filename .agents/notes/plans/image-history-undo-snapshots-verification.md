@@ -1,6 +1,6 @@
 # Image slice 37 — History, Undo & Snapshots Verification (§52)
 
-Contract for parity §52 in `docs/parity/photoshop.md`, verifying the
+Contract for parity §52 in `.agents/notes/parity/photoshop.md`, verifying the
 §19 History, Undo & Snapshots surface. Follows the slice 30–36
 pattern: catalogue as data, pure engine, server probes, panel
 section, auto-MCP procedures. No new dependencies, no profile

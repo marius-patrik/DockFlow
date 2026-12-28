@@ -254,7 +254,7 @@ describe('settings per profile', () => {
     values = {
       ...values,
       'general.language': 'cs',
-      'general.pinnedPanels': ['files', 'chat'],
+      'general.pinnedPanels': ['files', 'agent'],
       'keybindings.overrides': { 'palette.open': 'mod+p' },
       'editor.fontSize': 18,
     };
@@ -265,11 +265,11 @@ describe('settings per profile', () => {
     // profile's own layer governs, outgoing bindings stay in their bucket.
     expect(values['keybindings.overrides']).toEqual({});
     // …but theme-managed keys come from the profile, not the VS Code tweaks.
-    expect(values['general.pinnedPanels']).not.toEqual(['files', 'chat']);
+    expect(values['general.pinnedPanels']).not.toEqual(['files', 'agent']);
     values = { ...values, 'general.language': 'sk', 'editor.fontSize': 12 };
     values = activate(values, 'vscode');
     expect(values['general.language']).toBe('cs');
-    expect(values['general.pinnedPanels']).toEqual(['files', 'chat']);
+    expect(values['general.pinnedPanels']).toEqual(['files', 'agent']);
     expect(values['keybindings.overrides']).toEqual({ 'palette.open': 'mod+p' });
     expect(values['editor.fontSize']).toBe(18);
     values = activate(values, 'macos');

@@ -11,7 +11,7 @@ Library health sidebar section, EN/CS/SK, unit 9/9,
 `scripts/music-library-health-smoke.ts` all pass (real ffprobe
 corrupt/valid classification). 5 parity boxes flipped
 (259 checked / 229 open). Contract
-`docs/plans/music-library-health.md`. Slice 29 (metadata & artwork
+`.agents/notes/plans/music-library-health.md`. Slice 29 (metadata & artwork
 depth) implemented 2026-12-27:
 extended_metadata + file_metadata jsonb (db:push on merge),
 ID3/Vorbis/MP4 tag mapping, split artists, embedded front/booklet
@@ -26,7 +26,7 @@ all pass (real ffmpeg MP3 ID3v2.3/v2.4/FLAC/M4A/Ogg/Opus tag
 write/read-back + artwork embed/extract; WAV RIFF-INFO subset and
 APE-container read remain annotated). 24 parity boxes flipped
 (254 checked / 234 open). Contract
-`docs/plans/music-metadata-depth.md`. Slice 28 (formats & codecs)
+`.agents/notes/plans/music-metadata-depth.md`. Slice 28 (formats & codecs)
 implemented 2026-12-27:
 format catalogue with native/transcode/render/status routes,
 stream endpoint auto-transcodes non-native formats (WMA/APE/DSD/
@@ -40,7 +40,7 @@ EN/CS/SK, unit 9/9, `scripts/music-formats-smoke.ts` all ok
 (real ffmpeg transcode + chapter read). 17 parity boxes flipped
 (230 checked / 258 open); MIDI/tracker render, TAK decode, CUE
 import wiring, chapter click-to-seek remain. Contract
-`docs/plans/music-formats.md`. Slice 27 (settings depth)
+`.agents/notes/plans/music-formats.md`. Slice 27 (settings depth)
 implemented 2026-12-27:
 library-roots editor + host-gated `music.libraryRootStatus` +
 scan-now/scheduled chunked scans, `music.trackColumns`
@@ -50,7 +50,7 @@ queue-end wiring (`music.autoplaySimilar` ranked with reasons),
 `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
 `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
 flipped (213 checked / 275 open); scrobble token flow remains
-(keys). Contract `docs/plans/music-settings-depth.md`.
+(keys). Contract `.agents/notes/plans/music-settings-depth.md`.
 Slice 26 (privacy, safety & legal) implemented
 2026-12-27: Privacy sidebar section (protections in force,
 remote-source licence/attribution catalogue, live per-provider
@@ -69,7 +69,7 @@ cascades via FKs). Pure `src/lib/music-privacy.ts`, EN/CS/SK
 strings, unit tests 14/14, `scripts/music-privacy-smoke.ts`
 all ok. 10 parity boxes flipped (209 checked / 279 open);
 per-track CC badge remains with CC catalogue integration.
-Contract `docs/plans/music-privacy.md`. Slice 25 (performance
+Contract `.agents/notes/plans/music-privacy.md`. Slice 25 (performance
 & scale) implemented
 2026-12-27: virtualised track lists above 60 rows (pure
 `virtualWindow`, keyboard focus scrolls into window), server-paged
@@ -84,7 +84,7 @@ checkpoint in the new Performance section), Now Playing/visualizer
 playback-start budget maths. Pure `src/lib/music-performance.ts`,
 EN/CS/SK strings, unit tests 12/12, `scripts/music-performance-
 smoke.ts` all ok (100k search ~5 ms). 6 parity boxes flipped
-(199 checked / 289 open). Contract `docs/plans/music-performance.md`.
+(199 checked / 289 open). Contract `.agents/notes/plans/music-performance.md`.
 Slice 24 (accessibility & input) implemented
 2026-12-27: Accessibility sidebar section (announcements,
 large targets, high-contrast computed-scrim Now Playing,
@@ -100,7 +100,7 @@ Pure `src/lib/music-accessibility.ts`, server
 voiceCommand` auto-MCP, EN/CS/SK strings, unit tests 12/12,
 `scripts/music-accessibility-smoke.ts` all ok. 9 parity boxes
 flipped (193 checked / 295 open); Accessibility & input section
-complete. Contract `docs/plans/music-accessibility.md`.
+complete. Contract `.agents/notes/plans/music-accessibility.md`.
 Slice 23 (MCP & automation) implemented
 2026-12-27: agent playback control (`music.playbackControl`,
 `music.playTracks` by ids or library search, `music.nowPlaying`),
@@ -116,7 +116,7 @@ EN/CS/SK strings, pure `src/lib/music-automation.ts`, unit tests
 10/10, `scripts/music-automation-smoke.ts` all ok (loopback webhook
 + signature). 7 parity boxes flipped (184 checked / 304 open);
 MCP & automation section complete. Contract
-`docs/plans/music-mcp-automation.md`. Slice 22 (shell integration
+`.agents/notes/plans/music-mcp-automation.md`. Slice 22 (shell integration
 completion) implemented
 2026-12-27: focused-target toolbar actions + per-target context
 menus for track/album/artist/playlist (`music-*` ctx targets,
@@ -401,7 +401,7 @@ music_playlists/music_acquisitions (db:push applied), server objects in
 data/music/objects + range stream /api/music/stream/:id, client-device
 registration + local playback, catalogue search/lyrics/YouTube match,
 acquisition magnet/YouTube/HTTP with rights attestation. Verified
-scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `docs/parity/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
+scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `.agents/notes/parity/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
 slice 1 (standing rule: discuss dependencies before adding features).
 Patrik decisions recorded 2026-12-27: the library lives **either on the
 client device or in the server DB/storage, both first-class** (§2.1);
@@ -968,7 +968,7 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
   Provider responses fixture-cached in smoke so CI stays offline;
   live check run manually per slice.
 - Parity boxes flip only after end-to-end verification; verify counts
-  `docs/parity/music.md` once added to its parity list (slice 1).
+  `.agents/notes/parity/music.md` once added to its parity list (slice 1).
 - Bundle budget: panel + visualizers lazy; shell initial JS unchanged.
 
 ## 10. Risks / open questions for Patrik

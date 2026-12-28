@@ -1,6 +1,6 @@
 # UX phase 36 — numeric-input adoption wave 3 (canvas inspectors)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("the long tail of panel numeric fields (canvas-editor
 inspectors)"), after phase 35 adopted the shared `NumericInput` in
 the Document bars and Keychain OTP editor.

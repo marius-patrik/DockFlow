@@ -1,6 +1,6 @@
 # Orchestration — clear TODO, then P0 backlog (2026-12-28)
 
-Status: final sliced structure; landing pile batch-landed 2026-12-28 (#464 efficiency first, then #465/#461/#460/#459/#458/#457/#456/#453 in one reconciled batch PR; TODO 44 P0 + BACKLOG 13 frozen parity + DECISIONS 6 = 63).
+Canonical orchestration lives in `.agents/PLAN.md` frontmatter; this note keeps the measured detail behind it. Status: final sliced structure; landing pile batch-landed 2026-12-28 (#464 efficiency first, then #465/#461/#460/#459/#458/#457/#456/#453 in one reconciled batch PR; TODO 44 P0 + BACKLOG 13 frozen parity + DECISIONS 6 = 63).
 Patrik 14:16–14:21 CET: infra, styling/UX, DB, anyone, planning,
 audits and fixes are P0; **no app parity until all of that is done**;
 backlog rows move into TODO as work proceeds; slice umbrellas if it
@@ -57,7 +57,7 @@ Code quality/autonomy:
 - 29/54 autonomy: fast-check first, Stryker later, type-aware lint
   spike (Patrik approved backlog 14:01)
 
-DB (programme row 136 sliced, not one row):
+DB (programme row 34 sliced, not one row):
 - 115 schema_version JSONB; 116 audit_events + outbox;
   117 agent-chat seq/cursors; 118 workspaces + RLS + cross-tenant
   tests (approved 13:59); 119 nodes identity + playlist joins;

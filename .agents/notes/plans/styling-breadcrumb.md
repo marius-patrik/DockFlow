@@ -1,7 +1,7 @@
 # Styling §T — breadcrumb height/font vars
 
 Status: done 2026-12-27 (branch `agent/styling-breadcrumb`).
-Checklist: `docs/STYLING-ENGINE.md` §T, "Breadcrumb height/font vars"
+Checklist: `.agents/notes/STYLING-ENGINE.md` §T, "Breadcrumb height/font vars"
 (the note said no breadcrumb UI existed; `EditorBreadcrumbs` landed
 with the VS Code settings long tail, hard-coded `px-2 py-0.5 text-xs
 text-muted-foreground`, `gap-0.5`, `rounded-sm`, `size-3` chevron).

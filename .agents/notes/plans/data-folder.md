@@ -13,7 +13,7 @@ resource packs — subfolders languages/layouts/profiles/icons
   - `languages/` — the pack's translations (Patrik 2026-12-28:
     translations belong in resource packs; empty today, `.gitkeep`;
     EN/CS/SK stay in `src/i18n/` until the language-pack migration,
-    `docs/plans/language-pack-format.md` §7, moves them here).
+    `.agents/notes/plans/language-pack-format.md` §7, moves them here).
   - `layouts/<pack>.json` — layout layer (`kind:'layout'`).
   - `profiles/<pack>.json` — profile manifest
     `{id,label,description,stack}`; the context-menu, keybindings and

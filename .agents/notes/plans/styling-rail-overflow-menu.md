@@ -1,6 +1,6 @@
 # Styling §N — rail overflow menu mode
 
-Status: built (2026-12-27), merge pending. Checklist: `docs/STYLING-ENGINE.md` §N
+Status: built (2026-12-27), merge pending. Checklist: `.agents/notes/STYLING-ENGINE.md` §N
 "Rail overflow behaviour var (scroll / shrink / overflow menu)" —
 scroll and shrink landed earlier; this slice adds the menu mode.
 

@@ -1,7 +1,7 @@
 # Blender Video Sequencer — slice 34 (§16)
 
 Contract for the Video Sequencer core. Compound parity boxes in
-`docs/parity/blender.md` §16 stay unchecked until every clause is
+`.agents/notes/parity/blender.md` §16 stay unchecked until every clause is
 verified end-to-end (standing convention); §16 lines are annotated
 with what this slice lands. No new dependencies, no profile
 special cases.

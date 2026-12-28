@@ -7,6 +7,7 @@
  * filled in. Integration is the mirror: scripts/merge-queue.ts.
  *
  * Usage: bun scripts/dispatch.ts <task-slug> [--stack-on <branch>]
+ *        bun scripts/dispatch.ts --check --running <n>  (capacity watchdog)
  *
  * Dependent work stacks (Patrik 2026-12-28, native GitHub PR stacks):
  * --stack-on <parent-branch> branches off the parent tip and the PR
@@ -16,30 +17,47 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { classifyBranches, wipDecision } from './branch-hygiene-classify';
-import { admissionDecision, WIP_LIMIT } from './landing-policy';
+import { admissionDecision, classifyBranches, refillDecision } from './branch-hygiene-classify';
+import { admissionDecision as pileAdmissionDecision, WIP_LIMIT } from './landing-policy';
+import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '..');
+// Capacity check (Patrik 2026-12-28 21:23): --check delegates to the
+// watchdog — exit 1 with refill assignments while running < cap.
+if (process.argv[2] === '--check') {
+  const proc = Bun.spawnSync(
+    ['bun', 'scripts/capacity-watchdog.ts', '--check', ...process.argv.slice(3)],
+    { cwd: root, stdout: 'inherit', stderr: 'inherit' },
+  );
+  process.exit(proc.exitCode ?? 1);
+}
 const task = process.argv[2];
 const stackAt = process.argv.indexOf('--stack-on');
 const stackOn = stackAt >= 0 ? process.argv[stackAt + 1] : undefined;
-if (!task || task.startsWith('-') || (stackAt >= 0 && !stackOn)) {
+if (!task || (task.startsWith('-') && task !== '--check') || (stackAt >= 0 && !stackOn)) {
   console.error('usage: bun scripts/dispatch.ts <task-slug> [--stack-on <parent-branch>]');
   process.exit(2);
 }
 const prBase = stackOn ?? 'dev';
 
-// WIP limit (Patrik 2026-12-28: prevent recurrence, not periodic
-// cleanup): refuse new work while unlanded tips + dirty worktrees
-// are at the limit. Integration tasks always dispatch. Escape:
-// DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
-if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
+// Admission (Patrik 2026-12-28 16:57): production starts while
+// batches land; waiting for drain is not a mechanism. Pile size is
+// informational. Cap only by load headroom + CI queue depth; every
+// slice is auto-assigned to the next land batch. --check prints the
+// admission/refill decision as JSON (hygiene/cron refill check,
+// exit 0 admit/refill, 75 wait) without claiming a slot.
+const checkOnly = task === '--check';
+const slug = checkOnly ? (process.argv[3] ?? 'refill-check') : task;
+let admission: ReturnType<typeof admissionDecision>;
+{
   const git = (gitArgs: string[]) =>
     Bun.spawnSync(['git', ...gitArgs], { cwd: root, stdout: 'pipe', stderr: 'pipe' })
       .stdout.toString()
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
+  // Pile count is informational only: cheap unmerged-branch count,
+  // no per-branch containment walks (that was dispatch latency).
   const merged = new Set(git(['branch', '--merged', 'origin/dev', '--format=%(refname:short)']));
   const branches = git([
     'for-each-ref',
@@ -82,35 +100,98 @@ if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
     });
     if (status.exitCode === 0 && status.stdout.toString().trim()) dirtyCount++;
   }
-  const decision = wipDecision({
+  const load = evaluateLoad(readLoadSample(), parseLoadThresholds());
+  // CI queue: one sparing REST call; unknown fails open (recorded).
+  let ciQueued: number | null =
+    process.env.DOCKFLOW_CI_QUEUED === undefined
+      ? null
+      : Number(process.env.DOCKFLOW_CI_QUEUED) || 0;
+  if (ciQueued === null && !process.env.DOCKFLOW_CI_QUEUE_SKIP) {
+    const r = Bun.spawnSync(
+      ['gh', 'run', 'list', '--status', 'queued', '--limit', '100', '--json', 'databaseId'],
+      { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (r.exitCode === 0) {
+      try {
+        ciQueued = (JSON.parse(r.stdout.toString()) as unknown[]).length;
+      } catch {
+        ciQueued = null;
+      }
+    }
+  }
+  const ciQueueLimit = Number(process.env.DOCKFLOW_CI_QUEUE_LIMIT ?? 12) || 12;
+  admission = admissionDecision({
+    slug,
+    loadOk: load.ok,
+    loadReasons: load.reasons,
+    ciQueued,
+    ciQueueLimit,
     tips: tips.length,
     dirty: dirtyCount,
-    limit: wipLimit,
-    slug: task,
   });
-  if (!decision.allowed) {
-    console.error(`dispatch: ${decision.reason} (tips: ${tips.join(', ')})`);
-    console.error('dispatch: run bun run branches:hygiene --apply, land ready PRs, retry');
-    process.exit(1);
+  if (checkOnly) {
+    const refill = refillDecision({
+      freeSlots: Number(process.env.DOCKFLOW_FREE_SLOTS ?? 1) || 0,
+      queuedTasks: Number(process.env.DOCKFLOW_QUEUED_TASKS ?? 1) || 0,
+      loadOk: load.ok,
+      ciQueued,
+      ciQueueLimit,
+    });
+    console.log(JSON.stringify({ ...admission, ciQueued, ciQueueLimit, refill }));
+    process.exit(admission.allowed && refill.refill > 0 ? 0 : 75);
   }
-  // Admission freeze (lever C, ADR-0036): at mega pile size new
-  // production slices only grow the invalidation blast radius.
-  // gh failure fails open with a warning (offline Mac dispatch);
-  // the WIP limit above still applies.
-  const gh = Bun.spawnSync(
-    ['gh', 'pr', 'list', '--base', 'dev', '--state', 'open', '--json', 'isDraft', '--limit', '200'],
-    { cwd: root, stdout: 'pipe', stderr: 'pipe' },
-  );
-  if (gh.exitCode === 0) {
-    const prs = JSON.parse(gh.stdout.toString()) as { isDraft: boolean }[];
-    const ready = prs.filter((pr) => !pr.isDraft).length;
-    const admission = admissionDecision({ readyPrs: ready, slug: task });
-    if (!admission.allowed) {
-      console.error(`dispatch: ${admission.reason}`);
-      process.exit(1);
+  if (!admission.allowed && !process.env.DOCKFLOW_ALLOW_OVER_LOAD) {
+    console.error(`dispatch: wait — ${admission.reason} (pile ${admission.wip} informational)`);
+    process.exit(75);
+  }
+  console.log(`dispatch: ${admission.reason}`);
+  // WIP limit (stricter of the two trains): refuse new production
+  // work while unlanded tips + dirty worktrees are at the limit.
+  // Integration tasks always dispatch.
+  // Escape: DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
+  if (
+    !process.env.DOCKFLOW_ALLOW_OVER_WIP &&
+    !/land|cleanup|hygiene|merge|sync/.test(slug) &&
+    admission.wip >= wipLimit
+  ) {
+    console.error(
+      `dispatch: wait — WIP ${admission.wip} (tips ${tips.length} + dirty ${dirtyCount}) >= limit ${wipLimit}`,
+    );
+    process.exit(75);
+  }
+  // Admission freeze (lever C, ADR-0036): at mega ready-PR pile size
+  // new production slices only grow the invalidation blast radius,
+  // on top of the load/CI admission above. Integration tasks always
+  // dispatch; gh failure fails open with a warning (offline dispatch).
+  // Escape: DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
+  if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
+    const gh = Bun.spawnSync(
+      [
+        'gh',
+        'pr',
+        'list',
+        '--base',
+        'dev',
+        '--state',
+        'open',
+        '--json',
+        'isDraft',
+        '--limit',
+        '200',
+      ],
+      { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (gh.exitCode === 0) {
+      const prs = JSON.parse(gh.stdout.toString()) as { isDraft: boolean }[];
+      const ready = prs.filter((pr) => !pr.isDraft).length;
+      const pile = pileAdmissionDecision({ readyPrs: ready, slug: task });
+      if (!pile.allowed) {
+        console.error(`dispatch: ${pile.reason}`);
+        process.exit(1);
+      }
+    } else {
+      console.error('dispatch: WARNING ready-PR count unavailable (gh), pile gate skipped');
     }
-  } else {
-    console.error('dispatch: WARNING ready-PR count unavailable (gh), admission gate skipped');
   }
 }
 
@@ -172,6 +253,7 @@ writeFileSync(
     `DOCKFLOW_DB_SCHEMA=${slot.dbSchema}`,
     `DOCKFLOW_SCRATCH=${slot.scratchDir}`,
     'DOCKFLOW_REQUIRE_WORKTREE=1',
+    `DOCKFLOW_BATCH=${admission.batch}`,
     `DOCKFLOW_PR_BASE=${prBase}`,
     '',
   ].join('\n'),
@@ -186,7 +268,9 @@ console.log(
 console.log(
   '  brief:    docs/templates/task-brief.md (owned/forbidden globs, done-command, risk tier)',
 );
-console.log(`  integrate: bun scripts/merge-queue.ts ${slot.branch}`);
+console.log(
+  `  integrate: auto-assigned ${admission.batch} (bun run land picks up the tip); merge-queue: bun scripts/merge-queue.ts ${slot.branch}`,
+);
 console.log(
   `  pr base:  ${prBase}${stackOn ? ' (stacked: lands after its parent, retargeted to dev on parent merge)' : ''}`,
 );

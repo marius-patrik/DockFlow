@@ -26,7 +26,7 @@ hardcoded server.
 - File overlap between the two branches: **zero**. Semantic overlap
   is real (below). `dev` has since moved through the land-batch
   union merges, which touched the RHS branch's hot files
-  (`.agents/notes/CHANGELOG-AGENTS.md`, `src/db/schema.ts`,
+  (`src/db/schema.ts`,
   `src/i18n/{index,cs,sk}.ts`, `src/lib/help/whats-new.ts`);
   its core host files (`src/lib/host-types.ts`,
   `src/server/hosts.ts`, `src/server/hosts/*`,
@@ -97,7 +97,7 @@ with `agent` + `identity-file` + per-host shell first; hold
 | Server config + identity mapping | Percy (server), Annie (contract tests) | `src/server/auth.ts`, `src/server/host-access.ts`, server config/env, PAM/SSH-proof verification, account/host-access mapping, audit + revocation |
 | uid-bound execution | Percy (server), Annie (contract tests) | terminal + `runOnHost` spawn identity: a verified system login executes as that uid; the server process user is only the explicit local-host case |
 | Schema | Percy | `src/db/schema.ts` `ssh_hosts` columns + migration step |
-| Shared hot files | whoever lands second rebases | `src/i18n/{index,cs,sk}.ts`, `src/lib/help/whats-new.ts`, `.agents/notes/CHANGELOG-AGENTS.md`, `.agents/TODO.md` |
+| Shared hot files | whoever lands second rebases | `src/i18n/{index,cs,sk}.ts`, `src/lib/help/whats-new.ts`, `.agents/PLAN.md` |
 
 `src/panels/TerminalPanel.tsx` is split by concern, never edited by
 both at once: Annie owns endpoint derivation, Percy owns the

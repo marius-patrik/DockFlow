@@ -3,7 +3,7 @@
 Contract for §12 P0 "Crash/reload recovery: unsaved buffers, terminal
 scrollback, chat drafts, form inputs restored with a 'recovered'
 notice" and §20 Chat P0 "draft persistence per conversation" in
-`docs/UX-IMPROVEMENTS.md`. Phases 23–26 covered notifications; this
+`.agents/notes/UX-IMPROVEMENTS.md`. Phases 23–26 covered notifications; this
 phase closes the chat-draft part of data-loss prevention.
 
 ## Problem

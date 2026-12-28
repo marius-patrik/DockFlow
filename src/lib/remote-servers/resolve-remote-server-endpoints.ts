@@ -5,7 +5,7 @@ export interface RemoteServerEndpoints {
   authUrl: string;
   trpcUrl: string;
   healthUrl: string;
-  chatUrl: string;
+  agentUrl: string;
   acpEventsUrl: string;
   terminalWsUrl: string;
   watchWsUrl: string;
@@ -33,7 +33,7 @@ export function resolveRemoteServerEndpoints(entry: RemoteServerEntry): RemoteSe
     authUrl: http('/api/auth'),
     trpcUrl: http('/api/trpc'),
     healthUrl: http('/api/health'),
-    chatUrl: http('/api/chat'),
+    agentUrl: http('/api/agent'),
     acpEventsUrl: http('/api/acp/events'),
     terminalWsUrl: ws('/api/terminal'),
     watchWsUrl: ws('/api/watch'),

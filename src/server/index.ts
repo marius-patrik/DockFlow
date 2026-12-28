@@ -5,10 +5,10 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
+import { handleAgentRequest } from './agent';
 import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
-import { handleChatRequest } from './chat';
 import { corsGate, withCorsHeaders } from './cors';
 import { hasHostAccess } from './host-access';
 import { ownedHostById } from './hosts/active-host';
@@ -227,8 +227,8 @@ const server = Bun.serve<SocketData>({
       return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
     }
 
-    // Chat (LiteLLM gateway) — AI SDK UI message stream, session required.
-    if (url.pathname === '/api/chat' && request.method === 'POST') {
+    // Agent (LiteLLM gateway) — AI SDK UI message stream, session required.
+    if (url.pathname === '/api/agent' && request.method === 'POST') {
       const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
         return cors(Response.json({ error: 'unauthorized' }, { status: 401 }));
@@ -237,7 +237,7 @@ const server = Bun.serve<SocketData>({
       return cors(
         capped instanceof Response
           ? capped
-          : await handleChatRequest(capped, { session, headers: request.headers }),
+          : await handleAgentRequest(capped, { session, headers: request.headers }),
       );
     }
 

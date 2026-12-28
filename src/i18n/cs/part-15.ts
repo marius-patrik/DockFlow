@@ -425,7 +425,7 @@ export default {
     newStyleSetName: 'Název nové sady stylů',
     saveAsStyleSet: 'Uložit jako sadu',
     clearDirectFormatting: 'Vymazat přímé formátování',
-    clearStyleKeepDirect: 'Vymazat styl, ponechat přímé',
+    clearStyleKeepDirect: 'Vymazat styl, poneagent přímé',
     styleSeparator: 'Oddělovač stylů',
     styleLatent: 'skrytý',
     styleLatentToggle: 'Skrytý (do prvního použití)',

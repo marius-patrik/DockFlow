@@ -58,7 +58,7 @@ describe('active endpoint plumbing', () => {
     expect(endpointCredentials()).toBe('include');
     const endpoints = resolveRemoteServerEndpoints(mac);
     expect(endpoints.authUrl).toBe('https://mac.example.ts.net:8443/api/auth');
-    expect(endpoints.chatUrl).toBe('https://mac.example.ts.net:8443/api/chat');
+    expect(endpoints.agentUrl).toBe('https://mac.example.ts.net:8443/api/agent');
     expect(endpoints.acpEventsUrl).toBe('https://mac.example.ts.net:8443/api/acp/events');
     expect(endpoints.apiUrl('/api/music/radio/1')).toBe(
       'https://mac.example.ts.net:8443/api/music/radio/1',

@@ -276,7 +276,7 @@ export function DocumentCollaborationBar({
         </span>
       </div>
       <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.transport}</p>
-      <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.chatMeeting}</p>
+      <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.agentMeeting}</p>
       {state.activity.length ? (
         <ul className="flex flex-col gap-0.5">
           {activityFor(state.activity)

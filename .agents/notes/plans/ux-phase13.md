@@ -1,6 +1,6 @@
 # UX phase 13 — EN/CS/SK key parity enforced
 
-Contract for the §19 P0 box in `docs/UX-IMPROVEMENTS.md`: "EN/CS/SK
+Contract for the §19 P0 box in `.agents/notes/UX-IMPROVEMENTS.md`: "EN/CS/SK
 complete: no missing keys, no English leakage … accept: key-parity
 check in verify + screenshot pass per locale."
 

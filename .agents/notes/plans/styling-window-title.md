@@ -1,7 +1,7 @@
 # Styling §L — window-title element + title text vars
 
 Status: done 2026-12-27 (branch `agent/styling-window-title`).
-Checklist: `docs/STYLING-ENGINE.md` §L, last open box.
+Checklist: `.agents/notes/STYLING-ENGINE.md` §L, last open box.
 
 ## Contract
 

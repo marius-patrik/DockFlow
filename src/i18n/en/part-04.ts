@@ -8,7 +8,7 @@ export default {
     shellPlay: 'Play',
     shellPause: 'Pause',
     shellOmnibarPlaceholder: 'Search library, or type pause / next / shuffle…',
-    shellSendToChat: 'Send track to chat',
+    shellSendToAgent: 'Send track to agent',
     shellOpenInMusic: 'Open in Music',
     shellAddToMusicLibrary: 'Add to Music library',
     shellAddedToLibrary: 'Added to Music library',

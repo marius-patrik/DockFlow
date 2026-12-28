@@ -62,7 +62,11 @@ export function loadPinnedPanelIds(): Set<string> {
     const raw = localStorage.getItem(PINNED_PANEL_IDS_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     pinnedPanelIdSet = new Set(
-      Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [],
+      Array.isArray(parsed)
+        ? parsed
+            .filter((id): id is string => typeof id === 'string')
+            .map((id) => (id === 'chat' ? 'agent' : id))
+        : [],
     );
   } catch {
     pinnedPanelIdSet = new Set();

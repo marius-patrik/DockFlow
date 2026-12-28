@@ -13,7 +13,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Fusion fixture part`).
 >
-> Plan + contract: `docs/plans/fusion360-editor.md`. Dependency choices in
+> Plan + contract: `.agents/notes/plans/fusion360-editor.md`. Dependency choices in
 > that plan are flagged for Patrik and land only after his decision.
 
 ## Architecture (Patrik rule)

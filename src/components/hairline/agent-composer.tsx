@@ -37,7 +37,7 @@ import { TextMorph } from './text-morph';
  *   files       + opens the file picker, and paste and drop work
  *               too; chips fold open above the prompt
  *
- * status takes useChat's status as is.
+ * status takes useAgent's status as is.
  * ───────────────────────────────────────────────────────── */
 
 export type AgentComposerStatus = 'ready' | 'submitted' | 'streaming' | 'error';
@@ -49,7 +49,7 @@ export interface AgentComposerProps
   onValueChange?: (value: string) => void;
   onSubmit: (value: string) => void;
   onStop?: () => void;
-  /** Pass useChat's status straight through. */
+  /** Pass useAgent's status straight through. */
   status?: AgentComposerStatus;
   placeholder?: string;
   /** The tab on top. Leave all three out and there's no tab. */

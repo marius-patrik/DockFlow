@@ -12,15 +12,15 @@ import { eq } from 'drizzle-orm';
 import { getDb } from '../db';
 import { githubConnections } from '../db/github-auth-schema';
 import { keychainVaults } from '../db/keychain-schema';
+import { fetchGatewayModels } from './agent';
 import { configuredProviders } from './auth';
-import { fetchGatewayModels } from './chat';
 import { t } from './procedure';
 
 export type SetupItemState = 'ok' | 'attention' | 'unknown';
 export type SetupAction = { kind: 'sign-in' } | { kind: 'panel'; panel: string } | null;
 
 export interface SetupItem {
-  id: 'account' | 'github' | 'chat' | 'browser' | 'vault' | 'backup' | 'providers';
+  id: 'account' | 'github' | 'agent' | 'browser' | 'vault' | 'backup' | 'providers';
   label: string;
   state: SetupItemState;
   detail: string;
@@ -70,17 +70,17 @@ function githubItem(facts: SetupFacts): SetupItem {
   };
 }
 
-function chatItem(facts: SetupFacts): SetupItem {
+function agentItem(facts: SetupFacts): SetupItem {
   return {
-    id: 'chat',
-    label: 'Chat models',
+    id: 'agent',
+    label: 'Agent models',
     state: facts.gatewayUp && facts.providerKeyPresent ? 'ok' : 'attention',
     detail: !facts.gatewayUp
       ? 'LiteLLM gateway is unreachable; check the dockflow-litellm service.'
       : facts.providerKeyPresent
         ? 'Gateway reachable with a provider key configured.'
         : 'Add a provider key (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENROUTER_API_KEY) to .env, then restart the gateway.',
-    action: { kind: 'panel', panel: 'chat' },
+    action: { kind: 'panel', panel: 'agent' },
   };
 }
 
@@ -109,7 +109,7 @@ export function buildSetupItems(facts: SetupFacts): SetupItem[] {
   const items: SetupItem[] = [
     accountItem(facts.signedIn),
     githubItem(facts),
-    chatItem(facts),
+    agentItem(facts),
     {
       id: 'browser',
       label: 'Browser proxy',

@@ -29,7 +29,7 @@ describe('PR screenshot surface planning', () => {
     const plan = planScreenshots([
       'scripts/land-all.ts',
       'tests/unit/ci-efficiency.test.ts',
-      'src/server/chat.ts',
+      'src/server/agent.ts',
       'README.md',
     ]);
     expect(plan.surfaces).toEqual([]);

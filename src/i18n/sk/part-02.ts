@@ -162,6 +162,9 @@ export default {
     selected: 'vybrané {{items}}',
     mentions: 'Zmienky o vás',
     emailPlaceholder: 'Pozvať e-mailom',
+    emailInvalid: 'Zadajte platnú e-mailovú adresu.',
+    queueNeedsSavedVersion:
+      'Najprv návrh uložte, aby mal zaradený komentár verziu, s ktorou sa synchronizuje.',
     role: 'Rola',
     roles: {
       view: 'Zobrazenie',
@@ -589,7 +592,7 @@ export default {
   launchpad: {
     welcomeTitle: 'Vitajte v Dockflow',
     welcomePitch:
-      'Vaše súbory, kód, git, GitHub, chat, prehliadač, dokumenty a kľúčenka v jednom pracovnom priestore. Začnite jedným z týchto, alebo hľadajte vo všetkom.',
+      'Vaše súbory, kód, git, GitHub, agent, prehliadač, dokumenty a kľúčenka v jednom pracovnom priestore. Začnite jedným z týchto, alebo hľadajte vo všetkom.',
     continueTitle: 'Pokračujte, kde ste skončili',
     seasonalNewYear: 'Šťastný nový rok — čerstvý pracovný priestor, čerstvý štart.',
     seasonalSpringEquinox: 'Prvý jarný deň. Dlhšie svetlo, ľahšie karty.',
@@ -597,15 +600,15 @@ export default {
     seasonalHalloween: 'Veselý Halloween. Žiadne strašidelné konflikty pri zlučovaní.',
     seasonalWinterSolstice: 'Zimný slnovrat — svetlo sa odtiaľto vracia.',
     openFiles: 'Otvoriť súbory',
-    startChat: 'Začať chat',
+    startAgent: 'Začať agent',
     newDocument: 'Nový dokument',
     search: 'Hľadať…',
     recentFiles: 'Nedávne súbory',
     recentConversations: 'Nedávne konverzácie',
     pinnedApps: 'Pripnuté aplikácie',
     railOverflowMore: 'Ďalšie pripnuté aplikácie',
-    untitledChat: 'Chat bez názvu',
-    assistantChat: 'Assistant',
+    untitledAgent: 'Agent bez názvu',
+    assistantAgent: 'Assistant',
     watermarkCommands: 'Zobraziť všetky príkazy',
     watermarkFile: 'Prejsť na súbor',
     watermarkTerminal: 'Prepnúť terminál',
@@ -616,7 +619,7 @@ export default {
     profileActive: 'Aktívny',
     hintSidebar: 'Vyberte panel z bočného panela, alebo hľadajte vo všetkom.',
     hintPalette: 'Hľadajte vo všetkom z palety príkazov.',
-    percyChat: 'Assistant',
+    percyAgent: 'Assistant',
     sampleTitle: 'Vyskúšajte ukážkový pracovný priestor',
     sampleHint:
       'Vytvorí jasne označený priečinok „Sample workspace“ s ukážkovým dokumentom, diagramom a tabuľkou. Keď budete hotoví, zmažete ho jedným kliknutím.',

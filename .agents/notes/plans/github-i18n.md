@@ -1,7 +1,7 @@
 # Repository i18n (slices 27-39)
 
 Contract for the last actionable Repository parity box
-(`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
+(`.agents/notes/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
 five open boxes have no GitHub API (PATs, sessions, pin mutation, social
 preview upload, native convert-to-discussion) and stay annotated.
 

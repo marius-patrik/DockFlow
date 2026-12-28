@@ -101,7 +101,8 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
   );
   const isHole = valid.map((ring, i) => {
     if (numAt(depth, i) === 0) return false;
-    if (fillRule === 'evenodd') return numAt(depth, i) % 2 === 1; // Nonzero: hole when its winding opposes the innermost containing ring.
+    if (fillRule === 'evenodd') return numAt(depth, i) % 2 === 1;
+    // Nonzero: hole when its winding opposes the innermost containing ring.
     const ringFirst = ring[0];
     if (!ringFirst) return false;
     let parent = -1;
@@ -133,7 +134,8 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
     for (const hole of holes) {
       const oriented = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
       const start = oriented.reduce((best, p, k) => (p.x > vecAt(oriented, best).x ? k : best), 0);
-      const holePt = vecAt(oriented, start); // Nearest visible merged vertex (bridge must not cross any edge).
+      const holePt = vecAt(oriented, start);
+      // Nearest visible merged vertex (bridge must not cross any edge).
       let bridge = -1;
       let bridgeDist = Infinity;
       merged.forEach((p, k) => {

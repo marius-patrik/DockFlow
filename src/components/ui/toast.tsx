@@ -467,11 +467,7 @@ function Toaster({
   );
 }
 
-const createToastManager = ToastPrimitive.createToastManager;
-const useToastManager = ToastPrimitive.useToastManager;
-
 export {
-  createToastManager,
   Toast,
   ToastAction,
   ToastClose,
@@ -483,5 +479,4 @@ export {
   ToastTitle,
   ToastViewport,
   toast,
-  useToastManager,
 };

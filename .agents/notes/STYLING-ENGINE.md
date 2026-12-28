@@ -171,7 +171,7 @@ motion/transparency).
   `workbench.statusBar.visible`, layout controls, Customize Layout
   menu, profiles (settings/keybindings/snippets/extensions per
   profile), `window.zoomLevel`, density via font sizes, custom CSS
-  only via extensions. Full inventory: `docs/parity/vscode.md`.
+  only via extensions. Full inventory: `.agents/notes/parity/vscode.md`.
 
 ## 1.5 Claude (claude.ai / desktop)
 
@@ -349,14 +349,14 @@ parameter values. Every row must be a Dockflow parameter:
   50/67/75/80/90/100/110/125/150/175/200 on
   `view.zoom-in/out/reset` (`mod+alt+=/-/0`); resolver clamp and
   slider bounds pinned equal by unit test;
-  `docs/plans/styling-zoom-level.md`)
+  `.agents/notes/plans/styling-zoom-level.md`)
 - [x] Per-region density override (compact sidebar, comfortable
   content): `appearance.densitySidebar/Titlebar/Statusbar/Main`
   (inherit/compact/comfortable/spacious, theme-managed) stamp
   `html[data-density-region-*]`; CSS rewrites the full `--density-*`
   bundle scoped to the region container (main = `.dockflow-main-card`)
   after the per-surface blocks, so a region wins inside itself only;
-  bar heights stay global; `docs/plans/styling-region-density.md`)
+  bar heights stay global; `.agents/notes/plans/styling-region-density.md`)
 
 ## C. Spacing system
 
@@ -437,7 +437,7 @@ parameter values. Every row must be a Dockflow parameter:
   extensions/names/folder names/generic) and product icon themes
   (Codicons shape: panel aliases as data) import with their SVG files
   selected alongside, font-glyph definitions reported skipped;
-  `src/lib/icon-pack/`, contract `docs/plans/styling-icon-pack.md`,
+  `src/lib/icon-pack/`, contract `.agents/notes/plans/styling-icon-pack.md`,
   Settings → Profiles → Icons import/export)
 - [x] Icon container shape var (squircle/circle/square, macOS
   app-icon mask) for dock buttons
@@ -473,7 +473,7 @@ parameter values. Every row must be a Dockflow parameter:
   `--dock-button-radius` = dock radius − dock padding,
   `--omnibar-chip-radius` = pill radius − shell spacing, all
   floored at 0; explicit profile/editor values win;
-  `docs/plans/styling-concentric-radius.md`)
+  `.agents/notes/plans/styling-concentric-radius.md`)
 
 ## H. Motion
 
@@ -497,7 +497,7 @@ parameter values. Every row must be a Dockflow parameter:
   restore plays it in reverse; `--motion-duration-minimize`/
   `--window-minimize-scale`/`--window-minimize-genie-skew` vars,
   reduced motion wins; macOS ships genie, Windows scale, VS Code
-  none as data; `docs/plans/styling-minimize-effect.md`)
+  none as data; `.agents/notes/plans/styling-minimize-effect.md`)
 - [x] Sidebar slide duration var (`--motion-duration-sidebar`)
 - [x] Skeleton pulse speed var (`--motion-skeleton-duration`)
 - [x] Cursor style/blink settings (`editor.cursorStyle` six Monaco
@@ -543,7 +543,7 @@ parameter values. Every row must be a Dockflow parameter:
   collapsed rail and the global button minimum; probe emits
   `target-size` fail measurements for bar elements / pinned buttons
   below the live token, overlay readout shows it; VS Code ships
-  22px as data for its status bar; `docs/plans/styling-min-target.md`)
+  22px as data for its status bar; `.agents/notes/plans/styling-min-target.md`)
 - [x] Touch mode: larger targets + spacing multiplier
 - [x] Density per surface class (`appearance.densityChrome/Lists/
   Forms/Chat`, inherit = global; theme-managed, stamped
@@ -632,7 +632,7 @@ parameter values. Every row must be a Dockflow parameter:
   `--account-bar-avatar-size/-radius/-font-size`, Shell group,
   stock = former utility classes, collapsed rail geometry still
   wins; macOS/ChatGPT ship circular avatar, VS Code tighter row as
-  data; `docs/plans/styling-account-control.md`)
+  data; `.agents/notes/plans/styling-account-control.md`)
 - [x] Sidebar footer height + account control size vars (footer
   height §B; `--account-avatar-size` 2rem + `--account-avatar-radius`
   chain to `--radius-lg` size the sidebar-footer avatar; the rail
@@ -676,7 +676,7 @@ parameter values. Every row must be a Dockflow parameter:
   (`general.pinnedDockShowRecents`/`RecentsCount`/`Separator`:
   open unpinned panels in MRU order on dock + horizontal bar,
   separator before-settings/before-recents/both/none; macOS ships
-  recents on as layout data; `docs/plans/styling-dock-recents.md`)
+  recents on as layout data; `.agents/notes/plans/styling-dock-recents.md`)
 - [x] Dock minimise-into-icon + open-app bounce (§H)
   (`general.pinnedDockMinimizeIntoIcon`: window animates into its
   button on dock/taskbar/activity bar/pinned list, in-place
@@ -688,7 +688,7 @@ parameter values. Every row must be a Dockflow parameter:
   thumbnail, open/active state, badge and Open/Focus, Close panel,
   Pin/Unpin jump actions; `--pinned-hover-*` vars; Windows ships
   `both`, macOS ships `preview` as layout data;
-  `docs/plans/styling-hover-preview.md`)
+  `.agents/notes/plans/styling-hover-preview.md`)
 - [x] Taskbar labels mode never/always/when-full
   (`general.activityBarLabels` select; legacy booleans resolve
   true->always/false->never; when-full hides labels once labelled
@@ -699,7 +699,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Rail overflow behaviour var (scroll / shrink / overflow menu:
   `general.railOverflow` menu mode partitions the pinned tail behind
   a more button on activity bar, taskbar and dock, active panel
-  always visible; `docs/plans/styling-rail-overflow-menu.md`)
+  always visible; `.agents/notes/plans/styling-rail-overflow-menu.md`)
 - [x] Rail icon container shape (§F) for dock buttons
 - [x] Auto-hide reveal delay + hide delay settings
 - [x] Magnification falloff radius var
@@ -813,7 +813,7 @@ parameter values. Every row must be a Dockflow parameter:
   hover/item, Editor group; `EditorBreadcrumbs` consumes via
   `[data-editor-breadcrumbs]`, stock defaults reproduce the slim
   bar, VS Code ships 22px/13px + colours as data both modes;
-  `docs/plans/styling-breadcrumb.md`)
+  `.agents/notes/plans/styling-breadcrumb.md`)
 - [x] Terminal padding vars (`--terminal-padding-x/-y` container
   inset, FitAddon accounts for it; `--terminal-line-height`/
   `-letter-spacing`/`-cursor-width` xterm options, live on theme
@@ -921,7 +921,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Verify: docs freshness, parity counts, format, lint,
   typecheck, build, smoke, bundle budgets, knip, unit + e2e
 - [x] Frozen acceptance tests + ratchets + docs-drift gate
-- [x] Parity counter covers every `docs/parity/*.md` + this file
+- [x] Parity counter covers every `.agents/notes/parity/*.md` + this file
   (`scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
 - [x] Headless screenshot diff per profile vs reference set

@@ -1,6 +1,6 @@
 # Image slice 30 — Selection & Masking Verification (§45)
 
-Contract for parity §45 in `docs/parity/photoshop.md`. Follows the
+Contract for parity §45 in `.agents/notes/parity/photoshop.md`. Follows the
 slice 27–29 pattern: catalogue as data, pure engine, server probes,
 panel section, auto-MCP procedures. No new dependencies, no profile
 special cases. All processing server-side (Patrik rule); the panel

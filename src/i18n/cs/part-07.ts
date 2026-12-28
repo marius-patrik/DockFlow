@@ -328,7 +328,7 @@ export default {
     reviewSlides: 'snímků',
     reviewNotesWords: 'slov v poznámkách',
     reviewAccessibility: 'Kontrola přístupnosti',
-    reviewKeepChecker: 'Nechat kontrolu spuštěnou',
+    reviewKeepChecker: 'Neagent kontrolu spuštěnou',
     reviewAccessible: 'Nenalezeny problémy přístupnosti',
     reviewAltText: 'Přidat alternativní text',
     reviewReadingOrder: 'Opravit pořadí čtení',

@@ -1,6 +1,6 @@
 # Image slice 34 — Painting & Brush Verification (§49)
 
-Contract for parity §49 in `docs/parity/photoshop.md`, verifying the
+Contract for parity §49 in `.agents/notes/parity/photoshop.md`, verifying the
 §7 Painting & Brush Engine surface. Follows the slice 30–33 pattern:
 catalogue as data, pure engine, server probes, panel section,
 auto-MCP procedures. No new dependencies, no profile special cases.

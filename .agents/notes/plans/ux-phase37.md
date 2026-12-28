@@ -1,6 +1,6 @@
 # UX phase 37 — numeric-input adoption wave 4 (3D inspector fields)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("the long tail of panel numeric fields (per-panel helpers in
 3D/CAD/PCB/Image/Video/Music/Document bars)"), after phase 36
 adopted the shared `NumericInput` in the Slide and Vector

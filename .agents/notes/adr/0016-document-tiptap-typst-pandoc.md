@@ -9,7 +9,7 @@ One editor for every file type (docx/md/typ/tex/pdf/html/txt), 'all Word feature
 
 ## Decision
 
-Tiptap WYSIWYG + Typst source (Monaco, server-compile preview) + LaTeX/Markdown modes; custom WYSIWYG↔Typst serializer; DOCX/MD/LaTeX/HTML/ODT via server pandoc `--sandbox`; PDF via pdf.js + pdf-lib (forms/merge/split/redact). Parity tracked in `docs/parity/document.md`; gaps (exact pagination, track-changes round-trip, mail merge, fields, SmartArt, VBA) stated to Patrik.
+Tiptap WYSIWYG + Typst source (Monaco, server-compile preview) + LaTeX/Markdown modes; custom WYSIWYG↔Typst serializer; DOCX/MD/LaTeX/HTML/ODT via server pandoc `--sandbox`; PDF via pdf.js + pdf-lib (forms/merge/split/redact). Parity tracked in `.agents/notes/parity/document.md`; gaps (exact pagination, track-changes round-trip, mail merge, fields, SmartArt, VBA) stated to Patrik.
 
 ## Consequences
 

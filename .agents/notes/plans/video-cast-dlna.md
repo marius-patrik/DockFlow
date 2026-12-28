@@ -1,6 +1,6 @@
 # Video slice 20 — UPnP/DLNA, Cast & Renderers (§24)
 
-Contract, built against `docs/parity/video.md` §24 (6 boxes). No new
+Contract, built against `.agents/notes/parity/video.md` §24 (6 boxes). No new
 dependencies; no profile special cases. All procedures auto-project as
 MCP tools; network/device access is host-gated and SSRF-guarded exactly
 like slice 15 (`assertStreamUrlAllowed`: LAN/loopback allowed for

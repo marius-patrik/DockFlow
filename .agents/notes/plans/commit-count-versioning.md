@@ -20,7 +20,7 @@ want it to I want to always add up to the number of commits".
     `src/lib/help/app-version.ts` (`APP_VERSION`, `APP_COMMIT_COUNT`)
     is the single source for Settings header, Dockflow title bar /
     VS Code status bar element, About and diagnostics
-    (`docs/plans/app-version-display.md`).
+    (`.agents/notes/plans/app-version-display.md`).
   - Server: `src/server/app-version.ts` derives the same count live
     for ACP/LSP/MCP client identities.
   - Merges/promotions restart dev + API, which recomputes the count —

@@ -218,11 +218,41 @@ describe('branch-hygiene classify', () => {
 });
 
 describe('branch-hygiene prevention', () => {
-  test('WIP limit refuses new dispatch, allows integration', async () => {
-    const { wipDecision, staleTips } = await import('../../scripts/branch-hygiene-classify');
-    expect(wipDecision({ tips: 20, dirty: 4, limit: 24, slug: 'new-slice' }).allowed).toBe(false);
-    expect(wipDecision({ tips: 20, dirty: 4, limit: 24, slug: 'land-backlog' }).allowed).toBe(true);
-    expect(wipDecision({ tips: 3, dirty: 1, limit: 24, slug: 'new-slice' }).allowed).toBe(true);
+  test('admission parallel: pile never blocks, load/CI cap, refill immediate', async () => {
+    const { admissionDecision, refillDecision, staleTips } = await import(
+      '../../scripts/branch-hygiene-classify'
+    );
+    const base = {
+      slug: 'new-slice',
+      loadOk: true,
+      ciQueued: 0,
+      ciQueueLimit: 12,
+      tips: 90,
+      dirty: 9,
+    };
+    // Pile of 99 does not block production while batches land.
+    expect(admissionDecision(base).allowed).toBe(true);
+    expect(admissionDecision(base).batch).toBe('next-land-batch');
+    expect(admissionDecision({ ...base, loadOk: false, loadReasons: ['load1 high'] }).allowed).toBe(
+      false,
+    );
+    expect(admissionDecision({ ...base, ciQueued: 12 }).allowed).toBe(false);
+    expect(admissionDecision({ ...base, ciQueued: null }).allowed).toBe(true);
+    expect(
+      admissionDecision({ ...base, slug: 'land-backlog', loadOk: false, ciQueued: 99 }).allowed,
+    ).toBe(true);
+    expect(
+      refillDecision({ freeSlots: 3, queuedTasks: 5, loadOk: true, ciQueued: 0, ciQueueLimit: 12 })
+        .refill,
+    ).toBe(3);
+    expect(
+      refillDecision({ freeSlots: 3, queuedTasks: 5, loadOk: false, ciQueued: 0, ciQueueLimit: 12 })
+        .refill,
+    ).toBe(0);
+    expect(
+      refillDecision({ freeSlots: 3, queuedTasks: 5, loadOk: true, ciQueued: 12, ciQueueLimit: 12 })
+        .refill,
+    ).toBe(0);
     expect(
       staleTips(
         [branch({ name: 'agent/old', committerUnix: now - 48 * 3600 })],
@@ -257,4 +287,47 @@ test('remote deletes are lease-guarded to the classified sha', async () => {
     '--force-with-lease=refs/heads/agent/b:bbb222',
     ':refs/heads/agent/b',
   ]);
+});
+
+describe('superseded-close', () => {
+  test('merged batch closes constituents at recorded head, advanced stays', async () => {
+    const { parseBatchStacks, planSupersededClose } = await import(
+      '../../scripts/branch-hygiene-classify'
+    );
+    const stacks = parseBatchStacks(
+      'Parallel union pre-merge batch.\n\nStacks:\n- agent/a @ abc1234\n- agent/b\n- agent/c @ def5678\n',
+    );
+    expect(stacks).toEqual([
+      { branch: 'agent/a', sha: 'abc1234' },
+      { branch: 'agent/b', sha: undefined },
+      { branch: 'agent/c', sha: 'def5678' },
+    ]);
+    const pr = (number: number, headRefName: string, headSha: string, labels: string[] = []) => ({
+      number,
+      headRefName,
+      headSha,
+      labels: labels.map((name) => ({ name })),
+    });
+    const plan = planSupersededClose({
+      openPrs: [
+        pr(1, 'agent/a', 'abc1234'),
+        pr(2, 'agent/b', 'new9999'),
+        pr(3, 'agent/c', 'advanced1'),
+        pr(4, 'agent/land-batch-20261228-1', 'zzz'),
+        pr(5, 'agent/held', 'abc1234', ['hold']),
+        pr(6, 'agent/dirty', 'abc1234'),
+        pr(7, 'agent/live', 'live111'),
+      ],
+      mergedBatches: [
+        { number: 100, stacks },
+        { number: 101, stacks: [{ branch: 'agent/held', sha: 'abc1234' }] },
+        { number: 102, stacks: [{ branch: 'agent/dirty', sha: 'abc1234' }] },
+      ],
+      ancestorOfBase: new Set([6]),
+      patchEquivalent: new Set([2, 4]),
+      dirty: new Set(['agent/dirty']),
+    });
+    expect(plan.map((c) => c.number)).toEqual([1, 2, 4]);
+    expect(plan[0]?.reason).toContain('batch #100');
+  });
 });

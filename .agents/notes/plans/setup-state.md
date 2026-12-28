@@ -2,7 +2,7 @@
 
 Status: implemented 2026-12-27 (setup checklist, setup-status and
 sync-status shell elements). Backup/restore and production serving from
-P0 #2 remain open in `docs/IMPROVEMENTS.md`.
+P0 #2 remain open in `.agents/notes/IMPROVEMENTS.md`.
 
 ## Contract: `setup.status`
 

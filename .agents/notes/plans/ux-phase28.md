@@ -1,7 +1,7 @@
 # UX phase 28 — send-key setting for chat composers
 
 Contract for §20 Chat P0 "Composer: … send-key setting" in
-`docs/UX-IMPROVEMENTS.md` (the remainder phase 27 annotated).
+`.agents/notes/UX-IMPROVEMENTS.md` (the remainder phase 27 annotated).
 Phases 23–27 covered notifications and draft recovery; this phase
 closes the composer keyboard contract.
 

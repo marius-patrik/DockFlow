@@ -1,6 +1,6 @@
 # UX phase 15 — progressive disclosure for advanced surfaces
 
-Contract for the §1 P1 box in `docs/UX-IMPROVEMENTS.md`: "Progressive
+Contract for the §1 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Progressive
 disclosure: advanced surfaces (shell-layout edit, theme stack editor,
 context-menu editor) introduce themselves on first open with a one-line
 purpose + link to help."

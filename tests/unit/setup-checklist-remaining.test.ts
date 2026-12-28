@@ -9,7 +9,7 @@ describe('setupChecklistRemaining', () => {
     const items = [
       ok('account'),
       ok('github'),
-      ok('chat'),
+      ok('agent'),
       attention('vault'),
       attention('backup'),
       attention('providers'),
@@ -18,7 +18,7 @@ describe('setupChecklistRemaining', () => {
   });
 
   test('counts unvisited local steps and non-ok server steps', () => {
-    const items = [ok('account'), attention('github'), ok('chat')];
+    const items = [ok('account'), attention('github'), ok('agent')];
     expect(setupChecklistRemaining([], items)).toBe(3);
     expect(setupChecklistRemaining(['profile', 'first', 'github'], items)).toBe(0);
   });

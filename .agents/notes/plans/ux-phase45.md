@@ -1,6 +1,6 @@
 # UX phase 45 — form-error adoption wave 3 (rename / branch / pull request)
 
-Contract for the §18 Forms P0 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P0 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("Remaining: the long tail of smaller forms"), after phase 30 built
 the shared `FormErrorSummary`/`RequiredMark` + `src/lib/form-errors/`
 engine (auth dialog) and phase 31 adopted it in the database

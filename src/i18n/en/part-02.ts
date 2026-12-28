@@ -162,6 +162,9 @@ export default {
     selected: 'selected {{items}}',
     mentions: 'Mentions of you',
     emailPlaceholder: 'Invite by email',
+    emailInvalid: 'Enter a valid email address.',
+    queueNeedsSavedVersion:
+      'Save the design first so the queued comment has a version to sync against.',
     role: 'Role',
     roles: {
       view: 'View',
@@ -579,7 +582,7 @@ export default {
   launchpad: {
     welcomeTitle: 'Welcome to Dockflow',
     welcomePitch:
-      'Your files, code, git, GitHub, chat, browser, documents and keychain in one workspace. Start with one of these, or search everything.',
+      'Your files, code, git, GitHub, agent, browser, documents and keychain in one workspace. Start with one of these, or search everything.',
     continueTitle: 'Continue where you left off',
     seasonalNewYear: 'Happy New Year — fresh workspace, fresh start.',
     seasonalSpringEquinox: 'First day of spring. Longer light, lighter tabs.',
@@ -587,15 +590,15 @@ export default {
     seasonalHalloween: 'Happy Halloween. No haunted merge conflicts tonight.',
     seasonalWinterSolstice: 'Winter solstice — the light comes back from here.',
     openFiles: 'Open Files',
-    startChat: 'Start a chat',
+    startAgent: 'Start a agent',
     newDocument: 'New document',
     search: 'Search…',
     recentFiles: 'Recent files',
     recentConversations: 'Recent conversations',
     pinnedApps: 'Pinned apps',
     railOverflowMore: 'More pinned apps',
-    untitledChat: 'Untitled chat',
-    assistantChat: 'Assistant',
+    untitledAgent: 'Untitled agent',
+    assistantAgent: 'Assistant',
     watermarkCommands: 'Show All Commands',
     watermarkFile: 'Go to File',
     watermarkTerminal: 'Toggle Terminal',
@@ -606,7 +609,7 @@ export default {
     profileActive: 'Active',
     hintSidebar: 'Pick a panel from the sidebar, or search everything.',
     hintPalette: 'Search everything from the command palette.',
-    percyChat: 'Assistant',
+    percyAgent: 'Assistant',
     sampleTitle: 'Try a sample workspace',
     sampleHint:
       'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table. Delete it in one click when you are done.',

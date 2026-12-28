@@ -1,6 +1,6 @@
 # UX phase 26 — notification centre accuracy (badge counts)
 
-Contract for the §13 P1 remainder in `docs/UX-IMPROVEMENTS.md`:
+Contract for the §13 P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`:
 "Notification preferences per category; quiet hours; badge counts
 accurate and clearable." Phases 23–25 delivered preferences, quiet
 hours, sound cues and OS notifications; the bell/centre landed with

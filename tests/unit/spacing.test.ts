@@ -18,7 +18,7 @@ const css =
 function tokenValue(name: string): string {
   const match = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'));
   if (!match) throw new Error(`token ${name} not defined in theme CSS`);
-  return match[1].trim();
+  return match[1]!.trim();
 }
 
 describe('shell spacing tokens', () => {

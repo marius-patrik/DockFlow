@@ -31,7 +31,7 @@ describe('normalizeSearchText', () => {
 });
 
 describe('fuzzyScore', () => {
-  const panels = ['Explorer', 'Source Control', 'Repository', 'Settings', 'Terminal', 'Chat'];
+  const panels = ['Explorer', 'Source Control', 'Repository', 'Settings', 'Terminal', 'Agent'];
 
   test('exact and prefix matches dominate', () => {
     expect(topMatch('settings', panels)).toBe('Settings');

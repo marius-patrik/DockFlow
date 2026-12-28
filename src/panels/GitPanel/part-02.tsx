@@ -229,7 +229,7 @@ export function GitPanel() {
   // Omnibar: changed-file + branch search; selecting a file opens its diff,
   // selecting a branch checks it out.
   const client = useTRPCClient();
-  const sendDiffTo = async (destination: 'assistant' | 'chat') => {
+  const sendDiffTo = async (destination: 'assistant' | 'agent') => {
     const captured = await client.context.capture.mutate({ kind: 'diff', staged: true });
     sendItemsToComposer(captured.items, {
       destination: { kind: destination },
@@ -309,11 +309,11 @@ export function GitPanel() {
           onSelect: () => void sendDiffTo('assistant'),
         },
         {
-          id: 'git-action:send-diff-chat',
-          label: 'Send staged diff to Chat',
+          id: 'git-action:send-diff-agent',
+          label: 'Send staged diff to Agent',
           icon: GitBranchAnimated,
           group: 'Actions',
-          onSelect: () => void sendDiffTo('chat'),
+          onSelect: () => void sendDiffTo('agent'),
         },
       ].filter((item) => matches(item.label));
       return [...actions, ...files, ...branchSuggestions];

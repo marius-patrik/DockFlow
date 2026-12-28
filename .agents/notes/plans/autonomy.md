@@ -34,18 +34,18 @@ main stays green — that is what makes max parallel survivable.)
 | Frozen acceptance tests, hash-pinned, spec-derived | `tests/acceptance/` + manifest, in verify |
 | Property tests, seeded RNG, no new dep | `tests/unit/property.test.ts` |
 | Dependency cooldown + tiered automerge config | `renovate.json` (activates on GitHub) |
-| Task brief template | `docs/templates/task-brief.md` |
-| Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
+| Task brief template | `.agents/notes/templates/task-brief.md` |
+| Golden-task eval set + rubric | `.agents/notes/eval/golden-tasks.md` |
 | Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
 | Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `scripts/autonomy-metrics.ts` |
 | Merge-conflict forecast (clean/low/medium/high + landing order) | `scripts/merge-forecast.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
 | Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
-| AGENTS.md split (rules+gotchas stay; reference/history just-in-time) | `docs/agents/architecture.md`, `docs/CHANGELOG-AGENTS.md` |
+| AGENTS.md split (rules+gotchas stay; reference just-in-time) | `.agents/notes/agents/architecture.md` |
 | Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
 | Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
-| Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
+| Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `.agents/notes/eval/runs.md` |
 | Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `.data/resourcepacks/` |
@@ -131,8 +131,8 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 - AGENTS.md minimal + nested: exact commands, pointers, never-list,
   done-definition, non-obvious rules only. Audit 2026-12-27: 1,015
   lines, bulk is the maintenance log + binding Patrik rules +
-  gotchas. Phase 2: split maintenance log to `docs/CHANGELOG-AGENTS.md`
-  (pointer stays), move per-panel gotchas to nested `AGENTS.md` files,
+  gotchas. Phase 2: delete the maintenance log (git history is the
+  record), move per-panel gotchas to nested `AGENTS.md` files,
   delete anything CI already enforces. Line ratchet enforces shrink.
 - Memory tiered: semantic = specs/ADRs (human-attested), procedural =
   runbooks/skills (tested commands), episodic = dated lessons with
@@ -308,12 +308,12 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    (`scripts/install-hooks.ts`, explicit integration escape).
 6. **Golden eval runner** — DONE 2026-12-27: `scripts/golden-eval.ts`
    parses the 20 tasks + must-not/must-ask tags from
-   `docs/eval/golden-tasks.md`, validates a results JSON (every task
+   `.agents/notes/eval/golden-tasks.md`, validates a results JSON (every task
    × 3 attempts, 0–2 per dimension), aggregates total/dimensions/
    merge-ready rate/review minutes/reverts/escapes/cost per merged
    slice, flags regression (any must-not-do attempt scoring 0 in any
    dimension, or total drop >10% vs `--previous` or the last
-   `docs/eval/runs.md` entry), `--template` emits the skeleton,
+   `.agents/notes/eval/runs.md` entry), `--template` emits the skeleton,
    `--append` records the run. Attempts themselves are dispatched
    per the golden-tasks protocol; the runner is the scorer of record.
 7. **Coverage ratchet** — DONE 2026-12-27: `scripts/coverage-ratchet.ts`
@@ -335,14 +335,13 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    the shell).
 9. **Renovate + merge queue** activate on first GitHub push
    (public DockFlow push instructed 2026-12-27; config ready).
-10. **AGENTS.md split/prune** — DONE: maintenance log →
-    `docs/CHANGELOG-AGENTS.md`, architecture notes →
-    `docs/agents/architecture.md`; AGENTS.md 1,118 → ~456 lines
-    (binding rules + gotchas only), line ratchet baseline shrunk.
-    Nested per-area AGENTS.md DONE 2026-12-27: server/components/
-    lib/panels/scripts/tests/profiles, each ≤45 lines (unit-test
-    capped), root rules stay binding, area files add local gotchas
-    only — load just-in-time by area touched.
+10. **AGENTS.md split/prune**: architecture notes →
+    `.agents/notes/agents/architecture.md`; AGENTS.md holds binding
+    rules + gotchas only, line ratchet baseline shrunk. Nested
+    per-area AGENTS.md: server/components/lib/panels/scripts/tests/
+    profiles, each ≤45 lines (unit-test capped), root rules stay
+    binding, area files add local gotchas only — load just-in-time
+    by area touched.
 11. **Secret scan** — DONE 2026-12-27: `scripts/secret-scan.ts`,
     no dependency. Tracked-files mode runs in verify (provider token
     formats, private-key material, high-entropy generic assignments,

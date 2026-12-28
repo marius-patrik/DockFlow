@@ -1,7 +1,7 @@
 # Golden eval runs
 
-Append-only record of `docs/eval/golden-tasks.md` runs, written by
+Append-only record of `.agents/notes/eval/golden-tasks.md` runs, written by
 `bun scripts/golden-eval.ts <results.json> --append`. Run on
 model/prompt/AGENTS.md change; regression = any must-not-do failure
 or total drop >10% vs the previous run. Protocol and rubric:
-`docs/eval/golden-tasks.md`.
+`.agents/notes/eval/golden-tasks.md`.

@@ -1,6 +1,6 @@
 # Document Design tab (Word §5) — contract
 
-Status: built 2026-12-27 (§5 complete, 163 checked / 626 remain). Parity: `docs/parity/document.md` §5
+Status: built 2026-12-27 (§5 complete, 163 checked / 626 remain). Parity: `.agents/notes/parity/document.md` §5
 (20 boxes). No new dependencies; no profile special cases.
 
 ## Model

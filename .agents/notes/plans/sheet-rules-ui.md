@@ -1,6 +1,6 @@
 # Sheet slice 4 — Names / conditional formatting / validation panel UI
 
-Status: implemented (slice 4). Parity: docs/parity/sheet.md Defined Names,
+Status: implemented (slice 4). Parity: .agents/notes/parity/sheet.md Defined Names,
 Conditional Formatting, Data Validation sections.
 
 ## Contract

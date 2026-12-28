@@ -489,7 +489,7 @@ describe('scanTodoTable hardening', () => {
   const header =
     '| # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts |';
   const row = (n: number, item: string) =>
-    `| ${n} | ${item} | ✨ Active | P0 | yes | — | — | open |`;
+    `| ${n} | ${item} | ✨ Active | P0 | yes | \`agent/test\` | — | open |`;
 
   test('flags malformed fused rows the strict parser would drop', () => {
     const text = [header, row(1, 'Alpha'), '| 2 | Beta | ✨ Active | P0 | yes |'].join('\n');
@@ -530,7 +530,7 @@ describe('scanText dispatch', () => {
 describe('scanTodoTable new format', () => {
   const header = '| Item | Priority | Active | Branch | Files | Status/counts |';
   const row = (n: number, item: string, priority = 'P0') =>
-    `| ${n}. ${item} | ${priority} | yes | — | — | open |`;
+    `| ${n}. ${item} | ${priority} | yes | \`agent/test\` | — | open |`;
 
   test('flags duplicate number/item, malformed rows and wrong-file rows', () => {
     const text = [

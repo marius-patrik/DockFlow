@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Markdown } from '@/components/chat/markdown';
+import { Markdown } from '@/components/agent/markdown';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';

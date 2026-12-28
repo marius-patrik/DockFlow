@@ -214,10 +214,10 @@ describe('workspace model', () => {
   });
   test('round-trips valid meta, drops junk fields', () => {
     const meta = defaultWindowsMeta();
-    meta.floatGeometry = { chat: { x: 1, y: 2, width: 300, height: 200 } };
+    meta.floatGeometry = { agent: { x: 1, y: 2, width: 300, height: 200 } };
     meta.minimized = [{ panelId: 'files', mode: 'floating', rect: null }];
     const parsed = parseWindowsMeta({ ...meta, floatGeometry: { ...meta.floatGeometry, bad: 3 } });
-    expect(parsed.floatGeometry.chat!.width).toBe(300);
+    expect(parsed.floatGeometry.agent!.width).toBe(300);
     expect(parsed.floatGeometry.bad).toBeUndefined();
     expect(parsed.minimized[0]!.panelId).toBe('files');
   });
@@ -241,9 +241,9 @@ describe('window rules', () => {
       { match: 'editor:*', mode: 'tiled' as const },
       { match: '*', mode: 'floating' as const },
       { match: 'editor:src/*', mode: 'floating' as const, snapZone: 'right-half' as const },
-      { match: 'chat', mode: 'floating' as const },
+      { match: 'agent', mode: 'floating' as const },
     ];
-    expect(matchWindowRule(rules, 'chat')?.mode).toBe('floating');
+    expect(matchWindowRule(rules, 'agent')?.mode).toBe('floating');
     expect(matchWindowRule(rules, 'editor:README.md')?.match).toBe('editor:*');
     expect(matchWindowRule(rules, 'editor:src/App.tsx')?.snapZone).toBe('right-half');
     expect(matchWindowRule(rules, 'files')?.match).toBe('*');
@@ -251,14 +251,14 @@ describe('window rules', () => {
   });
   test('parse drops junk, upsert replaces by match', () => {
     const parsed = parseWindowRules([
-      { match: 'chat', mode: 'floating', snapZone: 'nope', alwaysOnTop: true },
+      { match: 'agent', mode: 'floating', snapZone: 'nope', alwaysOnTop: true },
       { match: '', mode: 'floating' },
       { match: 'x', mode: 'sideways' },
       'junk',
     ]);
-    expect(parsed).toEqual([{ match: 'chat', mode: 'floating', alwaysOnTop: true }]);
-    const next = upsertWindowRule(parsed, { match: 'chat', mode: 'tiled' });
-    expect(next).toEqual([{ match: 'chat', mode: 'tiled' }]);
+    expect(parsed).toEqual([{ match: 'agent', mode: 'floating', alwaysOnTop: true }]);
+    const next = upsertWindowRule(parsed, { match: 'agent', mode: 'tiled' });
+    expect(next).toEqual([{ match: 'agent', mode: 'tiled' }]);
   });
   test('meta round-trips rules + per-workspace tiling, legacy seeds slots', () => {
     const meta = defaultWindowsMeta();
@@ -291,7 +291,7 @@ describe('workspace minimap', () => {
               type: 'branch',
               size: 700,
               data: [
-                { type: 'leaf', size: 400, data: { views: ['chat'] } },
+                { type: 'leaf', size: 400, data: { views: ['agent'] } },
                 { type: 'leaf', size: 400, data: { views: ['terminal'] } },
               ],
             },
@@ -306,7 +306,7 @@ describe('workspace minimap', () => {
     const windows = workspaceMinimap(layout);
     expect(windows.map((w) => w.panelIds[0])).toEqual([
       'files',
-      'chat',
+      'agent',
       'terminal',
       'music',
       'settings',

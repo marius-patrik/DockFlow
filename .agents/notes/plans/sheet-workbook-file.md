@@ -1,6 +1,6 @@
 # Sheet slice 6 — workbook file / Backstage core
 
-Status: implemented 2026-12-27. Parity: `docs/parity/sheet.md` File /
+Status: implemented 2026-12-27. Parity: `.agents/notes/parity/sheet.md` File /
 Backstage. Stacked on slice 5 (`agent/sheet-parity-slice5`).
 
 ## Scope (top-down File / Backstage)

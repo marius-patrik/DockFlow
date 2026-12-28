@@ -8,7 +8,7 @@ import { tokenMatchesHaystack } from './token-matches-haystack';
  * (id, title, curated synonyms). The description is deliberately
  * excluded: callers treat a section match as "show/suggest the whole
  * section", and incidental description words ("git" in Workspace,
- * "gateway" in Chat, "json" in Video) would surface every field in
+ * "gateway" in Agent, "json" in Video) would surface every field in
  * the section instead of narrowing to the fields that match.
  * Subtopic concepts belong in SETTING_SYNONYMS, not here.
  */

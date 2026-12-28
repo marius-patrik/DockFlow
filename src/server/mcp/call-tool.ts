@@ -27,7 +27,7 @@ function summarise(tool: McpToolDefinition, input: unknown): string {
 }
 
 /**
- * The one tool-call path for every consumer (MCP HTTP, Chat
+ * The one tool-call path for every consumer (MCP HTTP, Agent
  * meta-tools): resolve, enforce the confirmation gate, execute with
  * the caller's session, cap the result.
  */

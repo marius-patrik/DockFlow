@@ -1,8 +1,8 @@
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
-import { chatMessages, conversations } from '../../db/schema';
+import { agentMessages, conversations } from '../../db/schema';
 import type { ContextItem } from '../../lib/context-bus-core';
-import { allocateChatSeqs, ensureChatSeq } from '../chat/chat-seq';
+import { allocateAgentSeqs, ensureAgentSeq } from '../agent/agent-seq';
 import { requireDb } from '../procedure';
 
 export async function appendContextUserMessage(
@@ -14,10 +14,10 @@ export async function appendContextUserMessage(
   const db = requireDb();
   const text = rendered ? `${message}\n\n${rendered}` : message;
   const row = await db.transaction(async (tx) => {
-    await ensureChatSeq(tx, conversationId);
-    const [seq] = await allocateChatSeqs(tx, conversationId, 1);
+    await ensureAgentSeq(tx, conversationId);
+    const [seq] = await allocateAgentSeqs(tx, conversationId, 1);
     const [inserted] = await tx
-      .insert(chatMessages)
+      .insert(agentMessages)
       .values({
         conversationId,
         seq,
@@ -27,7 +27,7 @@ export async function appendContextUserMessage(
           { type: 'data-context', data: { items } },
         ],
       })
-      .returning({ id: chatMessages.id });
+      .returning({ id: agentMessages.id });
     return inserted;
   });
   if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });

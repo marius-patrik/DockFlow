@@ -176,9 +176,9 @@ function OutlineTree({
 }
 
 /**
- * PDF sidebar, styled like the main/chat sidebars (shell surface vars):
+ * PDF sidebar, styled like the main/agent sidebars (shell surface vars):
  * thumbnails, outline/TOC, annotations. Collapsing is handled by the
- * panel (toolbar toggle), like ChatPanel's conversation sidebar.
+ * panel (toolbar toggle), like AgentPanel's conversation sidebar.
  */
 export function PdfSidebar({
   doc,

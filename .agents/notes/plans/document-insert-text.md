@@ -1,6 +1,6 @@
 # Document — Insert > Text
 
-Contract for the §3 Text slice of `docs/parity/document.md`
+Contract for the §3 Text slice of `.agents/notes/parity/document.md`
 (Word parity). No new dependencies, no profile special cases.
 
 ## Scope

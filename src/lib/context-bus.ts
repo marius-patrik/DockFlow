@@ -15,7 +15,7 @@ export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
 /**
  * Context bus client registry (docs/plans/context-bus.md §2–3): panels
  * register producers for context-target types; "Send to" captures items
- * and opens the Chat composer with chips attached. Destination defaults
+ * and opens the Agent composer with chips attached. Destination defaults
  * to the last used and persists per browser.
  */
 
@@ -25,7 +25,7 @@ export interface ContextProducer {
 }
 
 export type ContextDestination =
-  { kind: 'chat' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
+  { kind: 'agent' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
 
 const producers = new Map<string, ContextProducer>();
 
@@ -73,11 +73,12 @@ function loadDestination(): ContextDestination {
     // Legacy stored destinations used kind 'percy' before the assistant
     // generalisation; migrate them instead of dropping the preference.
     if (parsed && (parsed.kind as string) === 'percy') return { kind: 'assistant' };
-    if (parsed && ['chat', 'assistant', 'acp'].includes(parsed.kind)) return parsed;
+    if (parsed && (parsed.kind as string) === 'chat') return { kind: 'agent' };
+    if (parsed && ['agent', 'assistant', 'acp'].includes(parsed.kind)) return parsed;
   } catch {
     // fall through
   }
-  return { kind: 'chat' };
+  return { kind: 'agent' };
 }
 
 interface ContextBusState {
@@ -149,7 +150,7 @@ export const useContextBus = create<ContextBusState>((set, get) => ({
   },
 }));
 
-/** Capture a target and open the Chat composer with its chips attached. */
+/** Capture a target and open the Agent composer with its chips attached. */
 export async function sendTargetToComposer(
   target: ContextTarget,
   destination?: ContextDestination,
@@ -159,7 +160,7 @@ export async function sendTargetToComposer(
   const bus = useContextBus.getState();
   if (destination) bus.setDestination(destination);
   bus.addChips(items);
-  openPanel('chat');
+  openPanel('agent');
   window.dispatchEvent(
     new CustomEvent('dockflow:context-composer', {
       detail: { destination: destination ?? bus.destination },
@@ -168,7 +169,7 @@ export async function sendTargetToComposer(
   return items.length;
 }
 
-/** Attach ready-made items (+ optional instruction) and open Chat. */
+/** Attach ready-made items (+ optional instruction) and open Agent. */
 export function sendItemsToComposer(
   items: ContextItem[],
   options?: { destination?: ContextDestination; message?: string },
@@ -177,7 +178,7 @@ export function sendItemsToComposer(
   if (options?.destination) bus.setDestination(options.destination);
   if (options?.message) bus.setPendingMessage(options.message);
   bus.addChips(items);
-  openPanel('chat');
+  openPanel('agent');
   window.dispatchEvent(
     new CustomEvent('dockflow:context-composer', {
       detail: { destination: options?.destination ?? bus.destination },
