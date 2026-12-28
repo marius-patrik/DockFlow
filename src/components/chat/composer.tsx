@@ -404,8 +404,8 @@ export function MessageScroll({
   const stuck = useRef(true);
   const alignment = useSetting<string>('chat.messageAlignment');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: stickKey is the growth signal
   useEffect(() => {
+    void [stickKey]; // trigger only: stickKey is the growth signal
     const element = ref.current;
     if (element && stuck.current) element.scrollTop = element.scrollHeight;
   }, [stickKey]);

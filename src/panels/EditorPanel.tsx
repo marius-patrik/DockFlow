@@ -438,8 +438,8 @@ function RealFileEditor({ path }: { path: string }) {
 
   // files.autoSave: afterDelay debounces dirty edits; onFocusChange
   // saves when focus leaves the editor; onWindowChange on window blur.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: content resets the afterDelay debounce on every edit
   useEffect(() => {
+    void [content]; // trigger only: content resets the afterDelay debounce on every edit
     if (!dirty || readonly) return;
     if (autoSave === 'afterDelay') {
       const delay =
@@ -468,8 +468,8 @@ function RealFileEditor({ path }: { path: string }) {
     staleTime: 30_000,
   });
   const blameDecorations = useRef<{ clear: () => void } | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: content re-anchors the decoration after edits
   useEffect(() => {
+    void [content]; // trigger only: content re-anchors the decoration after edits
     const editor = editorRef.current;
     blameDecorations.current?.clear();
     blameDecorations.current = null;

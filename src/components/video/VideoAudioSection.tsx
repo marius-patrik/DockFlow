@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { AudioLines, Volume2 } from 'lucide-react';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
@@ -131,18 +131,17 @@ export function VideoAudioSection({
   const sinkSupported =
     typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
 
-  const refreshDevices = async () => {
+  const refreshDevices = useCallback(async () => {
     if (!navigator.mediaDevices?.enumerateDevices) {
       setDeviceStatus('Device enumeration unavailable in this browser.');
       return;
     }
     const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
     setDevices(all.filter((device) => device.kind === 'audiooutput'));
-  };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: enumerate once on mount
+  }, []);
   useEffect(() => {
     void refreshDevices();
-  }, []);
+  }, [refreshDevices]);
 
   const applyDevice = async (deviceId: string) => {
     onClientPrefs({ ...clientPrefs, outputDeviceId: deviceId });

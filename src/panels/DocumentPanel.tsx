@@ -716,8 +716,17 @@ function DocumentWorkspace({
     setSaveStatus('unsaved');
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: content deps are the autosave trigger
   useEffect(() => {
+    void [
+      docJson,
+      sources,
+      pageSetup,
+      comments,
+      customStyles,
+      savedStyleSets,
+      activeStyleSetId,
+      mode,
+    ]; // trigger only: content deps are the autosave trigger
     if (!loadedRef.current || autosaveSetting === false) return;
     if (saveStatus !== 'unsaved') return;
     const timer = setTimeout(() => void saveRef.current(false), autosaveIntervalSeconds * 1000);

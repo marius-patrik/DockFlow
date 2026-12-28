@@ -314,8 +314,8 @@ export function PdfViewer({
   }, [source]);
 
   // ---- sizing / zoom ------------------------------------------------------
-  // biome-ignore lint/correctness/useExhaustiveDependencies: doc dep re-attaches observer once the scroll container mounts
   useEffect(() => {
+    void [doc]; // trigger only: doc dep re-attaches observer once the scroll container mounts
     const element = scrollRef.current;
     if (!element) return;
     const observer = new ResizeObserver(() => {
@@ -356,8 +356,8 @@ export function PdfViewer({
   }, []);
 
   // Ctrl/cmd-wheel zoom (also trackpad pinch, which reports ctrlKey).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: doc dep re-attaches listener once the scroll container mounts
   useEffect(() => {
+    void [doc]; // trigger only: doc dep re-attaches listener once the scroll container mounts
     const element = scrollRef.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {

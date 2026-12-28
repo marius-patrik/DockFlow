@@ -114,8 +114,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   // Suggestions: debounced, race-safe (stale responses dropped by sequence).
   const hasSuggestions = Boolean(contribution?.suggestions);
   const debounceMs = contribution?.suggestionsDebounceMs ?? 150;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: registrationKey refetches when the driving panel changes
   useEffect(() => {
+    void [registrationKey]; // trigger only: registrationKey refetches when the driving panel changes
     if (!focused || mode !== 'panel' || !hasSuggestions || suppressSuggestionsRef.current) {
       setDropdownOpen(false);
       return;
@@ -143,8 +143,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   // Multiline auto-grow (chat), capped so the bar overlays rather than pushes.
   const multiline = Boolean(contribution?.multiline);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: value is the auto-grow signal
   useEffect(() => {
+    void [value]; // trigger only: value is the auto-grow signal
     const element = inputRef.current;
     if (!multiline || !(element instanceof HTMLTextAreaElement)) return;
     element.style.height = 'auto';

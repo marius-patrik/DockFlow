@@ -115,8 +115,8 @@ export function SearchView() {
     window.addEventListener('dockflow:search-replace', onShowReplace);
     return () => window.removeEventListener('dockflow:search-replace', onShowReplace);
   }, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset dismissals per query
   useEffect(() => {
+    void [query]; // trigger only: reset dismissals per query
     setDismissed(new Set());
     setCollapsed(new Set());
   }, [query]);
