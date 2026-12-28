@@ -760,11 +760,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ## 20. Per-panel UX
 
 ### Shell (titlebar/statusbar/sidebar/dock/activity bar)
-- [ ] **P0** Global toolbar reflects focused target; overflow into menu
-  by priority; customisable order/visibility. (Overflow TODO row 55:
+- [x] **P0** Global toolbar reflects focused target; overflow into menu
+  by priority; customisable order/visibility. (Focused-target actions
+  lead via the toolbar-focus registry; overflow TODO row 55:
   `partitionToolbarOverflow` keeps highest-`priority` actions visible
   at narrow widths, rest in "More", both partitions in registration
-  order; unit tests 5/5. Customisable order/visibility remains.)
+  order. Customisable order/visibility TODO row 55: the "More" menu's
+  Customise section shows/hides and moves every contributed action,
+  persisted account-synced as `general.toolbarActionCustomisation`;
+  hidden actions stay recoverable from that menu, newly contributed
+  actions appear after the customised ones, reset restores defaults —
+  `src/lib/toolbar-customisation/`, unit tests 6/6.)
 - [x] **P0** Tab overflow: scroll + overflow menu with search; pinned
   tabs; tab hover preview (title/path/dirty); middle-click close.
   (Checklist J: searchable all-tabs overflow menu in the group header,

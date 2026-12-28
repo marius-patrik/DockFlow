@@ -418,5 +418,11 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    toolbarMoreActions: 'More actions',
+    toolbarCustomise: 'Customise toolbar',
+    toolbarShow: 'Show in toolbar',
+    toolbarMoveEarlier: 'Move earlier',
+    toolbarMoveLater: 'Move later',
+    toolbarResetCustomisation: 'Reset toolbar customisation',
   },
 };

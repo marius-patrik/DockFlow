@@ -586,5 +586,11 @@ export default {
     diagramConnected: 'Tvary propojeny.',
     diagramAligned: 'Výběr zarovnán.',
     diagramDistributed: 'Výběr rozložen.',
+    toolbarMoreActions: 'Další akce',
+    toolbarCustomise: 'Přizpůsobit panel nástrojů',
+    toolbarShow: 'Zobrazit v panelu nástrojů',
+    toolbarMoveEarlier: 'Posunout dříve',
+    toolbarMoveLater: 'Posunout později',
+    toolbarResetCustomisation: 'Obnovit výchozí panel nástrojů',
   },
 };
