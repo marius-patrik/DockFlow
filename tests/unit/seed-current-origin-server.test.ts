@@ -10,7 +10,7 @@ const empty = { servers: [], activeServerId: null };
 describe('seedCurrentOriginServer', () => {
   test('seeds the serving origin, tailscale transport for ts.net', () => {
     const seeded = seedCurrentOriginServer(empty, 'https://desktop.example.ts.net:8443');
-    expect(seeded.activeServerId).toBe('current-origin');
+    expect(seeded.activeServerId).toBeNull(); // seeded, not activated: no needs-auth trap
     expect(seeded.servers[0]).toMatchObject({
       name: 'desktop.example.ts.net',
       origin: 'https://desktop.example.ts.net:8443',
