@@ -16,7 +16,11 @@ export function hostInfo(row: SshHost): HostInfo {
     defaultPath: row.defaultPath,
     sshAlias: row.sshAlias,
     source: row.source === 'ssh-config' ? 'ssh-config' : 'manual',
-    authMethod: (['agent','identity-file','keychain-key','keychain-password'].includes(row.authMethod) ? row.authMethod : 'agent') as HostAuthMethod,
+    authMethod: (['agent', 'identity-file', 'keychain-key', 'keychain-password'].includes(
+      row.authMethod,
+    )
+      ? row.authMethod
+      : 'agent') as HostAuthMethod,
     credentialItemId: row.credentialItemId,
   };
 }

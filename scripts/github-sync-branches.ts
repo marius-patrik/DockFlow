@@ -279,9 +279,7 @@ for (const b of mismatches.sort()) {
     `sync: ${tag} ${b} local=${localAfter.get(b)?.slice(0, 8) ?? '-'} remote=${remoteAfter.get(b)?.slice(0, 8) ?? '-'}`,
   );
 }
-const repeat = Number(
-  process.argv.find((a) => a.startsWith('--repeat='))?.slice(9) ?? '1',
-);
+const repeat = Number(process.argv.find((a) => a.startsWith('--repeat='))?.slice(9) ?? '1');
 if (syncable.length > 0 && repeat > 1 && !dryRun) {
   // Parallel agents commit mid-run; another pass usually converges.
   console.log(`sync: ${syncable.length} still moving, repeating (${repeat - 1} left)`);
