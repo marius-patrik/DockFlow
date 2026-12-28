@@ -201,3 +201,20 @@ describe('branch-hygiene prevention', () => {
 test('branch-hygiene script parses (import has no side effects)', async () => {
   await import('../../scripts/branch-hygiene');
 });
+
+test('remote deletes are lease-guarded to the classified sha', async () => {
+  const { deleteRemoteArgs } = await import('../../scripts/branch-hygiene');
+  const remote = new Map([
+    ['agent/a', { sha: 'aaa111' }],
+    ['agent/b', { sha: 'bbb222' }],
+  ]);
+  expect(deleteRemoteArgs(['agent/a', 'agent/b'], remote)).toEqual([
+    'git',
+    'push',
+    'origin',
+    '--force-with-lease=refs/heads/agent/a:aaa111',
+    ':refs/heads/agent/a',
+    '--force-with-lease=refs/heads/agent/b:bbb222',
+    ':refs/heads/agent/b',
+  ]);
+});

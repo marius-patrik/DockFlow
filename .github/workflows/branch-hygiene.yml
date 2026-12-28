@@ -26,8 +26,11 @@ permissions:
   issues: write
 
 concurrency:
+  # Superseded runs cancel: every operation is idempotent and the
+  # next trigger (30-min schedule, dev push, PR close) redoes it,
+  # so a queued stale run only wastes a runner slot.
   group: branch-hygiene
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   hygiene:
@@ -52,8 +55,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # --no-fetch: checkout (fetch-depth: 0) already fetched
+          # every branch; re-fetching all refs was pure queue time.
+          # Remote deletes are lease-guarded to the classified sha,
+          # so snapshot refs cannot delete a branch that moved.
           if [ "$APPLY" = "true" ]; then
-            bun scripts/branch-hygiene.ts --apply --remote-only
+            bun scripts/branch-hygiene.ts --apply --remote-only --no-fetch
           else
-            bun scripts/branch-hygiene.ts --remote-only
+            bun scripts/branch-hygiene.ts --remote-only --no-fetch
           fi

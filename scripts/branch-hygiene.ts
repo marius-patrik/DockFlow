@@ -320,6 +320,25 @@ async function inventory(diverged: Set<string>) {
   return { local, remote, branches };
 }
 
+/**
+ * Remote-delete push args, lease-guarded per branch: the delete
+ * only lands if the remote branch still points at the exact sha
+ * classification saw. This is what makes --no-fetch (CI, refs from
+ * checkout) safe — a branch that moved or was recreated since the
+ * snapshot is refused by the lease, never deleted blind.
+ */
+export function deleteRemoteArgs(names: string[], remote: Map<string, { sha: string }>): string[] {
+  return [
+    'git',
+    'push',
+    'origin',
+    ...names.flatMap((b) => {
+      const sha = remote.get(b)?.sha;
+      return [...(sha ? [`--force-with-lease=refs/heads/${b}:${sha}`] : []), `:refs/heads/${b}`];
+    }),
+  ];
+}
+
 async function deleteBranches(
   names: string[],
   local: Map<string, Ref>,
@@ -331,11 +350,7 @@ async function deleteBranches(
   if (!apply) return;
   const remoteNames = names.filter((n) => remote.has(n));
   if (!localOnly) {
-    await batchedRefs(
-      remoteNames,
-      (g) => ['git', 'push', 'origin', ...g.map((b) => `:refs/heads/${b}`)],
-      'delete remote',
-    );
+    await batchedRefs(remoteNames, (g) => deleteRemoteArgs(g, remote), 'delete remote');
   }
   if (!remoteOnly) {
     const wtByBranch = new Map(wts.filter((w) => w.branch).map((w) => [w.branch as string, w]));
