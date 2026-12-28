@@ -24,6 +24,7 @@ import { type StoredMessage, useConversationHistory } from '../api';
 import { ChatComposer, MessageScroll } from '../composer';
 import { DraftRestoredNotice } from '../draft-restored-notice';
 import { MessageView, TypingIndicator } from '../message-view';
+import { SuggestedPrompts } from '../suggested-prompts';
 import { useChatDraft } from '../use-chat-draft';
 import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
 import { applyUpdate, asRecord, blocksToParts } from './part-01';
@@ -449,6 +450,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
               >
                 <Play /> Start session
               </Button>
+              {!draft ? <SuggestedPrompts onPick={setDraft} /> : null}
             </EmptyContent>
           </Empty>
         ) : (

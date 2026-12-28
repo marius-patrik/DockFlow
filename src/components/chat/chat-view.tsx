@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -39,6 +40,7 @@ import {
 import { ChatComposer, ContextDestinationPicker, MessageScroll, useAttachments } from './composer';
 import { DraftRestoredNotice } from './draft-restored-notice';
 import { MessageView, TypingIndicator } from './message-view';
+import { SuggestedPrompts } from './suggested-prompts';
 import { useChatDraft } from './use-chat-draft';
 
 export interface GatewayModels {
@@ -394,6 +396,11 @@ function ChatConversation({
                   : 'Ask anything — the server default model will answer, or pick a model below.'}
               </EmptyDescription>
             </EmptyHeader>
+            {!draft ? (
+              <EmptyContent>
+                <SuggestedPrompts onPick={setDraft} />
+              </EmptyContent>
+            ) : null}
           </Empty>
         ) : (
           chat.messages.map((message, index) => (
