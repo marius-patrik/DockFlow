@@ -35,7 +35,7 @@ export interface WorkspaceInviteInput {
 }
 
 export function validateWorkspaceInviteInput(
-  input: { email?: string | null; role: string; expiresInDays?: number },
+  input: { email?: string | null | undefined; role: string; expiresInDays?: number | undefined },
   now: Date = new Date(),
 ): WorkspaceInviteInput {
   if (!(WORKSPACE_INVITE_ROLES as readonly string[]).includes(input.role)) {

@@ -153,6 +153,8 @@ export const workspaceInvites = pgTable(
     uniqueIndex('workspace_invites_token_hash_idx').on(table.tokenHash),
     index('workspace_invites_workspace_idx').on(table.workspaceId),
     index('workspace_invites_email_idx').on(table.email),
+    index('workspace_invites_created_by_idx').on(table.createdBy),
+    index('workspace_invites_accepted_by_idx').on(table.acceptedBy),
     check('workspace_invites_role', sql`${table.role} in ('admin', 'member')`),
     check('workspace_invites_token_hash', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check(
