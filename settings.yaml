@@ -19,7 +19,7 @@ sections:
         label: Time zone
         description: IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.
         type: text
-        default: ''
+        default: ""
         placeholder: Europe/Prague
       - key: general.autosave
         label: Autosave settings
