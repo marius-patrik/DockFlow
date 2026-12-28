@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signIn, signUp, twoFactor } from '@/lib/auth-client';
 import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
+import { passkeyCeremonyOutcome } from '@/lib/auth-form/passkey-ceremony-outcome';
 import { validateAuthConfirmPassword } from '@/lib/auth-form/validate-auth-confirm-password';
 import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
@@ -106,8 +107,9 @@ export function AuthDialog() {
     if (!autoFill) setBusy(false);
     if (result.error) {
       // Cancelled ceremony / no credential for autofill: silent.
-      if (!autoFill && result.error.status !== 400) {
-        setError('Passkey sign-in was not accepted. Try again or use email.');
+      if (!autoFill) {
+        const outcome = passkeyCeremonyOutcome(result.error, 'sign-in');
+        if (outcome.kind === 'failed') setError(outcome.message);
       }
       return;
     }
