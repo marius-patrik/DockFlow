@@ -60,6 +60,7 @@ render_unit() {
     -e "s|@DOCKFLOW_TUNNEL_ALIVE_COUNT@|$(sed_escape "$DOCKFLOW_TUNNEL_ALIVE_COUNT")|g" \
     -e "s|@DOCKFLOW_TUNNEL_CONNECT_TIMEOUT@|$(sed_escape "$DOCKFLOW_TUNNEL_CONNECT_TIMEOUT")|g" \
     -e "s|@DOCKFLOW_BRANCH_HYGIENE_RUNNER@|$(sed_escape "$DOCKFLOW_BRANCH_HYGIENE_RUNNER")|g" \
+    -e "s|@DOCKFLOW_BACKUP_DIR@|$(sed_escape "$DOCKFLOW_BACKUP_DIR")|g" \
     "$1"
 }
 
@@ -72,6 +73,9 @@ if [ "${1:-}" = "--render-only" ]; then
   for unit in dockflow-branch-sync.service dockflow-branch-sync.timer \
     dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
     render_unit "$OPS_DIR/systemd/$unit" > "$out/$unit"
+  done
+  for unit in dockflow-backup.service dockflow-backup.timer; do
+    render_unit "$OPS_DIR/backup/$unit" > "$out/$unit"
   done
   echo "rendered units to $out (project=$PROJECT home=$DOCKFLOW_HOME tunnel=$DOCKFLOW_TUNNEL_HOST)"
   exit 0
@@ -148,6 +152,25 @@ for unit in dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
 done
 if [ "$hygiene_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
 "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-hygiene.timer >/dev/null 2>&1 || true
+
+# Daily PostgreSQL backup (TODO row 65, #341): render/install the
+# backup service+timer from ops/backup/ like the sync/hygiene timers,
+# create the destination, and enable the timer. The service pins
+# DOCKFLOW_BACKUP_DIR from defaults.sh and takes DATABASE_URL from the
+# project .env; scripts/backup.ts still refuses a missing source.
+mkdir -p "$DOCKFLOW_BACKUP_DIR"
+backup_changed=0
+for unit in dockflow-backup.service dockflow-backup.timer; do
+  tmp=$(mktemp)
+  render_unit "$OPS_DIR/backup/$unit" > "$tmp"
+  if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
+    cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
+    backup_changed=1
+  fi
+  rm -f "$tmp"
+done
+if [ "$backup_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
+"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-backup.timer >/dev/null 2>&1 || true
 
 # Document panel binaries: typst + pandoc (versions/arch in defaults.sh).
 TOOLS=$DOCKFLOW_TOOLS_DIR

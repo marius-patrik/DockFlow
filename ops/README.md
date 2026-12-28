@@ -30,6 +30,7 @@ unrendered — systemd would see literal placeholders.
 | `DOCKFLOW_SYSTEMD_DIR` | `/etc/systemd/system` | where rendered units install |
 | `DOCKFLOW_SYSTEMCTL_BIN` | `systemctl` | systemctl command |
 | `DOCKFLOW_BRANCH_HYGIENE_RUNNER` | `$DOCKFLOW_HOME/workspace/projects/dockflow-wt/branch-hygiene-runner` | worktree pinned to `origin/dev` the branch-hygiene timer runs from (bootstrapped by ensure-stack) |
+| `DOCKFLOW_BACKUP_DIR` | `$DOCKFLOW_HOME/workspace/backups/dockflow` | daily `dockflow-backup.timer` destination (ensure-stack creates it, renders it into the unit) |
 | `DOCKFLOW_ENV_FILE` | `$DOCKFLOW_PROJECT_DIR/.env` | LiteLLM unit `EnvironmentFile` |
 | `DOCKFLOW_EGRESS_PROXY` | `http://hatch-egress-proxy:3128` (never inherited from `HTTPS_PROXY` — rendered units persist on disk) | outbound proxy in api/litellm/tunnel; **empty = direct outbound** |
 | `DOCKFLOW_NO_PROXY` | `127.0.0.1,localhost,::1` | api unit `NO_PROXY` |

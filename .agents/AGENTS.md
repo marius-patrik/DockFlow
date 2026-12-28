@@ -403,7 +403,7 @@ decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
   feature (`nodes`, partial unique/indexes `WHERE deleted_at IS NULL`, purge job); sessions/tokens/jobs/outbox
   hard-delete. Audit (same transaction, redacted) and user version history are separate; restore creates a new
   version.
-- **Migrations:** Drizzle `generate` → review SQL → `migrate`; `push` local-dev only; expand–contract for
+- **Migrations:** Drizzle `generate` → review SQL → `migrate`; `push` local-dev only (`scripts/db-push.ts` refuses production env; daily backup timer via ensure-stack, `DOCKFLOW_BACKUP_DIR`); expand–contract for
   breaking changes, `lock_timeout`, `CREATE INDEX CONCURRENTLY` as its own step, `NOT VALID` + validate, custom
   SQL for RLS/triggers/extensions, migrator advisory lock, backward-compatible with the previous release, tested
   from empty + previous snapshot; applied migrations never edited/reordered.
