@@ -170,7 +170,8 @@ checked — that is the flip condition for these boxes, TODO row 35).
   suite; headless screenshot pending.)
 - [x] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
-  previews. (Scope chips All/Commands/Panels/Files/Settings/Help with
+  previews. (Scope chips All/Commands/Panels/Files/Conversations/Tables/
+  History/Settings/Help with
   per-chip counts, Tab/Shift+Tab cycling, reset on close —
   `src/lib/palette/palette-scope.ts`, unit tests palette-scope;
   file/settings/help results already preview path/section.
