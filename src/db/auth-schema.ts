@@ -1,5 +1,14 @@
 import { relations, sql } from 'drizzle-orm';
-import { boolean, check, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 
 export const user = pgTable(
   'user',
@@ -25,7 +34,14 @@ export const user = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [check('user_role_valid', sql`${table.role} in ('owner', 'admin', 'member')`)],
+  // Case-insensitive email identity (DB programme §6): the plain unique
+  // constraint above is case-sensitive, so Patrik@… and patrik@…
+  // could both register. This expression index makes lower(email)
+  // unique; sign-in lookups by lower(email) use it too.
+  (table) => [
+    check('user_role_valid', sql`${table.role} in ('owner', 'admin', 'member')`),
+    uniqueIndex('user_email_lower_idx').on(sql`lower(${table.email})`),
+  ],
 );
 
 export const session = pgTable(
