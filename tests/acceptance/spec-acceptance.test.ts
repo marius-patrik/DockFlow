@@ -1,10 +1,8 @@
 /**
  * Frozen acceptance tests — spec-derived, hash-pinned in manifest.yaml.
- * Sources: docs/plans/context-bus.md (caps, sensitive exclusion),
- * scripts/perf-budget.ts contract (AGENTS.md performance rules).
+ * Sources: docs/plans/context-bus.md (caps, sensitive exclusion).
  */
 import { describe, expect, test } from 'bun:test';
-import { PERF_BUDGET } from '../../scripts/perf-budget';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
@@ -49,19 +47,5 @@ describe('context bus spec', () => {
     expect(isSensitiveContextItem(item('x', 'data/secrets.db'))).toBe(true);
     expect(isSensitiveContextItem(item('x', '.env.example'))).toBe(false);
     expect(isSensitiveContextItem(item('x', 'src/index.ts'))).toBe(false);
-  });
-});
-
-describe('perf budget spec', () => {
-  test('initial bundle ceilings do not silently grow', () => {
-    expect(PERF_BUDGET.initialJsBytes).toBeLessThanOrEqual(2_600_000);
-    expect(PERF_BUDGET.initialJsGzipBytes).toBeLessThanOrEqual(700_000);
-    expect(PERF_BUDGET.initialCssBytes).toBeLessThanOrEqual(550_000);
-  });
-
-  test('latency budgets: lag first', () => {
-    expect(PERF_BUDGET.latencyMs.paletteKeystroke).toBeLessThanOrEqual(50);
-    expect(PERF_BUDGET.latencyMs.tabSwitch).toBeLessThanOrEqual(50);
-    expect(PERF_BUDGET.latencyMs.panelOpen).toBeLessThanOrEqual(100);
   });
 });

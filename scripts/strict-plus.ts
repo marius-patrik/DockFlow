@@ -1,23 +1,17 @@
 /**
- * Strict-plus TypeScript ratchet (docs/plans/autonomy.md phase 2):
- * flags beyond `strict` are adopted per-flag behind error-count
- * baselines, never big-bang. Each flag not yet in tsconfig.json is
- * measured by running tsc with only that flag added; its error
- * count may only shrink (strict-plus-baseline.yaml). When a flag
- * reaches zero, enable it in tsconfig.json and delete its baseline
- * entry — from then on the normal typecheck enforces it.
+ * Strict-plus TypeScript zero gate: flags beyond `strict` are either
+ * adopted in tsconfig.json (normal typecheck enforces them) or their
+ * error count must be zero, at which point they get adopted. No
+ * baselines (Patrik 2026-12-29: drop ratchets, CI requires zero).
  *
  * Heavy: one tsc run per unadopted flag. Run through the semaphore:
  *   bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts
- * Usage: bun scripts/strict-plus.ts [--write-baseline] [--flag <name>]
+ * Usage: bun scripts/strict-plus.ts [--flag <name>]
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../src/lib/parse-yaml';
-import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'strict-plus-baseline.yaml');
 export const STRICT_PLUS_FLAGS = [
   'verbatimModuleSyntax',
   'exactOptionalPropertyTypes',
@@ -83,33 +77,17 @@ if (import.meta.main) {
     : null;
   const flags = STRICT_PLUS_FLAGS.filter((f) => !adopted.has(f) && (!only || f === only));
   for (const flag of adopted) console.log(`ok strict-plus ${flag}: adopted in tsconfig.json`);
-  const baseline: Record<string, number> = existsSync(baselinePath)
-    ? parseYaml<Record<string, number>>(readFileSync(baselinePath, 'utf8'))
-    : {};
-  const current: Record<string, number> = {};
   let failed = false;
   for (const flag of flags) {
-    current[flag] = await measure(flag);
-    const base = baseline[flag];
-    if (base === undefined) {
+    const count = await measure(flag);
+    if (count > 0) {
       console.log(
-        `new strict-plus ${flag}: ${current[flag]} error(s) — write baseline to adopt the ratchet`,
+        `FAIL strict-plus ${flag}: ${count} error(s) (must be 0, then adopt in tsconfig.json)`,
       );
-    } else if (current[flag] > base) {
-      console.log(`FAIL strict-plus ${flag}: ${current[flag]} > baseline ${base}`);
       failed = true;
-    } else if (current[flag] < base) {
-      console.log(
-        `warn strict-plus ${flag}: ${current[flag]} < baseline ${base} — shrink baseline` +
-          (current[flag] === 0 ? '; at zero: enable in tsconfig.json' : ''),
-      );
     } else {
-      console.log(`ok strict-plus ${flag}: ${current[flag]}`);
+      console.log(`ok strict-plus ${flag}: 0 errors — adopt in tsconfig.json`);
     }
-  }
-  if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, stringifyYaml({ ...baseline, ...current }));
-    console.log(`strict-plus baseline written: ${JSON.stringify(current)}`);
   }
   process.exit(failed ? 1 : 0);
 }

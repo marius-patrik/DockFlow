@@ -5,7 +5,7 @@
  * Runs in parallel (cap 4): API health, headless root render,
  * format, lint, scoped typecheck (changed TS/TSX vs --base, imports
  * pull the graph; --full-typecheck for the whole project), unit
- * tests, and initial bundle size vs PERF_BUDGET (existing dist/,
+ * tests, and initial bundle size measurement (existing dist/,
  * or build first with --build). Prints pass/fail/skip with timings
  * and exact failure excerpts; exit 1 if anything failed.
  * Full gate remains `bun run verify`.
@@ -15,7 +15,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { resolveChromeBin } from './chrome-bin';
-import { PERF_BUDGET } from './perf-budget';
 
 const root = path.resolve(import.meta.dir, '..');
 const argv = process.argv.slice(2);
@@ -218,17 +217,10 @@ const checks: [string, () => Promise<{ status: Status; detail: string; failures?
           cssGz += gz;
         }
       }
-      const over = [
-        js > PERF_BUDGET.initialJsBytes && `JS ${js}>${PERF_BUDGET.initialJsBytes}`,
-        jsGz > PERF_BUDGET.initialJsGzipBytes && `JS gz ${jsGz}>${PERF_BUDGET.initialJsGzipBytes}`,
-        css > PERF_BUDGET.initialCssBytes && `CSS ${css}>${PERF_BUDGET.initialCssBytes}`,
-        cssGz > PERF_BUDGET.initialCssGzipBytes &&
-          `CSS gz ${cssGz}>${PERF_BUDGET.initialCssGzipBytes}`,
-      ].filter(Boolean) as string[];
-      const detail = `initial JS ${js}B (${jsGz} gz), CSS ${css}B (${cssGz} gz)`;
-      return over.length
-        ? { status: 'fail', detail: `${detail}; over budget: ${over.join(', ')}` }
-        : { status: 'pass', detail };
+      return {
+        status: 'pass',
+        detail: `initial JS ${js}B (${jsGz} gz), CSS ${css}B (${cssGz} gz)`,
+      };
     },
   ],
 ];

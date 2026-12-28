@@ -171,7 +171,7 @@ check(
 );
 check('guard passes outside git', evaluateGuard({ branch: null, allowMainCommit: false }).ok);
 
-// Strict-plus ratchet helpers (phase 2)
+// Strict-plus zero-gate helpers
 check(
   'strict-plus counts diagnostics',
   countDiagnostics('a.ts(1,2): error TS1234: x\nb.ts(3,4): error TS5: y') === 2,

@@ -20,7 +20,7 @@
  * Landing policy (lever C, ADR-0036, scripts/landing-policy.ts):
  * serial only at <=4 ready PRs; 5-12 warns to batch, >=13 refuses
  * serial and names the mega-batch command. No coordinator call.
- * Gates: ratchets + docs-drift + autonomy-smoke (fast, deterministic).
+ * Gates: quality zero gates + docs-drift + autonomy-smoke (fast, deterministic).
  * Full verify stays on the quiet tree / CI; typecheck via heavy-gate
  * is the caller's call when the slice touched types broadly.
  */

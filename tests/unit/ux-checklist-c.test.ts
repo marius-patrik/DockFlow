@@ -2,19 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { typedConfirmationMatches } from '@/lib/confirm/typed-confirmation-matches';
 import { createLongPressRecognizer } from '@/lib/long-press/create-long-press-recognizer';
 import { clearNotifications, getNotifications, recordNotification } from '@/lib/notifications';
-import { evaluateLatencyBudget } from '@/lib/perf-budget/evaluate-latency-budget';
-import { sumLayoutShift } from '@/lib/perf-budget/sum-layout-shift';
+import { sumLayoutShift } from '@/lib/perf/sum-layout-shift';
 import { resolveProgressDisplay } from '@/lib/progress/resolve-progress-display';
 import { signOutGuard } from '@/lib/session/sign-out-guard';
 
-describe('UX §10 latency budgets', () => {
-  test('medians pass, warn over budget, fail past the regression multiple', () => {
-    expect(evaluateLatencyBudget(40, 50)).toBe('pass');
-    expect(evaluateLatencyBudget(80, 50)).toBe('warn');
-    expect(evaluateLatencyBudget(240, 50)).toBe('fail');
-    expect(evaluateLatencyBudget(1900, 2000)).toBe('pass');
-  });
-
+describe('UX §10 performance measurement', () => {
   test('CLS sums shifts and excludes recent-input shifts', () => {
     expect(
       sumLayoutShift([{ value: 0.04 }, { value: 0.2, hadRecentInput: true }, { value: 0.03 }]),

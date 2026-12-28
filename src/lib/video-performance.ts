@@ -298,7 +298,7 @@ export const VIDEO_PERFORMANCE_CATALOGUE = [
   },
   {
     line: 'Panel chunk lazy + prefetched',
-    mechanism: 'lazy panel registry + idle prefetch; perf-budget gate',
+    mechanism: 'lazy panel registry + idle prefetch',
   },
   {
     line: 'Memory caps: caches + job concurrency',

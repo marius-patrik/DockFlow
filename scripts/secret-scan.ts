@@ -9,15 +9,13 @@
  *   bun scripts/secret-scan.ts --json
  *
  * Findings print rule + path + line + a short hash fingerprint of the
- * matched value — never the value itself. Known false positives go in
- * secret-scan-baseline.yaml as `rule:path:fingerprint` (shrink-only;
- * stale entries warn). Verify runs the tracked-files mode; --history
- * is the pre-push / pre-publication sweep.
+ * matched value — never the value itself. Zero findings required,
+ * no baseline/allowlist (Patrik 2026-12-29). Verify runs the
+ * tracked-files mode; --history is the pre-push sweep.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../src/lib/parse-yaml';
 
 export interface SecretFinding {
   rule: string;
@@ -163,7 +161,7 @@ export function scanText(filePath: string, text: string): SecretFinding[] {
   return findings;
 }
 
-export function baselineKey(finding: SecretFinding): string {
+export function findingKey(finding: SecretFinding): string {
   return `${finding.rule}:${finding.path}:${finding.fingerprint}`;
 }
 
@@ -244,7 +242,7 @@ function scanHistory(root: string): { findings: SecretFinding[]; scanned: number
   const messages = gitSync(root, ['log', '--all', '--format=%B%x00']).toString();
   findings.push(...scanText('(commit messages)', messages));
   // Same secret in many historical versions of one file = one finding.
-  const deduped = [...new Map(findings.map((f) => [baselineKey(f), f])).values()];
+  const deduped = [...new Map(findings.map((f) => [findingKey(f), f])).values()];
   return { findings: deduped, scanned: blobs.length };
 }
 
@@ -255,35 +253,23 @@ if (import.meta.main) {
   const tracked = scanTracked(root);
   const all = history ? scanHistory(root) : { findings: [], scanned: 0 };
   const findings = [...tracked.findings, ...all.findings];
-  const deduped = [...new Map(findings.map((f) => [baselineKey(f), f])).values()];
-
-  const baselinePath = path.join(root, 'secret-scan-baseline.yaml');
-  const baseline: string[] = existsSync(baselinePath)
-    ? (parseYaml<{ items?: string[] }>(readFileSync(baselinePath, 'utf8')).items ?? [])
-    : [];
-  const allowed = new Set(baseline);
-  const fresh = deduped.filter((f) => !allowed.has(baselineKey(f)));
-  const stale = baseline.filter((item) => !deduped.some((f) => baselineKey(f) === item));
+  const deduped = [...new Map(findings.map((f) => [findingKey(f), f])).values()];
 
   if (asJson) {
     console.log(
       JSON.stringify(
-        { scannedTracked: tracked.scanned, scannedBlobs: all.scanned, fresh, stale },
+        { scannedTracked: tracked.scanned, scannedBlobs: all.scanned, findings: deduped },
         null,
         2,
       ),
     );
   } else {
-    for (const f of fresh) {
+    for (const f of deduped) {
       console.log(`FAIL ${f.rule} ${f.path}:${f.line} (fingerprint ${f.fingerprint})`);
     }
-    for (const item of stale) {
-      console.log(`warn stale baseline entry ${item} — shrink secret-scan-baseline.yaml`);
-    }
     console.log(
-      `secret-scan: ${tracked.scanned} tracked files${history ? ` + ${all.scanned} history blobs` : ''}, ` +
-        `${fresh.length} finding(s), ${deduped.length - fresh.length} allowlisted, ${stale.length} stale`,
+      `secret-scan: ${tracked.scanned} tracked files${history ? ` + ${all.scanned} history blobs` : ''}, ${deduped.length} finding(s) (must be 0)`,
     );
   }
-  if (fresh.length) process.exit(1);
+  if (deduped.length) process.exit(1);
 }

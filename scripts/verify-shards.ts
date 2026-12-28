@@ -29,8 +29,8 @@ export type VerifySection = (typeof VERIFY_SECTIONS)[number];
 /** CI shard jobs: shard name -> sections it runs via --shard=<name>. */
 export const VERIFY_SHARDS: Record<string, readonly VerifySection[]> = {
   // Dependency-free gates only (no bun install in the docs job):
-  // docs presence/freshness, parity counts, quality ratchets (incl.
-  // AGENTS.md line count), docs drift, secret scan, merge artefacts.
+  // docs presence/freshness, parity counts, quality zero gates,
+  // docs drift, secret scan, merge artefacts.
   // This is also the whole gate for docs-only changes.
   docs: ['docs'],
   'static-tests': ['static', 'tests'],

@@ -14,7 +14,6 @@ const ready: ClientReadinessEvidence = {
   panelsTotal: 24,
   consoleErrors: 0,
   latencyMedianMs: 42,
-  latencyBudgetMs: 100,
 };
 
 describe('client readiness gate', () => {
@@ -24,6 +23,7 @@ describe('client readiness gate', () => {
     expect(verdict.blockers).toEqual([]);
     expect(verdict.summary).toContain('0.1.4772');
     expect(verdict.summary).toContain('24/24');
+    expect(verdict.summary).toContain('latency 42ms');
   });
 
   test('names each missing criterion as a blocker', () => {
@@ -38,7 +38,7 @@ describe('client readiness gate', () => {
       latencyMedianMs: 180,
     });
     expect(verdict.ready).toBe(false);
-    expect(verdict.blockers).toHaveLength(7);
+    expect(verdict.blockers).toHaveLength(6);
     expect(verdict.summary).toContain('not current dev');
     expect(verdict.summary).toContain('panels checked 3/24');
   });

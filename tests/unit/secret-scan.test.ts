@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  baselineKey,
   credentialFilenameRule,
+  findingKey,
   isPlaceholderValue,
   scanText,
   shannonEntropy,
@@ -17,7 +17,7 @@ describe('secret-scan', () => {
     const findings = scanText('src/x.ts', `const t = '${token}';`);
     expect(findings.map((f) => f.rule)).toContain('github-token');
     expect(JSON.stringify(findings)).not.toContain(token);
-    expect(baselineKey(findings[0]!)).toMatch(/^github-token:src\/x\.ts:[0-9a-f]{12}$/);
+    expect(findingKey(findings[0]!)).toMatch(/^github-token:src\/x\.ts:[0-9a-f]{12}$/);
   });
 
   test('private key needs key material, a bare header label passes', () => {

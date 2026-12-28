@@ -2,7 +2,7 @@
  * Client handoff gate (PLAN TODO row 13): the client is handed to
  * Patrik for testing only when every exit criterion has positive
  * evidence — health, root, current version, signed-in session,
- * every implemented panel checked, clean console, latency in budget.
+ * every implemented panel checked, clean console, latency measured.
  * Missing evidence is a named blocker, never a silent pass.
  */
 export interface ClientReadinessEvidence {
@@ -18,7 +18,6 @@ export interface ClientReadinessEvidence {
   consoleErrors: number;
   /** Median interaction latency, null when unmeasured. */
   latencyMedianMs: number | null;
-  latencyBudgetMs: number;
 }
 
 export interface ClientReadinessVerdict {
@@ -51,17 +50,13 @@ export function clientReadinessVerdict(evidence: ClientReadinessEvidence): Clien
   }
   if (evidence.latencyMedianMs === null) {
     blockers.push('interaction latency unmeasured');
-  } else if (evidence.latencyMedianMs > evidence.latencyBudgetMs) {
-    blockers.push(
-      `latency median ${evidence.latencyMedianMs}ms exceeds ${evidence.latencyBudgetMs}ms budget`,
-    );
   }
   const ready = blockers.length === 0;
   return {
     ready,
     blockers,
     summary: ready
-      ? `client ready for Patrik testing: version ${evidence.version}, panels ${evidence.panelsChecked}/${evidence.panelsTotal}, console clean, latency ${evidence.latencyMedianMs}ms within ${evidence.latencyBudgetMs}ms`
+      ? `client ready for Patrik testing: version ${evidence.version}, panels ${evidence.panelsChecked}/${evidence.panelsTotal}, console clean, latency ${evidence.latencyMedianMs}ms`
       : `client not ready: ${blockers.join('; ')}`,
   };
 }

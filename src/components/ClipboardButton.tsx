@@ -6,8 +6,7 @@ import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useSetting } from '@/lib/settings';
 
 /**
- * Shell element button opening the clipboard manager (perf budget:
- * scripts/perf-budget.ts). Split out of ClipboardManager so the
+ * Shell element button opening the clipboard manager. Split out of ClipboardManager so the
  * eagerly-rendered statusbar button does not pull the history dialog
  * (lazy-loaded by App on first open) into the initial chunk.
  */

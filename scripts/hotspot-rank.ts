@@ -10,7 +10,7 @@
  * `git log --numstat` over the window. Complexity: branch-token
  * density + size (a transparent proxy, not a parser). Coverage gap:
  * 1 when no unit test references the module, 0.35 when one does —
- * a proximity signal, not line coverage (coverage-ratchet owns that).
+ * a proximity signal, not line coverage.
  * Vendor/generated/test files are excluded; scores are relative
  * within one run, never compared across runs.
  */

@@ -1,28 +1,18 @@
 /**
- * Interaction latency + load check (IMPROVEMENTS P0 #3): headless
- * medians for palette keystroke→paint, tab switch and panel open
- * against PERF_BUDGET.latencyMs, shell load timing against
- * PERF_BUDGET.shellInteractiveMs, rAF frame gaps recorded across
- * the whole sequence against PERF_BUDGET.frameGapMs (client load
- * under normal use, TODO row 11), and Cumulative Layout Shift from
- * shell load through panel opens against PERF_BUDGET.cls (no layout
- * shift, TODO row 45). Run by `bun run verify` headless
- * section. Dev server + shared VM inflate timings, so the gate fails
- * only past 4x budget (regression), while every run reports the real
- * numbers. A missing measurement target is a failure, never a fast
- * sample: targets are default pinned panels by panel id
- * (`data-ctx-panel-id`, present in every pinned placement; the
- * sidebar rows carry no aria-label, only visible title text).
+ * Interaction latency + load measurement: headless medians for
+ * palette keystroke, tab switch, panel open, shell load, rAF frame
+ * gaps and Cumulative Layout Shift. Report only — no latency budget
+ * (Patrik 2026-12-29: budgets are arbitrary numbers; do the best and
+ * report the real numbers). A missing measurement target or an
+ * unobserved client is a failure, never a fast sample: targets are
+ * default pinned panels by panel id (`data-ctx-panel-id`).
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { frameGapVerdict } from '../src/lib/perf/frame-gap-verdict';
 import { latencyMedian } from '../src/lib/perf/latency-median';
-import { latencyVerdict } from '../src/lib/perf/latency-verdict';
-import { type LayoutShiftEntry, layoutShiftVerdict } from '../src/lib/perf/layout-shift-verdict';
+import type { LayoutShiftEntry } from '../src/lib/perf/sum-layout-shift';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
-import { PERF_BUDGET } from './perf-budget';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -36,16 +26,13 @@ if (!chrome || !existsSync(playwrightEntry)) {
 const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
 
 let failures = 0;
-function report(name: string, samples: number[], budgetMs: number) {
-  const verdict = latencyVerdict(samples, budgetMs);
-  if (verdict === 'fail') failures++;
+function report(name: string, samples: number[]) {
   const med = latencyMedian(samples);
+  if (!Number.isFinite(med)) failures++;
   console.log(
-    `${verdict === 'fail' ? 'FAIL' : verdict === 'warn' ? 'warn' : 'ok  '} latency ${name} — ` +
+    `${Number.isFinite(med) ? 'ok  ' : 'FAIL'} latency ${name} — ` +
       (Number.isFinite(med)
-        ? `median ${med.toFixed(1)}ms (budget ${budgetMs}ms, samples ${samples
-            .map((s) => s.toFixed(0))
-            .join('/')})`
+        ? `median ${med.toFixed(1)}ms (samples ${samples.map((s) => s.toFixed(0)).join('/')})`
         : 'no samples (measurement target not found)'),
   );
 }
@@ -59,8 +46,8 @@ try {
   page.setDefaultTimeout(60_000);
   // Layout-shift observer installed before navigation so shell-load
   // shifts count beside panel-open shifts (TODO row 45). The array
-  // stays undefined when the observer cannot run, which the verdict
-  // fails — unobserved never reads as perfectly stable.
+  // stays undefined when the observer cannot run, which fails the
+  // check — unobserved never reads as perfectly stable.
   await page.addInitScript(() => {
     const shifts: LayoutShiftEntry[] = [];
     try {
@@ -72,7 +59,7 @@ try {
       }).observe({ type: 'layout-shift', buffered: true });
       Object.assign(window, { __dockflowLayoutShifts: shifts });
     } catch {
-      // No layout-shift support: leave the marker unset (verdict fails).
+      // No layout-shift support: leave the marker unset (check fails).
     }
   });
   const navStart = Date.now();
@@ -80,7 +67,7 @@ try {
   // Shell interactive (UX §10): first shell region painted and
   // answering input — proxied by the statusbar/titlebar mounting.
   await page.waitForSelector('[data-shell-region]', { timeout: 60_000 }).catch(() => undefined);
-  report('shell interactive', [Date.now() - navStart], PERF_BUDGET.latencyMs.shellInteractive);
+  report('shell interactive', [Date.now() - navStart]);
   await page.waitForTimeout(3000);
 
   // Load: navigation timing + transferred resource bytes, so a load
@@ -107,7 +94,7 @@ try {
       `load ${load.loadMs.toFixed(0)}ms, JS ${Math.round(load.jsBytes / 1024)} kB, ` +
       `CSS ${Math.round(load.cssBytes / 1024)} kB, ${load.resourceCount} resources`,
   );
-  report('shell load', [load.domContentLoadedMs], PERF_BUDGET.shellInteractiveMs);
+  report('shell load', [load.domContentLoadedMs]);
 
   // Frame-gap recorder for the whole interaction sequence below:
   // load under normal use is the gaps between paints while panels
@@ -125,7 +112,7 @@ try {
   });
 
   // Measure click → second animation frame (paint) in-page. A missing
-  // target yields NaN, which the verdict fails — never a no-op paint.
+  // target yields NaN, which fails the check — never a no-op paint.
   const measureClick = (panelId: string) =>
     page
       .evaluate(async (id: string) => {
@@ -146,7 +133,7 @@ try {
     panelSamples.push(await measureClick('files'));
     await page.waitForTimeout(600);
   }
-  report('panel open', panelSamples, PERF_BUDGET.latencyMs.panelOpen);
+  report('panel open', panelSamples);
 
   // Tab switch: Explorer <-> Appearance, both default-pinned.
   await measureClick('appearance');
@@ -156,7 +143,7 @@ try {
     tabSamples.push(await measureClick(label));
     await page.waitForTimeout(300);
   }
-  report('tab switch', tabSamples, PERF_BUDGET.latencyMs.tabSwitch);
+  report('tab switch', tabSamples);
 
   // Palette keystroke: Ctrl+K opens, typing filters → paint. Measured
   // in-page (native value setter + input event) so playwright transport
@@ -186,24 +173,21 @@ try {
     );
     await page.waitForTimeout(200);
   }
-  report('palette keystroke', keySamples, PERF_BUDGET.latencyMs.paletteKeystroke);
+  report('palette keystroke', keySamples);
 
   const gaps: number[] = await page
     .evaluate(
       () => (window as unknown as { __dockflowFrameGaps?: number[] }).__dockflowFrameGaps ?? [],
     )
     .catch(() => [] as number[]);
-  const gapVerdict = frameGapVerdict(gaps, PERF_BUDGET.frameGapMs);
-  if (gapVerdict === 'fail') failures++;
+  if (!gaps.length) failures++;
   const sorted = [...gaps].sort((a, b) => a - b);
   const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
-  const over = gaps.filter((gap: number) => gap > PERF_BUDGET.frameGapMs).length;
   console.log(
-    `${gapVerdict === 'fail' ? 'FAIL' : gapVerdict === 'warn' ? 'warn' : 'ok  '} frame gaps — ` +
+    `${gaps.length ? 'ok  ' : 'FAIL'} frame gaps — ` +
       (gaps.length
         ? `${gaps.length} frames, median ${latencyMedian(gaps).toFixed(1)}ms, ` +
-          `p95 ${p95?.toFixed(0)}ms, max ${Math.max(...gaps).toFixed(0)}ms, ` +
-          `${over} over ${PERF_BUDGET.frameGapMs}ms budget`
+          `p95 ${p95?.toFixed(0)}ms, max ${Math.max(...gaps).toFixed(0)}ms`
         : 'no frames recorded (client unobserved)'),
   );
 
@@ -214,20 +198,18 @@ try {
           .__dockflowLayoutShifts ?? null,
     )
     .catch(() => null);
-  const clsVerdict = layoutShiftVerdict(shifts, PERF_BUDGET.cls);
-  if (clsVerdict === 'fail') failures++;
+  if (!shifts) failures++;
   const cls = (shifts ?? [])
     .filter((shift: LayoutShiftEntry) => !shift.hadRecentInput)
     .reduce((sum: number, shift: LayoutShiftEntry) => sum + shift.value, 0);
   console.log(
-    `${clsVerdict === 'fail' ? 'FAIL' : clsVerdict === 'warn' ? 'warn' : 'ok  '} layout shift — ` +
+    `${shifts ? 'ok  ' : 'FAIL'} layout shift — ` +
       (shifts
-        ? `CLS ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls}, ` +
-          `${shifts.filter((shift: LayoutShiftEntry) => !shift.hadRecentInput).length} counted shifts)`
+        ? `CLS ${cls.toFixed(3)} (${shifts.filter((shift: LayoutShiftEntry) => !shift.hadRecentInput).length} counted shifts)`
         : 'observer never ran (client unobserved)'),
   );
 } finally {
   await browser.close();
 }
 if (failures) process.exit(1);
-console.log('latency-check: within regression gate (4x budget)');
+console.log('latency-check: measured (report only, no budget)');

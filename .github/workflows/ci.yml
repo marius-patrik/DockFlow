@@ -266,7 +266,7 @@ jobs:
         run: bun run db:push
         timeout-minutes: 5
 
-      - name: Verify build shard (build + bundle budgets + smoke tests)
+      - name: Verify build shard (build + bundle measurement + smoke tests)
         run: bun scripts/verify.ts --shard=build
 
   headless:

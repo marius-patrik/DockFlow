@@ -47,7 +47,6 @@ async function main(): Promise<void> {
     panelsTotal: E2E_PANELS.length,
     consoleErrors: numberFlag('--console-errors') ?? 1,
     latencyMedianMs: numberFlag('--latency-ms'),
-    latencyBudgetMs: numberFlag('--latency-budget-ms') ?? 100,
   });
   console.log(verdict.summary);
   if (!verdict.ready) process.exit(1);

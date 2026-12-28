@@ -8,7 +8,7 @@
  * keeps only derived/unregistered vars and conditional mode bundles
  * (density, material, tab style, colour vision, …) on top.
  *
- * This gate fails on NEW drift:
+ * This gate fails on any drift (zero required, no baseline):
  *  - the generated stylesheet differing from a fresh render of the
  *    registry (stale: run `bun run theme:css`),
  *  - a hand-written registered-var default in an unconditional
@@ -27,19 +27,13 @@
  *  - a `var(--*)` consumed in src/ that is neither registered nor
  *    defined anywhere in src/ (styling §: no unregistered `--*`
  *    consumed in shell CSS; runtime/vendor vars exempted below).
- * Known pre-existing drift is pinned in theme-drift-baseline.yaml and may
- * only shrink: fixing an entry warns until the baseline is regenerated
- * (`bun scripts/theme-drift.ts --write-baseline`).
  */
-import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../src/lib/parse-yaml';
-import { stringifyYaml } from '../src/lib/stringify-yaml';
 import { THEME_VARIABLES } from '../src/lib/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from './generate-theme-css';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'theme-drift-baseline.yaml');
 
 const normalize = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
@@ -215,27 +209,7 @@ export function measureThemeDrift(): string[] {
 
 if (import.meta.main) {
   const current = measureThemeDrift();
-  if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, stringifyYaml(current));
-    console.log(`theme-drift baseline written: ${current.length} entries`);
-    process.exit(0);
-  }
-  let baseline: string[] = [];
-  try {
-    baseline = parseYaml<string[]>(readFileSync(baselinePath, 'utf8'));
-  } catch {
-    console.log('FAIL theme drift: theme-drift-baseline.yaml missing');
-    process.exit(1);
-  }
-  const known = new Set(baseline);
-  const fresh = current.filter((entry) => !known.has(entry));
-  const fixed = baseline.filter((entry) => !current.includes(entry));
-  for (const entry of fresh) console.log(`FAIL theme drift (new): ${entry}`);
-  for (const entry of fixed) {
-    console.log(`warn theme drift fixed, shrink baseline: ${entry}`);
-  }
-  if (fresh.length === 0) {
-    console.log(`ok theme drift: ${current.length} baseline entries, no new drift`);
-  }
-  process.exit(fresh.length > 0 ? 1 : 0);
+  for (const entry of current) console.log(`FAIL theme drift: ${entry}`);
+  if (current.length === 0) console.log('ok theme drift: 0 entries');
+  process.exit(current.length > 0 ? 1 : 0);
 }

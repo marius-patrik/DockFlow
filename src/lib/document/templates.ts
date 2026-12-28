@@ -1,6 +1,5 @@
 /**
- * Document templates + word-count statistics (perf budget:
- * scripts/perf-budget.ts). Split out of `@/lib/document` so the shell
+ * Document templates + word-count statistics. Split out of `@/lib/document` so the shell
  * chunk — which imports document ids/path helpers eagerly via the
  * layout engine, panel registry and app store — does not carry the
  * template gallery documents. Only the lazy Document panel imports

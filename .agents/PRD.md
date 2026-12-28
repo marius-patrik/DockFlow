@@ -1030,12 +1030,13 @@ Document), pop-out windows.
 ## 9. Performance requirements
 
 Patrik: everything too slow; **lag/input latency prioritised over load
-time**. Budgets: typing/omnibar/tab switch < 50 ms to paint; panel open
-instant from idle-prefetched chunk; shell interactive < 2 s; initial
-initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
-(single source `scripts/perf-budget.ts`). Panels/dialogs/palette load
+time**. No performance budgets (Patrik 2026-12-29): budgets are
+arbitrary numbers — do the best, measure, report the real numbers.
+Panel open instant from idle-prefetched chunk; shell interactive
+fast; initial bundle as small as the architecture allows, measured
+every verify. Panels/dialogs/palette load
 lazily with idle prefetch; settings subscriptions are per-key; query
-caching and chat message memoization keep interaction latency in budget.
+caching and chat message memoization keep interaction latency low.
 
 ## 10. Scope boundaries
 

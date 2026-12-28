@@ -1,32 +1,24 @@
 /**
- * Styling DRY ratchet (typography / spacing / iconography audit,
- * docs/plans/styling-ratchet-gate.md): hardcoded styling values that
- * bypass the shared tokens may only shrink. Baseline in
- * scripts/styling-ratchet-baseline.json; any increase fails verify,
- * a decrease warns to shrink the baseline, and --write-baseline
- * refuses to raise a count (baselines never raise — fix the code or
- * route the value through a token instead).
+ * Styling zero gate: hardcoded styling values that bypass the
+ * shared tokens must be zero in CI (Patrik 2026-12-29: drop
+ * ratchets, CI requires zero). No baseline — a nonzero count is a
+ * TODO item to fix, not a number to pin.
  *
  * Tokenised (legal, uncounted): text-xs..text-display (@theme
  * --text-*), font-normal/medium/semibold/bold (--font-weight-*),
  * tracking-* (--tracking-*), leading-ui/prose/code/list
  * (--leading-*), size-(--icon-size…) / var(--shell-spacing) and
- * calc()s over them, Tailwind spacing scale values already in use.
- * Counted: arbitrary literals and *new distinct* scale values, so
- * reusing an existing step is free but inventing a new one fails.
+ * calc()s over them, Tailwind spacing scale values.
  *
  * Scope: src/**.{ts,tsx,css} minus vendored hairline/react-bits,
- * i18n copy, and the token-definition files (theme registry and its
- * generated usage index — defaults there are the tokens themselves).
- * Comment lines are exempt, mirroring scripts/ratchets.ts.
+ * i18n copy, and the token-definition files. Comment lines exempt.
  *
- * Usage: bun scripts/styling-ratchet.ts [--write-baseline]
+ * Usage: bun scripts/styling-ratchet.ts
  */
-import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'scripts/styling-ratchet-baseline.json');
 
 const EXCLUDED = [
   'src/components/hairline/',
@@ -70,15 +62,17 @@ export const COUNT_PATTERNS: Record<string, RegExp> = {
   cssFontSizeLiteral: /(?<![\w-])font-size:\s*\d+(?:\.\d+)?(?:px|rem|em)\b/g,
   cssFontWeightLiteral: /(?<![\w-])font-weight:\s*\d+\b/g,
   cssLineHeightLiteral: /(?<![\w-])line-height:\s*\d+(?:\.\d+)?(?:rem|em|px)?\s*;/g,
-  // Inline style / canvas fontSize: 13 — document-content values are
-  // legitimate but still ratcheted so the queue only shrinks.
+  // Inline style / canvas fontSize: 13 — route through a token or
+  // a named document-content value, not a bare literal.
   inlineFontSizeNumeric: /\bfontSize:\s*\d+(?:\.\d+)?(?=[,}\s])/g,
 };
 
 /**
- * Distinct-value metrics: how many different steps of a scale are in
- * use. Reusing a step is free; adding a new step (a 4th icon size, a
- * new spacing step, another text-[Npx]) raises the count and fails.
+ * Distinct-value metrics: arbitrary distinct values must be zero
+ * (they are zero exactly when their count metrics are). Token scale
+ * steps in use (distinctSizeClassValues/distinctSpacingScaleValues)
+ * are reported by measureStylingRatchet for information and are not
+ * gated — using the scale is the point.
  */
 export const DISTINCT_PATTERNS: Record<string, RegExp> = {
   distinctTextArbitraryPx: /\btext-\[(\d+(?:\.\d+)?px)\]/g,
@@ -127,47 +121,19 @@ export function measureRepo(): Record<string, number> {
   return measureStylingRatchet(files.map((f) => readFileSync(path.join(root, f), 'utf8')));
 }
 
+const REPORT_ONLY = new Set(['distinctSizeClassValues', 'distinctSpacingScaleValues']);
+
 if (import.meta.main) {
   const current = measureRepo();
-  const baseline: Record<string, number> | null = existsSync(baselinePath)
-    ? (JSON.parse(readFileSync(baselinePath, 'utf8')) as Record<string, number>)
-    : null;
-  if (process.argv.includes('--write-baseline')) {
-    const raised = baseline
-      ? Object.entries(current).filter(([name, value]) => value > (baseline[name] ?? 0))
-      : [];
-    if (raised.length > 0) {
-      for (const [name, value] of raised) {
-        console.log(
-          `FAIL styling-ratchet ${name}: ${value} > baseline ${baseline?.[name] ?? 0} — baselines never raise; tokenise the new value instead`,
-        );
-      }
-      process.exit(1);
-    }
-    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
-    console.log(`styling-ratchet baseline written: ${JSON.stringify(current)}`);
-    process.exit(0);
-  }
-  if (!baseline) {
-    console.log(
-      'FAIL styling-ratchet: no baseline — run bun scripts/styling-ratchet.ts --write-baseline',
-    );
-    process.exit(1);
-  }
   let failed = false;
   for (const [name, value] of Object.entries(current)) {
-    const base = baseline[name] ?? 0;
-    if (value > base) {
-      console.log(
-        `FAIL styling-ratchet ${name}: ${value} > baseline ${base} — use the shared token (docs/plans/styling-ratchet-gate.md)`,
-      );
+    if (REPORT_ONLY.has(name)) {
+      console.log(`info styling ${name}: ${value} (token scale steps in use, not gated)`);
+    } else if (value > 0) {
+      console.log(`FAIL styling ${name}: ${value} (must be 0) — use the shared token`);
       failed = true;
-    } else if (value < base) {
-      console.log(
-        `warn styling-ratchet ${name}: ${value} < baseline ${base} — shrink baseline (--write-baseline)`,
-      );
     } else {
-      console.log(`ok styling-ratchet ${name}: ${value}`);
+      console.log(`ok styling ${name}: 0`);
     }
   }
   process.exit(failed ? 1 : 0);

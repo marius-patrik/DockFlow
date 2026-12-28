@@ -1,7 +1,7 @@
 /**
  * Cumulative layout shift from PerformanceObserver entries (UX §10):
  * shifts within 500 ms of user input are excluded, per the CLS spec,
- * so panel opens the user asked for never count against the budget.
+ * so panel opens the user asked for are not counted as instability.
  */
 export interface LayoutShiftEntry {
   value: number;

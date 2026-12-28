@@ -177,7 +177,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 
 ## Performance (Patrik 2026-12-27: lag/input latency first, load second)
 
-Budgets (live client Patrik uses): typing/omnibar/tab switch < 50 ms to paint; panel open instant from idle-prefetched chunk (< 100 ms, skeleton immediately otherwise); shell interactive < 2 s; initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip (single source `scripts/perf-budget.ts`). `bun run verify` enforces bundle budgets + headless latency medians (`scripts/latency-check.ts`, 4x regression gate).
+No performance budgets (Patrik 2026-12-29): budgets are arbitrary numbers — do the best, measure, and report the real numbers (`scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`), never gate on reaching an arbitrary threshold. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
 
 - **Interaction latency beats load time.** Shell re-renders stay off the keystroke path: subscriptions are per-key/per-slice (`useSetting` snapshots the value, Zustand selectors select primitives), list rows memoized (chat messages), server search debounced, typing state local.
 - **No heavy imports in the shell.** Panels, dialogs and palette are `lazy()` + idle-prefetched (`prefetchPanelsOnIdle` in `src/lib/layout.ts`); Monaco/mermaid/pdf/tiptap/xyflow/xterm/scramjet live only in panel chunks, their CSS imported by the panel, never index.css.
@@ -222,7 +222,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `bun run test`; pure libs — theme-stack, context-menu config, colour,
   spacing tokens, diagram parser, keychain crypto; always run incl.
   `--quick`), build, dead-code check (knip, config
-  `knip.json`; baseline `knip-baseline.json` at zero, shrinking on deletion — new dead files/deps/exports fail),
+  `knip.json`; zero dead files/deps/exports required),
   smoke tests (`scripts/*-smoke.ts`),
   headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
   `bun run test:e2e`: sign in as `e2e-test@example.com`, open panels,
@@ -291,15 +291,18 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
   property tests where an invariant exists.
-- Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
-  elsewhere; rule added only after the same mistake twice); coverage
-  floor only rises (`scripts/coverage-ratchet.ts`). Binding rules +
-  gotchas only; architecture `.agents/notes/agents/architecture.md`.
-- Strict-plus TS (`scripts/strict-plus.ts`, baseline
-  `strict-plus-baseline.json`): error counts per flag
-  (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
-  a flag at zero gets enabled in `tsconfig.json` and leaves the
-  baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
+- No ratchets, no baselines, no budgets (Patrik 2026-12-29): defect
+  counts must be zero in CI (`scripts/ratchets.ts` any/as/suppressions,
+  silent-disabled submits, raw number inputs, profile-identity
+  branches, shell hardcoded colours/arbitrary-px; styling literals and
+  WCAG contrast failures likewise zero). A nonzero count is a TODO
+  item to fix, never a baseline to pin. Arbitrary-number gates
+  (file-size, coverage %, bundle/latency budgets) do not exist —
+  measure and report, do the best. Binding rules + gotchas only;
+  architecture `.agents/notes/agents/architecture.md`.
+- Strict-plus TS (`scripts/strict-plus.ts`): flags beyond `strict`
+  are adopted in `tsconfig.json` or their error count must be zero,
+  then they get adopted. No baseline.
 - Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/
   tests/.data/resourcepacks) add local gotchas only; this file stays binding.
 - Task briefs use `.agents/notes/templates/task-brief.md` (owned/forbidden

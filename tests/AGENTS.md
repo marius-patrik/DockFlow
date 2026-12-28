@@ -15,8 +15,8 @@ Form follows function.
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`scripts/ci-classify.ts` detects it in diffs). Flaky quarantine
   needs owner + expiry + issue, count trends to zero.
-- Coverage is a ratchet, never a target (`coverage-baseline.yaml`
-  floor only rises; scope is files unit tests import).
+- No coverage ratchet or target (Patrik 2026-12-29): tests exist to
+  prove behaviour, not to reach a number.
 - Visual baselines (`tests/visual/`) change only via
   `--update --reviewed` after inspecting the frame; blank frames
   are refused as baselines. Run on a quiet tree.

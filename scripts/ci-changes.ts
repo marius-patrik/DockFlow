@@ -3,13 +3,13 @@
  *
  * Docs-only runs take the fast path in .github/workflows/ci.yml:
  * only the dependency-free `docs` verify shard (presence/freshness,
- * parity counts, ratchets, docs drift, secret scan, merge
+ * parity counts, quality zero gates, docs drift, secret scan, merge
  * artefacts) plus the Verify aggregator; the heavy shards and the
  * Typecheck/Lint/Format/Dead code jobs are skipped. That is safe
  * because every changed file is Markdown: Biome ignores **\/*.md,
  * no code imports a .md file, and the docs shard still runs every
  * gate a Markdown change can break (TODO-table placement/uniqueness
- * and AGENTS.md line ratchet included).
+ * included).
  *
  * Behind-base fast path (2026-12-28 landing efficiency): a PR head
  * that does not contain the base tip (compare status behind or

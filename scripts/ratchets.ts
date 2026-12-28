@@ -1,18 +1,15 @@
 /**
- * Quality ratchets (docs/plans/autonomy.md): counts that may only move
- * one way. Baseline in ratchets-baseline.yaml; increase fails verify,
- * decrease warns to shrink the baseline. Scope: src/ minus vendored
- * hairline/react-bits.
+ * Quality zero gates: defect counts must be zero in CI (Patrik
+ * 2026-12-29: drop ratchets, CI requires zero). No baselines — a
+ * nonzero count is a TODO item to fix, not a number to pin. Scope:
+ * src/ minus vendored hairline/react-bits.
  *
- * Usage: bun scripts/ratchets.ts [--write-baseline]
+ * Usage: bun scripts/ratchets.ts
  */
-import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../src/lib/parse-yaml';
-import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'ratchets-baseline.yaml');
 
 // Shipped built-in profile ids (profiles/<id>/), longest first so
 // windows-xp wins over windows. Add new built-ins here same-change.
@@ -26,9 +23,9 @@ export const PATTERNS: Record<string, RegExp> = {
   tsIgnore: /@ts-ignore/g,
   // Forms never silently disable submit for blank input (visible
   // label + inline/summary errors instead); raw number inputs bypass
-  // the shared NumericInput commit/clamp behaviour. General counts,
-  // shrink-only — per-surface adoption is judged in review, never
-  // pinned by source-snippet tests (AGENTS gate rule).
+  // the shared NumericInput commit/clamp behaviour. Both counts
+  // must reach zero (PLAN TODO); never pinned by source-snippet
+  // tests (AGENTS gate rule).
   silentDisabledSubmits: /disabled=\{[^}]*\.trim\(\)/g,
   rawNumberInputs: /type="number"/g,
   biomeIgnore: /biome-ignore/g,
@@ -36,7 +33,7 @@ export const PATTERNS: Record<string, RegExp> = {
   // Customisation audit (docs/CUSTOMIZATION-AUDIT.md): styling goes
   // through theme vars/settings/profile layers. Tailwind palette classes
   // bypass every profile; profile-identity branches are forbidden
-  // outright (hard rule) — both counts may only shrink.
+  // outright (hard rule) — both counts must be zero.
   paletteColorClasses:
     /\b(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+/g,
   // Profile identity in any branch form: ===/!==/==/!= either
@@ -85,7 +82,7 @@ export function countShellLiterals(text: string): { colours: number; arbitraryPx
   return { colours, arbitraryPx };
 }
 
-export function measureRatchets(): Record<string, number> {
+export function measureQualityCounts(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
     Object.keys(PATTERNS).map((k) => [k, 0]),
   );
@@ -98,14 +95,6 @@ export function measureRatchets(): Record<string, number> {
       counts[name] = (counts[name] ?? 0) + (text.match(re)?.length ?? 0);
     }
   }
-  // God-file ratchets (phase 2): non-vendor file sizes may only shrink.
-  // maxFileLines caps the worst offender; filesOver800/1200 count the
-  // queue. Splitting a file lowers all three; adding a new god file
-  // fails verify.
-  const lineCounts = files.map((f) => readFileSync(path.join(root, f), 'utf8').split('\n').length);
-  counts.maxFileLines = Math.max(0, ...lineCounts);
-  counts.filesOver800Lines = lineCounts.filter((n) => n > 800).length;
-  counts.filesOver1200Lines = lineCounts.filter((n) => n > 1200).length;
   // Shell hardcoded-literal gates (§Y): colour/geometry in shell
   // components bypasses theme vars, so profiles cannot restyle it.
   counts.shellHardcodedColours = 0;
@@ -115,31 +104,18 @@ export function measureRatchets(): Record<string, number> {
     counts.shellHardcodedColours += literals.colours;
     counts.shellArbitraryPx += literals.arbitraryPx;
   }
-  // AGENTS.md size ratchet: instructions only shrink (minimal-context rule).
-  counts.agentsMdLines = readFileSync(path.join(root, '.agents/AGENTS.md'), 'utf8').split(
-    '\n',
-  ).length;
   return counts;
 }
 
 if (import.meta.main) {
-  const current = measureRatchets();
-  if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, stringifyYaml(current));
-    console.log(`ratchets baseline written: ${JSON.stringify(current)}`);
-    process.exit(0);
-  }
-  const baseline = parseYaml<Record<string, number>>(readFileSync(baselinePath, 'utf8'));
+  const current = measureQualityCounts();
   let failed = false;
   for (const [name, value] of Object.entries(current)) {
-    const base = baseline[name] ?? 0;
-    if (value > base) {
-      console.log(`FAIL ratchet ${name}: ${value} > baseline ${base}`);
+    if (value > 0) {
+      console.log(`FAIL quality ${name}: ${value} (must be 0)`);
       failed = true;
-    } else if (value < base) {
-      console.log(`warn ratchet ${name}: ${value} < baseline ${base} — shrink baseline`);
     } else {
-      console.log(`ok ratchet ${name}: ${value}`);
+      console.log(`ok quality ${name}: 0`);
     }
   }
   process.exit(failed ? 1 : 0);

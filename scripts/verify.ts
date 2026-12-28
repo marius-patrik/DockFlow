@@ -25,7 +25,6 @@ import { gzipSync } from 'node:zlib';
 import { parseYaml } from '../src/lib/parse-yaml';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
-import { PERF_BUDGET } from './perf-budget';
 import { sectionsForShard, type VerifySection } from './verify-shards';
 
 const root = path.resolve(import.meta.dir, '..');
@@ -201,14 +200,9 @@ if (inSection('tests')) {
   });
 }
 
-// --- Quality ratchets + docs drift (.agents/notes/plans/autonomy.md) --------------
-if (inSection('docs')) await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
-// Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
-// of the files tests import may only rise; baseline coverage-baseline.yaml.
-if (inSection('tests'))
-  await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
-    timeoutMs: 300_000,
-  });
+// --- Quality zero gates + docs drift -------------------------------------
+// Defect counts must be zero; no ratchet baselines (Patrik 2026-12-29).
+if (inSection('docs')) await run('quality zero gates', ['bun', 'scripts/ratchets.ts']);
 if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
 if (inSection('static')) await run('copy lint', ['bun', 'scripts/copy-lint.ts']);
@@ -216,9 +210,9 @@ if (inSection('static')) await run('copy lint', ['bun', 'scripts/copy-lint.ts'])
 // --strict is the flip condition for the bar boxes.
 if (inSection('static')) await run('production bar report', ['bun', 'scripts/production-bar.ts']);
 // DB design audit: owner scoping, FK indexes, timestamptz, and the
-// UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
+// UUIDv7 — 33 legacy serial PKs allowlisted by name in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).
-if (inSection('static')) await run('db audit (UUIDv7 ratchet)', ['bun', 'scripts/db-audit.ts']);
+if (inSection('static')) await run('db audit', ['bun', 'scripts/db-audit.ts']);
 if (inSection('docs')) await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.
@@ -232,16 +226,15 @@ if (inSection('static')) await run('flaky quarantine', ['bun', 'scripts/flaky-qu
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
 if (inSection('docs')) await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
-// Styling DRY ratchet: hardcoded typography/spacing/icon values that
-// bypass the shared tokens may only shrink; baseline never raises
-// (.agents/notes/plans/styling-ratchet-gate.md).
-if (inSection('static')) await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
+// Styling zero gate: hardcoded typography/spacing/icon values that
+// bypass the shared tokens must be zero; no baseline.
+if (inSection('static')) await run('styling zero gate', ['bun', 'scripts/styling-ratchet.ts']);
 // Settings dead keys: every settings.yaml key must be consumed in src/
 // outside definition/defaults/i18n, or allowlisted with a reason in
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
 if (inSection('static')) await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
 
-// --- Dead code (knip vs knip-baseline.json) -------------------------------
+// --- Dead code (knip, zero required) -------------------------------
 // Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
 // gate run the identical check (Patrik 2026-12-27).
 if (inSection('dead-code')) await run('dead code (knip)', ['bun', 'scripts/dead-code.ts']);
@@ -249,13 +242,13 @@ if (inSection('dead-code')) await run('dead code (knip)', ['bun', 'scripts/dead-
 if (inSection('build') && quick) record('build', 'skip', '--quick');
 else if (inSection('build')) await run('build', ['bun', 'run', 'build']);
 
-// --- Bundle budgets (perf: lag first, load second; scripts/perf-budget.ts
-// is the single budget source AGENTS.md/PRD point at) --------------------
+// --- Initial bundle measurement (report only, no budget: Patrik
+// 2026-12-29, budgets are arbitrary numbers; do the best and report
+// the real sizes). Heavy editors staying in async chunks is an
+// architectural zero, still gated. -------------------------------
 if (inSection('build') && quick) {
-  record('bundle budgets', 'skip', '--quick');
+  record('initial bundle size', 'skip', '--quick');
 } else if (inSection('build')) {
-  // Initial = chunks referenced by dist/index.html, not every file in
-  // dist/static (async panel chunks live in static/js/async/).
   const indexHtml = existsSync(path.join(root, 'dist/index.html'))
     ? readFileSync(path.join(root, 'dist/index.html'), 'utf8')
     : '';
@@ -273,30 +266,21 @@ if (inSection('build') && quick) {
   };
   const js = measure('.js');
   const css = measure('.css');
-  const budgetCheck = (name: string, actual: number, budget: number, count: number) =>
-    record(
-      name,
-      count > 0 && actual <= budget ? 'pass' : 'fail',
-      `${Math.round(actual / 1024)} kB / ${Math.round(budget / 1024)} kB (${count} initial files)`,
-    );
-  budgetCheck('bundle budget: initial JS', js.raw, PERF_BUDGET.initialJsBytes, js.count);
-  budgetCheck('bundle budget: initial JS gzip', js.gzip, PERF_BUDGET.initialJsGzipBytes, js.count);
-  budgetCheck('bundle budget: initial CSS', css.raw, PERF_BUDGET.initialCssBytes, css.count);
-  budgetCheck(
-    'bundle budget: initial CSS gzip',
-    css.gzip,
-    PERF_BUDGET.initialCssGzipBytes,
-    css.count,
+  record(
+    'initial bundle size',
+    js.count > 0 && css.count > 0 ? 'pass' : 'fail',
+    `JS ${Math.round(js.raw / 1024)} kB (${Math.round(js.gzip / 1024)} kB gzip, ${js.count} files), ` +
+      `CSS ${Math.round(css.raw / 1024)} kB (${Math.round(css.gzip / 1024)} kB gzip, ${css.count} files)`,
   );
-  // Heavy editors stay in async chunks: code signatures in initial JS,
-  // not package-name substrings (theme vars contain 'mermaid' etc.).
   const initialText = initialFiles
     .filter((f) => f.endsWith('.js'))
     .map((f) => readFileSync(path.join(root, 'dist', f), 'utf8'))
     .join('');
-  const leaks = PERF_BUDGET.heavyEditorSignatures.filter((marker) => initialText.includes(marker));
+  const leaks = ['MonacoEnvironment', 'ProseMirror', 'pdfjs-dist'].filter((marker) =>
+    initialText.includes(marker),
+  );
   record(
-    'bundle budget: no heavy-editor leak in initial JS',
+    'no heavy-editor leak in initial JS',
     leaks.length === 0 ? 'pass' : 'fail',
     leaks.length ? `found ${leaks.join(', ')}` : 'clean',
   );
@@ -396,8 +380,8 @@ if (inSection('headless') && noHeadless) {
         timeoutMs: 900_000,
       },
     );
-    // Interaction latency medians vs PERF_BUDGET.latencyMs (reports
-    // every run; fails only past the 4x regression gate).
+    // Interaction latency measurement (report only, no budget;
+    // missing targets still fail).
     await run('headless latency check', ['bun', 'run', 'scripts/latency-check.ts'], {
       timeoutMs: 300_000,
     });

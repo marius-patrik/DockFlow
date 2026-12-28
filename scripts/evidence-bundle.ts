@@ -182,7 +182,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
     name: 'no new suppressions/any',
     status: suppressions.length ? 'warn' : 'ok',
     detail: suppressions.length
-      ? `${suppressions.length} added suppression/any line(s) — ratchets must still shrink`
+      ? `${suppressions.length} added suppression/any line(s) — quality counts must be zero`
       : 'none added',
   });
   const secrets = scanText('added-lines.ts', added.join('\n'));

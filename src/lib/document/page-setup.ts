@@ -17,8 +17,7 @@ import {
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
 
 /**
- * Page-setup validation + Typst preamble rewrite (perf budget:
- * scripts/perf-budget.ts). Split out of `@/lib/document` so the shell
+ * Page-setup validation + Typst preamble rewrite. Split out of `@/lib/document` so the shell
  * chunk — which imports document ids/path helpers eagerly via the
  * layout engine, panel registry and app store — does not carry the
  * design/header-footer/layout normalizers. Only the lazy Document

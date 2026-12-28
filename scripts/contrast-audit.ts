@@ -2,15 +2,13 @@
  * WCAG 2.2 AA contrast audit over theme variables (UX §7/§23,
  * STYLING-ENGINE §A/§K). Checks every built-in profile, light + dark,
  * over the declared contrast pairs in src/lib/contrast/ — the same
- * engine behind the theme-editor warnings. Pre-existing failures are
- * pinned in contrast-baseline.yaml (only shrinks); new failures fail
- * verify.
- * Usage: bun scripts/contrast-audit.ts [--write-baseline]
+ * engine behind the theme-editor warnings. Zero failures required
+ * in CI (Patrik 2026-12-29: drop ratchets, CI requires zero) — no
+ * pinned baseline; every failure is a TODO item to fix.
+ * Usage: bun scripts/contrast-audit.ts
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseYaml } from '../src/lib/parse-yaml';
-import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.join(import.meta.dir, '..');
 type Rgba = [number, number, number, number];
@@ -144,8 +142,6 @@ interface Failure {
   key: string;
   ratio: number;
   threshold: number;
-  /** Resolved colours, for alias dedupe against pinned pairs. */
-  colours?: string;
 }
 
 function auditProfile(
@@ -184,7 +180,6 @@ function auditProfile(
         key: `${name}/${mode} ${fgVar} on ${bgVar}`,
         ratio: Math.round(r * 100) / 100,
         threshold,
-        colours: `${name}/${mode} ${fg.join(',')} on ${bg.join(',')} @${threshold}`,
       });
   };
   for (const fgVar of vars.keys()) {
@@ -249,47 +244,9 @@ if (existsSync(packsDir)) {
 }
 all.sort((a, b) => a.key.localeCompare(b.key));
 
-const baselinePath = path.join(root, 'scripts/contrast-baseline.yaml');
-const baseline: Failure[] = existsSync(baselinePath)
-  ? parseYaml<Failure[]>(readFileSync(baselinePath, 'utf8'))
-  : [];
-if (process.argv.includes('--write-baseline')) {
-  // Shrink-only: keep baseline keys that still fail, with current ratios.
-  // Alias failures (same colours as a pinned pair) are not added, so
-  // writing the baseline can never grow it.
-  const pinnedKeys = new Set(baseline.map((f) => f.key));
-  const kept = all.filter((f) => pinnedKeys.has(f.key));
-  writeFileSync(
-    baselinePath,
-    stringifyYaml(kept.map(({ key, ratio, threshold }) => ({ key, ratio, threshold }))),
-  );
-  console.log(
-    `contrast-audit: baseline written (${kept.length} pinned failures, was ${baseline.length})`,
-  );
-  process.exit(0);
-}
-const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
-// A new var that merely aliases a pinned pair's exact colours in the same
-// profile/mode (e.g. --checkbox-checked-* = --primary*) is not a new
-// failure; if it later diverges from those colours it becomes one.
-const pinnedColours = new Set(all.filter((f) => pinned.has(f.key)).map((f) => f.colours));
-const fresh = all.filter(
-  (f) =>
-    (!pinned.has(f.key) && !pinnedColours.has(f.colours)) ||
-    f.ratio < (pinned.get(f.key) ?? 0) - 0.01,
-);
-const fixed = baseline.filter((f) => !all.some((a) => a.key === f.key));
-for (const f of all)
-  console.log(
-    `  ${pinned.has(f.key) ? 'pinned' : pinnedColours.has(f.colours) ? 'alias ' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
-  );
-if (fixed.length)
-  console.log(
-    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
-  );
-if (fresh.length) {
-  console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
+for (const f of all) console.log(`  FAIL ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`);
+if (all.length) {
+  console.error(`contrast-audit: ${all.length} contrast failure(s) (must be 0)`);
   process.exit(1);
 }
-const aliasCount = all.filter((f) => !pinned.has(f.key)).length;
-console.log(`contrast-audit: ok (${all.length - aliasCount} pinned, ${aliasCount} alias, 0 new)`);
+console.log('contrast-audit: ok (0 failures)');
