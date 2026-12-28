@@ -4,11 +4,6 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
 
-const db = getDb();
-if (!db) {
-  throw new Error('DATABASE_URL is required for Better Auth');
-}
-
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString('base64url');
 }
@@ -47,8 +42,14 @@ function appleClientSecret(): string | undefined {
 
 const githubConfigured = Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-const appleSecret = appleClientSecret();
-const appleConfigured = Boolean(process.env.APPLE_CLIENT_ID && appleSecret);
+// Presence only: signing the Apple secret happens in createAuth(), so
+// importing this module never throws (CI smokes import the tRPC router
+// with no DATABASE_URL/.env; auth is constructed on first real use).
+const appleConfigured = Boolean(
+  process.env.APPLE_CLIENT_ID &&
+    (process.env.APPLE_CLIENT_SECRET ||
+      (process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY)),
+);
 
 export const configuredProviders = {
   github: githubConfigured,
@@ -56,80 +57,101 @@ export const configuredProviders = {
   apple: appleConfigured,
 } as const;
 
-export const auth = betterAuth({
-  appName: 'Dockflow',
-  baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
-  secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:3001',
-    // Extra origins (e.g. Tailscale Serve HTTPS) via comma-separated env.
-    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
-      .map((o) => o.trim())
-      .filter(Boolean) ?? []),
-  ],
-  database: drizzleAdapter(db, {
-    provider: 'pg',
-    schema: authSchema,
-  }),
-  emailAndPassword: {
-    enabled: true,
-  },
-  user: {
-    additionalFields: {
-      // Read-only on the session user; clients cannot set it at
-      // sign-up or profile update (docs/plans/host-access.md).
-      hostAccess: {
-        type: 'boolean',
-        required: false,
-        defaultValue: false,
-        input: false,
+function createAuth() {
+  const db = getDb();
+  if (!db) {
+    throw new Error('DATABASE_URL is required for Better Auth');
+  }
+  const appleSecret = appleClientSecret();
+  return betterAuth({
+    appName: 'Dockflow',
+    baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
+    secret: process.env.BETTER_AUTH_SECRET,
+    trustedOrigins: [
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:3001',
+      // Extra origins (e.g. Tailscale Serve HTTPS) via comma-separated env.
+      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
+        .map((o) => o.trim())
+        .filter(Boolean) ?? []),
+    ],
+    database: drizzleAdapter(db, {
+      provider: 'pg',
+      schema: authSchema,
+    }),
+    emailAndPassword: {
+      enabled: true,
+    },
+    user: {
+      additionalFields: {
+        // Read-only on the session user; clients cannot set it at
+        // sign-up or profile update (docs/plans/host-access.md).
+        hostAccess: {
+          type: 'boolean',
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
       },
     },
-  },
-  account: {
-    accountLinking: {
-      enabled: true,
-      trustedProviders: ['github', 'google', 'apple'],
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ['github', 'google', 'apple'],
+      },
     },
-  },
-  socialProviders: {
-    ...(githubConfigured
-      ? {
-          github: {
-            clientId: process.env.GITHUB_CLIENT_ID as string,
-            clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
-            // repo/workflow let Dockflow actually use the GitHub API with
-            // the stored token, not just sign the user in.
-            scope: ['read:user', 'user:email', 'repo', 'read:org', 'workflow'],
-          },
-        }
-      : {}),
-    ...(googleConfigured
-      ? {
-          google: {
-            clientId: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-            accessType: 'offline' as const,
-            prompt: 'consent',
-            scope: [
-              'https://www.googleapis.com/auth/drive.readonly',
-              'https://www.googleapis.com/auth/calendar.readonly',
-              'https://www.googleapis.com/auth/gmail.readonly',
-            ],
-          },
-        }
-      : {}),
-    ...(appleConfigured
-      ? {
-          apple: {
-            clientId: process.env.APPLE_CLIENT_ID as string,
-            clientSecret: appleSecret as string,
-            appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID,
-          },
-        }
-      : {}),
-  },
-});
+    socialProviders: {
+      ...(githubConfigured
+        ? {
+            github: {
+              clientId: process.env.GITHUB_CLIENT_ID as string,
+              clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+              // repo/workflow let Dockflow actually use the GitHub API with
+              // the stored token, not just sign the user in.
+              scope: ['read:user', 'user:email', 'repo', 'read:org', 'workflow'],
+            },
+          }
+        : {}),
+      ...(googleConfigured
+        ? {
+            google: {
+              clientId: process.env.GOOGLE_CLIENT_ID as string,
+              clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+              accessType: 'offline' as const,
+              prompt: 'consent',
+              scope: [
+                'https://www.googleapis.com/auth/drive.readonly',
+                'https://www.googleapis.com/auth/calendar.readonly',
+                'https://www.googleapis.com/auth/gmail.readonly',
+              ],
+            },
+          }
+        : {}),
+      ...(appleConfigured
+        ? {
+            apple: {
+              clientId: process.env.APPLE_CLIENT_ID as string,
+              clientSecret: appleSecret as string,
+              appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID,
+            },
+          }
+        : {}),
+    },
+  });
+}
 
-export type Session = typeof auth.$Infer.Session;
+let auth: ReturnType<typeof createAuth> | undefined;
+
+/**
+ * Lazy Better Auth singleton. Importing this module (directly or via the
+ * tRPC router) must not require DATABASE_URL: smoke tests enumerate
+ * procedures in CI with no .env. Construction — and the DATABASE_URL
+ * requirement — happens on first use; the API server calls getAuth() at
+ * startup so production still fails fast when unconfigured.
+ */
+export function getAuth(): ReturnType<typeof createAuth> {
+  auth ??= createAuth();
+  return auth;
+}
+
+export type Session = ReturnType<typeof createAuth>['$Infer']['Session'];
