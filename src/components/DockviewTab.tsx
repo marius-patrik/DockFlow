@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Lock, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
@@ -51,13 +52,20 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const labelFormat = resolveWorkbenchOptions({
     'workbench.editorLabelFormat': useSetting('workbench.editorLabelFormat'),
   }).editorLabelFormat;
-  const label = filePath
-    ? labelFormat === 'long'
-      ? filePath
-      : labelFormat === 'medium'
-        ? filePath.split('/').slice(-2).join('/')
-        : (filePath.split('/').pop() ?? filePath)
-    : title;
+  // Same-name files disambiguate by parent dirs (VS Code §6) under
+  // the short label format; medium/long pass through in the helper.
+  const openPaths = useAppStore((state) => state.panelIds)
+    .map((id) =>
+      id.startsWith('editor:')
+        ? id.slice('editor:'.length)
+        : id.startsWith('document:')
+          ? id.slice('document:'.length)
+          : id.startsWith('pdf:')
+            ? id.slice('pdf:'.length)
+            : null,
+    )
+    .filter((path): path is string => path !== null);
+  const label = filePath ? disambiguatedTabLabel(filePath, openPaths, labelFormat) : title;
 
   return (
     <Tip content={filePath ?? label}>
@@ -102,7 +110,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
              the label inset never shifts between tabs. */
           <span className="flex size-3.5 shrink-0 items-center justify-center">
             {filePath ? (
-              <FileTypeIcon name={label} className="size-3.5" />
+              <FileTypeIcon name={filePath.split('/').pop() ?? label} className="size-3.5" />
             ) : PanelIcon ? (
               <PanelIcon size={14} />
             ) : null}
