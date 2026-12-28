@@ -60,6 +60,31 @@ describe('builtin profiles', () => {
     }
   });
 
+  test('windows/macos have no sidebar; macos has titlebar, no status bar', () => {
+    for (const id of ['windows', 'macos']) {
+      const layout = BUILTIN_PROFILES.find((p) => p.manifest.id === id)?.layers.layout?.settings;
+      const shell = layout?.['general.shellLayout'] as
+        | { hiddenRegions?: string[]; regions?: Record<string, { elementId: string }[]> }
+        | undefined;
+      expect(shell?.hiddenRegions).toContain('sidebar');
+      expect(shell?.hiddenRegions).toContain('statusbar');
+      expect(layout?.['appearance.sidebarCollapsed']).toBe(true);
+      expect(layout?.['general.secondarySidebarEnabled']).toBe(false);
+      expect(layout?.['general.secondarySidebarToggleLocation']).toBe('hidden');
+      const elements = Object.values(shell?.regions ?? {}).flat();
+      expect(elements.some((e) => e.elementId === 'sidebar-toggle')).toBe(false);
+    }
+    const macos = BUILTIN_PROFILES.find((p) => p.manifest.id === 'macos')?.layers.layout?.settings;
+    const macShell = macos?.['general.shellLayout'] as
+      | { hiddenRegions?: string[]; regions?: Record<string, { elementId: string }[]> }
+      | undefined;
+    expect(macShell?.hiddenRegions).toContain('statusbar');
+    expect(macShell?.hiddenRegions).not.toContain('titlebar');
+    expect(macShell?.regions?.titlebar?.length).toBeGreaterThan(0);
+    // Account control survives the sidebar removal (titlebar on macOS).
+    expect(macShell?.regions?.titlebar?.some((e) => e.elementId === 'account-menu')).toBe(true);
+  });
+
   test('layers only set theme-managed keys', () => {
     const managed = new Set(THEME_MANAGED_KEYS);
     for (const profile of BUILTIN_PROFILES) {

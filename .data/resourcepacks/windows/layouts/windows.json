@@ -27,14 +27,6 @@
       "regions": {
         "titlebar": [
           {
-            "instanceId": "titlebar-sidebar-toggle",
-            "elementId": "sidebar-toggle",
-            "flexGrow": 0,
-            "flexShrink": 1,
-            "flexBasis": "auto",
-            "align": "auto"
-          },
-          {
             "instanceId": "titlebar-menubar",
             "elementId": "menubar",
             "flexGrow": 0,
@@ -147,8 +139,11 @@
           }
         ]
       },
-      "hiddenRegions": ["titlebar", "statusbar"]
+      "hiddenRegions": ["titlebar", "statusbar", "sidebar"]
     },
-    "appearance.material": "mica"
+    "appearance.material": "mica",
+    "appearance.sidebarCollapsed": true,
+    "general.secondarySidebarEnabled": false,
+    "general.secondarySidebarToggleLocation": "hidden"
   }
 }

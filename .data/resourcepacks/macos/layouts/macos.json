@@ -33,14 +33,6 @@
             "align": "auto"
           },
           {
-            "instanceId": "titlebar-sidebar-toggle",
-            "elementId": "sidebar-toggle",
-            "flexGrow": 0,
-            "flexShrink": 1,
-            "flexBasis": "auto",
-            "align": "auto"
-          },
-          {
             "instanceId": "titlebar-menubar",
             "elementId": "menubar",
             "flexGrow": 0,
@@ -67,6 +59,14 @@
           {
             "instanceId": "titlebar-toolbar-actions",
             "elementId": "toolbar-actions",
+            "flexGrow": 0,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
+          },
+          {
+            "instanceId": "titlebar-account-menu",
+            "elementId": "account-menu",
             "flexGrow": 0,
             "flexShrink": 1,
             "flexBasis": "auto",
@@ -137,7 +137,7 @@
           }
         ]
       },
-      "hiddenRegions": ["statusbar"]
+      "hiddenRegions": ["statusbar", "sidebar"]
     },
     "general.pinnedPlacement": "dock-floating",
     "general.pinnedDockPosition": "bottom",
@@ -157,6 +157,7 @@
     "general.pinnedHoverPreview": "preview",
     "appearance.windowMinimizeEffect": "genie",
     "general.pinnedDockMinimizeIntoIcon": true,
-    "appearance.material": "vibrancy"
+    "appearance.material": "vibrancy",
+    "appearance.sidebarCollapsed": true
   }
 }
