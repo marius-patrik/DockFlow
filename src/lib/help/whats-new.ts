@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
+    surface: 'Repository → landing (scripts/land-all.ts)',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
   },
@@ -1678,7 +1684,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
-    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+    title:
+      'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
   },
   {
