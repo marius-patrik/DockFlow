@@ -1,6 +1,17 @@
 # Remote server login — plan & contract
 
-Status: slice 1 (client registry model + endpoint derivation + tests).
+Status: slice 1 (registry model) + slice 2a API layer (client-local
+registry store, pure CRUD/select/move ops, per-server session state
+machine + teardown, login plan argv, health/version probe; 14 unit
+tests). Endpoint plumbing, switcher UI, SSH bootstrap runner and
+identity mapping remain later slices.
+
+Coordination: this branch owns the client-side remote-server
+registry/session/probe API (`src/lib/remote-servers/`). Percy's
+`agent/remote-host-shell` owns server-side SSH execution hosts
+(`src/server/hosts/`, credential session, RemotePanel) — a server
+reaching hosts, not a client logging in to a server; no overlap.
+The picker UI (`agent/annie-server-picker-ui`) consumes this API.
 Requirement (Patrik, 2026-12-28): to fix the host shell, the user logs
 in from the client to any remote environment — wherever the server
 runs — via the actual system login or an SSH key; multiple servers
@@ -83,3 +94,29 @@ tunnel port collisions, server version/API mismatch, credential
 storage, account-global active host surprising other clients.
 Fixed means verified in Patrik's live client against two distinct
 servers, not headless checks alone.
+
+## Server config (slice 2B)
+
+The server side of the same contract: a Dockflow server is reachable
+at an operator-chosen origin, configured by env only
+(`src/server/resolve-server-config.ts`, resolved once at startup,
+invalid/unsafe values fail fast):
+
+- `HOST`/`PORT` bind the API server (default loopback `127.0.0.1:3001`;
+  legacy `API_HOST`/`API_PORT` honoured).
+- `PUBLIC_URL` is the client-facing origin (legacy `BETTER_AUTH_URL`);
+  production derives it from `HOST`/`PORT` when unset, dev keeps the
+  Rsbuild origin. Better Auth `baseURL` and `trustedOrigins` derive
+  from it plus loopback and `TRUSTED_ORIGINS` extras.
+- `BETTER_AUTH_SECRET` is required (32+ random chars) in production
+  or on a non-loopback bind; placeholder values refuse startup.
+- Sign-up is `DOCKFLOW_SIGNUP=bootstrap` by default: only the first
+  account (the machine owner) can register, optionally limited to
+  `DOCKFLOW_OWNER_EMAIL`; `closed` refuses all, `open` is legacy.
+  Enforced in the Better Auth user-create hook, so email and social
+  sign-up share the guard.
+- When a built client exists (`CLIENT_DIST`, default `dist`), the
+  API server serves it same-origin with SPA fallback; `/api/*` never
+  falls through to static files.
+- `setup.status` returns only the account item to signed-out
+  callers; gateway/provider/backup/vault state requires sign-in.
