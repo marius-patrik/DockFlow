@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
+import { parseCellStylesFromXlsx } from './parse-cell-styles-from-xlsx';
 
 export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<SheetWorkbook> {
   const wb = new ExcelJS.Workbook();
@@ -115,6 +116,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   for (const entry of wb.definedNames.model ?? []) {
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
+  const parsedStyles = await parseCellStylesFromXlsx(bytes).catch(() => null);
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
   return {
     definedNames,
@@ -140,5 +142,16 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     },
     customProperties: [],
     final: false,
+    customLists: [],
+    cellStyles: parsedStyles?.cellStyles ?? [],
+    cellStyleAssignments: Object.fromEntries(
+      Object.entries(parsedStyles?.assignmentsBySheetIndex ?? {}).flatMap(
+        ([index, assignments]) => {
+          const sheetId = sheetOrder[Number(index)];
+          return sheetId ? [[sheetId, assignments]] : [];
+        },
+      ),
+    ),
+    deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
   };
 }

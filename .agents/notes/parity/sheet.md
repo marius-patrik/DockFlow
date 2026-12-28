@@ -152,10 +152,10 @@
 
 ### Styles
 
-- [ ] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.)
-- [ ] Apply/modify/duplicate/delete cell styles
-- [ ] New cell style from selection (font, fill, border, number format, alignment, protection)
-- [ ] Merge styles from another workbook
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
+- [x] Apply/modify/duplicate/delete cell styles (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
+- [x] Merge styles from another workbook (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
 - [ ] Conditional Formatting entry point (see dedicated section)
 - [ ] Format as Table gallery (light/medium/dark table styles)
 - [ ] Custom table styles (create/modify/delete, banded row/col definitions)

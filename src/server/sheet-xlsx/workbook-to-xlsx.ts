@@ -3,6 +3,7 @@ import { columnLetters, type SheetWorkbook } from '../../lib/sheet-model';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
+import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
 
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const computed = withComputedValues(workbook);
@@ -132,5 +133,5 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
   const buffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(buffer as ArrayBuffer);
+  return injectCellStylesIntoXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
 }

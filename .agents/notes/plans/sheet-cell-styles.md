@@ -43,6 +43,7 @@ snapshots valid):
 ```ts
 cellStyles: SheetCellStyle[]              // max 512, workbook-level
 cellStyleAssignments: Record<sheetId, Record<"row,col", styleName>>
+deletedBuiltInCellStyles: string[]        // built-ins deleted from gallery
 SheetCellStyle = { name, builtIn?, format: SheetCellStyleFormat,
                    protection?: { locked?, hidden? } }
 ```

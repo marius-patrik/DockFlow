@@ -18,6 +18,7 @@ import {
   type SheetStructureOp,
   SheetStructureSection,
 } from '@/components/sheet/sheet-structure-section';
+import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -25,6 +26,36 @@ import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
 const LOCAL_KEY = 'dockflow-sheet-workbook';
+
+/**
+ * Workbook-level fields Univer does not own (defined names, properties,
+ * custom lists, named cell styles): preserved in a sidecar ref across
+ * Univer save/load so they survive grid edits.
+ */
+type WorkbookExtras = Pick<
+  SheetWorkbook,
+  | 'definedNames'
+  | 'properties'
+  | 'customProperties'
+  | 'final'
+  | 'customLists'
+  | 'cellStyles'
+  | 'cellStyleAssignments'
+  | 'deletedBuiltInCellStyles'
+>;
+
+function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
+  return {
+    definedNames: workbook.definedNames,
+    properties: workbook.properties,
+    customProperties: workbook.customProperties,
+    final: workbook.final,
+    customLists: workbook.customLists,
+    cellStyles: workbook.cellStyles,
+    cellStyleAssignments: workbook.cellStyleAssignments,
+    deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+  };
+}
 
 interface UniverHandle {
   save: () => SheetWorkbook;
@@ -77,6 +108,7 @@ export function SheetPanel() {
   const containerRef = useRef<HTMLDivElement>(null);
   const univerRef = useRef<UniverHandle | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const extrasRef = useRef<WorkbookExtras | null>(null);
   const [workbookId, setWorkbookId] = useState<number | null>(null);
   const [name, setName] = useState('Untitled workbook');
   const [dirty, setDirty] = useState(false);
@@ -117,6 +149,13 @@ export function SheetPanel() {
   const seriesCells = useMutation(trpc.sheet.series.mutationOptions());
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
+  const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
+  const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
+  const deleteCellStyleMut = useMutation(trpc.sheet.deleteCellStyle.mutationOptions());
+  const cellStyleFromSelectionMut = useMutation(
+    trpc.sheet.cellStyleFromSelection.mutationOptions(),
+  );
+  const mergeCellStylesMut = useMutation(trpc.sheet.mergeCellStyles.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
@@ -152,11 +191,12 @@ export function SheetPanel() {
       // Corrupt local mirror: start blank, server copy is authoritative.
     }
     setName(initial.name);
+    extrasRef.current = workbookExtras(initial);
     const handle = mountUniver(containerRef.current, initial);
     univerRef.current = handle;
     const timer = window.setInterval(() => {
       try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(handle.save()));
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...handle.save(), ...extrasRef.current }));
       } catch {
         // Snapshot mid-edit can be transiently invalid; next tick retries.
       }
@@ -170,7 +210,8 @@ export function SheetPanel() {
 
   const snapshot = useCallback((): SheetWorkbook | null => {
     try {
-      return univerRef.current?.save() ?? null;
+      const saved = univerRef.current?.save();
+      return saved ? { ...saved, ...extrasRef.current } : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
@@ -178,6 +219,7 @@ export function SheetPanel() {
   }, []);
 
   const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
+    extrasRef.current = workbookExtras(workbook);
     univerRef.current?.load(workbook);
     setWorkbookId(id);
     setName(workbook.name);
@@ -527,6 +569,41 @@ export function SheetPanel() {
               trpc.sheet.numberFormatPreview.queryOptions({ value, pattern }),
             );
             return result.preview;
+          }}
+        />
+        <SheetStylesSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          catalogue={async (workbook) =>
+            queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
+            )
+          }
+          applyStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
+          upsert={async (workbook, options) =>
+            upsertCellStyleMut.mutateAsync({ workbook, ...options })
+          }
+          deleteStyle={async (workbook, styleName) =>
+            deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
+          }
+          fromSelection={async (workbook, range, styleName) =>
+            cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
+          }
+          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          mergeFrom={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            return mergeCellStylesMut.mutateAsync({
+              workbook,
+              source: source.workbook,
+              onConflict,
+            });
           }}
         />
         <SheetStructureSection
