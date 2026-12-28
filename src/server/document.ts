@@ -929,7 +929,7 @@ const sectionsProcedures = t.router({
         sectPr: sections.map((section) => sectPrXml(section)),
       };
     }),
-  apply: protectedProcedure
+  applyOp: protectedProcedure
     .input(
       z.object({
         doc: z.unknown(),
