@@ -72,6 +72,7 @@ interface FileEntry {
   name: string;
   path: string;
   type: 'file' | 'directory';
+  symlink?: boolean;
   size: number;
   modifiedAt: string;
 }
@@ -646,14 +647,22 @@ export function FileTree({
               decorationsColors &&
                 decorationFor(entry.path) &&
                 (decorationFor(entry.path) === 'U'
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-success'
                   : decorationFor(entry.path) === 'D'
                     ? 'text-destructive line-through'
-                    : 'text-amber-600 dark:text-amber-400'),
+                    : 'text-warning'),
             )}
           >
             {entry.name}
           </span>
+          {entry.symlink ? (
+            <span
+              className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+              aria-label="Symbolic link"
+            >
+              ↗
+            </span>
+          ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
               {decorationFor(entry.path)}
@@ -787,7 +796,7 @@ export function FileTree({
           listHorizontalScrolling && '[&_[data-slot=scroll-area-viewport]]:overflow-x-auto',
         )}
       >
-        <div className={cn('p-1.5', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
+        <div className={cn('p-1.5 pb-3', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
           {searchQuery.length >= 2 ? (
             <WorkspaceSearchResults query={searchQuery} density={density} />
           ) : root.isPending ? (
@@ -1016,6 +1025,8 @@ function DirectoryNode({
       onClick={() => onFocusEntry(entry)}
       onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
       aria-expanded={open}
+      aria-label={label}
+      data-compact-folder={labelPrefix ? '' : undefined}
       className={cn(
         'flex w-full min-w-0 items-center text-left hover:bg-accent',
         isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
@@ -1047,6 +1058,14 @@ function DirectoryNode({
       <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
         {label}
       </span>
+      {entry.symlink ? (
+        <span
+          className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+          aria-label="Symbolic link"
+        >
+          ↗
+        </span>
+      ) : null}
       {decoration ? (
         <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
           {decoration}

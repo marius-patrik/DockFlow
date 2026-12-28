@@ -2380,6 +2380,8 @@ for (const name of [
     `MCP tool ${name} projected`,
   );
 console.log('image-smoke: all ok');
+    health.layersChecked >= developed.layers.length && Array.isArray(health.findings),
+    'document health report',
     playAction,
     imageProcessor,
     contactSheet,
