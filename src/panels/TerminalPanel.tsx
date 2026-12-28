@@ -9,6 +9,7 @@ import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
+import { createBellAnnouncer } from '@/lib/accessibility/create-bell-announcer';
 import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
@@ -293,9 +294,13 @@ export function TerminalPanel() {
       const text = terminal.getSelection();
       if (text) void writeClipboardText(text, { source: 'Terminal' });
     });
+    // Coalesce bell bursts (PR #731): first bell announces at once,
+    // bells inside the quiet window fold into one counted follow-up
+    // so a ringing loop never floods the live region.
+    const bellAnnouncer = createBellAnnouncer((count) => setBellCount((total) => total + count));
     const bellDisposable = terminal.onBell(() => {
       setBell(true);
-      setBellCount((count) => count + 1);
+      bellAnnouncer.ring();
     });
     const linkDisposable = terminal.registerLinkProvider({
       provideLinks: (lineNumber, callback) => {
@@ -373,6 +378,7 @@ export function TerminalPanel() {
       for (const disposable of oscDisposables) disposable.dispose();
       selectionDisposable.dispose();
       bellDisposable.dispose();
+      bellAnnouncer.dispose();
       linkDisposable.dispose();
       resizeDisposable.dispose();
       disposed = true;
