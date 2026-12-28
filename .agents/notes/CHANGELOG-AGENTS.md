@@ -5635,3 +5635,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   bar, Zed keybindings) as layer data, no profile special cases;
   `parseZedTheme` imports Zed theme family JSON via theme-import.
   Plan `docs/plans/zed-profile.md`.
+- 2026-12-27: TODO.md table format (Patrik 22:07–22:09): one table
+  (# | Item | Section | Priority | Active | Branch | Related
+  artefacts | Status/counts), shared P0–P3 priority rating across
+  sections (— done), Active yes/no with Priority-track items active,
+  Branch and plan/ADR/parity artefacts per row; stable numbers
+  1–87 kept. AGENTS rule updated.
