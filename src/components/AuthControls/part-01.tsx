@@ -14,7 +14,11 @@ export const TwoFactorDialog = lazy(() =>
 );
 
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
-import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
+import {
+  AccountAppearanceItem,
+  AccountSettingsItem,
+  SignedOutSettingsButton,
+} from '@/components/SettingsButton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -271,6 +275,7 @@ export function AccountMenu({
           shell-element placement (render null when placed elsewhere). */}
       <DropdownMenuSeparator />
       <AccountSettingsItem />
+      <AccountAppearanceItem />
       <AccountLanguageMenu />
       <DropdownMenuItem onClick={() => setShellEditMode(true)}>
         <LayoutGrid className="size-4" />

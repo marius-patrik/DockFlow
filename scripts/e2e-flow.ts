@@ -196,6 +196,19 @@ try {
       // seconds instead of burning the 60s default timeout per attempt.
       if ((await button.count().catch(() => 0)) > 0)
         await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+      else {
+        // No direct button (e.g. Appearance with the sidebar collapsed
+        // completely / unpinned by the user): the account menu carries
+        // Preferences + Appearance in every placement, as a user would.
+        const account = page.getByRole('button', { name: 'Account', exact: true }).first();
+        if ((await account.count().catch(() => 0)) > 0) {
+          await account.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+          await page.waitForTimeout(800);
+          const item = page.getByRole('menuitem', { name, exact: true }).first();
+          if ((await item.count().catch(() => 0)) > 0)
+            await item.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+        }
+      }
       await page.waitForTimeout(4000);
       opened = await probe();
     }

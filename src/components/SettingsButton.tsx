@@ -1,4 +1,4 @@
-import { Settings } from '@/components/AnimatedIcon';
+import { Settings, Sparkles } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu';
@@ -38,6 +38,22 @@ export function AccountSettingsItem() {
       {bindingLabel('general.settings') ? (
         <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
       ) : null}
+    </DropdownMenuItem>
+  );
+}
+
+/**
+ * Appearance item inside the account dropdown. Appearance owns every
+ * appearance setting; without this entry (and the default pin) the
+ * panel was reachable only by deep link / omnibar search — with the
+ * default layout's sidebar collapsed completely there was no visible
+ * way in.
+ */
+export function AccountAppearanceItem() {
+  return (
+    <DropdownMenuItem onClick={() => openPanel('appearance')}>
+      <Sparkles className="size-4 text-muted-foreground" />
+      <span className="min-w-0 flex-1 truncate">Appearance</span>
     </DropdownMenuItem>
   );
 }
