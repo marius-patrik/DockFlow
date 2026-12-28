@@ -6,7 +6,9 @@
  * length/skew tuning meanders, live length/delay, chain selection and
  * editing, segment/corner/via dragging, break/merge/heal, unroute scopes,
  * board cleanup, BGA/QFN fanout, arc tracks, teardrops, via stitching and
- * shielding. Pure functions over the board model; the panel and the
+ * shielding. Slice 42 adds predefined-size choices, via shove, route
+ * snap/optimize, mid-route vias, net highlight view and diff-pair skew
+ * tuning. Pure functions over the board model; the panel and the
  * `kicad.routing.*` server procedures (auto-MCP) share this engine.
  */
 import {
@@ -274,10 +276,12 @@ export function walkAroundPath(
 }
 
 /**
- * Push-and-shove: tracks (never pads/vias) that violate clearance against
- * the candidate path are translated perpendicular, away from the path, by
- * exactly the deficit. Returns the new board plus what moved; corner
- * smoothing then merges any collinear segments the shove created.
+ * Push-and-shove: tracks and vias (never pads) that violate clearance
+ * against the candidate path are translated away from the path by exactly
+ * the deficit; a pushed via carries track endpoints coincident with its
+ * centre so its connections stay attached. Returns the new board plus
+ * what moved; corner smoothing then merges any collinear segments the
+ * shove created.
  */
 export function shoveTracks(
   board: Board,
@@ -288,38 +292,73 @@ export function shoveTracks(
   clearanceMm: number,
 ): { board: Board; moved: string[]; blocked: RoutingCollision[] } {
   const collisions = routingCollisions(board, points, width, layer, netId, clearanceMm);
-  const blocked = collisions.filter((collision) => collision.kind !== 'track');
+  const blocked = collisions.filter((collision) => collision.kind === 'pad');
   const moved: string[] = [];
   let tracks = board.tracks;
+  let vias = board.vias;
+  const pushedViaCentres: Point[] = [];
+  const shiftAway = (mid: Point, deficit: number): Point => {
+    let nearest: Point = points[0] as Point;
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1] as Point;
+      const b = points[i] as Point;
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const lengthSq = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((mid[0] - a[0]) * dx + (mid[1] - a[1]) * dy) / lengthSq));
+      const closest: Point = [a[0] + dx * t, a[1] + dy * t];
+      const d = dist(mid, closest);
+      if (d < best) {
+        best = d;
+        nearest = closest;
+      }
+    }
+    const away: Point = [mid[0] - nearest[0], mid[1] - nearest[1]];
+    const norm = Math.hypot(away[0], away[1]);
+    // Candidate passes through the centre: push perpendicular to it.
+    if (norm < 1e-9) {
+      const a = points[0] as Point;
+      const b = points[points.length - 1] as Point;
+      const length = dist(a, b) || 1;
+      return [(-(b[1] - a[1]) / length) * deficit, ((b[0] - a[0]) / length) * deficit];
+    }
+    return [(away[0] / norm) * deficit, (away[1] / norm) * deficit];
+  };
   for (const collision of collisions) {
-    if (collision.kind !== 'track') continue;
+    if (collision.kind === 'pad') continue;
+    if (collision.kind === 'via') {
+      const via = vias.find((entry) => entry.uuid === collision.reference);
+      if (!via) continue;
+      const deficit = clearanceMm - collision.clearanceMm + 0.01;
+      const shift = shiftAway([via.x, via.y], deficit);
+      const from: Point = [via.x, via.y];
+      const to: Point = [via.x + shift[0], via.y + shift[1]];
+      vias = vias.map((entry) => (entry.uuid === via.uuid ? { ...entry, x: to[0], y: to[1] } : entry));
+      tracks = tracks.map((track) => ({
+        ...track,
+        start: samePoint(track.start, from) ? to : track.start,
+        end: samePoint(track.end, from) ? to : track.end,
+      }));
+      pushedViaCentres.push(to);
+      moved.push(via.uuid);
+      continue;
+    }
+    const victim = tracks.find((track) => track.uuid === collision.reference);
+    // A track carried by a pushed via already moved with it; shoving it
+    // again would tear the connection the via push preserved.
+    if (
+      victim &&
+      pushedViaCentres.some(
+        (centre) => samePoint(victim.start, centre) || samePoint(victim.end, centre),
+      )
+    )
+      continue;
     const deficit = clearanceMm - collision.clearanceMm + 0.01;
     tracks = tracks.map((track) => {
       if (track.uuid !== collision.reference) return track;
-      // Push away from the nearest candidate segment.
       const mid: Point = [(track.start[0] + track.end[0]) / 2, (track.start[1] + track.end[1]) / 2];
-      let nearest: Point = points[0] as Point;
-      let best = Number.POSITIVE_INFINITY;
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1] as Point;
-        const b = points[i] as Point;
-        const dx = b[0] - a[0];
-        const dy = b[1] - a[1];
-        const lengthSq = dx * dx + dy * dy || 1;
-        const t = Math.max(
-          0,
-          Math.min(1, ((mid[0] - a[0]) * dx + (mid[1] - a[1]) * dy) / lengthSq),
-        );
-        const closest: Point = [a[0] + dx * t, a[1] + dy * t];
-        const d = dist(mid, closest);
-        if (d < best) {
-          best = d;
-          nearest = closest;
-        }
-      }
-      const away: Point = [mid[0] - nearest[0], mid[1] - nearest[1]];
-      const norm = Math.hypot(away[0], away[1]) || 1;
-      const shift: Point = [(away[0] / norm) * deficit, (away[1] / norm) * deficit];
+      const shift = shiftAway(mid, deficit);
       moved.push(track.uuid);
       return {
         ...track,
@@ -328,7 +367,7 @@ export function shoveTracks(
       };
     });
   }
-  const next = healTracks({ ...board, tracks });
+  const next = healTracks({ ...board, tracks, vias });
   return { board: next.board, moved, blocked };
 }
 
@@ -377,6 +416,11 @@ export function viaSpan(
   return { layers: [fromLayer, toLayer], valid: true };
 }
 
+export interface ViaSize {
+  diameter: number;
+  drill: number;
+}
+
 export function placeVia(
   board: Board,
   at: Point,
@@ -385,6 +429,7 @@ export function placeVia(
   fromLayer: string,
   toLayer: string,
   setup?: BoardDesignSetup,
+  sizeOverride?: ViaSize,
 ): { board: Board; via: Via; valid: boolean; reason?: string } {
   const copper = setup ? copperLayerNames(setup.copperLayers) : ['F.Cu', 'B.Cu'];
   const span = viaSpan(type, fromLayer, toLayer, copper);
@@ -393,8 +438,12 @@ export function placeVia(
     uuid: newUuid(),
     x: at[0],
     y: at[1],
-    size: type === 'microvia' ? 0.25 : (netClass?.viaDiameter ?? board.setup.viaSize),
-    drill: type === 'microvia' ? 0.1 : (netClass?.viaDrill ?? board.setup.viaDrill),
+    size:
+      type === 'microvia'
+        ? 0.25
+        : (sizeOverride?.diameter ?? netClass?.viaDiameter ?? board.setup.viaSize),
+    drill:
+      type === 'microvia' ? 0.1 : (sizeOverride?.drill ?? netClass?.viaDrill ?? board.setup.viaDrill),
     layers: span.layers,
     netId,
   };
@@ -430,6 +479,141 @@ export function widthChoices(
   if (customMm && customMm > 0)
     choices.push({ label: `Custom ${customMm} mm`, widthMm: customMm, source: 'custom' });
   return choices;
+}
+
+/**
+ * Predefined-size choices for the routing pickers (slice 42): track
+ * widths, via sizes and diff-pair dimensions, net-class entry first then
+ * the setup's predefined lists, each labelled with its source.
+ */
+export function predefinedSizeChoices(setup: BoardDesignSetup, net: string) {
+  const netClass = resolveNetClass(setup, net);
+  return {
+    trackWidths: widthChoices(setup, net),
+    viaSizes: [
+      {
+        label: `${netClass.name} class`,
+        diameter: netClass.viaDiameter,
+        drill: netClass.viaDrill,
+        source: 'net-class' as const,
+      },
+      ...setup.predefinedViaSizes.map((size) => ({
+        label: `${size.diameter} / ${size.drill} mm`,
+        diameter: size.diameter,
+        drill: size.drill,
+        source: 'predefined' as const,
+      })),
+    ],
+    diffPairs: [
+      {
+        label: `${netClass.name} class`,
+        width: netClass.diffPairWidth,
+        gap: netClass.diffPairGap,
+        source: 'net-class' as const,
+      },
+      ...setup.predefinedDiffPairs.map((pair) => ({
+        label: `${pair.width} / ${pair.gap} mm`,
+        width: pair.width,
+        gap: pair.gap,
+        source: 'predefined' as const,
+      })),
+    ],
+  };
+}
+
+/**
+ * Router snap/optimize settings applied to a candidate path (slice 42):
+ * removeRedundant drops duplicate and collinear intermediate points;
+ * optimize additionally collapses a dogleg whose endpoints are axis- or
+ * diagonal-aligned into the direct segment.
+ */
+export function optimizeRoutePoints(
+  points: Point[],
+  options: { optimize: boolean; removeRedundant: boolean },
+): Point[] {
+  if (points.length < 3 || (!options.optimize && !options.removeRedundant)) return points;
+  let result = points.filter(
+    (point, i) => i === 0 || !samePoint(point, points[i - 1] as Point),
+  );
+  if (options.removeRedundant) {
+    result = result.filter((point, i) => {
+      if (i === 0 || i === result.length - 1) return true;
+      const prev = result[i - 1] as Point;
+      const next = result[i + 1] as Point;
+      const cross =
+        (point[0] - prev[0]) * (next[1] - prev[1]) - (point[1] - prev[1]) * (next[0] - prev[0]);
+      const between =
+        (point[0] - prev[0]) * (point[0] - next[0]) <= 0 &&
+        (point[1] - prev[1]) * (point[1] - next[1]) <= 0;
+      return !(Math.abs(cross) < 1e-9 && between);
+    });
+  }
+  if (options.optimize && result.length > 2) {
+    const start = result[0] as Point;
+    const end = result[result.length - 1] as Point;
+    const dx = Math.abs(end[0] - start[0]);
+    const dy = Math.abs(end[1] - start[1]);
+    if (dx < 1e-9 || dy < 1e-9 || Math.abs(dx - dy) < 1e-9) result = [start, end];
+  }
+  return result;
+}
+
+/** Snap a route point to the nearest pad centre when snap is on. */
+export function snapRoutePoint(
+  board: Board,
+  point: Point,
+  enabled: boolean,
+  radiusMm = 1.5,
+): { point: Point; snappedTo?: string } {
+  if (!enabled) return { point };
+  let best: { point: Point; reference: string; distance: number } | null = null;
+  for (const fp of board.footprints) {
+    for (const pad of fp.pads) {
+      const centre = padPosition(fp, pad);
+      const distance = dist(point, centre);
+      if (distance <= radiusMm && (!best || distance < best.distance))
+        best = { point: centre, reference: `${fp.reference}.${pad.number}`, distance };
+    }
+  }
+  return best ? { point: best.point, snappedTo: best.reference } : { point };
+}
+
+/**
+ * Via placement while routing (V, slice 42): places the via at the
+ * cursor, routing continues on the via's far layer; reports the next
+ * type in the cycle for Shift+V. Through vias span the outer layers,
+ * other types step to the adjacent copper layer toward the far side.
+ */
+export function midRouteVia(
+  board: Board,
+  at: Point,
+  netId: number,
+  type: ViaType,
+  fromLayer: string,
+  setup?: BoardDesignSetup,
+  sizeOverride?: ViaSize,
+): {
+  board: Board;
+  via: Via;
+  valid: boolean;
+  reason?: string;
+  continueLayer: string;
+  nextType: ViaType;
+} {
+  const copper = setup ? copperLayerNames(setup.copperLayers) : ['F.Cu', 'B.Cu'];
+  const from = Math.max(0, copper.indexOf(fromLayer));
+  const far =
+    type === 'through'
+      ? from === 0
+        ? (copper[copper.length - 1] as string)
+        : (copper[0] as string)
+      : (copper[from === copper.length - 1 ? from - 1 : from + 1] as string);
+  const placed = placeVia(board, at, netId, type, fromLayer, far, setup, sizeOverride);
+  return {
+    ...placed,
+    continueLayer: placed.valid ? far : fromLayer,
+    nextType: nextViaType(type),
+  };
 }
 
 /** Route, switch layer at a point (automatic via), continue routing. */
@@ -705,6 +889,93 @@ export function diffPairSkewReport(board: Board, dielectricConstant = 4.2) {
     ...pair,
     skewPs: delayPs(pair.skewMm, dielectricConstant),
   }));
+}
+
+/**
+ * Net highlighting view state (slice 42): per-net colour override
+ * (validated hex), dimming of non-highlighted nets, and isolated view
+ * hiding every other net. Canvas and agents share this projection.
+ */
+export function netHighlightView(
+  board: Board,
+  highlightNet: number | null,
+  colourOverrides: Record<number, string> = {},
+  isolated = false,
+): Array<{
+  netId: number;
+  name: string;
+  colour: string | null;
+  alpha: number;
+  visible: boolean;
+}> {
+  const validColour = (value: string | undefined) =>
+    value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : null;
+  return board.nets.map((net) => {
+    const highlighted = highlightNet !== null && net.id === highlightNet;
+    const dimmed = highlightNet !== null && !highlighted;
+    return {
+      netId: net.id,
+      name: net.name,
+      colour: validColour(colourOverrides[net.id]),
+      alpha: dimmed ? 0.2 : 1,
+      visible: !(isolated && dimmed),
+    };
+  });
+}
+
+/**
+ * Dedicated diff-pair skew tuning tool (slice 42): meanders the shorter
+ * side's longest segment toward the longer side's length and reports
+ * skew before/after. Refuses with a reason instead of faking a tune.
+ */
+export function tuneDiffPairSkew(
+  board: Board,
+  base: string,
+  settings: Omit<TuningSettings, 'targetLengthMm'> = {
+    amplitudeMm: 1,
+    spacingMm: 0.5,
+    style: 'serpentine',
+  },
+): {
+  board: Board;
+  ok: boolean;
+  reason?: string;
+  tunedNet?: string;
+  skewBeforeMm: number;
+  skewAfterMm: number;
+  addedMm: number;
+} {
+  const pair = diffPairs(board).find((entry) => entry.base === base);
+  if (!pair)
+    return { board, ok: false, reason: `No diff pair ${base}`, skewBeforeMm: 0, skewAfterMm: 0, addedMm: 0 };
+  if (pair.skewMm < 1e-9)
+    return { board, ok: true, skewBeforeMm: 0, skewAfterMm: 0, addedMm: 0 };
+  const shorterIsPositive = pair.positiveLengthMm < pair.negativeLengthMm;
+  const shorterName = shorterIsPositive ? pair.positive : pair.negative;
+  const target = Math.max(pair.positiveLengthMm, pair.negativeLengthMm);
+  const shorterId = board.nets.find((net) => net.name === shorterName)?.id;
+  const track = board.tracks
+    .filter((entry) => entry.netId === shorterId)
+    .sort((a, b) => dist(b.start, b.end) - dist(a.start, a.end))[0];
+  if (!track)
+    return {
+      board,
+      ok: false,
+      reason: `${shorterName} has no routed segment to tune`,
+      skewBeforeMm: pair.skewMm,
+      skewAfterMm: pair.skewMm,
+      addedMm: 0,
+    };
+  const tuned = tuneNetLength(board, track.uuid, { ...settings, targetLengthMm: target });
+  const after = diffPairs(tuned.board).find((entry) => entry.base === base);
+  return {
+    board: tuned.board,
+    ok: true,
+    tunedNet: shorterName,
+    skewBeforeMm: pair.skewMm,
+    skewAfterMm: after?.skewMm ?? pair.skewMm,
+    addedMm: tuned.addedMm,
+  };
 }
 
 // --- Chain selection / editing ------------------------------------------------
