@@ -20,7 +20,7 @@ const KEYS = [
   'files.encoding',
   'files.hotExit',
   'files.watcherExclude',
-  'git.blameEditorDecorationEnabled',
+  'git.blame.editorDecoration.enabled',
 ];
 
 describe('files.encoding', () => {
@@ -94,9 +94,18 @@ describe('git blame', () => {
   test('formats decoration text', () => {
     const lines = parseBlamePorcelain(PORCELAIN);
     expect(formatBlameDecoration(lines[0], 1700000000 + 7200)).toBe(
-      'Patrik, 2h ago • first commit',
+      'Patrik, 2 hours ago • first commit',
+    );
+    expect(formatBlameDecoration(lines[0], 1700000000 + 86400 * 3, 'cs')).toBe(
+      'Patrik, před 3 dny • first commit',
+    );
+    expect(formatBlameDecoration(lines[0], 1700000000 + 86400 * 3, 'sk')).toBe(
+      'Patrik, pred 3 dňami • first commit',
     );
     expect(formatBlameDecoration(lines[2], 1700001000)).toBe('Not committed yet');
+    expect(formatBlameDecoration(lines[2], 1700001000, 'cs', 'Zatím nepotvrzeno')).toBe(
+      'Zatím nepotvrzeno',
+    );
     expect(formatBlameDecoration(undefined, 0)).toBeNull();
   });
 });

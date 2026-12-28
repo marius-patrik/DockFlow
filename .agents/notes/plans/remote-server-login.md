@@ -120,3 +120,20 @@ invalid/unsafe values fail fast):
   falls through to static files.
 - `setup.status` returns only the account item to signed-out
   callers; gateway/provider/backup/vault state requires sign-in.
+Status: slice 1 (registry model) + slice 2A (endpoint plumbing:
+active-endpoint store, auth/tRPC/WS/SSE/relative-`/api` derivation,
+per-server cache/mirror namespaces, switch teardown/epoch,
+health/version handshake). Switcher UI and server config are
+separate tracks; nothing selects a server yet, so same-origin
+behaviour is unchanged until slice 3 wires selection.
+2. **Endpoint plumbing** (slice 2A, this change): auth client
+   (fetch-time origin rewrite), tRPC link, watch/LSP/terminal
+   WebSockets, ACP SSE, chat transport and every relative `/api/*`
+   call derive from the active entry (`active-endpoint.ts`); a
+   switch bumps the endpoint epoch, runs teardown (LSP sockets
+   close, session refetches), remounts the provider tree with a
+   fresh query cache, and namespaces mirrors/caches `serverId:userId`
+   (same-origin keeps legacy keys); `handshakeRemoteServer` probes
+   `/api/health` credential-free before a switch, version optional
+   until the server reports one. Remaining: server-relative URLs
+   inside tRPC payloads (e.g. artwork) and M3U export paths.

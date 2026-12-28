@@ -296,23 +296,23 @@
 - [x] Codec details: profile/level, resolution, fps, chroma, bit depth, HDR (slice 14)
 - [x] Audio details: channels, layout, sample rate, bitrate, language (slice 14)
 - [x] Tags: title, artist, album, genre, year, comment, copyright, encoder (slice 14)
-- [ ] Chapters list with names/times; edition selection (MKV editions) — partial slice 14: chapters listed in media info; ffprobe does not expose MKV editions, selection pending
+- [x] Chapters list with names/times; edition selection (MKV editions) — chapters depth: `normalizeChapters` named/timed list with issue report, `editionCatalogue`/`selectEdition` default+preferred playable selection, Chapters sidebar section, `video.chapters*` auto-MCP
 - [ ] Statistics: frames decoded/dropped, bitrate graph, buffer health — partial slice 14: `video.playbackStatistics` engine + auto-MCP from player samples; live in-panel readout pending
 - [ ] Real-time input/bitrate readout (status contribution)
 - [x] Edit metadata tags + write back to file (host-access gated, §20) (slice 14)
 - [x] Cover art view/save; attached files list/extract (MKV attachments) (slice 14)
 - [x] Hash/checksum of file; verify against known-good status (slice 14)
 
-## 14. Chapters, Bookmarks & Editions
+## 14. Chapters, Bookmarks & Editions — chapters depth: engine (`src/lib/video-chapters.ts`), Chapters sidebar section, `video.chapters*` auto-MCP
 
-- [ ] Chapter next/previous hotkeys + menu with names — partial slice 13: chapter menu + transport step + restart-current behaviour; dedicated hotkey bindings pending
+- [x] Chapter next/previous hotkeys + menu with names — chapters depth: dedicated rebindable Alt+Left/Right/Home/End/C catalogue with conflict readout, named menu with active entry + navigation readout (restart-current preserved)
 - [x] Chapter markers + names on timeline hover (slice 13)
 - [x] Bookmarks: add at position, name, list, jump, delete, per-file persist (slice 3)
 - [x] Bookmark export/import; bookmarks synced per account (slice 13)
-- [ ] MKV editions / ordered chapters (segment linking) playback
+- [ ] MKV editions / ordered chapters (segment linking) playback — partial chapters depth: edition selection + ordered virtual timeline (segment-UID resolution, missing-segment gaps, virtual→source mapping); segment-linking playback transport remains
 - [ ] DVD titles/chapters/angles menus (§22) — partial slice 22: titles/chapters/angles read from IFO with angle picker + chapter start times in the disc section; menu program execution pending (licensed VM)
-- [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32) — partial slice 7: chapter-title heuristic + skip buttons; manual marker editing pending
-- [ ] Scene index: auto chapter thumbnails every N seconds (§32) — partial slices 2/7: storyboard seek thumbnails + scene-detection chapter index; combined scene-index view pending
+- [x] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32) — chapters depth: manual marker upsert/remove editor in Chapters section, manual-wins merge over chapter/heuristic markers, JSON export/import
+- [x] Scene index: auto chapter thumbnails every N seconds (§32) — chapters depth: combined authored+scene-cut index with per-entry thumbnail time and every-N-seconds thumbnail schedule, Chapters section readout
 
 ## 15. Network Streaming (input)
 
@@ -550,7 +550,7 @@ video-smoke all ok).
 ## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies; slice 35: multi-view/theatre/profile-defaults/release-calendar/HDR depth (`src/lib/video-and-more.ts`), And more sidebar section, `video.more*` auto-MCP
 
 - [x] Storyboard seek thumbnails + scene-detection chapter index
-- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7: chapter-title + conservative first-chapter heuristic, skip buttons in More section; audio fingerprint pending
+- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7 + chapters depth manual markers; audio fingerprint pending
 - [ ] AI subtitles: speech-to-text generation (server model) for any track
 - [ ] AI subtitle translation to EN/CS/SK with timing preserved
 - [ ] Dual subtitles (two languages simultaneously, styled independently) — partial slice 7: `video.dualSubtitles` cue data for two tracks (auto-MCP); simultaneous styled rendering pending

@@ -3,7 +3,6 @@
  * (`general.appVersionFormat`). Junk values fall back to the default
  * name + version; `hidden` renders nothing.
  */
-export type AppVersionFormat = 'name-version' | 'version' | 'plain' | 'hidden';
 
 export function formatAppVersion(format: unknown, version: string): string {
   switch (format) {

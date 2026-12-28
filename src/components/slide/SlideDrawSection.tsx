@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import {
   type DrawTool,
@@ -34,15 +35,15 @@ export const IDLE_DRAW: DrawState = {
   replayAtMs: null,
 };
 
-const TOOLS: Array<{ id: DrawTool; label: string }> = [
-  { id: 'pen', label: 'Pen' },
-  { id: 'highlighter', label: 'Highlighter' },
-  { id: 'pencil', label: 'Pencil' },
-  { id: 'freeform', label: 'Freeform' },
-  { id: 'stroke-eraser', label: 'Stroke eraser' },
-  { id: 'point-eraser', label: 'Point eraser' },
-  { id: 'lasso', label: 'Lasso select' },
-  { id: 'ruler', label: 'Ruler line' },
+const TOOLS: Array<{ id: DrawTool; labelKey: string; label: string }> = [
+  { id: 'pen', labelKey: 'slide.drawPen', label: 'Pen' },
+  { id: 'highlighter', labelKey: 'slide.drawHighlighter', label: 'Highlighter' },
+  { id: 'pencil', labelKey: 'slide.drawPencil', label: 'Pencil' },
+  { id: 'freeform', labelKey: 'slide.drawFreeform', label: 'Freeform' },
+  { id: 'stroke-eraser', labelKey: 'slide.drawStrokeEraser', label: 'Stroke eraser' },
+  { id: 'point-eraser', labelKey: 'slide.drawPointEraser', label: 'Point eraser' },
+  { id: 'lasso', labelKey: 'slide.drawLasso', label: 'Lasso select' },
+  { id: 'ruler', labelKey: 'slide.drawRuler', label: 'Ruler line' },
 ];
 
 export function SlideDrawSection(props: {
@@ -53,6 +54,7 @@ export function SlideDrawSection(props: {
   onShapes: (shapes: SlideShape[]) => void;
   onSelectShapes: (ids: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const { draw, slide, selected } = props;
   const inkShapes = slide.shapes.filter(isInk);
   const [speed, setSpeed] = useState(1);
@@ -84,33 +86,41 @@ export function SlideDrawSection(props: {
 
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
-      <h3 className="font-medium">Draw</h3>
+      <h3 className="font-medium">{t('slide.draw', { defaultValue: 'Draw' })}</h3>
       <div className="flex flex-wrap gap-1">
-        {TOOLS.map((t) => (
+        {TOOLS.map((tool) => (
           <button
-            key={t.id}
+            key={tool.id}
             type="button"
-            aria-pressed={draw.tool === t.id}
-            className={`rounded-md border ${pad} ${draw.tool === t.id ? 'bg-accent' : ''}`}
+            aria-pressed={draw.tool === tool.id}
+            className={`rounded-md border ${pad} ${draw.tool === tool.id ? 'bg-accent' : ''}`}
             onClick={() =>
               props.onDraw({
                 ...draw,
-                tool: draw.tool === t.id ? null : t.id,
+                tool: draw.tool === tool.id ? null : tool.id,
                 pen:
-                  t.id === 'pen' || t.id === 'highlighter' || t.id === 'pencil'
-                    ? { ...draw.pen, tool: t.id }
+                  tool.id === 'pen' || tool.id === 'highlighter' || tool.id === 'pencil'
+                    ? { ...draw.pen, tool: tool.id }
                     : draw.pen,
               })
             }
           >
-            {t.label}
+            {t(tool.labelKey, { defaultValue: tool.label })}
           </button>
         ))}
       </div>
-      {draw.tool && <p className="text-xs text-muted-foreground">Draw on the slide canvas.</p>}
+      {draw.tool && (
+        <p className="text-xs text-muted-foreground">
+          {t('slide.drawOnCanvas', { defaultValue: 'Draw on the slide canvas.' })}
+        </p>
+      )}
       {draw.rulerReadout && <p className="text-xs">{draw.rulerReadout}</p>}
 
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Pen sets">
+      <div
+        className="flex flex-wrap gap-1"
+        role="group"
+        aria-label={t('slide.drawPenSets', { defaultValue: 'Pen sets' })}
+      >
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
           <button
             key={pen.id}
@@ -135,14 +145,26 @@ export function SlideDrawSection(props: {
       <div className="flex items-center gap-2">
         <ColorPicker
           value={draw.pen.color}
-          onChange={(color) => setPen({ ...draw.pen, id: 'custom', label: 'Custom', color })}
+          onChange={(color) =>
+            setPen({
+              ...draw.pen,
+              id: 'custom',
+              label: t('slide.drawCustomPen', { defaultValue: 'Custom' }),
+              color,
+            })
+          }
         />
         <select
-          aria-label="Ink thickness"
+          aria-label={t('slide.drawInkThickness', { defaultValue: 'Ink thickness' })}
           className="rounded-md border bg-transparent px-2 py-1 text-sm"
           value={draw.pen.widthPt}
           onChange={(e) =>
-            setPen({ ...draw.pen, id: 'custom', label: 'Custom', widthPt: Number(e.target.value) })
+            setPen({
+              ...draw.pen,
+              id: 'custom',
+              label: t('slide.drawCustomPen', { defaultValue: 'Custom' }),
+              widthPt: Number(e.target.value),
+            })
           }
         >
           {INK_WIDTHS_PT.map((w) => (
@@ -162,13 +184,16 @@ export function SlideDrawSection(props: {
                 {
                   ...draw.pen,
                   id: `custom-${Date.now()}`,
-                  label: `My pen ${draw.customPens.length + 1}`,
+                  label: t('slide.drawMyPen', {
+                    count: draw.customPens.length + 1,
+                    defaultValue: `My pen ${draw.customPens.length + 1}`,
+                  }),
                 },
               ],
             })
           }
         >
-          Add pen
+          {t('slide.drawAddPen', { defaultValue: 'Add pen' })}
         </button>
         {draw.customPens.length > 0 && (
           <button
@@ -176,12 +201,14 @@ export function SlideDrawSection(props: {
             className={`rounded-md border ${pad}`}
             onClick={() => props.onDraw({ ...draw, customPens: draw.customPens.slice(0, -1) })}
           >
-            Remove pen
+            {t('slide.drawRemovePen', { defaultValue: 'Remove pen' })}
           </button>
         )}
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <span className="text-xs text-muted-foreground">Transparency</span>
+        <span className="text-xs text-muted-foreground">
+          {t('slide.drawTransparency', { defaultValue: 'Transparency' })}
+        </span>
         <input
           type="range"
           min={0}
@@ -191,7 +218,7 @@ export function SlideDrawSection(props: {
             setPen({
               ...draw.pen,
               id: 'custom',
-              label: 'Custom',
+              label: t('slide.drawCustomPen', { defaultValue: 'Custom' }),
               opacity: 1 - Number(e.target.value) / 100,
             })
           }
@@ -203,7 +230,7 @@ export function SlideDrawSection(props: {
           checked={draw.touchMode}
           onChange={(e) => props.onDraw({ ...draw, touchMode: e.target.checked })}
         />
-        Touch mode (larger spacing)
+        {t('slide.drawTouchMode', { defaultValue: 'Touch mode (larger spacing)' })}
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input
@@ -211,7 +238,9 @@ export function SlideDrawSection(props: {
           checked={draw.stylusOnly}
           onChange={(e) => props.onDraw({ ...draw, stylusOnly: e.target.checked })}
         />
-        Draw with stylus only (pressure + tilt)
+        {t('slide.drawStylusOnly', {
+          defaultValue: 'Draw with stylus only (pressure + tilt)',
+        })}
       </label>
 
       <div className="flex flex-wrap gap-1">
@@ -221,7 +250,10 @@ export function SlideDrawSection(props: {
           disabled={!inkShapes.length}
           onClick={() => props.onShapes(slide.shapes.filter((s) => !isInk(s)))}
         >
-          Erase all ink ({inkShapes.length})
+          {t('slide.drawEraseAllInk', {
+            count: inkShapes.length,
+            defaultValue: `Erase all ink (${inkShapes.length})`,
+          })}
         </button>
         <button
           type="button"
@@ -234,13 +266,18 @@ export function SlideDrawSection(props: {
               props.onShapes(slide.shapes.map((s) => (s.id === selected.id ? converted : s)));
           }}
         >
-          Ink to Shape{recognised ? ` (${recognised})` : ' / Freeform'}
+          {t('slide.drawInkToShape', { defaultValue: 'Ink to Shape' })}
+          {recognised
+            ? ` (${recognised})`
+            : t('slide.drawOrFreeform', { defaultValue: ' / Freeform' })}
         </button>
       </div>
 
       {selected && isInk(selected) && (
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Ink formatting</span>
+          <span className="text-xs text-muted-foreground">
+            {t('slide.drawInkFormatting', { defaultValue: 'Ink formatting' })}
+          </span>
           <div className="flex items-center gap-2">
             <ColorPicker
               value={selected.lineColor}
@@ -253,7 +290,9 @@ export function SlideDrawSection(props: {
               }
             />
             <select
-              aria-label="Selected ink thickness"
+              aria-label={t('slide.drawSelectedInkThickness', {
+                defaultValue: 'Selected ink thickness',
+              })}
               className="rounded-md border bg-transparent px-2 py-1 text-sm"
               value={selected.inkWidthPt}
               onChange={(e) =>
@@ -271,7 +310,9 @@ export function SlideDrawSection(props: {
               ))}
             </select>
             <select
-              aria-label="Selected ink line style"
+              aria-label={t('slide.drawSelectedInkLineStyle', {
+                defaultValue: 'Selected ink line style',
+              })}
               className="rounded-md border bg-transparent px-2 py-1 text-sm"
               value={selected.dash}
               onChange={(e) =>
@@ -282,9 +323,9 @@ export function SlideDrawSection(props: {
                 )
               }
             >
-              <option value="solid">Solid</option>
-              <option value="dash">Dash</option>
-              <option value="dot">Dot</option>
+              <option value="solid">{t('slide.drawSolid', { defaultValue: 'Solid' })}</option>
+              <option value="dash">{t('slide.drawDash', { defaultValue: 'Dash' })}</option>
+              <option value="dot">{t('slide.drawDot', { defaultValue: 'Dot' })}</option>
             </select>
           </div>
         </div>
@@ -292,7 +333,8 @@ export function SlideDrawSection(props: {
 
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">
-          Ink Replay{duration ? ` · ${(duration / 1000).toFixed(1)}s` : ''}
+          {t('slide.drawInkReplay', { defaultValue: 'Ink Replay' })}
+          {duration ? ` · ${(duration / 1000).toFixed(1)}s` : ''}
         </span>
         <div className="flex flex-wrap items-center gap-1">
           <button
@@ -305,10 +347,12 @@ export function SlideDrawSection(props: {
               setPlaying(!playing);
             }}
           >
-            {playing ? 'Pause' : 'Play'}
+            {playing
+              ? t('slide.drawPause', { defaultValue: 'Pause' })
+              : t('slide.drawPlay', { defaultValue: 'Play' })}
           </button>
           <select
-            aria-label="Replay speed"
+            aria-label={t('slide.drawReplaySpeed', { defaultValue: 'Replay speed' })}
             className="rounded-md border bg-transparent px-2 py-1 text-sm"
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
@@ -328,13 +372,13 @@ export function SlideDrawSection(props: {
               props.onDraw({ ...draw, replayAtMs: null });
             }}
           >
-            Show all
+            {t('slide.drawShowAll', { defaultValue: 'Show all' })}
           </button>
         </div>
         {draw.replayAtMs !== null && duration > 0 && (
           <input
             type="range"
-            aria-label="Replay position"
+            aria-label={t('slide.drawReplayPosition', { defaultValue: 'Replay position' })}
             min={0}
             max={duration}
             value={Math.min(draw.replayAtMs, duration)}
