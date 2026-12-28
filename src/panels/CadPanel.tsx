@@ -154,7 +154,7 @@ export function CadPanel() {
 
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
-    (async () => {
+    void (async () => {
       try {
         const first = list.data?.[0];
         const row = first
