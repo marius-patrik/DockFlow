@@ -36,7 +36,7 @@ export type ViewAction =
 interface Props {
   snapshot: () => SheetWorkbook | null;
   apply: (workbook: SheetWorkbook) => void;
-  run: (action: ViewAction, workbook: SheetWorkbook, input: object) => Promise<never>;
+  run: (action: ViewAction, workbook: SheetWorkbook, input: object) => Promise<unknown>;
 }
 
 /** View sidebar: workbook views, Show, zoom, freeze/split, windows (slice 23). */
