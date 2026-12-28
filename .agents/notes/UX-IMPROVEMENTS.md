@@ -260,7 +260,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
-  overlay/scroll-shadow part remains; overscroll now contained per
+  overlay part remains; scroll shadows done 2026-12-28 on the shared
+  ScrollArea (38 consumers): edge fades show exactly while content
+  lies beyond the edge (`resolve-scroll-shadow`, unit-tested),
+  native overflow containers still unshadowed; overscroll contained per
   scroll container so wheeling a list never chains to the panel
   behind it, `src/ux-foundations.css`.)
 - [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale
