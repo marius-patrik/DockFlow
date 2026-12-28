@@ -35,6 +35,8 @@
 
 ## Slice progress
 
+- Slice 38 (2026-12-28): filters verification §53 — 12-case catalogue as data (`src/lib/image-filters/` catalogue/filter-maths: blur kernels, motion/radial/surface, distort remaps, seeded noise/median/dust, pixelate, clouds/fibers/flare, sharpen/unsharp, stylize, custom 5x5/high-pass/morphology/offset/HSB, gallery coverage, smart-filter stack/mask/fade/last-filter, availability matrix), server engine (`src/server/image-filters-verify.ts`: live availability report, composite preview, probes 12/12), panel Filters verification section, 5 new `image.*` auto-MCP (`filtersCatalogue/verifyFilters/filtersProbe/filtersReport/filtersPreview`); verified unit tests 10/10 new. Honest partials: lens/shape blur, displace/glass, reduce noise, facet/fragment/mezzotint, lighting/tree/flame, smart sharpen, extrude/oil paint, most gallery effects; compound boxes stay unchecked (748 open).
+
 - Slice 31 (2026-12-27): layers & compositing verification §46 — 12-case catalogue as data (`src/lib/image-layers/` catalogue/blend-maths/stack: all 27 blend modes + behind/clear with PDF formulae, Porter-Duff partial alpha, opacity vs fill separation, deterministic dissolve, clipping chains, groups pass-through vs isolated, adjustment scoping, merge/flatten equivalence, blend-if split sliders, channel restrictions, knockout), server engine (`src/server/image-layers.ts`: live document stack report, blend preview over real composite), verification probes per case — **12/12 pass**; panel Layers & compositing section (catalogue search, report, blend preview, verify evidence), 5 new `image.*` auto-MCP (`layersCatalogue/verifyLayers/layersProbe/layersReport/blendPreview`, 373 image tools); verified unit tests 8/8 new. Honest scope: blend-if/knockout/channel restrictions are engine-verified, live layer-model wiring is follow-up; compound boxes stay unchecked (664 open).
 
 - Slice 35 (2026-12-28): generators & asset export §1 — layer-name syntax parser/planner (`name.png`, `200% name.jpg`, `name.png8/24/32`, `name.jpg-80`, `folder/name.png`, comma multi-asset, invalid-name diagnostics, duplicate/collision detection, stale-asset report, never deletes user files), per-document enable + `<doc>-assets` default/custom workspace-guarded folder, auto-export on enable/run, declarative server-side pipeline hooks (Adobe binary generator plugins status-only), Export Layers to Files (prefix/format/trim/ICC/transparency), Export Artboards + Layer Comps to Files/PDF, Quick Export PNG/JPEG with remembered settings + location preference, Export As PNG/JPEG/GIF (SVG status-only, no vectoriser) scale 0.5x–4x + custom/suffix/per-layer/per-artboard, quality/transparency/matte/metadata policy (slice 28) + colour-space convert/embed profile (slice 29); `src/lib/image-generators.ts` + `src/server/image-generators.ts`, panel Generators & export section (EN/CS/SK), 10 new `image.*` auto-MCP (`generatorCatalogue/generatorPlan/setGeneratorsEnabled/runGenerators/exportLayersToFiles/exportArtboards/exportLayerComps/quickExport/exportAs/generatorHooks`); verified unit tests + `scripts/image-smoke.ts` slice-35 checks. Compound boxes stay unchecked until every clause verifies in the live client.
@@ -991,3 +993,18 @@
 - [ ] Purge clears past+future, keeps snapshots/present, memory reclaim estimate (allocator partial)
 - [ ] Edit log session/detailed formats, file/metadata targets, entry cap
 - [ ] History persistence round-trip, legacy bare-entry normalisation, corrupt fallback (cross-device sync partial)
+
+## 53. Filters Verification
+
+- [ ] Average/Box/Gaussian/Blur More kernels, radius clamp, edge-clamp sampling
+- [ ] Motion/Radial spin-zoom/Surface-Smart bilateral (Lens/Shape partial)
+- [ ] Pinch/Spherize/Twirl/Ripple/ZigZag/Polar/Shear/Wave remaps (Displace/Glass partial)
+- [ ] Add Noise gaussian/uniform/monochromatic seeded, Median, Dust threshold (Reduce Noise partial)
+- [ ] Mosaic/Crystallize/Pointillize/Colour Halftone (Facet/Fragment/Mezzotint partial)
+- [ ] Clouds/Difference Clouds seeded fBm, Fibers, Lens Flare (Lighting/Tree/Flame partial)
+- [ ] Sharpen/Edges/More, Unsharp amount/radius/threshold (Smart Sharpen partial)
+- [ ] Emboss/Find Edges/Solarize/Diffuse/Tiles/Wind/Trace Contour (Extrude/Oil Paint partial)
+- [ ] Custom 5x5 scale/offset, High Pass, Maximum/Minimum, Offset modes, HSB/HSL split
+- [ ] Gallery artistic/brush/sketch/texture catalogue coverage + representatives (rest partial)
+- [ ] Smart filter stack add/reorder/delete, blend/opacity, mask density, Fade, Last Filter repeat
+- [ ] Live availability matrix by mode/depth with reasons + composite preview statistics
