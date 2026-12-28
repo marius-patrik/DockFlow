@@ -246,6 +246,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'terminal.fontSize',
   // color
   'appearance.theme',
+  'appearance.themeScheduleLightAt',
+  'appearance.themeScheduleDarkAt',
   'appearance.accentColor',
   'appearance.accentPreset',
   'appearance.fontSizeFloor',

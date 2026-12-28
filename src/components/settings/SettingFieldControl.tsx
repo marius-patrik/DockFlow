@@ -26,6 +26,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import type { SettingField } from '@/lib/settings';
+import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';
 
 // Code-split: the colour picker pulls react-colorful, only needed when a
@@ -309,6 +310,16 @@ function renderControl(
             onChange={onChange}
           />
         </Suspense>
+      );
+    case 'font':
+      return (
+        <FontFamilyControl
+          id={id}
+          value={value}
+          describedBy={a11y.describedBy}
+          invalid={a11y.invalid}
+          onChange={onChange}
+        />
       );
     case 'textarea':
       return (

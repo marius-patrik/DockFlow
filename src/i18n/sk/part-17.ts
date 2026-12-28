@@ -567,6 +567,12 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Aspoň {{count}} znakov',
   },
+  fontPicker: {
+    themeDefault: 'Predvolené podľa motívu',
+    custom: 'Vlastná sada…',
+    customLabel: 'Vlastná sada písiem',
+    customPlaceholder: "'Moje Mono', monospace",
+  },
   panelState: {
     signInBenefit:
       'Prihláste sa, aby sa tento panel načítal a synchronizoval váš pracovný priestor, nastavenia a kľúčenku. Miestne panely fungujú aj bez prihlásenia.',

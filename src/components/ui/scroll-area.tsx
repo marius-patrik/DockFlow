@@ -1,8 +1,35 @@
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
 import { cn } from 'cn';
 import * as React from 'react';
+import { resolveScrollShadow, type ScrollShadow } from '@/lib/scroll/resolve-scroll-shadow';
 
+/**
+ * Shared scroll container. Edge shadows indicate more content
+ * beyond the edge (UX checklist §6, TODO row 41): each fade shows
+ * exactly while content lies past that edge, measured on scroll,
+ * mount and viewport/content resize.
+ */
 function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.Props) {
+  const viewportRef = React.useRef<HTMLDivElement | null>(null);
+  const [shadow, setShadow] = React.useState<ScrollShadow>({ top: false, bottom: false });
+
+  const measure = React.useCallback(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const next = resolveScrollShadow(el);
+    setShadow((prev) => (prev.top === next.top && prev.bottom === next.bottom ? prev : next));
+  }, []);
+
+  React.useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [measure, children]);
+
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -10,11 +37,26 @@ function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
+        ref={viewportRef}
         data-slot="scroll-area-viewport"
+        onScroll={measure}
         className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
+      <div
+        aria-hidden
+        data-slot="scroll-area-shadow-top"
+        className={cn('scroll-shadow scroll-shadow-top', shadow.top && 'scroll-shadow-visible')}
+      />
+      <div
+        aria-hidden
+        data-slot="scroll-area-shadow-bottom"
+        className={cn(
+          'scroll-shadow scroll-shadow-bottom',
+          shadow.bottom && 'scroll-shadow-visible',
+        )}
+      />
       <ScrollBar />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>

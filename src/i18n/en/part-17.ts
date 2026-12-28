@@ -397,6 +397,12 @@ export default {
     strengthStrong: 'Strong',
     atLeastCharacters: 'At least {{count}} characters',
   },
+  fontPicker: {
+    themeDefault: 'Theme default',
+    custom: 'Custom stack…',
+    customLabel: 'Custom font stack',
+    customPlaceholder: "'My Mono', monospace",
+  },
   panelState: {
     signInBenefit:
       'Sign in to load this panel and sync your workspace, settings and keychain. Local panels keep working signed out.',

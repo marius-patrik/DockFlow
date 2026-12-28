@@ -437,7 +437,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           role="listbox"
           aria-label={contribution.modeLabel}
           className={cn(
-            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg',
+            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',
             variant === 'statusbar' ||
               (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
               ? 'bottom-full mb-1'
@@ -612,7 +612,7 @@ export function FloatingOmnibar() {
 
   return (
     <div
-      className="fixed z-40 flex w-80 items-center gap-1 rounded-full border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-lg"
+      className="fixed z-40 flex w-80 items-center gap-1 rounded-full border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-(--popover-shadow)"
       style={{ left: pos.x, top: pos.y }}
     >
       <button

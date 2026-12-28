@@ -126,7 +126,14 @@ async function apply(policy: BranchPolicy): Promise<void> {
     allow_fork_syncing: false,
   };
   const { code, out } = await gh(
-    ['api', '-X', 'PUT', `repos/marius-patrik/DockFlow/branches/${policy.branch}/protection`, '--input', '-'],
+    [
+      'api',
+      '-X',
+      'PUT',
+      `repos/marius-patrik/DockFlow/branches/${policy.branch}/protection`,
+      '--input',
+      '-',
+    ],
     JSON.stringify(body),
   );
   if (code !== 0) throw new Error(`apply failed for ${policy.branch}:\n${out}`);

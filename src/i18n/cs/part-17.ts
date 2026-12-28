@@ -563,6 +563,12 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Alespoň {{count}} znaků',
   },
+  fontPicker: {
+    themeDefault: 'Výchozí podle motivu',
+    custom: 'Vlastní řada…',
+    customLabel: 'Vlastní řada písem',
+    customPlaceholder: "'Moje Mono', monospace",
+  },
   panelState: {
     signInBenefit:
       'Přihlaste se, aby se tento panel načetl a synchronizoval váš pracovní prostor, nastavení a klíčenku. Místní panely fungují i bez přihlášení.',
