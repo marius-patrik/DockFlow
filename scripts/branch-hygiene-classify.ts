@@ -1,9 +1,13 @@
 /**
  * Pure branch classification for branch-hygiene.ts.
  * A branch is deletable only when every commit survives elsewhere:
- * merged into dev/main, contained in a descendant tip, or a duplicate
- * tip of a kept branch. Protected, open-PR head/base, dirty-worktree
- * and current branches are never deletable.
+ * head of a merged PR (any base — stack children merge into their
+ * parent branch, not dev), merged into dev/main, contained in a
+ * descendant tip, or a duplicate tip of a kept branch. Protected,
+ * open-PR head/base, dirty-worktree and current branches are never
+ * deletable. A merely-merged branch waits the age gate: a fresh
+ * agent branch at the dev tip is an ancestor of dev with no commits
+ * of its own, and deleting it only makes local sync resurrect it.
  */
 import { type ClientFreeze, freezeAllowsPr, isBatchBranch, NO_FREEZE } from './client-freeze';
 import { stackRootsToArm } from './pr-stack';
@@ -36,6 +40,8 @@ export function classifyBranches(input: {
   current: string;
   nowUnix: number;
   minAgeMinutes: number;
+  /** Heads of merged PRs whose merged oid is still the branch tip. */
+  mergedPrHeads?: Set<string>;
 }): Classification {
   const { branches, openPrHeads, openPrBases, dirty, current } = input;
   const byName = new Map(branches.map((b) => [b.name, b]));
@@ -78,8 +84,15 @@ export function classifyBranches(input: {
   const kept: string[] = [];
 
   for (const b of branches) {
-    if (b.merged) {
+    if (input.mergedPrHeads?.has(b.name)) {
+      // Merged PR head at the merged oid: deletable now, whatever
+      // the base was (dev, main, or a stack parent branch).
       if (undeletable(b)) kept.push(b.name);
+      else deletableMerged.push(b.name);
+      continue;
+    }
+    if (b.merged) {
+      if (undeletable(b) || !oldEnough(b)) kept.push(b.name);
       else deletableMerged.push(b.name);
       continue;
     }

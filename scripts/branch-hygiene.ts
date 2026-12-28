@@ -22,12 +22,14 @@
  *      deletable branches are excluded from sync so a merged
  *      local-only branch is never pushed back to GitHub;
  *   3. delete branches whose commits all survive elsewhere:
- *      merged into dev/main, ancestor of a descendant tip, or
- *      duplicate tip — local (clean worktree removed first) and
- *      remote, batched. Protected (dev/main), open-PR head/base,
- *      dirty and current branches are never deleted; ancestor
- *      deletion waits --min-age-minutes so a just-finished slice
- *      is not evicted mid-handoff;
+ *      merged-PR head at the merged oid (any base, stack parents
+ *      included), merged into dev/main, ancestor of a descendant
+ *      tip, or duplicate tip — local (clean worktree removed
+ *      first) and remote, batched. Protected (dev/main), open-PR
+ *      head/base, dirty and current branches are never deleted;
+ *      merely-merged/ancestor deletion waits --min-age-minutes so
+ *      a fresh branch at the dev tip or a just-finished slice is
+ *      not evicted mid-handoff;
  *   4. every remaining unmerged tip older than the age gate with
  *      no open PR gets a DRAFT PR into dev (or onto its stacked
  *      parent PR) — orphan branches cannot be forgotten, and
@@ -166,6 +168,40 @@ async function openPrs(): Promise<Pr[]> {
     if (batch.length < 100) break;
   }
   return prs;
+}
+
+/**
+ * Heads of merged PRs (any base: stack children merge into their
+ * parent branch, so they are never ancestors of dev and the
+ * merged-into-dev check alone leaves them on GitHub). Keyed by
+ * branch name with the merged head oid; callers only delete when
+ * the branch tip still equals that oid, so a reused branch name
+ * with new commits is never touched. A failed list degrades to
+ * the age-gated ancestor path, never to blind deletion.
+ */
+async function mergedPrHeads(): Promise<Map<string, string>> {
+  const r = await run([
+    'gh',
+    'pr',
+    'list',
+    '--repo',
+    repoSlug,
+    '--state',
+    'merged',
+    '--limit',
+    '200',
+    '--json',
+    'headRefName,headRefOid',
+  ]);
+  if (r.code !== 0) {
+    warnings.push(`cannot list merged PRs (age-gated cleanup only): ${r.out.trim().slice(0, 200)}`);
+    return new Map();
+  }
+  const heads = new Map<string, string>();
+  for (const p of JSON.parse(r.out) as { headRefName: string; headRefOid: string }[]) {
+    if (!heads.has(p.headRefName)) heads.set(p.headRefName, p.headRefOid);
+  }
+  return heads;
 }
 
 interface Ref {
@@ -693,6 +729,7 @@ async function main() {
     }
 
     let { local, remote, branches } = await inventory(diverged);
+    const mergedHeads = await mergedPrHeads();
     const result = classifyBranches({
       branches,
       openPrHeads: new Set(prs.map((p) => p.headRefName)),
@@ -701,6 +738,9 @@ async function main() {
       current,
       nowUnix: Math.floor(Date.now() / 1000),
       minAgeMinutes,
+      mergedPrHeads: new Set(
+        branches.filter((b) => mergedHeads.get(b.name) === b.sha).map((b) => b.name),
+      ),
     });
     console.log(
       `branches: local=${local.size} remote=${remote.size} merged-deletable=${result.deletableMerged.length} ` +

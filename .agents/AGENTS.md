@@ -335,7 +335,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   when WIP (unmerged slice branches) is under the cap in
   `scripts/dispatch.ts`; max load means max landed, not max
   started. Hygiene stays automatic: merged/ancestor/duplicate
-  branches + clean worktrees deleted, local branches match GitHub. Client-working freeze (`.agents/freeze.json`, `scripts/client-freeze.ts`): while active, hygiene/land-all arm/land only batch + fix/process/client PRs, feature constituents held/disarmed; lift only when Patrik can use the client. Superseded constituent PRs of merged batches close automatically (land-all on merge + hygiene sweep, exact recorded head/patch-equivalent proof; advanced constituents stay open) with clean branch/worktree deleted same run.
+  branches + clean worktrees deleted, local branches match GitHub. Client-working freeze (`.agents/freeze.json`, `scripts/client-freeze.ts`): while active, hygiene/land-all arm/land only batch + fix/process/client PRs, feature constituents held/disarmed; lift only when Patrik can use the client. Superseded constituent PRs of merged batches close automatically (land-all on merge + hygiene sweep, exact recorded head/patch-equivalent proof; advanced constituents stay open) with clean branch/worktree deleted same run. Merged-PR heads on any base (stack parents included) are deleted at the merged oid; sync never resurrects them.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev`, or off the stack parent with `--stack-on <branch>`, +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/

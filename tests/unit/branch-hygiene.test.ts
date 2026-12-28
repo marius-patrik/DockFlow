@@ -54,6 +54,23 @@ describe('branch-hygiene classify', () => {
     expect(r.kept).toEqual(['agent/pr', 'dev']);
   });
 
+  test('stack-merged PR head deletable now, fresh dev-tip branch kept', () => {
+    const r = classify(
+      [
+        // Merged into its stack parent, not dev: not merged, young.
+        branch({ name: 'agent/stack-child', committerUnix: now - 60 }),
+        // Fresh agent branch at the dev tip: ancestor of dev, young.
+        branch({ name: 'agent/fresh', merged: true, committerUnix: now - 60 }),
+        branch({ name: 'agent/parent' }),
+      ],
+      { mergedPrHeads: new Set(['agent/stack-child']) },
+    );
+    expect(r.deletableMerged).toEqual(['agent/stack-child']);
+    expect(r.kept).toEqual(['agent/fresh']);
+    expect(r.tips).toEqual(['agent/parent']);
+    expect(syncExclusions(r).has('agent/stack-child')).toBe(true);
+  });
+
   test('ancestor of a tip deletable, tip needs PR', () => {
     const r = classify([
       branch({ name: 'agent/slice1', containedBy: ['agent/slice2'] }),
