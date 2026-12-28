@@ -44,8 +44,30 @@ import {
   resolveLayerDisplay,
   themeColours,
 } from '@/lib/kicad/board-appearance';
+import {
+  boardToScreen,
+  cycleLayer,
+  dragBoxMode,
+  dragBoxRect,
+  isClickTravel,
+  normalizeLayerPair,
+  screenToBoard,
+  swapLayerPair,
+  zoomAtPoint,
+} from '@/lib/kicad/board-canvas';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
 import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
+import {
+  type BoardItemKind,
+  type BoardVisibility,
+  boardCatalogueBounds,
+  boardItems,
+  boxSelect,
+  cycleAtPoint,
+  normalizeBoardVisibility,
+  normalizeSelectionFilter,
+  zoomFit,
+} from '@/lib/kicad/board-navigation';
 import {
   type BoardDesignSetup,
   boardLayersForSetup,
@@ -152,6 +174,18 @@ export function BoardEditor({
   const [placing, setPlacing] = useState<string | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
   const [view, setView] = useState({ x: 30, y: 30, scale: 6 });
+  const [flipped, setFlipped] = useState(false);
+  const [visibility, setVisibility] = useState<BoardVisibility>(() =>
+    normalizeBoardVisibility(null),
+  );
+  const [filterKinds, setFilterKinds] = useState<BoardItemKind[]>([]);
+  const [layerPair, setLayerPair] = useState({ primary: 'F.Cu', secondary: 'B.Cu' });
+  const [boxDrag, setBoxDrag] = useState<{
+    start: [number, number];
+    end: [number, number];
+    additive: boolean;
+  } | null>(null);
+  const clickRef = useRef<{ px: [number, number]; point: [number, number] } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
@@ -163,6 +197,10 @@ export function BoardEditor({
   const [showHalos, setShowHalos] = useState(false);
   const copper = useMemo(() => copperLayerNames(setup.copperLayers), [setup.copperLayers]);
   const nest = useMemo(() => ratsnest(board), [board]);
+  const flipAxisX = useMemo(() => {
+    const bounds = boardCatalogueBounds(board);
+    return bounds ? (bounds.minX + bounds.maxX) / 2 : 0;
+  }, [board]);
   const drc = useMemo(() => runDrcFull(board, setup), [board, setup]);
   const selectedFootprint = board.footprints.find((fp) => fp.uuid === selected);
   useEffect(() => {
@@ -420,6 +458,13 @@ export function BoardEditor({
         disabled: !selected,
         onSelect: deleteSelected,
       },
+      {
+        id: 'kicad.board-flip-view',
+        label: flipped ? 'Unflip board view (M)' : 'Flip board view (M)',
+        icon: FlipHorizontal2,
+        checked: flipped,
+        onSelect: () => setFlipped((cur) => !cur),
+      },
     ],
     menus: {
       file: [
@@ -493,7 +538,7 @@ export function BoardEditor({
       },
     },
     status: [
-      { id: 'kicad.board-layer', label: activeLayer },
+      { id: 'kicad.board-layer', label: `${activeLayer} / ${layerPair.secondary}` },
       {
         id: 'kicad.board-nest',
         label: nest.length === 0 ? 'Fully routed' : `${nest.length} unrouted`,
@@ -522,7 +567,7 @@ export function BoardEditor({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(ratio, ratio);
-    const pxX = (x: number) => view.x + x * view.scale;
+    const pxX = (x: number) => boardToScreen(view, [x, 0], flipped, flipAxisX)[0];
     const pxY = (y: number) => view.y + y * view.scale;
     ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
     ctx.fillStyle = boardTheme.background;
@@ -567,7 +612,7 @@ export function BoardEditor({
           ctx.globalAlpha = 1;
           continue;
         }
-        if (filled.length) {
+        if (filled.length && visibility.zoneFill) {
           if (settings.fillMode === 'hatched') {
             ctx.strokeStyle = colour;
             ctx.globalAlpha = dim(zone.netId) ? 0.1 : 0.75;
@@ -593,7 +638,7 @@ export function BoardEditor({
         } else {
           ctx.beginPath();
           trace(zone.polygon);
-          ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.18;
+          ctx.globalAlpha = visibility.zoneFill ? (dim(zone.netId) ? 0.05 : 0.18) : 0;
           ctx.fillStyle = colour;
           ctx.fill();
           ctx.globalAlpha = 1;
@@ -745,10 +790,12 @@ export function BoardEditor({
     // Ratsnest (net-class colour/visibility, slice 37)
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
-    for (const line of ratsnestView(board, {
-      mode: 'all',
-      netClassOf: (net) => resolveNetClass(setup, net),
-    })) {
+    for (const line of visibility.ratsnest
+      ? ratsnestView(board, {
+          mode: 'all',
+          netClassOf: (net) => resolveNetClass(setup, net),
+        })
+      : []) {
       if (!line.visible || dim(line.netId)) continue;
       ctx.strokeStyle = line.colour ?? boardTheme.ratsnest;
       ctx.beginPath();
@@ -780,7 +827,7 @@ export function BoardEditor({
       ctx.save();
       ctx.translate(pxX(fp.x), pxY(fp.y));
       ctx.rotate((fp.angle * Math.PI) / 180);
-      if (fp.layer === 'B.Cu') ctx.scale(-1, 1);
+      if ((fp.layer === 'B.Cu') !== flipped) ctx.scale(-1, 1);
       ctx.strokeStyle = isSelected
         ? boardTheme.selection
         : displayColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
@@ -818,11 +865,12 @@ export function BoardEditor({
       ctx.globalAlpha = 1;
       ctx.fillStyle = boardTheme.text;
       ctx.font = `${Math.round(11 * preferences.fontScale)}px ${preferences.textFont}`;
-      ctx.fillText(
-        fp.reference,
-        pxX(fp.x) - 8,
-        pxY(fp.y) - (fp.courtyardHeight / 2) * view.scale - 3,
-      );
+      if (visibility.footprintText)
+        ctx.fillText(
+          fp.reference,
+          pxX(fp.x) - 8,
+          pxY(fp.y) - (fp.courtyardHeight / 2) * view.scale - 3,
+        );
     }
     // Vias
     for (const via of board.vias) {
@@ -858,6 +906,20 @@ export function BoardEditor({
       });
       ctx.stroke();
     }
+    // Drag-box selection overlay (slice 44): solid contain, dashed intersect
+    if (boxDrag) {
+      const rect = dragBoxRect(boxDrag.start, boxDrag.end);
+      ctx.strokeStyle = boardTheme.selection;
+      ctx.lineWidth = 1;
+      ctx.setLineDash(dragBoxMode(boxDrag.start, boxDrag.end) === 'intersect' ? [5, 4] : []);
+      ctx.strokeRect(
+        pxX(rect.minX),
+        pxY(rect.minY),
+        (rect.maxX - rect.minX) * view.scale * (flipped ? -1 : 1),
+        (rect.maxY - rect.minY) * view.scale,
+      );
+      ctx.setLineDash([]);
+    }
     // DRC markers
     ctx.strokeStyle = '#ff5252';
     ctx.lineWidth = 1.5;
@@ -892,14 +954,20 @@ export function BoardEditor({
     imageTick,
     setup,
     showHalos,
+    flipped,
+    flipAxisX,
+    visibility,
+    boxDrag,
   ]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const raw: [number, number] = [
-      (event.clientX - rect.left - view.x) / view.scale,
-      (event.clientY - rect.top - view.y) / view.scale,
-    ];
+    const raw = screenToBoard(
+      view,
+      [event.clientX - rect.left, event.clientY - rect.top],
+      flipped,
+      flipAxisX,
+    );
     if (!preferences.snapToGrid) return raw;
     const snapped = magneticSnap(
       board,
@@ -1027,6 +1095,10 @@ export function BoardEditor({
           onSelect={setSelected}
           onHighlightNet={setHighlightNet}
           onJump={setView}
+          visibility={visibility}
+          onVisibility={setVisibility}
+          kinds={filterKinds}
+          onKinds={setFilterKinds}
         />
         <BoardSetupSection
           board={board}
@@ -1092,17 +1164,54 @@ export function BoardEditor({
               setSelected(cycleSelection(board.footprints, selected, event.shiftKey ? -1 : 1));
             } else if (event.key === 'Escape') {
               setSelected(null);
+              setSelectedSet([]);
+              setBoxDrag(null);
               setTool('select');
+            } else if (event.key === 'PageUp' || event.key === 'PageDown') {
+              event.preventDefault();
+              if (event.shiftKey) {
+                const pair = swapLayerPair(normalizeLayerPair(layerPair, copper));
+                setLayerPair(pair);
+                setActiveLayer(pair.primary);
+                setAnnouncement(`Layer pair ${pair.primary} / ${pair.secondary}`);
+              } else {
+                const layer = cycleLayer(copper, activeLayer, event.key === 'PageUp' ? 1 : -1);
+                setActiveLayer(layer);
+                setLayerPair((cur) => ({ ...cur, primary: layer }));
+                setAnnouncement(`Active layer ${layer}`);
+              }
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              const bounds = boardCatalogueBounds(board);
+              if (bounds) setView(zoomFit(bounds, { width: 800, height: 600 }));
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              const item = boardItems(board).find((entry) => entry.uuid === selected);
+              if (item) setView(zoomFit(item.bounds, { width: 800, height: 600 }, 120));
+            } else if (event.key.toLowerCase() === 'm' && !event.metaKey && !event.ctrlKey) {
+              setFlipped((cur) => !cur);
+              setAnnouncement(
+                flipped ? 'Board view unflipped' : 'Board view flipped (bottom side)',
+              );
             }
           }}
           onWheel={(event) => {
-            if (preferences.wheelAction === 'pan') {
+            if (preferences.wheelAction === 'pan' && !event.ctrlKey && !event.metaKey) {
               setView((v) => ({ ...v, x: v.x - event.deltaX, y: v.y - event.deltaY }));
             } else {
-              setView((v) => ({
-                ...v,
-                scale: Math.min(40, Math.max(1.5, v.scale * (event.deltaY < 0 ? 1.1 : 0.9))),
-              }));
+              const rect = event.currentTarget.getBoundingClientRect();
+              const factor = Math.exp(
+                -event.deltaY * (event.ctrlKey || event.metaKey ? 0.01 : 0.002),
+              );
+              setView((v) =>
+                zoomAtPoint(
+                  v,
+                  [event.clientX - rect.left, event.clientY - rect.top],
+                  factor,
+                  flipped,
+                  flipAxisX,
+                ),
+              );
             }
           }}
           onPointerMove={(event) => {
@@ -1120,6 +1229,7 @@ export function BoardEditor({
                   event.clientY -
                   (panRef.current?.y ?? event.clientY),
               }));
+            if (boxDrag) setBoxDrag((cur) => (cur ? { ...cur, end: point } : cur));
             if (dragRef.current) {
               const { uuid, dx, dy } = dragRef.current;
               patch((b) => ({
@@ -1266,23 +1376,56 @@ export function BoardEditor({
               }
               return;
             }
-            if (hit && event.shiftKey) {
-              setSelectedSet((cur) =>
-                cur.includes(hit.uuid)
-                  ? cur.filter((uuid) => uuid !== hit.uuid)
-                  : [...cur, hit.uuid],
-              );
-              setSelected(hit.uuid);
+            clickRef.current = { px: [event.clientX, event.clientY], point };
+            if (!hit || event.shiftKey) {
+              setBoxDrag({ start: point, end: point, additive: event.shiftKey });
               return;
             }
-            setSelected(hit?.uuid ?? null);
-            setSelectedSet(hit ? [hit.uuid] : []);
-            if (hit && !hit.locked)
+            setSelected(hit.uuid);
+            setSelectedSet([hit.uuid]);
+            if (!hit.locked)
               dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
           }}
-          onPointerUp={() => {
+          onPointerUp={(event) => {
+            const click = clickRef.current;
+            clickRef.current = null;
             dragRef.current = null;
             panRef.current = null;
+            if (boxDrag) {
+              const travelled = click
+                ? !isClickTravel(click.px, [event.clientX, event.clientY])
+                : false;
+              if (travelled) {
+                const ids = boxSelect(
+                  board,
+                  dragBoxRect(boxDrag.start, boxDrag.end),
+                  normalizeSelectionFilter({ kinds: filterKinds }),
+                  dragBoxMode(boxDrag.start, boxDrag.end),
+                );
+                const next = boxDrag.additive ? [...new Set([...selectedSet, ...ids])] : ids;
+                setSelectedSet(next);
+                setSelected(next[0] ?? null);
+                setAnnouncement(`${next.length} item(s) selected`);
+              } else if (!boxDrag.additive) {
+                setSelected(null);
+                setSelectedSet([]);
+              }
+              setBoxDrag(null);
+              return;
+            }
+            if (click && isClickTravel(click.px, [event.clientX, event.clientY])) {
+              const item = cycleAtPoint(
+                board,
+                click.point,
+                normalizeSelectionFilter({ kinds: filterKinds }),
+                selected,
+              );
+              if (item) {
+                setSelected(item.uuid);
+                setSelectedSet([item.uuid]);
+                setAnnouncement(`Selected ${item.kind} ${item.label} on ${item.layer}`);
+              }
+            }
           }}
           onDoubleClick={() => {
             if (tool === 'zone') finishZone();
