@@ -101,4 +101,5 @@ export function useDocumentCommands({
   });
   // Cmd+F is registered by PdfViewer (pdf.search) with a fallback to
   // runDocumentCommand('find'); Cmd+S goes through file.save below.
+  return { handleCommand };
 }

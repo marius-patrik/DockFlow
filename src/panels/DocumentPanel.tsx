@@ -1,3 +1,4 @@
+import { FileTextIcon } from 'lucide-animated';
 import { Code2, FileText } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,7 @@ import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import type { SourceApi } from '@/components/document/SourceEditor';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
+import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
@@ -32,6 +34,7 @@ import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types
 import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
 import { sourceStatistics, tiptapStatistics } from '@/lib/document/templates';
 import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import type { PdfSource } from '@/lib/pdf';
 import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import {
@@ -110,13 +113,13 @@ function DocumentWorkspace({
   const [mode, setMode] = useState<DocumentMode>(() =>
     modeForPath(title) === 'pdf' ? 'pdf' : 'wysiwyg',
   );
-  const [_loading, setLoading] = useState(true);
-  const [_loadError, setLoadError] = useState<Error | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<Error | null>(null);
   const [fileKey, setFileKey] = useState<string | null>(null);
   const [docJson, setDocJson] = useState<unknown>(emptyDoc());
-  const [_editorSeed, setEditorSeed] = useState<unknown>(emptyDoc());
-  const [_editorKey, setEditorKey] = useState(0);
-  const [loadRetry, _setLoadRetry] = useState(0);
+  const [editorSeed, setEditorSeed] = useState<unknown>(emptyDoc());
+  const [editorKey, setEditorKey] = useState(0);
+  const [loadRetry, setLoadRetry] = useState(0);
   const [sources, setSources] = useState<Record<SourceMode, string>>({
     typst: '',
     latex: '',
@@ -127,32 +130,32 @@ function DocumentWorkspace({
   const [customStyles, setCustomStyles] = useState<DocumentStyle[]>([]);
   const [savedStyleSets, setSavedStyleSets] = useState<DocumentStyleSet[]>([]);
   const [activeStyleSetId, setActiveStyleSetId] = useState<string | null>(null);
-  const [_capturedFormatting, _setCapturedFormatting] = useState<CapturedFormatting | null>(null);
+  const [capturedFormatting, setCapturedFormatting] = useState<CapturedFormatting | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
-  const [_sidebarOpen, setSidebarOpen] = useState(
+  const [sidebarOpen, setSidebarOpen] = useState(
     () => localStorage.getItem('dockflow-document-sidebar') !== 'closed',
   );
-  const [_sidebarTab, setSidebarTab] = useState<DocumentSidebarTab>('outline');
-  const [_pdfToolsOpen, _setPdfToolsOpen] = useState(false);
-  const [pdfBytes, _setPdfBytes] = useState<Uint8Array | null>(null);
-  const [_pdfDoc, _setPdfDoc] = useState<PDFDocumentProxy | null>(null);
-  const [_pdfOverride, setPdfOverride] = useState<PdfSource | null>(null);
-  const [_pdfVersion, setPdfVersion] = useState(0);
-  const [_pdfUndo, _setPdfUndo] = useState<Uint8Array[]>([]);
+  const [sidebarTab, setSidebarTab] = useState<DocumentSidebarTab>('outline');
+  const [pdfToolsOpen, setPdfToolsOpen] = useState(false);
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
+  const [pdfOverride, setPdfOverride] = useState<PdfSource | null>(null);
+  const [pdfVersion, setPdfVersion] = useState(0);
+  const [pdfUndo, setPdfUndo] = useState<Uint8Array[]>([]);
   const [pdfDirty, setPdfDirty] = useState(false);
-  const [_redactMode, _setRedactMode] = useState(false);
-  const [_redactRects, _setRedactRects] = useState<
+  const [redactMode, setRedactMode] = useState(false);
+  const [redactRects, setRedactRects] = useState<
     Array<{ page: number; x: number; y: number; w: number; h: number }>
   >([]);
-  const [_pageSetupOpen, _setPageSetupOpen] = useState(false);
-  const [_wordCountOpen, _setWordCountOpen] = useState(false);
+  const [pageSetupOpen, setPageSetupOpen] = useState(false);
+  const [wordCountOpen, setWordCountOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
-  const [_findSignal, setFindSignal] = useState(0);
-  const [_searchQuery, _setSearchQuery] = useState('');
+  const [findSignal, setFindSignal] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
   const [converting, setConverting] = useState(false);
-  const [_saveAsOpen, _setSaveAsOpen] = useState(false);
-  const [_saveAsPath, _setSaveAsPath] = useState('');
-  const [_tools, setTools] = useState<{ pandoc: string | null; typst: string | null } | null>(null);
+  const [saveAsOpen, setSaveAsOpen] = useState(false);
+  const [saveAsPath, setSaveAsPath] = useState('');
+  const [tools, setTools] = useState<{ pandoc: string | null; typst: string | null } | null>(null);
 
   const wysiwygRef = useRef<WysiwygApi | null>(null);
   const sourceRef = useRef<SourceApi | null>(null);
@@ -164,7 +167,7 @@ function DocumentWorkspace({
   // for the latest revision (docs/plans/async-ownership.md).
   const _saveQueueRef = useRef(createRevisionedSaveQueue());
   const serverBaseRef = useRef<string | undefined>(undefined);
-  const _fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const stateRef = useRef({
     mode,
@@ -313,7 +316,7 @@ function DocumentWorkspace({
     }
   }, []);
 
-  const _addComment = useCallback(
+  const addComment = useCallback(
     (text: string) => {
       const comment: DocumentComment = {
         id: crypto.randomUUID(),
@@ -331,7 +334,7 @@ function DocumentWorkspace({
   );
 
   // ---- commands / keybindings ---------------------------------------------
-  useDocumentCommands({
+  const { handleCommand } = useDocumentCommands({
     panelId,
     stateRef,
     sourceRef,
@@ -357,7 +360,7 @@ function DocumentWorkspace({
           submitLabel: t('document.findNext', 'Find next'),
           emptySuggestionsLabel: t('document.noResults', 'No results'),
           onChange: setSearchQuery,
-          onSubmit: (value) => {
+          onSubmit: (value: string) => {
             const found =
               stateRef.current.mode === 'wysiwyg'
                 ? wysiwygRef.current?.findNext(value)
@@ -366,7 +369,7 @@ function DocumentWorkspace({
               toast.add({ title: t('document.noResults', 'No results') });
             }
           },
-          suggestions: (query) => {
+          suggestions: (query: string) => {
             const needle = query.trim().toLowerCase();
             return outline
               .filter((entry) => !needle || entry.text.toLowerCase().includes(needle))

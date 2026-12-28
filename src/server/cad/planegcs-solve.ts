@@ -29,7 +29,9 @@ export async function solveSketchPlanegcs(
     wrapper.push_primitives_and_params(mapping.primitives as never);
     const status = wrapper.solve();
     wrapper.apply_solution();
-    const solved = wrapper.sketch_index.get_primitives() as Array<Record<string, unknown>>;
+    const solved = wrapper.sketch_index.get_primitives() as unknown as Array<
+      Record<string, unknown>
+    >;
     const byId = new Map(solved.map((p) => [String(p.id), p]));
     const num = (id: string, key: string, fallback: number) => {
       const value = byId.get(id)?.[key];
