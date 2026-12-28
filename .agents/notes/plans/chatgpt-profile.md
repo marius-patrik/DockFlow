@@ -60,7 +60,7 @@ express becomes a general customisation capability usable by all profiles.
    hooks, so conversations sidebar and main render as separate
    rounded cards with a gap.
 
-## Profile layers (`profiles/chatgpt/`)
+## Profile layers (`.data/resourcepacks/chatgpt/`)
 
 - layout: pinned apps as a left activity bar (icon rail), hidden
   regions sidebar+statusbar (the conversations sidebar is the one

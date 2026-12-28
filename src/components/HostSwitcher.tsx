@@ -255,7 +255,7 @@ function ManageHostsDialog({
           <div className="grid grid-cols-2 gap-2">
             {field('name', t('hosts.name'), 'mac')}
             {field('hostname', t('hosts.hostname'), 'mac.tailnet.ts.net')}
-            {field('username', t('hosts.username'), 'patrik')}
+            {field('username', t('hosts.username'), 'username')}
             {field('port', t('hosts.port'), '22')}
             {field('defaultPath', t('hosts.defaultPath'), '~/projects')}
           </div>

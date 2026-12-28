@@ -2,7 +2,7 @@
  * Context bus server side (docs/plans/context-bus.md §1, §4): validation,
  * @mention hydration, canonical rendering, server-owned capture (diff,
  * file/folder, page text passed through), and the single `context.send`
- * entry dispatching to Percy / ACP. Chat streaming stays on POST
+ * entry dispatching to Assistant / ACP. Chat streaming stays on POST
  * /api/chat; `context.prepare` validates+hydrates+renders for that path.
  */
 

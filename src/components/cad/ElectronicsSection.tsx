@@ -70,7 +70,7 @@ export function ElectronicsSection({
       <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
         <CircuitBoard className="size-3.5" /> Electronics (linked PCB)
       </div>
-      <p className="text-[11px] leading-snug text-muted-foreground">{ELECTRONICS_SCOPE}</p>
+      <p className="text-[11px] leading-ui text-muted-foreground">{ELECTRONICS_SCOPE}</p>
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"

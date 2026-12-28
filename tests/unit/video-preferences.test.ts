@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import settingsSchema from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import settingsSchemaYaml from '../../settings.yaml';
+
+const settingsSchema: any = parseYaml(settingsSchemaYaml);
+
 import {
   defaultVideoPreferences,
   deriveVideoPreferenceEffects,
@@ -38,7 +42,7 @@ describe('video preferences catalogue (§17)', () => {
     }
   });
 
-  test('settings.json video section mirrors the catalogue (drift gate)', () => {
+  test('settings.yaml video section mirrors the catalogue (drift gate)', () => {
     const section = (
       settingsSchema as {
         sections: Array<{
@@ -176,5 +180,94 @@ describe('video preferences catalogue (§17)', () => {
     expect(effects.normalisationTargetLufs).toBe(-16);
     expect(effects.audioLanguageOrder).toEqual(['cs', 'en']);
     expect(effects.changedCount).toBe(3);
+  });
+
+  test('derived effects expose loop/shuffle/double-click defaults (dead-settings wiring)', () => {
+    const stock = deriveVideoPreferenceEffects(normalizeVideoPreferences({}));
+    expect(stock.loopDefault).toBe('off');
+    expect(stock.shuffleDefault).toBe(false);
+    expect(stock.doubleClick).toBe('fullscreen');
+    const custom = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({
+        'video.loopDefault': 'all',
+        'video.shuffleDefault': true,
+        'video.doubleClick': 'none',
+      }),
+    );
+    expect(custom.loopDefault).toBe('all');
+    expect(custom.shuffleDefault).toBe(true);
+    expect(custom.doubleClick).toBe('none');
+    expect(stock.skipWatchedDefault).toBe(false);
+    expect(stock.rememberRecent).toBe(true);
+    const dead = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({
+        'video.skipWatchedDefault': true,
+        'video.rememberRecent': false,
+      }),
+    );
+    expect(dead.skipWatchedDefault).toBe(true);
+    expect(dead.rememberRecent).toBe(false);
+    const junk = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({ 'video.loopDefault': 'forever', 'video.doubleClick': 'zoom' }),
+    );
+    expect(junk.loopDefault).toBe('off');
+    expect(junk.doubleClick).toBe('fullscreen');
+  });
+
+  test('derived effects expose group-C dead keys (osd/subtitle/stream/resume)', () => {
+    const stock = deriveVideoPreferenceEffects(normalizeVideoPreferences({}));
+    expect(stock.osdPosition).toBe('bottom');
+    expect(stock.rememberPosition).toBe(true);
+    expect(stock.subtitleAutoLoad).toBe(true);
+    expect(stock.streamMuxer).toBe('hls');
+    const custom = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({
+        'video.osdPosition': 'centre',
+        'video.rememberPosition': false,
+        'video.fullscreenDefault': true,
+        'video.windowDecorations': false,
+        'video.deinterlaceDefault': 'yadif',
+        'video.resampleQuality': 'high',
+        'video.subtitleAutoLoad': false,
+        'video.subtitleEncoding': 'windows-1250',
+        'video.subtitleFontSize': 150,
+        'video.subtitlePosition': 10,
+        'video.subtitleEffect': 'box',
+        'video.defaultDirectory': 'media/films',
+        'video.networkProxy': 'http://proxy:3128',
+        'video.streamMuxer': 'mkv',
+        'video.streamTtl': 5,
+        'video.sapAnnounce': true,
+      }),
+    );
+    expect(custom.osdPosition).toBe('centre');
+    expect(custom.rememberPosition).toBe(false);
+    expect(custom.fullscreenDefault).toBe(true);
+    expect(custom.windowDecorations).toBe(false);
+    expect(custom.deinterlaceDefault).toBe('yadif');
+    expect(custom.resampleQuality).toBe('high');
+    expect(custom.subtitleAutoLoad).toBe(false);
+    expect(custom.subtitleEncoding).toBe('windows-1250');
+    expect(custom.subtitleFontSizePercent).toBe(150);
+    expect(custom.subtitlePositionPercent).toBe(10);
+    expect(custom.subtitleEffect).toBe('box');
+    expect(custom.defaultDirectory).toBe('media/films');
+    expect(custom.networkProxy).toBe('http://proxy:3128');
+    expect(custom.streamMuxer).toBe('mkv');
+    expect(custom.streamTtl).toBe(5);
+    expect(custom.sapAnnounce).toBe(true);
+  });
+
+  test('removed obsolete keys are dropped by normalisation', () => {
+    const values = normalizeVideoPreferences({
+      'video.hotkeyProfile': 'vlc',
+      'video.clockSync': 'video',
+      'video.hardwareAcceleration': 'nvenc',
+      'video.streamChain': '#transcode{}',
+    } as never);
+    expect(Object.keys(values)).not.toContain('video.hotkeyProfile');
+    expect(Object.keys(values)).not.toContain('video.clockSync');
+    expect(Object.keys(values)).not.toContain('video.hardwareAcceleration');
+    expect(Object.keys(values)).not.toContain('video.streamChain');
   });
 });

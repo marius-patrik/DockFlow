@@ -1,3 +1,4 @@
+import { mixColors } from '@/lib/color/mix-colors';
 import { withAlpha } from '@/lib/color/with-alpha';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
@@ -47,6 +48,54 @@ export function monacoThemePalette(dark: boolean) {
   const lineNumber = hexVar('--editor-line-number', mutedFg);
   const lineNumberActive = hexVar('--editor-line-number-active', fg);
   const indentGuide = hexVar('--editor-indent-guide', border);
+  const inactiveSelection = hexVar(
+    '--editor-inactive-selection-background',
+    withAlpha(selection, 0.45),
+  );
+  const wordHighlight = hexVar('--editor-word-highlight-background', withAlpha(highlight, 0.13));
+  const whitespace = hexVar('--editor-whitespace-foreground', withAlpha(mutedFg, 0.35));
+  const indentGuideActive = hexVar('--editor-indent-guide-active', withAlpha(highlight, 0.55));
+  const bracketMatchBackground = hexVar(
+    '--editor-bracket-match-background',
+    withAlpha(highlight, 0.18),
+  );
+  const bracketMatchBorder = hexVar('--editor-bracket-match-border', withAlpha(highlight, 0.6));
+  const editorError = hexVar('--editor-error-foreground', destructive);
+  const editorWarning = hexVar('--editor-warning-foreground', warning);
+  const editorInfo = hexVar('--editor-info-foreground', info);
+  const gutterBackground = hexVar('--editor-gutter-background', bg);
+  const gutterModified = hexVar('--editor-gutter-modified-background', info);
+  const gutterAdded = hexVar('--editor-gutter-added-background', success);
+  const gutterDeleted = hexVar('--editor-gutter-deleted-background', destructive);
+  const minimapBackground = hexVar('--editor-minimap-background', bg);
+  const minimapSliderBackground = hexVar(
+    '--editor-minimap-slider-background',
+    withAlpha(mutedFg, 0.18),
+  );
+  const hoverWidgetBackground = hexVar('--editor-hover-widget-background', widgetBg);
+  const suggestWidgetBackground = hexVar('--editor-suggest-widget-background', widgetBg);
+  const suggestWidgetSelectedBackground = hexVar(
+    '--editor-suggest-widget-selected-background',
+    accent,
+  );
+  const inputOptionActiveBackground = hexVar(
+    '--input-option-active-background',
+    withAlpha(highlight, 0.25),
+  );
+  const peekViewBorder = hexVar('--peek-view-border', highlight);
+  const peekViewEditorBackground = hexVar('--peek-view-editor-background', bg);
+  const peekViewResultBackground = hexVar(
+    '--peek-view-result-background',
+    mixColors(widgetBg, bg, 0.4),
+  );
+  const mergeCurrentHeaderBackground = hexVar(
+    '--merge-current-header-background',
+    withAlpha(success, 0.35),
+  );
+  const mergeIncomingHeaderBackground = hexVar(
+    '--merge-incoming-header-background',
+    withAlpha(info, 0.35),
+  );
   const primary = hexVar('--primary', highlight);
   const primaryForeground = hexVar('--primary-foreground', bg);
   const diffInsert = hexVar('--diff-code-insert-background-color', dark ? '#1d3325' : '#e6ffed');
@@ -91,6 +140,30 @@ export function monacoThemePalette(dark: boolean) {
     lineNumber,
     lineNumberActive,
     indentGuide,
+    inactiveSelection,
+    wordHighlight,
+    whitespace,
+    indentGuideActive,
+    bracketMatchBackground,
+    bracketMatchBorder,
+    editorError,
+    editorWarning,
+    editorInfo,
+    gutterBackground,
+    gutterModified,
+    gutterAdded,
+    gutterDeleted,
+    minimapBackground,
+    minimapSliderBackground,
+    hoverWidgetBackground,
+    suggestWidgetBackground,
+    suggestWidgetSelectedBackground,
+    inputOptionActiveBackground,
+    peekViewBorder,
+    peekViewEditorBackground,
+    peekViewResultBackground,
+    mergeCurrentHeaderBackground,
+    mergeIncomingHeaderBackground,
     primary,
     primaryForeground,
     // Minimap foreground opacity var (§T); 0.75 = the previous fixed

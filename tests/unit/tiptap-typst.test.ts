@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { createContentControl } from '../../src/lib/document/content-controls';
 import { DEFAULT_PAGE_SETUP } from '../../src/lib/document-types';
 import {
   escapeTypst,
@@ -40,6 +41,41 @@ describe('tiptap-typst barrel', () => {
     const parsed = typstToTiptap(source);
     expect(parsed.doc.content?.[0]?.type).toBe('heading');
     expect(JSON.stringify(parsed.doc)).toContain('"bold"');
+  });
+
+  test('content control round-trips through the typst marker', () => {
+    const control = createContentControl('plain-text', {
+      id: 'cc-typst',
+      title: 'Name',
+      value: 'A [bracket]',
+      placeholder: 'Enter name',
+      xmlMapping: '/customer/name',
+    });
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Hello ' },
+            { type: 'contentControl', attrs: { control } },
+          ],
+        },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc as never);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('dockflow-content-control:');
+    expect(source).not.toContain('Enter name');
+    const parsed = typstToTiptap(source);
+    const restored = parsed.doc.content?.[0]?.content?.find(
+      (node) => node.type === 'contentControl',
+    );
+    expect(restored?.attrs?.control).toMatchObject({
+      id: 'cc-typst',
+      value: 'A [bracket]',
+      xmlMapping: '/customer/name',
+    });
   });
 
   test('parseTypstInlines parses emphasis', () => {

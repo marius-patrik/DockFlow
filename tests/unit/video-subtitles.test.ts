@@ -10,11 +10,14 @@ import {
   detectSubtitleFormat,
   editCue,
   mergeCues,
+  mergeProviderCredentials,
   normalizeSubtitleStyle,
   openSubtitlesHash,
   parseSubtitleText,
+  providerConfigStatus,
   rankAutoLoadCandidates,
   rankProviderResults,
+  resolveProviderCredentials,
   shiftCues,
   splitCue,
   subtitleCueCss,
@@ -209,5 +212,55 @@ describe('style, editor, provider', () => {
     expect(status.cea608).toBe(true);
     expect(status.teletext).toBe(true);
     expect(status.embeddedFonts).toHaveLength(1);
+  });
+
+  test('provider credentials: user setting wins, env fallback, status carries no secret', () => {
+    const env = { apiKey: 'env-key', username: 'env-user', password: 'env-pass' };
+    // Nothing anywhere: honest unconfigured state.
+    expect(providerConfigStatus(null, null)).toEqual({
+      searchConfigured: false,
+      downloadConfigured: false,
+      apiKeySource: null,
+      accountSource: null,
+      userConfigured: false,
+    });
+    // Env-only deployment still works (server fallback).
+    expect(providerConfigStatus(null, env)).toEqual({
+      searchConfigured: true,
+      downloadConfigured: true,
+      apiKeySource: 'server-env',
+      accountSource: 'server-env',
+      userConfigured: false,
+    });
+    // User key only: search ready, download honestly not.
+    const userKey = providerConfigStatus({ apiKey: ' user-key ' }, null);
+    expect(userKey.searchConfigured).toBe(true);
+    expect(userKey.downloadConfigured).toBe(false);
+    expect(userKey.apiKeySource).toBe('user');
+    // Per-field precedence: user key beats env key, env account fills in.
+    const resolved = resolveProviderCredentials({ apiKey: 'user-key' }, env);
+    expect(resolved.apiKey).toBe('user-key');
+    expect(resolved.username).toBe('env-user');
+    expect(resolved.status.downloadConfigured).toBe(true);
+    // Status never leaks a secret value.
+    const statusJson = JSON.stringify(
+      providerConfigStatus({ apiKey: 's3cret-key', username: 'u', password: 's3cret-pass' }, env),
+    );
+    expect(statusJson).not.toContain('s3cret');
+    expect(statusJson).not.toContain('env-key');
+  });
+
+  test('provider credential merge: undefined keeps, empty clears, value sets', () => {
+    const saved = { apiKey: 'k1', username: 'u1', password: 'p1' };
+    expect(mergeProviderCredentials(saved, {})).toEqual(saved);
+    expect(mergeProviderCredentials(saved, { apiKey: ' k2 ' })).toEqual({ ...saved, apiKey: 'k2' });
+    expect(mergeProviderCredentials(saved, { password: '' })).toEqual({ ...saved, password: null });
+    expect(mergeProviderCredentials(null, { username: '  ' })).toEqual({
+      apiKey: null,
+      username: null,
+      password: null,
+    });
+    // Password whitespace is significant and preserved.
+    expect(mergeProviderCredentials(null, { password: ' p ' }).password).toBe(' p ');
   });
 });

@@ -165,7 +165,7 @@ export function GitHubConnectDialog({
                 {t('repository.connectDialog.stepCopy')}
               </span>
               <div className="flex items-center gap-2">
-                <code className="flex-1 rounded-md border bg-muted px-4 py-3 text-center font-mono text-3xl font-semibold tracking-[0.2em]">
+                <code className="flex-1 rounded-md border bg-muted px-4 py-3 text-center font-mono text-3xl font-semibold tracking-code">
                   {data.code}
                 </code>
                 <Button

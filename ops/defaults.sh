@@ -1,0 +1,69 @@
+# shellcheck shell=sh
+# Shared ops configuration: every host/user/path/port the systemd units,
+# tunnel and stack installer need, as environment variables with the
+# current deployment's values as defaults. Sourced by ops/tunnel.sh and
+# ops/ensure-stack.sh (which renders ops/systemd/*.service templates).
+# Override any variable in the environment before running those scripts;
+# see ops/README.md for the full table. Defaults preserve today's stack.
+
+# Home of the user that owns the checkout/tools. systemd services run as
+# root with HOME=/root, so units pin HOME to this instead.
+DOCKFLOW_HOME=${DOCKFLOW_HOME:-/home/hatch}
+# Checkout root. ensure-stack.sh defaults this to the repo containing it;
+# set it explicitly when rendering units for a checkout elsewhere.
+# DOCKFLOW_PROJECT_DIR=
+# Downloaded tool binaries (typst/pandoc/ngspice/…).
+DOCKFLOW_TOOLS_DIR=${DOCKFLOW_TOOLS_DIR:-$DOCKFLOW_HOME/workspace/tools}
+DOCKFLOW_BUN_BIN=${DOCKFLOW_BUN_BIN:-/opt/hatch-image/bin/bun}
+# PATH for systemd units (bun dir first, /usr/sbin for useradd).
+DOCKFLOW_PATH=${DOCKFLOW_PATH:-/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}
+DOCKFLOW_SYSTEMD_DIR=${DOCKFLOW_SYSTEMD_DIR:-/etc/systemd/system}
+DOCKFLOW_SYSTEMCTL_BIN=${DOCKFLOW_SYSTEMCTL_BIN:-systemctl}
+# Dedicated worktree (pinned to origin/dev) the branch-hygiene timer
+# runs from; ensure-stack.sh bootstraps it if missing.
+DOCKFLOW_BRANCH_HYGIENE_RUNNER=${DOCKFLOW_BRANCH_HYGIENE_RUNNER:-$DOCKFLOW_HOME/workspace/projects/dockflow-wt/branch-hygiene-runner}
+# Env file the LiteLLM unit loads (default: $DOCKFLOW_PROJECT_DIR/.env,
+# filled in by ensure-stack.sh once the project dir is known).
+# DOCKFLOW_ENV_FILE=
+
+# Outbound egress proxy for systemd services (they inherit no proxy env).
+# Set DOCKFLOW_EGRESS_PROXY= (empty) on hosts with direct outbound access.
+# Deliberately NOT inherited from HTTPS_PROXY: interactive shells may
+# carry a credentialed proxy URL, and rendered units persist on disk.
+DOCKFLOW_EGRESS_PROXY=${DOCKFLOW_EGRESS_PROXY-http://hatch-egress-proxy:3128}
+DOCKFLOW_NO_PROXY=${DOCKFLOW_NO_PROXY:-127.0.0.1,localhost,::1}
+# LiteLLM/httpx crashes on bracketed IPv6 NO_PROXY entries; keep minimal.
+DOCKFLOW_LITELLM_NO_PROXY=${DOCKFLOW_LITELLM_NO_PROXY:-127.0.0.1,localhost}
+
+# Document/PCB tool binaries + versions ensure-stack.sh installs.
+DOCKFLOW_TYPST_VERSION=${DOCKFLOW_TYPST_VERSION:-0.15.1}
+DOCKFLOW_TYPST_TARGET=${DOCKFLOW_TYPST_TARGET:-x86_64-unknown-linux-musl}
+DOCKFLOW_PANDOC_VERSION=${DOCKFLOW_PANDOC_VERSION:-3.8.2.1}
+DOCKFLOW_PANDOC_ARCH=${DOCKFLOW_PANDOC_ARCH:-linux-amd64}
+PANDOC_BIN=${PANDOC_BIN:-$DOCKFLOW_TOOLS_DIR/pandoc-$DOCKFLOW_PANDOC_VERSION/bin/pandoc}
+TYPST_BIN=${TYPST_BIN:-$DOCKFLOW_TOOLS_DIR/typst-$DOCKFLOW_TYPST_TARGET/typst}
+DOCKFLOW_NGSPICE_BIN=${DOCKFLOW_NGSPICE_BIN:-$DOCKFLOW_TOOLS_DIR/ngspice/usr/bin/ngspice}
+GH_BIN=${GH_BIN:-/usr/bin/gh}
+
+# Reverse SSH tunnel (ops/tunnel.sh): remote host's
+# $DOCKFLOW_TUNNEL_REMOTE_BIND:$DOCKFLOW_TUNNEL_REMOTE_PORT forwards to
+# this host's $DOCKFLOW_TUNNEL_LOCAL_BIND:$DOCKFLOW_TUNNEL_LOCAL_PORT
+# (the Rsbuild dev server). Host is an ssh_config alias or user@host.
+DOCKFLOW_TUNNEL_HOST=${DOCKFLOW_TUNNEL_HOST:-patrik-mac}
+DOCKFLOW_SSH_BIN=${DOCKFLOW_SSH_BIN:-ssh}
+DOCKFLOW_SSH_CONFIG=${DOCKFLOW_SSH_CONFIG:-$DOCKFLOW_HOME/.ssh/config}
+DOCKFLOW_TUNNEL_REMOTE_BIND=${DOCKFLOW_TUNNEL_REMOTE_BIND:-127.0.0.1}
+DOCKFLOW_TUNNEL_REMOTE_PORT=${DOCKFLOW_TUNNEL_REMOTE_PORT:-5173}
+DOCKFLOW_TUNNEL_LOCAL_BIND=${DOCKFLOW_TUNNEL_LOCAL_BIND:-127.0.0.1}
+DOCKFLOW_TUNNEL_LOCAL_PORT=${DOCKFLOW_TUNNEL_LOCAL_PORT:-5173}
+DOCKFLOW_TUNNEL_RETRY_SEC=${DOCKFLOW_TUNNEL_RETRY_SEC:-10}
+DOCKFLOW_TUNNEL_ALIVE_INTERVAL=${DOCKFLOW_TUNNEL_ALIVE_INTERVAL:-15}
+DOCKFLOW_TUNNEL_ALIVE_COUNT=${DOCKFLOW_TUNNEL_ALIVE_COUNT:-2}
+DOCKFLOW_TUNNEL_CONNECT_TIMEOUT=${DOCKFLOW_TUNNEL_CONNECT_TIMEOUT:-10}
+
+# LiteLLM gateway unit. Bin defaults to $DOCKFLOW_PROJECT_DIR/.venv-litellm/bin/litellm
+# (filled in by ensure-stack.sh). Keep LITELLM_BASE_URL in .env in sync
+# with host/port if you change them.
+DOCKFLOW_LITELLM_HOST=${DOCKFLOW_LITELLM_HOST:-127.0.0.1}
+DOCKFLOW_LITELLM_PORT=${DOCKFLOW_LITELLM_PORT:-4000}
+# DOCKFLOW_LITELLM_BIN=

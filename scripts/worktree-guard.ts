@@ -1,14 +1,16 @@
 /**
  * Worktree-by-default enforcement (docs/plans/autonomy.md phase 2):
  * implementation work happens in an agent slot worktree on an
- * `agent/slot-<n>-<task>` branch, never as direct commits on main in
- * the shared checkout — that is what produced hundreds of unstaged
- * files and swept, non-atomic commits. Integration merges into main
- * are the exception and are not direct commits.
+ * `agent/slot-<n>-<task>` branch off dev, never as direct commits on
+ * dev or main in the shared checkout — that is what produced
+ * hundreds of unstaged files and swept, non-atomic commits.
+ * Integration merges into dev (and dev -> main promotion) are the
+ * exception and are not direct commits. On GitHub dev is protected:
+ * PR-merge only, no direct/force push, no deletion.
  *
  * Usage:
  *   bun scripts/worktree-guard.ts [--hook]
- * Exit 1 (with the fix) when a direct commit on main is attempted
+ * Exit 1 (with the fix) when a direct commit on dev/main is attempted
  * without DOCKFLOW_ALLOW_MAIN_COMMIT=1 (integration/human escape,
  * deliberate and visible in the command). Without --hook it also
  * passes outside a git checkout (docs tooling, tarballs).
@@ -27,14 +29,14 @@ export interface GuardVerdict {
 
 export function evaluateGuard({ branch, allowMainCommit }: GuardInput): GuardVerdict {
   if (branch === null) return { ok: true, reason: 'not a git checkout' };
-  if (branch !== 'main' && branch !== 'master')
+  if (branch !== 'main' && branch !== 'master' && branch !== 'dev')
     return { ok: true, reason: `branch ${branch} (slot worktree)` };
   if (allowMainCommit)
-    return { ok: true, reason: 'direct main commit explicitly allowed (integration)' };
+    return { ok: true, reason: 'direct dev/main commit explicitly allowed (integration)' };
   return {
     ok: false,
     reason:
-      'direct commits on main are blocked (worktree-by-default). ' +
+      'direct commits on dev/main are blocked (worktree-by-default). ' +
       'Claim a slot: bun scripts/dispatch.ts <task-slug>, work in its ' +
       'worktree, integrate via bun scripts/merge-queue.ts <branch>. ' +
       'Integration/human escape: DOCKFLOW_ALLOW_MAIN_COMMIT=1 git commit …',

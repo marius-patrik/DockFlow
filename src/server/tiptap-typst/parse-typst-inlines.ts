@@ -2,6 +2,7 @@ import {
   characterFormatFromOpenTypeFeatures,
   underlineStyleFromTypstDash,
 } from '../../lib/document/character-format';
+import { parseContentControlTypstMarker } from '../../lib/document/content-controls';
 import { normalizeStyleId } from '../../lib/document/styles';
 import { normalizeEquation } from '../../lib/document/symbols';
 import type { TiptapNode } from '../../lib/document-types';
@@ -43,6 +44,15 @@ export function parseTypstInlines(input: string): TiptapNode[] {
           } catch {
             // Malformed marker: drop it rather than leak markup.
           }
+        },
+      },
+      {
+        // Content control emitted by the serializer: box wrapping the
+        // metadata marker plus the rendered value (consumed).
+        re: /^#box\[#metadata\("dockflow-content-control:([^"]*)"\)(?:#image\("[^"]*"(?:,\s*alt:\s*"[^"]*")?\)|(?:\\.|[^\\\]])*)\]/,
+        handle: (m) => {
+          const control = parseContentControlTypstMarker(m[0]);
+          if (control) out.push({ type: 'contentControl', attrs: { control } });
         },
       },
       {

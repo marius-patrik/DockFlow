@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
 import { type HostInfo, LOCAL_HOST } from '../../lib/host-types';
+import { serverAppVersion } from '../app-version';
 import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
 import { LspConnection } from './connection';
 import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './file-uri';
@@ -10,14 +11,22 @@ import type { LanguageServerDefinition } from './registry';
 import {
   remoteCreateDocument,
   remoteDeleteDocument,
-  remoteDocumentMtimes,
   remoteReadDocument,
   remoteRenameDocument,
   remoteWriteDocument,
 } from './remote-documents';
 import { probeRemoteServer } from './resolve-remote-server';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
+import { clientCapabilities } from './session-capabilities';
+import {
+  applyTextChange,
+  canonicaliseDocumentParams,
+  classifyDocumentUri,
+  type TextChangeLike,
+} from './session-documents';
+import { pollWatchedFiles, pumpLspStderr, pumpLspStdout } from './session-io';
 import { spawnLanguageServer } from './spawn-server';
+
 import {
   compareEditsDescending,
   type WorkspaceEditLike,
@@ -158,8 +167,8 @@ export class LspSession {
       (method, params) => this.onServerRequest(method, params),
     );
     this.connection = connection;
-    void this.pumpStdout(proc, connection);
-    void this.pumpStderr(proc);
+    void pumpLspStdout(proc, connection);
+    void pumpLspStderr(proc, this.stderrLines, STDERR_RING_LINES);
     void proc.exited.then((code) => {
       if (this.state !== 'stopped') {
         this.state = 'failed';
@@ -172,7 +181,7 @@ export class LspSession {
     const rootUri = pathToFileUri(this.workspaceRoot);
     this.initializeResult = await connection.request<InitializeResult>('initialize', {
       processId: this.remote ? null : process.pid,
-      clientInfo: { name: 'Dockflow', version: '0.1.0' },
+      clientInfo: { name: 'Dockflow', version: serverAppVersion() },
       locale: 'en',
       rootPath: this.workspaceRoot,
       rootUri,
@@ -183,41 +192,6 @@ export class LspSession {
     connection.notify('initialized', {});
     this.state = 'running';
     this.startWatchedPolling();
-  }
-
-  private async pumpStdout(
-    proc: ReturnType<typeof Bun.spawn>,
-    connection: LspConnection,
-  ): Promise<void> {
-    const stdout = proc.stdout as ReadableStream<Uint8Array> | undefined;
-    if (!stdout) return;
-    const reader = stdout.getReader();
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return;
-      if (value) connection.feed(value);
-    }
-  }
-
-  private async pumpStderr(proc: ReturnType<typeof Bun.spawn>): Promise<void> {
-    const stderr = proc.stderr as ReadableStream<Uint8Array> | undefined;
-    if (!stderr) return;
-    const reader = stderr.getReader();
-    const decoder = new TextDecoder();
-    let partial = '';
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return;
-      partial += decoder.decode(value, { stream: true });
-      const lines = partial.split('\n');
-      partial = lines.pop() ?? '';
-      for (const line of lines) {
-        if (line.trim()) this.stderrLines.push(line);
-      }
-      if (this.stderrLines.length > STDERR_RING_LINES) {
-        this.stderrLines.splice(0, this.stderrLines.length - STDERR_RING_LINES);
-      }
-    }
   }
 
   async stop(): Promise<void> {
@@ -292,28 +266,6 @@ export class LspSession {
 
   // ---- documents --------------------------------------------------------
 
-  /**
-   * Canonical URI + relative path for a client-supplied URI, or null
-   * when the document is outside this workspace, an env file, or a
-   * language this server does not serve. Monaco syncs every model;
-   * the host forwards only documents the server owns.
-   */
-  private classifyUri(
-    uri: string,
-    languageId?: string,
-  ): { uri: string; relPath: string; languageId: string } | null {
-    const abs = fileUriToPath(uri);
-    if (!abs) return null;
-    const relPath = relativeToRoot(this.workspaceRoot, abs);
-    if (!relPath || isEnvFile(relPath)) return null;
-    const lang = languageId || languageIdForPath(relPath);
-    if (!this.definition.languages.includes(lang)) return null;
-    // Real-case path: an already-open document wins; otherwise rebuild
-    // from the workspace root + relative path as supplied.
-    const existing = this.documents.get(documentKey(uri));
-    return { uri: existing?.uri ?? pathToFileUri(abs), relPath, languageId: lang };
-  }
-
   /** Open (or adopt) a document for an owner; editor buffer is truth. */
   async openDocument(
     uri: string,
@@ -322,7 +274,13 @@ export class LspSession {
     text: string,
     owner: string,
   ): Promise<OpenDocument | null> {
-    const classified = this.classifyUri(uri, languageId);
+    const classified = classifyDocumentUri(
+      this.workspaceRoot,
+      this.definition.languages,
+      this.documents,
+      uri,
+      languageId,
+    );
     if (!classified) return null;
     await this.ensureStarted();
     const key = documentKey(classified.uri);
@@ -475,35 +433,15 @@ export class LspSession {
     if (!this.remote || this.watchedTimer) return;
     this.watchedTimer = setInterval(() => {
       if (!this.running) return;
-      void this.pollWatchedFiles().catch(() => undefined);
+      void pollWatchedFiles({
+        host: this.host,
+        workspaceRoot: this.workspaceRoot,
+        documentRelPaths: [...this.documents.values()].map((doc) => doc.relPath),
+        watchedMtimes: this.watchedMtimes,
+        notify: (method, params) => this.connection?.notify(method, params),
+        refreshAllDiagnostics: () => this.refreshAllDiagnostics(),
+      }).catch(() => undefined);
     }, 5000);
-  }
-
-  private async pollWatchedFiles(): Promise<void> {
-    const rels = [
-      ...new Set([
-        ...[...this.documents.values()].map((doc) => doc.relPath),
-        'tsconfig.json',
-        'jsconfig.json',
-        'package.json',
-      ]),
-    ];
-    const mtimes = await remoteDocumentMtimes(this.host, rels);
-    const changes: { uri: string; type: number }[] = [];
-    for (const [rel, mtime] of mtimes) {
-      const previous = this.watchedMtimes.get(rel);
-      if (previous !== undefined && previous !== mtime) {
-        changes.push({
-          uri: pathToFileUri(path.posix.join(this.workspaceRoot, rel)),
-          type: mtime === null ? 3 : previous === null ? 1 : 2,
-        });
-      }
-      this.watchedMtimes.set(rel, mtime);
-    }
-    if (changes.length > 0) {
-      this.connection?.notify('workspace/didChangeWatchedFiles', { changes });
-      void this.refreshAllDiagnostics();
-    }
   }
 
   /** Diagnostics for one relPath (fresh pull), or the whole cache. */
@@ -526,18 +464,7 @@ export class LspSession {
   async request<T = unknown>(method: string, params: unknown): Promise<T> {
     await this.ensureStarted();
     if (!this.connection) throw new Error('Language server not running');
-    return this.connection.request<T>(method, this.canonicaliseParams(params));
-  }
-
-  private canonicaliseParams(params: unknown): unknown {
-    if (!params || typeof params !== 'object') return params;
-    const record = params as Record<string, unknown>;
-    const textDocument = record.textDocument as { uri?: string } | undefined;
-    if (textDocument?.uri) {
-      const doc = this.documents.get(documentKey(textDocument.uri));
-      if (doc) return { ...record, textDocument: { ...textDocument, uri: doc.uri } };
-    }
-    return params;
+    return this.connection.request<T>(method, canonicaliseDocumentParams(this.documents, params));
   }
 
   /** Position-based request for an agent tool (path + 0-based position). */
@@ -847,152 +774,4 @@ export class LspSession {
     }
     this.touch();
   }
-}
-
-interface TextChangeLike {
-  range?: {
-    start: { line: number; character: number };
-    end: { line: number; character: number };
-  };
-  text: string;
-}
-
-/** Apply one LSP content change to a text buffer. */
-export function applyTextChange(text: string, change: TextChangeLike): string {
-  if (!change.range) return change.text;
-  const lines = text.split('\n');
-  const offset = (pos: { line: number; character: number }) =>
-    lines.slice(0, pos.line).reduce((sum, line) => sum + line.length + 1, 0) + pos.character;
-  const start = offset(change.range.start);
-  const end = offset(change.range.end);
-  return text.slice(0, start) + change.text + text.slice(end);
-}
-
-/** Union of editor + agent client capabilities, declared once. */
-function clientCapabilities(): Record<string, unknown> {
-  const dynamic = { dynamicRegistration: true };
-  return {
-    workspace: {
-      applyEdit: true,
-      workspaceEdit: { documentChanges: true, resourceOperations: ['create', 'rename', 'delete'] },
-      configuration: true,
-      workspaceFolders: true,
-      symbol: { ...dynamic, symbolKind: { valueSet: range(1, 26) } },
-      executeCommand: dynamic,
-      didChangeConfiguration: dynamic,
-      didChangeWatchedFiles: dynamic,
-      diagnostics: { refreshSupport: true },
-      semanticTokens: { refreshSupport: true },
-      codeLens: { refreshSupport: true },
-      inlayHint: { refreshSupport: true },
-    },
-    textDocument: {
-      synchronization: { ...dynamic, willSave: false, didSave: true },
-      completion: {
-        ...dynamic,
-        completionItem: {
-          snippetSupport: true,
-          commitCharactersSupport: true,
-          documentationFormat: ['markdown', 'plaintext'],
-          deprecatedSupport: true,
-          preselectSupport: true,
-          labelDetailsSupport: true,
-          resolveSupport: { properties: ['documentation', 'detail', 'additionalTextEdits'] },
-        },
-        contextSupport: true,
-      },
-      hover: { ...dynamic, contentFormat: ['markdown', 'plaintext'] },
-      signatureHelp: {
-        ...dynamic,
-        signatureInformation: {
-          documentationFormat: ['markdown', 'plaintext'],
-          parameterInformation: { labelOffsetSupport: true },
-          activeParameterSupport: true,
-        },
-        contextSupport: true,
-      },
-      references: dynamic,
-      documentHighlight: dynamic,
-      documentSymbol: {
-        ...dynamic,
-        symbolKind: { valueSet: range(1, 26) },
-        hierarchicalDocumentSymbolSupport: true,
-      },
-      formatting: dynamic,
-      rangeFormatting: dynamic,
-      onTypeFormatting: dynamic,
-      declaration: { ...dynamic, linkSupport: true },
-      definition: { ...dynamic, linkSupport: true },
-      typeDefinition: { ...dynamic, linkSupport: true },
-      implementation: { ...dynamic, linkSupport: true },
-      codeAction: {
-        ...dynamic,
-        codeActionLiteralSupport: {
-          codeActionKind: {
-            valueSet: [
-              '',
-              'quickfix',
-              'refactor',
-              'refactor.extract',
-              'refactor.inline',
-              'refactor.rewrite',
-              'source',
-              'source.organizeImports',
-              'source.fixAll',
-            ],
-          },
-        },
-        isPreferredSupport: true,
-        disabledSupport: true,
-        dataSupport: true,
-        resolveSupport: { properties: ['edit', 'command'] },
-        honorsChangeAnnotations: true,
-      },
-      codeLens: dynamic,
-      documentLink: { ...dynamic, tooltipSupport: true },
-      colorProvider: dynamic,
-      rename: { ...dynamic, prepareSupport: true, honorsChangeAnnotations: true },
-      publishDiagnostics: {
-        relatedInformation: true,
-        versionSupport: true,
-        codeDescriptionSupport: true,
-        dataSupport: true,
-        tagSupport: { valueSet: [1, 2] },
-      },
-      diagnostic: { ...dynamic, relatedDocumentSupport: true },
-      foldingRange: { ...dynamic, rangeLimit: 5000, lineFoldingOnly: true },
-      selectionRange: dynamic,
-      prepareCallHierarchy: dynamic,
-      semanticTokens: {
-        ...dynamic,
-        requests: { range: true, full: { delta: true } },
-        tokenTypes: [],
-        tokenModifiers: [],
-        formats: ['relative'],
-        overlappingTokenSupport: false,
-        multilineTokenSupport: false,
-        serverCancelSupport: true,
-        augmentsSyntaxTokens: true,
-      },
-      linkedEditingRange: dynamic,
-      inlayHint: dynamic,
-      typeHierarchy: dynamic,
-      inlineValue: dynamic,
-    },
-    window: {
-      workDoneProgress: true,
-      showMessage: { messageActionItem: { additionalPropertiesSupport: true } },
-      showDocument: { support: true },
-    },
-    general: {
-      regularExpressions: { engine: 'ECMAScript', version: 'ES2020' },
-      markdown: { parser: 'marked', version: '1.1.0' },
-      staleRequestSupport: { cancel: true, retryOnContentModified: [] },
-      positionEncodings: ['utf-16'],
-    },
-  };
-}
-
-function range(from: number, to: number): number[] {
-  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 }

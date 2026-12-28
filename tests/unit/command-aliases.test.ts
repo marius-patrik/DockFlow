@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
 import {
   bindingFor,
   conflictsFor,
@@ -11,6 +12,7 @@ import {
   runCommandById,
   setBindingOverrides,
 } from '@/lib/keybindings';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
@@ -123,16 +125,65 @@ describe('command aliases', () => {
     }
     expect(ids).toContain('workbench.action.showCommands');
     expect(ids).toContain('git.sync');
-    // No-handler commands are not faked.
+    // Batch 2: workbench commands with real handlers.
+    for (const id of [
+      'workbench.action.toggleFullScreen',
+      'workbench.view.search',
+      'workbench.action.files.openFile',
+      'workbench.action.files.saveAll',
+      'workbench.action.openSettingsJson',
+      'workbench.action.openKeybindingsJson',
+      'workbench.action.selectIconTheme',
+      'workbench.action.manageProfiles',
+      'workbench.profiles.switchProfile',
+      'workbench.action.toggleActivityBarVisibility',
+    ]) {
+      expect(ids).toContain(id);
+    }
+    // Batch 3: navigation/search/terminal/window/git with handlers.
+    for (const id of [
+      'workbench.action.gotoLine',
+      'workbench.action.gotoSymbol',
+      'workbench.action.findInFiles',
+      'workbench.action.replaceInFiles',
+      'workbench.action.terminal.new',
+      'workbench.action.createTerminalEditor',
+      'workbench.action.focusFirstEditorGroup',
+      'workbench.action.navigateBack',
+      'workbench.action.navigateForward',
+      'workbench.action.openRecent',
+      'workbench.action.newWindow',
+      'workbench.action.closeWindow',
+      'workbench.action.movePanelToSecondarySideBar',
+      'git.branch',
+      'git.checkout',
+      'git.stash',
+      'git.merge',
+    ]) {
+      expect(ids).toContain(id);
+    }
+    // Batch 4: extensions/open-folder/tasks/snippets/sync/updates/symbols.
+    for (const id of [
+      'workbench.view.extensions',
+      'workbench.action.files.openFolder',
+      'workbench.action.tasks.runTask',
+      'workbench.action.configureSnippets',
+      'workbench.action.sync.configure',
+      'workbench.action.checkForUpdates',
+      'workbench.action.showAllSymbols',
+    ]) {
+      expect(ids).toContain(id);
+    }
+    // No-handler commands are not faked (no debug-adapter surface).
     expect(ids).not.toContain('workbench.action.debug.start');
-    expect(ids).not.toContain('workbench.view.extensions');
+    expect(ids).not.toContain('workbench.view.debug');
   });
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
     expect(THEME_MANAGED_KEYS).toContain('keybindings.overrides');
-    const layout = JSON.parse(readFileSync('profiles/vscode/keybindings.json', 'utf8')) as {
-      settings: Record<string, Record<string, string>>;
-    };
+    const layout = parseYaml<{ settings: Record<string, Record<string, string>> }>(
+      readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
+    );
     const keymap = layout.settings['keybindings.overrides'];
     expect(keymap['workbench.action.showCommands']).toBe('mod+shift+p');
     expect(keymap['workbench.action.quickOpen']).toBe('mod+p');
@@ -141,10 +192,16 @@ describe('command aliases', () => {
     expect(keymap['workbench.action.openKeybindings']).toBe('mod+k mod+s');
     // Conflicting Dockflow defaults are unbound in this profile only.
     expect(keymap['git.create-pull-request']).toBe('');
-    // Every bound alias exists in the catalogue.
+    // Every bound alias exists in the catalogue; editor bindings
+    // resolve to the canonical editor-action commands.
     const catalogue = new Set(VSCODE_COMMAND_ALIASES.map((alias) => alias.id));
+    const editorCommands = new Set(EDITOR_ACTION_COMMANDS.map(([id]) => id));
     for (const id of Object.keys(keymap)) {
       if (id.startsWith('workbench.')) expect(catalogue.has(id)).toBe(true);
+      if (id.startsWith('editor.')) expect(editorCommands.has(id)).toBe(true);
     }
+    expect(keymap['workbench.view.search']).toBe('mod+shift+f');
+    expect(keymap['editor.action.formatDocument']).toBe('shift+alt+f');
+    expect(keymap['editor.action.marker.next']).toBe('f8');
   });
 });

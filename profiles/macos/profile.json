@@ -1,6 +1,0 @@
-{
-  "id": "macos",
-  "label": "macOS",
-  "description": "macOS layout: traffic lights, menu bar, vibrancy sidebar, SF font stack.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

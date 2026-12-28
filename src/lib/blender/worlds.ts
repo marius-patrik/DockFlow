@@ -9,7 +9,7 @@ import type {
   BlenderWorldMist,
   Vec3,
 } from './scene-types';
-import { evaluateNodeTree, type ShaderRayType, type ShaderSample } from './shader-evaluate';
+import { evaluateNodeTree, type ShaderSample } from './shader-evaluate';
 import {
   applyShaderNodeOperator,
   createShaderNode,
@@ -457,5 +457,3 @@ export function applyLightTreeOperator(
     light.nodeTree = normalizeShaderTree(light.nodeTree, document.nodeGroups ?? []);
   return evaluateLight(document, object);
 }
-
-export type { ShaderRayType };

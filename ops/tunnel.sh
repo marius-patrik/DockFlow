@@ -1,17 +1,33 @@
 #!/bin/sh
-# Reverse SSH tunnel: Patrik's Mac 127.0.0.1:5173 -> this VM's Dockflow dev server.
-# Loops forever so Mac sleep/wake and network drops heal themselves:
-# ssh exits within ~30s of the Mac sleeping (ServerAlive), then we retry
-# every 10s until the Mac is reachable again. No manual restart needed.
-export HTTPS_PROXY="${HTTPS_PROXY:-http://hatch-egress-proxy:3128}"
+# Reverse SSH tunnel: remote host's 127.0.0.1:5173 -> this host's
+# Dockflow dev server, so the client machine reaches Dockflow at its
+# own localhost. Loops forever so remote sleep/wake and network drops
+# heal themselves: ssh exits within ~30s of the remote sleeping
+# (ServerAlive), then we retry until it is reachable again.
+# Host/ports/ssh config are env vars with current defaults — see
+# ops/defaults.sh and ops/README.md.
+# In-process only: keep an already-exported HTTPS_PROXY (may be
+# credentialed; never rendered into a unit) unless explicitly set.
+if [ -z "${DOCKFLOW_EGRESS_PROXY+x}" ] && [ -n "${HTTPS_PROXY:-}" ]; then
+  DOCKFLOW_EGRESS_PROXY=$HTTPS_PROXY
+fi
+OPS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=ops/defaults.sh
+. "$OPS_DIR/defaults.sh"
+
+if [ -n "$DOCKFLOW_EGRESS_PROXY" ]; then
+  HTTPS_PROXY=$DOCKFLOW_EGRESS_PROXY
+  export HTTPS_PROXY
+fi
 while true; do
-  ssh -F /home/hatch/.ssh/config -N \
+  "$DOCKFLOW_SSH_BIN" -F "$DOCKFLOW_SSH_CONFIG" -N \
     -o ExitOnForwardFailure=yes \
-    -o ServerAliveInterval=15 \
-    -o ServerAliveCountMax=2 \
-    -o ConnectTimeout=10 \
+    -o ServerAliveInterval="$DOCKFLOW_TUNNEL_ALIVE_INTERVAL" \
+    -o ServerAliveCountMax="$DOCKFLOW_TUNNEL_ALIVE_COUNT" \
+    -o ConnectTimeout="$DOCKFLOW_TUNNEL_CONNECT_TIMEOUT" \
     -o TCPKeepAlive=yes \
-    -R 127.0.0.1:5173:127.0.0.1:5173 patrik-mac
-  echo "tunnel exited ($?), retrying in 10s"
-  sleep 10
+    -R "$DOCKFLOW_TUNNEL_REMOTE_BIND:$DOCKFLOW_TUNNEL_REMOTE_PORT:$DOCKFLOW_TUNNEL_LOCAL_BIND:$DOCKFLOW_TUNNEL_LOCAL_PORT" \
+    "$DOCKFLOW_TUNNEL_HOST"
+  echo "tunnel exited ($?), retrying in ${DOCKFLOW_TUNNEL_RETRY_SEC}s"
+  sleep "$DOCKFLOW_TUNNEL_RETRY_SEC"
 done

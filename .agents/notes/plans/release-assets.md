@@ -1,0 +1,157 @@
+# Release assets — plan and contract
+
+Status: implemented 2026-12-27 (Patrik: "make release assets for all
+platforms for both server and client"; version = commit count, never
+resets). Workflow: `.github/workflows/release.yml`. First release is
+cut by dispatching the workflow (or pushing a `v<count>` tag) after
+this lands on `dev` and is promoted to `main`; no release has been
+published yet, and none is published by merging this change.
+
+## Version contract
+
+- The version **is the commit count**: `git rev-list --count HEAD`.
+  It only ever increases; nothing resets (Patrik 2026-12-27, rejecting
+  semver resets).
+- Human/tag form: `v<count>` (e.g. `v2348`). Release title:
+  `Dockflow v<count>`.
+- Bundle form: `0.0.<count>`. Tauri, macOS bundles and Windows MSI
+  require a numeric `x.y.z` version, so the count rides in the patch
+  slot with major/minor pinned at 0 forever — still monotonic, still
+  never resets. MSI caps the third field at 65535, so this encoding
+  holds until commit 65535.
+- `scripts/release-version.ts` is the single source: it prints
+  `count`/`version`/`tag`/`sha`, validates a pushed tag against the
+  count, and `--stamp` writes `0.0.<count>` into `package.json`,
+  `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` **in the CI
+  checkout only** (never committed). Stamping `package.json` before
+  the web build is also what the in-app version display reads.
+
+## Trigger contract
+
+- `workflow_dispatch` (inputs: `prerelease`, default true; `draft`,
+  default false) — creates tag `v<count>` at the dispatched commit
+  and publishes the release. Dispatch from `main` for real releases.
+- Push of a tag matching `v[0-9]+` — the tag must equal the commit
+  count at that commit or the workflow fails before building.
+- Ordinary pushes/PRs never release. `ci.yml` remains the verify gate.
+- Re-running for the same count re-uploads assets with `--clobber`
+  and refreshes the notes; it never moves the tag.
+
+## Asset matrix
+
+Client (Tauri, `bun run tauri build`, frontend = Rsbuild `dist/`):
+
+| Platform | Runner | Target | Assets |
+| --- | --- | --- | --- |
+| macOS arm64 | macos-14 | aarch64-apple-darwin | `.dmg`, `.app.tar.gz` |
+| macOS x64 | macos-15-intel | x86_64-apple-darwin | `.dmg`, `.app.tar.gz` |
+| Windows x64 | windows-2025 | x86_64-pc-windows-msvc | NSIS `.exe`, `.msi` |
+| Windows arm64 | windows-11-arm | aarch64-pc-windows-msvc | NSIS `.exe`, `.msi` |
+| Linux x64 | ubuntu-24.04 | x86_64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` |
+| Linux arm64 | ubuntu-24.04-arm | aarch64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` |
+
+Server (Bun runtime binary + bundled `server.js`; see below for why
+not `bun build --compile`):
+
+| Platform | Runner | Asset |
+| --- | --- | --- |
+| Linux x64 | ubuntu-24.04 | `.tar.gz` |
+| Linux arm64 | ubuntu-24.04-arm | `.tar.gz` |
+| macOS arm64 | macos-14 | `.tar.gz` |
+| macOS x64 | macos-15-intel | `.tar.gz` |
+| Windows x64 | windows-2025 | `.zip` |
+| Windows arm64 | windows-11-arm | `.zip` |
+
+Plus `dockflow-web-v<count>.tar.gz` (the static web client on its own)
+and `SHA256SUMS` covering every asset. Names:
+`dockflow-{client,server,web}-v<count>-<platform>-<arch>[.-<kind>].<ext>`.
+
+### Server archive contents
+
+`scripts/package-server.ts` stages: the platform Bun binary
+(`bun`/`bun.exe`), the bundled `server.js`, a `dockflow-server`
+launcher (`.cmd` on Windows) that runs it from the archive
+directory, `dist/`
+(web client — the server serves it same-origin, see below),
+`profiles/`, `settings.json`, `.env.example`, `README.md`, this plan
+as `RELEASE.md`, and the native/binary sidecars Bun cannot embed in
+a compiled executable, copied from the platform's installed
+`node_modules`: `@parcel/watcher` (+ platform package), `sharp`
+(+ `@img/*`), `dugite` (bundled git), `@vscode/ripgrep` (rg),
+`embedded-postgres` (+ platform package), `clipper2-wasm`,
+`harfbuzzjs`, plus their full dependency closure (required deps
+always, optional per-platform packages when installed).
+A single compiled executable was tried first and rejected on
+evidence: `bun build --compile` cannot resolve `--external`
+packages at runtime (`Cannot find package 'sharp' from
+'/$bunfs/root/...'`, verified 2026-12-27), and the native packages
+cannot be embedded. Those packages are `--external` at bundle time
+and resolve from `node_modules/` beside `server.js`. Missing
+required sidecars are reported by the packaging script, never
+silently dropped. `embedded-postgres` ships no Windows-arm64
+binaries, so that archive needs an external Postgres. External tools the
+server shells out to (pandoc, typst, ffmpeg, yt-dlp, ngspice, gh)
+are not bundled; features using them degrade until installed.
+
+### Same-origin web serving
+
+The client calls relative `/api/...`, so a standalone server must
+serve the web client itself: `src/server/serve-web-client.ts`
+serves `dist/` (path-traversal guarded, SPA fallback for non-asset
+GETs) when it exists beside the working directory. In dev, Rsbuild
+still serves the client and proxies `/api`; `dist/` absent = API-only
+behaviour unchanged. The Tauri client bundles the same `dist/`; its
+webview origin has no `/api` backend yet — pairing the desktop
+client with a server (configurable API base) is a follow-up, stated
+in the release notes, not hidden.
+
+## Release job contract
+
+- Build jobs are read-only; only the release job gets
+  `contents: write` (+ `id-token`/`attestations` for provenance).
+- `scripts/release-checksums.ts` writes sorted `SHA256SUMS`.
+- `scripts/release-notes.ts` generates notes from the commit
+  subjects since the previous `v<count>` tag (capped, with count),
+  the asset table with sizes, install/run instructions for server
+  and client, checksum verification, and the signing status below.
+- Assets get a GitHub build-provenance attestation
+  (`actions/attest-build-provenance`, public repo).
+- Publishing uses the preinstalled `gh` CLI; no new dependencies
+  anywhere in this pipeline (Tauri CLI and Bun are already in the
+  tree; Rust comes from the runner's rustup).
+
+## Signing — honest gaps
+
+Nothing is signed yet; the workflow passes the standard secrets
+through when they exist and builds unsigned until then:
+
+- **macOS**: no Apple Developer ID certificate or notarisation
+  (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
+  `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`,
+  `APPLE_TEAM_ID` unset) — Gatekeeper will block first launch;
+  users must right-click → Open. Paid Apple Developer account
+  required (same blocker as Apple sign-in).
+- **Windows**: no Authenticode certificate
+  (`WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` unset) —
+  SmartScreen warns on install.
+- **Linux**: `.deb`/`.rpm` unsigned; AppImage unsigned. No repo
+  (apt/dnf) publishing.
+- **Tauri updater**: not configured (`TAURI_SIGNING_PRIVATE_KEY`
+  unset, no updater plugin/endpoint) — no auto-update; users
+  download the next `v<count>` manually.
+- **Server binaries**: unsigned on every platform; verify with
+  `SHA256SUMS` + provenance attestation instead.
+
+## Follow-ups (queued in PLAN.md)
+
+1. First dispatched release + fix whatever the matrix surfaces
+   (Linux arm64 AppImage, macOS x64 Intel runner and Windows arm64
+   are the least
+   exercised paths; CI `Verify` is still red and not a required
+   check, so releases do not gate on it yet).
+2. Desktop client ↔ server pairing (configurable API base).
+3. Signing: Apple Developer ID + notarisation, Windows
+   Authenticode, Tauri updater keys/endpoint.
+4. Server runtime data layout for anyone (per-user workspace/data
+   dirs — anyone-audit programme) and production serving/backup
+   (PLAN #65).

@@ -561,8 +561,9 @@ export function expandMesh(doc: VectorDocument, nodeId: string): VectorDocument 
   );
   if (!item || item.paint.type !== 'gradient' || !item.paint.mesh) return doc;
   const paint = item.paint;
+  const mesh = item.paint.mesh;
   const bounds = nodeBounds(node);
-  const { rows, cols } = paint.mesh;
+  const { rows, cols } = mesh;
   const cells: VectorNode[] = [];
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {

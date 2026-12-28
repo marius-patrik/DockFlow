@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
@@ -122,9 +123,9 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('settings schema, defaults and theme-managed keys agree', () => {
-    const schema = JSON.parse(read('settings.json')) as {
+    const schema = parseYaml<{
       sections: { fields: { key: string; default: unknown; options?: { value: string }[] }[] }[];
-    };
+    }>(read('settings.yaml'));
     const fields = schema.sections.flatMap((section) => section.fields);
     const effect = fields.find((field) => field.key === 'appearance.windowMinimizeEffect');
     expect(effect?.default).toBe('scale');
@@ -138,9 +139,9 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('profile data: macOS genie, Windows scale, VS Code none', () => {
-    const macos = JSON.parse(read('profiles/macos/layout.json'));
-    const windows = JSON.parse(read('profiles/windows/layout.json'));
-    const vscode = JSON.parse(read('profiles/vscode/layout.json'));
+    const macos = JSON.parse(read('.data/resourcepacks/macos/layouts/macos.json'));
+    const windows = JSON.parse(read('.data/resourcepacks/windows/layouts/windows.json'));
+    const vscode = JSON.parse(read('.data/resourcepacks/vscode/layouts/vscode.json'));
     expect(macos.settings['appearance.windowMinimizeEffect']).toBe('genie');
     expect(macos.settings['general.pinnedDockMinimizeIntoIcon']).toBe(true);
     expect(windows.settings['appearance.windowMinimizeEffect']).toBe('scale');
@@ -162,13 +163,13 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('layout wiring plays the effect both ways, no profile branches', () => {
-    const layout = read('src/lib/layout.ts');
+    const layout = read('src/lib/layout/workspaces.ts');
     expect(layout).toContain("direction: 'minimize'");
     expect(layout).toContain("direction: 'restore'");
     expect(layout).toContain('resolveWindowMinimizeEffect');
     expect(layout).toContain('prefers-reduced-motion');
     for (const file of [
-      'src/lib/layout.ts',
+      'src/lib/layout/workspaces.ts',
       'src/lib/window-minimize/animate-window-minimize.ts',
       'src/lib/window-minimize/minimize-keyframes.ts',
     ]) {

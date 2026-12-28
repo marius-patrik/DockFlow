@@ -60,7 +60,6 @@ export const PANEL_IDS = [
   'files',
   'git',
   'github',
-  'editor',
   'flow',
   'data',
   'chat',
@@ -118,14 +117,6 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     component: lazyPanel(
       () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
       'Loading Repository…',
-    ),
-  },
-  editor: {
-    id: 'editor',
-    titleKey: 'editor',
-    component: lazyPanel(
-      () => import('@/panels/EditorPanel').then((module) => ({ default: module.EditorPanel })),
-      'Loading Monaco…',
     ),
   },
   flow: {
@@ -298,7 +289,7 @@ function withErrorBoundary(
     // general.panelToolbar), otherwise it is null and content fills.
     return createElement(
       'div',
-      { className: 'flex h-full min-h-0 flex-col' },
+      { className: 'flex h-full min-h-0 flex-col', 'data-panel-id': props.api.id },
       createElement(PanelToolbar, { panelId: props.api.id }),
       createElement(
         'div',
@@ -336,6 +327,15 @@ export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanel
   [LEGACY_PDF_FILE_COMPONENT]: withErrorBoundary(
     lazyPanel(
       () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
+      'Loading document…',
+    ),
+    'Panel',
+  ),
+  // Legacy Code panel (saved layouts): restores as the unified
+  // Document app in code mode (see document-code-merge plan).
+  editor: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
       'Loading document…',
     ),
     'Panel',
@@ -385,7 +385,6 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () => import('@/panels/SettingsPanel'),
-  editor: () => import('@/panels/EditorPanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
   problems: () => import('@/panels/ProblemsPanel'),
@@ -420,7 +419,7 @@ export function prefetchPanel(id: string): void {
 
 let prefetchStarted = false;
 export function prefetchPanelsOnIdle(
-  strategy: PrefetchStrategy = 'pinned',
+  strategy: PrefetchStrategy = 'all',
   pinned: string[] = [],
   recents: string[] = [],
 ): void {
@@ -446,7 +445,11 @@ export function prefetchPanelsOnIdle(
   };
   // Latency first: never compete with initial interaction; start late,
   // one chunk per idle period.
-  window.setTimeout(() => idle(next), 6000);
+  window.setTimeout(() => {
+    idle(next);
+    idle(next);
+    idle(next);
+  }, 1500);
 }
 
 /** Default tab renderer for every panel (icon + title per tabDisplay setting). */
@@ -459,6 +462,7 @@ export function panelTitle(id: string): string {
   if (docPath) return docPath.split('/').pop() ?? docPath;
   if (id.startsWith(BROWSER_PAGE_PREFIX)) return i18n.t('browser.title');
   if (id.startsWith(SEARCH_EDITOR_PREFIX)) return i18n.t('searchEditor.title');
+  if (id === 'editor') return i18n.t('document.title');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }

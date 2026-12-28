@@ -20,7 +20,7 @@
  *   lib     no runtime import of server/, db/, node:*, or bun —
  *           a lib file using node: is server-only code in shared
  *           clothing; existing cases live in the baseline allowlist
- *           (import-boundaries-baseline.json) and may only shrink.
+ *           (import-boundaries-baseline.yaml) and may only shrink.
  *
  * Vendored hairline/react-bits are excluded (lint-exempt vendor).
  * Usage: bun scripts/import-boundaries.ts [--write-baseline]
@@ -29,9 +29,11 @@
  */
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'import-boundaries-baseline.json');
+const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
 
 export type Zone = 'client' | 'server' | 'db' | 'lib' | 'other';
 
@@ -100,11 +102,11 @@ export interface Violation {
   rule: string;
 }
 
-const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node')[]>> = {
+const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   client: ['server', 'db', 'node'],
   lib: ['server', 'db', 'node'],
 };
-const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node')[]>> = {
+const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
 };
@@ -148,12 +150,12 @@ if (import.meta.main) {
   const violations = scan();
   if (process.argv.includes('--write-baseline')) {
     const allow = [...new Set(violations.map(violationKey))].sort();
-    writeFileSync(baselinePath, `${JSON.stringify({ allow }, null, 2)}\n`);
+    writeFileSync(baselinePath, stringifyYaml({ allow }));
     console.log(`import-boundaries: baseline written (${allow.length} allowlisted)`);
     process.exit(0);
   }
   const baseline: string[] = existsSync(baselinePath)
-    ? ((JSON.parse(readFileSync(baselinePath, 'utf8')) as { allow?: string[] }).allow ?? [])
+    ? (parseYaml<{ allow?: string[] }>(readFileSync(baselinePath, 'utf8')).allow ?? [])
     : [];
   const allowed = new Set(baseline);
   const fresh = violations.filter((v) => !allowed.has(violationKey(v)));

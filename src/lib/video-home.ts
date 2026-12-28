@@ -59,7 +59,7 @@ export function continueWatchingRow(items: HomeItem[], limit = 24): ContinueEntr
             c.season !== null &&
             c.episode !== null &&
             showKey(c) === showKey(item) &&
-            (c.season > item.season ||
+            (c.season > (item.season ?? 0) ||
               (c.season === item.season && c.episode > (item.episode ?? 0))),
         )
         .sort((a, b) => (a.season ?? 0) - (b.season ?? 0) || (a.episode ?? 0) - (b.episode ?? 0));

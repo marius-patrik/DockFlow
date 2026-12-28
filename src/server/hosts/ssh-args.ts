@@ -12,10 +12,13 @@ export function sshArgs(host: HostInfo, extra: string[] = []): string[] {
   const config = path.join(os.homedir(), '.ssh', 'config');
   const args = [
     ...(existsSync(config) ? ['-F', config] : []),
-    '-o',
-    'BatchMode=yes',
+    // Credential spawns pass BatchMode=no (askpass); OpenSSH takes the
+    // first value, so only default to BatchMode when extra doesn't set it.
+    ...(extra.some((a) => a.startsWith('BatchMode=')) ? [] : ['-o', 'BatchMode=yes']),
     '-o',
     'ConnectTimeout=10',
+    '-o',
+    'StrictHostKeyChecking=accept-new',
     ...extra,
   ];
   if (host.sshAlias) return [...args, host.sshAlias];

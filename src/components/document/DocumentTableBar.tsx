@@ -18,6 +18,15 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '@/lib/document/insert-tables';
+import {
+  distributeColumnWidths,
+  evaluateTableFormula,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  TABLE_STYLES,
+  type TableProperties,
+} from '@/lib/document/tables';
 
 /**
  * Transient Insert > Tables bar (find/insert-bar pattern, no in-panel
@@ -55,7 +64,96 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
   const [separator, setSeparator] = useState<TableSeparator>('tabs');
   const [other, setOther] = useState(';');
   const [headerRow, setHeaderRow] = useState(true);
+  const [properties, setProperties] = useState<TableProperties>(() =>
+    normalizeTableProperties(null),
+  );
+  const [formula, setFormula] = useState('=SUM(ABOVE)');
+  const [formulaResult, setFormulaResult] = useState('');
   const inTable = editor.isActive('table');
+
+  /** Current table as a text grid + caret cell, for engine ops. */
+  const currentGrid = () => {
+    const { $from } = editor.state.selection;
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      if ($from.node(depth).type.name !== 'table') continue;
+      const table = $from.node(depth);
+      const grid: string[][] = [];
+      table.forEach((row) => {
+        const cells: string[] = [];
+        row.forEach((cell) => {
+          cells.push(cell.textContent);
+        });
+        grid.push(cells);
+      });
+      let row = 0;
+      let col = 0;
+      table.forEach((rowNode, _offset, rowIndex) => {
+        rowNode.forEach((_cell, _cellOffset, colIndex) => {
+          if ($from.pos >= $from.start(depth) && rowIndex <= grid.length) {
+            row = Math.min(rowIndex, grid.length - 1);
+            col = colIndex;
+          }
+        });
+      });
+      return { grid, row, col, tablePos: $from.before(depth) };
+    }
+    return null;
+  };
+
+  const patchProperties = (patch: Partial<TableProperties>) =>
+    setProperties((current) => normalizeTableProperties({ ...current, ...patch }));
+
+  const applyStyle = (next: TableProperties) => {
+    setProperties(next);
+    const current = currentGrid();
+    if (!current) return;
+    const resolved = resolveTableStyle(next, current.grid.length, current.grid[0]?.length ?? 0);
+    editor.commands.setCellAttribute('background', resolved[0]?.[0]?.shading ?? null);
+  };
+
+  const sortCurrentTable = () => {
+    const current = currentGrid();
+    if (!current) return;
+    const sorted = sortTable(
+      current.grid.map((row) =>
+        row.map((text) => ({
+          text,
+          colspan: 1,
+          rowspan: 1,
+          shading: null,
+          verticalAlign: 'top' as const,
+          textDirection: 'horizontal' as const,
+        })),
+      ),
+      [{ column: 0, direction: 'ascending', type: 'text' }],
+      properties.styleOptions.headerRow,
+    );
+    const block = buildTableBlock(
+      sorted.map((row) => row.map((cell) => cell.text)),
+      { headerRow: properties.styleOptions.headerRow, autoFit: 'window' },
+    );
+    const { $from } = editor.state.selection;
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      if ($from.node(depth).type.name !== 'table') continue;
+      editor
+        .chain()
+        .focus()
+        .insertContentAt({ from: $from.before(depth), to: $from.after(depth) }, block as never)
+        .run();
+      return;
+    }
+  };
+
+  const calculateFormula = () => {
+    const current = currentGrid();
+    if (!current) return;
+    const result = evaluateTableFormula(formula, current.grid, {
+      row: current.row,
+      col: current.col,
+    });
+    setFormulaResult(result.formatted);
+    if (!result.error) editor.chain().focus().insertContent(result.formatted).run();
+  };
 
   const patchSpec = (patch: Partial<InsertTableSpec>) =>
     setSpec((current) => normalizeInsertTableSpec({ ...current, ...patch }));
@@ -155,7 +253,7 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
       <div className="flex flex-wrap items-start gap-4">
@@ -315,6 +413,137 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
           {t('document.convertTableToText', 'Convert table to text')}
         </Button>
       </div>
+      {inTable ? (
+        <div className="flex flex-col gap-2 border-t border-border pt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 text-xs">
+              <span className="text-muted-foreground">
+                {t('document.tableStyle', 'Table style')}
+              </span>
+              <select
+                value={properties.styleId}
+                aria-label={t('document.tableStyle', 'Table style')}
+                className="h-7 rounded-md border border-border bg-background px-1 text-xs"
+                onChange={(event) =>
+                  applyStyle(
+                    normalizeTableProperties({ ...properties, styleId: event.target.value }),
+                  )
+                }
+              >
+                {TABLE_STYLES.map((style) => (
+                  <option key={style.id} value={style.id}>
+                    {t(`document.tableStyleName.${style.id}`, style.id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-1 text-xs">
+              <span className="text-muted-foreground">
+                {t('document.tableAlignment', 'Alignment')}
+              </span>
+              <select
+                value={properties.alignment}
+                aria-label={t('document.tableAlignment', 'Alignment')}
+                className="h-7 rounded-md border border-border bg-background px-1 text-xs"
+                onChange={(event) =>
+                  patchProperties({ alignment: event.target.value as TableProperties['alignment'] })
+                }
+              >
+                <option value="left">{t('document.tableAlignLeft', 'Left')}</option>
+                <option value="center">{t('document.tableAlignCenter', 'Center')}</option>
+                <option value="right">{t('document.tableAlignRight', 'Right')}</option>
+              </select>
+            </label>
+            {(
+              [
+                ['headerRow', 'tableOptHeader', 'Header row'],
+                ['totalRow', 'tableOptTotal', 'Total row'],
+                ['bandedRows', 'tableOptBandedRows', 'Banded rows'],
+                ['bandedColumns', 'tableOptBandedColumns', 'Banded columns'],
+                ['firstColumn', 'tableOptFirstColumn', 'First column'],
+                ['lastColumn', 'tableOptLastColumn', 'Last column'],
+              ] as const
+            ).map(([key, labelKey, fallback]) => (
+              <label key={key} className="flex h-7 items-center gap-1 text-xs">
+                <input
+                  type="checkbox"
+                  checked={properties.styleOptions[key]}
+                  onChange={(event) =>
+                    applyStyle(
+                      normalizeTableProperties({
+                        ...properties,
+                        styleOptions: { ...properties.styleOptions, [key]: event.target.checked },
+                      }),
+                    )
+                  }
+                />
+                {t(`document.${labelKey}`, fallback)}
+              </label>
+            ))}
+            <label className="flex h-7 items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                checked={properties.repeatHeaderRows}
+                onChange={(event) => patchProperties({ repeatHeaderRows: event.target.checked })}
+              />
+              {t('document.tableRepeatHeader', 'Repeat header rows')}
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => editor.chain().focus().mergeCells().run()}
+            >
+              {t('document.tableMergeCells', 'Merge cells')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => editor.chain().focus().splitCell().run()}
+            >
+              {t('document.tableSplitCell', 'Split cell')}
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={sortCurrentTable}>
+              {t('document.tableSort', 'Sort')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => {
+                const current = currentGrid();
+                if (!current) return;
+                const widths = distributeColumnWidths(current.grid[0]?.length ?? 1);
+                editor.commands.setCellAttribute(
+                  'colwidth',
+                  widths.map((cm) => Math.round((cm * 96) / 2.54)),
+                );
+              }}
+            >
+              {t('document.tableDistribute', 'Distribute columns')}
+            </Button>
+            <label htmlFor="table-formula" className="flex items-center gap-1 text-xs">
+              <span className="text-muted-foreground">{t('document.tableFormula', 'Formula')}</span>
+              <Input
+                id="table-formula"
+                value={formula}
+                aria-label={t('document.tableFormula', 'Formula')}
+                className="h-7 w-36 text-xs"
+                onChange={(event) => setFormula(event.target.value)}
+              />
+            </label>
+            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={calculateFormula}>
+              {t('document.tableFormulaApply', 'Calculate')}
+            </Button>
+            {formulaResult ? (
+              <span className="text-xs text-muted-foreground">{formulaResult}</span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

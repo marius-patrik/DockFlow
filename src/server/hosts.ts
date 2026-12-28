@@ -7,6 +7,11 @@ import { z } from 'zod';
 import { sshHosts, userActiveHost } from '../db/schema';
 import { type HostInfo, LOCAL_HOST } from '../lib/host-types';
 import { activeHost, hostInfo } from './hosts/active-host';
+import {
+  clearHostCredential,
+  getHostCredential,
+  setHostCredential,
+} from './hosts/credential-session';
 import { parseSshConfig } from './hosts/parse-ssh-config';
 import { listPortForwards, startPortForward, stopPortForward } from './hosts/port-forwards';
 import { runOnHost } from './hosts/run-on-host';
@@ -21,6 +26,10 @@ const hostInput = z.object({
   identityFile: z.string().max(500).nullable().optional(),
   proxyJump: z.string().max(255).nullable().optional(),
   defaultPath: z.string().max(1000).nullable().optional(),
+  authMethod: z
+    .enum(['agent', 'identity-file', 'keychain-key', 'keychain-password'])
+    .default('agent'),
+  credentialItemId: z.string().max(200).nullable().optional(),
 });
 
 async function ownedHost(userId: string, id: number): Promise<HostInfo> {
@@ -39,6 +48,9 @@ async function resolveHost(userId: string, hostId?: 'local' | number): Promise<H
   if (typeof hostId === 'number') return ownedHost(userId, hostId);
   return activeHost(userId);
 }
+
+const credentialFor = (userId: string, host: HostInfo) =>
+  typeof host.id === 'number' ? getHostCredential(userId, host.id) : null;
 
 const hostIdInput = z.union([z.literal('local'), z.number().int().positive()]).optional();
 
@@ -119,7 +131,10 @@ export const hostsRouter = t.router({
   test: hostProcedure.input(z.object({ hostId: hostIdInput })).mutation(async ({ ctx, input }) => {
     const host = await resolveHost(ctx.session.user.id, input.hostId);
     const started = Date.now();
-    const result = await runOnHost(host, 'uname -a; hostname; pwd', { timeoutMs: 15_000 });
+    const result = await runOnHost(host, 'uname -a; hostname; pwd', {
+      timeoutMs: 15_000,
+      credential: credentialFor(ctx.session.user.id, host),
+    });
     return {
       ok: result.exitCode === 0,
       latencyMs: Date.now() - started,
@@ -155,7 +170,10 @@ export const hostsRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       const host = await resolveHost(ctx.session.user.id, input.hostId);
-      return runOnHost(host, input.command, { timeoutMs: input.timeoutMs });
+      return runOnHost(host, input.command, {
+        timeoutMs: input.timeoutMs,
+        credential: credentialFor(ctx.session.user.id, host),
+      });
     }),
   listDir: hostProcedure
     .input(z.object({ hostId: hostIdInput, path: z.string().max(1000).default('.') }))
@@ -198,6 +216,35 @@ export const hostsRouter = t.router({
         throw new TRPCError({ code: 'BAD_REQUEST', message: result.stderr.trim() });
       return { ok: true };
     }),
+  setCredential: hostProcedure
+    .input(
+      z.object({
+        hostId: z.number().int().positive(),
+        kind: z.enum(['key', 'password']),
+        secret: z.string().min(1).max(20000),
+        passphrase: z.string().max(1000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ownedHost(ctx.session.user.id, input.hostId);
+      setHostCredential(ctx.session.user.id, input.hostId, {
+        kind: input.kind,
+        secret: input.secret,
+        passphrase: input.passphrase,
+      });
+      return { ok: true, expiresInMinutes: 15 };
+    }),
+  clearCredential: hostProcedure
+    .input(z.object({ hostId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      clearHostCredential(ctx.session.user.id, input.hostId);
+      return { ok: true };
+    }),
+  credentialStatus: hostProcedure
+    .input(z.object({ hostId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => ({
+      present: Boolean(getHostCredential(ctx.session.user.id, input.hostId)),
+    })),
   forwardStart: hostProcedure
     .input(
       z.object({

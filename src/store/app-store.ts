@@ -139,6 +139,11 @@ interface AppState {
   /** Pending "show this repo in GitHub" request (repo selector
    * open-in-app for uncloned repos; local active repo unchanged). */
   githubRepoRequest: { fullName: string; nonce: number } | null;
+  /** Pending one-shot "reveal this file in Explorer" request (tab
+   * context menu): FileTree expands ancestors + scrolls to the row
+   * even when `explorer.autoReveal` is off. Transient, never
+   * persisted; cleared when a different editor becomes active. */
+  explorerRevealRequest: { path: string; nonce: number } | null;
   diagramRequest: { key: string | null; name: string; nonce: number } | null;
   dbTableRequest: { schema: string; table: string; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
@@ -180,6 +185,7 @@ interface AppState {
   }) => void;
   setActiveRepo: (repo: ActiveRepo) => void;
   requestGithubRepo: (fullName: string) => void;
+  requestExplorerReveal: (path: string) => void;
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
 }
@@ -232,10 +238,26 @@ export const useAppStore = create<AppState>()(
       secondarySidebarSize: 0,
       activeRepo: { id: 'local:dockflow', label: 'dockflow', fullName: null },
       githubRepoRequest: null,
+      explorerRevealRequest: null,
       diagramRequest: null,
       dbTableRequest: null,
       setActivePanelId: (id) =>
-        set((state) => ({ activePanelId: id, panelMru: pushMru(state.panelMru, id) })),
+        set((state) => {
+          // A reveal request lives until a different file's editor
+          // becomes active (revealing itself activates Files, whose
+          // panel id carries no file path, so it never self-clears).
+          const activePath = id?.startsWith('editor:')
+            ? id.slice('editor:'.length)
+            : documentPathFromPanelId(id);
+          return {
+            activePanelId: id,
+            panelMru: pushMru(state.panelMru, id),
+            explorerRevealRequest:
+              activePath && state.explorerRevealRequest?.path !== activePath
+                ? null
+                : state.explorerRevealRequest,
+          };
+        }),
       setPanelIds: (ids) => set({ panelIds: ids }),
       setSelectedFile: (path) => set({ selectedFile: path }),
       setOpenFiles: (paths) =>
@@ -320,6 +342,7 @@ export const useAppStore = create<AppState>()(
         }),
       setActiveRepo: (repo) => set({ activeRepo: repo }),
       requestGithubRepo: (fullName) => set({ githubRepoRequest: { fullName, nonce: Date.now() } }),
+      requestExplorerReveal: (path) => set({ explorerRevealRequest: { path, nonce: Date.now() } }),
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),

@@ -1,0 +1,99 @@
+# Keep PR branches rebased onto their base + formatted, bot-pushed
+# (Patrik 2026-12-28 01:40: auto-rebase dev branches if no conflicts,
+# via bot push, formatting also bot push).
+# Contract: .agents/notes/plans/ci-up-to-date-branches.md
+# Push to dev/main auto-rebases open PRs targeting it (conflict-free
+# only, force-with-lease) and bot-commits Biome formatting;
+# /update-branch and /rebase PR comments do the same for one PR.
+name: Update PR branches
+
+"on":
+  push:
+    branches: [dev, main]
+  schedule:
+    # Catch anything a push run missed (conflict resolved, label removed).
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base branch whose PRs to update
+        type: choice
+        options: [dev, main, all]
+        default: dev
+      pr:
+        description: Single PR number (overrides base)
+        type: string
+        default: ""
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: update-branches-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  auto-update:
+    name: Auto-rebase PR branches
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install Biome
+        run: bun install --frozen-lockfile
+
+      - name: Rebase PR branches and bot-push formatting
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.event_name == 'push' && github.ref_name || inputs.base || 'all' }}
+          PR: ${{ inputs.pr }}
+        run: |
+          if [ -n "$PR" ]; then
+            bun scripts/update-pr-branches.ts --pr "$PR"
+          else
+            bun scripts/update-pr-branches.ts --base "$BASE"
+          fi
+
+  command:
+    name: /update-branch or /rebase command
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, '/update-branch') ||
+       startsWith(github.event.comment.body, '/rebase'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install Biome
+        run: bun install --frozen-lockfile
+
+      - name: Rebase and bot-push formatting
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.issue.number }}
+        run: bun scripts/update-pr-branches.ts --pr "$PR" --force

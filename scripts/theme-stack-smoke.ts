@@ -18,7 +18,10 @@ const check = (name: string, ok: boolean) => {
 };
 
 await Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id)));
-check('6 builtin profiles', BUILTIN_PROFILES.length === 6);
+check(
+  'builtin profiles present incl. windows-xp',
+  BUILTIN_PROFILES.length >= 7 && BUILTIN_PROFILES.some((p) => p.manifest.id === 'windows-xp'),
+);
 for (const profile of BUILTIN_PROFILES) {
   check(`${profile.manifest.id} has 4 layers`, Object.keys(profile.layers).length >= 4);
 }
@@ -70,7 +73,15 @@ const disabled = stackPatch(
   parseProfileState(mixedValues['appearance.profileState']),
   [{ profileId: 'vscode', kind: 'layout', enabled: false }],
 );
-check('disabled layer skipped', disabled['appearance.tabStyle'] === undefined);
+check(
+  'disabled layer skipped',
+  // Patch reverts stack keys to schema defaults (tabStyle default is
+  // also 'pill'); the resolved base must not carry the disabled layer.
+  disabled['appearance.tabStyle'] === 'pill' &&
+    (disabled['appearance.profileState'] as { base: Record<string, unknown> }).base[
+      'appearance.tabStyle'
+    ] === undefined,
+);
 
 // Zip round-trip + folder parse.
 const macos = BUILTIN_PROFILES.find((p) => p.manifest.id === 'macos');
@@ -114,3 +125,4 @@ check(
 
 if (failures > 0) throw new Error(`${failures} theme-stack smoke failures`);
 console.log('theme-stack smoke: all ok');
+check('7 builtin profiles', BUILTIN_PROFILES.length === 7);

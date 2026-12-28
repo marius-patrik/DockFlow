@@ -27,7 +27,7 @@ import {
 
 const PERMISSIONS = ['pull', 'triage', 'push', 'maintain', 'admin'] as const;
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = (key: string) => string;
 
 /** Permission label localised in-component; unknown values pass through raw. */
 function permissionLabel(t: Translate, permission: string): string {

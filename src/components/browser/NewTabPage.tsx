@@ -51,16 +51,14 @@ export function NewTabPage(props: NewTabPageProps) {
       <div className="flex w-full max-w-2xl flex-col items-center gap-6">
         {props.isPrivate ? (
           <div className="flex flex-col items-center gap-2 text-center">
-            <EyeOff size={40} animateOnHover />
-            <h1 className="text-xl font-semibold">{t('browser.privateTab')}</h1>
+            <EyeOff className="size-5" animateOnHover />
             <p className="max-w-md text-sm text-muted-foreground">
               {t('browser.privateDescription')}
             </p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <Compass size={40} animateOnHover />
-            <h1 className="text-xl font-semibold">{t('browser.newTab')}</h1>
+            <Compass className="size-5" animateOnHover />
           </div>
         )}
 
@@ -71,13 +69,13 @@ export function NewTabPage(props: NewTabPageProps) {
           onClick={() => focusOmnibar()}
           className="flex h-11 w-full items-center gap-3 rounded-full border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
-          <BrowserIcons.search size={16} className="shrink-0 opacity-50" />
+          <BrowserIcons.search className="size-4 shrink-0 opacity-50" />
           <span className="min-w-0 flex-1 truncate">{t('browser.searchOrUrl')}</span>
         </button>
 
         {!props.isPrivate && props.savedSession.length > 0 ? (
           <div className="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">
-            <BrowserIcons.history size={16} className="shrink-0 opacity-60" />
+            <BrowserIcons.history className="size-4 shrink-0 opacity-60" />
             <span className="min-w-0 flex-1 truncate">
               {t('browser.restoreSession', { count: props.savedSession.length })}
             </span>

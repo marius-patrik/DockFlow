@@ -2,7 +2,9 @@
  * KiCad routing procedures (slice 23): corner modes, collision highlight,
  * walk-around, shove, via types, width/layer switching, diff pairs,
  * length tuning, chain editing, drag/break/heal, unroute, cleanup,
- * fanout, arc tracks, teardrops, stitching/shielding. Spread into the
+ * fanout, arc tracks, teardrops, stitching/shielding. Slice 42 adds
+ * predefined sizes, snap/optimize, mid-route vias, net highlight and
+ * skew tuning. Spread into the
  * kicad router as `kicad.routing.*`, auto-projected as MCP tools.
  */
 import { z } from 'zod';
@@ -20,19 +22,25 @@ import {
   fanoutFootprint,
   healTracks,
   meanderPath,
+  midRouteVia,
+  netHighlightView,
   netLengthReadout,
   nextViaType,
   normalizeRoutingOptions,
+  optimizeRoutePoints,
   placeVia,
+  predefinedSizeChoices,
   routeDiffPair,
   routePath,
   routeWithLayerSwitch,
   routingCollisions,
   shoveTracks,
+  snapRoutePoint,
   swapDiffPairPolarity,
   teardropPolygon,
   trackChain,
   tracksFromPath,
+  tuneDiffPairSkew,
   tuneNetLength,
   unroute,
   viaShielding,
@@ -52,6 +60,7 @@ const uuid = z.string().max(64);
 const cornerMode = z.enum(['45', '90', 'free']);
 const viaType = z.enum(['through', 'blind', 'buried', 'microvia']);
 const points = z.array(pointInput).min(2).max(10000);
+const viaSize = z.object({ diameter: positive, drill: positive });
 
 export const kicadRoutingRouter = t.router({
   options: protectedProcedure
@@ -157,6 +166,7 @@ export const kicadRoutingRouter = t.router({
         fromLayer: layer,
         toLayer: layer,
         setup: setupInput,
+        size: viaSize.optional(),
       }),
     )
     .mutation(({ input }) =>
@@ -168,7 +178,91 @@ export const kicadRoutingRouter = t.router({
         input.fromLayer,
         input.toLayer,
         toSetup(input.setup),
+        input.size,
       ),
+    ),
+  predefinedSizes: protectedProcedure
+    .input(z.object({ setup: setupInput, net: z.string().max(200) }))
+    .mutation(({ input }) => predefinedSizeChoices(toSetup(input.setup), input.net)),
+  optimizePath: protectedProcedure
+    .input(
+      z.object({
+        board: boardInput,
+        points,
+        snapToPads: z.boolean().default(true),
+        optimize: z.boolean().default(true),
+        removeRedundant: z.boolean().default(true),
+      }),
+    )
+    .mutation(({ input }) => {
+      const board = toBoard(input.board);
+      const snapped = input.points.map((point) => snapRoutePoint(board, point, input.snapToPads));
+      return {
+        points: optimizeRoutePoints(
+          snapped.map((entry) => entry.point),
+          { optimize: input.optimize, removeRedundant: input.removeRedundant },
+        ),
+        snappedTo: snapped.map((entry) => entry.snappedTo ?? null),
+      };
+    }),
+  midRouteVia: protectedProcedure
+    .input(
+      z.object({
+        board: boardInput,
+        at: pointInput,
+        netId: z.number().int(),
+        viaType: viaType.default('through'),
+        fromLayer: layer,
+        setup: setupInput,
+        size: viaSize.optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      midRouteVia(
+        toBoard(input.board),
+        input.at,
+        input.netId,
+        input.viaType,
+        input.fromLayer,
+        toSetup(input.setup),
+        input.size,
+      ),
+    ),
+  netHighlight: protectedProcedure
+    .input(
+      z.object({
+        board: boardInput,
+        highlightNet: z.number().int().nullable().default(null),
+        colourOverrides: z.record(z.string(), z.string().max(16)).default({}),
+        isolated: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => ({
+      nets: netHighlightView(
+        toBoard(input.board),
+        input.highlightNet,
+        Object.fromEntries(
+          Object.entries(input.colourOverrides).map(([netId, colour]) => [Number(netId), colour]),
+        ),
+        input.isolated,
+      ),
+    })),
+  tuneSkew: protectedProcedure
+    .input(
+      z.object({
+        board: boardInput,
+        base: z.string().min(1).max(200),
+        amplitudeMm: positive.default(1),
+        spacingMm: positive.default(0.5),
+        style: z.enum(['serpentine', 'sawtooth']).default('serpentine'),
+      }),
+    )
+    .mutation(({ input }) =>
+      tuneDiffPairSkew(toBoard(input.board), input.base, {
+        amplitudeMm: input.amplitudeMm,
+        spacingMm: input.spacingMm,
+        style: input.style,
+      }),
     ),
   widthChoices: protectedProcedure
     .input(z.object({ setup: setupInput, net: z.string().max(200), customMm: positive.optional() }))
@@ -434,22 +528,31 @@ export const kicadRoutingRouter = t.router({
         cornerMode: cornerMode.default('45'),
         routerMode: z.enum(['highlight', 'shove', 'walk-around']).default('highlight'),
         clearanceMm: z.number().min(0).max(50).default(0.2),
+        snapToPads: z.boolean().default(true),
+        optimize: z.boolean().default(true),
+        removeRedundant: z.boolean().default(true),
       }),
     )
     .mutation(({ input }) => {
       const board = toBoard(input.board);
-      const points =
+      const start = snapRoutePoint(board, input.start, input.snapToPads).point;
+      const end = snapRoutePoint(board, input.end, input.snapToPads).point;
+      const rawPoints =
         input.routerMode === 'walk-around'
           ? walkAroundPath(
               board,
-              input.start,
-              input.end,
+              start,
+              end,
               input.width,
               input.layer,
               input.netId,
               input.clearanceMm,
             )
-          : routePath(input.start, input.end, input.cornerMode, false);
+          : routePath(start, end, input.cornerMode, false);
+      const points = optimizeRoutePoints(rawPoints, {
+        optimize: input.optimize,
+        removeRedundant: input.removeRedundant,
+      });
       const shoved =
         input.routerMode === 'shove'
           ? shoveTracks(board, points, input.width, input.layer, input.netId, input.clearanceMm)

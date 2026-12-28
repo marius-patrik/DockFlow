@@ -1,0 +1,547 @@
+/**
+ * Automatic branch cleanup / landing / sync (Patrik 2026-12-28:
+ * "we dont want to do this again so make it so this will be
+ * automatic from now on" — after 341 branches piled up).
+ *
+ * Runs itself: .github/workflows/branch-hygiene.yml every 30 min
+ * (remote side) + ops/systemd/dockflow-branch-hygiene.timer every
+ * 30 min on the VM (local worktrees/branches + sync). Manual:
+ *   bun run branches:hygiene            # dry-run report
+ *   bun run branches:hygiene --apply    # local + remote
+ *   bun run branches:hygiene --apply --remote-only   # CI mode
+ *   bun run branches:hygiene --apply --local-only
+ * Flags: --min-age-minutes N (default 30), --no-fetch,
+ *        --no-prs (skip draft-PR creation + auto-merge enabling)
+ *
+ * Each run, in order:
+ *   1. fetch --prune; inventory local/remote branches, open PRs,
+ *      worktrees (dirty = active agent, never touched);
+ *   2. sync local <-> remote: push local-only/ahead branches,
+ *      create local branches for remote-only ones, fast-forward
+ *      clean locals that are behind. Never force; diverged
+ *      branches are reported and left alone;
+ *   3. delete branches whose commits all survive elsewhere:
+ *      merged into dev/main, ancestor of a descendant tip, or
+ *      duplicate tip — local (clean worktree removed first) and
+ *      remote, batched. Protected (dev/main), open-PR head/base,
+ *      dirty and current branches are never deleted; ancestor
+ *      deletion waits --min-age-minutes so a just-finished slice
+ *      is not evicted mid-handoff;
+ *   4. every remaining unmerged tip older than the age gate with
+ *      no open PR gets a DRAFT PR into dev (or onto its stacked
+ *      parent PR) — orphan branches cannot be forgotten, and
+ *      draft means unfinished work never lands itself;
+ *   5. non-draft PRs into dev get auto-merge enabled (merge
+ *      commit, never squash) unless labelled hold/no-auto-merge,
+ *      so ready work lands as soon as required checks pass.
+ *      update-branches.yml keeps heads up to date with dev.
+ *
+ * Ready signal = PR marked ready-for-review. That is the one
+ * human/agent action left; everything else is automatic.
+ * Exit code is non-zero if any action failed (others still run).
+ */
+import { existsSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import {
+  type BranchInfo,
+  classifyBranches,
+  PROTECTED_BRANCHES,
+  selectAutoMerge,
+  staleTips,
+  wipDecision,
+} from './branch-hygiene-classify';
+
+const root = path.resolve(import.meta.dir, '..');
+const args = process.argv.slice(2);
+const apply = args.includes('--apply');
+const remoteOnly = args.includes('--remote-only');
+const localOnly = args.includes('--local-only');
+const noPrs = args.includes('--no-prs');
+const opt = (name: string) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const minAgeMinutes = Number(opt('--min-age-minutes') ?? '30') || 30;
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
+const errors: string[] = [];
+const warnings: string[] = [];
+
+async function run(
+  cmd: string[],
+  opts: { cwd?: string } = {},
+): Promise<{ code: number; out: string }> {
+  let proc: Bun.Subprocess<'ignore', 'pipe', 'pipe'>;
+  try {
+    proc = Bun.spawn(cmd, {
+      cwd: opts.cwd ?? root,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      stdin: 'ignore',
+    });
+  } catch (e) {
+    // cwd vanished mid-run (parallel cleanup removed the worktree).
+    return { code: 127, out: String(e) };
+  }
+  const [out, err, code] = await Promise.all([
+    new Response(proc.stdout as ReadableStream).text(),
+    new Response(proc.stderr as ReadableStream).text(),
+    proc.exited,
+  ]);
+  return { code, out: out + err };
+}
+
+async function gitLines(gitArgs: string[]): Promise<string[]> {
+  const r = await run(['git', ...gitArgs]);
+  if (r.code !== 0) throw new Error(`git ${gitArgs.join(' ')}: ${r.out.trim()}`);
+  return r.out
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+async function pool<T>(items: T[], concurrency: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (next < items.length) await fn(items[next++] as T);
+    }),
+  );
+}
+
+const chunk = <T>(items: T[], size: number): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+};
+
+interface Pr {
+  number: number;
+  headRefName: string;
+  baseRefName: string;
+  isDraft: boolean;
+  labels: { name: string }[];
+  autoMergeRequest: unknown;
+}
+
+async function openPrs(): Promise<Pr[]> {
+  const r = await run([
+    'gh',
+    'pr',
+    'list',
+    '--repo',
+    repoSlug,
+    '--state',
+    'open',
+    '--limit',
+    '500',
+    '--json',
+    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest',
+  ]);
+  if (r.code !== 0)
+    throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
+  return JSON.parse(r.out) as Pr[];
+}
+
+interface Ref {
+  sha: string;
+  committerUnix: number;
+}
+
+async function refs(prefix: string): Promise<Map<string, Ref>> {
+  const lines = await gitLines([
+    'for-each-ref',
+    prefix,
+    '--format=%(refname:short)%09%(objectname)%09%(committerdate:unix)',
+  ]);
+  const out = new Map<string, Ref>();
+  for (const line of lines) {
+    const [name, sha, unix] = line.split('\t');
+    if (!name || name === 'origin/HEAD') continue;
+    out.set(name.replace(/^origin\//, ''), { sha: sha ?? '', committerUnix: Number(unix) || 0 });
+  }
+  return out;
+}
+
+interface Worktree {
+  path: string;
+  branch: string | null;
+  dirty: boolean;
+  locked: boolean;
+}
+
+async function worktrees(): Promise<Worktree[]> {
+  const lines = await gitLines(['worktree', 'list', '--porcelain']);
+  const out: Worktree[] = [];
+  let current: { path: string; branch: string | null; locked: boolean } | null = null;
+  for (const line of lines) {
+    if (line.startsWith('worktree ')) {
+      if (current) out.push({ ...current, dirty: false });
+      current = { path: line.slice(9), branch: null, locked: false };
+    } else if (current && line.startsWith('locked')) {
+      current.locked = true;
+    } else if (current && line.startsWith('branch ')) {
+      current.branch = line.slice(7).replace(/^refs\/heads\//, '');
+    }
+  }
+  if (current) out.push({ ...current, dirty: false });
+  await pool(out, 16, async (wt) => {
+    if (!existsSync(wt.path)) return;
+    const r = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
+    wt.dirty = r.code !== 0 || r.out.trim().length > 0;
+  });
+  return out;
+}
+
+async function isAncestor(a: string, b: string): Promise<boolean> {
+  return (await run(['git', 'merge-base', '--is-ancestor', a, b])).code === 0;
+}
+
+/** Batched git ref operation with per-ref retry + error capture. */
+async function batchedRefs(
+  names: string[],
+  makeArgs: (group: string[]) => string[],
+  label: string,
+) {
+  for (const group of chunk(names, 40)) {
+    const r = await run(makeArgs(group));
+    if (r.code === 0) continue;
+    for (const b of group) {
+      const one = await run(makeArgs([b]));
+      // 'not found' = a batched delete already removed it: success.
+      if (one.code !== 0 && !one.out.includes('not found')) {
+        // Push races (remote moved mid-run) self-heal next run.
+        const sink = label === 'push' ? warnings : errors;
+        sink.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
+      }
+    }
+  }
+}
+
+/** Push local-only/ahead, create/ff clean locals. Returns diverged names. */
+async function sync(
+  local: Map<string, Ref>,
+  remote: Map<string, Ref>,
+  dirty: Set<string>,
+): Promise<string[]> {
+  const diverged: string[] = [];
+  const push: string[] = [];
+  for (const [name, ref] of local) {
+    if (PROTECTED_BRANCHES.has(name)) continue;
+    const r = remote.get(name);
+    if (!r) push.push(name);
+    else if (r.sha !== ref.sha) {
+      if (await isAncestor(r.sha, ref.sha)) push.push(name);
+      else if (!(await isAncestor(ref.sha, r.sha))) diverged.push(name);
+    }
+  }
+  const create: string[] = [];
+  const fastForward: string[] = [];
+  for (const [name, ref] of remote) {
+    const l = local.get(name);
+    if (!l) create.push(name);
+    else if (l.sha !== ref.sha && !dirty.has(name) && (await isAncestor(l.sha, ref.sha))) {
+      fastForward.push(name);
+    }
+  }
+  console.log(
+    `sync: push ${push.length}, create local ${create.length}, ` +
+      `fast-forward ${fastForward.length}, diverged ${diverged.length}` +
+      (diverged.length ? ` (${diverged.join(', ')})` : ''),
+  );
+  if (!apply) return diverged;
+  await batchedRefs(
+    push,
+    (g) => ['git', 'push', 'origin', ...g.map((b) => `refs/heads/${b}:refs/heads/${b}`)],
+    'push',
+  );
+  for (const name of create) {
+    const r = await run(['git', 'branch', '--track', name, `origin/${name}`]);
+    if (r.code !== 0) warnings.push(`create local ${name}: ${r.out.trim().slice(0, 200)}`);
+  }
+  // Fast-forward via update-ref: safe only because ancestry + clean
+  // were checked; a checked-out branch is skipped (its owner pulls).
+  const checkedOut = new Set((await worktrees()).map((w) => w.branch).filter(Boolean));
+  for (const name of fastForward) {
+    if (checkedOut.has(name) || PROTECTED_BRANCHES.has(name)) continue;
+    const r = await run(['git', 'update-ref', `refs/heads/${name}`, `origin/${name}`]);
+    if (r.code !== 0) warnings.push(`fast-forward ${name}: ${r.out.trim().slice(0, 200)}`);
+  }
+  return diverged;
+}
+
+async function inventory(diverged: Set<string>) {
+  const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
+  const names = new Set([...local.keys(), ...remote.keys()]);
+  const mergedNames = new Set(
+    (
+      await Promise.all([
+        gitLines(['branch', '-r', '--merged', 'origin/dev', '--format=%(refname:short)']).catch(
+          () => [] as string[],
+        ),
+        gitLines(['branch', '-r', '--merged', 'origin/main', '--format=%(refname:short)']).catch(
+          () => [] as string[],
+        ),
+        gitLines(['branch', '--merged', 'origin/dev', '--format=%(refname:short)']).catch(
+          () => [] as string[],
+        ),
+      ])
+    )
+      .flat()
+      .map((s) => s.replace(/^origin\//, '')),
+  );
+  const branches: BranchInfo[] = [...names].map((name) => {
+    const ref = remote.get(name) ?? (local.get(name) as Ref);
+    return {
+      name,
+      sha: ref.sha,
+      committerUnix: ref.committerUnix,
+      merged: mergedNames.has(name),
+      containedBy: [],
+      diverged: diverged.has(name),
+    };
+  });
+  // Containment: which other branches contain each tip. O(n) git
+  // calls, pooled; n is small precisely because this runs often.
+  await pool(branches, 16, async (b) => {
+    if (b.merged) return;
+    const containing = await gitLines([
+      'for-each-ref',
+      'refs/heads',
+      'refs/remotes/origin',
+      `--contains=${b.sha}`,
+      '--format=%(refname:short)',
+    ]).catch(() => [] as string[]);
+    b.containedBy = [
+      ...new Set(containing.map((s) => s.replace(/^origin\//, '')).filter((s) => s !== b.name)),
+    ];
+  });
+  return { local, remote, branches };
+}
+
+async function deleteBranches(
+  names: string[],
+  local: Map<string, Ref>,
+  remote: Map<string, Ref>,
+  wts: Worktree[],
+) {
+  if (names.length === 0) return;
+  console.log(`delete ${apply ? '' : '(dry-run) '}${names.length}: ${names.join(', ')}`);
+  if (!apply) return;
+  const remoteNames = names.filter((n) => remote.has(n));
+  if (!localOnly) {
+    await batchedRefs(
+      remoteNames,
+      (g) => ['git', 'push', 'origin', ...g.map((b) => `:refs/heads/${b}`)],
+      'delete remote',
+    );
+  }
+  if (!remoteOnly) {
+    const wtByBranch = new Map(wts.filter((w) => w.branch).map((w) => [w.branch as string, w]));
+    const keptForWorktree = new Set<string>();
+    await pool(names, 16, async (name) => {
+      const wt = wtByBranch.get(name);
+      if (!wt || wt.path === root) return;
+      // Recheck: an agent may have started new work in this
+      // worktree since inventory. Dirty/locked = kept, silently.
+      if (!existsSync(wt.path)) return;
+      const status = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
+      if (wt.dirty || wt.locked || status.code !== 0 || status.out.trim().length > 0) {
+        keptForWorktree.add(name);
+        return;
+      }
+      const r = await run(['git', 'worktree', 'remove', wt.path]);
+      if (r.code !== 0) {
+        keptForWorktree.add(name);
+        if (!r.out.includes('modified or untracked') && !r.out.includes('Directory not empty'))
+          errors.push(`remove worktree ${wt.path}: ${r.out.trim().slice(0, 200)}`);
+      }
+    });
+    await run(['git', 'worktree', 'prune']);
+    await batchedRefs(
+      names.filter((n) => local.has(n) && !keptForWorktree.has(n)),
+      (g) => ['git', 'branch', '-D', ...g],
+      'delete local',
+    );
+  }
+}
+
+async function ensureDraftPrs(
+  tips: string[],
+  branches: BranchInfo[],
+  prs: Pr[],
+  remote: Map<string, Ref>,
+) {
+  const prHeads = new Set(prs.map((p) => p.headRefName));
+  const byName = new Map(branches.map((b) => [b.name, b]));
+  const now = Date.now() / 1000;
+  const orphans = tips.filter(
+    (name) =>
+      remote.has(name) &&
+      !name.startsWith('df-main/') &&
+      !prHeads.has(name) &&
+      now - (byName.get(name)?.committerUnix ?? 0) >= minAgeMinutes * 60,
+  );
+  console.log(
+    `orphan tips needing draft PR: ${orphans.length}${orphans.length ? ` (${orphans.join(', ')})` : ''}`,
+  );
+  if (!apply || orphans.length === 0) return;
+  for (const name of orphans) {
+    // Stacked parent: deepest open-PR head contained in this tip.
+    let base = 'dev';
+    let bestAhead = -1;
+    for (const pr of prs) {
+      if (pr.headRefName === name || !remote.has(pr.headRefName)) continue;
+      if (!(await isAncestor(`origin/${pr.headRefName}`, `origin/${name}`))) continue;
+      const ahead = Number(
+        (
+          await gitLines(['rev-list', '--count', `origin/dev..origin/${pr.headRefName}`]).catch(
+            () => ['0'],
+          )
+        )[0],
+      );
+      if (ahead > bestAhead) {
+        bestAhead = ahead;
+        base = pr.headRefName;
+      }
+    }
+    const subject =
+      (await gitLines(['log', '-1', '--format=%s', `origin/${name}`]).catch(() => []))[0] ?? name;
+    const r = await run([
+      'gh',
+      'pr',
+      'create',
+      '--repo',
+      repoSlug,
+      '--draft',
+      '--base',
+      base,
+      '--head',
+      name,
+      '--title',
+      subject.slice(0, 120),
+      '--body',
+      'Opened automatically by branch hygiene so this tip cannot be forgotten. ' +
+        'Mark ready for review to land it (auto-merge then applies); ' +
+        'label `hold` to keep it out of auto-merge.',
+    ]);
+    if (r.code !== 0) errors.push(`draft PR ${name}: ${r.out.trim().slice(0, 200)}`);
+    else console.log(`draft PR created: ${name} -> ${base}`);
+  }
+}
+
+async function enableAutoMerge(prs: Pr[]) {
+  const numbers = selectAutoMerge({ prs });
+  console.log(
+    `ready PRs to auto-merge: ${numbers.length}${numbers.length ? ` (${numbers.map((n) => `#${n}`).join(', ')})` : ''}`,
+  );
+  if (!apply) return;
+  for (const n of numbers) {
+    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
+    if (r.code !== 0) errors.push(`auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
+  }
+}
+
+function reportWip(tips: string[], branches: BranchInfo[], dirty: Set<string>) {
+  const limit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24;
+  const wip = wipDecision({ tips: tips.length, dirty: dirty.size, limit, slug: 'report' });
+  const stale = staleTips(branches, tips, Math.floor(Date.now() / 1000));
+  console.log(
+    `wip: ${wip.wip} (tips ${tips.length} + dirty ${dirty.size}) limit ${limit}` +
+      `${dirty.size ? ` dirty: ${[...dirty].join(', ')}` : ''}` +
+      `${stale.length ? ` stale>24h: ${stale.join(', ')}` : ''}`,
+  );
+  if (!wip.allowed) errors.push(wip.reason);
+}
+
+async function main() {
+  // One local run at a time; CI has its own concurrency group.
+  const gitCommonDir = (await gitLines(['rev-parse', '--git-common-dir']))[0] ?? '.git';
+  const lockPath = path.join(path.resolve(root, gitCommonDir), 'branch-hygiene.lock');
+  if (!remoteOnly && existsSync(lockPath)) {
+    const ageMs = Date.now() - statSync(lockPath).mtimeMs;
+    if (ageMs < 25 * 60_000) {
+      console.log(
+        `another branch-hygiene run is active (lock ${Math.round(ageMs / 1000)}s old); skipping`,
+      );
+      return;
+    }
+  }
+  if (!remoteOnly) writeFileSync(lockPath, String(process.pid));
+  try {
+    if (!args.includes('--no-fetch')) {
+      const fetchArgs = [
+        'git',
+        'fetch',
+        '--prune',
+        'origin',
+        '+refs/heads/*:refs/remotes/origin/*',
+      ];
+      let fetch = await run(fetchArgs);
+      if (fetch.code !== 0) {
+        // Ref-lock race with a parallel fetch: retry once.
+        await Bun.sleep(5000);
+        fetch = await run(fetchArgs);
+      }
+      if (fetch.code !== 0) throw new Error(`fetch failed: ${fetch.out.trim()}`);
+    }
+    const prs = await openPrs();
+    const wts = remoteOnly ? [] : await worktrees();
+    const dirty = new Set(
+      wts.filter((w) => (w.dirty || w.locked) && w.branch).map((w) => w.branch as string),
+    );
+    const current = (await gitLines(['branch', '--show-current']).catch(() => []))[0] ?? '';
+    console.log(
+      `branch-hygiene: mode=${apply ? 'APPLY' : 'dry-run'}${remoteOnly ? ' remote-only' : ''}` +
+        `${localOnly ? ' local-only' : ''} open PRs=${prs.length} dirty=${dirty.size} min-age=${minAgeMinutes}m`,
+    );
+
+    let diverged = new Set<string>();
+    if (!remoteOnly) {
+      const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
+      diverged = new Set(await sync(local, remote, dirty));
+      if (apply && !args.includes('--no-fetch')) {
+        await run(['git', 'fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
+      }
+    }
+
+    const { local, remote, branches } = await inventory(diverged);
+    const result = classifyBranches({
+      branches,
+      openPrHeads: new Set(prs.map((p) => p.headRefName)),
+      openPrBases: new Set(prs.map((p) => p.baseRefName)),
+      dirty,
+      current,
+      nowUnix: Math.floor(Date.now() / 1000),
+      minAgeMinutes,
+    });
+    console.log(
+      `branches: local=${local.size} remote=${remote.size} merged-deletable=${result.deletableMerged.length} ` +
+        `ancestor-deletable=${result.deletableAncestor.length} tips=${result.tips.length} kept=${result.kept.length}`,
+    );
+    reportWip(result.tips, branches, dirty);
+    await deleteBranches(
+      [...result.deletableMerged, ...result.deletableAncestor],
+      local,
+      remote,
+      wts,
+    );
+    if (!noPrs && !localOnly) {
+      await ensureDraftPrs(result.tips, branches, prs, remote);
+      await enableAutoMerge(prs);
+    }
+    if (apply) {
+      const [l2, r2] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
+      console.log(`after: local=${l2.size} remote=${r2.size}`);
+    }
+  } finally {
+    if (!remoteOnly) rmSync(lockPath, { force: true });
+  }
+  if (warnings.length)
+    console.log(`branch-hygiene: ${warnings.length} warning(s):\n- ${warnings.join('\n- ')}`);
+  if (errors.length) {
+    console.error(`branch-hygiene: ${errors.length} error(s):\n- ${errors.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
+if (import.meta.main) await main();

@@ -1,0 +1,397 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  type AutoCorrectOptions,
+  DEFAULT_AUTOCORRECT,
+  findSlideText,
+  replaceSlideMatches,
+  type SlideTextMatch,
+  selectAllShapeIds,
+  selectObjectIds,
+} from '@/lib/slide-editing';
+import type { Slide, SlideDeck } from '@/lib/slide-model';
+import { withContentKeys } from '@/lib/with-content-keys';
+
+export interface SlideEditingPrefs extends AutoCorrectOptions {
+  spellcheck: boolean;
+  autoFormat: boolean;
+}
+
+export const DEFAULT_EDITING_PREFS: SlideEditingPrefs = {
+  ...DEFAULT_AUTOCORRECT,
+  spellcheck: true,
+  autoFormat: true,
+};
+
+const PREFS_KEY = 'dockflow-slide-editing-prefs';
+
+export function loadEditingPrefs(): SlideEditingPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) return { ...DEFAULT_EDITING_PREFS, ...JSON.parse(raw) };
+  } catch {
+    /* defaults */
+  }
+  return DEFAULT_EDITING_PREFS;
+}
+
+export function saveEditingPrefs(prefs: SlideEditingPrefs) {
+  localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+}
+
+const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+const buttonClass = 'rounded-md border px-2 py-1 disabled:opacity-50';
+
+function Check({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}
+
+export interface SlideEditingSectionProps {
+  deck: SlideDeck;
+  slide: Slide;
+  prefs: SlideEditingPrefs;
+  onPrefs: (prefs: SlideEditingPrefs) => void;
+  findQuery: string;
+  onFindQuery: (query: string) => void;
+  onJumpToMatch: (match: SlideTextMatch) => void;
+  onReplaceDeck: (deck: SlideDeck) => void;
+  onSelectShapes: (ids: string[]) => void;
+  historyLabels: { past: string[]; future: string[] };
+  onHistoryJump: (steps: number) => void;
+  repeatLabel: string;
+  onRepeat: () => void;
+}
+
+/** Home §2.6 Editing: find/replace, select, history, AutoCorrect. */
+export function SlideEditingSection(props: SlideEditingSectionProps) {
+  const { t } = useTranslation();
+  const { deck, slide, prefs } = props;
+  const [replace, setReplace] = useState('');
+  const [matchCase, setMatchCase] = useState(false);
+  const [wholeWord, setWholeWord] = useState(false);
+  const [activeMatch, setActiveMatch] = useState(0);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [newFrom, setNewFrom] = useState('');
+  const [newTo, setNewTo] = useState('');
+  const options = useMemo(() => ({ matchCase, wholeWord }), [matchCase, wholeWord]);
+  const matches = useMemo(
+    () => findSlideText(deck, props.findQuery, options),
+    [deck, props.findQuery, options],
+  );
+  const setPref = (patch: Partial<SlideEditingPrefs>) => props.onPrefs({ ...prefs, ...patch });
+  const jump = (index: number) => {
+    if (matches.length === 0) return;
+    const next = ((index % matches.length) + matches.length) % matches.length;
+    setActiveMatch(next);
+    props.onJumpToMatch(matches[next]);
+  };
+
+  return (
+    <section className="flex flex-col gap-2 border-t pt-3">
+      <h3 className="font-medium">{t('slide.editing', { defaultValue: 'Editing' })}</h3>
+      <input
+        id="slide-find-input"
+        className={inputClass}
+        placeholder={t('slide.find', { defaultValue: 'Find (Ctrl+F)' })}
+        value={props.findQuery}
+        onChange={(e) => {
+          props.onFindQuery(e.target.value);
+          setActiveMatch(0);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') jump(activeMatch + (e.shiftKey ? -1 : 1));
+        }}
+      />
+      <input
+        id="slide-replace-input"
+        className={inputClass}
+        placeholder={t('slide.replaceWith', { defaultValue: 'Replace with (Ctrl+H)' })}
+        value={replace}
+        onChange={(e) => setReplace(e.target.value)}
+      />
+      <div className="flex flex-wrap gap-x-3 gap-y-1">
+        <Check
+          label={t('slide.matchCase', { defaultValue: 'Match case' })}
+          checked={matchCase}
+          onChange={setMatchCase}
+        />
+        <Check
+          label={t('slide.wholeWord', { defaultValue: 'Whole word' })}
+          checked={wholeWord}
+          onChange={setWholeWord}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={matches.length === 0}
+          onClick={() => jump(activeMatch - 1)}
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={matches.length === 0}
+          onClick={() => jump(activeMatch + 1)}
+        >
+          ↓
+        </button>
+        <span className="text-xs text-muted-foreground">
+          {props.findQuery
+            ? matches.length > 0
+              ? `${Math.min(activeMatch + 1, matches.length)} / ${matches.length}`
+              : t('slide.noMatches', { defaultValue: 'No matches' })
+            : ''}
+        </span>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={matches.length === 0}
+          onClick={() => {
+            const match = matches[Math.min(activeMatch, matches.length - 1)];
+            const result = replaceSlideMatches(deck, props.findQuery, replace, options, match);
+            if (result.count > 0) props.onReplaceDeck(result.deck);
+          }}
+        >
+          {t('slide.replace', { defaultValue: 'Replace' })}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={matches.length === 0}
+          onClick={() => {
+            const result = replaceSlideMatches(deck, props.findQuery, replace, options);
+            if (result.count > 0) props.onReplaceDeck(result.deck);
+          }}
+        >
+          {t('slide.replaceAll', { defaultValue: 'Replace all' })}
+          {matches.length ? ` (${matches.length})` : ''}
+        </button>
+      </div>
+      {matches.length > 0 && (
+        <div className="flex max-h-36 flex-col gap-0.5 overflow-y-auto">
+          {withContentKeys(
+            matches.slice(0, 50),
+            (match) => `${match.slideId}-${match.shapeId}-${match.field}-${match.start}`,
+          ).map(({ key, item: match }, i) => (
+            <button
+              key={key}
+              type="button"
+              className={`rounded px-1.5 py-0.5 text-left text-xs ${i === activeMatch ? 'bg-accent' : ''}`}
+              onClick={() => jump(i)}
+            >
+              <span className="text-muted-foreground">
+                {match.slideIndex + 1}
+                {match.field === 'notes'
+                  ? ' · notes'
+                  : match.field === 'table'
+                    ? ' · table'
+                    : ''}{' '}
+              </span>
+              {match.snippet}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-1">
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => props.onSelectShapes(selectAllShapeIds(slide))}
+        >
+          {t('slide.selectAll', { defaultValue: 'Select All' })}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => props.onSelectShapes(selectObjectIds(slide))}
+        >
+          {t('slide.selectObjects', { defaultValue: 'Select Objects' })}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={!props.repeatLabel}
+          onClick={props.onRepeat}
+        >
+          {t('slide.repeat', { defaultValue: 'Repeat' })}
+          {props.repeatLabel ? `: ${props.repeatLabel}` : ''} (F4)
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className={`${buttonClass} text-left`}
+        onClick={() => setHistoryOpen(!historyOpen)}
+      >
+        {t('slide.undoHistory', { defaultValue: 'Undo history' })} (
+        {props.historyLabels.past.length}) {historyOpen ? '▾' : '▸'}
+      </button>
+      {historyOpen && (
+        <div className="flex max-h-40 flex-col gap-0.5 overflow-y-auto">
+          {withContentKeys([...props.historyLabels.future].reverse(), (label) => label).map(
+            ({ key, item: label }, i) => (
+              <button
+                key={`future-${key}`}
+                type="button"
+                className="rounded px-1.5 py-0.5 text-left text-xs text-muted-foreground"
+                onClick={() => props.onHistoryJump(props.historyLabels.future.length - i)}
+              >
+                ↷ {label}
+              </button>
+            ),
+          )}
+          <div className="px-1.5 py-0.5 text-xs font-medium">
+            ● {t('slide.currentState', { defaultValue: 'Current state' })}
+          </div>
+          {withContentKeys([...props.historyLabels.past].reverse(), (label) => label).map(
+            ({ key, item: label }, i) => (
+              <button
+                key={`past-${key}`}
+                type="button"
+                className="rounded px-1.5 py-0.5 text-left text-xs"
+                onClick={() => props.onHistoryJump(-(i + 1))}
+              >
+                ↶ {label}
+              </button>
+            ),
+          )}
+          {props.historyLabels.past.length === 0 && props.historyLabels.future.length === 0 && (
+            <p className="px-1.5 text-xs text-muted-foreground">
+              {t('slide.noHistory', { defaultValue: 'No edits yet' })}
+            </p>
+          )}
+        </div>
+      )}
+
+      <h4 className="mt-1 font-medium">
+        {t('slide.autoCorrect', { defaultValue: 'AutoCorrect' })}
+      </h4>
+      <div className="flex flex-col gap-1">
+        <Check
+          label={t('slide.spellcheck', { defaultValue: 'Check spelling as you type' })}
+          checked={prefs.spellcheck}
+          onChange={(v) => setPref({ spellcheck: v })}
+        />
+        <Check
+          label={t('slide.capitaliseSentences', {
+            defaultValue: 'Capitalise first letter of sentences',
+          })}
+          checked={prefs.capitaliseSentences}
+          onChange={(v) => setPref({ capitaliseSentences: v })}
+        />
+        <Check
+          label={t('slide.twoInitialCapitals', {
+            defaultValue: 'Correct two initial capitals',
+          })}
+          checked={prefs.correctTwoInitialCapitals}
+          onChange={(v) => setPref({ correctTwoInitialCapitals: v })}
+        />
+        <Check
+          label={t('slide.capitaliseDays', { defaultValue: 'Capitalise names of days' })}
+          checked={prefs.capitaliseDays}
+          onChange={(v) => setPref({ capitaliseDays: v })}
+        />
+        <Check
+          label={t('slide.replaceAsYouType', { defaultValue: 'Replace text as you type' })}
+          checked={prefs.replaceAsYouType}
+          onChange={(v) => setPref({ replaceAsYouType: v })}
+        />
+        <Check
+          label={t('slide.smartQuotes', { defaultValue: 'Smart quotes' })}
+          checked={prefs.smartQuotes}
+          onChange={(v) => setPref({ smartQuotes: v })}
+        />
+        <Check
+          label={t('slide.autoFormat', {
+            defaultValue: 'AutoFormat as you type (bullets, fractions, ordinals)',
+          })}
+          checked={prefs.autoFormat}
+          onChange={(v) => setPref({ autoFormat: v })}
+        />
+      </div>
+      <div className="flex gap-1">
+        <input
+          className={inputClass}
+          placeholder={t('slide.replaceFrom', { defaultValue: 'Replace' })}
+          value={newFrom}
+          onChange={(e) => setNewFrom(e.target.value)}
+        />
+        <input
+          className={inputClass}
+          placeholder={t('slide.replaceTo', { defaultValue: 'With' })}
+          value={newTo}
+          onChange={(e) => setNewTo(e.target.value)}
+        />
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={!newFrom.trim() || !newTo}
+          onClick={() => {
+            setPref({
+              replacements: { ...prefs.replacements, [newFrom.trim().toLowerCase()]: newTo },
+            });
+            setNewFrom('');
+            setNewTo('');
+          }}
+        >
+          +
+        </button>
+      </div>
+      {Object.entries(prefs.replacements).length > 0 && (
+        <div className="flex flex-col gap-0.5">
+          {Object.entries(prefs.replacements).map(([from, to]) => (
+            <div key={from} className="flex items-center justify-between text-xs">
+              <span>
+                {from} → {to}
+              </span>
+              <button
+                type="button"
+                className="px-1"
+                aria-label={`Remove ${from}`}
+                onClick={() => {
+                  const replacements = { ...prefs.replacements };
+                  delete replacements[from];
+                  setPref({ replacements });
+                }}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <input
+        className={inputClass}
+        placeholder={t('slide.exceptions', {
+          defaultValue: 'Exceptions (comma-separated, never corrected)',
+        })}
+        value={prefs.exceptions.join(', ')}
+        onChange={(e) =>
+          setPref({
+            exceptions: e.target.value
+              .split(',')
+              .map((w) => w.trim())
+              .filter(Boolean),
+          })
+        }
+      />
+    </section>
+  );
+}

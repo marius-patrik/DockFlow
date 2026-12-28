@@ -8,7 +8,34 @@ import {
   toggleStickyPanel,
 } from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import {
+  adjacentDisplayZoneIndex,
+  cycleDisplayZoneLayout,
+  displayZoneIndexAtPoint,
+  displayZoneIndexForRect,
+  displayZoneRects,
+  isDisplayZoneLayoutId,
+  moveRectToDisplayZone,
+} from '@/lib/window-manager/display-zones';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
+import {
+  clampAutoRaiseDelayMs,
+  cycleWindowFocusMode,
+  decideHoverFocus,
+  emptyFocusHistory,
+  isWindowFocusMode,
+  pruneFocusHistory,
+  recordFocus,
+  stepFocusHistory,
+} from '@/lib/window-manager/focus-policy';
+import {
+  MAX_LAYOUT_PRESETS,
+  nextPresetName,
+  parseLayoutPresets,
+  removeLayoutPreset,
+  renameLayoutPreset,
+  upsertLayoutPreset,
+} from '@/lib/window-manager/layout-presets';
 import {
   parseScratchpad,
   removeFromScratchpad,
@@ -18,6 +45,20 @@ import {
   setScratchpadShown,
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
+import {
+  applyStackingOp,
+  normalizeStackingOrder,
+  parseStackingOrder,
+  STACKING_BASE_Z,
+  stackingPosition,
+  stackingZIndex,
+} from '@/lib/window-manager/stacking-order';
+import {
+  interpretWindowModeKey,
+  nextWindowModeState,
+  WINDOW_MODE_COARSE_STEP,
+  WINDOW_MODE_FINE_STEP,
+} from '@/lib/window-manager/window-mode';
 import {
   matchWindowRule,
   moveWindowRule,
@@ -71,6 +112,57 @@ describe('computeTilingRects', () => {
   test('monocle gives every window the full area; zero is empty', () => {
     expect(computeTilingRects('monocle', 2, area)).toEqual([area, area]);
     expect(computeTilingRects('grid', 0, area)).toEqual([]);
+  });
+  test('main-bottom main on top, stack row below', () => {
+    const rects = computeTilingRects('main-bottom', 3, area, 0, 0.6);
+    expect(rects[0]).toEqual({ x: 0, y: 0, width: 1000, height: 480 });
+    expect(rects[1]).toEqual({ x: 0, y: 480, width: 500, height: 320 });
+    expect(rects[2]).toEqual({ x: 500, y: 480, width: 500, height: 320 });
+    expect(tilingSplitTree('main-bottom', 3)).toEqual([
+      {},
+      { from: 0, direction: 'below' },
+      { from: 1, direction: 'right' },
+    ]);
+  });
+  test('center-main centres main, sides alternate left/right', () => {
+    const rects = computeTilingRects('center-main', 5, area, 0, 0.5);
+    expect(rects[0]).toEqual({ x: 250, y: 0, width: 500, height: 800 });
+    expect(rects[1]).toEqual({ x: 0, y: 0, width: 250, height: 400 });
+    expect(rects[2]).toEqual({ x: 750, y: 0, width: 250, height: 400 });
+    expect(rects[3]).toEqual({ x: 0, y: 400, width: 250, height: 400 });
+    expect(rects[4]).toEqual({ x: 750, y: 400, width: 250, height: 400 });
+    expect(tilingSplitTree('center-main', 5)).toEqual([
+      {},
+      { from: 0, direction: 'left' },
+      { from: 0, direction: 'right' },
+      { from: 1, direction: 'below' },
+      { from: 2, direction: 'below' },
+    ]);
+    // Two windows degrade to main-stack (no empty side column).
+    expect(computeTilingRects('center-main', 2, area, 0, 0.5)[0].width).toBe(500);
+  });
+  test('bsp balances halves and tree mirrors rects', () => {
+    const rects = computeTilingRects('bsp', 4, area);
+    expect(rects).toEqual([
+      { x: 0, y: 0, width: 500, height: 400 },
+      { x: 0, y: 400, width: 500, height: 400 },
+      { x: 500, y: 0, width: 500, height: 400 },
+      { x: 500, y: 400, width: 500, height: 400 },
+    ]);
+    expect(tilingSplitTree('bsp', 4, area)).toEqual([
+      {},
+      { from: 0, direction: 'below' },
+      { from: 0, direction: 'right' },
+      { from: 2, direction: 'below' },
+    ]);
+    // Tall area splits vertically first; counts stay covered, no overlap.
+    const tall = { x: 0, y: 0, width: 400, height: 1000 };
+    const five = computeTilingRects('bsp', 5, tall, 8);
+    expect(five).toHaveLength(5);
+    expect(tilingSplitTree('bsp', 5, tall)[3]).toEqual({ from: 0, direction: 'below' });
+    const areaSum = five.reduce((sum, rect) => sum + rect.width * rect.height, 0);
+    expect(areaSum).toBeLessThan(tall.width * tall.height);
+    expect(areaSum).toBeGreaterThan(tall.width * tall.height * 0.9);
   });
   test('split tree mirrors shapes', () => {
     expect(tilingSplitTree('main-stack', 3)).toEqual([
@@ -451,5 +543,242 @@ describe('scratchpad (slice 6)', () => {
     expect(parseScratchpad('junk')).toEqual([]);
     expect(parseWindowsMeta({ scratchpad: parsed }).scratchpad).toEqual(parsed);
     expect(defaultWindowsMeta().scratchpad).toEqual([]);
+  });
+});
+
+describe('layout presets (slice 7)', () => {
+  const blob = { layout: { grid: {} } };
+  test('upsert appends, same name overwrites keeping id/position', () => {
+    const one = upsertLayoutPreset([], 'Focus', blob, 'monocle');
+    expect(one).toHaveLength(1);
+    const two = upsertLayoutPreset(one ?? [], 'focus', { layout: {} }, 'grid');
+    expect(two).toHaveLength(1);
+    expect(two?.[0]).toMatchObject({ id: one?.[0].id, name: 'focus', tilingLayout: 'grid' });
+    expect(upsertLayoutPreset([], '  ', blob, 'grid')).toBeNull();
+    expect(upsertLayoutPreset([], 'X', null, 'grid')).toBeNull();
+  });
+  test('auto name skips taken, cap refuses new names only', () => {
+    let presets = upsertLayoutPreset([], 'Layout 1', blob, 'grid') ?? [];
+    expect(nextPresetName(presets)).toBe('Layout 2');
+    for (let i = presets.length; i < MAX_LAYOUT_PRESETS; i++) {
+      presets = upsertLayoutPreset(presets, `P${i}`, blob, 'grid') ?? presets;
+    }
+    expect(presets).toHaveLength(MAX_LAYOUT_PRESETS);
+    expect(upsertLayoutPreset(presets, 'New', blob, 'grid')).toBeNull();
+    expect(upsertLayoutPreset(presets, 'Layout 1', blob, 'rows')).toHaveLength(MAX_LAYOUT_PRESETS);
+  });
+  test('rename refuses empty/clash, remove drops', () => {
+    const presets =
+      upsertLayoutPreset(upsertLayoutPreset([], 'A', blob, 'grid') ?? [], 'B', blob, 'grid') ?? [];
+    expect(renameLayoutPreset(presets, presets[0].id, 'b')).toBeNull();
+    expect(renameLayoutPreset(presets, presets[0].id, ' ')).toBeNull();
+    expect(renameLayoutPreset(presets, 'nope', 'C')).toBeNull();
+    expect(renameLayoutPreset(presets, presets[0].id, 'C')?.[0].name).toBe('C');
+    expect(removeLayoutPreset(presets, presets[0].id)).toHaveLength(1);
+  });
+  test('parse drops junk/dupes/blobless; meta carries presets', () => {
+    const parsed = parseLayoutPresets([
+      { id: 'preset-1', name: ' Focus ', blob, tilingLayout: 'spiral' },
+      { id: 'preset-1', name: 'Dupe', blob },
+      { id: 'preset-2', name: 'No blob' },
+      { id: 3, name: 'Junk', blob },
+      'junk',
+      { id: 'preset-3', name: 'Bad layout', blob, tilingLayout: 'junk' },
+    ]);
+    expect(parsed).toEqual([
+      { id: 'preset-1', name: 'Focus', blob, tilingLayout: 'spiral' },
+      { id: 'preset-3', name: 'Bad layout', blob, tilingLayout: 'grid' },
+    ]);
+    expect(parseLayoutPresets('junk')).toEqual([]);
+    expect(parseWindowsMeta({ presets: parsed }).presets).toEqual(parsed);
+    expect(defaultWindowsMeta().presets).toEqual([]);
+  });
+});
+
+describe('display zones (slice 8)', () => {
+  const area = { x: 0, y: 0, width: 1200, height: 800 };
+  test('layouts partition the area; single is gap-free full', () => {
+    expect(displayZoneRects('single', area, 12)).toEqual([area]);
+    expect(displayZoneRects('halves', area)).toEqual([
+      { x: 0, y: 0, width: 600, height: 800 },
+      { x: 600, y: 0, width: 600, height: 800 },
+    ]);
+    expect(displayZoneRects('thirds', area).map((zone) => zone.width)).toEqual([400, 400, 400]);
+    expect(displayZoneRects('quadrants', area)).toHaveLength(4);
+    expect(displayZoneRects('main-side', area)[0].width).toBe(744);
+    const gapped = displayZoneRects('halves', area, 12);
+    expect(gapped[1].x - (gapped[0].x + gapped[0].width)).toBe(12);
+  });
+  test('zone lookup by point/centre, nearest outside, adjacency wraps', () => {
+    const zones = displayZoneRects('quadrants', area);
+    expect(displayZoneIndexAtPoint(zones, 900, 100)).toBe(1);
+    expect(displayZoneIndexAtPoint(zones, 900, 700)).toBe(3);
+    expect(displayZoneIndexAtPoint(zones, 5000, 100)).toBe(1);
+    expect(displayZoneIndexForRect(zones, { x: 100, y: 500, width: 200, height: 100 })).toBe(2);
+    expect(adjacentDisplayZoneIndex(4, 3, 1)).toBe(0);
+    expect(adjacentDisplayZoneIndex(4, 0, -1)).toBe(3);
+    expect(adjacentDisplayZoneIndex(1, 0, 1)).toBe(-1);
+    expect(adjacentDisplayZoneIndex(4, 99, 1)).toBe(1);
+  });
+  test('move preserves relative geometry; full-zone fills next zone', () => {
+    const zones = displayZoneRects('halves', area);
+    expect(moveRectToDisplayZone(zones[0], zones[0], zones[1])).toEqual(zones[1]);
+    const half = { x: 300, y: 200, width: 300, height: 400 };
+    expect(moveRectToDisplayZone(half, zones[0], zones[1])).toEqual({
+      x: 900,
+      y: 200,
+      width: 300,
+      height: 400,
+    });
+    const oversized = { x: -50, y: 700, width: 900, height: 400 };
+    const moved = moveRectToDisplayZone(oversized, zones[0], zones[1]);
+    expect(moved.x).toBeGreaterThanOrEqual(zones[1].x);
+    expect(moved.x + moved.width).toBeLessThanOrEqual(zones[1].x + zones[1].width);
+    expect(moved.y + moved.height).toBeLessThanOrEqual(zones[1].y + zones[1].height);
+  });
+  test('cycle + guard + meta parse junk to single', () => {
+    expect(cycleDisplayZoneLayout('single')).toBe('halves');
+    expect(cycleDisplayZoneLayout('single', -1)).toBe('main-side');
+    expect(isDisplayZoneLayoutId('thirds')).toBe(true);
+    expect(isDisplayZoneLayoutId('junk')).toBe(false);
+    expect(parseWindowsMeta({ displayZones: 'quadrants' }).displayZones).toBe('quadrants');
+    expect(parseWindowsMeta({ displayZones: 'junk' }).displayZones).toBe('single');
+    expect(defaultWindowsMeta().displayZones).toBe('single');
+  });
+});
+
+describe('focus policy + history (slice 9)', () => {
+  test('hover decision per mode; drag never steals; strict clears', () => {
+    const base = { hoveredPanelId: 'b', activePanelId: 'a' };
+    expect(decideHoverFocus({ mode: 'click', ...base })).toEqual({ action: 'keep' });
+    expect(decideHoverFocus({ mode: 'sloppy', ...base })).toEqual({
+      action: 'focus',
+      panelId: 'b',
+    });
+    expect(decideHoverFocus({ mode: 'sloppy', hoveredPanelId: 'a', activePanelId: 'a' })).toEqual({
+      action: 'keep',
+    });
+    expect(decideHoverFocus({ mode: 'sloppy', hoveredPanelId: null, activePanelId: 'a' })).toEqual({
+      action: 'keep',
+    });
+    expect(decideHoverFocus({ mode: 'strict', hoveredPanelId: null, activePanelId: 'a' })).toEqual({
+      action: 'clear',
+    });
+    expect(decideHoverFocus({ mode: 'strict', hoveredPanelId: null, activePanelId: null })).toEqual(
+      { action: 'keep' },
+    );
+    expect(decideHoverFocus({ mode: 'sloppy', ...base, dragging: true })).toEqual({
+      action: 'keep',
+    });
+  });
+  test('mode cycle/guard + autoraise clamp', () => {
+    expect(cycleWindowFocusMode('click')).toBe('sloppy');
+    expect(cycleWindowFocusMode('strict')).toBe('click');
+    expect(isWindowFocusMode('sloppy')).toBe(true);
+    expect(isWindowFocusMode('junk')).toBe(false);
+    expect(clampAutoRaiseDelayMs(-5)).toBe(0);
+    expect(clampAutoRaiseDelayMs(99999)).toBe(2000);
+    expect(clampAutoRaiseDelayMs('junk')).toBe(250);
+  });
+  test('history record truncates forward, dedupes current, caps', () => {
+    let history = emptyFocusHistory();
+    for (const id of ['a', 'b', 'c', 'c']) history = recordFocus(history, id);
+    expect(history).toEqual({ entries: ['a', 'b', 'c'], index: 2 });
+    history = stepFocusHistory(history, -1, () => true).history;
+    history = recordFocus(history, 'd');
+    expect(history).toEqual({ entries: ['a', 'b', 'd'], index: 2 });
+    for (let i = 0; i < 80; i++) history = recordFocus(history, `p${i}`);
+    expect(history.entries.length).toBe(50);
+  });
+  test('step skips closed panels; prune keeps cursor entry', () => {
+    let history = emptyFocusHistory();
+    for (const id of ['a', 'gone', 'c']) history = recordFocus(history, id);
+    const back = stepFocusHistory(history, -1, (id) => id !== 'gone');
+    expect(back.panelId).toBe('a');
+    expect(stepFocusHistory(back.history, -1, () => true).panelId).toBeNull();
+    const pruned = pruneFocusHistory(history, (id) => id !== 'gone');
+    expect(pruned).toEqual({ entries: ['a', 'c'], index: 1 });
+  });
+});
+
+describe('modal move/resize mode (slice 10)', () => {
+  const move = { kind: 'move' as const, panelId: 'a' };
+  test('arrows and hjkl nudge, shift is coarse', () => {
+    expect(interpretWindowModeKey(move, 'ArrowLeft')).toEqual({
+      action: 'nudge',
+      direction: 'left',
+      step: WINDOW_MODE_FINE_STEP,
+    });
+    expect(interpretWindowModeKey(move, 'J', true)).toEqual({
+      action: 'nudge',
+      direction: 'down',
+      step: WINDOW_MODE_COARSE_STEP,
+    });
+    expect(interpretWindowModeKey(move, 'k')).toEqual({
+      action: 'nudge',
+      direction: 'up',
+      step: WINDOW_MODE_FINE_STEP,
+    });
+  });
+  test('enter/escape exit, tab switches kind, junk swallowed, modifiers pass', () => {
+    expect(interpretWindowModeKey(move, 'Enter')).toEqual({ action: 'exit' });
+    expect(interpretWindowModeKey(move, 'Escape')).toEqual({ action: 'exit' });
+    expect(interpretWindowModeKey(move, 'Tab')).toEqual({
+      action: 'switch-kind',
+      kind: 'resize',
+    });
+    expect(interpretWindowModeKey({ kind: 'resize', panelId: 'a' }, 'Tab')).toEqual({
+      action: 'switch-kind',
+      kind: 'move',
+    });
+    expect(interpretWindowModeKey(move, 'x')).toEqual({ action: 'swallow' });
+    expect(interpretWindowModeKey(move, 'Shift', true)).toEqual({ action: 'pass' });
+  });
+  test('same kind+panel toggles off, other kind/panel switches', () => {
+    expect(nextWindowModeState(move, 'move', 'a')).toBeNull();
+    expect(nextWindowModeState(move, 'resize', 'a')).toEqual({ kind: 'resize', panelId: 'a' });
+    expect(nextWindowModeState(move, 'move', 'b')).toEqual({ kind: 'move', panelId: 'b' });
+    expect(nextWindowModeState(null, 'move', 'a')).toEqual(move);
+  });
+});
+
+describe('floating stacking order (slice 11)', () => {
+  test('parse dedupes junk, normalize prunes stale and appends new on top', () => {
+    expect(parseStackingOrder(['a', 'a', 3, '', 'b'])).toEqual(['a', 'b']);
+    expect(parseStackingOrder('junk')).toEqual([]);
+    expect(normalizeStackingOrder(['b', 'gone', 'a'], ['a', 'b', 'c'])).toEqual(['b', 'a', 'c']);
+    expect(normalizeStackingOrder([], ['x', 'y'])).toEqual(['x', 'y']);
+  });
+  test('raise/lower swap neighbours, front/back move to ends, edges no-op', () => {
+    const order = ['a', 'b', 'c'];
+    expect(applyStackingOp(order, 'a', 'raise')).toEqual(['b', 'a', 'c']);
+    expect(applyStackingOp(order, 'c', 'lower')).toEqual(['a', 'c', 'b']);
+    expect(applyStackingOp(order, 'a', 'front')).toEqual(['b', 'c', 'a']);
+    expect(applyStackingOp(order, 'c', 'back')).toEqual(['c', 'a', 'b']);
+    expect(applyStackingOp(order, 'c', 'raise')).toEqual(order);
+    expect(applyStackingOp(order, 'a', 'lower')).toEqual(order);
+    expect(order).toEqual(['a', 'b', 'c']); // input untouched
+  });
+  test('unknown window joins top on raise/front, bottom on lower/back', () => {
+    expect(applyStackingOp(['a'], 'z', 'raise')).toEqual(['a', 'z']);
+    expect(applyStackingOp(['a'], 'z', 'front')).toEqual(['a', 'z']);
+    expect(applyStackingOp(['a'], 'z', 'lower')).toEqual(['z', 'a']);
+    expect(applyStackingOp(['a'], 'z', 'back')).toEqual(['z', 'a']);
+  });
+  test('always-on-top band sits above every normal window, order kept inside', () => {
+    const order = ['a', 'pin1', 'b', 'pin2'];
+    const onTop = new Set(['pin1', 'pin2']);
+    expect(stackingZIndex(order, 'a', onTop)).toBe(STACKING_BASE_Z);
+    expect(stackingZIndex(order, 'b', onTop)).toBe(STACKING_BASE_Z + 1);
+    expect(stackingZIndex(order, 'pin1', onTop)).toBe(STACKING_BASE_Z + 2);
+    expect(stackingZIndex(order, 'pin2', onTop)).toBe(STACKING_BASE_Z + 3);
+    expect(stackingZIndex(order, 'missing', onTop)).toBe(STACKING_BASE_Z);
+    // Raising a normal window never crosses into the on-top band.
+    const raised = applyStackingOp(order, 'b', 'front');
+    expect(stackingZIndex(raised, 'b', onTop)).toBeLessThan(stackingZIndex(raised, 'pin1', onTop));
+  });
+  test('position readout is 1-based bottom to top', () => {
+    expect(stackingPosition(['a', 'b', 'c'], 'b')).toEqual({ position: 2, count: 3 });
+    expect(stackingPosition(['a'], 'z')).toBeNull();
   });
 });

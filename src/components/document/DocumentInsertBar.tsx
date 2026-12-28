@@ -123,7 +123,7 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
       <div

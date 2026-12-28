@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import settingsSchema from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import settingsSchemaYaml from '../../settings.yaml';
+
+interface SettingsSchemaDoc {
+  sections: Array<{ id: string; fields: Array<{ key: string }> }>;
+}
+const settingsSchema = parseYaml<SettingsSchemaDoc>(settingsSchemaYaml);
+
 import { resolveWhatsNewTarget } from '../../src/lib/help/resolve-whats-new-target';
 import { WHATS_NEW } from '../../src/lib/help/whats-new';
 
@@ -9,7 +16,6 @@ const PANEL_IDS = [
   'files',
   'git',
   'github',
-  'editor',
   'flow',
   'data',
   'chat',
@@ -22,6 +28,7 @@ const PANEL_IDS = [
   'illustrator',
   'terminal',
   'problems',
+  'remote',
   'blender',
   'kicad',
   'cad',
@@ -32,9 +39,9 @@ const PANEL_IDS = [
 
 describe('resolveWhatsNewTarget', () => {
   test('accepts each target kind', () => {
-    expect(resolveWhatsNewTarget({ target: { kind: 'panel', panelId: 'editor' } })).toEqual({
+    expect(resolveWhatsNewTarget({ target: { kind: 'panel', panelId: 'document' } })).toEqual({
       kind: 'panel',
-      panelId: 'editor',
+      panelId: 'document',
     });
     expect(
       resolveWhatsNewTarget({
@@ -58,9 +65,10 @@ describe('resolveWhatsNewTarget', () => {
       }),
     ).toBeNull();
     expect(resolveWhatsNewTarget({ target: { kind: 'help', section: 'nope' } })).toBeNull();
-    // @ts-expect-error deliberate malformed target
     expect(
-      resolveWhatsNewTarget({ target: { kind: 'url', href: 'https://example.com' } }),
+      resolveWhatsNewTarget({
+        target: { kind: 'url', href: 'https://example.com' } as never,
+      }),
     ).toBeNull();
   });
 });

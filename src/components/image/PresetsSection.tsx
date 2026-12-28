@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { PresetContentType, ThumbnailSize } from '@/lib/image-presets';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -35,12 +38,23 @@ const TYPES: PresetContentType[] = [
  * tutorials. User state mirrors to localStorage; the server copy is
  * per account. Everything via image.* (auto-MCP). */
 export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [type, setType] = useState<PresetContentType>('brushes');
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [groupName, setGroupName] = useState('');
+  const [groupSubmitted, setGroupSubmitted] = useState(false);
+  const groupErrors = groupSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'image-preset-group-name',
+          label: 'Group name',
+          message: groupName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const [dragId, setDragId] = useState<string | null>(null);
   const catalogue = useQuery(
     trpc.image.presetCatalogue.queryOptions(query ? { query, type } : { type }),
@@ -74,6 +88,16 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
       onError: (e) => setNote(e.message),
     }),
   );
+  const submitGroup = () => {
+    setGroupSubmitted(true);
+    if (!groupName.trim()) {
+      focusFormField('image-preset-group-name');
+      return;
+    }
+    op.mutate({ action: 'create-group', type, group: groupName.trim() });
+    setGroupName('');
+    setGroupSubmitted(false);
+  };
   const openSample = useMutation(
     trpc.image.openSample.mutationOptions({
       onSuccess: (created) => {
@@ -232,25 +256,39 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
           </Button>
         </div>
 
+        <div className="flex flex-col gap-1">
+          <FormErrorSummary errors={groupErrors} />
+          <div className={rowCls}>
+            <label htmlFor="image-preset-group-name" className={labelCls}>
+              Group name
+              <RequiredMark />
+            </label>
+            <input
+              id="image-preset-group-name"
+              className={inputCls}
+              placeholder="New group / folder"
+              value={groupName}
+              onChange={(e) => setGroupName(e.target.value)}
+              aria-required
+              aria-invalid={groupErrors.length > 0 || undefined}
+              aria-describedby={
+                groupErrors.length > 0 ? 'image-preset-group-name-error' : undefined
+              }
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') submitGroup();
+              }}
+            />
+            <Button size="sm" variant="outline" onClick={submitGroup}>
+              Create group
+            </Button>
+          </div>
+          {groupErrors[0] ? (
+            <p id="image-preset-group-name-error" className="text-xs text-destructive">
+              {groupErrors[0].message}
+            </p>
+          ) : null}
+        </div>
         <div className={rowCls}>
-          <input
-            className={inputCls}
-            placeholder="New group / folder"
-            value={groupName}
-            onChange={(e) => setGroupName(e.target.value)}
-            aria-label="New group name"
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!groupName.trim()}
-            onClick={() => {
-              op.mutate({ action: 'create-group', type, group: groupName.trim() });
-              setGroupName('');
-            }}
-          >
-            Create group
-          </Button>
           {groups.map((g) => (
             <span key={g} className="flex items-center gap-1">
               {g}

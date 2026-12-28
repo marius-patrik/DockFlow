@@ -1,13 +1,17 @@
+# Template: placeholders are rendered by ops/ensure-stack.sh from
+# ops/defaults.sh env vars (current deployment = defaults). Do not copy
+# this file into /etc/systemd/system unrendered; see ops/README.md.
 [Unit]
 StartLimitIntervalSec=0
 Description=Dockflow Rsbuild dev server (HMR)
 After=dockflow-api.service
 
 [Service]
-Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PATH=@DOCKFLOW_PATH@
+Environment=HOME=@DOCKFLOW_HOME@
 Type=simple
-WorkingDirectory=/home/hatch/workspace/projects/dockflow
-ExecStart=/opt/hatch-image/bin/bun run dev
+WorkingDirectory=@DOCKFLOW_PROJECT_DIR@
+ExecStart=@DOCKFLOW_BUN_BIN@ run dev
 Restart=always
 RestartSec=3
 TimeoutStopSec=10

@@ -16,7 +16,7 @@ import {
   type StreamClassification,
 } from '../lib/video-network';
 import { relayWindowSegments } from '../lib/video-streaming';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { hasHostAccess } from './host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './upstream-url';
@@ -269,6 +269,7 @@ export async function startRelay(
   rawUrl: string,
   headers: Record<string, string>,
   classification: StreamClassification,
+  options: { proxyUrl?: string | null; cacheMs?: number } = {},
 ): Promise<RelaySession> {
   const mine = [...relays.values()].filter((r) => r.userId === userId);
   if (mine.length >= MAX_RELAYS_PER_USER) {
@@ -316,6 +317,9 @@ export async function startRelay(
       hasVideo: probe.hasVideo,
       live: classification.liveHint || probe.durationSec === null,
       outDir,
+      // video.networkProxy / video.cacheNetworkMs settings.
+      proxyUrl: options.proxyUrl ?? null,
+      cacheMs: options.cacheMs,
     }),
     { stdout: 'ignore', stderr: 'pipe' },
   );
@@ -381,7 +385,7 @@ function publicRelay(session: RelaySession) {
 export async function handleNetworkRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/video/network/')) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   if (!(await hasHostAccess(session.user.id)))
     return Response.json({ error: 'host access required' }, { status: 403 });
@@ -485,7 +489,14 @@ export const videoNetworkProcedures = {
 
   /** Open a relay-needing stream; returns the HLS playlist to play. */
   networkOpen: hostProcedure
-    .input(z.object({ url: urlInput, headers: headersInput }))
+    .input(
+      z.object({
+        url: urlInput,
+        headers: headersInput,
+        proxyUrl: z.string().max(2048).nullable().default(null),
+        cacheMs: z.number().int().min(0).max(60_000).default(1000),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const classification = classifyStreamUrl(input.url);
       if (classification.kind === 'unsupported' || classification.kind === 'unknown') {
@@ -506,6 +517,7 @@ export const videoNetworkProcedures = {
         input.url,
         input.headers,
         classification,
+        { proxyUrl: input.proxyUrl, cacheMs: input.cacheMs },
       );
       return { ...publicRelay(session), classification };
     }),

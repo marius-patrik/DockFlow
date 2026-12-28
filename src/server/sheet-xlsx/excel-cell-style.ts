@@ -30,8 +30,8 @@ export function excelCellStyle(cell: ExcelJS.Cell): Record<string, unknown> | un
     style.ul = code ? { s: 1, t: code } : { s: 1, t: 12 };
   }
   if (cell.font?.strike) style.st = { s: 1 };
-  if (cell.font?.superscript) style.va = 3;
-  if (cell.font?.subscript) style.va = 2;
+  if (cell.font?.vertAlign === 'superscript') style.va = 3;
+  if (cell.font?.vertAlign === 'subscript') style.va = 2;
   const fontColor = argbToHex(cell.font?.color);
   if (fontColor) style.cl = { rgb: fontColor };
   const fill = cell.fill;
@@ -42,7 +42,7 @@ export function excelCellStyle(cell: ExcelJS.Cell): Record<string, unknown> | un
   const border = cell.border;
   if (border) {
     const bd: Record<string, unknown> = {};
-    const edge = (value: ExcelJS.Border | undefined) => {
+    const edge = (value: Partial<ExcelJS.Border> | undefined) => {
       if (!value?.style) return undefined;
       const rgb = argbToHex(value.color);
       return { s: BORDER_STYLE_CODE[value.style] ?? 1, cl: rgb ? { rgb } : { rgb: '#000000' } };

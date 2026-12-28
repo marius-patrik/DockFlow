@@ -1,7 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  DEFAULT_PCB_PREFERENCES,
+  type PcbPreferences,
+  pcbGridPositions,
+} from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import {
   applyPadTable,
@@ -43,13 +48,29 @@ const LAYER_COLOURS: Record<string, string> = {
  * `.pretty` export. The same pure engine backs the server
  * `kicad.footprint.*` procedures (auto-MCP).
  */
-export function FootprintEditor() {
+export function FootprintEditor({
+  seed,
+  preferences = DEFAULT_PCB_PREFERENCES,
+}: {
+  seed?: { footprint: EditableFootprint; nonce: number } | null;
+  preferences?: PcbPreferences;
+}) {
   const [library, setLibrary] = useState<EditableFootprint[]>(() => builtinEditableFootprints());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [padText, setPadText] = useState<string | null>(null);
   const [newName, setNewName] = useState('NEW_FOOTPRINT');
 
+  useEffect(() => {
+    if (!seed) return;
+    setLibrary((current) =>
+      current.some((fp) => fp.libId === seed.footprint.libId)
+        ? current.map((fp) => (fp.libId === seed.footprint.libId ? seed.footprint : fp))
+        : [...current, seed.footprint],
+    );
+    setSelectedId(seed.footprint.libId);
+    setPadText(null);
+  }, [seed]);
   const selected = library.find((fp) => fp.libId === selectedId) ?? library[0] ?? null;
   const issues = useMemo(() => (selected ? checkFootprint(selected) : []), [selected]);
   const tree = useMemo(
@@ -188,6 +209,56 @@ export function FootprintEditor() {
               role="img"
               aria-label={`Footprint ${selected.name} preview`}
             >
+              {/* gridMm.footprint pitch + showGrid/gridStyle preferences */}
+              {pcbGridPositions(preferences, 'footprint', bounds.minX - pad, bounds.maxX + pad).map(
+                (x) =>
+                  preferences.gridStyle === 'lines' ? (
+                    <line
+                      key={`gx${x}`}
+                      x1={x}
+                      x2={x}
+                      y1={bounds.minY - pad}
+                      y2={bounds.maxY + pad}
+                      stroke="currentColor"
+                      strokeOpacity={0.15}
+                      strokeWidth={0.02}
+                    />
+                  ) : (
+                    pcbGridPositions(
+                      preferences,
+                      'footprint',
+                      bounds.minY - pad,
+                      bounds.maxY + pad,
+                    ).map((y) => (
+                      <circle
+                        key={`g${x},${y}`}
+                        cx={x}
+                        cy={y}
+                        r={0.04}
+                        fill="currentColor"
+                        fillOpacity={0.25}
+                      />
+                    ))
+                  ),
+              )}
+              {preferences.gridStyle === 'lines' &&
+                pcbGridPositions(
+                  preferences,
+                  'footprint',
+                  bounds.minY - pad,
+                  bounds.maxY + pad,
+                ).map((y) => (
+                  <line
+                    key={`gy${y}`}
+                    x1={bounds.minX - pad}
+                    x2={bounds.maxX + pad}
+                    y1={y}
+                    y2={y}
+                    stroke="currentColor"
+                    strokeOpacity={0.15}
+                    strokeWidth={0.02}
+                  />
+                ))}
               {selected.graphics.map((graphic) => {
                 const key = `${graphic.kind}-${graphic.layer}-${graphic.start.join(',')}-${graphic.end.join(',')}-${graphic.text ?? ''}`;
                 const stroke = LAYER_COLOURS[graphic.layer] ?? 'currentColor';

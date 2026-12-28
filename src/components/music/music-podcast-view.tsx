@@ -18,6 +18,8 @@ import { toast } from '@/components/ui/toast';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
 import { useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
+import { MusicPodcastDepthSection } from './music-podcast-depth-view';
 
 export interface PlayableEpisode {
   episodeId: number;
@@ -414,13 +416,15 @@ export function MusicPodcastView({
                 <p className="text-sm text-muted-foreground">{t('music.a11yCaptionsNone')}</p>
               ) : (
                 <ol className="flex flex-col gap-1">
-                  {(captions.data?.cues ?? []).map((cue, index) => {
+                  {withContentKeys(
+                    captions.data?.cues ?? [],
+                    (cue) => `${cue.startSec}:${cue.text}`,
+                  ).map(({ key, item: cue }, index) => {
                     const active =
                       captionsFor === nowPlayingEpisodeId &&
                       index === activeCueIndex(captions.data?.cues ?? [], currentPositionSec);
                     return (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: cue order is the identity; timestamps can repeat
-                      <li key={`${cue.startSec}-${index}`}>
+                      <li key={key}>
                         <button
                           type="button"
                           aria-current={active || undefined}
@@ -631,6 +635,20 @@ export function MusicPodcastView({
           </div>
         )}
       </form>
+
+      <MusicPodcastDepthSection
+        episodes={(episodes.data ?? []).map((episode) => ({
+          id: String(episode.id),
+          title: episode.title,
+          publishedAt: episode.publishedAt ? new Date(episode.publishedAt).toISOString() : null,
+          played: episode.played,
+          downloaded: false,
+          bookmarked: (bookmarks.data ?? []).some((b) => b.episodeId === episode.id),
+          durationSec: episode.durationSec,
+          positionSec: episode.positionSec,
+        }))}
+        onSeek={onSeekCurrent}
+      />
 
       <form
         className="rounded-md border p-3"

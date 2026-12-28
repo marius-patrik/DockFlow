@@ -6,11 +6,9 @@ import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import {
-  activeScrobbleServices,
   deleteCustomEqPreset,
   moveSection,
   parseCustomEqPresets,
-  parseScrobbleServices,
   resolveMusicSettings,
   saveCustomEqPreset,
   toggleSection,
@@ -31,7 +29,7 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
  * Music slice 20: Settings & customisation view. Every control writes
  * the canonical `music.*` shell settings (Settings → Music shows the
  * same fields; values sync per account). List-shaped options —
- * sidebar/home section order, custom EQ presets, scrobble services,
+ * sidebar/home section order, custom EQ presets,
  * source priorities — live in JSON-string settings validated by
  * `src/lib/music-settings.ts`.
  */
@@ -57,7 +55,6 @@ export function MusicSettingsView({
   const presets = parseCustomEqPresets(values['music.customEqPresets']);
   const roots = parseLibraryRoots(values['music.libraryRoots']);
   const columns = parseTrackColumns(values['music.trackColumns']);
-  const scrobble = parseScrobbleServices(values['music.scrobbleServices']);
 
   const patch = (next: Record<string, unknown>) => {
     updateSettingsValues(next);
@@ -507,49 +504,6 @@ export function MusicSettingsView({
             {t('music.settingsSavePreset')}
           </button>
         </form>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">{t('music.settingsScrobble')}</p>
-        <p className="text-sm text-muted-foreground">{t('music.settingsScrobbleHint')}</p>
-        {scrobble.map((service) => (
-          <div key={service.id} className="flex items-center gap-2 text-sm">
-            <span className="w-28 shrink-0 capitalize">{service.id}</span>
-            <input
-              value={service.username}
-              placeholder={t('music.settingsUsername')}
-              onChange={(e) =>
-                patch({
-                  'music.scrobbleServices': JSON.stringify(
-                    scrobble.map((s) =>
-                      s.id === service.id ? { ...s, username: e.target.value } : s,
-                    ),
-                  ),
-                })
-              }
-              className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5"
-            />
-            <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={service.enabled}
-                onChange={(e) =>
-                  patch({
-                    'music.scrobbleServices': JSON.stringify(
-                      scrobble.map((s) =>
-                        s.id === service.id ? { ...s, enabled: e.target.checked } : s,
-                      ),
-                    ),
-                  })
-                }
-              />
-              {t('music.settingsEnabled')}
-            </label>
-          </div>
-        ))}
-        <p className="text-xs text-muted-foreground">
-          {t('music.settingsScrobbleActive', { count: activeScrobbleServices(scrobble).length })}
-        </p>
       </div>
     </div>
   );

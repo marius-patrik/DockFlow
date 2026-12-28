@@ -314,7 +314,7 @@ describe('BOM + parameters + tools', () => {
       {
         id: 't1',
         name: 'Flat 6mm',
-        kind: 'flat-end-mill',
+        kind: 'flat-endmill',
         diameterMm: 6,
         flutes: 2,
         fluteLengthMm: 15,
@@ -326,7 +326,7 @@ describe('BOM + parameters + tools', () => {
         toolNumber: 1,
       },
     ]);
-    expect(csv).toContain('1,Flat 6mm,flat-end-mill,6,,2');
+    expect(csv).toContain('1,Flat 6mm,flat-endmill,6,,2');
     const appearance = exportBodyAppearance(design, '__root__');
     expect(appearance.color).toMatch(/^#[0-9a-f]{6}$/i);
   });

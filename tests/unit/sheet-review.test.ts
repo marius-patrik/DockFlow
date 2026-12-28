@@ -1,0 +1,94 @@
+import { describe, expect, test } from 'bun:test';
+import { blankWorkbook, sheetChartSchema } from '../../src/lib/sheet-model';
+import {
+  addComment,
+  addNote,
+  commentNavigation,
+  convertNotesToComments,
+  parseMentions,
+  replyComment,
+  reviewAccessibility,
+  setChartAltText,
+  setCommentResolved,
+  workbookStatistics,
+} from '../../src/server/sheet-review';
+
+describe('sheet review (slice 22)', () => {
+  test('threaded comment lifecycle with mentions and resolve/reopen on reply', () => {
+    const wb = blankWorkbook('Review');
+    const { comment } = addComment(wb, {
+      sheetId: 'sheet-1',
+      ref: 'b2',
+      author: 'Patrik',
+      text: 'Check this @annie@example.com and @pmarius',
+    });
+    expect(comment.ref).toBe('B2');
+    expect(comment.messages[0].mentions).toEqual(['annie@example.com', 'pmarius']);
+    setCommentResolved(wb, { id: comment.id, resolved: true });
+    expect(wb.comments[0].resolved).toBe(true);
+    replyComment(wb, { id: comment.id, author: 'Annie', text: 'Fixed' });
+    expect(wb.comments[0].resolved).toBe(false);
+    expect(wb.comments[0].messages).toHaveLength(2);
+    expect(parseMentions('no mentions')).toEqual([]);
+  });
+
+  test('previous/next navigation wraps in reading order', () => {
+    const wb = blankWorkbook('Review');
+    const a = addComment(wb, { sheetId: 'sheet-1', ref: 'A5', author: 'P', text: 'a' }).comment;
+    const b = addComment(wb, { sheetId: 'sheet-1', ref: 'A1', author: 'P', text: 'b' }).comment;
+    expect(commentNavigation(wb, { direction: 'next' }).comment?.id).toBe(b.id);
+    expect(commentNavigation(wb, { currentId: b.id, direction: 'next' }).comment?.id).toBe(a.id);
+    expect(commentNavigation(wb, { currentId: a.id, direction: 'next' }).comment?.id).toBe(b.id);
+    expect(commentNavigation(wb, { currentId: b.id, direction: 'previous' }).comment?.id).toBe(
+      a.id,
+    );
+  });
+
+  test('notes convert to comments, one or all', () => {
+    const wb = blankWorkbook('Review');
+    const note = addNote(wb, { sheetId: 'sheet-1', ref: 'C3', author: 'P', text: 'legacy' }).note;
+    addNote(wb, { sheetId: 'sheet-1', ref: 'D4', author: 'P', text: 'other' });
+    expect(convertNotesToComments(wb, { id: note.id }).converted).toBe(1);
+    expect(wb.notes).toHaveLength(1);
+    expect(wb.comments[0].messages[0].text).toBe('legacy');
+    expect(convertNotesToComments(wb, {}).converted).toBe(1);
+    expect(wb.notes).toHaveLength(0);
+  });
+
+  test('workbook statistics count cells, formulas, objects', () => {
+    const wb = blankWorkbook('Review');
+    wb.sheets['sheet-1'].cellData = {
+      '0': { '0': { v: 'hello world' }, '1': { v: 42 }, '2': { v: '#DIV/0!' } },
+      '1': { '0': { f: '=SUM(B1:B2)', v: 42 }, '1': { v: true } },
+    };
+    addComment(wb, { sheetId: 'sheet-1', ref: 'A1', author: 'P', text: 'hi' });
+    const stats = workbookStatistics(wb);
+    expect(stats.sheets).toBe(1);
+    expect(stats.cellsWithData).toBe(5);
+    expect(stats.formulas).toBe(1);
+    expect(stats.numbers).toBe(2);
+    expect(stats.errors).toBe(1);
+    expect(stats.words).toBe(3);
+    expect(stats.comments).toBe(1);
+    expect(stats.unresolvedComments).toBe(1);
+  });
+
+  test('accessibility flags chart without alt text until set', () => {
+    const wb = blankWorkbook('Review');
+    wb.sheets['sheet-1'].charts = [
+      sheetChartSchema.parse({
+        id: 'c1',
+        name: 'Sales chart',
+        type: 'line',
+        title: 'Sales',
+        series: [{ name: 'Sales', valuesRef: 'B2:B5' }],
+      }),
+    ];
+    const before = reviewAccessibility(wb);
+    expect(before.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(true);
+    expect(before.readingOrder).toEqual(['Sheet1']);
+    setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: 'Sales rising' });
+    const after = reviewAccessibility(wb);
+    expect(after.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(false);
+  });
+});

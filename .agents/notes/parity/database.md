@@ -1,0 +1,311 @@
+# Database — PostgreSQL + Drizzle Parity Checklist
+
+> **Parity = every box below checked + verified.** Each item is implemented
+> in the schema/server/ops code and verified against a real PostgreSQL
+> database (integration test, migration run, or live query), not merely
+> present as a type or a comment.
+>
+> **Source:** deep-research report *Database Design for a Large Multi-User
+> Desktop-Style Web App* (2026-12-27, PostgreSQL + Drizzle, Bun/TypeScript;
+> index-only confidence — re-verify exact Drizzle/Bun API names against the
+> installed versions before implementing §5/§15 items). Section numbers
+> below mirror the report's §1–§23 so every research item maps to a box.
+>
+> **Audit basis (2026-12-28, `dev` @ `ebd8889e`):** `src/db/*.ts`
+> (46 tables), `src/db/index.ts`, `drizzle.config.ts`, `package.json`
+> scripts, `src/server/settings.ts`, `src/server/bounded-json.ts`,
+> `src/server/database/internal-tables.ts`, `src/server/mcp/`,
+> `ops/ensure-stack.sh`, `scripts/db-embedded.ts`. Checked = verified in
+> that code; partial implementations stay open with the gap named.
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change
+> that lands + verifies the item, with the verification method/date.
+
+## Current schema inventory (audit snapshot)
+
+46 tables: auth `user/session/account/verification`; shell
+`layouts/user_settings`; documents `document_states/pdf_annotations`;
+creators `diagrams/illustrator_documents/presentations/sheet_workbooks/
+blender_scenes/cad_designs`; chat `conversations/chat_messages`; music
+14 tables (`music_tracks` … `music_reports`); video
+`video_library_items/video_playlists/video_bookmarks`; browser
+`browser_history/browser_bookmarks/browser_downloads/browser_sessions`;
+`clipboard_items`; keychain `keychain_vaults/keychain_items`;
+`github_connections`; `db_connections`; `ssh_hosts/user_active_host`.
+Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
+`timestamptz` (the 12 zone-less ones are all Better Auth tables), 54 FKs
+(53 `ON DELETE CASCADE`, 1 `SET NULL`), 16 indexes + 4 unique indexes,
+0 `CHECK` constraints, 0 `workspace_id` columns, no `drizzle/` migrations
+directory, driver `drizzle-orm/node-postgres` + `pg` Pool
+(`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
+
+**Counts (2026-12-28 audit): 31 checked / 160 open / 191 total.**
+Per section (checked/open): §1 8/26 · §2 3/7 · §3 3/6 · §4 2/3 ·
+§5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 1/9 · §10 1/5 · §11 1/5 ·
+§12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 1/4 · §17 1/3 · §18 0/6 ·
+§19 1/3 · §20 0/7 · §21 1/4 · §22 1/9 · §23 0/12. The checked core is
+the single-user foundation (plain Postgres + Drizzle, owner-scoped
+queries, JSONB payloads with bounded validation, timestamptz app tables,
+optimistic-concurrency saves, bytes on disk); the open mass is the
+multi-user/platform layer (workspaces + nodes + RLS, migrations history,
+search, blobs, audit/outbox, backup, DB tests).
+
+## 1. Schema design principles & domain modeling
+
+- [x] Plain PostgreSQL (never Supabase) + Drizzle as the only app database — embedded cluster, `src/db/index.ts`
+- [x] One shared schema/database for all users (no schema- or db-per-tenant)
+- [ ] Personal workspace per user + shared workspaces as the tenant unit (`workspaces`, `workspace_members` with roles)
+- [ ] Unified `nodes` identity table (class-table inheritance) for folders/docs/sheets/media/CAD/repos, narrow, no JSONB blobs on it
+- [ ] 1:1 subtype tables keyed by `node_id` PK/FK `ON DELETE CASCADE` (documents, sheets, media, CAD, git)
+- [ ] No polymorphic `(entity_type, entity_id)` references anywhere — today file identity is stringly-typed `file_key` (`path:`/`url:<sha256>`/`untitled:` in `document_states`, `pdf_annotations`) and `music_reports` has two nullable FKs with no exactly-one check
+- [ ] Comments/shares/versions/tags/search all FK to `nodes.id` (one permission check, real integrity)
+- [ ] Folder tree: adjacency list `parent_id` self-FK + recursive CTE, cycle guard (`CYCLE` clause + app check)
+- [ ] Unique sibling names via partial unique index on live rows
+- [ ] `ltree`/closure table decision recorded (only if subtree reads measure hot); nested sets excluded
+- [x] `snake_case` columns, `_id` FKs, `_at` timestamps, `is_/has_` booleans (`host_access`, `favourite` are the exceptions to rename or bless)
+- [ ] Plural table names everywhere — Better Auth `user/session/account/verification` are singular; rename via Drizzle table-name mapping or record the exception
+- [x] `text` over `varchar(n)` everywhere; no float money (no money columns yet — integer minor units / `numeric` when they land)
+- [ ] One schema folder per domain (`src/db/schema/{identity,workspace,nodes,docs,chat,media,git,system}.ts`) — today `browser/clipboard/document/github-auth/keychain/pdf` are split out but `src/db/schema.ts` still holds shell+creators+chat+music+video+ssh in one file
+- [ ] Drizzle relations declared next to tables for all domains (only auth relations exist)
+- [ ] Postgres namespaces (`app`, maybe `auth`/`system`) for privilege boundaries; everything is in `public` today
+- [ ] Every FK indexed — 54 FKs vs 20 indexes total; most `user_id` FKs on creator/music/video tables have no index
+- [ ] Documents domain: `documents` subtype with plaintext projection + word count columns
+- [ ] Sheets domain: `sheets` + `sheet_tabs` + sparse `cells(sheet_id, tab_id, row_key, col_key, input, value, format)` projection (today one `sheet_workbooks.workbook` JSONB snapshot)
+- [ ] Stable row/col order keys (fractional indexing) so insert doesn't renumber cells; same trick for playlists/kanban/layers/pins (today `music_playlists.track_ids` / `video_playlists.item_ids` JSONB arrays, `browser_bookmarks.sort_order` integer)
+- [x] Music metadata normalized into filterable columns (title/artist/album/genre/year/rating/bpm/loudness/energy…) with JSONB only for extended/analysis payloads — `music_tracks`
+- [ ] Media domain unified: `media_assets` (duration/codec/dimensions/sample rate) + `media_derivatives` (proxy/thumbnail/waveform/HLS) + `jobs` (today music and video model this separately; derivatives are ad-hoc files)
+- [ ] CAD domain: `cad_projects` subtype + extracted metadata columns (units, bbox) where searched (today `cad_designs.document` JSONB only; geometry derived, never stored — that part already matches)
+- [x] Git objects stay in real git (bare/working repos on disk via simple-git/dugite), never reimplemented as PG rows
+- [ ] Git metadata mirrored in PG: `git_repos` + `git_refs(name → oid)`, PRs/issues normalized if built in-app
+- [x] Chat: `conversations` + append-only `chat_messages` with `parts` JSONB round-tripping AI SDK UIMessage parts
+- [ ] Chat participants table (`conversation_participants`: role, `last_read_seq`, muted) — today conversations are single-user (`user_id` owner, AI/ACP/Percy kinds), no multi-user DM/group model
+- [ ] Per-conversation message `seq` from a counter on the conversation row + `UNIQUE(conversation_id, seq)` + keyset pagination on `(conversation_id, seq DESC)` (today serial id + `created_at` ordering)
+- [ ] Files domain: `nodes` kind=file/folder + `file_versions` (today workspace files live on disk; DB rows reference them by path/`file_key` string)
+- [x] Settings/layouts persisted per account in Postgres as JSONB (`user_settings`, `layouts`), localStorage + Postgres "data everywhere"
+- [ ] Settings as `user_settings(user_id, key, value, version)` rows + `workspace_settings` (today one opaque blob per user)
+- [ ] Layouts as named rows `layouts(id, user_id, workspace_id, name, state, schema_version, version)` (today one layout blob per user)
+- [ ] Sharing model: `node_shares` (subject user/workspace/link, role viewer/commenter/editor/owner, expiry) + `share_links` with hashed tokens (today only `music_shares` snapshot links)
+- [ ] System tables: `audit_events`, `outbox_events`, `jobs`, `api_tokens`, `idempotency_keys`, `search_chunks` (§10/§14/§22/§8)
+
+## 2. Multi-tenancy / per-user isolation
+
+- [x] App-level owner scoping on every query (`user_id` filter from verified session; browser/clipboard/document/pdf schemas document the rule)
+- [x] Host-access gate separate from account existence (`user.host_access`, owner-granted)
+- [x] Internal tables hidden from the Database panel + raw SQL under restricted `dockflow_panel` role (`src/server/database/internal-tables.ts`)
+- [ ] `workspace_id uuid NOT NULL` FK on every tenant-owned table, leading composite indexes `(workspace_id, …)`
+- [ ] Per-tenant uniques `UNIQUE(workspace_id, slug)` style on natural keys
+- [ ] Composite tenant FKs `FOREIGN KEY (workspace_id, parent_id) REFERENCES nodes(workspace_id, id)` so referential checks can't cross tenants
+- [ ] Inherited permissions: effective role resolved by walking folder ancestors (recursive CTE) or materialized `node_acl` projection if measured hot
+- [ ] Permission-resolution cache with version/TTL, never cached across workspace boundary
+- [ ] Per-workspace export job (PG rows + object-store prefix + search chunks), tested
+- [ ] Per-workspace/account erasure job (hard delete pipeline; soft delete is not erasure), tested
+
+## 3. JSONB vs normalized
+
+- [x] Always `jsonb`, never `json` (27 `jsonb` columns, 0 `json`)
+- [x] Hot/filterable fields promoted to real columns, JSONB for sparse payload (music analysis columns + `analysis` JSONB; video tags are the remaining JSONB-only filter surface)
+- [x] Bounded JSON validation at the tRPC boundary (depth/key/string/array/node caps, serialized-byte caps — `src/server/bounded-json.ts`; settings capped at 256 KB)
+- [ ] `schema_version` on every evolving JSONB payload (layouts blob carries an inner version; settings/document/sheet/slide/scene/deck payloads have no version column or field contract)
+- [ ] Zod validation on read as well as write + migration-on-read for old payload versions (today opaque blobs are trusted on read; normalizers exist only for music metadata/playlists)
+- [ ] Size caps as DB `CHECK (pg_column_size(data) < …)` in addition to app caps
+- [ ] GIN `jsonb_path_ops` indexes where containment queries exist; expression btree for hot JSONB keys — no JSONB indexes exist today
+- [ ] MCP/API-queryable fields promoted to columns or projection tables (sheet cells, document plaintext, playlist membership)
+- [ ] Bun/Drizzle JSONB double-encode check: integration test querying inside JSONB (`->>`, `@>`) — driver is `node-postgres` today, so the `Bun.sql` gotcha is avoided by construction; the test still pins it if the driver changes
+
+## 4. Event sourcing vs CRUD
+
+- [x] CRUD current-state for settings/layouts/memberships/media metadata/conversations (no global event sourcing)
+- [ ] Append-only logs where history is the product: `doc_updates` (CRDT ops), `audit_events`, `outbox_events`, `file_versions`/`doc_versions`
+- [ ] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path
+- [ ] CRDT choice recorded (Yjs default for Bun/TS) + presence kept ephemeral, never in the op log
+- [x] Chat messages append-only in practice (insert-only rows; edit/delete semantics not yet modelled — see §23)
+
+## 5. Migrations (Drizzle)
+
+- [x] `db:generate` / `db:migrate` / `db:push` / `db:studio` scripts defined
+- [ ] Committed migration history: `drizzle/` directory with generated SQL reviewed + committed (today no migrations directory; schema comments instruct `db:push`)
+- [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
+- [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
+- [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY`
+- [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — slice 1 (2026-12-28): `db.roleHealth` (host-access) classifies live `pg_roles`/`pg_class` facts (superuser/BYPASSRLS/CREATEROLE, owned-table count, migrator/panel presence, migration-vs-app URL user) into separated/partial/unseparated, shown as an adjustable Database-panel strip (EN/CS/SK); role names env-adjustable (`DATABASE_MIGRATOR_ROLE`/`DATABASE_APP_ROLE`/`DATABASE_PANEL_ROLE`); drizzle-kit now runs on `MIGRATION_DATABASE_URL` when set. Remaining to flip: provision the roles in the deployment, transfer table ownership to the migrator, point `DATABASE_URL` at the non-owner app role, verify live
+- [ ] Session advisory lock around the migrator so concurrent deploys don't race
+- [ ] Expand–contract discipline for breaking changes (additive expand → dual-write/backfill → contract), `SET lock_timeout` on DDL
+- [ ] `NOT VALID` + `VALIDATE CONSTRAINT` for FK/CHECK/`SET NOT NULL` without blocking writes
+- [ ] Every migration backward-compatible with the previous app version; seed/reference data separate from schema migrations
+- [ ] Migrations tested from empty **and** from previous-release snapshot in CI (§20)
+
+## 6. Indexing
+
+- [x] Composite owner-first indexes on hot list paths (`music_tracks (user_id, created_at/title/artist)`, browser history/bookmarks/downloads, clipboard, keychain, pdf annotations, document states)
+- [ ] Index design from real queries with `EXPLAIN ANALYZE` evidence (equality first, then range/sort, matching direction)
+- [ ] Partial indexes for hot subsets (`WHERE deleted_at IS NULL`, `WHERE status='pending'`, outbox undelivered)
+- [ ] Covering `INCLUDE` indexes for hot list endpoints (index-only scans)
+- [ ] Expression indexes: `lower(email)` uniqueness, JSONB hot keys, filename `lower(name)`
+- [ ] GIN for tsvector/JSONB/arrays/`pg_trgm`; GiST for ranges/ltree; BRIN for huge append-only tables; HNSW for vectors (§8)
+- [ ] Index audit via `pg_stat_user_indexes.idx_scan` over a representative window; unused indexes dropped
+- [ ] All RLS policy columns indexed with `workspace_id` first (with §15)
+
+## 7. Partitioning
+
+- [x] Start unpartitioned; no premature partitioning/sharding/Redis/search cluster
+- [ ] Partitioning trigger criteria recorded (tens–hundreds of millions of rows, append-only, partition-key-filtered queries)
+- [ ] First candidates identified with plan: `audit_events`, `outbox_events`, `doc_updates`, `messages`, `search_chunks` (monthly range / workspace hash, `pg_partman` or cron + default partition)
+
+## 8. Full-text / vector search
+
+- [ ] `search_chunks` projection (workspace, node, chunk_no, title, body, `embedding vector(N)`, `embedding_model`, generated weighted `tsvector`)
+- [ ] GIN on `fts`, HNSW `vector_cosine_ops` on embedding, index `(workspace_id, node_id)`
+- [ ] Hybrid lexical+semantic fusion via Reciprocal Rank Fusion in one SQL query
+- [ ] `pg_trgm` GIN for filename/title fuzzy + substring (quick-open) search
+- [ ] Permission filtering inside the search query (workspace + ACL), never post-filtered top-k
+- [ ] Chunk rebuild via outbox/job on snapshot; chunks deleted on trash/purge
+- [ ] pgvector operational notes applied (iterative scans for filtered HNSW, `maintenance_work_mem` on build, dimension fixed per column)
+
+## 9. Blob / file storage
+
+- [x] Media/file bytes on disk, metadata in Postgres (music objects under `data/music/objects`, video by path, browser downloads under `downloads/`)
+- [ ] Object storage (S3/R2/MinIO) with private bucket + short-lived presigned URLs; browsers transfer directly
+- [ ] Content-addressed `blobs(sha256 PK, size, content_type, storage_key, created_at)` with dedup
+- [ ] `file_versions(node_id, version_no, blob_sha, created_by)` + `UNIQUE(node_id, version_no)`
+- [ ] Upload flow: presigned multipart → server verifies hash/size → version row + outbox event (scan/thumbnail/transcode/waveform/index)
+- [ ] Orphan-blob GC job with grace period; lifecycle rules for trash expiry + incomplete multipart aborts
+- [ ] Per-workspace storage quota (`storage_bytes`, logical size per version, reconciled by job)
+- [ ] Derivatives as blobs via `media_derivatives(asset, kind, blob_sha, recipe_version)` with idempotent jobs keyed `(source_sha, kind, recipe_version)`
+- [ ] No bytes in Postgres: `clipboard_items.image_data_url` capped data URLs are the current exception — move to blob storage
+- [ ] `size_bytes` as `bigint` (today `integer` on music/video/downloads — overflows past 2 GB files)
+
+## 10. Audit / history / versioning
+
+- [ ] `audit_events` (identity id, workspace, actor_type user|token|system, actor, action, entity, metadata JSONB, request_id, created_at) written in the same transaction as the change
+- [ ] Audit indexes `(workspace_id, created_at DESC)` and `(entity_type, entity_id, created_at DESC)`; secrets/PII redacted from diffs
+- [ ] Temporal/history decision per domain (generic JSON diff vs typed shadow tables; no native system-versioned tables in PG)
+- [ ] User-facing version history: `doc_versions`/`file_versions` named + throttled autosave snapshots, restore = new version, explicit prune policy (today: playlist version history inside `details` JSONB only)
+- [x] Optimistic concurrency on editable blobs via base-`updated_at` check → 409 (`assertWriteBaseCurrent` on settings/document/diagrams/sheet/slide/vector/CAD/3D saves)
+- [ ] `version int` column incremented on update for editable rows (settings/layouts/metadata), conflict → 409/merge (today timestamp-based, no version column)
+
+## 11. Soft delete
+
+- [x] Soft delete applied selectively, not universally (keychain `trashed_at`; playlist trash in `details.deletedAt`; sessions/tokens/jobs hard-deleted)
+- [ ] `nodes.deleted_at` trash/restore UX across all file-like kinds
+- [ ] Partial unique indexes for live-only uniqueness + `ON CONFLICT` predicates repeated at call sites
+- [ ] Partial indexes `WHERE deleted_at IS NULL` on hot queries; `live_nodes` view with `security_invoker=true` if adopted
+- [ ] Restore-conflict UX (name reused while trashed surfaces a real error)
+- [ ] Retention purge job (e.g. 30 days: cascade children, blob refcount GC, search chunks, doc updates)
+
+## 12. UUID vs serial
+
+- [x] Client-generated UUIDs where ids are bound before the row exists (keychain vaults/items, AEAD AAD)
+- [ ] UUIDv7 PKs for user-visible/distributed/client-created entities (today 33 `serial` PKs exposed through the API; auth/keychain ids are text)
+- [ ] `bigint GENERATED ALWAYS AS IDENTITY` for internal append-only tables (audit/outbox/doc_updates/jobs) — no legacy `serial` on new tables
+- [ ] Chat message UUIDv7 id + `UNIQUE(sender_id, client_id)` idempotent send, plus per-conversation `seq`
+- [ ] No sequential ids in URLs/API/MCP surfaces (enumeration)
+
+## 13. Timestamps
+
+- [x] `timestamptz` on all app tables (71 columns, `withTimezone: true`)
+- [ ] `timestamptz` on Better Auth tables too (12 zone-less `timestamp` columns in `auth-schema.ts`)
+- [ ] Session `TimeZone='UTC'` for app/migrator roles
+- [ ] `updated_at` maintained by DB trigger (today app-set `new Date()` / Drizzle `$onUpdate` on auth only — raw SQL and jobs bypass it)
+- [ ] Ordering by seq/version, not timestamps, where intra-transaction order matters (`clock_timestamp()` only where truly needed)
+- [ ] Wall-clock intent modelled as `timestamp` + zone-name column where it appears (calendar/reminders)
+
+## 14. Constraints
+
+- [x] `NOT NULL` + defaults applied aggressively across the schema
+- [x] FK `ON DELETE` chosen per relationship (53 cascade for owned children, 1 set-null for `user_active_host.host_id`)
+- [ ] `CHECK` constraints for row-local rules (ranges, `end > start`, exactly-one-of, status-dependent fields) — 0 exist today
+- [ ] Status/kind columns as `text` + `CHECK` (conversations.kind, music residency/source, acquisitions status, browser download status, keychain type, pdf annotation type, playlist kind, share kind/visibility, video kind, db engine, ssh source are all unconstrained text today)
+- [ ] Lookup tables where a set is user-editable or carries metadata; PG enums only for truly frozen sets
+- [ ] Case-insensitive uniqueness for email (`lower(email)` index or `citext`) — today plain unique on `user.email`
+- [ ] Natural-key uniques: podcast episode `(podcast_id, guid)`, browser history `(user_id, url)`, clipboard `(user_id, hash)`, music station external id, share token already unique ✓-in-part (compound stays open until all land)
+- [ ] `EXCLUDE` (btree_gist) for overlapping ranges/bookings when such domains land
+- [ ] SQLSTATE + constraint-name mapping to API errors (23505/23503/23514/23P01), no message parsing
+- [ ] `idempotency_keys(actor_id, key, request_hash, response, expires_at)` for API/MCP mutations + upload completion
+
+## 15. RLS
+
+- [ ] `ENABLE` + `FORCE ROW LEVEL SECURITY` on tenant tables; app role non-owner `NOBYPASSRLS`, migrator `BYPASSRLS`
+- [ ] Tenant isolation policy with `(SELECT nullif(current_setting('app.workspace_id', true),'')::uuid)` initplan wrapper, fail-closed on unset context
+- [ ] Tenant id from verified session only, set per transaction via `SET LOCAL`/`set_config(..., true)` in a `withWorkspace` helper
+- [ ] Background jobs set workspace context per workspace or use a separate audited bypass role
+- [ ] Views `security_invoker=true`; `SECURITY DEFINER` functions minimal, private-schema, audited
+- [ ] Data migrations under `SET row_security = off` so accidental filtering errors instead of silently updating 0 rows
+- [ ] Cross-workspace sharing path decided explicitly (policy `OR EXISTS (share …)` vs narrow app-authorized path) and tested both ways
+- [ ] CI isolation tests: two tenants, cross-tenant read/write/join/update/delete, unset-context, owner-role cases
+
+## 16. Connection pooling
+
+- [x] App-side `pg` Pool (`src/db/index.ts`), single instance today
+- [ ] Pool sizing budget recorded (instances × (pool + listener) + migrator + admin reserve < `max_connections`; ~16–64 active server connections)
+- [ ] Timeouts set: `statement_timeout`, `idle_in_transaction_session_timeout`, pool acquire timeout (today bare `new Pool({ connectionString })`, driver defaults)
+- [ ] PgBouncer transaction mode when instance count × pool exceeds PG budget; session-state rules respected (`SET LOCAL`, no temp tables/session locks/`LISTEN` through the pooler, prepared-statement handling)
+- [ ] Dedicated direct connections for LISTEN listener, migrations, long jobs/analytics
+
+## 17. Caching
+
+- [x] No Redis; PG-native mechanisms first (decision recorded in research §9 summary)
+- [ ] Cache-aside with delete-on-write + TTL backstop + versioned keys for settings/layouts, permission resolution, node metadata, feature flags, token auth lookups
+- [ ] Workspace id in every cache key; authorization decisions never cached long; single-flight stampede protection on hot keys
+- [ ] Event-driven invalidation via outbox/NOTIFY when multiple instances hold in-process caches
+
+## 18. Backup / DR
+
+- [ ] RPO/RTO/retention promise written (WAL archive interval, PITR window, monthly fulls, off-site immutable copy, encryption)
+- [ ] Physical base backups + continuous WAL archiving = PITR (pgBackRest/WAL-G/Barman or managed PITR + independent copy); `pg_dump` only for logical/per-tenant export
+- [ ] Archive monitoring (`pg_stat_archiver` failures alert; unmonitored `archive_command` failure is silent data loss)
+- [ ] Scheduled restore drills to an isolated host + acceptance queries; last successful restore date recorded
+- [ ] Object storage versioning/lifecycle/cross-region replication; DB and blob store recoverable to a consistent-enough point (grace periods, never hard-delete blobs quickly)
+- [ ] Per-workspace export/erasure tested like restores (§2)
+
+## 19. Scaling
+
+- [x] Scaling ladder order adopted: indexes/queries → pooling → cache/replicas → partition → shard by workspace last
+- [ ] Read replicas for search/analytics/export with read-your-writes paths pinned to primary (or LSN wait)
+- [ ] Write scaling: batched/coalesced doc-update persistence, `COPY` bulk import, unlogged staging, `FOR UPDATE SKIP LOCKED` job queue before any broker
+- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit
+
+## 20. Testing
+
+- [ ] Integration tests against real PostgreSQL (Testcontainers with production image incl. extensions; PGlite for inner loop)
+- [ ] Migration tests from empty + previous release (§5)
+- [ ] RLS cross-tenant suite (§15); constraint suite (partial-unique restore conflict, FK cascades)
+- [ ] JSONB-inside query test (§3); outbox atomicity (rollback → no event); concurrent-edit/version-conflict test
+- [ ] Search permission-filtering test; soft-delete purge test; backup restore drill (§18)
+- [ ] Query-plan assertions (`EXPLAIN`, query counts) on hot paths: desktop load, folder list, chat history, search — N+1/seq-scan gate in CI
+- [ ] Per-domain factories/builders; schema-per-worker or transaction-rollback isolation; no shared mutable fixtures
+
+## 21. Observability
+
+- [x] Health probe (`checkDatabase`: connected / not-configured / unreachable)
+- [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time
+- [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII
+- [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio
+- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app pool sets `application_name` (env `DATABASE_APPLICATION_NAME`, default `dockflow-app`, 2026-12-28); migrator/panel names + `request_id` propagation remain
+
+## 22. Realtime collaboration & MCP/API
+
+- [ ] Transactional outbox: business write + outbox row in one transaction; relay `FOR UPDATE SKIP LOCKED`, at-least-once, consumers dedupe
+- [ ] `LISTEN/NOTIFY` as wake-up poke only (ids, <8 KB payload) on a dedicated direct connection; reconnect catch-up by cursor/seq
+- [ ] CRDT persistence: `doc_snapshots(node_id, state bytea, upto_seq)` + `doc_updates(node_id, seq, update bytea, actor_id)` with periodic compaction; plaintext projection at snapshot time
+- [ ] Multi-instance document routing (sticky by node_id or Redis pub/sub); presence over WS only
+- [x] MCP confirmation gate for destructive tools (single-use token bound to identical call — `src/server/mcp/confirmation-gate.ts`)
+- [ ] Per-user/workspace API tokens: SHA-256 hash + display prefix only, scopes (read/write/delete), expiry, `last_used_at`, revocation; shown once; never exceed the user's permissions; die with membership; only interactive sessions mint/revoke (today one shared `DOCKFLOW_MCP_TOKEN` env bearer acting as owner)
+- [ ] Every MCP write audited with `actor_type='token'` + token id (§10)
+- [ ] OAuth grants if MCP OAuth lands: short access tokens, rotating refresh with reuse detection, hashed storage
+- [ ] Cursor (keyset) pagination on all list APIs; idempotency keys on mutations (§14); optimistic `version` on editable resources (§10)
+- [ ] Rate-limit counters outside main tables (Redis or PG unlogged)
+
+## 23. Concrete schema sketch (target tables)
+
+- [ ] Identity: `users` UUIDv7 + citext unique email + avatar blob + soft delete; `sessions` hashed token, hard delete (today Better Auth text ids, plain-text session token column, zone-less timestamps)
+- [ ] `api_tokens` per §22
+- [ ] Workspace: `workspaces(kind personal|shared, slug, owner, storage_bytes)` + `workspace_members` roles
+- [ ] Nodes: `nodes` + partial unique sibling name + `(workspace_id, parent_id, updated_at DESC)` partial index + `node_shares` exclusive-arc check
+- [ ] Subtypes: `documents`, `sheets`/`sheet_tabs`/`cells`, `media_assets`/`media_derivatives`, `cad_projects`, `git_repos`/`git_refs`
+- [ ] Collab: `doc_snapshots`, `doc_updates`, `doc_versions`
+- [ ] Files: `blobs`, `file_versions`
+- [ ] Chat: `conversations` (workspace, kind, last_seq, last_message_at), `conversation_participants`, `messages` (UUIDv7, seq, client_id, reply_to, edited/deleted) + `(conversation_id, seq DESC)` index
+- [ ] Settings: `user_settings` per-key rows, `layouts` named rows with schema_version + version
+- [ ] Search: `search_chunks` with GIN + HNSW (§8)
+- [ ] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys`
+- [ ] All tenant tables carry `workspace_id` + RLS policy; all instants `timestamptz`; editable rows carry `version`

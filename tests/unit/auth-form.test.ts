@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { authErrorMessage } from '../../src/lib/auth-form/auth-error-message';
 import { estimatePasswordStrength } from '../../src/lib/auth-form/estimate-password-strength';
+import { passwordStrengthLabel } from '../../src/lib/auth-form/password-strength-label';
+import { validateAuthConfirmPassword } from '../../src/lib/auth-form/validate-auth-confirm-password';
 import { validateAuthEmail } from '../../src/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '../../src/lib/auth-form/validate-auth-password';
 
@@ -30,6 +32,20 @@ describe('auth form validation', () => {
     expect(estimatePasswordStrength('Tr0ub4dor&3xtra-long').score).toBe(3);
   });
 
+  test('confirm password: required and must match', () => {
+    expect(validateAuthConfirmPassword('secret123', '')).toContain('Repeat your password');
+    expect(validateAuthConfirmPassword('secret123', 'secret124')).toContain('do not match');
+    expect(validateAuthConfirmPassword('secret123', 'secret123')).toBeNull();
+  });
+
+  test('zxcvbn score maps onto the four-segment meter', () => {
+    expect(passwordStrengthLabel(0)).toEqual({ score: 0, label: 'Weak' });
+    expect(passwordStrengthLabel(2)).toEqual({ score: 2, label: 'Good' });
+    expect(passwordStrengthLabel(4)).toEqual({ score: 3, label: 'Strong' });
+    expect(passwordStrengthLabel(99).score).toBe(3);
+    expect(passwordStrengthLabel(-1).score).toBe(0);
+  });
+
   test('errors: honest copy, no account-existence leak on sign-in', () => {
     expect(
       authErrorMessage({ code: 'INVALID_EMAIL_OR_PASSWORD', message: 'Invalid' }, 'sign-in'),
@@ -46,5 +62,46 @@ describe('auth form validation', () => {
     );
     expect(authErrorMessage({ message: 'Something odd' }, 'sign-in')).toBe('Something odd');
     expect(authErrorMessage(null, 'sign-in')).toContain('Try again');
+  });
+});
+
+import { passkeySupport } from '../../src/lib/auth-form/passkey-support';
+
+describe('passkey support detection', () => {
+  test('secure context + PublicKeyCredential enables ceremonies', () => {
+    expect(
+      passkeySupport({
+        isSecureContext: true,
+        hasPublicKeyCredential: true,
+        conditionalMediationAvailable: false,
+      }),
+    ).toEqual({ supported: true, conditionalUi: false });
+  });
+
+  test('conditional UI needs mediation on top of support', () => {
+    expect(
+      passkeySupport({
+        isSecureContext: true,
+        hasPublicKeyCredential: true,
+        conditionalMediationAvailable: true,
+      }).conditionalUi,
+    ).toBe(true);
+    expect(
+      passkeySupport({
+        isSecureContext: false,
+        hasPublicKeyCredential: true,
+        conditionalMediationAvailable: true,
+      }),
+    ).toEqual({ supported: false, conditionalUi: false });
+  });
+
+  test('no PublicKeyCredential (e.g. webview) hides everything', () => {
+    expect(
+      passkeySupport({
+        isSecureContext: true,
+        hasPublicKeyCredential: false,
+        conditionalMediationAvailable: true,
+      }).supported,
+    ).toBe(false);
   });
 });

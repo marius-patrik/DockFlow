@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
+import { readSourceWithParts } from './read-source-with-parts';
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const read = readSourceWithParts;
+type ProfileDoc = {
+  settings: {
+    'appearance.themeVars': Record<string, Record<string, string>>;
+    'general.shellLayout': { regions: { titlebar: Array<{ elementId: string }> } };
+  };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileDoc>(read(path));
 
 describe('window title element (STYLING-ENGINE §L)', () => {
   test('template expands, else panel title, else app name; junk is unset', () => {
@@ -57,12 +64,12 @@ describe('window title element (STYLING-ENGINE §L)', () => {
       ['macos', 'center'],
       ['windows', 'left'],
     ] as const) {
-      const layout = json(`profiles/${profile}/layout.json`);
+      const layout = yamlDoc(`.data/resourcepacks/${profile}/profiles/layout.yaml`);
       const titlebar = layout.settings['general.shellLayout'].regions.titlebar;
       expect(
         titlebar.some((inst: { elementId: string }) => inst.elementId === 'window-title'),
       ).toBe(true);
-      const color = json(`profiles/${profile}/color.json`);
+      const color = yamlDoc(`.data/resourcepacks/${profile}/profiles/color.yaml`);
       for (const mode of ['dark', 'light']) {
         expect(color.settings['appearance.themeVars'][mode]['--window-title-align']).toBe(align);
       }

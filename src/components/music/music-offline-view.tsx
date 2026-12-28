@@ -16,6 +16,8 @@ import {
   planEviction,
   summarizeCachedDownloads,
 } from '@/lib/music-offline';
+import { resolveMusicSettings } from '@/lib/music-settings';
+import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import {
   clearOfflineCache,
@@ -43,16 +45,27 @@ interface OfflineSettings {
 }
 
 function loadSettings(): OfflineSettings {
+  // music.downloadQuality / music.storageLimitMb seed the offline
+  // defaults until the user picks values in this view.
+  const music = resolveMusicSettings(getSettingsValues());
   try {
     const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Record<string, unknown>;
     return {
-      quality: isOfflineQuality(raw.quality) ? raw.quality : 'normal',
+      quality: isOfflineQuality(raw.quality) ? raw.quality : music.downloadQuality,
       unmeteredOnly: raw.unmeteredOnly === true,
       autoFavourites: raw.autoFavourites === true,
-      capMb: Math.max(0, Math.min(100_000, Number(raw.capMb) || 0)),
+      capMb:
+        raw.capMb === undefined
+          ? music.storageLimitMb
+          : Math.max(0, Math.min(100_000, Number(raw.capMb) || 0)),
     };
   } catch {
-    return { quality: 'normal', unmeteredOnly: false, autoFavourites: false, capMb: 0 };
+    return {
+      quality: music.downloadQuality,
+      unmeteredOnly: false,
+      autoFavourites: false,
+      capMb: music.storageLimitMb,
+    };
   }
 }
 
@@ -239,7 +252,7 @@ export function MusicOfflineView() {
         <p className="text-base font-medium">{t('music.offline')}</p>
         <p className="text-sm text-muted-foreground">{t('music.offlineHint')}</p>
         {!online && (
-          <p className="mt-1 flex items-center gap-1 text-sm text-amber-600 dark:text-amber-400">
+          <p className="mt-1 flex items-center gap-1 text-sm text-warning">
             <WifiOff className="size-4" /> {t('music.offlineModeActive')}
           </p>
         )}

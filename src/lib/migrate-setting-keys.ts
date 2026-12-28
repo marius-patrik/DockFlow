@@ -1,19 +1,63 @@
 import { SETTING_KEY_ALIASES } from '@/lib/setting-key-aliases';
 
+/** Final current key for an alias, following rename chains (a -> b -> c).
+ *  A cycle stops at the first repeat so values are preserved, not lost. */
+function resolveCurrentKey(
+  alias: string,
+  aliases: Readonly<Record<string, string>>,
+): { current: string; chainLength: number } {
+  let current = aliases[alias] as string;
+  let chainLength = 1;
+  const seen = new Set([alias]);
+  while (Object.hasOwn(aliases, current) && !seen.has(current)) {
+    seen.add(current);
+    current = aliases[current] as string;
+    chainLength += 1;
+  }
+  return { current, chainLength };
+}
+
 /**
  * Normalise renamed setting keys in a values record: an alias fills
- * its current key only when the current key is absent (an explicit
+ * its current key only when the current key has no value (an explicit
  * current value always wins), and the alias itself is dropped so
  * storage self-heals on the next save. Returns the input unchanged
  * (same reference) when no alias is present.
+ *
+ * Data-loss guards:
+ * - `undefined` never counts as a value. An explicit `undefined`
+ *   current key (a spread/merge artefact) must not shadow the alias
+ *   value that is then dropped, and an `undefined` alias must not
+ *   shadow the default downstream.
+ * - Rename chains resolve to the final key, so a second rename of an
+ *   already-renamed key cannot strand a value under a retired name
+ *   that a managed-key filter would drop. When several aliases in one
+ *   chain are present, the most current name wins.
  */
-export function migrateSettingKeys(values: Record<string, unknown>): Record<string, unknown> {
-  let migrated: Record<string, unknown> | null = null;
-  for (const [alias, current] of Object.entries(SETTING_KEY_ALIASES)) {
-    if (!(alias in values)) continue;
-    migrated ??= { ...values };
-    if (!(current in migrated)) migrated[current] = migrated[alias];
-    delete migrated[alias];
+export function migrateSettingKeys(
+  values: Record<string, unknown>,
+  aliases: Readonly<Record<string, string>> = SETTING_KEY_ALIASES,
+): Record<string, unknown> {
+  const present = Object.keys(aliases).filter((alias) => Object.hasOwn(values, alias));
+  // editor.wordWrap was a boolean before it became the VS Code select
+  // (off/on/wordWrapColumn/bounded); stored booleans normalise so the
+  // Settings form, validation and Monaco all see the current shape.
+  const legacyWordWrap = typeof values['editor.wordWrap'] === 'boolean';
+  if (present.length === 0 && !legacyWordWrap) return values;
+  const migrated: Record<string, unknown> = { ...values };
+  if (legacyWordWrap) {
+    migrated['editor.wordWrap'] = values['editor.wordWrap'] ? 'on' : 'off';
   }
-  return migrated ?? values;
+  const fills = present
+    .map((alias) => ({ alias, value: values[alias], ...resolveCurrentKey(alias, aliases) }))
+    .sort((a, b) => a.chainLength - b.chainLength);
+  for (const { alias } of fills) delete migrated[alias];
+  for (const { current, value } of fills) {
+    if (value === undefined) continue;
+    if (current === '__proto__' || current === 'constructor' || current === 'prototype') {
+      continue;
+    }
+    if (migrated[current] === undefined) migrated[current] = value;
+  }
+  return migrated;
 }

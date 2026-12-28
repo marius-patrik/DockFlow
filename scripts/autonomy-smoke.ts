@@ -8,11 +8,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { computeMetrics, parseGitLog } from './autonomy-metrics';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
-import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
-import { evaluateQuarantine, findSkips } from './flaky-quarantine';
 import { buildBundle, parseNumstat } from './evidence-bundle';
 import { decideRecovery, validateDeadLetter } from './failure-recovery';
+import { evaluateQuarantine, findSkips } from './flaky-quarantine';
+import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
 import { checkFile } from './import-boundaries';
+import { scanText as scanArtefacts } from './merge-artefacts';
 import { forecastBranch, pairwiseOverlap } from './merge-forecast';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
@@ -155,6 +156,10 @@ check('no-weaken passes honest diff', findTestWeakening('+ expect(x).toBe(2)').l
 check(
   'guard blocks direct main commit',
   !evaluateGuard({ branch: 'main', allowMainCommit: false }).ok,
+);
+check(
+  'guard blocks direct dev commit',
+  !evaluateGuard({ branch: 'dev', allowMainCommit: false }).ok,
 );
 check(
   'guard allows slot branch',
@@ -402,6 +407,22 @@ check(
   check(
     'merge-forecast pairwise overlap excludes hot files',
     pairs.length === 1 && pairs[0]?.files.join() === 'src/lib/x.ts',
+  );
+}
+
+// Merge-artefact gate (autonomy item 17): markers assembled at runtime
+// so this file passes its own gate.
+{
+  const marker = `${'<'.repeat(7)} HEAD`;
+  check(
+    'merge-artefacts flags conflict marker + duplicate JSON key',
+    scanArtefacts('src/x.ts', `a\n${marker}\nb`).length === 1 &&
+      scanArtefacts('profiles/x/color.json', '{"a":1,"a":2}')[0]?.rule === 'duplicate-json-key',
+  );
+  check(
+    'merge-artefacts passes clean text + nested JSON key reuse',
+    scanArtefacts('docs/x.md', 'Title\n============\n').length === 0 &&
+      scanArtefacts('x.json', '{"a":{"a":1}}').length === 0,
   );
 }
 

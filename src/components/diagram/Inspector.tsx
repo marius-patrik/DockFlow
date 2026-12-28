@@ -385,7 +385,7 @@ export function Inspector({
               ))}
             </div>
           </Field>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-prose text-muted-foreground">
             Click or drag shapes from the palette. Drag between the dots on a shape to connect, drag
             an edge end to reconnect, double-click a shape or edge to rename. Shift-click or drag
             with Shift for multi-select; ⌘D duplicates, ⌘C/⌘V copy and paste.

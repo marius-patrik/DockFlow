@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import {
+  CONTEXT_MENU_CATALOG,
+  CONTEXT_MENU_SECTIONS,
   contextGroupLabel,
   contextGroupOrder,
   customizeContextActions,
@@ -7,7 +10,9 @@ import {
   fillContextTemplate,
   mergeContextMenuConfigs,
   parseContextMenuConfig,
+  resolveContextMenuSections,
 } from '../../src/lib/context-menu-config';
+import { parseYaml } from '../../src/lib/parse-yaml';
 import type { ToolbarAction } from '../../src/lib/toolbar';
 
 const actions: ToolbarAction[] = [
@@ -138,5 +143,107 @@ describe('group label/order + templates', () => {
     expect(fillContextTemplate('cat {path} # {label} {missing}', { path: 'a/b.ts' }, 'b.ts')).toBe(
       'cat a/b.ts # b.ts {missing}',
     );
+  });
+});
+
+describe('context menu catalog', () => {
+  test('tab catalog lists close-saved, copy path/relative and reveal for the settings editor', () => {
+    const tabIds = (CONTEXT_MENU_CATALOG.tab ?? []).map((entry) => entry.id);
+    expect(tabIds).toContain('tab.close-saved');
+    expect(tabIds).toContain('tab.copy-path');
+    expect(tabIds).toContain('tab.copy-relative-path');
+    expect(tabIds).toContain('tab.reveal-in-explorer');
+  });
+});
+
+describe('resolveContextMenuSections', () => {
+  const canonical = ['target', 'clipboard', 'window', 'layout', 'view', 'app'];
+
+  test('clipboard is always present at root, even if config hides/demotes it', () => {
+    const config = parseContextMenuConfig({
+      targets: { file: { hiddenSections: ['clipboard', 'window'] } },
+    });
+    const resolved = resolveContextMenuSections('file', config, canonical);
+    expect(resolved.map((section) => section.id)).toEqual([
+      'target',
+      'clipboard',
+      'layout',
+      'view',
+      'app',
+    ]);
+    expect(resolved.find((section) => section.id === 'clipboard')?.root).toBe(true);
+  });
+
+  test('sections order + rootSections from scope, hidden union with *', () => {
+    const config = parseContextMenuConfig({
+      targets: {
+        '*': { hiddenSections: ['app'] },
+        tab: {
+          sections: ['clipboard', 'target'],
+          hiddenSections: ['view'],
+          rootSections: ['window'],
+        },
+      },
+    });
+    const resolved = resolveContextMenuSections('tab', config, canonical);
+    expect(resolved.map((section) => section.id)).toEqual([
+      'clipboard',
+      'target',
+      'window',
+      'layout',
+    ]);
+    expect(resolved.find((section) => section.id === 'window')?.root).toBe(true);
+    expect(resolved.find((section) => section.id === 'layout')?.root).toBe(false);
+  });
+
+  test('top layer explicit empty hiddenSections re-shows profile-hidden sections', () => {
+    const profile = parseContextMenuConfig({
+      targets: { file: { hiddenSections: ['window', 'app'] } },
+    });
+    const user = parseContextMenuConfig({ targets: { file: { hiddenSections: [] } } });
+    const merged = mergeContextMenuConfigs(profile, user);
+    expect(
+      resolveContextMenuSections('file', merged, canonical).map((section) => section.id),
+    ).toEqual(canonical);
+  });
+});
+
+describe('shipped profile context menus', () => {
+  const profiles = ['dockflow', 'windows', 'macos', 'vscode', 'claude', 'chatgpt', 'windows-xp'];
+
+  test('every profile parses and keeps clipboard at root for every scope', async () => {
+    for (const profile of profiles) {
+      const raw = parseYaml<{ settings: Record<string, unknown> }>(
+        readFileSync(`.data/resourcepacks/${profile}/profiles/context-menu.yaml`, 'utf8'),
+      );
+      const config = parseContextMenuConfig(raw.settings['general.contextMenu']);
+      for (const scope of ['file', 'folder', 'tab', 'editor', 'input', 'empty', 'chrome']) {
+        const resolved = resolveContextMenuSections(scope, config, CONTEXT_MENU_SECTIONS);
+        const clipboard = resolved.find((section) => section.id === 'clipboard');
+        expect(clipboard?.root).toBe(true);
+      }
+      // No shipped profile hides a clipboard option.
+      for (const target of Object.values(config.targets)) {
+        expect((target.hidden ?? []).some((id) => id.startsWith('clipboard.'))).toBe(false);
+      }
+    }
+  });
+
+  test('windows/macos/vscode hide Dockflow shell submenus on file/tab/editor', async () => {
+    for (const profile of ['windows', 'macos', 'vscode']) {
+      const raw = parseYaml<{ settings: Record<string, unknown> }>(
+        readFileSync(`.data/resourcepacks/${profile}/profiles/context-menu.yaml`, 'utf8'),
+      );
+      const config = parseContextMenuConfig(raw.settings['general.contextMenu']);
+      for (const scope of ['file', 'tab', 'editor']) {
+        const ids = resolveContextMenuSections(scope, config, CONTEXT_MENU_SECTIONS).map(
+          (section) => section.id,
+        );
+        for (const shell of ['window', 'layout', 'view', 'app', 'panel', 'contributions']) {
+          expect(ids).not.toContain(shell);
+        }
+        expect(ids).toContain('clipboard');
+      }
+    }
   });
 });

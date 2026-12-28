@@ -1,4 +1,4 @@
-import type { WhatsNewEntry, WhatsNewTarget } from './whats-new';
+import type { WhatsNewTarget } from './whats-new';
 
 const HELP_SECTIONS = ['context', 'tour', 'setup', 'whats-new', 'about', 'report'];
 
@@ -13,7 +13,7 @@ function nonEmpty(value: unknown): value is string {
  * bad entry degrades to plain text instead of a dead link.
  */
 export function resolveWhatsNewTarget(
-  entry: Pick<WhatsNewEntry, 'target'> | null | undefined,
+  entry: { target?: unknown } | null | undefined,
 ): WhatsNewTarget | null {
   const target = entry?.target as WhatsNewTarget | undefined;
   if (!target || typeof target !== 'object') return null;

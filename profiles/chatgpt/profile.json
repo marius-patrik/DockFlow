@@ -1,6 +1,0 @@
-{
-  "id": "chatgpt",
-  "label": "ChatGPT",
-  "description": "ChatGPT exact-match: conversations sidebar, centred composer, monochrome surfaces.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

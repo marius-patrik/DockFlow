@@ -5,7 +5,7 @@
  * Rendered inside ShellLayoutProvider's DndContext (portal preserves
  * React context), so palette drags work across regions.
  */
-import { SortableContext, useSortable } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,6 +13,12 @@ import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/Anim
 import { ColorPicker } from '@/components/ColorPicker';
 import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
 import { NumericInput } from '@/components/NumericInput';
+import {
+  AllSettingsForm,
+  GeneratedSettingField,
+  TabBarInspector,
+  ThemeVariablesForm,
+} from '@/components/shell-edit-generated-forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,6 +35,11 @@ import {
   formatProbeValue,
   summariseMeasurements,
 } from '@/lib/geometry-probe/summarise-measurements';
+import {
+  matchesSearch,
+  SHELL_STYLE_DESCRIPTORS,
+  TAB_BAR_SELECTION_ID,
+} from '@/lib/layout-edit-forms';
 import { type SettingField, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
@@ -89,7 +100,7 @@ function PaletteItem({ elementId }: { elementId: string }) {
       </button>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{def.label}</span>
-        <span className="block truncate text-[10px] text-muted-foreground">
+        <span className="block truncate text-mini text-muted-foreground">
           {def.allowedRegions.join(' · ')}
           {placed ? ' · placed' : ''}
         </span>
@@ -117,72 +128,20 @@ const SETTING_FIELD_MAP = new Map(
 /** One global setting owned by the selected shell element (Configure…). */
 function ElementSettingField({ fieldKey }: { fieldKey: string }) {
   const field: SettingField | undefined = SETTING_FIELD_MAP.get(fieldKey);
-  const value = useSetting<unknown>(fieldKey);
   if (!field) return null;
-  const set = (next: unknown) => updateSettingsValues({ [fieldKey]: next });
-  const control =
-    field.type === 'boolean' ? (
-      <input
-        type="checkbox"
-        checked={Boolean(value)}
-        onChange={(event) => set(event.target.checked)}
-      />
-    ) : field.type === 'select' && field.options ? (
-      <Select value={String(value ?? field.default ?? '')} onValueChange={set}>
-        <SelectTrigger className="h-7 text-xs">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {field.options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    ) : field.type === 'color' ? (
-      <ColorPicker
-        value={typeof value === 'string' ? value : 'transparent'}
-        onChange={set}
-        label={field.label}
-      />
-    ) : field.type === 'number' || field.type === 'slider' ? (
-      <NumericInput
-        id={`shell-setting-${fieldKey}`}
-        className="h-7 px-1.5 text-xs"
-        value={typeof value === 'number' ? value : Number(field.default ?? 0)}
-        min={field.min}
-        max={field.max}
-        step={field.step}
-        unit={field.unit}
-        aria-label={field.label}
-        onChange={set}
-      />
-    ) : (
-      <Input
-        className="h-7 text-xs"
-        value={typeof value === 'string' ? value : ''}
-        placeholder={field.placeholder}
-        onChange={(event) => set(event.target.value)}
-      />
-    );
-  return (
-    <div className="grid grid-cols-[110px_1fr] items-center gap-2">
-      <Label className="text-xs">{field.label}</Label>
-      {control}
-    </div>
-  );
+  return <GeneratedSettingField field={field} />;
 }
 
 function Inspector() {
   const config = useAppStore((state) => state.shellLayout);
   const selectedId = useAppStore((state) => state.selectedShellInstance);
   const found = selectedId ? findShellInstance(config, selectedId) : null;
+  if (selectedId === TAB_BAR_SELECTION_ID) return <TabBarInspector />;
   if (!found) {
     return (
       <p className="text-xs text-muted-foreground">
-        Click an element in the titlebar, status bar or sidebar to edit its flex and styling. Drag
-        the handle to move it between regions.
+        Click an element in the titlebar, sidebar, status bar or tab bar to edit it, or pick one
+        from the region list below. Drag the handle to move elements between regions.
       </p>
     );
   }
@@ -226,7 +185,7 @@ function Inspector() {
     <div className="grid gap-2.5">
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 truncate text-sm font-medium">{def?.label}</p>
-        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+        <span className="rounded bg-muted px-1.5 py-0.5 text-mini text-muted-foreground">
           {region}
         </span>
         {def?.multi ? (
@@ -265,6 +224,45 @@ function Inspector() {
           <Trash2 className="size-3.5" />
         </Button>
       </div>
+
+      {instance.elementId.startsWith('chevron-') ? (
+        <div className="grid gap-2">
+          <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+            <Label className="text-xs">Action</Label>
+            <Select
+              value={instance.props?.action ?? 'toggle-sidebar'}
+              onValueChange={(value) =>
+                updateShellInstance(instance.instanceId, {
+                  props: { ...instance.props, action: value ?? undefined },
+                })
+              }
+            >
+              <SelectTrigger className="h-7 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="toggle-sidebar">Toggle sidebar</SelectItem>
+                <SelectItem value="toggle-secondary-sidebar">Toggle secondary sidebar</SelectItem>
+                <SelectItem value="toggle-secondary-panel">Toggle secondary panel</SelectItem>
+                <SelectItem value="none">Decorative</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+            <Label className="text-xs">Label</Label>
+            <Input
+              className="h-7 text-xs"
+              value={instance.props?.text ?? ''}
+              placeholder="Optional text"
+              onChange={(event) =>
+                updateShellInstance(instance.instanceId, {
+                  props: { ...instance.props, text: event.target.value || undefined },
+                })
+              }
+            />
+          </div>
+        </div>
+      ) : null}
 
       {instance.elementId === 'label' ? (
         <div className="grid gap-1">
@@ -330,40 +328,67 @@ function Inspector() {
         </Select>
       </div>
 
-      <div className="grid grid-cols-[72px_1fr_auto] items-center gap-2">
-        <Label className="text-xs">Background</Label>
-        <ColorPicker
-          value={style.background ?? 'transparent'}
-          onChange={(value) => patchStyle({ background: value })}
-          label="Element background"
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 px-1.5 text-xs"
-          disabled={!style.background}
-          onClick={() => patchStyle({ background: undefined })}
-        >
-          Clear
-        </Button>
+      <div className="grid gap-2 border-t border-border pt-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Style</p>
+        {SHELL_STYLE_DESCRIPTORS.map((descriptor) => {
+          const raw = style[descriptor.key];
+          if (descriptor.kind === 'boolean') {
+            return (
+              <label key={descriptor.key} className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={Boolean(raw)}
+                  onChange={(event) =>
+                    patchStyle({ [descriptor.key]: event.target.checked || undefined })
+                  }
+                />
+                {descriptor.label}
+              </label>
+            );
+          }
+          if (descriptor.kind === 'color') {
+            return (
+              <div
+                key={descriptor.key}
+                className="grid grid-cols-[96px_1fr_auto] items-center gap-2"
+              >
+                <Label className="text-xs">{descriptor.label}</Label>
+                <ColorPicker
+                  value={typeof raw === 'string' ? raw : 'transparent'}
+                  onChange={(value) => patchStyle({ [descriptor.key]: value })}
+                  label={descriptor.label}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-xs"
+                  disabled={raw === undefined}
+                  onClick={() => patchStyle({ [descriptor.key]: undefined })}
+                >
+                  Clear
+                </Button>
+              </div>
+            );
+          }
+          const fallback = descriptor.key === 'opacity' ? 1 : 0;
+          return (
+            <div key={descriptor.key}>
+              {numberRow(
+                descriptor.label,
+                typeof raw === 'number' ? raw : fallback,
+                descriptor.min ?? 0,
+                descriptor.max ?? 32,
+                descriptor.step ?? 1,
+                (value) =>
+                  patchStyle({
+                    [descriptor.key]: value === descriptor.unsetValue ? undefined : value,
+                  }),
+              )}
+            </div>
+          );
+        })}
       </div>
-      {numberRow('Padding', style.padding ?? 0, 0, 24, 1, (value) =>
-        patchStyle({ padding: value || undefined }),
-      )}
-      {numberRow('Radius', style.radius ?? 0, 0, 24, 1, (value) =>
-        patchStyle({ radius: value || undefined }),
-      )}
-      {numberRow('Opacity', style.opacity ?? 1, 0.1, 1, 0.05, (value) =>
-        patchStyle({ opacity: value >= 1 ? undefined : value }),
-      )}
-      <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
-          checked={Boolean(style.marginAuto)}
-          onChange={(event) => patchStyle({ marginAuto: event.target.checked || undefined })}
-        />
-        Push to end (margin auto)
-      </label>
 
       <div className="flex flex-wrap gap-1">
         {SHELL_REGIONS.filter(
@@ -391,25 +416,117 @@ function Inspector() {
   );
 }
 
-function RegionVisibility() {
+function RegionElementRow({
+  instance,
+  region,
+}: {
+  instance: ShellElementInstance;
+  region: ShellRegionId;
+}) {
+  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const setSelected = useAppStore((state) => state.setSelectedShellInstance);
+  const def = SHELL_ELEMENT_MAP.get(instance.elementId);
+  const selected = selectedId === instance.instanceId;
+  const { attributes, listeners, setNodeRef, isDragging } = useSortable({
+    id: `row:${instance.instanceId}`,
+    data: { region, elementId: instance.elementId },
+  });
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex items-center gap-1 px-1.5 py-0.5 ${isDragging ? 'opacity-40' : ''} ${
+        selected ? 'bg-primary/10' : 'hover:bg-muted/60'
+      }`}
+    >
+      <button
+        type="button"
+        aria-label={`Drag ${def?.label ?? instance.elementId}`}
+        className="cursor-grab text-muted-foreground active:cursor-grabbing"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="size-3.5" />
+      </button>
+      <button
+        type="button"
+        aria-pressed={selected}
+        className={`flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left text-xs ${
+          selected ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'
+        }`}
+        onClick={() => setSelected(instance.instanceId)}
+      >
+        <span className="min-w-0 flex-1 truncate">{def?.label ?? instance.elementId}</span>
+        <span className="truncate text-mini">{instance.elementId}</span>
+      </button>
+    </div>
+  );
+}
+
+function RegionList() {
   const config = useAppStore((state) => state.shellLayout);
+  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const setSelected = useAppStore((state) => state.setSelectedShellInstance);
   const hidden = config.hiddenRegions ?? [];
   const toggle = (region: ShellRegionId, show: boolean) => {
     applyShellLayout(withShellRegionVisible(config, region, show));
   };
   return (
-    <div className="grid gap-1.5">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Bars</p>
-      {SHELL_REGIONS.filter(({ id }) => id !== 'sidebar').map(({ id, label }) => (
-        <label key={id} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={!hidden.includes(id)}
-            onChange={(event) => toggle(id, event.target.checked)}
-          />
-          Show {label.toLowerCase()}
-        </label>
+    <div className="grid gap-2">
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        Regions & elements
+      </p>
+      {SHELL_REGIONS.map(({ id, label }) => (
+        <div key={id} className="rounded-lg border border-border">
+          <div className="flex items-center gap-2 px-2.5 py-2">
+            <span className="flex-1 text-xs font-medium">{label}</span>
+            {hidden.includes(id) ? (
+              <span className="rounded bg-muted px-1.5 py-0.5 text-mini text-muted-foreground">
+                hidden
+              </span>
+            ) : null}
+            <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
+              <input
+                type="checkbox"
+                className="size-3.5 accent-primary"
+                checked={!hidden.includes(id)}
+                onChange={(event) => toggle(id, event.target.checked)}
+                aria-label={`Show ${label}`}
+              />
+              Show
+            </label>
+          </div>
+          <div className="grid border-t border-border py-1">
+            <SortableContext
+              items={config.regions[id].map((instance) => `row:${instance.instanceId}`)}
+              strategy={verticalListSortingStrategy}
+            >
+              {config.regions[id].map((instance) => (
+                <RegionElementRow key={instance.instanceId} instance={instance} region={id} />
+              ))}
+            </SortableContext>
+            {config.regions[id].length === 0 ? (
+              <p className="px-2.5 py-1 text-caption text-muted-foreground italic">
+                No elements — add one below.
+              </p>
+            ) : null}
+          </div>
+        </div>
       ))}
+      <button
+        type="button"
+        aria-pressed={selectedId === TAB_BAR_SELECTION_ID}
+        className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium ${
+          selectedId === TAB_BAR_SELECTION_ID
+            ? 'border-primary bg-primary/10'
+            : 'border-border hover:bg-muted/60'
+        }`}
+        onClick={() => setSelected(TAB_BAR_SELECTION_ID)}
+      >
+        Tab bar
+        <span className="ml-1.5 font-normal text-muted-foreground">
+          tab settings + theme variables
+        </span>
+      </button>
     </div>
   );
 }
@@ -445,20 +562,20 @@ function GeometryProbeSection() {
       ) : null}
       {enabled && reading && summary ? (
         <>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             Spacing {formatProbeValue(reading.spacing)} · main gap{' '}
             {formatProbeValue(reading.mainGap)} · min target{' '}
             {formatProbeValue(reading.minTargetSize)} · {summary.counts.pass} pass ·{' '}
             {summary.counts.info} flex · {summary.counts.warn} warn · {summary.counts.fail} fail
           </p>
           {summary.problems.length === 0 ? (
-            <p className="text-[11px] text-(--success)">Every measured junction matches.</p>
+            <p className="text-caption text-(--success)">Every measured junction matches.</p>
           ) : (
             <ul className="grid gap-0.5">
               {summary.problems.slice(0, 12).map((problem) => (
                 <li
                   key={problem.id}
-                  className={`text-[11px] ${problem.status === 'fail' ? 'text-destructive' : 'text-(--warning)'}`}
+                  className={`text-caption ${problem.status === 'fail' ? 'text-destructive' : 'text-(--warning)'}`}
                 >
                   {problem.label}: {formatProbeValue(problem.value)} (expected{' '}
                   {formatProbeValue(problem.expected)})
@@ -472,8 +589,55 @@ function GeometryProbeSection() {
   );
 }
 
+const EDIT_TABS = [
+  { id: 'layout', label: 'Layout' },
+  { id: 'tab-bar', label: 'Tab bar' },
+  { id: 'settings', label: 'Settings' },
+  { id: 'theme', label: 'Theme' },
+] as const;
+type EditTabId = (typeof EDIT_TABS)[number]['id'];
+
+function Palette() {
+  const [query, setQuery] = useState('');
+  const elements = SHELL_ELEMENTS.filter((def) =>
+    matchesSearch(query, [def.label, def.id, def.description]),
+  );
+  return (
+    <div className="grid gap-1.5">
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        Add element
+      </p>
+      <Input
+        className="h-8 text-xs"
+        value={query}
+        placeholder={`Search ${SHELL_ELEMENTS.length} elements…`}
+        aria-label="Search elements"
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <SortableContext items={elements.map((def) => `palette:${def.id}`)}>
+        {elements.map((def) => (
+          <PaletteItem key={def.id} elementId={def.id} />
+        ))}
+      </SortableContext>
+      {elements.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No elements match “{query}”.</p>
+      ) : null}
+      <p className="text-caption text-muted-foreground">
+        Click + to add, or drag into the titlebar, sidebar or status bar. Everything saves
+        automatically to this browser and your account.
+      </p>
+    </div>
+  );
+}
+
 export function ShellEditPanel() {
   const setEditMode = useAppStore((state) => state.setShellEditMode);
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const [tab, setTab] = useState<EditTabId>('layout');
+  // Selecting the tab bar (clicking it, or its region-list row) opens
+  // its inspector tab.
+  const activeTab: EditTabId = selectedId === TAB_BAR_SELECTION_ID ? 'tab-bar' : tab;
   // Portal to <body>: the panel must never be clipped by the rounded main
   // card or trapped under a chrome stacking context (titlebar z-20,
   // floating Dockview groups z-40, menus/dialogs z-50). React context
@@ -483,10 +647,10 @@ export function ShellEditPanel() {
       role="dialog"
       aria-label="Edit shell layout"
       data-shell-edit-panel=""
-      className="fixed top-12 right-3 z-[100] flex max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl"
+      className={`fixed top-3 bottom-3 z-[100] flex w-96 ${sidebarPosition === 'right' ? 'left-3' : 'right-3'} max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl`}
     >
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <p className="flex-1 text-sm font-semibold">Edit shell layout</p>
+        <p className="flex-1 text-sm font-semibold">Edit layout</p>
         <Button
           variant="ghost"
           size="sm"
@@ -511,24 +675,48 @@ export function ShellEditPanel() {
           <X className="size-4" />
         </Button>
       </div>
-      <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
-        <RegionVisibility />
-        <Inspector />
-        <GeometryProbeSection />
-        <div className="grid gap-1.5">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            Add element
-          </p>
-          <SortableContext items={SHELL_ELEMENTS.map((def) => `palette:${def.id}`)}>
-            {SHELL_ELEMENTS.map((def) => (
-              <PaletteItem key={def.id} elementId={def.id} />
-            ))}
-          </SortableContext>
-          <p className="text-[11px] text-muted-foreground">
-            Click + to add, or drag into the titlebar, status bar or sidebar. Layout saves
-            automatically to this browser and your account.
-          </p>
-        </div>
+      <div
+        role="tablist"
+        aria-label="Layout editor sections"
+        className="flex gap-1 border-b border-border px-3 py-2"
+      >
+        {EDIT_TABS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === entry.id}
+            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+              activeTab === entry.id
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            }`}
+            onClick={() => {
+              setTab(entry.id);
+              if (entry.id !== 'tab-bar' && selectedId === TAB_BAR_SELECTION_ID) {
+                useAppStore.getState().setSelectedShellInstance(null);
+              }
+            }}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      <div className="grid min-h-0 content-start gap-4 overflow-y-auto p-3">
+        {activeTab === 'layout' ? (
+          <>
+            <Inspector />
+            <RegionList />
+            <Palette />
+            <GeometryProbeSection />
+          </>
+        ) : activeTab === 'tab-bar' ? (
+          <TabBarInspector />
+        ) : activeTab === 'settings' ? (
+          <AllSettingsForm />
+        ) : (
+          <ThemeVariablesForm />
+        )}
       </div>
     </div>,
     document.body,

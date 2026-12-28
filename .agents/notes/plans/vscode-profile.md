@@ -14,7 +14,7 @@
 **No profile special-case components. No `if (profile === 'vscode')`
 branches. No VS-Code-only chrome code.** Every difference between the
 VS Code profile and the Dockflow profile is expressed as data in the
-profile layer stack (`profiles/vscode/{layout,color,ui-icons,file-icons,
+profile layer stack (`.data/resourcepacks/vscode/{layout,color,ui-icons,file-icons,
 context-menu}.json`) resolved over the same components every profile
 uses (ADR-0024 stacking themes/profiles, ADR-0025 pinned placement).
 
@@ -342,7 +342,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   handlers exist. Aliases carry no default binding:
   `keybindings.overrides` is now theme-managed, so any profile can ship
   a keymap as layer data; the VS Code profile ships its keymap in
-  `profiles/vscode/keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
+  `.data/resourcepacks/vscode/profiles/vscode-keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
   mod+k z, zoom, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\,
   mod+`, mod+,, mod+k mod+s/t) and unbinds conflicting Dockflow
   defaults in that profile only. Palette gains a searchable Commands
@@ -517,3 +517,20 @@ Nothing installed by this plan; picks needed before slices 3/11.
   auto-detect colour scheme (account-level meta keys outside profile
   buckets, with auto-detect itself now surviving profile switches).
   Parity 170 -> 173 checked / 478 open.
+- 2026-12-28: §6 tab context menu remainder (slice 8 follow-up) —
+  `tab.close-saved` (closes clean unpinned editors in the clicked
+  tab's group, spares dirty/pinned/non-editor, closed editors join
+  the reopen stack; pure `savedClosableTabIds` in
+  `src/lib/pinned-tabs.ts`), `tab.copy-path` +
+  `tab.copy-relative-path` (editor tabs; client paths are
+  workspace-relative, so both copy the stored path like Explorer
+  `file.copy-path` — no faked absolute path), and
+  `tab.reveal-in-explorer` (opens Files, transient
+  `explorerRevealRequest` in the store expands ancestors + scrolls
+  one-shot even with `explorer.autoReveal` off, cleared when a
+  different editor activates). All general customisation: built-in
+  tab actions + `CONTEXT_MENU_CATALOG.tab` entries, no profile
+  branches. Unit-tested (pinned-tabs, context-menu config/actions;
+  the actions test file's stale layout mock/expectations repaired).
+  Parity on this dev base 186 -> 187 checked / 467 -> 466 open.
+  Live/headless client check still pending.

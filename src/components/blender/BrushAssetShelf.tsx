@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BrushAsset, BrushAssetMode } from '@/lib/blender/brush-assets';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /** Brush asset shelf (slice 19): per-mode saved brushes +
  * built-in starters. Apply loads the brush (and switches mode in
@@ -17,7 +20,18 @@ interface Props {
 }
 
 export function BrushAssetShelf({ assets, mode, onApply, onSave, onDelete }: Props) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'blender-brush-asset-name',
+          label: 'Brush name',
+          message: name.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const visible = assets.filter((asset) => asset.mode === mode);
   return (
     <div className="space-y-2">
@@ -44,23 +58,44 @@ export function BrushAssetShelf({ assets, mode, onApply, onSave, onDelete }: Pro
           <p className="text-xs text-muted-foreground">No saved brushes for this mode yet.</p>
         )}
       </div>
-      <div className="flex gap-1">
-        <Input
-          value={name}
-          placeholder="Save current brush as…"
-          onChange={(e) => setName(e.target.value)}
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!name.trim()}
-          onClick={() => {
-            onSave(name.trim());
-            setName('');
-          }}
-        >
-          Save
-        </Button>
+      <FormErrorSummary errors={errors} />
+      <div className="space-y-1">
+        <label htmlFor="blender-brush-asset-name" className="block text-xs text-muted-foreground">
+          Brush name
+          <RequiredMark />
+        </label>
+        <div className="flex gap-1">
+          <Input
+            id="blender-brush-asset-name"
+            value={name}
+            placeholder="Save current brush as…"
+            aria-required
+            aria-invalid={errors.length > 0 || undefined}
+            aria-describedby={errors.length > 0 ? 'blender-brush-asset-name-error' : undefined}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setSubmitted(true);
+              if (!name.trim()) {
+                focusFormField('blender-brush-asset-name');
+                return;
+              }
+              onSave(name.trim());
+              setName('');
+              setSubmitted(false);
+            }}
+          >
+            Save
+          </Button>
+        </div>
+        {errors[0] ? (
+          <p id="blender-brush-asset-name-error" className="text-xs text-destructive">
+            {errors[0].message}
+          </p>
+        ) : null}
       </div>
     </div>
   );

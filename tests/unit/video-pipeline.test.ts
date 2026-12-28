@@ -17,7 +17,7 @@ describe('video pipeline (§31)', () => {
   test('catalogue covers 15 capabilities, caps cover every job kind', () => {
     expect(VIDEO_PIPELINE_CATALOGUE).toHaveLength(15);
     expect(new Set(VIDEO_PIPELINE_CATALOGUE.map((e) => e.id)).size).toBe(15);
-    expect(VIDEO_WORKER_CAPS.map((c) => c.kind).sort()).toEqual(
+    expect(VIDEO_WORKER_CAPS.map((c): string => c.kind).sort()).toEqual(
       ['convert', 'probe', 'record', 'thumbnail', 'transcode'].sort(),
     );
   });

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   hotExitEnabled,
@@ -11,13 +12,18 @@ import {
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+interface SettingsSchemaDoc {
+  sections: Array<{ fields: Array<{ key: string }> }>;
+}
+const schemaJson = parseYaml<SettingsSchemaDoc>(schemaJsonYaml);
 
 const KEYS = [
   'files.encoding',
   'files.hotExit',
   'files.watcherExclude',
-  'git.blameEditorDecorationEnabled',
+  'git.blame.editorDecoration.enabled',
 ];
 
 describe('files.encoding', () => {
@@ -60,16 +66,16 @@ describe('files.watcherExclude', () => {
 });
 
 const PORCELAIN = [
-  'a'.repeat(40) + ' 1 1 2',
+  `${'a'.repeat(40)} 1 1 2`,
   'author Patrik',
   'author-mail <p@example.com>',
   'author-time 1700000000',
   'summary first commit',
   'filename src/a.ts',
   '\tline one',
-  'a'.repeat(40) + ' 2 2 1',
+  `${'a'.repeat(40)} 2 2 1`,
   '\tline two',
-  '0'.repeat(40) + ' 3 3 1',
+  `${'0'.repeat(40)} 3 3 1`,
   'author Not Committed Yet',
   'author-time 1700001000',
   'summary Version of src/a.ts from src/a.ts',
@@ -91,9 +97,18 @@ describe('git blame', () => {
   test('formats decoration text', () => {
     const lines = parseBlamePorcelain(PORCELAIN);
     expect(formatBlameDecoration(lines[0], 1700000000 + 7200)).toBe(
-      'Patrik, 2h ago • first commit',
+      'Patrik, 2 hours ago • first commit',
+    );
+    expect(formatBlameDecoration(lines[0], 1700000000 + 86400 * 3, 'cs')).toBe(
+      'Patrik, před 3 dny • first commit',
+    );
+    expect(formatBlameDecoration(lines[0], 1700000000 + 86400 * 3, 'sk')).toBe(
+      'Patrik, pred 3 dňami • first commit',
     );
     expect(formatBlameDecoration(lines[2], 1700001000)).toBe('Not committed yet');
+    expect(formatBlameDecoration(lines[2], 1700001000, 'cs', 'Zatím nepotvrzeno')).toBe(
+      'Zatím nepotvrzeno',
+    );
     expect(formatBlameDecoration(undefined, 0)).toBeNull();
   });
 });

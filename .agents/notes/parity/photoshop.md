@@ -35,6 +35,13 @@
 
 ## Slice progress
 
+- Slice 38 (2026-12-28): filters verification §53 — 12-case catalogue as data (`src/lib/image-filters/` catalogue/filter-maths: blur kernels, motion/radial/surface, distort remaps, seeded noise/median/dust, pixelate, clouds/fibers/flare, sharpen/unsharp, stylize, custom 5x5/high-pass/morphology/offset/HSB, gallery coverage, smart-filter stack/mask/fade/last-filter, availability matrix), server engine (`src/server/image-filters-verify.ts`: live availability report, composite preview, probes 12/12), panel Filters verification section, 5 new `image.*` auto-MCP (`filtersCatalogue/verifyFilters/filtersProbe/filtersReport/filtersPreview`); verified unit tests 10/10 new. Honest partials: lens/shape blur, displace/glass, reduce noise, facet/fragment/mezzotint, lighting/tree/flame, smart sharpen, extrude/oil paint, most gallery effects; compound boxes stay unchecked (748 open).
+
+- Slice 31 (2026-12-27): layers & compositing verification §46 — 12-case catalogue as data (`src/lib/image-layers/` catalogue/blend-maths/stack: all 27 blend modes + behind/clear with PDF formulae, Porter-Duff partial alpha, opacity vs fill separation, deterministic dissolve, clipping chains, groups pass-through vs isolated, adjustment scoping, merge/flatten equivalence, blend-if split sliders, channel restrictions, knockout), server engine (`src/server/image-layers.ts`: live document stack report, blend preview over real composite), verification probes per case — **12/12 pass**; panel Layers & compositing section (catalogue search, report, blend preview, verify evidence), 5 new `image.*` auto-MCP (`layersCatalogue/verifyLayers/layersProbe/layersReport/blendPreview`, 373 image tools); verified unit tests 8/8 new. Honest scope: blend-if/knockout/channel restrictions are engine-verified, live layer-model wiring is follow-up; compound boxes stay unchecked (664 open).
+
+- Slice 38 (2026-12-28): export extras §1 — colour lookup tables baked from the visible adjustment stack (`.cube`/`.3dl`, size 2–64 adjustable, opacity-blended like the composite, mask/clip/blend caveats as warnings, `.look` proprietary-binary status-only, `.icc` via slice 29), Package/collect (linked files copied through the workspace guard, embedded smart sources written, deduped `Links/`, manifest txt+json, fonts report — families/styles/sizes/layers, font files not copied for licensing, unlicensed-stock + missing-link warnings), paths to Illustrator (PDF-compatible `.ai` + `.eps`, cubic segments); `src/lib/image-export-extras.ts` + `src/server/image-export-extras.ts`, panel Export extras section (EN/CS/SK), 4 new `image.*` auto-MCP (`exportExtrasCatalogue/exportColourLookup/packageDocument/exportPaths`); verified unit tests 14/14 new + smoke block; compound boxes stay unchecked. Note: slices 32–37 (§47–§52) landed on dev without slice-progress entries (union merge); generators slice above also numbered 35.
+
+- Slice 35 (2026-12-28): generators & asset export §1 — layer-name syntax parser/planner (`name.png`, `200% name.jpg`, `name.png8/24/32`, `name.jpg-80`, `folder/name.png`, comma multi-asset, invalid-name diagnostics, duplicate/collision detection, stale-asset report, never deletes user files), per-document enable + `<doc>-assets` default/custom workspace-guarded folder, auto-export on enable/run, declarative server-side pipeline hooks (Adobe binary generator plugins status-only), Export Layers to Files (prefix/format/trim/ICC/transparency), Export Artboards + Layer Comps to Files/PDF, Quick Export PNG/JPEG with remembered settings + location preference, Export As PNG/JPEG/GIF (SVG status-only, no vectoriser) scale 0.5x–4x + custom/suffix/per-layer/per-artboard, quality/transparency/matte/metadata policy (slice 28) + colour-space convert/embed profile (slice 29); `src/lib/image-generators.ts` + `src/server/image-generators.ts`, panel Generators & export section (EN/CS/SK), 10 new `image.*` auto-MCP (`generatorCatalogue/generatorPlan/setGeneratorsEnabled/runGenerators/exportLayersToFiles/exportArtboards/exportLayerComps/quickExport/exportAs/generatorHooks`); verified unit tests + `scripts/image-smoke.ts` slice-35 checks. Compound boxes stay unchecked until every clause verifies in the live client.
 - Slice 30 (2026-12-27): selection & masking verification §45 — 12-case catalogue as data (`src/lib/image-selection/` catalogue/mask-maths/refine: add/subtract/intersect/xor algebra over partial alpha, gaussian feather, expand/contract morphology, smooth majority filter, refine edge radius/smart-radius/contrast/shift-edge, decontaminate colours unmultiply, colour range sampled colours + fuzziness + localized clusters + skin-tone preset, focus area gradient-energy mask, channel calculations/Apply Image maths with scale/offset/invert/mask, alpha-channel save/load round-trip + coverage/bounds/centroid/histogram, marching-ants 50% marching-squares contour with dash phase, layer-mask density/feather + quick-mask overlay), server engine (`src/server/image-selection.ts`: live document selection report with contour + skin-tone/focus readouts over the real composite, refine over the document's actual selection with mask PNG preview), verification probes per case — **12/12 pass**; panel Selection & masking section (catalogue search, report, refine controls + preview, verify evidence), 5 new `image.*` auto-MCP (`selectionCatalogue/verifySelection/selectionProbe/selectionReport/refineSelection`, 368 image tools); verified unit tests 7/7 new. Honest scope: refine edge is the classic radius/contrast/shift model, not learned matting; focus area is gradient energy, not depth; compound boxes stay unchecked (652 open).
 - Slice 29 (2026-12-27): colour management & ICC verification §44 — binary ICC v2 matrix profiles, JPEG APP2/PNG iCCP embedding, assign vs convert, mismatch policy, proof presets, gamut statistics, 6 new `image.*` auto-MCP (363 image tools); compound boxes stay unchecked.
 
@@ -94,17 +101,17 @@
 - [ ] Save a Copy; Save with maximise-compatibility composite toggle
 - [ ] PSD save options: layer compression, alpha channels, spot colours, annotations, colour profile embed
 - [ ] PSB save for large documents; auto-switch prompt at PSD limits
-- [ ] Export As: PNG/JPEG/GIF/SVG formats, scale 0.5x–4x + custom, suffix, per-artboard/per-layer export
-- [ ] Export As: quality, transparency, matte, metadata (none/copyright/contact/all), colour space convert + embed profile
-- [ ] Quick Export as PNG/JPEG with remembered settings; export location preference
+- [ ] Export As: PNG/JPEG/GIF/SVG formats, scale 0.5x–4x + custom, suffix, per-artboard/per-layer export — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Export As: quality, transparency, matte, metadata (none/copyright/contact/all), colour space convert + embed profile — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Quick Export as PNG/JPEG with remembered settings; export location preference — slice 35 scope (see Slice progress; compound box stays unchecked)
 - [ ] Save for Web (Legacy): 2-up/4-up compare, GIF/PNG-8/PNG-24/JPEG/WBMP, palette, dither, lossy, transparency, matte, interlace/progressive, slice selection, preview in browser, image size + percent, metadata, colour reduction algorithms (perceptual/selective/adaptive/restrictive/custom), web snap, clip to artboard
-- [ ] Export Layers to Files (prefix, format, trim, ICC, transparency)
-- [ ] Export Artboards to Files / to PDF; Layer Comps to Files / to PDF (§5)
-- [ ] Export colour lookup tables (.cube/.3dl/.look/.icc) from adjustment stack
-- [ ] Export paths to Illustrator (.ai); export video (§20); export 3D layer status (§20)
-- [ ] Image Assets / Generators: layer-name syntax (`name.png`, `200% name.jpg`, `name.png8`, quality `name.jpg-80`, subfolder `folder/name.png`) auto-export on change, default folder `<doc>-assets`, enable/disable per document
-- [ ] Generator plugins API equivalent (server-side asset pipeline hooks)
-- [ ] Package / collect linked assets + fonts report
+- [ ] Export Layers to Files (prefix, format, trim, ICC, transparency) — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Export Artboards to Files / to PDF; Layer Comps to Files / to PDF (§5) — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Export colour lookup tables (.cube/.3dl/.look/.icc) from adjustment stack — slice 38 scope (.cube/.3dl baked; .look status-only, .icc slice 29; compound box stays unchecked)
+- [ ] Export paths to Illustrator (.ai); export video (§20); export 3D layer status (§20) — slice 38 scope for paths (.ai PDF-compatible + .eps; compound box stays unchecked)
+- [ ] Image Assets / Generators: layer-name syntax (`name.png`, `200% name.jpg`, `name.png8`, quality `name.jpg-80`, subfolder `folder/name.png`) auto-export on change, default folder `<doc>-assets`, enable/disable per document — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Generator plugins API equivalent (server-side asset pipeline hooks) — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Package / collect linked assets + fonts report — slice 38 scope (compound box stays unchecked)
 - [ ] File Info dialog: basic, IPTC, EXIF/camera data, GPS, origin, advanced XMP, raw data
 - [ ] Metadata: edit title/author/description/keywords/copyright status/URL; XMP sidecar for RAW
 - [ ] Automate: Batch (§21), Droplet equivalent, PDF Presentation, Contact Sheet II, Picture Package, Photomerge, Merge to HDR Pro, Lens Correction batch, Fit Image, Crop and Straighten Photos, Conditional Mode Change
@@ -883,3 +890,123 @@
 - [ ] Save / load selection as alpha channel; coverage/bounds/centroid/histogram
 - [ ] Marching ants 50% contour with dash phase
 - [ ] Layer-mask density/feather + quick-mask overlay (masked/selected areas)
+
+## 46. Layers & Compositing Verification
+
+- [ ] All 27 layer blend modes with PDF formulae; behind/clear paint modes
+- [ ] Porter-Duff source-over with partial alpha both sides
+- [ ] Opacity vs fill opacity separation (styles keep layer opacity)
+- [ ] Dissolve deterministic dither; Behind/Clear semantics
+- [ ] Clipping masks and consecutive clipping chains share base alpha
+- [ ] Groups pass-through vs isolated blending
+- [ ] Adjustment layer scoping (clipped affects base only)
+- [ ] Flatten / merge visible / merge down equivalence
+- [ ] Blend If split sliders this/underlying, luminance + channels
+- [ ] Channel restrictions blend into R/G/B subsets
+- [ ] Knockout shallow/deep punches to backdrop/background
+- [ ] Live document layer-stack report with composite statistics
+
+## 47. Transform & Warp Verification
+
+- [ ] Affine compose / invert / apply; singular matrices refused
+- [ ] Reference point 9-point anchor + custom; anchor fixed under scale/rotate/skew
+- [ ] Numeric W/H %, angle, skew readout from composed matrix
+- [ ] Nearest / bilinear / bicubic resampling kernels (Preserve Details partial)
+- [ ] Flip horizontal/vertical and 90° rotations lossless
+- [ ] Perspective / distort quad homography, corners land on targets
+- [ ] Warp presets arc/arch/bulge/flag/wave/fish/inflate/squeeze/twist/cylinder with bend %
+- [ ] Puppet warp pins with falloff; fixed pins hold (IDW partial, not ARAP)
+- [ ] Content-aware scale seam carving with protected mask
+- [ ] Repeat transform / step-and-repeat with offset accumulation
+- [ ] Transformed bounds for crop-to-content and reveal-all
+- [ ] Live document warp preview with coverage delta
+
+## 48. Type & Shape Verification
+
+- [ ] Point vs paragraph type wrap from measured widths; overflow split by box height
+- [ ] Tracking, leading, baseline shift, caps, horizontal/vertical scale maths
+- [ ] Alignment anchors, indents, space before/after, justify word-spacing
+- [ ] Hyphenation split points + justification limits (dictionary partial)
+- [ ] Type on a path arc-length placement, flip, start/end, baseline shift
+- [ ] Warp Text arc/arch/bulge/flag/wave/fish/rise/squeeze/twist, bend + distortion
+- [ ] Live shape outlines: per-corner radii, polygon, star, line arrowheads
+- [ ] Live resize radius linking/clamping, pixel snapping, align edges
+- [ ] Stroke dash segmentation with offset; align inside/centre/outside
+- [ ] Path operations combine/subtract/intersect/exclude (grid coverage partial)
+- [ ] Frame fit cover/contain/fill with scale, offset and crop
+- [ ] Copy shape as SVG/CSS; live shape + warped-text preview
+
+## 49. Painting & Brush Verification
+
+- [ ] Tip profile hardness/roundness/angle/flip; pencil hard edge; wet edges
+- [ ] Dab spacing % of diameter along stroke, segment carry
+- [ ] Shape dynamics size/angle/roundness jitter + control + minimums (seeded partial)
+- [ ] Scattering both axes, count + count jitter (seeded partial)
+- [ ] Texture modes/depth/invert + dual brush combine (tip assets partial)
+- [ ] Colour dynamics fg/bg + hue/saturation/brightness/purity jitter
+- [ ] Transfer opacity/flow jitter; airbrush build-up to opacity cap
+- [ ] Smoothing pulled-string, catch-up on end, zoom-adjusted radius
+- [ ] Symmetry vertical/horizontal/dual/diagonal/parallel/radial/mandala/spiral/wavy
+- [ ] Mixer brush wet/load/mix/flow reservoir, clean/load (per-bristle partial)
+- [ ] Eraser brush/pencil/block; bucket/magic tolerance flood (fringe partial)
+- [ ] Gradient types + stops/midpoint/reverse; pattern tile wrap; symmetry stroke preview
+
+## 50. Adjustments & Tone Verification
+
+- [ ] Brightness/Contrast modern + legacy formulas (legacy constants partial)
+- [ ] Levels input/output/gamma per channel, auto clip %, eyedropper solve, histogram
+- [ ] Curves monotone point curve + presets, draw smoothing, pencil-to-points
+- [ ] Exposure/offset/gamma HDR float headroom (32-bit)
+- [ ] Hue/Saturation master + per-range overlap, colourize; vibrance vs saturation
+- [ ] Colour Balance shadows/midtones/highlights, preserve luminosity
+- [ ] Black & White per-colour mix/tint/preset filters; Photo Filter density (mix model partial)
+- [ ] Channel Mixer matrix/constant/monochrome; Selective Colour relative/absolute; Colour Lookup trilinear (LUT parsing partial)
+- [ ] Invert; Posterize; Threshold; Gradient Map stops/reverse
+- [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial)
+- [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
+- [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
+
+## 51. Retouching & Repair Verification
+
+- [ ] Spot Healing proximity match annulus, create-texture mean/std synthesis, content-aware border-continuity scoring (PatchMatch partial)
+- [ ] Healing Brush aligned/fixed source tracking, two-band diffusion texture over destination colour (Poisson partial)
+- [ ] Patch source/destination direction, transparent texture-only, structure/colour adaptation
+- [ ] Content-Aware Move hole fill + placement, Extend keeps original, structure/colour adaptation
+- [ ] Content-Aware Fill sampling modes, colour adaptation, rotation/scale/mirror candidates, output targets
+- [ ] Clone Stamp aligned mapping, sample modes + ignore adjustment layers, clone-source offset/scale/rotation/flip, overlay opacity/blend
+- [ ] Red Eye red-dominance detection, pupil size + darken amount
+- [ ] Blur strength, Sharpen unsharp + protect detail, Smudge carry + finger painting
+- [ ] Dodge/Burn shadows/midtones/highlights weights, exposure, protect tones, airbrush build-up
+- [ ] Sponge saturate/desaturate flow, vibrance weighting toggle
+- [ ] Dust & Scratches radius/threshold median, Despeckle edge-preserving, Reduce Noise strength/detail
+- [ ] Sample-all-layers composite, output current/new/duplicate, remove-after-each-stroke state; synthetic-scene preview (AI remove/generative status-only §17)
+
+## 52. History, Undo & Snapshots Verification
+
+- [ ] State list with labels, current-state indicator, click-to-revert jump clamped to depth
+- [ ] Undo/Redo toggle vs step backward/forward; undo past beginning and empty redo no-op
+- [ ] History states preference cap + oldest-first eviction (200 full-record cap partial vs 1–1000)
+- [ ] Non-linear history keeps redo branch after new edit; linear clears it
+- [ ] Layer visibility changes undoable toggle records/skips state
+- [ ] Snapshots full/merged/current-layer, rename/delete/restore, brush-source flag, cap
+- [ ] Auto-create first snapshot once on first edit; snapshot on save trigger
+- [ ] New document from snapshot/state and duplicate state with seeded edit log
+- [ ] History brush source snapshot/state/purged refusal, opacity/flow blend; art-history style/area/tolerance dab plan
+- [ ] Purge clears past+future, keeps snapshots/present, memory reclaim estimate (allocator partial)
+- [ ] Edit log session/detailed formats, file/metadata targets, entry cap
+- [ ] History persistence round-trip, legacy bare-entry normalisation, corrupt fallback (cross-device sync partial)
+
+## 53. Filters Verification
+
+- [ ] Average/Box/Gaussian/Blur More kernels, radius clamp, edge-clamp sampling
+- [ ] Motion/Radial spin-zoom/Surface-Smart bilateral (Lens/Shape partial)
+- [ ] Pinch/Spherize/Twirl/Ripple/ZigZag/Polar/Shear/Wave remaps (Displace/Glass partial)
+- [ ] Add Noise gaussian/uniform/monochromatic seeded, Median, Dust threshold (Reduce Noise partial)
+- [ ] Mosaic/Crystallize/Pointillize/Colour Halftone (Facet/Fragment/Mezzotint partial)
+- [ ] Clouds/Difference Clouds seeded fBm, Fibers, Lens Flare (Lighting/Tree/Flame partial)
+- [ ] Sharpen/Edges/More, Unsharp amount/radius/threshold (Smart Sharpen partial)
+- [ ] Emboss/Find Edges/Solarize/Diffuse/Tiles/Wind/Trace Contour (Extrude/Oil Paint partial)
+- [ ] Custom 5x5 scale/offset, High Pass, Maximum/Minimum, Offset modes, HSB/HSL split
+- [ ] Gallery artistic/brush/sketch/texture catalogue coverage + representatives (rest partial)
+- [ ] Smart filter stack add/reorder/delete, blend/opacity, mask density, Fade, Last Filter repeat
+- [ ] Live availability matrix by mode/depth with reasons + composite preview statistics

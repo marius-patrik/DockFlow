@@ -23,7 +23,7 @@ export const conversationsRouter = t.router({
         .object({
           title: z.string().max(200).optional(),
           model: z.string().max(200).nullable().optional(),
-          kind: z.enum(['chat', 'acp', 'percy']).optional(),
+          kind: z.enum(['chat', 'acp', 'assistant']).optional(),
           agentId: z.string().max(100).nullable().optional(),
         })
         .optional(),

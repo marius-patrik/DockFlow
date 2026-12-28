@@ -1,0 +1,59 @@
+# Automatic branch cleanup / landing / sync (Patrik 2026-12-28:
+# "we dont want to do this again"). Remote half of
+# scripts/branch-hygiene.ts; the VM timer runs the local half.
+# Every 30 min + on dev/main push + PR close: delete merged /
+# ancestor / duplicate branches, draft-PR orphan tips, enable
+# auto-merge on ready PRs into dev. See script header for contract.
+name: Branch hygiene
+
+"on":
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [dev, main]
+  pull_request:
+    types: [closed, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply changes (uncheck for dry-run report)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: branch-hygiene
+  cancel-in-progress: false
+
+jobs:
+  hygiene:
+    name: Branch hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Clean up, draft-PR orphans, auto-merge ready PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$APPLY" = "true" ]; then
+            bun scripts/branch-hygiene.ts --apply --remote-only
+          else
+            bun scripts/branch-hygiene.ts --remote-only
+          fi

@@ -24,8 +24,8 @@ Rules that govern this document:
   shared component, and a profile or test exercises it.
 
 Current state at writing: 235 registered theme vars
-(`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
-(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt}/`, each a
+(`src/lib/theme.ts`), 103 settings (`settings.json`), 7 profiles
+(`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt}/`, each a
 folder of `profile/layout/color/ui-icons/file-icons/context-menu`
 JSON layers), shell-layout regions with hidden-region support,
 settings scoped per profile.
@@ -139,6 +139,17 @@ motion/transparency).
   accent, transparency, titlebar accent), Taskbar (alignment,
   behaviours, items, tray), Start layout, themes (.themepack),
   snap settings, accessibility contrast themes.
+
+## 1.3b Windows XP (Luna)
+
+- **Layout:** blue gradient taskbar bottom (34px, green labelled
+  Start pill left, labelled task buttons, tray/clock right), blue
+  gradient title bar with bold white title and caption buttons
+  right (21px, blue minimise/maximise, red close), beige
+  `#ece9d8` surfaces, status bar hidden (taskbar carries it).
+- **Type:** Tahoma 13px UI, Lucida Console mono. Sound cues on.
+- **Customisation exposed:** Start button surface/label via
+  `--activitybar-start-*` theme vars (general, any profile).
 
 ## 1.4 VS Code (Dark Modern)
 
@@ -673,18 +684,21 @@ parameter values. Every row must be a Dockflow parameter:
   true->always/false->never; when-full hides labels once labelled
   buttons no longer fit the measured bar width; Windows ships
   when-full as layout data)
-- [ ] Activity bar badge position var; dock badge vars separate
-  from activity badge
-- [ ] Rail overflow behaviour var (scroll / shrink / overflow menu)
-- [ ] Rail icon container shape (§F) for dock buttons
-- [ ] Auto-hide reveal delay + hide delay settings
-- [ ] Magnification falloff radius var
-- [ ] Taskbar thumbnail previews / jump lists on hover
-- [ ] Taskbar labels mode never/always/when-full (toggle exists)
+- [x] Activity bar badge position var; dock badge vars separate
+  from activity badge (see checked entries below)
+- [x] Rail overflow behaviour var (scroll / shrink / overflow menu:
+  `general.railOverflow` menu mode partitions the pinned tail behind
+  a more button on activity bar, taskbar and dock, active panel
+  always visible; `docs/plans/styling-rail-overflow-menu.md`)
+- [x] Rail icon container shape (§F) for dock buttons
+- [x] Auto-hide reveal delay + hide delay settings
+- [x] Magnification falloff radius var
+- [x] Taskbar thumbnail previews / jump lists on hover
+- [x] Taskbar labels mode never/always/when-full
 - [x] Activity bar badge position vars (`--activitybar-badge-offset-x/-y`);
   dock badge vars separate (`--dock-badge-*`, chaining to shared badge)
 - [x] Rail overflow behaviour setting (`general.railOverflow`
-  scroll/shrink on activity bar, taskbar and dock; overflow menu remains)
+  scroll/shrink/menu on activity bar, taskbar and dock)
 - [x] Rail icon container shape (§F) for dock buttons
   (`--icon-container-radius`/`--icon-shadow` on dock buttons)
 - [x] Auto-hide reveal delay + hide delay settings
@@ -942,3 +956,35 @@ running-indicator + settings-button toggles, `--dock-*` material
 vars registered in the theme editor, right-click Dock submenu,
 macOS profile pinning dock behaviour + material as data. Remaining
 dock items are the unchecked §N/§H/§F boxes above.
+- [ ] Rail overflow behaviour var (scroll / shrink / overflow menu)
+  scroll/shrink on activity bar, taskbar and dock; overflow menu remains)
+  forms + membership/startsWith + switch/case + profile-id lookup
+  tables, every shipped built-in id incl. windows-xp/zed;
+  window-controls style enum exempt; stale duplicate open boxes
+  deduped 2026-12-28 — 239 checked / 7 genuinely open)
+(`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
+(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt,zed}/`, each a
+- [ ] Text vars (shadow, font stack, transform) get structured
+  editors instead of free text
+- [ ] Token aliases/deprecation path for renamed vars in saved
+  profiles (migration map)
+- [ ] Zoom level setting scaling all geometry (VS Code
+  `window.zoomLevel` equivalent)
+- [ ] Per-region density override (compact sidebar, comfortable
+  content)
+- [ ] List/tree row height + indent vars per density
+- [ ] Window backdrop tint follows accent/wallpaper (mica)
+- [ ] Concentric-radius rule encoded: inner radius = outer −
+  inset, computed not hand-set (omnibar pill, dock buttons)
+- [ ] Minimize effect choice (genie/scale/none) for floating
+  windows (no floating-window minimise exists yet; lands with it)
+- [ ] Contrast checker over registered colour pairs in theme
+  editor + verify report
+- [ ] Dock minimise-into-icon + open-app bounce (§H)
+- [ ] Preview-tab italic toggle (no preview/ephemeral tabs yet)
+- [ ] Toast position/width/radius/duration settings (width/radius/
+  shadow/padding/gap/offset vars done, `--toast-*`; position +
+  duration settings remain)
+- [ ] Breadcrumb height/font vars (no breadcrumb UI exists yet;
+  lands with that element)
+- [ ] Parity counter covers every `docs/parity/*.md` + this file

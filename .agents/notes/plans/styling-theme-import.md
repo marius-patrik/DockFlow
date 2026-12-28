@@ -36,7 +36,8 @@ Settings → Theme, exportable as a profile zip.
 - Only registered theme vars are emitted; values are `#rrggbb`
   (`#rrggbbaa` when alpha < 1).
 - `profileFromFiles` tries, in order: profile folder, VS Code theme,
-  Windows Terminal scheme (JSON), Windows `.theme`, iTerm2 plist —
+  Zed theme family (JSON), Windows Terminal scheme (JSON),
+  Windows `.theme`, iTerm2 plist —
   by content, not filename, so zip/folder/single-file all work.
 - Settings → Profiles import button accepts `.theme` and
   `.itermcolors` beside `.zip`/`.json` and names all four formats.

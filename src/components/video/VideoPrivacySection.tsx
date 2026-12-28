@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
@@ -32,18 +32,18 @@ export function VideoPrivacySection() {
       onSuccess: () => {
         setPin('');
         void invalidatePin();
-        toast.success(t('video.privacy.pinIsSet'));
+        toast.add({ type: 'success', title: t('video.privacy.pinIsSet') });
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
   );
   const verifyPinMutation = useMutation(
     trpc.video.parentalPinVerify.mutationOptions({
       onSuccess: (result) =>
         result.verified
-          ? toast.success(t('video.privacy.pinVerified'))
-          : toast.error(t('video.privacy.pinWrong')),
-      onError: (error) => toast.error(error.message),
+          ? toast.add({ type: 'success', title: t('video.privacy.pinVerified') })
+          : toast.add({ type: 'error', title: t('video.privacy.pinWrong') }),
+      onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
   );
   const clearPinMutation = useMutation(
@@ -52,19 +52,22 @@ export function VideoPrivacySection() {
         if (result.cleared) {
           setPin('');
           void invalidatePin();
-          toast.success(t('video.privacy.pinNotSet'));
+          toast.add({ type: 'success', title: t('video.privacy.pinNotSet') });
         } else {
-          toast.error(t('video.privacy.pinWrong'));
+          toast.add({ type: 'error', title: t('video.privacy.pinWrong') });
         }
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
   );
   const clearHistoryMutation = useMutation(
     trpc.video.clearWatchHistory.mutationOptions({
       onSuccess: (result) =>
-        toast.success(t('video.privacy.historyCleared', { count: result.cleared })),
-      onError: (error) => toast.error(error.message),
+        toast.add({
+          type: 'success',
+          title: t('video.privacy.historyCleared', { count: result.cleared }),
+        }),
+      onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
   );
   const pinValid = /^\d{4,8}$/.test(pin);

@@ -8,9 +8,11 @@ src-tauri/target/
 src-tauri/gen/
 .DS_Store
 .postgres-data/
+.data/user-profiles/
 .slot.env
 .venv-litellm/
 data/
+.data/user-profiles/
 .coverage-*/
 
 __pycache__/

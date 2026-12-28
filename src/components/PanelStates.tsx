@@ -12,6 +12,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { Kbd } from '@/components/ui/kbd';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppStore } from '@/store/app-store';
 
@@ -162,11 +163,7 @@ export function PanelEmpty({
       {children || shortcutHint ? (
         <EmptyContent>
           {children}
-          {shortcutHint ? (
-            <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-              {shortcutHint}
-            </kbd>
-          ) : null}
+          {shortcutHint ? <Kbd>{shortcutHint}</Kbd> : null}
         </EmptyContent>
       ) : null}
     </Empty>

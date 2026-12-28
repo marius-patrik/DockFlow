@@ -1,0 +1,8 @@
+{
+  "kind": "file-icons",
+  "label": "Windows XP file icons",
+  "settings": {
+    "appearance.fileIconPack": "brand",
+    "appearance.fileIconColorMode": "brand"
+  }
+}

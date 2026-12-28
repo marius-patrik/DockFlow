@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { musicTracks } from '../../db/schema';
 import { classifyAudioFormat, transcodeProfile } from '../../lib/music-formats';
-import { auth } from '../auth';
+import { getAuth } from '../auth';
 import { transcodeProfileFile } from '../music-formats';
 import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
 import { requireDb } from '../procedure';
@@ -11,7 +11,7 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/api\/music\/stream\/(\d+)$/);
   if (!match) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const db = requireDb();
   const [track] = await db
@@ -60,7 +60,7 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
             : (track.location.split('.').pop() ?? 'audio')
         }`.replace(/[\\/:*?"<>|]/g, '_')
       : null;
-  const disposition = downloadName
+  const disposition: Record<string, string> = downloadName
     ? { 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}` }
     : {};
   if (!(await file.exists())) return Response.json({ error: 'missing' }, { status: 404 });

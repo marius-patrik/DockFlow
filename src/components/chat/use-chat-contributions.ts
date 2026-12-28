@@ -23,8 +23,8 @@ export interface ChatContributionsParams {
   agents: AcpAgent[];
   conversations: Conversation[];
   selected: Conversation | null;
-  percyConversation: Conversation | null;
-  percyAvailable: boolean;
+  assistantConversation: Conversation | null;
+  assistantAvailable: boolean;
   signedIn: boolean;
   model: string;
   modelTouched: MutableRefObject<boolean>;
@@ -52,8 +52,8 @@ export function useChatContributions(params: ChatContributionsParams) {
     agents,
     conversations,
     selected,
-    percyConversation,
-    percyAvailable,
+    assistantConversation,
+    assistantAvailable,
     signedIn: session,
     model,
     modelTouched,
@@ -76,23 +76,23 @@ export function useChatContributions(params: ChatContributionsParams) {
   }));
 
   // Omnibar: multiline message input for the selected conversation; submit
-  // bridges to the active view's composer (chat/acp/percy). Empty-query
+  // bridges to the active view's composer (chat/acp/assistant). Empty-query
   // suggestions switch conversations; typing never opens the dropdown.
   useOmnibarContribution('chat', {
     placeholder:
-      selected?.kind === 'percy'
-        ? 'Message Percy…'
+      selected?.kind === 'assistant'
+        ? 'Message Assistant…'
         : selected
           ? t('messagePlaceholder')
           : 'Pick a conversation…',
     modeLabel:
-      selected?.kind === 'percy'
-        ? 'Percy'
+      selected?.kind === 'assistant'
+        ? 'Assistant'
         : selected?.kind === 'acp'
           ? (agents.find((agent) => agent.id === selected.agentId)?.label ?? t('chat'))
           : t('chat'),
     icon:
-      selected?.kind === 'percy'
+      selected?.kind === 'assistant'
         ? SparklesAnimated
         : selected?.kind === 'acp'
           ? BotAnimated
@@ -111,12 +111,12 @@ export function useChatContributions(params: ChatContributionsParams) {
             id: `conversation:${conversation.id}`,
             label: conversationTitle(
               conversation,
-              conversation.kind === 'percy' ? 'Percy' : t('newChat'),
+              conversation.kind === 'assistant' ? 'Assistant' : t('newChat'),
             ),
             description:
               conversation.kind === 'chat' ? (conversation.model ?? undefined) : conversation.kind,
             icon:
-              conversation.kind === 'percy'
+              conversation.kind === 'assistant'
                 ? SparklesAnimated
                 : conversation.kind === 'acp'
                   ? BotAnimated
@@ -149,12 +149,12 @@ export function useChatContributions(params: ChatContributionsParams) {
                 : [{ id: 'chat.new-agent.none', label: 'No agents', disabled: true }],
           },
           {
-            id: 'chat.open-percy',
-            label: 'Percy',
+            id: 'chat.open-assistant',
+            label: 'Assistant',
             icon: Sparkles,
-            disabled: !percyConversation,
-            checked: selected?.kind === 'percy',
-            onSelect: () => percyConversation && select(percyConversation),
+            disabled: !assistantConversation,
+            checked: selected?.kind === 'assistant',
+            onSelect: () => assistantConversation && select(assistantConversation),
           },
           {
             id: 'chat.model',
@@ -189,7 +189,7 @@ export function useChatContributions(params: ChatContributionsParams) {
             label: `${t('rename')}…`,
             icon: SquarePen,
             separatorBefore: true,
-            disabled: !selected || selected.kind === 'percy',
+            disabled: !selected || selected.kind === 'assistant',
             onSelect: () => selected && requestRename(selected),
           },
           {
@@ -197,7 +197,7 @@ export function useChatContributions(params: ChatContributionsParams) {
             label: t('delete'),
             icon: Trash2,
             destructive: true,
-            disabled: !selected || selected.kind === 'percy',
+            disabled: !selected || selected.kind === 'assistant',
             onSelect: () => selected && requestDelete(selected),
           },
           {
@@ -253,17 +253,21 @@ export function useChatContributions(params: ChatContributionsParams) {
       {
         id: 'chat.status',
         label:
-          selected?.kind === 'percy'
-            ? percyAvailable
-              ? 'Percy · bridge'
-              : 'Percy · unavailable'
+          selected?.kind === 'assistant'
+            ? assistantAvailable
+              ? 'Assistant · bridge'
+              : 'Assistant · unavailable'
             : selected?.kind === 'acp'
               ? `${agents.find((agent) => agent.id === selected.agentId)?.label ?? selected.agentId ?? 'Agent'} · ACP`
               : gateway
                 ? `Gateway ${gateway.gateway} · ${model || 'server default model'}`
                 : 'Chat',
         icon:
-          selected?.kind === 'percy' ? Sparkles : selected?.kind === 'acp' ? Bot : MessageSquare,
+          selected?.kind === 'assistant'
+            ? Sparkles
+            : selected?.kind === 'acp'
+              ? Bot
+              : MessageSquare,
       },
     ],
   });
@@ -273,7 +277,7 @@ export function useChatContributions(params: ChatContributionsParams) {
     if (!conversation) return null;
     return [
       { id: 'chat.open', label: 'Open', onSelect: () => select(conversation) },
-      ...(conversation.kind !== 'percy'
+      ...(conversation.kind !== 'assistant'
         ? [
             {
               id: 'chat.rename',

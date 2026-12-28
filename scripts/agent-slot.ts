@@ -170,7 +170,17 @@ if (command === 'claim') {
         continue;
       }
       if (withWorktree) {
-        const added = git(['worktree', 'add', candidate.worktree, '-b', candidate.branch]);
+        // Branch model: every slot worktree branches off dev (main is
+        // release/promotion only); merges land back in dev. Fallback to
+        // HEAD only where no dev exists yet (fresh clone / smoke repo).
+        const added = git([
+          'worktree',
+          'add',
+          candidate.worktree,
+          '-b',
+          candidate.branch,
+          ...(branchExists('dev') ? ['dev'] : []),
+        ]);
         if (!added.ok) {
           stale.push(`slot ${n}: worktree add failed: ${added.err.trim()}`);
           continue;

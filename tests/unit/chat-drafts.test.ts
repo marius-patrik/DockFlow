@@ -81,7 +81,7 @@ describe('chat draft storage', () => {
     writeChatDraft('acp:1', 'agent draft', 200, storage);
     expect(readChatDraft('chat:1', storage)).toBe('draft one');
     expect(readChatDraft('acp:1', storage)).toBe('agent draft');
-    expect(readChatDraft('percy:1', storage)).toBe('');
+    expect(readChatDraft('assistant:1', storage)).toBe('');
     writeChatDraft('chat:1', '', 300, storage);
     expect(readChatDraft('chat:1', storage)).toBe('');
     expect(readChatDraft('acp:1', storage)).toBe('agent draft');

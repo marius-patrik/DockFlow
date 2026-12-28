@@ -143,7 +143,7 @@ function OutlineTree({
               >
                 <HoverAnimatedIcon
                   icon={collapsed.has(index) ? ChevronRightIcon : ChevronDownIcon}
-                  size={13}
+                  className="size-3.5"
                 />
               </button>
             ) : (
@@ -214,7 +214,7 @@ export function PdfSidebar({
             aria-selected={tab === id}
             onClick={() => onTabChange(id)}
           >
-            <HoverAnimatedIcon icon={icon} size={14} />
+            <HoverAnimatedIcon icon={icon} className="size-3.5" />
             <span className="truncate">{label}</span>
             {id === 'annotations' && annotations.length > 0 ? (
               <span className="text-[10px] opacity-60">{annotations.length}</span>

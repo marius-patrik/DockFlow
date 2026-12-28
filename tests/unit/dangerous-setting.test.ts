@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import schemaJsonYaml from '../../settings.yaml';
+
+interface SettingsSchemaDoc {
+  sections: Array<{ fields: Array<{ key: string; default?: unknown; danger?: unknown }> }>;
+}
+const schemaJson = parseYaml<SettingsSchemaDoc>(schemaJsonYaml);
+
 import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../src/lib/dangerous-setting/setting-danger';
 

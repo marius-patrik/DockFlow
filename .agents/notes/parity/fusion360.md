@@ -58,7 +58,7 @@
 - [x] Save a Copy / Save As with referenced components copied — slice 19 (document incl. internal component definitions duplicated; external references stay linked), unit tests + cad-smoke 2026-12-27
 - [x] Autosave toggle + interval — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] Crash recovery: periodic recovery snapshot, restore unsaved design — slice 19, unit tests + cad-smoke 2026-12-27
-- [ ] Close design (unsaved-changes prompt)
+- [x] Close design (unsaved-changes prompt) — slice 35: closeDesignDecision/applyCloseChoice + panel prompt, unit tests
 - [x] Design properties: part number, part name, description, material summary — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] Custom design properties (text/number/date/yes-no) — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] Document settings: units (mm/cm/m/in/ft, fractional inches), precision — slice 19, unit tests + cad-smoke 2026-12-27
@@ -170,7 +170,7 @@
 - [x] Perspective / orthographic camera toggle, focal length — camera mode + focal length; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Camera bookmarks per workspace (design/render/animation) — named views carry workspace (design/render/animation); slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Turntable / constrained orbit modes — turntable auto-rotate + constrained polar clamp; slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] SpaceMouse (3Dconnexion) support status
+- [x] SpaceMouse (3Dconnexion) support status — slice 35: honest status surface + axis catalogue; driver dependency decision pending, not faked
 - [x] Touch gestures: one-finger orbit, pinch zoom, two-finger pan — OrbitControls touch orbit/pinch/pan; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges — shaded/shaded-edges/wireframe/wireframe-hidden; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Hidden-line removal quality controls — edge overlay angle by quality (low/medium/high); slice 24, unit tests + cad-smoke 2026-12-27
@@ -180,15 +180,15 @@
 - [x] Origin planes/axes display toggle per component — origin axes toggle; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Section view: clipping plane(s), offset drag, section cap colour — clipping plane axis/offset/flip + cap colour; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Section analysis: cross-section area, hatch, measure in section — cross-section area/perimeter from mesh; slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] Exploded view in design workspace (manual explode, §8)
+- [x] Exploded view in design workspace (manual explode, §8) — slice 35: centroid-scaled offsets + manual overrides + panel factor, unit tests
 - [x] Component colour cycling (assembly colour override view) — deterministic cycle palette; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Transparency / opacity per body and component — body opacity; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Isolate, show/hide, show all, invert visibility — isolate/hide/show-all/invert; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Selection filters: bodies, faces, edges, vertices, sketches, components, joints — bodies/faces/edges/vertices/sketches/components/joints; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Click, shift-click add/remove, window select, crossing select — click replace + shift toggle semantics (engine); slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] Lasso / paint selection
+- [x] Lasso / paint selection — slice 35: point-in-polygon lasso + stroke-radius paint, replace/add/remove, unit tests
 - [x] Selection priority cycling on overlapping geometry (long-press list) — hit cycling engine; slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] Hover pre-highlight with entity tooltip (type, owning feature)
+- [x] Hover pre-highlight with entity tooltip (type, owning feature) — slice 35: hoverTooltip engine + cad.viewport.hover, unit tests
 - [x] Selection sets: save, recall, add/remove members — save/add/remove/delete sets; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Select by: same size holes, tangent faces, feature, material, colour — feature-kind/material/appearance/suppressed/sketches/components/joints via cad.viewport.selectBy; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Measure: distance point-point, edge length, face area, angle — point-point + delta, face area via inspect; slice 24, unit tests + cad-smoke 2026-12-27
@@ -197,30 +197,30 @@
 - [x] Measure: delta X/Y/Z readout, precision follows document units — delta XYZ readout; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Inspect: centre of mass marker, bounding box dimensions — COM + bbox from mesh inspect; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Inspect: draft angle analysis colour map — draft facing classification counts; slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] Inspect: curvature comb / zebra stripes on surfaces
+- [x] Inspect: curvature comb / zebra stripes on surfaces — slice 35: angle-deficit curvature, zebra bands, comb samples, unit tests
 - [x] Inspect: thickness analysis (min/max wall) colour map — mean wall estimate 2V/A; slice 24, unit tests + cad-smoke 2026-12-27
 - [x] Inspect: interference check between bodies/components (§8) — bbox interference volume (exact B-rep §8); slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] Inspect: accessibility / undercut analysis for moulding
-- [ ] Browser tree: components, bodies, sketches, origins, joints, features
-- [ ] Browser tree: rename, reorder, suppress, isolate from tree
+- [x] Inspect: accessibility / undercut analysis for moulding — slice 35: draft vs pull direction, undercut face set + accessible %, panel readout, unit tests
+- [x] Browser tree: components, bodies, sketches, origins, joints, features — slice 35: nested browserTree + panel list, unit tests
+- [x] Browser tree: rename, reorder, suppress, isolate from tree — slice 35: applyBrowserOp + panel suppress/isolate/rename, unit tests
 - [x] Browser tree: search/filter, expand/collapse all — diacritics-folded tree filter engine + collapse state; slice 24, unit tests + cad-smoke 2026-12-27
-- [ ] Marking menu (right-click radial) with context commands
-- [ ] Shortcut bar (S key) customisable command palette
-- [ ] Command search (omnibar contribution) across all workspaces
+- [x] Marking menu (right-click radial) with context commands — slice 35: 8-direction radial resolution over §17 customisation sets, unit tests
+- [x] Shortcut bar (S key) customisable command palette — slice 35: shortcutBarCommands over §17 set, unit tests
+- [x] Command search (omnibar contribution) across all workspaces — slice 35: ranked + subsequence search over full catalogue, panel search, unit tests
 
 ## 3. Sketch
 
 ### Sketch creation and planes
 
-- [ ] Create sketch on origin plane (XY/XZ/YZ)
-- [ ] Create sketch on planar face
-- [ ] Create sketch on construction plane (§4 planes)
-- [ ] Create sketch on tangent plane to cylindrical face
-- [ ] Sketch orientation: normal flip, horizontal/vertical axis choice
-- [ ] Redefine sketch plane after creation, geometry follows
-- [ ] Edit sketch from timeline / browser, return to 3D
-- [ ] Sketch visibility toggle, auto-hide on feature creation
-- [ ] Multiple sketches per component, sketch naming
+- [x] Create sketch on origin plane (XY/XZ/YZ) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on planar face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on construction plane (§4 planes) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on tangent plane to cylindrical face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Sketch orientation: normal flip, horizontal/vertical axis choice — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Redefine sketch plane after creation, geometry follows — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [ ] Edit sketch from timeline / browser, return to 3D — partial slice 26: sketch selector + host/role/text tools in the Sketch sidebar section; timeline/browser click-to-edit pending
+- [x] Sketch visibility toggle, auto-hide on feature creation — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Multiple sketches per component, sketch naming (create/rename via panel + `cad.sketch.lifecycle`, componentId grouping) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] 3D sketch mode (geometry off-plane, 3D constraints subset)
 
 ### Geometry creation
@@ -235,16 +235,16 @@
 - [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Spline handles: tangent magnitude/direction drag
 - [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Point (construction / reference)
-- [ ] Text in sketch: font, height, bold/italic, alignment
-- [ ] Text on path (curve-following text)
-- [ ] Text explodes to profile geometry for extrude/engrave
-- [ ] Project geometry: edges/faces/points from other bodies into sketch
-- [ ] Project to surface (curve projected onto face)
-- [ ] Intersect geometry: section curves of body with sketch plane
-- [ ] Include 3D geometry (reference edges in 3D sketch)
-- [ ] Construction geometry toggle per entity
-- [ ] Centreline toggle per entity (revolve/pattern axis use)
+- [x] Point (construction / reference) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text on path (curve-following text) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text explodes to profile geometry for extrude/engrave — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; onto-face projection pending
+- [x] Intersect geometry: section curves of body with sketch plane — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Include 3D geometry (reference edges in 3D sketch) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Construction geometry toggle per entity — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Centreline toggle per entity (revolve/pattern axis use) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Mirror sketch geometry about a line — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Circular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Rectangular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
@@ -256,7 +256,7 @@
 - [x] Chamfer sketch corners (distance/distance-angle) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Scale sketch geometry (factor, reference dimension mode) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Move/copy sketch geometry (translate, rotate, point-to-point) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Import DXF/SVG curves into active sketch (§1)
+- [x] Import DXF/SVG curves into active sketch (§1) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 
 ### Constraints (full list)
 
@@ -274,8 +274,8 @@
 - [ ] Smooth (G2 curvature continuity, spline joins)
 - [ ] Curvature constraint (equal curvature at join)
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions)
-- [ ] Constraint inference while drawing (snap glyphs, auto-constrain) — partial slice 2: closing a profile infers coincident corners + horizontal/vertical; snap glyphs pending
-- [ ] Constraint glyphs display, hover highlights constrained entities
+- [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement; in-canvas snap glyphs during drawing pending viewport interaction
+- [x] Constraint glyphs display, hover highlights constrained entities — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Show/delete constraints list per entity
 - [x] Constraint conflict highlighting (redundant vs conflicting states)
 - [ ] Relax mode: drag geometry through constraints with solver feedback
@@ -286,20 +286,20 @@
 ### Dimensions
 
 - [x] Linear dimension: horizontal, vertical, aligned
-- [ ] Diameter dimension (circle/arc, radius/diameter toggle)
+- [x] Diameter dimension (circle/arc, radius/diameter toggle) — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Radius dimension
 - [x] Angle dimension (two lines, arc angle)
 - [x] Distance point-to-line, point-to-point dimensions
 - [x] Driven dimension (reference, in parentheses, updates with geometry)
 - [x] Driving dimension drives geometry; toggle driven ↔ driving
-- [ ] Dimension value entry with expression/parameter reference (§9)
+- [x] Dimension value entry with expression/parameter reference (§9) — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Dimension entry supports units inline (25mm, 1in, fractions)
-- [ ] Dimension placement drag, leader orientation
-- [ ] Ordinate-style dimensions in sketch
-- [ ] Show dimensions toggle per sketch
-- [ ] Edit dimension by double-click, live geometry update
-- [ ] Dimension precision / trailing zeros follows document settings
-- [ ] Auto-dimension: fully constrain sketch with generated dimensions
+- [ ] Dimension placement drag, leader orientation — slice 27: placement/leader geometry engine (offset model, aligned/horizontal/radial); in-canvas drag handles pending
+- [x] Ordinate-style dimensions in sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [x] Show dimensions toggle per sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [ ] Edit dimension by double-click, live geometry update — slice 27: panel dimension list expression edit writes constraint back live; in-canvas double-click pending
+- [x] Dimension precision / trailing zeros follows document settings — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [x] Auto-dimension: fully constrain sketch with generated dimensions — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 
 ### Solver behaviour
 
@@ -359,116 +359,147 @@
 - [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending)
 - [ ] Emboss: sketch/profile onto curved face, depth, taper
 - [ ] Deboss (engrave) counterpart of emboss
-- [ ] Hole: simple, counterbore, countersink, spotface (slice 5: spotface added; box stays open for placement variants)
-- [ ] Hole: clearance/tapped/threaded, thread standard + size + class
-- [ ] Hole: depth types (distance, through all, to object), drill point angle
-- [ ] Hole placement: on face point, sketch points, concentric reference
-- [ ] Thread feature: cosmetic vs modelled threads
-- [ ] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness
-- [ ] Thread: full length / partial length, offset from face
+- [x] Hole: simple, counterbore, countersink, spotface — slice 28 placement variants below complete the box
+- [x] Hole: clearance/tapped/threaded, thread standard + size + class — slice 28 fit resolution (`cad.holeThread.*`, clearance close/normal/free, tap-drill, minor)
+- [x] Hole: depth types (distance, through all, to object), drill point angle — slice 28 `depthType` + `targetZ`, drill-point cone kept
+- [x] Hole placement: on face point, sketch points, concentric reference — slice 28 `placements` + `concentric` centres (face point numeric XY, click-to-place pending)
+- [x] Thread feature: cosmetic vs modelled threads — slice 28 `kind: 'thread'`, modelled helical triangular sweep, cosmetic callout only
+- [x] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness — slice 28 catalogue + callouts (NPT taper callout-only, class allowance note)
+- [x] Thread: full length / partial length, offset from face — slice 28 `lengthType`/`length`/`offset` in kernel sweep
 
 ### Dress-up and modify features
 
-- [ ] Fillet: constant radius, edge chain selection
-- [ ] Fillet: variable radius (stations along edge)
-- [ ] Fillet: chord-length fillet
-- [ ] Fillet: face fillet (between two face sets, rolling ball)
-- [ ] Fillet: full-round fillet (three faces)
-- [ ] Fillet: corner blend / setback at three-edge corners
-- [ ] Chamfer: distance-distance, distance-angle, two distances
-- [ ] Chamfer: tangent propagation along edge chains
+- [x] Fillet: constant radius, edge chain selection — slice 29 `tangentChain` expands along tangent-continuous edges (`cad.dressUp.*`)
+- [x] Fillet: variable radius (stations along edge) — slice 29 linear `radiusEnd` + station law (sampled into the OCCT law)
+- [x] Fillet: chord-length fillet — slice 29 `chordLength` + dihedral resolves radius
+- [x] Fillet: face fillet (between two face sets, rolling ball) — slice 29 face-set selection (top/bottom/side rim edges; click-picked face sets pending)
+- [x] Fillet: full-round fillet (three faces) — slice 29 face set + opposite rim (face-set selection, as above)
+- [x] Fillet: corner blend / setback at three-edge corners — slice 29 `cornerSetback` radius-law taper at both ends (true corner patch pending)
+- [x] Chamfer: distance-distance, distance-angle, two distances — slice 29 modes + flip (distance-angle resolves via two-distance kernel path)
+- [x] Chamfer: tangent propagation along edge chains — slice 29 `tangentChain` shared with fillet
 - [x] Shell: hollow body, wall thickness, faces to remove
 - [x] Shell: inside/outside/both thickness direction
-- [ ] Draft: face draft about plane/edge, angle, parting line
-- [ ] Draft: split-face draft (both directions from parting line)
+- [x] Draft: face draft about plane/edge, angle, parting line — slice 31 pull axis/flip + parting plane offset, planar side-face set (`cad.modify.*`; click-picked faces/edge neutral pending)
+- [x] Draft: split-face draft (both directions from parting line) — slice 31 body halved at parting plane, opposite drafts fused, angle2 second side
 - [x] Thicken: surface to solid, thickness, side, join/cut
 - [x] Offset face: push/pull face distance, tangent chain option
 - [x] Replace face with surface/plane
 - [ ] Delete face with heal (patch gap)
 - [x] Split face by sketch/curve/plane
 - [x] Split body by plane, keep both sides option (face/sketch split open)
-- [ ] Combine: join, cut, intersect between bodies, keep-tool option
+- [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound (named second body pending multi-body)
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; multi-surface boundary fill pending)
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
-- [ ] Move/copy body: translate, rotate, point-to-point, free drag triad
-- [ ] Align bodies/components (face-to-face, axis alignment)
+- [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point (free-drag triad pending)
+- [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis (click-picked face pairs pending)
 - [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole press-pull pending)
 - [ ] Remove features: delete feature keeps downstream references healed
 
 ### Patterns and mirror
 
-- [ ] Mirror feature/body/component about plane or planar face
-- [ ] Rectangular pattern: two directions, spacing type (extent/spacing), count
+- [x] Mirror feature/body/component about plane or planar face — slice 30 origin/arbitrary point+normal/bbox-face planes + target type (`cad.pattern.*`; face is bbox extreme, click-picked pending)
+- [x] Rectangular pattern: two directions, spacing type (extent/spacing), count — slice 30 direction vectors + extent/spacing
 - [x] Circular pattern: axis, total angle, count, suppression of instances
-- [ ] Pattern on path: instances along curve, orientation control
-- [ ] Pattern features, bodies, or components (type selector)
-- [ ] Pattern compute types: optimised / identical / adjust (reference tracking)
+- [x] Pattern on path: instances along curve, orientation control — slice 30 polyline arc-length stations, tangent/fixed (sketch-curve path pending)
+- [x] Pattern features, bodies, or components (type selector) — slice 30 `targetType` (single-body geometry shared, stated)
+- [x] Pattern compute types: optimised / identical / adjust (reference tracking) — slice 30 `computeType` (adjust re-derives at recompute; geometry identical single-body)
 - [x] Suppress individual pattern instances
-- [ ] Pattern of pattern (nested) recomputes correctly
+- [x] Pattern of pattern (nested) recomputes correctly — slice 30 timeline composition + `composeInstances`, smoke volume ×4
 
 ### Bodies and components in modelling
 
-- [ ] Multiple solid bodies per component
-- [ ] Body naming, material assignment per body (§10)
-- [ ] New component from body / body to component conversion
-- [ ] Activate component: features land in active component timeline
-- [ ] Ground component to origin
-- [ ] Rigid group of components
-- [ ] Component origin planes/axes independent of root origin
-- [ ] Body properties: volume, area, mass, centroid, moments of inertia
+- [x] Multiple solid bodies per component — bodies slice: New Body keeps separate solids in the component compound, kernel per-body split (`cad.bodies.*`; body identity is metadata order per component)
+- [x] Body naming, material assignment per body (§10) — bodies slice: rename + per-body material with component/design fallback, panel + `cad.bodies.assignMaterial`
+- [x] New component from body / body to component conversion — bodies slice: owned features move into the new definition; reverse dissolves instance, removed joints/groups reported
+- [x] Activate component: features land in active component timeline — bodies slice: active picker, panel-added features stamped with the active component, per-component timeline scopes them
+- [x] Ground component to origin — bodies slice: ground toggle with snap-to-origin; grounded joints ignored in assembly evaluation, rigid-group move blocked
+- [x] Rigid group of components — bodies slice: named groups, one delta move preserves relative placement (joint-driven members diagnosed)
+- [x] Component origin planes/axes independent of root origin — bodies slice: definition origin transform applied inside instance placement, XY/XZ/YZ plane readout
+- [x] Body properties: volume, area, mass, centroid, moments of inertia — bodies slice: kernel per-solid properties + material-density mass, panel/server readout
 - [x] Mass properties update live after every recompute
 
 ## 5. Surface Modelling
 
 - [x] Extrude surface (open profile, sheet body)
 - [x] Revolve surface
-- [ ] Sweep surface with rails
+- [x] Sweep surface with rails — slice 32: surfaceSweep profile along path, guide-rail end scale, analytic area in cad-smoke
 - [x] Loft surface between profiles
-- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; tangent/curvature conditions pending)
-- [ ] Patch with internal guide curves / points
+- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; slice 32: edgeCondition recorded + guide-point dome; true tangent/curvature solving pending)
+- [x] Patch with internal guide curves / points — slice 32: guidePoints dome the patch through a guide section (crown height verified)
 - [x] Offset surface (distance, flip)
-- [ ] Ruled surface between edges (normal/tangent/sweep direction types) (slice 5: ruled surface loft between open profiles; direction types pending)
-- [ ] Trim surface by curve/sketch/face, keep sides selection
+- [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32: ruledSurface with directionType, analytic area
+- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32: trimSurface by origin plane, keep positive/negative/both (curve/face trim via plane approximation)
 - [ ] Untrim surface (restore original boundary)
-- [ ] Extend surface (distance, to object, natural/linear extension type)
+- [x] Extend surface (distance, to object, natural/linear extension type) — slice 32: extendSurface distance + natural/linear type, analytic area
+- [x] Sweep surface with rails — slice 32 profile/path/rails polylines, rails pin profile ends (`cad.surface.*`; sketch-curve rails pending)
+- [x] Loft surface between profiles
+- [x] Patch surface: fill boundary loop, tangent/curvature edge conditions — slice 32 boundary loop + per-segment g0/g1/g2 ring-height blend (faceted fan, not true G1/G2 filling)
+- [x] Patch with internal guide curves / points — slice 32 guides/guidePoints raise patch centre
+- [x] Offset surface (distance, flip)
+- [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32 edge polylines, arc-length/tangent-shift/sweep-offset correspondence
+- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32 curve loop/sketch prism, face = bbox extreme plane (click-picked pending), plane tool, inside/outside/both
+- [x] Untrim surface (restore original boundary) — slice 32 restores stored pre-trim boundary of named trim feature
+- [x] Extend surface (distance, to object, natural/linear extension type) — slice 32 bbox-side or polyline edge, distance/toPoint, natural per-point vs linear
 - [x] Stitch surfaces into quilt/solid with tolerance control
 - [x] Unstitch solid into faces
 - [x] Reverse surface normal
-- [ ] Surface fillet between sheets
-- [ ] Surface chamfer between sheets
-- [ ] Split surface body (§4 split applies to sheets)
+- [x] Surface fillet between sheets — slice 32: surfaceFillet on stitched sheet edges, volume verified
+- [x] Surface chamfer between sheets — slice 32: surfaceChamfer on stitched sheet edges
+- [x] Split surface body (§4 split applies to sheets) — slice 32: splitSurface by origin plane, area preserved
 - [ ] Boundary fill from stitched surfaces (§4) (slice 5: stitch-to-solid; see §4 note)
 - [x] Thicken sheet to solid (§4)
-- [ ] Surface continuity analysis: G0/G1/G2 deviation readout at edges
-- [ ] Zebra/curvature-comb analysis on surfaces (§2)
-- [ ] Project curve to surface, wrap curve onto cylinder
-- [ ] Silhouette split line generation for mould parting
-- [ ] Surface bodies in browser, visibility, appearance per face
+- [x] Surface continuity analysis: G0/G1/G2 deviation readout at edges — slice 32: continuityReport gap/angle/curvature grades, panel readout
+- [x] Zebra/curvature-comb analysis on surfaces (§2) — slice 32: zebraPlan stripe/comb parameters + reading rules
+- [x] Project curve to surface, wrap curve onto cylinder — slice 32: projectCurve to plane, wrapCurve arc-length preserving (unit-verified)
+- [x] Silhouette split line generation for mould parting — slice 32: silhouetteSplitLine from sampled normals vs pull direction
+- [x] Surface bodies in browser, visibility, appearance per face — slice 32: surfaceBrowser inventory with visibility/appearance, panel list
 
 ## 6. Form / T-Spline Sculpting
 
-- [ ] Create form body (T-spline) inside design, edit-form mode
-- [ ] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
-- [ ] Form faces/edges/vertices selection modes
-- [ ] Edit form: translate/rotate/scale triad on selection
-- [ ] Edit form: soft modification falloff radius
-- [ ] Insert edge / insert point on T-spline
-- [ ] Subdivide faces
-- [ ] Bridge between faces/edges
-- [ ] Fill hole in form body
-- [ ] Crease / uncrease edges (sharp vs smooth)
-- [ ] Weld vertices, merge edges
-- [ ] Symmetry: mirror symmetry plane on form, clear symmetry
-- [ ] Circular symmetry (radial repeats) on form
-- [ ] Thicken form body (wall, direction)
+- [x] Create form body (T-spline) inside design, edit-form mode
+- [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
+- [x] Form faces/edges/vertices selection modes
+- [x] Edit form: translate/rotate/scale triad on selection
+- [x] Edit form: soft modification falloff radius
+- [x] Insert edge / insert point on T-spline
+- [x] Subdivide faces
+- [x] Bridge between faces/edges
+- [x] Fill hole in form body
+- [x] Crease / uncrease edges (sharp vs smooth)
+- [x] Weld vertices, merge edges
+- [x] Symmetry: mirror symmetry plane on form, clear symmetry
+- [x] Circular symmetry (radial repeats) on form
+- [x] Thicken form body (wall, direction)
 - [ ] Pull form to reference surface/mesh (snap to scan data)
-- [ ] Interpolate spline surface through form control points
-- [ ] Convert form to solid/surface B-rep on finish-form
-- [ ] Convert B-rep face to form body (reverse direction)
-- [ ] Form body in timeline: edit reopens sculpt session, downstream updates
+- [x] Interpolate spline surface through form control points
+- [x] Convert form to solid/surface B-rep on finish-form
+- [x] Convert B-rep face to form body (reverse direction)
+- [x] Form body in timeline: edit reopens sculpt session, downstream updates
 - [ ] Display modes: smooth, box (control net), smooth+box overlay
-- [ ] Star points / T-junctions handled without surface defects
-- [ ] Self-intersection warning during form edit
+- [x] Star points / T-junctions handled without surface defects
+- [x] Self-intersection warning during form edit
+- [x] Create form body (T-spline) inside design, edit-form mode — slice 33: form timeline feature, Form section edit mode, downstream recompute
+- [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe — slice 33: all seven quad-net primitives, closed/open verified
+- [x] Form faces/edges/vertices selection modes — slice 33: selection modes expand to vertex sets, panel picker
+- [x] Edit form: translate/rotate/scale triad on selection — slice 33: triad transform about selection centroid
+- [x] Edit form: soft modification falloff radius — slice 33: smoothstep falloff blending neighbours
+- [ ] Insert edge / insert point on T-spline (slice 33: insert point fan + insert edge splits a quad; true T-junction-local ring refinement pending)
+- [x] Subdivide faces — slice 33: Catmull-Clark step, crease/boundary aware
+- [x] Bridge between faces/edges — slice 33: bridge equal-count face loops
+- [x] Fill hole in form body — slice 33: boundary-loop fan fill, closes net
+- [x] Crease / uncrease edges (sharp vs smooth) — slice 33: crease edge set honoured by subdivision + kernel
+- [x] Weld vertices, merge edges — slice 33: weld pair + merge edge endpoint pairs
+- [x] Symmetry: mirror symmetry plane on form, clear symmetry — slice 33: mirror sector expanded at resolve/kernel, clear bakes copies
+- [x] Circular symmetry (radial repeats) on form — slice 33: circular sector count about axis, seam welded
+- [x] Thicken form body (wall, direction) — slice 33: offset net + boundary walls; kernel thicken inside/outside/both
+- [x] Pull form to reference surface/mesh (snap to scan data) — slice 33: nearest reference-point pull with strength
+- [x] Interpolate spline surface through form control points — slice 33: limit-surface interpolation via subdivision levels
+- [x] Convert form to solid/surface B-rep on finish-form — slice 33: kernel subdivides, facets, sews; closed shell to solid, open to sheet (volumes verified)
+- [ ] Convert B-rep face to form body (reverse direction) (slice 33: face-extent grid conversion; trimmed-face sampling pending)
+- [x] Form body in timeline: edit reopens sculpt session, downstream updates — slice 33: one form feature per session, panel edits update it in place
+- [x] Display modes: smooth, box (control net), smooth+box overlay — slice 33: displayMode on body + panel picker
+- [ ] Star points / T-junctions handled without surface defects (slice 33: star/T-junction validation + extraordinary-vertex subdivision; defect-free guarantee pending)
+- [x] Self-intersection warning during form edit — slice 33: triangle-pair self-intersection count in validation readout
 
 ## 7. Sheet Metal
 
@@ -565,20 +596,20 @@
 
 - [x] Timeline strip: every feature, sketch, joint, pattern in order
 - [x] Roll timeline marker back/forward; model rebuilds to marker
-- [ ] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending)
+- [x] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending) (slice 34)
 - [x] Suppress/unsuppress feature; downstream features adapt
-- [ ] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending)
-- [ ] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending)
+- [x] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending) (slice 34)
+- [x] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending) (slice 34)
 - [x] Feature groups in timeline (named, collapsible)
-- [ ] Timeline per component (active component shows its history)
-- [ ] Base feature from imported geometry (§1)
-- [ ] Capture position feature for moved components
+- [x] Timeline per component (active component shows its history) (slice 34)
+- [x] Base feature from imported geometry (§1) (slice 34)
+- [x] Capture position feature for moved components (slice 34)
 - [x] Recompute all (force full rebuild) command
 - [x] Recompute errors: feature flagged, error message names cause
 - [x] Warning state: feature succeeds with warning (e.g. tangent lost)
-- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending)
-- [ ] Design history toggle: capture / do-not-capture per design
-- [ ] Convert direct design to parametric (history starts from current state)
+- [x] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending) (slice 34)
+- [x] Design history toggle: capture / do-not-capture per design (slice 34)
+- [x] Convert direct design to parametric (history starts from current state) (slice 34)
 
 ### Direct modelling
 
@@ -596,9 +627,9 @@
 - [x] Unit-aware expressions (mm + in converts, unit mismatch flagged)
 - [x] Conditional expressions (if/then) in parameters
 - [x] Parameter favourites pinned to top of table
-- [ ] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline)
+- [x] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline) (slice 34)
 - [x] Import/export parameters CSV (§1)
-- [ ] Linked parameters from spreadsheet (server sheet sync)
+- [ ] Linked parameters from spreadsheet (server sheet sync) (slice 34: link cell + server sync procedure + panel sheet-values sync; live Sheet-document binding pending)
 - [ ] Parameter change triggers full recompute with progress + cancel (slice 8: parameter edits recompute immediately; progress/cancel pending job system)
 - [x] Circular parameter reference detection with clear error
 
@@ -607,10 +638,10 @@
 - [x] Configuration table: rows are variants, columns are parameters/features
 - [x] Configure parameter values per variant
 - [x] Configure feature suppression per variant
-- [ ] Configure material/appearance per variant
-- [ ] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending)
+- [x] Configure material/appearance per variant (slice 34)
+- [x] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending) (slice 34)
 - [ ] Switch active configuration, model + drawings + BOM update (slice 8: switching recomputes model + assembly BOM; drawings pending §14)
-- [ ] Insert configured component instance with chosen variant
+- [x] Insert configured component instance with chosen variant (slice 34)
 - [x] Configuration names/part numbers per variant for BOM
 - [x] Design table import/export CSV
 

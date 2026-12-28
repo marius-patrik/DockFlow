@@ -26,9 +26,14 @@
 
 /* Type scale (UX P0 §5): integer px at the default 14px root
    (appearance.fontSize), scaling proportionally with the root size.
-   xs 12 / sm 13 / base 14 / lg 16 / xl 20 / 2xl 24 — no fractional
-   shell text, minimum UI text 12px. */
+   micro 9 / mini 10 / caption 11 (badges, counts, dense shell labels
+   only) / xs 12 / sm 13 / base 14 / lg 16 / xl 20 / 2xl 24 — no
+   fractional shell text; body UI text starts at xs. */
 @theme {
+  --breakpoint-shell: 720px;
+  --text-micro: calc(9 / 14 * 1rem);
+  --text-mini: calc(10 / 14 * 1rem);
+  --text-caption: calc(11 / 14 * 1rem);
   --text-xs: calc(12 / 14 * 1rem);
   --text-xs--line-height: 1.4;
   --text-sm: calc(13 / 14 * 1rem);
@@ -64,45 +69,43 @@
   --tracking-header: 0.025em;
   --tracking-label: 0em;
   --tracking-body: 0em;
+  --tracking-code: 0.2em;
   --leading-ui: 1.4;
   --leading-prose: 1.625;
   --leading-code: 1.5;
   --leading-list: 1.45;
+  --leading-flat: 1;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
-  /* Icon scale: --icon-size is the base (size-4); the steps derive from
-     it in :root below so one override rescales every icon. */
+  /* Icon scale: exactly three shared tokens (docs/plans/icon-size-tokens.md).
+     --icon-size is the base; small/large derive from it unless a profile
+     or theme-editor override pins either token directly. */
   --icon-size: 1rem;
 }
 :root {
-  --icon-size-xs: calc(var(--icon-size) * 0.75);
+  --tracking-code: 0.2em;
+  --leading-flat: 1;
   --icon-size-sm: calc(var(--icon-size) * 0.875);
   --icon-size-lg: calc(var(--icon-size) * 1.25);
-  --icon-size-xl: calc(var(--icon-size) * 1.5);
 }
-/* Icon size everywhere: lucide SVGs and animated-icon wrappers sized
-   with Tailwind size-* utilities follow --icon-size at the same ratio
-   (size-4 = base). Explicit var sizes (size-(--activitybar-icon-size))
-   and non-icon boxes are untouched; defaults reproduce size-* exactly. */
+/* Icon size everywhere: every Dockflow UI icon renders at one of the
+   three shared tokens. Legacy Tailwind size-* classes bucket into
+   small (<= size-3.5), base (size-4) and large (>= size-5); explicit
+   token classes size-(--icon-size*) pass through the same rules. */
 :where(svg.lucide, [data-icon]):not([class*="size-"]) {
   width: var(--icon-size);
   height: var(--icon-size);
 }
+svg.lucide.size-1,
+[data-icon].size-1,
+svg.lucide.size-1\.5,
+[data-icon].size-1\.5,
 svg.lucide.size-2,
-[data-icon].size-2 {
-  width: calc(var(--icon-size) * 0.5);
-  height: calc(var(--icon-size) * 0.5);
-}
+[data-icon].size-2,
 svg.lucide.size-2\.5,
-[data-icon].size-2\.5 {
-  width: calc(var(--icon-size) * 0.625);
-  height: calc(var(--icon-size) * 0.625);
-}
+[data-icon].size-2\.5,
 svg.lucide.size-3,
-[data-icon].size-3 {
-  width: var(--icon-size-xs);
-  height: var(--icon-size-xs);
-}
+[data-icon].size-3,
 svg.lucide.size-3\.5,
 [data-icon].size-3\.5 {
   width: var(--icon-size-sm);
@@ -113,40 +116,19 @@ svg.lucide.size-4,
   width: var(--icon-size);
   height: var(--icon-size);
 }
-svg.lucide.size-5,
-[data-icon].size-5 {
+/* Large bucket: any other size-* step (>= size-4.5) without enumerating
+   every step; explicit token classes size-(--icon-size*) pass through. */
+:where(svg.lucide, [data-icon])[class*="size-"]:not([class*="size-("]):not(
+  .size-1,
+  .size-1\.5,
+  .size-2,
+  .size-2\.5,
+  .size-3,
+  .size-3\.5,
+  .size-4
+) {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
-}
-svg.lucide.size-6,
-[data-icon].size-6 {
-  width: var(--icon-size-xl);
-  height: var(--icon-size-xl);
-}
-svg.lucide.size-7,
-[data-icon].size-7 {
-  width: calc(var(--icon-size) * 1.75);
-  height: calc(var(--icon-size) * 1.75);
-}
-svg.lucide.size-8,
-[data-icon].size-8 {
-  width: calc(var(--icon-size) * 2);
-  height: calc(var(--icon-size) * 2);
-}
-svg.lucide.size-9,
-[data-icon].size-9 {
-  width: calc(var(--icon-size) * 2.25);
-  height: calc(var(--icon-size) * 2.25);
-}
-svg.lucide.size-10,
-[data-icon].size-10 {
-  width: calc(var(--icon-size) * 2.5);
-  height: calc(var(--icon-size) * 2.5);
-}
-svg.lucide.size-12,
-[data-icon].size-12 {
-  width: calc(var(--icon-size) * 3);
-  height: calc(var(--icon-size) * 3);
 }
 
 @theme inline {
@@ -482,19 +464,18 @@ svg.lucide.size-12,
   --border-style: solid;
   --label-fade-width: 0px;
   --badge-min-size: 14px;
-  --badge-font-size: 9px;
+  --badge-font-size: var(--text-micro);
   --badge-offset-x: 4px;
   --badge-offset-y: 6px;
   --badge-radius: var(--radius-full);
   --icon-container-radius: var(--dock-button-radius);
   --icon-shadow: none;
-  --empty-state-icon-size: 40px;
   --empty-state-opacity: 0.6;
-  --background: oklch(0.145 0 0);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.12 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.12 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
@@ -508,14 +489,14 @@ svg.lucide.size-12,
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-1: oklch(0.85 0 0);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-4: oklch(0.55 0 0);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.06 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -527,7 +508,7 @@ svg.lucide.size-12,
   --warning: oklch(0.8 0.16 85);
   --info: oklch(0.72 0.14 240);
   --overlay: oklch(0 0 0 / 45%);
-  --selection: oklch(0.55 0.14 275 / 45%);
+  --selection: oklch(0.55 0 0 / 45%);
   --scrollbar-thumb: oklch(1 0 0 / 18%);
   --scrollbar-track: transparent;
   /* Unified chrome surface: sidebar = titlebar = status bar, no borders
@@ -630,6 +611,7 @@ svg.lucide.size-12,
      density cannot shrink the bars. --min-target-size is 24px stock
      (WCAG 2.2 AA), 44px in touch mode. */
   --chrome-control-height: 1.75rem;
+  --min-target-size: 24px;
   --chrome-element-height: max(
     var(--min-target-size),
     round(var(--chrome-control-height, 1.75rem), 1px)
@@ -677,11 +659,18 @@ svg.lucide.size-12,
   --activitybar-border-width: 0px;
   --activitybar-width: calc(40px + var(--shell-spacing));
   --activitybar-button-size: 40px;
-  --activitybar-icon-size: 20px;
   --activitybar-gap: var(--shell-spacing);
   --activitybar-button-radius: 0px;
   --activitybar-hover-background: transparent;
   --activitybar-active-background: transparent;
+  /* Start button (general.activityBarStartButton): a profile may give
+     it its own surface/label (e.g. a green labelled pill) with data. */
+  --activitybar-start-background: transparent;
+  --activitybar-start-foreground: var(--activitybar-foreground);
+  --activitybar-start-hover-background: var(--activitybar-hover-background);
+  --activitybar-start-radius: var(--radius);
+  --activitybar-start-width: auto;
+  --activitybar-start-label: "";
   /* Floating dock (pinned placement): every painted dimension/colour
      is a theme var so profiles pin e.g. macOS material (translucent
      blur, hairline border, large radius) with data only. Behaviour
@@ -696,7 +685,7 @@ svg.lucide.size-12,
   --panel-sidebar-default-width: 0px;
   --panel-sidebar-min-width: 0px;
   --panel-sidebar-max-width: 0px;
-  --empty-state-media-size: var(--empty-state-icon-size);
+  --empty-state-media-size: 2.5rem;
   --empty-state-radius: var(--radius-lg);
   --empty-state-gap: 1rem;
   --empty-state-padding: 1.5rem;
@@ -725,10 +714,13 @@ svg.lucide.size-12,
   --account-avatar-font-size: 0.75rem;
   --account-name-font-size: 0.875rem;
   --account-detail-font-size: 0.75rem;
-  --account-chevron-size: 1rem;
   --account-bar-avatar-size: 1.5rem;
   --account-bar-avatar-radius: var(--radius-md);
   --account-bar-avatar-font-size: 0.625rem;
+  /* Setup checklist: flat list (no outer card); geometry only. */
+  --setup-checklist-max-width: 28rem;
+  --setup-checklist-gap: 0.5rem;
+  --setup-checklist-row-padding-block: 0.375rem;
   --collapsed-rail-button-size: max(var(--chrome-element-height), var(--min-target-size));
   --sidebar-section-header-height: var(--density-row-height);
   --sidebar-section-header-font-size: var(--sidebar-header-font-size, 0.75rem);
@@ -782,6 +774,49 @@ svg.lucide.size-12,
   --pinned-hover-thumbnail-height: 96px;
   --pinned-hover-thumbnail-background: var(--muted);
   --pinned-hover-thumbnail-foreground: var(--muted-foreground);
+  /* Setup checklist card + dialog (docs/plans/setup-panel-redesign.md):
+     every painted dimension/colour is a theme var chaining into the
+     palette, so profiles restyle it with data only. */
+  --setup-width: 36rem;
+  --setup-radius: var(--radius-xl);
+  --setup-padding: 0px;
+  --setup-gap: 1.25rem;
+  --setup-background: transparent;
+  --setup-border: transparent;
+  --setup-shadow: none;
+  --setup-title-size: 1.375rem;
+  --setup-label-size: 1.125rem;
+  --setup-hint-size: 1rem;
+  --setup-hint-foreground: color-mix(in oklch, var(--foreground) 80%, transparent);
+  --setup-progress-height: 0.375rem;
+  --setup-progress-background: var(--muted);
+  --setup-progress-fill: var(--primary);
+  --setup-row-radius: var(--radius-lg);
+  --setup-row-padding-x: 0.875rem;
+  --setup-row-padding-y: 1rem;
+  --setup-row-gap: 0.875rem;
+  --setup-row-hover-background: var(--accent);
+  --setup-row-next-background: transparent;
+  --setup-row-next-border: transparent;
+  --setup-chip-size: 2.25rem;
+  --setup-chip-radius: 999px;
+  --setup-chip-background: var(--muted);
+  --setup-chip-foreground: color-mix(in oklch, var(--foreground) 85%, transparent);
+  --setup-chip-done-background: var(--primary);
+  --setup-chip-done-foreground: var(--primary-foreground);
+  /* Panel menu (pinned-list sidebar rows: Explorer, Source Control, …):
+     compact density-chained rows; active = accent surface + indicator. */
+  --panel-menu-row-height: var(--density-row-height);
+  --panel-menu-row-gap: 2px;
+  --panel-menu-row-radius: var(--radius-md);
+  --panel-menu-row-padding-x: 0.5rem;
+  --panel-menu-font-size: 0.8125rem;
+  --panel-menu-hover-background: var(--sidebar-accent);
+  --panel-menu-active-background: var(--sidebar-accent);
+  --panel-menu-active-foreground: var(--sidebar-accent-foreground);
+  --panel-menu-active-indicator: var(--primary);
+  --panel-menu-badge-background: var(--primary);
+  --panel-menu-badge-foreground: var(--primary-foreground);
   /* Window controls: ONE parameter set, macOS traffic lights and
      Windows caption buttons are presets (bundles below keyed off
      html[data-window-controls]; profiles pin the same vars as data).
@@ -878,16 +913,15 @@ svg.lucide.size-12,
   );
   --palette-group-header-padding-x: 0.5rem;
   --palette-group-header-padding-y: 0.375rem;
-  --palette-group-header-font-size: 0.75rem;
+  --palette-group-header-font-size: var(--text-caption);
   --palette-group-header-color: var(--muted-foreground);
   --palette-group-header-font-weight: 500;
   --palette-group-header-text-transform: none;
   --palette-shortcut-color: var(--muted-foreground);
-  --palette-shortcut-font-size: 0.75rem;
+  --palette-shortcut-font-size: var(--text-caption);
   --palette-shortcut-background: transparent;
   --palette-shortcut-radius: 0.25rem;
   --palette-shortcut-padding-x: 0px;
-  --search-icon-size: 1rem;
   --search-clear-size: 1.25rem;
   --menu-row-min-height: 0px;
   --menu-row-padding-x: var(--density-menu-item-pad-x);
@@ -902,7 +936,7 @@ svg.lucide.size-12,
   --tooltip-radius: var(--radius-md);
   --tooltip-padding-x: 0.75rem;
   --tooltip-padding-y: 0.375rem;
-  --tooltip-font-size: 0.75rem;
+  --tooltip-font-size: var(--text-caption);
   --tooltip-shadow: none;
   --toast-width: 24rem;
   --toast-radius: 1rem;
@@ -953,7 +987,7 @@ svg.lucide.size-12,
   --kbd-radius: var(--radius-sm);
   --kbd-background: var(--muted);
   --kbd-foreground: var(--muted-foreground);
-  --kbd-font-size: 0.75rem;
+  --kbd-font-size: var(--text-caption);
   --kbd-font-weight: 500;
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
@@ -986,7 +1020,6 @@ svg.lucide.size-12,
      documented multiple, shared with sidebar menu/label inline inset. */
   --tab-spacing: calc(var(--shell-spacing) * 1.5);
   --tabbar-control-size: 1.75rem;
-  --tabbar-control-icon-size: 1rem;
   --tabbar-control-gap: 0.25rem;
   --tabbar-control-radius: 0.375rem;
   --editor-background: #1e1e1e;
@@ -1056,12 +1089,11 @@ svg.lucide.size-12,
   --breadcrumb-padding-x: 8px;
   --breadcrumb-gap: 2px;
   --breadcrumb-font: inherit;
-  --breadcrumb-font-size: 12px;
+  --breadcrumb-font-size: var(--text-xs);
   --breadcrumb-font-weight: 400;
   --breadcrumb-foreground: var(--muted-foreground);
   --breadcrumb-active-foreground: var(--foreground);
   --breadcrumb-separator-color: var(--breadcrumb-foreground);
-  --breadcrumb-separator-size: 12px;
   --breadcrumb-hover-background: var(--accent);
   --breadcrumb-hover-foreground: var(--accent-foreground);
   --breadcrumb-item-padding-x: 4px;
@@ -1108,12 +1140,11 @@ svg.lucide.size-12,
   --window-title-max-width: 32rem;
   --window-title-opacity: 1;
   --layout-controls-size: 1.75rem;
-  --layout-controls-icon-size: 1rem;
   --layout-controls-radius: var(--button-radius);
   --mermaid-background: transparent;
   --mermaid-primary: #1f2020;
   --mermaid-primary-text: #cccccc;
-  --mermaid-primary-border: #9370db;
+  --mermaid-primary-border: #a3a3a3;
   --mermaid-line: #d3d3d3;
   --mermaid-secondary: #2a2a2a;
   --mermaid-tertiary: #1a1a1a;
@@ -1169,16 +1200,16 @@ svg.lucide.size-12,
   --dirty-indicator-radius: 999px;
   --dirty-indicator-rotation: 0deg;
   --status-error-background: color-mix(in oklch, var(--destructive) 10%, var(--card));
-  --status-error-foreground: var(--destructive);
+  --status-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --status-error-border: color-mix(in oklch, var(--destructive) 40%, var(--border));
   --status-warning-background: color-mix(in oklch, var(--warning) 12%, var(--card));
-  --status-warning-foreground: var(--warning);
+  --status-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
   --status-warning-border: color-mix(in oklch, var(--warning) 45%, var(--border));
   --status-info-background: color-mix(in oklch, var(--info) 10%, var(--card));
-  --status-info-foreground: var(--info);
+  --status-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --status-info-border: color-mix(in oklch, var(--info) 40%, var(--border));
   --status-success-background: color-mix(in oklch, var(--success) 10%, var(--card));
-  --status-success-foreground: var(--success);
+  --status-success-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --status-success-border: color-mix(in oklch, var(--success) 40%, var(--border));
   --font-feature-settings: normal;
   --font-sidebar: var(--font-sans);
@@ -1545,7 +1576,7 @@ html[data-tab-style] .tab-plus-after-tabs {
   --warning: oklch(0.68 0.16 75);
   --info: oklch(0.58 0.16 250);
   --overlay: oklch(0 0 0 / 25%);
-  --selection: oklch(0.75 0.12 275 / 40%);
+  --selection: oklch(0.75 0 0 / 40%);
   --scrollbar-thumb: oklch(0 0 0 / 22%);
   --diff-selection-background-color: oklch(0.85 0.06 250);
   --diff-gutter-insert-background-color: oklch(0.9 0.06 150);
@@ -2333,10 +2364,25 @@ html[data-touch-mode="on"] {
 }
 
 /* --- Sidebar rows ---------------------------------------------------------- */
+/* Compact shell scale: sidebar menu rows sit one step under the list
+   row height (28px comfortable) with 13px text, so pinned apps and the
+   account stack (Settings/Language/Edit layout/Sign in) read as chrome,
+   not content list rows. Density still scales them. */
 [data-sidebar="menu-button"][data-size="default"],
-[data-slot="sidebar-group-label"],
 [data-slot="sidebar-menu-skeleton"] {
+  height: max(1.75rem, calc(var(--list-row-height) - 0.25rem));
+}
+[data-slot="sidebar-group-label"] {
   height: var(--list-row-height);
+}
+[data-sidebar="menu-button"] {
+  font-size: 0.8125rem;
+}
+[data-sidebar="menu-button"] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 [data-sidebar="menu-button"][data-size="sm"],
 [data-slot="sidebar-menu-sub-button"] {
@@ -2687,8 +2733,8 @@ html[data-touch-mode="on"] {
   padding-inline: var(--palette-shortcut-padding-x);
 }
 [data-slot="command-input-wrapper"] svg {
-  width: var(--search-icon-size);
-  height: var(--search-icon-size);
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 [data-slot="input-group"] button[aria-label^="Clear"] {
   width: var(--search-clear-size);
@@ -2863,6 +2909,24 @@ html[data-touch-mode="on"] {
 }
 [data-shell-region="statusbar"] {
   align-items: var(--statusbar-align, flex-start);
+  min-width: 0;
+  overflow: hidden;
+}
+/* Narrow windows: the status bar sheds informational segments first
+   (clock/health/active-panel) and lets the omnibar shrink, instead of
+   crowding every item into clipped text at the window edge. */
+@media (max-width: 1200px) {
+  [data-shell-region="statusbar"] > [data-shell-element="clock"],
+  [data-shell-region="statusbar"] > [data-shell-element="db-health"],
+  [data-shell-region="statusbar"] > [data-shell-element="active-panel"],
+  [data-shell-region="statusbar"] > [data-shell-element="panel-status"] {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  [data-shell-region="statusbar"] > [data-shell-element="git-status"] {
+    display: none;
+  }
 }
 [data-shell-region="titlebar"] > [data-shell-element] {
   height: var(--titlebar-element-height);
@@ -2978,7 +3042,7 @@ html[data-touch-mode="on"] {
   letter-spacing: var(--window-title-letter-spacing);
   text-transform: var(--window-title-transform);
   opacity: var(--window-title-opacity);
-  line-height: 1;
+  line-height: var(--leading-flat);
 }
 
 /* Editor breadcrumb bar (§T): geometry/colours from --breadcrumb-*
@@ -2991,7 +3055,7 @@ html[data-touch-mode="on"] {
   font-size: var(--breadcrumb-font-size);
   font-weight: var(--breadcrumb-font-weight);
   color: var(--breadcrumb-foreground);
-  line-height: 1;
+  line-height: var(--leading-flat);
 }
 [data-editor-breadcrumbs] [data-breadcrumb-segment] {
   gap: var(--breadcrumb-gap);
@@ -3010,8 +3074,8 @@ html[data-touch-mode="on"] {
   color: var(--breadcrumb-active-foreground);
 }
 [data-editor-breadcrumbs] [data-breadcrumb-separator] {
-  width: var(--breadcrumb-separator-size);
-  height: var(--breadcrumb-separator-size);
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
   color: var(--breadcrumb-separator-color);
 }
 
@@ -3326,8 +3390,8 @@ html {
   border: none;
   box-shadow: none;
   font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: 1;
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-flat);
 }
 /* Target the tab's own flex row, NOT .dv-tab > div: Dockview-React
    wraps tab content in .dv-react-part (h/w 100%), so the child
@@ -3346,7 +3410,7 @@ html {
   padding-inline: var(--tab-spacing);
 }
 .dv-tab .dockflow-tab-content > span {
-  line-height: 1;
+  line-height: var(--leading-flat);
 }
 /* Tab width bounds + group header surface (STYLING-ENGINE §O):
    defaults (0 / none / tab colours / 0 border) reproduce stock;
@@ -3513,8 +3577,8 @@ html[data-tab-close="never"] .dv-tab:hover [data-dirty-dot] {
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
 .dv-tab button svg {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 /* Drag ghost: Dockview outlines the drop target square; follow the
    tab's own radius (999px in pill mode) instead. */
@@ -3649,8 +3713,6 @@ html[data-tab-style="pill"] {
   --tabbar-control-size: var(--tab-pill-height);
   --tabbar-control-radius: var(--radius);
   --tabbar-control-gap: var(--shell-spacing);
-  /* Same 14px glyph as the tab icon slot. */
-  --tabbar-control-icon-size: 0.875rem;
 }
 /* Tab height density (editor.tabHeight): shift the pill/control one
    step; the bar follows as pill + 2x spacing, so margins stay uniform.
@@ -4315,7 +4377,7 @@ html.light {
     [data-slot="menubar-radio-item"]
   )[aria-checked="true"]:not([data-variant="destructive"])
 ):not([data-shell-element]) {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 /* The indicator rules below replace box-shadow (killing the old sidebar
    bar and shadow focus rings), so keyboard focus gets an inset outline
@@ -4847,12 +4909,32 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
   border-left: var(--activitybar-border-width) solid var(--activitybar-border);
 }
 [data-pinned-surface="activity-bar"] button svg {
-  width: var(--activitybar-icon-size);
-  height: var(--activitybar-icon-size);
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+[data-pinned-surface="activity-bar"][data-compact] button svg,
+[data-pinned-surface="activity-bar-horizontal"][data-compact] button svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 [data-pinned-surface="activity-bar"] button {
   color: var(--activitybar-inactive-foreground);
   border-radius: var(--activitybar-button-radius);
+}
+.activitybar-start-button {
+  background: var(--activitybar-start-background);
+  color: var(--activitybar-start-foreground);
+  border-radius: var(--activitybar-start-radius);
+  width: var(--activitybar-start-width);
+  gap: 6px;
+  font-weight: var(--font-weight-bold);
+  font-style: italic;
+}
+.activitybar-start-button:hover {
+  background: var(--activitybar-start-hover-background);
+}
+.activitybar-start-button::after {
+  content: var(--activitybar-start-label);
 }
 [data-pinned-surface="activity-bar"] button:hover {
   color: var(--activitybar-foreground);
@@ -4904,6 +4986,9 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   max-width: calc(100vw - 2 * var(--shell-spacing));
   max-height: calc(100vh - 2 * var(--shell-spacing));
   overflow: auto;
+}
+[data-pinned-surface][data-rail-overflow="menu"] {
+  overflow: hidden;
 }
 [data-pinned-surface][data-rail-overflow="shrink"] > button {
   flex-shrink: 1;
@@ -4966,8 +5051,8 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   opacity: var(--empty-state-opacity);
 }
 [data-slot="empty-icon"] svg {
-  width: var(--empty-state-icon-size);
-  height: var(--empty-state-icon-size);
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 /* Sidebar edge border (width 0 by default; flush profiles pin 1px). */
 [data-slot="sidebar-container"][data-side="left"] [data-slot="sidebar-inner"] {
@@ -4987,8 +5072,8 @@ html[data-tab-style] .dv-tab.dv-active-tab {
   border-radius: var(--activitybar-button-radius);
 }
 [data-pinned-surface="activity-bar-horizontal"] button svg {
-  width: var(--activitybar-horizontal-icon-size, 20px);
-  height: var(--activitybar-horizontal-icon-size, 20px);
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 [data-pinned-surface="activity-bar-horizontal"] button:hover {
   color: var(--activitybar-foreground);
@@ -5459,7 +5544,6 @@ html[data-motion="reduced"] .animate-spin {
 /* Tab activation/hover fades colour only; geometry never transitions
    (Dockview ships transition:none !important on .dv-tab). */
 :is(.dockview-theme-dark, .dockview-theme-light) .dv-tab {
-  /* biome-ignore lint/complexity/noImportantStyles: beats Dockview's transition:none !important */
   transition:
     background-color var(--motion-duration-fast) var(--motion-ease-standard),
     color var(--motion-duration-fast) var(--motion-ease-standard),
@@ -5486,7 +5570,7 @@ html .monaco-editor .rename-box {
   overflow: hidden;
 }
 /* Search-open match decoration (§10): theme vars, replaced per reveal. */
-/* Current-line git blame annotation (git.blameEditorDecorationEnabled). */
+/* Current-line git blame annotation (git.blame.editorDecoration.enabled). */
 .monaco-editor .dockflow-git-blame {
   color: var(--muted-foreground);
   opacity: 0.75;
@@ -5538,7 +5622,7 @@ html .monaco-editor .find-widget {
 :root {
   --chat-column-width: 48rem;
   --chat-font-size: 0.875rem;
-  --chat-line-height: 1.625;
+  --chat-line-height: var(--leading-prose);
   --chat-user-bubble-background: color-mix(in oklch, var(--primary) 10%, transparent);
   --chat-user-bubble-radius: 1rem;
   --chat-user-bubble-padding-x: 0.875rem;
@@ -6146,6 +6230,400 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   width: var(--layout-controls-size);
 }
 [data-shell-element="layout-controls"] button svg {
-  width: var(--layout-controls-icon-size);
-  height: var(--layout-controls-icon-size);
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Restored by parse-repair: declarations from the union-merge
+   branches that were displaced into the corrupted tail after
+   the last complete rule (icon scale, dedicated colour vars,
+   window controls/tooltip, panel/tab alignment). Grouped by
+   selector; :root vars precede their .light counterparts. */
+:root {
+  --kbd-border: color-mix(in oklch, var(--foreground) 12%, transparent);
+  --kbd-shadow: inset 0 -1px 0 color-mix(in oklch, var(--foreground) 10%, transparent);
+  --kbd-gap: 0.1875rem;
+  --kbd-chord-gap: 0.5rem;
+  --menu-shortcut-gap: 1rem;
+  --menu-border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
+  --account-menu-width: 15rem;
+  --scrollbar-thumb-hover: var(--scrollbar-thumb);
+  --scrollbar-thumb-active: var(--scrollbar-thumb);
+  --editor-group-header-tabs-background: var(--tab-background);
+  --editor-group-header-tabs-border: var(--tab-border);
+  --panel-title-active-foreground: var(--tab-active-foreground);
+  --panel-title-inactive-foreground: var(--tab-foreground);
+  --panel-title-active-border: var(--tab-active-border-top);
+  --sidebar-section-header-background: transparent;
+  --sidebar-section-header-foreground: var(--sidebar-foreground);
+  --sidebar-section-header-border: transparent;
+  --list-active-selection-background: var(--sidebar-accent);
+  --list-active-selection-foreground: var(--sidebar-accent-foreground);
+  --list-inactive-selection-background: var(--sidebar-accent);
+  --list-focus-background: var(--sidebar-accent);
+  --input-background: transparent;
+  --input-placeholder-foreground: var(--muted-foreground);
+  --selection-background: var(--selection);
+  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
+  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
+  --menu-selection-background: var(--accent);
+  --quick-input-list-focus-background: var(--accent);
+  --notification-center-header-background: var(--card);
+  --breadcrumb-focus-foreground: var(--foreground);
+  --tree-indent-guides-stroke: var(--border);
+  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --git-decoration-deleted-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
+  --git-decoration-ignored-foreground: var(--muted-foreground);
+  --git-decoration-conflicting-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
+  --editor-inactive-selection-background: color-mix(
+    in oklch,
+    var(--editor-selection) 45%,
+    transparent
+  );
+  --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
+  --editor-whitespace-foreground: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--foreground)
+  );
+  --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
+  --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
+  --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
+  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
+  --editor-gutter-background: var(--editor-background);
+  --editor-gutter-modified-background: var(--info);
+  --editor-gutter-added-background: var(--success);
+  --editor-gutter-deleted-background: var(--destructive);
+  --editor-minimap-background: var(--editor-background);
+  --editor-minimap-slider-background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
+  --editor-hover-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-selected-background: var(--accent);
+  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
+  --peek-view-border: var(--highlight-color);
+  --peek-view-editor-background: var(--editor-background);
+  --peek-view-result-background: color-mix(
+    in oklch,
+    var(--editor-widget-background) 60%,
+    var(--editor-background)
+  );
+  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
+  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  --titlebar-inactive-background: var(--titlebar-background);
+  /* Dedicated colour vars (VS Code §29 batch 6). */
+  --statusbar-debugging-background: var(--statusbar-background);
+  --statusbar-no-folder-background: var(--statusbar-background);
+  --debug-toolbar-background: var(--card);
+  --testing-icon-passed: var(--success);
+  --testing-icon-failed: var(--destructive);
+  --chart-line: var(--border);
+  --contrast-border: transparent;
+  --window-control-disc-active-filter: brightness(0.92);
+  --window-control-disc-shadow:
+    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
+  --window-control-active-scale: 0.92;
+  --window-control-focus-ring: var(--ring);
+  --window-control-cluster-padding-inline: var(--shell-spacing);
+  --tooltip-background: var(--foreground);
+  --tooltip-foreground: var(--background);
+  --tooltip-border: color-mix(in srgb, var(--background) 16%, transparent);
+  --tooltip-border-width: 1px;
+  --tooltip-line-height: 1.35;
+  --tooltip-font-weight: 500;
+  --tooltip-gap: 0.5rem;
+  --tooltip-arrow-size: 0.625rem;
+  --tooltip-kbd-background: color-mix(in srgb, var(--background) 14%, transparent);
+  --tooltip-kbd-border: color-mix(in srgb, var(--background) 24%, transparent);
+  --tooltip-kbd-radius: 0.25rem;
+  --tooltip-kbd-padding-x: 0.3125rem;
+  --tooltip-kbd-padding-y: 0.0625rem;
+  --tooltip-kbd-font-size: 0.625rem;
+}
+[data-sidebar="menu-button"][data-size="default"],
+[data-slot="sidebar-group-label"],
+[data-slot="sidebar-menu-skeleton"] {
+  height: var(--list-row-height);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+*::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+.light {
+  --scrollbar-thumb-hover: var(--scrollbar-thumb);
+  --scrollbar-thumb-active: var(--scrollbar-thumb);
+  --editor-group-header-tabs-background: var(--tab-background);
+  --editor-group-header-tabs-border: var(--tab-border);
+  --panel-title-active-foreground: var(--tab-active-foreground);
+  --panel-title-inactive-foreground: var(--tab-foreground);
+  --panel-title-active-border: var(--tab-active-border-top);
+  --sidebar-section-header-background: transparent;
+  --sidebar-section-header-foreground: var(--sidebar-foreground);
+  --sidebar-section-header-border: transparent;
+  --list-active-selection-background: var(--sidebar-accent);
+  --list-active-selection-foreground: var(--sidebar-accent-foreground);
+  --list-inactive-selection-background: var(--sidebar-accent);
+  --list-focus-background: var(--sidebar-accent);
+  --input-background: transparent;
+  --input-placeholder-foreground: var(--muted-foreground);
+  --selection-background: var(--selection);
+  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
+  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
+  --menu-selection-background: var(--accent);
+  --quick-input-list-focus-background: var(--accent);
+  --notification-center-header-background: var(--card);
+  --breadcrumb-foreground: var(--muted-foreground);
+  --breadcrumb-focus-foreground: var(--foreground);
+  --tree-indent-guides-stroke: var(--border);
+  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --git-decoration-deleted-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
+  --git-decoration-ignored-foreground: var(--muted-foreground);
+  --git-decoration-conflicting-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
+  --editor-inactive-selection-background: color-mix(
+    in oklch,
+    var(--editor-selection) 45%,
+    transparent
+  );
+  --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
+  --editor-whitespace-foreground: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--foreground)
+  );
+  --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
+  --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
+  --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
+  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
+  --editor-gutter-background: var(--editor-background);
+  --editor-gutter-modified-background: var(--info);
+  --editor-gutter-added-background: var(--success);
+  --editor-gutter-deleted-background: var(--destructive);
+  --editor-minimap-background: var(--editor-background);
+  --editor-minimap-slider-background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
+  --editor-hover-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-selected-background: var(--accent);
+  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
+  --peek-view-border: var(--highlight-color);
+  --peek-view-editor-background: var(--editor-background);
+  --peek-view-result-background: color-mix(
+    in oklch,
+    var(--editor-widget-background) 60%,
+    var(--editor-background)
+  );
+  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
+  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  --titlebar-inactive-background: var(--titlebar-background);
+  /* Dedicated colour vars (VS Code §29 batch 6). */
+  --statusbar-debugging-background: var(--statusbar-background);
+  --statusbar-no-folder-background: var(--statusbar-background);
+  --debug-toolbar-background: var(--card);
+  --testing-icon-passed: var(--success);
+  --testing-icon-failed: var(--destructive);
+  --chart-line: var(--border);
+  --contrast-border: transparent;
+}
+html[data-window-active="false"] [data-shell-titlebar] {
+  background: var(--titlebar-inactive-background);
+}
+html[data-show-tabs="single"] .dv-tabs-container .dv-tab.dv-inactive-tab {
+  display: none;
+}
+html[data-show-tabs="none"] .dv-tabs-and-actions-container {
+  display: none;
+}
+html[data-panel-alignment="left"] .dv-edge-group .dv-tabs-container {
+  justify-content: flex-start;
+}
+html[data-panel-alignment="center"] .dv-edge-group .dv-tabs-container {
+  justify-content: center;
+}
+html[data-panel-alignment="right"] .dv-edge-group .dv-tabs-container {
+  justify-content: flex-end;
+}
+html[data-panel-alignment="justify"] .dv-edge-group .dv-tabs-container .dv-tab {
+  flex: 1 1 0;
+}
+html[data-editor-actions-location="hidden"] .dv-right-actions-container,
+html[data-editor-actions-location="titleBar"] .dv-right-actions-container {
+  display: none;
+}
+html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) {
+  display: none;
+}
+.dv-tabs-and-actions-container {
+  background-color: var(--editor-group-header-tabs-background);
+  border-bottom: 1px solid var(--editor-group-header-tabs-border);
+}
+.dv-edge-group .dv-tab.dv-active-tab {
+  color: var(--panel-title-active-foreground);
+  border-bottom: 1px solid var(--panel-title-active-border);
+}
+.dv-edge-group .dv-tab.dv-inactive-tab {
+  color: var(--panel-title-inactive-foreground);
+}
+[data-sidebar="group-label"] {
+  background-color: var(--sidebar-section-header-background);
+  color: var(--sidebar-section-header-foreground);
+  border-bottom: 1px solid var(--sidebar-section-header-border);
+}
+[data-sidebar="menu-button"][data-active="true"] {
+  background-color: var(--list-active-selection-background);
+  color: var(--list-active-selection-foreground);
+}
+[data-sidebar="menu-button"]:hover {
+  background-color: var(--list-inactive-selection-background);
+}
+[data-sidebar="menu-button"]:focus-visible {
+  background-color: var(--list-focus-background);
+}
+[data-slot="input"] {
+  background-color: var(--input-background);
+}
+[data-slot="input"]::placeholder {
+  color: var(--input-placeholder-foreground);
+}
+[aria-invalid="true"] {
+  color: var(--error-foreground);
+}
+[data-keyboard-nav-match] {
+  outline-color: var(--list-highlight-foreground);
+}
+[data-slot="button"][data-variant="default"]:hover {
+  background-color: var(--button-hover-background);
+}
+:is(
+  [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-checkbox-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-sub-trigger"],
+  [data-slot="context-menu-item"],
+  [data-slot="context-menu-checkbox-item"],
+  [data-slot="context-menu-radio-item"],
+  [data-slot="context-menu-sub-trigger"],
+  [data-slot="menubar-item"],
+  [data-slot="menubar-checkbox-item"],
+  [data-slot="menubar-radio-item"],
+  [data-slot="menubar-sub-trigger"]
+)[data-highlighted]:not([data-variant="destructive"]) {
+  background-color: var(--menu-selection-background);
+}
+[data-slot="command-item"][data-selected="true"] {
+  background-color: var(--quick-input-list-focus-background);
+}
+[data-notification-center-header] {
+  background-color: var(--notification-center-header-background);
+}
+[data-editor-breadcrumbs] [aria-current="page"],
+[data-editor-breadcrumbs] button:hover {
+  color: var(--breadcrumb-focus-foreground);
+}
+[data-pinned-surface="activity-bar"] [data-activity-badge] {
+  background-color: var(--activitybar-badge-background);
+  color: var(--activitybar-badge-foreground);
+}
+html[data-window-controls="macos"] {
+  --window-control-disc-active-filter: brightness(0.92);
+  --window-control-disc-shadow:
+    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
+  --window-control-active-scale: 0.92;
+}
+html[data-window-controls="windows"] {
+  --window-control-cluster-padding-inline: 0px;
+  --window-control-disc-active-filter: brightness(0.94);
+  --window-control-disc-shadow: none;
+  --window-control-active-scale: 1;
+}
+.window-controls-cluster [data-window-control-disc] {
+  box-shadow: var(--window-control-disc-shadow);
+}
+.window-controls-cluster
+  [data-window-control]:active:not([aria-disabled="true"])
+  [data-window-control-disc] {
+  filter: var(--window-control-disc-active-filter);
+  transform: scale(var(--window-control-active-scale));
+}
+.window-controls-cluster [data-window-control]:focus-visible {
+  outline: 2px solid var(--window-control-focus-ring);
+  outline-offset: -2px;
+}
+[data-slot="tooltip-content"] {
+  gap: var(--tooltip-gap);
+  max-width: var(--tooltip-max-width);
+  border: var(--tooltip-border-width) solid var(--tooltip-border);
+  background: var(--tooltip-background);
+  color: var(--tooltip-foreground);
+  font-weight: var(--tooltip-font-weight);
+  line-height: var(--tooltip-line-height);
+  text-wrap: balance;
+  pointer-events: none;
+}
+[data-slot="tooltip-arrow"] {
+  width: var(--tooltip-arrow-size);
+  height: var(--tooltip-arrow-size);
+  background: var(--tooltip-background);
+  fill: var(--tooltip-background);
+}
+[data-slot="tooltip-kbd"] {
+  border: 1px solid var(--tooltip-kbd-border);
+  border-radius: var(--tooltip-kbd-radius);
+  background: var(--tooltip-kbd-background);
+  padding-inline: var(--tooltip-kbd-padding-x);
+  padding-block: var(--tooltip-kbd-padding-y);
+  font-family: var(--font-mono);
+  font-size: var(--tooltip-kbd-font-size);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* VS Code §29 batch 6 consumers: status bar state backgrounds paint
+   when a debug session / no-folder state stamps the html data attr;
+   stock vars alias the normal status bar, so invisible by default. */
+html[data-debug-session="on"] [data-shell-statusbar] {
+  background: var(--statusbar-debugging-background);
+}
+html[data-workspace-folder="none"] [data-shell-statusbar] {
+  background: var(--statusbar-no-folder-background);
+}
+[data-debug-toolbar] {
+  background: var(--debug-toolbar-background);
+}
+[data-testing-icon="passed"] {
+  color: var(--testing-icon-passed);
+}
+[data-testing-icon="failed"] {
+  color: var(--testing-icon-failed);
+}
+[data-chart-line] {
+  stroke: var(--chart-line);
+}
+html[data-high-contrast="on"] :focus-visible {
+  outline-color: var(--contrast-border);
 }

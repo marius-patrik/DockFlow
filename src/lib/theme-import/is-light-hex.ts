@@ -1,6 +1,6 @@
 /** True when a `#rrggbb` colour reads as a light surface (WCAG luminance). */
 export function isLightHex(hex: string): boolean {
-  const match = /^#([0-9a-f]{6})/i.exec(hex.trim());
+  const match = /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(hex.trim());
   if (!match) return false;
   const channel = (index: number) => {
     const value = Number.parseInt(match[1].slice(index, index + 2), 16) / 255;

@@ -10,7 +10,7 @@ of `@modelcontextprotocol/sdk`, already in the tree transitively).
 Every tRPC procedure becomes a tool by router introspection
 (`dockflow_<path>`), client-only actions become UI-intent tools the
 user's client executes, state becomes resources, workflows become
-prompts. Chat (meta-tools), ACP agents (`mcpServers`) and Percy
+prompts. Chat (meta-tools), ACP agents (`mcpServers`) and Assistant
 (bridge payload) consume the same surface.
 
 Auth is the Better Auth session, or `DOCKFLOW_MCP_TOKEN` bearer acting
