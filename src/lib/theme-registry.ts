@@ -359,6 +359,28 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     96,
     1,
   ),
+  // Setup checklist: flat list, no outer card surface; geometry only.
+  length(
+    'Shell',
+    'setup-checklist-max-width',
+    'Setup checklist max width',
+    '28rem',
+    16,
+    48,
+    1,
+    'rem',
+  ),
+  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length(
+    'Shell',
+    'setup-checklist-row-padding-block',
+    'Setup checklist row padding (block)',
+    '0.375rem',
+    0,
+    1.5,
+    0.125,
+    'rem',
+  ),
   // Account control (§M): sidebar-footer row + bar/activity avatar
   // geometry; stock defaults reproduce the utility classes they
   // replaced, profiles pin circular/tighter avatars as data.

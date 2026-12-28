@@ -191,3 +191,34 @@ Setup: `bun run db:push` (creates the chat tables), make sure
 `LITELLM_MASTER_KEY` is in `.env`, and run `ops/ensure-stack.sh` (installs
 and starts `dockflow-litellm` alongside the other units; the venv is
 created with `python3 -m venv .venv-litellm && .venv-litellm/bin/pip install 'litellm[proxy]'`).
+
+## Contributing
+
+Contributions go through pull requests into `dev` (the protected
+integration branch; `main` is promoted from `dev`). Branch off
+`origin/dev`, keep the change scoped to one concern, and open the PR
+against `dev` — the pull request template asks for the summary, scope,
+and exact verification run. Use the issue templates for bug reports
+and feature requests.
+
+Before opening a PR:
+
+```sh
+bun install
+bun run typecheck
+bun test tests/unit/<touched-area>.test.ts   # targeted tests
+bun run lint                                 # Biome
+```
+
+`bun run verify` is the full gate (docs, format, lint, typecheck,
+build, smokes, budgets). For UI changes, attach a screenshot or say
+plainly that the change is not verified in the live app — headless
+checks alone are not UI acceptance. Update `.agents/TODO.md` (the
+canonical todo table, symlinked as `PLAN.md`) in the same change when
+a slice lands or its status changes. Binding repo rules live in
+`AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
+secrets or `.env` values.
+
+Licence: no licence file yet — the licence choice is pending an owner
+decision, so do not assume reuse rights beyond what GitHub's terms
+allow for viewing and forking.

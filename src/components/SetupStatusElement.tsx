@@ -54,7 +54,7 @@ export function SetupStatusElement() {
               Everything Dockflow needs, checked live. Each step opens its surface.
             </DialogDescription>
           </DialogHeader>
-          <SetupChecklist />
+          <SetupChecklist embedded />
           {status.data ? (
             <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
               {status.data.items
