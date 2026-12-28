@@ -125,7 +125,7 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
     workspaces: slots,
     activeWorkspaceId: slots.some((slot) => slot.id === raw.activeWorkspaceId)
       ? (raw.activeWorkspaceId as string)
-      : slots[0].id,
+      : (slots[0]?.id ?? fallback.activeWorkspaceId),
     floatGeometry,
     alwaysOnTop: Array.isArray(raw.alwaysOnTop)
       ? raw.alwaysOnTop.filter((id): id is string => typeof id === 'string')

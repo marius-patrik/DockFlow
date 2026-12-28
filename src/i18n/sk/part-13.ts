@@ -64,6 +64,7 @@ export default {
   },
   searchReplaceSingle: 'Nahradiť',
   editorBreadcrumbs: 'Cesta k súboru',
+  location: { label: 'Aktuálne umiestnenie' },
   sidebarSection: {
     label: 'Zobrazenie bočného panela',
     switch: 'Prepnúť zobrazenie bočného panela',
@@ -74,6 +75,15 @@ export default {
   keyboardShortcuts: 'Klávesové skratky',
   help: {
     whatsNewOpen: 'Otvoriť',
+    tutorialTitle: 'Tutoriály panelov',
+    tutorialHint:
+      'Otvorte panel, vyskúšajte každý krok priamo v ňom a odškrtnite ho. Postup sa ukladá v tomto zariadení.',
+    tutorialProgress: 'Hotové {{done}} z {{total}} krokov',
+    tutorialComplete: 'Tutoriál dokončený',
+    tutorialReset: 'Začať znova',
+    tutorialStepDone: 'Označiť krok ako hotový',
+    whatsNewPromptTitle: 'Novinky: {{count}} zmien od vašej poslednej návštevy',
+    whatsNewPromptAction: 'Zobraziť novinky',
     aboutVersionUpdated: 'Verzia {{version}} · Aktualizované {{date}}',
     title: 'Pomocník',
     subtitle: 'Prehliadka, nastavenie, novinky a hlásenie problému.',
@@ -82,6 +92,7 @@ export default {
       tour: 'Prehliadka',
       setup: 'Kontrolný zoznam nastavenia',
       'whats-new': 'Novinky',
+      docs: 'Dokumentácia',
       about: 'O aplikácii',
       report: 'Nahlásiť problém',
     },

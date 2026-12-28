@@ -2,6 +2,9 @@
 
 import { ArrowRight, Tag, X } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { Faces } from './faces';
 import { Input } from './input';
 import { NumberRoll } from './number-roll';
@@ -203,6 +206,7 @@ export function Cart({
   const [code, setCode] = React.useState('');
   const [codeStatus, setCodeStatus] = React.useState<ActionStatus>('idle');
   const [codeError, setCodeError] = React.useState<string | null>(null);
+  const [codeFormErrors, setCodeFormErrors] = React.useState<FormFieldError[]>([]);
   const [checkout, setCheckout] = React.useState<{ status: ActionStatus; error?: string | undefined }>({
     status: 'idle',
   });
@@ -325,8 +329,17 @@ export function Cart({
   };
 
   const apply = async () => {
+    if (codeStatus === 'pending') return;
+    const errors = validateRequiredText(
+      [{ fieldId: 'cart-code', label: 'Promo code', value: code }],
+      'This field is required.',
+    );
+    setCodeFormErrors(errors);
+    if (errors.length) {
+      focusFormField(errors[0].fieldId);
+      return;
+    }
     const value = code.trim();
-    if (!value || codeStatus === 'pending') return;
     if (!onApplyCode) return;
     setCodeStatus('pending');
     setCodeError(null);
@@ -335,6 +348,7 @@ export function Cart({
       setOwnDiscount(d);
       setCodeStatus('idle');
       setCode('');
+      setCodeFormErrors([]);
       setSaid(`Code ${d.code} applied.`);
     } catch (e) {
       setCodeStatus('error');
@@ -559,17 +573,31 @@ export function Cart({
                 void apply();
               }}
             >
+              <FormErrorSummary errors={codeFormErrors} />
               <Input
                 ref={codeInputRef}
-                aria-label="Discount code"
-                placeholder="Discount code"
+                id="cart-code"
+                label={
+                  <>
+                    Promo code
+                    <RequiredMark />
+                  </>
+                }
+                aria-required
+                aria-invalid={codeFormErrors.length || codeError ? true : undefined}
+                aria-describedby={
+                  codeFormErrors.length || codeError ? 'cart-code-error' : undefined
+                }
+                placeholder="Enter code"
                 value={code}
                 autoCapitalize="characters"
                 spellCheck={false}
-                error={codeError ?? undefined}
+                error={codeFormErrors[0]?.message ?? codeError ?? undefined}
+                className={codeFormErrors.length ? 'mt-2' : undefined}
                 leading={<Tag aria-hidden="true" />}
                 onValueChange={(v) => {
                   setCode(v);
+                  if (v.trim()) setCodeFormErrors([]);
                   if (codeStatus === 'error') {
                     setCodeStatus('idle');
                     setCodeError(null);
@@ -583,7 +611,7 @@ export function Cart({
                     variant="ghost"
                     status={codeStatus === 'error' ? 'idle' : codeStatus}
                     labels={{ idle: 'Apply', pending: 'Checking' }}
-                    disabled={!code.trim()}
+                    disabled={codeStatus === 'pending'}
                     className="mr-0.5 text-foreground disabled:opacity-40"
                   />
                 }

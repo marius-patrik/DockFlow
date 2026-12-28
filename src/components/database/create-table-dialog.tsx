@@ -132,6 +132,7 @@ export function CreateTableDialog({
                 </span>
                 <Button
                   size="icon"
+                  aria-label="Remove column"
                   variant="ghost"
                   className="ml-auto size-7"
                   disabled={columns.length === 1}

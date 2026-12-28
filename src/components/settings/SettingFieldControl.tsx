@@ -2,6 +2,7 @@ import { cn } from 'cn';
 import { lazy, memo, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw } from '@/components/AnimatedIcon';
+import { DatePicker } from '@/components/DatePicker';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,6 +26,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import type { SettingField } from '@/lib/settings';
+import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';
 
 // Code-split: the colour picker pulls react-colorful, only needed when a
@@ -123,6 +125,16 @@ export const SettingFieldControl = memo(function SettingFieldControl({
         </div>
         {field.description ? (
           <FieldDescription id={descriptionId}>{field.description}</FieldDescription>
+        ) : null}
+        {field.feedbackUrl ? (
+          <a
+            href={field.feedbackUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-primary underline-offset-4 hover:underline"
+          >
+            {t('settings.feedback', { defaultValue: 'Give feedback on this feature' })}
+          </a>
         ) : null}
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch
@@ -299,6 +311,16 @@ function renderControl(
           />
         </Suspense>
       );
+    case 'font':
+      return (
+        <FontFamilyControl
+          id={id}
+          value={value}
+          describedBy={a11y.describedBy}
+          invalid={a11y.invalid}
+          onChange={onChange}
+        />
+      );
     case 'textarea':
       return (
         <Textarea
@@ -313,14 +335,14 @@ function renderControl(
       );
     case 'date':
       return (
-        <Input
+        <DatePicker
           id={id}
-          name={field.key}
-          type="date"
+          label={field.label}
           required={field.required}
-          {...aria}
+          ariaDescribedBy={a11y.describedBy}
+          ariaInvalid={a11y.invalid}
           value={typeof value === 'string' ? value : ''}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={onChange}
         />
       );
     case 'password':

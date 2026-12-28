@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -109,32 +110,30 @@ export function PaintingVerifySection({ doc }: { doc: Doc }) {
               )}
             </select>
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Hardness
-            <input
+            <NumericInput
               aria-label="Preview brush hardness"
               className={inputCls}
-              type="number"
               min={0}
               max={1}
               step={0.1}
               value={hardness}
-              onChange={(e) => setHardness(Number(e.target.value))}
+              onChange={setHardness}
             />
-          </label>
-          <label className="flex items-center gap-1">
+          </div>
+          <div className="flex items-center gap-1">
             Size
-            <input
+            <NumericInput
               aria-label="Preview brush size"
               className={inputCls}
-              type="number"
               min={4}
               max={200}
               step={4}
               value={size}
-              onChange={(e) => setSize(Number(e.target.value))}
+              onChange={setSize}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             variant="outline"

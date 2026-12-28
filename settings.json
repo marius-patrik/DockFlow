@@ -388,9 +388,26 @@
         {
           "key": "appearance.sidebarCollapsed",
           "label": "Collapse sidebar by default",
-          "description": "Start with the sidebar collapsed to its rail.",
+          "description": "Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).",
           "type": "boolean",
-          "default": false
+          "default": true
+        },
+        {
+          "key": "appearance.sidebarCollapseMode",
+          "label": "Sidebar collapse mode",
+          "description": "What a collapsed sidebar shows — nothing at all (no leftover icons), or the icon column. Applies immediately.",
+          "type": "select",
+          "default": "hidden",
+          "options": [
+            {
+              "label": "Hidden completely",
+              "value": "hidden"
+            },
+            {
+              "label": "Icon column",
+              "value": "icons"
+            }
+          ]
         },
         {
           "key": "appearance.sidebarWidth",
@@ -1022,9 +1039,9 @@
         {
           "key": "general.locationSwitcherIconPosition",
           "label": "Location selector icon position",
-          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately.",
+          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately.",
           "type": "select",
-          "default": "right",
+          "default": "left",
           "options": [
             {
               "label": "Right of the label",
@@ -2581,6 +2598,18 @@
           "description": "Raise border and muted-text contrast. Your system increased-contrast setting is also honoured. Applies immediately.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "appearance.colourVisionSafe",
+          "label": "Colour-vision-safe palette",
+          "description": "Diff, status and chart colours switch to a palette distinguishable with the chosen colour-vision deficiency: red-green (deuteranopia/protanopia) uses blue/orange, blue-yellow (tritanopia) uses cyan/red/magenta with no yellow or blue status colours. Applies immediately and wins over profile theme colours while on.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            { "label": "Off", "value": "off" },
+            { "label": "Red-green (deuteranopia / protanopia)", "value": "red-green" },
+            { "label": "Blue-yellow (tritanopia)", "value": "blue-yellow" }
+          ]
         },
         {
           "key": "appearance.animateIcons",

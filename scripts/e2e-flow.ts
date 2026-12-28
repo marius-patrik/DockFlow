@@ -13,8 +13,11 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { firstSuccessVerdict } from '../src/lib/measurement/first-success-verdict';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import { defaultLayoutVerdict } from './e2e-default-layout';
+import { E2E_PANELS } from './e2e-panels';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -63,12 +66,17 @@ try {
   };
   const pageErrors: string[] = [];
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
+  const consoleErrors: string[] = [];
+  page.on('console', (message: { type: () => string; text: () => string }) => {
+    if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 200));
+  });
   const authResponses: string[] = [];
   page.on('response', (response: { url: () => string; status: () => number }) => {
     if (response.url().includes('/api/auth/'))
       authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
   });
 
+  const firstSuccessStart = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
     .locator('button', { hasText: 'Sign in' })
@@ -101,9 +109,12 @@ try {
       break;
     }
   }
-  console.log(
-    `e2e diagnostic sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
-  );
+  // Diagnostics ride on FAIL lines only when sign-in actually fails:
+  // verify surfaces every ^FAIL line, so unconditional diagnostics made
+  // a green run look red. Buffer them; flush below on failure.
+  const authDiagnostics: string[] = [
+    `sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
+  ];
   if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
     // retry until the lazy auth dialog mounts.
@@ -129,7 +140,7 @@ try {
         return `email=${email?.value ?? 'missing'} passwordLength=${password?.value.length ?? -1} submit=${submit ? `${submit.textContent?.trim()}/disabled=${submit.disabled}` : 'missing'}`;
       })
       .catch(() => 'evaluate failed');
-    console.log(`e2e diagnostic auth-filled: ${filled}`);
+    authDiagnostics.push(`auth-filled: ${filled}`);
     await page.locator('#auth-password').press('Enter');
     await page
       .locator('#auth-email')
@@ -140,8 +151,8 @@ try {
       .first()
       .innerText()
       .catch(() => '');
-    console.log(
-      `e2e diagnostic auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
+    authDiagnostics.push(
+      `auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
     );
     if (
       await page
@@ -175,6 +186,7 @@ try {
   }
   const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
   const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
+  if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);
   check(
     'sign in with test account',
     signedIn,
@@ -196,8 +208,77 @@ try {
       // seconds instead of burning the 60s default timeout per attempt.
       if ((await button.count().catch(() => 0)) > 0)
         await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
-      await page.waitForTimeout(4000);
-      opened = await probe();
+      else if (
+        (await page
+          .getByRole('button', { name: 'Show sidebar', exact: true })
+          .first()
+          .count()
+          .catch(() => 0)) > 0
+      ) {
+        // Sidebar collapsed completely (default layout; also after the
+        // density reload): pinned panel buttons do not exist until it
+        // is expanded, as a user would. Next attempt clicks the panel.
+        await page
+          .getByRole('button', { name: 'Show sidebar', exact: true })
+          .first()
+          .evaluate((element: HTMLElement) => element.click())
+          .catch(() => undefined);
+        await page.waitForTimeout(1200);
+      } else {
+        // No direct button (e.g. Appearance with the sidebar collapsed
+        // completely / unpinned by the user): the account menu carries
+        // Preferences + Appearance in every placement, as a user would.
+        const account = page.getByRole('button', { name: 'Account', exact: true }).first();
+        if ((await account.count().catch(() => 0)) > 0) {
+          // Real clicks here: a DOM click on a Base UI menu item opens
+          // the panel but leaves the menu's inert overlay mounted,
+          // which then intercepts every later pointer event.
+          await account.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.waitForTimeout(800);
+          const item = page.getByRole('menuitem', { name, exact: true }).first();
+          if ((await item.count().catch(() => 0)) > 0)
+            await item.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.keyboard.press('Escape').catch(() => undefined);
+          await page
+            .locator('[data-base-ui-inert]')
+            .first()
+            .waitFor({ state: 'detached', timeout: 5_000 })
+            .catch(() => undefined);
+        }
+        // Unpinned panels have no sidebar button: the View menu lists
+        // every registered panel, as a user would open it.
+        if (
+          (await page
+            .getByRole('menuitem', { name, exact: true })
+            .count()
+            .catch(() => 0)) === 0
+        ) {
+          const view = page.getByRole('button', { name: 'View', exact: true }).first();
+          if ((await view.count().catch(() => 0)) > 0) {
+            await view.click({ timeout: 10_000 }).catch(() => undefined);
+            await page.waitForTimeout(800);
+            const panels = page.getByRole('menuitem', { name: 'Panels', exact: true }).first();
+            if ((await panels.count().catch(() => 0)) > 0) {
+              await panels.hover({ timeout: 10_000 }).catch(() => undefined);
+              await page.waitForTimeout(800);
+            }
+          }
+        }
+        const viewItem = page.getByRole('menuitem', { name, exact: true }).first();
+        if ((await viewItem.count().catch(() => 0)) > 0) {
+          await viewItem.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.keyboard.press('Escape').catch(() => undefined);
+          await page
+            .locator('[data-base-ui-inert]')
+            .first()
+            .waitFor({ state: 'detached', timeout: 5_000 })
+            .catch(() => undefined);
+        }
+      }
+      for (let waited = 0; waited < 4000 && !opened; waited += 500) {
+        await page.waitForTimeout(500);
+        opened = await probe();
+      }
     }
     check(`open ${name} panel`, opened);
     if (!opened) {
@@ -217,12 +298,107 @@ try {
       console.log(`FAIL diagnostic ${name}: body=[${body}]`);
       console.log(`FAIL diagnostic ${name}: pageErrors=[${pageErrors.join(' | ')}]`);
     }
+    return opened;
   }
 
-  await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
-  await openPanel('Settings', async () =>
+  // --- Default layout (TODO row 5) -----------------------------------------
+  // Snapshot the shell as first sign-in presents it, toggle the sidebar,
+  // click a decorative chevron, and assert every aspect by name. The
+  // chevrons are decoration (action none): clicking one must leave the
+  // sidebar state exactly as the toggle left it.
+  const shellSnapshot = () =>
+    page.evaluate(() => {
+      const visible = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          style.display !== 'none' &&
+          style.visibility !== 'hidden'
+        );
+      };
+      const toggle = [...document.querySelectorAll('button')].find((button) =>
+        ['Show sidebar', 'Hide sidebar'].includes(button.getAttribute('aria-label') ?? ''),
+      );
+      return {
+        titlebarVisible: visible('[data-shell-region-chrome="titlebar"]'),
+        statusbarVisible: visible('[data-shell-region-chrome="statusbar"]'),
+        omnibarVisible: visible('[data-shell-element="omnibar"]'),
+        sidebarLabel: toggle?.getAttribute('aria-label') ?? '',
+        chevronPresent: [...document.querySelectorAll('button')].some((button) =>
+          (button.getAttribute('aria-label') ?? '').startsWith('Chevron '),
+        ),
+      };
+    });
+  const clickShellButton = async (labels: string[]) => {
+    await page.evaluate((wanted: string[]) => {
+      const button = [...document.querySelectorAll('button')].find((candidate) =>
+        wanted.some((label) =>
+          label.endsWith('*')
+            ? (candidate.getAttribute('aria-label') ?? '').startsWith(label.slice(0, -1))
+            : candidate.getAttribute('aria-label') === label,
+        ),
+      );
+      button?.click();
+    }, labels);
+    await page.waitForTimeout(1200);
+  };
+  const layoutBefore = await shellSnapshot();
+  await clickShellButton(['Show sidebar', 'Hide sidebar']);
+  const layoutAfterToggle = await shellSnapshot();
+  await clickShellButton(['Chevron *']);
+  const layoutAfterChevron = await shellSnapshot();
+  const layoutVerdict = defaultLayoutVerdict({
+    titlebarVisible: layoutBefore.titlebarVisible,
+    statusbarVisible: layoutBefore.statusbarVisible,
+    omnibarVisible: layoutBefore.omnibarVisible,
+    sidebarLabelBefore: layoutBefore.sidebarLabel,
+    sidebarLabelAfterToggle: layoutAfterToggle.sidebarLabel,
+    chevronPresent: layoutBefore.chevronPresent,
+    sidebarLabelAfterChevron: layoutAfterChevron.sidebarLabel,
+  });
+  check(
+    'default layout correct signed in',
+    layoutVerdict.ok,
+    layoutVerdict.ok
+      ? layoutVerdict.passed.join(', ')
+      : `failed: ${layoutVerdict.failed.join(', ')} snapshot=${JSON.stringify({ layoutBefore, layoutAfterToggle, layoutAfterChevron })}`,
+  );
+
+  // Expand the sidebar so the pinned panel buttons exist, as a user would.
+  const showSidebar = page.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+  if ((await showSidebar.count().catch(() => 0)) > 0) {
+    await showSidebar.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+    await page.waitForTimeout(1200);
+  }
+  const explorerOpened = await openPanel('Explorer', async () =>
+    (await bodyText()).includes('package.json'),
+  );
+  // Production-grade bar (TODO row 35): timed headless first success —
+  // navigation start to a signed-in panel showing real file content,
+  // inside the 60s budget. The guided human run remains the other
+  // half of the accept condition, so the checklist box stays open.
+  const firstSuccess = firstSuccessVerdict({
+    elapsedMs: Date.now() - firstSuccessStart,
+    succeeded: explorerOpened === true,
+  });
+  check('first success within 60s (headless)', firstSuccess.met, firstSuccess.detail);
+  await openPanel('Preferences', async () =>
     page
       .locator('[data-setting-key], input[placeholder*="Search" i]')
+      .first()
+      .isVisible()
+      .catch(() => false),
+  );
+  // Density lives in Appearance (Preferences holds everything else).
+  // Probe the density field itself: a search input also exists in
+  // Preferences, so it cannot prove the Appearance panel opened.
+  await openPanel('Appearance', async () =>
+    page
+      .locator('[data-setting-key="appearance.density"]')
       .first()
       .isVisible()
       .catch(() => false),
@@ -235,8 +411,11 @@ try {
   // Jump to the Appearance section if the density field is not mounted.
   const densityField = page.locator('[data-setting-key="appearance.density"]');
   if (!(await densityField.isVisible().catch(() => false))) {
+    // Scope to the section nav: bare text 'Appearance' matches the
+    // panel tab first, which does not switch the form section.
     await page
-      .getByText('Appearance', { exact: true })
+      .locator('nav[aria-label="Settings sections"] button', { hasText: 'Appearance' })
+      .filter({ visible: true })
       .first()
       .click()
       .catch(() => undefined);
@@ -287,7 +466,44 @@ try {
   }
   check('terminal echo executes in PTY', echoed === 'dockflow-e2e-ok', echoed || 'no marker file');
 
+  // --- Every implemented panel renders signed in ---------------------------
+  // Desktop rows 3-4: panel by panel, screenshot evidence when
+  // DOCKFLOW_E2E_SCREENSHOT_DIR is set, console blockers named per panel.
+  const screenshotDir = process.env.DOCKFLOW_E2E_SCREENSHOT_DIR;
+  for (const panel of E2E_PANELS) {
+    const errorsBefore = pageErrors.length + consoleErrors.length;
+    await openPanel(panel.title, async () => (await bodyText()).includes(panel.probe));
+    if (screenshotDir) {
+      await page
+        .screenshot({ path: path.join(screenshotDir, `panel-${panel.id}.png`) })
+        .catch(() => undefined);
+    }
+    const newErrors = [...pageErrors, ...consoleErrors].slice(errorsBefore);
+    check(`panel ${panel.title} console clean`, newErrors.length === 0, newErrors[0] ?? '');
+  }
+
+  // --- Sheet close/reopen: unmount + render-read warnings ------------------
+  // Opening alone never unmounts Univer's React root or re-renders the
+  // sidebar sections against a failing snapshot; closing and reopening
+  // the tab exercises both (Patrik 2026-12-28 21:59: synchronous
+  // unmount + ToastList update while rendering). Console errors are
+  // React warnings here, so the clean check below is the gate.
+  {
+    const errorsBefore = pageErrors.length + consoleErrors.length;
+    await openPanel('Sheet', async () => (await bodyText()).includes('Sheet'));
+    const closeSheet = page.getByRole('button', { name: 'Close Sheet', exact: true }).first();
+    if ((await closeSheet.count().catch(() => 0)) > 0) {
+      await closeSheet.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+      await page.waitForTimeout(1500);
+    }
+    await openPanel('Sheet', async () => (await bodyText()).includes('Sheet'));
+    await page.waitForTimeout(1500);
+    const newErrors = [...pageErrors, ...consoleErrors].slice(errorsBefore);
+    check('sheet close/reopen console clean', newErrors.length === 0, newErrors[0] ?? '');
+  }
+
   check('no page errors during flow', pageErrors.length === 0, pageErrors[0] ?? '');
+  check('no console errors during flow', consoleErrors.length === 0, consoleErrors[0] ?? '');
   if (failures > 0) {
     const shot = path.join(tmpdir(), 'dockflow-e2e-failure.png');
     await page.screenshot({ path: shot }).catch(() => undefined);

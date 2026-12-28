@@ -8,7 +8,15 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerDownLeft, GripVertical, Search, Send, Sparkles } from '@/components/AnimatedIcon';
+import {
+  ChevronRight,
+  CornerDownLeft,
+  GripVertical,
+  Search,
+  Send,
+  Sparkles,
+} from '@/components/AnimatedIcon';
+import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import {
@@ -17,8 +25,11 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import { openPanel } from '@/lib/layout';
+import { openPanel, panelTitle } from '@/lib/layout';
+import { resolveLocationCrumbs } from '@/lib/location/resolve-location-crumbs';
 import {
   getActiveOmnibarContribution,
   type OmnibarSuggestion,
@@ -30,7 +41,7 @@ import {
 } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
-import { useAppStore } from '@/store/app-store';
+import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
  * The omnibar in its placements (header/titlebar, statusbar, activity
@@ -77,6 +88,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const [suggestions, setSuggestions] = useState<OmnibarSuggestion[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
+  const [submitSubmitted, setSubmitSubmitted] = useState(false);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const globalButtonRef = useRef<HTMLButtonElement | null>(null);
   const fetchSeq = useRef(0);
@@ -93,6 +105,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset keyed by panel/registration only
   useEffect(() => {
     setInternalValue(active?.contribution.defaultValue ?? '');
+    setSubmitSubmitted(false);
     setSuggestions([]);
     setDropdownOpen(false);
     setHighlighted(-1);
@@ -182,9 +195,31 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     finishInteraction(Boolean(fresh?.clearOnSubmit));
   };
 
+  const inputId = `${listboxId}-input`;
+  const submitErrors =
+    submitSubmitted && multiline && contribution
+      ? validateRequiredText(
+          [{ fieldId: inputId, label: contribution.placeholder, value }],
+          t('formFieldRequired'),
+        )
+      : [];
   const submit = () => {
     const fresh = getActiveOmnibarContribution()?.contribution;
     if (!fresh?.onSubmit) return;
+    if (fresh.multiline) {
+      setSubmitSubmitted(true);
+      const first = firstFormErrorFieldId(
+        validateRequiredText(
+          [{ fieldId: inputId, label: fresh.placeholder, value }],
+          t('formFieldRequired'),
+        ),
+      );
+      if (first) {
+        inputRef.current?.focus();
+        return;
+      }
+    }
+    setSubmitSubmitted(false);
     void fresh.onSubmit(value);
     finishInteraction(Boolean(fresh.clearOnSubmit));
   };
@@ -298,10 +333,14 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   let lastGroup: string | undefined;
 
   const inputProps = {
+    id: inputId,
     value,
     placeholder: contribution.placeholder,
     disabled: contribution.disabled,
     'aria-label': contribution.placeholder,
+    'aria-required': multiline || undefined,
+    'aria-invalid': submitErrors[0] ? true : undefined,
+    'aria-describedby': submitErrors[0] ? `${inputId}-error` : undefined,
     'aria-expanded': dropdownOpen,
     'aria-controls': listboxId,
     'aria-activedescendant': highlighted >= 0 ? `${listboxId}-${highlighted}` : undefined,
@@ -325,6 +364,12 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
       <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      {multiline ? (
+        <label htmlFor={inputId} className="sr-only">
+          {contribution.placeholder}
+          <RequiredMark />
+        </label>
+      ) : null}
       {multiline ? (
         <textarea
           {...inputProps}
@@ -356,7 +401,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
             className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
-            disabled={contribution.disabled || (multiline && !value.trim())}
+            disabled={contribution.disabled}
             onMouseDown={(event) => event.preventDefault()}
             onClick={submit}
           >
@@ -370,13 +415,29 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           <Kbd className={badgeClass}>{binding}</Kbd>
         </KbdGroup>
       )}
+      {submitErrors[0] ? (
+        <div
+          className={cn(
+            'absolute left-0 z-50 grid w-full min-w-72 max-w-[90vw] gap-1',
+            variant === 'statusbar' ||
+              (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
+              ? 'bottom-full mb-1'
+              : 'top-full mt-1',
+          )}
+        >
+          <FormErrorSummary errors={submitErrors} />
+          <p id={`${inputId}-error`} className="px-1 text-xs text-destructive">
+            {submitErrors[0].message}
+          </p>
+        </div>
+      ) : null}
       {showDropdown ? (
         <div
           id={listboxId}
           role="listbox"
           aria-label={contribution.modeLabel}
           className={cn(
-            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg',
+            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',
             variant === 'statusbar' ||
               (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
               ? 'bottom-full mb-1'
@@ -551,7 +612,7 @@ export function FloatingOmnibar() {
 
   return (
     <div
-      className="fixed z-40 flex w-80 items-center gap-1 rounded-full border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-lg"
+      className="fixed z-40 flex w-80 items-center gap-1 rounded-full border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-(--popover-shadow)"
       style={{ left: pos.x, top: pos.y }}
     >
       <button
@@ -603,8 +664,10 @@ export function ShellOmnibar({ region }: { region: ShellRegionId }) {
 
 /**
  * Command centre (general shell element, any profile): centred search box
- * showing the workspace name; click opens quick open / the command
- * palette, sparkle opens Chat. Styled from the omnibar theme vars.
+ * showing where you are — workspace, then the active panel or the open
+ * file's path (UX §2 breadcrumbs). Each crumb navigates on click
+ * (workspace/search opens the palette, panel/folder/file focus their
+ * surface); sparkle opens Agent. Styled from the omnibar theme vars.
  */
 export function CommandCentre() {
   const { t } = useTranslation();
@@ -614,24 +677,56 @@ export function CommandCentre() {
   const chatEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const activeDatabaseTable = useAppStore((state) => state.activeDatabaseTable);
   const workspace = activeRepo.fullName ?? activeRepo.label;
   if (!commandCenter) return null;
+  const crumbs = resolveLocationCrumbs({
+    workspace,
+    panelId: activePanelId,
+    panelTitle: activePanelId ? panelTitle(activePanelId) : null,
+    filePath: activeFilePathFromPanelId(activePanelId),
+    databaseTable: activePanelId === 'data' ? activeDatabaseTable : null,
+  });
+  const searchLabel = t('commandCentre.search', {
+    defaultValue: 'Search files and commands',
+  });
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-(--shell-spacing)">
-      <Tip
-        content={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
-        shortcut={binding}
+      <nav
+        aria-label={t('location.label', { defaultValue: 'Current location' })}
+        data-location-breadcrumbs
+        className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-0.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-2 text-sm text-muted-foreground"
       >
-        <button
-          type="button"
-          onClick={() => openGlobalPalette()}
-          aria-label={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
-          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <Search className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate">{workspace}</span>
-        </button>
-      </Tip>
+        <Tip content={searchLabel} shortcut={binding}>
+          <button
+            type="button"
+            onClick={() => openGlobalPalette()}
+            aria-label={searchLabel}
+            className="flex shrink-0 items-center rounded-md p-1 hover:text-foreground"
+          >
+            <Search className="size-3.5" />
+          </button>
+        </Tip>
+        {crumbs.map((crumb, index) => (
+          <span key={crumb.id} className="flex min-w-0 items-center gap-0.5">
+            {index > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden /> : null}
+            <button
+              type="button"
+              aria-current={crumb.current ? 'page' : undefined}
+              onClick={() => {
+                if (crumb.target === 'palette') openGlobalPalette();
+                else if (crumb.target) openPanel(crumb.target);
+              }}
+              className={`min-w-0 truncate rounded-md px-1 py-0.5 hover:text-foreground ${
+                crumb.current ? 'font-medium text-foreground' : ''
+              }`}
+            >
+              {crumb.label}
+            </button>
+          </span>
+        ))}
+      </nav>
       {chatEnabled ? (
         <Tip content={t('chat', { defaultValue: 'Agent' })}>
           <button

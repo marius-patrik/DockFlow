@@ -2,6 +2,7 @@ import { sign } from 'node:crypto';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { getDb } from '../db';
@@ -174,7 +175,14 @@ function createAuth() {
               email: newUser.email,
               ownerEmail: serverConfig.ownerEmail,
             });
-            return allowed ? undefined : false;
+            if (!allowed) {
+              throw new APIError('FORBIDDEN', {
+                code: 'SIGNUP_CLOSED',
+                message:
+                  'Sign-up is closed on this server — an account already exists. Sign in instead, or ask the server owner for an invite.',
+              });
+            }
+            return undefined;
           },
         },
       },

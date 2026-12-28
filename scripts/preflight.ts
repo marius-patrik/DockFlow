@@ -7,6 +7,13 @@
  *
  *   bun run preflight            # vs origin/dev
  *   bun run preflight -- --base origin/main --fix
+ *   bun run preflight -- --staged  # staged files only (pre-commit hook)
+ *
+ * Automatic: .githooks/pre-commit runs --staged on every commit
+ * (opt out per commit with DOCKFLOW_NO_PREFLIGHT=1), so the gate
+ * no longer depends on remembering to run it before push. Hooks
+ * cannot enforce on the Muse VM (install-hooks.ts header); there
+ * CI + land-batch local gate remain the enforcement.
  *
  * --fix applies Biome formatting/import fixes and leaves them in the
  * working tree to commit. Exit 1 on any failure. Full gate remains
@@ -20,6 +27,7 @@ const argv = process.argv.slice(2);
 const baseIdx = argv.indexOf('--base');
 const base = baseIdx >= 0 && argv[baseIdx + 1] ? argv[baseIdx + 1] : 'origin/dev';
 const fix = argv.includes('--fix');
+const stagedOnly = argv.includes('--staged');
 
 /** Files Biome can check (pure, unit-tested). */
 export function checkableFiles(files: string[]): string[] {
@@ -62,9 +70,17 @@ async function run(cmd: string[]): Promise<{ code: number; out: string }> {
 
 async function main() {
   const started = Date.now();
-  const diff = await run(['git', 'diff', '--name-only', `${base}...HEAD`]);
-  const staged = await run(['git', 'diff', '--name-only', 'HEAD']);
-  const untracked = await run(['git', 'ls-files', '--others', '--exclude-standard']);
+  const diff = stagedOnly
+    ? { code: 0, out: '' }
+    : await run(['git', 'diff', '--name-only', `${base}...HEAD`]);
+  const staged = await run(
+    stagedOnly
+      ? ['git', 'diff', '--cached', '--name-only', '--diff-filter=ACMR']
+      : ['git', 'diff', '--name-only', 'HEAD'],
+  );
+  const untracked = stagedOnly
+    ? { code: 0, out: '' }
+    : await run(['git', 'ls-files', '--others', '--exclude-standard']);
   const changed = [
     ...new Set(
       `${diff.out}\n${staged.out}\n${untracked.out}`
@@ -108,7 +124,9 @@ async function main() {
     );
     process.exit(1);
   }
-  console.log(`preflight PASS (${changed.length} changed file(s) vs ${base}, ${secs}s)`);
+  console.log(
+    `preflight PASS (${changed.length} changed file(s) ${stagedOnly ? 'staged' : `vs ${base}`}, ${secs}s)`,
+  );
 }
 
 if (import.meta.main) await main();

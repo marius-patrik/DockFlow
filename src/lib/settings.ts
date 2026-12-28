@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
+import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import {
   DENSITY_REGIONS,
@@ -12,6 +13,7 @@ import {
   resolveSurfaceDensity,
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
+import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
@@ -53,18 +55,19 @@ import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferen
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
+import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-ms';
+import { resolveScheduledTheme } from '@/lib/theme-schedule/resolve-scheduled-theme';
 import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/lib/theme-stack';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,
-  resolvePanelAlignment as resolveCanonicalPanelAlignment,
   resolveEditorActionsLocation,
   resolveHotExit,
+  resolvePanelAlignment,
   resolvePreferredThemeName,
   resolveTerminalTabsEnabled,
 } from '@/lib/workbench-options/resolve-settings-batch3';
@@ -137,6 +140,7 @@ export function useSetting<T = unknown>(key: string): T {
 }
 
 let systemThemeQuery: MediaQueryList | null = null;
+let themeScheduleTimer: ReturnType<typeof setTimeout> | null = null;
 
 // window.title: re-expand the template when the active editor changes
 // (applySettings covers template changes; this covers tab switches).
@@ -226,9 +230,16 @@ export function applySettings(unmigratedValues: SettingsValues): void {
 
   // Theme: dark / light / system (resolved into the store + document class).
   const workbench = resolveWorkbenchOptions(merged);
-  const theme = workbench.autoDetectColorScheme ? 'system' : values['appearance.theme'];
+  const theme = values['appearance.theme'];
   const resolveTheme = (): 'dark' | 'light' => {
     if (theme === 'light') return 'light';
+    if (theme === 'scheduled') {
+      return resolveScheduledTheme(
+        merged['appearance.themeScheduleLightAt'],
+        merged['appearance.themeScheduleDarkAt'],
+        new Date(),
+      );
+    }
     if (theme !== 'system') return 'dark';
     const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
       ? 'light'
@@ -253,10 +264,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     if (!systemThemeQuery) {
       systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
       systemThemeQuery.addEventListener('change', () => {
-        if (
-          currentValues['appearance.theme'] === 'system' ||
-          currentValues['window.autoDetectColorScheme'] === true
-        ) {
+        if (currentValues['appearance.theme'] === 'system') {
           const next = resolveTheme();
           useAppStore.getState().setResolvedTheme(next);
           document.documentElement.classList.toggle('dark', next === 'dark');
@@ -270,6 +278,39 @@ export function applySettings(unmigratedValues: SettingsValues): void {
         }
       });
     }
+  }
+
+  // Scheduled theme: one timer for the exact next boundary (no
+  // polling); re-armed on every settings apply, cleared when the
+  // theme leaves Scheduled. The boundary re-apply reads the live
+  // values, so edited times take effect from the next switch.
+  if (themeScheduleTimer) clearTimeout(themeScheduleTimer);
+  themeScheduleTimer = null;
+  if (theme === 'scheduled') {
+    const lightAt = merged['appearance.themeScheduleLightAt'];
+    const darkAt = merged['appearance.themeScheduleDarkAt'];
+    themeScheduleTimer = setTimeout(
+      () => {
+        if (currentValues['appearance.theme'] !== 'scheduled') return;
+        const next = resolveScheduledTheme(
+          currentValues['appearance.themeScheduleLightAt'],
+          currentValues['appearance.themeScheduleDarkAt'],
+          new Date(),
+        );
+        useAppStore.getState().setResolvedTheme(next);
+        document.documentElement.classList.toggle('dark', next === 'dark');
+        document.documentElement.classList.toggle('light', next === 'light');
+        applyThemeOverrides(
+          parseThemeOverrides(currentValues['appearance.themeVars']),
+          next,
+          validAccent(currentValues),
+        );
+        emitSettings();
+        // Re-arm for the following boundary.
+        applySettings(currentValues);
+      },
+      nextScheduleSwitchMs(lightAt, darkAt, new Date()) + 50,
+    );
   }
 
   // Accent colour: derived theme vars are applied together with the theme
@@ -327,7 +368,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     'appearance.touchMode' in values
       ? values['appearance.touchMode']
       : previousValues['appearance.touchMode'];
-  document.documentElement.dataset.touchMode = touchRaw === true ? 'on' : 'off';
+  document.documentElement.dataset.touchMode = resolveTouchMode(touchRaw);
   const motionRaw =
     'appearance.motion' in values
       ? values['appearance.motion']
@@ -361,6 +402,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? values['appearance.increaseContrast']
       : previousValues['appearance.increaseContrast'];
   document.documentElement.dataset.increaseContrast = increaseContrastRaw === true ? 'on' : 'off';
+  const colourVisionRaw =
+    'appearance.colourVisionSafe' in values
+      ? values['appearance.colourVisionSafe']
+      : previousValues['appearance.colourVisionSafe'];
+  document.documentElement.dataset.colourVision = resolveColourVisionPreset(colourVisionRaw);
 
   const tabStyleRaw =
     'appearance.tabStyle' in values
@@ -448,14 +494,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  // Legacy workbench.editorShowTabs is migrated into the canonical key
-  // in merged values; canonical workbench.editor.showTabs wins when present.
-  if ('workbench.editor.showTabs' in values) {
-    document.documentElement.dataset.showTabs = resolveShowTabs(
-      merged['workbench.editor.showTabs'],
-    );
-  }
-
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
   const highlightStyleRaw =
@@ -523,47 +561,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       : previousValues['workbench.viewAlwaysShowHeaderActions'];
   document.documentElement.dataset.alwaysShowHeaderActions =
     alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
-  // workbench.panelAlignment: secondary panel horizontal extent
-  // (index.css insets the tagged panel edge group at bottom/top).
-  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
-    'workbench.panelAlignment' in values
-      ? values['workbench.panelAlignment']
-      : previousValues['workbench.panelAlignment'],
-  );
-  // Canonical VS Code keys (settings batches 3/4): same datasets, the
-  // dotted canonical spelling wins when a profile/settings file uses it.
-  if ('workbench.panel.alignment' in values) {
-    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
-      merged['workbench.panel.alignment'],
-    );
-  }
-  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
-    merged['workbench.editor.editorActionsLocation'],
-  );
-  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
-    merged['terminal.integrated.tabs.enabled'],
-  )
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
-  ensureHotExitGuard();
-  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
-    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
-  )
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
-    merged['telemetry.telemetryLevel'],
-  );
-  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
-  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
-    merged['extensions.autoUpdate'],
-  );
-  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
-    merged['extensions.ignoreRecommendations'],
-  )
-    ? 'on'
-    : 'off';
   // Canonical VS Code keys (settings batch 5): resolved data-*
   // contract for surfaces that do not exist yet.
   document.documentElement.dataset.openRepositoryInParentFolders =

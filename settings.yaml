@@ -197,6 +197,28 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+  - id: labs
+    title: Labs
+    description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.
+    fields:
+      - key: labs.paletteFrecency
+        label: Command palette frecency ranking
+        description: "Experimental: recent and frequent command-palette entries rank higher. Turn off for pure fuzzy-match ranking."
+        type: boolean
+        default: true
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Command%20palette%20frecency%20ranking&labels=labs&body=Labs%20feature%3A%20palette-frecency%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+      - key: inlineChat.enabled
+        label: Inline chat
+        description: "Experimental: enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read."
+        type: boolean
+        default: true
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Inline%20chat&labels=labs&body=Labs%20feature%3A%20inline-chat%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+      - key: files.simpleDialog.enable
+        label: Simple file dialog
+        description: "Experimental: use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read."
+        type: boolean
+        default: false
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Simple%20file%20dialog&labels=labs&body=Labs%20feature%3A%20simple-file-dialog%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
   - id: layout
     title: Layout
     description: "Shell layout: sidebar, secondary areas, pinned apps, omnibar and button placement. Profiles set these; your choices override."
@@ -246,9 +268,19 @@ sections:
             value: right
       - key: appearance.sidebarCollapsed
         label: Collapse sidebar by default
-        description: Start with the sidebar collapsed to its rail.
+        description: Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).
         type: boolean
-        default: false
+        default: true
+      - key: appearance.sidebarCollapseMode
+        label: Sidebar collapse mode
+        description: What a collapsed sidebar shows — nothing at all (no leftover icons), or the icon column. Applies immediately.
+        type: select
+        default: hidden
+        options:
+          - label: Hidden completely
+            value: hidden
+          - label: Icon column
+            value: icons
       - key: appearance.sidebarWidth
         label: Sidebar width (px)
         description: Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset.
@@ -663,9 +695,9 @@ sections:
             value: hidden
       - key: general.locationSwitcherIconPosition
         label: Location selector icon position
-        description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately."
+        description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately."
         type: select
-        default: right
+        default: left
         options:
           - label: Right of the label
             value: right
@@ -824,11 +856,6 @@ sections:
         description: Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.
         type: text
         default: ""
-      - key: window.autoDetectColorScheme
-        label: Auto-detect colour scheme
-        description: Follow the operating system light/dark preference, overriding the Theme setting.
-        type: boolean
-        default: false
       - key: window.menuBarVisibility
         label: Menu bar visibility
         description: "How the placed menu bar element shows: classic row of menus, one compact menu, toggle with the Alt key, or hidden."
@@ -846,11 +873,6 @@ sections:
       - key: window.commandCenter
         label: Command centre
         description: Show the command centre search box where the shell layout places it.
-        type: boolean
-        default: true
-      - key: workbench.statusBarVisible
-        label: Status bar visible
-        description: Show the status bar. Shell layout edit mode still shows it for editing.
         type: boolean
         default: true
       - key: workbench.treeExpandMode
@@ -905,28 +927,14 @@ sections:
         description: Show the chat button beside the command centre search box.
         type: boolean
         default: true
-      - key: workbench.panelAlignment
-        label: Panel alignment
-        description: "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly."
-        type: select
-        default: justify
-        options:
-          - value: justify
-            label: Justify (full width)
-          - value: center
-            label: Center
-          - value: left
-            label: Left
-          - value: right
-            label: Right
       - key: workbench.preferredDarkColorTheme
         label: Preferred dark colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves dark. Empty keeps the active profile.
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.
         type: text
         default: ""
       - key: workbench.preferredLightColorTheme
         label: Preferred light colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves light. Empty keeps the active profile.
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile.
         type: text
         default: ""
       - key: window.customTitleBarVisibility
@@ -951,47 +959,6 @@ sections:
             label: Custom
           - value: native
             label: Native
-      - key: workbench.editorShowTabs
-        label: Editor tabs
-        description: Show all tabs, only the active tab (pinned tabs stay), or no tab strip.
-        type: select
-        default: multiple
-        options:
-          - value: multiple
-            label: Multiple
-          - value: single
-            label: Single (active only)
-          - value: none
-            label: None
-      - key: workbench.editorActionsLocation
-        label: Editor actions location
-        description: "Where panel actions live: default (global toolbar with per-panel fallback), title bar only, or hidden."
-        type: select
-        default: default
-        options:
-          - value: default
-            label: Default
-          - value: titleBar
-            label: Title bar
-          - value: hidden
-            label: Hidden
-      - key: workbench.productIconTheme
-        label: Product icon theme
-        description: Product (UI) icon pack. Default follows the appearance UI icon pack; animated/static override it.
-        type: select
-        default: default
-        options:
-          - value: default
-            label: Default (follow UI icon pack)
-          - value: animated
-            label: Animated
-          - value: static
-            label: Static
-      - key: workbench.walkthroughsOpenOnInstall
-        label: Walkthroughs on first run
-        description: Show the onboarding profile picker and setup checklist in a fresh empty workspace.
-        type: boolean
-        default: true
       - key: general.windowFocusMode
         label: Window focus mode
         description: Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below.
@@ -1026,7 +993,7 @@ sections:
             label: None
       - key: workbench.panel.alignment
         label: Panel alignment
-        description: "Alignment of the bottom panel tab strip: left, centre, right, or justify (stretch evenly)."
+        description: "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly."
         type: select
         default: justify
         options:
@@ -1053,6 +1020,11 @@ sections:
       - key: workbench.welcomePage.walkthroughs.openOnInstall
         label: Welcome walkthroughs on install
         description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
+        type: boolean
+        default: true
+      - key: workbench.personalisedStart.enabled
+        label: Personalised start
+        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
         type: boolean
         default: true
       - key: telemetry.telemetryLevel
@@ -1148,23 +1120,13 @@ sections:
         description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
         type: boolean
         default: true
-      - key: inlineChat.enabled
-        label: Inline chat
-        description: Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
-      - key: files.simpleDialog.enable
-        label: Simple file dialog
-        description: Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: false
   - id: appearance
     title: Appearance
     description: Theme, density, tabs, icons and motion of the shell.
     fields:
       - key: appearance.theme
         label: Theme
-        description: Colour mode for the whole shell. System follows your OS.
+        description: Colour mode for the whole shell. System follows your OS; Scheduled switches at the times below.
         type: select
         default: dark
         options:
@@ -1174,6 +1136,18 @@ sections:
             value: light
           - label: System
             value: system
+          - label: Scheduled
+            value: scheduled
+      - key: appearance.themeScheduleLightAt
+        label: Scheduled light from
+        description: "Time of day (HH:MM, 24-hour) the Scheduled theme switches to light. Invalid values keep 07:00."
+        type: text
+        default: "07:00"
+      - key: appearance.themeScheduleDarkAt
+        label: Scheduled dark from
+        description: "Time of day (HH:MM, 24-hour) the Scheduled theme switches to dark. Invalid values keep 19:00."
+        type: text
+        default: "19:00"
       - key: appearance.accentColor
         label: Accent colour
         description: Primary accent used for highlights.
@@ -1325,9 +1299,16 @@ sections:
             value: spacious
       - key: appearance.touchMode
         label: Touch mode
-        description: Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.
-        type: boolean
-        default: false
+        description: Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Auto follows the primary pointer (on for touch, off for mouse/trackpad); On and Off pin the choice. Applies immediately.
+        type: select
+        default: auto
+        options:
+          - label: Auto (follow pointer)
+            value: auto
+          - label: On
+            value: "on"
+          - label: Off
+            value: "off"
       - key: appearance.fontSize
         label: UI font size
         description: Base interface font size in pixels.
@@ -1591,6 +1572,18 @@ sections:
         description: Raise border and muted-text contrast. Your system increased-contrast setting is also honoured. Applies immediately.
         type: boolean
         default: false
+      - key: appearance.colourVisionSafe
+        label: Colour-vision-safe palette
+        description: "Diff, status and chart colours switch to a palette distinguishable with the chosen colour-vision deficiency: red-green (deuteranopia/protanopia) uses blue/orange, blue-yellow (tritanopia) uses cyan/red/magenta with no yellow or blue status colours. Applies immediately and wins over profile theme colours while on."
+        type: select
+        default: off
+        options:
+          - label: "Off"
+            value: off
+          - label: Red-green (deuteranopia / protanopia)
+            value: red-green
+          - label: Blue-yellow (tritanopia)
+            value: blue-yellow
       - key: appearance.animateIcons
         label: Animate icons
         description: Animate icons on hover. Respects your system reduced-motion setting.
@@ -1649,7 +1642,7 @@ sections:
         step: 1
       - key: appearance.uiIconPack
         label: UI icon pack
-        description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.
+        description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code product icons.
         type: select
         default: animated
         options:
@@ -1657,6 +1650,8 @@ sections:
             value: animated
           - label: Lucide static
             value: static
+          - label: Codicons
+            value: codicons
       - key: appearance.fileIconPack
         label: File icon pack
         description: Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.
@@ -1885,8 +1880,8 @@ sections:
             value: "120"
       - key: editor.fontFamily
         label: Editor font family
-        description: Font stack for code editors. Empty uses the theme monospace font.
-        type: text
+        description: Font for code editors. Theme default uses the theme monospace font.
+        type: font
         default: ""
       - key: editor.fontLigatures
         label: Font ligatures
@@ -2611,8 +2606,8 @@ sections:
         placeholder: /bin/bash
       - key: terminal.fontFamily
         label: Terminal font family
-        description: Font stack for the terminal. Empty uses the theme monospace font.
-        type: text
+        description: Font for the terminal. Theme default follows the editor font.
+        type: font
         default: ""
       - key: terminal.copyOnSelection
         label: Terminal copy on selection

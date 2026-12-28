@@ -135,6 +135,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Move up"
                   className="size-7"
                   disabled={index === 0}
                   onClick={() => reorderWindowRule(entry.match, -1)}
@@ -146,6 +147,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Move down"
                   className="size-7"
                   disabled={index === meta.rules.length - 1}
                   onClick={() => reorderWindowRule(entry.match, 1)}

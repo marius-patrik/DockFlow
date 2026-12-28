@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
 import {
   buildPhotoAlbumDeck,
   clipRect,
@@ -193,28 +195,30 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           : t('slide.tableGridHint', { defaultValue: 'Hover to size, click to insert' })}
       </p>
       <div className="flex items-end gap-2">
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Columns</span>
-          <input
-            type="number"
+          <NumericInput
             min={1}
             max={20}
+            step={1}
             className={inputClass}
+            aria-label="Columns"
             value={dialogCols}
-            onChange={(e) => setDialogCols(Number(e.target.value))}
+            onChange={setDialogCols}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </div>
+        <div className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Rows</span>
-          <input
-            type="number"
+          <NumericInput
             min={1}
             max={50}
+            step={1}
             className={inputClass}
+            aria-label="Rows"
             value={dialogRows}
-            onChange={(e) => setDialogRows(Number(e.target.value))}
+            onChange={setDialogRows}
           />
-        </label>
+        </div>
         <button
           type="button"
           className={buttonClass}
@@ -407,18 +411,18 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       </div>
       <div className="grid grid-cols-3 gap-1">
         {stock.map((img) => (
-          <button
-            key={img.id}
-            type="button"
-            title={`${img.title} (${img.category})`}
-            onClick={() =>
-              props.onInsertShape(
-                makePictureShape(img.dataUrl, img.title, { w: 800, h: 500 }, deck),
-              )
-            }
-          >
-            <img src={img.dataUrl} alt={img.title} className="w-full rounded border" />
-          </button>
+          <Tip key={img.id} content={`${img.title} (${img.category})`}>
+            <button
+              type="button"
+              onClick={() =>
+                props.onInsertShape(
+                  makePictureShape(img.dataUrl, img.title, { w: 800, h: 500 }, deck),
+                )
+              }
+            >
+              <img src={img.dataUrl} alt={img.title} className="w-full rounded border" />
+            </button>
+          </Tip>
         ))}
       </div>
 
@@ -452,41 +456,41 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       )}
       <div className="grid grid-cols-3 gap-1">
         {(online.data?.results ?? []).map((result) => (
-          <button
-            key={result.id}
-            type="button"
-            title={`${result.title} — ${result.creator} (${result.licence})`}
-            onClick={() =>
-              props.onInsertShape(
-                makePictureShape(
-                  result.thumbnail,
-                  result.title,
-                  { w: result.width, h: result.height },
-                  deck,
-                ),
-              )
-            }
-          >
-            <img src={result.thumbnail} alt={result.title} className="w-full rounded border" />
-          </button>
+          <Tip key={result.id} content={`${result.title} — ${result.creator} (${result.licence})`}>
+            <button
+              type="button"
+              onClick={() =>
+                props.onInsertShape(
+                  makePictureShape(
+                    result.thumbnail,
+                    result.title,
+                    { w: result.width, h: result.height },
+                    deck,
+                  ),
+                )
+              }
+            >
+              <img src={result.thumbnail} alt={result.title} className="w-full rounded border" />
+            </button>
+          </Tip>
         ))}
       </div>
 
       <h4 className="mt-1 font-medium">{t('slide.icons', { defaultValue: 'Icons' })}</h4>
       <div className="flex flex-wrap gap-1">
         {ICON_PICTURES.map((icon) => (
-          <button
-            key={icon.id}
-            type="button"
-            title={icon.title}
-            className="rounded border p-1"
-            onClick={() => {
-              const shape = makeIconPicture(icon.id, deck);
-              if (shape) props.onInsertShape(shape);
-            }}
-          >
-            <img src={icon.dataUrl} alt={icon.title} className="h-6 w-6" />
-          </button>
+          <Tip key={icon.id} content={icon.title}>
+            <button
+              type="button"
+              className="rounded border p-1"
+              onClick={() => {
+                const shape = makeIconPicture(icon.id, deck);
+                if (shape) props.onInsertShape(shape);
+              }}
+            >
+              <img src={icon.dataUrl} alt={icon.title} className="h-6 w-6" />
+            </button>
+          </Tip>
         ))}
       </div>
 
@@ -530,40 +534,46 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                     )
                   }
                 />
-                <button
-                  type="button"
-                  title="Move up"
-                  onClick={() =>
-                    setAlbumImages((all) => {
-                      if (i === 0) return all;
-                      const next = [...all];
-                      [next[i - 1], next[i]] = [next[i], next[i - 1]];
-                      return next;
-                    })
-                  }
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  title="Rotate"
-                  onClick={() =>
-                    setAlbumImages((all) =>
-                      all.map((img, j) =>
-                        j === i ? { ...img, rotation: (img.rotation + 90) % 360 } : img,
-                      ),
-                    )
-                  }
-                >
-                  ⟳
-                </button>
-                <button
-                  type="button"
-                  title="Remove"
-                  onClick={() => setAlbumImages((all) => all.filter((_, j) => j !== i))}
-                >
-                  ✕
-                </button>
+                <Tip content="Move up">
+                  <button
+                    type="button"
+                    aria-label="Move up"
+                    onClick={() =>
+                      setAlbumImages((all) => {
+                        if (i === 0) return all;
+                        const next = [...all];
+                        [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                        return next;
+                      })
+                    }
+                  >
+                    ↑
+                  </button>
+                </Tip>
+                <Tip content="Rotate">
+                  <button
+                    type="button"
+                    aria-label="Rotate"
+                    onClick={() =>
+                      setAlbumImages((all) =>
+                        all.map((img, j) =>
+                          j === i ? { ...img, rotation: (img.rotation + 90) % 360 } : img,
+                        ),
+                      )
+                    }
+                  >
+                    ⟳
+                  </button>
+                </Tip>
+                <Tip content="Remove">
+                  <button
+                    type="button"
+                    aria-label="Remove"
+                    onClick={() => setAlbumImages((all) => all.filter((_, j) => j !== i))}
+                  >
+                    ✕
+                  </button>
+                </Tip>
               </div>
             ))}
           </div>

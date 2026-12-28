@@ -31,9 +31,9 @@ describe('tauri desktop config (row 111)', () => {
     }
   });
 
-  test('capabilities stay minimal: core defaults only, no shell/fs', () => {
+  test('capabilities stay minimal: core defaults + signed updater only', () => {
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
-    expect(capability.permissions).toEqual(['core:default']);
+    expect(capability.permissions).toEqual(['core:default', 'updater:default']);
   });
 
   test('CSP is set and fail-closed (row 111)', () => {

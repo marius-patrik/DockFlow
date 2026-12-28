@@ -45,7 +45,7 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =
-  'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null;
+  'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;
 
 export function registerShellViewCommands(deps: {
   client: AppClient;
@@ -193,7 +193,7 @@ export function registerShellViewCommands(deps: {
     ),
     registerCommand({
       id: 'general.settings',
-      label: 'Open settings',
+      label: 'Open preferences',
       category: 'General',
       defaultBinding: 'mod+,',
       handler: () => openPanel('settings'),
@@ -264,12 +264,12 @@ export function registerShellViewCommands(deps: {
       [
         ['general.keybindings', 'Open keyboard shortcuts', 'keybindings'],
         ['general.select-theme', 'Select colour theme / profile', 'profiles'],
-        ['general.settings-json', 'Open settings JSON', 'json'],
+        ['general.settings-json', 'Open preferences JSON', 'json'],
         ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
         ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
         ['general.manage-profiles', 'Manage profiles', 'profiles'],
         ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
-        ['general.sync-configure', 'Configure settings sync', 'form'],
+        ['general.sync-configure', 'Configure preferences sync', 'form'],
       ] as const
     ).map(([id, label, tab]) =>
       registerCommand({
@@ -279,7 +279,8 @@ export function registerShellViewCommands(deps: {
         defaultBinding: '',
         handler: () => {
           requestSettingsTab(tab);
-          openPanel('settings');
+          // Profiles & themes live in Appearance, not Preferences.
+          openPanel(tab === 'profiles' ? 'appearance' : 'settings');
         },
       }),
     ),
@@ -452,6 +453,24 @@ export function registerShellViewCommands(deps: {
             }),
           );
       },
+    }),
+    registerCommand({
+      id: 'file.open-by-path',
+      label: 'Open file by path',
+      category: 'File',
+      defaultBinding: '',
+      argument: { prompt: 'File path', placeholder: 'src/App.tsx' },
+      handler: (path) => {
+        if (path) useAppStore.getState().openFile(path);
+      },
+    }),
+    registerCommand({
+      id: 'search.find-in-files',
+      label: 'Find in files',
+      category: 'Search',
+      defaultBinding: '',
+      argument: { prompt: 'Search text', placeholder: 'text to find across the workspace' },
+      handler: (query) => openSearchEditor(query ? { query } : {}),
     }),
     registerCommand({
       id: 'editor.configure-snippets',
