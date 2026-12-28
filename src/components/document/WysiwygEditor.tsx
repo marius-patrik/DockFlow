@@ -92,6 +92,7 @@ import {
 } from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
+import { DocumentMacrosBar } from '@/components/document/DocumentMacrosBar';
 import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import {
   DocumentReviewBar,
@@ -964,6 +965,7 @@ export function WysiwygEditor({
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [macrosOpen, setMacrosOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -3995,6 +3997,12 @@ export function WysiwygEditor({
                 onSelect: () => setShortcutsOpen((open) => !open),
               },
               {
+                id: 'document.view.macros',
+                label: t('document.macros', 'Macros'),
+                checked: macrosOpen,
+                onSelect: () => setMacrosOpen((open) => !open),
+              },
+              {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
                 checked: viewSettings.split,
@@ -4131,6 +4139,9 @@ export function WysiwygEditor({
         />
       ) : null}
       {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
+      {macrosOpen && editor ? (
+        <DocumentMacrosBar editor={editor} onClose={() => setMacrosOpen(false)} />
+      ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
