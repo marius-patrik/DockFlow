@@ -122,7 +122,10 @@ export function HelpCenterDialog({
   const topic = contextualHelpTopic(contextPanelId ?? activePanelId);
   const latestEntryDate = WHATS_NEW[0]?.date;
   const [unseenDates] = useState(
-    () => new Set(unseenWhatsNewSinceDate(WHATS_NEW, loadWhatsNewSeenDate()).map((entry) => entry.title)),
+    () =>
+      new Set(
+        unseenWhatsNewSinceDate(WHATS_NEW, loadWhatsNewSeenDate()).map((entry) => entry.title),
+      ),
   );
   useEffect(() => {
     if (section === 'whats-new') markWhatsNewSeen(WHATS_NEW);
@@ -370,13 +373,13 @@ export function HelpCenterDialog({
                     >
                       <div className="grid gap-0.5">
                         <p className="text-sm font-medium">
-                        {unseenDates.has(entry.title) ? (
-                          <span className="mr-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                            {t('help.whatsNewNew', { defaultValue: 'New' })}
-                          </span>
-                        ) : null}
-                        {entry.title}
-                      </p>
+                          {unseenDates.has(entry.title) ? (
+                            <span className="mr-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                              {t('help.whatsNewNew', { defaultValue: 'New' })}
+                            </span>
+                          ) : null}
+                          {entry.title}
+                        </p>
                         <p className="text-xs text-muted-foreground">
                           {entry.date} · {entry.surface}
                         </p>

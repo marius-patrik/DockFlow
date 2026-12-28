@@ -9,7 +9,7 @@ import {
 import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Database, Play } from '@/components/AnimatedIcon';
+import { Play } from '@/components/AnimatedIcon';
 import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
@@ -85,9 +85,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     const verdict = classifyDestructiveSql(sql);
     const reasons = [
       ...risk.reasons,
-      ...(verdict.destructive && !risk.reasons.includes(verdict.summary)
-        ? [verdict.summary]
-        : []),
+      ...(verdict.destructive && !risk.reasons.includes(verdict.summary) ? [verdict.summary] : []),
     ];
     if (
       !readOnly &&

@@ -15,8 +15,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatCount } from '@/lib/number-format/format-count';
-import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
 import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';
+import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
 import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({

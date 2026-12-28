@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { appendDictation } from '../../src/lib/panel-ux/append-dictation';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
+import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import {
   conversationExportFilename,
   conversationMarkdown,
 } from '../../src/lib/panel-ux/conversation-markdown';
-import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
-import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
+import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { groupConversations } from '../../src/lib/panel-ux/group-conversations';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
