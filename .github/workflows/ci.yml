@@ -310,42 +310,79 @@ jobs:
   # The four named required checks. They run the identical package
   # scripts verify's code/dead-code sections run, which is why those
   # sections are not repeated inside a shard (verify-shards.ts).
-  named:
-    name: ${{ matrix.name }}
+  # Explicit jobs, not a matrix: a skipped matrix job never expands,
+  # so on docs-only runs the four required check names would never
+  # report and the PR would block forever (measured on PR #480).
+  typecheck:
+    name: Typecheck
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Typecheck
-            command: bun run typecheck
-          - name: Lint
-            command: bun run lint
-          - name: Format
-            command: bun run format:check
-          - name: Dead code
-            command: bun run dead-code
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
         with:
           bun-version: ${{ env.BUN_VERSION }}
+      - name: Typecheck
+        run: bun run typecheck
 
-      - name: ${{ matrix.name }}
-        run: ${{ matrix.command }}
+  lint:
+    name: Lint
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Lint
+        run: bun run lint
+
+  format:
+    name: Format
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Format
+        run: bun run format:check
+
+  dead-code:
+    name: Dead code
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Dead code
+        run: bun run dead-code
 
   # Required status check. Green only when every shard + named job
   # succeeded — or, for docs-only changes, when the docs shard
   # succeeded and the rest were skipped by the fast path.
   verify:
     name: Verify
-    needs: [changes, docs, static-tests, build, headless, named]
+    needs: [changes, docs, static-tests, build, headless, typecheck, lint, format, dead-code]
     if: always() && !cancelled()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -364,7 +401,7 @@ jobs:
           for job in changes docs; do
             [ "$(result "$job")" = "success" ] || fail=1
           done
-          for job in static-tests build headless named; do
+          for job in static-tests build headless typecheck lint format dead-code; do
             r="$(result "$job")"
             if [ "$DOCS_ONLY" = "true" ]; then
               case "$r" in success|skipped) ;; *) fail=1 ;; esac
