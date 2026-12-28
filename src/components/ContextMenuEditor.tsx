@@ -521,6 +521,7 @@ export function ContextMenuEditor() {
           </p>
         </div>
         <Textarea
+          aria-label="Context menu config JSON"
           className="min-h-48 font-mono text-xs"
           value={jsonText ?? JSON.stringify(config, null, 2)}
           onChange={(event) => setJsonText(event.target.value)}

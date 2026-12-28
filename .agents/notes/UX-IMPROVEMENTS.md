@@ -238,10 +238,9 @@ checked — that is the flip condition for these boxes, TODO row 35).
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
   (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
-  take a stage label + cancel and explain themselves after 10 s;
-  KiCad loading no longer renders as an empty state. Long-work
-  callers still to adopt stage/cancel.)
-- [x] **P0** Errors: plain-language cause + exact recovery action +
+  stage label + cancel, >10 s explanation; KiCad loading no longer
+  renders as an empty state. Long-work callers still to adopt
+  stage/cancel.)- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
@@ -531,49 +530,71 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   style, never clipped by overflow — accept: keyboard walk screenshot
   set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
   `index.css` and fields — input/select/textarea/contenteditable — in
-  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
+  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.
+  Role controls — menuitem/option/treeitem/switch/slider/link — and
+  contenteditable variants now share the ring, and focusable elements
+  carry scroll-margin so focus is not clipped/hidden (WCAG 2.4.11);
+  gate `tests/unit/ux-checklist-h-a11y.test.ts`.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
-  (Base UI dialog/menu/select primitives trap + restore focus and
-  rove within menus; shell-wide tab-order walk + list roving audit
-  remain.)
+  (Custom tablists — shell-edit, document/PDF sidebars, KiCad, document
+  shapes/text bars — and the pinned jump menu now rove via
+  `src/lib/accessibility/handle-roving-key-down.ts`, one tab stop,
+  arrows/Home/End; no positive tabindex anywhere. Lists and the
+  keyboard-walk evidence remain. Base UI dialog/menu/select primitives
+  trap + restore focus and rove within menus; shell-wide tab-order
+  walk + list roving audit remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-  streaming completion, terminal bell (opt-in). (Toasts announce via
-  the Base UI viewport `aria-live="polite"`; sync/save state is a
-  `role="status"` region. Terminal bell: visual badge plus opt-in
+  streaming completion, terminal bell (opt-in). (120+ previously
+  unlabelled inputs/selects/textareas labelled from their visible
+  sibling labels — audit: 0 unlabelled select/textarea, remaining
+  inputs are hidden file pickers; toasts announce via the Base UI
+  viewport `aria-live="polite"`, sync/save state is a `role="status"`
+  region, sync/music status and chat completion announce via sr-only
+  live text. Terminal bell: visual badge plus opt-in
   `terminal.bellAnnounce` polite live region that re-announces every
-  ring, TODO row 43. Remaining: chat streaming completion.)
+  ring, TODO row 43.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
-  drop indicators.
+  drop indicators. (Tab move left/right buttons in the group header;
+  split/float buttons, pinned move earlier/later context actions,
+  diagram arrow-nudge, file cut/paste and shell-layout KeyboardSensor
+  already existed. Visible drop-indicator evidence remains.)
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
   sub-24 px shell targets fixed or padded.
 - [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
   panel; canvas surfaces (diagram, PDF, terminal) expose text
-  alternatives/summaries. (Terminal: xterm screenReaderMode on by
-  default via `terminal.screenReaderMode`, live-applied, rows exposed
-  as text with output announced; resolver gate-tested. VoiceOver/NVDA
+  alternatives/summaries. (Diagram canvas has an sr-only node/edge/
+  selection summary, PDF canvas is aria-hidden beside its text layer
+  with named pages, image/UV canvases are named — UV arrows select
+  islands. Terminal: xterm screenReaderMode on by default via
+  `terminal.screenReaderMode`, live-applied, rows exposed as text
+  with output announced; resolver gate-tested. VoiceOver/NVDA
   passes remain, box stays open.)
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open. 2026-12-28:
+  text-spacing part remains, box stays open. Zoom/text-spacing slice:
+  `text-size-adjust: 100%`, control labels wrap instead of clipping,
+  narrow-viewport horizontal-scroll guard in `src/text-flow.css`;
   prose-bearing elements wrap under text-spacing overrides and
   keyboard focus scrolls clear of sticky chrome —
-  `src/ux-foundations.css`.)
+  `src/ux-foundations.css`; 200% screenshot evidence remains.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
   cancel plus duplicate markers in the keybindings list,
   `docs/plans/ux-phase6.md`.)
 - [ ] **P2** Voice-control-friendly labels (visible text = accessible
-  name start); switch-access scanning order sanity.
+  name start); switch-access scanning order sanity. (Slide level
+  buttons renamed to start with visible "Level"; input labels reuse
+  their visible sibling text. Full voice/switch pass remains.)
 
 ## 9. Motion & micro-interactions
 

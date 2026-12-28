@@ -338,6 +338,7 @@ function SeededRadio({
       <p className="mb-2 text-sm font-medium">{t('music.radioSeeded')}</p>
       <div className="flex flex-wrap gap-2">
         <select
+          aria-label={t('a11y.seedKind')}
           value={kind}
           onChange={(e) => setKind(e.target.value as typeof kind)}
           className={inputClass}
@@ -348,7 +349,12 @@ function SeededRadio({
           <option value="mood">{t('music.radioSeedMood')}</option>
         </select>
         {kind === 'mood' ? (
-          <select value={seed} onChange={(e) => setSeed(e.target.value)} className={inputClass}>
+          <select
+            aria-label={t('a11y.seed')}
+            value={seed}
+            onChange={(e) => setSeed(e.target.value)}
+            className={inputClass}
+          >
             {['focus', 'chill', 'workout', 'party', 'sleep', 'drive'].map((m) => (
               <option key={m} value={m}>
                 {m}

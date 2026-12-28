@@ -422,6 +422,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             <span className="text-muted-foreground">{t('repository.relations.type')}</span>
             {data.issueType ? <Badge variant="outline">{data.issueType.name}</Badge> : null}
             <select
+              aria-label={t('repository.relations.type')}
               className={selectClassName}
               value={data.issueType?.id ?? ''}
               disabled={setIssueType.isPending}
@@ -546,6 +547,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
         </div>
         <span className="flex flex-wrap items-center gap-2">
           <select
+            aria-label={t('repository.relations.transferIssue')}
             className={selectClassName}
             value={categoryId}
             onChange={(event) => setCategoryId(event.target.value)}

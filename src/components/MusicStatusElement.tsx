@@ -25,7 +25,10 @@ export function MusicStatusElement() {
   if (!snapshot) return null;
   const label = formatNowPlaying(snapshot);
   return (
-    <span className="flex h-7 items-center gap-0.5 px-1" role="status" aria-label={label}>
+    <span className="flex h-7 items-center gap-0.5 px-1">
+      <span className="sr-only" role="status">
+        {label}
+      </span>
       <Tip content={label}>
         <button
           type="button"

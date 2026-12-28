@@ -228,6 +228,7 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
           </div>
           <div className="flex flex-wrap items-center gap-1">
             <select
+              aria-label="Preference category"
               className={inputCls}
               value={category}
               onChange={(e) => setCategory(e.target.value)}

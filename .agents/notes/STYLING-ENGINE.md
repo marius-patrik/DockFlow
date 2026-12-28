@@ -941,8 +941,7 @@ parameter values. Every row must be a Dockflow parameter:
   measures the chrome wrapper `data-shell-region-chrome` (padding
   owner), not the inner region container; a profile with no
   junction/offset/pitch measurement, or measuring nothing, fails)
-- [x] Grep gate: no hardcoded colour/size literals in shell
-  components outside var defaults (ratchets `shellHardcodedColours`
+- [x] Grep gate: no hardcoded colour/size literals in shell  components outside var defaults (ratchets `shellHardcodedColours`
   baseline 1 — the colour-input hex fallback — and
   `shellArbitraryPx` baseline 69, both shrink-only in verify;
   comment/placeholder example copy exempt)

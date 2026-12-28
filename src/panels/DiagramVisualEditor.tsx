@@ -120,11 +120,19 @@ function DiagramVisualEditorInner({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: canvas keyboard shortcuts (copy/paste/nudge)
           tabIndex={0}
           role="application"
-          aria-label="Diagram canvas"
+          aria-label={t('a11y.diagramCanvas')}
+          aria-describedby="diagram-canvas-summary"
           onKeyDown={onKeyDown}
           onDrop={onDrop}
           onDragOver={(event) => event.preventDefault()}
         >
+          <span id="diagram-canvas-summary" className="sr-only">
+            {t('a11y.diagramSummary', {
+              nodes: nodes.length,
+              edges: edges.length,
+              selected: selectedNodes.length,
+            })}
+          </span>
           <style>{DIAGRAM_VISUAL_CSS}</style>
           <ReactFlow<DNode, DEdge>
             nodes={nodes}

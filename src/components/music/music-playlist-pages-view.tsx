@@ -338,6 +338,7 @@ export function MusicPlaylistPagesView() {
               onChange={(event) => setFilter(event.target.value)}
             />
             <select
+              aria-label={t('a11y.sortBy')}
               className="rounded-md border bg-background px-2 py-1 text-sm"
               defaultValue=""
               onChange={(event) => {
@@ -396,6 +397,7 @@ export function MusicPlaylistPagesView() {
               return (
                 <li key={`${track.id}-${position}`} className="flex items-center gap-2 py-1">
                   <input
+                    aria-label={t('a11y.selectTrack')}
                     type="checkbox"
                     checked={selected.has(position)}
                     onChange={(event) => {

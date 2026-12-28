@@ -306,6 +306,7 @@ export function ConnectionDialog({
                   Password{initial?.hasPassword ? ' (leave blank to keep current)' : ''}
                 </Label>
                 <Input
+                  aria-label="Password"
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
