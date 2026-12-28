@@ -38,7 +38,8 @@
     "github:protection": "bun run scripts/branch-protection.ts",
     "prepare": "bun scripts/install-hooks.ts",
     "preflight": "bun run scripts/preflight.ts",
-    "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises src scripts tests"
+    "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises src scripts tests",
+    "stacks": "bun run scripts/pr-stack.ts"
   },
   "type": "module",
   "version": "0.1.2235",

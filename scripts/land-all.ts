@@ -55,6 +55,15 @@
  * re-lands recursively (bisect), so one bad tip cannot block the
  * whole batch; the failed parent PR is closed first.
  *
+ * Stack-aware (Patrik 2026-12-28, native GitHub PR stacks,
+ * scripts/pr-stack.ts): open PRs form base-branch chains; only roots
+ * (base = dev) land, bottom-up — a child tip is held (named, with its
+ * parent) instead of collapsing the stack into dev over its open
+ * parent, and stack roots contained in a child tip are landed even
+ * though they are not tips. After a parent lands, its children are
+ * retargeted to dev (gh pr edit) so the next layer is landable on
+ * the next run; orphans (parent merged away) retarget the same way.
+ *
  * Safety: integration lock (shared with merge-queue), dirty
  * worktrees are skipped untouched (running agents), a branch whose
  * tip moved mid-land is skipped, dev/main/current never touched,
@@ -70,6 +79,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import {
+  blockedBy,
+  buildStackGraph,
+  renderStackGraph,
+  retargetPlan,
+  type StackPr,
+} from './pr-stack';
 import {
   isTodoPath,
   mergeTodoTables,
@@ -977,6 +993,39 @@ async function cleanup(merged: string[], wts: Map<string, string>, landedNow: Se
 
 // ---------- main ----------
 
+/** Open PRs as a stack graph; empty graph when gh is unavailable. */
+async function stackGraph() {
+  const r = await gh([
+    'pr',
+    'list',
+    '--repo',
+    repoSlug,
+    '--limit',
+    '200',
+    '--json',
+    'number,headRefName,baseRefName,isDraft',
+  ]);
+  let prs: StackPr[] = [];
+  try {
+    prs = JSON.parse(r.out) as StackPr[];
+  } catch {
+    console.log('land-all: could not read open PRs; landing tips without stack graph');
+  }
+  return { prs, graph: buildStackGraph(prs, base) };
+}
+
+/** Retarget children of landed/merged branches to their new base. */
+async function retargetChildren(prs: StackPr[], mergedHeads: ReadonlySet<string>) {
+  for (const step of retargetPlan(prs, mergedHeads, base)) {
+    const r = await gh(['pr', 'edit', String(step.number), '--repo', repoSlug, '--base', step.to]);
+    console.log(
+      r.code === 0
+        ? `land-all: retargeted #${step.number} ${step.headRefName}: ${step.from} -> ${step.to} (next stack layer landable)`
+        : `land-all: retarget #${step.number} failed: ${r.out.trim().slice(-200)}`,
+    );
+  }
+}
+
 async function main() {
   const lockDir = path.join(tmpdir(), 'dockflow-merge-queue.lock');
   mkdirSync(tmpdir(), { recursive: true });
@@ -1010,7 +1059,18 @@ async function main() {
       : base;
   const { unmerged, merged, tips } = await discover(baseRef);
   const wts = await worktreeMap();
-  const selected = tips.filter((t) => only.length === 0 || only.includes(t)).slice(0, limit);
+  const { prs: openPrs, graph } = await stackGraph();
+  if (openPrs.length) console.log(renderStackGraph(graph));
+  // Bottom-up: hold stack children behind their open parent; land
+  // roots even when a child tip contains them (they are not tips).
+  const held = tips.filter((t) => blockedBy(graph, t));
+  for (const t of held)
+    console.log(
+      `land-all: holding ${t} behind parent #${blockedBy(graph, t)?.number} ${blockedBy(graph, t)?.headRefName} (stack lands bottom-up)`,
+    );
+  const roots = graph.roots.map((pr) => pr.headRefName).filter((h) => unmerged.includes(h));
+  const candidates = [...new Set([...tips.filter((t) => !held.includes(t)), ...roots])];
+  const selected = candidates.filter((t) => only.length === 0 || only.includes(t)).slice(0, limit);
   console.log(
     `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
       `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,
@@ -1032,8 +1092,11 @@ async function main() {
     return;
   }
 
+  if (!dryRun && graph.orphans.length)
+    await retargetChildren(openPrs, new Set(graph.orphans.map((o) => o.baseRefName)));
   if (batches > 0) {
     const { landed, failures } = await landBatches(selected, baseRef, wts);
+    if (landed.size) await retargetChildren(openPrs, landed);
     if (!noCleanup) {
       await git(['fetch', 'origin', base]);
       const after = await discover(baseRef);
@@ -1054,6 +1117,7 @@ async function main() {
     console.log(`  -> ${outcome}`);
     if (outcome === 'landed') {
       landedNow.add(branch);
+      await retargetChildren(openPrs, new Set([branch]));
       await git(['fetch', 'origin', base]);
     } else if (outcome.startsWith('failed')) {
       failures.push(`${branch}: ${outcome}`);

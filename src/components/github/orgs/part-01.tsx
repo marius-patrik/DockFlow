@@ -318,6 +318,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
   const [newMemberRole, setNewMemberRole] = useState<'member' | 'maintainer'>('member');
   const [newRepo, setNewRepo] = useState('');
   const [newRepoPermission, setNewRepoPermission] = useState<RepoPermission>('push');
+  const [memberSubmitted, setMemberSubmitted] = useState(false);
   const members = useQuery(
     trpc.integrations.githubTeamMembers.queryOptions({ org, teamSlug: team.slug }),
   );
@@ -332,6 +333,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
     trpc.integrations.githubAddTeamMember.mutationOptions({
       onSuccess: () => {
         setNewMember('');
+        setMemberSubmitted(false);
         done(t('repository.orgsPage.memberAdded'))();
       },
       onError: githubErrorToast(t('repository.orgsPage.memberAddFailed')),
@@ -359,6 +361,39 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
     }),
   );
   const newRepoParts = splitRepo(newRepo.trim());
+  const memberFieldId = `github-team-member-${team.slug}`;
+  const memberErrors = memberSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: memberFieldId,
+            label: t('repository.orgsPage.usernameToAdd'),
+            value: newMember,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const memberError = memberErrors[0];
+  const submitMember = () => {
+    setMemberSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: memberFieldId,
+          label: t('repository.orgsPage.usernameToAdd'),
+          value: newMember,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    addMember.mutate({ org, teamSlug: team.slug, username: newMember.trim(), role: newMemberRole });
+  };
 
   return (
     <div className="ml-6 grid gap-3 border-l border-border py-2 pl-3">
@@ -413,14 +448,35 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
             </span>
           ))
         )}
-        <span className="flex flex-wrap items-center gap-1.5 pt-1">
-          <Input
-            value={newMember}
-            onChange={(event) => setNewMember(event.target.value)}
-            placeholder={t('repository.orgsPage.username')}
-            aria-label={t('repository.orgsPage.usernameToAdd')}
-            className="h-7 w-40 text-xs"
-          />
+        <FormErrorSummary errors={memberErrors} />
+        <span className="flex flex-wrap items-end gap-1.5 pt-1">
+          <span className="grid gap-1">
+            <label htmlFor={memberFieldId} className="text-xs text-muted-foreground">
+              {t('repository.orgsPage.usernameToAdd')}
+              <RequiredMark />
+            </label>
+            <Input
+              id={memberFieldId}
+              value={newMember}
+              onChange={(event) => setNewMember(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  submitMember();
+                }
+              }}
+              placeholder={t('repository.orgsPage.username')}
+              className="h-7 w-40 text-xs"
+              aria-required="true"
+              aria-invalid={!!memberError}
+              aria-describedby={memberError ? `${memberFieldId}-error` : undefined}
+            />
+            {memberError ? (
+              <span id={`${memberFieldId}-error`} className="text-xs text-destructive">
+                {memberError.message}
+              </span>
+            ) : null}
+          </span>
           <select
             aria-label={t('repository.orgsPage.newMemberRole')}
             className={selectClassName}
@@ -434,15 +490,8 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
             size="sm"
             variant="outline"
             className="h-7"
-            disabled={!newMember.trim() || addMember.isPending}
-            onClick={() =>
-              addMember.mutate({
-                org,
-                teamSlug: team.slug,
-                username: newMember.trim(),
-                role: newMemberRole,
-              })
-            }
+            disabled={addMember.isPending}
+            onClick={submitMember}
           >
             <Plus className="size-3.5" /> {t('repository.orgsPage.addMember')}
           </Button>

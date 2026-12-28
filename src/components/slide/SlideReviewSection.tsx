@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
 import {
   makeSlideShape,
@@ -81,6 +84,9 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
   const [author, setAuthor] = useState('Reviewer');
   const [compareJson, setCompareJson] = useState('');
   const [ignoredOnce, setIgnoredOnce] = useState<string[]>([]);
+  const [wordSubmitted, setWordSubmitted] = useState(false);
+  const [commentSubmitted, setCommentSubmitted] = useState(false);
+  const [compareSubmitted, setCompareSubmitted] = useState(false);
   const [message, setMessage] = useState('');
 
   const spelling = useMemo(
@@ -99,6 +105,72 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
       .join(' '),
   );
   const editable = canEditReview(deck, author);
+  const wordEntries = [
+    { fieldId: 'slide-review-word', label: t('slide.reviewWord'), value: word },
+    {
+      fieldId: 'slide-review-replacement',
+      label: t('slide.reviewReplacement'),
+      value: replacement,
+    },
+  ];
+  const wordErrors = wordSubmitted ? validateRequiredText(wordEntries, t('formFieldRequired')) : [];
+  const wordError = wordErrors.find((e) => e.fieldId === 'slide-review-word')?.message;
+  const replacementError = wordErrors.find(
+    (e) => e.fieldId === 'slide-review-replacement',
+  )?.message;
+  const submitWordAction = (action: () => void) => {
+    setWordSubmitted(true);
+    const errors = validateRequiredText(wordEntries, t('formFieldRequired'));
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setWordSubmitted(false);
+    action();
+  };
+  const commentErrors = commentSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'slide-review-comment',
+            label: t('slide.reviewNewComment'),
+            value: commentBody,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const commentError = commentErrors[0]?.message;
+  const submitComment = () => {
+    if (!editable) return;
+    setCommentSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'slide-review-comment', label: t('slide.reviewNewComment'), value: commentBody }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    props.onReplaceDeck(newReviewComment(deck, props.slideIndex, author, commentBody));
+    setCommentBody('');
+    setCommentSubmitted(false);
+  };
+  const compareErrors = compareSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'slide-review-compare-json',
+            label: t('slide.reviewCompareJson'),
+            value: compareJson,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const compareError = compareErrors[0]?.message;
 
   const set = (patch: Partial<SlideReviewSettings>) =>
     props.onReplaceDeck({ ...deck, reviewSettings: normalizeReviewSettings({ ...s, ...patch }) });
@@ -148,6 +220,23 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
   };
 
   const runCompare = () => {
+    setCompareSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'slide-review-compare-json',
+          label: t('slide.reviewCompareJson'),
+          value: compareJson,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setCompareSubmitted(false);
     try {
       const other = JSON.parse(compareJson) as SlideDeck;
       if (!Array.isArray(other.slides)) throw new Error('slides');
@@ -227,32 +316,71 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           ),
         )
       )}
+      <FormErrorSummary errors={wordErrors} />
+      <label htmlFor="slide-review-word" className="text-xs">
+        {t('slide.reviewWord')}
+        <RequiredMark />
+      </label>
       <input
+        id="slide-review-word"
         className={inputClass}
         placeholder={t('slide.reviewWord')}
+        aria-required
+        aria-invalid={wordError ? true : undefined}
+        aria-describedby={wordError ? 'slide-review-word-error' : undefined}
         value={word}
         onChange={(e) => setWord(e.target.value)}
+        onKeyDown={(e) =>
+          e.key === 'Enter' &&
+          submitWordAction(() => props.onReplaceDeck(changeSpelling(deck, word, replacement, true)))
+        }
       />
+      {wordError ? (
+        <p id="slide-review-word-error" className="text-xs text-destructive">
+          {wordError}
+        </p>
+      ) : null}
+      <label htmlFor="slide-review-replacement" className="text-xs">
+        {t('slide.reviewReplacement')}
+        <RequiredMark />
+      </label>
       <input
+        id="slide-review-replacement"
         className={inputClass}
         placeholder={t('slide.reviewReplacement')}
+        aria-required
+        aria-invalid={replacementError ? true : undefined}
+        aria-describedby={replacementError ? 'slide-review-replacement-error' : undefined}
         value={replacement}
         onChange={(e) => setReplacement(e.target.value)}
+        onKeyDown={(e) =>
+          e.key === 'Enter' &&
+          submitWordAction(() => props.onReplaceDeck(changeSpelling(deck, word, replacement, true)))
+        }
       />
+      {replacementError ? (
+        <p id="slide-review-replacement-error" className="text-xs text-destructive">
+          {replacementError}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-1">
         <button
           type="button"
           className={buttonClass}
-          disabled={!word || !replacement}
-          onClick={() => props.onReplaceDeck(changeSpelling(deck, word, replacement, true))}
+          onClick={() =>
+            submitWordAction(() =>
+              props.onReplaceDeck(changeSpelling(deck, word, replacement, true)),
+            )
+          }
         >
           {t('slide.reviewChangeAll')}
         </button>
         <button
           type="button"
           className={buttonClass}
-          disabled={!word || !replacement}
-          onClick={() => props.onReplaceDeck(addAutoCorrect(deck, word, replacement))}
+          onClick={() =>
+            submitWordAction(() => props.onReplaceDeck(addAutoCorrect(deck, word, replacement)))
+          }
         >
           {t('slide.reviewAutoCorrect')}
         </button>
@@ -386,22 +514,29 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         value={author}
         onChange={(e) => setAuthor(e.target.value)}
       />
+      <FormErrorSummary errors={commentErrors} />
+      <label htmlFor="slide-review-comment" className="text-xs">
+        {t('slide.reviewNewComment')}
+        <RequiredMark />
+      </label>
       <input
+        id="slide-review-comment"
         className={inputClass}
         placeholder={t('slide.reviewNewComment')}
+        aria-required
+        aria-invalid={commentError ? true : undefined}
+        aria-describedby={commentError ? 'slide-review-comment-error' : undefined}
         value={commentBody}
         onChange={(e) => setCommentBody(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && submitComment()}
       />
+      {commentError ? (
+        <p id="slide-review-comment-error" className="text-xs text-destructive">
+          {commentError}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-1">
-        <button
-          type="button"
-          className={buttonClass}
-          disabled={!commentBody.trim() || !editable}
-          onClick={() => {
-            props.onReplaceDeck(newReviewComment(deck, props.slideIndex, author, commentBody));
-            setCommentBody('');
-          }}
-        >
+        <button type="button" className={buttonClass} disabled={!editable} onClick={submitComment}>
           {t('slide.reviewNewComment')}
         </button>
         <button
@@ -447,19 +582,28 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         ))}
 
       <h4 className="font-medium">{t('slide.reviewCompare')}</h4>
+      <FormErrorSummary errors={compareErrors} />
+      <label htmlFor="slide-review-compare-json" className="text-xs">
+        {t('slide.reviewCompareJson')}
+        <RequiredMark />
+      </label>
       <textarea
+        id="slide-review-compare-json"
         className={`${inputClass} min-h-16 font-mono text-xs`}
         placeholder={t('slide.reviewCompareJson')}
+        aria-required
+        aria-invalid={compareError ? true : undefined}
+        aria-describedby={compareError ? 'slide-review-compare-json-error' : undefined}
         value={compareJson}
         onChange={(e) => setCompareJson(e.target.value)}
       />
+      {compareError ? (
+        <p id="slide-review-compare-json-error" className="text-xs text-destructive">
+          {compareError}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-1">
-        <button
-          type="button"
-          className={buttonClass}
-          disabled={!compareJson.trim()}
-          onClick={runCompare}
-        >
+        <button type="button" className={buttonClass} onClick={runCompare}>
           {t('slide.reviewCompare')}
         </button>
         <button
