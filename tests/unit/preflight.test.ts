@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { checkableFiles, resolveBiome } from '../../scripts/preflight';
+import { checkableFiles, resolveBiome, shouldPreflight } from '../../scripts/preflight';
 
 describe('preflight', () => {
   test('checkable files are biome-checkable extensions only', () => {
@@ -19,5 +19,13 @@ describe('preflight', () => {
       '/repo/node_modules/.bin/biome',
     );
     expect(resolveBiome(root, undefined, () => false)).toBe('biome');
+  });
+  test('push gate: only the checked-out branch, never on explicit skip', () => {
+    const base = { branches: ['agent/x'], current: 'agent/x', skip: false };
+    expect(shouldPreflight(base)).toBe(true);
+    expect(shouldPreflight({ ...base, skip: true })).toBe(false);
+    expect(shouldPreflight({ ...base, branches: ['agent/y'] })).toBe(false);
+    expect(shouldPreflight({ ...base, branches: ['agent/x', 'agent/y'] })).toBe(false);
+    expect(shouldPreflight({ branches: [], current: '', skip: false })).toBe(false);
   });
 });

@@ -8,10 +8,14 @@
  * to Patrik's Mac over Tailscale SSH, and pushes from a bare mirror
  * there using the Mac's authenticated `gh` credential helper.
  * Never force-pushes; a rejected push is reported, not overridden.
+ * Preflight enforcement (lever C): pushing the checked-out branch
+ * runs `bun run preflight` first and fails closed — CI never finds
+ * format/lint failures. Escape: --skip-preflight (loud).
  */
 import { mkdtempSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { shouldPreflight } from './preflight';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -52,6 +56,21 @@ if (branches.length === 0) {
 console.log(
   `github-push: pushing ${branches.length} branch(es): ${branches.slice(0, 5).join(', ')}${branches.length > 5 ? ', …' : ''}`,
 );
+
+// Preflight gate (see header): checked-out branch only.
+{
+  const current = (await run(['git', 'branch', '--show-current'], { capture: true })).out.trim();
+  const skip =
+    args.includes('--skip-preflight') || process.env.DOCKFLOW_SKIP_PREFLIGHT === '1';
+  if (skip) console.log('github-push: WARNING preflight skipped explicitly');
+  if (shouldPreflight({ branches, current, skip })) {
+    const pf = await run(['bun', 'run', 'scripts/preflight.ts']);
+    if (pf.code !== 0) {
+      console.error('github-push: preflight FAILED — fix locally, commit, push again');
+      process.exit(1);
+    }
+  }
+}
 
 // Direct push (works wherever credentials exist, e.g. on the Mac).
 const direct = await run(['git', 'push', 'origin', ...branches], { capture: true });
