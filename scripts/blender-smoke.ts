@@ -57,6 +57,8 @@ import {
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { evaluateNumericExpression, inputReadout, normalizeInput } from '../src/lib/blender/input';
 import { applyInputOperator } from '../src/lib/blender/input-operators';
+import { performanceReadout } from '../src/lib/blender/performance';
+import { applyPerformanceOperator } from '../src/lib/blender/performance-operators';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -1583,6 +1585,28 @@ check(
   ) === true,
 );
 
+applyPerformanceOperator(materialDoc, {
+  operator: 'updateSetting',
+  key: 'simplify.enabled',
+  value: true,
+});
+check(
+  'performance statistics + frame budget + hash',
+  performanceReadout(materialDoc).statistics.objects > 0 &&
+    performanceReadout(materialDoc).frameBudget.budgetMs > 16 &&
+    performanceReadout(materialDoc).hash.length === 24,
+);
+const perfJob = applyPerformanceOperator(materialDoc, {
+  operator: 'enqueueJob',
+  kind: 'render',
+  priority: 5,
+}).output[0];
+check(
+  'performance job queue + depsgraph skip',
+  performanceReadout(materialDoc).jobs.next.includes(perfJob ?? '') &&
+    performanceReadout(materialDoc).depsgraph.geometryReevaluations === 0,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1720,6 +1744,9 @@ for (const expected of [
   'dockflow_blender_input',
   'dockflow_blender_inputEvaluate',
   'dockflow_blender_inputOperator',
+  'dockflow_blender_performance',
+  'dockflow_blender_performanceEvaluate',
+  'dockflow_blender_performanceOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
