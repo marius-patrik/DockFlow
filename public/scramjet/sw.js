@@ -42,22 +42,29 @@ if (typeof URL.revokeObjectURL !== 'function') {
 // generic "script evaluation failed", with no script URL or cause.
 // Listeners below still register so the panel can query the real error
 // via 'dockflow-browser:status-request' and proxied fetches can report it.
+// Versioned asset URLs: /api/browser/assets/* is cached for a day, so
+// switching the served scramjet build (plain -> bundled-wasm) or these
+// runtime scripts must change the URL or clients keep the stale copy.
+// Keep in sync with inject.js.
+var SCRAMJET_ASSET = '/api/browser/assets/scramjet.js?v=bundled-1';
+var TRANSPORT_ASSET = '/scramjet/transport.js?v=2';
+var INJECT_ASSET = '/scramjet/inject.js?v=2';
 var loadError = null;
 try {
-  importScripts('/scramjet/transport.js');
+  importScripts(TRANSPORT_ASSET);
 } catch (error) {
-  loadError = { script: '/scramjet/transport.js', error: error };
+  loadError = { script: TRANSPORT_ASSET, error: error };
 }
 if (!loadError) {
   try {
-    importScripts('/api/browser/assets/scramjet.js');
+    importScripts(SCRAMJET_ASSET);
   } catch (error) {
-    loadError = { script: '/api/browser/assets/scramjet.js', error: error };
+    loadError = { script: SCRAMJET_ASSET, error: error };
   }
 }
 if (!loadError && !(self.$scramjet && self.__dockflowBrowserTransport)) {
   loadError = {
-    script: '/api/browser/assets/scramjet.js',
+    script: SCRAMJET_ASSET,
     error: new Error('scramjet/transport globals missing after importScripts'),
   };
 }
@@ -80,28 +87,11 @@ var config = {
   blockedDomains: [],
 };
 var profiles = {}; // profile -> {context, handler, jar}
-var wasmReady = null;
-
-function ensureWasm() {
-  if (!wasmReady) {
-    wasmReady = fetch('/api/browser/assets/scramjet.wasm')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`scramjet.wasm fetch failed: ${response.status} ${response.statusText}`);
-        }
-        return response.arrayBuffer();
-      })
-      .then((bytes) => {
-        self.$scramjet.setWasm(new Uint8Array(bytes));
-      })
-      .catch((error) => {
-        // Don't cache a rejected promise forever; next fetch retries.
-        wasmReady = null;
-        throw error;
-      });
-  }
-  return wasmReady;
-}
+// No setWasm() call here: SCRAMJET_ASSET is the bundled build, which
+// embeds the rewriter wasm and calls setWasm synchronously at load —
+// in this SW, in proxied pages and in proxied workers alike. (The
+// plain build needed a manual setWasm per context; the page context
+// never got one and JS rewriting failed there.)
 
 function isBlocked(hostname) {
   if (!config.adBlock) return false;
@@ -141,9 +131,9 @@ function injectScripts(profile, _meta, htmlcontext, script) {
     .replace(/=+$/, '');
   var query = `?adblock=${config.adBlock ? '1' : '0'}&local=${config.allowLocalNetwork ? '1' : '0'}`;
   return [
-    script(`/scramjet/transport.js${query}`),
-    script('/api/browser/assets/scramjet.js'),
-    script(`/scramjet/inject.js?init=${encoded}`),
+    script(`${TRANSPORT_ASSET}${query.replace('?', '&')}`),
+    script(SCRAMJET_ASSET),
+    script(`${INJECT_ASSET}&init=${encoded}`),
   ];
 }
 
@@ -170,9 +160,14 @@ function buildProfile(profile) {
           '&local=' +
           (config.allowLocalNetwork ? '1' : '0');
         return (
-          'importScripts("/scramjet/transport.js' +
-          query +
-          '","/api/browser/assets/scramjet.js","/scramjet/inject.js?worker=' +
+          'importScripts("' +
+          TRANSPORT_ASSET +
+          query.replace('?', '&') +
+          '","' +
+          SCRAMJET_ASSET +
+          '","' +
+          INJECT_ASSET +
+          '&worker=' +
           profile +
           '");'
         );
@@ -271,12 +266,22 @@ self.addEventListener('message', (event) => {
     return;
   }
   if (data.type === 'dockflow-browser:config') {
-    config.adBlock = data.adBlock !== false;
-    config.allowLocalNetwork = data.allowLocalNetwork === true;
-    config.pdfHandoff = data.pdfHandoff !== false;
-    if (Array.isArray(data.blockedDomains)) config.blockedDomains = data.blockedDomains;
-    // Rebuild handlers so transports pick up the new config; jars survive.
-    Object.keys(profiles).forEach(buildProfile);
+    var nextConfig = {
+      adBlock: data.adBlock !== false,
+      allowLocalNetwork: data.allowLocalNetwork === true,
+      pdfHandoff: data.pdfHandoff !== false,
+      blockedDomains: Array.isArray(data.blockedDomains)
+        ? data.blockedDomains
+        : config.blockedDomains,
+    };
+    // The panel re-sends config on every keepalive (15s) to heal a
+    // restarted SW. Rebuilding handlers for an unchanged config wipes
+    // trackedClients/history mid-load, so only rebuild on real change;
+    // jars survive a rebuild either way.
+    if (JSON.stringify(nextConfig) !== JSON.stringify(config)) {
+      config = nextConfig;
+      Object.keys(profiles).forEach(buildProfile);
+    }
   } else if (data.type === 'dockflow-browser:load-cookies') {
     var profile = buildProfile(data.profile === 'private' ? 'private' : 'normal');
     if (typeof data.dump === 'string' && data.dump) {
@@ -324,7 +329,6 @@ self.addEventListener('fetch', (event) => {
           `Browser engine failed to load ${detail.script}: ${detail.name}: ${detail.message}`,
         );
       }
-      await ensureWasm();
       var entry = profiles[profile] || buildProfile(profile);
       var request = event.request;
       var realUrl = self.__dockflowBrowserTransport.codecDecode(
@@ -389,13 +393,39 @@ self.addEventListener('fetch', (event) => {
         clientId: trackedClientId,
       });
       var nullBody = result.status === 204 || result.status === 205 || result.status === 304;
+      var responseHeaders = result.headers.toNativeHeaders();
+      // Hop-by-hop/framing headers from upstream are invalid on a SW
+      // Response and can make Chrome reject the whole subresource.
+      for (const name of [
+        'transfer-encoding',
+        'connection',
+        'keep-alive',
+        'content-length',
+        'content-encoding',
+      ]) {
+        responseHeaders.delete(name);
+      }
       return new Response(nullBody ? null : result.body, {
         status: result.status,
         statusText: result.statusText,
-        headers: result.headers.toNativeHeaders(),
+        headers: responseHeaders,
       });
     })().catch((error) => {
       var message = error?.message ? error.message : String(error);
+      console.error(
+        '[dockflow-browser] proxied fetch failed',
+        event.request.destination || '(no destination)',
+        event.request.url,
+        message,
+      );
+      // Subresources get plain text: an HTML error page served as
+      // script/css/image only adds MIME errors that mask the cause.
+      if (event.request.destination !== 'document' && event.request.destination !== 'iframe') {
+        return new Response(`Dockflow browser proxy error: ${message}`, {
+          status: 502,
+          headers: { 'content-type': 'text/plain; charset=utf-8' },
+        });
+      }
       return new Response(
         '<!doctype html><meta charset="utf-8"><title>Browser error</title>' +
           '<body style="font-family:system-ui;padding:2rem">' +

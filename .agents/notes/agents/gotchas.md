@@ -86,6 +86,20 @@ Keep current same-change, positive-only.
   `event.resultingClientId` (aliased to the initiating frame's tracked
   client so history survives navigations) or every first load crashes
   with "Cannot read properties of undefined (reading 'history')".
+  Serve the bundled scramjet build (`dist/scramjet_bundled.js`,
+  embedded wasm + synchronous `setWasm` at load) in every context —
+  SW, proxied page, proxied worker; the plain build needs a manual
+  `setWasm()` per context and page-side JS rewriting fails without
+  it ("rewriter wasm not found"). Asset URLs are versioned
+  (`?v=bundled-1`) because asset responses cache for a day. The
+  proxied iframe needs a non-empty unique `name`
+  (`browserFrameName(tabId)`) or core logs "YOU NEED TO USE
+  `new ScramjetFrame()`" and `_top`/`_parent` rewriting returns
+  null; it carries no `sandbox` (same-origin by design, so
+  allow-scripts+allow-same-origin is an escapable no-op). The panel
+  re-sends SW config every keepalive (15s): the SW rebuilds profile
+  handlers only when config actually changes, or trackedClients/
+  history wipe mid-load.
   VM DNS resolves public hostnames to egress-proxy fake IPs
   (198.18.0.0/15); the SSRF guard (`src/server/upstream-url.ts`) exempts
   that exact shape (hostname, all answers fake-IP, proxy configured) or

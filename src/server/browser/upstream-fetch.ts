@@ -30,7 +30,14 @@ export async function upstreamFetch(
     signal?: AbortSignal | undefined;
   } = {},
 ): Promise<UpstreamFetchResult> {
-  const headers: [string, string][] = [...(init.headers ?? [])];
+  // Drop accept-encoding: the browser's value (br/zstd) describes what
+  // Chrome can decode, not this server. Forwarding it can return a
+  // body Bun did not decompress while collectResponseHeaders strips
+  // content-encoding, corrupting JS/CSS rewriting downstream. Letting
+  // Bun negotiate guarantees a decoded body.
+  const headers: [string, string][] = [...(init.headers ?? [])].filter(
+    ([key]) => key.toLowerCase() !== 'accept-encoding',
+  );
   if (!headers.some(([key]) => key.toLowerCase() === 'user-agent')) {
     headers.push([
       'user-agent',

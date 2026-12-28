@@ -5,7 +5,7 @@ import { NewTabPage } from '@/components/browser/NewTabPage';
 import { PanelLoading } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
-import type { BrowserTabState } from '@/lib/browser-engine';
+import { type BrowserTabState, browserFrameName } from '@/lib/browser-engine';
 
 interface BrowserFrameContentProps {
   bookmarks: BrowserBookmark[];
@@ -79,13 +79,19 @@ export function BrowserFrameContent(props: BrowserFrameContentProps) {
           label={t('browser.startingEngine', { defaultValue: 'Starting browser engine…' })}
         />
       ) : (
+        // No sandbox attribute: proxied documents are same-origin by
+        // design (the SW scope and the panel bridge require it), so
+        // allow-scripts + allow-same-origin would be an escapable
+        // no-op that only draws Chrome's sandbox-escape warning.
+        // `_top`/`_parent` targets are rewritten by scramjet to this
+        // frame's name (browserFrameName) instead of escaping.
         <iframe
           ref={iframeRef}
           key={`${tabId}-${frameNonce}`}
+          name={browserFrameName(tabId)}
           src={frameSrc}
           title={title || url}
           className="h-full w-full border-0 bg-white"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
           allow="autoplay; fullscreen"
           onLoad={() => setLoading(false)}
         />
