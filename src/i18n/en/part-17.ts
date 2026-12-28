@@ -136,6 +136,17 @@ export default {
     aria: 'PCB 3D view — drag to orbit, shift-drag to pan, wheel to zoom, click a component to cross-probe',
   },
   editorBlameUncommitted: 'Not committed yet',
+  editorExternal: {
+    title: 'File changed on disk.',
+    body: '{{path}} was modified outside the editor while you have unsaved changes. Saving is paused until you choose.',
+    compare: 'Compare',
+    hideCompare: 'Hide compare',
+    keepMine: 'Keep mine',
+    reload: 'Reload from disk',
+    reloaded: 'Reloaded — file changed on disk',
+    unsaved: 'Unsaved changes',
+    conflict: 'Conflict: changed on disk',
+  },
   testingView: {
     title: 'Testing',
     run: 'Run test',

@@ -36,6 +36,17 @@ export default {
     aria: '3D pohľad PCB — ťahaním otáčajte, shift+ťahanie posúva, koliesko zoomuje, kliknutím na súčiastku krížovo sonduje',
   },
   editorBlameUncommitted: 'Zatiaľ nepotvrdené',
+  editorExternal: {
+    title: 'Súbor sa zmenil na disku.',
+    body: '{{path}} bol upravený mimo editor a vy máte neuložené zmeny. Ukladanie je pozastavené, kým si nevyberiete.',
+    compare: 'Porovnať',
+    hideCompare: 'Skryť porovnanie',
+    keepMine: 'Ponechať moje',
+    reload: 'Načítať z disku',
+    reloaded: 'Znovu načítané — súbor sa zmenil na disku',
+    unsaved: 'Neuložené zmeny',
+    conflict: 'Konflikt: zmenené na disku',
+  },
   testingView: {
     title: 'Testovanie',
     run: 'Spustiť test',
