@@ -8,8 +8,13 @@
  * for tests, same pattern as `detectShellKind`.
  */
 import { detectShellKind, type ShellKind } from '@/lib/detect-shell-kind';
+import {
+  resolveUpdateChannel,
+  type UpdateChannel,
+} from '@/lib/workbench-options/resolve-settings-batch4';
 
 export interface NativeUpdate {
+  channel: Exclude<UpdateChannel, 'none'>;
   version: string;
   currentVersion: string;
   notes: string;
@@ -28,12 +33,17 @@ interface UpdaterModule {
 export async function checkNativeUpdate(
   shell: ShellKind = detectShellKind(),
   loadUpdater: () => Promise<UpdaterModule> = () => import('@tauri-apps/plugin-updater'),
+  channelSetting: unknown = 'stable',
 ): Promise<NativeUpdate | null> {
-  if (shell !== 'native') return null;
+  const channel = resolveUpdateChannel(channelSetting);
+  // `update.channel: none` is the user's off switch: the launch check
+  // honours it before the updater plugin is even loaded (TODO row 69).
+  if (shell !== 'native' || channel === 'none') return null;
   const { check } = await loadUpdater();
   const update = await check();
   if (!update) return null;
   return {
+    channel,
     version: update.version,
     currentVersion: update.currentVersion ?? '',
     notes: update.body ?? '',
