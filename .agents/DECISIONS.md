@@ -4,7 +4,7 @@ Split from `.agents/TODO.md` 2026-12-28 (Patrik). Holds items that need Patrik's
 
 Planning/research items are P1 and need Patrik approval (`needs-patrik-approval` label) — do not implement until approved.
 
-Split 2026-12-28: 19 rows here of 145 total (40 TODO + 86 BACKLOG + 19 DECISIONS).
+Split counts: 144 open rows = 65 TODO + 60 BACKLOG + 19 DECISIONS.
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
