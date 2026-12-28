@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { downloadBackupExport } from '@/lib/backup/download-backup-export';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
@@ -297,6 +298,21 @@ export function HelpCenterDialog({
                   }}
                 >
                   {t('help.downloadDiagnostics', { defaultValue: 'Download diagnostics' })}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const count = downloadBackupExport();
+                    toast.add({
+                      title: t('help.backupExported', {
+                        defaultValue: 'Backup exported — {{count}} local entries, secrets excluded',
+                        count,
+                      }),
+                    });
+                  }}
+                >
+                  {t('help.exportBackup', { defaultValue: 'Export backup' })}
                 </Button>
                 <Button
                   size="sm"

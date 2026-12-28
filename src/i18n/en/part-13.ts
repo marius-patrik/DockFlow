@@ -102,6 +102,8 @@ export default {
     downloadDiagnostics: 'Download diagnostics',
     copyDiagnostics: 'Copy diagnostics',
     diagnosticsCopied: 'Diagnostics copied',
+    exportBackup: 'Export backup',
+    backupExported: 'Backup exported — {{count}} local entries, secrets excluded',
     contextButton: 'Help for this panel',
     searchGroup: 'Help',
     contextOpen: 'Open {{surface}}',

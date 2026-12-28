@@ -104,6 +104,8 @@ export default {
     downloadDiagnostics: 'Stáhnout diagnostiku',
     copyDiagnostics: 'Kopírovat diagnostiku',
     diagnosticsCopied: 'Diagnostika zkopírována',
+    exportBackup: 'Exportovat zálohu',
+    backupExported: 'Záloha exportována — {{count}} místních položek, tajemství vynechána',
     contextButton: 'Nápověda pro tento panel',
     searchGroup: 'Nápověda',
     contextOpen: 'Otevřít {{surface}}',
