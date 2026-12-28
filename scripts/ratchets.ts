@@ -24,6 +24,13 @@ export const PATTERNS: Record<string, RegExp> = {
   anyGeneric: /<any[>,]/g,
   tsExpectError: /@ts-expect-error/g,
   tsIgnore: /@ts-ignore/g,
+  // Forms never silently disable submit for blank input (visible
+  // label + inline/summary errors instead); raw number inputs bypass
+  // the shared NumericInput commit/clamp behaviour. General counts,
+  // shrink-only — per-surface adoption is judged in review, never
+  // pinned by source-snippet tests (AGENTS gate rule).
+  silentDisabledSubmits: /disabled=\{[^}]*\.trim\(\)/g,
+  rawNumberInputs: /type="number"/g,
   biomeIgnore: /biome-ignore/g,
   eslintDisable: /eslint-disable/g,
   // Customisation audit (docs/CUSTOMIZATION-AUDIT.md): styling goes

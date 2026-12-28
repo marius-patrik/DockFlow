@@ -3,6 +3,8 @@ anyAnnotation: 0
 anyGeneric: 0
 tsExpectError: 0
 tsIgnore: 0
+silentDisabledSubmits: 108
+rawNumberInputs: 90
 biomeIgnore: 86
 eslintDisable: 4
 paletteColorClasses: 0
@@ -12,4 +14,4 @@ filesOver800Lines: 4
 filesOver1200Lines: 0
 shellHardcodedColours: 0
 shellArbitraryPx: 0
-agentsMdLines: 414
+agentsMdLines: 408
