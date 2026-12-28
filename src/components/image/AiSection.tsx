@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -39,6 +43,7 @@ export function AiSection({
   activeLayer: string | null;
   onDone: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const onSuccess = { onSuccess: onDone };
   const aiSelect = useMutation(trpc.image.aiSelect.mutationOptions(onSuccess));
@@ -57,6 +62,29 @@ export function AiSection({
   const [strength, setStrength] = useState(0.7);
   const layer = doc.layers.find((l) => l.id === activeLayer);
   const busy = aiSelect.isPending || neural.isPending || genFill.isPending || genExpand.isPending;
+  const [promptSubmitted, setPromptSubmitted] = useState(false);
+  const promptErrors = promptSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'image-ai-prompt', label: 'Generative prompt', value: prompt }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitPrompt = (run: () => void) => {
+    setPromptSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'image-ai-prompt', label: 'Generative prompt', value: prompt }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    run();
+  };
+  const submitGenFill = () =>
+    submitPrompt(() => genFill.mutate({ id: doc.id, prompt, variations: 3, remove: false }));
+  const submitGenExpand = () =>
+    submitPrompt(() =>
+      genExpand.mutate({ id: doc.id, prompt, left: 64, top: 64, right: 64, bottom: 64 }),
+    );
   return (
     <div className="space-y-2 border-t pt-2">
       <div className="text-xs font-semibold">AI</div>
@@ -157,16 +185,30 @@ export function AiSection({
         </Button>
       </div>
       <div>
-        <label>
-          <span className={labelCls}>Generative prompt (fills current selection)</span>
-          <input className={inputCls} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+        <FormErrorSummary errors={promptErrors} />
+        <label htmlFor="image-ai-prompt">
+          <span className={labelCls}>
+            Generative prompt (fills current selection)
+            <RequiredMark />
+          </span>
+          <input
+            id="image-ai-prompt"
+            className={inputCls}
+            aria-required
+            aria-invalid={promptErrors[0] ? true : undefined}
+            aria-describedby={promptErrors[0] ? 'image-ai-prompt-error' : undefined}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && submitGenFill()}
+          />
+          {promptErrors[0] ? (
+            <span id="image-ai-prompt-error" className="block text-xs text-destructive">
+              {promptErrors[0].message}
+            </span>
+          ) : null}
         </label>
         <div className="mt-1 flex flex-wrap gap-1">
-          <Button
-            size="sm"
-            disabled={busy || !prompt.trim()}
-            onClick={() => genFill.mutate({ id: doc.id, prompt, variations: 3, remove: false })}
-          >
+          <Button size="sm" disabled={busy} onClick={submitGenFill}>
             Generative fill
           </Button>
           <Button
@@ -179,21 +221,7 @@ export function AiSection({
           >
             Generative remove
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || !prompt.trim()}
-            onClick={() =>
-              genExpand.mutate({
-                id: doc.id,
-                prompt,
-                left: 64,
-                top: 64,
-                right: 64,
-                bottom: 64,
-              })
-            }
-          >
+          <Button size="sm" variant="outline" disabled={busy} onClick={submitGenExpand}>
             Expand 64px
           </Button>
           <Button
