@@ -3,6 +3,15 @@
  * catalogue previews can queue before import. Pure ops, shared by the
  * panel and the smoke script; persistence is server-side music_queue. */
 
+/** Where a queue item came from: the playing context (album/playlist/
+ * artist/radio/…) or an explicit play-next / add-to-queue insertion.
+ * Context-aware next plays queued items first, then resumes the context. */
+export type MusicQueueItemOrigin = 'context' | 'queued';
+
+/** Kind of context a queue was built from (slice 43). */
+export type MusicQueueContextKind =
+  'album' | 'playlist' | 'artist' | 'radio' | 'library' | 'search' | 'mix' | 'podcast' | 'other';
+
 export interface MusicQueueItem {
   trackId: number | null;
   title: string;
@@ -28,6 +37,8 @@ export interface MusicQueueState {
   items: MusicQueueItem[];
   currentIndex: number;
   contextLabel: string;
+  /** Slice 43: kind behind contextLabel; session-level (label persists). */
+  contextKind?: MusicQueueContextKind;
   shuffle: boolean;
   repeat: MusicRepeat;
 }
@@ -205,14 +216,3 @@ export function queueTiming(
     resumesContextLabel: queuedAhead > 0 && contextAhead > 0 ? state.contextLabel : '',
   };
 }
-/** Where a queue item came from: the playing context (album/playlist/
- * artist/radio/…) or an explicit play-next / add-to-queue insertion.
- * Context-aware next plays queued items first, then resumes the context. */
-export type MusicQueueItemOrigin = 'context' | 'queued';
-/** Kind of context a queue was built from (slice 43). */
-export type MusicQueueContextKind =
-  'album' | 'playlist' | 'artist' | 'radio' | 'library' | 'search' | 'mix' | 'podcast' | 'other';
-  /** Slice 43: context vs explicitly queued; absent = context (legacy). */
-  origin?: MusicQueueItemOrigin;
-  /** Slice 43: kind behind contextLabel; session-level (label persists). */
-  contextKind?: MusicQueueContextKind;

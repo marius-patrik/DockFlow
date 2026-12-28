@@ -21,6 +21,7 @@ import { toast } from '@/components/ui/toast';
 import { normalizeReactionGroups, pollPercent } from '@/lib/github-discussion';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { CommentMinimize } from './comment-minimize';
 import {
   CommentCard,
   CommentComposer,
@@ -775,8 +776,12 @@ export function DiscussionDetail({
                   item.isAnswer && 'rounded-md border border-success/40 p-1',
                 )}
               >
-                <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
-                {commentActions(item)}
+                <CommentMinimize subjectId={item.id} state={item}>
+                  <div className="grid gap-1">
+                    <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+                    {commentActions(item)}
+                  </div>
+                </CommentMinimize>
                 <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                   {answerButton(item.id, item.isAnswer)}
                   <Button
@@ -791,12 +796,16 @@ export function DiscussionDetail({
               </div>
               {item.replies.map((reply) => (
                 <div key={reply.id} className="ml-6 grid gap-1 border-l border-border pl-3">
-                  <CommentCard
-                    author={reply.author}
-                    createdAt={reply.createdAt}
-                    body={reply.body}
-                  />
-                  {commentActions(reply)}
+                  <CommentMinimize subjectId={reply.id} state={reply}>
+                    <div className="grid gap-1">
+                      <CommentCard
+                        author={reply.author}
+                        createdAt={reply.createdAt}
+                        body={reply.body}
+                      />
+                      {commentActions(reply)}
+                    </div>
+                  </CommentMinimize>
                   <span>{answerButton(reply.id, reply.isAnswer)}</span>
                 </div>
               ))}

@@ -193,6 +193,13 @@ export function topLevelObjects(
  * optional, at most one). A fused merge shows up as a duplicate key —
  * the second entry's date/title silently overwrites the first — or a
  * missing key where the split dropped it. */
+/** Blank string-literal contents so key counting sees structure only
+ * (single-line entries count the same as multi-line ones, and a title
+ * containing `surface:` is not a key). */
+function stripStringLiterals(text: string): string {
+  return text.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
+}
+
 export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] {
   const arrayAt = text.indexOf('WHATS_NEW');
   if (arrayAt < 0) return [];
@@ -200,9 +207,28 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
   const bracketAt = text.indexOf('= [', arrayAt) + 2;
   if (bracketAt < 2) return [];
   const findings: ArtefactFinding[] = [];
+  // Bare title lines: a fused entry keeps the next entry's title as a
+  // bare string after `surface:`/`target:` (invalid syntax, and the
+  // key counts can still look right). Title continuations follow a
+  // lone `title:` line and are legal.
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s{6}['"]/.test(lines[i])) continue;
+    const prev = lines[i - 1]?.trim() ?? '';
+    if (prev === 'title:' || prev.startsWith('title:')) continue;
+    if (/^(surface|target):/.test(prev) || /^\s{6}['"]/.test(lines[i - 1] ?? '')) {
+      findings.push({
+        rule: 'whats-new-fused',
+        path: filePath,
+        line: i + 1,
+        detail: 'bare title string inside entry — fused merge entry, split it into its own entry',
+      });
+    }
+  }
   for (const entry of topLevelObjects(text, bracketAt)) {
+    const structure = stripStringLiterals(entry.body);
     for (const key of ['date', 'title', 'surface'] as const) {
-      const count = entry.body.match(new RegExp(`^\\s{4}${key}:`, 'gm'))?.length ?? 0;
+      const count = structure.match(new RegExp(`\\b${key}:`, 'g'))?.length ?? 0;
       if (count !== 1) {
         findings.push({
           rule: 'whats-new-fused',
@@ -212,7 +238,7 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
         });
       }
     }
-    const targets = entry.body.match(/^\s{4}target:/gm)?.length ?? 0;
+    const targets = structure.match(/\btarget:/g)?.length ?? 0;
     if (targets > 1) {
       findings.push({
         rule: 'whats-new-fused',
@@ -690,7 +716,9 @@ if (import.meta.main) {
   for (const file of files) {
     if (BINARY_EXT.has(path.extname(file).toLowerCase())) continue;
     if (file === 'bun.lock') continue;
-    if (!existsSync(file) || statSync(file).size > MAX_BYTES) continue;
+    // Tracked symlinks can point at directories (docs -> .agents/notes);
+    // stat follows them, so require a regular file before reading.
+    if (!existsSync(file) || !statSync(file).isFile() || statSync(file).size > MAX_BYTES) continue;
     const text = readFileSync(file, 'utf8');
     if (text.includes('\0')) continue;
     scanned++;
@@ -1058,3 +1086,62 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
   else for (const f of findings) console.log(`${f.path}:${f.line} ${f.rule} — ${f.detail}`);
   process.exit(findings.length ? 1 : 0);
 }
+ * Merge-artefact gate (docs/plans/autonomy.md item 17, TODO row 108):
+ * deterministic, no-dependency check for the failure mode parallel
+ * slices keep producing — a merge that "succeeded" but left fused
+ * content behind. Recurring examples: conflict markers committed in a
+ * panel, two whats-new entries fused into one object (losing a
+ * date/title), and profile JSON fused into invalid JSON or duplicate
+ * keys (the later value silently wins, so the loss is invisible at
+ * runtime).
+ *   bun scripts/merge-artefacts.ts <path>...  named files, cwd-relative
+ * the fused content properly, never to allowlist it. Binary files
+ * (NUL byte / known binary extension) and files over 5 MB are
+ * skipped. A marker example in docs must be indented or fenced
+ * mid-line: a line that is exactly a marker is a finding.
+ * Two naming families share one implementation each: the `scan*`
+ * names (autonomy-smoke, unit tests) and the `find*`/`check*` names
+ * (unit tests, `scanMergeArtefacts`). `scanWhatsNew` reports fused
+ * entries at the entry line; `checkWhatsNewText` is the stricter
+ * token-level check (orphan strings, unknown/empty/bad-date fields,
+ * verbatim-duplicated entries) used by `scanMergeArtefacts` and the
+ * CLI.
+// followed by a space + label or end of line: `<<<<<<< ref`,
+// `||||||| base` (diff3), `=======` alone, `>>>>>>> ref`. Six or
+// eight chars, an indented marker, or a longer markdown setext
+// underline is ordinary text.
+        detail: `unresolved merge conflict marker: ${line.slice(0, 40)}`,
+// is exactly what a union merge of two profile/settings files
+// produces. This is a small strict recursive-descent parser reporting
+// both, with the JSON path of each duplicate; duplicates found before
+// a later syntax error are still reported.
+          out +=
+            { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' }[
+              esc as string
+            ] ?? '';
+    if (path.basename(relPath) === 'bun.lock') continue;
+// --- Compatibility API (autonomy item 17 implementation) -------------------
+// The gate was implemented twice in parallel; both surfaces are kept:
+// scanText/scanJson/scanWhatsNew/scanConflictMarkers for the autonomy
+// smoke + unit tests, findConflictMarkers/checkJsonText/
+// checkWhatsNewText/scanMergeArtefacts above for the tree scan.
+export type ArtefactFinding = MergeArtefactFinding;
+  return findConflictMarkers(filePath, text);
+  return checkJsonText(filePath, text);
+ * missing key where the split dropped it. Findings point at the
+ * entry's opening line. */
+  if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
+function gitFiles(args: string[], cwd: string): string[] {
+  const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  return new TextDecoder()
+    .decode(proc.stdout)
+    .split('\0')
+    .filter((f) => f && existsSync(path.join(cwd, f)));
+  const explicit = args.filter((a) => a !== '--json' && a !== '--staged');
+  if (explicit.length === 0 && args.includes('--staged')) {
+    files = gitFiles(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'], repoRoot);
+  } else if (explicit.length === 0) {
+    files = gitFiles(['ls-files', '-z'], repoRoot);
+    console.log(JSON.stringify({ files: files.length, scanned: files.length, findings }, null, 2));
+  } else if (findings.length === 0) {
+      `merge-artefacts: ${findings.length} finding(s) in ${files.length} files — split/union the fused content, never allowlist`,

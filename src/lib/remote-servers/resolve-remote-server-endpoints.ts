@@ -5,14 +5,23 @@ export interface RemoteServerEndpoints {
   authUrl: string;
   trpcUrl: string;
   healthUrl: string;
+  chatUrl: string;
+  acpEventsUrl: string;
   terminalWsUrl: string;
   watchWsUrl: string;
+  lspWsUrl: string;
+  /** Absolute HTTP URL for any `/api/...` path on this server. */
+  apiUrl: (path: string) => string;
+  /** Absolute ws/wss URL for any path on this server. */
+  wsUrl: (path: string) => string;
 }
 
 /**
  * Every client endpoint derives from the selected server's origin.
  * Nothing here knows about any particular deployment: switching
- * server re-points auth, tRPC, health and the WebSockets together.
+ * server re-points auth, tRPC, health, SSE and the WebSockets
+ * together. Generic `apiUrl`/`wsUrl` cover the long tail of
+ * relative `/api/...` call sites so none can drift to same-origin.
  */
 export function resolveRemoteServerEndpoints(entry: RemoteServerEntry): RemoteServerEndpoints {
   const base = new URL(entry.origin);
@@ -24,7 +33,12 @@ export function resolveRemoteServerEndpoints(entry: RemoteServerEntry): RemoteSe
     authUrl: http('/api/auth'),
     trpcUrl: http('/api/trpc'),
     healthUrl: http('/api/health'),
+    chatUrl: http('/api/chat'),
+    acpEventsUrl: http('/api/acp/events'),
     terminalWsUrl: ws('/api/terminal'),
     watchWsUrl: ws('/api/watch'),
+    lspWsUrl: ws('/api/lsp/ws'),
+    apiUrl: http,
+    wsUrl: ws,
   };
 }

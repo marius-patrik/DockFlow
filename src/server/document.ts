@@ -43,15 +43,6 @@ import {
   parseChartDataText,
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
-import {
-  applyXmlMapping,
-  canEditContentControl,
-  canEditLegacyFormField,
-  collectContentControls,
-  contentControlCatalogue,
-  normalizeContentControl,
-  validateContentControl,
-} from '../lib/document/content-controls';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
 import {
   BUILTIN_PENS,
@@ -1350,52 +1341,6 @@ export const documentRouter = t.router({
       announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
     })),
   }),
-  /** Content controls (docs/plans/document-content-controls.md); pure. */
-  contentControls: t.router({
-    catalogue: protectedProcedure.query(() => contentControlCatalogue()),
-    normalize: protectedProcedure
-      .input(z.object({ control: z.unknown() }))
-      .mutation(({ input }) => ({
-        control: normalizeContentControl(input.control),
-        validation: validateContentControl(input.control),
-      })),
-    collect: protectedProcedure
-      .input(z.object({ doc: z.unknown() }))
-      .mutation(({ input }) => ({ controls: collectContentControls(input.doc) })),
-    applyXmlMapping: protectedProcedure
-      .input(
-        z.object({
-          doc: z.unknown(),
-          customXml: z.record(z.string().max(500), z.string().max(100_000)).optional(),
-          direction: z.enum(['to-controls', 'to-xml']),
-        }),
-      )
-      .mutation(({ input }) => applyXmlMapping(input.doc, input.customXml ?? {}, input.direction)),
-    protectCheck: protectedProcedure
-      .input(
-        z.object({
-          settings: z.record(z.string(), z.unknown()),
-          control: z.unknown().optional(),
-          instruction: z.string().max(2000).optional(),
-          action: z.enum(['edit-value', 'delete', 'edit-properties']).optional(),
-        }),
-      )
-      .mutation(({ input }) => {
-        const protect = normalizeProtect(input.settings);
-        return {
-          control: input.control
-            ? canEditContentControl(
-                protect,
-                normalizeContentControl(input.control),
-                input.action ?? 'edit-value',
-              )
-            : null,
-          legacyField: input.instruction
-            ? canEditLegacyFormField(protect, input.instruction)
-            : null,
-        };
-      }),
-  }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
     coverTemplates: protectedProcedure.query(() => COVER_TEMPLATES),
@@ -2601,3 +2546,37 @@ const designInput = z.object({
           return { design, xml: themeToThmxXml(design) };
         const design = normalizeDocumentDesign(input.design);
         return { design, xml: themeToThmxXml(design) };
+  applyXmlMapping,
+  canEditContentControl,
+  canEditLegacyFormField,
+  collectContentControls,
+  contentControlCatalogue,
+  normalizeContentControl,
+  validateContentControl,
+} from '../lib/document/content-controls';
+import { normalizeCustomStyles } from '../lib/document/styles';
+  /** Content controls (docs/plans/document-content-controls.md); pure. */
+  contentControls: t.router({
+    catalogue: protectedProcedure.query(() => contentControlCatalogue()),
+      .input(z.object({ control: z.unknown() }))
+        control: normalizeContentControl(input.control),
+        validation: validateContentControl(input.control),
+      .mutation(({ input }) => ({ controls: collectContentControls(input.doc) })),
+    applyXmlMapping: protectedProcedure
+          customXml: z.record(z.string().max(500), z.string().max(100_000)).optional(),
+          direction: z.enum(['to-controls', 'to-xml']),
+      .mutation(({ input }) => applyXmlMapping(input.doc, input.customXml ?? {}, input.direction)),
+    protectCheck: protectedProcedure
+          control: z.unknown().optional(),
+          instruction: z.string().max(2000).optional(),
+          action: z.enum(['edit-value', 'delete', 'edit-properties']).optional(),
+        const protect = normalizeProtect(input.settings);
+          control: input.control
+            ? canEditContentControl(
+                protect,
+                normalizeContentControl(input.control),
+                input.action ?? 'edit-value',
+            : null,
+          legacyField: input.instruction
+            ? canEditLegacyFormField(protect, input.instruction)
+            : null,
