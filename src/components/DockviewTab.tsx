@@ -107,6 +107,12 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         path: filePath,
         dirty,
         unsavedLabel: t('panelUx.unsavedChanges'),
+        pinned,
+        pinnedLabel: t('panelUx.pinnedTab'),
+        readonly,
+        readonlyLabel: t('panelUx.readonlyTab'),
+        preview,
+        previewLabel: t('panelUx.previewTab'),
       })}
     >
       {/* gap-1.5 (6px) is set on the flex container itself: Dockview-
@@ -156,7 +162,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           <span
             className="flex size-3 shrink-0 items-center justify-center"
             role="img"
-            aria-label="Readonly"
+            aria-label={t('panelUx.readonlyTab')}
           >
             <Lock className="size-3" />
           </span>
@@ -165,14 +171,14 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             measure the same --tab-spacing as edge→icon / icon→text. */}
         <span className="relative flex size-3 shrink-0 items-center justify-center">
           {pinned && !dirty ? (
-            <Pin className="size-3" aria-label="Pinned" />
+            <Pin className="size-3" aria-label={t('panelUx.pinnedTab')} />
           ) : dirty ? (
             <span data-dirty-dot className="size-2 rounded-full bg-foreground/70" />
           ) : null}
           {pinned && !dirty ? null : (
             <button
               type="button"
-              aria-label={`Close ${label}`}
+              aria-label={t('panelUx.closeTab', { label })}
               /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
                unlayered .dv-tab button display beats Tailwind's
                layered `hidden`, which left dot+button both rendered. */
