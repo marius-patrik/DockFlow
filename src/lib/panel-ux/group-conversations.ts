@@ -13,7 +13,8 @@ export interface ConversationGroups<T extends GroupableConversation> {
  * Sidebar groups for Agent conversations: active chats, active agents,
  * and archived (either kind) collected last. The pinned Assistant is
  * rendered separately and never lands in a group, archived or not.
- * Input order (most recently updated first) is preserved per group.
+ * Active groups keep input order; archived sorts newest archive first
+ * (ported from duplicate PR #793).
  */
 export function groupConversations<T extends GroupableConversation>(
   conversations: T[],
@@ -25,5 +26,6 @@ export function groupConversations<T extends GroupableConversation>(
     else if (conversation.kind === 'acp') groups.agents.push(conversation);
     else groups.chats.push(conversation);
   }
+  groups.archived.sort((a, b) => String(b.archivedAt).localeCompare(String(a.archivedAt)));
   return groups;
 }
