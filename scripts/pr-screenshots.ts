@@ -140,6 +140,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'src/lib/database/', surfaces: ['database'] },
   { prefix: 'src/lib/blender/', surfaces: ['blender'] },
   { prefix: 'src/lib/layout/', surfaces: ['shell', 'layout'] },
+  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
   { prefix: 'src/lib/theme', surfaces: ['shell', 'appearance'] },
   { prefix: 'src/theme', surfaces: ['shell', 'appearance'] },
   { prefix: 'src/index.css', surfaces: ['shell', 'appearance'] },
