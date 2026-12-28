@@ -73,3 +73,11 @@ export function useFileWatch() {
     };
   }, [signedIn, queryClient]);
 }
+import { useSetting } from '@/lib/settings';
+import { watcherChangeSurvives } from '@/lib/workbench-options/resolve-settings-batch4';
+  const watcherExclude = useSetting('files.watcherExclude');
+            type?: string | undefined;
+          // files.watcherExclude: changes only under excluded globs
+          // do not refresh Explorer / Source Control.
+          if (message.type === 'change' && watcherChangeSurvives(watcherExclude, message.paths))
+  }, [signedIn, queryClient, watcherExclude]);

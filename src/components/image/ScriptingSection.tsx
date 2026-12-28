@@ -107,7 +107,7 @@ export function ScriptingSection({ doc, onDone }: { doc: Doc; onDone: () => void
         <div className="max-h-72 overflow-auto">
           {(verifyQuery.data?.results ?? []).map((result) => (
             <div key={result.id} className={rowCls}>
-              <span className={result.pass ? 'text-green-600' : 'text-red-600'}>
+              <span className={result.pass ? 'text-success' : 'text-destructive'}>
                 {result.pass ? '✓' : '✗'}
               </span>
               <span className="font-medium">{result.label}</span>

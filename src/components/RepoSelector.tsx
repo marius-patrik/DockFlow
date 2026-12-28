@@ -51,6 +51,13 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
   const [debounced, setDebounced] = useState('');
   const [pendingGithub, setPendingGithub] = useState<GithubRepoRow | null>(null);
 
+  // file.open-folder (VS Code Open Folder): open the workspace picker.
+  useEffect(() => {
+    const onOpenFolder = () => setOpen(true);
+    window.addEventListener('dockflow:open-folder', onOpenFolder);
+    return () => window.removeEventListener('dockflow:open-folder', onOpenFolder);
+  }, []);
+
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), 300);
     return () => clearTimeout(timer);

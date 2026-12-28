@@ -14,7 +14,7 @@ describe('editor group layout presets', () => {
           expect(slot.from).toBeUndefined();
         } else {
           expect(slot.from).toBeLessThan(index);
-          expect(['right', 'below']).toContain(slot.direction);
+          expect(['right', 'below'] as string[]).toContain(slot.direction ?? '');
         }
       });
     }

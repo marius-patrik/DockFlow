@@ -165,6 +165,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       </button>
 
       <h4 className="mt-1 font-medium">{t('slide.table', { defaultValue: 'Table' })}</h4>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover grid picker, cells are buttons */}
       <div
         className="grid w-fit gap-0.5"
         style={{ gridTemplateColumns: `repeat(${TABLE_GRID_COLS}, 14px)` }}
@@ -295,6 +296,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       </div>
       {clipFrame && (
         // biome-ignore lint/a11y/useKeyWithClickEvents: drag region over capture
+        // biome-ignore lint/a11y/noStaticElementInteractions: drag region over capture
         <img
           src={clipFrame}
           alt="Captured screen — drag to clip"
@@ -519,6 +521,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         <>
           <div className="flex flex-col gap-1">
             {albumImages.map((image, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: album order is positional
               <div key={`${image.caption}-${i}`} className="flex items-center gap-1">
                 <img src={image.dataUrl} alt="" className="h-8 w-10 rounded border object-cover" />
                 <input

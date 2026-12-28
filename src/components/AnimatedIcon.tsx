@@ -9,6 +9,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  ChevronUpIcon,
   ClockIcon,
   CopyIcon,
   CornerDownLeftIcon,
@@ -253,6 +254,7 @@ export const Send = animatedIcon(SendIcon, 'Send');
 export const Terminal = animatedIcon(TerminalIcon, 'Terminal');
 export const ChevronDown = animatedIcon(ChevronDownIcon, 'ChevronDown');
 export const ChevronLeft = animatedIcon(ChevronLeftIcon, 'ChevronLeft');
+export const ChevronUp = animatedIcon(ChevronUpIcon, 'ChevronUp');
 export const Eye = animatedIcon(EyeIcon, 'Eye');
 export const EyeOff = animatedIcon(EyeOffIcon, 'EyeOff');
 export const GitCommitHorizontal = animatedIcon(GitCommitHorizontalIcon, 'GitCommitHorizontal');

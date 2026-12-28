@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
+import { selectAllShapeIds } from '@/lib/slide-editing';
+import { stepFontSize } from '@/lib/slide-font';
 import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 import { duplicateShape, duplicateSlide } from '@/lib/slide-operations';
+import { shiftListLevels } from '@/lib/slide-paragraph';
 
 export interface SlideKeybindingsParams {
   deck: SlideDeck;
@@ -25,6 +28,17 @@ export interface SlideKeybindingsParams {
   mutate: (next: SlideDeck, recordHistory?: boolean) => void;
   mutateSlide: (fn: (s: Slide) => Slide) => void;
   mutateShape: (id: string, patch: Partial<SlideShape>) => void;
+  sorter: boolean;
+  painterArmed: boolean;
+  clearPainter: () => void;
+  copySelection: () => void;
+  cutSelection: () => void;
+  pasteFromHistory: () => void;
+  hasClipboardHistory: boolean;
+  repeatLast: () => void;
+  canRedo: boolean;
+  setSelectedIds: (ids: string[]) => void;
+  setSelectedSlides: (indexes: number[]) => void;
 }
 
 /** Keyboard shortcuts for the Slide panel, including present-mode keys. */
@@ -52,6 +66,17 @@ export function useSlideKeybindings(params: SlideKeybindingsParams) {
     mutate,
     mutateSlide,
     mutateShape,
+    sorter,
+    painterArmed,
+    clearPainter,
+    copySelection,
+    cutSelection,
+    pasteFromHistory,
+    hasClipboardHistory,
+    repeatLast,
+    canRedo,
+    setSelectedIds,
+    setSelectedSlides,
   } = params;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -90,14 +115,56 @@ export function useSlideKeybindings(params: SlideKeybindingsParams) {
         }
         return;
       }
+      if ((e.metaKey || e.ctrlKey) && ['f', 'h'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        document
+          .getElementById(e.key.toLowerCase() === 'f' ? 'slide-find-input' : 'slide-replace-input')
+          ?.focus();
+        return;
+      }
+      if (e.key === 'F4') {
+        e.preventDefault();
+        repeatLast();
+        return;
+      }
       if (typing || editingId) return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+        // Context-aware Select All: shapes, or slides in the sorter.
+        e.preventDefault();
+        if (sorter) setSelectedSlides(deck.slides.map((_, i) => i));
+        else {
+          const ids = selectAllShapeIds(slide);
+          setSelectedIds(ids);
+          setSelectedId(ids[ids.length - 1] ?? null);
+        }
+        return;
+      }
+      if (e.key === 'Escape' && painterArmed) {
+        clearPainter();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        copySelection();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'x') {
+        e.preventDefault();
+        cutSelection();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
+        // The paste event handles system-clipboard payloads; this covers
+        // the in-app history when no paste event payload arrives.
+        if (hasClipboardHistory) {
+          e.preventDefault();
+          pasteFromHistory();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
-        redo();
+        // Ctrl+Y redoes, or repeats the last action when nothing to redo.
+        if (canRedo) redo();
+        else repeatLast();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'm') {
         e.preventDefault();
         addSlide();
@@ -133,6 +200,34 @@ export function useSlideKeybindings(params: SlideKeybindingsParams) {
               ? { italic: !selected.italic }
               : { underline: !selected.underline },
         );
+      } else if (selected && (e.metaKey || e.ctrlKey) && (e.key === ']' || e.key === '[')) {
+        e.preventDefault();
+        mutateShape(selected.id, {
+          fontSize: stepFontSize(selected.fontSize, e.key === ']' ? 1 : -1),
+        });
+      } else if (
+        selected &&
+        (e.metaKey || e.ctrlKey) &&
+        ['l', 'e', 'r', 'j'].includes(e.key.toLowerCase())
+      ) {
+        // Paragraph alignment Ctrl+L/E/R/J (slice 7, §2.4).
+        e.preventDefault();
+        const align = { l: 'left', e: 'center', r: 'right', j: 'justify' }[
+          e.key.toLowerCase()
+        ] as SlideShape['align'];
+        mutateShape(selected.id, { align });
+      } else if (
+        selected &&
+        e.altKey &&
+        e.shiftKey &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+      ) {
+        // Multilevel list promote/demote (slice 7, §2.4).
+        e.preventDefault();
+        const all = selected.text.split('\n').map((_, i) => i);
+        mutateShape(selected.id, {
+          listLevels: shiftListLevels(selected, all, e.key === 'ArrowRight' ? 1 : -1),
+        });
       } else if (selected && (e.key === 'Delete' || e.key === 'Backspace')) {
         mutateSlide((s) => ({ ...s, shapes: s.shapes.filter((sh) => sh.id !== selected.id) }));
         setSelectedId(null);
@@ -170,5 +265,16 @@ export function useSlideKeybindings(params: SlideKeybindingsParams) {
     setSlideIndex,
     setPresentStep,
     setSelectedId,
+    sorter,
+    painterArmed,
+    clearPainter,
+    copySelection,
+    cutSelection,
+    pasteFromHistory,
+    hasClipboardHistory,
+    repeatLast,
+    canRedo,
+    setSelectedIds,
+    setSelectedSlides,
   ]);
 }
