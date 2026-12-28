@@ -85,8 +85,8 @@ Pure; the panel, node view and server procedures share it.
   document check the editor plugin runs per transaction: in
   form-filling mode only control values and legacy field results may
   differ; read-only allows no change; comments/revisions still
-  refuse control value/deletion changes. Property edits from the bar
-  dispatch with an explicit allow meta after their own engine check.
+  refuse control value/deletion changes. Bar edits dispatch as
+  ordinary transactions, so the plugin gates them too.
 - `contentControlTypst(control)` — Typst clause: a
   `#metadata("dockflow-content-control:<encoded>")` marker carrying
   the full model plus the rendered value (placeholder is not

@@ -714,10 +714,10 @@
 - [x] TOA (table of authorities generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
 - [x] USERADDRESS / USERINITIALS / USERNAME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
 - [x] XE (index entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
-- [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
-- [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
-- [ ] Content control design mode; XML mapping pane
-- [ ] Legacy form fields protection interplay (§9)
+- [x] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control design mode; XML mapping pane — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [ ] Legacy form fields protection interplay (§9) (partial 2026-12-28: form-filling enforcement plugin + legacy FORMTEXT/FORMCHECKBOX/FORMDROPDOWN engine, unit-tested; live-editor verification remains)
 
 ## 12. Sections, Headers & Footers
 
