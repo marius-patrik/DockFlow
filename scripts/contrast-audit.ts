@@ -114,9 +114,6 @@ function baseVars(mode: 'dark' | 'light'): Map<string, string> {
     for (const block of css.matchAll(re)) {
       for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi))
         vars.set(decl[1], decl[2].trim());
-      for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-        vars.set(decl[1], decl[2].trim());
-      }
     }
   }
   return vars;
@@ -177,14 +174,20 @@ function auditProfile(
     // (--activitybar-inactive-foreground on --activitybar-background).
     const base = rawBase.replace(/-inactive$/, '');
     if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
-    const bgVar = vars.has(`${base}-background`)
-      ? `${base}-background`
-      : vars.has(`${base}-button-background`) &&
-          parseColor(vars.get(`${base}-button-background`)!, vars)?.[3]
-        ? `${base}-button-background`
-        : vars.has(base)
-          ? base
-          : '--background';
+    // Inactive activity-bar icons sit on the activity-bar surface, not
+    // the app background (a profile may paint that bar a saturated
+    // colour/gradient while the app background stays light).
+    const bgVar =
+      fgVar === '--activitybar-inactive-foreground'
+        ? '--activitybar-background'
+        : vars.has(`${base}-background`)
+          ? `${base}-background`
+          : vars.has(`${base}-button-background`) &&
+              parseColor(vars.get(`${base}-button-background`)!, vars)?.[3]
+            ? `${base}-button-background`
+            : vars.has(base)
+              ? base
+              : '--background';
     const soft = /inactive|muted|placeholder|disabled/.test(fgVar);
     check(fgVar, bgVar, soft ? 3 : 4.5);
     if (fgVar === '--muted-foreground') check(fgVar, '--background', 4.5);
@@ -240,16 +243,6 @@ if (fixed.length)
   console.log(
     `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
   );
-for (const f of all) {
-  console.log(
-    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
-  );
-}
-if (fixed.length) {
-  console.log(
-    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
-  );
-}
 if (fresh.length) {
   console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
   process.exit(1);

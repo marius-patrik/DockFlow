@@ -20,7 +20,12 @@ describe('resolveShellSidebar', () => {
       pinnedPlacement: 'activity-bar',
       activityBarSide: 'left',
     });
-    expect(resolved).toMatchObject({ side: 'left', contentWidth: 300, rail: true, railOnWindowEdge: true });
+    expect(resolved).toMatchObject({
+      side: 'left',
+      contentWidth: 300,
+      rail: true,
+      railOnWindowEdge: true,
+    });
   });
 
   test('rail order follows the legacy activity side within the one sidebar', () => {
@@ -42,14 +47,21 @@ describe('resolveShellSidebar', () => {
       legacySecondarySide: 'left',
       legacySecondaryWidth: 280,
     });
-    expect(resolved).toMatchObject({ side: 'right', contentWidth: 320, content: 'tabs', expanded: true });
+    expect(resolved).toMatchObject({
+      side: 'right',
+      contentWidth: 320,
+      content: 'tabs',
+      expanded: true,
+    });
   });
 
   test('legacy secondary side/width are fallbacks only', () => {
     expect(
       resolveShellSidebar({ legacySecondarySide: 'left', legacySecondaryWidth: 280 }),
     ).toMatchObject({ side: 'left', contentWidth: 280 });
-    expect(resolveShellSidebar({ sidebarWidth: 'wide', legacySecondaryWidth: -1 }).contentWidth).toBe(256);
+    expect(
+      resolveShellSidebar({ sidebarWidth: 'wide', legacySecondaryWidth: -1 }).contentWidth,
+    ).toBe(256);
   });
 
   test('collapsed keeps icon column; region-hidden hides content; disabled tabs never win', () => {
