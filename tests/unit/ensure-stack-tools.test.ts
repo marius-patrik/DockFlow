@@ -57,9 +57,7 @@ describe('aria2Path', () => {
     delete process.env.ARIA2_BIN;
     try {
       const resolved = aria2Path();
-      expect(
-        resolved === 'aria2c' || resolved.endsWith('workspace/tools/aria2/aria2c'),
-      ).toBe(true);
+      expect(resolved === 'aria2c' || resolved.endsWith('workspace/tools/aria2/aria2c')).toBe(true);
     } finally {
       if (previous !== undefined) process.env.ARIA2_BIN = previous;
     }

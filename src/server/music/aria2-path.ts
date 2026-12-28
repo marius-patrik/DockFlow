@@ -8,9 +8,6 @@ import path from 'node:path';
  */
 export function aria2Path(): string {
   if (process.env.ARIA2_BIN) return process.env.ARIA2_BIN;
-  const managed = path.join(
-    process.env.HOME ?? '/home/hatch',
-    'workspace/tools/aria2/aria2c',
-  );
+  const managed = path.join(process.env.HOME ?? '/home/hatch', 'workspace/tools/aria2/aria2c');
   return existsSync(managed) ? managed : 'aria2c';
 }
