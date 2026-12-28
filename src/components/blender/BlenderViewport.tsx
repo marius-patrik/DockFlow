@@ -33,6 +33,7 @@ import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
 import {
   type BlenderViewportProps,
   displayMesh,
+  evaluatedMesh,
   meshGeometry,
   particleViewportObjects,
   viewportPalette,

@@ -624,5 +624,3 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
     activePlaylistTracks,
   };
 }
-
-type MusicPanelShell = ReturnType<typeof useMusicPanelShell>;

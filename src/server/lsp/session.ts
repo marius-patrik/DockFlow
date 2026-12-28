@@ -19,6 +19,7 @@ import { probeRemoteServer } from './resolve-remote-server';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
 import { clientCapabilities } from './session-capabilities';
 import {
+  applyTextChange,
   canonicaliseDocumentParams,
   classifyDocumentUri,
   type TextChangeLike,

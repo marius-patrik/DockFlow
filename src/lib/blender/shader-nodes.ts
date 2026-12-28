@@ -12,6 +12,7 @@ import {
   c,
   SHADER_NODE_CATALOGUE_SHADER,
   type ShaderNodeDef,
+  type ShaderSocketDef,
 } from './shader-node-catalogue-shader';
 
 import { SHADER_NODE_CATALOGUE_UTILITY } from './shader-node-catalogue-utility';

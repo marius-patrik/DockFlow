@@ -18,11 +18,13 @@ import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import {
   defaultValues,
   HIGHLIGHT_STYLES,
+  type HighlightStyle,
   LEGACY_TAB_HIGHLIGHT,
   mergeWithDefaults,
   type SettingsValues,
   saveLocalSettings,
   TAB_STYLES,
+  type TabStyle,
 } from '@/lib/settings-values';
 
 export {
