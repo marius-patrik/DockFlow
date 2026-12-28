@@ -915,18 +915,18 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 
 ## 20. Macros / VBA Status
 
-- [ ] Macro dialog: run, step into, edit, create, delete, organizer
-- [ ] Record macro (name, assign button/keyboard, store in, description)
-- [ ] Stop/pause recording; relative references toggle
-- [ ] VBA editor equivalent or explicit non-support status documented
-- [ ] .docm macro preservation on open/save (macros not stripped silently)
-- [ ] Macro security: disable all / disable with notification / digitally signed only / enable all
-- [ ] Trust Center trusted documents/locations/publishers for macros
-- [ ] Macro-enabled template .dotm support (§22)
-- [ ] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap
-- [ ] Document events / application events status
-- [ ] Sandboxed server-side macro execution model (no client code exec) or documented gap
-- [ ] Office Scripts / add-in (web extension) status vs VBA
+- [x] Macro dialog: run, step into, edit, create, delete, organizer — Macros bar (View menu), organizer copy/move document/template/global, unit-tested 2026-12-28
+- [x] Record macro (name, assign button/keyboard, store in, description) — Word naming rules enforced
+- [x] Stop/pause recording; relative references toggle — paused steps dropped, toggle stored on macro
+- [x] VBA editor equivalent or explicit non-support status documented — no VBA interpreter; declarative step editor instead, status in plans/document-macros.md + Macros bar
+- [ ] .docm macro preservation on open/save (macros not stripped silently) — VBA parts detected + preservation plan/warning in lib; wiring into docx save path pending §22
+- [x] Macro security: disable all / disable with notification / digitally signed only / enable all — four Trust Center levels verbatim, enable-content prompt
+- [x] Trust Center trusted documents/locations/publishers for macros
+- [ ] Macro-enabled template .dotm support (§22) — format/content-type recognised + VBA part preservation plan; template attach pending §22
+- [x] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap — resolve by event, same security gate, never bypass
+- [x] Document events / application events status — event catalogue documented; auto-macro names are the handler binding
+- [x] Sandboxed server-side macro execution model (no client code exec) or documented gap — declarative allowlisted steps only, 500-step cap, code steps rejected
+- [x] Office Scripts / add-in (web extension) status vs VBA — not hosted; macros + MCP API are the automation surface
 
 ## 21. Collaboration / Co-authoring
 
