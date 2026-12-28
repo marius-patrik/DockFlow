@@ -26,3 +26,23 @@ describe('highlight token', () => {
     }
   });
 });
+
+describe('everything configurable: highlight/button/shadow', () => {
+  test('button and shadow styles are registry variables the editor exposes', () => {
+    const names = new Set(THEME_VARIABLES.map((v) => v.name));
+    for (const name of [
+      '--button-radius',
+      '--input-radius',
+      '--shadow-xs',
+      '--shadow-sm',
+      '--shadow-md',
+      '--shadow-lg',
+      '--scroll-shadow-size',
+      '--scroll-shadow-color',
+      '--highlight-fill',
+      '--highlight-color',
+    ]) {
+      expect(names.has(name)).toBe(true);
+    }
+  });
+});

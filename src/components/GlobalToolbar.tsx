@@ -51,8 +51,8 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
       variant="ghost"
       size={showLabel ? 'sm' : 'icon'}
       className={`${showLabel ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
-        pressed ? 'bg-accent text-accent-foreground' : ''
-      } ${action.destructive ? 'text-destructive hover:text-destructive' : ''}`}
+        action.destructive ? 'text-destructive hover:text-destructive' : ''
+      }`}
       disabled={action.disabled}
       aria-label={action.label}
       aria-pressed={action.checked !== undefined ? pressed : undefined}
