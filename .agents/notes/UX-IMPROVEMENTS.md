@@ -795,7 +795,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
   breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
-  banner with reload/compare.
+  banner with reload/compare. (TODO row 57: editor polls disk every 5s;
+  clean buffers reload silently, dirty buffers get a conflict banner —
+  Reload from disk discards the draft, Keep my changes overwrites on
+  save, a newer external change re-raises it; pure
+  `externalChangeState`, EN/CS/SK. Compare view remains, box open.)
 - [ ] **P1** Problems panel, formatting on save option, editor settings
   preview; split-editor sync scroll option.
 - [ ] **P2** Inline blame/hover docs when language services land.

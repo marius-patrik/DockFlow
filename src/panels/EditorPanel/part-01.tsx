@@ -11,6 +11,7 @@ import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/comp
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { registerEditorActions } from '@/lib/editor-actions';
+import { externalChangeState } from '@/lib/editor-external-change/external-change-state';
 import {
   type CursorState,
   type EditorEncoding,
@@ -314,6 +315,9 @@ export function RealFileEditor({ path }: { path: string }) {
           : {}),
     }),
     enabled: Boolean(session),
+    // Poll so external edits surface: clean buffers reload, dirty
+    // buffers get the conflict banner instead of overwriting on save.
+    refetchInterval: 5_000,
   });
   const fileEncoding = saveEncoding ?? file.data?.encoding ?? 'utf8';
   const editorLanguage = file.data
@@ -358,6 +362,26 @@ export function RealFileEditor({ path }: { path: string }) {
   }, [path]);
 
   const content = draft ?? file.data?.content ?? '';
+  // External-change tracking: baseline is the disk content the draft
+  // started from; dismissedDisk is a conflict the user chose to keep
+  // their draft over (a newer external change re-raises the banner).
+  const baselineRef = useRef<{ path: string; content: string } | null>(null);
+  const [dismissedDisk, setDismissedDisk] = useState<string | null>(null);
+  if (file.data && baselineRef.current?.path !== path) {
+    baselineRef.current = { path, content: file.data.content };
+  }
+  const externalState =
+    file.data && baselineRef.current
+      ? externalChangeState(baselineRef.current.content, file.data.content, draft)
+      : 'in-sync';
+  useEffect(() => {
+    if (externalState !== 'reload' || !file.data) return;
+    baselineRef.current = { path, content: file.data.content };
+    setDismissedDisk(null);
+    if (draft !== null && draft !== file.data.content) setDraft(null);
+  }, [externalState, file.data, path, draft]);
+  const showConflict =
+    externalState === 'conflict' && file.data !== undefined && dismissedDisk !== file.data.content;
   const dirty =
     file.data !== undefined &&
     ((draft !== null && draft !== file.data.content) ||
@@ -656,6 +680,34 @@ export function RealFileEditor({ path }: { path: string }) {
   return (
     <div data-context="editor" className="flex h-full flex-col bg-background">
       {breadcrumbsEnabled ? <EditorBreadcrumbs path={path} /> : null}
+      {showConflict ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2 text-sm"
+        >
+          <span className="min-w-0 flex-1">{t('editorExternalChange.body')}</span>
+          <button
+            type="button"
+            className="rounded-md border border-border px-2 py-1"
+            onClick={() => {
+              if (!file.data) return;
+              baselineRef.current = { path, content: file.data.content };
+              setDismissedDisk(null);
+              setDraft(null);
+              window.localStorage.removeItem(hotExitStorageKey(path));
+            }}
+          >
+            {t('editorExternalChange.reload')}
+          </button>
+          <button
+            type="button"
+            className="rounded-md border border-border px-2 py-1"
+            onClick={() => file.data && setDismissedDisk(file.data.content)}
+          >
+            {t('editorExternalChange.keepMine')}
+          </button>
+        </div>
+      ) : null}
       <div className="min-h-0 flex-1">
         <Editor
           path={lspActive && workspaceRoot ? workspaceFileUri(workspaceRoot, path) : path}

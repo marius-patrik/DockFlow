@@ -559,4 +559,9 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Alespoň {{count}} znaků',
   },
+  editorExternalChange: {
+    body: 'Tento soubor se na disku změnil, zatímco máte neuložené změny. Opětovné načtení zahodí váš koncept; ponechání vašich změn při uložení přepíše verzi na disku.',
+    reload: 'Načíst z disku',
+    keepMine: 'Ponechat moje změny',
+  },
 };

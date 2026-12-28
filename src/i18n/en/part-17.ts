@@ -393,4 +393,9 @@ export default {
     strengthStrong: 'Strong',
     atLeastCharacters: 'At least {{count}} characters',
   },
+  editorExternalChange: {
+    body: 'This file changed on disk while you have unsaved changes. Reloading discards your draft; keeping yours overwrites the disk version on save.',
+    reload: 'Reload from disk',
+    keepMine: 'Keep my changes',
+  },
 };
