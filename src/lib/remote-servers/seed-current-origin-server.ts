@@ -6,7 +6,11 @@ import type { RemoteServerRegistry } from './remote-server-types';
  * of asking the user to type their own address back in. Only for a
  * genuinely empty, never-saved registry — a user who removed every
  * server stays removed. Nothing is hardcoded: the entry is derived
- * from wherever the client was actually loaded from.
+ * from wherever the client was actually loaded from. The seed is
+ * NOT made active: activating it on first load runs the remote
+ * session restore before local sign-in and traps the user in a
+ * needs-auth dialog for the very origin serving them (e2e-proven).
+ * The entry sits in the picker ready to select instead.
  */
 export function seedCurrentOriginServer(
   registry: RemoteServerRegistry,
@@ -30,5 +34,5 @@ export function seedCurrentOriginServer(
     color: null,
     icon: null,
   };
-  return { servers: [entry], activeServerId: entry.id };
+  return { servers: [entry], activeServerId: null };
 }
