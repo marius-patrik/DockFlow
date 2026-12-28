@@ -6506,5 +6506,32 @@ Older entries: `docs/maintenance-log-archive.md`.
   OOXML styles.xml. Workbook-level assignments survive Univer via
   panel sidecar. 4 parity boxes flipped (116/738 in tree,
   130/724 built incl. slices 12-14).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
 - 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).
 - 2026-12-28: VS Code blame exact key + i18n (plan `docs/plans/vscode-blame-exact-key-i18n.md`, branch `agent/annie2-vscode-blame-i18n` off dev; stacked original on next20 `agent/annie2-vscode-git-blame`): renamed `git.blameEditorDecorationEnabled` to exact `git.blame.editorDecoration.enabled`, Intl relative age + `editorBlameUncommitted` EN/CS/SK, repaired orphaned tail of workspace-setting-keys (union damage) + restored files.hotExit/watcherExclude keys. Parity counts unchanged 405/270. Note: dev union has pre-existing syntax damage (i18n cs/sk/en, resolve-files-encoding) blocking unit tests.
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
+- 2026-12-28: Slide slice 20 Review (§10, plan `.agents/notes/plans/slide-review.md`, off dev): spelling ignore/add/change/AutoCorrect, thesaurus, statistics, accessibility checker + alt/reading-order fixes, Smart Lookup glossary/web, glossary translate selection/deck/insert, proofing language + detect, comments new/delete/prev/next/show, compare deck-JSON revisions accept/reject/end review, ink hide/delete, restrict editing blocked authors, proofing options, Editor scores, compatibility/inspect clean; `presentations.reviewCatalogue`/`reviewOp` auto-MCP; 10 parity boxes flipped (232 checked / 364 open). Built-in dictionary/glossary, Insights, PPTX compare, presence locks partial.
