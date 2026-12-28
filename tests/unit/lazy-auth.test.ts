@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { configuredProviders, getAuth } from '../../src/server/auth';
+import { configuredProviders, getAuth, getServerConfig } from '../../src/server/auth';
 
 // Regression: CI has no DATABASE_URL/.env, and smoke tests import the
 // tRPC router (which imports auth) just to enumerate procedures.
@@ -21,6 +21,7 @@ describe('lazy auth construction', () => {
       const auth = getAuth();
       expect(auth.api).toBeDefined();
       expect(getAuth()).toBe(auth);
+      expect(getServerConfig()).toBe(getServerConfig());
     } finally {
       if (savedUrl === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = savedUrl;
@@ -33,8 +34,36 @@ describe('lazy auth construction', () => {
   // no .env for Bun to auto-load — cwd is a temp dir) imports the whole
   // tRPC router and enumerates procedures. A subprocess keeps this
   // independent of the in-process auth singleton above.
+  // Production env is the strict case: resolving server config throws
+  // without BETTER_AUTH_SECRET, so config resolution must also be lazy
+  // (it previously ran at auth import time, #351).
+  test('auth imports in production without DATABASE_URL/secret; config throws only on use', () => {
+    const env = { ...process.env, NODE_ENV: 'production' };
+    delete env.DATABASE_URL;
+    delete env.BETTER_AUTH_SECRET;
+    const authPath = `${import.meta.dir}/../../src/server/auth.ts`;
+    const proc = Bun.spawnSync(
+      [
+        process.execPath,
+        '-e',
+        `const m = await import(${JSON.stringify(authPath)});` +
+          "console.log('import ok');" +
+          'try { m.getServerConfig(); console.log("config ok"); }' +
+          'catch (e) { console.log("config throws:", e.message); }' +
+          'try { m.getAuth(); console.log("auth ok"); }' +
+          'catch (e) { console.log("auth throws:", e.message); }',
+      ],
+      { cwd: '/tmp', env },
+    );
+    const out = proc.stdout.toString();
+    expect(proc.exitCode).toBe(0);
+    expect(out).toContain('import ok');
+    expect(out).toContain('config throws: BETTER_AUTH_SECRET must be set');
+    expect(out).toContain('auth throws: DATABASE_URL is required for Better Auth');
+  }, 120_000);
+
   test('tRPC router imports and enumerates procedures without DATABASE_URL', () => {
-    const env = { ...process.env };
+    const env = { ...process.env, NODE_ENV: 'production' };
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
     const routerPath = `${import.meta.dir}/../../src/server/trpc.ts`;
