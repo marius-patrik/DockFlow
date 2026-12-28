@@ -1,0 +1,74 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dir, '../..');
+const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+// Registered theme defaults live in the generated sheet (registry →
+// theme-defaults.generated.css); index.css holds derivations + rules.
+const css = read('src/index.css') + read('src/theme-defaults.generated.css');
+
+/** Every `--shadow-<step>: 0 <y>px <blur>px oklch(0 0 0 / <alpha>%)` in file order. */
+function shadowSteps() {
+  return [
+    ...css.matchAll(/--shadow-(xs|sm|md|lg): 0 (\d+)px (\d+)px oklch\(0 0 0 \/ (\d+)%\)/g),
+  ].map((match) => ({
+    step: match[1] ?? '',
+    blur: Number(match[3]),
+    alpha: Number(match[4]),
+  }));
+}
+
+describe('elevation scale (TODO row 41)', () => {
+  test('xs/sm/md/lg steps exist in both colour schemes, rising in blur and alpha', () => {
+    const steps = shadowSteps();
+    expect(steps.map((entry) => entry.step)).toEqual([
+      'xs',
+      'sm',
+      'md',
+      'lg',
+      'xs',
+      'sm',
+      'md',
+      'lg',
+    ]);
+    for (const scheme of [steps.slice(0, 4), steps.slice(4)]) {
+      for (let index = 1; index < scheme.length; index += 1) {
+        expect(scheme[index]?.blur).toBeGreaterThan(scheme[index - 1]?.blur ?? 0);
+        expect(scheme[index]?.alpha).toBeGreaterThan(scheme[index - 1]?.alpha ?? 0);
+      }
+    }
+  });
+
+  test('semantic surface shadows resolve through the scale', () => {
+    for (const declaration of [
+      '--menu-shadow: var(--shadow-md)',
+      '--popover-shadow: var(--shadow-md)',
+      '--dialog-shadow: var(--shadow-lg)',
+      '--toast-shadow: var(--shadow-lg)',
+      '--sheet-shadow: var(--shadow-lg)',
+      '--dock-shadow: var(--shadow-lg)',
+      '--dv-floating-box-shadow: var(--shadow-lg)',
+    ]) {
+      expect(css).toContain(declaration);
+    }
+  });
+
+  test('floating surfaces consume their semantic elevation token', () => {
+    const surfaces: Array<[string, string]> = [
+      ['src/components/CoachMarks.tsx', 'shadow-(--popover-shadow)'],
+      ['src/components/ConnectionBanner.tsx', 'shadow-(--dialog-shadow)'],
+      ['src/components/Omnibar.tsx', 'shadow-(--popover-shadow)'],
+      ['src/components/ShellLayout.tsx', 'shadow-(--menu-shadow)'],
+      ['src/components/WindowModeIndicator.tsx', 'shadow-(--toast-shadow)'],
+      ['src/components/WindowOverview.tsx', 'shadow-(--dialog-shadow)'],
+      ['src/components/document/DocumentShapesBar.tsx', 'shadow-(--popover-shadow)'],
+      ['src/panels/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
+      ['src/panels/TerminalPanel.tsx', 'shadow-(--shadow-sm)'],
+    ];
+    for (const [file, token] of surfaces) {
+      expect(read(file)).toContain(token);
+    }
+    expect(css).toContain('[data-slot="preview-card-content"]');
+  });
+});

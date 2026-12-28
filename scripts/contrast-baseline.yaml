@@ -49,6 +49,3 @@
 - key: vscode/dark --group-control-close-hover-foreground on --group-control-close-hover-background
   ratio: 3.35
   threshold: 4.5
-- key: windows/dark --sidebar-primary-foreground on --sidebar-primary
-  ratio: 1.92
-  threshold: 4.5

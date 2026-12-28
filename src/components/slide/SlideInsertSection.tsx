@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import {
   buildPhotoAlbumDeck,
@@ -194,28 +195,30 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           : t('slide.tableGridHint', { defaultValue: 'Hover to size, click to insert' })}
       </p>
       <div className="flex items-end gap-2">
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Columns</span>
-          <input
-            type="number"
+          <NumericInput
             min={1}
             max={20}
+            step={1}
             className={inputClass}
+            aria-label="Columns"
             value={dialogCols}
-            onChange={(e) => setDialogCols(Number(e.target.value))}
+            onChange={setDialogCols}
           />
-        </label>
-        <label className="flex flex-col gap-1">
+        </div>
+        <div className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Rows</span>
-          <input
-            type="number"
+          <NumericInput
             min={1}
             max={50}
+            step={1}
             className={inputClass}
+            aria-label="Rows"
             value={dialogRows}
-            onChange={(e) => setDialogRows(Number(e.target.value))}
+            onChange={setDialogRows}
           />
-        </label>
+        </div>
         <button
           type="button"
           className={buttonClass}

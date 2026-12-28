@@ -18,6 +18,7 @@ import {
   fatigueLifeCycles,
   makeSystem,
   normalizeStudy,
+  num,
   selectNodes,
   shapeDerivatives,
   solveCg,
@@ -97,7 +98,8 @@ export function solveSimulation(input: SimulationInput): CadSimulationResult {
     for (const nodes of grid.elements)
       for (let n = 0; n < 8; n++)
         for (let a = 0; a < 3; a++)
-          rhs[nodes[n] * 3 + a] += B[a * 24 + n * 3 + a] * stress0 * elementVolume;
+          rhs[num(nodes, n) * 3 + a] =
+            num(rhs, num(nodes, n) * 3 + a) + num(B, a * 24 + n * 3 + a) * stress0 * elementVolume;
     applyLoads(grid, study, material, rhs);
     const system = makeSystem(grid, ke, elementScale, springs);
     const { x, iterations, residual } = solveCg(system, rhs, fixed);
@@ -131,7 +133,7 @@ export function solveSimulation(input: SimulationInput): CadSimulationResult {
           entry.vonMises > material.yieldStrength
             ? clamp(material.yieldStrength / entry.vonMises, 0.05, 1)
             : 1;
-        if (Math.abs(target - elementScale[e]) > 0.01) changed = true;
+        if (Math.abs(target - num(elementScale, e)) > 0.01) changed = true;
         elementScale[e] = target;
       });
       if (!changed) break;
@@ -205,7 +207,11 @@ export function finishStatic(
   const nodeDisp: number[] = [];
   let maxDisp = 0;
   for (let n = 0; n < grid.nodePos.length / 3; n++) {
-    const d = Math.hypot(displacement[n * 3], displacement[n * 3 + 1], displacement[n * 3 + 2]);
+    const d = Math.hypot(
+      num(displacement, n * 3),
+      num(displacement, n * 3 + 1),
+      num(displacement, n * 3 + 2),
+    );
     nodeDisp.push(d);
     maxDisp = Math.max(maxDisp, d);
   }
@@ -213,7 +219,8 @@ export function finishStatic(
   const ax = new Float64Array(system.size);
   system.matvec(displacement, ax);
   const reactions = [0, 0, 0];
-  for (const dof of fixed.keys()) reactions[dof % 3] += ax[dof] - rhs[dof];
+  for (const dof of fixed.keys())
+    reactions[dof % 3] = num(reactions, dof % 3) + (num(ax, dof) - num(rhs, dof));
   const safety = vonMises.map((v) => (v > 1e-9 ? material.yieldStrength / v : 999));
   return {
     ...base,
@@ -230,7 +237,7 @@ export function finishStatic(
     reactionsN: reactions as [number, number, number],
     solver: { iterations, residual },
     deformedPositions: Array.from(grid.nodePos).map(
-      (v, i) => v + displacement[i] * (study.deformedScale ?? 1),
+      (v, i) => v + num(displacement, i) * (study.deformedScale ?? 1),
     ),
   };
 }
@@ -247,7 +254,8 @@ export function modalFrequencies(
   const mass = new Float64Array(dofs);
   const elementMassKg = material.density * 1e-6 * elementVolume;
   for (const nodes of grid.elements)
-    for (const n of nodes) for (let a = 0; a < 3; a++) mass[n * 3 + a] += elementMassKg / 8;
+    for (const n of nodes)
+      for (let a = 0; a < 3; a++) mass[n * 3 + a] = num(mass, n * 3 + a) + elementMassKg / 8;
   const modes: Float64Array[] = [];
   const frequencies: number[] = [];
   for (let mode = 0; mode < 3; mode++) {
@@ -257,27 +265,27 @@ export function modalFrequencies(
     let lambda = 0;
     for (let iteration = 0; iteration < 30; iteration++) {
       const rhs = new Float64Array(dofs);
-      for (let i = 0; i < dofs; i++) rhs[i] = mass[i] * x[i];
+      for (let i = 0; i < dofs; i++) rhs[i] = num(mass, i) * num(x, i);
       const { x: y } = solveCg(system, rhs, fixed);
       // M-orthogonalise against previous modes.
       for (const previous of modes) {
         let dot = 0;
         let norm = 0;
         for (let i = 0; i < dofs; i++) {
-          dot += y[i] * mass[i] * previous[i];
-          norm += previous[i] * mass[i] * previous[i];
+          dot += num(y, i) * num(mass, i) * num(previous, i);
+          norm += num(previous, i) * num(mass, i) * num(previous, i);
         }
         const factor = norm > 0 ? dot / norm : 0;
-        for (let i = 0; i < dofs; i++) y[i] -= factor * previous[i];
+        for (let i = 0; i < dofs; i++) y[i] = num(y, i) - factor * num(previous, i);
       }
       let norm = 0;
-      for (let i = 0; i < dofs; i++) norm += y[i] * mass[i] * y[i];
+      for (let i = 0; i < dofs; i++) norm += num(y, i) * num(mass, i) * num(y, i);
       norm = Math.sqrt(norm) || 1;
-      for (let i = 0; i < dofs; i++) y[i] /= norm;
+      for (let i = 0; i < dofs; i++) y[i] = num(y, i) / norm;
       const ky = new Float64Array(dofs);
       system.matvec(y, ky);
       lambda = 0;
-      for (let i = 0; i < dofs; i++) lambda += y[i] * ky[i]; // ω² in (N/mm)/kg = 1000/s²
+      for (let i = 0; i < dofs; i++) lambda += num(y, i) * num(ky, i); // ω² in (N/mm)/kg = 1000/s²
       x = y;
     }
     modes.push(x);
@@ -301,14 +309,17 @@ export function bucklingFactor(
   const kgMatvec = (x: Float64Array, out: Float64Array) => {
     out.fill(0);
     grid.elements.forEach((nodes, e) => {
-      const sigma = stresses[e].stress;
+      const sigma = stresses[e]?.stress ?? [];
       for (let a = 0; a < 3; a++) {
         // gradient component along axis a for each displacement axis
         for (let axis = 0; axis < 3; axis++) {
           let grad = 0;
-          for (let n = 0; n < 8; n++) grad += dN[n][a] * x[nodes[n] * 3 + axis];
           for (let n = 0; n < 8; n++)
-            out[nodes[n] * 3 + axis] += sigma[a] * dN[n][a] * grad * volume;
+            grad += num(dN[n] ?? [], a) * num(x, num(nodes, n) * 3 + axis);
+          for (let n = 0; n < 8; n++)
+            out[num(nodes, n) * 3 + axis] =
+              num(out, num(nodes, n) * 3 + axis) +
+              num(sigma, a) * num(dN[n] ?? [], a) * grad * volume;
         }
       }
     });
@@ -316,7 +327,7 @@ export function bucklingFactor(
   let x: Float64Array = Float64Array.from(displacement);
   let norm = Math.sqrt(x.reduce((s, v) => s + v * v, 0));
   if (norm === 0) return null;
-  for (let i = 0; i < x.length; i++) x[i] /= norm;
+  for (let i = 0; i < x.length; i++) x[i] = num(x, i) / norm;
   let lambda: number | null = null;
   for (let iteration = 0; iteration < 25; iteration++) {
     const kgx = new Float64Array(x.length);
@@ -325,7 +336,7 @@ export function bucklingFactor(
     const { x: y } = solveCg(system, Float64Array.from(rhs), fixed);
     norm = Math.sqrt(y.reduce((s, v) => s + v * v, 0));
     if (norm === 0) return null;
-    for (let i = 0; i < y.length; i++) y[i] /= norm;
+    for (let i = 0; i < y.length; i++) y[i] = num(y, i) / norm;
     const ky = new Float64Array(y.length);
     system.matvec(y, ky);
     const kgy = new Float64Array(y.length);
@@ -333,8 +344,8 @@ export function bucklingFactor(
     let numerator = 0;
     let denominator = 0;
     for (let i = 0; i < y.length; i++) {
-      numerator += y[i] * ky[i];
-      denominator += -y[i] * kgy[i];
+      numerator += num(y, i) * num(ky, i);
+      denominator += -num(y, i) * num(kgy, i);
     }
     lambda = denominator > 0 ? numerator / denominator : null;
     x = y;
@@ -352,18 +363,18 @@ export function shapeOptimisation(
 ) {
   const stresses = elementStress(grid, displacement, eMpa, nu);
   const energy = stresses.map((s) => {
-    const strainEnergy = 0.5 * s.stress.reduce((sum, v, i) => sum + v * s.strain[i], 0);
+    const strainEnergy = 0.5 * s.stress.reduce((sum, v, i) => sum + v * num(s.strain, i), 0);
     return Math.max(strainEnergy, 0);
   });
   const target = study.massTargetFraction ?? 0.7;
   const sorted = [...energy].sort((a, b) => b - a);
   const keepCount = Math.max(1, Math.round(sorted.length * target));
-  const threshold = sorted[keepCount - 1] ?? 0;
-  const maxEnergy = sorted[0] || 1;
+  const threshold = num(sorted, keepCount - 1) ?? 0;
+  const maxEnergy = num(sorted, 0) || 1;
   const densities = energy.map((value) => {
     const preserve = (study.preserveSelectors ?? []).some((selector) => {
       const nodes = new Set(selectNodes(grid, selector));
-      return grid.elements[energy.indexOf(value)]?.some((n) => nodes.has(n));
+      return (grid.elements[energy.indexOf(value)] ?? [])?.some((n) => nodes.has(n));
     });
     if (preserve) return 1;
     return value >= threshold ? clamp(0.3 + 0.7 * (value / maxEnergy), 0.3, 1) : 0.05;
@@ -398,22 +409,28 @@ export function solveThermal(
         const detJ = (grid.size[0] * grid.size[1] * grid.size[2]) / 8;
         for (let r = 0; r < 8; r++)
           for (let c = 0; c < 8; c++)
-            ke[r * 8 + c] +=
-              k * (dN[r][0] * dN[c][0] + dN[r][1] * dN[c][1] + dN[r][2] * dN[c][2]) * detJ;
+            ke[r * 8 + c] =
+              num(ke, r * 8 + c) +
+              k *
+                (num(dN[r] ?? [], 0) * num(dN[c] ?? [], 0) +
+                  num(dN[r] ?? [], 1) * num(dN[c] ?? [], 1) +
+                  num(dN[r] ?? [], 2) * num(dN[c] ?? [], 2)) *
+                detJ;
       }
   const diag = new Float64Array(nodeCount);
-  for (const nodes of grid.elements) for (let n = 0; n < 8; n++) diag[nodes[n]] += ke[n * 8 + n];
+  for (const nodes of grid.elements)
+    for (let n = 0; n < 8; n++) diag[num(nodes, n)] = num(diag, num(nodes, n)) + num(ke, n * 8 + n);
   const system: LinearSystem = {
     size: nodeCount,
     diag,
     matvec: (x, out) => {
       out.fill(0);
       for (const nodes of grid.elements) {
-        const local = nodes.map((n) => x[n]);
+        const local = nodes.map((n) => num(x, n));
         for (let r = 0; r < 8; r++) {
           let s = 0;
-          for (let c = 0; c < 8; c++) s += ke[r * 8 + c] * local[c];
-          out[nodes[r]] += s;
+          for (let c = 0; c < 8; c++) s += num(ke, r * 8 + c) * num(local, c);
+          out[num(nodes, r)] = num(out, num(nodes, r)) + s;
         }
       }
     },
@@ -427,7 +444,7 @@ export function solveThermal(
       for (const n of nodes) fixed.set(n, load.magnitude ?? ambient);
     } else if (load.kind === 'heat-flux' || load.kind === 'heat-source') {
       const total = load.magnitude ?? 0;
-      for (const n of nodes) rhs[n] += total / Math.max(nodes.length, 1);
+      for (const n of nodes) rhs[n] = num(rhs, n) + total / Math.max(nodes.length, 1);
     }
   }
   if (fixed.size === 0) {
@@ -443,7 +460,7 @@ export function solveThermal(
     const elementVolume = grid.size[0] * grid.size[1] * grid.size[2];
     const capacitance = new Float64Array(nodeCount);
     for (const nodes of grid.elements)
-      for (const n of nodes) capacitance[n] += (rhoCp * elementVolume) / 8;
+      for (const n of nodes) capacitance[n] = num(capacitance, n) + (rhoCp * elementVolume) / 8;
     const steps = study.timeSteps ?? 10;
     const dt = (study.durationS ?? 60) / steps;
     temperature = new Float64Array(nodeCount).fill(ambient);
@@ -451,13 +468,17 @@ export function solveThermal(
     for (let step = 1; step <= steps; step++) {
       const stepSystem: LinearSystem = {
         size: nodeCount,
-        diag: Float64Array.from(diag, (v, i) => v + capacitance[i] / dt),
+        diag: Float64Array.from(diag, (v, i) => v + num(capacitance, i) / dt),
         matvec: (x, out) => {
           system.matvec(x, out);
-          for (let i = 0; i < nodeCount; i++) out[i] += (capacitance[i] / dt) * x[i];
+          for (let i = 0; i < nodeCount; i++)
+            out[i] = num(out, i) + (num(capacitance, i) / dt) * num(x, i);
         },
       };
-      const stepRhs = Float64Array.from(rhs, (v, i) => v + (capacitance[i] / dt) * temperature[i]);
+      const stepRhs = Float64Array.from(
+        rhs,
+        (v, i) => v + (num(capacitance, i) / dt) * num(temperature, i),
+      );
       temperature = solveCg(stepSystem, stepRhs, fixed, temperature).x;
       history.push({
         timeS: dt * step,
@@ -474,7 +495,8 @@ export function solveThermal(
   for (const nodes of grid.elements) {
     const grad = [0, 0, 0];
     for (let n = 0; n < 8; n++)
-      for (let a = 0; a < 3; a++) grad[a] += dN[n][a] * temperature[nodes[n]];
+      for (let a = 0; a < 3; a++)
+        grad[a] = num(grad, a) + num(dN[n] ?? [], a) * num(temperature, num(nodes, n));
     maxFlux = Math.max(maxFlux, k * Math.hypot(...grad));
   }
   return { temperature, maxFlux, history };
@@ -486,9 +508,9 @@ export function probeResult(result: CadSimulationResult, point: [number, number,
   let bestDistance = Infinity;
   for (let n = 0; n < result.nodePositions.length / 3; n++) {
     const d = Math.hypot(
-      result.nodePositions[n * 3] - point[0],
-      result.nodePositions[n * 3 + 1] - point[1],
-      result.nodePositions[n * 3 + 2] - point[2],
+      num(result.nodePositions, n * 3) - point[0],
+      num(result.nodePositions, n * 3 + 1) - point[1],
+      num(result.nodePositions, n * 3 + 2) - point[2],
     );
     if (d < bestDistance) {
       bestDistance = d;
@@ -500,9 +522,9 @@ export function probeResult(result: CadSimulationResult, point: [number, number,
   let bestElementDistance = Infinity;
   for (let e = 0; e < result.elementCentres.length / 3; e++) {
     const d = Math.hypot(
-      result.elementCentres[e * 3] - point[0],
-      result.elementCentres[e * 3 + 1] - point[1],
-      result.elementCentres[e * 3 + 2] - point[2],
+      num(result.elementCentres, e * 3) - point[0],
+      num(result.elementCentres, e * 3 + 1) - point[1],
+      num(result.elementCentres, e * 3 + 2) - point[2],
     );
     if (d < bestElementDistance) {
       bestElementDistance = d;
@@ -512,9 +534,9 @@ export function probeResult(result: CadSimulationResult, point: [number, number,
   return {
     node: best,
     position: [
-      result.nodePositions[best * 3],
-      result.nodePositions[best * 3 + 1],
-      result.nodePositions[best * 3 + 2],
+      num(result.nodePositions, best * 3),
+      num(result.nodePositions, best * 3 + 1),
+      num(result.nodePositions, best * 3 + 2),
     ] as [number, number, number],
     displacementMm: result.displacementMagnitude?.[best] ?? null,
     temperatureC: result.temperatures?.[best] ?? null,

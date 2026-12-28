@@ -26,3 +26,8 @@ Form follows function.
   done, not polish-later.
 - Check after merge: hard-reload, open the panel, exercise the new
   surface; API restart if procedures changed, `db:push` if schema did.
+- Render reads are pure: sidebar sections call `snapshot()` during
+  render, so snapshot failures notify via deferred deduped notice
+  (`src/lib/sheet/create-deferred-notice.ts`), never a synchronous
+  toast. Embedded React roots (Univer) dispose deferred past the
+  commit (`queueMicrotask`), never synchronously in effect cleanup.

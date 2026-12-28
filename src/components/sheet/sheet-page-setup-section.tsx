@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '@/lib/sheet-model';
 import {
@@ -147,45 +148,34 @@ export function SheetPageSetupSection(props: Props) {
         {t('sheet.pageSetup.fitTo')}
       </label>
       <div className="flex gap-1.5">
-        <input
-          className={inputCls}
-          type="number"
+        <NumericInput
+          className="h-7 px-2 text-xs"
           min={0}
-          defaultValue={setup.fitToWidth}
-          key={`w-${setup.fitToWidth}-${refresh}`}
+          step={1}
           aria-label={t('sheet.pageSetup.fitWidth')}
           placeholder={t('sheet.pageSetup.fitWidth')}
-          onBlur={(e) => {
-            const value = number(e.target.value);
-            if (value !== undefined) patch({ fitToPage: true, fitToWidth: value });
-          }}
+          value={setup.fitToWidth}
+          onChange={(fitToWidth) => patch({ fitToPage: true, fitToWidth })}
         />
-        <input
-          className={inputCls}
-          type="number"
+        <NumericInput
+          className="h-7 px-2 text-xs"
           min={0}
-          defaultValue={setup.fitToHeight}
-          key={`h-${setup.fitToHeight}-${refresh}`}
+          step={1}
           aria-label={t('sheet.pageSetup.fitHeight')}
           placeholder={t('sheet.pageSetup.fitHeight')}
-          onBlur={(e) => {
-            const value = number(e.target.value);
-            if (value !== undefined) patch({ fitToPage: true, fitToHeight: value });
-          }}
+          value={setup.fitToHeight}
+          onChange={(fitToHeight) => patch({ fitToPage: true, fitToHeight })}
         />
-        <input
-          className={inputCls}
-          type="number"
+        <NumericInput
+          className="h-7 px-2 text-xs"
           min={10}
           max={400}
-          defaultValue={setup.scale}
-          key={`s-${setup.scale}-${refresh}`}
+          step={1}
+          unit="%"
           aria-label={t('sheet.pageSetup.scale')}
           placeholder={t('sheet.pageSetup.scale')}
-          onBlur={(e) => {
-            const value = number(e.target.value);
-            if (value !== undefined) patch({ fitToPage: false, scale: value });
-          }}
+          value={setup.scale}
+          onChange={(scale) => patch({ fitToPage: false, scale })}
         />
       </div>
       <select
@@ -197,18 +187,14 @@ export function SheetPageSetupSection(props: Props) {
         <option value="downThenOver">{t('sheet.pageSetup.downThenOver')}</option>
         <option value="overThenDown">{t('sheet.pageSetup.overThenDown')}</option>
       </select>
-      <input
-        className={inputCls}
-        type="number"
+      <NumericInput
+        className="h-7 px-2 text-xs"
         min={0}
-        defaultValue={setup.firstPageNumber ?? ''}
-        key={`fp-${setup.firstPageNumber ?? ''}-${refresh}`}
+        step={1}
         aria-label={t('sheet.pageSetup.firstPageNumber')}
         placeholder={t('sheet.pageSetup.firstPageNumber')}
-        onBlur={(e) => {
-          const value = number(e.target.value);
-          if (value !== undefined) patch({ firstPageNumber: value });
-        }}
+        value={setup.firstPageNumber ?? 1}
+        onChange={(firstPageNumber) => patch({ firstPageNumber })}
       />
 
       <p className={headCls}>{t('sheet.pageSetup.margins')}</p>
@@ -226,19 +212,17 @@ export function SheetPageSetupSection(props: Props) {
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {marginKeys.map((key) => (
-          <input
-            key={`${key}-${setup.margins[key]}-${refresh}`}
-            className={inputCls}
-            type="number"
+          <NumericInput
+            key={key}
+            className="h-7 px-2 text-xs"
             min={0}
+            max={10}
             step={0.05}
-            defaultValue={setup.margins[key]}
+            unit="in"
             aria-label={t(`sheet.pageSetup.margin_${key}`)}
             placeholder={t(`sheet.pageSetup.margin_${key}`)}
-            onBlur={(e) => {
-              const value = number(e.target.value);
-              if (value !== undefined) patch({ margins: { [key]: value } });
-            }}
+            value={setup.margins[key]}
+            onChange={(value) => patch({ margins: { [key]: value } })}
           />
         ))}
       </div>
@@ -349,21 +333,21 @@ export function SheetPageSetupSection(props: Props) {
         {t('sheet.pageSetup.setPrintTitles')}
       </button>
       <div className="flex gap-1.5">
-        <input
-          className={inputCls}
-          type="number"
+        <OptionalNumericInput
+          className="h-7 px-2 text-xs"
           min={2}
-          value={breakRow}
-          onChange={(e) => setBreakRow(e.target.value)}
+          step={1}
+          value={breakRow === '' ? null : Number(breakRow)}
+          onChange={(value) => setBreakRow(value === null ? '' : String(value))}
           aria-label={t('sheet.pageSetup.breakBeforeRow')}
           placeholder={t('sheet.pageSetup.breakBeforeRow')}
         />
-        <input
-          className={inputCls}
-          type="number"
+        <OptionalNumericInput
+          className="h-7 px-2 text-xs"
           min={2}
-          value={breakColumn}
-          onChange={(e) => setBreakColumn(e.target.value)}
+          step={1}
+          value={breakColumn === '' ? null : Number(breakColumn)}
+          onChange={(value) => setBreakColumn(value === null ? '' : String(value))}
           aria-label={t('sheet.pageSetup.breakBeforeColumn')}
           placeholder={t('sheet.pageSetup.breakBeforeColumn')}
         />

@@ -40,3 +40,18 @@ Contract: `.agents/AGENTS.md` CI bullet. Mechanism: `scripts/verify-shards.ts`
 - More/smaller shards trade wall-clock for runner-minutes and queue
   slots (11 jobs/run now vs 5 before); headless e2e (85s) is the
   floor until the flow tests themselves shard.
+
+## Desktop pool + stack-child queue guard (2026-12-28 22:25 CET)
+
+- Measured queue: 100 runs queued (59 CI + 40 Up-to-date + 1
+  hygiene), 5 in progress hosted; 93/100 queued runs were stack
+  children (base = parent branch) that cannot land until retargeted.
+- Desktop runs 3 runner instances sharing label `dockflow-desktop`
+  (services `patrik-desktop-dockflow{,-2,-3}`, fork-gate hook on
+  each). Typecheck/Lint/Format/Dead code route there when the
+  Changes probe sees a runner online and the head is non-fork;
+  ubuntu fallback otherwise. Heavy shards stay ubuntu.
+- CI + Up-to-date trigger only for base `dev`/`main`; retargeting a
+  stack child fires `edited` and runs full CI on the landing tree.
+- Cancelling queued stack-child runs drained the queue 100 → 15;
+  desktop named jobs measured 20–41s on PR #817.

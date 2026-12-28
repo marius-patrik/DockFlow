@@ -77,6 +77,12 @@
       }
     },
     {
+      "includes": ["src/theme-defaults.generated.css"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": ["src/components/hairline/**", "src/components/react-bits/**"],
       "formatter": {
         "enabled": false

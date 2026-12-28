@@ -160,7 +160,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--density-control-height': [
     {
       area: 'index.css',
-      count: 11,
+      count: 10,
     },
   ],
   '--density-control-height-lg': [
@@ -184,7 +184,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--density-gap': [
     {
       area: 'index.css',
-      count: 9,
+      count: 8,
     },
   ],
   '--density-item-pad-y': [
@@ -196,25 +196,19 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--density-list-pad-y': [
     {
       area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--density-menu-item-pad-x': [
-    {
-      area: 'index.css',
       count: 1,
     },
   ],
   '--density-menu-item-pad-y': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
   ],
   '--density-pad-x': [
     {
       area: 'index.css',
-      count: 2,
+      count: 1,
     },
   ],
   '--density-pad-y': [
@@ -226,7 +220,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--density-row-height': [
     {
       area: 'index.css',
-      count: 5,
+      count: 1,
     },
   ],
   '--density-row-height-lg': [
@@ -267,24 +261,24 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--destructive': [
     {
-      area: 'index.css',
-      count: 21,
-    },
-    {
       area: 'components',
       count: 4,
     },
-  ],
-  '--destructive-foreground': [
     {
       area: 'index.css',
       count: 2,
     },
   ],
+  '--destructive-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--dialog-radius': [
     {
       area: 'index.css',
-      count: 5,
+      count: 4,
     },
     {
       area: 'components',
@@ -294,7 +288,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--dialog-shadow': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
     {
       area: 'components',
@@ -354,10 +348,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'components',
       count: 3,
     },
-    {
-      area: 'index.css',
-      count: 1,
-    },
   ],
   '--dock-foreground': [
     {
@@ -388,19 +378,11 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'components',
       count: 2,
     },
-    {
-      area: 'index.css',
-      count: 1,
-    },
   ],
   '--dock-radius': [
     {
       area: 'components',
       count: 2,
-    },
-    {
-      area: 'index.css',
-      count: 1,
     },
   ],
   '--dock-separator': [
@@ -439,34 +421,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 3,
     },
   ],
-  '--editor-attribute': [
-    {
-      area: 'index.css',
-      count: 4,
-    },
-  ],
   '--editor-background': [
     {
       area: 'index.css',
-      count: 9,
-    },
-  ],
-  '--editor-constant': [
-    {
-      area: 'index.css',
-      count: 4,
-    },
-  ],
-  '--editor-foreground': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--editor-function': [
-    {
-      area: 'index.css',
-      count: 4,
+      count: 1,
     },
   ],
   '--editor-group-header-tabs-background': [
@@ -481,16 +439,52 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--editor-keyword': [
+  '--editor-widget-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--empty-state-opacity': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--error-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--floating-radius': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--font-feature-settings': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--font-mono': [
+    {
+      area: 'index.css',
+      count: 3,
+    },
+  ],
+  '--font-sans': [
     {
       area: 'index.css',
       count: 6,
     },
   ],
-  '--editor-number': [
+  '--font-sidebar': [
     {
       area: 'index.css',
-      count: 6,
+      count: 1,
     },
   ],
 };

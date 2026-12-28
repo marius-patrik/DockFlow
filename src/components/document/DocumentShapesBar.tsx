@@ -153,7 +153,7 @@ export function DocumentShapesBar({
           onClick={() => setColourField(colourField === field ? null : field)}
         />
         {colourField === field ? (
-          <span className="absolute top-8 left-0 z-20 rounded-md border border-border bg-popover p-2 shadow-md">
+          <span className="absolute top-8 left-0 z-20 rounded-md border border-border bg-popover p-2 shadow-(--popover-shadow)">
             <HexColorPicker color={shape[field]} onChange={(value) => patch({ [field]: value })} />
           </span>
         ) : null}

@@ -6,8 +6,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Radius scale (STYLING-ENGINE §G): derived from --radius by default,
   // each step independently overridable; Tailwind rounded-* utilities
   // resolve through these vars (@theme inline in index.css).
-  length('Shape', 'radius-sm', 'Radius small', 'calc(var(--radius) - 4px)', 0, 2, 0.0625, 'rem'),
-  length('Shape', 'radius-md', 'Radius medium', 'calc(var(--radius) - 2px)', 0, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'radius-sm',
+    'Radius small',
+    'max(0px, calc(var(--radius) - 4px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'radius-md',
+    'Radius medium',
+    'max(0px, calc(var(--radius) - 2px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
   length('Shape', 'radius-lg', 'Radius large', 'var(--radius)', 0, 2, 0.0625, 'rem'),
   length('Shape', 'radius-xl', 'Radius XL', 'calc(var(--radius) + 4px)', 0, 2.5, 0.0625, 'rem'),
   length('Shape', 'radius-2xl', 'Radius 2XL', 'calc(var(--radius) + 8px)', 0, 3, 0.0625, 'rem'),
@@ -71,7 +89,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'solid',
     light: 'solid',
   },
-  length('Shape', 'border-width', 'Border width', '1px', 0, 4, 0.5),
+  // Default is one device pixel: --df-hairline is kept on the physical
+  // grid by installPixelSnapVars (125%/150% scaling); explicit theme
+  // values win over this default.
+  length('Shape', 'border-width', 'Border width', 'var(--df-hairline)', 0, 4, 0.5),
   length('Shape', 'ring-width', 'Focus ring width', '3px', 0, 6, 0.5),
   length('Shape', 'spacing', 'Spacing base', '0.25rem', 0.125, 0.5, 0.03125, 'rem'),
   length('Shape', 'label-fade-width', 'Label truncation fade width', '0px', 0, 48, 2),
@@ -129,8 +150,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     light: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
   length('Shape', 'icon-size', 'Icon size (base)', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Shape', 'icon-size-sm', 'Icon size (small)', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-lg', 'Icon size (large)', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'icon-size-sm',
+    'Icon size (small)',
+    'calc(var(--icon-size) * 0.875)',
+    0.5,
+    1.25,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'icon-size-lg',
+    'Icon size (large)',
+    'calc(var(--icon-size) * 1.25)',
+    0.75,
+    2,
+    0.0625,
+    'rem',
+  ),
 
   // Transient surfaces (§R) + controls (§S): menu/dialog/tooltip/toast/
   // sheet and button/input/checkbox/switch/slider/segmented/kbd geometry.
@@ -449,10 +488,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   {
     group: 'Controls',
     name: '--segmented-trigger-radius',
-    label: 'Segmented trigger radius',
+    label: 'Segmented trigger radius (concentric)',
     type: 'text',
-    dark: 'var(--radius-md)',
-    light: 'var(--radius-md)',
+    dark: 'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
+    light: 'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
   },
   color(
     'Controls',
@@ -527,15 +566,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Type scale / weight / tracking / leading tokens (docs/STYLING-ENGINE.md
   // §E): Tailwind text-*, font-*, tracking-* and leading-* utilities
   // resolve through these vars, so profiles re-type the whole UI as data.
-  length('Typography', 'text-xs', 'Text XS', '0.857rem', 0.625, 1.25, 0.0625, 'rem'),
-  length('Typography', 'text-sm', 'Text SM', '0.929rem', 0.625, 1.25, 0.0625, 'rem'),
+  length('Typography', 'text-xs', 'Text XS', 'calc(12 / 14 * 1rem)', 0.625, 1.25, 0.0625, 'rem'),
+  length('Typography', 'text-sm', 'Text SM', 'calc(13 / 14 * 1rem)', 0.625, 1.25, 0.0625, 'rem'),
   length('Typography', 'text-base', 'Text base', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Typography', 'text-lg', 'Text LG', '1.143rem', 0.875, 1.75, 0.0625, 'rem'),
-  length('Typography', 'text-xl', 'Text XL', '1.429rem', 1, 2.25, 0.0625, 'rem'),
-  length('Typography', 'text-2xl', 'Text 2XL', '1.714rem', 1.25, 3, 0.0625, 'rem'),
-  length('Typography', 'text-3xl', 'Text 3XL', '2rem', 1.5, 3.5, 0.0625, 'rem'),
-  length('Typography', 'text-4xl', 'Text 4XL', '2.286rem', 1.75, 4, 0.0625, 'rem'),
-  length('Typography', 'text-display', 'Text display', '2.857rem', 2, 5, 0.0625, 'rem'),
+  length('Typography', 'text-lg', 'Text LG', 'calc(16 / 14 * 1rem)', 0.875, 1.75, 0.0625, 'rem'),
+  length('Typography', 'text-xl', 'Text XL', 'calc(20 / 14 * 1rem)', 1, 2.25, 0.0625, 'rem'),
+  length('Typography', 'text-2xl', 'Text 2XL', 'calc(24 / 14 * 1rem)', 1.25, 3, 0.0625, 'rem'),
+  length('Typography', 'text-3xl', 'Text 3XL', 'calc(28 / 14 * 1rem)', 1.5, 3.5, 0.0625, 'rem'),
+  length('Typography', 'text-4xl', 'Text 4XL', 'calc(32 / 14 * 1rem)', 1.75, 4, 0.0625, 'rem'),
+  length('Typography', 'text-display', 'Text display', 'calc(40 / 14 * 1rem)', 2, 5, 0.0625, 'rem'),
   num('Typography', 'font-weight-normal', 'Weight normal', '400', 100, 900, 50),
   num('Typography', 'font-weight-medium', 'Weight medium', '500', 100, 900, 50),
   num('Typography', 'font-weight-semibold', 'Weight semibold', '600', 100, 900, 50),
@@ -570,6 +609,14 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     type: 'font',
     dark: 'var(--font-sans)',
     light: 'var(--font-sans)',
+  },
+  {
+    group: 'Shape',
+    name: '--shadow-xs',
+    label: 'Shadow extra small',
+    type: 'shadow',
+    dark: '0 1px 1px oklch(0 0 0 / 20%)',
+    light: '0 1px 1px oklch(0 0 0 / 5%)',
   },
   {
     group: 'Shape',

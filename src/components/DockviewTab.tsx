@@ -145,7 +145,13 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           {pinned && !dirty ? (
             <Pin className="size-3" aria-label="Pinned" />
           ) : dirty ? (
-            <span data-dirty-dot className="size-2 rounded-full bg-foreground/70" />
+            <span
+              data-dirty-dot
+              role="img"
+              aria-label="Unsaved changes"
+              title="Unsaved changes"
+              className="size-2 rounded-full bg-foreground/70"
+            />
           ) : null}
           {pinned && !dirty ? null : (
             <button

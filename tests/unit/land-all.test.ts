@@ -2,11 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import {
   classifyBatchPoll,
   defaultBatches,
+  graphColourBatches,
+  isSharedLandingFile,
   mergeJsonValues,
   mergeThreeWay,
   partitionBatches,
   REQUIRED_CHECKS,
   resolveConflict,
+  speculativeEnabled,
   splitTips,
   unionLines,
   unionMarkdown,
@@ -40,18 +43,61 @@ describe('land-all union resolvers', () => {
     expect(out.match(/\| 1 \|/g)).toHaveLength(1);
   });
 
-  test('defaultBatches: adaptive 1-4, explicit override, serial opt-out', () => {
+  test('defaultBatches: adaptive 1-4, mega-batch >24, explicit override, serial opt-out', () => {
     // Adaptive default: ~10 tips/batch (1-2 typical), capped at 4.
     expect(defaultBatches(2, null, false)).toBe(1);
     expect(defaultBatches(10, null, false)).toBe(1);
     expect(defaultBatches(12, null, false)).toBe(2);
-    expect(defaultBatches(25, null, false)).toBe(3);
-    expect(defaultBatches(90, null, false)).toBe(4);
+    expect(defaultBatches(21, null, false)).toBe(3);
+    expect(defaultBatches(24, null, false)).toBe(3);
+    // Pile >24: one mega-batch (bisect bounds it), not 4 serial waits.
+    expect(defaultBatches(25, null, false)).toBe(1);
+    expect(defaultBatches(90, null, false)).toBe(1);
     expect(defaultBatches(1, null, false)).toBe(0);
     expect(defaultBatches(12, 8, false)).toBe(8);
     expect(defaultBatches(3, 8, false)).toBe(3);
     expect(defaultBatches(12, 0, false)).toBe(0);
     expect(defaultBatches(12, null, true)).toBe(0);
+  });
+
+  test('speculativeEnabled: default above threshold, force/opt-out/serial', () => {
+    expect(speculativeEnabled(9, 8, false, false, false)).toBe(true);
+    expect(speculativeEnabled(8, 8, false, false, false)).toBe(false);
+    expect(speculativeEnabled(2, 8, true, false, false)).toBe(true);
+    expect(speculativeEnabled(90, 8, false, true, false)).toBe(false);
+    expect(speculativeEnabled(90, 8, true, false, true)).toBe(false);
+    expect(speculativeEnabled(1, 8, true, false, false)).toBe(false);
+  });
+
+  test('graphColourBatches: overlapping tips split, shared files ignored, cap held', () => {
+    const tip = (branch: string, files: string[], size = 1) => ({ branch, files, size });
+    const groups = graphColourBatches([
+      tip('a', ['src/x.ts', '.agents/TODO.md']),
+      tip('b', ['src/x.ts', '.agents/TODO.md']),
+      tip('c', ['src/y.ts']),
+      tip('d', ['src/z.ts', 'bun.lock']),
+    ]);
+    // a/b share src/x.ts: different batches; no intra-batch code overlap.
+    const batchOf = (name: string) => groups.findIndex((g) => g.some((t) => t.branch === name));
+    expect(batchOf('a')).not.toBe(batchOf('b'));
+    for (const g of groups) {
+      const seen = new Set<string>();
+      for (const t of g)
+        for (const f of t.files.filter((f) => !isSharedLandingFile(f))) {
+          expect(seen.has(f)).toBe(false);
+          seen.add(f);
+        }
+    }
+    expect(groups.flat()).toHaveLength(4);
+    const capped = graphColourBatches(
+      Array.from({ length: 40 }, (_, i) => tip(`t${i}`, [`src/f${i}.ts`])),
+      16,
+      6,
+    );
+    expect(Math.max(...capped.map((g) => g.length))).toBeLessThanOrEqual(16);
+    expect(capped.flat()).toHaveLength(40);
+    expect(isSharedLandingFile('.agents/PLAN.md')).toBe(true);
+    expect(isSharedLandingFile('src/x.ts')).toBe(false);
   });
 
   test('splitTips halves a failed batch for bisect', () => {

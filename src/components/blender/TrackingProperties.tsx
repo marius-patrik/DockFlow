@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import {
@@ -23,6 +24,8 @@ const inputClass = 'h-9 w-full rounded-md border border-input bg-background px-2
 export function TrackingProperties({ document, onOperator }: Props) {
   const tracking = useMemo(() => normalizeTracking(structuredClone(document)), [document]);
   const [frame, setFrame] = useState(tracking.clip.startFrame);
+  const frameId = useId();
+  const focalId = useId();
   const solve = useMemo(() => solveReadout(tracking), [tracking]);
   const stabilization = useMemo(() => stabilizationAt(tracking, frame), [tracking, frame]);
   const coverage = tracking.masks[0] ? maskCoverage(tracking, tracking.masks[0].id, frame, 16) : 0;
@@ -32,23 +35,25 @@ export function TrackingProperties({ document, onOperator }: Props) {
     <div className="space-y-3 border-t border-border p-3">
       <p className="text-xs font-medium text-muted-foreground">Motion Tracking</p>
       <div className="grid grid-cols-3 gap-1">
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={frameId} className="text-xs text-muted-foreground">
           Frame
-          <input
+          <NumericInput
+            id={frameId}
             className={inputClass}
-            type="number"
+            step={1}
             value={frame}
-            onChange={(event) => setFrame(Number(event.target.value))}
+            onChange={setFrame}
           />
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={focalId} className="text-xs text-muted-foreground">
           Focal (mm)
-          <input
+          <NumericInput
+            id={focalId}
             className={inputClass}
-            type="number"
-            defaultValue={tracking.solve.focalLength}
-            key={`focal-${tracking.solve.focalLength}`}
-            readOnly
+            unit="mm"
+            disabled
+            value={tracking.solve.focalLength}
+            onChange={() => {}}
           />
         </label>
         <label className="text-xs text-muted-foreground">
