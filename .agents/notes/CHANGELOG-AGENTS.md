@@ -5740,6 +5740,184 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-27 VS Code colour keys batch (§29): extracted
+  `VSCODE_COLOR_MAP` to `src/lib/vscode-color-map.ts`, expanded
+  35 -> 107 keys (activity bar/badge, sidebar, editor/find, tabs,
+  panel/status/title bars, list, input/button/badge, scrollbar,
+  terminal + 16 ANSI, diff, menu/notifications/quick-input/
+  breadcrumb, git decorations, global); VS Code profile colour
+  layer gained exact Dark Modern ANSI/diff/menu-separator/link/
+  activity-bar-active values; unit tests 5/5
+  (`tests/unit/vscode-color-keys.test.ts`: every mapped var real in
+  index.css + set by profile, import conversion). 73 §29 boxes
+  flipped where exact; mapped-but-shared and no-var keys annotated
+  open. Parity 170 -> 243 checked / 408 open.
+- 2026-12-27 VS Code commands batch 2 (§30, plan
+  `docs/plans/vscode-commands-batch2.md`): general editor-action bus
+  (`src/lib/editor-actions.ts`, panel-keyed Monaco runners, unknown
+  actions decline), 19 editor commands registered canonically under
+  their Monaco/VS Code ids, `runToolbarAction(panelId, …)` +
+  `file.save-all`, sidebar show-view commands, fullscreen +
+  activity-bar toggles, settings JSON/keybindings/profiles deep
+  links; 10 new workbench aliases + VS Code profile keymap entries
+  (f11, mod+shift+f, shift+alt+f, f2/f12/f8, …). No-handler commands
+  (debug/tasks/extensions/git stash-merge-checkout) stay out.
+  Unit tests 8/8 (editor-actions + command-aliases). 29 §30 boxes
+  flipped. Parity 243 -> 272 checked / 379 open.
+- 2026-12-27 VS Code commands batch 3 (§30, plan
+  `docs/plans/vscode-commands-batch3.md`, stacked on next8): general
+  panel activation history (`src/lib/panel-history.ts`, capped
+  back/forward, shell-recorded), gotoLine/quickOutline editor
+  actions, search show/show-replace canonicals (SearchView replace
+  row reveal+focus), terminal.new/window.new/window.close,
+  focus-first-group + move-panel-to-secondary-sidebar layout
+  commands, git branch/checkout toolbar delegation, openRecent →
+  frecency palette; 15 new aliases + VS Code profile keymap
+  (mod+g, mod+shift+o/h, mod+1, ctrl+-). No-handler commands
+  (debug/tasks/extensions/snippets/sync/updates/open-folder/git
+  stash-merge/workspace symbols) stay out. Unit tests 11/11
+  (panel-history + command-aliases + editor-actions). 15 §30 boxes
+  flipped. Parity 272 -> 287 checked / 364 open.
+- 2026-12-27 VS Code editor options depth (§5, plan
+  `docs/plans/vscode-editor-options.md`, stacked on next9): general
+  `editor.wordWrap` enum (legacy booleans resolve) + wordWrapColumn/
+  wrappingIndent, lineNumbers modes, glyphMargin, overviewRuler,
+  renderLineHighlight, cursorWidth, minimap side/scale/slider +
+  enabled, unicodeHighlightInvisible, guidesBracketPairsHorizontal,
+  scrollBeyondLastColumn, dragAndDrop — pure resolver
+  (`resolveEditorSettingsOptions`) into `useMonacoOptions` for every
+  Monaco surface; EditorPanel bool overrides removed. Settings schema
+  + defaults + theme-managed keys + VS Code profile layout data.
+  Unit tests 7/7 editor-settings-options. 9 §5 boxes flipped.
+  Parity 287 -> 296 checked / 355 open.
+- 2026-12-27 VS Code git stash + merge (§30, plan
+  `docs/plans/vscode-git-stash-merge.md`, stacked on next10):
+  general `git.stashList/Push/Pop/Apply/Drop` + `git.merge`
+  procedures (host-gated, local + SSH host argv, auto-MCP, pure
+  `parse-stash-list`), Source Control stash/merge dialogs +
+  stash-pop menu item (EN/CS/SK), canonical commands delegating to
+  panel toolbar actions, VS Code aliases `git.stash`/`git.merge`.
+  Unit tests parse-stash-list 2/2 + command-aliases + i18n-parity
+  10/10 combined. 2 §30 boxes flipped. Parity 296 -> 298 checked /
+  353 open.
+- 2026-12-27: VS Code next12 Explorer file nesting: general
+  `explorer.fileNesting.enabled/patterns/expand` (theme-managed,
+  VS Code default patterns, profile ships VS Code defaults), pure
+  `nest-explorer-entries.ts` + twistie parent rows in FileTree;
+  parity 298 -> 302 checked / 349 open.
+- 2026-12-27: VS Code next13 settings batch 2 (§28, plan
+  `docs/plans/vscode-settings-batch2.md`, stacked on next12): general
+  `files.associations` (pure `match-file-associations`, editor
+  resolution picker > association > detected), `files.encoding`
+  (utf8 = server detection, else forced default decoding),
+  `window.titleBarStyle` custom/native, `workbench.editor.showTabs`
+  multiple/single/none (`data-show-tabs` CSS), `git.autofetch` +
+  `git.autofetchPeriod` (silent interval fetch while Source Control
+  mounted). All theme-managed, VS Code profile ships VS Code
+  defaults. Unit tests 10/10 vscode-settings-batch2. Parity
+  302 -> 307 checked / 344 open.
+- 2026-12-27: VS Code next14 settings batch 3 (§28, plan
+  `docs/plans/vscode-settings-batch3.md`, stacked on next13): general
+  `workbench.panel.alignment`, `workbench.preferredDark/LightColorTheme`
+  (auto-detect publishes `data-preferred-color-theme`, name implies mode),
+  `workbench.editor.editorActionsLocation`, `terminal.integrated.tabs.enabled`,
+  `files.hotExit` (off prompts on leave with dirty editors). All
+  theme-managed, VS Code profile ships VS Code defaults. Unit tests
+  5/5 vscode-settings-batch3. Parity 307 -> 313 checked / 338 open.
+- 2026-12-27: VS Code next15 colour keys batch 2 (§29, plan
+  `docs/plans/vscode-color-keys-batch2.md`, stacked on next14): 18 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + CSS consumers + registry entries + exact Dark Modern profile
+  values (scrollbar hover/active, editorGroupHeader tabs, panelTitle,
+  sideBarSectionHeader, list selection/focus, input
+  background/placeholder, selection.background, errorForeground);
+  stock defaults alias the replaced vars. Unit tests 6/6
+  vscode-color-keys. Parity 313 -> 331 checked / 321 open.
+- 2026-12-27: VS Code next16 colour keys batch 3 (§29, plan
+  `docs/plans/vscode-color-keys-batch3.md`, stacked on next15): 14 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + consumers + registry entries + exact Dark Modern profile
+  values (list highlight, button hover, menu/quick-input selection,
+  notification centre header, breadcrumbs, tree indent guides, six
+  gitDecoration colours wired into Explorer names/badges, replacing
+  hardcoded emerald/amber utilities); stock defaults alias the replaced
+  vars; also repaired a fused comment fragment in the light CSS block.
+  Unit tests 7/7 vscode-color-keys. Parity 331 -> 345 checked / 306 open.
+- 2026-12-27: VS Code next17 colour keys batch 4 (§29, plan
+  `docs/plans/vscode-color-keys-batch4.md`, stacked on next16): 18
+  editor-surface keys get dedicated general theme vars + Monaco
+  consumers (palette fields replace inline derivations in
+  build-monaco-theme / build-monaco-widget-colors) + registry entries +
+  exact Dark Modern profile values (inactive selection, word highlight,
+  whitespace, active indent guide, bracket match, error/warning/info,
+  gutter + change bars, minimap + slider, hover/suggest widgets);
+  stock defaults alias the replaced derivations. Unit tests 8/8
+  vscode-color-keys. Parity 345 -> 363 checked / 288 open.
+- 2026-12-27: VS Code next18 colour keys batch 5 (§29, plan
+  `docs/plans/vscode-color-keys-batch5.md`, stacked on next17): the
+  seven §29 keys with a live consumer get dedicated general theme vars
+  + registry entries + exact Dark Modern profile values — Monaco
+  find-toggle/peek/merge headers via palette fields replacing inline
+  derivations in build-monaco-widget-colors, and
+  titleBar.inactiveBackground via a general window-activity stamp
+  (html[data-window-active] from TitleBar focus/blur) painting
+  --titlebar-inactive-background; stock defaults alias the replaced
+  derivations. Remaining §29 keys (statusBar debugging/no-folder,
+  debugToolBar, testing icons, chart.line, contrastBorder) stay open
+  until their surfaces exist. Unit tests 9/9 vscode-color-keys,
+  i18n-parity 3/3. Parity 363 -> 370 checked / 281 open.
+- 2026-12-27: VS Code next19 settings batch 4 (§28, plan
+  `docs/plans/vscode-settings-batch4.md`, stacked on next18): six more
+  §28 keys as general theme-managed workspace settings with VS Code
+  defaults in the profile layer — files.watcherExclude (live-watch
+  client drops matching change paths before invalidating Explorer /
+  Source Control), workbench.welcomePage.walkthroughs.openOnInstall
+  (gates first-run welcome extras), telemetry.telemetryLevel
+  (off/error/crash/all + telemetryAllows predicate; no sender yet),
+  update.channel, extensions.autoUpdate and
+  extensions.ignoreRecommendations (resolved + published as data
+  attributes; no updater/extension host yet, annotated in parity).
+  Remaining §28 keys stay open until their surfaces exist (product
+  icon theme, git blame decoration / parent-folder repos, debug,
+  workspace trust, port forwarding, inline chat, simple dialog).
+  Unit tests 5/5 vscode-settings-batch4, i18n-parity + settings
+  defaults green. Parity 370 -> 376 checked / 275 open.
+- 2026-12-28: VS Code next20 commands batch 4 (§30, plan
+  `docs/plans/vscode-commands-batch4.md`, stacked on next19): seven
+  more §30 commands with real handlers — view.extensions (Settings
+  language-servers tab), files.openFolder (Explorer + repo/workspace
+  picker via dockflow:open-folder), tasks.runTask (package.json
+  scripts + .vscode/tasks.json parsed purely, dynamic palette
+  commands running in the terminal), configureSnippets
+  (.vscode/dockflow.code-snippets opened/created, Monaco snippet
+  completions scope-filtered), sync.configure (Settings sync state),
+  checkForUpdates (update.channel + server health + version),
+  showAllSymbols (server definition search, dynamic palette
+  commands, reveal-line). General mechanisms: palette open-with-query
+  and replaceable dynamic command groups. EN/CS/SK strings. The
+  seven debug commands stay open (no debug-adapter surface). Unit
+  tests 6/6 vscode-commands-batch4, command-aliases + i18n-parity
+  green. Parity 376 -> 383 checked / 268 open.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 9
+  (stacked on slice 8): scripts chunk 12 -> 0 diagnostics measured
+  with single-threaded chunked tsc (full-tree/panels/tests chunks
+  OOM under parallel load); tests/acceptance chunk 0. Fixes: shell
+  layout v8 check, image scripting imports from owning module,
+  music fixture completion, webhook closure snapshot. Baseline held
+  at 347 pending a quiet-tree full measurement.
+- 2026-12-27: Dockflow profile floating-window setup unified with macOS/Windows as layer data (rounded corners already shared; added custom window controls, scale minimise, minimise-into-icon, liquid-glass material) and the shared default titlebar now places window-controls + window-title for every profile (controls render only when a profile enables them). Regression tests in theme-stack + shell-layout.
+
+- 2026-12-28 Remote host-shell: per-host authMethod (agent/identity-file/keychain-key/keychain-password) + credentialItemId, in-memory credential session (15m TTL, temp 0600 key/askpass), per-host terminal hostId, Remote UI auth+keychain picker+Shell. db:push additive on merge.
+- 2026-12-27 styling (Annie relay): window controls + shared tooltip
+  production polish — tooltip background/foreground/border/shadow/
+  line-height/gap/arrow/shortcut-chip are registered `--tooltip-*`
+  vars (hardcoded inverted colours + kbd classes removed from
+  `ui/tooltip`/`Tip`); window discs gain inset border/highlight
+  shadow, active press scale/filter, focus ring and shell-spacing
+  cluster padding as registered `--window-control-*` vars (Windows
+  preset stays flush/shadowless as data). Theme-var usage index
+  regenerated (517 vars). Headless screenshot-verified on worktree
+  dev (macOS layout seed, tooltip + shortcut chip, 0 pageerrors).
 
 - Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.
 - Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.

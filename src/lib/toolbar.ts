@@ -367,12 +367,16 @@ export function flattenToolbarActions(contributions: MergedContributions): FlatT
   return leaves;
 }
 
-/** Run a registered action of the active panel by id (keybindings). */
-export function runActiveToolbarAction(actionId: string): boolean {
-  const activePanelId = useAppStore.getState().activePanelId;
-  const leaves = flattenToolbarActions(mergedFor(activePanelId));
+/** Run a registered action of a named panel by id. */
+export function runToolbarAction(panelId: string | null, actionId: string): boolean {
+  const leaves = flattenToolbarActions(mergedFor(panelId));
   const found = leaves.find(({ action }) => action.id === actionId && !action.disabled);
   if (!found) return false;
   found.action.onSelect?.();
   return true;
+}
+
+/** Run a registered action of the active panel by id (keybindings). */
+export function runActiveToolbarAction(actionId: string): boolean {
+  return runToolbarAction(useAppStore.getState().activePanelId, actionId);
 }

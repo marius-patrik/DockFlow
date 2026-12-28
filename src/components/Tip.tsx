@@ -53,3 +53,5 @@ export function Tip({
     </Tooltip>
   );
 }
+      <TooltipContent side={side} className="flex items-center gap-2">
+        {keys ? <kbd data-slot="tooltip-kbd">{keys}</kbd> : null}

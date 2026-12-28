@@ -13,6 +13,7 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
     title:
@@ -95,6 +96,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Window controls and tooltips polished: traffic-light discs get an inset border, press feedback and a focus ring, and tooltips gain a proper shadow, border and shortcut chip — every colour and dimension is adjustable in the theme editor',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
   },
@@ -133,6 +140,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Chat assistant is now for anyone: the pinned conversation bridges to your own assistant agent, with a per-install display name (DOCKFLOW_ASSISTANT_NAME) instead of a hardcoded one',
     surface: 'Chat',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      "The Dockflow look now uses the same floating-window setup as the macOS and Windows looks: rounded floating windows, window controls and title in the titlebar, minimise into the dock icon, and a translucent material — with Dockflow's own custom controls and liquid-glass finish",
+    surface: 'Profiles',
   },
   {
     date: '2026-12-27',
@@ -684,18 +697,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD import: open STEP/IGES solids, DXF/SVG sketches and STL/OBJ/PLY/3MF mesh bodies as editable base features (unit detection, healing, import as body/component/new design), insert a linked component from another design, or drop in an ISO standard part (screws, bolts, nuts, washers, dowel pins) generated as editable features',
     surface: 'CAD → Import',
+      'More VS Code commands work from the palette: Show Extensions (language servers), Open Folder (workspace picker), Run Task (package.json scripts and .vscode/tasks.json in the terminal), Configure Snippets (workspace .code-snippets expanding in the editor), Settings Sync, Check for Updates, and Go to Symbol in Workspace — general commands any profile can bind, VS Code keymap in the VS Code profile',
+    surface: 'Editor / Terminal / Settings',
   },
   {
     date: '2026-12-27',
     title:
       'Image detail checks: colour table extracted from your image with hue/luminance/popularity sorting and .act export, HDR histogram with exposure readout, colour-blind and duotone proof previews, layer bounds with off-canvas flags, and 20 verified detail checks covering type, shapes, proof presets and more',
     surface: 'Image → Detail checks',
+      'More VS Code settings as general settings: file watcher exclude globs, welcome walkthroughs on install, telemetry level, update channel, and extensions auto-update / ignore recommendations — VS Code defaults in the VS Code profile',
+    surface: 'Settings / Workspace',
   },
   {
     date: '2026-12-27',
     title:
       'Music → Residency shows where every copy of each recording lives (this device, server, remote, relay, YouTube), with storage filters, usage by location and a preferred-copy choice',
     surface: 'Music → Residency',
+      'More VS Code theme colours resolve exactly: find-widget toggle, peek view border/editor/result, merge editor headers, and the inactive-window title bar — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Editor',
   },
   {
     date: '2026-12-27',
@@ -704,18 +723,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings → Layout',
       'More small forms explain themselves: splitting a PDF with no page range, publishing a release with no tag, and creating a CAD branch with no name now show a named error and focus the field instead of a silently disabled button',
     surface: 'Document / Repository / CAD',
+      'More VS Code theme colours resolve exactly in the editor: inactive selection, word highlight, whitespace, active indent guide, bracket match, error/warning/info squiggles, gutter change bars, minimap and its slider, hover and suggest widgets — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Editor',
   },
   {
     date: '2026-12-27',
     title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
+      'More VS Code theme colours resolve exactly: list highlight, button hover, menu and quick-input selection, notification centre header, breadcrumbs, tree indent guides and git decoration colours in Explorer — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Explorer',
   },
   {
     date: '2026-12-27',
     title:
       'PCB board sync: Update PCB from schematic now shows a change report first (added, removed, changed, warnings) with match-by-reference or UUID-path, reassign-footprints and delete-extra options; back-annotate reference/value/footprint changes to the schematic, and cross-probe between symbol and footprint both ways',
     surface: 'PCB',
+      'More VS Code theme colours resolve exactly: scrollbar hover/active, editor group header, panel titles, sidebar section headers, list selection, input background/placeholder, selection and error colours — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes',
       'Slide Transitions: the full Subtle and Exciting gallery (Fade to Morph, Cube, Vortex and Dynamic Content) with Effect Options per transition, preview and auto-preview, transition sounds with loop, Apply to All or Section, Transition Painter, and a reduced-motion fallback — transitions round-trip through .pptx including Morph',
     surface: 'Slide',
   },
@@ -724,6 +749,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector strokes: align dashes to corners and path ends (lengths adjust to fit), preview bounds include stroke weight, caps, arrowheads and width profiles, and Outline Stroke expands dashes, arrowheads and variable width faithfully',
     surface: 'Vector → Appearance',
+      'More VS Code settings as general settings: panel alignment, preferred dark/light colour themes for auto-detect, editor actions location, terminal tabs on/off, and hot exit (prompt before leaving with unsaved editors when off) — VS Code defaults in the VS Code profile',
+    surface: 'Settings / Workbench',
       'Slide Design: a 12-theme gallery with live previews and custom themes, browse .thmx/.potx theme files, colour/font/effect/background variants, 12 theme colours, slide-size presets with maximize/fit resizing, Format Background (solid, gradient, picture, texture, pattern), hide background graphics, apply a theme to one slide or all, and Design Ideas you can apply, dismiss or refresh',
     surface: 'Slide',
   },
@@ -732,6 +759,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains a Name Manager plus conditional formatting and data validation editors in its sidebar: define names (workbook or sheet scope, with comments), create names from a header row, add highlight/top-10/duplicate/formula rules, set validation criteria with prompts and error alerts, and circle invalid data using server evaluation',
     surface: 'Sheet',
+      'More VS Code settings as general settings: file associations (glob to language), default file encoding, native title bar style, editor tabs multiple/single/none, and git autofetch with period — VS Code defaults in the VS Code profile',
+    surface: 'Settings / Editor / Source Control',
       'Slide Media: video and audio from device or YouTube/Vimeo/online URL, record audio and screen, cameo placeholders, playback controls with trim, fade, poster and playback options, WebVTT captions, animated GIF and SVG-to-shapes, and linked/embedded media management',
     surface: 'Slide',
   },
@@ -740,6 +769,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
+      'Explorer file nesting: related files nest under a parent file (app.js and app.d.ts under app.ts, lockfiles under package.json) with editable patterns and expand-by-default control — general settings, VS Code defaults in the VS Code profile',
+    surface: 'Explorer / Settings',
       'Slide Comments & Text: comment threads on slides, objects and text ranges with replies and resolve, horizontal/vertical text boxes, Header & Footer with date/footer/slide number, WordArt styles, date and slide-number fields, equations with linear-to-professional conversion, symbol and emoji pickers, and OLE object records',
     surface: 'Slide',
   },
@@ -748,6 +779,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Music queue knows its context: queued songs play in order, then your album or playlist resumes where it left off, and the queue shows total time, time remaining and when it ends',
     surface: 'Music → Queue',
+      'Git stash and merge: stash changes (with optional message and untracked files), pop the latest stash, and merge another branch into the current one from Source Control — also in the command palette as git.stash and git.merge',
+    surface: 'Source Control / Command palette',
       'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
     surface: 'Slide',
   },
@@ -756,6 +789,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Zed profile: One Dark and One Light with exact Zed colours, project panel, flat tabs and no activity bar — plus import any Zed theme JSON as a colour profile',
     surface: 'Settings → Profiles',
+      'Editor options depth: word wrap modes (off/on/column/bounded) with wrap column and wrapping indent, line number modes, glyph margin, overview ruler, line highlight, cursor width, and minimap side/scale/slider — all general settings, with VS Code defaults in the VS Code profile',
+    surface: 'Settings → Editor / VS Code profile',
       'Slide File section: document properties (author, keywords, category…) that round-trip through .pptx, Info readout, Save As to Dockflow/.pptx/PDF, mark as final, Document Inspector with remove-all, pinned Recent presentations, and AutoRecover restore offers',
     surface: 'Slide',
   },
@@ -764,18 +799,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Small forms explain themselves: an invalid OTP URI in Keychain, creating a Document style with no name or no selection, and posting an empty Document comment now show a named error and focus the field instead of silently doing nothing',
     surface: 'Keychain / Document',
+      'VS Code commands batch 3: Go to Line, Go to Symbol, Find/Replace in Files, new terminal, focus first editor group, navigate back/forward through panel history, Open Recent, new/close window, move panel to secondary sidebar, and Git create-branch/checkout — in the palette under their VS Code ids with VS Code keybindings in the VS Code profile',
+    surface: 'Command palette / VS Code profile',
   },
   {
     date: '2026-12-27',
     title:
       'Import theme files from other platforms: Windows .theme files, Windows Terminal colour schemes and iTerm2 .itermcolors join VS Code themes — each becomes an editable colour profile',
     surface: 'Settings → Profiles',
+      'VS Code commands batch 2: 19 editor actions (format, rename, go to definition, quick fix, multi-cursor, next problem and more) plus full screen, Show Search, Save All, settings/keybindings JSON, icon theme, profiles and activity-bar toggle — all in the palette under their VS Code ids, with VS Code keybindings in the VS Code profile',
+    surface: 'Command palette / VS Code profile',
   },
   {
     date: '2026-12-27',
     title:
       'Image print & prepress: proof, separation and overprint previews with ink-limit and rich-black readout, halftone screening (frequency/angle/dot shape), trap preview, and PDF/X export with output intent, crop/registration marks, spot plates and a validation report',
     surface: 'Image → Print & prepress',
+      'VS Code theme import now understands 107 colour keys (activity bar, tabs, terminal ANSI, diff, menus, git decorations and more), and the VS Code profile sets exact Dark Modern values for them',
+    surface: 'Profiles → Import VS Code theme',
   },
   {
     date: '2026-12-27',

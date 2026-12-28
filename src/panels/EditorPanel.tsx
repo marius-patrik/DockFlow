@@ -823,3 +823,47 @@ export function EditorPanel() {
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
+import { registerEditorActions } from '@/lib/editor-actions';
+import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@/lib/snippets/register-snippet-completions';
+  associatedLanguage,
+  parseFileAssociations,
+} from '@/lib/workbench-options/match-file-associations';
+type MountedEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0];
+ * Publish this editor on the editor-action bus under its panel id, so
+ * shell commands run Monaco actions (VS Code ids) on the active
+ * editor. Unknown action ids decline instead of swallowing the key.
+function publishEditorActions(editor: MountedEditor, panelId: string) {
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    void action.run();
+    return true;
+  editor.onDidDispose(dispose);
+ * User snippets (`.vscode/dockflow.code-snippets`): refresh the
+ * completion-provider cache from the files API; absent file = none.
+function useUserSnippets(enabled: boolean) {
+  const snippets = useQuery({
+    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
+    enabled,
+    retry: false,
+  const content = snippets.data?.content;
+    setUserSnippets(parseCodeSnippets(content ?? null));
+  }, [content]);
+      // files.encoding: utf8 keeps server detection; anything else is
+      // the default decoding until the picker reopens explicitly.
+      ...(reopenEncoding
+        ? { encoding: reopenEncoding }
+        : defaultEncoding !== 'utf8'
+          ? { encoding: defaultEncoding }
+          : {}),
+  useUserSnippets(Boolean(session));
+          onMount={(editor, monaco) => {
+            registerSnippetCompletions(monaco);
+            publishEditorActions(editor, editorPanelId(path));
+  useUserSnippets(Boolean(session));
+          onMount={(editor, monaco) => {
+            registerSnippetCompletions(monaco);
+            publishEditorActions(editor, 'editor');
