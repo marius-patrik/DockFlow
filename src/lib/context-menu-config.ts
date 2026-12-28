@@ -6,7 +6,7 @@ import type { ToolbarAction } from '@/lib/toolbar';
  * Hook contributions (useContextActions / useToolbarContributions) remain
  * the source of actions. This config — stored in settings as
  * `general.contextMenu` (localStorage + Postgres per account) and shipped
- * in profile folders as `context-menu.json`, a stackable theme layer —
+ * in profile folders as `context-menu.yaml`, a stackable theme layer —
  * filters, renames, reorders and regroups them per target type, and adds
  * user-defined custom actions.
  *
@@ -129,9 +129,13 @@ export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[
     { id: 'tab.pin', label: 'Pin / unpin tab' },
     { id: 'tab.toggle-readonly', label: 'Make readonly / writable' },
     { id: 'tab.reopen-closed', label: 'Reopen closed editor' },
+    { id: 'tab.copy-path', label: 'Copy path' },
+    { id: 'tab.copy-relative-path', label: 'Copy relative path' },
+    { id: 'tab.reveal-in-explorer', label: 'Reveal in Explorer' },
     { id: 'tab.close', label: 'Close' },
     { id: 'tab.close-others', label: 'Close others' },
     { id: 'tab.close-right', label: 'Close to the right' },
+    { id: 'tab.close-saved', label: 'Close saved' },
   ],
   link: [
     { id: 'link.open', label: 'Open link' },

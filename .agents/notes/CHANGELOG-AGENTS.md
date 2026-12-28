@@ -5592,3 +5592,80 @@ Older entries: `docs/maintenance-log-archive.md`.
   resolution). Verify required status check on `main` (strict).
 
 - 2026-12-27 CI four checks: named Typecheck/Lint/Format/Dead code jobs in `.github/workflows/ci.yml` running the identical package scripts as `scripts/verify.ts` (knip logic extracted to `scripts/dead-code.ts`, shared); required on `main` with Verify. Format/lint errors on dev fixed in the same branch.
+
+- 2026-12-28: Video parity slice 38 video codecs (§3): 22-family
+  catalogue (H.264/Hi10P, HEVC, AV1/VP9/VP8, MPEG-4/2/1, H.263,
+  VC-1/WMV, RealVideo/Dirac/CineForm/Lagarith/Flash status, Theora,
+  ProRes, DNx, FFV1, MJPEG, JPEG 2000, lossless), pix_fmt
+  bit-depth/chroma/alpha classification, direct-vs-transparent-
+  transcode plan, HDR10/HDR10+/HLG/Dolby-Vision plan, BT.601/709/2020
+  primaries, 4K/8K/HFR caps, anamorphic/rotation/3D geometry;
+  `src/lib/video-codecs.ts`, `video.codecsCatalogue/codec*` auto-MCP
+  (5 procedures), Codecs sidebar section, EN/CS/SK; parity 354/120 →
+  367/107 (13 boxes; HDR dynamic metadata, frame-packed MVC and
+  alpha-preserving transport partial); unit 7/7 new, smoke check added.
+- 2026-12-28: Document Accessibility §17 (`agent/document-parity-slice17`,
+  stacked on §16 Equations): pure `src/lib/document/accessibility.ts`
+  (checker errors/warnings/tips + guidance over 18 rules, alt-text model
+  for picture/shape/textbox/chart/SmartArt/ink/table/equation/video/
+  audio/3D, generated descriptions, heading tree, reading order,
+  table-header designation, title/language metadata, tagged structure
+  manifest, WebVTT captions, announcements, save/export gate),
+  `document.accessibility.*` auto-MCP, Accessibility bar (Review menu +
+  status bar), high-contrast/focus CSS, EN/CS/SK. 9 parity boxes flipped
+  (327 checked / 462 open on branch); 6 honest partials annotated
+  (vision-AI alt, tagged-PDF binary, app-wide keyboard/announcements,
+  captions node, save/export gate wiring).
+
+- 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
+- 2026-12-27: Music parity slice 31 queue context & timing
+  (docs/plans/music-queue-context.md): queue item origins
+  (context/queued/autoplay, persisted via setQueue zod, legacy =
+  context), manual queue as FIFO block after current so context
+  resumes unskipped, queueTiming engine (total/remaining/ends-at,
+  repeat + unknown durations stated), queue view header + origin
+  badges + resume line, EN/CS/SK. Parity 259 → 262 checked / 226 open.
+  Unit tests 5/5 new, i18n parity green.
+- 2026-12-27 UX phase 48: form-error adoption wave 6 — PDF split range, Repository release tag, CAD branch name explain blank instead of disabled buttons; `document.splitPages` EN/CS/SK; wiring pins in form-adoption tests.
+
+- 2026-12-27: Document §8 Mailings slice: pure engine (CSV recipients, filter/sort/dedupe/validate, match fields, address/greeting, merge rules, envelopes/labels), `document.mailings.*` auto-MCP, Mailings bar EN/CS/SK; 11 boxes flipped.
+
+- 2026-12-27 Zed profile: built-in `profiles/zed/` (One Dark/One Light
+  exact hex from Zed's one.json, project panel, flat tabs, no activity
+  bar, Zed keybindings) as layer data, no profile special cases;
+  `parseZedTheme` imports Zed theme family JSON via theme-import.
+  Plan `docs/plans/zed-profile.md`.
+- 2026-12-27: TODO.md table format (Patrik 22:07–22:09): one table
+  (# | Item | Section | Priority | Active | Branch | Related
+  artefacts | Status/counts), shared P0–P3 priority rating across
+  sections (— done), Active yes/no with Priority-track items active,
+  Branch and plan/ADR/parity artefacts per row; stable numbers
+  1–87 kept. AGENTS rule updated.
+- 2026-12-27: Database design rules landed (research 2026-12-27):
+  binding § Database design in `.agents/AGENTS.md` + full contract
+  `docs/plans/database-design.md` — shared schema, workspace tenant +
+  composite FKs + RLS defense-in-depth, `nodes` identity + subtypes,
+  normalized columns vs versioned JSONB, CRUD + selective append logs,
+  UUIDv7/identity ids, timestamptz, constraints, object-storage blobs,
+  trash-only soft delete, Drizzle generate/migrate expand–contract,
+  outbox+NOTIFY, PG-first search, measured scaling ladder, PITR +
+  restore drills, real-Postgres integration tests; existing per-user
+  JSONB tables migrate when touched/planned slice. AGENTS.md pruned
+  475 -> 451 lines (parity/toolbar/autonomy detail to contract docs),
+  ratchet baseline agentsMdLines 460 -> 452.
+- 2026-12-28 styling: profile-identity ratchet completed (windows-xp/zed ids, startsWith, switch/case, lookup tables; baseline stays 0, tier-3 gate strengthened not weakened) + STYLING-ENGINE stale duplicate open boxes deduped (239 checked / 7 open); unit tests 9/9 in parity-count.
+- Code-quality: `src/server/music-social.ts` (776 → 12) split one function per file into `src/server/music-social/` (helpers + profile/share/interaction procedure groups, original order, 17 procedures); migration barrel, importers untouched. Verified unit 11/11 combined, music-social smoke all ok, Biome clean apart from pre-existing complexity warning.
+- 2026-12-27 anyone audit (`docs/ANYONE-AUDIT.md`, TODO 89):
+  inventoried not-designed-for-anyone surfaces (Percy identity/
+  owner rule, shared workspace/data, operator ops paths, auth
+  origin defaults, locale/timezone). Fixed obvious defaults:
+  context-bus destination Chat not Percy, review author empty not
+  Patrik, SSH username placeholder generic, music user-agent
+  de-personalised, i18n first-run browser-language detection.
+- 2026-12-27: Multipackage workspace plan prep (Patrik 22:44,
+  plan only): audit + decision-ready contract in
+  `docs/plans/multipackage-workspace.md` (Bun workspaces/catalogs,
+  coarse apps+engines, source-first packages, strangler migration
+  on dev, D1-D8 decisions pending); TODO 88. No migration yet.
+
+- 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.

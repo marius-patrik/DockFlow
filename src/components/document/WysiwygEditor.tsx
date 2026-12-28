@@ -89,6 +89,7 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
+import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import {
   DocumentReviewBar,
@@ -944,6 +945,7 @@ export function WysiwygEditor({
   const fieldsSettingsRef = useRef(fieldsSettings);
   fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -974,6 +976,7 @@ export function WysiwygEditor({
   const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
+  const [mailingsOpen, setMailingsOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
   const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
@@ -1095,7 +1098,7 @@ export function WysiwygEditor({
           const mark = view.state.schema.marks.revision?.create({
             id: `rev-${Date.now().toString(36)}`,
             kind: 'insert',
-            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '',
             createdAt: Date.now(),
             detail: '',
           });
@@ -3295,7 +3298,14 @@ export function WysiwygEditor({
               label,
               checked: reviewTab === id,
               onSelect: () => setReviewTab(id),
-            })),
+            })).concat([
+              {
+                id: 'document.review.accessibility',
+                label: t('document.a11yTitle', 'Accessibility'),
+                checked: accessibilityOpen,
+                onSelect: () => setAccessibilityOpen((open) => !open),
+              },
+            ]),
           },
           {
             id: 'document.insert',
@@ -3370,6 +3380,12 @@ export function WysiwygEditor({
                 label: t('document.icons', 'Icons'),
                 checked: shapesTab === 'icons',
                 onSelect: () => setShapesTab('icons'),
+              },
+              {
+                id: 'document.insert.mailings',
+                label: t('document.mailings', 'Mailings'),
+                checked: mailingsOpen,
+                onSelect: () => setMailingsOpen(true),
               },
               {
                 id: 'document.insert.drawing',
@@ -3765,6 +3781,9 @@ export function WysiwygEditor({
           onClose={() => setViewOpen(false)}
         />
       ) : null}
+      {accessibilityOpen && editor ? (
+        <DocumentAccessibilityBar editor={editor} onClose={() => setAccessibilityOpen(false)} />
+      ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
@@ -3848,7 +3867,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -3886,7 +3905,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -3936,7 +3955,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -3990,7 +4009,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -4024,6 +4043,9 @@ export function WysiwygEditor({
       ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
+      ) : null}
+      {mailingsOpen && editor ? (
+        <DocumentMailingsBar editor={editor} onClose={() => setMailingsOpen(false)} />
       ) : null}
       {drawOpen && editor ? (
         <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
@@ -4097,7 +4119,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -4286,6 +4308,9 @@ export function WysiwygEditor({
             {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
           </button>
         ) : null}
+        <button type="button" onClick={() => setAccessibilityOpen((open) => !open)}>
+          {t('document.a11yTitle', 'Accessibility')}
+        </button>
         {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
         {viewSettings.statusItems.includes('track-changes') ? (
           <span>

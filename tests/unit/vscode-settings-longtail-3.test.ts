@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   hotExitEnabled,
@@ -11,7 +12,9 @@ import {
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 const KEYS = [
   'files.encoding',

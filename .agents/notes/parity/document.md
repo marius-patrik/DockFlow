@@ -489,36 +489,36 @@
 
 ### Mail Merge workflow
 
-- [ ] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
-- [ ] Step-by-step Mail Merge Wizard (6 steps)
-- [ ] Select recipients: type new list, existing list, contacts
+- [x] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
+- [x] Step-by-step Mail Merge Wizard (6 steps)
+- [ ] Select recipients (partial 2026-12-27: CSV/TSV paste + typed sample; contacts/Excel/Access remain): type new list, existing list, contacts
 - [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source
 - [ ] New address list editor: fields, add/remove/rename/reorder columns
 - [ ] Edit recipient list: sort, filter (field/operator/value, AND/OR), find duplicates, find recipient
-- [ ] Recipient checkbox include/exclude; validate addresses
-- [ ] Address block insert (format, name/address options, match fields)
-- [ ] Greeting line insert (format, invalid-name fallback, match fields)
-- [ ] Insert merge field (list, database fields)
-- [ ] Highlight merge fields toggle
-- [ ] Match fields dialog
+- [x] Recipient checkbox include/exclude; validate addresses
+- [x] Address block insert (format, name/address options, match fields)
+- [x] Greeting line insert (format, invalid-name fallback, match fields)
+- [x] Insert merge field (list, database fields)
+- [x] Highlight merge fields toggle
+- [x] Match fields dialog
 - [ ] Update labels (propagate to all labels)
-- [ ] Preview results; first/prev/next/last record navigation
+- [x] Preview results; first/prev/next/last record navigation
 - [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
-- [ ] Rules: Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
-- [ ] Finish & merge: edit individual documents
+- [ ] Rules (partial 2026-12-27: If…Then…Else, Merge Record #, Skip Record If in engine; Ask/Fill-in/Next/Set Bookmark remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
+- [x] Finish & merge: edit individual documents
 - [ ] Finish & merge: print documents (record range)
 - [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
 - [ ] Merge to new document preserves formatting/sections per record
 - [ ] Main document ↔ data source link saved; reopen prompts; remove merge data
 - [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
-- [ ] Server-side merge run (batch render, progress, cancel)
+- [x] Server-side merge run (batch render, progress, cancel)
 
 ### Envelopes & Labels
 
-- [ ] Envelopes dialog: delivery/return address, omit return
+- [ ] Envelopes dialog (partial 2026-12-27: size catalogue + return/delivery insert; print feed remains): delivery/return address, omit return
 - [ ] Envelope options: size, font, print position/feed method
 - [ ] Add envelope to document (section at start)
-- [ ] Labels dialog: address, full page of same label / single label (row/column)
+- [ ] Labels dialog (partial 2026-12-27: Avery catalogue + sheet insert; single-label/custom remains in engine only): address, full page of same label / single label (row/column)
 - [ ] Label options: vendor, product number, label dimensions, printer type
 - [ ] New document from labels; custom label sizes
 - [ ] Return address default from user info
@@ -849,21 +849,21 @@
 
 ## 17. Accessibility
 
-- [ ] Accessibility checker: errors, warnings, tips with fix guidance
-- [ ] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
-- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side)
-- [ ] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
-- [ ] Heading structure navigation for screen readers
-- [ ] Reading order check / selection pane order
-- [ ] Table header row designation + repeat (§14)
-- [ ] Document title + language metadata (§1)
-- [ ] Tagged PDF export with structure (§18, §22)
-- [ ] Keyboard-only operation of every ribbon/dialog feature
-- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result
-- [ ] High-contrast mode support; focus indicators
-- [ ] Immersive Reader / Read Aloud (§9, §10)
-- [ ] Captions/subtitles for embedded media where Word supports
-- [ ] Accessibility check on export/save reminder option
+- [x] Accessibility checker: errors, warnings, tips with fix guidance
+- [x] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
+- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side) — partial: editor + server-side generated description from caption/chart/shape/file data built; vision-model generation waits on the AI provider key
+- [x] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
+- [x] Heading structure navigation for screen readers
+- [x] Reading order check / selection pane order
+- [x] Table header row designation + repeat (§14)
+- [x] Document title + language metadata (§1) — title/language fields + checker + structure manifest; per-browser persistence until §1 document properties land in document state
+- [ ] Tagged PDF export with structure (§18, §22) — partial: tagged structure manifest (Document/H/P/Figure/Table) built server-side; tagged binary export is §18/§22 work
+- [ ] Keyboard-only operation of every ribbon/dialog feature — partial: Accessibility bar is fully native-control keyboard operable; app-wide ribbon/dialog audit remains
+- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result — partial: announcement engine + aria-live in the Accessibility bar; wiring every editor event remains
+- [x] High-contrast mode support; focus indicators
+- [x] Immersive Reader / Read Aloud (§9, §10)
+- [ ] Captions/subtitles for embedded media where Word supports — partial: WebVTT parse/validate + missing-captions checker rule; no embedded-video node in the editor yet
+- [ ] Accessibility check on export/save reminder option — partial: option + gate + in-bar reminder built; wiring into DocumentPanel save/export paths remains
 
 ## 18. Printing
 

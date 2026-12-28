@@ -47,7 +47,7 @@ import {
 } from '@/store/app-store';
 
 /**
- * Dynamic settings: the form schema lives in `settings.json` at the project
+ * Dynamic settings: the form schema lives in `settings.yaml` at the project
  * root and is rendered by the Settings panel. Values are a flat key/value
  * record persisted in localStorage AND per-account in Postgres
  * (`user_settings` table via the `settings` tRPC router). Settings are
@@ -212,7 +212,7 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       merged['general.shellLayout'] = values['general.shellLayout'];
     }
     // Tab style + highlight style ride along even before/without a
-    // settings.json field, so a stored value is never dropped by the
+    // settings.yaml field, so a stored value is never dropped by the
     // schema merge. Migration: legacy tabStyle 'bottom-line'/'top-line'
     // (shape + active line in one value) becomes shape 'flat' — the flat
     // full-height geometry those styles always had — plus the matching
@@ -684,9 +684,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   document.title = formatWindowTitle(workbench.windowTitle, {
     activeFilePath: activeFilePathFromPanelId(store.activePanelId),
   });
-  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
-  // lucide/animated icon follows the setting (index.css icon rules);
-  // a profile/theme --icon-size override still wins (applied last).
+  // appearance.iconSize (px, 16 = stock) drives the base --icon-size
+  // token; --icon-size-sm/--icon-size-lg derive from it unless a
+  // profile/theme override pins either token (applied last).
   const iconSize = values['appearance.iconSize'];
   if (typeof iconSize === 'number' && iconSize >= 10 && iconSize <= 32) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
@@ -752,8 +752,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
   applyThemeOverrides(themeOverrides, resolved, accent);
   // applyThemeOverrides clears previously applied vars, which would drop
-  // the iconSize-derived --icon-size above; restore it unless the theme
-  // itself overrides --icon-size.
+  // the iconSize-derived base token above; restore it unless the theme
+  // itself overrides --icon-size. Pinned small/large tokens stay.
   if (
     typeof iconSize === 'number' &&
     iconSize >= 10 &&
