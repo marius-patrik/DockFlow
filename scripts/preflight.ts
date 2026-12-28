@@ -26,8 +26,32 @@ export function checkableFiles(files: string[]): string[] {
   return files.filter((f) => /\.(ts|tsx|js|jsx|json|css)$/.test(f));
 }
 
+/** Biome binary: this worktree's install, else the main checkout's
+ * (linked worktrees share it via the git common dir), else PATH. */
+export function resolveBiome(
+  rootDir: string,
+  commonDir: string | undefined,
+  exists: (p: string) => boolean = existsSync,
+): string {
+  const candidates = [
+    path.join(rootDir, 'node_modules', '.bin', 'biome'),
+    ...(commonDir
+      ? [path.join(path.resolve(rootDir, commonDir), '..', 'node_modules', '.bin', 'biome')]
+      : []),
+  ];
+  return candidates.find((c) => exists(c)) ?? 'biome';
+}
+
 async function run(cmd: string[]): Promise<{ code: number; out: string }> {
-  const proc = Bun.spawn(cmd, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+  let proc: ReturnType<typeof Bun.spawn>;
+  try {
+    proc = Bun.spawn(cmd, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+  } catch (error) {
+    return {
+      code: 127,
+      out: `${cmd[0]}: ${error instanceof Error ? error.message : String(error)} (install deps: bun install)`,
+    };
+  }
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
@@ -63,9 +87,8 @@ async function main() {
   }
   const checkable = checkableFiles(changed);
   if (checkable.length > 0) {
-    const biome = existsSync(path.join(root, 'node_modules', '.bin', 'biome'))
-      ? path.join(root, 'node_modules', '.bin', 'biome')
-      : 'biome';
+    const common = await run(['git', 'rev-parse', '--git-common-dir']);
+    const biome = resolveBiome(root, common.code === 0 ? common.out.trim() : undefined);
     const r = await run([
       biome,
       'check',
