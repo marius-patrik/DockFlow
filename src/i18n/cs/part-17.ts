@@ -593,5 +593,11 @@ export default {
     sqlModeReadOnlyEffect: 'Dotazy mohou číst; zápisy se odmítnou',
     sqlModeWritesEffect: 'Dotazy mohou měnit data',
     sqlModeHint: 'Režim změníte přepnutím Jen pro čtení v nabídce Databáze.',
+    toolbarMoreActions: 'Další akce',
+    toolbarCustomise: 'Přizpůsobit panel nástrojů',
+    toolbarShow: 'Zobrazit v panelu nástrojů',
+    toolbarMoveEarlier: 'Posunout dříve',
+    toolbarMoveLater: 'Posunout později',
+    toolbarResetCustomisation: 'Obnovit výchozí panel nástrojů',
   },
 };

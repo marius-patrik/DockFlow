@@ -425,5 +425,11 @@ export default {
     sqlModeReadOnlyEffect: 'Queries can read; writes are refused',
     sqlModeWritesEffect: 'Queries can change data',
     sqlModeHint: 'Toggle Read-only in the Database menu to change mode.',
+    toolbarMoreActions: 'More actions',
+    toolbarCustomise: 'Customise toolbar',
+    toolbarShow: 'Show in toolbar',
+    toolbarMoveEarlier: 'Move earlier',
+    toolbarMoveLater: 'Move later',
+    toolbarResetCustomisation: 'Reset toolbar customisation',
   },
 };
