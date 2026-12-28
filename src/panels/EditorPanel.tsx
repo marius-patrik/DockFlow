@@ -314,6 +314,8 @@ function RealFileEditor({ path }: { path: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useSession();
+  useUserSnippets(Boolean(session));
+  useUserSnippets(Boolean(session));
   const file = useQuery({
     ...trpc.files.read.queryOptions({
       path,
@@ -332,8 +334,8 @@ function RealFileEditor({ path }: { path: string }) {
     ? resolveEditorLanguage(
         languageOverrides,
         path,
-        (associatedLanguage(path, fileAssociations) ??
-          associatedLanguageGlob(path, fileAssociations)) ??
+        associatedLanguage(path, fileAssociations) ??
+          associatedLanguageGlob(path, fileAssociations) ??
           file.data.language,
       )
     : 'plaintext';
@@ -633,6 +635,7 @@ function RealFileEditor({ path }: { path: string }) {
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             registerSnippetCompletions(monaco);
+            publishEditorActions(editor, editorPanelId(path));
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
             publishEditorActions(editor, editorPanelId(path));
@@ -810,6 +813,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             registerSnippetCompletions(monaco);
+            publishEditorActions(editor, panelId);
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
             publishEditorActions(editor, 'editor');
@@ -915,16 +919,3 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
-import { associatedLanguage } from '@/lib/workbench-options/associated-language';
-  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
-  const minimap = useSetting<boolean>('editor.minimap');
-        associatedLanguage(path, fileAssociations) ?? file.data.language,
-/** Code panel: untitled buffer when no file tab is open. Legacy
- * `editor` panel id; the Document app hosts the same surface. */
-export function EditorPanel() {
-  return <UntitledCodeEditor panelId="editor" />;
-  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
-  // git.blameEditorDecorationEnabled: current-line blame annotation.
-    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
-  }, [blameEnabled, blame.data, cursor.line, content]);

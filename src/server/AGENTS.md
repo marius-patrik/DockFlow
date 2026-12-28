@@ -35,3 +35,13 @@ Form follows function.
   (HOST/PORT/PUBLIC_URL/TRUSTED_ORIGINS, secret fail-fast, sign-up
   bootstrap guard, built client served from CLIENT_DIST); no
   deployment origin is hardcoded in server code.
+- CORS/CSRF is `cors.ts`, gated in `index.ts` before routing:
+  TRUSTED_ORIGINS is the exact-origin allowlist for credentialed
+  remote clients (never `*` with credentials; empty = same-origin
+  only), preflight + Private-Network-Access handled, untrusted
+  mutations/WebSocket upgrades/SSE refused 403, no-Origin
+  (non-browser) requests pass. `/api/health` alone stays `*`
+  without credentials. Session-cookie SameSite derives in
+  `resolve-server-config.ts` (https PUBLIC_URL + trusted client
+  origin => None; Secure; `DOCKFLOW_COOKIE_SAMESITE` overrides,
+  misconfig warns/fails fast at startup).

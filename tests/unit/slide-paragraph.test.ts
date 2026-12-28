@@ -3,12 +3,17 @@ import { makeSlideShape } from '../../src/lib/slide-model';
 import {
   autoFitHeightIn,
   autoFitScale,
+  canConvertToSmartArt,
+  convertParagraphsToSmartArt,
+  convertSmartArtToParagraphs,
   expandTabStops,
   formatListNumber,
   paragraphCss,
   paragraphLines,
   rulerTicks,
   shiftListLevels,
+  smartArtConversionPreview,
+  suggestSmartArtLayout,
   toAlpha,
   toggleListType,
   toRoman,
@@ -105,5 +110,92 @@ describe('slide paragraph (slice 7)', () => {
     expect(s.columns).toBe(1);
     expect(s.autoFit).toBe('none');
     expect(s.marginLeftIn).toBe(0.1);
+  });
+});
+
+describe('slide Convert to SmartArt (§2.4)', () => {
+  const nested = () =>
+    shape({
+      text: 'Alpha\nAlpha detail\nAlpha deeper\nBeta\n\nGamma',
+      listType: 'bullet',
+      listLevels: [0, 1, 2, 0, 0, 0],
+      x: 1,
+      y: 2,
+      w: 8,
+      h: 4,
+    });
+
+  test('grouped: top level becomes nodes, sub-levels ride inside', () => {
+    const preview = smartArtConversionPreview(nested());
+    expect(preview?.layoutId).toBe('hierarchy-list');
+    expect(preview?.items).toEqual(['Alpha\n  Alpha detail\n    Alpha deeper', 'Beta', 'Gamma']);
+    expect(preview?.levels).toEqual([0, 0, 0]);
+    expect(preview?.sourceLines).toBe(5);
+    expect(suggestSmartArtLayout(shape({ text: 'One\nTwo' }))).toBe('vertical-list');
+  });
+
+  test('convert patch is in place and keeps source text', () => {
+    const source = nested();
+    const patch = convertParagraphsToSmartArt(source, { layoutId: 'basic-process' });
+    expect(patch?.kind).toBe('smartart');
+    expect(patch?.smartArtLayout).toBe('basic-process');
+    expect(patch?.x).toBeUndefined();
+    expect(patch?.text).toBeUndefined();
+    const converted = { ...source, ...patch };
+    expect(converted.x).toBe(1);
+    expect(converted.text).toBe(source.text);
+    expect(converted.altText).toContain('Alpha');
+  });
+
+  test('flat and topOnly groupings; unknown layout falls back to suggestion', () => {
+    expect(smartArtConversionPreview(nested(), { grouping: 'flat' })?.levels).toEqual([
+      0, 1, 2, 0, 0,
+    ]);
+    const top = smartArtConversionPreview(nested(), { grouping: 'topOnly' });
+    expect(top?.items).toEqual(['Alpha', 'Beta', 'Gamma']);
+    expect(top?.skippedLines).toBe(2);
+    expect(smartArtConversionPreview(nested(), { layoutId: 'nope' })?.layoutId).toBe(
+      'hierarchy-list',
+    );
+  });
+
+  test('node cap merges overflow into last node, never drops text', () => {
+    const many = shape({ text: Array.from({ length: 15 }, (_, i) => `Item ${i + 1}`).join('\n') });
+    const preview = smartArtConversionPreview(many, { grouping: 'flat', maxItems: 12 });
+    expect(preview?.items.length).toBe(12);
+    expect(preview?.overflowMerged).toBe(3);
+    expect(preview?.items[11]).toContain('Item 15');
+    expect(smartArtConversionPreview(many, { maxItems: 99 })?.items.length).toBe(12);
+  });
+
+  test('typed markers stripped, tab outline levels inferred, levels normalised', () => {
+    const typed = shape({ text: '• One\n• Two', listType: 'bullet' });
+    expect(smartArtConversionPreview(typed)?.items).toEqual(['One', 'Two']);
+    const numbered = shape({ text: '1. One\n2. Two', listType: 'number' });
+    expect(smartArtConversionPreview(numbered)?.items).toEqual(['One', 'Two']);
+    const outline = shape({ text: '\tRoot\n\t\tChild' });
+    expect(smartArtConversionPreview(outline)?.items).toEqual(['Root\n  Child']);
+  });
+
+  test('round-trip back to paragraphs restores text and levels', () => {
+    const source = nested();
+    const converted = { ...source, ...convertParagraphsToSmartArt(source) };
+    const back = convertSmartArtToParagraphs(converted);
+    expect(back?.kind).toBe('text');
+    expect(back?.text).toBe('Alpha\nAlpha detail\nAlpha deeper\nBeta\nGamma');
+    expect(back?.listLevels).toEqual([0, 1, 2, 0, 0]);
+    const flat = {
+      ...source,
+      ...convertParagraphsToSmartArt(source, { grouping: 'flat' }),
+    };
+    expect(convertSmartArtToParagraphs(flat)?.listLevels).toEqual([0, 1, 2, 0, 0]);
+  });
+
+  test('non-text and empty shapes refuse conversion', () => {
+    expect(canConvertToSmartArt(shape({ text: '  \n ' }))).toBe(false);
+    expect(canConvertToSmartArt(makeSlideShape({ kind: 'table', text: 'A' }))).toBe(false);
+    expect(convertParagraphsToSmartArt(shape({ text: '' }))).toBeNull();
+    expect(convertSmartArtToParagraphs(shape({ text: 'A' }))).toBeNull();
+    expect(shape({ text: 'Hi' }).smartArtItemLevels).toEqual([]);
   });
 });

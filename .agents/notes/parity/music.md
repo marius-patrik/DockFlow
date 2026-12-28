@@ -58,28 +58,28 @@
 
 ## Library residency — client device ⇄ server DB
 
-- [ ] Client-device folder source via File System Access API (handles persisted in IndexedDB, permission re-grant flow)
-- [ ] Client-device files source (picked files / drag-and-drop, session or OPFS library)
+- [x] Client-device folder source via File System Access API (handles persisted in IndexedDB, permission re-grant flow) — Residency → Folders on this device: picker, IndexedDB handles + manifest, one-click re-grant, rescan syncs register/update/mark-missing (slice 44)
+- [x] Client-device files source (picked files / drag-and-drop, session or OPFS library) — picked/dropped files register as client tracks and play from the device file (slices 39/44; OPFS persistence remains)
 - [ ] Tauri native folder source (dialog, fs watch, native paths per device)
-- [ ] Firefox/Safari fallback (directory input import, upload-to-server offer)
+- [x] Firefox/Safari fallback (directory input import, upload-to-server offer) — capability-detected directory-input snapshot import + upload-these-to-server offer (slice 44)
 - [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash)
 - [ ] Resumable chunked upload to server library with progress/cancel
-- [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; browse/search still per-row)
+- [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; slice 44: client folders sync into the same catalogue; browse/search still per-row)
 - [x] Track locations model (multiple copies per recording, preferred copy, availability states) — primary row copy + stored extra copies in external_refs, deduped, one preferred (slice 34)
 - [x] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed) — scored candidates with skip reasons, preferred/lossless/bitrate-cap aware (slice 34)
 - [x] Residency badges per track/album (this device / server / remote) and storage filters — Residency section badges + all/this-device/server/remote/multi-copy/unavailable filters (slice 34)
-- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 34: manifest diff contract + procedure; FSA scan pending)
-- [ ] Client-device playback with server unreachable (catalogued tracks)
+- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 44: FSA scan + `music.clientSourceSync` register/update/mark-missing live; transient analysis upload remains)
+- [ ] Client-device playback with server unreachable (catalogued tracks) (slice 44: granted folder handles play straight from the device file; catalogue/queue still server-backed)
 - [ ] Exotic codec on client file via transient server transcode (keep-transcode offered)
 - [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps)
-- [ ] Device-offline / permission-needed states with one-click recovery actions
-- [ ] Copy/move client -> server ("make available everywhere") with hash verify
-- [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online)
-- [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated
-- [ ] Per-device source registry (each device registers its own folders, named devices)
+- [x] Device-offline / permission-needed states with one-click recovery actions — `recoveryActionsFor` + `music.residencyRecovery`: re-grant, rescan, pick again, play another copy, remove copy (slice 44)
+- [ ] Copy/move client -> server ("make available everywhere") with hash verify (slice 44: validated `music.copyMovePlan` with quota/hash-verify steps in Residency view; chunk transport remains)
+- [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online) (slice 44: queue-for-device plan validated; write execution remains)
+- [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated (slice 44: `music.deleteCopyPlan` only-copy confirmation gate; execution remains)
+- [x] Per-device source registry (each device registers its own folders, named devices) — `music.deviceSources` derives device/source/track/missing/last-seen registry; panel lists this device's folders (slice 44)
 - [ ] Tag write-back through client handle and to server objects, undoable
 - [ ] Server quota/usage per account; client storage estimate display (slice 34: usage per kind + quota accounting + client estimate in Residency view; quota setting wiring pending)
-- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors for all five kinds; executable adapters pending)
+- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors; slice 44: executable client scan/play adapter; server/remote adapters pending)
 
 ## Catalogue search & acquisition
 

@@ -1447,9 +1447,9 @@ export function KicadPanel() {
       ) : subEditor === 'simulation' ? (
         <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'symbol' ? (
-        <SymbolEditor seed={symbolEditorSeed} />
+        <SymbolEditor seed={symbolEditorSeed} preferences={preferences} />
       ) : subEditor === 'footprint' ? (
-        <FootprintEditor seed={footprintEditorSeed} />
+        <FootprintEditor seed={footprintEditorSeed} preferences={preferences} />
       ) : subEditor === '3d' ? (
         <div className="min-h-0 flex-1">
           <Board3dView

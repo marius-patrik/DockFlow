@@ -1,14 +1,20 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+
 import { resolvePreferredLanguage } from '../lib/resolve-preferred-language';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:
- * EN alone was ~352 kB eager in the initial JS; union merges re-fused it
- * into this file once — keep locale data in en/cs/sk.ts only). The entry
- * point awaits `i18nReady` before first render, so strings are present
- * exactly as before; language switches go through `ensureLanguage` so
- * the bundle is registered before i18next changes language.
+ * EN alone was ~352 kB eager in the initial JS). The entry point awaits
+ * `i18nReady` before first render, so strings are present exactly as
+ * before; language switches go through `ensureLanguage` so the bundle is
+ * registered before i18next changes language.
+ *
+ * Recovered 2026-12-28 (PR #145): this file previously carried the whole
+ * English tree inline plus orphan section tails fused after the export
+ * by land-batch union merges, and did not parse. The English tree now
+ * lives in ./en (recovered, parity with cs/sk); never union-merge the
+ * locale files.
  */
 const lazyLocales: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
   en: () => import('./en'),
