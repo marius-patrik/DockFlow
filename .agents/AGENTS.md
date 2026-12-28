@@ -42,17 +42,17 @@ Binaries in `~/workspace/tools/`.
 - **No profile or person special cases** (Patrik 2026-12-27, hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
-  VS Code exact match, `docs/plans/vscode-profile.md`) needs something,
+  VS Code exact match, `.agents/notes/plans/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts** (Patrik 2026-12-27): before building a
   feature/system, write the plan + contracts (types, APIs, JSON schemas,
-  hook interfaces, persistence, migration) in `docs/plans/` or ADR; build
+  hook interfaces, persistence, migration) in `.agents/notes/plans/` or ADR; build
   against the contract; update contract when reality changes.
 - **Docs positive-only and always current** (Patrik 2026-12-27): contracts,
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
-- **`.agents/TODO.md` is the canonical todo list, symlinked at root as `PLAN.md`** (Patrik 2026-12-27 21:46; table 22:07–22:09; moved 22:54):
+- **`.agents/TODO.md` is the canonical todo list** (Patrik 2026-12-27 21:46; table 22:07–22:09; moved 22:54):
   ONE table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Sections Urgent/Priority/Active/Backlog/Integration/Decisions/Infra/Done (emojis in Section values), Priority P0/P1/P2/P3/— shared, stable globally-unique numbers (moves keep number, never reused). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
@@ -68,7 +68,7 @@ Binaries in `~/workspace/tools/`.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
-  `docs/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist.
+  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist.
 - **Consistent, polished, unified, powerful** (Patrik 2026-12-27): every
   surface follows the same systems (hooks, spacing token, highlight style,
   context targets, omnibar contributions); polish is a requirement, not a
@@ -84,7 +84,7 @@ Form follows function.
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`).
 - **One global toolbar for every tab** (Patrik 2026-12-27, ADR-0026,
-  contract `docs/plans/global-toolbar.md`): `GlobalToolbar` component,
+  contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
@@ -128,7 +128,7 @@ Form follows function.
   inside that panel's content (`data-panel-id` ancestry, stamped by
   panel-registry) or its tab, never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `docs/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new tables, jsonb payloads + promoted columns).
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new tables, jsonb payloads + promoted columns).
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
@@ -160,12 +160,12 @@ Form follows function.
   `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
 - Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`):
   neutral OLED dark default, no purple default accent/chart/mermaid, no page titles (`<h1>` in app surfaces), one shell sidebar, dead settings forbidden (wire or delete; allowlist stays empty). Defaults only — every value stays adjustable via settings/theme vars.
-- Motion/focus contract (`docs/plans/motion-and-focus.md`): durations/easings
+- Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
   motion (dock magnification, icons) via `src/lib/motion-preference.ts`
-  (`useReducedMotion`, `docs/plans/ux-phase5.md`); one 2px
+  (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
   instant.
@@ -179,27 +179,27 @@ Form follows function.
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB (531 items,
-  `docs/parity/kicad.md`, contract `docs/plans/kicad-editor.md`, stack
+  `.agents/notes/parity/kicad.md`, contract `.agents/notes/plans/kicad-editor.md`, stack
   Clipper2/custom router/ngspice/three.js/OCCT, `kicad.*` auto-MCP,
-  `scripts/kicad-smoke.ts`), Blender 3D (715, `docs/parity/blender.md`,
-  `docs/plans/blender-editor.md`, server-side `src/lib/blender/`) and
-  Fusion 360 CAD (720, `docs/parity/fusion360.md`,
-  `docs/plans/fusion360-editor.md`, OCCT worker; custom LM solver pending)
+  `scripts/kicad-smoke.ts`), Blender 3D (715, `.agents/notes/parity/blender.md`,
+  `.agents/notes/plans/blender-editor.md`, server-side `src/lib/blender/`) and
+  Fusion 360 CAD (720, `.agents/notes/parity/fusion360.md`,
+  `.agents/notes/plans/fusion360-editor.md`, OCCT worker; custom LM solver pending)
   — parity means every checklist box checked + verified; slice
-  inventories live in `docs/agents/parity-status.md` and the parity
+  inventories live in `.agents/notes/agents/parity-status.md` and the parity
   docs, not here. Document content controls (§11) live 2026-12-28:
   10 kinds, properties, design mode, XML mapping pane, protection
-  plugin (`docs/plans/document-content-controls.md`). Document app
+  plugin (`.agents/notes/plans/document-content-controls.md`). Document app
   includes code mode (former Code panel merged 2026-12-28; legacy
   `editor` tab/pin/start migrate, `editor:<path>` file tabs stay;
-  contract `docs/plans/document-code-merge.md`).
+  contract `.agents/notes/plans/document-code-merge.md`).
 - **Record Patrik's Dockflow messages verbatim** (Patrik 2026-12-28):
   every Dockflow-related message appended same-turn to
   `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
   README; skill `record_dockflow_requests`). Source of truth for asks.
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`, baselines are YAML);
-  tool-mandated JSON stays (`docs/plans/yaml-swap.md`).
+  tool-mandated JSON stays (`.agents/notes/plans/yaml-swap.md`).
 
 ## Performance (Patrik 2026-12-27: lag/input latency first, load second)
 
@@ -235,13 +235,13 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Architecture notes
 
-Moved to [`docs/agents/architecture.md`](../docs/agents/architecture.md)
+Moved to [`.agents/notes/agents/architecture.md`](notes/agents/architecture.md)
 (autonomy phase 2 split: this file holds binding rules + gotchas;
 reference/history load just-in-time). Update it same-change.
 
 ## Gotchas (do not regress)
 
-Full list with mechanisms: [`docs/agents/gotchas.md`](../docs/agents/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
+Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
   `src/server/workspace-path.ts` (requested + symlink-resolved targets,
@@ -279,12 +279,12 @@ Full list with mechanisms: [`docs/agents/gotchas.md`](../docs/agents/gotchas.md)
   headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
   `bun run test:e2e`: sign in as `e2e-test@example.com`, open panels,
   settings change persists, terminal echo) when Chrome + dev server are
-  available. Contract: `docs/plans/test-floor.md`; new pure lib gets a
+  available. Contract: `.agents/notes/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
 - CI (`.github/workflows/ci.yml`) runs `bun run verify -- --require-headless` (Postgres/API/dev-server/Chrome provisioning, e2e seeding; unit + e2e never skip) and surfaces typecheck/lint/format/dead-code (knip, `scripts/dead-code.ts`) as named jobs running identical package scripts; Verify + those four are required on `main`. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
-- Product requirements: `docs/PRD.md` — notes live in `.agents/notes/`, root `docs` symlinks there so `docs/…` resolves (git pathspecs need the real path); self-maintaining, update in the
-  same change as feature work). Decisions: `docs/adr/` (new numbered ADR
+- Product requirements: `.agents/notes/PRD.md` — notes live in `.agents/notes/`; self-maintaining, update in the
+  same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
 - Headless browser testing: `~/workspace/tools/pwtest/` (playwright-core +
   chrome-headless-shell) against `http://127.0.0.1:5173`; screenshot and
@@ -293,7 +293,7 @@ Full list with mechanisms: [`docs/agents/gotchas.md`](../docs/agents/gotchas.md)
 - Verify health local and from Mac before reporting recovery:
   `curl -s http://127.0.0.1:5173/api/health`.
 
-## Autonomy & gates (research applied 2026-12-27; plan: `docs/plans/autonomy.md`)
+## Autonomy & gates (research applied 2026-12-27; plan: `.agents/notes/plans/autonomy.md`)
 - Bottleneck is verification/integration: deterministic gates first, LLM review second, human only for irreversible risk.
 - Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only
   auto-merge, 1 ordinary (agent review + skim), 2 schema/auth/deps/
@@ -333,8 +333,8 @@ Full list with mechanisms: [`docs/agents/gotchas.md`](../docs/agents/gotchas.md)
 - Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
   elsewhere; rule added only after the same mistake twice); coverage
   floor only rises (`scripts/coverage-ratchet.ts`). Binding rules +
-  gotchas only; architecture `docs/agents/architecture.md`, history
-  `docs/CHANGELOG-AGENTS.md`.
+  gotchas only; architecture `.agents/notes/agents/architecture.md`, history
+  `.agents/notes/CHANGELOG-AGENTS.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
   `strict-plus-baseline.json`): error counts per flag
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
@@ -342,7 +342,7 @@ Full list with mechanisms: [`docs/agents/gotchas.md`](../docs/agents/gotchas.md)
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
 - Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/
   tests/.data/resourcepacks) add local gotchas only; this file stays binding.
-- Task briefs use `docs/templates/task-brief.md` (owned/forbidden
+- Task briefs use `.agents/notes/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
 
@@ -367,13 +367,13 @@ Full list with mechanisms: [`docs/agents/gotchas.md`](../docs/agents/gotchas.md)
 
 ## Maintenance log
 
-Moved to `docs/CHANGELOG-AGENTS.md`; append there, not here.
+Moved to `.agents/notes/CHANGELOG-AGENTS.md`; append there, not here.
 
-## Database design (binding, research 2026-12-27; contract `docs/plans/database-design.md`)
+## Database design (binding, research 2026-12-27; contract `.agents/notes/plans/database-design.md`)
 Target contracts (workspaces as tenant boundary, `nodes` identity +
 subtypes, RLS, JSONB versioning, generated migrations, outbox/jobs/
 audit, search projection, content-addressed blobs; slices DB-1…DB-12,
-decisions D1–D11): `docs/plans/database-contracts.md` (2026-12-28).
+decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
 - **One shared Postgres schema; tenant = workspace** (personal workspace per user + shared, one code path).
   Every tenant-owned row carries `workspace_id` NOT NULL, composite FKs `(workspace_id, id)`, per-tenant
   uniques, leading `(workspace_id, …)` indexes. App authorization primary; RLS defense-in-depth (`FORCE`,
