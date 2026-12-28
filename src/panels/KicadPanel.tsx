@@ -68,10 +68,10 @@ import {
   nearestPinSnap,
   normalizePcbPreferences,
   nudgeItem,
-  pcbTouchTargetMinHeightPx,
-  resolvePcbReducedMotion,
   PCB_COMMANDS,
   type PcbPreferences,
+  pcbTouchTargetMinHeightPx,
+  resolvePcbReducedMotion,
   searchPcbOmnibar,
   selectionAnnouncement,
   themeById,
@@ -408,12 +408,7 @@ export function KicadPanel() {
         const pin = nearestPinSnap(raw, pins, grid);
         if (pin) return [pin.x, pin.y];
       }
-      const snapped = snapSheetPoint(
-        raw,
-        grid,
-        preferences.snapToGrid,
-        event.altKey ?? false,
-      );
+      const snapped = snapSheetPoint(raw, grid, preferences.snapToGrid, event.altKey ?? false);
       return [snapped.x, snapped.y];
     },
     [view, grid, preferences.snapToGrid, preferences.snapToPins],
@@ -1340,18 +1335,13 @@ export function KicadPanel() {
   };
   const pcbReducedMotion = resolvePcbReducedMotion(
     preferences,
-    typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   return (
     <div
       className="flex h-full min-h-0 flex-col"
       data-pcb-reduced-motion={pcbReducedMotion ? 'reduce' : 'full'}
-      style={
-        pcbReducedMotion
-          ? ({ '--pcb-motion-duration': '0ms' } as CSSProperties)
-          : undefined
-      }
+      style={pcbReducedMotion ? ({ '--pcb-motion-duration': '0ms' } as CSSProperties) : undefined}
     >
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
         {(

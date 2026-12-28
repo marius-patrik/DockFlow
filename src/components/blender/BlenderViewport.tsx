@@ -30,13 +30,13 @@ import type {
 } from '@/lib/blender/scene-types';
 import type { SculptDab } from '@/lib/blender/sculpt';
 import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
-import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
-import { themeColorHex } from '@/lib/theme';
 import {
   blenderResolutionScale,
   blenderShowGizmos,
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
+import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
+import { themeColorHex } from '@/lib/theme';
 import { sceneObjectHelper } from './scene-object-helpers';
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale';
