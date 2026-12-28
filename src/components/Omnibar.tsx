@@ -258,7 +258,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     const canReturn = Boolean(active);
     return (
       <div className={barClass}>
-        <Search className="size-[calc(var(--search-icon-size)*0.875)] shrink-0 text-muted-foreground" />
+        <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <button
           ref={globalButtonRef}
           type="button"
@@ -324,7 +324,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
-      <ModeIcon className="size-[calc(var(--search-icon-size)*0.875)] shrink-0 text-muted-foreground" />
+      <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
       {multiline ? (
         <textarea
           {...inputProps}
@@ -361,7 +361,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             onClick={submit}
           >
             <span className="flex size-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center justify-center rounded-(--omnibar-chip-radius) transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
-              <SubmitIcon size={13} />
+              <SubmitIcon size={14} />
             </span>
           </button>
         </Tip>
