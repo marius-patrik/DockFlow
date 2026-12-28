@@ -4,6 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
@@ -11,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -83,6 +86,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
     loadStoredSpec(panelId, props.params?.spec),
   );
   const [submitted, setSubmitted] = useState<SearchEditorSpec>(spec);
+  const [searchAttempted, setSearchAttempted] = useState(false);
   const maxResultsSetting = useSetting<number>('search.maxResults');
 
   // Persist edits: layout params (restore) + localStorage mirror, and
@@ -101,6 +105,44 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
     const next = normalizeSearchEditorSpec({ ...spec, ...patch });
     setSpec(next);
     if (rerun) setSubmitted(next);
+  };
+
+  const queryFieldId = `search-editor-query-${panelId}`;
+  const queryTooShort = spec.query.trim().length < 2;
+  const formErrors = searchAttempted
+    ? collectFormErrors([
+        {
+          fieldId: queryFieldId,
+          label: t('searchEditor.query'),
+          message: queryTooShort
+            ? t('searchEditor.queryTooShort', {
+                defaultValue: 'Enter at least 2 characters to search.',
+              })
+            : null,
+        },
+      ])
+    : [];
+  const queryError = formErrors[0]?.message;
+  const submitSearch = () => {
+    const errors = collectFormErrors([
+      {
+        fieldId: queryFieldId,
+        label: t('searchEditor.query'),
+        message: queryTooShort
+          ? t('searchEditor.queryTooShort', {
+              defaultValue: 'Enter at least 2 characters to search.',
+            })
+          : null,
+      },
+    ]);
+    if (errors.length > 0) {
+      setSearchAttempted(true);
+      const first = firstFormErrorFieldId(errors);
+      if (first) focusFormField(first);
+      return;
+    }
+    setSearchAttempted(false);
+    setSubmitted(spec);
   };
 
   const options: WorkspaceSearchOptions = useMemo(
@@ -133,8 +175,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
         id: 'search-editor.rerun',
         label: t('searchEditor.rerun'),
         icon: RefreshCw,
-        disabled: spec.query.trim().length < 2,
-        onSelect: () => setSubmitted(spec),
+        onSelect: submitSearch,
       },
     ],
   });
@@ -143,18 +184,29 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
       <div className="min-w-0 shrink-0 space-y-1.5 p-2 pb-1">
+        <FormErrorSummary errors={formErrors} />
+        <label
+          htmlFor={queryFieldId}
+          className="block text-[11px] font-medium text-muted-foreground"
+        >
+          {t('searchEditor.query')}
+          <RequiredMark />
+        </label>
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id={queryFieldId}
             value={spec.query}
             autoFocus
             onChange={(event) => update({ query: event.target.value })}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') setSubmitted(spec);
+              if (event.key === 'Enter') submitSearch();
             }}
             placeholder={t('searchInWorkspace')}
             className="h-8 pr-20 pl-7 text-[13px]"
-            aria-label={t('searchEditor.query')}
+            aria-required
+            aria-invalid={queryError ? true : undefined}
+            aria-describedby={queryError ? `${queryFieldId}-error` : undefined}
           />
           <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
             <Toggle
@@ -177,12 +229,17 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
             />
           </div>
         </div>
+        {queryError ? (
+          <p id={`${queryFieldId}-error`} className="text-xs text-destructive">
+            {queryError}
+          </p>
+        ) : null}
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <Input
             value={spec.include}
             onChange={(event) => update({ include: event.target.value })}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') setSubmitted(spec);
+              if (event.key === 'Enter') submitSearch();
             }}
             placeholder={t('searchView.include')}
             className="h-7 min-w-40 flex-1 text-xs"
@@ -192,7 +249,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
             value={spec.exclude}
             onChange={(event) => update({ exclude: event.target.value })}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') setSubmitted(spec);
+              if (event.key === 'Enter') submitSearch();
             }}
             placeholder={t('searchView.exclude')}
             className="h-7 min-w-40 flex-1 text-xs"
@@ -213,8 +270,8 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
           </span>
           <button
             type="button"
-            disabled={spec.query.trim().length < 2 || search.isFetching}
-            onClick={() => setSubmitted(spec)}
+            disabled={search.isFetching}
+            onClick={submitSearch}
             className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
           >
             {t('searchEditor.rerun')}

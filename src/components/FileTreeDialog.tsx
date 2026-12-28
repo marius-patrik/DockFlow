@@ -2,7 +2,9 @@
  * Create/rename/delete/move dialog for the file tree. Split from FileTree.tsx.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +16,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { DialogState } from './FileTreeShared';
 
 export function FileTreeDialog({
@@ -32,6 +36,37 @@ export function FileTreeDialog({
   pending: boolean;
 }) {
   const { t } = useTranslation();
+  const [submitted, setSubmitted] = useState(false);
+  // A fresh dialog starts clean; errors belong to the last attempt.
+  const [prevDialog, setPrevDialog] = useState(dialog);
+  if (prevDialog !== dialog) {
+    setPrevDialog(dialog);
+    setSubmitted(false);
+  }
+  const needsName = dialog !== null && dialog.kind !== 'delete' && dialog.kind !== 'move';
+  const formErrors =
+    submitted && needsName
+      ? validateRequiredText(
+          [{ fieldId: 'file-dialog-name', label: 'Name', value: dialogValue }],
+          t('formFieldRequired'),
+        )
+      : [];
+  const nameError = formErrors[0]?.message;
+  const handleSubmit = () => {
+    if (needsName) {
+      setSubmitted(true);
+      const errors = validateRequiredText(
+        [{ fieldId: 'file-dialog-name', label: 'Name', value: dialogValue }],
+        t('formFieldRequired'),
+      );
+      const first = firstFormErrorFieldId(errors);
+      if (first) {
+        focusFormField(first);
+        return;
+      }
+    }
+    submitDialog();
+  };
   return (
     <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
       <DialogContent>
@@ -59,9 +94,16 @@ export function FileTreeDialog({
         </DialogHeader>
         {dialog && dialog.kind !== 'delete' && dialog.kind !== 'move' ? (
           <div className="grid gap-1.5">
-            <Label htmlFor="file-dialog-name">Name</Label>
+            <FormErrorSummary errors={formErrors} />
+            <Label htmlFor="file-dialog-name">
+              Name
+              <RequiredMark />
+            </Label>
             <Input
               id="file-dialog-name"
+              aria-required
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? 'file-dialog-name-error' : undefined}
               value={dialogValue}
               onChange={(event) => setDialogValue(event.target.value)}
               onFocus={(event) => {
@@ -71,10 +113,15 @@ export function FileTreeDialog({
                 event.target.setSelectionRange(0, dot > 0 ? dot : dialogValue.length);
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') submitDialog();
+                if (event.key === 'Enter') handleSubmit();
               }}
               autoFocus
             />
+            {nameError ? (
+              <p id="file-dialog-name-error" className="text-xs text-destructive">
+                {nameError}
+              </p>
+            ) : null}
             {dialog.kind === 'create-file' || dialog.kind === 'create-folder' ? (
               <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
             ) : null}
@@ -86,11 +133,8 @@ export function FileTreeDialog({
           </Button>
           <Button
             variant={dialog?.kind === 'delete' ? 'destructive' : 'default'}
-            onClick={submitDialog}
-            disabled={
-              pending ||
-              (dialog?.kind !== 'delete' && dialog?.kind !== 'move' && !dialogValue.trim())
-            }
+            onClick={handleSubmit}
+            disabled={pending}
           >
             {dialog?.kind === 'delete'
               ? 'Delete'
