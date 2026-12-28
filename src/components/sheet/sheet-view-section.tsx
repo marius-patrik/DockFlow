@@ -101,8 +101,9 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           onClick={async () => {
             const next = !workbook?.view.fullScreen;
             if (next) await document.documentElement.requestFullscreen().catch(() => undefined);
-            else if (document.fullscreenElement) await document.exitFullscreen();
-            act('setViewToggles', { fullScreen: next });
+            else if (document.fullscreenElement)
+              await document.exitFullscreen().catch(() => undefined);
+            void act('setViewToggles', { fullScreen: next });
           }}
         >
           {t('sheet.view.fullScreen')}

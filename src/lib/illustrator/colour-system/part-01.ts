@@ -470,6 +470,29 @@ export function importSwatchLibrary(doc: VectorDocument, json: string): VectorDo
     if (typeof raw.name !== 'string' || typeof raw.color !== 'string') continue;
     if (!parseCssColor(raw.color)) continue;
     if (existing.has(`${raw.name}|${raw.color.toLowerCase()}`)) continue;
+    // Licensed colour books are import-only (Patrik 2026-12-28): the
+    // user's own book file carries exact spot definitions, so preserve
+    // validated colour mode/values/alternate instead of dropping them
+    // to the resolved hex alone. Junk values are dropped, never trusted.
+    const numbers = (v: unknown): number[] | undefined =>
+      Array.isArray(v) &&
+      v.length > 0 &&
+      v.every((n) => typeof n === 'number' && Number.isFinite(n))
+        ? (v as number[]).slice(0, 4)
+        : undefined;
+    const modes = ['cmyk', 'rgb', 'hsb', 'web', 'lab', 'grayscale'];
+    const colorMode = modes.includes(raw.colorMode as string)
+      ? (raw.colorMode as Swatch['colorMode'])
+      : undefined;
+    const values = numbers(raw.values);
+    const alternateRaw = raw.alternate as Record<string, unknown> | undefined;
+    const alternateValues = alternateRaw ? numbers(alternateRaw.values) : undefined;
+    const alternate =
+      alternateRaw &&
+      (alternateRaw.mode === 'lab' || alternateRaw.mode === 'cmyk') &&
+      alternateValues
+        ? { mode: alternateRaw.mode as 'lab' | 'cmyk', values: alternateValues }
+        : undefined;
     added.push({
       id: newId('swatch'),
       name: raw.name,
@@ -480,6 +503,9 @@ export function importSwatchLibrary(doc: VectorDocument, json: string): VectorDo
       global: raw.global === true,
       library: name,
       group: typeof raw.group === 'string' ? raw.group : name,
+      ...(colorMode ? { colorMode } : {}),
+      ...(values ? { values } : {}),
+      ...(alternate ? { alternate } : {}),
     });
   }
   return { ...doc, swatches: [...doc.swatches, ...added] };

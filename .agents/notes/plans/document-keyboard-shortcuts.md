@@ -37,6 +37,13 @@ Slice 19 adds the missing §19 handlers in the same keydown surface:
 word/double underline, clear character/paragraph formatting,
 grow/shrink font, alignment, hanging indent, line spacing, space
 before, Normal/Heading/List styles, F5 Go To, Shift+F5 last-edit
+Alignment defaults are shell-aware (TODO 55, Patrik 2026-12-28):
+Word Mod+L/E/R/J in the native shell, Mod+Alt+Shift+L/E/R/J on the
+web where Mod+L/J are browser-reserved; catalogue `webBinding` +
+`defaultBinding(shortcut, shell)` is the general mechanism, user
+overrides win in both shells, and Slide paragraph alignment shares
+it via `paragraphAlignForKeyEvent`. First-run dictation language
+seeds from app/browser preferred languages (`defaultDictationLanguage`).
 cycle, Shift+F4 find next, column break, date/time/page fields,
 footnote/endnote, index/TOA/TOC entry fields, table navigation,
 outline promote/demote/move, view modes, non-breaking space/hyphen,
