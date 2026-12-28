@@ -54,6 +54,11 @@ try {
   const bodyText = () => page.evaluate(() => document.body?.textContent ?? '').catch(() => '');
   const pageErrors: string[] = [];
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
+  const authResponses: string[] = [];
+  page.on('response', (response: { url: () => string; status: () => number }) => {
+    if (response.url().includes('/api/auth/'))
+      authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
+  });
 
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
@@ -97,7 +102,7 @@ try {
     }
     await page.locator('#auth-email').fill(EMAIL);
     await page.locator('#auth-password').fill(PASSWORD);
-    await domClick(page.locator('form button[type="submit"]').last());
+    await domClick(page.locator('form:has(#auth-email) button[type="submit"]').first());
     await page
       .locator('#auth-email')
       .waitFor({ state: 'hidden', timeout: 20_000 })
@@ -109,13 +114,13 @@ try {
         .catch(() => false)
     ) {
       // Account does not exist yet: switch to sign-up and create it.
-      await domClick(page.getByRole('button', { name: /Create account/i }).last());
+      await domClick(page.locator('[role="dialog"] button', { hasText: 'Create account' }).last());
       await page.waitForTimeout(800);
       const name = page.locator('#auth-name');
       if (await name.isVisible().catch(() => false)) await name.fill('E2E Test');
       await page.locator('#auth-email').fill(EMAIL);
       await page.locator('#auth-password').fill(PASSWORD);
-      await domClick(page.locator('form button[type="submit"]').last());
+      await domClick(page.locator('form:has(#auth-email) button[type="submit"]').first());
       await page
         .locator('#auth-email')
         .waitFor({ state: 'hidden', timeout: 30_000 })
@@ -134,7 +139,11 @@ try {
   }
   const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
   const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
-  check('sign in with test account', signedIn, signedIn ? '' : signedInBody.slice(0, 300));
+  check(
+    'sign in with test account',
+    signedIn,
+    signedIn ? '' : `auth=[${authResponses.join(' | ')}] body=${signedInBody.slice(0, 300)}`,
+  );
 
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
