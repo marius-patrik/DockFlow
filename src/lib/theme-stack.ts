@@ -688,33 +688,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'extensions.ignoreRecommendations',
   // video preferences (video.json layer)
   ...VIDEO_MANAGED_KEYS,
-  'general.windowFocusMode',
-  'general.windowAutoRaiseDelayMs',
-  'editor.wordWrap',
-  'editor.wordWrapColumn',
-  'editor.wrappingIndent',
-  'editor.lineNumbers',
-  'editor.glyphMargin',
-  'editor.overviewRuler',
-  'editor.renderLineHighlight',
-  'editor.cursorWidth',
-  'editor.minimapSide',
-  'editor.minimapScale',
-  'editor.minimapShowSlider',
-  'editor.unicodeHighlightInvisible',
-  'editor.guidesBracketPairsHorizontal',
-  'editor.scrollBeyondLastColumn',
-  'editor.dragAndDrop',
-  'workbench.editor.showTabs',
-  'explorer.fileNesting.expand',
-  'workbench.panel.alignment',
-  'workbench.editor.editorActionsLocation',
-  'terminal.integrated.tabs.enabled',
-  'workbench.welcomePage.walkthroughs.openOnInstall',
-  'telemetry.telemetryLevel',
-  'update.channel',
-  'extensions.autoUpdate',
-  'extensions.ignoreRecommendations',
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
@@ -1036,13 +1009,15 @@ const PROFILE_META_KEYS = new Set([
 ]);
 
 /**
- * Empty defaults for non-schema extras, applied on a profile switch
+ * Stock defaults for non-schema extras, applied on a profile switch
  * before the stack and the target snapshot, so a key the target
- * profile never set cannot leak in from the outgoing profile.
+ * profile never set cannot leak in from the outgoing profile. The
+ * shell layout default is the Dockflow profile's own layout: the
+ * Dockflow profile is the defaults, so its diff is empty.
  */
 export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   'general.pinnedPanels': [...DEFAULT_PINNED_PANELS],
-  'general.shellLayout': null,
+  'general.shellLayout': (dockflowLayout as ThemeLayerDoc).settings['general.shellLayout'],
   'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
   'keybindings.overrides': {},
   'keybindings.whenClauses': {},
