@@ -247,7 +247,7 @@ export function ContextMenuEditor() {
           </p>
         ) : (
           <div className="grid gap-1">
-            <div className="flex items-center gap-2 px-2 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 px-2 text-caption text-muted-foreground">
               <span className="w-10">Show</span>
               <span className="min-w-0 flex-1">Action (id)</span>
               <span className="w-44">Rename</span>
@@ -273,7 +273,7 @@ export function ContextMenuEditor() {
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {row.label}{' '}
-                  <span className="font-mono text-[11px] text-muted-foreground">{row.id}</span>
+                  <span className="font-mono text-caption text-muted-foreground">{row.id}</span>
                 </span>
                 <Input
                   className="w-44"
@@ -379,7 +379,7 @@ export function ContextMenuEditor() {
             >
               <span className="min-w-0 flex-1 truncate">
                 {action.label}{' '}
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-caption text-muted-foreground">
                   custom:{action.id} · {action.kind} · {action.value} ·{' '}
                   {(action.targets ?? ['*']).join(', ')}
                   {action.group ? ` · ${action.group}` : ''}

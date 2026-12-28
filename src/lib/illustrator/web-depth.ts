@@ -26,7 +26,7 @@ const snap = (value: number, targets: number[], tolerance: number): number => {
   return best;
 };
 
-/** Slice tool: any drag direction normalises; edges snap to guides and
+/** Slice tool — any drag direction normalises; edges snap to guides and
  * artboard edges; sub-minimum drags are rejected (null), as Illustrator
  * discards accidental clicks. Numbering continues the document sequence. */
 export function sliceFromDrag(

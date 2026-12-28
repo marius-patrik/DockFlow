@@ -22,8 +22,8 @@ interface Props {
 const inputClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
 const tokenClass: Record<string, string> = {
   keyword: 'text-primary',
-  string: 'text-emerald-600 dark:text-emerald-400',
-  number: 'text-amber-600 dark:text-amber-400',
+  string: 'text-success',
+  number: 'text-warning',
   comment: 'text-muted-foreground italic',
   name: '',
   plain: '',

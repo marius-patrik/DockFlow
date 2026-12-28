@@ -322,7 +322,7 @@ export function SlideFontSection({
     <section className="flex flex-col gap-2 border-t pt-3">
       <h4 className="font-medium">{t('slide.font', 'Font')}</h4>
       {missing && (
-        <p className="rounded-md border border-amber-500/50 px-2 py-1 text-xs">
+        <p className="rounded-md border border-warning/50 px-2 py-1 text-xs">
           {t('slide.missingFont', 'Missing font')}: {selected.fontFamily} —{' '}
           {t('slide.substitutedWith', 'substituted with')} {substituteFont(selected.fontFamily)}
         </p>

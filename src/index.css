@@ -26,9 +26,14 @@
 
 /* Type scale (UX P0 §5): integer px at the default 14px root
    (appearance.fontSize), scaling proportionally with the root size.
-   xs 12 / sm 13 / base 14 / lg 16 / xl 20 / 2xl 24 — no fractional
-   shell text, minimum UI text 12px. */
+   micro 9 / mini 10 / caption 11 (badges, counts, dense shell labels
+   only) / xs 12 / sm 13 / base 14 / lg 16 / xl 20 / 2xl 24 — no
+   fractional shell text; body UI text starts at xs. */
 @theme {
+  --breakpoint-shell: 720px;
+  --text-micro: calc(9 / 14 * 1rem);
+  --text-mini: calc(10 / 14 * 1rem);
+  --text-caption: calc(11 / 14 * 1rem);
   --text-xs: calc(12 / 14 * 1rem);
   --text-xs--line-height: 1.4;
   --text-sm: calc(13 / 14 * 1rem);
