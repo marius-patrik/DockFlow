@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { captureMigrationSnapshot } from '@/lib/native-update/capture-migration-snapshot';
 import { checkNativeUpdate } from '@/lib/native-update/check-native-update';
 import { formatNativeUpdateNotes } from '@/lib/native-update/format-native-update-notes';
+import { installSeed } from '@/lib/native-update/install-seed';
+import { parseRolloutDirectives } from '@/lib/native-update/parse-rollout-directives';
+import { restoreMigrationSnapshot } from '@/lib/native-update/restore-migration-snapshot';
+import { rolloutVerdict } from '@/lib/native-update/rollout-verdict';
 import { useSetting } from '@/lib/settings';
 import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
 
@@ -27,29 +32,28 @@ export function NativeUpdateCheck() {
     void (async () => {
       const update = await checkNativeUpdate(undefined, undefined, channel).catch(() => null);
       if (!update) return;
-      toast.add({
-        title: update.currentVersion
-          ? t('nativeUpdate.availableFrom', {
-              current: update.currentVersion,
-              version: update.version,
-            })
-          : t('nativeUpdate.available', { version: update.version }),
-        description: `${t(
-          update.channel === 'insider'
-            ? 'nativeUpdate.channelInsider'
-            : 'nativeUpdate.channelStable',
-        )}\n${formatNativeUpdateNotes(update.notes, t('nativeUpdate.availableHint'))}`,
-        actionProps: {
-          children: t('nativeUpdate.install'),
-          onClick: () => {
-            void (async () => {
-              try {
-                await update.downloadAndInstall();
-                toast.add({
-                  title: t('nativeUpdate.installed'),
-                  description: t('nativeUpdate.restartPreservesWork'),
-                  type: 'success',
-                  actionProps: {
+      const { rolloutPercent, migrations, displayNotes } = parseRolloutDirectives(update.notes);
+      const deferred = rolloutVerdict(installSeed(), update.version, rolloutPercent) === 'deferred';
+      const install = () => {
+        void (async () => {
+          // Migration notices present: snapshot settings first so the
+          // installed toast can offer a one-click Undo (row 69).
+          const snapshot = migrations.length > 0 ? captureMigrationSnapshot() : null;
+          try {
+            await update.downloadAndInstall();
+            toast.add({
+              title: t('nativeUpdate.installed'),
+              description: t('nativeUpdate.restartPreservesWork'),
+              type: 'success',
+              actionProps: snapshot
+                ? {
+                    children: t('nativeUpdate.undoMigration'),
+                    onClick: () => {
+                      restoreMigrationSnapshot(snapshot);
+                      toast.add({ title: t('nativeUpdate.migrationUndone'), type: 'success' });
+                    },
+                  }
+                : {
                     children: t('nativeUpdate.restart'),
                     onClick: () => {
                       void import('@tauri-apps/api/core').then(({ invoke }) =>
@@ -57,16 +61,41 @@ export function NativeUpdateCheck() {
                       );
                     },
                   },
-                });
-              } catch {
-                toast.add({
-                  title: t('nativeUpdate.failed'),
-                  type: 'error',
-                });
-              }
-            })();
-          },
-        },
+            });
+          } catch {
+            toast.add({ title: t('nativeUpdate.failed'), type: 'error' });
+          }
+        })();
+      };
+      if (deferred) {
+        // Staged rollout: explain the wait, never block the user.
+        toast.add({
+          title: t('nativeUpdate.stagedTitle', { version: update.version }),
+          description: t('nativeUpdate.stagedBody', { percent: rolloutPercent }),
+          actionProps: { children: t('nativeUpdate.installAnyway'), onClick: install },
+        });
+        return;
+      }
+      const migrationLines = migrations.map((notice) =>
+        t('nativeUpdate.migrationNotice', { notice }),
+      );
+      toast.add({
+        title: update.currentVersion
+          ? t('nativeUpdate.availableFrom', {
+              current: update.currentVersion,
+              version: update.version,
+            })
+          : t('nativeUpdate.available', { version: update.version }),
+        description: [
+          t(
+            update.channel === 'insider'
+              ? 'nativeUpdate.channelInsider'
+              : 'nativeUpdate.channelStable',
+          ),
+          formatNativeUpdateNotes(displayNotes, t('nativeUpdate.availableHint')),
+          ...migrationLines,
+        ].join('\n'),
+        actionProps: { children: t('nativeUpdate.install'), onClick: install },
       });
     })();
   }, [channel, t]);
