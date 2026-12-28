@@ -154,10 +154,13 @@ import {
 import { slideStatistics } from '../lib/slide-operations';
 import {
   BULLET_GALLERY,
+  convertParagraphsToSmartArt,
+  convertSmartArtToParagraphs,
   LINE_SPACING_PRESETS,
   NUMBER_STYLES,
   paragraphLines,
   shiftListLevels,
+  smartArtConversionPreview,
 } from '../lib/slide-paragraph';
 import {
   addRecordStroke,
@@ -708,6 +711,7 @@ export const presentationsRouter = t.router({
     bullets: BULLET_GALLERY.map((b) => ({ ...b })),
     numberStyles: NUMBER_STYLES,
     lineSpacingPresets: LINE_SPACING_PRESETS.map((p) => ({ ...p })),
+    smartArtGroupings: ['grouped', 'flat', 'topOnly'] as const,
   })),
   /** Computed list markers + levels for one shape (slice 7). */
   listMarkers: protectedProcedure
@@ -769,6 +773,90 @@ export const presentationsRouter = t.router({
         ),
       },
     })),
+  /** Convert to SmartArt (§2.4): paragraphs become nodes in place,
+   * server-side; preview reports grouping/overflow before applying. */
+  convertToSmartArt: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        layoutId: z.string().max(64).default(''),
+        grouping: z.enum(['grouped', 'flat', 'topOnly']).default('grouped'),
+        maxItems: z.number().int().min(1).max(12).default(12),
+        previewOnly: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      const slide = input.deck.slides.find((s) => s.id === input.slideId);
+      const shape = slide?.shapes.find((s) => s.id === input.shapeId);
+      const options = {
+        layoutId: input.layoutId || undefined,
+        grouping: input.grouping,
+        maxItems: input.maxItems,
+      };
+      const preview = shape ? smartArtConversionPreview(shape, options) : null;
+      const patch = shape ? convertParagraphsToSmartArt(shape, options) : null;
+      if (!shape || !preview || !patch) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Shape has no paragraphs to convert to SmartArt',
+        });
+      }
+      return {
+        preview,
+        deck: input.previewOnly
+          ? input.deck
+          : {
+              ...input.deck,
+              slides: input.deck.slides.map((s) =>
+                s.id === input.slideId
+                  ? {
+                      ...s,
+                      shapes: s.shapes.map((sh) =>
+                        sh.id === input.shapeId ? { ...sh, ...patch, id: sh.id } : sh,
+                      ),
+                    }
+                  : s,
+              ),
+            },
+      };
+    }),
+  /** Convert a SmartArt graphic back to paragraphs (§2.4 inverse). */
+  convertFromSmartArt: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+      }),
+    )
+    .mutation(({ input }) => {
+      const slide = input.deck.slides.find((s) => s.id === input.slideId);
+      const shape = slide?.shapes.find((s) => s.id === input.shapeId);
+      const patch = shape ? convertSmartArtToParagraphs(shape) : null;
+      if (!shape || !patch) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Shape is not a SmartArt graphic with items',
+        });
+      }
+      return {
+        deck: {
+          ...input.deck,
+          slides: input.deck.slides.map((s) =>
+            s.id === input.slideId
+              ? {
+                  ...s,
+                  shapes: s.shapes.map((sh) =>
+                    sh.id === input.shapeId ? { ...sh, ...patch, id: sh.id } : sh,
+                  ),
+                }
+              : s,
+          ),
+        },
+      };
+    }),
   /** Shape gallery + categories + Quick Styles (slice 8, §2.5). */
   shapeGallery: protectedProcedure.query(() => ({
     categories: SHAPE_CATEGORIES,

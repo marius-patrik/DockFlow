@@ -815,6 +815,7 @@ function SmartArtView({ shape, fontScale }: { shape: SlideShape; fontScale: numb
                   : undefined,
             fontSize: Math.max(9, 15 * fontScale),
             padding: '2%',
+            whiteSpace: 'pre-line',
           {node.text}
             key={row.join('|') || `empty-${table.headerRow}`}
   /** Follow hyperlink/action/zoom (present click, editor Ctrl+click, hover action). */
