@@ -145,7 +145,11 @@ export function AttachmentChips({
 export function ContextChips() {
   const chips = useContextBus((state) => state.chips);
   const removeChip = useContextBus((state) => state.removeChip);
+  const hydrateChips = useContextBus((state) => state.hydrateChips);
   const [expanded, setExpanded] = useState<string | null>(null);
+  // Chips persist per account like the draft text: restore on mount
+  // so panel close / reload never silently drops attached context.
+  useEffect(() => hydrateChips(), [hydrateChips]);
   if (chips.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5 pb-1.5">

@@ -854,7 +854,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Cmd/Ctrl+Enter in Settings → Chat, pure `src/lib/send-key/`
   decision engine gating all three composers, IME/Alt/Shift
   never send, not theme-managed — unit tests 7/7.
-  Attachments/chips are not persisted.)
+  Attachments/chips are not persisted. TODO row 63 slice:
+  @-context chips now persist per account beside the draft text
+  (`src/lib/context-chips/`) — restored on composer mount after
+  panel close/reload, sensitive sources re-dropped on parse,
+  captures expire after 7 days, account switch replaces rather
+  than merges, send/clear removes the stored copy; unit tests in
+  `tests/unit/context-chip-persist.test.ts`. Attachments remain
+  session-only.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
   (Message copy + quote-in-reply shipped: hover action and context menu
