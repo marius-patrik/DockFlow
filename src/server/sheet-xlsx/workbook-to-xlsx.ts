@@ -357,3 +357,7 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
   }
   return zip.generateAsync({ type: 'nodebuffer' });
 }
+import { addCellStylesToXlsx } from './cell-styles-xml';
+      ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
+  const buffer = await wb.xlsx.writeBuffer();
+  return addCellStylesToXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
