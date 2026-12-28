@@ -504,12 +504,28 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
     playContext(tracks.map(queueItemFor), 0, pendingPlayback.label);
   }, [pendingPlayback, libraryById]);
 
-  useEffect(
-    () => () => {
-      void graphRef.current?.ctx.close().catch(() => {});
-    },
-    [graphRef.current?.ctx.close],
-  );
+  // Close the audio graph on unmount, deferred one tick: a StrictMode
+  // mount-unmount-remount re-runs this effect before the timer fires
+  // and cancels the close, so the remount keeps its live context (the
+  // media element's source node is bound to it for life — closing
+  // would silence playback and make resume() reject as closed). A
+  // real unmount closes and clears the ref so nothing resumes it.
+  const pendingGraphCloseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (pendingGraphCloseRef.current) {
+      clearTimeout(pendingGraphCloseRef.current);
+      pendingGraphCloseRef.current = null;
+    }
+    return () => {
+      const graph = graphRef.current;
+      if (!graph) return;
+      pendingGraphCloseRef.current = setTimeout(() => {
+        pendingGraphCloseRef.current = null;
+        if (graphRef.current === graph) graphRef.current = null;
+        if (graph.ctx.state !== 'closed') void graph.ctx.close().catch(() => undefined);
+      }, 0);
+    };
+  }, [graphRef]);
 
   // Lock-screen / OS media controls (Media Session API).
   useEffect(() => {

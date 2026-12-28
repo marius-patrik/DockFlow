@@ -10,6 +10,7 @@ import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
+import { closeSocketQuietly } from '@/lib/close-socket-quietly';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
@@ -164,37 +165,54 @@ export function TerminalPanel() {
     const terminalHost = sessionStorage.getItem('dockflow-terminal-host');
     if (terminalHost) params.set('hostId', terminalHost);
     const query = params.toString();
-    const socket = new WebSocket(endpointWsUrl(`/api/terminal${query ? `?${query}` : ''}`));
-    socket.binaryType = 'arraybuffer';
-    socketRef.current = socket;
+    let socket: WebSocket | null = null;
+    let disposed = false;
 
     let sentCols = 0;
     let sentRows = 0;
     const sendResize = (cols: number, rows: number) => {
       // Dedupe: identical resizes still SIGWINCH the shell into a redraw.
       if (cols === sentCols && rows === sentRows) return;
-      if (socket.readyState !== WebSocket.OPEN) return;
+      if (!socket || socket.readyState !== WebSocket.OPEN) return;
       sentCols = cols;
       sentRows = rows;
       socket.send(JSON.stringify({ type: 'resize', cols, rows }));
     };
     setConnection('connecting');
-    socket.onopen = () => {
-      setConnection('connected');
-      sendResize(terminal.cols, terminal.rows);
-      terminal.focus();
-    };
-    socket.onmessage = (event) => {
-      // Write immediately: server already coalesces bursts, and xterm's
-      // write buffer time-slices parsing. No client-side batching delay.
-      if (typeof event.data === 'string') terminal.write(event.data);
-      else terminal.write(new Uint8Array(event.data as ArrayBuffer));
-    };
-    socket.onclose = () => {
-      setConnection('disconnected');
-      terminal.writeln('\r\n[terminal disconnected]');
-    };
-    socket.onerror = () => setConnection('disconnected');
+    // Defer the connect one tick: a StrictMode mount-unmount-remount
+    // (or a panel closed in the frame it opened) cancels in cleanup
+    // before any socket exists, so the console never logs "WebSocket
+    // is closed before the connection is established" and no PTY is
+    // spawned just to be killed. An unmount during the handshake
+    // itself goes through closeSocketQuietly for the same reason.
+    const connectTimer = setTimeout(() => {
+      if (disposed) return;
+      const current = new WebSocket(endpointWsUrl(`/api/terminal${query ? `?${query}` : ''}`));
+      socket = current;
+      current.binaryType = 'arraybuffer';
+      socketRef.current = current;
+      current.onopen = () => {
+        if (disposed) return;
+        setConnection('connected');
+        sendResize(terminal.cols, terminal.rows);
+        terminal.focus();
+      };
+      current.onmessage = (event) => {
+        if (disposed) return;
+        // Write immediately: server already coalesces bursts, and xterm's
+        // write buffer time-slices parsing. No client-side batching delay.
+        if (typeof event.data === 'string') terminal.write(event.data);
+        else terminal.write(new Uint8Array(event.data as ArrayBuffer));
+      };
+      current.onclose = () => {
+        if (disposed) return;
+        setConnection('disconnected');
+        terminal.writeln('\r\n[terminal disconnected]');
+      };
+      current.onerror = () => {
+        if (!disposed) setConnection('disconnected');
+      };
+    }, 0);
 
     // Shell integration (OSC 633 + OSC 7): cwd / last exit readout.
     setIntegrationState(EMPTY_SHELL_INTEGRATION_STATE);
@@ -218,7 +236,7 @@ export function TerminalPanel() {
       if (text) void writeClipboardText(text, { source: 'Terminal' });
     });
     const dataDisposable = terminal.onData((data) => {
-      if (socket.readyState !== WebSocket.OPEN) return;
+      if (!socket || socket.readyState !== WebSocket.OPEN) return;
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
       // must never reach the PTY even if the terminal kept focus.
       if (document.querySelector('[data-slot="dialog-content"]')) return;
@@ -275,9 +293,9 @@ export function TerminalPanel() {
       for (const disposable of oscDisposables) disposable.dispose();
       selectionDisposable.dispose();
       resizeDisposable.dispose();
-      socket.onclose = null;
-      socket.onerror = null;
-      socket.close();
+      disposed = true;
+      clearTimeout(connectTimer);
+      closeSocketQuietly(socket);
       if (socketRef.current === socket) socketRef.current = null;
       webglAddonRef.current?.dispose();
       webglAddonRef.current = null;
