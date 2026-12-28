@@ -121,6 +121,10 @@ import {
 } from '@/components/document/DocumentReferencesBar';
 import { DocumentMacrosBar } from '@/components/document/DocumentMacrosBar';
 import {
+  DocumentReferencesBar,
+  type DocumentReferencesTab,
+} from '@/components/document/DocumentReferencesBar';
+import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
   TRACK_CHANGES_KEY,
@@ -159,6 +163,7 @@ import { FieldNode } from '@/components/document/field-extension';
 import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -1932,6 +1937,11 @@ export function WysiwygEditor({
             .setMark('characterFormat', { ...current, underlineStyle: 'single' })
         } else if (mod && event.shiftKey && event.code === 'KeyD') {
             .setMark('characterFormat', { ...current, underlineStyle: 'double' })
+          editor
+            .chain()
+            .focus()
+            .run();
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
         } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Space') {
           editor.chain().focus().unsetAllMarks().run();
         } else if (mod && !event.shiftKey && !event.altKey && event.code === 'KeyQ') {
@@ -1941,6 +1951,13 @@ export function WysiwygEditor({
             .setMark('characterFormat', { ...current, fontSizePt: size })
         } else if (
           mod &&
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+          editor
+            .chain()
+            .focus()
+            .run();
+          !event.shiftKey &&
+          !event.altKey &&
           ['KeyL', 'KeyE', 'KeyR', 'KeyJ'].includes(event.code)
         ) {
           const align = { KeyL: 'left', KeyE: 'center', KeyR: 'right', KeyJ: 'justify' }[
@@ -1961,6 +1978,10 @@ export function WysiwygEditor({
           const level = Number(event.code.slice(5)) as 1 | 2 | 3;
             .setHeading({ level })
             .updateAttributes('heading', { styleId: `heading-${level}` })
+          editor
+            .chain()
+            .focus()
+            .run();
         } else if (mod && event.shiftKey && event.code === 'KeyL') {
           editor.chain().focus().toggleBulletList().run();
         } else if (event.code === 'F5' && !mod && !event.shiftKey) {
@@ -1972,6 +1993,7 @@ export function WysiwygEditor({
             lastEditCycleRef.current += 1;
             const pos = Math.min(positions[index] ?? 1, editor.state.doc.content.size);
             editor.chain().focus().setTextSelection(pos).run();
+          }
         } else if (event.code === 'F4' && event.shiftKey) {
           setFindMode('find');
         } else if (mod && event.shiftKey && event.code === 'Enter') {
@@ -2004,6 +2026,8 @@ export function WysiwygEditor({
           event.altKey &&
           event.shiftKey &&
           (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+        } else if (
+        ) {
           const current = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
           if (current) {
             const next = Math.min(
@@ -2012,6 +2036,11 @@ export function WysiwygEditor({
             ) as 1 | 2 | 3 | 4 | 5 | 6;
               .setHeading({ level: next })
               .updateAttributes('heading', { styleId: `heading-${next}` })
+            editor
+              .chain()
+              .focus()
+              .run();
+          }
         } else if (mod && event.altKey && event.code === 'KeyP') {
           setViewSettings((v) => ({ ...v, mode: 'print' }));
         } else if (mod && event.altKey && event.code === 'KeyO') {

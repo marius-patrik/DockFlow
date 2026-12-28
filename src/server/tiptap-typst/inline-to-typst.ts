@@ -42,6 +42,11 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
     // the marker preserves kind for round-trip.
     return `#metadata("dockflow-note:${marker}");#footnote[${escapeTypst(text)}]`;
   }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
+  }
   if (node.type === 'citation') {
     const source = normalizeSource(node.attrs?.source);
     const style = (

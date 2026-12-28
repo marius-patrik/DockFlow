@@ -499,9 +499,9 @@ const brand12 = upsertTableStyle(wb12, {
   bandFill: '#ddeeff',
 }).workbook;
 assert(brand12.tableStyles.length === 1, 'slice12 custom table style');
-const styleBytes = await workbookToXlsx(table12);
-const styleRoundTrip = await xlsxToWorkbook(styleBytes, 'Slice12');
-const rtHeader = styleRoundTrip.sheets[styleRoundTrip.sheetOrder[0]]?.cellData['0']?.['0']?.s as
+const styleBytes12 = await workbookToXlsx(table12);
+const styleRoundTrip12 = await xlsxToWorkbook(styleBytes12, 'Slice12');
+const rtHeader = styleRoundTrip12.sheets[styleRoundTrip12.sheetOrder[0]]?.cellData['0']?.['0']?.s as
   | Record<string, unknown>
   | undefined;
 assert(rtHeader?.bl === 1, 'slice12 table formatting xlsx round-trips');
@@ -728,16 +728,20 @@ assert(
 console.log('sheet slice17 smoke: all ok');
 
 // Slice 15: Home Styles cell styles.
+// Home Styles: named cell styles core (docs/plans/sheet-cell-styles.md).
 import {
   applyCellStyle as applyCellStyle15,
   applyCellStyle as applyNamedCellStyle,
-  cellStyleCatalogue as namedCellStyleCatalogue,
   cellStyleFromSelection,
   deleteCellStyle,
   duplicateCellStyle,
   listCellStyles,
   mergeCellStyles as mergeCellStyles15,
   upsertCellStyle as upsertCellStyle15,
+  deleteCellStyle as deleteNamedCellStyle,
+  mergeCellStyles as mergeNamedCellStyles,
+  cellStyleCatalogue as namedCellStyleCatalogue,
+  upsertCellStyle as upsertNamedCellStyle,
 } from '../src/lib/sheet-cell-styles';
 
 {
@@ -833,12 +837,16 @@ let wbStyles = blankWorkbook('CellStyles');
 wbStyles.sheets[wbStyles.sheetOrder[0]].cellData = {
   '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },
   '1': { '0': { v: 'y', t: 1 } },
+};
+assert(
   namedCellStyleCatalogue().styles.some((style) => style.name === 'Check Cell'),
   'cell styles catalogue has built-ins',
 wbStyles = applyNamedCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
 wbStyles = upsertNamedCellStyle(wbStyles, {
   name: 'Brand',
   format: { bold: true, fillColor: '#123456', fontColor: '#ffffff', numberFormat: '0.00%' },
+  protection: { locked: false, hidden: true },
+}).workbook;
 wbStyles = applyNamedCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workbook;
 wbStyles = cellStyleFromSelection(wbStyles, { range: 'A1', name: 'Captured Good' }).workbook;
 wbStyles = deleteCellStyle(wbStyles, { name: 'Bad' }).workbook;
@@ -857,3 +865,45 @@ const cellStyleRoundTrip = await xlsxToWorkbook(cellStyleBytes, 'CellStyles');
   cellStyleRoundTrip.deletedBuiltInCellStyles.includes('Bad'),
   'deleted built-in cell style xlsx round-trips',
 console.log('sheet cell styles smoke: all ok');
+);
+assert(
+  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,0'] ===
+    'Captured Good' &&
+    cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,1'] === 'Good',
+
+// Slice 15: Home Styles cell styles.
+const wb15Styles = blankWorkbook('Slice15');
+wb15Styles.sheets[wb15Styles.sheetOrder[0]].cellData = {
+  '0': { '0': { v: 'Head', t: 1 }, '1': { v: 42, t: 2 } },
+  '1': { '0': { v: 'x', t: 1 } },
+};
+  listCellStyles(wb15Styles).some((s) => s.name === 'Good'),
+  'slice15 catalogue',
+const good15 = applyNamedCellStyle(wb15Styles, { range: 'A1:B1', styleName: 'Good' });
+assert(good15.applied === 2, 'slice15 apply count');
+const custom15 = upsertNamedCellStyle(good15.workbook, {
+  name: 'Smoke Style',
+  format: { fillColor: '#ddeeff', bold: true, numberFormat: '0.00' },
+  protection: { locked: false, hidden: true },
+}).workbook;
+const applied15 = applyNamedCellStyle(custom15, { range: 'B1', styleName: 'Smoke Style' }).workbook;
+  duplicateCellStyle(applied15, { sourceName: 'Smoke Style' }).name === 'Smoke Style Copy',
+  'slice15 duplicate',
+  cellStyleFromSelection(applied15, { range: 'B1', name: 'From B1' }).style.format.fillColor ===
+    '#ddeeff',
+  'slice15 from selection',
+  deleteNamedCellStyle(applied15, { name: 'Good' }).unassigned === 1,
+  'slice15 delete unassigns',
+const merged15 = mergeNamedCellStyles(wb15Styles, { sourceWorkbook: applied15 });
+assert(merged15.added.includes('Smoke Style'), 'slice15 merge adds');
+const style15Bytes = await workbookToXlsx(applied15);
+const style15RoundTrip = await xlsxToWorkbook(style15Bytes, 'Slice15');
+  style15RoundTrip.cellStyles.some(
+    (s) => s.name === 'Smoke Style' && s.format.fillColor === '#ddeeff' && s.protection?.hidden,
+  ),
+  'slice15 named style definition xlsx round-trips',
+  style15RoundTrip.cellStyleAssignments[style15RoundTrip.sheetOrder[0]]?.['0,1'] === 'Smoke Style',
+  'slice15 assignment xlsx round-trips',
+  style15RoundTrip.cellStyleAssignments[style15RoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+  'slice15 built-in assignment xlsx round-trips',
+console.log('sheet slice15 smoke: all ok');

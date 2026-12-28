@@ -64,17 +64,25 @@ export function SlideDrawSection(props: {
   const pad = draw.touchMode ? 'px-3 py-2.5 text-sm' : 'px-2 py-1 text-xs';
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop restarts on play/speed/duration only; draw/props.onDraw are the loop's own output, adding them would restart it every frame
+  // Replay loop: each frame writes replayAtMs back through onDraw, so
+  // depending on draw/onDraw would tear down and restart the loop on
+  // every frame. Read the latest draw/onDraw through refs instead;
+  // the loop itself is keyed to playing/speed/duration only.
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  const onDrawRef = useRef(props.onDraw);
+  onDrawRef.current = props.onDraw;
   useEffect(() => {
     if (!playing) return;
-    const start = performance.now() - (draw.replayAtMs ?? 0) / speed;
+    const start = performance.now() - (drawRef.current.replayAtMs ?? 0) / speed;
     const tick = () => {
       const at = (performance.now() - start) * speed;
       if (at >= duration) {
-        props.onDraw({ ...draw, replayAtMs: duration });
+        onDrawRef.current({ ...drawRef.current, replayAtMs: duration });
         setPlaying(false);
         return;
       }
-      props.onDraw({ ...draw, replayAtMs: at });
+      onDrawRef.current({ ...drawRef.current, replayAtMs: at });
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
@@ -118,6 +126,7 @@ export function SlideDrawSection(props: {
 
       <fieldset
         className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0"
+        className="flex min-w-0 flex-wrap gap-1"
         aria-label={t('slide.drawPenSets', { defaultValue: 'Pen sets' })}
       >
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (

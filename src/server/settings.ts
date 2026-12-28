@@ -3,8 +3,8 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { userSettings } from '../db/schema';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { jsonObjectWithinBytes } from './bounded-json';
 import { isMachineOwner } from './assistant';
+import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;

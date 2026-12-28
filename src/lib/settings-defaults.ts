@@ -144,7 +144,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.iconSize': 16,
   'appearance.iconStrokeWidth': 2,
   'editor.tabSize': 2,
-  'editor.wordWrap': 'on',
+  'editor.wordWrap': true,
   'editor.minimap': false,
   'editor.previewTabs': false,
   'editor.pinnedTabSizing': 'normal',

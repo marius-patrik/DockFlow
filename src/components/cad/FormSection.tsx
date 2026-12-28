@@ -85,6 +85,7 @@ function FormOperationsSection({
   if (crease) operations.push({ op: 'crease', edges: [[0, 1]] });
   if (thicken > 0) operations.push({ op: 'thicken', thickness: thicken, direction: 'outside' });
   operations.push({ op: 'convert', target: convert });
+
   const feature: CadFormFeature = {
     id: 'form-preview',
     kind: 'form',
@@ -111,6 +112,9 @@ function FormOperationsSection({
           ? { ...f, operations: [...(f.operations ?? []), operation] }
           : f,
       ),
+    });
+  };
+
   const selectClass = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm';
   return (
     <div>
@@ -145,6 +149,15 @@ function FormOperationsSection({
         <label className="text-xs" htmlFor="cad-form-size-z">
           {t('cadForm.sizeZ')}
           <NumericInput id="cad-form-size-z" value={sizeZ} min={0} onChange={setSizeZ} />
+        <label className="text-xs">
+          <select
+            className={selectClass}
+          >
+              <option key={v} value={v}>
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="text-xs" htmlFor="cad-form-segments-u">
           {t('cadForm.segmentsU')}
           <NumericInput
@@ -192,6 +205,24 @@ function FormOperationsSection({
         <label className="flex items-center gap-2 text-xs">
           <input type="checkbox" checked={crease} onChange={(e) => setCrease(e.target.checked)} />
           {t('cadForm.creaseFirstEdge')}
+        </label>
+          <NumericInput
+            min={1}
+          />
+        <label className="text-xs">
+          <select
+            className={selectClass}
+          >
+              <option key={v} value={v}>
+              </option>
+            ))}
+          </select>
+        <label className="text-xs" htmlFor="cad-form-op-selection">
+            id="cad-form-op-selection"
+        <label className="text-xs" htmlFor="cad-form-op-falloff">
+          <NumericInput id="cad-form-op-falloff" value={falloff} min={0} onChange={setFalloff} />
+        <label className="text-xs" htmlFor="cad-form-op-thicken">
+          <NumericInput id="cad-form-op-thicken" value={thicken} min={0} onChange={setThicken} />
       </div>
       <div className="mt-2 text-xs text-muted-foreground">
         {t('cadForm.vertices')}: {analysis.vertexCount} · {t('cadForm.faces')}: {analysis.faceCount}{' '}
@@ -201,6 +232,7 @@ function FormOperationsSection({
         {analysis.tJunctions.length} · {t('cadForm.selfIntersections')}:{' '}
         {analysis.selfIntersections.length}
         {resolved.warnings.length > 0 && <div>{resolved.warnings.join('; ')}</div>}
+      </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <Button
           size="sm"
@@ -222,6 +254,9 @@ function FormOperationsSection({
         </Button>
           variant="outline"
           disabled={!lastForm}
+        <Button
+          size="sm"
+          onClick={() =>
             appendOperation({
               op: 'edit',
               selection: [selectionIndex],
@@ -236,6 +271,16 @@ function FormOperationsSection({
     </div>
   );
 }
+            })
+          }
+        >
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!lastForm}
+      </div>
+
 /**
  * Form / T-spline sculpting sidebar section (Fusion parity §6,
  * slice 33): primitives, edit-form triad with soft falloff,
