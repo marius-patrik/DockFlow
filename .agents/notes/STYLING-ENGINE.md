@@ -953,3 +953,29 @@ running-indicator + settings-button toggles, `--dock-*` material
 vars registered in the theme editor, right-click Dock submenu,
 macOS profile pinning dock behaviour + material as data. Remaining
 dock items are the unchecked §N/§H/§F boxes above.
+(`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
+(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt,zed}/`, each a
+- [ ] Text vars (shadow, font stack, transform) get structured
+  editors instead of free text
+- [ ] Token aliases/deprecation path for renamed vars in saved
+  profiles (migration map)
+- [ ] Zoom level setting scaling all geometry (VS Code
+  `window.zoomLevel` equivalent)
+- [ ] Per-region density override (compact sidebar, comfortable
+  content)
+- [ ] List/tree row height + indent vars per density
+- [ ] Window backdrop tint follows accent/wallpaper (mica)
+- [ ] Concentric-radius rule encoded: inner radius = outer −
+  inset, computed not hand-set (omnibar pill, dock buttons)
+- [ ] Minimize effect choice (genie/scale/none) for floating
+  windows (no floating-window minimise exists yet; lands with it)
+- [ ] Contrast checker over registered colour pairs in theme
+  editor + verify report
+- [ ] Dock minimise-into-icon + open-app bounce (§H)
+- [ ] Preview-tab italic toggle (no preview/ephemeral tabs yet)
+- [ ] Toast position/width/radius/duration settings (width/radius/
+  shadow/padding/gap/offset vars done, `--toast-*`; position +
+  duration settings remain)
+- [ ] Breadcrumb height/font vars (no breadcrumb UI exists yet;
+  lands with that element)
+- [ ] Parity counter covers every `docs/parity/*.md` + this file

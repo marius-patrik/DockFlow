@@ -5629,3 +5629,9 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 UX phase 48: form-error adoption wave 6 — PDF split range, Repository release tag, CAD branch name explain blank instead of disabled buttons; `document.splitPages` EN/CS/SK; wiring pins in form-adoption tests.
 
 - 2026-12-27: Document §8 Mailings slice: pure engine (CSV recipients, filter/sort/dedupe/validate, match fields, address/greeting, merge rules, envelopes/labels), `document.mailings.*` auto-MCP, Mailings bar EN/CS/SK; 11 boxes flipped.
+
+- 2026-12-27 Zed profile: built-in `profiles/zed/` (One Dark/One Light
+  exact hex from Zed's one.json, project panel, flat tabs, no activity
+  bar, Zed keybindings) as layer data, no profile special cases;
+  `parseZedTheme` imports Zed theme family JSON via theme-import.
+  Plan `docs/plans/zed-profile.md`.
