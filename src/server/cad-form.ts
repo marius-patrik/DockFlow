@@ -218,3 +218,24 @@ export const cadFormRouter = t.router({
     .input(z.object({ features: z.array(z.record(z.string(), z.unknown())).max(4096) }))
     .query(({ input }) => formBrowser(input.features)),
 });
+ * contract docs/plans/cad-form.md): catalogue, primitives, edit-form
+ * transforms, topology operations, symmetry, thicken/pull,
+ * interpolation, B-rep face conversion, validation, browser.
+        kind: z.enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe']),
+        size: num.optional(),
+    .query(({ input }) => formPrimitive(input.kind, input.size, input.segments)),
+  primitiveNet: protectedProcedure
+        primitive: z.enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe']),
+        size: vec3,
+        segments: z.tuple([num, num]).optional(),
+      formPrimitiveNet(input.primitive, input.size, input.segments, input.origin),
+  analyze: protectedProcedure.input(z.object({ body: bodyInput })).query(({ input }) => {
+    const net = body(input.body);
+    return analyzeForm({
+      vertices: net.vertices,
+      faces: net.faces,
+      creases: (net.creases ?? []).map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`),
+    });
+  }),
+    .input(z.object({ body: bodyInput, levels: num.optional() }))
+    .query(({ input }) => interpolateForm(body(input.body), input.levels)),

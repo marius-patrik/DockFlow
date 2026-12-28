@@ -4903,3 +4903,116 @@ import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar
                 .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
               ...catalogue
                 .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
+import { levelMarker, MULTILEVEL_GALLERY } from '@/lib/document/lists';
+            id: 'document.references',
+            label: t('document.references', 'References'),
+            style={
+                width:
+                  viewSettings.mode === 'web' || viewSettings.mode === 'draft'
+                    ? '100%'
+                    : viewSettings.mode === 'immersive'
+                      ? `min(100%, ${immersive.columnWidthCh}ch)`
+                      : viewSettings.mode === 'read'
+                        ? 'min(100%, 1100px)'
+                        : `min(100%, ${resolveLayout(pageSetup, { widthCm: PAPER_WIDTH_CM[pageSetup.paper], heightCm: PAPER_WIDTH_CM[pageSetup.paper] * 1.414 }).widthCm}cm)`,
+                padding:
+                  viewSettings.mode === 'web' || viewSettings.mode === 'draft'
+                    ? '1rem'
+                    : `${pageSetup.marginCm + (pageSetup.gutterPosition === 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm + (pageSetup.gutterPosition !== 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm`,
+                fontFamily:
+                  viewSettings.draftFont && viewSettings.mode === 'draft'
+                    ? 'ui-monospace, monospace'
+                    : pageSetup.fontFamily,
+                fontSize: `${pageSetup.fontSizePt * (viewSettings.mode === 'read' ? viewSettings.readTextSize / 100 : 1)}pt`,
+                zoom: zoom / 100,
+                background: pageBackground,
+                color: pageColour,
+                backgroundImage: viewSettings.gridlines
+                  ? `linear-gradient(to right, rgb(127 127 127 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(127 127 127 / 0.18) 1px, transparent 1px)`
+                  : undefined,
+                backgroundSize: viewSettings.gridlines
+                  ? `${viewSettings.grid.spacingCm}cm ${viewSettings.grid.spacingCm}cm`
+                  : undefined,
+                backgroundPosition: viewSettings.gridlines
+                  ? `${viewSettings.grid.originXCm}cm ${viewSettings.grid.originYCm}cm`
+                  : undefined,
+                lineHeight: viewSettings.mode === 'immersive' ? immersive.lineHeight : undefined,
+                letterSpacing:
+                  viewSettings.mode === 'immersive' ? `${immersive.letterSpacingEm}em` : undefined,
+                marginLeft: viewSettings.verticalRuler ? '1.5rem' : undefined,
+                ...(design
+                  ? {
+                      ...designCssVariables(design),
+                      color: pageColour ?? design.colours.text,
+                      background:
+                        pageBackground ??
+                        (pageBackgroundCss(design.pageBackground) || design.colours.background),
+                    }
+                  : {}),
+              } as CSSProperties
+            {design && design.watermark.kind === 'text' ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                    fontFamily: design.watermark.fontFamily,
+                    fontSize: `${design.watermark.sizePt}pt`,
+                    color: design.watermark.colour,
+                    opacity: design.watermark.opacity,
+                    transform:
+                      design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                    whiteSpace: 'nowrap',
+                  {design.watermark.text}
+              </div>
+            ) : null}
+            {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                <img
+                  src={design.watermark.picture}
+                  alt=""
+                    width: `${design.watermark.scale * 100}%`,
+                    opacity: design.watermark.opacity,
+                    filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+                />
+              </div>
+            ) : null}
+            {design && pageBorderCss(design.pageBorder) ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute"
+                  inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                  border: pageBorderCss(design.pageBorder)?.border,
+                  outline: pageBorderCss(design.pageBorder)?.outline,
+                {design.pageBorder.style === 'art' ? (
+                  <span
+                    className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                    style={{ color: design.pageBorder.colour }}
+                    {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                  </span>
+              </div>
+            ) : null}
+                  <div className="relative">
+                      style={{
+                        columnCount:
+                          viewSettings.mode === 'read'
+                            ? viewSettings.readColumns
+                            : resolveLayout(pageSetup).columns.count,
+                        columnGap: `${resolveLayout(pageSetup).columns.spacingCm}cm`,
+                        columnRule: resolveLayout(pageSetup).columns.lineBetween
+                          ? '1px solid currentColor'
+                          : undefined,
+                        hyphens:
+                          resolveLayout(pageSetup).hyphenation.mode === 'automatic'
+                            ? 'auto'
+                            : 'manual',
+                      }}
+                      <EditorContent editor={editor} />

@@ -31,6 +31,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Editor / Source Control',
   },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
+      'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle',
+    surface: 'Sheet → Formula Auditing',
+    target: { kind: 'panel', panelId: 'sheet' },
+  },
   {
     date: '2026-12-28',
     title:
@@ -173,6 +177,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
     surface: 'Document → Insert',
       'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
@@ -215,6 +225,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings → Profiles',
     surface: 'Styling',
     surface: 'Settings → Appearance',
+    surface: 'Styling',
   },
   {
     date: '2026-12-27',
