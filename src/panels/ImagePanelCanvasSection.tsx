@@ -27,6 +27,7 @@ import {
   resolveImageCanvasColour,
 } from '@/lib/image-workspace';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
+import type { ImagePanelState } from './use-image-panel';
 
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const {

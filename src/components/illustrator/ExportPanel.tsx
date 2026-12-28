@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import type { VectorDocument } from '@/lib/illustrator/model';
+import { nodeBounds, type VectorDocument } from '@/lib/illustrator/model';
 import { ExportPanelSections } from './export-panel-sections';
 import { downloadBase64, type ExportPanelProps, useExportPanel } from './export-panel-state';
 import { panelHeading, panelSection, Sel } from './panel-controls';
@@ -384,14 +384,20 @@ export function ExportPanel(props: ExportPanelProps) {
             onClick={() =>
               run('Slice from selection', async () => {
                 if (!selected) return;
+                const bounds = nodeBounds(selected);
                 const result = await client.illustrator.webDepthOp.mutate({
                   op: 'slice-from-drag',
                   document: doc,
-                  from: { x: selected.x, y: selected.y },
-                  to: { x: selected.x + selected.width, y: selected.y + selected.height },
+                  from: { x: bounds.x, y: bounds.y },
+                  to: { x: bounds.x + bounds.width, y: bounds.y + bounds.height },
                 });
-                if (result.document) onDoc(result.document as VectorDocument);
-                onStatus(result.slice ? `Slice ${result.slice.name} created` : 'Slice too small');
+                if ('document' in result && result.document)
+                  onDoc(result.document as VectorDocument);
+                onStatus(
+                  'slice' in result && result.slice
+                    ? `Slice ${result.slice.name} created`
+                    : 'Slice too small',
+                );
               })
             }
           >
@@ -406,7 +412,9 @@ export function ExportPanel(props: ExportPanelProps) {
                   op: 'auto-slices',
                   document: doc,
                 });
-                setReport([`${result.slices?.length ?? 0} auto slice(s) complement user slices`]);
+                setReport([
+                  `${'slices' in result ? (result.slices?.length ?? 0) : 0} auto slice(s) complement user slices`,
+                ]);
               })
             }
           >
@@ -421,12 +429,11 @@ export function ExportPanel(props: ExportPanelProps) {
                   op: 'pdf-links',
                   document: doc,
                 });
+                const annotations = 'annotations' in result ? (result.annotations ?? []) : [];
                 setReport(
-                  (result.annotations ?? []).map(
-                    (a) => `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`,
-                  ),
+                  annotations.map((a) => `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`),
                 );
-                onStatus(`${result.annotations?.length ?? 0} PDF link annotation(s)`);
+                onStatus(`${annotations.length} PDF link annotation(s)`);
               })
             }
           >
@@ -441,7 +448,11 @@ export function ExportPanel(props: ExportPanelProps) {
                   op: 'colour-table',
                   palette: ['#ff0000', '#00ff00', '#0000ff'],
                 });
-                setReport((result.table ?? []).map((e) => `${e.colour} count ${e.count}`));
+                setReport(
+                  ('table' in result ? (result.table ?? []) : []).map(
+                    (e) => `${e.colour} count ${e.count}`,
+                  ),
+                );
               })
             }
           >

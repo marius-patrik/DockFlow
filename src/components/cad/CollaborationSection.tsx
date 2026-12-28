@@ -598,8 +598,8 @@ export function CollaborationSection({
                     kind: op.kind,
                     baseUpdatedAt: op.baseUpdatedAt,
                     queuedAt: op.queuedAt,
-                    body: op.body,
-                    document: op.document,
+                    ...(op.body !== undefined ? { body: op.body } : {}),
+                    ...(op.document !== undefined ? { document: op.document } : {}),
                   })),
                 });
                 persistQueue(queue.filter((op) => !result.applied.includes(op.id)));
