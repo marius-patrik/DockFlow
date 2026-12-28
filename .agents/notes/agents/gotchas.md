@@ -163,10 +163,36 @@ Keep current same-change, positive-only.
 - `/api/watch` socket (`src/lib/watch.ts`): settings read via ref so a
   `files.watcherExclude` change never reopens the socket; no `onerror`
   close (onclose owns reconnect); CONNECTING sockets close on open via
-  `closeWatchSocket` (immediate close logs "closed before the
+  `closeSocketQuietly` (immediate close logs "closed before the
   connection is established"); backoff (`watchReconnectDelay`, cap
   30s) resets only after 5s stable open, so proxy 502s and
   open-then-drop flaps keep backing off. Shell chrome mounts
   (`PinnedAppsHost` in App) sit inside `PanelErrorBoundary compact` —
   a dock crash shows a retry strip, never takes the shell down.
   Gate: `tests/unit/watch-socket.test.ts`.
+- Panel sockets + audio graphs survive StrictMode remounts by
+  deferring teardown a tick: TerminalPanel defers its WS connect
+  (`setTimeout 0`, cleanup cancels + `closeSocketQuietly`) and Music
+  defers its AudioContext close (remount cancels; the media element's
+  source node is bound to that context for life, closing silences it
+  and `resume()` rejects as closed — always `resumeAudioContext`).
+- Browser transport metadata frames into the response body
+  (`frame-fetch-result.ts`: uint32 BE length + JSON + body), never
+  response headers: YouTube-scale header sets base64 to ~16 KB and
+  overflow Node's 16 KB header limit in the dev proxy, failing the
+  proxied fetch as 500/502 while the upstream fetch succeeded.
+  Transport asset bumps (`transport.js?v=N`, SW + inject in sync)
+  ship parser changes; fetch failures map via `fetchErrorStatus`
+  (abort 499, timeout 504, cap 413, else 502) to the SW error page.
+- **Expected unavailable/conflict is not an HTTP error** (2026-12-28):
+  ambient/polling/auto paths answer typed results instead of tRPC
+  errors the browser logs per mount/poll/edit — GitHub not connected
+  via `tryGithubClient` (`githubBranchPullRequest`/`githubRepoMeta`/
+  unread badge; card stops polling while unavailable), missing
+  pandoc/typst via `missingToolMessage` (`document.convert`/
+  `compileTypst` return `unavailable`, client throws locally once
+  through its existing error path), stale-base autosave 409 via
+  `saveWithConflictRetry` + monotonic `advanceSaveBase` (layout,
+  diagrams; adopt current base when retries exhaust so the next save
+  never re-sends the same stale base). User-initiated actions keep
+  real errors. Gate: `tests/unit/console-errors-desktop.test.ts`.

@@ -358,6 +358,9 @@ export function DocumentWorkspaceMain({
             const result = await client.document.compileTypst.mutate({
               source: await withPageSetupSource(sourceText, pageSetup),
             });
+            if (result.unavailable || !result.dataBase64) {
+              throw new Error(result.unavailable ?? 'Typst compilation unavailable');
+            }
             return base64ToBytes(result.dataBase64);
           }}
         />

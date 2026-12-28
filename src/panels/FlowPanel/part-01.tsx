@@ -32,11 +32,13 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { generateMermaid, parseMermaid, type VisualModel } from '@/lib/diagram-model';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import { useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 export function FlowPanel() {
@@ -44,6 +46,7 @@ export function FlowPanel() {
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const initial = useMemo(loadLocalDiagrams, []);
@@ -221,7 +224,10 @@ export function FlowPanel() {
       }
       for (const d of server) {
         const localItem = local.find((item) => item.serverId === d.id);
-        if (localItem) serverBaseRef.current.set(localItem.key, d.updatedAt);
+        if (localItem) {
+          const base = advanceSaveBase(serverBaseRef.current.get(localItem.key), d.updatedAt);
+          if (base) serverBaseRef.current.set(localItem.key, base);
+        }
       }
       const serverItems: DiagramItem[] = server.map((d) => ({
         key: local.find((item) => item.serverId === d.id)?.key ?? newDiagramKey(),
@@ -272,14 +278,45 @@ export function FlowPanel() {
         if (!latest) return;
         try {
           if (latest.serverId !== null) {
-            const updated = await updateMutation.mutateAsync({
-              id: latest.serverId,
-              name: latest.name,
-              code: latest.code,
-              baseUpdatedAt: serverBaseRef.current.get(item.key),
-            });
+            const serverId = latest.serverId;
+            // A 409 means the stored diagram moved past our base
+            // (another tab/device, or our own earlier save): re-read
+            // the current base and retry this edit against it
+            // silently, like layout sync. Without this every later
+            // autosave re-sent the same stale base — a 409 + toast
+            // per edit, forever.
+            let updated: { updatedAt: string };
+            try {
+              updated = await saveWithConflictRetry(
+                (baseUpdatedAt) =>
+                  updateMutation.mutateAsync({
+                    id: serverId,
+                    name: latest.name,
+                    code: latest.code,
+                    baseUpdatedAt,
+                  }),
+                async () => (await client.diagrams.get.query({ id: serverId })).updatedAt,
+                serverBaseRef.current.get(item.key),
+              );
+            } catch (error) {
+              // Retries exhausted: adopt the server's current base
+              // so the next edit does not 409 on the same stale base.
+              const current = await client.diagrams.get.query({ id: serverId }).catch(() => null);
+              if (current) {
+                const adopted = advanceSaveBase(
+                  serverBaseRef.current.get(item.key),
+                  current.updatedAt,
+                );
+                if (adopted) serverBaseRef.current.set(item.key, adopted);
+              }
+              throw error;
+            }
             if (queue.isCurrent(revision)) {
-              serverBaseRef.current.set(item.key, updated.updatedAt);
+              const advanced = advanceSaveBase(
+                serverBaseRef.current.get(item.key),
+                updated.updatedAt,
+              );
+              if (advanced) serverBaseRef.current.set(item.key, advanced);
             }
           } else {
             const created = await createMutation.mutateAsync({
@@ -308,7 +345,14 @@ export function FlowPanel() {
       });
       void queue.flush().catch(() => undefined);
     },
-    [session, queueFor, createMutation.mutateAsync, updateMutation.mutateAsync, persistLocal],
+    [
+      session,
+      queueFor,
+      client,
+      createMutation.mutateAsync,
+      updateMutation.mutateAsync,
+      persistLocal,
+    ],
   );
 
   const updateCurrent = (patch: Partial<DiagramItem>) => {

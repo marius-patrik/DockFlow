@@ -194,6 +194,25 @@
         }
         throw new Error(`Dockflow transport: ${response.status} ${detail} (${String(remote)})`);
       }
+      var payload = await response.arrayBuffer();
+      // Framed metadata: [uint32 BE length][JSON][body]. Upstream
+      // headers used to ride base64 in a response header, which
+      // overflowed the 16 KB Node header limit for header-heavy
+      // sites (YouTube) and failed the fetch as a proxy 500/502.
+      if (response.headers.get('x-dockflow-frame') === '1') {
+        var view = new DataView(payload);
+        var metadataLength = view.getUint32(0, false);
+        var metadata = JSON.parse(
+          new TextDecoder().decode(new Uint8Array(payload, 4, metadataLength)),
+        );
+        return {
+          body: payload.slice(4 + metadataLength),
+          headers: metadata.headers || [],
+          status: Number(metadata.status || 200),
+          statusText: metadata.statusText || '',
+        };
+      }
+      // Legacy header metadata (older server during a rolling update).
       var rawHeaders = [];
       try {
         rawHeaders = JSON.parse(
@@ -205,7 +224,7 @@
         rawHeaders = [];
       }
       return {
-        body: await response.arrayBuffer(),
+        body: payload,
         headers: rawHeaders,
         status: Number(response.headers.get('x-dockflow-status') || 200),
         statusText: decodeURIComponent(response.headers.get('x-dockflow-status-text') || ''),
