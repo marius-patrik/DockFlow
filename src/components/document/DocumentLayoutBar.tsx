@@ -15,7 +15,15 @@ import {
   normalizeLineNumbers,
   resolveLayout,
 } from '@/lib/document/layout';
-import type { PageSetup } from '@/lib/document-types';
+import {
+  collectSections,
+  deleteSectionBreak,
+  patchSectionProperties,
+  SECTION_START_TYPES,
+  setLinkToPrevious,
+  setSectionStartType,
+} from '@/lib/document/sections';
+import type { PageSetup, SectionStartType } from '@/lib/document-types';
 
 /**
  * Transient Layout bar (docs/plans/document-layout.md): Page Setup
@@ -148,6 +156,54 @@ export function DocumentLayoutBar({
       .run();
   };
 
+  // Sections (§12): break insert + per-section start/link/numbering.
+  const [sectionRevision, setSectionRevision] = useState(0);
+  const sections = sectionRevision >= 0 ? collectSections(editor.getJSON(), pageSetup) : [];
+  const applyDoc = (doc: unknown) => {
+    editor.commands.setContent(doc as never);
+    setSectionRevision((value) => value + 1);
+  };
+  const insertSectionBreak = (startType: SectionStartType) => {
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: 'sectionBreak',
+          attrs: {
+            startType,
+            properties: {
+              paper: pageSetup.paper,
+              orientation: pageSetup.orientation,
+              marginCm: pageSetup.marginCm,
+              columns: pageSetup.columns,
+              lineNumbers: pageSetup.lineNumbers,
+              headerFooter: pageSetup.headerFooter,
+              headerDistanceCm: pageSetup.headerDistanceCm,
+              footerDistanceCm: pageSetup.footerDistanceCm,
+            },
+          },
+        },
+        { type: 'paragraph' },
+      ])
+      .run();
+    setSectionRevision((value) => value + 1);
+  };
+  const patchNumbering = (sectionIndex: number, startAt: number | null) => {
+    const section = sections[sectionIndex];
+    if (!section) return;
+    const config = {
+      ...section.effectiveHeaderFooter,
+      pageNumber: { ...section.effectiveHeaderFooter.pageNumber, startAt },
+    };
+    if (section.breakBlock !== null) {
+      applyDoc(patchSectionProperties(editor.getJSON(), sectionIndex, { headerFooter: config }));
+    } else {
+      patch({ headerFooter: config });
+      setSectionRevision((value) => value + 1);
+    }
+  };
+
   const acceptHyphenation = (word: string, breaks: number[]) => {
     let hyphenated = '';
     let last = 0;
@@ -192,7 +248,7 @@ export function DocumentLayoutBar({
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={15} />
+          <HoverAnimatedIcon icon={XIcon} className="size-4" />
         </Button>
       </div>
 
@@ -409,12 +465,92 @@ export function DocumentLayoutBar({
           >
             {t('document.layoutWrapBreak', 'Text wrapping break')}
           </Button>
-          <span className="text-xs text-muted-foreground">
-            {t(
-              'document.layoutSectionBreaksNote',
-              'Section breaks arrive with multiple sections; page/column breaks apply now.',
-            )}
-          </span>
+          {SECTION_START_TYPES.map((startType) => (
+            <Button
+              key={startType}
+              size="sm"
+              variant="ghost"
+              className="h-6 px-2 text-xs"
+              onClick={() => insertSectionBreak(startType)}
+            >
+              {t(`document.sectionBreak.${startType}`, `Section break (${startType})`)}
+            </Button>
+          ))}
+          <div className="flex w-full flex-col gap-1">
+            {sections.map((section) => (
+              <div
+                key={section.index}
+                className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+              >
+                <span>
+                  {t('document.sectionLabel', 'Section')} {section.index + 1}
+                </span>
+                {section.index > 0
+                  ? selectField(
+                      `section-start-${section.index}`,
+                      t('document.sectionStart', 'Starts'),
+                      section.startType,
+                      SECTION_START_TYPES.map((startType) => [
+                        startType,
+                        t(`document.sectionStartType.${startType}`, startType),
+                      ]),
+                      (value) =>
+                        applyDoc(
+                          setSectionStartType(
+                            editor.getJSON(),
+                            section.index - 1,
+                            value as SectionStartType,
+                          ),
+                        ),
+                    )
+                  : null}
+                {section.index > 0
+                  ? toggle(
+                      t('document.sectionLinkPrevious', 'Link header/footer to previous'),
+                      section.linkedToPrevious,
+                      (value) => {
+                        if (section.breakBlock !== null) {
+                          applyDoc(
+                            setLinkToPrevious(
+                              editor.getJSON(),
+                              pageSetup,
+                              section.index - 1,
+                              value,
+                            ),
+                          );
+                        } else {
+                          const inherited = sections[section.index - 1]?.effectiveHeaderFooter;
+                          patch({
+                            headerFooter: value
+                              ? { ...section.effectiveHeaderFooter, linkToPrevious: true }
+                              : {
+                                  ...(inherited ?? section.effectiveHeaderFooter),
+                                  linkToPrevious: false,
+                                },
+                          });
+                          setSectionRevision((revision) => revision + 1);
+                        }
+                      },
+                    )
+                  : null}
+                {toggle(
+                  t('document.sectionRestartNumbering', 'Restart page numbering'),
+                  section.effectiveHeaderFooter.pageNumber.startAt !== null,
+                  (value) => patchNumbering(section.index, value ? 1 : null),
+                )}
+                {section.breakBlock !== null ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 px-2 text-xs"
+                    onClick={() => applyDoc(deleteSectionBreak(editor.getJSON(), section.index))}
+                  >
+                    {t('document.sectionDeleteBreak', 'Delete break')}
+                  </Button>
+                ) : null}
+              </div>
+            ))}
+          </div>
         </div>
       ) : null}
 

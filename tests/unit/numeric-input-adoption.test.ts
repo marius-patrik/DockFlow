@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readSourceWithParts } from './read-source-with-parts';
 
-const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
+const read = readSourceWithParts;
 
 /**
  * UX phase 34 wiring pins: one shared NumericInput, Settings

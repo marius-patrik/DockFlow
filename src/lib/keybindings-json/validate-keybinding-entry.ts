@@ -67,5 +67,9 @@ export function validateKeybindingEntry(
       `${at}.command: "${commandId}" is not a registered command; kept, applies if it registers`,
     );
   }
-  return { entry: { binding, commandId, remove, whenClause }, errors, warnings };
+  return {
+    entry: { binding, commandId, remove, whenClause, hasWhenClause: when !== undefined },
+    errors,
+    warnings,
+  };
 }

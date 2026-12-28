@@ -6,6 +6,7 @@ import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SetupChecklist } from '@/components/SetupChecklist';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
@@ -20,6 +21,7 @@ import {
 } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -69,7 +71,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const sidebarBinding = useBindingLabel('view.toggle-sidebar');
   const terminalBinding = useBindingLabel('view.toggle-secondary-panel');
   const zenBinding = useBindingLabel('view.toggle-zen');
-  const walkthroughsOpenOnInstall = useSetting('workbench.walkthroughsOpenOnInstall') !== false;
+  const legacyWalkthroughsOpenOnInstall =
+    useSetting('workbench.walkthroughsOpenOnInstall') !== false;
   const location = useAppStore((state) => state.secondaryLocation);
   const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const recentFiles = useAppStore((state) => state.recentFiles);
@@ -83,6 +86,10 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     enabled: Boolean(session),
     ...(mirrorConversations.length > 0 ? { placeholderData: mirrorConversations } : {}),
   });
+  const welcomeWalkthroughsOpenOnInstall =
+    useSetting('workbench.welcomePage.walkthroughs.openOnInstall') !== false;
+  const walkthroughsOpenOnInstall =
+    legacyWalkthroughsOpenOnInstall && welcomeWalkthroughsOpenOnInstall;
   const launchpad = buildLaunchpad({
     recentFiles,
     conversations: (conversationsQuery.data ?? mirrorConversations) as Conversation[],
@@ -118,16 +125,16 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
 
   return (
     <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center text-(--main-foreground)"
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 overflow-hidden px-4 text-center text-(--main-foreground)"
       style={style}
       data-empty-workspace={launchpad.returning ? 'launchpad' : 'welcome'}
     >
-      <div className="flex max-h-full w-full max-w-3xl flex-col items-center gap-3 overflow-y-auto py-4">
-        <p className="text-2xl font-semibold tracking-tight">
+      <div className="flex max-h-full min-h-0 w-full max-w-2xl flex-col items-center gap-2.5 overflow-y-auto py-3">
+        <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
         {!launchpad.returning && (
-          <p className="max-w-md text-sm text-balance text-muted-foreground">
+          <p className="max-w-md text-sm leading-ui text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}
           </p>
         )}
@@ -142,8 +149,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             {t('launchpad.newDocument')}
           </Button>
           <Button variant="outline" size="sm" onClick={onOpenPalette}>
-            {t('launchpad.search')}{' '}
-            <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
+            {t('launchpad.search')} <ShortcutChips label={paletteBinding} className="ml-1" />
           </Button>
         </div>
         {launchpad.returning ? (
@@ -187,8 +193,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                         <span className="w-full truncate text-sm font-medium">
                           {conversation.title.trim() ||
                             t(
-                              conversation.kind === 'percy'
-                                ? 'launchpad.percyChat'
+                              conversation.kind === 'assistant'
+                                ? 'launchpad.assistantChat'
                                 : 'launchpad.untitledChat',
                             )}
                         </span>
@@ -215,7 +221,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                           className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
                           onClick={() => openPanel(id as PanelId)}
                         >
-                          {Icon ? <Icon size={16} animateOnHover /> : null}
+                          {Icon ? <Icon className="size-4" animateOnHover /> : null}
                           <span className="truncate">{panelTitle(id)}</span>
                         </button>
                       );
@@ -225,7 +231,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
               )}
             </div>
           </>
-        ) : walkthroughsOpenOnInstall ? (
+        ) : welcomeExtrasVisible(walkthroughsOpenOnInstall, launchpad.returning) ? (
           <>
             <OnboardingProfilePicker />
             <SetupChecklist />
@@ -234,18 +240,18 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
       </div>
       <div
         data-empty-watermark
-        className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70"
+        className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
         <span>{t('launchpad.watermarkCommands')}</span>
-        <kbd>{paletteBinding}</kbd>
+        <ShortcutChips label={paletteBinding} />
         <span>{t('launchpad.watermarkFile')}</span>
-        <kbd>{paletteBinding}</kbd>
+        <ShortcutChips label={paletteBinding} />
         <span>{t('launchpad.watermarkTerminal')}</span>
-        <kbd>{terminalBinding}</kbd>
+        <ShortcutChips label={terminalBinding} />
         <span>{t('launchpad.watermarkSidebar')}</span>
-        <kbd>{sidebarBinding}</kbd>
+        <ShortcutChips label={sidebarBinding} />
         <span>{t('launchpad.watermarkZen')}</span>
-        <kbd>{zenBinding}</kbd>
+        <ShortcutChips label={zenBinding} />
       </div>
     </div>
   );

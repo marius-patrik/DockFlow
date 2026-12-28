@@ -176,15 +176,13 @@ describe('gradient mesh', () => {
       layerId: doc.activeLayerId,
       visible: true,
       locked: false,
-      opacity: 1,
-      blendMode: 'normal',
-      shape: 'rectangle',
+      shape: 'rect',
       x: 0,
       y: 0,
       width: 100,
       height: 100,
       appearance: { opacity: 1, items: [fillItem(paint)] },
-    } as VectorNode;
+    } as unknown as VectorNode;
     doc.nodes = [node];
     const expanded = expandMesh(doc, 'rect-1');
     expect(expanded.nodes).toHaveLength(4);
@@ -203,15 +201,13 @@ describe('document ops + normalisation + SVG', () => {
         layerId: doc.activeLayerId,
         visible: true,
         locked: false,
-        opacity: 1,
-        blendMode: 'normal',
-        shape: 'rectangle',
+        shape: 'rect',
         x: 0,
         y: 0,
         width: 10,
         height: 10,
         appearance: defaultAppearance(),
-      } as VectorNode,
+      } as unknown as VectorNode,
     ];
     const next = applyGradientToSelection(doc, ['a'], bw, 'fill');
     expect(next.nodes[0].appearance.items.some((i) => i.paint.type === 'gradient')).toBe(true);
@@ -246,15 +242,13 @@ describe('document ops + normalisation + SVG', () => {
         layerId: doc.activeLayerId,
         visible: true,
         locked: false,
-        opacity: 1,
-        blendMode: 'normal',
-        shape: 'rectangle',
+        shape: 'rect',
         x: 0,
         y: 0,
         width: 100,
         height: 100,
         appearance: { opacity: 1, items: [fillItem(mesh)] },
-      } as VectorNode,
+      } as unknown as VectorNode,
     ];
     const svg = exportSvg(doc);
     expect(svg).toContain('data-dockflow-gradient');

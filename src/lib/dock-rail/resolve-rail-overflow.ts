@@ -1,6 +1,6 @@
-export type RailOverflow = 'scroll' | 'shrink';
+export type RailOverflow = 'scroll' | 'shrink' | 'menu';
 
 /** Rail overflow setting; anything unknown is the stock scroll. */
 export function resolveRailOverflow(value: unknown): RailOverflow {
-  return value === 'shrink' ? 'shrink' : 'scroll';
+  return value === 'shrink' || value === 'menu' ? value : 'scroll';
 }

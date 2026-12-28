@@ -15,8 +15,8 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
   if (segments.length === 0) return null;
   return (
     <nav
-      aria-label={t('editorBreadcrumbs')}
       data-editor-breadcrumbs
+      aria-label={t('editorBreadcrumbs')}
       className="flex min-w-0 items-center overflow-x-auto"
     >
       {segments.map((segment, index) => {
@@ -26,7 +26,7 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
           <span key={segmentPath} data-breadcrumb-segment className="flex shrink-0 items-center">
             {index > 0 ? (
               <span data-breadcrumb-separator className="flex shrink-0 items-center">
-                <ChevronRight className="size-(--breadcrumb-separator-size)" />
+                <ChevronRight className="size-3.5" />
               </span>
             ) : null}
             {isFile ? (

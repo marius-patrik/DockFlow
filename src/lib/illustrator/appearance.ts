@@ -1,7 +1,7 @@
 import { parseCssColor } from '../color/parse-css-color';
 import { rgbaToHex } from '../color/rgba-to-hex';
 import { grayscaleHex, invertHex, saturateHex, tintHex } from './colour';
-import { type GradientSampleContext, sampleGradientAt, sampleGradientStops } from './gradients';
+import { type GradientSampleContext, sampleGradientAt } from './gradients';
 import {
   type Appearance,
   type AppearanceItem,
@@ -57,14 +57,7 @@ function stopColor(
   const swatch = stop.swatchId ? swatches.find((s) => s.id === stop.swatchId) : undefined;
   return swatch?.global ? swatch.color : stop.color;
 }
-/** Sample a gradient at t (0..1) with midpoint easing (slice 22). */
-export function sampleGradient(
-  paint: Extract<Paint, { type: 'gradient' }>,
-  t: number,
-  swatches: Swatch[],
-): Rgba01 {
-  return sampleGradientStops(paint.stops, t, swatches);
-}
+
 export interface Bounds {
   x: number;
   y: number;
@@ -107,10 +100,11 @@ export function addAppearanceItem(appearance: Appearance, kind: 'fill' | 'stroke
     kind === 'fill' ? fillItem(solidPaint('#e03131')) : strokeItem(solidPaint('#1c1c1e'), 3);
   return { ...appearance, items: [item, ...appearance.items] };
 }
+
 export function duplicateAppearanceItem(appearance: Appearance, itemId: string): Appearance {
   const index = appearance.items.findIndex((i) => i.id === itemId);
   if (index < 0) return appearance;
-  const copy = structuredClone(appearance.items[index]);
+  const copy = structuredClone(appearance.items[index]) as AppearanceItem;
   copy.id = newId(copy.kind);
   const items = [...appearance.items];
   items.splice(index, 0, copy);
@@ -129,7 +123,8 @@ export function moveAppearanceItem(
   const target = index + delta;
   if (index < 0 || target < 0 || target >= appearance.items.length) return appearance;
   const items = [...appearance.items];
-  [items[index], items[target]] = [items[target], items[index]];
+  const [moved] = items.splice(index, 1);
+  items.splice(target, 0, moved as AppearanceItem);
   return { ...appearance, items };
 }
 export function updateAppearanceItem(

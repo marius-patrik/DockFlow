@@ -2,6 +2,7 @@ import { gitBranchProcedures } from './git/branch-procedures';
 import { gitHunkProcedures } from './git/hunk-procedures';
 import { gitInspectionProcedures } from './git/inspection-procedures';
 import { gitStagingProcedures } from './git/staging-procedures';
+import { gitStashMergeProcedures } from './git/stash-merge-procedures';
 import { gitSyncProcedures } from './git/sync-procedures';
 import { t } from './procedure';
 
@@ -15,4 +16,5 @@ export const gitRouter = t.router({
   ...gitBranchProcedures,
   ...gitHunkProcedures,
   ...gitSyncProcedures,
+  ...gitStashMergeProcedures,
 });

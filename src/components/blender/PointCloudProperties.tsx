@@ -1,9 +1,12 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { PointCloudOperator, PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import { pointCloudStatistics } from '@/lib/blender/evaluate-point-cloud';
 import type { BlenderPointCloud, PointAttributeType, Vec3 } from '@/lib/blender/scene-types';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { NumberField } from './NumberField';
 
 /** Point cloud properties (slice 13): distribution presets, scatter,
@@ -29,6 +32,24 @@ export function PointCloudProperties({
   const [attributeName, setAttributeName] = useState('');
   const [attributeType, setAttributeType] = useState<PointAttributeType>('float');
   const attributeNameId = useId();
+  const { t } = useTranslation();
+  const [attributeSubmitted, setAttributeSubmitted] = useState(false);
+  const attributeDuplicate = pointCloud.attributes.some(
+    (attribute) => attribute.name === attributeName.trim(),
+  );
+  const attributeErrors = attributeSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: attributeNameId,
+          label: 'New attribute',
+          message: !attributeName.trim()
+            ? t('formFieldRequired')
+            : attributeDuplicate
+              ? `An attribute named "${attributeName.trim()}" already exists.`
+              : null,
+        },
+      ])
+    : [];
   const statistics = pointCloudStatistics(pointCloud);
   const index = Math.min(pointIndex, Math.max(0, pointCloud.points.length - 1));
   const point = pointCloud.points[index];
@@ -153,11 +174,15 @@ export function PointCloudProperties({
       <div className="grid grid-cols-2 gap-1">
         <label htmlFor={attributeNameId} className="block text-xs text-muted-foreground">
           New attribute
+          <RequiredMark />
           <Input
             id={attributeNameId}
             value={attributeName}
             onChange={(e) => setAttributeName(e.target.value)}
             placeholder="name"
+            aria-required
+            aria-invalid={attributeErrors.length > 0 || undefined}
+            aria-describedby={attributeErrors.length > 0 ? `${attributeNameId}-error` : undefined}
           />
         </label>
         <label className="block text-xs text-muted-foreground">
@@ -175,18 +200,29 @@ export function PointCloudProperties({
           </select>
         </label>
       </div>
+      <FormErrorSummary errors={attributeErrors} />
+      {attributeErrors[0] ? (
+        <p id={`${attributeNameId}-error`} className="text-xs text-destructive">
+          {attributeErrors[0].message}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"
           variant="outline"
-          disabled={!attributeName.trim()}
           onClick={() => {
+            setAttributeSubmitted(true);
+            if (!attributeName.trim() || attributeDuplicate) {
+              focusFormField(attributeNameId);
+              return;
+            }
             onPointCloudOperator({
               type: 'addAttribute',
               name: attributeName.trim(),
               attributeType,
             });
             setAttributeName('');
+            setAttributeSubmitted(false);
           }}
         >
           Add attribute

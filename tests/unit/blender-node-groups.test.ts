@@ -312,7 +312,7 @@ describe('node groups', () => {
     // Both groups now unused: purge removes them unless fake user.
     applyNodeGroupOperator(document, 'toggleFakeUser', { groupId: group?.id });
     applyNodeGroupOperator(document, 'purgeUnused', {});
-    expect((document.nodeGroups ?? []).map((g) => g.id)).toEqual([group?.id]);
+    expect((document.nodeGroups ?? []).map((g) => g.id)).toEqual(group ? [group.id] : []);
     const { group: copy } = applyNodeGroupOperator(document, 'duplicate', { groupId: group?.id });
     expect(copy?.name).toBe('Red.001');
   });

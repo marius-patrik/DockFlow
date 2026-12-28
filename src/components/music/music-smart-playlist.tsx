@@ -1,6 +1,8 @@
 import { Plus, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   SMART_FIELDS,
   SMART_OPERATORS,
@@ -55,6 +57,16 @@ export function MusicSmartPlaylistBuilder({
   const [limit, setLimit] = useState(initialRules?.limit ? String(initialRules.limit) : '');
   const [limitBy, setLimitBy] = useState(initialRules?.limitBy ?? 'mostRecent');
   const [previewCount, setPreviewCount] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const nameErrors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'music-smart-playlist-name',
+          label: t('music.newPlaylist'),
+          message: name.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
 
   const current = (): SmartPlaylistRules => ({
     match,
@@ -70,13 +82,29 @@ export function MusicSmartPlaylistBuilder({
       <p className="mb-2 flex items-center gap-2 text-sm font-medium">
         <Sparkles className="size-4" /> {t('music.smartPlaylist')}
       </p>
-      <div className="mb-2 flex flex-wrap gap-2">
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder={t('music.newPlaylist')}
-          className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
-        />
+      <FormErrorSummary errors={nameErrors} />
+      <div className="mb-2 flex flex-wrap items-end gap-2">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <label htmlFor="music-smart-playlist-name" className="text-xs font-medium">
+            {t('music.newPlaylist')}
+            <RequiredMark />
+          </label>
+          <input
+            id="music-smart-playlist-name"
+            value={name}
+            aria-required
+            aria-invalid={nameErrors.length > 0 || undefined}
+            aria-describedby={nameErrors.length > 0 ? 'music-smart-playlist-name-error' : undefined}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={t('music.newPlaylist')}
+            className="min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm"
+          />
+          {nameErrors[0] ? (
+            <p id="music-smart-playlist-name-error" className="text-xs text-destructive">
+              {nameErrors[0].message}
+            </p>
+          ) : null}
+        </div>
         <select
           value={match}
           onChange={(event) => setMatch(event.target.value as 'all' | 'any')}
@@ -211,9 +239,15 @@ export function MusicSmartPlaylistBuilder({
         </button>
         <button
           type="button"
-          disabled={!name.trim()}
-          className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
-          onClick={() => onSave(name.trim(), current())}
+          className="rounded-md border px-2 py-1.5 text-sm"
+          onClick={() => {
+            setSubmitted(true);
+            if (!name.trim()) {
+              focusFormField('music-smart-playlist-name');
+              return;
+            }
+            onSave(name.trim(), current());
+          }}
         >
           {t('music.smartSave')}
         </button>

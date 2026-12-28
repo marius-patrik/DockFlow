@@ -7,7 +7,8 @@
 import type { Artboard, LayerDef, Subpath, VectorNode } from './model';
 
 export type A11yLocale = 'en' | 'cs' | 'sk';
-export type A11yRole = 'document' | 'artboard' | 'layer' | 'img' | 'group' | 'text' | 'link' | 'presentation';
+export type A11yRole =
+  'document' | 'artboard' | 'layer' | 'img' | 'group' | 'text' | 'link' | 'presentation';
 
 export interface A11yTreeNode {
   id: string;
@@ -59,8 +60,7 @@ export function accessibleName(node: VectorNode): string {
 }
 
 function treeNode(node: VectorNode): A11yTreeNode {
-  const children =
-    node.kind === 'group' ? node.children.map(treeNode) : [];
+  const children = node.kind === 'group' ? node.children.map(treeNode) : [];
   return {
     id: node.id,
     role: nodeRole(node),
@@ -162,18 +162,24 @@ export function navigateStops(
   if (direction === 'first') return stops[0] ?? null;
   if (direction === 'last') return stops[stops.length - 1] ?? null;
   const index = stops.findIndex((s) => s.id === currentId);
-  if (index === -1) return direction === 'next' ? (stops[0] ?? null) : (stops[stops.length - 1] ?? null);
+  if (index === -1)
+    return direction === 'next' ? (stops[0] ?? null) : (stops[stops.length - 1] ?? null);
   const next =
-    direction === 'next'
-      ? (index + 1) % stops.length
-      : (index - 1 + stops.length) % stops.length;
+    direction === 'next' ? (index + 1) % stops.length : (index - 1 + stops.length) % stops.length;
   return stops[next] ?? null;
 }
 
 /** Jump to next stop whose name starts with the letter (diacritics-folded). */
-export function jumpToLetter(stops: NavStop[], currentId: string | null, letter: string): NavStop | null {
+export function jumpToLetter(
+  stops: NavStop[],
+  currentId: string | null,
+  letter: string,
+): NavStop | null {
   const fold = (s: string) =>
-    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
   const target = fold(letter).charAt(0);
   if (!target) return null;
   const start = stops.findIndex((s) => s.id === currentId);
@@ -274,8 +280,10 @@ export function announce(event: AnnouncementEvent, locale: A11yLocale = 'en'): s
       return fill(table[event.severity] ?? '{message}', event);
     case 'comment':
       return fill(table.comment ?? '', {
-        ...event,
-        state: event.resolved ? table.resolved : table.unresolved,
+        position: event.position,
+        total: event.total,
+        text: event.text,
+        state: (event.resolved ? table.resolved : table.unresolved) ?? '',
       });
     case 'boundary':
       return table.boundary ?? '';
@@ -315,20 +323,50 @@ export function altTextAudit(doc: DocShape): {
     if (isDecorative) decorative++;
     if (alt) withAlt++;
     if (isDecorative && alt)
-      findings.push({ id: node.id, severity: 'warning', code: 'decorative-with-alt', message: `"${node.name}" is decorative but has alt text; screen readers will skip it.` });
+      findings.push({
+        id: node.id,
+        severity: 'warning',
+        code: 'decorative-with-alt',
+        message: `"${node.name}" is decorative but has alt text; screen readers will skip it.`,
+      });
     if (!isDecorative && !alt && (node.kind === 'image' || node.kind === 'group'))
-      findings.push({ id: node.id, severity: 'error', code: 'missing-alt', message: `"${node.name}" (${node.kind}) has no alt text.` });
+      findings.push({
+        id: node.id,
+        severity: 'error',
+        code: 'missing-alt',
+        message: `"${node.name}" (${node.kind}) has no alt text.`,
+      });
     if (alt && /^(image|picture|photo|graphic|obrázek|obrázok) of\b/i.test(alt))
-      findings.push({ id: node.id, severity: 'warning', code: 'redundant-alt', message: `Alt text for "${node.name}" starts redundantly; describe the content directly.` });
+      findings.push({
+        id: node.id,
+        severity: 'warning',
+        code: 'redundant-alt',
+        message: `Alt text for "${node.name}" starts redundantly; describe the content directly.`,
+      });
     if (alt && /\.(png|jpe?g|svg|gif|webp|ai|psd)$/i.test(alt))
-      findings.push({ id: node.id, severity: 'warning', code: 'filename-alt', message: `Alt text for "${node.name}" looks like a filename.` });
+      findings.push({
+        id: node.id,
+        severity: 'warning',
+        code: 'filename-alt',
+        message: `Alt text for "${node.name}" looks like a filename.`,
+      });
     if (alt.length > 150)
-      findings.push({ id: node.id, severity: 'warning', code: 'long-alt', message: `Alt text for "${node.name}" is ${alt.length} characters; keep under 150 or use a description.` });
+      findings.push({
+        id: node.id,
+        severity: 'warning',
+        code: 'long-alt',
+        message: `Alt text for "${node.name}" is ${alt.length} characters; keep under 150 or use a description.`,
+      });
     if (alt) {
       const key = alt.toLowerCase();
       const prior = seenAlt.get(key);
       if (prior && prior !== node.id)
-        findings.push({ id: node.id, severity: 'warning', code: 'duplicate-alt', message: `Alt text for "${node.name}" duplicates another object.` });
+        findings.push({
+          id: node.id,
+          severity: 'warning',
+          code: 'duplicate-alt',
+          message: `Alt text for "${node.name}" duplicates another object.`,
+        });
       else seenAlt.set(key, node.id);
     }
     if (node.kind === 'group') for (const child of node.children) visit(child);
@@ -336,7 +374,12 @@ export function altTextAudit(doc: DocShape): {
   for (const node of doc.nodes ?? []) visit(node);
   for (const board of doc.artboards ?? []) {
     if (!board.altText?.trim())
-      findings.push({ id: board.id, severity: 'warning', code: 'artboard-missing-alt', message: `Artboard "${board.name}" has no alt text for export tagging.` });
+      findings.push({
+        id: board.id,
+        severity: 'warning',
+        code: 'artboard-missing-alt',
+        message: `Artboard "${board.name}" has no alt text for export tagging.`,
+      });
   }
   return {
     total,
@@ -378,11 +421,41 @@ export interface ContrastPreset {
 }
 
 const PRESET_DEFS = [
-  { id: 'high-contrast', label: 'High contrast', guide: '#0000ff', selection: '#ff0000', anchor: '#000000' },
-  { id: 'protanopia', label: 'Protanopia safe', guide: '#0072b2', selection: '#e69f00', anchor: '#000000' },
-  { id: 'deuteranopia', label: 'Deuteranopia safe', guide: '#0072b2', selection: '#f0e442', anchor: '#000000' },
-  { id: 'tritanopia', label: 'Tritanopia safe', guide: '#009e73', selection: '#cc79a7', anchor: '#000000' },
-  { id: 'monochrome', label: 'Monochrome', guide: '#000000', selection: '#595959', anchor: '#ffffff' },
+  {
+    id: 'high-contrast',
+    label: 'High contrast',
+    guide: '#0000ff',
+    selection: '#ff0000',
+    anchor: '#000000',
+  },
+  {
+    id: 'protanopia',
+    label: 'Protanopia safe',
+    guide: '#0072b2',
+    selection: '#e69f00',
+    anchor: '#000000',
+  },
+  {
+    id: 'deuteranopia',
+    label: 'Deuteranopia safe',
+    guide: '#0072b2',
+    selection: '#f0e442',
+    anchor: '#000000',
+  },
+  {
+    id: 'tritanopia',
+    label: 'Tritanopia safe',
+    guide: '#009e73',
+    selection: '#cc79a7',
+    anchor: '#000000',
+  },
+  {
+    id: 'monochrome',
+    label: 'Monochrome',
+    guide: '#000000',
+    selection: '#595959',
+    anchor: '#ffffff',
+  },
 ];
 
 export function contrastPresets(): ContrastPreset[] {
@@ -398,7 +471,12 @@ export function contrastPresets(): ContrastPreset[] {
   });
 }
 
-export function validateGuideColour(colour: string): { ok: boolean; onLight: number | null; onDark: number | null; message: string } {
+export function validateGuideColour(colour: string): {
+  ok: boolean;
+  onLight: number | null;
+  onDark: number | null;
+  message: string;
+} {
   const onLight = contrastRatio(colour, '#ffffff');
   const onDark = contrastRatio(colour, '#1a1a1a');
   if (onLight === null)
@@ -428,9 +506,7 @@ export function editAnchor(
   if (!subpath || !anchor) return null;
   const total = subpaths.reduce((sum, s) => sum + s.anchors.length, 0);
   const position =
-    subpaths.slice(0, subpathIndex).reduce((sum, s) => sum + s.anchors.length, 0) +
-    anchorIndex +
-    1;
+    subpaths.slice(0, subpathIndex).reduce((sum, s) => sum + s.anchors.length, 0) + anchorIndex + 1;
   const target =
     edit.handle === 'in'
       ? (anchor.inHandle ?? anchor.point)
@@ -449,7 +525,8 @@ export function editAnchor(
     const dy = next.y - anchor.point.y;
     moved.point = next;
     if (anchor.inHandle) moved.inHandle = { x: anchor.inHandle.x + dx, y: anchor.inHandle.y + dy };
-    if (anchor.outHandle) moved.outHandle = { x: anchor.outHandle.x + dx, y: anchor.outHandle.y + dy };
+    if (anchor.outHandle)
+      moved.outHandle = { x: anchor.outHandle.x + dx, y: anchor.outHandle.y + dy };
   }
   const nextSubpaths = subpaths.map((s, i) =>
     i === subpathIndex
@@ -470,7 +547,9 @@ export interface CommentPin {
   y: number;
 }
 
-export function commentPinList(pins: CommentPin[]): (CommentPin & { position: number; total: number })[] {
+export function commentPinList(
+  pins: CommentPin[],
+): (CommentPin & { position: number; total: number })[] {
   return pins.map((pin, i) => ({ ...pin, position: i + 1, total: pins.length }));
 }
 

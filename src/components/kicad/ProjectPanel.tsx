@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
+import { ProjectHomeSection } from '@/components/kicad/ProjectHomeSection';
+import { ProjectSettingsSection } from '@/components/kicad/ProjectSettingsSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
@@ -18,10 +20,14 @@ export function ProjectPanel({
   board,
   schematic,
   accountKey,
+  onSchematicChange,
+  onBoardChange,
 }: {
   board: Board;
   schematic: Schematic;
   accountKey: string;
+  onSchematicChange: (next: Schematic) => void;
+  onBoardChange: (next: Board) => void;
 }) {
   const trpc = useTRPC();
   const planNew = useMutation(trpc.kicad.project.lifecycle.planNew.mutationOptions());
@@ -141,6 +147,18 @@ export function ProjectPanel({
 
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3 text-sm">
+      <ProjectHomeSection
+        board={board}
+        schematic={schematic}
+        accountKey={accountKey}
+        projectName={name}
+        filePaths={currentFiles.map((file) => file.path)}
+        templateId={templateId}
+        onSelectTemplate={setTemplateId}
+        onOpenProject={setName}
+        onSchematicChange={onSchematicChange}
+        onBoardChange={onBoardChange}
+      />
       <section className="space-y-2">
         <h3 className="font-medium">New project</h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -225,6 +243,7 @@ export function ProjectPanel({
           </ul>
         </section>
       ) : null}
+      <ProjectSettingsSection projectName={name} />
       {report ? <pre className="whitespace-pre-wrap rounded border p-2">{report}</pre> : null}
     </div>
   );

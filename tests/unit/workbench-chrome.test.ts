@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import type { SettingField } from '@/lib/settings';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
 import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
 import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const KEYS = [
   'window.menuBarVisibility',
@@ -57,9 +59,11 @@ describe('workbench chrome resolvers', () => {
 describe('workbench chrome settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
     const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
+      ),
     );
-    const defaults: Record<string, unknown> = {
+    const defaults: Record<string, string | boolean> = {
       'window.menuBarVisibility': 'classic',
       'window.commandCenter': true,
       'workbench.statusBarVisible': true,
@@ -82,14 +86,16 @@ describe('workbench chrome settings contract', () => {
   });
 
   test('VS Code profile ships simple incremental naming as layout data', () => {
-    const layout = JSON.parse(readFileSync('profiles/vscode/layout.json', 'utf8')) as {
+    const layout = JSON.parse(
+      readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8'),
+    ) as {
       settings: Record<string, unknown>;
     };
     expect(layout.settings['explorer.incrementalNaming']).toBe('simple');
   });
 
   test('consumers read the settings (no profile branches)', () => {
-    const read = (path: string) => readFileSync(path, 'utf8');
+    const read = readSourceWithParts;
     expect(read('src/components/shell-elements.tsx')).toContain('window.menuBarVisibility');
     expect(read('src/components/Omnibar.tsx')).toContain('window.commandCenter');
     expect(read('src/components/AppFooter.tsx')).toContain('workbench.statusBarVisible');

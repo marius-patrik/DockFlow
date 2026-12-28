@@ -35,6 +35,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 import { PinnedItemsNote } from './explore';
 import { relativeTime, splitRepo } from './shared';
 
@@ -252,15 +253,16 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
                 {t('repository.socialPage.contributionsYear', { count: info.contributions.total })}
               </p>
               <div className="flex h-10 items-end gap-px" aria-hidden>
-                {info.contributions.weeks.map((count, index) => (
-                  <div
-                    // biome-ignore lint/suspicious/noArrayIndexKey: weekly series, position is identity
-                    key={index}
-                    className="min-w-0 flex-1 rounded-sm bg-success/70"
-                    style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
-                    title={t('repository.socialPage.contributions', { count })}
-                  />
-                ))}
+                {withContentKeys(info.contributions.weeks, (count) => String(count)).map(
+                  ({ key, item: count }) => (
+                    <div
+                      key={key}
+                      className="min-w-0 flex-1 rounded-sm bg-success/70"
+                      style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
+                      title={t('repository.socialPage.contributions', { count })}
+                    />
+                  ),
+                )}
               </div>
             </div>
           ) : null}

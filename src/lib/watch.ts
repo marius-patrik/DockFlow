@@ -1,7 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { getSettingsValues } from '@/lib/settings';
+import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
+import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
+import { getSettingsValues, useSetting } from '@/lib/settings';
+import { watcherChangeSurvives } from '@/lib/workbench-options/resolve-settings-batch4';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 
 /**
@@ -13,8 +16,12 @@ export function useFileWatch() {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const signedIn = Boolean(session);
+  const watcherExclude = useSetting('files.watcherExclude');
+  // Reconnect against the new server on switch; cleanup closes the old socket.
+  const endpointEpoch = useEndpointEpoch();
 
   useEffect(() => {
+    void endpointEpoch; // dep: reconnect against the new server on switch
     if (!signedIn) return;
     let socket: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -35,19 +42,23 @@ export function useFileWatch() {
 
     const connect = () => {
       if (closed) return;
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      socket = new WebSocket(`${protocol}//${window.location.host}/api/watch`);
+      socket = new WebSocket(endpointWsUrl('/api/watch'));
       socket.onopen = () => {
         attempts = 0;
       };
       socket.onmessage = (event) => {
         try {
           const message = JSON.parse(String(event.data)) as {
-            type?: string;
+            type?: string | undefined;
             paths?: unknown;
           };
+          // files.watcherExclude: changes only under excluded globs
+          // do not refresh Explorer / Source Control. Both guards agree
+          // on the glob engine; the reactive setting keeps the socket
+          // current while the live values cover frames in flight.
           if (
             message.type === 'change' &&
+            watcherChangeSurvives(watcherExclude, message.paths) &&
             watchBroadcastMatters(message.paths, getSettingsValues()['files.watcherExclude'])
           ) {
             invalidate();
@@ -71,5 +82,5 @@ export function useFileWatch() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       socket?.close();
     };
-  }, [signedIn, queryClient]);
+  }, [signedIn, queryClient, watcherExclude, endpointEpoch]);
 }

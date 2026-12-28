@@ -1,5 +1,5 @@
 /**
- * Workbench/window settings (settings.json `workbench.*` / `window.*`)
+ * Workbench/window settings (settings.yaml `workbench.*` / `window.*`)
  * resolved to typed values with stock Dockflow fallbacks. Pure so the
  * settings contract is unit-testable; consumers are `applySettings`
  * (font aliasing, colour-scheme detection, window title), the file

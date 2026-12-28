@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { defaultCompareTag } from '@/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -345,6 +347,7 @@ function ReleaseDialog({
   const [prerelease, setPrerelease] = useState(false);
   const [generateNotes, setGenerateNotes] = useState(false);
   const [seededFor, setSeededFor] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   // Seed the form once per opened release (dialog stays mounted).
   const seedKey = release === 'new' ? 'new' : existing ? String(existing.id) : null;
@@ -357,6 +360,7 @@ function ReleaseDialog({
     setDraft(existing?.draft ?? false);
     setPrerelease(existing?.prerelease ?? false);
     setGenerateNotes(false);
+    setSubmitted(false);
   }
 
   const finish = (title: string, failure: string) => ({
@@ -388,6 +392,21 @@ function ReleaseDialog({
     }),
   );
   const pending = create.isPending || update.isPending;
+  const formErrors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'repository-release-tag',
+          label: t('repository.releases.tag'),
+          message: tag.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const requireTag = () => {
+    if (tag.trim()) return true;
+    setSubmitted(true);
+    focusFormField('repository-release-tag');
+    return false;
+  };
 
   return (
     <Dialog open={release !== null} onOpenChange={(open) => !open && onClose()}>
@@ -400,14 +419,29 @@ function ReleaseDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
+          <FormErrorSummary errors={formErrors} />
           <div className="flex flex-wrap gap-2">
             <div className="grid min-w-0 flex-1 gap-1 text-xs">
-              {t('repository.releases.tag')}
+              <label htmlFor="repository-release-tag">
+                {t('repository.releases.tag')}
+                <RequiredMark />
+              </label>
               <Input
+                id="repository-release-tag"
                 value={tag}
                 onChange={(event) => setTag(event.target.value)}
                 placeholder="v1.0.0"
+                aria-required="true"
+                aria-invalid={formErrors.length > 0}
+                aria-describedby={
+                  formErrors.length > 0 ? 'repository-release-tag-error' : undefined
+                }
               />
+              {formErrors.length > 0 ? (
+                <p id="repository-release-tag-error" className="text-destructive">
+                  {formErrors[0]?.message}
+                </p>
+              ) : null}
             </div>
             <div className="grid min-w-0 flex-1 gap-1 text-xs">
               {t('repository.releases.target')}
@@ -462,10 +496,11 @@ function ReleaseDialog({
               size="sm"
               variant="ghost"
               className="ml-auto"
-              disabled={!tag.trim() || generate.isPending}
-              onClick={() =>
-                generate.mutate({ ...base, tag: tag.trim(), target: target.trim() || undefined })
-              }
+              disabled={generate.isPending}
+              onClick={() => {
+                if (!requireTag()) return;
+                generate.mutate({ ...base, tag: tag.trim(), target: target.trim() || undefined });
+              }}
             >
               <Sparkles className="size-3.5" /> {t('repository.releases.generateNotes')}
             </Button>
@@ -476,9 +511,10 @@ function ReleaseDialog({
             {t('repository.cancel')}
           </Button>
           <Button
-            disabled={pending || !tag.trim()}
-            onClick={() =>
-              existing
+            disabled={pending}
+            onClick={() => {
+              if (!requireTag()) return;
+              return existing
                 ? update.mutate({
                     ...base,
                     releaseId: existing.id,
@@ -498,8 +534,8 @@ function ReleaseDialog({
                     draft,
                     prerelease,
                     generateNotes,
-                  })
-            }
+                  });
+            }}
           >
             {pending
               ? t('repository.saving')

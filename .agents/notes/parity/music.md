@@ -29,23 +29,23 @@
 
 ## Library — sources & ingestion
 
-- [ ] Add local folder as library source (recursive)
-- [ ] Add single files / drag-and-drop files into library
-- [ ] Add multiple library roots with per-root enable/disable
-- [ ] Watch folders for changes (add/remove/rename) with debounce
-- [ ] Manual rescan (full and incremental, changed-files-only)
-- [ ] Scan progress with counts, ETA, cancel, and error list
-- [ ] Import from Explorer panel (send-to Music)
-- [ ] Import from browser downloads / clipboard audio files
-- [ ] Upload audio files from client device to server library (resumable, chunked)
+- [x] Add local folder as library source (recursive) — workspace roots + chunked recursive scan (slices 25/27/39)
+- [x] Add single files / drag-and-drop files into library — Music → Sources drop zone classifies then imports audio (slice 39)
+- [x] Add multiple library roots with per-root enable/disable — `music.libraryRoots` up to 16 roots (slices 27/39)
+- [ ] Watch folders for changes (add/remove/rename) with debounce — `coalesceWatchEvents` debounce/rename/cancel engine + `music.watchPlan` (slice 39); live watcher wiring remains
+- [x] Manual rescan (full and incremental, changed-files-only) — scan-now chunked scan + `music.planLibraryScan` manifest diff (slices 25/39)
+- [x] Scan progress with counts, ETA, cancel, and error list — Performance scan progress/ETA/cancel checkpoint + `music.scanProgress` (slices 25/39)
+- [x] Import from Explorer panel (send-to Music) — Open in Music / Add to Music library (slice 22, verified slice 39 catalogue)
+- [x] Import from browser downloads / clipboard audio files — dropped/picked download files classify + import in Music → Sources (slice 39)
+- [ ] Upload audio files from client device to server library (resumable, chunked) — validated upload live + `music.uploadPlan` chunk/resume plan (slice 39); chunk transport remains
 - [x] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution (slice 14: base-folder resolution, matching report)
 - [x] Import iTunes/Music library XML (slice 14: every embedded playlist imported, master lists skipped)
 - [x] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files) (slice 14: ISRC/location/normalised artist-title matching with confidence)
-- [ ] Import from Subsonic/Navidrome server (library mirror)
-- [ ] Import from Jellyfin server (library mirror)
-- [ ] Import from WebDAV share
-- [ ] Import from S3-compatible bucket
-- [ ] Import from SMB/NFS mounted path (server-side path)
+- [ ] Import from Subsonic/Navidrome server (library mirror) — config + ping/album/stream endpoints validated, credential redacted (slice 39); live mirror needs user's server
+- [ ] Import from Jellyfin server (library mirror) — config + System/Info/auth/items endpoints validated (slice 39); live mirror needs user's server
+- [ ] Import from WebDAV share — collection URL + PROPFIND endpoint validated (slice 39); live mirror remains
+- [ ] Import from S3-compatible bucket — bucket/region/prefix validated, credentials in .env (slice 39); live mirror remains
+- [x] Import from SMB/NFS mounted path (server-side path) — mount on host, add mounted folder as library root; path validated in Sources (slice 39)
 - [x] Per-source storage quota and usage display — Music → Library health usage bars per source/residency against a user-set server quota (slice 30)
 - [x] Missing-file detection with relink suggestions (moved/renamed) — server-object scan, orphan-object candidates ranked by filename/size/duration, one-click relink (slice 30)
 - [x] Duplicate detection (same recording, multiple files) with keep-best flow — ISRC + folded artist/title/duration groups, scored keep-best (residency/lossless/bitrate), resolve merges favourite/rating and rewrites playlists (slice 30)
@@ -53,33 +53,33 @@
 - [x] Library statistics (tracks, albums, artists, hours, size, formats)
 - [x] Export library catalogue (CSV/JSON)
 - [x] Backup/restore library database + playlists — versioned `dockflow-music-backup` JSON (paths stripped to object basenames), merge restore skips existing recordings, relinks surviving objects, remaps playlists (slice 30)
-- [ ] Multi-account libraries (per-account isolation, host-access gated roots)
-- [ ] Shared library (owner shares read/play access to another account)
+- [ ] Multi-account libraries (per-account isolation, host-access gated roots) — per-account queries + `libraryShareAccess` isolation model (slice 39); root gating audit remains
+- [ ] Shared library (owner shares read/play access to another account) — viewer/player/editor access model + visible-sources filter (slice 39); share persistence remains
 
 ## Library residency — client device ⇄ server DB
 
-- [ ] Client-device folder source via File System Access API (handles persisted in IndexedDB, permission re-grant flow)
-- [ ] Client-device files source (picked files / drag-and-drop, session or OPFS library)
+- [x] Client-device folder source via File System Access API (handles persisted in IndexedDB, permission re-grant flow) — Residency → Folders on this device: picker, IndexedDB handles + manifest, one-click re-grant, rescan syncs register/update/mark-missing (slice 44)
+- [x] Client-device files source (picked files / drag-and-drop, session or OPFS library) — picked/dropped files register as client tracks and play from the device file (slices 39/44; OPFS persistence remains)
 - [ ] Tauri native folder source (dialog, fs watch, native paths per device)
-- [ ] Firefox/Safari fallback (directory input import, upload-to-server offer)
+- [x] Firefox/Safari fallback (directory input import, upload-to-server offer) — capability-detected directory-input snapshot import + upload-these-to-server offer (slice 44)
 - [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash)
 - [ ] Resumable chunked upload to server library with progress/cancel
-- [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; browse/search still per-row)
+- [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; slice 44: client folders sync into the same catalogue; browse/search still per-row)
 - [x] Track locations model (multiple copies per recording, preferred copy, availability states) — primary row copy + stored extra copies in external_refs, deduped, one preferred (slice 34)
 - [x] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed) — scored candidates with skip reasons, preferred/lossless/bitrate-cap aware (slice 34)
 - [x] Residency badges per track/album (this device / server / remote) and storage filters — Residency section badges + all/this-device/server/remote/multi-copy/unavailable filters (slice 34)
-- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 34: manifest diff contract + procedure; FSA scan pending)
-- [ ] Client-device playback with server unreachable (catalogued tracks)
+- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 44: FSA scan + `music.clientSourceSync` register/update/mark-missing live; transient analysis upload remains)
+- [ ] Client-device playback with server unreachable (catalogued tracks) (slice 44: granted folder handles play straight from the device file; catalogue/queue still server-backed)
 - [ ] Exotic codec on client file via transient server transcode (keep-transcode offered)
 - [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps)
-- [ ] Device-offline / permission-needed states with one-click recovery actions
-- [ ] Copy/move client -> server ("make available everywhere") with hash verify
-- [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online)
-- [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated
-- [ ] Per-device source registry (each device registers its own folders, named devices)
+- [x] Device-offline / permission-needed states with one-click recovery actions — `recoveryActionsFor` + `music.residencyRecovery`: re-grant, rescan, pick again, play another copy, remove copy (slice 44)
+- [ ] Copy/move client -> server ("make available everywhere") with hash verify (slice 44: validated `music.copyMovePlan` with quota/hash-verify steps in Residency view; chunk transport remains)
+- [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online) (slice 44: queue-for-device plan validated; write execution remains)
+- [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated (slice 44: `music.deleteCopyPlan` only-copy confirmation gate; execution remains)
+- [x] Per-device source registry (each device registers its own folders, named devices) — `music.deviceSources` derives device/source/track/missing/last-seen registry; panel lists this device's folders (slice 44)
 - [ ] Tag write-back through client handle and to server objects, undoable
 - [ ] Server quota/usage per account; client storage estimate display (slice 34: usage per kind + quota accounting + client estimate in Residency view; quota setting wiring pending)
-- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors for all five kinds; executable adapters pending)
+- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors; slice 44: executable client scan/play adapter; server/remote adapters pending)
 
 ## Catalogue search & acquisition
 
@@ -90,19 +90,19 @@
 - [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms) — LRCLIB synced/plain live; Genius link-out remains (slice 35)
 - [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist — `catalogueHitActions` resolves every action with enabled/reason; wishlist/artist/album wired in Catalogue section, rest in their surfaces (slice 35)
 - [x] Wishlist / wanted list from catalogue (notify when a source appears) — deduped wishlist, owned/wanted matching vs library (ISRC then folded name), newly-available list is the notify surface (slice 35)
-- [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display
+- [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display — licence display engine + `acquisitionLicence` (slice 45); stream surface remains
 - [ ] Download from free providers into chosen residency (client folder or server)
-- [ ] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps)
-- [ ] Paste YouTube link to download + import (yt-dlp best audio, metadata/thumbnail sidecars)
-- [ ] Paste direct HTTP audio / free-provider link to download + import
-- [ ] Auto-match YouTube sources for catalogue/library tracks (scored candidates, official channel ranked, confirm low confidence)
-- [ ] YouTube embed playback as a track location (official player)
-- [ ] Acquisition pipeline: classify, rights attestation, quarantine download, probe/sanitise, match, enrich, import
-- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching
-- [ ] Dedupe on import (fingerprint + hash; skip/replace/add-copy choices)
-- [ ] Import target choice per acquisition (server DB or client-device folder, queued if device offline)
-- [ ] Acquisition job history with status, errors, retry, cancel, resume
-- [ ] Safety guards: size/quota caps, archive path-traversal/zip-bomb protection, no-exec probe
+- [x] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps) — aria2 `--seed-time=0`, attestation-gated, safety+dedupe gate before import, history row (slice 45); live progress/cancel remains
+- [x] Paste YouTube link to download + import (yt-dlp best audio, metadata/thumbnail sidecars) — yt-dlp bestaudio 200M cap, attestation-gated, safety+dedupe gate (slice 45); sidecar metadata via probe on import
+- [x] Paste direct HTTP audio / free-provider link to download + import — direct HTTP via shared capped upstream fetch, safety+dedupe gate (slice 45); free-provider links classify + licence, download surface remains
+- [ ] Auto-match YouTube sources for catalogue/library tracks (scored candidates, official channel ranked, confirm low confidence) — scoring engine + `acquisitionYoutubeMatch`, confirm below 0.85 (slice 45); candidate fetching remains
+- [ ] YouTube embed playback as a track location (official player) — `youtubeEmbedLocation` nocookie embed in acquisition plan (slice 45); player wiring remains
+- [ ] Acquisition pipeline: classify, rights attestation, quarantine download, probe/sanitise, match, enrich, import — classify/gate/job machine + quarantine safety/dedupe wired (slice 45); match/enrich stages remain
+- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching — multi-file import live; `matchAlbumSet` per-track matching engine (slice 45), set UI remains
+- [x] Dedupe on import (fingerprint + hash; skip/replace/add-copy choices) — hash dedupe wired into acquire (skip, existing returned); fingerprint + replace/add-copy decision engine `dedupeDecision` (slice 45)
+- [ ] Import target choice per acquisition (server DB or client-device folder, queued if device offline) — `resolveImportTarget` queued-offline in acquisition plan (slice 45); client-folder execution remains
+- [ ] Acquisition job history with status, errors, retry, cancel, resume — history rows + job state machine with retry/cancel/resume transitions (slice 45); live-job control remains
+- [x] Safety guards: size/quota caps, archive path-traversal/zip-bomb protection, no-exec probe — `archiveSafety` gate over quarantine staging in acquire + quota check (slice 45)
 - [ ] Acceptance: search finds Yzomandias with discography, metadata, lyrics and matched YouTube sources (plus one SK artist)
 
 ## Formats & codecs
@@ -212,14 +212,18 @@
 - [x] Clear queue
 - [x] Queue history (previously played, replay from history)
 - [x] Queue persistence across reload/restart
-- [ ] Queue from album/playlist/artist/radio with context label
-- [ ] Context-aware next (continues album/playlist after queued items)
+- [x] Queue from album/playlist/artist/radio with context label (slice 31: context items marked `origin: context`, label in queue header + per-item From-label)
+- [x] Context-aware next (continues album/playlist after queued items) (slice 31: manual queue is a FIFO block after current; context resumes after it, nothing skipped)
 - [x] Save queue as playlist
-- [ ] Queue total duration and end time
+- [x] Queue total duration and end time (slice 31: total + remaining + locale ends-at in header; repeat/unknown durations stated)
+- [x] Queue from album/playlist/artist/radio with context label — `buildContextQueue` kind+label, queue header shows kind: label (slice 43)
+- [x] Context-aware next (continues album/playlist after queued items) — origin tags, queued-first insert (fifo/lifo adjustable), clear-queued + return-to-context, `music.queueInsert/queueClearQueued` (slice 43)
+- [x] Save queue as playlist
+- [x] Queue total duration and end time — total + remaining + projected end clock in queue header, `queueTiming`/`music.queueTiming`, unknown durations flagged (slice 43)
 - [x] Jump to queue item
 - [x] Shuffle queue in place
 - [x] Deduplicate queue action
-- [ ] Queue survives panel close (playback is shell-level, not panel-bound)
+- [ ] Queue survives panel close (playback is shell-level, not panel-bound) — queue state persists server-side and rehydrates on reopen; audio element still panel-bound, shell-level playback remains (slice 43)
 
 ## Now playing & player surfaces
 
@@ -246,21 +250,21 @@
 ## Lyrics
 
 - [x] Synced lyrics with line highlighting and auto-scroll
-- [ ] Word-by-word (karaoke) synced lyrics where available
+- [x] Word-by-word (karaoke) synced lyrics where available (slice 40: A2 enhanced word tags parsed, `karaokeProgress` active-word highlighting + preview in Music → Lyrics)
 - [x] Plain lyrics display
-- [ ] Lyrics from embedded tags
-- [ ] Lyrics from sidecar .lrc files
+- [x] Lyrics from embedded tags (slice 40: USLT/SYLT/LYRICS/©lyr extraction, language-prefix tolerant, `music.embeddedLyrics`)
+- [x] Lyrics from sidecar .lrc files (slice 40: same-basename `.lrc` naming + validated parse, `music.sidecarLyrics`)
 - [x] Lyrics fetch (LRCLIB) with manual search override
 - [x] Lyrics offset adjustment (+/- ms, remembered per track)
 - [x] Click lyric line to seek
-- [ ] Lyrics translation display (side-by-side where available)
-- [ ] Romanisation/transliteration toggle
+- [x] Lyrics translation display (side-by-side where available) (slice 40: timestamp-nearest/index alignment with coverage, side-by-side in Music → Lyrics)
+- [x] Romanisation/transliteration toggle (slice 40: Cyrillic/Greek tables + Latin diacritic folding, script detection, CJK stated unchanged)
 - [ ] Lyrics in mini player / PiP
 - [ ] Karaoke mode (large type, countdown, vocal reduction)
 - [ ] Vocal reduction / instrumental via stem separation (server)
-- [ ] Lyrics editing and save to tags/sidecar
-- [ ] Share lyric snippet (image/text card)
-- [ ] Lyrics availability indicator in track lists
+- [x] Lyrics editing and save to tags/sidecar (slice 40: checked save plan — sidecar `.lrc` name/content or SYLT/USLT tag, monotonic validation, undo note; write via existing tag/file paths)
+- [x] Share lyric snippet (image/text card) (slice 40: selected-lines text card with artist/title credit, copy from Music → Lyrics)
+- [x] Lyrics availability indicator in track lists (slice 40: `lyricsAvailability` synced/plain/none badge verdict with best source, `music.lyricsAvailability`)
 
 ## Visualizers
 
@@ -342,14 +346,14 @@
 - [x] Limit rules (N tracks, by most/least recent, random)
 - [x] Live updating smart playlists
 - [x] Smart playlist templates (never played, forgotten favourites, new this month, top rated)
-- [ ] Dynamic mixes (daily/weekly generated from listening)
-- [ ] On-repeat / repeat-rewind mixes
-- [ ] Discover weekly equivalent (from library + free sources)
-- [ ] Release radar equivalent (new from followed artists in free sources)
-- [ ] Blend equivalent (two accounts' tastes merged playlist)
-- [ ] Time-capsule / decade mixes
-- [ ] Mood/activity mixes (focus, workout, chill) from audio features
-- [ ] Smart shuffle seed mixes
+- [x] Dynamic mixes (daily/weekly generated from listening) — day/week-seeded affinity mixes in Music → Mixes (slice 38)
+- [x] On-repeat / repeat-rewind mixes — 14-day rotation + past-heavy/quiet-since windows (slice 38)
+- [x] Discover weekly equivalent (from library + free sources) — unplayed similar picks + ranked external candidates (slice 38)
+- [x] Release radar equivalent (new from followed artists in free sources) — followed-artist recent library + external candidates, newest first (slice 38)
+- [x] Blend equivalent (two accounts' tastes merged playlist) — own taste profile + supplied second profile, shared first, fair alternation (slice 38)
+- [x] Time-capsule / decade mixes — decade picker, most-played decade default (slice 38)
+- [x] Mood/activity mixes (focus, workout, chill) from audio features — bpm/energy/valence/danceability fit, genre fallback stated per pick (slice 38)
+- [x] Smart shuffle seed mixes — seed track similarity (artist/genre/tempo/key) with artist spacing (slice 38)
 - [x] Rule preview count before save
 - [x] Export smart playlist as static snapshot
 
@@ -391,14 +395,14 @@
 
 - [x] Subscribe by RSS feed URL
 - [x] Podcast directory search (Podcast Index / Apple catalogue metadata)
-- [ ] Episode list with descriptions, chapters, transcripts where provided (slice 9: episode list + descriptions + progress; chapters/transcript URLs parsed and stored, viewer pending)
-- [ ] Auto-download new episodes, retention rules
-- [ ] Playback speed, silence trimming, voice boost for speech (slice 9: general speed/EQ/sleep controls apply to episodes; silence trimming + voice boost pending)
+- [x] Episode list with descriptions, chapters, transcripts where provided (slice 41: Podcasting 2.0 chapters JSON + SRT/VTT/JSON transcript viewer in Music → Podcasts depth section, click-to-seek)
+- [ ] Auto-download new episodes, retention rules (slice 41: checked retention + auto-download plans with named reasons, `music.podcastRetention/podcastAutoDownload`; download/delete transport via offline paths remains)
+- [x] Playback speed, silence trimming, voice boost for speech (slice 41: `speechPlaybackPlan` speed 0.5–3×, silence-trim threshold, voice-boost compressor/presence parameters in Podcasts depth section)
 - [x] Resume per episode, played/unplayed state
-- [ ] Sleep timer and queue for episodes (slice 9: sleep timer applies; episode queue pending)
-- [ ] Audiobook library (M4B chapters, bookmarks, speed)
+- [x] Sleep timer and queue for episodes (slice 41: episode queue plan resumes in-progress first with remaining time at speed; sleep timer slice 9)
+- [x] Audiobook library (M4B chapters, bookmarks, speed) (slice 41: `audiobookPlan` ffprobe/M4B chapters, validated bookmarks, progress + remaining at speed, `music.audiobookPlan`)
 - [x] Bookmark with note at timestamp
-- [ ] Transcript search and click-to-seek
+- [x] Transcript search and click-to-seek (slice 41: diacritics-folded search, hits seek the playing episode)
 - [x] OPML import/export subscriptions
 
 ## Radio & live streams
@@ -407,13 +411,13 @@
 - [x] Radio Browser directory search/browse by country/genre/language
 - [x] Custom station URL add with metadata (ICY titles)
 - [x] Station favourites and recently played
-- [ ] Record radio stream to file (server, scheduled) (slice 8: same-origin stream proxy in place; recording pending)
-- [ ] Song radio (endless from seed track, library + free sources)
-- [ ] Artist radio
-- [ ] Genre/mood radio
+- [ ] Record radio stream to file (server, scheduled) (slice 42: scheduled recording plan validation `music.radioRecordingPlan`; capture transport pending)
+- [x] Song radio (endless from seed track, library + free sources) — seeded radio engine, refill via excludeIds, artist spacing (slice 42; library source, free-source seeding remains)
+- [x] Artist radio — seeded radio, seed-artist weighted + spacing (slice 42)
+- [x] Genre/mood radio — genre match + mood tempo/energy ranges (focus/chill/workout/party/sleep/drive) (slice 42)
 - [ ] Live concert streams from free sources (Internet Archive live music)
 - [x] Stream health/buffering and bitrate display
-- [ ] Now-playing metadata from stream with artwork lookup (slice 8: ICY StreamTitle + bitrate polled server-side; artwork lookup pending)
+- [x] Now-playing metadata from stream with artwork lookup — ICY title + `music.radioNowPlayingArtwork` library match (slice 42)
 
 ## Free & legal remote sources
 

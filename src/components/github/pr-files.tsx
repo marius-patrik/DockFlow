@@ -61,7 +61,7 @@ function lineClass(kind: DiffLine['kind']): string {
 
 function UnifiedHunk({ lines }: { lines: DiffLine[] }) {
   return (
-    <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed">
+    <pre className="overflow-x-auto font-mono text-[11px] leading-prose">
       {lines.map((line) => (
         <div
           key={`${line.kind}:${line.oldLine ?? ''}:${line.newLine ?? ''}:${line.text}`}
@@ -106,7 +106,7 @@ function SplitHunk({
     </span>
   );
   return (
-    <pre className="font-mono text-[11px] leading-relaxed">
+    <pre className="font-mono text-[11px] leading-prose">
       {rows.map((row) =>
         row.left && row.left === row.right && row.left.kind !== 'context' ? (
           <div key={`span:${row.left?.text}`} className={cn('px-2', lineClass(row.left.kind))}>

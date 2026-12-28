@@ -5,11 +5,14 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
-import { auth } from './auth';
+import { getAuth, serverConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
+import { corsGate, withCorsHeaders } from './cors';
 import { hasHostAccess } from './host-access';
+import { ownedHostById } from './hosts/active-host';
+import { getHostCredential, materialiseCredential } from './hosts/credential-session';
 import { effectiveHost } from './hosts/effective-host';
 import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
@@ -19,12 +22,17 @@ import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handlePdfRequest } from './pdf';
+import { serveWebClient } from './serve-web-client';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
-const port = Number(process.env.API_PORT ?? 3001);
+const _port = Number(process.env.API_PORT ?? 3001);
+// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
+// lazy so importing the router (CI smokes, no .env) never throws.
+getAuth();
+for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
 
@@ -41,6 +49,8 @@ type SocketData =
       cwd?: string | undefined;
       /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
       sshCommand?: string[] | undefined;
+      sshEnv?: Record<string, string> | undefined;
+      sshCleanup?: (() => Promise<void>) | undefined;
       /** Remote watch polling state (SSH slice 3). */
       watchHost?: HostInfo | undefined;
       watchTimer?: ReturnType<typeof setInterval> | undefined;
@@ -117,26 +127,38 @@ function ensureWatcher(): void {
   });
 }
 
+// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
+// lazy so importing the router (CI smokes, no .env) never throws.
+getAuth();
+
 const server = Bun.serve<SocketData>({
-  hostname: '127.0.0.1',
-  port,
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
+  hostname: serverConfig.host,
+  port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
   // timing out mid-request surfaces as proxy 504s in the client.
   idleTimeout: 120,
-  // @ts-expect-error Bun fetch returns undefined after a successful WS upgrade
   async fetch(request, bunServer) {
     const url = new URL(request.url);
+    // CORS preflight + CSRF/CSWSH origin gate (cors.ts): exact-origin
+    // allowlist from PUBLIC_URL/TRUSTED_ORIGINS, credentialed remote
+    // clients only from trusted origins, never `*`.
+    const gate = corsGate(request, serverConfig.trustedOrigins);
+    if (gate) return gate;
+    const cors = (response: Response | null | undefined) =>
+      response ? withCorsHeaders(request, response, serverConfig.trustedOrigins) : undefined;
 
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
-      return capped instanceof Response ? capped : auth.handler(capped);
+      return cors(capped instanceof Response ? capped : await getAuth().handler(capped));
     }
 
     if (url.pathname === '/api/lsp/ws') {
-      const session = await auth.api.getSession({ headers: request.headers });
-      if (!session) return new Response('Sign in required', { status: 401 });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      if (!session) return cors(new Response('Sign in required', { status: 401 }));
       if (!(await hasHostAccess(session.user.id))) {
-        return new Response('Host access required', { status: 403 });
+        return cors(new Response('Host access required', { status: 403 }));
       }
       try {
         const data = await lspSocketData(
@@ -144,22 +166,26 @@ const server = Bun.serve<SocketData>({
           url.searchParams.get('server') ?? 'typescript',
         );
         const upgraded = bunServer.upgrade(request, { data });
-        return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
+        return upgraded
+          ? undefined
+          : cors(new Response('WebSocket upgrade failed', { status: 400 }));
       } catch (error) {
-        return new Response(error instanceof Error ? error.message : 'LSP unavailable', {
-          status: 400,
-        });
+        return cors(
+          new Response(error instanceof Error ? error.message : 'LSP unavailable', {
+            status: 400,
+          }),
+        );
       }
     }
 
     if (url.pathname === '/api/terminal' || url.pathname === '/api/watch') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
         return new Response('Sign in required', { status: 401 });
       }
       // Terminal + file watch are host access (docs/plans/host-access.md).
       if (!(await hasHostAccess(session.user.id))) {
-        return new Response('Host access required', { status: 403 });
+        return cors(new Response('Host access required', { status: 403 }));
       }
       const kind = url.pathname === '/api/watch' ? 'watch' : 'terminal';
       // Optional shell from the terminal.shell setting; allowlisted below.
@@ -168,12 +194,22 @@ const server = Bun.serve<SocketData>({
       const shellIntegration = url.searchParams.get('shellIntegration') === '1';
       const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
       // SSH-first: a remote selected host makes new terminals ssh sessions.
-      const host = await effectiveHost(session.user.id);
+      const requestedHostId = Number(url.searchParams.get('hostId'));
+      const host =
+        kind === 'terminal' && Number.isInteger(requestedHostId) && requestedHostId > 0
+          ? ((await ownedHostById(session.user.id, requestedHostId)) ??
+            (await effectiveHost(session.user.id)))
+          : await effectiveHost(session.user.id);
+      const credential =
+        host.kind === 'ssh' && typeof host.id === 'number'
+          ? getHostCredential(session.user.id, host.id)
+          : null;
+      const materialised = credential ? await materialiseCredential(credential) : null;
       const sshCommand =
         host && host.kind === 'ssh'
           ? [
               'ssh',
-              ...sshArgs(host, ['-tt']),
+              ...sshArgs(host, [...(materialised?.args ?? []), '-tt']),
               host.defaultPath ? `cd ${shellQuote(host.defaultPath)} && exec $SHELL -i` : '',
             ].filter(Boolean)
           : undefined;
@@ -185,75 +221,81 @@ const server = Bun.serve<SocketData>({
           shellIntegration,
           cwd,
           sshCommand,
+          sshEnv: materialised?.env,
+          sshCleanup: materialised?.cleanup,
           watchHost: host.kind === 'ssh' ? host : undefined,
         },
       });
-      return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
+      return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
     }
 
     // Chat (LiteLLM gateway) — AI SDK UI message stream, session required.
     if (url.pathname === '/api/chat' && request.method === 'POST') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
-        return Response.json({ error: 'unauthorized' }, { status: 401 });
+        return cors(Response.json({ error: 'unauthorized' }, { status: 401 }));
       }
       const capped = await capRequestBody(request, 32 * 1024 * 1024);
-      return capped instanceof Response
-        ? capped
-        : handleChatRequest(capped, { session, headers: request.headers });
+      return cors(
+        capped instanceof Response
+          ? capped
+          : await handleChatRequest(capped, { session, headers: request.headers }),
+      );
     }
 
     // ACP agent events (SSE), session required; 404 for unknown sessions
     // and sessions owned by another user.
     if (url.pathname === '/api/acp/events' && request.method === 'GET') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
-        return Response.json({ error: 'unauthorized' }, { status: 401 });
+        return cors(Response.json({ error: 'unauthorized' }, { status: 401 }));
       }
       const sessionId = url.searchParams.get('sessionId');
       const response = sessionId ? acpEventsResponse(sessionId, session.user.id) : null;
-      return response ?? Response.json({ error: 'unknown-session' }, { status: 404 });
+      return cors(response ?? Response.json({ error: 'unknown-session' }, { status: 404 }));
     }
 
     if (url.pathname.startsWith('/api/browser/')) {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       // 64 MB upstream body, base64-encoded, plus JSON envelope.
       const capped = await capRequestBody(request, 96 * 1024 * 1024);
-      if (capped instanceof Response) return capped;
-      return handleBrowserRequest(capped, {
-        session,
-        upgrade: (data) => bunServer.upgrade(request, { data }),
-      });
+      if (capped instanceof Response) return cors(capped);
+      return cors(
+        await handleBrowserRequest(capped, {
+          session,
+          upgrade: (data) => bunServer.upgrade(request, { data }),
+        }),
+      );
     }
 
     if (url.pathname.startsWith('/api/music/stream/')) {
       const response = await handleMusicStream(request);
-      if (response) return response;
+      if (response) return cors(response);
     }
 
     if (url.pathname.startsWith('/api/music/artwork/')) {
       const response = await handleMusicArtwork(request);
-      if (response) return response;
+      if (response) return cors(response);
     }
 
     if (url.pathname.startsWith('/api/music/radio/')) {
       const response = await handleMusicRadioStream(request);
-      if (response) return response;
+      if (response) return cors(response);
     }
 
     if (url.pathname.startsWith('/api/music/podcast-episode/')) {
       const response = await handleMusicPodcastEpisode(request);
-      if (response) return response;
+      if (response) return cors(response);
     }
 
     if (url.pathname.startsWith('/api/video/')) {
       const response = await handleVideoRequest(request);
-      if (response) return response;
+      if (response) return cors(response);
     }
 
     if (url.pathname.startsWith('/api/pdf/')) {
       const response = await handlePdfRequest(request);
-      if (response) return response;
+      if (response) return cors(response);
     }
 
     if (url.pathname === '/api/health') {
@@ -267,23 +309,31 @@ const server = Bun.serve<SocketData>({
     // (docs/plans/mcp-app-api.md). Session cookie or bearer token.
     if (url.pathname === '/api/mcp') {
       const capped = await capRequestBody(request, 64 * 1024 * 1024);
-      return capped instanceof Response ? capped : handleMcpRequest(capped);
+      return cors(capped instanceof Response ? capped : await handleMcpRequest(capped));
     }
 
     if (url.pathname.startsWith('/api/trpc')) {
       // Largest legitimate payload: 48 MB base64 document/pdf upload.
       const capped = await capRequestBody(request, 64 * 1024 * 1024);
-      if (capped instanceof Response) return capped;
-      return fetchRequestHandler({
-        endpoint: '/api/trpc',
-        req: capped,
-        router: appRouter,
-        createContext: async ({ req }) => ({
-          session: await auth.api.getSession({ headers: req.headers }),
-          headers: req.headers,
+      if (capped instanceof Response) return cors(capped);
+      return cors(
+        await fetchRequestHandler({
+          endpoint: '/api/trpc',
+          req: capped,
+          router: appRouter,
+          createContext: async ({ req }) => ({
+            session: await getAuth().api.getSession({ headers: req.headers }),
+            headers: req.headers,
+          }),
         }),
-      });
+      );
     }
+
+    // Standalone server release: serve the built web client (dist/)
+    // same-origin so relative /api calls work (release-assets plan).
+    // Absent in dev, where Rsbuild serves the client and proxies /api.
+    const webClient = serveWebClient(request, ROOT, serverConfig.clientDist);
+    if (webClient) return webClient;
 
     return Response.json({ error: 'not found' }, { status: 404 });
   },
@@ -380,7 +430,7 @@ const server = Bun.serve<SocketData>({
       const proc = Bun.spawn(command, {
         cwd: ws.data.cwd ?? process.cwd(),
         // allowlist — never server secrets; integration adds its flag
-        env: { ...buildTerminalEnv(), ...(integration?.env ?? {}) },
+        env: { ...buildTerminalEnv(), ...(integration?.env ?? {}), ...(ws.data.sshEnv ?? {}) },
         terminal,
       });
       ws.data.terminal = terminal;
@@ -433,8 +483,11 @@ const server = Bun.serve<SocketData>({
       ws.data.proc?.kill();
       ws.data.terminal?.close();
       ws.data.shellIntegrationCleanup?.();
+      void ws.data.sshCleanup?.();
     },
   },
 });
 
-console.log(`Dockflow API (tRPC + terminal/watch WS) listening on http://127.0.0.1:${server.port}`);
+console.log(
+  `Dockflow listening on http://${serverConfig.host}:${server.port} (public ${serverConfig.publicUrl}, sign-up ${serverConfig.signupMode})`,
+);

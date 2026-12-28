@@ -7,7 +7,7 @@ Status: Accepted 2026-12-27. Contract: `docs/plans/context-bus.md`.
 Anything visible in Dockflow reaches an agent as a typed `ContextItem`
 through one "Send to" surface (context menu, global toolbar, keybinding,
 omnibar, palette, composer `@` mentions), rendered to one canonical
-markdown block for Chat, Percy and ACP alike. The loop closes in Source
+markdown block for Chat, Assistant and ACP alike. The loop closes in Source
 Control: branch card with PR state/checks/review decision, create-PR
 dialog (push-first, commit prefill, labels/reviewers, draft-with-agent
 via a branch-diff context item), branch-from-issue with optional

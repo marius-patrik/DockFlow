@@ -10,6 +10,7 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -18,9 +19,11 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { downloadBytes } from '@/lib/document';
 import type { PdfFormField, RedactRect } from '@/lib/document-types';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { base64ToBytes, bytesToBase64 } from '@/lib/pdf';
 import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import { useTRPCClient } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * PDF tools drawer for the Document panel: page management
@@ -78,21 +81,21 @@ export function RedactOverlay({
         setDraft(null);
       }}
     >
-      {[...rects.filter((rect) => rect.page === page), ...(draft ? [draft] : [])].map(
-        (rect, index) => (
-          <div
-            // biome-ignore lint/suspicious/noArrayIndexKey: rects are positional
-            key={index}
-            className="absolute bg-black/85 outline outline-1 outline-red-500"
-            style={{
-              left: `${rect.x * 100}%`,
-              top: `${rect.y * 100}%`,
-              width: `${rect.w * 100}%`,
-              height: `${rect.h * 100}%`,
-            }}
-          />
-        ),
-      )}
+      {withContentKeys(
+        [...rects.filter((rect) => rect.page === page), ...(draft ? [draft] : [])],
+        (rect) => `${rect.x}:${rect.y}:${rect.w}:${rect.h}`,
+      ).map(({ key, item: rect }) => (
+        <div
+          key={key}
+          className="absolute bg-black/85 outline outline-1 outline-destructive"
+          style={{
+            left: `${rect.x * 100}%`,
+            top: `${rect.y * 100}%`,
+            width: `${rect.w * 100}%`,
+            height: `${rect.h * 100}%`,
+          }}
+        />
+      ))}
     </div>
   );
 }
@@ -130,6 +133,16 @@ export function PdfTools({
   const pdf = client.document.pdf;
   const [pageCount, setPageCount] = useState(0);
   const [splitRange, setSplitRange] = useState('');
+  const [splitSubmitted, setSplitSubmitted] = useState(false);
+  const splitErrors = splitSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'pdf-split-range',
+          label: t('document.splitPages'),
+          message: splitRange.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const [fields, setFields] = useState<PdfFormField[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -297,7 +310,7 @@ export function PdfTools({
         disabled={!doc || busy}
         onClick={onExtractToEditor}
       >
-        <HoverAnimatedIcon icon={FileTextIcon} size={14} />
+        <HoverAnimatedIcon icon={FileTextIcon} className="size-3.5" />
         {t('document.extractToEditor', 'Extract text to editor')}
       </Button>
 
@@ -321,7 +334,7 @@ export function PdfTools({
               disabled={busy || page === 1}
               onClick={() => movePage(page, -1)}
             >
-              <HoverAnimatedIcon icon={ChevronUpIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronUpIcon} className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -331,7 +344,7 @@ export function PdfTools({
               disabled={busy || page === pageCount}
               onClick={() => movePage(page, 1)}
             >
-              <HoverAnimatedIcon icon={ChevronDownIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronDownIcon} className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -350,7 +363,7 @@ export function PdfTools({
                 )
               }
             >
-              <HoverAnimatedIcon icon={RotateCwIcon} size={13} />
+              <HoverAnimatedIcon icon={RotateCwIcon} className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -365,43 +378,67 @@ export function PdfTools({
           </div>
         ))}
       </div>
-      <div className="mt-2 flex gap-1">
-        <Input
-          value={splitRange}
-          onChange={(event) => setSplitRange(event.target.value)}
-          placeholder={t('document.splitPlaceholder', 'Pages, e.g. 1-3,5')}
-          className="h-7 text-xs"
-        />
-        <Button
-          size="sm"
-          variant="secondary"
-          className="h-7 shrink-0 text-xs"
-          disabled={!bytes || busy || !splitRange.trim()}
-          onClick={() =>
-            bytes &&
-            void (async () => {
-              try {
-                const part = await pdf.split.mutate({
-                  dataBase64: bytesToBase64(bytes),
-                  range: splitRange.trim(),
-                });
-                downloadBytes(
-                  base64ToBytes(part.dataBase64),
-                  `${title.replace(/\.pdf$/i, '')}-pages.pdf`,
-                  'application/pdf',
-                );
-              } catch (error) {
-                toast.add({
-                  title: t('document.pdfToolFailed', 'PDF operation failed'),
-                  description: error instanceof Error ? error.message : String(error),
-                });
+      <div className="mt-2 grid gap-1">
+        <Label htmlFor="pdf-split-range" className="text-xs">
+          {t('document.splitPages')}
+          <RequiredMark />
+        </Label>
+        <FormErrorSummary errors={splitErrors} />
+        <div className="flex gap-1">
+          <Input
+            id="pdf-split-range"
+            value={splitRange}
+            onChange={(event) => setSplitRange(event.target.value)}
+            placeholder={t('document.splitPlaceholder', 'Pages, e.g. 1-3,5')}
+            className="h-7 text-xs"
+            aria-required="true"
+            aria-invalid={splitErrors.length > 0}
+            aria-describedby={splitErrors.length > 0 ? 'pdf-split-range-error' : undefined}
+          />
+          <Button
+            size="sm"
+            variant="secondary"
+            className="h-7 shrink-0 text-xs"
+            disabled={!bytes || busy}
+            onClick={() => {
+              if (!splitRange.trim()) {
+                setSplitSubmitted(true);
+                focusFormField('pdf-split-range');
+                return;
               }
-            })()
-          }
-        >
-          <HoverAnimatedIcon icon={DownloadIcon} size={13} />
-          {t('document.split', 'Split')}
-        </Button>
+              setSplitSubmitted(false);
+              return (
+                bytes &&
+                void (async () => {
+                  try {
+                    const part = await pdf.split.mutate({
+                      dataBase64: bytesToBase64(bytes),
+                      range: splitRange.trim(),
+                    });
+                    downloadBytes(
+                      base64ToBytes(part.dataBase64),
+                      `${title.replace(/\.pdf$/i, '')}-pages.pdf`,
+                      'application/pdf',
+                    );
+                  } catch (error) {
+                    toast.add({
+                      title: t('document.pdfToolFailed', 'PDF operation failed'),
+                      description: error instanceof Error ? error.message : String(error),
+                    });
+                  }
+                })()
+              );
+            }}
+          >
+            <HoverAnimatedIcon icon={DownloadIcon} className="size-3.5" />
+            {t('document.split', 'Split')}
+          </Button>
+        </div>
+        {splitErrors.length > 0 ? (
+          <p id="pdf-split-range-error" className="text-xs text-destructive">
+            {splitErrors[0]?.message}
+          </p>
+        ) : null}
       </div>
       <Button
         size="sm"
@@ -410,7 +447,7 @@ export function PdfTools({
         disabled={!bytes || busy}
         onClick={() => mergeInputRef.current?.click()}
       >
-        <HoverAnimatedIcon icon={UploadIcon} size={14} />
+        <HoverAnimatedIcon icon={UploadIcon} className="size-3.5" />
         {t('document.merge', 'Merge PDFs…')}
       </Button>
       <input
@@ -521,7 +558,7 @@ export function PdfTools({
       )}
 
       <div className={sectionTitle}>{t('document.redact', 'Redact')}</div>
-      <p className="px-1 py-1 text-[11px] leading-snug opacity-70">
+      <p className="px-1 py-1 text-[11px] leading-ui opacity-70">
         {t(
           'document.redactHint',
           'Draw boxes over sensitive content. Applying rasterises those pages, so the text is genuinely removed (the page becomes an image).',
@@ -534,7 +571,7 @@ export function PdfTools({
         disabled={!bytes || busy}
         onClick={() => onRedactMode(!redactMode)}
       >
-        <HoverAnimatedIcon icon={PenToolIcon} size={14} />
+        <HoverAnimatedIcon icon={PenToolIcon} className="size-3.5" />
         {redactMode
           ? t('document.redactDrawing', 'Drawing… click to stop')
           : t('document.redactDraw', 'Draw redaction boxes')}

@@ -424,16 +424,16 @@ const ThemeVarRow = memo(function ThemeVarRow({
           {variable.label}
           {overridden ? <span className="ml-1.5 text-xs text-warning">●</span> : null}
         </Label>
-        <p className="truncate font-mono text-[11px] text-muted-foreground">{variable.name}</p>
+        <p className="truncate font-mono text-caption text-muted-foreground">{variable.name}</p>
         <Tip content={WHERE_USED.get(variable.name) ?? ''}>
-          <p className="truncate text-[11px] text-muted-foreground">
+          <p className="truncate text-caption text-muted-foreground">
             {WHERE_USED.get(variable.name)}
           </p>
         </Tip>
       </div>
       {contrastWarning ? (
         <Tip content={`Below WCAG AA contrast: ${contrastWarning}`}>
-          <span className="shrink-0 rounded border border-warning/50 px-1.5 py-0.5 font-mono text-[11px] text-warning">
+          <span className="shrink-0 rounded border border-warning/50 px-1.5 py-0.5 font-mono text-caption text-warning">
             {contrastWarning}
           </span>
         </Tip>

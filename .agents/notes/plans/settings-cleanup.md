@@ -73,3 +73,29 @@ Done 2026-12-27 (plan, schema+aliases, UI commits). Verified: unit
 tests (alias ingress + schema sanity), headless Settings screenshot
 with legacy-key seed (Layout modified count 2 from aliased values).
 Full verify/typecheck carry parallel-tree errors outside this change.
+
+## Group C dead-keys audit (2026-12-28)
+
+Scope: `music.*`, `video.*`, `browser.*`, `database.*`, `chat.*` plus
+notification keys (`general.notificationsDoNotDisturb`, `general.notify*`)
+— 104 schema keys. There are no `media.*`/`repository.*`/`agents.*`/
+`advanced.*`/`remote.*`/`privacy.*` settings keys; those areas have no
+settings section. Browser/chat/database/notification keys all had live
+consumers. Music/video keys that only resolved into a settings record
+now drive behaviour (playback gain/crossfade/gapless/automix advance,
+offline download quality + storage cap, visualizer/artwork/density/
+artwork-size, home-section order, lyrics/metadata source priority,
+auto-tag on import; video OSD position, resume policy, subtitle
+auto-load/encoding/style seeds, audio-language selection, cache sizes,
+network proxy, stream muxer/TTL/SAP seeds, playlist-in-sidebar,
+mini-player/background playback, fullscreen/window decorations,
+deinterlace/EQ/normalisation/resample seeds, default directory,
+metadata-fetch policy). `video.skipWatchedDefault` and
+`video.rememberRecent` are wired in PR #92. Removed as obsolete (no
+consumer or backend exists): `music.scrobbleServices` (no token store
+or scrobble sender), `video.hotkeyProfile` (Settings → Keybindings is
+canonical), `video.clockSync` (the playback engine owns A/V sync),
+`video.hardwareAcceleration` (no decode/encode path consumes it;
+stream-out catalogue reports hardware encoders separately),
+`video.streamChain` (no sout-chain parser; arbitrary chain text would
+be an ffmpeg-argument injection surface).

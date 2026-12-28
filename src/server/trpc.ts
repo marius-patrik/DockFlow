@@ -5,7 +5,8 @@ import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { auth, configuredProviders } from './auth';
+import { assistantRouter } from './assistant';
+import { configuredProviders, getAuth, passkeyConfigured } from './auth';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -27,8 +28,10 @@ import { githubAdminActionsProcedures } from './github-admin-actions';
 import { githubAuthRouter } from './github-auth';
 import { githubCodeProcedures } from './github-code';
 import { githubCodespacesProcedures } from './github-codespaces';
+import { githubCommentMinimizeProcedures } from './github-comment-minimize';
 import { githubCommitOpsProcedures } from './github-commit-ops';
 import { githubDiscoveryProcedures } from './github-discovery';
+import { githubDiscussionsProcedures } from './github-discussions';
 import { githubInsightsProcedures } from './github-insights';
 import { githubIssueRelationsProcedures } from './github-issue-relations';
 import { githubOrgSettingsProcedures } from './github-org-settings';
@@ -43,7 +46,6 @@ import { githubSocialProcedures } from './github-social';
 import { githubThreadDiscoveryProcedures } from './github-thread-discovery';
 import { githubThreadsProcedures } from './github-threads';
 import { githubWikiProcedures } from './github-wiki';
-import { githubDiscussionsProcedures } from './github-discussions';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -53,7 +55,6 @@ import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { musicRouter } from './music';
 import { pdfRouter } from './pdf';
-import { percyRouter } from './percy';
 import { presentationsRouter } from './presentations';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { profilesRouter } from './profiles';
@@ -64,8 +65,6 @@ import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
 import { videoRouter } from './video';
 
-export type { Context } from './procedure';
-
 const MAX_LAYOUT_BYTES = 512 * 1024;
 
 export const appRouter = t.router({
@@ -75,7 +74,7 @@ export const appRouter = t.router({
     time: new Date().toISOString(),
   })),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
-  authProviders: t.procedure.query(() => configuredProviders),
+  authProviders: t.procedure.query(() => ({ ...configuredProviders, passkey: passkeyConfigured })),
   admin: adminRouter,
   db: databaseRouter,
   settings: settingsRouter,
@@ -97,7 +96,7 @@ export const appRouter = t.router({
   mcp: mcpRouter,
   clipboard: clipboardRouter,
   acp: acpRouter,
-  percy: percyRouter,
+  assistant: assistantRouter,
   browser: browserRouter,
   keychain: keychainRouter,
   kicad: kicadRouter,
@@ -151,7 +150,7 @@ export const appRouter = t.router({
   }),
   integrations: t.router({
     status: protectedProcedure.query(async ({ ctx }) => {
-      const accounts = await auth.api.listUserAccounts({ headers: ctx.headers });
+      const accounts = await getAuth().api.listUserAccounts({ headers: ctx.headers });
       return accounts.map((account) => ({
         providerId: account.providerId,
         accountId: account.accountId,
@@ -179,6 +178,7 @@ export const appRouter = t.router({
     ...githubOrgSettingsProcedures,
     ...githubWikiProcedures,
     ...githubDiscussionsProcedures,
+    ...githubCommentMinimizeProcedures,
     ...githubReviewThreadsProcedures,
     ...githubDiscoveryProcedures,
     ...githubCommitOpsProcedures,

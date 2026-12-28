@@ -1,6 +1,6 @@
 # Sheet app — contract
 
-Status: slice 6 implemented 2026-12-27 (workbook file / Backstage core, docs/plans/sheet-workbook-file.md); slice 5 implemented 2026-12-27 (extended function library + Insert Function catalogue, docs/plans/sheet-functions.md); slice 4 Name Manager/CF/validation editors; slice 3 (defined names workbook/sheet-scoped in calc + xlsx, conditional formatting + data validation model/server evaluation via `sheet.evaluateRules` + xlsx round-trip). Slice 2: criteria/lookup/text/date/statistical functions, CSV/TSV, templates, duplicate, statistics. Parity: `docs/parity/sheet.md`.
+Status: Home Styles cell styles implemented 2026-12-28 (docs/plans/sheet-cell-styles.md); slice 6 implemented 2026-12-27 (workbook file / Backstage core, docs/plans/sheet-workbook-file.md); slice 5 implemented 2026-12-27 (extended function library + Insert Function catalogue, docs/plans/sheet-functions.md); slice 4 Name Manager/CF/validation editors; slice 3 (defined names workbook/sheet-scoped in calc + xlsx, conditional formatting + data validation model/server evaluation via `sheet.evaluateRules` + xlsx round-trip). Slice 2: criteria/lookup/text/date/statistical functions, CSV/TSV, templates, duplicate, statistics. Parity: `docs/parity/sheet.md`.
 
 ## Architecture
 
@@ -40,3 +40,4 @@ basic font/fill/alignment/number-format styles.
 Viewport-windowed sync + WebSocket computed diffs, broader function set,
 CF/validation panel UI, charts, pivot tables, print/PDF —
 worked top-down through `docs/parity/sheet.md`.
+Status: slice 15 implemented 2026-12-28 (Home Styles cell styles core, docs/plans/sheet-cell-styles.md); slice 6 implemented 2026-12-27 (workbook file / Backstage core, docs/plans/sheet-workbook-file.md); slice 5 implemented 2026-12-27 (extended function library + Insert Function catalogue, docs/plans/sheet-functions.md); slice 4 Name Manager/CF/validation editors; slice 3 (defined names workbook/sheet-scoped in calc + xlsx, conditional formatting + data validation model/server evaluation via `sheet.evaluateRules` + xlsx round-trip). Slice 2: criteria/lookup/text/date/statistical functions, CSV/TSV, templates, duplicate, statistics. Parity: `docs/parity/sheet.md`.

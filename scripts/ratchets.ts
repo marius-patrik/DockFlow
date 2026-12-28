@@ -1,6 +1,6 @@
 /**
  * Quality ratchets (docs/plans/autonomy.md): counts that may only move
- * one way. Baseline in ratchets-baseline.json; increase fails verify,
+ * one way. Baseline in ratchets-baseline.yaml; increase fails verify,
  * decrease warns to shrink the baseline. Scope: src/ minus vendored
  * hairline/react-bits.
  *
@@ -8,9 +8,15 @@
  */
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'ratchets-baseline.json');
+const baselinePath = path.join(root, 'ratchets-baseline.yaml');
+
+// Shipped built-in profile ids (profiles/<id>/), longest first so
+// windows-xp wins over windows. Add new built-ins here same-change.
+const PROFILE_IDS = 'windows-xp|vscode|macos|windows|claude|chatgpt|dockflow|zed';
 
 export const PATTERNS: Record<string, RegExp> = {
   asAny: /\bas any\b/g,
@@ -26,13 +32,23 @@ export const PATTERNS: Record<string, RegExp> = {
   // outright (hard rule) — both counts may only shrink.
   paletteColorClasses:
     /\b(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+/g,
-  // Profile identity in any comparison form: ===/!==/==/!= either
-  // operand order, plus membership tests on a profile-ish receiver.
-  // Enum values sharing a profile's name (window-controls style
-  // 'macos'/'windows') are not identity and stay legal: the receiver
-  // must be named like a profile.
-  profileIdentityBranches:
-    /\b\w*[Pp]rofile\w*\s*(?:===|!==|==|!=)\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'|'(?:vscode|macos|windows|claude|chatgpt|dockflow)'\s*(?:===|!==|==|!=)\s*\w*[Pp]rofile\w*|\b\w*[Pp]rofile\w*\s*\.\s*(?:includes|indexOf)\s*\(\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'/g,
+  // Profile identity in any branch form: ===/!==/==/!= either
+  // operand order, membership tests on a profile-ish receiver,
+  // switch/case on one, and profile-id-keyed lookup tables indexed
+  // by one. Every shipped built-in id is listed (windows-xp/zed
+  // included). Enum values sharing a profile's name (window-controls
+  // style 'macos'/'windows') are not identity and stay legal: the
+  // receiver must be named like a profile.
+  profileIdentityBranches: new RegExp(
+    [
+      String.raw`\b\w*[Pp]rofile\w*\s*(?:===|!==|==|!=)\s*['"](?:${PROFILE_IDS})['"]`,
+      String.raw`['"](?:${PROFILE_IDS})['"]\s*(?:===|!==|==|!=)\s*\w*[Pp]rofile\w*`,
+      String.raw`\b\w*[Pp]rofile\w*\s*\.\s*(?:includes|indexOf|startsWith)\s*\(\s*['"](?:${PROFILE_IDS})['"]`,
+      String.raw`\bswitch\s*\(\s*\w*[Pp]rofile\w*\s*\)\s*\{[\s\S]*?\bcase\s*['"](?:${PROFILE_IDS})['"]`,
+      String.raw`\{\s*['"]?(?:${PROFILE_IDS})['"]?\s*:[\s\S]*?\}\s*\)?\s*\[\s*\w*[Pp]rofile\w*\s*\]`,
+    ].join('|'),
+    'g',
+  ),
 };
 
 /**
@@ -102,11 +118,11 @@ export function measureRatchets(): Record<string, number> {
 if (import.meta.main) {
   const current = measureRatchets();
   if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
+    writeFileSync(baselinePath, stringifyYaml(current));
     console.log(`ratchets baseline written: ${JSON.stringify(current)}`);
     process.exit(0);
   }
-  const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as Record<string, number>;
+  const baseline = parseYaml<Record<string, number>>(readFileSync(baselinePath, 'utf8'));
   let failed = false;
   for (const [name, value] of Object.entries(current)) {
     const base = baseline[name] ?? 0;

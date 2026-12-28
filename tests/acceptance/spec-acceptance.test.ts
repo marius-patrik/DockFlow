@@ -1,5 +1,5 @@
 /**
- * Frozen acceptance tests — spec-derived, hash-pinned in manifest.json.
+ * Frozen acceptance tests — spec-derived, hash-pinned in manifest.yaml.
  * Sources: docs/plans/context-bus.md (caps, sensitive exclusion),
  * scripts/perf-budget.ts contract (AGENTS.md performance rules).
  */

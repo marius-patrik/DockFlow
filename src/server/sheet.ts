@@ -40,16 +40,30 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
+import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
+import { sheetCalculationProcedures } from './sheet-calculation-procedures';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
+import { sheetChartsProcedures } from './sheet-charts-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
-import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
+import { sheetForecastProcedures } from './sheet-forecast-procedures';
 import { sheetFormatProcedures } from './sheet-format-procedures';
+import { sheetLinksProcedures } from './sheet-links-procedures';
+import { sheetOutlineProcedures } from './sheet-outline-procedures';
+import { sheetPageSetupProcedures } from './sheet-page-setup-procedures';
+import { sheetReviewProcedures } from './sheet-review-procedures';
+import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
+import { sheetStylesProcedures } from './sheet-styles-procedures';
+import { sheetTablesProcedures } from './sheet-tables-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
+import { sheetThemesProcedures } from './sheet-themes-procedures';
+import { sheetViewProcedures } from './sheet-view-procedures';
+import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
-const MAX_XLSX_BYTES = 64 * 1024 * 1024;
 const nameInput = z.string().trim().min(1).max(300);
 
 function toClient(row: typeof sheetWorkbooks.$inferSelect) {
@@ -601,6 +615,34 @@ export const sheetRouter = t.router({
     .mutation(({ input }) => autoSum(input.workbook, input)),
   ...sheetStructureProcedures,
   ...sheetFormatProcedures,
+  ...sheetStylesProcedures,
+  // Slice-15 named-style procedures (unique to the cell-style
+  // procedure group; the shared apply/upsert/duplicate/delete/merge
+  // names keep the slice-12 inputs).
+  cellStyleCatalogue: sheetCellStyleProcedures.cellStyleCatalogue,
+  cellStyleFromSelection: sheetCellStyleProcedures.cellStyleFromSelection,
+  // Named-style variants (assignment-tracking engine) alongside the
+  // slice-12 names above; duplicate gets its own name because its
+  // input ({ sourceName, name }) differs from slice-12 duplicate.
+  applyNamedCellStyle: sheetCellStyleProcedures.applyNamedCellStyle,
+  upsertNamedCellStyle: sheetCellStyleProcedures.upsertNamedCellStyle,
+  duplicateNamedCellStyle: sheetCellStyleProcedures.duplicateCellStyle,
+  deleteNamedCellStyle: sheetCellStyleProcedures.deleteNamedCellStyle,
+  mergeNamedCellStyles: sheetCellStyleProcedures.mergeNamedCellStyles,
+  ...sheetTablesProcedures,
+  ...sheetOutlineProcedures,
+  ...sheetLinksProcedures,
+  ...sheetPageSetupProcedures,
+  ...sheetThemesProcedures,
+  ...sheetAuditProcedures,
+  ...sheetCalculationProcedures,
+  // Slices 18/20/21/22/23 (charts, what-if, forecast, review, view):
+  // procedure groups whose router spread was lost in merge union.
+  ...sheetChartsProcedures,
+  ...sheetWhatIfProcedures,
+  ...sheetForecastProcedures,
+  ...sheetReviewProcedures,
+  ...sheetViewProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

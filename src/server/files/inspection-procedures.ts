@@ -54,6 +54,7 @@ export const inspectionProcedures = {
                 name: dirent.name,
                 path: entryRel,
                 type: info.isDirectory() ? ('directory' as const) : ('file' as const),
+                symlink: dirent.isSymbolicLink(),
                 size: info.isDirectory() ? 0 : info.size,
                 modifiedAt: info.mtime.toISOString(),
               };

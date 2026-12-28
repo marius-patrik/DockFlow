@@ -18,6 +18,7 @@ import {
   themeById,
   themeContrastReport,
 } from '@/lib/kicad/customisation';
+import { gridSpacingInUnit, gridStepMm } from '@/lib/kicad/schematic-canvas';
 
 /**
  * Preferences sub-editor (slice 19, §13): keymap preset (Dockflow /
@@ -192,13 +193,34 @@ export function PreferencesPanel({
           <h3 className="text-sm font-semibold">{t('pcbPrefs.canvas')}</h3>
           {(['schematic', 'pcb', 'symbol', 'footprint'] as const).map((editor) =>
             number(
-              `${t('pcbPrefs.grid')} — ${PCB_EDITORS.find((e) => e.id === editor)?.label ?? editor} (mm)`,
-              preferences.gridMm[editor] ?? 1.27,
-              (next) => patch({ gridMm: { ...preferences.gridMm, [editor]: next } }),
-              0.01,
-              0.01,
-              25.4,
+              `${t('pcbPrefs.grid')} — ${PCB_EDITORS.find((e) => e.id === editor)?.label ?? editor} (${preferences.unit})`,
+              gridSpacingInUnit(preferences.gridMm[editor] ?? 1.27, preferences.unit),
+              (next) =>
+                patch({
+                  gridMm: { ...preferences.gridMm, [editor]: gridStepMm(next, preferences.unit) },
+                }),
+              preferences.unit === 'mil' ? 1 : 0.01,
+              preferences.unit === 'mil' ? 0.4 : 0.01,
+              preferences.unit === 'mil' ? 1000 : 25.4,
             ),
+          )}
+          <label className={labelClass}>
+            <span>{t('pcbCanvas.gridStyle')}</span>
+            <select
+              aria-label={t('pcbCanvas.gridStyle')}
+              className={selectClass}
+              value={preferences.gridStyle}
+              onChange={(event) =>
+                patch({ gridStyle: event.target.value as PcbPreferences['gridStyle'] })
+              }
+            >
+              <option value="dots">{t('pcbCanvas.dots')}</option>
+              <option value="lines">{t('pcbCanvas.lines')}</option>
+            </select>
+          </label>
+          {toggle(t('pcbCanvas.showGrid'), preferences.showGrid, (v) => patch({ showGrid: v }))}
+          {toggle(t('pcbCanvas.showRulers'), preferences.showRulers, (v) =>
+            patch({ showRulers: v }),
           )}
           {toggle(t('pcbPrefs.snapGrid'), preferences.snapToGrid, (v) => patch({ snapToGrid: v }))}
           {toggle(t('pcbPrefs.snapPins'), preferences.snapToPins, (v) => patch({ snapToPins: v }))}
@@ -212,10 +234,10 @@ export function PreferencesPanel({
                 patch({ cursor: event.target.value as PcbPreferences['cursor'] })
               }
             >
-              <option value="crosshair">Crosshair</option>
-              <option value="full-crosshair">Full crosshair</option>
-              <option value="arrow">Arrow</option>
-              <option value="dot">Dot</option>
+              <option value="crosshair">{t('pcbCanvas.cursorSmall')}</option>
+              <option value="full-crosshair">{t('pcbCanvas.cursorFull')}</option>
+              <option value="dot">{t('pcbCanvas.cursorDot')}</option>
+              <option value="arrow">{t('pcbCanvas.cursorArrow')}</option>
             </select>
           </label>
           {number(

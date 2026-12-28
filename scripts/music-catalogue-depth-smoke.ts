@@ -6,8 +6,8 @@
 import {
   catalogueHitActions,
   catalogueProviderStatus,
-  parseDiscogsResults,
   parseDiscography,
+  parseDiscogsResults,
   parseMusicBrainzRelease,
   parseWishlist,
   wishlistStatus,

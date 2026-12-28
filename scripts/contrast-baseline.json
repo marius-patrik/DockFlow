@@ -130,11 +130,6 @@
     "threshold": 4.5
   },
   {
-    "key": "macos/dark --window-control-foreground on --background",
-    "ratio": 1.06,
-    "threshold": 4.5
-  },
-  {
     "key": "macos/light --sidebar-primary-foreground on --sidebar-primary",
     "ratio": 4.5,
     "threshold": 4.5

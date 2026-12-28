@@ -197,7 +197,10 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
 
       <p className={headCls}>{t('sheet.rules.conditional')}</p>
       {(sheet?.conditionalFormats ?? []).map((rule, i) => (
-        <div key={i} className="flex items-center gap-1 text-xs">
+        <div
+          key={`cf-${rule.priority}-${formatA1Range(rule.range)}-${rule.type}-${rule.formulae.join(' ')}`}
+          className="flex items-center gap-1 text-xs"
+        >
           <span className="min-w-0 flex-1 truncate">
             #{rule.priority} {formatA1Range(rule.range)} {rule.type}
             {rule.operator ? ` ${rule.operator}` : ''} {rule.formulae.join(' ')}
@@ -321,7 +324,10 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
 
       <p className={headCls}>{t('sheet.rules.validation')}</p>
       {(sheet?.dataValidations ?? []).map((rule, i) => (
-        <div key={i} className="flex items-center gap-1 text-xs">
+        <div
+          key={`dv-${formatA1Range(rule.range)}-${rule.type}-${rule.operator ?? ''}-${rule.formulae.join(' ')}`}
+          className="flex items-center gap-1 text-xs"
+        >
           <span className="min-w-0 flex-1 truncate">
             {formatA1Range(rule.range)} {rule.type}
             {rule.operator ? ` ${rule.operator}` : ''} {rule.formulae.join(' ')}

@@ -30,6 +30,7 @@ import {
   siYarn,
 } from '@/lib/brand-icons';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { useIconTheme } from '@/lib/icon-theme';
 
 const byExtension: Record<string, SimpleIcon> = {
@@ -131,9 +132,12 @@ export function BrandIcon({
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={cn('size-4 shrink-0', className)}
+      data-icon=""
+      className={cn(
+        'shrink-0',
+        !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
+        className,
+      )}
       style={{ fill: color ?? `#${icon.hex}` }}
       aria-hidden="true"
     >

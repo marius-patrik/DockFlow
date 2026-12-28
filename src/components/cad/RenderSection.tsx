@@ -465,7 +465,6 @@ export function RenderSection({
             </div>
           )}
           {preview && (
-            // biome-ignore lint/performance/noImgElement: render preview data URL
             <img
               src={preview}
               alt="Render preview"
@@ -486,7 +485,6 @@ export function RenderSection({
             {(design.renderGallery ?? []).map((entry) => (
               <div key={entry.id} className="space-y-0.5">
                 {entry.dataUrl ? (
-                  // biome-ignore lint/performance/noImgElement: gallery data URL
                   <img
                     src={entry.dataUrl}
                     alt={entry.name}

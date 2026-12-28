@@ -269,7 +269,7 @@ export function MusicPagesView() {
               type="button"
               className="block text-left text-sm hover:underline"
               onClick={() =>
-                setPage({ kind: 'album', album: entry.album, artist: artist.data.artist })
+                setPage({ kind: 'album', album: entry.album, artist: artist.data?.artist ?? '' })
               }
             >
               {entry.album} {entry.year ? `(${entry.year})` : ''} · {entry.trackCount}
@@ -309,7 +309,7 @@ export function MusicPagesView() {
           </p>
           {album.data.discs.map((disc) => (
             <div key={disc.discNo}>
-              {album.data.discs.length > 1 && (
+              {(album.data?.discs.length ?? 0) > 1 && (
                 <p className="mt-2 text-xs font-medium">
                   {t('music.pagesDisc')} {disc.discNo}
                 </p>

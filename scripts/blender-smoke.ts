@@ -47,6 +47,7 @@ import {
   applyGeometryNodeOperator,
   evaluateGeometryGroup,
 } from '../src/lib/blender/geometry-nodes';
+import { applyGreasePencilOperator, evaluateGreasePencil } from '../src/lib/blender/grease-pencil';
 import {
   applyPaintSlotOperator,
   defaultImage,
@@ -54,6 +55,8 @@ import {
   sampleImage,
 } from '../src/lib/blender/images';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
+import { evaluateNumericExpression, inputReadout, normalizeInput } from '../src/lib/blender/input';
+import { applyInputOperator } from '../src/lib/blender/input-operators';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -77,8 +80,11 @@ import {
   samplePaint,
 } from '../src/lib/blender/paint';
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
+import { performanceReadout } from '../src/lib/blender/performance';
+import { applyPerformanceOperator } from '../src/lib/blender/performance-operators';
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
+import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -90,6 +96,13 @@ import {
   speakerGainAt,
 } from '../src/lib/blender/scene-objects';
 import { defaultSceneDocument, identityTransform } from '../src/lib/blender/scene-types';
+import {
+  normalizeScripting,
+  runConsoleLine,
+  runScriptText,
+  scriptingReadout,
+} from '../src/lib/blender/scripting';
+import { applyScriptingOperator } from '../src/lib/blender/scripting-operators';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -109,12 +122,16 @@ import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
+import { evaluateSequencer, sequencerPlan } from '../src/lib/blender/sequencer';
+import { applySequencerOperator } from '../src/lib/blender/sequencer-operators';
 import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   SHADER_NODE_CATALOGUE,
 } from '../src/lib/blender/shader-nodes';
+import { maskCoverage, normalizeTracking, solveReadout } from '../src/lib/blender/tracking';
+import { applyTrackingOperator } from '../src/lib/blender/tracking-operators';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -123,6 +140,8 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
+import { normalizeWorkspaces, workspacesReadout } from '../src/lib/blender/workspaces';
+import { applyWorkspacesOperator } from '../src/lib/blender/workspaces-operators';
 import {
   activeWorld,
   applyLightTreeOperator,
@@ -136,9 +155,13 @@ import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
 
 let failures = 0;
+const failedLabels: string[] = [];
 const check = (label: string, ok: boolean) => {
   console.log(`${ok ? 'ok' : 'FAIL'} ${label}`);
-  if (!ok) failures++;
+  if (!ok) {
+    failures++;
+    failedLabels.push(label);
+  }
 };
 
 const document = defaultSceneDocument();
@@ -1246,6 +1269,15 @@ applyWorldOperator(materialDoc, 'update', {
   strength: 2,
   useNodes: false,
 });
+materialDoc.objects.push({
+  id: 'smoke-light',
+  name: 'Smoke Light',
+  kind: 'light' as const,
+  light: defaultLight('point'),
+  transform: identityTransform(),
+  color: '#ffffff',
+  visible: true,
+});
 const smokeLight = materialDoc.objects.find((o) => o.kind === 'light');
 if (smokeLight) {
   applyLightTreeOperator(materialDoc, smokeLight, 'setUseNodes', { useNodes: true });
@@ -1378,7 +1410,7 @@ check('armature extrude adds bone', (smokeArmature?.bones.length ?? 0) === 2);
 applyArmatureOperator(materialDoc, 'setPose', {
   armatureId: smokeArmature?.id,
   boneId: smokeArmature?.bones[0]?.id,
-  pose: { rotation: [0, 0, Math.PI / 2] },
+  pose: { rotation: [Math.PI / 2, 0, 0] },
 });
 const smokeEvaluation = smokeArmature ? evaluateArmature(smokeArmature) : null;
 check(
@@ -1414,6 +1446,165 @@ applyAnimationOperator(materialDoc, 'addDriver', {
 check(
   'animation driver evaluates',
   evaluateAnimation(materialDoc, 5).values['objects.mat-cube.transform.position[1]'] === 10,
+);
+
+applyGreasePencilOperator(materialDoc, 'addObject', { preset: 'monkey' });
+check(
+  'grease pencil monkey preset evaluates',
+  evaluateGreasePencil(materialDoc, 1).strokeCount === 6,
+);
+applyGreasePencilOperator(materialDoc, 'drawStroke', {
+  frame: 1,
+  brush: 'pen',
+  positions: [
+    [-1, -1.5, 0],
+    [0, -1.2, 0],
+    [1, -1.5, 0],
+  ],
+});
+applyGreasePencilOperator(materialDoc, 'addModifier', { modifierType: 'mirror', params: [0, 1] });
+check(
+  'grease pencil draw + mirror modifier',
+  evaluateGreasePencil(materialDoc, 1).strokeCount === 14,
+);
+check(
+  'grease pencil SVG export',
+  (applyGreasePencilOperator(materialDoc, 'exportSvg', { frame: 1 }).svg ?? '').includes('<path'),
+);
+
+applyRenderOperator(materialDoc, 'updateSettings', {
+  settings: { engine: 'cycles', output: { width: 640, height: 360, frameEnd: 3 } },
+});
+check(
+  'render plan tiles/frames/output',
+  renderPlan(materialDoc).frameCount === 3 &&
+    renderPlan(materialDoc).outputPaths[0] === '/tmp/render_0001.png',
+);
+applyRenderOperator(materialDoc, 'togglePass', { pass: 'z' });
+check('render pass toggle', renderPlan(materialDoc).passCount === 2);
+check(
+  'compositor evaluates default graph',
+  Math.abs(evaluateCompositor(materialDoc, { width: 4, height: 2 }).meanColor[0] - 0.5) < 1e-6,
+);
+applyRenderOperator(materialDoc, 'queueJob');
+check('render job queues', (materialDoc.render?.jobs.length ?? 0) === 1);
+
+check(
+  'sequencer defaults evaluate',
+  evaluateSequencer(materialDoc, 6).activeStrips.length === 3 &&
+    evaluateSequencer(materialDoc, 6).texts[0]?.body === 'Text',
+);
+applySequencerOperator(materialDoc, 'addStrip', { stripType: 'movie', frame: 100 });
+check('sequencer strip added', sequencerPlan(materialDoc).stripCount === 4);
+applySequencerOperator(materialDoc, 'splitStrip', { frame: 124 });
+check('sequencer split', sequencerPlan(materialDoc).stripCount === 5);
+check(
+  'sequencer plan output ties to render',
+  sequencerPlan(materialDoc).output.includes('640x360'),
+);
+
+applyTrackingOperator(materialDoc, { operator: 'addTrack', frame: 1, x: 0.4, y: 0.5 });
+applyTrackingOperator(materialDoc, { operator: 'addMarker', frame: 50, x: 0.6, y: 0.5 });
+check('tracking track + markers', solveReadout(normalizeTracking(materialDoc)).markerCount === 2);
+applyTrackingOperator(materialDoc, { operator: 'addMask' });
+applyTrackingOperator(materialDoc, { operator: 'addMaskLayer' });
+for (const [x, y] of [
+  [0.25, 0.25],
+  [0.75, 0.25],
+  [0.75, 0.75],
+  [0.25, 0.75],
+] as const)
+  applyTrackingOperator(materialDoc, { operator: 'addMaskPoint', x, y });
+check(
+  'tracking mask coverage',
+  Math.abs(
+    maskCoverage(normalizeTracking(materialDoc), materialDoc.tracking?.masks[0]?.id ?? '', 1) -
+      0.25,
+  ) < 0.05,
+);
+
+applyScriptingOperator(materialDoc, { operator: 'insertTemplate', template: 'operator' });
+const scriptingTextId = normalizeScripting(materialDoc).activeTextId;
+check(
+  'scripting template registers operator',
+  runScriptText(materialDoc, scriptingTextId).error === '' &&
+    scriptingReadout(materialDoc).registeredCount >= 1,
+);
+check(
+  'scripting console evaluates bpy',
+  runConsoleLine(materialDoc, 'len(bpy.data.objects)').value === String(materialDoc.objects.length),
+);
+check(
+  'scripting sandbox blocks os import',
+  runConsoleLine(materialDoc, 'import os').error.includes('allowlist'),
+);
+check(
+  'scripting bundled addons present',
+  normalizeScripting(materialDoc).addons.some((addon) => addon.id === 'node_wrangler'),
+);
+
+applyWorkspacesOperator(materialDoc, { operator: 'activateWorkspace', workspaceId: 'scripting' });
+check(
+  'workspaces builtins + scripting layout',
+  normalizeWorkspaces(materialDoc).workspaces.length === 15 &&
+    workspacesReadout(materialDoc).editorTypes.includes('text'),
+);
+applyWorkspacesOperator(materialDoc, { operator: 'splitArea' });
+check('workspaces split + undo history', workspacesReadout(materialDoc).status.canUndo);
+applyWorkspacesOperator(materialDoc, { operator: 'undoLayout' });
+check(
+  'workspaces search + pies',
+  workspacesReadout(materialDoc, 'principled').search[0]?.id === 'shader.principled' &&
+    workspacesReadout(materialDoc).pies.length === 7,
+);
+check(
+  'workspaces theme export',
+  applyWorkspacesOperator(materialDoc, {
+    operator: 'exportTheme',
+    format: 'xml',
+  }).output[0]?.includes('<theme') === true,
+);
+
+applyInputOperator(materialDoc, { operator: 'setPreset', preset: 'industryCompatible' });
+check(
+  'input industry preset + resolution',
+  normalizeInput(materialDoc).bindings.length > 80 &&
+    inputReadout(materialDoc, { chord: 'W', context: 'global' }).resolved?.operator ===
+      'transform.translate',
+);
+applyInputOperator(materialDoc, { operator: 'restoreDefaults' });
+check(
+  'input numeric expression + conflicts',
+  Math.abs(evaluateNumericExpression('2cm + 1m').value - 1.02) < 1e-9 &&
+    inputReadout(materialDoc).conflicts.some((conflict) => conflict.kind === 'shell'),
+);
+check(
+  'input keymap export',
+  applyInputOperator(materialDoc, { operator: 'exportKeymap' }).output[0]?.includes(
+    'dockflow-blender-keymap',
+  ) === true,
+);
+
+applyPerformanceOperator(materialDoc, {
+  operator: 'updateSetting',
+  key: 'simplify.enabled',
+  value: true,
+});
+check(
+  'performance statistics + frame budget + hash',
+  performanceReadout(materialDoc).statistics.objects > 0 &&
+    performanceReadout(materialDoc).frameBudget.budgetMs > 16 &&
+    performanceReadout(materialDoc).hash.length === 24,
+);
+const perfJob = applyPerformanceOperator(materialDoc, {
+  operator: 'enqueueJob',
+  kind: 'render',
+  priority: 5,
+}).output[0];
+check(
+  'performance job queue + depsgraph skip',
+  performanceReadout(materialDoc).jobs.next.includes(perfJob ?? '') &&
+    performanceReadout(materialDoc).depsgraph.geometryReevaluations === 0,
 );
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
@@ -1532,9 +1723,36 @@ for (const expected of [
   'dockflow_blender_animation',
   'dockflow_blender_animationEvaluate',
   'dockflow_blender_animationOperator',
+  'dockflow_blender_greasePencils',
+  'dockflow_blender_greasePencilEvaluate',
+  'dockflow_blender_greasePencilOperator',
+  'dockflow_blender_renderSettings',
+  'dockflow_blender_renderPlan',
+  'dockflow_blender_renderOperator',
+  'dockflow_blender_sequencer',
+  'dockflow_blender_sequencerEvaluate',
+  'dockflow_blender_sequencerOperator',
+  'dockflow_blender_tracking',
+  'dockflow_blender_trackingEvaluate',
+  'dockflow_blender_trackingOperator',
+  'dockflow_blender_scripting',
+  'dockflow_blender_scriptingEvaluate',
+  'dockflow_blender_scriptingOperator',
+  'dockflow_blender_workspaces',
+  'dockflow_blender_workspacesEvaluate',
+  'dockflow_blender_workspacesOperator',
+  'dockflow_blender_input',
+  'dockflow_blender_inputEvaluate',
+  'dockflow_blender_inputOperator',
+  'dockflow_blender_performance',
+  'dockflow_blender_performanceEvaluate',
+  'dockflow_blender_performanceOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
 
-if (failures > 0) process.exit(1);
+if (failures > 0) {
+  console.log(`blender smoke failures: ${failedLabels.join(' | ')}`);
+  process.exit(1);
+}
 console.log('blender smoke: all ok');

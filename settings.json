@@ -17,11 +17,11 @@
               "value": "en"
             },
             {
-              "label": "\u010ce\u0161tina",
+              "label": "Čeština",
               "value": "cs"
             },
             {
-              "label": "Sloven\u010dina",
+              "label": "Slovenčina",
               "value": "sk"
             }
           ]
@@ -485,6 +485,18 @@
               "value": "main-stack"
             },
             {
+              "label": "Main + bottom stack",
+              "value": "main-bottom"
+            },
+            {
+              "label": "Centre main",
+              "value": "center-main"
+            },
+            {
+              "label": "BSP",
+              "value": "bsp"
+            },
+            {
               "label": "Spiral",
               "value": "spiral"
             },
@@ -526,7 +538,7 @@
         {
           "key": "general.secondaryPanelToggleLocation",
           "label": "Secondary panel toggle location",
-          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
+          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
           "type": "select",
           "default": "statusbar",
           "options": [
@@ -586,7 +598,7 @@
         {
           "key": "general.secondarySidebarToggleLocation",
           "label": "Secondary sidebar toggle location",
-          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
+          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
           "type": "select",
           "default": "statusbar",
           "options": [
@@ -689,9 +701,18 @@
           "type": "select",
           "default": "never",
           "options": [
-            { "label": "Never", "value": "never" },
-            { "label": "Always", "value": "always" },
-            { "label": "When taskbar is full", "value": "when-full" }
+            {
+              "label": "Never",
+              "value": "never"
+            },
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "When taskbar is full",
+              "value": "when-full"
+            }
           ]
         },
         {
@@ -776,9 +797,18 @@
           "type": "select",
           "default": "none",
           "options": [
-            { "label": "None", "value": "none" },
-            { "label": "Bounce", "value": "bounce" },
-            { "label": "Pulse", "value": "pulse" }
+            {
+              "label": "None",
+              "value": "none"
+            },
+            {
+              "label": "Bounce",
+              "value": "bounce"
+            },
+            {
+              "label": "Pulse",
+              "value": "pulse"
+            }
           ]
         },
         {
@@ -891,10 +921,22 @@
           "type": "select",
           "default": "before-settings",
           "options": [
-            { "label": "Before Settings", "value": "before-settings" },
-            { "label": "Before recents", "value": "before-recents" },
-            { "label": "Both", "value": "both" },
-            { "label": "None", "value": "none" }
+            {
+              "label": "Before Settings",
+              "value": "before-settings"
+            },
+            {
+              "label": "Before recents",
+              "value": "before-recents"
+            },
+            {
+              "label": "Both",
+              "value": "both"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
           ]
         },
         {
@@ -911,10 +953,22 @@
           "type": "select",
           "default": "off",
           "options": [
-            { "label": "Off (title tooltip)", "value": "off" },
-            { "label": "Preview card", "value": "preview" },
-            { "label": "Jump list", "value": "jump-list" },
-            { "label": "Preview + jump list", "value": "both" }
+            {
+              "label": "Off (title tooltip)",
+              "value": "off"
+            },
+            {
+              "label": "Preview card",
+              "value": "preview"
+            },
+            {
+              "label": "Jump list",
+              "value": "jump-list"
+            },
+            {
+              "label": "Preview + jump list",
+              "value": "both"
+            }
           ]
         },
         {
@@ -931,7 +985,7 @@
         {
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
-          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
+          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
           "type": "select",
           "default": "statusbar",
           "options": [
@@ -992,9 +1046,34 @@
           ]
         },
         {
+          "key": "general.appVersionFormat",
+          "label": "App version display",
+          "description": "Format of the app-version shell element (Dockflow title bar and VS Code status bar by default; move or remove it in shell layout edit mode). The version itself always shows in Settings.",
+          "type": "select",
+          "default": "name-version",
+          "options": [
+            {
+              "label": "Dockflow 0.1.0",
+              "value": "name-version"
+            },
+            {
+              "label": "v0.1.0",
+              "value": "version"
+            },
+            {
+              "label": "0.1.0",
+              "value": "plain"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
           "key": "general.panelToolbar",
           "label": "Panel toolbars",
-          "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible \u2014 titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",
+          "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible — titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",
           "type": "select",
           "default": "auto",
           "options": [
@@ -1210,10 +1289,22 @@
           "type": "select",
           "default": "classic",
           "options": [
-            { "value": "classic", "label": "Classic" },
-            { "value": "compact", "label": "Compact" },
-            { "value": "toggle", "label": "Toggle (Alt)" },
-            { "value": "hidden", "label": "Hidden" }
+            {
+              "value": "classic",
+              "label": "Classic"
+            },
+            {
+              "value": "compact",
+              "label": "Compact"
+            },
+            {
+              "value": "toggle",
+              "label": "Toggle (Alt)"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
           ]
         },
         {
@@ -1237,8 +1328,14 @@
           "type": "select",
           "default": "singleClick",
           "options": [
-            { "value": "singleClick", "label": "Single click" },
-            { "value": "doubleClick", "label": "Double click" }
+            {
+              "value": "singleClick",
+              "label": "Single click"
+            },
+            {
+              "value": "doubleClick",
+              "label": "Double click"
+            }
           ]
         },
         {
@@ -1262,9 +1359,18 @@
           "type": "select",
           "default": "highlight",
           "options": [
-            { "value": "simple", "label": "Simple (jump)" },
-            { "value": "highlight", "label": "Highlight (jump and mark)" },
-            { "value": "filter", "label": "Filter" }
+            {
+              "value": "simple",
+              "label": "Simple (jump)"
+            },
+            {
+              "value": "highlight",
+              "label": "Highlight (jump and mark)"
+            },
+            {
+              "value": "filter",
+              "label": "Filter"
+            }
           ]
         },
         {
@@ -1274,8 +1380,14 @@
           "type": "select",
           "default": "hidden",
           "options": [
-            { "value": "hidden", "label": "Hidden" },
-            { "value": "visible", "label": "Visible" }
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            },
+            {
+              "value": "visible",
+              "label": "Visible"
+            }
           ]
         },
         {
@@ -1299,10 +1411,22 @@
           "type": "select",
           "default": "justify",
           "options": [
-            { "value": "justify", "label": "Justify (full width)" },
-            { "value": "center", "label": "Center" },
-            { "value": "left", "label": "Left" },
-            { "value": "right", "label": "Right" }
+            {
+              "value": "justify",
+              "label": "Justify (full width)"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
           ]
         },
         {
@@ -1326,9 +1450,18 @@
           "type": "select",
           "default": "auto",
           "options": [
-            { "value": "auto", "label": "Auto" },
-            { "value": "never", "label": "Never" },
-            { "value": "windowed", "label": "Windowed only" }
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "windowed",
+              "label": "Windowed only"
+            }
           ]
         },
         {
@@ -1338,8 +1471,14 @@
           "type": "select",
           "default": "custom",
           "options": [
-            { "value": "custom", "label": "Custom" },
-            { "value": "native", "label": "Native" }
+            {
+              "value": "custom",
+              "label": "Custom"
+            },
+            {
+              "value": "native",
+              "label": "Native"
+            }
           ]
         },
         {
@@ -1349,9 +1488,18 @@
           "type": "select",
           "default": "multiple",
           "options": [
-            { "value": "multiple", "label": "Multiple" },
-            { "value": "single", "label": "Single (active only)" },
-            { "value": "none", "label": "None" }
+            {
+              "value": "multiple",
+              "label": "Multiple"
+            },
+            {
+              "value": "single",
+              "label": "Single (active only)"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
           ]
         },
         {
@@ -1361,9 +1509,18 @@
           "type": "select",
           "default": "default",
           "options": [
-            { "value": "default", "label": "Default" },
-            { "value": "titleBar", "label": "Title bar" },
-            { "value": "hidden", "label": "Hidden" }
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "titleBar",
+              "label": "Title bar"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
           ]
         },
         {
@@ -1373,9 +1530,18 @@
           "type": "select",
           "default": "default",
           "options": [
-            { "value": "default", "label": "Default (follow UI icon pack)" },
-            { "value": "animated", "label": "Animated" },
-            { "value": "static", "label": "Static" }
+            {
+              "value": "default",
+              "label": "Default (follow UI icon pack)"
+            },
+            {
+              "value": "animated",
+              "label": "Animated"
+            },
+            {
+              "value": "static",
+              "label": "Static"
+            }
           ]
         },
         {
@@ -1384,6 +1550,284 @@
           "description": "Show the onboarding profile picker and setup checklist in a fresh empty workspace.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "general.windowFocusMode",
+          "label": "Window focus mode",
+          "description": "Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below.",
+          "type": "select",
+          "default": "click",
+          "options": [
+            {
+              "value": "click",
+              "label": "Click to focus"
+            },
+            {
+              "value": "sloppy",
+              "label": "Focus follows mouse"
+            },
+            {
+              "value": "strict",
+              "label": "Strict focus follows mouse"
+            }
+          ]
+        },
+        {
+          "key": "general.windowAutoRaiseDelayMs",
+          "label": "Autoraise delay (ms)",
+          "description": "How long a hover-focused floating window waits before raising above its peers. 0 raises immediately.",
+          "type": "number",
+          "default": 250,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "workbench.editor.showTabs",
+          "label": "Editor tabs",
+          "description": "Show all editor tabs, only the active tab of each group, or no tab bars.",
+          "type": "select",
+          "default": "multiple",
+          "options": [
+            {
+              "value": "multiple",
+              "label": "Multiple"
+            },
+            {
+              "value": "single",
+              "label": "Single (active only)"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "key": "workbench.panel.alignment",
+          "label": "Panel alignment",
+          "description": "Alignment of the bottom panel tab strip: left, centre, right, or justify (stretch evenly).",
+          "type": "select",
+          "default": "justify",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            },
+            {
+              "value": "justify",
+              "label": "Justify"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editor.editorActionsLocation",
+          "label": "Editor actions location",
+          "description": "Where editor group actions live: in the tab bar (default), title bar only, or hidden.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Tab bar"
+            },
+            {
+              "value": "titleBar",
+              "label": "Title bar"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "key": "workbench.welcomePage.walkthroughs.openOnInstall",
+          "label": "Welcome walkthroughs on install",
+          "description": "Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "telemetry.telemetryLevel",
+          "label": "Telemetry level",
+          "description": "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "error",
+              "label": "Error"
+            },
+            {
+              "value": "crash",
+              "label": "Crash"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            }
+          ]
+        },
+        {
+          "key": "update.channel",
+          "label": "Update channel",
+          "description": "Release channel for app updates: none, stable, or insider.",
+          "type": "select",
+          "default": "stable",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "stable",
+              "label": "Stable"
+            },
+            {
+              "value": "insider",
+              "label": "Insider"
+            }
+          ]
+        },
+        {
+          "key": "extensions.autoUpdate",
+          "label": "Extensions auto update",
+          "description": "Automatically update extensions: all, only enabled extensions, or never.",
+          "type": "select",
+          "default": "true",
+          "options": [
+            {
+              "value": "true",
+              "label": "All extensions"
+            },
+            {
+              "value": "onlyEnabledExtensions",
+              "label": "Only enabled extensions"
+            },
+            {
+              "value": "false",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "extensions.ignoreRecommendations",
+          "label": "Ignore extension recommendations",
+          "description": "Do not show recommended-extension notifications.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.openRepositoryInParentFolders",
+          "label": "Open repository in parent folders",
+          "description": "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt.",
+          "type": "select",
+          "default": "never",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "prompt",
+              "label": "Prompt"
+            }
+          ]
+        },
+        {
+          "key": "debug.toolBarLocation",
+          "label": "Debug toolbar location",
+          "description": "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden.",
+          "type": "select",
+          "default": "floating",
+          "options": [
+            {
+              "value": "floating",
+              "label": "Floating"
+            },
+            {
+              "value": "docked",
+              "label": "Docked"
+            },
+            {
+              "value": "commandCenter",
+              "label": "Command center"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "key": "debug.openDebug",
+          "label": "Open debug view",
+          "description": "When the debug view opens automatically: never, on debug break, on first session start, or on every session start.",
+          "type": "select",
+          "default": "openOnDebugBreak",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "openOnDebugBreak",
+              "label": "On debug break"
+            },
+            {
+              "value": "openOnFirstSessionStart",
+              "label": "On first session start"
+            },
+            {
+              "value": "openOnSessionStart",
+              "label": "On session start"
+            }
+          ]
+        },
+        {
+          "key": "security.workspace.trust.enabled",
+          "label": "Workspace trust",
+          "description": "Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "remote.autoForwardPorts",
+          "label": "Auto forward ports",
+          "description": "Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "inlineChat.enabled",
+          "label": "Inline chat",
+          "description": "Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "files.simpleDialog.enable",
+          "label": "Simple file dialog",
+          "description": "Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },
@@ -1418,7 +1862,7 @@
           "label": "Accent colour",
           "description": "Primary accent used for highlights.",
           "type": "color",
-          "default": "#7c6cf0"
+          "default": "#a3a3a3"
         },
         {
           "key": "appearance.accentPreset",
@@ -1427,13 +1871,34 @@
           "type": "select",
           "default": "custom",
           "options": [
-            { "label": "Custom colour", "value": "custom" },
-            { "label": "Okabe-Ito blue", "value": "okabe-blue" },
-            { "label": "Okabe-Ito sky blue", "value": "okabe-sky" },
-            { "label": "Okabe-Ito bluish green", "value": "okabe-green" },
-            { "label": "Okabe-Ito orange", "value": "okabe-orange" },
-            { "label": "Okabe-Ito vermillion", "value": "okabe-vermillion" },
-            { "label": "Okabe-Ito reddish purple", "value": "okabe-purple" }
+            {
+              "label": "Custom colour",
+              "value": "custom"
+            },
+            {
+              "label": "Okabe-Ito blue",
+              "value": "okabe-blue"
+            },
+            {
+              "label": "Okabe-Ito sky blue",
+              "value": "okabe-sky"
+            },
+            {
+              "label": "Okabe-Ito bluish green",
+              "value": "okabe-green"
+            },
+            {
+              "label": "Okabe-Ito orange",
+              "value": "okabe-orange"
+            },
+            {
+              "label": "Okabe-Ito vermillion",
+              "value": "okabe-vermillion"
+            },
+            {
+              "label": "Okabe-Ito reddish purple",
+              "value": "okabe-purple"
+            }
           ]
         },
         {
@@ -1464,10 +1929,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1477,10 +1954,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1490,10 +1979,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1503,10 +2004,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1516,10 +2029,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1529,10 +2054,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1542,10 +2079,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1555,10 +2104,22 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            { "label": "Inherit", "value": "inherit" },
-            { "label": "Compact", "value": "compact" },
-            { "label": "Comfortable", "value": "comfortable" },
-            { "label": "Spacious", "value": "spacious" }
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
           ]
         },
         {
@@ -1593,7 +2154,7 @@
         {
           "key": "appearance.uiScale",
           "label": "UI zoom",
-          "description": "Whole-interface scale in percent, independent of browser zoom. Applies immediately; also on the zoom shortcuts in Settings \u2192 Keybindings.",
+          "description": "Whole-interface scale in percent, independent of browser zoom. Applies immediately; also on the zoom shortcuts in Settings → Keybindings.",
           "type": "slider",
           "unit": "%",
           "default": 100,
@@ -1650,12 +2211,30 @@
           "type": "select",
           "default": "bottom-right",
           "options": [
-            { "label": "Bottom right", "value": "bottom-right" },
-            { "label": "Bottom left", "value": "bottom-left" },
-            { "label": "Bottom centre", "value": "bottom-centre" },
-            { "label": "Top right", "value": "top-right" },
-            { "label": "Top left", "value": "top-left" },
-            { "label": "Top centre", "value": "top-centre" }
+            {
+              "label": "Bottom right",
+              "value": "bottom-right"
+            },
+            {
+              "label": "Bottom left",
+              "value": "bottom-left"
+            },
+            {
+              "label": "Bottom centre",
+              "value": "bottom-centre"
+            },
+            {
+              "label": "Top right",
+              "value": "top-right"
+            },
+            {
+              "label": "Top left",
+              "value": "top-left"
+            },
+            {
+              "label": "Top centre",
+              "value": "top-centre"
+            }
           ]
         },
         {
@@ -1700,10 +2279,22 @@
           "type": "select",
           "default": "fade-zoom",
           "options": [
-            { "label": "Fade + zoom", "value": "fade-zoom" },
-            { "label": "Fade", "value": "fade" },
-            { "label": "Slide", "value": "slide" },
-            { "label": "None", "value": "none" }
+            {
+              "label": "Fade + zoom",
+              "value": "fade-zoom"
+            },
+            {
+              "label": "Fade",
+              "value": "fade"
+            },
+            {
+              "label": "Slide",
+              "value": "slide"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
           ]
         },
         {
@@ -1713,10 +2304,22 @@
           "type": "select",
           "default": "fade-zoom",
           "options": [
-            { "label": "Fade + zoom", "value": "fade-zoom" },
-            { "label": "Fade", "value": "fade" },
-            { "label": "Slide", "value": "slide" },
-            { "label": "None", "value": "none" }
+            {
+              "label": "Fade + zoom",
+              "value": "fade-zoom"
+            },
+            {
+              "label": "Fade",
+              "value": "fade"
+            },
+            {
+              "label": "Slide",
+              "value": "slide"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
           ]
         },
         {
@@ -1726,10 +2329,22 @@
           "type": "select",
           "default": "slide",
           "options": [
-            { "label": "Slide", "value": "slide" },
-            { "label": "Fade", "value": "fade" },
-            { "label": "Fade + zoom", "value": "fade-zoom" },
-            { "label": "None", "value": "none" }
+            {
+              "label": "Slide",
+              "value": "slide"
+            },
+            {
+              "label": "Fade",
+              "value": "fade"
+            },
+            {
+              "label": "Fade + zoom",
+              "value": "fade-zoom"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
           ]
         },
         {
@@ -1739,15 +2354,24 @@
           "type": "select",
           "default": "scale",
           "options": [
-            { "label": "Scale", "value": "scale" },
-            { "label": "Genie", "value": "genie" },
-            { "label": "None", "value": "none" }
+            {
+              "label": "Scale",
+              "value": "scale"
+            },
+            {
+              "label": "Genie",
+              "value": "genie"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
           ]
         },
         {
           "key": "appearance.tabStyle",
           "label": "Tab style",
-          "description": "Shape of panel tabs only \u2014 how the active tab is marked is the highlight style below. Applies immediately.",
+          "description": "Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.",
           "type": "select",
           "default": "pill",
           "options": [
@@ -1862,7 +2486,7 @@
           "label": "Window controls",
           "description": "Functional window controls in the titlebar: close panel, toggle sidebar, maximise/restore panel. macOS and Windows are parameter presets over one --window-control-* theme-variable set (button box, disc, glyph, order, hover/disabled); Custom uses the variable defaults so every value is yours. Place the Window controls element in shell layout edit mode.",
           "type": "select",
-          "default": "none",
+          "default": "custom",
           "options": [
             {
               "label": "None",
@@ -1912,7 +2536,7 @@
           "label": "Material",
           "description": "Surface material preset for translucent chrome (dock, overlays, menus): flat, acrylic, mica, vibrancy or liquid glass. A preset is a bundle of --material-* theme variables; explicit theme-variable values win over the preset. Applies immediately.",
           "type": "select",
-          "default": "flat",
+          "default": "liquid-glass",
           "options": [
             {
               "label": "Flat",
@@ -2089,7 +2713,7 @@
           "label": "UI icon tint",
           "description": "Tint colour used when UI icon colour is set to Tint.",
           "type": "color",
-          "default": "#7c6cf0"
+          "default": "#a3a3a3"
         },
         {
           "key": "appearance.fileIconColorMode",
@@ -2117,7 +2741,7 @@
           "label": "File icon tint",
           "description": "Tint colour used when file icon colour is set to Tint.",
           "type": "color",
-          "default": "#7c6cf0"
+          "default": "#a3a3a3"
         },
         {
           "key": "appearance.iconSize",
@@ -2139,6 +2763,31 @@
           "min": 1,
           "max": 3,
           "step": 0.25
+        },
+        {
+          "key": "appearance.tabBarPosition",
+          "label": "Tab bar position",
+          "description": "Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately.",
+          "type": "select",
+          "default": "top",
+          "options": [
+            {
+              "label": "Top",
+              "value": "top"
+            },
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
         }
       ]
     },
@@ -2167,9 +2816,27 @@
         {
           "key": "editor.wordWrap",
           "label": "Word wrap",
-          "description": "Wrap long lines instead of scrolling horizontally.",
-          "type": "boolean",
-          "default": true
+          "description": "Wrap long lines: off, on, at the wrap column, or bounded by the smaller of viewport and column.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "wordWrapColumn",
+              "label": "At wrap column"
+            },
+            {
+              "value": "bounded",
+              "label": "Bounded"
+            }
+          ]
         },
         {
           "key": "editor.minimap",
@@ -2265,12 +2932,30 @@
           "type": "select",
           "default": "line",
           "options": [
-            { "value": "line", "label": "Line" },
-            { "value": "block", "label": "Block" },
-            { "value": "underline", "label": "Underline" },
-            { "value": "line-thin", "label": "Thin line" },
-            { "value": "block-outline", "label": "Block outline" },
-            { "value": "underline-thin", "label": "Thin underline" }
+            {
+              "value": "line",
+              "label": "Line"
+            },
+            {
+              "value": "block",
+              "label": "Block"
+            },
+            {
+              "value": "underline",
+              "label": "Underline"
+            },
+            {
+              "value": "line-thin",
+              "label": "Thin line"
+            },
+            {
+              "value": "block-outline",
+              "label": "Block outline"
+            },
+            {
+              "value": "underline-thin",
+              "label": "Thin underline"
+            }
           ]
         },
         {
@@ -2280,11 +2965,26 @@
           "type": "select",
           "default": "smooth",
           "options": [
-            { "value": "smooth", "label": "Smooth" },
-            { "value": "blink", "label": "Blink" },
-            { "value": "phase", "label": "Phase" },
-            { "value": "expand", "label": "Expand" },
-            { "value": "solid", "label": "Solid" }
+            {
+              "value": "smooth",
+              "label": "Smooth"
+            },
+            {
+              "value": "blink",
+              "label": "Blink"
+            },
+            {
+              "value": "phase",
+              "label": "Phase"
+            },
+            {
+              "value": "expand",
+              "label": "Expand"
+            },
+            {
+              "value": "solid",
+              "label": "Solid"
+            }
           ]
         },
         {
@@ -2815,6 +3515,178 @@
               "label": "Multiline selection"
             }
           ]
+        },
+        {
+          "key": "editor.wordWrapColumn",
+          "label": "Word wrap column",
+          "description": "Column used by wordWrapColumn and bounded wrapping.",
+          "type": "number",
+          "default": 80
+        },
+        {
+          "key": "editor.wrappingIndent",
+          "label": "Wrapping indent",
+          "description": "Indentation of wrapped lines.",
+          "type": "select",
+          "default": "same",
+          "options": [
+            {
+              "value": "none",
+              "label": "none"
+            },
+            {
+              "value": "same",
+              "label": "same"
+            },
+            {
+              "value": "indent",
+              "label": "indent"
+            },
+            {
+              "value": "deepIndent",
+              "label": "deepIndent"
+            }
+          ]
+        },
+        {
+          "key": "editor.lineNumbers",
+          "label": "Line numbers",
+          "description": "Line number mode: on, off, relative or interval.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "on"
+            },
+            {
+              "value": "off",
+              "label": "off"
+            },
+            {
+              "value": "relative",
+              "label": "relative"
+            },
+            {
+              "value": "interval",
+              "label": "interval"
+            }
+          ]
+        },
+        {
+          "key": "editor.glyphMargin",
+          "label": "Glyph margin",
+          "description": "Show the glyph margin (breakpoints and decorations) left of line numbers.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.overviewRuler",
+          "label": "Overview ruler",
+          "description": "Show error, warning, find and cursor markers on the right edge.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.renderLineHighlight",
+          "label": "Render line highlight",
+          "description": "Highlight the current line in the gutter, the line, both, or neither.",
+          "type": "select",
+          "default": "gutter",
+          "options": [
+            {
+              "value": "none",
+              "label": "none"
+            },
+            {
+              "value": "gutter",
+              "label": "gutter"
+            },
+            {
+              "value": "line",
+              "label": "line"
+            },
+            {
+              "value": "all",
+              "label": "all"
+            }
+          ]
+        },
+        {
+          "key": "editor.cursorWidth",
+          "label": "Cursor width",
+          "description": "Cursor width in pixels; 0 follows the theme variable.",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "editor.minimapSide",
+          "label": "Minimap side",
+          "description": "Side of the editor the minimap renders on.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "value": "right",
+              "label": "right"
+            },
+            {
+              "value": "left",
+              "label": "left"
+            }
+          ]
+        },
+        {
+          "key": "editor.minimapScale",
+          "label": "Minimap scale",
+          "description": "Minimap scale factor; 0 follows the theme variable.",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "editor.minimapShowSlider",
+          "label": "Minimap slider",
+          "description": "When the minimap slider is visible.",
+          "type": "select",
+          "default": "mouseover",
+          "options": [
+            {
+              "value": "mouseover",
+              "label": "mouseover"
+            },
+            {
+              "value": "always",
+              "label": "always"
+            }
+          ]
+        },
+        {
+          "key": "editor.unicodeHighlightInvisible",
+          "label": "Highlight invisible unicode",
+          "description": "Highlight invisible unicode characters.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesBracketPairsHorizontal",
+          "label": "Horizontal bracket pair guides",
+          "description": "Show horizontal bracket pair guides.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.scrollBeyondLastColumn",
+          "label": "Scroll beyond last column",
+          "description": "Extra columns to scroll past the longest line.",
+          "type": "number",
+          "default": 5
+        },
+        {
+          "key": "editor.dragAndDrop",
+          "label": "Editor drag and drop",
+          "description": "Drag selected text within the editor to move it.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
@@ -2876,7 +3748,7 @@
         {
           "key": "files.eol",
           "label": "File end of line",
-          "description": "Line ending written when saving a file. Auto keeps the file\u2019s existing line endings.",
+          "description": "Line ending written when saving a file. Auto keeps the file’s existing line endings.",
           "type": "select",
           "default": "auto",
           "options": [
@@ -2954,7 +3826,7 @@
           "label": "Files hot exit",
           "description": "Restore unsaved editor drafts when a file is reopened or the app reloads. Both on-exit modes restore in the web shell.",
           "type": "select",
-          "default": "off",
+          "default": "onExit",
           "options": [
             {
               "value": "off",
@@ -3037,9 +3909,9 @@
         {
           "key": "explorer.fileNesting.patterns",
           "label": "Explorer file nesting patterns",
-          "description": "Semicolon-separated parent = child patterns; ${capture} is the text the parent * matched (e.g. *.ts = ${capture}.js).",
+          "description": "Semicolon-separated parent: child patterns (parent = child also accepted); ${capture} is the text the parent * matched (e.g. *.ts: ${capture}.js).",
           "type": "text",
-          "default": "*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; *.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx = ${capture}.js; *.tsx = ${capture}.ts; tsconfig.json = tsconfig.*.json; package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; *.css = ${capture}.css.map; *.scss = ${capture}.css; *.sass = ${capture}.css; *.less = ${capture}.css"
+          "default": "*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; *.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx = ${capture}.js; *.tsx = ${capture}.ts; tsconfig.json = tsconfig.*.json; package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; *.css = ${capture}.css.map; *.scss = ${capture}.css; *.sass = ${capture}.css; *.less = ${capture}.css; .env = .env.*; *.md = ${capture}.html"
         },
         {
           "key": "explorer.autoReveal",
@@ -3061,7 +3933,7 @@
         {
           "key": "explorer.decorationsBadges",
           "label": "Explorer git badges",
-          "description": "Show git status letters (M, A, U\u2026) beside Explorer files.",
+          "description": "Show git status letters (M, A, U…) beside Explorer files.",
           "type": "boolean",
           "default": true
         },
@@ -3079,9 +3951,18 @@
           "type": "select",
           "default": "smart",
           "options": [
-            { "value": "simple", "label": "Simple" },
-            { "value": "smart", "label": "Smart" },
-            { "value": "disabled", "label": "Disabled" }
+            {
+              "value": "simple",
+              "label": "Simple"
+            },
+            {
+              "value": "smart",
+              "label": "Smart"
+            },
+            {
+              "value": "disabled",
+              "label": "Disabled"
+            }
           ]
         },
         {
@@ -3179,11 +4060,18 @@
           "unit": "min"
         },
         {
-          "key": "git.blameEditorDecorationEnabled",
+          "key": "git.blame.editorDecoration.enabled",
           "label": "Git blame editor decoration",
           "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "explorer.fileNesting.expand",
+          "label": "Explorer file nesting expanded",
+          "description": "Nested files start expanded under their parent file.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
@@ -3302,6 +4190,13 @@
           "description": "Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "terminal.integrated.tabs.enabled",
+          "label": "Terminal tabs",
+          "description": "Show the Terminal panel tab in tab strips.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
@@ -3421,7 +4316,7 @@
           "description": "System prompt sent with every model chat request. Empty = none.",
           "type": "textarea",
           "default": "",
-          "placeholder": "You are a helpful assistant\u2026"
+          "placeholder": "You are a helpful assistant…"
         },
         {
           "key": "chat.composerLayout",
@@ -3569,7 +4464,7 @@
           "default": false,
           "danger": {
             "when": true,
-            "consequence": "Dockflow's own tables \u2014 accounts, keychain items, saved connections \u2014 become visible and editable in the Database panel, and raw SQL stops running under the restricted role."
+            "consequence": "Dockflow's own tables — accounts, keychain items, saved connections — become visible and editable in the Database panel, and raw SQL stops running under the restricted role."
           }
         }
       ]
@@ -3660,7 +4555,7 @@
     {
       "id": "music",
       "title": "Music",
-      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music \u2192 Settings and stored here.",
+      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets) are edited in Music → Settings and stored here.",
       "fields": [
         {
           "key": "music.streamQuality",
@@ -3906,42 +4801,35 @@
         {
           "key": "music.sidebarSections",
           "label": "Sidebar sections (JSON)",
-          "description": "Order and visibility of Music sidebar sections, edited in Music \u2192 Settings.",
+          "description": "Order and visibility of Music sidebar sections, edited in Music → Settings.",
           "type": "text",
           "default": ""
         },
         {
           "key": "music.homeSections",
           "label": "Home sections (JSON)",
-          "description": "Order and visibility of Music home sections, edited in Music \u2192 Settings.",
+          "description": "Order and visibility of Music home sections, edited in Music → Settings.",
           "type": "text",
           "default": ""
         },
         {
           "key": "music.customEqPresets",
           "label": "Custom EQ presets (JSON)",
-          "description": "Your saved equaliser presets, edited in Music \u2192 Settings.",
-          "type": "text",
-          "default": ""
-        },
-        {
-          "key": "music.scrobbleServices",
-          "label": "Scrobble services (JSON)",
-          "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music \u2192 Settings. Tokens are never stored here.",
+          "description": "Your saved equaliser presets, edited in Music → Settings.",
           "type": "text",
           "default": ""
         },
         {
           "key": "music.libraryRoots",
           "label": "Library roots (JSON)",
-          "description": "Workspace folders scanned into the library, edited in Music \u2192 Settings.",
+          "description": "Workspace folders scanned into the library, edited in Music → Settings.",
           "type": "text",
           "default": ""
         },
         {
           "key": "music.trackColumns",
           "label": "Track columns (JSON)",
-          "description": "Order and visibility of track-list detail columns, edited in Music \u2192 Settings.",
+          "description": "Order and visibility of track-list detail columns, edited in Music → Settings.",
           "type": "text",
           "default": ""
         }
@@ -4025,15 +4913,30 @@
         {
           "key": "video.parentalRatingCap",
           "label": "Parental rating cap",
-          "description": "Library items rated above this need the parental PIN (set in Video \u2192 Privacy). Off disables the lock.",
+          "description": "Library items rated above this need the parental PIN (set in Video → Privacy). Off disables the lock.",
           "type": "select",
           "default": "off",
           "options": [
-            { "value": "off", "label": "Off" },
-            { "value": "g", "label": "G" },
-            { "value": "pg", "label": "PG" },
-            { "value": "pg13", "label": "PG-13" },
-            { "value": "r", "label": "R" }
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "g",
+              "label": "G"
+            },
+            {
+              "value": "pg",
+              "label": "PG"
+            },
+            {
+              "value": "pg13",
+              "label": "PG-13"
+            },
+            {
+              "value": "r",
+              "label": "R"
+            }
           ]
         },
         {
@@ -4143,19 +5046,19 @@
             },
             {
               "value": "-23",
-              "label": "Broadcast \u221223 LUFS"
+              "label": "Broadcast −23 LUFS"
             },
             {
               "value": "-16",
-              "label": "Podcast \u221216 LUFS"
+              "label": "Podcast −16 LUFS"
             },
             {
               "value": "-14",
-              "label": "Streaming \u221214 LUFS"
+              "label": "Streaming −14 LUFS"
             },
             {
               "value": "-11",
-              "label": "Loud \u221211 LUFS"
+              "label": "Loud −11 LUFS"
             }
           ]
         },
@@ -4427,27 +5330,6 @@
           "step": 50
         },
         {
-          "key": "video.clockSync",
-          "label": "Clock synchronisation",
-          "description": "Reference clock for A/V sync.",
-          "type": "select",
-          "default": "audio",
-          "options": [
-            {
-              "value": "audio",
-              "label": "Audio clock"
-            },
-            {
-              "value": "video",
-              "label": "Video clock"
-            },
-            {
-              "value": "system",
-              "label": "System clock"
-            }
-          ]
-        },
-        {
           "key": "video.defaultDirectory",
           "label": "Default media directory",
           "description": "Folder the open dialog starts in. Empty = workspace.",
@@ -4460,39 +5342,6 @@
           "description": "Proxy URL for stream fetching. Empty = direct.",
           "type": "text",
           "default": ""
-        },
-        {
-          "key": "video.hardwareAcceleration",
-          "label": "Hardware acceleration",
-          "description": "Server decode/encode acceleration (status in Capabilities).",
-          "type": "select",
-          "default": "auto",
-          "options": [
-            {
-              "value": "auto",
-              "label": "Auto"
-            },
-            {
-              "value": "off",
-              "label": "Off (software)"
-            },
-            {
-              "value": "vaapi",
-              "label": "VAAPI"
-            },
-            {
-              "value": "nvenc",
-              "label": "NVENC"
-            },
-            {
-              "value": "qsv",
-              "label": "QuickSync"
-            },
-            {
-              "value": "videotoolbox",
-              "label": "VideoToolbox"
-            }
-          ]
         },
         {
           "key": "video.maxHeightDefault",
@@ -4551,13 +5400,6 @@
               "label": "WebM"
             }
           ]
-        },
-        {
-          "key": "video.streamChain",
-          "label": "Default stream chain",
-          "description": "Sout chain applied to new stream outputs. Empty = direct.",
-          "type": "text",
-          "default": ""
         },
         {
           "key": "video.streamTtl",
@@ -4716,23 +5558,6 @@
             {
               "value": "none",
               "label": "Nothing"
-            }
-          ]
-        },
-        {
-          "key": "video.hotkeyProfile",
-          "label": "Hotkey profile",
-          "description": "Keybinding set for the player (rebindable in Settings \u2192 Keybindings).",
-          "type": "select",
-          "default": "dockflow",
-          "options": [
-            {
-              "value": "dockflow",
-              "label": "Dockflow"
-            },
-            {
-              "value": "vlc",
-              "label": "VLC defaults"
             }
           ]
         }

@@ -1,6 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
-import { Captions, Download, Search, Wand2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Captions, Download, KeyRound, Search, Wand2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,7 +69,9 @@ export function VideoSubtitlesSection({
   prefs: SubtitlePreferences;
   onPrefs: (prefs: SubtitlePreferences) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [externalPath, setExternalPath] = useState('');
   const [charset, setCharset] = useState<string>('');
   const [languages, setLanguages] = useState(prefs.languages.join(', '));
@@ -77,6 +80,9 @@ export function VideoSubtitlesSection({
   const [selectedCue, setSelectedCue] = useState(0);
   const [shiftMs, setShiftMs] = useState('500');
   const [query, setQuery] = useState('');
+  const [providerKey, setProviderKey] = useState('');
+  const [providerUser, setProviderUser] = useState('');
+  const [providerPassword, setProviderPassword] = useState('');
   const [status, setStatus] = useState<string[]>([]);
   const onError = (error: unknown) =>
     toast.error(error instanceof Error ? error.message : 'Subtitle action failed');
@@ -161,6 +167,50 @@ export function VideoSubtitlesSection({
     );
     return false;
   };
+  const providerStatus = useQuery(trpc.video.subtitleProviderStatus.queryOptions());
+  const invalidateProvider = () =>
+    queryClient.invalidateQueries({ queryKey: trpc.video.subtitleProviderStatus.queryKey() });
+  const saveProvider = useMutation(
+    trpc.video.subtitleProviderSet.mutationOptions({
+      onSuccess: () => {
+        setProviderKey('');
+        setProviderUser('');
+        setProviderPassword('');
+        void invalidateProvider();
+        toast.success(t('video.privacy.providerSaved'));
+      },
+      onError,
+    }),
+  );
+  const clearProvider = useMutation(
+    trpc.video.subtitleProviderClear.mutationOptions({
+      onSuccess: () => {
+        void invalidateProvider();
+        toast.success(t('video.privacy.providerCleared'));
+      },
+      onError,
+    }),
+  );
+  const provider = providerStatus.data;
+  const providerStatusText = !provider
+    ? t('video.privacy.providerChecking')
+    : provider.downloadConfigured
+      ? t('video.privacy.providerReadyDownload', {
+          source: t(
+            provider.apiKeySource === 'user'
+              ? 'video.privacy.providerSourceUser'
+              : 'video.privacy.providerSourceServer',
+          ),
+        })
+      : provider.searchConfigured
+        ? t('video.privacy.providerReadySearch', {
+            source: t(
+              provider.apiKeySource === 'user'
+                ? 'video.privacy.providerSourceUser'
+                : 'video.privacy.providerSourceServer',
+            ),
+          })
+        : t('video.privacy.providerNotConfigured');
   const downloadProvider = useMutation(
     trpc.video.subtitleDownload.mutationOptions({
       onSuccess: (result) => {
@@ -533,6 +583,67 @@ export function VideoSubtitlesSection({
           </div>
         </div>
       ) : null}
+
+      <div className="flex flex-col gap-1">
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          <KeyRound className="size-3.5" /> {providerStatusText}
+        </p>
+        <Input
+          value={providerKey}
+          onChange={(event) => setProviderKey(event.target.value)}
+          placeholder={t('video.privacy.providerApiKey')}
+          aria-label={t('video.privacy.providerApiKey')}
+          type="password"
+          autoComplete="off"
+        />
+        <div className="flex gap-1">
+          <Input
+            value={providerUser}
+            onChange={(event) => setProviderUser(event.target.value)}
+            placeholder={t('video.privacy.providerUsername')}
+            aria-label={t('video.privacy.providerUsername')}
+            autoComplete="off"
+          />
+          <Input
+            value={providerPassword}
+            onChange={(event) => setProviderPassword(event.target.value)}
+            placeholder={t('video.privacy.providerPassword')}
+            aria-label={t('video.privacy.providerPassword')}
+            type="password"
+            autoComplete="off"
+          />
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={
+              saveProvider.isPending ||
+              (!providerKey.trim() && !providerUser.trim() && !providerPassword)
+            }
+            onClick={() =>
+              saveProvider.mutate({
+                ...(providerKey.trim() ? { apiKey: providerKey.trim() } : {}),
+                ...(providerUser.trim() ? { username: providerUser.trim() } : {}),
+                ...(providerPassword ? { password: providerPassword } : {}),
+              })
+            }
+          >
+            {t('video.privacy.providerSave')}
+          </Button>
+          {provider?.userConfigured ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={clearProvider.isPending}
+              onClick={() => clearProvider.mutate()}
+            >
+              {t('video.privacy.providerClear')}
+            </Button>
+          ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground">{t('video.privacy.providerHint')}</p>
+      </div>
 
       <div className="flex gap-1">
         <Input

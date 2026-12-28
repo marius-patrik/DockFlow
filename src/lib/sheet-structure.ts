@@ -1,5 +1,11 @@
 import { parseA1Range, type SheetRange } from './sheet-a1-range';
-import type { SheetCell, SheetWorkbook, SheetWorksheet } from './sheet-model';
+import {
+  blankOutline,
+  blankPageSetup,
+  type SheetCell,
+  type SheetWorkbook,
+  type SheetWorksheet,
+} from './sheet-model';
 import {
   type AxisEdit,
   adjustSpan,
@@ -419,6 +425,12 @@ function blankSheet(id: string, name: string): SheetWorksheet {
     rowData: {},
     columnData: {},
     conditionalFormats: [],
+    tables: [],
+    outline: blankOutline(),
+    hyperlinks: [],
+    pageSetup: blankPageSetup(),
+    showFormulas: false,
+    charts: [],
     dataValidations: [],
   };
 }

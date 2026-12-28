@@ -3,14 +3,21 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   activatePanelById,
+  applyLayoutPreset,
   createWorkspace,
+  DISPLAY_ZONE_LAYOUTS,
+  deleteLayoutPreset,
   deleteWorkspace,
   listWindows,
   panelTitle,
   raiseFloatingWindow,
+  renameLayoutPresetById,
   renameWorkspace,
   reorderWorkspace,
   restoreMinimizedPanel,
+  saveLayoutPreset,
+  setDisplayZoneLayout,
+  setWindowFocusMode,
   showScratchpadPanel,
   snapActivePanel,
   snapPanelById,
@@ -18,7 +25,9 @@ import {
   switchWorkspace,
   TILING_LAYOUTS,
   useWindowsMeta,
+  WINDOW_FOCUS_MODES,
   type WindowInfo,
+  windowFocusMode,
   windowIndexAtPoint,
 } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
@@ -152,7 +161,7 @@ function WorkspaceMinimap({ slotId, minimap }: { slotId: string; minimap: Minima
         <span
           key={`${entry.mode}:${entry.panelIds.join(',')}:${entry.rect.x},${entry.rect.y}`}
           className={cn(
-            'absolute rounded-[2px] border border-[var(--window-overview-minimap-border,var(--border))]',
+            'absolute rounded-xs border border-[var(--window-overview-minimap-border,var(--border))]',
             entry.mode === 'floating'
               ? 'bg-[var(--window-overview-minimap-floating,var(--accent))]'
               : 'bg-[var(--window-overview-minimap-window,var(--popover))]',
@@ -182,6 +191,8 @@ export function WindowOverview() {
   const [windows, setWindows] = useState<WindowInfo[]>([]);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
+  const [renamingPresetId, setRenamingPresetId] = useState<string | null>(null);
+  const [presetDraft, setPresetDraft] = useState('');
   const { snapPreview, swapPreview } = useWindowDragPreviews();
 
   useEffect(() => {
@@ -368,6 +379,169 @@ export function WindowOverview() {
                 + {t('windowManager.newWorkspace', { defaultValue: 'New workspace' })}
               </button>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                {t('windowManager.displayZones', { defaultValue: 'Display zones' })}
+              </span>
+              {DISPLAY_ZONE_LAYOUTS.map((layout) => (
+                <button
+                  key={layout.id}
+                  type="button"
+                  data-display-zone-layout={layout.id}
+                  aria-pressed={meta.displayZones === layout.id}
+                  className={
+                    meta.displayZones === layout.id
+                      ? 'rounded-[var(--menu-item-radius)] border border-ring bg-accent px-3 py-1.5 text-sm'
+                      : 'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm'
+                  }
+                  onClick={() => setDisplayZoneLayout(layout.id)}
+                >
+                  {layout.label}
+                </button>
+              ))}
+              <span className="text-xs text-muted-foreground">
+                {t('windowManager.displayZonesHint', {
+                  defaultValue: 'Move window between zones: mod+alt+shift+[ / ]',
+                })}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                {t('windowManager.focusMode', { defaultValue: 'Window focus' })}
+              </span>
+              {WINDOW_FOCUS_MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  data-window-focus-mode={mode.id}
+                  aria-pressed={windowFocusMode() === mode.id}
+                  className={
+                    windowFocusMode() === mode.id
+                      ? 'rounded-[var(--menu-item-radius)] border border-ring bg-accent px-3 py-1.5 text-sm'
+                      : 'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm'
+                  }
+                  onClick={() => {
+                    setWindowFocusMode(mode.id);
+                    setWindows(listWindows());
+                  }}
+                >
+                  {t(`windowManager.focusMode_${mode.id}`, { defaultValue: mode.label })}
+                </button>
+              ))}
+              <span className="text-xs text-muted-foreground">
+                {t('windowManager.focusHistoryHint', {
+                  defaultValue: 'Focus history: mod+alt+, / .',
+                })}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                {t('windowManager.layoutPresets', { defaultValue: 'Layout presets' })}
+              </span>
+              {meta.presets.map((preset) => {
+                const minimap = workspaceMinimap(
+                  preset.blob && typeof preset.blob === 'object'
+                    ? (preset.blob as { layout?: unknown }).layout
+                    : null,
+                );
+                const layoutLabel =
+                  TILING_LAYOUTS.find((entry) => entry.id === preset.tilingLayout)?.label ??
+                  preset.tilingLayout;
+                return (
+                  <span key={preset.id} className="flex items-start gap-1">
+                    <button
+                      type="button"
+                      data-layout-preset={preset.id}
+                      aria-label={t('windowManager.applyLayoutPreset', {
+                        defaultValue: 'Apply layout preset {{name}}',
+                        name: preset.name,
+                      })}
+                      className="flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border bg-popover p-2 text-left"
+                      onClick={() => {
+                        applyLayoutPreset(preset.id);
+                        setWindows(listWindows());
+                        setOpen(false);
+                      }}
+                    >
+                      <WorkspaceMinimap slotId={preset.id} minimap={minimap} />
+                      <span className="flex w-full items-baseline justify-between gap-2">
+                        <span className="truncate text-sm font-medium">{preset.name}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {t('windowManager.tilingLayout', {
+                            defaultValue: 'Tiling: {{layout}}',
+                            layout: layoutLabel,
+                          })}
+                        </span>
+                      </span>
+                    </button>
+                    <span className="flex flex-col gap-0.5">
+                      <button
+                        type="button"
+                        aria-label={t('windowManager.renameLayoutPreset', {
+                          defaultValue: 'Rename layout preset {{name}}',
+                          name: preset.name,
+                        })}
+                        className="px-1 text-xs text-muted-foreground"
+                        onClick={() => {
+                          setRenamingPresetId(preset.id);
+                          setPresetDraft(preset.name);
+                        }}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t('windowManager.deleteLayoutPreset', {
+                          defaultValue: 'Delete layout preset {{name}}',
+                          name: preset.name,
+                        })}
+                        className="px-1 text-xs text-muted-foreground"
+                        onClick={() => deleteLayoutPreset(preset.id)}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  </span>
+                );
+              })}
+              <button
+                type="button"
+                className="rounded-[var(--menu-item-radius)] border border-dashed border-border px-3 py-1.5 text-sm"
+                onClick={() => saveLayoutPreset()}
+              >
+                + {t('windowManager.saveLayoutPreset', { defaultValue: 'Save current layout' })}
+              </button>
+            </div>
+            {renamingPresetId ? (
+              <form
+                className="flex items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (renameLayoutPresetById(renamingPresetId, presetDraft)) {
+                    setRenamingPresetId(null);
+                  }
+                }}
+              >
+                <input
+                  ref={(element) => element?.focus()}
+                  aria-label={t('windowManager.layoutPresetName', {
+                    defaultValue: 'Layout preset name',
+                  })}
+                  className="rounded-[var(--menu-item-radius)] border border-border bg-popover px-2 py-1 text-sm"
+                  value={presetDraft}
+                  onChange={(event) => setPresetDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') setRenamingPresetId(null);
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="rounded-[var(--menu-item-radius)] border border-border px-2 py-1 text-sm"
+                >
+                  {t('windowManager.renameSave', { defaultValue: 'Rename' })}
+                </button>
+              </form>
+            ) : null}
             {renamingId ? (
               <form
                 className="flex items-center gap-2"
@@ -377,8 +551,7 @@ export function WindowOverview() {
                 }}
               >
                 <input
-                  // biome-ignore lint/a11y/noAutofocus: rename starts from an explicit click
-                  autoFocus
+                  ref={(element) => element?.focus()}
                   aria-label={t('windowManager.renameWorkspaceLabel', {
                     defaultValue: 'Workspace name',
                   })}
@@ -424,6 +597,13 @@ export function WindowOverview() {
                         : ''}
                       {entry.scratchpad
                         ? ` · ${t('windowManager.scratchpad', { defaultValue: 'Scratchpad' })}`
+                        : ''}
+                      {entry.stacking && entry.stacking.count > 1
+                        ? ` · ${t('windowManager.stackingPosition', {
+                            defaultValue: 'Stack {{position}}/{{count}}',
+                            position: entry.stacking.position,
+                            count: entry.stacking.count,
+                          })}`
                         : ''}
                       {entry.rect
                         ? ` · ${Math.round(entry.rect.width)}×${Math.round(entry.rect.height)}`

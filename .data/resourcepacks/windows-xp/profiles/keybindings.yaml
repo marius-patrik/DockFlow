@@ -1,0 +1,4 @@
+kind: keybindings
+label: Windows XP keybindings
+settings:
+  keybindings.overrides: {}

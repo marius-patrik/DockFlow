@@ -24,7 +24,6 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { formatNumericInput } from '@/lib/numeric-input/format-numeric-input';
 import type { SettingField } from '@/lib/settings';
 import { NumberSettingControl } from './NumberSettingControl';
 
@@ -33,6 +32,15 @@ import { NumberSettingControl } from './NumberSettingControl';
 const ColorPicker = lazy(() =>
   import('@/components/ColorPicker').then((module) => ({ default: module.ColorPicker })),
 );
+
+interface ControlA11y {
+  describedBy: string | undefined;
+  invalid: boolean;
+  selectPlaceholder: string;
+  noOptions: string;
+  loading: string;
+  valueLabel: string;
+}
 
 export const SettingFieldControl = memo(function SettingFieldControl({
   field,
@@ -49,9 +57,16 @@ export const SettingFieldControl = memo(function SettingFieldControl({
   onChange: (key: string, value: unknown) => void;
   onReset: (key: string) => void;
 }) {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const id = `setting-${field.key}`;
+  const labelId = `${id}-label`;
+  const descriptionId = field.description ? `${id}-description` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
   const horizontal = field.type === 'boolean';
+  // A multiselect has no single control for the label to point at; the
+  // group is named by the label instead (see renderControl).
+  const grouped = field.type === 'multiselect';
 
   return (
     <Field
@@ -69,22 +84,29 @@ export const SettingFieldControl = memo(function SettingFieldControl({
       <FieldContent className="min-w-0">
         <div className="flex items-center gap-1.5">
           <Tip content={<span className="font-mono text-[11px]">{field.key}</span>}>
-            <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
+            <FieldLabel id={labelId} htmlFor={grouped ? undefined : id}>
+              {field.label}
+            </FieldLabel>
           </Tip>
           {modified ? (
             <>
               <span
                 role="img"
                 className="size-1.5 shrink-0 rounded-full bg-primary"
-                aria-label="Modified from default"
+                aria-label={t('settings.modifiedFromDefault', {
+                  defaultValue: 'Modified from default',
+                })}
               />
-              <Tip content="Reset to default">
+              <Tip content={t('settings.resetToDefault', { defaultValue: 'Reset to default' })}>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-5 shrink-0 text-muted-foreground"
-                  aria-label={`Reset ${field.label} to default`}
+                  className="size-6 shrink-0 text-muted-foreground"
+                  aria-label={t('settings.resetFieldToDefault', {
+                    label: field.label,
+                    defaultValue: 'Reset {{label}} to default',
+                  })}
                   onClick={() => onReset(field.key)}
                 >
                   <RotateCcw className="size-3" />
@@ -93,14 +115,26 @@ export const SettingFieldControl = memo(function SettingFieldControl({
             </>
           ) : null}
         </div>
-        {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
+        {field.description ? (
+          <FieldDescription id={descriptionId}>{field.description}</FieldDescription>
+        ) : null}
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch
           stays fully inside the column's right padding. */}
       <div className={cn(horizontal ? 'ml-auto shrink-0' : 'w-full min-w-0')}>
-        {renderControl(field, id, value, i18n.language, (next) => onChange(field.key, next))}
+        {renderControl(field, id, labelId, value, (next) => onChange(field.key, next), {
+          describedBy,
+          invalid: Boolean(error),
+          selectPlaceholder: t('settings.selectPlaceholder', { defaultValue: 'Select…' }),
+          noOptions: t('settings.noOptions', { defaultValue: 'No options available.' }),
+          loading: t('settings.loadingControl', { defaultValue: 'Loading…' }),
+          valueLabel: t('settings.valueFor', {
+            label: field.label,
+            defaultValue: '{{label}} value',
+          }),
+        })}
       </div>
-      {error ? <FieldError>{error}</FieldError> : null}
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
     </Field>
   );
 });
@@ -108,28 +142,48 @@ export const SettingFieldControl = memo(function SettingFieldControl({
 function renderControl(
   field: SettingField,
   id: string,
+  labelId: string,
   value: unknown,
-  locale: string,
   onChange: (value: unknown) => void,
+  a11y: ControlA11y,
 ) {
+  const aria = {
+    'aria-describedby': a11y.describedBy,
+    'aria-invalid': a11y.invalid || undefined,
+    'aria-required': field.required || undefined,
+  } as const;
   switch (field.type) {
     case 'boolean':
       return (
-        <Switch id={id} checked={value === true} onCheckedChange={(checked) => onChange(checked)} />
+        <Switch
+          id={id}
+          {...aria}
+          checked={value === true}
+          onCheckedChange={(checked) => onChange(checked)}
+        />
       );
-    case 'select':
+    case 'select': {
+      const options = field.options ?? [];
       return (
         <Select
           value={typeof value === 'string' ? value : ''}
+          disabled={options.length === 0}
           onValueChange={(next) => {
-            if (next) onChange(next);
+            // An empty-string option is a real choice, not "no change".
+            if (next !== null && next !== undefined) onChange(next);
           }}
         >
-          <SelectTrigger id={id} className="w-full">
-            <SelectValue placeholder={field.placeholder ?? 'Select…'} />
+          <SelectTrigger id={id} className="w-full" {...aria}>
+            <SelectValue
+              placeholder={
+                options.length === 0
+                  ? a11y.noOptions
+                  : (field.placeholder ?? a11y.selectPlaceholder)
+              }
+            />
           </SelectTrigger>
           <SelectContent>
-            {(field.options ?? []).map((option) => (
+            {options.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -137,11 +191,21 @@ function renderControl(
           </SelectContent>
         </Select>
       );
+    }
     case 'multiselect': {
       const selected = Array.isArray(value) ? value.map(String) : [];
+      const options = field.options ?? [];
+      if (options.length === 0) {
+        return <p className="text-sm text-muted-foreground">{a11y.noOptions}</p>;
+      }
       return (
-        <div className="space-y-2">
-          {(field.options ?? []).map((option) => (
+        <fieldset
+          aria-labelledby={labelId}
+          aria-describedby={a11y.describedBy}
+          aria-invalid={a11y.invalid || undefined}
+          className="min-w-0 space-y-2"
+        >
+          {options.map((option) => (
             <div key={option.value} className="flex items-center gap-2">
               <Checkbox
                 id={`${id}-${option.value}`}
@@ -157,16 +221,19 @@ function renderControl(
               <Label htmlFor={`${id}-${option.value}`}>{option.label}</Label>
             </div>
           ))}
-        </div>
+        </fieldset>
       );
     }
     case 'slider': {
-      const numeric = typeof value === 'number' ? value : Number(field.default ?? field.min ?? 0);
+      const parsed = typeof value === 'number' ? value : Number(field.default ?? field.min ?? 0);
+      const numeric = Number.isFinite(parsed) ? parsed : (field.min ?? 0);
       return (
         <div className="flex items-center gap-3">
           <Slider
             id={id}
-            className="flex-1"
+            className="min-w-0 flex-1"
+            aria-label={field.label}
+            {...aria}
             value={[numeric]}
             min={field.min ?? 0}
             max={field.max ?? 100}
@@ -176,18 +243,46 @@ function renderControl(
               if (typeof first === 'number') onChange(first);
             }}
           />
-          <span className="w-16 shrink-0 text-right font-mono text-sm tabular-nums">
-            {formatNumericInput(numeric, { locale, step: field.step })}
-            {field.unit ? ` ${field.unit}` : ''}
-          </span>
+          {/* The value is typeable, not just draggable: precise
+              adjustment goes through the same numeric input (draft,
+              clamp/snap, unit conversion) as number fields. */}
+          <div className="w-28 shrink-0">
+            <NumberSettingControl
+              field={field}
+              id={`${id}-value`}
+              value={numeric}
+              onChange={onChange}
+              ariaLabel={a11y.valueLabel}
+              describedBy={a11y.describedBy}
+              invalid={a11y.invalid}
+            />
+          </div>
         </div>
       );
     }
     case 'number':
-      return <NumberSettingControl field={field} id={id} value={value} onChange={onChange} />;
+      return (
+        <NumberSettingControl
+          field={field}
+          id={id}
+          value={value}
+          onChange={onChange}
+          describedBy={a11y.describedBy}
+          invalid={a11y.invalid}
+        />
+      );
     case 'color':
       return (
-        <Suspense fallback={<div className="h-8 w-full rounded-md border border-border" />}>
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label={a11y.loading}
+              className="h-8 w-full rounded-md border border-border"
+            />
+          }
+        >
           <ColorPicker
             id={id}
             value={typeof value === 'string' ? value : '#000000'}
@@ -202,6 +297,9 @@ function renderControl(
       return (
         <Textarea
           id={id}
+          name={field.key}
+          required={field.required}
+          {...aria}
           value={typeof value === 'string' ? value : ''}
           placeholder={field.placeholder}
           onChange={(event) => onChange(event.target.value)}
@@ -211,7 +309,10 @@ function renderControl(
       return (
         <Input
           id={id}
+          name={field.key}
           type="date"
+          required={field.required}
+          {...aria}
           value={typeof value === 'string' ? value : ''}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -220,8 +321,11 @@ function renderControl(
       return (
         <Input
           id={id}
+          name={field.key}
           type="password"
           autoComplete="off"
+          required={field.required}
+          {...aria}
           value={typeof value === 'string' ? value : ''}
           placeholder={field.placeholder}
           onChange={(event) => onChange(event.target.value)}
@@ -231,7 +335,10 @@ function renderControl(
       return (
         <Input
           id={id}
+          name={field.key}
           type="text"
+          required={field.required}
+          {...aria}
           value={typeof value === 'string' ? value : ''}
           placeholder={field.placeholder}
           onChange={(event) => onChange(event.target.value)}

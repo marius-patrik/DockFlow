@@ -23,6 +23,7 @@ import type {
   PageNumberFormat,
   PageSetup,
 } from '@/lib/document-types';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * Transient Insert > Header & Footer bar (insert-bar pattern, no
@@ -162,7 +163,7 @@ export function DocumentHeaderFooterBar({
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
 
@@ -446,26 +447,24 @@ export function DocumentHeaderFooterBar({
       </div>
 
       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-        {preview.map((resolved, index) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: preview pages are positional
-            key={index}
-            className="rounded-md border border-border px-2 py-1"
-          >
-            {t('document.hfPreviewPage', 'Page {{page}}', { page: index + 1 })}:{' '}
-            {[
-              resolved.header.left,
-              resolved.header.center,
-              resolved.header.right,
-              resolved.footer.left,
-              resolved.footer.center,
-              resolved.footer.right,
-              resolved.marginPageNumber,
-            ]
-              .filter(Boolean)
-              .join(' · ') || '—'}
-          </span>
-        ))}
+        {withContentKeys(preview, (resolved) => JSON.stringify(resolved)).map(
+          ({ key, item: resolved }, index) => (
+            <span key={key} className="rounded-md border border-border px-2 py-1">
+              {t('document.hfPreviewPage', 'Page {{page}}', { page: index + 1 })}:{' '}
+              {[
+                resolved.header.left,
+                resolved.header.center,
+                resolved.header.right,
+                resolved.footer.left,
+                resolved.footer.center,
+                resolved.footer.right,
+                resolved.marginPageNumber,
+              ]
+                .filter(Boolean)
+                .join(' · ') || '—'}
+            </span>
+          ),
+        )}
       </div>
     </div>
   );

@@ -4,7 +4,8 @@ import type { TilingLayoutId, WindowRect } from './window-types';
  * Pure tiling geometry: rects for `count` windows inside `area`, with
  * `gap` px between windows (and half-gap at the edges is the caller's
  * shell-spacing concern — rects here tile the area exactly minus gaps).
- * `mainRatio` (0.2–0.8) sizes the main window in main-stack.
+ * `mainRatio` (0.2–0.8) sizes the main window in the main-* and
+ * centre-main layouts.
  */
 export function computeTilingRects(
   layout: TilingLayoutId,
@@ -45,6 +46,50 @@ export function computeTilingRects(
       };
       return [main, ...splitEvenly(count - 1, stack, gap, 'y')];
     }
+    case 'main-bottom': {
+      if (count === 1) return [{ ...area }];
+      const mainHeight = Math.round((area.height - gap) * ratio);
+      const main: WindowRect = { ...area, height: mainHeight };
+      const stack: WindowRect = {
+        x: area.x,
+        y: area.y + mainHeight + gap,
+        width: area.width,
+        height: area.height - mainHeight - gap,
+      };
+      return [main, ...splitEvenly(count - 1, stack, gap, 'x')];
+    }
+    case 'center-main': {
+      if (count === 1) return [{ ...area }];
+      if (count === 2) return computeTilingRects('main-stack', count, area, gap, ratio);
+      // Main centred; the rest alternate left/right stacks (1,3,5… left,
+      // 2,4,6… right) so window order reads outward from the main.
+      const sideCount = count - 1;
+      const leftCount = Math.ceil(sideCount / 2);
+      const rightCount = sideCount - leftCount;
+      const mainWidth = Math.round((area.width - gap * 2) * ratio);
+      const sideWidth = Math.round((area.width - mainWidth - gap * 2) / 2);
+      const left: WindowRect = { ...area, width: sideWidth };
+      const main: WindowRect = {
+        ...area,
+        x: area.x + sideWidth + gap,
+        width: mainWidth,
+      };
+      const right: WindowRect = {
+        ...area,
+        x: area.x + sideWidth + gap + mainWidth + gap,
+        width: area.width - sideWidth - mainWidth - gap * 2,
+      };
+      const leftRects = splitEvenly(leftCount, left, gap, 'y');
+      const rightRects = splitEvenly(rightCount, right, gap, 'y');
+      const rects: WindowRect[] = [main];
+      for (let index = 0; index < leftCount; index++) {
+        rects.push(leftRects[index]);
+        if (index < rightCount) rects.push(rightRects[index]);
+      }
+      return rects;
+    }
+    case 'bsp':
+      return bspRects(count, area, gap, area.width >= area.height ? 'x' : 'y');
     case 'spiral': {
       // Dwindle: each window takes half the remaining area, alternating
       // axis; the last window takes what is left.
@@ -63,6 +108,23 @@ export function computeTilingRects(
       return rects;
     }
   }
+}
+
+/**
+ * Balanced binary-space partition: recursively halve the window set,
+ * splitting each region along its longer axis, so every window keeps a
+ * usable aspect ratio at any count (unlike spiral's shrinking tail).
+ * Leaf order is the window order tilingSplitTree mirrors.
+ */
+function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y'): WindowRect[] {
+  if (count === 1) return [{ ...area }];
+  const firstCount = Math.ceil(count / 2);
+  const [first, second] = splitEvenly(2, area, gap, axis);
+  const next = axis === 'x' ? 'y' : 'x';
+  return [
+    ...bspRects(firstCount, first, gap, next),
+    ...bspRects(count - firstCount, second, gap, next),
+  ];
 }
 
 function slice(area: WindowRect, gap: number, axis: 'x' | 'y', index: number, total: number) {
@@ -93,9 +155,10 @@ function splitEvenly(count: number, area: WindowRect, gap: number, axis: 'x' | '
 export function tilingSplitTree(
   layout: TilingLayoutId,
   count: number,
-): Array<{ from?: number; direction?: 'right' | 'below' }> {
+  area?: WindowRect,
+): Array<{ from?: number; direction?: 'left' | 'right' | 'above' | 'below' }> {
   if (count <= 0) return [];
-  const slots: Array<{ from?: number; direction?: 'right' | 'below' }> = [{}];
+  const slots: Array<{ from?: number; direction?: 'left' | 'right' | 'above' | 'below' }> = [{}];
   if (layout === 'monocle') return slots;
   for (let index = 1; index < count; index++) {
     switch (layout) {
@@ -119,10 +182,61 @@ export function tilingSplitTree(
           index === 1 ? { from: 0, direction: 'right' } : { from: index - 1, direction: 'below' },
         );
         break;
+      case 'main-bottom':
+        slots.push(
+          index === 1 ? { from: 0, direction: 'below' } : { from: index - 1, direction: 'right' },
+        );
+        break;
+      case 'center-main':
+        // 1 splits left of main, 2 right of main, later windows stack
+        // below their side's previous window.
+        slots.push(
+          index === 1
+            ? { from: 0, direction: 'left' }
+            : index === 2
+              ? { from: 0, direction: 'right' }
+              : { from: index - 2, direction: 'below' },
+        );
+        break;
+      case 'bsp': {
+        const parent = bspParent(count, index, !area || area.width >= area.height);
+        slots.push({ from: parent.from, direction: parent.direction });
+        break;
+      }
       case 'spiral':
         slots.push({ from: index - 1, direction: (index - 1) % 2 === 0 ? 'right' : 'below' });
         break;
     }
   }
   return slots;
+}
+
+/**
+ * For BSP slot `index`, the earlier slot it splits from and the
+ * direction: the first window of each right/bottom half splits from
+ * the first window of its left/top half. Axis starts on the area's
+ * longer side and alternates by depth, exactly as bspRects splits.
+ */
+function bspParent(
+  count: number,
+  index: number,
+  rootWide: boolean,
+): { from: number; direction: 'right' | 'below' } {
+  let start = 0;
+  let size = count;
+  let depth = 0;
+  for (;;) {
+    const firstCount = Math.ceil(size / 2);
+    if (index === start + firstCount) {
+      const wide = depth % 2 === 0 ? rootWide : !rootWide;
+      return { from: start, direction: wide ? 'right' : 'below' };
+    }
+    if (index < start + firstCount) {
+      size = firstCount;
+    } else {
+      start += firstCount;
+      size -= firstCount;
+    }
+    depth++;
+  }
 }

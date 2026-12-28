@@ -1034,6 +1034,68 @@ const foreignPdf = await renderPdf(slice7Doc, {});
 const foreignBack = await importPdf(foreignPdf.bytes, 'Foreign');
 check('foreign pdf artwork extraction', foreignBack.document.nodes.length >= 1);
 
+// Slice 35: print & prepress depth (§21).
+const {
+  normalizePrintSettings,
+  printSummary,
+  screeningTable,
+  upsertPrintPreset,
+  importPrintPresets,
+  exportPrintPresets,
+  flattenerRegions,
+  readAttributes,
+  setAttributes,
+} = await import('../src/lib/illustrator/print-system');
+const { illustratorPrintProcedures } = await import('../src/server/illustrator-print');
+check(
+  'slice-35 procedures present for MCP projection',
+  'printCatalogue' in illustratorPrintProcedures && 'printOp' in illustratorPrintProcedures,
+);
+check(
+  'print settings normalize junk',
+  normalizePrintSettings({ copies: 0, placement: 'bogus' }).copies === 1 &&
+    normalizePrintSettings({ placement: 'top-left' }).placement === 'top-left',
+);
+check(
+  'print placement + tile imageable plan',
+  planPrintPages(slice7Doc, {
+    ...defaultPrintSettings(),
+    placement: 'top-left',
+    placementOffsetX: 12,
+  })[0].placement.x === 12 &&
+    planPrintPages(slice7Doc, {
+      ...defaultPrintSettings(),
+      scaleMode: 'tile',
+      tileMode: 'imageable',
+      mediaWidth: 300,
+      mediaHeight: 300,
+    })[0].placement.x === 36,
+);
+check('screening table plates', screeningTable(slice7Doc, defaultPrintSettings()).length === 4);
+check(
+  'print summary + presets round-trip',
+  printSummary(slice7Doc, defaultPrintSettings()).pages === 1 &&
+    importPrintPresets(
+      exportPrintPresets(upsertPrintPreset([], 'Press', defaultPrintSettings())),
+    )[0].name === 'Press',
+);
+check('flattener regions empty without transparency', flattenerRegions(slice7Doc).length === 0);
+check(
+  'attributes overprint round-trip',
+  readAttributes(
+    setAttributes(slice7Doc, 's7-box', { overprint: true, hyperlink: 'https://example.com' }),
+    's7-box',
+  )?.items[0].overprint === true,
+);
+const printPdf = await renderPdf(slice7Doc, {
+  preset: 'press-quality',
+  printSettings: { ...defaultPrintSettings(), overprintBlack: true, placement: 'top-left' },
+});
+check(
+  'print pdf honours placement + overprint black notes',
+  printPdf.bytes.length > 1000 && printPdf.notes.some((n) => n.includes('Overprint black')),
+);
+
 // Slice 8: trace, perspective, variables, graphs, actions, script.
 const { tracePixels, defaultTraceOptions } = await import('../src/lib/illustrator/trace');
 const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
@@ -1305,7 +1367,9 @@ const star13 = shapes13.createShapeNode(
 );
 check(
   'star live geometry',
-  star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'),
+  star13 !== null &&
+    star13.kind === 'shape' &&
+    (shapes13.shapeSvgElement(star13)?.includes('<polygon') ?? false),
 );
 check(
   'drag centre + tilde',
@@ -2083,17 +2147,68 @@ check(
     fmt32.placedFileMatrix().find((e) => e.format === 'dwg')?.link === false,
 );
 
-
 // Slice 33: core engine (§27).
 const core33 = await import('../src/lib/illustrator/core-engine');
 const { illustratorCoreProcedures: coreProcs33 } = await import('../src/server/illustrator-core');
-check('slice33 procedures present (auto-MCP)', 'coreCatalogue' in coreProcs33 && 'coreOp' in coreProcs33);
+check(
+  'slice33 procedures present (auto-MCP)',
+  'coreCatalogue' in coreProcs33 && 'coreOp' in coreProcs33,
+);
 check(
   'slice33 audit/index/coalesce/conflicts/budget',
   core33.CORE_CATALOGUE.length === 13 &&
     core33.sceneGraphAudit(createDocument()).stableIds === true &&
-    core33.coalesceHistory([{ name: 'Move', coalesceKey: 'd' }, { name: 'Move', coalesceKey: 'd' }]).stepCount === 1 &&
+    core33.coalesceHistory([
+      { name: 'Move', coalesceKey: 'd' },
+      { name: 'Move', coalesceKey: 'd' },
+    ]).stepCount === 1 &&
     core33.performanceBudget(createDocument()).budgetMs === 16,
+);
+
+// Slice 34: verification harness (§28).
+const ver34 = await import('../src/lib/illustrator/verification');
+const { illustratorVerificationProcedures: verProcs34 } = await import(
+  '../src/server/illustrator-verification'
+);
+check(
+  'slice34 procedures present (auto-MCP)',
+  'verificationCatalogue' in verProcs34 && 'verificationOp' in verProcs34,
+);
+check(
+  'slice34 corpus/diffs/ledger/performance',
+  ver34.corpusCoverage().complete &&
+    ver34.visualDiff([0, 0, 0, 255], [0, 0, 0, 255]).identical &&
+    ver34.plateDiff({ C: [10] }, { C: [10] }).identical &&
+    ver34.typeDiff([{ char: 'A', x: 0, y: 0 }], [{ char: 'A', x: 0, y: 0 }]).identical &&
+    ver34.validateLedger([{ box: 'x', method: 'unit', date: '2026-12-27' }]).ok &&
+    ver34.performanceFixture().objects === 10000,
+);
+
+// Slice 36: §22 web/export remainder (slice tool, colour table, PDF
+// link annotations, batch progress). Lib-level: server procedure
+// presence is covered by the same import pattern as earlier slices.
+const web36 = await import('../src/lib/illustrator/web-export');
+const slice36Doc = createDocument('Slice36');
+check(
+  'slice36 slice-tool drag + options',
+  web36.sliceFromDrag(slice36Doc, { x: 10, y: 10 }, { x: 60, y: 50 })?.width === 50 &&
+    web36.sliceFromDrag(slice36Doc, { x: 0, y: 0 }, { x: 1, y: 1 }) === null,
+);
+check(
+  'slice36 colour-table edits respect locks',
+  web36.applyColourTableEdits(['#ff0000'], { '#fe0000': '#ff0000' }, { '#ff0000': '#0000ff' })
+    .palette[0] === '#0000ff' &&
+    web36.applyColourTableEdits(['#ff0000'], { '#fe0000': '#ff0000' }, { '#ff0000': '#0000ff' }, [
+      '#ff0000',
+    ]).ignored[0].reason === 'locked',
+);
+check(
+  'slice36 batch progress + hyperlink targets',
+  web36.advanceBatchProgress(web36.createBatchProgress(2), {
+    type: 'finish-file',
+    filename: 'a.png',
+    bytes: 10,
+  }).percent === 48 && Array.isArray(web36.hyperlinkTargets(slice36Doc)),
 );
 
 if (failures) process.exit(1);

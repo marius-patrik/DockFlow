@@ -3,6 +3,11 @@ import {
   normalizeCachedDownloads,
   offlineStreamUrl,
 } from '@/lib/music-offline';
+import {
+  endpointCredentials,
+  endpointUrl,
+  getActiveRemoteServerId,
+} from '@/lib/remote-servers/active-endpoint';
 
 /**
  * Music slice 19: client offline cache over the Cache Storage API.
@@ -11,19 +16,28 @@ import {
  * lives in localStorage so the view renders without opening blobs.
  */
 
-const CACHE_NAME = 'dockflow-music-offline-v1';
-const INDEX_KEY = 'dockflow.music.offline-index';
+// Per-server cache namespace: one server's downloads/index never
+// surface under another. Same-origin keeps the legacy names.
+function cacheName(): string {
+  const serverId = getActiveRemoteServerId();
+  return serverId ? `dockflow-music-offline-v1:${serverId}` : 'dockflow-music-offline-v1';
+}
+
+function indexKey(): string {
+  const serverId = getActiveRemoteServerId();
+  return serverId ? `dockflow.music.offline-index:${serverId}` : 'dockflow.music.offline-index';
+}
 
 export function loadOfflineIndex(): CachedDownload[] {
   try {
-    return normalizeCachedDownloads(JSON.parse(localStorage.getItem(INDEX_KEY) ?? '[]'));
+    return normalizeCachedDownloads(JSON.parse(localStorage.getItem(indexKey()) ?? '[]'));
   } catch {
     return [];
   }
 }
 
 export function saveOfflineIndex(downloads: CachedDownload[]): void {
-  localStorage.setItem(INDEX_KEY, JSON.stringify(downloads));
+  localStorage.setItem(indexKey(), JSON.stringify(downloads));
 }
 
 export async function downloadToOfflineCache(
@@ -31,12 +45,13 @@ export async function downloadToOfflineCache(
   quality: CachedDownload['quality'],
   collectionRefValue: string,
 ): Promise<CachedDownload> {
-  const response = await fetch(item.url, { credentials: 'same-origin' });
+  const url = item.url.startsWith('/api/') ? endpointUrl(item.url) : item.url;
+  const response = await fetch(url, { credentials: endpointCredentials() });
   if (!response.ok) throw new Error(`Download failed (${response.status})`);
   const blob = await response.blob();
-  const cache = await caches.open(CACHE_NAME);
+  const cache = await caches.open(cacheName());
   await cache.put(
-    item.url,
+    url,
     new Response(blob, { headers: { 'content-type': blob.type || 'audio/mpeg' } }),
   );
   const existing = loadOfflineIndex();
@@ -63,8 +78,8 @@ export async function downloadToOfflineCache(
 }
 
 export async function removeFromOfflineCache(download: CachedDownload): Promise<CachedDownload[]> {
-  const cache = await caches.open(CACHE_NAME);
-  await cache.delete(offlineStreamUrl(download.trackId, download.quality));
+  const cache = await caches.open(cacheName());
+  await cache.delete(endpointUrl(offlineStreamUrl(download.trackId, download.quality)));
   const next = loadOfflineIndex().filter(
     (entry) => !(entry.trackId === download.trackId && entry.quality === download.quality),
   );
@@ -73,6 +88,6 @@ export async function removeFromOfflineCache(download: CachedDownload): Promise<
 }
 
 export async function clearOfflineCache(): Promise<void> {
-  await caches.delete(CACHE_NAME);
+  await caches.delete(cacheName());
   saveOfflineIndex([]);
 }

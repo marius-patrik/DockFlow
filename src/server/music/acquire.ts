@@ -1,9 +1,10 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, rm } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { eq } from 'drizzle-orm';
-import { musicAcquisitions } from '../../db/schema';
+import { and, eq, like } from 'drizzle-orm';
+import { musicAcquisitions, musicTracks } from '../../db/schema';
+import { archiveSafety } from '../../lib/music-acquisition';
 import { fetchUpstream } from '../fetch-upstream';
 import { classifyAcquisitionInput } from '../music-catalogue';
 import { requireDb } from '../procedure';
@@ -71,8 +72,36 @@ export async function acquire(
     }
     const files = await findAudioFiles(staging);
     if (!files.length) throw new Error('No audio files found in download');
+    // Slice 45 safety gate: quarantine staging is checked (traversal,
+    // executables, size/file caps) before anything is imported.
+    const entries = await Promise.all(
+      files.map(async (file) => {
+        const info = await stat(file);
+        return {
+          path: path.relative(staging, file),
+          compressedBytes: info.size,
+          uncompressedBytes: info.size,
+        };
+      }),
+    );
+    const safety = archiveSafety(entries);
+    if (!safety.ok) throw new Error(`Unsafe download: ${safety.violations.join('; ')}`);
     const trackIds: number[] = [];
     for (const file of files.slice(0, 100)) {
+      // Slice 45 dedupe: identical content hash already in the library
+      // is skipped and the existing track is returned (object store is
+      // content-addressed by sha256, so location carries the hash).
+      const bytes = await Bun.file(file).arrayBuffer();
+      const hash = createHash('sha256').update(new Uint8Array(bytes)).digest('hex');
+      const [existing] = await db
+        .select({ id: musicTracks.id })
+        .from(musicTracks)
+        .where(and(eq(musicTracks.userId, userId), like(musicTracks.location, `%${hash}%`)))
+        .limit(1);
+      if (existing) {
+        trackIds.push(existing.id);
+        continue;
+      }
       trackIds.push(
         await importAudioFile(userId, file, {
           title: path.basename(file, path.extname(file)),

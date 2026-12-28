@@ -38,8 +38,8 @@ import { useAppStore } from '@/store/app-store';
  * Layout controls (shell element `layout-controls`): the Customize
  * Layout menu — one general menu, usable by every profile, that
  * shows/hides and positions every workbench region through the same
- * customisation settings the Settings panel edits (sidebar position,
- * secondary panel/sidebar, pinned placement/activity bar, hidden
+ * customisation settings the Settings panel edits (one sidebar:
+ * position/visibility/tab content, pinned placement, hidden
  * title/status bars). The VS Code profile places it in the title bar;
  * the default layout places it in the status bar.
  */
@@ -48,11 +48,9 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
   const { toggleSidebar, state: sidebarState } = useSidebar();
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const pinnedPlacement = normalizePinnedPlacement(useSetting<string>('general.pinnedPlacement'));
-  const activityBarSide = useSetting<string>('general.activityBarSide');
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondaryPanelLocation = useSetting<string>('general.secondaryPanelLocation');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
-  const secondarySidebarSide = useSetting<string>('general.secondarySidebarSide');
   const secondaryOpen = useAppStore((state) => state.secondaryOpen);
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const shellLayout = useAppStore((state) => state.shellLayout);
@@ -96,11 +94,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
             >
               {sideItems}
             </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>{t('layoutControls.secondarySidebar')}</DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
+            <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem
               checked={secondarySidebarOpen}
               disabled={secondarySidebarEnabled === false}
@@ -108,13 +102,6 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
             >
               {t('layoutControls.secondarySidebar')}
             </DropdownMenuCheckboxItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={secondarySidebarSide === 'right' ? 'right' : 'left'}
-              onValueChange={(value) => setSetting('general.secondarySidebarSide', value)}
-            >
-              {sideItems}
-            </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSub>
@@ -169,13 +156,6 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
                 {t('layoutControls.hidden')}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={activityBarSide === 'right' ? 'right' : 'left'}
-              onValueChange={(value) => setSetting('general.activityBarSide', value)}
-            >
-              {sideItems}
-            </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         {barItem('titlebar', t('layoutControls.titleBar'))}
@@ -202,7 +182,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
                 />
               }
             >
-              <LayoutGrid size={16} animateOnHover />
+              <LayoutGrid className="size-4" animateOnHover />
               <span>{t('layoutControls.customize')}</span>
             </DropdownMenuTrigger>
           </SidebarMenuItem>

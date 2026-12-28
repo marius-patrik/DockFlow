@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildSearchQuery,
   filterNotifications,
+  GITHUB_SEARCH_TYPE_LABELS,
+  GITHUB_SEARCH_TYPES,
   groupNotifications,
   parseSavedNotificationIds,
   parseSavedSearches,
@@ -93,5 +95,12 @@ describe('notifications grouping/filtering', () => {
   test('saved ids parse', () => {
     expect(parseSavedNotificationIds('["1","2","1","x",3]')).toEqual(['1', '2']);
     expect(parseSavedNotificationIds('nope')).toEqual([]);
+  });
+});
+
+describe('GITHUB_SEARCH_TYPE_LABELS', () => {
+  test('every search type has a label', () => {
+    for (const type of GITHUB_SEARCH_TYPES) expect(GITHUB_SEARCH_TYPE_LABELS[type]).toBeTruthy();
+    expect(GITHUB_SEARCH_TYPE_LABELS.pulls).toBe('Pull requests');
   });
 });

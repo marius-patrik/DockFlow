@@ -155,14 +155,14 @@ describe('keybindings layer', () => {
     ).toEqual({});
   });
 
-  test('folder export/import round-trips extends and keybindings.json', () => {
+  test('folder export/import round-trips extends and keybindings.yaml', () => {
     const child = profile(
       'child',
       { 'keybindings.overrides': { 'app.palette': 'mod+k' } },
       'vscode',
     );
     const files = profileFolderFiles(child);
-    expect(files['keybindings.json']).toContain('mod+k');
+    expect(files['keybindings.yaml']).toContain('mod+k');
     const back = profileFromFiles(files);
     expect(back?.manifest.extends).toBe('vscode');
     expect(back?.layers.keybindings?.settings['keybindings.overrides']).toEqual({

@@ -5,8 +5,8 @@ import { requireDb } from '../procedure';
 
 /**
  * Headless MCP auth: `Authorization: Bearer <DOCKFLOW_MCP_TOKEN>` acts
- * as the owner account (same rule as the Percy bridge:
- * PERCY_BRIDGE_EMAIL, else first registered user). Unset token =
+ * as the owner account (same rule as the Assistant bridge:
+ * ASSISTANT_BRIDGE_EMAIL, else first registered user). Unset token =
  * bearer auth disabled; browser session cookie remains the human path.
  */
 export async function ownerSessionForBearer(request: Request): Promise<Session | null> {
@@ -16,7 +16,7 @@ export async function ownerSessionForBearer(request: Request): Promise<Session |
   if (header !== `Bearer ${token}`) return null;
   try {
     const db = requireDb();
-    const configured = process.env.PERCY_BRIDGE_EMAIL?.trim().toLowerCase();
+    const configured = process.env.ASSISTANT_BRIDGE_EMAIL?.trim().toLowerCase();
     const [row] = configured
       ? await db.select().from(user).where(eq(user.email, configured)).limit(1)
       : await db.select().from(user).orderBy(asc(user.createdAt), asc(user.email)).limit(1);

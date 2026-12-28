@@ -79,7 +79,11 @@ export function buildIccProfile(spaceId: string): Uint8Array {
   }
   const size = offset;
   const header = new Array(headerSize).fill(0);
-  const put = (at: number, bytes: number[]) => bytes.forEach((b, i) => (header[at + i] = b));
+  const put = (at: number, bytes: number[]) => {
+    bytes.forEach((b, i) => {
+      header[at + i] = b;
+    });
+  };
   put(0, u32be(size));
   put(4, sig('lcms'));
   put(8, [0x02, 0x10, 0, 0]); // v2.1
@@ -95,7 +99,9 @@ export function buildIccProfile(spaceId: string): Uint8Array {
     now.getUTCMinutes(),
     now.getUTCSeconds(),
   ];
-  dt.forEach((v, i) => put(24 + i * 2, [(v >> 8) & 255, v & 255]));
+  dt.forEach((v, i) => {
+    put(24 + i * 2, [(v >> 8) & 255, v & 255]);
+  });
   put(36, sig('acsp'));
   put(64, sig('APPL'));
   put(68, u32be(0)); // rendering intent: perceptual field, relative default in use

@@ -23,6 +23,7 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import {
   Command,
   CommandDialog,
@@ -61,6 +62,7 @@ import {
 } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
+import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
 import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
@@ -103,6 +105,11 @@ export function CommandPalette({
 
   useEffect(() => {
     if (!open) setInput('');
+    else {
+      // Palette open-with-query (tasks.run / show-all-symbols).
+      const pending = consumePendingPaletteQuery();
+      if (pending !== null) setInput(pending);
+    }
   }, [open]);
 
   // The palette stays mounted after first open, so autoFocus alone is
@@ -296,9 +303,9 @@ export function CommandPalette({
     >
       <Command shouldFilter={false}>
         {omnibarContribution ? (
-          <div className="flex items-center gap-1.5 px-2 pt-1.5 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 px-2 pt-1.5 text-caption text-muted-foreground">
             <span className="flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 font-medium text-accent-foreground">
-              <Search size={12} />
+              <Search className="size-3.5" />
               {t('omnibar.global', { defaultValue: 'Global' })}
             </span>
             <span>
@@ -337,9 +344,7 @@ export function CommandPalette({
                     {action.label}
                   </span>
                   {bindingLabel(action.id) || action.shortcut ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(action.id) || action.shortcut}
-                    </span>
+                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
                   ) : null}
                 </CommandItem>
               ))}
@@ -358,9 +363,7 @@ export function CommandPalette({
                     {command.category}: {command.label}
                   </span>
                   {bindingLabel(command.id) ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(command.id)}
-                    </span>
+                    <ShortcutChips label={bindingLabel(command.id)} />
                   ) : null}
                 </CommandItem>
               ))}
@@ -377,7 +380,7 @@ export function CommandPalette({
                     value={`panel-${id}`}
                     onSelect={() => run(`panel-${id}`, () => openPanel(id))}
                   >
-                    <Icon size={16} animateOnHover />
+                    <Icon className="size-4" animateOnHover />
                     Open {panelTitle(id)}
                   </CommandItem>
                 );

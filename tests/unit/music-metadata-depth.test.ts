@@ -15,6 +15,10 @@ import {
   pickArtworkFilename,
   splitArtists,
 } from '../../src/lib/music-metadata-depth';
+import { mergeExtendedMetadata } from '../../src/lib/music-metadata-depth/normalize-extended-metadata';
+import type { ExtendedMusicMetadata } from '../../src/lib/music-metadata-depth/types';
+
+type ExtendedMusicMetadataPatch = Partial<ExtendedMusicMetadata> & { genre?: string };
 
 describe('extended metadata record', () => {
   test('junk repair bounds and dedupes', () => {
@@ -213,5 +217,18 @@ describe('MusicBrainz auto-tag', () => {
     expect(candidates[0]?.coverArtUrl).toContain('rel-1');
     expect(candidates[0]?.catalogueNumber).toBe('CAT');
     expect(candidates[1]?.score).toBeLessThan(50);
+  });
+});
+
+describe('mergeExtendedMetadata', () => {
+  test('patch wins, untouched fields survive, clears are explicit', () => {
+    const patch: ExtendedMusicMetadataPatch = { genre: 'dnb', lyrics: '' };
+    const merged = mergeExtendedMetadata(
+      { artists: ['A'], lyrics: 'old', genre: 'house' },
+      patch as Record<string, unknown>,
+    );
+    expect(merged.artists).toEqual(['A']);
+    expect(merged.lyrics).toBe('');
+    expect(merged.genrePath).toEqual(['Electronic', 'Drum & Bass']);
   });
 });

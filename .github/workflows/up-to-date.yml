@@ -1,0 +1,35 @@
+# Required strict check on dev+main (Patrik 2026-12-28): a PR merges
+# only when its head contains the current base tip. Own workflow so
+# the required check never queues behind the heavy CI jobs; the
+# compare API answers ancestor-ness with no checkout at all.
+# Contract: .agents/notes/plans/ci-up-to-date-branches.md
+name: Up to date
+
+"on":
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: up-to-date-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  up-to-date:
+    name: Up to date with base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Head contains base tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=$(gh api "repos/${{ github.repository }}/compare/$BASE...$HEAD_SHA" --jq .status)
+          echo "compare $BASE...$HEAD_SHA: $status"
+          case "$status" in
+            ahead|identical) echo "Up to date with $BASE." ;;
+            *) echo "::error::Branch is behind $BASE ($status). Comment /update-branch or /rebase, or use the Update branch button."; exit 1 ;;
+          esac

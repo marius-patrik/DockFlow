@@ -1,6 +1,6 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { getDb } from '../db';
-import { auth, type Session } from './auth';
+import { getAuth, type Session } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { requireHostAccess } from './host-access';
 
@@ -45,7 +45,7 @@ export function requireDb() {
  * (Google/GitHub refresh tokens) when they have expired.
  */
 export async function providerAccessToken(headers: Headers, providerId: string): Promise<string> {
-  const accounts = await auth.api.listUserAccounts({ headers });
+  const accounts = await getAuth().api.listUserAccounts({ headers });
   const account = accounts.find((entry) => entry.providerId === providerId);
   if (!account) {
     throw new TRPCError({
@@ -53,7 +53,7 @@ export async function providerAccessToken(headers: Headers, providerId: string):
       message: `${providerId} is not linked to your account`,
     });
   }
-  const token = await auth.api.getAccessToken({
+  const token = await getAuth().api.getAccessToken({
     body: { accountId: account.id },
     headers,
   });

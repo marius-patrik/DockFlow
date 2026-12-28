@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '../palette/normalize-search-text';
+import { normalizeSettingSearchText, splitCamelCase } from './query-tokens';
 import type { SearchableSettingField, SearchableSettingSection } from './setting-search-types';
 import { SECTION_SYNONYMS, SETTING_SYNONYMS } from './setting-synonyms';
 
@@ -11,11 +11,17 @@ export function settingSearchHaystack(
     field.label,
     field.key,
     field.key.replace(/[._-]/g, ' '),
+    // CamelCase key words, so "font size" finds editor.fontSize even
+    // where no curated synonym entry exists yet.
+    splitCamelCase(field.key),
     field.description ?? '',
     ...(field.options ?? []).flatMap((option) => [option.label, option.value]),
     SETTING_SYNONYMS[field.key] ?? '',
+    // Section id as well as title: the id stays stable if the title is
+    // localised, so "music …" / "video …" keep narrowing by section.
+    section?.id ?? '',
     section?.title ?? '',
     section ? (SECTION_SYNONYMS[section.id] ?? '') : '',
   ];
-  return normalizeSearchText(parts.join(' '));
+  return normalizeSettingSearchText(parts.join(' '));
 }

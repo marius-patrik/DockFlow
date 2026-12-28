@@ -1,21 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  activeScrobbleServices,
+  crossfadeInFactor,
+  crossfadeOutFactor,
   deleteCustomEqPreset,
   effectiveStreamQuality,
   filterExplicit,
   isMeteredConnection,
+  lyricsSourcePlan,
   moveSection,
   musicStreamUrl,
   nextScanAt,
   normaliseSections,
   normaliseSourcePriority,
+  orderHomeSections,
   parseCustomEqPresets,
-  parseScrobbleServices,
+  pickAutoTagCandidate,
   resolveMusicSettings,
   saveCustomEqPreset,
   storageWithinLimit,
   toggleSection,
+  visualizerModeForDefault,
 } from '../../src/lib/music-settings';
 
 describe('resolveMusicSettings', () => {
@@ -133,17 +137,44 @@ describe('custom EQ presets', () => {
   });
 });
 
-describe('scrobble services', () => {
-  test('only enabled + named + credentialed services are active', () => {
-    const services = parseScrobbleServices(
-      JSON.stringify([
-        { id: 'lastfm', username: 'patrik', hasToken: true, enabled: true },
-        { id: 'listenbrainz', username: 'patrik', hasToken: false, enabled: true },
-        { id: 'librefm', username: '', hasToken: true, enabled: true },
-      ]),
-    );
-    expect(services).toHaveLength(3);
-    expect(activeScrobbleServices(services).map((s) => s.id)).toEqual(['lastfm']);
-    expect(parseScrobbleServices(null).every((s) => !s.enabled)).toBe(true);
+describe('dead-settings wiring (group C)', () => {
+  test('crossfade factors are equal-power and bounded', () => {
+    expect(crossfadeOutFactor(10, 0)).toBe(1);
+    expect(crossfadeOutFactor(5, 5)).toBe(1);
+    expect(crossfadeOutFactor(0, 5)).toBe(0);
+    expect(crossfadeOutFactor(2.5, 5)).toBeCloseTo(Math.SQRT1_2);
+    expect(crossfadeInFactor(0, 5)).toBe(0);
+    expect(crossfadeInFactor(5, 5)).toBe(1);
+    expect(crossfadeInFactor(2.5, 5)).toBeCloseTo(Math.SQRT1_2);
+  });
+
+  test('auto-tag picks only a confident candidate', () => {
+    expect(pickAutoTagCandidate([])).toBeNull();
+    expect(pickAutoTagCandidate([{ score: 40 }, { score: 79 }])).toBeNull();
+    expect(pickAutoTagCandidate([{ score: 40 }, { score: 95 }])?.score).toBe(95);
+  });
+
+  test('lyrics source priority honours embedded vs lrclib order', () => {
+    expect(lyricsSourcePlan(['embedded', 'lrclib'], true)).toBe('embedded');
+    expect(lyricsSourcePlan(['lrclib', 'embedded'], true)).toBe('lrclib');
+    expect(lyricsSourcePlan(['embedded', 'lrclib'], false)).toBe('lrclib');
+    expect(lyricsSourcePlan(['genius'], false)).toBeNull();
+  });
+
+  test('visualizer default maps to Now Playing modes', () => {
+    expect(visualizerModeForDefault('bars')).toBe('spectrum');
+    expect(visualizerModeForDefault('wave')).toBe('waveform');
+    expect(visualizerModeForDefault('circles')).toBe('aurora');
+    expect(visualizerModeForDefault('off')).toBeNull();
+  });
+
+  test('home sections order and visibility map to Discover sections', () => {
+    const ordered = orderHomeSections([
+      { id: 'newReleases', visible: true },
+      { id: 'recentlyPlayed', visible: false },
+      { id: 'madeForYou', visible: true },
+      { id: 'favourites', visible: true },
+    ]);
+    expect(ordered).toEqual(['newInLibrary', 'madeForYou', 'quickPicks', 'becauseYouListened']);
   });
 });

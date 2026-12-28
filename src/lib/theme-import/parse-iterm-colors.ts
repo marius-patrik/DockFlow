@@ -7,9 +7,9 @@ import { terminalSchemeVars } from './terminal-scheme-vars';
 function plistColour(block: string | undefined): string | undefined {
   if (!block) return undefined;
   const component = (name: string): number | null => {
-    const match = new RegExp(`<key>${name} Component</key>\\s*<real>([0-9.eE+-]+)</real>`).exec(
-      block,
-    );
+    const match = new RegExp(
+      `<key>${name} Component</key>\\s*<(?:real|integer)>([0-9.eE+-]+)</(?:real|integer)>`,
+    ).exec(block);
     return match ? Number(match[1]) : null;
   };
   const r = component('Red');

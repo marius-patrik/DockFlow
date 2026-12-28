@@ -1,0 +1,22 @@
+{
+  "textArbitraryPx": 317,
+  "textArbitraryRelative": 3,
+  "fontWeightArbitrary": 0,
+  "leadingArbitrary": 1,
+  "trackingArbitrary": 1,
+  "leadingNonToken": 23,
+  "spacingArbitraryLiteral": 5,
+  "iconSizePropNumeric": 3,
+  "iconSizeClassArbitraryPx": 6,
+  "iconStrokeWidthNumeric": 40,
+  "arbitraryPxOther": 11,
+  "cssFontSizeLiteral": 31,
+  "cssFontWeightLiteral": 19,
+  "cssLineHeightLiteral": 21,
+  "inlineFontSizeNumeric": 16,
+  "distinctTextArbitraryPx": 8,
+  "distinctIconSizePropValues": 3,
+  "distinctSizeClassValues": 21,
+  "distinctSpacingScaleValues": 18,
+  "distinctSpacingArbitraryValues": 3
+}

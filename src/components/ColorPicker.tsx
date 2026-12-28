@@ -4,6 +4,7 @@ import { HexAlphaColorPicker } from 'react-colorful';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cssColorToHex } from '@/lib/color/css-color-to-hex';
+import { themeColorHex } from '@/lib/theme';
 
 export { cssColorToHex } from '@/lib/color/css-color-to-hex';
 export { parseCssColor } from '@/lib/color/parse-css-color';
@@ -33,7 +34,7 @@ export function ColorPicker({
   inputClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const hex = cssColorToHex(value) ?? '#000000';
+  const hex = cssColorToHex(value) ?? themeColorHex('--foreground', 'black');
   return (
     <div className={cn('flex items-center gap-2', className)}>
       <Popover open={open} onOpenChange={setOpen}>
@@ -48,7 +49,10 @@ export function ColorPicker({
                   'repeating-conic-gradient(color-mix(in oklch, var(--muted-foreground) 35%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px',
               }}
             >
-              <span className="block size-full rounded-[5px]" style={{ background: value }} />
+              <span
+                className="block size-full rounded-[calc(var(--radius)*0.8)]"
+                style={{ background: value }}
+              />
             </button>
           }
         />

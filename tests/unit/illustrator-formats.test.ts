@@ -12,6 +12,7 @@ import {
   convertColorMode,
   defaultPrintSettings,
   detectVectorFormat,
+  packageReport,
   parsePrintRange,
   parseXmp,
   planPrintPages,
@@ -166,6 +167,36 @@ describe('illustrator formats + prepress (slice 7)', () => {
     expect(dxf).toContain('TEXT');
     const back = importDxf(dxf);
     expect(back.report.objects).toBe(2);
+  });
+
+  test('preflight + package report placed-image links (slice 35)', () => {
+    const doc = fixture();
+    doc.nodes.push({
+      kind: 'image',
+      id: 'placed',
+      name: 'Placed',
+      x: 0,
+      y: 400,
+      width: 288,
+      height: 288,
+      linkPath: 'assets/placed.jpg',
+      embedded: false,
+      naturalWidth: 144,
+      naturalHeight: 144,
+      colorSpace: 'RGB',
+      format: 'jpeg',
+      linkStatus: 'modified',
+      appearance: { items: [fillItem(solidPaint('#888888'))], opacity: 1 },
+      visible: true,
+      locked: false,
+    });
+    const codes = preflight(doc).issues.map((i) => i.code);
+    expect(codes).toContain('modified-link');
+    expect(codes).toContain('low-res-image');
+    const pkg = packageReport(doc);
+    expect(pkg.links).toHaveLength(1);
+    expect(pkg.files).toContain('links/placed.jpg.txt');
+    expect(pkg.report).toContain('36 ppi effective');
   });
 
   test('document setup fields survive normalize', () => {

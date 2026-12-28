@@ -16,7 +16,7 @@
 - [ADR-0010: Tab style = shape only; highlight style = active indication](0010-tab-shape-vs-highlight.md) — Accepted 2026-12-27
 - [ADR-0011: LiteLLM gateway for model providers](0011-litellm-gateway.md) — Accepted 2026-12-27
 - [ADR-0012: ACP for coding agents](0012-acp-agents.md) — Accepted 2026-12-27
-- [ADR-0013: Percy bridge via file mailbox](0013-percy-bridge.md) — Accepted 2026-12-27
+- [ADR-0013: Assistant bridge via file mailbox](0013-assistant-bridge.md) — Accepted 2026-12-27
 - [ADR-0014: Scramjet proxy browser; companion extension deferred](0014-scramjet-browser-deferred-extension.md) — Accepted 2026-12-27
 - [ADR-0015: Keychain: client-side envelope crypto + virtual passkey authenticator](0015-keychain-client-crypto-virtual-authenticator.md) — Accepted 2026-12-27
 - [ADR-0016: Document: Tiptap + Typst backend + pandoc/LaTeX](0016-document-tiptap-typst-pandoc.md) — Accepted 2026-12-27
@@ -36,3 +36,6 @@
 - [ADR-0030: Context bus + create-PR loop](0030-context-bus-create-pr-loop.md) — Accepted 2026-12-27
 - [ADR-0031: One server-side LSP host for editor and agents](0031-lsp-host-editor-and-agents.md) — Proposed 2026-12-27
 - [ADR-0032: Managed tailscaled per account, Remote tab](0032-managed-tailscaled-remote-tab.md) — Accepted 2026-12-27
+- [ADR-0033: Percy bridge via file mailbox](0033-percy-bridge.md) — Superseded by ADR-0013 (renumbered from duplicate 0013, 2026-12-28)
+- [ADR-0034: Text-safe foreground vars and shared type/icon scales](0034-verify-gate-text-safe-foregrounds.md) — Accepted 2026-12-28
+- [ADR-0035: CI Verify environment parity and icon resolution](0035-ci-verify-environment-and-icon-resolution.md) — Accepted 2026-12-28

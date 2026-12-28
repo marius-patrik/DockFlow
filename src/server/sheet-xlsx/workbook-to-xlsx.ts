@@ -1,8 +1,28 @@
 import ExcelJS from 'exceljs';
-import { columnLetters, type SheetWorkbook } from '../../lib/sheet-model';
+import JSZip from 'jszip';
+import { formatA1Range } from '../../lib/sheet-a1-range';
+import { columnLetters, defaultCalculation, type SheetWorkbook } from '../../lib/sheet-model';
+import { paperSizeCode, printTitlesRefs } from '../../lib/sheet-page-setup';
+import { themeToXml } from '../../lib/sheet-theme-xml';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
+import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
+
+type TableStyleTheme = NonNullable<ExcelJS.TableStyleProperties['theme']>;
+
+/** Sheet table styleId (`light|medium|dark-<n>`) -> Excel built-in
+ * table style name, clamped to the styles Excel actually defines
+ * (Light 1-21, Medium 1-28, Dark 1-11). */
+function tableStyleTheme(styleId: string): TableStyleTheme {
+  const match = /^(light|medium|dark)-(\d+)$/.exec(styleId);
+  if (!match) return 'TableStyleMedium2';
+  const limits = { light: 21, medium: 28, dark: 11 } as const;
+  const family = match[1] as keyof typeof limits;
+  const index = Math.min(Math.max(Number(match[2]), 1), limits[family]);
+  const name = family === 'light' ? 'Light' : family === 'dark' ? 'Dark' : 'Medium';
+  return `TableStyle${name}${index}` as TableStyleTheme;
+}
 
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const computed = withComputedValues(workbook);
@@ -29,6 +49,48 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       const hex = sheet.tabColor.replace('#', '');
       ws.properties.tabColor = { argb: hex.length === 6 ? `FF${hex}` : hex };
     }
+    // Bound Tables (slice 13): addTable first so the cell pass below
+    // overwrites values/styles with the workbook's own (incl. totals
+    // formulas ExcelJS cannot express for column 1).
+    for (const table of sheet.tables ?? []) {
+      const dataStart = table.range.startRow + (table.headerRow ? 1 : 0);
+      const dataEnd = table.range.endRow - (table.totalRow ? 1 : 0);
+      const rows: unknown[][] = [];
+      for (let r = dataStart; r <= dataEnd; r++) {
+        rows.push(
+          table.columns.map((_, i) => {
+            const cell = sheet.cellData[String(r)]?.[String(table.range.startColumn + i)];
+            return cell?.v ?? null;
+          }),
+        );
+      }
+      ws.addTable({
+        name: table.name,
+        ref: `${columnLetters(table.range.startColumn)}${table.range.startRow + 1}`,
+        headerRow: table.headerRow,
+        totalsRow: table.totalRow,
+        style: {
+          theme: tableStyleTheme(table.styleId),
+          showRowStripes: table.options.bandedRows,
+          showColumnStripes: table.options.bandedColumns,
+          showFirstColumn: table.options.firstColumn,
+          showLastColumn: table.options.lastColumn,
+        },
+        columns: table.columns.map((column) => ({
+          name: column.name,
+          filterButton: table.options.filterButtons,
+          totalsRowLabel: column.totalLabel,
+          totalsRowFunction:
+            column.totalFunction && column.totalFunction !== 'custom'
+              ? column.totalFunction
+              : column.totalFunction === 'custom'
+                ? 'custom'
+                : 'none',
+          totalsRowFormula: column.totalFormula,
+        })) as never,
+        rows: rows as never,
+      });
+    }
     for (const [colKey, col] of Object.entries(sheet.columnData)) {
       const column = ws.getColumn(Number(colKey) + 1);
       if (col.w) column.width = col.w / 7;
@@ -38,6 +100,66 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       const r = ws.getRow(Number(rowKey) + 1);
       if (row.h) r.height = row.h / 1.333;
       if (row.hd) r.hidden = true;
+    }
+    // Outline groups + page breaks (slice 14).
+    const outline = sheet.outline;
+    if (outline) {
+      ws.properties.outlineProperties = {
+        summaryBelow: outline.summaryBelow,
+        summaryRight: outline.summaryRight,
+      };
+      for (const [rowKey, level] of Object.entries(outline.rowLevels)) {
+        ws.getRow(Number(rowKey) + 1).outlineLevel = level;
+      }
+      for (const [colKey, level] of Object.entries(outline.columnLevels)) {
+        ws.getColumn(Number(colKey) + 1).outlineLevel = level;
+      }
+      // Break before 0-based row r = page break after Excel row r.
+      for (const row of outline.rowBreaks) {
+        if (row > 0) ws.getRow(row).addPageBreak();
+      }
+    }
+    // Page setup + scale to fit (slice 16).
+    const setup = sheet.pageSetup;
+    if (setup) {
+      const titles = printTitlesRefs(setup);
+      ws.pageSetup = {
+        orientation: setup.orientation,
+        paperSize: paperSizeCode(setup.paperSize) as never,
+        fitToPage: setup.fitToPage,
+        fitToWidth: setup.fitToWidth,
+        fitToHeight: setup.fitToHeight,
+        scale: setup.scale,
+        pageOrder: setup.pageOrder,
+        margins: setup.margins,
+        blackAndWhite: setup.blackAndWhite,
+        draft: setup.draft,
+        cellComments: setup.comments === 'none' ? 'None' : setup.comments,
+        errors: setup.errors === 'na' ? 'NA' : setup.errors,
+        showGridLines: setup.printGridlines,
+        showRowColHeaders: setup.printHeadings,
+        horizontalCentered: setup.horizontalCentered,
+        verticalCentered: setup.verticalCentered,
+        ...(setup.firstPageNumber !== undefined ? { firstPageNumber: setup.firstPageNumber } : {}),
+        ...(setup.printArea.length
+          ? { printArea: setup.printArea.map(formatA1Range).join(',') }
+          : {}),
+        ...(titles.rows ? { printTitlesRow: titles.rows } : {}),
+        ...(titles.columns ? { printTitlesColumn: titles.columns } : {}),
+      } as never;
+      const hf = setup.headerFooter;
+      ws.headerFooter = {
+        differentFirst: hf.differentFirst,
+        differentOddEven: hf.differentOddEven,
+        oddHeader: hf.oddHeader || null,
+        oddFooter: hf.oddFooter || null,
+        evenHeader: hf.evenHeader || null,
+        evenFooter: hf.evenFooter || null,
+        firstHeader: hf.firstHeader || null,
+        firstFooter: hf.firstFooter || null,
+      } as never;
+      // Column breaks are injected into the sheet XML below;
+      // ExcelJS has no colBreaks writer.
     }
     for (const [rowKey, cols] of Object.entries(sheet.cellData)) {
       for (const [colKey, data] of Object.entries(cols)) {
@@ -62,6 +184,28 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
               ? (computed.styles[data.s] as Record<string, unknown> | undefined)
               : undefined;
         if (style) applySheetStyleToExcelCell(cell, style);
+      }
+    }
+    // Inserted hyperlinks (slice 15): ExcelJS hyperlink values;
+    // internal place links use the #Sheet!A1 form.
+    for (const link of sheet.hyperlinks ?? []) {
+      const target =
+        link.kind === 'place'
+          ? `#${link.target}`
+          : link.location
+            ? `${link.target}#${link.location}`
+            : link.target;
+      for (let r = link.range.startRow; r <= link.range.endRow; r++) {
+        for (let c = link.range.startColumn; c <= link.range.endColumn; c++) {
+          const data = sheet.cellData[String(r)]?.[String(c)];
+          if (data?.f) continue;
+          const cell = ws.getCell(r + 1, c + 1);
+          cell.value = {
+            text: String(data?.v ?? link.display ?? link.target),
+            hyperlink: target,
+            ...(link.tooltip ? { tooltip: link.tooltip } : {}),
+          };
+        }
       }
     }
     for (const merge of sheet.mergeData) {
@@ -124,13 +268,164 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
         for (let c = rule.range.startColumn; c <= rule.range.endColumn; c++)
           ws.getCell(r + 1, c + 1).dataValidation = validation as never;
     }
+    const viewToggles = setup
+      ? { showGridLines: setup.showGridLines, showRowColHeaders: setup.showHeadings }
+      : {};
+    // Slice 23: per-sheet zoom + workbook view mode ride the sheetView.
+    const zoom = workbook.view?.zooms?.[sheetId];
+    const viewExtras = {
+      ...(zoom && zoom !== 100 ? { zoomScale: zoom } : {}),
+      ...(workbook.view?.mode && workbook.view.mode !== 'normal'
+        ? { view: workbook.view.mode }
+        : {}),
+    };
     if (sheet.freeze && (sheet.freeze.xSplit || sheet.freeze.ySplit)) {
-      ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
+      ws.views = [
+        {
+          state: 'frozen',
+          xSplit: sheet.freeze.xSplit,
+          ySplit: sheet.freeze.ySplit,
+          ...viewToggles,
+          ...viewExtras,
+        } as never,
+      ];
+    } else if (
+      (setup && (!setup.showGridLines || !setup.showHeadings)) ||
+      Object.keys(viewExtras).length
+    ) {
+      ws.views = [{ state: 'normal', ...viewToggles, ...viewExtras } as never];
     }
   }
   for (const defined of computed.definedNames) {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
-  const buffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(buffer as ArrayBuffer);
+  const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+  const withPageSetup = await postProcessPageSetup(computed, buffer);
+  return injectCellStylesIntoXlsx(withPageSetup, computed);
+}
+
+/**
+ * ExcelJS writes rowBreaks but has no colBreaks writer and mangles
+ * multi-range print areas, so both (slice 16) are fixed in the zip:
+ * column breaks are injected into each sheet XML:
+ * <colBreaks><brk id="c" max="16383" man="1"/></colBreaks> where id
+ * is the 0-based column the break precedes. Placement follows the
+ * CT_Worksheet sequence (after rowBreaks/headerFooter/pageSetup,
+ * before drawing/extLst).
+ */
+async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Promise<Buffer> {
+  const breaksBySheet = workbook.sheetOrder.map(
+    (id) => workbook.sheets[id]?.pageSetup?.columnBreaks ?? [],
+  );
+  const multiPrintArea = workbook.sheetOrder.some(
+    (id) => (workbook.sheets[id]?.pageSetup?.printArea.length ?? 0) > 1,
+  );
+  const zip = await JSZip.loadAsync(buffer);
+  // Workbook theme (slice 17): ExcelJS writes its default theme part;
+  // overwrite it with ours (content type + rel already present).
+  if (workbook.theme) zip.file('xl/theme/theme1.xml', themeToXml(workbook.theme));
+  // Calculation options (slice 19): calcPr + workbookPr date1904.
+  {
+    const calc = { ...defaultCalculation(), ...(workbook.calculation ?? {}) };
+    const calcMode =
+      calc.mode === 'manual'
+        ? 'manual'
+        : calc.mode === 'autoExceptDataTables'
+          ? 'autoNoTable'
+          : 'auto';
+    const calcPr =
+      `<calcPr calcId="191029" calcMode="${calcMode}"` +
+      (calc.fullCalcOnLoad ? ' fullCalcOnLoad="1"' : '') +
+      (calc.iterate
+        ? ` iterateCount="${calc.maxIterations}" refMode="A1" iterate="1" iterateDelta="${calc.maxChange}"`
+        : '') +
+      '/>';
+    let xml = await zip.file('xl/workbook.xml')?.async('string');
+    if (xml) {
+      xml = /<calcPr\b[^>]*\/>/.test(xml)
+        ? xml.replace(/<calcPr\b[^>]*\/>/, calcPr)
+        : xml.replace('</workbook>', `${calcPr}</workbook>`);
+      if (/<workbookPr\b[^>]*\/>/.test(xml))
+        xml = xml.replace(
+          /<workbookPr\b([^>]*)\/>/,
+          (_m, attrs: string) =>
+            `<workbookPr${attrs.replace(/\s*date1904="[^"]*"/, '')}${calc.date1904 ? ' date1904="1"' : ''}/>`,
+        );
+      else if (calc.date1904)
+        xml = xml.replace(/(<workbook[^>]*>)/, '$1<workbookPr date1904="1"/>');
+      zip.file('xl/workbook.xml', xml);
+    }
+  }
+  const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
+  const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
+  if (!workbookXml || !relsXml) return buffer;
+  const targets = new Map<string, string>();
+  for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g))
+    targets.set(match[1] as string, match[2] as string);
+  const sheetTargets = [...workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)].map(
+    (match) => targets.get(match[1] as string) ?? '',
+  );
+  for (const [index, breaks] of breaksBySheet.entries()) {
+    if (!breaks.length) continue;
+    const target = sheetTargets[index] ?? '';
+    const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
+    const xml = await zip.file(path)?.async('string');
+    if (!xml || xml.includes('<colBreaks')) continue;
+    const element =
+      `<colBreaks count="${breaks.length}">` +
+      breaks.map((column) => `<brk id="${column}" max="16383" man="1"/>`).join('') +
+      '</colBreaks>';
+    const anchor =
+      xml.indexOf('<drawing') !== -1
+        ? xml.indexOf('<drawing')
+        : xml.indexOf('<extLst') !== -1
+          ? xml.indexOf('<extLst')
+          : xml.indexOf('</worksheet>');
+    if (anchor === -1) continue;
+    zip.file(path, xml.slice(0, anchor) + element + xml.slice(anchor));
+  }
+  // ExcelJS mangles multi-range print areas ('Sheet'!$A1:$B2,D1);
+  // rewrite the Print_Area defined name per sheet properly.
+  if (multiPrintArea) {
+    let xml = await zip.file('xl/workbook.xml')?.async('string');
+    if (xml) {
+      const escapeXml = (text: string) =>
+        text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      workbook.sheetOrder.forEach((id, index) => {
+        const sheet = workbook.sheets[id];
+        const ranges = sheet?.pageSetup?.printArea ?? [];
+        if (!sheet || ranges.length < 2) return;
+        const quoted = `'${sheet.name.slice(0, 31).replace(/'/g, "''")}'`;
+        const value = ranges
+          .map((range) => `${quoted}!${formatA1Range(range).replace(/([A-Z]+)(\d+)/g, '$$$1$$$2')}`)
+          .join(',');
+        const pattern = new RegExp(
+          `<definedName name="_xlnm.Print_Area" localSheetId="${index}">[^<]*</definedName>`,
+        );
+        const element =
+          `<definedName name="_xlnm.Print_Area" localSheetId="${index}">` +
+          `${escapeXml(value)}</definedName>`;
+        xml = pattern.test(xml as string)
+          ? (xml as string).replace(pattern, element)
+          : (xml as string).replace('</definedNames>', `${element}</definedNames>`);
+      });
+      zip.file('xl/workbook.xml', xml);
+    }
+  }
+  // View mode (slice 23): ExcelJS drops sheetView/@view, inject it.
+  const viewMode = workbook.view?.mode;
+  if (viewMode && viewMode !== 'normal') {
+    for (const target of sheetTargets) {
+      const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
+      const xml = await zip.file(path)?.async('string');
+      if (!xml) continue;
+      zip.file(
+        path,
+        /<sheetView\b[^>]*\bview="/.test(xml)
+          ? xml.replace(/(<sheetView\b[^>]*\bview=")[^"]*(")/, `$1${viewMode}$2`)
+          : xml.replace(/<sheetView\b/, `<sheetView view="${viewMode}"`),
+      );
+    }
+  }
+  return zip.generateAsync({ type: 'nodebuffer' });
 }
