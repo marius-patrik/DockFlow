@@ -12,6 +12,71 @@ export const slideAnimationSchema = z.object({
   delayMs: z.number().min(0).max(60_000).default(0),
 });
 
+/** Animations (slice 17, §7): one entry per effect on an object.
+ * `repeatCount`: 0 = play once, -1 = until next click,
+ * -2 = until end of slide, n>0 = repeat n extra times. */
+export const slideAnimationEntrySchema = z.object({
+  id: z.string().min(1).max(64).default('anim'),
+  category: z.enum(['entrance', 'emphasis', 'exit', 'path']).default('entrance'),
+  effect: z.string().min(1).max(64).default('fade'),
+  start: z.enum(['on-click', 'with-previous', 'after-previous']).default('on-click'),
+  durationMs: z.number().min(0).max(60_000).default(500),
+  delayMs: z.number().min(0).max(60_000).default(0),
+  direction: z
+    .enum([
+      'none',
+      'left',
+      'right',
+      'top',
+      'bottom',
+      'top-left',
+      'top-right',
+      'bottom-left',
+      'bottom-right',
+      'horizontal',
+      'vertical',
+      'in',
+      'out',
+      'clockwise',
+      'counterclockwise',
+    ])
+    .default('none'),
+  sequence: z
+    .enum([
+      'as-one',
+      'all-at-once',
+      'by-word',
+      'by-letter',
+      'by-paragraph',
+      'by-level',
+      'by-series',
+      'by-category',
+      'by-element',
+      'one-by-one',
+    ])
+    .default('as-one'),
+  repeatCount: z.number().int().min(-2).max(999).default(0),
+  rewind: z.boolean().default(false),
+  autoReverse: z.boolean().default(false),
+  smoothStartPct: z.number().min(0).max(100).default(0),
+  smoothEndPct: z.number().min(0).max(100).default(0),
+  bounceEnd: z.boolean().default(false),
+  afterEffect: z.enum(['none', 'dim', 'hide-after', 'hide-next-click']).default('none'),
+  dimColor: z.string().max(32).default('#808080'),
+  sound: z.string().max(64).default('none'),
+  triggerKind: z.enum(['none', 'click-shape', 'bookmark']).default('none'),
+  triggerShapeId: z.string().max(64).default(''),
+  triggerBookmark: z.string().max(100).default(''),
+  pathKind: z.string().max(64).default(''),
+  pathPoints: z
+    .array(z.object({ x: z.number().min(-30).max(30), y: z.number().min(-30).max(30) }))
+    .max(200)
+    .default([]),
+  pathClosed: z.boolean().default(false),
+  pathReversed: z.boolean().default(false),
+  pathOriginLocked: z.boolean().default(false),
+});
+
 export const slideTableSchema = z.object({
   rows: z
     .array(z.array(z.string().max(2_000)).max(20))
@@ -29,7 +94,28 @@ export const slideTableSchema = z.object({
 });
 
 export const slideChartSchema = z.object({
-  chartType: z.enum(['bar', 'line', 'pie']).default('bar'),
+  chartType: z
+    .enum([
+      'column',
+      'bar',
+      'line',
+      'area',
+      'pie',
+      'doughnut',
+      'scatter',
+      'radar',
+      'waterfall',
+      'funnel',
+      'histogram',
+      'treemap',
+      'sunburst',
+      'stock',
+      'surface',
+      'map',
+      'boxWhisker',
+      'combo',
+    ])
+    .default('column'),
   categories: z.array(z.string().max(200)).max(50).default([]),
   series: z
     .array(
@@ -57,6 +143,12 @@ export const slideShapeSchema = z.object({
     'star',
     'table',
     'chart',
+    'ink',
+    'icon',
+    'smartart',
+    'video',
+    'audio',
+    'cameo',
   ]),
   x: z.number().min(-20).max(40),
   y: z.number().min(-20).max(40),
@@ -185,6 +277,8 @@ export const slideShapeSchema = z.object({
   locked: z.boolean().default(false),
   hidden: z.boolean().default(false),
   animation: slideAnimationSchema.prefault({}),
+  /** Animations list (slice 17); empty = fall back to legacy single. */
+  animations: z.array(slideAnimationEntrySchema).max(50).default([]),
   table: slideTableSchema.optional(),
   chart: slideChartSchema.optional(),
   imageDataUrl: z.string().max(8_000_000).optional(),
@@ -200,14 +294,161 @@ export const slideShapeSchema = z.object({
   frameShape: z.enum(['rect', 'rounded', 'oval']).default('rect'),
   /** Empty picture placeholder awaiting Replace Picture. */
   picturePlaceholder: z.boolean().default(false),
+  /** Draw ink (slice 11, §4): stroke points in slide inches. */
+  inkTool: z.enum(['pen', 'highlighter', 'pencil']).default('pen'),
+  inkWidthPt: z.number().min(0.25).max(72).default(2.25),
+  inkPoints: z
+    .array(
+      z.object({
+        x: z.number().min(-20).max(40),
+        y: z.number().min(-20).max(40),
+        pressure: z.number().min(0).max(1).default(0.5),
+        tiltX: z.number().min(-90).max(90).default(0),
+        tiltY: z.number().min(-90).max(90).default(0),
+        /** Milliseconds from stroke start, for Ink Replay. */
+        t: z.number().min(0).max(3_600_000).default(0),
+      }),
+    )
+    .max(10_000)
+    .default([]),
+  /** Closed freeform (converted ink / polygon scribble). */
+  inkClosed: z.boolean().default(false),
+  /** Illustrations (slice 12, §3.2): icon + SmartArt shapes. */
+  iconId: z.string().max(64).default(''),
+  iconColor: z.string().max(32).default('#2563eb'),
+  smartArtLayout: z.string().max(64).default(''),
+  smartArtItems: z.array(z.string().max(500)).max(50).default([]),
+  /** Links (slice 12, §3.3): hyperlink + action settings + zoom. */
+  linkKind: z
+    .enum([
+      'none',
+      'web',
+      'email',
+      'slide',
+      'file',
+      'newDocument',
+      'bookmark',
+      'customShow',
+      'zoomSlide',
+      'zoomSection',
+      'zoomSummary',
+    ])
+    .default('none'),
+  /** URL / email / slide id / file path / bookmark / section name. */
+  linkTarget: z.string().max(2_000).default(''),
+  screenTip: z.string().max(500).default(''),
+  actionOn: z.enum(['none', 'click', 'hover']).default('none'),
+  actionKind: z
+    .enum(['none', 'hyperlink', 'runProgram', 'runMacro', 'playSound', 'oleAction'])
+    .default('none'),
+  actionTarget: z.string().max(2_000).default(''),
+  /** Comments + Text (slice 13, §3.4/§3.5). */
+  wordArtStyle: z.string().max(64).default(''),
+  fieldKind: z.enum(['none', 'dateTime', 'slideNumber', 'slideTotal']).default('none'),
+  fieldFormat: z.string().max(64).default(''),
+  fieldCalendar: z.enum(['gregory', 'buddhist', 'islamic']).default('gregory'),
+  fieldLanguage: z.string().max(35).default('en'),
+  fieldAutoUpdate: z.boolean().default(true),
+  /** Linear-format equation source; text holds the professional form. */
+  equationLinear: z.string().max(2_000).default(''),
+  oleProgram: z.string().max(200).default(''),
+  oleSource: z.string().max(2_000).default(''),
+  oleDisplayAsIcon: z.boolean().default(false),
+  /** Media (slice 14, §3.6): video/audio/cameo shapes. */
+  mediaSource: z.string().max(16_000_000).default(''),
+  mediaKind: z
+    .enum(['embedded', 'linked', 'online', 'recorded', 'screen', 'cameo', 'stock'])
+    .default('embedded'),
+  mediaMime: z.string().max(100).default(''),
+  mediaDurationSec: z.number().min(0).max(86_400).default(0),
+  mediaTrimStartSec: z.number().min(0).max(86_400).default(0),
+  /** 0 = play to the end. */
+  mediaTrimEndSec: z.number().min(0).max(86_400).default(0),
+  mediaFadeInSec: z.number().min(0).max(60).default(0),
+  mediaFadeOutSec: z.number().min(0).max(60).default(0),
+  mediaPosterDataUrl: z.string().max(8_000_000).optional(),
+  mediaStart: z.enum(['onClick', 'automatically', 'inClickSequence']).default('onClick'),
+  mediaLoop: z.boolean().default(false),
+  mediaRewind: z.boolean().default(false),
+  mediaHideWhenNotPlaying: z.boolean().default(false),
+  mediaPlayAcrossSlides: z.boolean().default(false),
+  mediaVolume: z.number().min(0).max(1).default(1),
+  mediaMuted: z.boolean().default(false),
+  mediaCaptionsVtt: z.string().max(500_000).default(''),
+  mediaCaptionsShown: z.boolean().default(true),
+  mediaCaptionLabel: z.string().max(100).default('Captions'),
+  cameoShape: z.enum(['rect', 'rounded', 'oval', 'circle']).default('rounded'),
+  cameoEffect: z.enum(['none', 'blurBackground', 'softEdges', 'grayscale']).default('none'),
+  /** Design (slice 15, §5): master/background graphic, hideable per slide. */
+  backgroundGraphic: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
+export type SlideAnimationEntry = z.infer<typeof slideAnimationEntrySchema>;
+
+export const TRANSITION_KINDS = [
+  'none',
+  // Subtle
+  'fade',
+  'push',
+  'wipe',
+  'split',
+  'reveal',
+  'randomBars',
+  'shape',
+  'uncover',
+  'cover',
+  'flashOnce',
+  'appear',
+  'cut',
+  // Exciting
+  'morph',
+  'dissolve',
+  'checkerboard',
+  'blinds',
+  'clock',
+  'ripple',
+  'honeycomb',
+  'glitter',
+  'vortex',
+  'shred',
+  'switch',
+  'flip',
+  'gallery',
+  'cube',
+  'doors',
+  'box',
+  'zoom',
+  'ferrisWheel',
+  'conveyor',
+  'rotate',
+  'window',
+  'orbit',
+  'pan',
+  'dynamicContent',
+] as const;
+export type TransitionKind = (typeof TRANSITION_KINDS)[number];
 
 export const slideTransitionSchema = z.object({
-  kind: z.enum(['none', 'fade', 'push', 'wipe', 'zoom', 'dissolve', 'split']).default('none'),
+  kind: z.enum(TRANSITION_KINDS).default('none'),
   durationMs: z.number().min(0).max(60_000).default(700),
   advanceOnClick: z.boolean().default(true),
   advanceAfterMs: z.number().min(0).max(3_600_000).default(0),
+  /** Effect Options (slice 16, §6); pruned per kind by the engine. */
+  direction: z
+    .enum(['left', 'right', 'top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight'])
+    .default('left'),
+  orientation: z.enum(['horizontal', 'vertical']).default('horizontal'),
+  inOut: z.enum(['in', 'out']).default('out'),
+  shape: z.enum(['circle', 'diamond', 'plus', 'box']).default('circle'),
+  throughBlack: z.boolean().default(false),
+  pattern: z.enum(['horizontal', 'vertical']).default('horizontal'),
+  spokes: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]).default(1),
+  /** Dynamic Content scope; whole-slide renders until §17. */
+  contentScope: z.enum(['slide', 'placeholders']).default('slide'),
+  /** Built-in sound id, 'none', or 'custom' (soundDataUrl). */
+  sound: z.string().max(64).default('none'),
+  soundDataUrl: z.string().max(8_000_000).default(''),
+  soundLoop: z.boolean().default(false),
 });
 export type SlideTransition = z.infer<typeof slideTransitionSchema>;
 
@@ -223,16 +464,91 @@ export const slideLayoutSchema = z.enum([
 ]);
 export type SlideLayout = z.infer<typeof slideLayoutSchema>;
 
-export const slideSchema = z.object({
+export const slideCommentSchema = z.object({
   id: z.string().min(1).max(64),
-  background: z.string().max(32).default('#ffffff'),
-  notes: z.string().max(20_000).default(''),
-  layout: slideLayoutSchema.default('title-content'),
-  hidden: z.boolean().default(false),
-  transition: slideTransitionSchema.prefault({}),
-  shapes: z.array(slideShapeSchema).max(500),
+  anchor: z.enum(['slide', 'shape', 'textRange']).default('slide'),
+  shapeId: z.string().max(64).default(''),
+  /** Character range within the anchored shape's text. */
+  rangeStart: z.number().int().min(0).max(20_000).default(0),
+  rangeEnd: z.number().int().min(0).max(20_000).default(0),
+  author: z.string().max(200).default(''),
+  body: z.string().max(4_000).default(''),
+  createdAt: z.string().max(40).default(''),
+  resolved: z.boolean().default(false),
+  replies: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        author: z.string().max(200).default(''),
+        body: z.string().max(4_000).default(''),
+        createdAt: z.string().max(40).default(''),
+      }),
+    )
+    .max(200)
+    .default([]),
 });
-export type Slide = z.infer<typeof slideSchema>;
+export type SlideComment = z.infer<typeof slideCommentSchema>;
+
+export const slideHeaderFooterSchema = z.object({
+  slideDateTime: z.boolean().default(false),
+  slideDateAutoUpdate: z.boolean().default(true),
+  slideDateFixedText: z.string().max(200).default(''),
+  slideDateFormat: z.string().max(64).default('dmy'),
+  slideDateLanguage: z.string().max(35).default('en'),
+  slideFooter: z.boolean().default(false),
+  slideFooterText: z.string().max(300).default(''),
+  slideNumber: z.boolean().default(false),
+  dontShowOnTitle: z.boolean().default(true),
+  notesHeader: z.boolean().default(false),
+  notesHeaderText: z.string().max(300).default(''),
+  notesDateTime: z.boolean().default(false),
+  notesFooter: z.boolean().default(false),
+  notesFooterText: z.string().max(300).default(''),
+  notesPageNumber: z.boolean().default(false),
+});
+export type SlideHeaderFooter = z.infer<typeof slideHeaderFooterSchema>;
+
+/** Format Background fill (slice 15, §5). `slide.background` mirrors colour. */
+export const slideBackgroundFillSchema = z.object({
+  kind: z.enum(['solid', 'gradient', 'picture', 'texture', 'pattern']).default('solid'),
+  color: z.string().max(32).default('#ffffff'),
+  /** 0 = opaque, 1 = fully transparent. */
+  transparency: z.number().min(0).max(1).default(0),
+  gradientStops: z
+    .array(
+      z.object({
+        color: z.string().max(32).default('#ffffff'),
+        position: z.number().min(0).max(1).default(0),
+      }),
+    )
+    .max(10)
+    .default([]),
+  gradientType: z.enum(['linear', 'radial']).default('linear'),
+  gradientAngle: z.number().min(0).max(360).default(90),
+  pictureDataUrl: z.string().max(8_000_000).default(''),
+  texture: z.string().max(64).default('paper'),
+  pattern: z.string().max(64).default('diagonal'),
+  patternForeground: z.string().max(32).default('#2563eb'),
+  patternBackground: z.string().max(32).default('#ffffff'),
+  tile: z.boolean().default(true),
+  tileScalePct: z.number().min(10).max(400).default(100),
+  offsetXPct: z.number().min(-100).max(100).default(0),
+  offsetYPct: z.number().min(-100).max(100).default(0),
+  alignment: z
+    .enum([
+      'top-left',
+      'top',
+      'top-right',
+      'left',
+      'center',
+      'right',
+      'bottom-left',
+      'bottom',
+      'bottom-right',
+    ])
+    .default('center'),
+});
+export type SlideBackgroundFill = z.infer<typeof slideBackgroundFillSchema>;
 
 export const slideThemeSchema = z.object({
   name: z.string().max(100).default('Dockflow'),
@@ -241,8 +557,87 @@ export const slideThemeSchema = z.object({
   accent: z.string().max(32).default('#2563eb'),
   headingFont: z.string().max(100).default('Calibri'),
   bodyFont: z.string().max(100).default('Calibri'),
+  /** Design (slice 15): 12 theme colours dk1 lt1 dk2 lt2 accent1-6 hlink folHlink. */
+  colors: z.array(z.string().max(32)).max(12).default([]),
+  variant: z.string().max(100).default(''),
+  effects: z.enum(['none', 'subtle', 'moderate', 'intense']).default('subtle'),
+  backgroundStyle: z.string().max(64).default(''),
 });
 export type SlideTheme = z.infer<typeof slideThemeSchema>;
+
+/** Record (slice 19, §9): per-slide narration, ink, captions, cameo. */
+export const slideCaptionCueSchema = z.object({
+  startMs: z.number().min(0).max(3_600_000).default(0),
+  endMs: z.number().min(0).max(3_600_000).default(0),
+  text: z.string().max(500).default(''),
+});
+export type SlideCaptionCue = z.infer<typeof slideCaptionCueSchema>;
+
+export const slideRecordStrokeSchema = z.object({
+  tool: z.enum(['pen', 'highlighter', 'laser']).default('pen'),
+  color: z.string().max(32).default('#e81123'),
+  points: z
+    .array(
+      z.object({
+        x: z.number().min(0).max(1).default(0),
+        y: z.number().min(0).max(1).default(0),
+        tMs: z.number().min(0).max(3_600_000).default(0),
+      }),
+    )
+    .max(2_000)
+    .default([]),
+});
+export type SlideRecordStroke = z.infer<typeof slideRecordStrokeSchema>;
+
+export const slideRecordingSchema = z.object({
+  narrationDataUrl: z.string().max(12_000_000).default(''),
+  narrationMime: z.string().max(100).default(''),
+  narrationDurationMs: z.number().min(0).max(3_600_000).default(0),
+  recordedAt: z.string().max(40).default(''),
+  strokes: z.array(slideRecordStrokeSchema).max(500).default([]),
+  captions: z.array(slideCaptionCueSchema).max(1_000).default([]),
+  cameo: z.boolean().default(false),
+  cameoCorner: z.enum(['bottomRight', 'bottomLeft', 'topRight', 'topLeft']).default('bottomRight'),
+});
+export type SlideRecording = z.infer<typeof slideRecordingSchema>;
+
+/** Record/export settings (slice 19, §9). */
+export const slideRecordSettingsSchema = z.object({
+  quality: z.enum(['1080p', '720p', '480p']).default('1080p'),
+  format: z.enum(['mp4', 'wmv', 'webm']).default('mp4'),
+  useRecordedTimings: z.boolean().default(true),
+  useRecordedNarrations: z.boolean().default(true),
+  secondsPerSlide: z.number().min(1).max(600).default(5),
+  camera: z.boolean().default(false),
+  microphone: z.boolean().default(true),
+  teleprompter: z.boolean().default(false),
+  teleprompterSpeed: z.number().min(0.25).max(4).default(1),
+  teleprompterFontSize: z.number().int().min(12).max(72).default(24),
+  publishTarget: z.string().max(200).default(''),
+});
+export type SlideRecordSettings = z.infer<typeof slideRecordSettingsSchema>;
+
+export const slideSchema = z.object({
+  id: z.string().min(1).max(64),
+  background: z.string().max(32).default('#ffffff'),
+  backgroundFill: slideBackgroundFillSchema.prefault({}),
+  hideBackgroundGraphics: z.boolean().default(false),
+  /** Per-slide theme (apply-to-selected); null = deck theme. */
+  themeOverride: slideThemeSchema.nullable().default(null),
+  notes: z.string().max(20_000).default(''),
+  layout: slideLayoutSchema.default('title-content'),
+  hidden: z.boolean().default(false),
+  /** Named bookmark for hyperlink / zoom targeting (slice 12). */
+  bookmark: z.string().max(100).default(''),
+  /** Section name for Section Zoom (slice 12). */
+  section: z.string().max(100).default(''),
+  transition: slideTransitionSchema.prefault({}),
+  /** Recorded narration/ink/captions (slice 19, §9). */
+  recording: slideRecordingSchema.prefault({}),
+  comments: z.array(slideCommentSchema).max(500).default([]),
+  shapes: z.array(slideShapeSchema).max(500),
+});
+export type Slide = z.infer<typeof slideSchema>;
 
 export const slidePropertiesSchema = z.object({
   author: z.string().max(300).default(''),
@@ -254,6 +649,32 @@ export const slidePropertiesSchema = z.object({
   company: z.string().max(300).default(''),
 });
 export type SlideProperties = z.infer<typeof slidePropertiesSchema>;
+
+/** Set Up Slide Show (slice 18, §8). */
+export const slideShowSettingsSchema = z.object({
+  type: z.enum(['speaker', 'individual', 'kiosk']).default('speaker'),
+  loop: z.boolean().default(false),
+  withoutNarration: z.boolean().default(false),
+  withoutAnimation: z.boolean().default(false),
+  disableHardwareAcceleration: z.boolean().default(false),
+  slidesMode: z.enum(['all', 'range', 'custom']).default('all'),
+  rangeFrom: z.number().int().min(1).max(500).default(1),
+  rangeTo: z.number().int().min(1).max(500).default(500),
+  customShowName: z.string().max(100).default(''),
+  advanceMode: z.enum(['manual', 'timings']).default('timings'),
+  presenterView: z.boolean().default(false),
+  showOnDisplay: z.string().max(100).default('primary'),
+  resolution: z.string().max(32).default('auto'),
+  playNarrations: z.boolean().default(true),
+  useTimings: z.boolean().default(true),
+  showMediaControls: z.boolean().default(true),
+  captions: z.boolean().default(false),
+  captionLanguage: z.string().max(35).default('en'),
+  spokenLanguage: z.string().max(35).default('en'),
+  captionPosition: z.enum(['bottom', 'top', 'below']).default('bottom'),
+  captionFontSize: z.enum(['small', 'medium', 'large']).default('medium'),
+});
+export type SlideShowSettings = z.infer<typeof slideShowSettingsSchema>;
 
 export const slideDeckSchema = z.object({
   title: z.string().max(300).default('Untitled presentation'),
@@ -269,6 +690,27 @@ export const slideDeckSchema = z.object({
   showSlideNumber: z.boolean().default(false),
   showFooter: z.boolean().default(false),
   showDate: z.boolean().default(false),
+  headerFooter: slideHeaderFooterSchema.prefault({}),
+  /** Custom shows (slice 12): named slide subsets for links. */
+  customShows: z
+    .array(
+      z.object({
+        name: z.string().max(100).default('Custom show'),
+        slideIds: z.array(z.string().max(64)).max(500).default([]),
+      }),
+    )
+    .max(50)
+    .default([]),
+  /** Saved custom themes (slice 15, §5). */
+  customThemes: z.array(slideThemeSchema).max(50).default([]),
+  designIdeasDismissed: z.array(z.string().max(100)).max(100).default([]),
+  /** Transitions (slice 16, §6): replay on apply; heavy kinds → fade. */
+  transitionAutoPreview: z.boolean().default(true),
+  transitionReducedMotion: z.boolean().default(false),
+  /** Slide Show setup (slice 18, §8). */
+  showSettings: slideShowSettingsSchema.prefault({}),
+  /** Record/export settings (slice 19, §9). */
+  recordSettings: slideRecordSettingsSchema.prefault({}),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;

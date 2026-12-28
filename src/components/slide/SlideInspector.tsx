@@ -1,18 +1,27 @@
 import { useId } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { SlideAnimationsSection } from '@/components/slide/SlideAnimationsSection';
+import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSection';
+import { SlideDesignSection } from '@/components/slide/SlideDesignSection';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
+import { type DrawState, SlideDrawSection } from '@/components/slide/SlideDrawSection';
 import {
   type SlideEditingPrefs,
   SlideEditingSection,
 } from '@/components/slide/SlideEditingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
+import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrationsSection';
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
+import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
+import { SlideRecordSection } from '@/components/slide/SlideRecordSection';
+import { SlideShowSection } from '@/components/slide/SlideShowSection';
+import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
-import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
+import { CHART_TYPES } from '@/lib/slide-illustrations';
+import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
@@ -87,9 +96,9 @@ export interface SlideInspectorProps {
   onSlide: (patch: Partial<Slide>) => void;
   onShape: (id: string, patch: Partial<SlideShape>) => void;
   onApplyLayout: (layout: SlideLayout) => void;
-  onApplyTheme: (name: string) => void;
-  onBackgroundToAll: () => void;
-  onTransitionToAll: () => void;
+  onTransitionPreview: () => void;
+  onArmTransitionPainter: (locked: boolean) => void;
+  transitionPainterArmed: boolean;
   onArrange: (mode: ArrangeMode) => void;
   onAlign: (mode: AlignMode) => void;
   selectedIds: string[];
@@ -109,9 +118,13 @@ export interface SlideInspectorProps {
   onNewSlide: () => void;
   onInsertShapeObject: (shape: SlideShape) => void;
   drawTable: DrawTableState;
+  draw: DrawState;
+  onDraw: (state: DrawState) => void;
   onDrawTable: (state: DrawTableState) => void;
   onFinishDrawTable: () => void;
   onReplaceDeck: (deck: SlideDeck) => void;
+  onPresent: (fromBeginning: boolean) => void;
+  onRehearse: () => void;
   onOpenPresentation: (id: number) => void;
   onSavedCopy: (id: number, updatedAt: string) => void;
 }
@@ -148,6 +161,96 @@ export function SlideInspector(props: SlideInspectorProps) {
         onDrawTable={props.onDrawTable}
         onFinishDrawTable={props.onFinishDrawTable}
       />
+      <SlideIllustrationsSection
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+        onSlide={props.onSlide}
+        onDeck={props.onDeck}
+      />
+      <SlideCommentsTextSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        selected={selected}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+        onSlide={props.onSlide}
+        onDeck={props.onDeck}
+      />
+      <SlideMediaSection
+        deck={deck}
+        selected={selected}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+      />
+      <SlideDesignSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        selected={selected}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onShape={props.onShape}
+      />
+      <SlideTransitionsSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onPreview={props.onTransitionPreview}
+        onArmPainter={props.onArmTransitionPainter}
+        painterArmed={props.transitionPainterArmed}
+      />
+      <SlideAnimationsSection
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        onReplaceDeck={props.onReplaceDeck}
+        onSelectShape={(id) => props.onSelectShapes([id])}
+      />
+      <SlideShowSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onPresent={props.onPresent}
+        onRehearse={props.onRehearse}
+      />
+      <SlideRecordSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+      />
+      <SlideDrawSection
+        slide={slide}
+        selected={selected}
+        draw={props.draw}
+        onDraw={props.onDraw}
+        onShapes={props.onShapes}
+        onSelectShapes={props.onSelectShapes}
+      />
       <SlideEditingSection
         deck={deck}
         slide={slide}
@@ -179,118 +282,15 @@ export function SlideInspector(props: SlideInspectorProps) {
             ))}
           </select>
         </Field>
-        <Field label="Background">
-          <ColorPicker
-            value={slide.background}
-            onChange={(c) => props.onSlide({ background: c })}
-          />
-        </Field>
-        <button
-          type="button"
-          className="rounded-md border px-2 py-1"
-          onClick={props.onBackgroundToAll}
-        >
-          Apply background to all
-        </button>
         <Check
           label="Hide slide"
           checked={slide.hidden}
           onChange={(v) => props.onSlide({ hidden: v })}
         />
-        <Field label="Transition">
-          <select
-            className={inputClass}
-            value={slide.transition.kind}
-            onChange={(e) =>
-              props.onSlide({
-                transition: {
-                  ...slide.transition,
-                  kind: e.target.value as Slide['transition']['kind'],
-                },
-              })
-            }
-          >
-            {['none', 'fade', 'push', 'wipe', 'zoom', 'dissolve', 'split'].map((kind) => (
-              <option key={kind} value={kind}>
-                {kind[0].toUpperCase() + kind.slice(1)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Num
-          label="Transition duration"
-          step={0.1}
-          min={0}
-          unit="s"
-          value={slide.transition.durationMs / 1000}
-          onChange={(v) =>
-            props.onSlide({
-              transition: { ...slide.transition, durationMs: v * 1000 },
-            })
-          }
-        />
-        <Num
-          label="Advance after (0 = manual)"
-          step={0.5}
-          min={0}
-          unit="s"
-          value={slide.transition.advanceAfterMs / 1000}
-          onChange={(v) =>
-            props.onSlide({
-              transition: { ...slide.transition, advanceAfterMs: v * 1000 },
-            })
-          }
-        />
-        <Check
-          label="Advance on click"
-          checked={slide.transition.advanceOnClick}
-          onChange={(v) =>
-            props.onSlide({ transition: { ...slide.transition, advanceOnClick: v } })
-          }
-        />
-        <button
-          type="button"
-          className="rounded-md border px-2 py-1"
-          onClick={props.onTransitionToAll}
-        >
-          Apply transition to all
-        </button>
       </section>
 
       <section className="flex flex-col gap-2 border-t pt-3">
         <h3 className="font-medium">Deck</h3>
-        <Field label="Theme">
-          <select
-            className={inputClass}
-            value={deck.theme.name}
-            onChange={(e) => props.onApplyTheme(e.target.value)}
-          >
-            {SLIDE_THEMES.map((theme) => (
-              <option key={theme.name} value={theme.name}>
-                {theme.name}
-              </option>
-            ))}
-            {!SLIDE_THEMES.some((t) => t.name === deck.theme.name) && (
-              <option value={deck.theme.name}>{deck.theme.name}</option>
-            )}
-          </select>
-        </Field>
-        <Field label="Slide size">
-          <select
-            className={inputClass}
-            value={`${deck.widthIn}x${deck.heightIn}`}
-            onChange={(e) => {
-              const size = SLIDE_SIZES.find((s) => `${s.widthIn}x${s.heightIn}` === e.target.value);
-              if (size) props.onDeck({ widthIn: size.widthIn, heightIn: size.heightIn });
-            }}
-          >
-            {SLIDE_SIZES.map((size) => (
-              <option key={size.label} value={`${size.widthIn}x${size.heightIn}`}>
-                {size.label}
-              </option>
-            ))}
-          </select>
-        </Field>
         <Check
           label="Slide numbers"
           checked={deck.showSlideNumber}
@@ -388,9 +388,11 @@ export function SlideInspector(props: SlideInspectorProps) {
                     })
                   }
                 >
-                  <option value="bar">Bar</option>
-                  <option value="line">Line</option>
-                  <option value="pie">Pie</option>
+                  {CHART_TYPES.map((chart) => (
+                    <option key={chart.id} value={chart.id}>
+                      {chart.title}
+                    </option>
+                  ))}
                 </select>
               </Field>
               <Field label="Data (label, value per line)">

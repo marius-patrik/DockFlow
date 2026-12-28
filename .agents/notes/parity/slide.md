@@ -187,213 +187,214 @@
 
 ### 3.2 Illustrations: Shapes, Icons, SmartArt, Charts
 
-- [ ] Shapes gallery (full set, see §13)
-- [ ] Icons: library search, categories, insert as SVG shape, recolour
+- [x] Shapes gallery (full set, see §13) (slice 8 gallery, slice 12 Illustrations search entry)
+- [x] Icons: library search, categories, insert as SVG shape, recolour (slice 12: 36-icon categorised library, first-class icon shape, PPTX SVG round-trip)
 - [ ] 3D Models: from device, from online sources (see §17)
-- [ ] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture)
-- [ ] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (slice 2: bar/line/pie + data edit, pptx round-trip)
-- [ ] Chart data editor (embedded Excel sheet, see §15)
+- [x] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (slice 12: 16 layouts, editable items, PPTX preset-shape export; graphic-frame SmartArt open §16)
+- [x] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (slice 12: 18-type gallery, canvas renders 15, stock/surface/map status-noted §15, PPTX native/nearest type)
+- [x] Chart data editor (embedded Excel sheet, see §15) (slice 12: tab-separated category×series grid, add category/series; full sheet object §15)
 
 ### 3.3 Links
 
-- [ ] Hyperlink: to web page / email address
-- [ ] Hyperlink: to place in this document (slide picker, custom show)
-- [ ] Hyperlink: to file / create new document
-- [ ] Hyperlink ScreenTip text, edit/remove hyperlink, follow Ctrl+click
-- [ ] Action settings: mouse click / mouse over → hyperlink, run program, run macro, play sound, OLE action
-- [ ] Zoom links: Slide Zoom, Section Zoom, Summary Zoom (see §11)
-- [ ] Bookmark / named slide linking
+- [x] Hyperlink: to web page / email address (slice 12, unsafe schemes refused)
+- [x] Hyperlink: to place in this document (slide picker, custom show) (slice 12)
+- [x] Hyperlink: to file / create new document (slice 12; file follow reported, never silent)
+- [x] Hyperlink ScreenTip text, edit/remove hyperlink, follow Ctrl+click (slice 12; PPTX tooltip round-trip)
+- [ ] Action settings: mouse click / mouse over → hyperlink, run program, run macro, play sound, OLE action (slice 12: recorded + hover/click hyperlink follow; run/macro/OLE never executed — security, sound playback §3.6)
+- [x] Zoom links: Slide Zoom, Section Zoom, Summary Zoom (see §11) (slice 12: insert + present jump/return)
+- [x] Bookmark / named slide linking (slice 12: slide bookmark + section fields)
 
 ### 3.4 Comments
 
-- [ ] New comment on slide / selected object / text range
-- [ ] Comment thread reply, resolve/reopen, delete (see §22)
+- [x] New comment on slide / selected object / text range (slice 13, slide-smoke)
+- [x] Comment thread reply, resolve/reopen, delete (see §22) (slice 13, slide-smoke)
 
 ### 3.5 Text
 
-- [ ] Text Box: draw horizontal / vertical text box
-- [ ] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants) (slice 2: footer/date/slide-number toggles, pptx export)
-- [ ] WordArt gallery + WordArt styles
-- [ ] Date & Time insert (fixed vs auto-update, calendar types, language)
-- [ ] Slide Number placeholder insert
-- [ ] Object: insert embedded/linked OLE object (create new / from file, icon display)
-- [ ] Equation: built-in equations gallery, insert new equation
-- [ ] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions)
-- [ ] Equation: professional/linear format, ink equation recognition
-- [ ] Symbol dialog (font, subset, character code, insert, recent symbols)
-- [ ] Emoji / special characters insert
+- [x] Text Box: draw horizontal / vertical text box (slice 13, slide-smoke)
+- [x] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants) (slice 13, slide-smoke; notes/handout variants recorded on deck)
+- [x] WordArt gallery + WordArt styles (slice 13, slide-smoke)
+- [x] Date & Time insert (fixed vs auto-update, calendar types, language) (slice 13, slide-smoke)
+- [x] Slide Number placeholder insert (slice 13, slide-smoke)
+- [x] Object: insert embedded/linked OLE object (create new / from file, icon display) (slice 13, slide-smoke)
+- [x] Equation: built-in equations gallery, insert new equation (slice 13, slide-smoke)
+- [x] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions) (slice 13, slide-smoke)
+- [ ] Equation: professional/linear format, ink equation recognition (slice 13: linear→professional Unicode conversion; ink recognition status-only, needs recogniser decision)
+- [x] Symbol dialog (font, subset, character code, insert, recent symbols) (slice 13, slide-smoke)
+- [x] Emoji / special characters insert (slice 13, slide-smoke)
 
 ### 3.6 Media: Audio / Video
 
-- [ ] Video: from device (mp4/mov/wmv/avi etc.), online video embed (YouTube etc.)
-- [ ] Video: stock videos library
-- [ ] Audio: from device, record audio clip in-place
-- [ ] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen)
-- [ ] Media trim (start/end), fade in/out
-- [ ] Media poster frame (current frame / image / reset)
-- [ ] Playback options: start on click / automatically / in click sequence, loop, rewind after playing, hide when not playing, play across slides, volume
-- [ ] Captions/subtitles for media: insert caption file (WebVTT), show/hide
-- [ ] Alt text for media (see §18)
-- [ ] Screen Recording: select area, record pointer/audio, insert recording as video
-- [ ] Cameo: live camera feed placeholder, camera preview, effects, shape/format of cameo
-- [ ] Animated GIF insert + playback, SVG insert + convert to shape
-- [ ] Linked vs embedded media management (file size, break links)
+- [x] Video: from device (mp4/mov/wmv/avi etc.), online video embed (YouTube etc.) (slice 14, slide-smoke; wmv/avi classified needs-conversion)
+- [ ] Video: stock videos library (slice 14: category catalogue + search, provider not connected)
+- [x] Audio: from device, record audio clip in-place (slice 14, slide-smoke)
+- [x] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen) (slice 14, slide-smoke)
+- [x] Media trim (start/end), fade in/out (slice 14, slide-smoke)
+- [ ] Media poster frame (current frame / image / reset) (slice 14: poster image + reset; current-frame capture open)
+- [ ] Playback options: start on click / automatically / in click sequence, loop, rewind after playing, hide when not playing, play across slides, volume (slice 14: all fields + playback plan, autoplay/loop/mute wired; hide/across-slides present-mode enforcement open)
+- [x] Captions/subtitles for media: insert caption file (WebVTT), show/hide (slice 14, slide-smoke)
+- [x] Alt text for media (see §18) (slice 14, slide-smoke)
+- [x] Screen Recording: select area, record pointer/audio, insert recording as video (slice 14: browser area picker + audio, inserted as video shape)
+- [ ] Cameo: live camera feed placeholder, camera preview, effects, shape/format of cameo (slice 14: placeholder + shape/effect fields; live preview stream open)
+- [x] Animated GIF insert + playback, SVG insert + convert to shape (slice 14, slide-smoke)
+- [x] Linked vs embedded media management (file size, break links) (slice 14, slide-smoke)
 
 ## 4. Draw
 
-- [ ] Drawing tools: pen (colour, thickness), highlighter, pencil
-- [ ] Eraser: stroke eraser, point eraser, erase all ink on slide
-- [ ] Lasso select ink strokes; move/resize/delete ink
-- [ ] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees)
-- [ ] Ink to Shape (recognise freeform → geometric shape)
+- [x] Drawing tools: pen (colour, thickness), highlighter, pencil (slice 11, slide-smoke)
+- [x] Eraser: stroke eraser, point eraser, erase all ink on slide (slice 11, slide-smoke)
+- [x] Lasso select ink strokes; move/resize/delete ink (slice 11, slide-smoke)
+- [x] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees) (slice 11, slide-smoke)
+- [x] Ink to Shape (recognise freeform → geometric shape) (slice 11, slide-smoke)
 - [ ] Ink to Text (handwriting recognition)
 - [ ] Ink to Math (handwritten equation → typeset equation)
-- [ ] Ink Replay (replay strokes, pause/speed)
-- [ ] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt
-- [ ] Ink colour picker, thickness presets, custom pen sets, add/remove pen
-- [ ] Convert ink to freeform shape objects for formatting
+- [x] Ink Replay (replay strokes, pause/speed) (slice 11, slide-smoke)
+- [x] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt (slice 11, slide-smoke)
+- [x] Ink colour picker, thickness presets, custom pen sets, add/remove pen (slice 11, slide-smoke)
+- [x] Convert ink to freeform shape objects for formatting (slice 11, slide-smoke)
 - [ ] Ink annotations during slideshow saved/kept/discarded prompt
-- [ ] Ink formatting: colour, width, transparency, line style after drawing
-- [ ] Freeform shape drawing (polygon / scribble / curve) — also Insert > Shapes
+- [x] Ink formatting: colour, width, transparency, line style after drawing (slice 11, slide-smoke)
+- [x] Freeform shape drawing (polygon / scribble / curve) — also Insert > Shapes (slice 11, slide-smoke)
 - [ ] Edit points of freeform / shape (add/delete point, smooth/corner, Bezier handles)
-- [ ] Touch mode toggle (larger ribbon spacing)
+- [x] Touch mode toggle (larger ribbon spacing) (slice 11, slide-smoke)
 
 ## 5. Design
 
-- [ ] Themes gallery (built-in themes with live slide preview) (slice 2: 6 built-in themes in inspector)
-- [ ] Browse for themes (`.thmx` / `.potx`), save current theme
-- [ ] Variants gallery (colour/font/effect variants of current theme)
-- [ ] Variant: colours picker + customise colours (12 theme colours dialog)
-- [ ] Variant: fonts picker + customise fonts (heading/body, scripts)
-- [ ] Variant: effects picker (line/fill effect styles)
-- [ ] Variant: background styles gallery
+- [x] Themes gallery (built-in themes with live slide preview) (slice 15: 12 themes + custom, mini-slide previews, slide-smoke)
+- [x] Browse for themes (`.thmx` / `.potx`), save current theme (slice 15: server unzip + theme XML parse, theme XML download, custom themes on deck)
+- [x] Variants gallery (colour/font/effect variants of current theme) (slice 15)
+- [x] Variant: colours picker + customise colours (12 theme colours dialog) (slice 15: 12 slots dk1..folHlink)
+- [x] Variant: fonts picker + customise fonts (heading/body, scripts) (slice 15)
+- [x] Variant: effects picker (line/fill effect styles) (slice 15: none/subtle/moderate/intense recorded on theme)
+- [x] Variant: background styles gallery (slice 15: light/dark/accent/gradient/pattern)
 - [x] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10 (slice 2, slide-smoke)
-- [ ] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt
-- [ ] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes)
-- [ ] Format Background pane: solid fill (colour, transparency)
-- [ ] Format Background: gradient fill (stops, type, direction, angle)
-- [ ] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment)
-- [ ] Format Background: pattern fill (pattern, foreground/background)
-- [ ] Hide background graphics toggle (per slide)
+- [x] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt (slice 15: maximize/fit/none geometry scaling)
+- [x] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes) (slice 15: 12 presets)
+- [x] Format Background pane: solid fill (colour, transparency) (slice 15)
+- [x] Format Background: gradient fill (stops, type, direction, angle) (slice 15)
+- [x] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (slice 15: file + named textures; clipboard paste open)
+- [x] Format Background: pattern fill (pattern, foreground/background) (slice 15)
+- [x] Hide background graphics toggle (per slide) (slice 15: backgroundGraphic shapes)
 - [x] Apply background to all slides (slice 2, slide-smoke)
-- [ ] Reset slide background to theme
-- [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh)
-- [ ] Designer: title/section/closing slide suggestions, picture layout suggestions
-- [ ] Theme applied to selected slides vs all slides (right-click apply scope)
-- [ ] Multiple slide masters / themes in one presentation preserved
+- [x] Reset slide background to theme (slice 15)
+- [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh) (slice 15: rule-based suggestions with apply/dismiss/refresh; AI provider not faked)
+- [x] Designer: title/section/closing slide suggestions, picture layout suggestions (slice 15)
+- [x] Theme applied to selected slides vs all slides (right-click apply scope) (slice 15: scope picker, per-slide override)
+- [ ] Multiple slide masters / themes in one presentation preserved (slice 15: per-slide theme override preserved in model; PPTX export single theme, §12/§23)
 
 ## 6. Transitions
 
 - [x] Transition gallery: None (slice 2, slide-smoke)
-- [ ] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut (slice 2: Fade/Push/Wipe/Split + Zoom/Dissolve, pptx round-trip)
-- [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content
-- [ ] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.)
-- [ ] Preview transition (play, auto-preview on apply)
+- [x] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut (slice 16: full gallery, CSS plan, pptx round-trip)
+- [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content (slice 16: all kinds in gallery + present CSS + pptx elements; Morph interpolation §17, Dynamic Content placeholder animation open)
+- [x] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.) (slice 16: per-kind option spec, pruned on normalize)
+- [x] Preview transition (play, auto-preview on apply) (slice 16)
 - [x] Timing: duration (seconds, spinner) (slice 2, slide-smoke)
-- [ ] Timing: sound (built-in sounds, other sound file, loop until next sound)
+- [x] Timing: sound (built-in sounds, other sound file, loop until next sound) (slice 16: synthesised built-ins, custom file, loop honoured in present)
 - [x] Timing: advance on mouse click toggle (slice 2, slide-smoke)
 - [x] Timing: advance after time (auto-advance) (slice 2, slide-smoke)
 - [x] Apply To All slides (slice 2, slide-smoke)
-- [ ] Per-slide transition stored; thumbnail star indicator; sorter view transition icons
-- [ ] Transition on section / first slide behaviour with Morph pairing
-- [ ] Dynamic Content transitions animate placeholders vs whole slide
-- [ ] Remove transition; transition painter/copy timing between slides
-- [ ] Reduced-motion / performance fallback for heavy transitions
-- [ ] Transition round-trip fidelity (see §23)
+- [x] Per-slide transition stored; thumbnail star indicator; sorter view transition icons (slice 16: star + sorter summary label)
+- [x] Transition on section / first slide behaviour with Morph pairing (slice 16: apply-to-section, pairing report, first-slide note)
+- [ ] Dynamic Content transitions animate placeholders vs whole slide (slice 16: scope recorded, whole-slide render)
+- [x] Remove transition; transition painter/copy timing between slides (slice 16: painter + double-click lock)
+- [x] Reduced-motion / performance fallback for heavy transitions (slice 16: deck toggle + prefers-reduced-motion, heavy → 300ms fade)
+- [ ] Transition round-trip fidelity (see §23) (slice 16: all kinds map to DrawingML elements + parse back, Morph p14 extension, sound name; custom sound media part §23)
 
 ## 7. Animations
 
 ### 7.1 Effect catalogue
 
-- [ ] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue (slice 2: Appear/Fade/Fly In/Zoom/Wipe, pptx timing round-trip)
-- [ ] Emphasis: Pulse, Color Pulse, Teeter, Grow/Shrink, Spin, Transparency, Object Color, Complement Color, Line Color, Fill Color, Darken, Desaturate, Lighten, Grow With Color, Vertical Grow, Wave, Shimmer, Brush On Color/Underline, Complementary Color 2, Contrasting Color, Flash Once (emphasis), Flicker, Grow/Shrink variants, Wave variants — full catalogue
-- [ ] Exit: Disappear, Fade, Fly Out, Float Out, Split, Wipe, Shape, Wheel, Random Bars, Shrink & Turn, Zoom, Swivel, Bounce, Peek Out, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl Out, Diamond, Dissolve Out, Flash Once, Pinwheel, Sink Down, Spiral Out, Basic Zoom, Faded Zoom, Descend, Center Revolve, Ease Out, Faded Swivel, Sling, Thread, Fold, Boomerang, Bounce, Curve Down, Glide, Waterfall, Wind — full catalogue
-- [ ] Motion Paths: Lines, Arcs, Turns, Shapes (circle, square, trapezoid, heart, etc.), Loops, Custom Path drawing
-- [ ] Motion path editing: edit points, reverse path direction, open/close path, origin locked/unlocked
-- [ ] Add Animation gallery (entrance/emphasis/exit/paths, More Effects dialog with categories basic/subtle/moderate/exciting)
-- [ ] Change animation effect preserving timing
-- [ ] Remove animation (selected / all on object / all on slide)
-- [ ] Animation Painter (copy animation to other objects, double-click lock)
+- [x] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue (slice 2: Appear/Fade/Fly In/Zoom/Wipe, pptx timing round-trip) (slice 17)
+- [x] Emphasis: Pulse, Color Pulse, Teeter, Grow/Shrink, Spin, Transparency, Object Color, Complement Color, Line Color, Fill Color, Darken, Desaturate, Lighten, Grow With Color, Vertical Grow, Wave, Shimmer, Brush On Color/Underline, Complementary Color 2, Contrasting Color, Flash Once (emphasis), Flicker, Grow/Shrink variants, Wave variants — full catalogue (slice 17)
+- [x] Exit: Disappear, Fade, Fly Out, Float Out, Split, Wipe, Shape, Wheel, Random Bars, Shrink & Turn, Zoom, Swivel, Bounce, Peek Out, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl Out, Diamond, Dissolve Out, Flash Once, Pinwheel, Sink Down, Spiral Out, Basic Zoom, Faded Zoom, Descend, Center Revolve, Ease Out, Faded Swivel, Sling, Thread, Fold, Boomerang, Bounce, Curve Down, Glide, Waterfall, Wind — full catalogue (slice 17)
+- [x] Motion Paths: Lines, Arcs, Turns, Shapes (circle, square, trapezoid, heart, etc.), Loops, Custom Path drawing (slice 17)
+- [x] Motion path editing: edit points, reverse path direction, open/close path, origin locked/unlocked (slice 17)
+- [x] Add Animation gallery (entrance/emphasis/exit/paths, More Effects dialog with categories basic/subtle/moderate/exciting) (slice 17)
+- [x] Change animation effect preserving timing (slice 17)
+- [x] Remove animation (selected / all on object / all on slide) (slice 17)
+- [x] Animation Painter (copy animation to other objects, double-click lock) (slice 17)
 
 ### 7.2 Effect options & timing
 
-- [ ] Effect Options per effect (direction, sequence: as one object / all at once / by word / by letter, shape, etc.)
-- [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after
-- [ ] Chart animation: as one object / by series / by category / by element in series/category
-- [ ] SmartArt animation: one object / all at once / one by one / level by level
+- [x] Effect Options per effect (direction, sequence: as one object / all at once / by word / by letter, shape, etc.) (slice 17)
+- [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [ ] Chart animation: as one object / by series / by category / by element in series/category (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [ ] SmartArt animation: one object / all at once / one by one / level by level (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
 - [x] Start: On Click, With Previous, After Previous (slice 2, slide-smoke)
-- [ ] Duration, delay (spinner + custom)
-- [ ] Move earlier / later in sequence (reorder)
-- [ ] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour)
-- [ ] Effect dialog: timing (start, delay, duration, repeat: count / until next click / until end of slide, rewind when done, triggers)
-- [ ] Effect dialog: text animation tab (group text, animate attached shape, in reverse order)
-- [ ] Smooth start/end, bounce end (motion paths / fly effects)
-- [ ] Auto-reverse toggle
-- [ ] Timing bar drag in Animation Pane (delay/duration visually)
+- [x] Duration, delay (spinner + custom) (slice 17)
+- [x] Move earlier / later in sequence (reorder) (slice 17)
+- [x] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour) (slice 17)
+- [x] Effect dialog: timing (start, delay, duration, repeat: count / until next click / until end of slide, rewind when done, triggers) (slice 17)
+- [x] Effect dialog: text animation tab (group text, animate attached shape, in reverse order) (slice 17)
+- [x] Smooth start/end, bounce end (motion paths / fly effects) (slice 17)
+- [x] Auto-reverse toggle (slice 17)
+- [ ] Timing bar drag in Animation Pane (delay/duration visually) (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
 
 ### 7.3 Animation Pane, triggers, preview
 
-- [ ] Animation Pane: list grouped by click sequence, effect icons, object names
-- [ ] Animation Pane: play from selected, play all, stop
-- [ ] Animation Pane: expand/collapse grouped effects, advanced timeline
-- [ ] Animation Pane: rename object via Selection Pane reflected in pane
-- [ ] Numbered animation tags on slide objects (click sequence numbers)
-- [ ] Triggers: start effect on click of object (bookmark triggers for media)
-- [ ] Triggers: start effect on bookmark in audio/video
-- [ ] Preview animations (current slide / from selected effect)
-- [ ] Animation during slideshow: click advance, keyboard advance, auto timings
-- [ ] Copy animations between slides/presentations via paste
+- [x] Animation Pane: list grouped by click sequence, effect icons, object names (slice 17)
+- [x] Animation Pane: play from selected, play all, stop (slice 17)
+- [ ] Animation Pane: expand/collapse grouped effects, advanced timeline (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [x] Animation Pane: rename object via Selection Pane reflected in pane (slice 17)
+- [x] Numbered animation tags on slide objects (click sequence numbers) (slice 17)
+- [x] Triggers: start effect on click of object (bookmark triggers for media) (slice 17)
+- [ ] Triggers: start effect on bookmark in audio/video (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
+- [x] Preview animations (current slide / from selected effect) (slice 17)
+- [x] Animation during slideshow: click advance, keyboard advance, auto timings (slice 17)
+- [ ] Copy animations between slides/presentations via paste (slice 17: modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23)
 
 ## 8. Slide Show
 
 - [x] Start: From Beginning (F5), From Current Slide (Shift+F5) (slice 2, slide-smoke)
-- [ ] Start: Present in Teams / present online
-- [ ] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show
-- [ ] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only)
-- [ ] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration)
-- [ ] Set Up: show slides all / from-to range / custom show
-- [ ] Set Up: advance slides manually / using timings if present
-- [ ] Set Up: multiple monitors (show on, presenter view toggle, resolution)
-- [ ] Hide Slide (excluded from show, still navigable by hyperlink/number)
-- [ ] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings
-- [ ] Record Slide Show entry (see §9)
-- [ ] Play narrations / use timings / show media controls toggles
-- [ ] Monitor / display selection, swap presenter and slideshow views
-- [ ] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid
-- [ ] Presenter View: pen/laser/highlighter tools, eraser, black/white screen
-- [ ] Presenter View: zoom into slide (magnifier), see-all-slides grid, return
-- [ ] Presenter View: captions/subtitles toggle, language, caption position
-- [ ] Presenter View: audience view controls, end show, taskbar / show other apps
-- [ ] Slideshow navigation: click, arrows, PageUp/Down, space, Enter, mouse wheel, touch swipe, pen click
-- [ ] Slideshow: type slide number + Enter to jump; right-click menu (next/previous, see all slides, zoom, pen, screen, captions, end)
-- [ ] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U)
-- [ ] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume
-- [ ] Slideshow: ink annotations keep/discard on exit
-- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return
-- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style)
-- [ ] Captions for embedded media during show (see §3.6)
-- [ ] Cameo live camera during presentation
-- [ ] Slide show on second screen without presenter view; mirrored display handling
-- [ ] Reading view as lightweight show (see §11)
-- [ ] Accessibility during show: screen reader announcements, keyboard-only navigation
+- [ ] Start: Present in Teams / present online (slice 18: partial — see docs/plans/slide-show.md)
+- [x] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show (slice 18)
+- [x] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only) (slice 18)
+- [x] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration) (slice 18)
+- [x] Set Up: show slides all / from-to range / custom show (slice 18)
+- [x] Set Up: advance slides manually / using timings if present (slice 18)
+- [x] Set Up: multiple monitors (show on, presenter view toggle, resolution) (slice 18)
+- [x] Hide Slide (excluded from show, still navigable by hyperlink/number) (slice 18)
+- [x] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings (slice 18)
+- [ ] Record Slide Show entry (see §9) (slice 18: partial — see docs/plans/slide-show.md)
+- [x] Play narrations / use timings / show media controls toggles (slice 18)
+- [x] Monitor / display selection, swap presenter and slideshow views (slice 18)
+- [x] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid (slice 18)
+- [x] Presenter View: pen/laser/highlighter tools, eraser, black/white screen (slice 18)
+- [x] Presenter View: zoom into slide (magnifier), see-all-slides grid, return (slice 18)
+- [x] Presenter View: captions/subtitles toggle, language, caption position (slice 18)
+- [x] Presenter View: audience view controls, end show, taskbar / show other apps (slice 18)
+- [x] Slideshow navigation: click, arrows, PageUp/Down, space, Enter, mouse wheel, touch swipe, pen click (slice 18)
+- [x] Slideshow: type slide number + Enter to jump; right-click menu (next/previous, see all slides, zoom, pen, screen, captions, end) (slice 18)
+- [x] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U) (slice 18)
+- [x] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume (slice 18)
+- [x] Slideshow: ink annotations keep/discard on exit (slice 18)
+- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style) (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Captions for embedded media during show (see §3.6) (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Cameo live camera during presentation (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Slide show on second screen without presenter view; mirrored display handling (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Reading view as lightweight show (see §11) (slice 18: partial — see docs/plans/slide-show.md)
+- [x] Accessibility during show: screen reader announcements, keyboard-only navigation (slice 18)
+
 
 ## 9. Record
 
-- [ ] Record tab: Record Slide Show (from beginning / from current slide)
-- [ ] Recording studio: camera preview, microphone, speaker notes visible
-- [ ] Record narration per slide, retake, clear narration on slide / all slides
-- [ ] Record timings, clear timings on slide / all slides
-- [ ] Record ink / laser pointer strokes with narration
-- [ ] Teleprompter view for notes while recording
-- [ ] Pause/resume/stop recording; slide advance while recording
-- [ ] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide)
-- [ ] Export to MP4 / WMV; export progress + cancel
-- [ ] Screenshot / screen recording entry (see §3.1, §3.6)
-- [ ] Audio recording insert (see §3.6)
-- [ ] Cameo recording: record with camera overlay into video export
-- [ ] Captions generated from recorded narration (transcription, edit captions)
-- [ ] Save recording as presentation with embedded narrations/timings
-- [ ] Publish recording to Stream / SharePoint / OneDrive (where applicable)
+- [x] Record tab: Record Slide Show (from beginning / from current slide) (slice 19)
+- [x] Recording studio: camera preview, microphone, speaker notes visible (slice 19)
+- [x] Record narration per slide, retake, clear narration on slide / all slides (slice 19)
+- [x] Record timings, clear timings on slide / all slides (slice 19)
+- [x] Record ink / laser pointer strokes with narration (slice 19)
+- [x] Teleprompter view for notes while recording (slice 19)
+- [x] Pause/resume/stop recording; slide advance while recording (slice 19)
+- [x] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide) (slice 19)
+- [ ] Export to MP4 / WMV; export progress + cancel (slice 19: partial — MP4/WebM by browser codec, WMV recorded in plan only, see docs/plans/slide-record.md)
+- [ ] Screenshot / screen recording entry (see §3.1, §3.6) (slice 19: partial — screen recording entry built, screenshot stays §3)
+- [x] Audio recording insert (see §3.6) (slice 19)
+- [x] Cameo recording: record with camera overlay into video export (slice 19)
+- [ ] Captions generated from recorded narration (transcription, edit captions) (slice 19: partial — browser speech recognition / typed transcript, cue editing built)
+- [x] Save recording as presentation with embedded narrations/timings (slice 19)
+- [ ] Publish recording to Stream / SharePoint / OneDrive (where applicable) (slice 19: partial — publish target recorded, no Microsoft account integration)
 
 ## 10. Review
 
