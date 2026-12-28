@@ -21,7 +21,7 @@
         "--accent": "#2a2d2e",
         "--accent-foreground": "#ffffff",
         "--destructive": "#f85149",
-        "--destructive-foreground": "#ffffff",
+        "--destructive-foreground": "#181818",
         "--success": "#89d185",
         "--warning": "#cca700",
         "--info": "#3794ff",
