@@ -7,6 +7,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import {
   applyShapeStyle,
   changeShape,
@@ -187,13 +188,21 @@ export function DocumentShapesBar({
   return (
     <div className="flex shrink-0 flex-col gap-1 border-b border-border bg-(--shell-background) px-2 py-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <div className="flex gap-1" role="tablist" aria-label={t('document.shapes', 'Shapes')}>
+        <div
+          className="flex gap-1"
+          role="tablist"
+          aria-label={t('document.shapes', 'Shapes')}
+          onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
+        >
           {(['shapes', 'icons'] as const).map((entry) => (
             <Button
               key={entry}
               size="sm"
               variant={tab === entry ? 'default' : 'ghost'}
               className="h-7 text-xs"
+              role="tab"
+              aria-selected={tab === entry}
+              tabIndex={tab === entry ? 0 : -1}
               onClick={() => setTab(entry)}
             >
               {t(entry === 'shapes' ? 'document.shapes' : 'document.icons', entry)}

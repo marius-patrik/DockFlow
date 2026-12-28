@@ -262,6 +262,7 @@ export function CollaborationSection({
                   onChange={(e) => setInviteEmail(e.target.value)}
                 />
                 <select
+                  aria-label="Invite role"
                   className={inputCls}
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
@@ -339,6 +340,7 @@ export function CollaborationSection({
               <div className={labelCls}>Share for review</div>
               <div className={rowCls}>
                 <select
+                  aria-label="Link role"
                   className={inputCls}
                   value={linkRole}
                   onChange={(e) => setLinkRole(e.target.value as typeof linkRole)}

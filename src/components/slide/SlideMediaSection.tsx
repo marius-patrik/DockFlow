@@ -327,6 +327,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
           {selected.kind === 'cameo' && (
             <>
               <select
+                aria-label={t('a11y.cameoShape')}
                 className={inputClass}
                 value={selected.cameoShape}
                 onChange={(e) => patch({ cameoShape: e.target.value as SlideShape['cameoShape'] })}
@@ -338,6 +339,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
                 ))}
               </select>
               <select
+                aria-label="Cameo effect"
                 className={inputClass}
                 value={selected.cameoEffect}
                 onChange={(e) =>

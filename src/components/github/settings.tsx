@@ -80,11 +80,17 @@ function GeneralSettings({ fullName }: { fullName: string }) {
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.repoName')}
-          <Input value={name} onChange={(event) => setName(event.target.value)} className="h-7" />
+          <Input
+            aria-label={t('repository.settingsPage.repoName')}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="h-7"
+          />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.defaultBranch')}
           <Input
+            aria-label={t('repository.settingsPage.defaultBranch')}
             value={defaultBranch}
             onChange={(event) => setDefaultBranch(event.target.value)}
             className="h-7"
@@ -93,6 +99,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.description')}
           <Input
+            aria-label={t('repository.settingsPage.description')}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             className="h-7"
@@ -101,6 +108,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.homepage')}
           <Input
+            aria-label={t('repository.settingsPage.homepage')}
             value={homepage}
             onChange={(event) => setHomepage(event.target.value)}
             className="h-7"

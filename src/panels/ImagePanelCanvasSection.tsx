@@ -14,6 +14,7 @@ import {
   Sun,
   Waves,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
@@ -30,6 +31,7 @@ import type { ImagePanelState } from '@/panels/use-image-panel';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
+  const { t } = useTranslation();
   const {
     trpc,
     queryClient,
@@ -178,7 +180,12 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
           </PanelEmpty>
         ) : (
           <>
-            <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+            <canvas
+              ref={canvasRef}
+              className="absolute inset-0 size-full"
+              role="img"
+              aria-label={t('a11y.imageCanvas')}
+            />
             <canvas
               ref={overlayRef}
               className="absolute inset-0 size-full touch-none"

@@ -211,6 +211,7 @@ export function DocumentViewBar({
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewGridSpacing', 'Grid cm')}
           <Input
+            aria-label={t('document.viewGridSpacing')}
             type="number"
             step="0.1"
             min="0.1"
@@ -238,6 +239,7 @@ export function DocumentViewBar({
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewReadColumns', 'Read columns')}
           <select
+            aria-label={t('document.viewReadColumns')}
             value={settings.readColumns}
             className="h-6 rounded border border-border bg-transparent text-xs"
             onChange={(e) => set({ readColumns: Number(e.target.value) === 1 ? 1 : 2 })}
@@ -249,6 +251,7 @@ export function DocumentViewBar({
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewTextSize', 'Text size %')}
           <Input
+            aria-label={t('document.viewTextSize')}
             type="number"
             min="50"
             max="300"
@@ -284,6 +287,7 @@ export function DocumentViewBar({
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewManyPages', 'Pages')}
           <Input
+            aria-label={t('document.viewManyPages')}
             type="number"
             min="2"
             max="16"
@@ -404,6 +408,7 @@ export function DocumentViewBar({
             <span className="flex items-center gap-1 text-xs">
               {t('document.outlineLevels', 'Show levels')}
               <Input
+                aria-label={t('document.outlineLevels')}
                 type="number"
                 min="1"
                 max="9"
@@ -482,6 +487,7 @@ export function DocumentViewBar({
             <span className="flex items-center gap-1 text-xs">
               {t('document.navLevels', 'Heading levels')}
               <Input
+                aria-label={t('document.navLevels')}
                 type="number"
                 min="1"
                 max="9"
@@ -528,6 +534,7 @@ export function DocumentViewBar({
         <span className="flex items-center gap-1 text-xs">
           {t('document.browseObject', 'Browse')}
           <select
+            aria-label={t('document.browseObject')}
             value={settings.browseKind}
             className="h-6 rounded border border-border bg-transparent text-xs"
             onChange={(e) => set({ browseKind: e.target.value as ViewSettings['browseKind'] })}

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,6 +60,7 @@ export function UvProperties({
   onSeamOperator,
   onEditOperator,
 }: Props) {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const methodId = useId();
   const angleId = useId();
@@ -156,7 +158,20 @@ export function UvProperties({
         width={256}
         height={256}
         className="w-full rounded-md border border-input"
+        role="img"
+        aria-label={t('a11y.uvCanvas', { islands: statistics.islandCount })}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: arrow keys select an island (keyboard path for click-pick)
+        tabIndex={0}
         onClick={pickIsland}
+        onKeyDown={(event) => {
+          if (islands.length === 0) return;
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          const delta = event.key === 'ArrowRight' ? 1 : -1;
+          setSelectedIsland((current) =>
+            current === null ? 0 : (current + delta + islands.length) % islands.length,
+          );
+        }}
       />
       <div className="space-y-1">
         {data.maps.map((entry, index) => (

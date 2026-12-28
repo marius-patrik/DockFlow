@@ -280,36 +280,60 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   style, never clipped by overflow — accept: keyboard walk screenshot
   set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
   `index.css` and fields — input/select/textarea/contenteditable — in
-  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
+  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.
+  Role controls — menuitem/option/treeitem/switch/slider/link — and
+  contenteditable variants now share the ring, and focusable elements
+  carry scroll-margin so focus is not clipped/hidden (WCAG 2.4.11);
+  gate `tests/unit/ux-checklist-h-a11y.test.ts`.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
+  (Custom tablists — shell-edit, document/PDF sidebars, KiCad, document
+  shapes/text bars — and the pinned jump menu now rove via
+  `src/lib/accessibility/handle-roving-key-down.ts`, one tab stop,
+  arrows/Home/End; no positive tabindex anywhere. Lists and the
+  keyboard-walk evidence remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-  streaming completion, terminal bell (opt-in).
+  streaming completion, terminal bell (opt-in). (120+ previously
+  unlabelled inputs/selects/textareas labelled from their visible
+  sibling labels — audit: 0 unlabelled select/textarea, remaining
+  inputs are hidden file pickers; sync/music status and chat
+  completion announce via sr-only live text. Terminal bell remains.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
-  drop indicators.
+  drop indicators. (Tab move left/right buttons in the group header;
+  split/float buttons, pinned move earlier/later context actions,
+  diagram arrow-nudge, file cut/paste and shell-layout KeyboardSensor
+  already existed. Visible drop-indicator evidence remains.)
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
   sub-24 px shell targets fixed or padded.
 - [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
   panel; canvas surfaces (diagram, PDF, terminal) expose text
-  alternatives/summaries.
+  alternatives/summaries. (Diagram canvas has an sr-only node/edge/
+  selection summary, PDF canvas is aria-hidden beside its text layer
+  with named pages, image/UV canvases are named — UV arrows select
+  islands. VoiceOver/NVDA passes and terminal text remain.)
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open.)
+  text-spacing part remains, box stays open. Zoom/text-spacing slice:
+  `text-size-adjust: 100%`, control labels wrap instead of clipping,
+  narrow-viewport horizontal-scroll guard in `src/text-flow.css`;
+  200% screenshot evidence remains.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
   cancel plus duplicate markers in the keybindings list,
   `docs/plans/ux-phase6.md`.)
 - [ ] **P2** Voice-control-friendly labels (visible text = accessible
-  name start); switch-access scanning order sanity.
+  name start); switch-access scanning order sanity. (Slide level
+  buttons renamed to start with visible "Level"; input labels reuse
+  their visible sibling text. Full voice/switch pass remains.)
 
 ## 9. Motion & micro-interactions
 

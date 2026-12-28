@@ -102,6 +102,7 @@ export function VideoContainersSection({ currentPath }: { currentPath: string })
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.containers.sequenceFps')}
         <Input
+          aria-label={t('video.containers.sequenceFps')}
           className="w-24"
           type="number"
           min={1}

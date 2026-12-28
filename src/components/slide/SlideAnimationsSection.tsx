@@ -122,7 +122,12 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select className={inputClass} value={tier} onChange={(e) => setTier(e.target.value)}>
+        <select
+          aria-label={t('a11y.animationTier')}
+          className={inputClass}
+          value={tier}
+          onChange={(e) => setTier(e.target.value)}
+        >
           <option value="all">All tiers</option>
           <option value="basic">Basic</option>
           <option value="subtle">Subtle</option>

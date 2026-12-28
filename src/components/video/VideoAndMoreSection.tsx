@@ -108,6 +108,7 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
       <div className="flex items-center justify-between gap-2 text-sm">
         <span>{t('video.more.maxCll')}</span>
         <Input
+          aria-label={t('video.more.maxCll')}
           className="w-24"
           type="number"
           min={0}
