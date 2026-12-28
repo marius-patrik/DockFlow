@@ -10,7 +10,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import {
@@ -31,19 +31,19 @@ import {
 } from '../lib/kicad/spice';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { resolveTool } from './tool-path';
 
 const RUN_TIMEOUT_MS = 60_000;
 const MAX_RAW_BYTES = 64 * 1024 * 1024;
 const MAX_LOG_CHARS = 20_000;
 
 export function ngspiceBinary(): string {
-  const candidates = [
-    process.env.DOCKFLOW_NGSPICE,
-    join(homedir(), 'workspace/tools/ngspice/usr/bin/ngspice'),
-    '/home/hatch/workspace/tools/ngspice/usr/bin/ngspice',
-    '/usr/bin/ngspice',
-  ].filter((value): value is string => Boolean(value));
-  return candidates.find((candidate) => existsSync(candidate)) ?? 'ngspice';
+  const resolved = resolveTool(['ngspice', 'usr', 'bin', 'ngspice'], process.env.DOCKFLOW_NGSPICE);
+  return existsSync(resolved)
+    ? resolved
+    : existsSync('/usr/bin/ngspice')
+      ? '/usr/bin/ngspice'
+      : 'ngspice';
 }
 
 interface NgspiceRun {

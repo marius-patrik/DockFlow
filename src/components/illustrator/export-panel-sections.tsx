@@ -1,3 +1,4 @@
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import type { VectorDocument } from '@/lib/illustrator/model';
 import { downloadBase64, type ExportPanelCtx } from './export-panel-state';
@@ -128,15 +129,12 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
                 const locked = lockedColours.includes(row.colour);
                 return (
                   <div key={row.colour} className="flex items-center gap-1 rounded border p-1">
-                    <input
-                      type="color"
-                      aria-label={`${t('vectorWeb.editColour')} ${row.colour}`}
-                      className="h-6 w-6 shrink-0 cursor-pointer bg-transparent"
+                    <ColorPicker
+                      compact
+                      label={`${t('vectorWeb.editColour')} ${row.colour}`}
                       value={/^#[0-9a-f]{6}$/i.test(current) ? current : row.colour}
                       disabled={locked}
-                      onChange={(e) =>
-                        persistEdits({ ...colourEdits, [row.colour]: e.target.value })
-                      }
+                      onChange={(value) => persistEdits({ ...colourEdits, [row.colour]: value })}
                     />
                     <span className="min-w-0 flex-1 truncate text-[11px]">
                       {row.colour}
