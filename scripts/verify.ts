@@ -205,6 +205,10 @@ await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
 // bypass the shared tokens may only shrink; baseline never raises
 // (docs/plans/styling-ratchet-gate.md).
 await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
+// Settings dead keys: every settings.yaml key must be consumed in src/
+// outside definition/defaults/i18n, or allowlisted with a reason in
+// settings-dead-keys.yaml (only shrinks; stale entries fail).
+await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
@@ -360,67 +364,3 @@ console.log(
 );
 if (fails.length) console.log(`failed: ${fails.map((f) => f.name).join(', ')}`);
 process.exit(fails.length ? 1 : 0);
-// hash-pinned in tests/acceptance/manifest.json; editing them or the
-  const manifestPath = path.join(root, 'tests/acceptance/manifest.json');
-    record('frozen acceptance hashes', 'fail', 'manifest.json missing');
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, string>;
-// of the files tests import may only rise; baseline coverage-baseline.json.
-// Settings dead keys: every settings.yaml key must be consumed in src/
-// outside definition/defaults/i18n, or allowlisted with a reason in
-// settings-dead-keys.yaml (only shrinks; stale entries fail).
-await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
- * Dockflow verification system: `bun run verify [--quick] [--no-headless]`
- * --quick skips build + headless. Nothing here writes to the repo except
- * build output (dist/) and a temp screenshot. See docs/plans/test-floor.md.
-  const dirty = await git(['status', '--porcelain', '--', 'AGENTS.md', 'docs/PRD.md', 'docs/adr']);
-      'docs/PRD.md',
-      'docs/adr',
-// Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
-// files/deps/exports beyond baseline fail; fewer warn (shrink the baseline).
-  const knip = path.join(root, 'node_modules/.bin/knip');
-  const baselinePath = path.join(root, 'knip-baseline.json');
-  if (!existsSync(knip) || !existsSync(baselinePath)) {
-    record('dead code (knip)', 'fail', 'knip or knip-baseline.json missing');
-    const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
-      cwd: root,
-    const [out] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    try {
-      const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as {
-        items: string[];
-      };
-      const known = new Set(baseline.items);
-      const current: string[] = [];
-      for (const issue of JSON.parse(out).issues ?? []) {
-        for (const k of ['files', 'exports', 'types', 'dependencies', 'devDependencies']) {
-          for (const e of issue[k] ?? []) current.push(`${k}:${issue.file}:${e.name ?? ''}`);
-        }
-      }
-      const fresh = current.filter((i) => !known.has(i));
-      const gone = baseline.items.filter((i) => !current.includes(i));
-      if (fresh.length) {
-        record('dead code (knip)', 'fail', `${fresh.length} new beyond baseline`);
-        for (const f of fresh.slice(0, 25)) console.log(`    ${f}`);
-      } else if (gone.length) {
-        record(
-          'dead code (knip)',
-          'warn',
-          `${gone.length} baseline items gone — shrink knip-baseline.json`,
-        );
-      } else {
-        record('dead code (knip)', 'pass', `${current.length} baseline items, no new dead code`);
-      }
-    } catch (e) {
-      record('dead code (knip)', 'fail', `knip output unparseable: ${String(e)}`);
-  record('headless', 'skip', quick ? '--quick' : '--no-headless');
-  const chrome = globSync(
-    'chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell',
-    { cwd: path.join(process.env.HOME ?? '', 'workspace/tools/pwtest') },
-  )[0];
-    record('headless', 'skip', 'chrome-headless-shell not found in ~/workspace/tools/pwtest');
-  else if (!serverUp) record('headless', 'skip', `dev server not reachable at ${url}`);
-    const exe = path.join(process.env.HOME ?? '', 'workspace/tools/pwtest', chrome);
-// --- Dead code (knip vs knip-baseline.yaml) -------------------------------
-  const baselinePath = path.join(root, 'knip-baseline.yaml');
-    record('dead code (knip)', 'fail', 'knip or knip-baseline.yaml missing');
-      const baseline = parseYaml<{ items: string[] }>(readFileSync(baselinePath, 'utf8'));
-          `${gone.length} baseline items gone — shrink knip-baseline.yaml`,
