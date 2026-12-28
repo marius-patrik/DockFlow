@@ -65,7 +65,7 @@ export default {
       chainEmpty: 'Chain is empty — add effects above or load a preset.',
       bypass: 'Bypass',
       enable: 'Enable',
-      remove: 'Remove',
+      remove: 'Remove effect',
       cost: 'CPU cost (relative, 1080p30)',
       preset: 'Preset',
       presetName: 'Preset name',

@@ -453,7 +453,7 @@ export default {
       notConnectedYet:
         'Zatím nepřipojeno. Vyberte hostitele a spusťte tok zařízení pro jednorázový kód.',
       cancel: 'Zrušit',
-      disconnect: 'Odpojit',
+      disconnect: 'Odpojit účet',
       done: 'Hotovo',
       close: 'Zavřít',
       tryAgain: 'Zkusit znovu',
@@ -483,7 +483,7 @@ export default {
       title: 'Vztahy',
       progress: '{{closed}}/{{total}} podúkolů hotovo ({{percent}} %)',
       parent: 'Rodič',
-      remove: 'Odebrat',
+      remove: 'Odebrat podúkol',
       existingIssue: 'Existující issue',
       addExistingPlaceholder: 'Přidat existující: #12 nebo owner/repo#12',
       addSubIssue: 'Přidat podúkol',

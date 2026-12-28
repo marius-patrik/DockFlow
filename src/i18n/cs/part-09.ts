@@ -240,7 +240,7 @@ export default {
       filename: 'Název souboru',
       willBeDeleted: 'bude smazán',
       undo: 'Vrátit',
-      remove: 'Odebrat',
+      remove: 'Odebrat soubor',
       fileContent: 'Obsah souboru…',
       contentOf: 'Obsah {{filename}}',
       newFile: 'nový soubor',

@@ -404,7 +404,7 @@ export default {
       draftOnly: 'Jen koncepty',
       readyOnly: 'Jen připravené',
       filter: 'Filtrovat',
-      clear: 'Vymazat',
+      clear: 'Vymazat filtry',
       select: 'Vybrat…',
     },
     orgsPage: {

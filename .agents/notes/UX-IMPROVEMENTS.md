@@ -191,6 +191,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
+  (35 bare Delete/Remove/Clear/Revoke labels renamed verb+object in
+  EN/CS/SK with usage-verified objects, TODO row 39; shared generic
+  keys — common delete, repository.delete, orgs remove, browser
+  remove, document textDelete — remain, object from row context.)
 - [ ] **P0** Error copy template: what happened, why, what to do, what
   was preserved ("Your draft is saved"). Mechanism landed:
   `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
@@ -235,8 +239,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   outline — now name what is missing and the next step, EN/CS/SK
   together. Remaining: audit the rest of the empty keys per panel,
   then flip.)
-- [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
-  within the guide; zero jokes in errors/security.
+- [x] **P2** Personality in low-stakes copy (empty chat, new-tab page)
+  within the guide; zero jokes in errors/security — daily-rotating
+  warm line on the empty Agent chat and the non-private browser
+  new-tab page only, EN/CS/SK (`personality.*`,
+  `src/lib/microcopy/personality-line-key.ts`, unit-tested rotation
+  + locale parity); private tab, errors and security copy stay plain.
 
 ## 5. Typography
 

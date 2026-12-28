@@ -238,7 +238,7 @@ export default {
       filename: 'Filename',
       willBeDeleted: 'will be deleted',
       undo: 'Undo',
-      remove: 'Remove',
+      remove: 'Remove file',
       fileContent: 'File content…',
       contentOf: 'Content of {{filename}}',
       newFile: 'new file',

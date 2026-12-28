@@ -166,7 +166,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                 {t('windowManager.rules.edit', { defaultValue: 'Edit' })}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => clearWindowRule(entry.match)}>
-                {t('windowManager.rules.delete', { defaultValue: 'Delete' })}
+                {t('windowManager.rules.delete', { defaultValue: 'Delete rule' })}
               </Button>
             </div>
           ))
