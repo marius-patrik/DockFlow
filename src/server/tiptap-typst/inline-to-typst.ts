@@ -3,6 +3,7 @@ import {
   openTypeFeatures,
   typstUnderlineDash,
 } from '../../lib/document/character-format';
+import { contentControlTypst } from '../../lib/document/content-controls';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import { equationTypst, normalizeEquation } from '../../lib/document/symbols';
 import type { TiptapNode } from '../../lib/document-types';
@@ -27,6 +28,11 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
     return equation.display
       ? `#metadata("dockflow-equation:${marker}") $ ${math} $`
       : `#metadata("dockflow-equation:${marker}") $${math}$`;
+  }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
   }
   if (node.type === 'image') {
     const src = String(node.attrs?.src ?? '');
