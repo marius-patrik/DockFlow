@@ -486,24 +486,24 @@
 
 ## 6. 3D Viewer
 
-- [x] 3D board view: substrate, copper, silk, mask, paste, finish colours — slice 11, verified tests/unit/kicad-view3d.test.ts (paste boxes pending)
-- [ ] STEP model rendering for footprints (tessellated server-side)
-- [ ] VRML (`.wrl`) model rendering
+- [x] 3D board view: substrate, copper, silk, mask, paste, finish colours — slice 11 + 41 paste boxes from F.Paste/B.Paste pads, verified tests/unit/kicad-step-vrml.test.ts
+- [x] STEP model rendering for footprints (tessellated server-side) — slice 41: AP203/AP214 faceted/edge-loop parser server-side (curved-surface faces diagnosed, OCCT tessellation pending), verified tests/unit/kicad-step-vrml.test.ts + scripts/kicad-smoke.ts
+- [x] VRML (`.wrl`) model rendering — slice 41: VRML97 Transform/Shape/Material/IndexedFaceSet/Box/Sphere/Cylinder/Cone, KiCad mm convention, verified tests/unit/kicad-step-vrml.test.ts
 - [x] Model offset/rotation/scale from footprint properties — slice 11: per-reference model overrides in scene options/API (footprint-property UI pending)
 - [x] Missing-model placeholder boxes with footprint outline — slice 11: placeholder kind + courtyard body, verified tests/unit/kicad-view3d.test.ts
-- [x] Orbit, pan, zoom, preset views (top/bottom/iso/front/side) — slice 11: orbit/zoom/presets in 3D tab (pan pending)
-- [ ] Raytraced-quality render mode vs fast shaded mode
-- [ ] Lighting, shadows, reflections, background colour/gradient
-- [x] Toggle: models, silk, copper, board body, axes, bounding boxes — slice 11: copper/silk/components/board toggles (axes/bbox pending)
+- [x] Orbit, pan, zoom, preset views (top/bottom/iso/front/side) — slice 11 orbit/zoom/presets + slice 41 pan (shift/right-drag or pan toggle) in 3D tab
+- [ ] Raytraced-quality render mode vs fast shaded mode — partial slice 41: fast vs high-quality shaded mode with shadow/AO approximation + specular reflections, named as such in UI; true raytracing remains
+- [x] Lighting, shadows, reflections, background colour/gradient — slice 41: light azimuth/intensity, ambient, soft shadows, specular reflections, background colour + gradient, persisted per account; verified unit normalisation + 3D tab controls (live view unverified)
+- [x] Toggle: models, silk, copper, board body, axes, bounding boxes — slice 11 toggles + slice 41 axes/bounding-box overlays
 - [x] Solder mask / finish colour from stackup settings — slice 11: mask colour + HASL/ENIG/OSP finish pickers
-- [ ] Cross-probe: click model highlights footprint and symbol
-- [x] Export rendered image (PNG, configurable resolution) — slice 11: PNG export from 3D tab (resolution = canvas)
-- [ ] Export board STEP (with/without components, filtered models)
+- [x] Cross-probe: click model highlights footprint and symbol — slice 41: click sets probe footprint + schematic symbol selection, crossProbeTarget verified tests/unit/kicad-step-vrml.test.ts
+- [x] Export rendered image (PNG, configurable resolution) — slice 11 PNG + slice 41 offscreen render at 800/1600/3200 width
+- [x] Export board STEP (with/without components, filtered models) — slice 41: AP214 faceted, include/exclude/only reference filters, parsed model meshes included, re-parse round-trip verified tests/unit/kicad-step-vrml.test.ts
 - [x] Export board VRML and glTF — slice 11, verified tests/unit/kicad-view3d.test.ts
 - [x] Collision / clearance check between component models — slice 11: AABB collision + clearance, verified tests/unit/kicad-view3d.test.ts
-- [x] Animation: exploded view slider, board flip animation — slice 11: exploded slider (flip animation pending)
-- [x] Measurement in 3D: point-to-point distance, component height — slice 11: measure3d + height readout (click-measure UI pending)
-- [ ] Enclosure reference model overlay with transparency
+- [x] Animation: exploded view slider, board flip animation — slice 11 exploded slider + slice 41 flip animation
+- [x] Measurement in 3D: point-to-point distance, component height — slice 11 measure3d + slice 41 click-measure UI
+- [x] Enclosure reference model overlay with transparency — slice 41: STEP/VRML enclosure import + opacity slider, verified tests/unit/kicad-step-vrml.test.ts
 
 ## 7. Simulation (SPICE)
 
@@ -563,7 +563,7 @@
 - [x] Fabrication drawing: dimensions, stackup table, drill table — slice 15 SVG+PDF, verified unit tests
 - [x] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer — slice 15, verified unit tests + smoke
 - [x] Print board layers with scaling, mirroring, colour options — slice 15 plot options (scale/mirror/colour) on SVG/PDF plots
-- [ ] 3D STEP board export (§6)
+- [x] 3D STEP board export (§6) — slice 41, verified tests/unit/kicad-step-vrml.test.ts
 - [x] BOM export (§2) and interactive HTML BOM (§2) — slice 15 interactive HTML BOM + grouped BOM
 - [x] Output presets / job sets: named bundles run in one click — slice 15 BUILTIN_JOBS + Outputs tab, verified unit tests + smoke
 - [x] Output directory management and zip packaging for fab upload — slice 15 job directory + MANIFEST + server zip
