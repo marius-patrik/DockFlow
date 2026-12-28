@@ -952,27 +952,39 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 
 ## 22. File Formats & Round-Trip Fidelity
 
+> Slice 22 (2026-12-28): format registry + content sniffing +
+> compatibility checker + fidelity matrix + txt encodings live
+> (`src/lib/document/file-formats.ts`, Formats bar in View menu,
+> contract `.agents/notes/plans/document-file-formats.md`, unit 17/17).
+> Conversion runs server-side (pandoc/Typst). Boxes below flip only
+> where the behaviour is real today; partial = engine path exists,
+> fidelity/dialog wiring still open.
+
 ### Formats
 
-- [ ] .docx read/write (OOXML strict + transitional)
-- [ ] .docm read/write (macros preserved, §20)
-- [ ] .dotx / .dotm templates read/write; attach template, update styles from template
-- [ ] .doc (legacy binary) read; write or documented gap
-- [ ] .odt read/write (OpenDocument text)
-- [ ] .rtf read/write
-- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow)
-- [ ] .html / .htm read/write (single file, filtered, web page complete)
-- [ ] .mhtml read/write status
-- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages)
-- [ ] .md Markdown read/write (Dockflow native path)
-- [ ] .tex LaTeX read/write (pandoc server-side)
-- [ ] .typ Typst read/write (compile server-side)
-- [ ] .xml Word XML / custom XML data parts preservation
-- [ ] .xps export status
-- [ ] .wpd / .wps / other legacy import status documented
-- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity
+- [ ] .docx read/write (OOXML strict + transitional) — partial: transitional via pandoc both ways, strict reads; content-type sniffing splits docx/docm/dotx/dotm
+- [ ] .docm read/write (macros preserved, §20) — partial: read + VBA detection, macro-preserving write pending, never stripped silently
+- [ ] .dotx / .dotm templates read/write; attach template, update styles from template — partial: recognised + read as document; attach/update-styles pending
+- [ ] .doc (legacy binary) read; write or documented gap — documented gap: OLE sniffed, no reader yet
+- [ ] .odt read/write (OpenDocument text) — partial via pandoc both ways
+- [ ] .rtf read/write — partial: pandoc writes RTF, cannot read it; RTF import documented gap
+- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow) — partial: Typst compile export server-side; tagged/bookmarks/forms/reflow pending
+- [ ] .html / .htm read/write (single file, filtered, web page complete) — partial: single-file/filtered via pandoc; web-page-complete pending
+- [x] .mhtml read/write status — documented gap in registry + Formats bar, sniffed on open
+- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages) — engine full: BOM/NUL/validity detection, UTF-8/UTF-16LE/BE/Windows-1252 decode+encode unit-tested; encoding dialog wiring pending
+- [ ] .md Markdown read/write (Dockflow native path) — partial: native read, pandoc write, flattening itemised by compat checker
+- [ ] .tex LaTeX read/write (pandoc server-side) — partial both ways
+- [ ] .typ Typst read/write (compile server-side) — partial: native Tiptap↔Typst + server compile
+- [ ] .xml Word XML / custom XML data parts preservation — partial: sniffed/inventoried; Flat OPC write pending
+- [x] .xps export status — documented gap (export via PDF), sniffed on open
+- [x] .wpd / .wps / other legacy import status documented — documented gaps in registry + Formats bar
+- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity — partial: paste-special preference OOXML > RTF > HTML > image > plain; OLE fidelity pending
 
 ### Round-trip fidelity (open → save → reopen in Word, no loss)
+
+> Per-feature preserved/flattened/dropped matrix for every writable
+> target lives in the compatibility checker and is unit-tested; the
+> boxes below flip only with §24 fixture round-trip verification.
 
 - [ ] Styles: definitions, based-on, latent, docDefaults, theme fonts/colours
 - [ ] Numbering: abstract definitions, overrides, restart/continue, multilevel links
@@ -999,8 +1011,8 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 - [ ] Mail-merge data source link + merge fields
 - [ ] Protection settings: editing restrictions, editable ranges, document password hashes
 - [ ] Digital signatures preserved/invalidated correctly on edit
-- [ ] Version/compatibility: save to older Word format warnings (compatibility checker)
-- [ ] File size / image compression fidelity options honoured
+- [x] Version/compatibility: save to older Word format warnings (compatibility checker) — checker live in Formats bar: present-feature scan, loss/warning severity, fidelity score, confirmation gate, unit-tested 2026-12-28
+- [ ] File size / image compression fidelity options honoured — partial: DPI targets 96/150/220/330 shrink-only sizing engine; save-dialog wiring pending
 
 ## 23. Core Editing Engine & Document Model
 
