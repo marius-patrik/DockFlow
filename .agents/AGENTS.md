@@ -351,7 +351,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only (no plugin runtime yet; `docs/plans/plugins-tree.md`). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only: multipackage tree (row 91) + Cordis runtime contract `.agents/notes/plans/cordis-plugin-system.md` (row 197, core boots plugin-absent, manifest projection, typed services, runtime disable/remove/add; approval-gated). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
