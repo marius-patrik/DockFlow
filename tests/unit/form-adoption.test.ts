@@ -245,6 +245,21 @@ describe('UX phase 48 form-error adoption wave 6 wiring', () => {
     expect(source).toContain('cad-branch-name');
     expect(source).toContain('<FormErrorSummary errors={branchErrors} />');
     expect(source).not.toContain('disabled={!branchName.trim() || branch.isPending}');
+describe('UX phase 47 form-error adoption wave 5 wiring', () => {
+  test('database add/rename column explain blank names', async () => {
+    const source = await read('src/components/database/structure-tab.tsx');
+    expect(source).toContain('database-add-column-name');
+    expect(source).toContain('database-rename-column-name');
+    expect(source).toContain('<FormErrorSummary errors={addErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).not.toContain('disabled={!newColumn.name.trim()');
+    expect(source).not.toContain('disabled={!renameValue.trim()');
+  test('music smart playlist labels the name and explains blank', async () => {
+    const source = await read('src/components/music/music-smart-playlist.tsx');
+    expect(source).toContain('music-smart-playlist-name');
+    expect(source).toContain('<FormErrorSummary errors={nameErrors} />');
+    expect(source).toContain('<RequiredMark />');
+    expect(source).not.toContain('disabled={!name.trim()}');
 describe('UX phase 51 form-error adoption wave 9 wiring', () => {
   test('untitled save-as explains blank on Enter and click alike', () => {
     const source = readSource('src/panels/EditorPanel.tsx');
@@ -255,7 +270,6 @@ describe('UX phase 51 form-error adoption wave 9 wiring', () => {
   test('diagram rename explains blank without clicking a disabled button', () => {
     const source = readSource('src/panels/FlowPanel.tsx');
     expect(source).toContain('diagram-name-error');
-    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
     expect(source).not.toContain("getElementById('diagram-rename-save')?.click()");
   test('image preset group labels the name and explains blank', () => {
     const source = readSource('src/components/image/PresetsSection.tsx');

@@ -19,6 +19,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      '3D Model Input: Blender and industry-compatible keymap presets, searchable/rebindable bindings with conflict warnings, input preferences, numeric expressions with units, and colour palette fields',
+    surface: '3D Model sidebar → Keyboard & input',
+      'CAD history depth: drag timeline features with dependency checks, edit feature inputs, preview delete healing, re-pick lost references, per-component timelines, capture positions, direct-to-parametric conversion and linked spreadsheet parameters',
+    surface: 'CAD',
+      'Document printing: print preview with page navigation, zoom and margins ruler, printer picker with properties, copies and collate, page ranges including section ranges (p1s2), print-what listings (properties, tracked changes, styles, AutoText, key assignments), duplex, orientation and paper overrides, pages per sheet, scale to paper, markup/hidden/background options, field and linked-data update, paper sources, booklet imposition',
+    surface: 'Document → Print',
       'Sheet gains workbook Themes: a 24-theme gallery with swatch previews that recolours and refonts the whole workbook, custom theme colours (all 12 slots), heading/body theme fonts, Office/Subtle/Moderate/Intense theme effects, saved custom themes, and saving or browsing .thmx theme files — round-tripping through xlsx',
     surface: 'Sheet sidebar → Themes',
       'Image gains History, undo & snapshots verification: labelled state list with click-to-revert jump, undo/redo toggle versus step backward/forward, states cap, non-linear history branch, visibility-undoable toggle, snapshot kinds with restore, history and art-history brush sources, purge and edit log — with a server-rendered state-timeline preview',
@@ -31,6 +37,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
+      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
+    surface: 'CAD',
       'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
     surface: 'Slide',
   },
@@ -67,6 +75,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
+      'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
+    surface: 'CAD',
+      'CAD surface modelling completed: sweep a profile along a path with guide rails, patch through guide points, ruled surfaces, trim, extend and split sheets, fillet or chamfer between sheets, and read G0/G1/G2 continuity with zebra analysis',
+    surface: 'CAD',
       'Document and Code are one app: the Document panel now switches between rich document and code buffer from the titlebar, code files still open as their own tabs, and saved Code tabs/pins migrate to Document automatically',
     surface: 'Document app',
     target: { kind: 'panel', panelId: 'document' },
@@ -103,6 +115,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'CAD draft and modify completed: draft about a parting plane with pull direction and split-face both-ways draft, boolean combine with keep-tool, point-to-point move/copy, and face/centre alignment',
+    surface: 'CAD',
+      'Profiles are now resource packs in .data/resourcepacks: each pack holds languages, layouts, profiles, file and UI icons, and themes, with files named per pack and room for multiple options in each; your own profile files mirror to .data/user-profiles',
+    surface: 'Settings → Profiles',
+      'Layout edit mode redesigned: the sidebar always shows for editing (even when hidden, collapsed or in zen mode), every region lists its elements for selection and dragging, the tab bar can be clicked and dragged to any edge, chevrons are placeable elements, and generated forms expose every setting and theme variable',
+    surface: 'Edit layout',
+      'Right-click menus: Cut, Copy, Paste, Select all and Clipboard history now sit at the root of every menu in every profile, never in a Clipboard submenu; the Windows, macOS and VS Code looks replicate their native context menus (Explorer/Finder/VS Code file, tab and text menus) with Dockflow shell submenus out of the way',
+    surface: 'Shell',
+      'Right-click menus now match what you clicked: sidebar, shell chrome and layout editing no longer show the active panel’s tools (e.g. Diagram export)',
+    surface: 'Context menu',
       'Explorer sidebar: the stacked tree section now shows the workspace name instead of a second Explorer header, symlinked files and folders (PLAN.md, docs) carry a link marker, and the account stack is separated from the tree',
     surface: 'Explorer',
   },
@@ -163,6 +185,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Lists: multilevel gallery (legal 01.01.01, headings-linked, outline, bullets), promote/demote level and resume numbering in the numbered-list menu',
+    surface: 'Document → Numbered list',
+      'Login polish: sign-up asks you to confirm your password and rates it with zxcvbn as you type; two-factor authentication with an authenticator app and backup codes is in the account menu',
+    surface: 'Sign in',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Tables: style gallery with header/total/banded/first/last-column options, alignment and repeat-header controls, merge and split cells, multi-key sort, distribute columns, and Word table formulas (SUM(ABOVE), ranges, IF, bookmarks, number formats) in the table bar',
+    surface: 'Document → Table',
+      'The canonical todo list moved to .agents/TODO.md, with plan.md at the repo root symlinking to it',
+    surface: 'Repository',
       'Shortcuts are proper key chips everywhere — menus, the account/Settings menu, command palette, tooltips and the shortcut sheet render each key as its own chip, restylable through the Kbd theme variables',
     surface: 'Menus',
       "The Dockflow look now uses the same floating-window setup as the macOS and Windows looks: rounded floating windows, window controls and title in the titlebar, minimise into the dock icon, and a translucent material — with Dockflow's own custom controls and liquid-glass finish",
@@ -294,6 +328,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains Data Outline & Subtotals: group and ungroup rows or columns into outline levels, collapse detail or show to a level, auto-outline from summary formulas, and insert subtotal rows at each change in a column with a grand total — SUBTOTAL now ignores hidden and nested subtotal rows like Excel',
     surface: 'Sheet sidebar → Outline & subtotals',
+      '3D Model Workspaces: switch between 15 Blender workspaces, split/join/swap editor areas, set preferences and themes, use quick favourites, pie menus and fuzzy operator search',
+    surface: '3D Model sidebar → Workspaces',
   },
   {
     date: '2026-12-27',
@@ -826,6 +862,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document References: table of contents from headings, footnotes and endnotes, captions with chapter numbering, citations and bibliography in APA/MLA/Chicago/Harvard/IEEE/Turabian, index marks with concordance, and table of authorities — all derived from the document and exported to PDF',
+    surface: 'Document → References',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
       'More VS Code theme colours resolve exactly: list highlight, button hover, menu and quick-input selection, notification centre header, breadcrumbs, tree indent guides and git decoration colours in Explorer — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
@@ -890,6 +932,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings → Editor / VS Code profile',
       'Slide File section: document properties (author, keywords, category…) that round-trip through .pptx, Info readout, Save As to Dockflow/.pptx/PDF, mark as final, Document Inspector with remove-all, pinned Recent presentations, and AutoRecover restore offers',
     surface: 'Slide',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'More small forms explain themselves: adding or renaming a Database column and saving a Music smart playlist with an empty name now show a named error and focus the field instead of a silently disabled button',
+    surface: 'Database / Music',
   },
   {
     date: '2026-12-27',
@@ -1973,6 +2021,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+      'Document gains Sections: next/continuous/even/odd section breaks with per-section page setup, header/footer link-to-previous, page-number restart and master-document subdocuments',
+    surface: 'Document panel',
     title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
