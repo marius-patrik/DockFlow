@@ -22,6 +22,12 @@ export interface LspSocketData {
 
 let editorCounter = 0;
 
+/** Server binary not installed/resolved: graceful empty LSP, never an
+ * initialize error (Monaco surfaces that as an uncaught rejection). */
+function isUnavailable(error: unknown): boolean {
+  return error instanceof Error && /server (available|on )/.test(error.message);
+}
+
 export async function lspSocketData(userId: string, serverId: string): Promise<LspSocketData> {
   const definition = languageServerById(serverId);
   if (!definition) throw new Error(`Unknown language server: ${serverId}`);
@@ -47,6 +53,7 @@ export const lspWebSocketHandlers = {
     ws.data.sink = { send: (message) => ws.send(JSON.stringify(message)) };
     session.attachEditor(ws.data.sink);
     void session.ensureStarted().catch((error: unknown) => {
+      if (isUnavailable(error)) return;
       ws.send(
         JSON.stringify({
           jsonrpc: '2.0',
@@ -87,7 +94,13 @@ export const lspWebSocketHandlers = {
     try {
       switch (message.method) {
         case 'initialize':
-          await session.ensureStarted();
+          try {
+            await session.ensureStarted();
+          } catch (error) {
+            if (!isUnavailable(error)) throw error;
+            reply({ capabilities: {} });
+            return;
+          }
           reply(session.initializeResult);
           return;
         case 'initialized':
@@ -148,7 +161,10 @@ export const lspWebSocketHandlers = {
         await session.ensureStarted().catch(() => undefined);
       }
     } catch (error) {
-      if (message.id !== undefined) replyError(error);
+      if (message.id !== undefined) {
+        if (isUnavailable(error)) reply(null);
+        else replyError(error);
+      }
     }
   },
 
