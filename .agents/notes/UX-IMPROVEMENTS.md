@@ -358,7 +358,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
   otherwise, time-remaining only when reliable.
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
-  streaming text renders per-token without reflow storms.
+  streaming text renders per-token without reflow storms. (TODO row
+  45: streaming Markdown splits into memoised blocks —
+  `src/lib/markdown/split-markdown-blocks.ts` — so appended tokens
+  re-render only the tail block, earlier blocks byte-identical;
+  loose lists/blockquotes/fences stay whole; unit tests 7/7 incl.
+  append-stability invariant. Remaining: instant-echo/caret audit.)
 
 ## 11. Responsive & window behaviour
 
