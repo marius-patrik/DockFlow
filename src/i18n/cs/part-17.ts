@@ -586,5 +586,8 @@ export default {
     diagramConnected: 'Tvary propojeny.',
     diagramAligned: 'Výběr zarovnán.',
     diagramDistributed: 'Výběr rozložen.',
+    sqlConfirmTitle: 'Spustit destruktivní SQL?',
+    sqlConfirmBody: '{{reasons}}. Z Dockflow to nelze vrátit zpět.',
+    sqlConfirmAction: 'Spustit SQL',
   },
 };

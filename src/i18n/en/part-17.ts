@@ -418,5 +418,8 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    sqlConfirmTitle: 'Run destructive SQL?',
+    sqlConfirmBody: '{{reasons}}. This cannot be undone from Dockflow.',
+    sqlConfirmAction: 'Run SQL',
   },
 };

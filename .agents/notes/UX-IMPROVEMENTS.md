@@ -826,7 +826,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Database
 - [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview.
+  destructive SQL confirmation with row-count preview. (TODO row 61:
+  `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE;
+  writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
+  honouring general.confirmDestructive; read-only never prompts.
+  Remaining: row-count preview and connection-state audit.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress.
 - [ ] **P1** Schema browser search, ER diagram, query history + saved

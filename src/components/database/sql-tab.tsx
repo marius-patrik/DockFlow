@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table/legacy';
 import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, Play } from '@/components/AnimatedIcon';
 import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
@@ -20,8 +21,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
+import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
+import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import type { Engine, Row } from './database-types';
@@ -37,6 +41,7 @@ interface QueryResult {
 }
 
 export function SqlTab({ connectionId, engine }: { connectionId: number | null; engine: Engine }) {
+  const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const monacoOptions = useMonacoOptions();
   const trpc = useTRPC();
@@ -64,8 +69,22 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     }),
   );
 
-  const run = () => {
-    if (sql.trim()) runQuery.mutate({ connectionId, sql, readOnly });
+  const run = async () => {
+    if (!sql.trim()) return;
+    // Destructive SQL with writes enabled asks first (UX §20 Database):
+    // DROP/TRUNCATE, or DELETE/UPDATE without WHERE. Read-only mode is
+    // already rejected server-side, so it never prompts.
+    const risk = classifySqlRisk(sql);
+    if (!readOnly && risk.level === 'destructive' && confirmDestructiveEnabled()) {
+      const confirmed = await requestConfirm({
+        title: t('panelUx.sqlConfirmTitle'),
+        description: t('panelUx.sqlConfirmBody', { reasons: risk.reasons.join('; ') }),
+        actionLabel: t('panelUx.sqlConfirmAction'),
+        destructive: true,
+      });
+      if (!confirmed) return;
+    }
+    runQuery.mutate({ connectionId, sql, readOnly });
   };
 
   useToolbarContributions('data', {

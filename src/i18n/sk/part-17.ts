@@ -590,5 +590,8 @@ export default {
     diagramConnected: 'Tvary prepojené.',
     diagramAligned: 'Výber zarovnaný.',
     diagramDistributed: 'Výber rozložený.',
+    sqlConfirmTitle: 'Spustiť deštruktívne SQL?',
+    sqlConfirmBody: '{{reasons}}. Z Dockflow sa to nedá vrátiť späť.',
+    sqlConfirmAction: 'Spustiť SQL',
   },
 };

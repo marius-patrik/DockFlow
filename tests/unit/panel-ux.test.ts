@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
+import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
@@ -76,5 +77,25 @@ describe('panel UX helpers (§20)', () => {
     expect(nextDiagramSelection(['a', 'b', 'c'], 'a', -1)).toBe('c');
     expect(nextDiagramSelection(['a', 'b'], null, 1)).toBe('a');
     expect(nextDiagramSelection([], null, 1)).toBeNull();
+  });
+
+  test('destructive SQL is named before it runs (TODO row 61)', () => {
+    expect(classifySqlRisk('drop table users;').level).toBe('destructive');
+    expect(classifySqlRisk('DELETE FROM users').reasons).toEqual([
+      'DELETE without WHERE affects every row',
+    ]);
+    expect(classifySqlRisk('update users set name = name').level).toBe('destructive');
+    expect(classifySqlRisk('select 1; truncate audit_log').level).toBe('destructive');
+    expect(
+      classifySqlRisk('with gone as (delete from t returning id) select * from gone').level,
+    ).toBe('destructive');
+  });
+
+  test('scoped writes and reads run without a prompt', () => {
+    expect(classifySqlRisk('delete from users where id = 1').level).toBe('write');
+    expect(classifySqlRisk("update users set name='x' where id=1").level).toBe('write');
+    expect(classifySqlRisk('insert into t values (1)').level).toBe('write');
+    expect(classifySqlRisk('select update, delete from t').level).toBe('read');
+    expect(classifySqlRisk("select 'drop table users' -- delete").level).toBe('read');
   });
 });
