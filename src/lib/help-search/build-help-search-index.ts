@@ -1,6 +1,7 @@
 import { CONTEXTUAL_HELP_TOPICS } from '@/lib/help/contextual-help';
 import { WHATS_NEW } from '@/lib/help/whats-new';
 import type { HelpSearchEntry } from './help-search-entry';
+import { PRD_HELP_CORPUS } from './prd-help-corpus';
 
 /**
  * Assemble the offline help-search index (UX phase 21, §16) from the
@@ -21,6 +22,7 @@ export function buildHelpSearchIndex(translate: (key: string) => string): HelpSe
     { id: 'whats-new', keywords: 'whats new changelog release updates version' },
     { id: 'about', keywords: 'about version build app info' },
     { id: 'report', keywords: 'report problem bug issue diagnostics support broken' },
+    { id: 'docs', keywords: 'docs documentation prd product requirements manual guide' },
   ];
   const entries: HelpSearchEntry[] = sections.map(({ id, keywords }) => ({
     id: `help-section-${id}`,
@@ -63,6 +65,16 @@ export function buildHelpSearchIndex(translate: (key: string) => string): HelpSe
       body: entry.surface,
       keywords: 'whats new changelog',
       section: 'whats-new',
+    });
+  });
+
+  PRD_HELP_CORPUS.forEach((entry, index) => {
+    entries.push({
+      id: `help-docs-${index}`,
+      title: entry.title,
+      body: entry.body,
+      keywords: 'docs documentation prd',
+      section: 'docs',
     });
   });
 

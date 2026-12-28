@@ -298,6 +298,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'workbench.editor.editorActionsLocation',
   'terminal.integrated.tabs.enabled',
   'workbench.welcomePage.walkthroughs.openOnInstall',
+  'workbench.personalisedStart.enabled',
   'telemetry.telemetryLevel',
   'update.channel',
   'extensions.autoUpdate',

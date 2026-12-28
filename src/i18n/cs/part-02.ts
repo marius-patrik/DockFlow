@@ -465,10 +465,23 @@ export default {
     channelStable: 'Stabilní kanál',
     channelInsider: 'Insider kanál',
     failed: 'Aktualizace se nezdařila — zkuste to při dalším spuštění',
+    stagedTitle: 'Dockflow {{version}} se zavádí postupně',
+    stagedBody:
+      'Tato aktualizace nejprve dorazí k {{percent}} % instalací, aby se problémy projevily brzy. Vaše instalace přijde na řadu v další fázi — nebo nainstalujte hned.',
+    installAnyway: 'Nainstalovat hned',
+    migrationNotice: 'Migrace: {{notice}}',
+    undoMigration: 'Vrátit migraci',
+    migrationUndone: 'Nastavení obnoveno do stavu před aktualizací',
+    rollbackTitle: 'Dockflow {{version}} je nainstalovaný',
+    rollbackBody:
+      'Něco nefunguje? Můžete se vrátit na {{previous}} — otevře se stránka přesně této předchozí podepsané verze.',
+    rollbackAction: 'Vrátit na {{previous}}',
   },
   mruSwitcher: {
     label: 'Přepnout editor',
     unsaved: 'Neuložené změny',
+    favourite: 'Přidat do oblíbených',
+    unfavourite: 'Odebrat z oblíbených',
   },
   pcbCanvas: {
     title: 'Plátno',
@@ -597,6 +610,15 @@ export default {
     profileHint: 'Platí okamžitě — kdykoli změňte v Nastavení → Profily.',
     profileActive: 'Aktivní',
     percyChat: 'Assistant',
+    sampleTitle: 'Vyzkoušejte ukázkový pracovní prostor',
+    sampleHint:
+      'Vytvoří jasně označenou složku „Sample workspace“ s ukázkovým dokumentem, diagramem a tabulkou. Až budete hotovi, smažete ji jedním kliknutím.',
+    sampleCreate: 'Vytvořit ukázkový pracovní prostor',
+    sampleDelete: 'Smazat ukázkový pracovní prostor',
+    sampleCreated: 'Ukázkový pracovní prostor vytvořen',
+    sampleCreatedHint: 'Otevřete Welcome.md, Flow.mmd a Tasks.csv a vyzkoušejte každý panel.',
+    sampleDeleted: 'Ukázkový pracovní prostor smazán',
+    sampleFailed: 'Ukázkový pracovní prostor se nezdařil',
   },
   featureTip: {
     heading: 'Věděli jste, že…?',

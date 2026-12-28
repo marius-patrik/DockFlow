@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
   classifyCompare,
+  countOnlineRunners,
   DESKTOP_RUNNER,
   desktopRunner,
   hasSymlink,
@@ -126,5 +127,13 @@ describe('stack-child queue guard', () => {
       expect(yml).toContain('branches: [dev, main]');
       expect(yml).toContain('edited');
     }
+  });
+});
+
+describe('desktop pool probe', () => {
+  test('counts every online instance, one restarting does not hide the pool', () => {
+    expect(countOnlineRunners(['online', 'online', 'online'])).toBe(3);
+    expect(countOnlineRunners(['offline', 'online', 'online'])).toBe(2);
+    expect(countOnlineRunners([])).toBe(0);
   });
 });

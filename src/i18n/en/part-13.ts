@@ -64,6 +64,7 @@ export default {
   },
   searchReplaceSingle: 'Replace',
   editorBreadcrumbs: 'File path',
+  location: { label: 'Current location' },
   sidebarSection: {
     label: 'Sidebar view',
     switch: 'Switch sidebar view',
@@ -80,6 +81,7 @@ export default {
       tour: 'Guided tour',
       setup: 'Setup checklist',
       'whats-new': "What's new",
+      docs: 'Docs',
       about: 'About',
       report: 'Report a problem',
     },
