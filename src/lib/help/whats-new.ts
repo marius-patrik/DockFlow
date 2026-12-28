@@ -95,6 +95,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'CAD',
       'Profiles are now resource packs in .data/resourcepacks: each pack holds languages, layouts, profiles, file and UI icons, and themes, with files named per pack and room for multiple options in each; your own profile files mirror to .data/user-profiles',
     surface: 'Settings → Profiles',
+      'Layout edit mode redesigned: the sidebar always shows for editing (even when hidden, collapsed or in zen mode), every region lists its elements for selection and dragging, the tab bar can be clicked and dragged to any edge, chevrons are placeable elements, and generated forms expose every setting and theme variable',
+    surface: 'Edit layout',
   },
   {
     date: '2026-12-27',

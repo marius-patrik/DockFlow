@@ -5835,3 +5835,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (gitignored, apart from shipped packs so a user id cannot collide
   with a pack). All imports, scripts, tests and current docs updated;
   contract `docs/plans/data-folder.md`, PLAN row 124.
+
+- 2026-12-28 layout-edit-everything: edit mode forces chrome visible
+  (zen/hidden/collapsed sidebar editable, region list with draggable
+  rows, sidebar visibility toggle restored), tab bar click-select +
+  drag-to-edge (`appearance.tabBarPosition`), generated forms for all
+  settings fields and theme variables, descriptor-driven element
+  styles, placeable chevrons. Plan `docs/plans/layout-edit-everything.md`.
