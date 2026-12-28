@@ -29,7 +29,6 @@ import {
   resolveAppearance,
 } from '../../lib/cad/materials';
 import { compareResults, probeResult, SIMULATION_STUDY_TYPES } from '../../lib/cad/simulation';
-import { solveSketch } from '../../lib/cad/solve-sketch';
 import { isCadVersionRowName } from '../../lib/cad/versioning';
 import type {
   CadConstraint,
@@ -57,6 +56,7 @@ import {
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { snapshotCadVersion } from '../cad-versioning';
 import { protectedProcedure, requireDb } from '../procedure';
+import { solveSketchPlanegcs } from './planegcs-solve';
 import {
   findStudy,
   kernel,
@@ -182,7 +182,7 @@ export const cadProceduresPart01 = {
       }),
     )
     .mutation(async ({ input }) =>
-      solveSketch(
+      solveSketchPlanegcs(
         input.entities.map((entity) => omitUndefined(entity)),
         input.constraints as CadConstraint[],
         input.drag,
