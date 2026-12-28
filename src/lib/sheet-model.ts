@@ -582,6 +582,7 @@ export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
  * (no deltas, no clearFormats) accepted by the named-style
  * procedures; stored definitions use this full patch shape.
  */
+/** Serialisable Home format patch (slice 11/15), shared by procedures + cell styles. */
 export const sheetFormatPatchSchema = z.object({
   fontFamily: z.string().max(128).nullable().optional(),
   fontSize: z.number().min(1).max(409).nullable().optional(),
@@ -675,6 +676,13 @@ export type SheetFormatPatchInput = z.infer<typeof sheetFormatPatchSchema>;
  * other's styles. `format` defaults to {} so parsed workbooks
  * always carry a definition; `patch` stays optional because
  * catalogue literals carry only `format`.
+ * Named cell style: custom styles and built-in overrides (slices
+ * 12/15). Two engines share this definition: slice 12 (sheet-styles)
+ * writes `patch` (a SheetFormatPatch, kept as a record to avoid a
+ * model/format import cycle) and the named-style engine
+ * other's styles. `format` accepts the full serialisable Home
+ * format patch (slice 11/15), a superset of the absolute-only
+ * SheetCellStyleFormat above.
  */
 export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
@@ -682,6 +690,7 @@ export const sheetCellStyleSchema = z.object({
   builtIn: z.boolean().optional(),
   category: z.string().max(128).optional(),
   format: sheetFormatPatchSchema.default({}),
+  /** Slice-12 shape: SheetFormatPatch kept as a record (see above). */
   patch: z.record(z.string(), z.unknown()).optional(),
   /** Stored on the definition; enforcement is the Protection section. */
   protection: z
@@ -829,8 +838,6 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     theme: officeTheme(),
     customThemes: [],
     watches: [],
-    deletedBuiltInCellStyles: [],
-    cellStyleAssignments: {},
     sheets: {
       [sheetId]: {
         id: sheetId,

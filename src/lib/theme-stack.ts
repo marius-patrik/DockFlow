@@ -24,6 +24,8 @@
  *   color.yaml        {kind:'color',   label, settings:{…}}
  *   ui-icons.yaml     {kind:'ui-icons',label, settings:{…}}
  *   file-icons.yaml   {kind:'file-icons',label,settings:{…}}
+ *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
  *   video.yaml        {kind:'video', label, settings:{'video.*':…}}
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/

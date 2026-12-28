@@ -222,6 +222,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 2,
     },
     {
+      area: 'lib',
+      count: 2,
+    },
+    {
       area: 'panels',
       count: 2,
     },
@@ -1271,7 +1275,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size': [
     {
       area: 'index.css',
-      count: 12,
+      count: 29,
     },
     {
       area: 'components',
@@ -1285,13 +1289,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size-lg': [
     {
       area: 'index.css',
-      count: 8,
+      count: 11,
     },
   ],
   '--icon-size-sm': [
     {
       area: 'index.css',
-      count: 6,
+      count: 8,
     },
   ],
   '--icon-size-xl': [
@@ -2138,10 +2142,15 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 17,
+      count: 21,
     },
     {
       area: 'index.css',
       count: 14,
+    },
+    {
+      area: 'panels',
+      count: 5,
     },
   ],
   '--sash-color': [
@@ -2362,6 +2371,24 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
+  '--setup-checklist-gap': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
+  '--setup-checklist-max-width': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
+  '--setup-checklist-row-padding-block': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
   '--setup-chip-background': [
     {
       area: 'components',
@@ -2401,13 +2428,14 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-gap': [
     {
       area: 'components',
-      count: 3,
+      count: 5,
     },
   ],
   '--setup-hint-foreground': [
     {
       area: 'components',
       count: 5,
+      count: 7,
     },
   ],
   '--setup-hint-size': [
@@ -2449,7 +2477,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-row-gap': [
     {
       area: 'components',
-      count: 2,
+      count: 3,
     },
   ],
   '--setup-row-hover-background': [
