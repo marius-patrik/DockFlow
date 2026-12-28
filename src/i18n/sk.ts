@@ -5408,6 +5408,7 @@ export default {
   },
   document: {
     addComment: 'Pridať komentár',
+    splitPages: 'Stránky na extrakciu',
     editing: 'Úpravy',
     undo: 'Späť',
     redo: 'Znova',
