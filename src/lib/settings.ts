@@ -22,12 +22,7 @@ import { resolveNotificationPreferences } from '@/lib/notification-preferences/r
 import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import {
-  defaultShellLayout,
-  parseShellLayout,
-  shellRegionForLocation,
-  withShellElementLocation,
-} from '@/lib/shell-layout';
+import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
@@ -43,7 +38,6 @@ import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
-import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,
@@ -61,7 +55,6 @@ import {
   resolveWalkthroughsOpenOnInstall,
 } from '@/lib/workbench-options/resolve-settings-batch4';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
-import { resolveTerminalTabsEnabled } from '@/lib/workbench-options/resolve-settings-batch3';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -300,7 +293,6 @@ export function saveLocalSettings(
 // single entry point that updates the snapshot, the DOM, and the app store.
 
 let currentValues: SettingsValues = defaultValues();
-let settingsAppliedOnce = false;
 const settingsListeners = new Set<() => void>();
 function emitSettings() {
   for (const listener of settingsListeners) listener();
@@ -850,44 +842,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   ) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
   }
-  // terminal.integrated.tabs.enabled: hide the Terminal tab in tab
-  // strips (index.css [data-terminal-tabs="off"]).
-  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
-    merged['terminal.integrated.tabs.enabled'],
-  )
-    ? 'on'
-    : 'off';
-  // Location settings keep applying after the shell layout is
-  // customised: a changed location moves/removes its element in the
-  // stored layout (which then persists on the next save via
-  // currentValues). The first apply only records the loaded values,
-  // so a stored layout is never rearranged on startup.
-  if (settingsAppliedOnce) {
-    const storedLayout = parseShellLayout(currentValues['general.shellLayout']);
-    if (storedLayout) {
-      let nextLayout = storedLayout;
-      for (const [key, elementId] of [
-        ['general.omnibarLocation', 'omnibar'],
-        ['general.settingsButtonLocation', 'settings-button'],
-        ['general.languageMenuLocation', 'language-menu'],
-        ['general.secondaryPanelToggleLocation', 'secondary-panel-toggle'],
-        ['general.secondarySidebarToggleLocation', 'secondary-sidebar-toggle'],
-      ] as const) {
-        if (key in values && values[key] !== previousValues[key]) {
-          nextLayout = withShellElementLocation(
-            nextLayout,
-            elementId,
-            shellRegionForLocation(values[key]),
-          );
-        }
-      }
-      if (nextLayout !== storedLayout) {
-        currentValues['general.shellLayout'] = nextLayout;
-        merged['general.shellLayout'] = nextLayout;
-      }
-    }
-  }
-  settingsAppliedOnce = true;
   // Shell layout: stored config wins; otherwise seed from location settings.
   // Identity-stable: an unchanged config keeps the previous object, so a
   // settings write never remounts the shell (deterministic instance ids
@@ -933,12 +887,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     );
   }
   const overrides = values['keybindings.overrides'];
-  // Absent = no overrides: clear, so removing the last override (or
-  // switching to a profile/account without any) takes effect instead
-  // of leaving the previous bindings live.
-  setBindingOverrides(
-    overrides && typeof overrides === 'object' ? (overrides as Record<string, string>) : {},
-  );
+  if (overrides && typeof overrides === 'object') {
+    setBindingOverrides(overrides as Record<string, string>);
+  }
   const whenClauses = values['keybindings.whenClauses'];
   setWhenClauseOverrides(
     whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},
@@ -961,94 +912,3 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
-  hotExitPromptsOnLeave,
-  preferredThemeMode,
-  resolveEditorActionsLocation,
-  resolveHotExit,
-  resolvePanelAlignment,
-  resolvePreferredThemeName,
-  resolveTerminalTabsEnabled,
-} from '@/lib/workbench-options/resolve-settings-batch3';
-  resolveExtensionsAutoUpdate,
-  resolveIgnoreRecommendations,
-  resolveTelemetryLevel,
-  resolveUpdateChannel,
-  resolveWalkthroughsOpenOnInstall,
-} from '@/lib/workbench-options/resolve-settings-batch4';
-import {
-  resolveAutoForwardPorts,
-  resolveDebugOpenDebug,
-  resolveDebugToolBarLocation,
-  resolveInlineChatEnabled,
-  resolveOpenRepositoryInParentFolders,
-  resolveSimpleDialogEnable,
-  resolveWorkspaceTrustEnabled,
-} from '@/lib/workbench-options/resolve-settings-batch5';
-import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
- * Dynamic settings: the form schema lives in `settings.json` at the project
-let hotExitGuardInstalled = false;
-/** files.hotExit=off: prompt before leaving with dirty editors. */
-function ensureHotExitGuard(): void {
-  if (hotExitGuardInstalled || typeof window === 'undefined') return;
-  hotExitGuardInstalled = true;
-  window.addEventListener('beforeunload', (event) => {
-    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
-    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
-      event.preventDefault();
-    // settings.json field, so a stored value is never dropped by the
-  const systemMode = (): 'dark' | 'light' =>
-    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  const resolveTheme = (): 'dark' | 'light' => {
-    if (theme === 'light') return 'light';
-    if (theme !== 'system') return 'dark';
-    const mode = systemMode();
-    const preferred = resolvePreferredThemeName(
-      merged[
-        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
-      ],
-      mode,
-    document.documentElement.dataset.preferredColorTheme = preferred;
-    return preferredThemeMode(preferred, mode);
-    'workbench.editor.showTabs' in values
-      ? merged['workbench.editor.showTabs']
-      : previousValues['workbench.editor.showTabs'];
-  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
-    merged['workbench.panel.alignment'],
-  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
-    merged['workbench.editor.editorActionsLocation'],
-  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
-    merged['terminal.integrated.tabs.enabled'],
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
-  ensureHotExitGuard();
-  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
-    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
-  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
-    merged['telemetry.telemetryLevel'],
-  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
-  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
-    merged['extensions.autoUpdate'],
-  document.documentElement.dataset.openRepositoryInParentFolders =
-    resolveOpenRepositoryInParentFolders(merged['git.openRepositoryInParentFolders']);
-  document.documentElement.dataset.debugToolBarLocation = resolveDebugToolBarLocation(
-    merged['debug.toolBarLocation'],
-  );
-  document.documentElement.dataset.debugOpenDebug = resolveDebugOpenDebug(
-    merged['debug.openDebug'],
-  document.documentElement.dataset.workspaceTrustEnabled = resolveWorkspaceTrustEnabled(
-    merged['security.workspace.trust.enabled'],
-  )
-  document.documentElement.dataset.autoForwardPorts = resolveAutoForwardPorts(
-    merged['remote.autoForwardPorts'],
-  document.documentElement.dataset.inlineChatEnabled = resolveInlineChatEnabled(
-    merged['inlineChat.enabled'],
-  document.documentElement.dataset.simpleDialogEnable = resolveSimpleDialogEnable(
-    merged['files.simpleDialog.enable'],
-  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
-    merged['extensions.ignoreRecommendations'],
-  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
-  // lucide/animated icon follows the setting (index.css icon rules);
-  // a profile/theme --icon-size override still wins (applied last).
-  // the iconSize-derived --icon-size above; restore it unless the theme
-  // itself overrides --icon-size.

@@ -289,8 +289,6 @@ function RealFileEditor({ path }: { path: string }) {
     ...parseFileAssociations(fileAssociationsSetting),
     ...parseFileAssociationsText(fileAssociationsSetting),
   ];
-  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
-  const minimap = useSetting<boolean>('editor.minimap');
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   const autoSave = useSetting<string>('files.autoSave');
@@ -673,7 +671,6 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
   const openFile = useAppStore((state) => state.openFile);
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
-  const minimap = useSetting<boolean>('editor.minimap');
   const monacoOptions = useMonacoOptions({
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
   });

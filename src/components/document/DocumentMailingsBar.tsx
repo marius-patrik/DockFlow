@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
-import { useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -27,24 +27,8 @@ const SELECT_CLASS = 'h-7 rounded-md border border-border bg-background px-1 tex
 const SAMPLE =
   'FirstName,LastName,Address1,City,PostalCode,Email\nJán,Novák,Hlavná 1,Bratislava,811 01,jan@example.sk\nEva,Horváthová,Štúrova 2,Košice,040 01,eva@example.sk';
 
-/**
- * Pair each item with a content-derived React key, disambiguating
- * exact duplicates by occurrence. Keeps keys stable across renders
- * for the same list contents without using the array index as key.
- */
-function keyedByOccurrence<T>(items: readonly T[], keyOf: (item: T) => string) {
-  const seen = new Map<string, number>();
-  return items.map((item, index) => {
-    const base = keyOf(item);
-    const occurrence = seen.get(base) ?? 0;
-    seen.set(base, occurrence + 1);
-    return { item, index, key: occurrence === 0 ? base : `${base}#${occurrence}` };
-  });
-}
-
 export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   const { t } = useTranslation();
-  const returnAddressId = useId();
   const [kind, setKind] = useState<MergeKind>('letters');
   const [step, setStep] = useState(0);
   const [table, setTable] = useState<RecipientTable>(() => parseRecipientText(SAMPLE));
@@ -174,31 +158,6 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
               </button>
             </label>
           ))}
-          {keyedByOccurrence(table.records, (r) => JSON.stringify(r)).map(
-            ({ item: r, index: i, key }) => (
-              <label key={key} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={table.included[i] ?? true}
-                  onChange={(e) =>
-                    setTable(
-                      normalizeRecipientTable({
-                        ...table,
-                        included: table.included.map((v, j) => (j === i ? e.target.checked : v)),
-                      }),
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  className={i === index ? 'font-semibold' : ''}
-                  onClick={() => setIndex(i)}
-                >
-                  {Object.values(r).slice(0, 2).join(' ')}
-                </button>
-              </label>
-            ),
-          )}
           <div className="flex flex-wrap gap-1">
             {table.fields.map((field) => (
               <Button key={field} size="sm" variant="outline" onClick={() => insert(`«${field}»`)}>
@@ -262,8 +221,6 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             {t('document.mailReturn', 'Return address')}
             <Input
               id="document-mail-return"
-          <label className="flex flex-col gap-1" htmlFor={returnAddressId}>
-              id={returnAddressId}
               value={returnAddress}
               onChange={(e) => setReturnAddress(e.target.value)}
             />
