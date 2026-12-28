@@ -485,7 +485,14 @@ async function buildBatch(
   const branch = `agent/land-batch-${stamp}-${index + 1}`;
   const dir = path.join(root, '..', 'dockflow-wt', `.land-batch-${stamp}-${index + 1}`);
   rmSync(dir, { recursive: true, force: true });
-  const added = await git(['worktree', 'add', '-b', branch, dir, baseRef]);
+  let added = await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
+  for (let retry = 0; added.code !== 0 && retry < 10; retry++) {
+    // Parallel worktree adds race on .git/config lock; back off + retry.
+    await Bun.sleep(300 * (retry + 1));
+    await git(['branch', '-D', branch]);
+    rmSync(dir, { recursive: true, force: true });
+    added = await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
+  }
   if (added.code !== 0) throw new Error(`batch ${index + 1} worktree: ${added.out.slice(0, 300)}`);
   const landed: string[] = [];
   const failed: string[] = [];
