@@ -374,47 +374,37 @@ const BORDER_BY_CODE: Record<number, SheetBorderStyle> = {
   13: 'thick',
 };
 
-/** Inverse of the slice-11 style encoding, for new-style-from-selection. */
-function formatPatchFromStyleObject(style: Record<string, unknown>): SheetFormatPatch {
-  const patch: SheetFormatPatch = {};
-  if (typeof style.ff === 'string') patch.fontFamily = style.ff;
-  if (typeof style.fs === 'number') patch.fontSize = style.fs;
-  if (style.bl !== undefined) patch.bold = Boolean(style.bl);
-  if (style.it !== undefined) patch.italic = Boolean(style.it);
-  const ul = style.ul as { s?: number; t?: number } | undefined;
-  if (ul?.s) patch.underline = UNDERLINE_BY_CODE[ul.t ?? 12] ?? 'single';
-  const st = style.st as { s?: number } | undefined;
-  if (st?.s) patch.strikethrough = true;
-  if (style.va === 3) patch.baseline = 'superscript';
-  if (style.va === 2) patch.baseline = 'subscript';
-  const cl = style.cl as { rgb?: string } | undefined;
-  if (cl?.rgb) patch.fontColor = cl.rgb;
-  const bg = style.bg as { rgb?: string } | undefined;
-  if (bg?.rgb) patch.fillColor = bg.rgb;
+type BorderEdgeName = 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp';
+
+// Encoded border keys (tl_br/bl_tr are the wire names) -> patch edge names.
+const BORDER_EDGE_KEYS: ReadonlyArray<readonly [string, BorderEdgeName]> = [
+  ['t', 'top'],
+  ['r', 'right'],
+  ['b', 'bottom'],
+  ['l', 'left'],
+  ['tl_br', 'diagonalDown'],
+  ['bl_tr', 'diagonalUp'],
+];
+
+function borderPatchFromStyleObject(
+  style: Record<string, unknown>,
+): SheetFormatPatch['border'] | undefined {
   const bd = style.bd as Record<string, { s?: number; cl?: { rgb?: string } }> | undefined;
-  if (bd && Object.keys(bd).length) {
-    const edges: NonNullable<SheetFormatPatch['border']>['edges'] = {};
-    const map = {
-      t: 'top',
-      r: 'right',
-      b: 'bottom',
-      l: 'left',
-      tl_br: 'diagonalDown',
-      bl_tr: 'diagonalUp',
-    } as const;
-    let borderStyle: SheetBorderStyle | undefined;
-    let borderColor: string | undefined;
-    for (const [key, name] of Object.entries(map)) {
-      const edge = bd[key];
-      if (!edge?.s) continue;
-      edges[name] = true;
-      borderStyle ??= BORDER_BY_CODE[edge.s];
-      borderColor ??= edge.cl?.rgb;
-    }
-    if (Object.keys(edges).length) {
-      patch.border = { edges, style: borderStyle, color: borderColor };
-    }
+  if (!bd || !Object.keys(bd).length) return undefined;
+  const edges: Partial<Record<BorderEdgeName, boolean>> = {};
+  let borderStyle: SheetBorderStyle | undefined;
+  let borderColor: string | undefined;
+  for (const [key, name] of BORDER_EDGE_KEYS) {
+    const edge = bd[key];
+    if (!edge?.s) continue;
+    edges[name] = true;
+    borderStyle ??= BORDER_BY_CODE[edge.s];
+    borderColor ??= edge.cl?.rgb;
   }
+  return Object.keys(edges).length ? { edges, style: borderStyle, color: borderColor } : undefined;
+}
+
+function applyAlignmentPatch(style: Record<string, unknown>, patch: SheetFormatPatch): void {
   const horizontalByCode: Record<number, SheetFormatPatch['horizontal']> = {
     1: 'left',
     2: 'center',
@@ -445,6 +435,28 @@ function formatPatchFromStyleObject(style: Record<string, unknown>): SheetFormat
   else if (typeof tr?.a === 'number' && tr.a !== 0) patch.orientation = tr.a;
   if (style.td === 2) patch.textDirection = 'rtl';
   if (style.td === 1) patch.textDirection = 'ltr';
+}
+
+/** Inverse of the slice-11 style encoding, for new-style-from-selection. */
+function formatPatchFromStyleObject(style: Record<string, unknown>): SheetFormatPatch {
+  const patch: SheetFormatPatch = {};
+  if (typeof style.ff === 'string') patch.fontFamily = style.ff;
+  if (typeof style.fs === 'number') patch.fontSize = style.fs;
+  if (style.bl !== undefined) patch.bold = Boolean(style.bl);
+  if (style.it !== undefined) patch.italic = Boolean(style.it);
+  const ul = style.ul as { s?: number; t?: number } | undefined;
+  if (ul?.s) patch.underline = UNDERLINE_BY_CODE[ul.t ?? 12] ?? 'single';
+  const st = style.st as { s?: number } | undefined;
+  if (st?.s) patch.strikethrough = true;
+  if (style.va === 3) patch.baseline = 'superscript';
+  if (style.va === 2) patch.baseline = 'subscript';
+  const cl = style.cl as { rgb?: string } | undefined;
+  if (cl?.rgb) patch.fontColor = cl.rgb;
+  const bg = style.bg as { rgb?: string } | undefined;
+  if (bg?.rgb) patch.fillColor = bg.rgb;
+  const border = borderPatchFromStyleObject(style);
+  if (border) patch.border = border;
+  applyAlignmentPatch(style, patch);
   const n = style.n as { pattern?: string } | undefined;
   if (n?.pattern) patch.numberFormat = n.pattern;
   return patch;
