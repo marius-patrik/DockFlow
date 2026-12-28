@@ -104,6 +104,11 @@ const LanguageServersSettings = lazy(() =>
     default: module.LanguageServersSettings,
   })),
 );
+const RemoteServerSettings = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((module) => ({
+    default: module.RemoteServerSettings,
+  })),
+);
 const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
 const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
 const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
@@ -705,6 +710,13 @@ export function SettingsPanel() {
         ]
       : []),
     {
+      id: 'view-remote-servers',
+      group: 'Advanced',
+      label: 'Remote servers',
+      active: tab === 'remote-servers',
+      onSelect: () => setTab('remote-servers'),
+    },
+    {
       id: 'view-language-servers',
       group: 'Advanced',
       label: 'Language servers',
@@ -810,6 +822,12 @@ export function SettingsPanel() {
           <ScrollArea className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading host access…" />}>
               <HostAccessAdmin />
+            </Suspense>
+          </ScrollArea>
+        ) : tab === 'remote-servers' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading remote servers…" />}>
+              <RemoteServerSettings />
             </Suspense>
           </ScrollArea>
         ) : tab === 'language-servers' ? (
