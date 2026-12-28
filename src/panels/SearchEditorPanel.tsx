@@ -185,10 +185,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
       <div className="min-w-0 shrink-0 space-y-1.5 p-2 pb-1">
         <FormErrorSummary errors={formErrors} />
-        <label
-          htmlFor={queryFieldId}
-          className="block text-xs font-medium text-muted-foreground"
-        >
+        <label htmlFor={queryFieldId} className="block text-xs font-medium text-muted-foreground">
           {t('searchEditor.query')}
           <RequiredMark />
         </label>
