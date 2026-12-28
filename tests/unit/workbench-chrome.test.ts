@@ -117,8 +117,13 @@ describe('workbench chrome settings contract', () => {
     }
   });
 });
-import schemaJson from '../../settings.json';
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
     const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
     const defaults: Record<string, unknown> = {
+    const layout = JSON.parse(readFileSync('profiles/vscode/layout.json', 'utf8')) as {
+import schemaJson from '../../settings.json';
+      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
     const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8')) as {

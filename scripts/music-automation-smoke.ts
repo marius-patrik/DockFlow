@@ -29,12 +29,12 @@ const fixture = [
     title: 'Old Favourite',
     artist: 'A',
     album: '',
-    durationMs: null,
+    favourite: true,
+    durationMs: 180000,
     artworkUrl: null,
     residency: 'local',
     format: 'flac',
     sizeBytes: null,
-    favourite: true,
     plays: 5,
     lastPlayedAt: new Date(Date.now() - 200 * 86_400_000),
     createdAt: new Date(),
@@ -44,12 +44,12 @@ const fixture = [
     title: 'Recent Favourite',
     artist: 'B',
     album: '',
-    durationMs: null,
+    favourite: true,
+    durationMs: 180000,
     artworkUrl: null,
     residency: 'local',
     format: 'flac',
     sizeBytes: null,
-    favourite: true,
     plays: 9,
     lastPlayedAt: new Date(),
     createdAt: new Date(),
@@ -95,11 +95,13 @@ for (const name of [
 // the per-account state file lands outside the repo.
 const scratch = await mkdtemp(join(tmpdir(), 'dockflow-music-automation-'));
 process.chdir(scratch);
-let received: { body: string; signature: string | null; event: string | null } | null = null;
+const inbox: {
+  received: { body: string; signature: string | null; event: string | null } | null;
+} = { received: null };
 const server = Bun.serve({
   port: 0,
   async fetch(request) {
-    received = {
+    inbox.received = {
       body: await request.text(),
       signature: request.headers.get('x-dockflow-signature'),
       event: request.headers.get('x-dockflow-event'),
@@ -130,13 +132,11 @@ emitMusicAutomationEvent('smoke-user', 'track.change', {
   title: 'Co Ty Oči??',
   artist: 'Yzomandias',
 });
-for (let attempt = 0; attempt < 50 && !received; attempt++) {
+for (let attempt = 0; attempt < 50 && !inbox.received; attempt++) {
   await Bun.sleep(100);
 }
-check('webhook delivered', received !== null);
-// Assignment happens inside the server closure, which control-flow
-// analysis cannot see — snapshot through the declared type.
-const delivered = received as { body: string; signature: string | null; event: string | null } | null;
+check('webhook delivered', inbox.received !== null);
+const delivered = inbox.received;
 if (delivered) {
   const expected = `sha256=${createHmac('sha256', secret).update(delivered.body).digest('hex')}`;
   check('webhook signature', delivered.signature === expected);
@@ -153,3 +153,12 @@ server.stop(true);
 
 console.log(failures ? `${failures} failure(s)` : 'all ok');
 process.exit(failures ? 1 : 0);
+    durationMs: null,
+    durationMs: null,
+let received: { body: string; signature: string | null; event: string | null } | null = null;
+    received = {
+for (let attempt = 0; attempt < 50 && !received; attempt++) {
+check('webhook delivered', received !== null);
+// Assignment happens inside the server closure, which control-flow
+// analysis cannot see — snapshot through the declared type.
+const delivered = received as { body: string; signature: string | null; event: string | null } | null;

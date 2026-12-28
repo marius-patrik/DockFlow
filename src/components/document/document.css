@@ -27,6 +27,12 @@
   color: var(--doc-accent, inherit);
   text-shadow: var(--doc-heading-shadow, none);
 }
+/* Style separator: hidden paragraph mark joins two styles on one line. */
+.dockflow-doc-editor .tiptap > [data-styleSeparator='true'],
+.dockflow-doc-editor .tiptap > [data-styleSeparator='true'] + * {
+  display: inline;
+  margin-top: 0;
+}
 .dockflow-doc-editor .tiptap h1 {
   font-size: 2em;
   font-weight: 700;
