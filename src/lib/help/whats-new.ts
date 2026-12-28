@@ -141,6 +141,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Login polish: sign-up asks you to confirm your password and rates it with zxcvbn as you type; two-factor authentication with an authenticator app and backup codes is in the account menu',
+    surface: 'Sign in',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },

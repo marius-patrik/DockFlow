@@ -442,3 +442,7 @@ Waiting on Patrik.
       (388/143)
 - [x] **87** Styling region-density + code-quality theme catalogue
       merged; pinned-shell fix merged
+
+- [x] **89** Login polish + 2FA (Patrik 23:07): confirm password,
+      zxcvbn strength, TOTP + backup codes via Better Auth plugin,
+      passkey plan (`docs/plans/login-2fa.md`, `agent/login-polish`)
