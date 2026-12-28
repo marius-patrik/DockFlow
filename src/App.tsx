@@ -2055,3 +2055,4 @@ function AppProviders() {
                       compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
                       contextMenuItem: false,
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
+      links: [httpBatchLink({ url: '/api/trpc' })],
