@@ -30,9 +30,6 @@ export function SettingsForm({
   onClearSearch: () => void;
 }) {
   const { t } = useTranslation();
-  const sectionsToRender = sections;
-  const updateValue = onChange;
-  const resetField = onReset;
   return (
     <ScrollArea className="min-h-0 flex-1">
       {/* w-full + min-w-0 + box-border: the column never exceeds
@@ -44,8 +41,8 @@ export function SettingsForm({
           pb-10 keeps the last row fully clear of the bottom
           edge at max scroll. */}
       <div className="mx-auto box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
-        {sectionsToRender.length === 0 ? (
-          <div className="flex flex-col items-start gap-2 py-10">
+        {sections.length === 0 ? (
+          <div role="status" className="flex flex-col items-start gap-2 py-10">
             <p className="text-sm font-medium">
               {t('settings.noMatches', {
                 search,
@@ -57,23 +54,32 @@ export function SettingsForm({
                 defaultValue: 'Try a different term, or clear the search.',
               })}
             </p>
-            <Button size="sm" variant="outline" onClick={onClearSearch}>
+            <Button type="button" size="sm" variant="outline" onClick={onClearSearch}>
               {t('settings.clearSearch', { defaultValue: 'Clear search' })}
             </Button>
           </div>
         ) : null}
-        {sectionsToRender.map((section) => (
+        {sections.map((section) => (
           /* min-w-0: a <fieldset> defaults to min-inline-size:
              min-content, so one long unbreakable field key made
              the whole section wider than the padded column and
-             clipped the switches at the right edge. */
-          <FieldSet key={section.id} className="min-w-0">
-            <div>
-              <FieldLegend>{section.title}</FieldLegend>
-              {section.description ? (
-                <p className="text-sm text-muted-foreground">{section.description}</p>
-              ) : null}
-            </div>
+             clipped the switches at the right edge. The legend is
+             the fieldset's first child (not wrapped in a div) so
+             assistive tech names the group from it. */
+          <FieldSet
+            key={section.id}
+            className="min-w-0"
+            aria-describedby={section.description ? `setting-section-${section.id}` : undefined}
+          >
+            <FieldLegend className="mb-0">{section.title}</FieldLegend>
+            {section.description ? (
+              <p
+                id={`setting-section-${section.id}`}
+                className="-mt-3 text-sm text-muted-foreground"
+              >
+                {section.description}
+              </p>
+            ) : null}
             {/* Two columns once the viewport is wide enough for
                 ~26rem columns; minmax(0,1fr) so a long label or
                 control can never widen a column past the panel. */}
@@ -85,8 +91,8 @@ export function SettingsForm({
                   value={values[field.key]}
                   error={errors[field.key]}
                   modified={isModified(field.key)}
-                  onChange={updateValue}
-                  onReset={resetField}
+                  onChange={onChange}
+                  onReset={onReset}
                 />
               ))}
             </FieldGroup>

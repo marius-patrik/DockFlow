@@ -403,7 +403,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={15} />
+          <HoverAnimatedIcon icon={XIcon} size={16} />
         </Button>
       </div>
 

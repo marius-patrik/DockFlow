@@ -41,6 +41,7 @@ import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
+import { isLightHex } from '@/lib/theme-import/is-light-hex';
 import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
@@ -610,10 +611,15 @@ export function parseProfileFolder(raw: unknown): ProfileFolder | null {
     const doc = parseLayerDoc(raw.layers[kind], kind);
     if (doc) layers[kind] = doc;
   }
+  // A repeated kind would apply the same layer twice; keep first wins.
   const stack = Array.isArray(raw.manifest.stack)
-    ? raw.manifest.stack.filter((k): k is ThemeLayerKind =>
-        THEME_LAYER_KINDS.includes(k as ThemeLayerKind),
-      )
+    ? [
+        ...new Set(
+          raw.manifest.stack.filter((k): k is ThemeLayerKind =>
+            THEME_LAYER_KINDS.includes(k as ThemeLayerKind),
+          ),
+        ),
+      ]
     : THEME_LAYER_KINDS.filter((kind) => layers[kind]);
   const parent = typeof raw.manifest.extends === 'string' ? raw.manifest.extends.trim() : '';
   return {
@@ -631,12 +637,20 @@ export function parseProfileFolder(raw: unknown): ProfileFolder | null {
 
 export function parseProfileState(raw: unknown): ProfileState {
   if (!isRecord(raw)) return EMPTY_PROFILE_STATE;
-  const userProfiles = Array.isArray(raw.userProfiles)
+  const parsedProfiles = Array.isArray(raw.userProfiles)
     ? raw.userProfiles
         .map(parseProfileFolder)
         .filter((entry): entry is ProfileFolder => entry !== null)
     : [];
-  const stack = Array.isArray(raw.stack)
+  // Duplicate ids: first wins, matching findProfile, so a later copy
+  // cannot shadow the profile the stack already resolved against.
+  const seenProfileIds = new Set<string>();
+  const userProfiles = parsedProfiles.filter((profile) => {
+    if (seenProfileIds.has(profile.manifest.id)) return false;
+    seenProfileIds.add(profile.manifest.id);
+    return true;
+  });
+  const parsedStack = Array.isArray(raw.stack)
     ? raw.stack.flatMap((entry): StackLayerRef[] => {
         if (!isRecord(entry)) return [];
         if (typeof entry.profileId !== 'string') return [];
@@ -650,6 +664,15 @@ export function parseProfileState(raw: unknown): ProfileState {
         ];
       })
     : [];
+  // The same layer twice in the stack would merge twice (context-menu
+  // custom actions can duplicate); first ref wins.
+  const seenRefs = new Set<string>();
+  const stack = parsedStack.filter((ref) => {
+    const key = `${ref.profileId}\0${ref.kind}`;
+    if (seenRefs.has(key)) return false;
+    seenRefs.add(key);
+    return true;
+  });
   const settingsByProfile: Record<string, ProfileSettingsSnapshot> = {};
   if (isRecord(raw.settingsByProfile)) {
     for (const [bucket, snapshot] of Object.entries(raw.settingsByProfile)) {
@@ -792,6 +815,11 @@ export function userOverrides(
         );
         if (Object.keys(modeDiff).length > 0) diff[mode] = modeDiff;
       }
+      // A preset-only tweak is a user override too; without this it
+      // vanished on the next stack edit.
+      if (typeof values[key].preset === 'string' && values[key].preset !== baseVars.preset) {
+        diff.preset = values[key].preset;
+      }
       if (Object.keys(diff).length > 0) overrides[key] = diff;
       continue;
     }
@@ -856,6 +884,34 @@ export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
 };
 
 /**
+ * Reset every key the previous stack set (`base`) back to its schema /
+ * extra default. Merging the new resolved stack + user overrides on
+ * top then reconstructs the look, and a layer that was removed,
+ * disabled or reordered away cannot leak its values into the new
+ * stack. Keys the stack never set are untouched, so an incomplete
+ * base (lazy built-in not loaded yet) resets nothing it did not set.
+ */
+function resetBaseKeys(
+  target: Record<string, unknown>,
+  base: Record<string, unknown>,
+  keep?: Record<string, unknown>,
+): void {
+  for (const key of Object.keys(base)) {
+    if (!MANAGED.has(key)) continue;
+    // In a patch, keys the new stack still sets are overwritten by the
+    // merge below anyway; only dropped keys need an explicit reset.
+    if (keep && key in keep) continue;
+    const fallback =
+      key in PROFILE_EXTRA_DEFAULTS ? PROFILE_EXTRA_DEFAULTS[key] : SCHEMA_DEFAULTS[key];
+    target[key] = Array.isArray(fallback)
+      ? [...fallback]
+      : isRecord(fallback)
+        ? { ...fallback }
+        : fallback;
+  }
+}
+
+/**
  * Capture live values as a profile settings snapshot (diff form:
  * theme-managed keys differing from the stack base, other schema keys
  * differing from schema defaults, plus non-schema extras). Diffing
@@ -911,6 +967,7 @@ export function resolveThemedValues(
   if (state.stack.length === 0) return values;
   const resolved = resolveStack(state);
   const effective: Record<string, unknown> = { ...values };
+  resetBaseKeys(effective, state.base);
   mergeLayerSettings(effective, resolved);
   mergeLayerSettings(effective, userOverrides(values, state.base));
   return effective;
@@ -952,6 +1009,9 @@ export function stackPatch(
   const resolved = resolveStack(nextState);
   const patch: Record<string, unknown> = {};
   if (activeProfileId === state.activeProfileId) {
+    // Same-profile stack edit: keys the old stack set but the new one
+    // does not must revert, not keep the removed layer's values.
+    resetBaseKeys(patch, state.base, resolved);
     mergeLayerSettings(patch, resolved);
     mergeLayerSettings(patch, userOverrides(values, state.base));
     patch['appearance.profileState'] = { ...nextState, base: resolved };
@@ -1026,10 +1086,24 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   if (!manifest) {
     for (const [name, text] of Object.entries(files)) {
       try {
-        const doc = JSON.parse(text) as Record<string, unknown>;
-        if (isRecord(doc.colors)) return vscodeThemeProfile(doc);
-        const scheme = parseWindowsTerminalScheme(doc);
-        if (scheme) return importedThemeProfile(scheme);
+        const doc: unknown = JSON.parse(text);
+        if (isRecord(doc) && isRecord(doc.colors)) {
+          const vscode = vscodeThemeProfile(doc);
+          // A colours document with no mapped vars must not block a
+          // recognisable theme in another file of the same import.
+          if (vscode) return vscode;
+        }
+        // Windows Terminal: a bare scheme, a schemes array, or a
+        // settings document carrying `schemes: [...]` (first valid).
+        const candidates: unknown[] = Array.isArray(doc)
+          ? doc
+          : isRecord(doc) && Array.isArray(doc.schemes)
+            ? doc.schemes
+            : [doc];
+        for (const candidate of candidates) {
+          const scheme = parseWindowsTerminalScheme(candidate);
+          if (scheme) return importedThemeProfile(scheme);
+        }
       } catch {
         // not JSON; keep looking
       }
@@ -1120,12 +1194,26 @@ export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder 
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  const light = doc.type === 'light' || doc.type === 'hc-light';
   const vars: Record<string, string> = {};
   for (const [key, value] of Object.entries(doc.colors)) {
     const mapped = VSCODE_COLOR_MAP[key];
-    if (mapped && typeof value === 'string') vars[mapped] = value;
+    // Only hex colours land in CSS vars; anything else in an imported
+    // file (url(...), expressions, junk) is dropped, not injected.
+    if (
+      mapped &&
+      typeof value === 'string' &&
+      /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value.trim())
+    ) {
+      vars[mapped] = value.trim().toLowerCase();
+    }
   }
+  // `type` wins when present; themes without one classify by surface.
+  const light =
+    doc.type === 'light' || doc.type === 'hc-light'
+      ? true
+      : doc.type === 'dark' || doc.type === 'hc-dark'
+        ? false
+        : isLightHex(vars['--editor-background'] ?? vars['--background'] ?? '');
   if (Object.keys(vars).length === 0) return null;
   if (vars['--editor-background']) vars['--background'] ??= vars['--editor-background'];
   if (vars['--editor-foreground']) vars['--foreground'] ??= vars['--editor-foreground'];

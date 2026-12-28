@@ -684,9 +684,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   document.title = formatWindowTitle(workbench.windowTitle, {
     activeFilePath: activeFilePathFromPanelId(store.activePanelId),
   });
-  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
-  // lucide/animated icon follows the setting (index.css icon rules);
-  // a profile/theme --icon-size override still wins (applied last).
+  // appearance.iconSize (px, 16 = stock) drives the base --icon-size
+  // token; --icon-size-sm/--icon-size-lg derive from it unless a
+  // profile/theme override pins either token (applied last).
   const iconSize = values['appearance.iconSize'];
   if (typeof iconSize === 'number' && iconSize >= 10 && iconSize <= 32) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
@@ -752,8 +752,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
   applyThemeOverrides(themeOverrides, resolved, accent);
   // applyThemeOverrides clears previously applied vars, which would drop
-  // the iconSize-derived --icon-size above; restore it unless the theme
-  // itself overrides --icon-size.
+  // the iconSize-derived base token above; restore it unless the theme
+  // itself overrides --icon-size. Pinned small/large tokens stay.
   if (
     typeof iconSize === 'number' &&
     iconSize >= 10 &&
