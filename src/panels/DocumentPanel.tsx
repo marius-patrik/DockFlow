@@ -49,17 +49,14 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
   applyMarginPreset,
-  applyPageSetupToTypstSource,
   DEFAULT_DOCUMENT_PAGE_SETUP,
   DOCUMENT_EXTENSIONS,
   DOCUMENT_PANEL_ID,
-  DOCUMENT_TEMPLATES,
   type DocumentComment,
   type DocumentMode,
   type DocumentPageSetup,
   type DocumentSource,
   type DocumentStateData,
-  type DocumentTemplateId,
   documentExtension,
   documentFileKey,
   documentPanelId,
@@ -73,7 +70,6 @@ import {
   type MarginPresetId,
   marginPresetFor,
   modeForPath,
-  normalizePageSetup,
   OPEN_DOCUMENT_EVENT,
   OPEN_PDF_EVENT,
   type OpenDocumentDetail,
@@ -86,13 +82,18 @@ import {
   pandocFormatForExtension,
   registerDocumentCommandHandler,
   runDocumentCommand,
-  sourceStatistics,
   takePendingDocumentSource,
-  templatePreviewBlocks,
-  tiptapStatistics,
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { applyPageSetupToTypstSource, normalizePageSetup } from '@/lib/document/page-setup';
+import {
+  DOCUMENT_TEMPLATES,
+  type DocumentTemplateId,
+  sourceStatistics,
+  templatePreviewBlocks,
+  tiptapStatistics,
+} from '@/lib/document/templates';
 import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import {
