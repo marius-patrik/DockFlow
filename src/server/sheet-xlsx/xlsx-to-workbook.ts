@@ -14,6 +14,7 @@ import { themeFromXml } from '../../lib/sheet-theme-xml';
 import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
+import { parseCellStylesFromXlsx } from './parse-cell-styles-from-xlsx';
 
 /**
  * ExcelJS drops rowBreaks in its worksheet model setter on import,
@@ -402,6 +403,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     if (/print_(area|titles)/i.test(entry.name)) continue;
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
+  const parsedStyles = await parseCellStylesFromXlsx(bytes).catch(() => null);
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
   const namedStyles = await readCellStylesFromXlsx(bytes);
   const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
@@ -432,16 +434,24 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       language: clean((wb as { language?: string }).language),
     },
     customProperties: [],
-    customLists: [],
-    cellStyles: [],
     tableStyles: [],
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),
     customThemes: [],
     final: false,
     customLists: [],
-    cellStyles: namedStyles.cellStyles,
-    deletedBuiltInCellStyles: [],
-    cellStyleAssignments,
+    cellStyles: parsedStyles?.cellStyles?.length ? parsedStyles.cellStyles : namedStyles.cellStyles,
+    cellStyleAssignments: {
+      ...cellStyleAssignments,
+      ...Object.fromEntries(
+        Object.entries(parsedStyles?.assignmentsBySheetIndex ?? {}).flatMap(
+          ([index, assignments]) => {
+            const sheetId = sheetOrder[Number(index)];
+            return sheetId ? [[sheetId, assignments]] : [];
+          },
+        ),
+      ),
+    },
+    deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
   };
 }

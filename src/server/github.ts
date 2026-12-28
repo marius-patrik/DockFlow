@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
+import { mapMinimizedState, NOT_MINIMIZED } from '../lib/github-comment-minimize';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
 import { summariseChecks } from '../lib/github-remote';
 import {
@@ -10,6 +11,7 @@ import {
 } from '../lib/github-review-threads';
 import { omitUndefined } from '../lib/omit-undefined';
 import { getStoredGitHubConnection } from './github-auth';
+import { fetchCommentMinimizedStates } from './github-minimized-states';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**
@@ -18,6 +20,9 @@ import { protectedProcedure, providerAccessToken } from './procedure';
  * GitHub is linked that way, else the encrypted token stored by the
  * GitHub CLI device flow (src/server/github-auth.ts), which needs no
  * OAuth app. All GitHub traffic is server-side; the client renders.
+ * Migration barrel: implementation split one function/group per file
+ * into src/server/github/ (client, inputs, mappers, procedure groups
+ * in original order); public API unchanged for importers.
  */
 export async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
   let accessToken: string;
@@ -428,6 +433,10 @@ export const githubProcedures = {
           per_page: 100,
         }),
       );
+      const minimized = await fetchCommentMinimizedStates(
+        (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+        comments.map((comment) => comment.node_id),
+      );
       return {
         number: issue.number,
         title: issue.title,
@@ -445,11 +454,13 @@ export const githubProcedures = {
         closedAt: issue.closed_at,
         comments: comments.slice(0, 500).map((comment) => ({
           id: comment.id,
+          nodeId: comment.node_id ?? null,
           body: comment.body ?? '',
           author: mapUser(comment.user),
           createdAt: comment.created_at,
           updatedAt: comment.updated_at,
           url: comment.html_url,
+          ...(minimized.get(comment.node_id) ?? NOT_MINIMIZED),
         })),
       };
     }),
@@ -609,6 +620,10 @@ export const githubProcedures = {
           octokit.rest.checks.listForRef({ ...base, ref: pull.head.sha, per_page: 100 }),
         ).catch(() => null),
       ]);
+      const minimized = await fetchCommentMinimizedStates(
+        (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+        comments.map((comment) => comment.node_id),
+      );
       return {
         number: pull.number,
         title: pull.title,
@@ -637,10 +652,12 @@ export const githubProcedures = {
         mergedAt: pull.merged_at,
         comments: comments.slice(0, 500).map((comment) => ({
           id: comment.id,
+          nodeId: comment.node_id ?? null,
           body: comment.body ?? '',
           author: mapUser(comment.user),
           createdAt: comment.created_at,
           url: comment.html_url,
+          ...(minimized.get(comment.node_id) ?? NOT_MINIMIZED),
         })),
         reviews: reviews.map((review) => ({
           id: review.id,
@@ -1201,6 +1218,10 @@ export const githubProcedures = {
         .then(({ data: viewer }) => viewer.login)
         .catch(() => null),
     ]);
+    const minimized = await fetchCommentMinimizedStates(
+      (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+      data.map((comment) => comment.node_id),
+    );
     return {
       viewerLogin,
       items: data.slice(0, 1000).map((comment) => {
@@ -1223,6 +1244,7 @@ export const githubProcedures = {
           nodeId: comment.node_id ?? null,
           updatedAt: comment.updated_at ?? comment.created_at,
           reactions: normalizeReviewCommentReactions(comment.reactions),
+          ...(minimized.get(comment.node_id) ?? NOT_MINIMIZED),
         };
       }),
     };
@@ -1903,6 +1925,9 @@ export const githubProcedures = {
         viewerHasUpvoted: boolean;
         viewerCanUpdate: boolean;
         viewerCanDelete: boolean;
+        isMinimized: boolean;
+        minimizedReason: string | null;
+        viewerCanMinimize: boolean;
         reactionGroups: ReactionGroupNode[] | null;
         replies: {
           nodes: Array<{
@@ -1915,6 +1940,9 @@ export const githubProcedures = {
             viewerHasUpvoted: boolean;
             viewerCanUpdate: boolean;
             viewerCanDelete: boolean;
+            isMinimized: boolean;
+            minimizedReason: string | null;
+            viewerCanMinimize: boolean;
             reactionGroups: ReactionGroupNode[] | null;
           } | null>;
         };
@@ -1976,12 +2004,14 @@ export const githubProcedures = {
                   nodes {
                     id body createdAt isAnswer upvoteCount viewerHasUpvoted
                     viewerCanUpdate viewerCanDelete
+                    isMinimized minimizedReason viewerCanMinimize
                     reactionGroups { content viewerHasReacted reactors { totalCount } }
                     author { login avatarUrl }
                     replies(first: 50) {
                       nodes {
                         id body createdAt isAnswer upvoteCount viewerHasUpvoted
                         viewerCanUpdate viewerCanDelete
+                        isMinimized minimizedReason viewerCanMinimize
                         reactionGroups { content viewerHasReacted reactors { totalCount } }
                         author { login avatarUrl }
                       }
@@ -2040,6 +2070,7 @@ export const githubProcedures = {
           viewerHasUpvoted: comment.viewerHasUpvoted,
           viewerCanUpdate: comment.viewerCanUpdate,
           viewerCanDelete: comment.viewerCanDelete,
+          ...mapMinimizedState(comment),
           reactions: mapReactions(comment.reactionGroups),
           replies: compact(comment.replies.nodes).map((reply) => ({
             id: reply.id,
@@ -2051,6 +2082,7 @@ export const githubProcedures = {
             viewerHasUpvoted: reply.viewerHasUpvoted,
             viewerCanUpdate: reply.viewerCanUpdate,
             viewerCanDelete: reply.viewerCanDelete,
+            ...mapMinimizedState(reply),
             reactions: mapReactions(reply.reactionGroups),
           })),
         })),

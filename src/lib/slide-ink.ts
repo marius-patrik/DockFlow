@@ -335,9 +335,3 @@ export function rulerSnap(
     lengthIn: Math.round(lengthIn * 100) / 100,
   };
 }
-
-/** Pressure-varying stroke width at a point, pt. Mouse (0.5) = nominal. */
-export function inkWidthAt(shape: SlideShape, point: InkPoint): number {
-  if (shape.inkTool === 'highlighter') return shape.inkWidthPt;
-  return Math.max(0.25, shape.inkWidthPt * (0.4 + point.pressure * 1.2));
-}

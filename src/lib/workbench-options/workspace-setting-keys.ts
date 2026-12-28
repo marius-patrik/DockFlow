@@ -82,3 +82,4 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
 ];
+  'git.blame.editorDecoration.enabled',

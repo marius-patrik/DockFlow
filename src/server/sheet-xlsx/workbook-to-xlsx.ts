@@ -8,6 +8,7 @@ import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
 import { addCellStylesToXlsx } from './cell-styles-xml';
+import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
 
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const computed = withComputedValues(workbook);
@@ -277,7 +278,8 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   }
   const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
   const styled = await addCellStylesToXlsx(buffer, workbook);
-  return postProcessPageSetup(computed, styled);
+  const paged = await postProcessPageSetup(computed, styled);
+  return injectCellStylesIntoXlsx(paged, workbook);
 }
 
 /**

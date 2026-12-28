@@ -280,3 +280,8 @@ export function registerMonacoClipboard(editor: monaco.editor.IStandaloneCodeEdi
     },
   });
 }
+      scrollBeyondLastLine: fromSettings.scrollBeyondLastLine,
+      smoothScrolling: fromSettings.smoothScrolling && !reducedMotion,
+      cursorStyle: fromSettings.cursorStyle,
+      cursorBlinking: reducedMotion ? 'solid' : fromSettings.cursorBlinking,
+      cursorSmoothCaretAnimation: reducedMotion ? 'off' : fromSettings.cursorSmoothCaretAnimation,

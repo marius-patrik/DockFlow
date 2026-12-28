@@ -54,6 +54,13 @@ import {
   replaceSlideMatches,
 } from '../src/lib/slide-editing';
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
+import {
+  applyMaster,
+  createSlideFromLayoutDef,
+  ensureMasters,
+  insertLayout,
+  mastersSummary,
+} from '../src/lib/slide-masters';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
   chartToGrid,
@@ -910,6 +917,26 @@ assert(
   clearNarration(recordDeck, 0).slides[0].recording.narrationDataUrl === '',
   'clear narration on slide',
 );
+
+// --- Layouts/Masters/Themes (slice 22, §12) ---------------------------------
+let masterDeck = ensureMasters(pitch as never);
+assert(masterDeck.masters[0].layouts.length === 11, 'default master has 11 layouts');
+masterDeck = insertLayout(masterDeck, masterDeck.masters[0].id, 'Smoke layout');
+const smokeLayoutId = masterDeck.masters[0].layouts.at(-1)?.id ?? '';
+const masterSlide = createSlideFromLayoutDef(
+  masterDeck,
+  masterDeck.masters[0].id,
+  smokeLayoutId,
+);
+assert(masterSlide.layoutId === smokeLayoutId, 'slide created from custom layout');
+masterDeck = applyMaster(
+  { ...masterDeck, slides: [masterSlide, ...masterDeck.slides.slice(1)] },
+  masterDeck.masters[0].id,
+  null,
+);
+assert(mastersSummary(masterDeck).masters[0].slideCount >= 1, 'master summary slide count');
+const masterBytes = await exportDeckToPptx(masterDeck as never);
+assert(masterBytes.length > 0, 'master deck exports pptx');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

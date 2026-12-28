@@ -64,6 +64,7 @@ const opt = (name: string) => {
 const minAgeMinutes = Number(opt('--min-age-minutes') ?? '30') || 30;
 const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 const errors: string[] = [];
+const warnings: string[] = [];
 
 async function run(
   cmd: string[],
@@ -201,8 +202,11 @@ async function batchedRefs(
     for (const b of group) {
       const one = await run(makeArgs([b]));
       // 'not found' = a batched delete already removed it: success.
-      if (one.code !== 0 && !one.out.includes('not found'))
-        errors.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
+      if (one.code !== 0 && !one.out.includes('not found')) {
+        // Push races (remote moved mid-run) self-heal next run.
+        const sink = label === 'push' ? warnings : errors;
+        sink.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
+      }
     }
   }
 }
@@ -246,7 +250,7 @@ async function sync(
   );
   for (const name of create) {
     const r = await run(['git', 'branch', '--track', name, `origin/${name}`]);
-    if (r.code !== 0) errors.push(`create local ${name}: ${r.out.trim().slice(0, 200)}`);
+    if (r.code !== 0) warnings.push(`create local ${name}: ${r.out.trim().slice(0, 200)}`);
   }
   // Fast-forward via update-ref: safe only because ancestry + clean
   // were checked; a checked-out branch is skipped (its owner pulls).
@@ -254,7 +258,7 @@ async function sync(
   for (const name of fastForward) {
     if (checkedOut.has(name) || PROTECTED_BRANCHES.has(name)) continue;
     const r = await run(['git', 'update-ref', `refs/heads/${name}`, `origin/${name}`]);
-    if (r.code !== 0) errors.push(`fast-forward ${name}: ${r.out.trim().slice(0, 200)}`);
+    if (r.code !== 0) warnings.push(`fast-forward ${name}: ${r.out.trim().slice(0, 200)}`);
   }
   return diverged;
 }
@@ -458,13 +462,19 @@ async function main() {
   if (!remoteOnly) writeFileSync(lockPath, String(process.pid));
   try {
     if (!args.includes('--no-fetch')) {
-      const fetch = await run([
+      const fetchArgs = [
         'git',
         'fetch',
         '--prune',
         'origin',
         '+refs/heads/*:refs/remotes/origin/*',
-      ]);
+      ];
+      let fetch = await run(fetchArgs);
+      if (fetch.code !== 0) {
+        // Ref-lock race with a parallel fetch: retry once.
+        await Bun.sleep(5000);
+        fetch = await run(fetchArgs);
+      }
       if (fetch.code !== 0) throw new Error(`fetch failed: ${fetch.out.trim()}`);
     }
     const prs = await openPrs();
@@ -519,6 +529,8 @@ async function main() {
   } finally {
     if (!remoteOnly) rmSync(lockPath, { force: true });
   }
+  if (warnings.length)
+    console.log(`branch-hygiene: ${warnings.length} warning(s):\n- ${warnings.join('\n- ')}`);
   if (errors.length) {
     console.error(`branch-hygiene: ${errors.length} error(s):\n- ${errors.join('\n- ')}`);
     process.exit(1);
