@@ -210,28 +210,6 @@ export function GitPanel() {
   }, [autofetch, autofetchPeriodMs, enabled]);
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
-  const stashPush = useMutation(
-    trpc.git.stashPush.mutationOptions({
-      onSuccess: async (data) => {
-        setShowStash(false);
-        setStashMessage('');
-        toast.add({ title: 'Stash', description: data.output });
-        await invalidateGit();
-      },
-      onError,
-    }),
-  );
-  const stashPop = useMutation(trpc.git.stashPop.mutationOptions(remoteAction('Stash pop')));
-  const mergeBranch = useMutation(
-    trpc.git.merge.mutationOptions({
-      onSuccess: async (data) => {
-        setShowMerge(false);
-        toast.add({ title: `Merged ${data.branch}`, description: data.output });
-        await invalidateGit();
-      },
-      onError,
-    }),
-  );
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;
 
   // Sidebar Source Control clicks park a diff selection + open this
