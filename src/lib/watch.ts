@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { closeWatchSocket } from '@/lib/close-watch-socket';
+import { closeSocketQuietly } from '@/lib/close-socket-quietly';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 import { getSettingsValues, useSetting } from '@/lib/settings';
@@ -100,7 +100,7 @@ export function useFileWatch() {
       closed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       if (stableTimer) clearTimeout(stableTimer);
-      closeWatchSocket(socket);
+      closeSocketQuietly(socket);
     };
   }, [signedIn, queryClient, endpointEpoch]);
 }

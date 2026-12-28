@@ -222,10 +222,11 @@ device-flow token; token scopes already cover repo write):
 
 ```ts
 integrations.githubBranchPullRequest({ owner, repo, branch })
-  => { number, title, state, draft, url, baseRef, checks: { passing, failing, pending, failingNames }, checkRuns[], reviewDecision } | null
+  => { unavailable: string | null, pullRequest: { number, title, state, draft, url, baseRef, checks: { passing, failing, pending, failingNames }, checkRuns[], reviewDecision } | null }
+  (ambient card + 60s poll: GitHub not connected is typed `unavailable`, never a 412; the card stops polling while unavailable)
 integrations.githubCreatePullRequest({ owner, repo, head, base, title, body, draft, labels[], reviewers[], dryRun })
   => { number, url, dryRun }
-integrations.githubRepoMeta({ owner, repo }) => { defaultBranch, labels[], collaborators[] }
+integrations.githubRepoMeta({ owner, repo }) => { unavailable: string | null, defaultBranch: string | null, labels[], collaborators[] }
 git.pushBranch({ branch? }) / git.branchCommits({ base }) => { commits[], diff, filesChanged }
 git.hunks({ path, staged }) / git.applyHunk({ path, staged, hunkIndex, action: accept|reject })
 context.capture({ kind: 'branch-diff', base }) => diff item vs base
