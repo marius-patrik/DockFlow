@@ -928,11 +928,3 @@ export function AuthDialog() {
     </Dialog>
   );
 }
-          <CircleUserRound className="size-(--activitybar-icon-size)" />
-            <LayoutGrid className="size-4" /> Edit layout
-            <LogIn className="size-4" /> Sign in
-          <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
-            <LogIn size={16} />
-            <LayoutGrid />
-          <LayoutGrid />
-              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
