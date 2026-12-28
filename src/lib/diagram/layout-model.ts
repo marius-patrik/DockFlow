@@ -116,7 +116,7 @@ function layoutContainer(
 
   let mainCursor = 0;
   sortedLayers.forEach(([, nodes], layerIndex) => {
-    let crossCursor = (totalCross - layerCrossSize[layerIndex]) / 2;
+    let crossCursor = (totalCross - (layerCrossSize[layerIndex] ?? 0)) / 2;
     for (const node of nodes) {
       const main = reverse
         ? totalMain - mainCursor - (horizontal ? node.width : node.height)
@@ -133,7 +133,7 @@ function layoutContainer(
       }
       crossCursor += (horizontal ? node.height : node.width) + GAP_CROSS;
     }
-    mainCursor += layerMainSize[layerIndex] + GAP_MAIN;
+    mainCursor += (layerMainSize[layerIndex] ?? 0) + GAP_MAIN;
   });
 
   if (parentId !== null) {

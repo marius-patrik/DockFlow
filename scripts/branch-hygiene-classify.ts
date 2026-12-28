@@ -5,6 +5,8 @@
  * tip of a kept branch. Protected, open-PR head/base, dirty-worktree
  * and current branches are never deletable.
  */
+import { stackRootsToArm } from './pr-stack';
+
 export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
 
 export interface BranchInfo {
@@ -102,6 +104,17 @@ export function classifyBranches(input: {
   };
 }
 
+/**
+ * Branches sync must never push/create/fast-forward: everything
+ * classified deletable. Syncing first resurrected merged local-only
+ * branches on GitHub (delete-branch-on-merge had already removed
+ * them) only to delete them again in the same run — and if the
+ * delete half failed, the merged branch stayed back on GitHub.
+ */
+export function syncExclusions(result: Classification): Set<string> {
+  return new Set([...result.deletableMerged, ...result.deletableAncestor]);
+}
+
 /** land-all batch PRs: arming them is land-all's own safety net. */
 export const isBatchPr = (headRefName: string | undefined): boolean =>
   (headRefName ?? '').startsWith('agent/land-batch-');
@@ -146,9 +159,12 @@ export function mergeableTier(mergeStateStatus: string | undefined): number {
  * ever merge, the rest just churn merge attempts and queue noise).
  * Keep armed: every eligible land-all batch PR (batch landing is
  * the mechanism that drains the pile, and an armed batch PR still
- * lands if the land-all process dies), plus ONE regular PR — the
- * oldest landable one (mergeableTier, then lowest number), not
- * merely the oldest, which is usually BEHIND/DIRTY and unlandable.
+ * lands if the land-all process dies), the bottom PR of every PR
+ * stack (each independent stream drains bottom-up; children are
+ * never armed — auto-merge would merge them into their parent
+ * branch), plus ONE regular PR — the oldest landable one
+ * (mergeableTier, then lowest number), not merely the oldest,
+ * which is usually BEHIND/DIRTY and unlandable.
  * Every other armed regular PR into dev is DISARMED, so the pile
  * armed before the cap existed drains instead of staying armed
  * forever. Hygiene runs every 30 min and on dev push, so the
@@ -171,14 +187,25 @@ export function planAutoMerge(input: { prs: AutoMergePr[] }): {
         mergeableTier(a.mergeStateStatus) - mergeableTier(b.mergeStateStatus) ||
         a.number - b.number,
     )[0];
+  const stackRoots = new Set(
+    stackRootsToArm(
+      input.prs.filter(
+        (pr): pr is AutoMergePr & { headRefName: string } => pr.headRefName !== undefined,
+      ),
+    ).map((pr) => pr.number),
+  );
+  const keepArmed = (pr: AutoMergePr) =>
+    (isBatchPr(pr.headRefName) && eligible(pr)) ||
+    pr.number === keeper?.number ||
+    (stackRoots.has(pr.number) && eligible(pr) && mergeableTier(pr.mergeStateStatus) < 3);
   const arm = input.prs
     .filter((pr) => eligible(pr) && !pr.autoMergeRequest)
-    .filter((pr) => isBatchPr(pr.headRefName) || pr.number === keeper?.number)
+    .filter((pr) => keepArmed(pr))
     .map((pr) => pr.number)
     .sort((a, b) => a - b);
   const disarm = input.prs
     .filter((pr) => pr.baseRefName === 'dev' && pr.autoMergeRequest)
-    .filter((pr) => !(isBatchPr(pr.headRefName) && eligible(pr)) && pr.number !== keeper?.number)
+    .filter((pr) => !keepArmed(pr))
     .map((pr) => pr.number)
     .sort((a, b) => a - b);
   return { arm, disarm };
