@@ -14,6 +14,7 @@ import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrationsSection';
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
+import { SlideMastersSection } from '@/components/slide/SlideMastersSection';
 import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import { SlideRecordSection } from '@/components/slide/SlideRecordSection';
@@ -269,6 +270,17 @@ export function SlideInspector(props: SlideInspectorProps) {
         onReplaceDeck={props.onReplaceDeck}
         onJumpToSlide={props.onJumpToSlide ?? (() => {})}
         onPresent={props.onPresent}
+      />
+      <SlideMastersSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        selected={selected}
+        onReplaceDeck={props.onReplaceDeck}
+        onJumpToSlide={props.onJumpToSlide ?? (() => {})}
       />
       <SlideDrawSection
         slide={slide}

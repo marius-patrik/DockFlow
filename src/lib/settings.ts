@@ -632,11 +632,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  const showTabsRaw =
+  const editorShowTabsRaw =
     'workbench.editorShowTabs' in values
       ? merged['workbench.editorShowTabs']
       : previousValues['workbench.editorShowTabs'];
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
+  document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
