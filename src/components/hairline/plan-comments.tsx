@@ -10,6 +10,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { NumberRoll } from './number-roll';
 import { type ActionStatus, StatusButton } from './status-button';
 import { TextMorph } from './text-morph';
@@ -160,6 +163,7 @@ export function PlanComments({
   const [submitStatus, setSubmitStatus] = React.useState<ActionStatus>('idle');
   const [proceedStatus, setProceedStatus] = React.useState<ActionStatus>('idle');
   const [error, setError] = React.useState('');
+  const [composerErrors, setComposerErrors] = React.useState<FormFieldError[]>([]);
 
   const updateComments = (next: PlanComment[]) => {
     if (commentsProp === undefined) setInnerComments(next);
@@ -176,8 +180,16 @@ export function PlanComments({
   const proceedLocked = openCount > 0;
 
   function addDraft(stepId: string) {
+    const errors = validateRequiredText(
+      [{ fieldId: `plan-comment-input-${stepId}`, label: 'Comment', value: composerText }],
+      'Enter a value.',
+    );
+    setComposerErrors(errors);
+    if (errors.length) {
+      focusFormField(errors[0].fieldId);
+      return;
+    }
     const body = composerText.trim();
-    if (!body) return;
     const item: PlanComment = { id: `draft-${nextDraftId}`, stepId, body, status: 'draft' };
     setNextDraftId((n) => n + 1);
     setComposerText('');
@@ -334,6 +346,7 @@ export function PlanComments({
                     onClick={() => {
                       setOpenStepId(expanded ? null : step.id);
                       setComposerText('');
+                      setComposerErrors([]);
                     }}
                     className={`group flex w-full cursor-pointer items-start gap-3 rounded-[10px] py-0.5 text-left ${INTERACTION_FOCUS}`}
                   >
@@ -471,26 +484,52 @@ export function PlanComments({
                             e.preventDefault();
                             addDraft(step.id);
                           }}
-                          className="flex items-center gap-2 border-b border-border pb-1.5 pt-1 transition-colors focus-within:border-foreground/60"
+                          className="pt-1"
                         >
-                          <label htmlFor={`plan-comment-input-${step.id}`} className="sr-only">
-                            Comment on step {idx + 1}
-                          </label>
-                          <input
-                            id={`plan-comment-input-${step.id}`}
-                            type="text"
-                            value={expanded ? composerText : ''}
-                            onChange={(e) => setComposerText(e.target.value)}
-                            placeholder={`Add a comment on step ${idx + 1}…`}
-                            className="min-w-0 flex-1 bg-transparent text-base @[20rem]:text-xs text-foreground outline-none placeholder:text-muted-foreground/75"
-                          />
-                          <button
-                            type="submit"
-                            disabled={!composerText.trim()}
-                            className={`inline-flex h-6 shrink-0 cursor-pointer items-center rounded-full bg-muted px-2.5 text-[11.5px] font-medium text-foreground hover:bg-accent disabled:cursor-default disabled:opacity-40 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                          {expanded ? <FormErrorSummary errors={composerErrors} /> : null}
+                          <label
+                            htmlFor={`plan-comment-input-${step.id}`}
+                            className={`block text-[11.5px] font-medium text-foreground ${expanded && composerErrors.length ? 'mt-2' : ''}`}
                           >
-                            Add
-                          </button>
+                            Comment
+                            <RequiredMark />
+                          </label>
+                          <div className="flex items-center gap-2 border-b border-border pb-1.5 pt-1 transition-colors focus-within:border-foreground/60">
+                            <input
+                              id={`plan-comment-input-${step.id}`}
+                              type="text"
+                              aria-required
+                              aria-invalid={
+                                expanded && composerErrors.length ? true : undefined
+                              }
+                              aria-describedby={
+                                expanded && composerErrors.length
+                                  ? `plan-comment-input-${step.id}-error`
+                                  : undefined
+                              }
+                              value={expanded ? composerText : ''}
+                              onChange={(e) => {
+                                setComposerText(e.target.value);
+                                setComposerErrors([]);
+                              }}
+                              placeholder={`Add a comment on step ${idx + 1}…`}
+                              className="min-w-0 flex-1 bg-transparent text-base @[20rem]:text-xs text-foreground outline-none placeholder:text-muted-foreground/75"
+                            />
+                            <button
+                              type="submit"
+                              className={`inline-flex h-6 shrink-0 cursor-pointer items-center rounded-full bg-muted px-2.5 text-[11.5px] font-medium text-foreground hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                            >
+                              Add
+                            </button>
+                          </div>
+                          {expanded && composerErrors.length ? (
+                            <p
+                              id={`plan-comment-input-${step.id}-error`}
+                              className="mt-1 text-[11.5px] font-medium text-red-600 dark:text-red-400"
+                            >
+                              {composerErrors[0].message}
+                            </p>
+                          ) : null}
                         </form>
                       </div>
                     </div>
