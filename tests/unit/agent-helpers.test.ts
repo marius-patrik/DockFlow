@@ -1,0 +1,77 @@
+import { describe, expect, test } from 'bun:test';
+import { conversationAutoTitle } from '../../src/server/agent/conversation-auto-title';
+import { firstTextPart } from '../../src/server/agent/first-text-part';
+import { gatewayHeaders } from '../../src/server/agent/gateway-headers';
+import { litellmBaseUrl } from '../../src/server/agent/litellm-base-url';
+import { serializeConversation } from '../../src/server/agent/serialize-conversation';
+
+describe('agent helpers', () => {
+  test('litellmBaseUrl strips trailing slashes and defaults to loopback', () => {
+    const previous = process.env.LITELLM_BASE_URL;
+    try {
+      delete process.env.LITELLM_BASE_URL;
+      expect(litellmBaseUrl()).toBe('http://127.0.0.1:4000/v1');
+      process.env.LITELLM_BASE_URL = 'http://127.0.0.1:4000/v1///';
+      expect(litellmBaseUrl()).toBe('http://127.0.0.1:4000/v1');
+    } finally {
+      if (previous === undefined) delete process.env.LITELLM_BASE_URL;
+      else process.env.LITELLM_BASE_URL = previous;
+    }
+  });
+
+  test('gatewayHeaders carries the master key only when configured', () => {
+    const previous = process.env.LITELLM_MASTER_KEY;
+    try {
+      delete process.env.LITELLM_MASTER_KEY;
+      expect(gatewayHeaders()).toEqual({});
+      process.env.LITELLM_MASTER_KEY = 'test-key';
+      expect(gatewayHeaders()).toEqual({ authorization: 'Bearer test-key' });
+    } finally {
+      if (previous === undefined) delete process.env.LITELLM_MASTER_KEY;
+      else process.env.LITELLM_MASTER_KEY = previous;
+    }
+  });
+
+  test('firstTextPart finds the first trimmed text part', () => {
+    expect(firstTextPart('nope')).toBe('');
+    expect(firstTextPart([{ type: 'file' }, { type: 'text', text: '  hello  ' }])).toBe('hello');
+    expect(firstTextPart([{ type: 'text', text: 42 }])).toBe('');
+  });
+
+  test('conversationAutoTitle collapses whitespace and caps at 80 chars', () => {
+    expect(conversationAutoTitle([{ type: 'text', text: 'a\n  b\tc' }])).toBe('a b c');
+    const long = conversationAutoTitle([{ type: 'text', text: 'x'.repeat(100) }]);
+    expect(long.length).toBe(80);
+    expect(long.endsWith('…')).toBe(true);
+  });
+
+  test('serializeConversation exposes ISO dates and kind', () => {
+    const createdAt = new Date('2026-12-27T10:00:00.000Z');
+    const updatedAt = new Date('2026-12-27T11:00:00.000Z');
+    expect(
+      serializeConversation({
+        id: 7,
+        userId: 'u1',
+        title: 'Hi',
+        model: null,
+        kind: 'assistant',
+        agentId: null,
+        lastSeq: 9,
+        lastReadSeq: 4,
+        createdAt,
+        updatedAt,
+      }),
+    ).toEqual({
+      id: 7,
+      title: 'Hi',
+      model: null,
+      kind: 'assistant',
+      agentId: null,
+      lastSeq: 9,
+      lastReadSeq: 4,
+      unreadCount: 5,
+      createdAt: '2026-12-27T10:00:00.000Z',
+      updatedAt: '2026-12-27T11:00:00.000Z',
+    });
+  });
+});

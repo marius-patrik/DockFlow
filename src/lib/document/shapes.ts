@@ -304,7 +304,7 @@ export const ICON_CATALOGUE: IconDefinition[] = [
     'M7 11 V20 H4.5 V11 Z M7 12.5 L11.5 4.8 C13.4 4.8 14.2 6 13.9 7.8 L13.2 11 H19.5 L18.2 19.2 A1.8 1.8 0 0 1 16.4 20.8 H7',
     'like palec hore',
   ),
-  icon('message', 'M4.5 5.5 H19.5 V16 H12 L7 20.5 V16 H4.5 Z', 'chat správa komentár'),
+  icon('message', 'M4.5 5.5 H19.5 V16 H12 L7 20.5 V16 H4.5 Z', 'agent správa komentár'),
   icon(
     'info',
     'M12 4 A8 8 0 1 0 12 20 A8 8 0 1 0 12 4 Z M12 11 V16.5 M12 7.6 V7.7',

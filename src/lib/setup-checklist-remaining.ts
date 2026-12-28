@@ -8,7 +8,7 @@
 const STEP_SERVER_ITEM: Record<string, string> = {
   account: 'account',
   github: 'github',
-  ai: 'chat',
+  ai: 'agent',
 };
 
 export const SETUP_CHECKLIST_STEPS = ['account', 'profile', 'github', 'ai', 'first'] as const;

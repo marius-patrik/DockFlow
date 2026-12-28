@@ -10,7 +10,7 @@ import { displayUrl, hostnameOf } from '@/lib/browser-url';
 
 /**
  * History/bookmarks/downloads sidebar, styled like the main sidebar and
- * the Chat panel's conversation sidebar (shell surface vars, h-7 rows).
+ * the Agent panel's conversation sidebar (shell surface vars, h-7 rows).
  */
 
 export type BrowserSidebarTab = 'history' | 'bookmarks' | 'downloads';

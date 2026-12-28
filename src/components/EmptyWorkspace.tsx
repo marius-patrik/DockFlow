@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Conversation, loadMirror, saveMirror } from '@/components/chat/api';
+import { type Conversation, loadMirror, saveMirror } from '@/components/agent/api';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -80,7 +80,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const trpc = useTRPC();
   const mirrorConversations = useMemo(() => loadMirror().conversations, []);
   const conversationsQuery = useQuery({
-    ...trpc.chat.conversations.list.queryOptions(),
+    ...trpc.agent.conversations.list.queryOptions(),
     enabled: Boolean(session),
     ...(mirrorConversations.length > 0 ? { placeholderData: mirrorConversations } : {}),
   });
@@ -116,7 +116,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
 
   const openConversation = (id: number) => {
     saveMirror({ selectedId: id });
-    openPanel('chat');
+    openPanel('agent');
   };
 
   return (
@@ -138,8 +138,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
           <Button variant="outline" size="sm" onClick={() => openPanel('files')}>
             {t('launchpad.openFiles')}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => openPanel('chat')}>
-            {t('launchpad.startChat')}
+          <Button variant="outline" size="sm" onClick={() => openPanel('agent')}>
+            {t('launchpad.startAgent')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => openPanel('document')}>
             {t('launchpad.newDocument')}
@@ -190,8 +190,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                           {conversation.title.trim() ||
                             t(
                               conversation.kind === 'assistant'
-                                ? 'launchpad.assistantChat'
-                                : 'launchpad.untitledChat',
+                                ? 'launchpad.assistantAgent'
+                                : 'launchpad.untitledAgent',
                             )}
                         </span>
                         <span className="w-full truncate text-xs text-muted-foreground">

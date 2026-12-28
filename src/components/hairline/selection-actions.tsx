@@ -40,7 +40,7 @@ export interface SelectionRequest {
   signal: AbortSignal;
 }
 
-/** The rewrite, whole or streamed. Return nothing for actions handled elsewhere (e.g. Explain opening a chat). */
+/** The rewrite, whole or streamed. Return nothing for actions handled elsewhere (e.g. Explain opening a agent). */
 export type SelectionResult = string | AsyncIterable<string> | Promise<string | void> | void;
 
 export interface SelectionActionsProps

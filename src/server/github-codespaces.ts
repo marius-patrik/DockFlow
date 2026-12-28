@@ -257,8 +257,8 @@ export const githubCodespacesProcedures = {
               : null,
             publicCodeSuggestions: data.public_code_suggestions ?? null,
             seatManagementSetting: data.seat_management_setting ?? null,
-            ideChat: data.ide_chat ?? null,
-            platformChat: data.platform_chat ?? null,
+            ideAgent: data.ide_agent ?? null,
+            platformAgent: data.platform_agent ?? null,
             cli: data.cli ?? null,
           };
         } catch (error) {
@@ -275,8 +275,8 @@ export const githubCodespacesProcedures = {
             seatBreakdown: null,
             publicCodeSuggestions: null,
             seatManagementSetting: null,
-            ideChat: null,
-            platformChat: null,
+            ideAgent: null,
+            platformAgent: null,
             cli: null,
           };
         }

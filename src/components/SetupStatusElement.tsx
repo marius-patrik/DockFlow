@@ -43,7 +43,7 @@ export function SetupStatusElement() {
   // the rest get one quiet line of labels, no detail paragraphs.
   const extraAttention = (status.data?.items ?? [])
     .filter(
-      (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+      (item) => item.state === 'attention' && !['account', 'github', 'agent'].includes(item.id),
     )
     .map((item) => item.label);
   const label =

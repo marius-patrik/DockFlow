@@ -278,7 +278,7 @@ export function normalizeRoomCode(code: string): string {
     .slice(0, 8);
 }
 
-export function validateWatchChat(text: string): string | null {
+export function validateWatchAgent(text: string): string | null {
   const trimmed = text.trim().slice(0, 500);
   return trimmed ? trimmed : null;
 }

@@ -63,7 +63,7 @@ export type AppIcon = React.ComponentType<{
 export const APP_ICONS = {
   /* your pages */
   home: HomeIcon,
-  chats: MessagesIcon,
+  agents: MessagesIcon,
   project: FolderIcon,
   views: BookmarkIcon,
   people: UsersIcon,
@@ -81,7 +81,7 @@ export const APP_ICONS = {
   remove: TrashIcon,
   light: SunIcon,
   dark: MoonIcon,
-  /* the chat */
+  /* the agent */
   send: ArrowUpIcon,
   stop: SquareIcon,
   speak: MicIcon,

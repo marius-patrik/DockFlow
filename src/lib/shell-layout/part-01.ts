@@ -239,7 +239,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     id: 'command-centre',
     label: 'Command centre',
     description:
-      'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Chat.',
+      'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Agent.',
     allowedRegions: BARS,
     settingsKeys: ['window.commandCenter', 'chat.commandCenterEnabled'],
   },

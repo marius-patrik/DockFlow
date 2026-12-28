@@ -437,61 +437,61 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--chat-column-width': [
+  '--agent-column-width': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-composer-background': [
+  '--agent-composer-background': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-composer-border': [
+  '--agent-composer-border': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-composer-font-size': [
+  '--agent-composer-font-size': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-composer-radius': [
+  '--agent-composer-radius': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-composer-shadow': [
+  '--agent-composer-shadow': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-font-size': [
+  '--agent-font-size': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-line-height': [
+  '--agent-line-height': [
     {
       area: 'index.css',
       count: 2,
     },
   ],
-  '--chat-main-background': [
+  '--agent-main-background': [
     {
       area: 'index.css',
       count: 1,
     },
   ],
-  '--chat-main-margin': [
+  '--agent-main-margin': [
     {
       area: 'index.css',
       count: 1,

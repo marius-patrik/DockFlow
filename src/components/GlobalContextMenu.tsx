@@ -284,9 +284,9 @@ export function GlobalContextMenu({
                 onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'assistant' }),
               },
               {
-                id: 'context.send-chat',
+                id: 'context.send-agent',
                 label: 'Agent',
-                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'chat' }),
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'agent' }),
               },
               {
                 id: 'context.send-agent',

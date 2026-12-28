@@ -1,7 +1,7 @@
 import type { ComposerEnterDecision, ComposerKeyEvent, SendKeyMode } from './send-key-types';
 
 /**
- * Enter contract for chat composers (UX phase 28).
+ * Enter contract for agent composers (UX phase 28).
  * - `enter` (stock): Enter and Cmd/Ctrl+Enter send, Shift+Enter
  *   adds a line.
  * - `mod-enter`: Enter and Shift+Enter add a line, Cmd/Ctrl+Enter

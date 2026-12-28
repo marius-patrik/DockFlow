@@ -359,7 +359,7 @@ export async function ensureStackProfiles(state: ProfileState): Promise<boolean>
 /**
  * Settings keys a theme layer may set (and the user layer is diffed on).
  * Anything else in a layer document is ignored, so an imported profile
- * cannot smuggle arbitrary settings (language, chat model, …).
+ * cannot smuggle arbitrary settings (language, agent model, …).
  */
 /** Video preference keys (settings.yaml "video" section) are theme-managed
  * so a profile's video.json layer can set them (parity §17). */

@@ -3,8 +3,8 @@ import { buildLaunchpad } from '../../src/lib/launchpad/build-launchpad';
 
 const conversation = (id: number, updatedAt: string) => ({
   id,
-  title: `Chat ${id}`,
-  kind: 'chat',
+  title: `Agent ${id}`,
+  kind: 'agent',
   updatedAt,
 });
 
@@ -44,10 +44,10 @@ describe('launchpad sections', () => {
     const launchpad = buildLaunchpad({
       recentFiles: [],
       conversations: [],
-      pinnedPanels: ['chat', 'gone', 'files', 'chat', 'document'],
-      validPanelIds: ['files', 'chat', 'document'],
+      pinnedPanels: ['agent', 'gone', 'files', 'agent', 'document'],
+      validPanelIds: ['files', 'agent', 'document'],
     });
-    expect(launchpad.pinned).toEqual(['chat', 'files', 'document']);
+    expect(launchpad.pinned).toEqual(['agent', 'files', 'document']);
     expect(launchpad.returning).toBe(false);
   });
 

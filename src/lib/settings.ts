@@ -78,7 +78,7 @@ import {
   resolveAutoForwardPorts,
   resolveDebugOpenDebug,
   resolveDebugToolBarLocation,
-  resolveInlineChatEnabled,
+  resolveInlineAgentEnabled,
   resolveOpenRepositoryInParentFolders,
   resolveSimpleDialogEnable,
   resolveWorkspaceTrustEnabled,
@@ -536,8 +536,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   )
     ? 'on'
     : 'off';
-  document.documentElement.dataset.inlineChatEnabled = resolveInlineChatEnabled(
-    merged['inlineChat.enabled'],
+  document.documentElement.dataset.inlineAgentEnabled = resolveInlineAgentEnabled(
+    merged['inlineAgent.enabled'],
   )
     ? 'on'
     : 'off';

@@ -42,7 +42,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Rename, branch-from-issue and create-pull-request dialogs now label their fields and explain an empty name or title (and a base branch equal to the head) instead of a silently disabled button',
-    surface: 'Chat / Repository / Source Control',
+    surface: 'Agent / Repository / Source Control',
   },
   {
     date: '2026-12-27',
@@ -173,7 +173,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Workbench behaviour settings: compact activity bar, Explorer type-ahead keyboard navigation (jump / highlight / filter), secondary sidebar default visibility, always-visible view actions, chat button in the command centre, and title bar auto/never/windowed visibility',
+      'Workbench behaviour settings: compact activity bar, Explorer type-ahead keyboard navigation (jump / highlight / filter), secondary sidebar default visibility, always-visible view actions, agent button in the command centre, and title bar auto/never/windowed visibility',
     surface: 'Settings → Layout / Workspace',
   },
   {
@@ -639,7 +639,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Send key setting: make Enter add a line and Cmd/Ctrl+Enter send in chat',
-    surface: 'Settings → Chat',
+    title: 'Send key setting: make Enter add a line and Cmd/Ctrl+Enter send in agent',
+    surface: 'Settings → Agent',
   },
 ];

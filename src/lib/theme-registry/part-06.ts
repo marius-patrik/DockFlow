@@ -362,14 +362,14 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     light: '2s',
   },
 
-  // --- Chat ---------------------------------------------------------------
-  // Chat panel geometry/surfaces as theme vars, so a profile can pin e.g.
+  // --- Agent ---------------------------------------------------------------
+  // Agent panel geometry/surfaces as theme vars, so a profile can pin e.g.
   // ChatGPT's 768px column, 28px composer pill and 24px user bubble.
-  // Defaults reproduce the previous hardcoded chat look.
-  length('Agent', 'chat-column-width', 'Agent column width', '48rem', 24, 80, 1, 'rem'),
+  // Defaults reproduce the previous hardcoded agent look.
+  length('Agent', 'agent-column-width', 'Agent column width', '48rem', 24, 80, 1, 'rem'),
   length(
     'Agent',
-    'chat-font-size',
+    'agent-font-size',
     'Agent message font size',
     '0.875rem',
     0.75,
@@ -379,8 +379,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   {
     group: 'Agent',
-    name: '--chat-line-height',
-    label: 'Chat line height',
+    name: '--agent-line-height',
+    label: 'Agent line height',
     type: 'number',
     dark: 'var(--leading-prose)',
     light: 'var(--leading-prose)',
@@ -390,15 +390,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
   color(
     'Agent',
-    'chat-user-bubble-background',
+    'agent-user-bubble-background',
     'User bubble background',
     'color-mix(in oklch, var(--primary) 20%, transparent)',
     'color-mix(in oklch, var(--primary) 10%, transparent)',
   ),
-  length('Agent', 'chat-user-bubble-radius', 'User bubble radius', '1rem', 0, 2.5, 0.125, 'rem'),
+  length('Agent', 'agent-user-bubble-radius', 'User bubble radius', '1rem', 0, 2.5, 0.125, 'rem'),
   length(
     'Agent',
-    'chat-user-bubble-padding-x',
+    'agent-user-bubble-padding-x',
     'User bubble padding X',
     '0.875rem',
     0,
@@ -408,7 +408,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   length(
     'Agent',
-    'chat-user-bubble-padding-y',
+    'agent-user-bubble-padding-y',
     'User bubble padding Y',
     '0.625rem',
     0,
@@ -418,7 +418,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   {
     group: 'Agent',
-    name: '--chat-user-bubble-max-width',
+    name: '--agent-user-bubble-max-width',
     label: 'User bubble max width',
     type: 'text',
     dark: '85%',
@@ -426,16 +426,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
   color(
     'Agent',
-    'chat-composer-background',
+    'agent-composer-background',
     'Composer background',
     'var(--background)',
     'var(--background)',
   ),
-  color('Agent', 'chat-composer-border', 'Composer border', 'var(--border)', 'var(--border)'),
-  length('Agent', 'chat-composer-radius', 'Composer radius', '1rem', 0, 2.5, 0.125, 'rem'),
+  color('Agent', 'agent-composer-border', 'Composer border', 'var(--border)', 'var(--border)'),
+  length('Agent', 'agent-composer-radius', 'Composer radius', '1rem', 0, 2.5, 0.125, 'rem'),
   {
     group: 'Agent',
-    name: '--chat-composer-shadow',
+    name: '--agent-composer-shadow',
     label: 'Composer shadow',
     type: 'shadow',
     dark: 'none',
@@ -443,7 +443,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
   length(
     'Agent',
-    'chat-composer-font-size',
+    'agent-composer-font-size',
     'Composer font size',
     '0.875rem',
     0.75,
@@ -451,18 +451,18 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
-  length('Agent', 'chat-sidebar-width', 'Conversations sidebar width', '240px', 160, 480, 4),
+  length('Agent', 'agent-sidebar-width', 'Conversations sidebar width', '240px', 160, 480, 4),
   color(
     'Agent',
-    'chat-sidebar-background',
+    'agent-sidebar-background',
     'Conversations sidebar background',
     'var(--shell-background)',
     'var(--shell-background)',
   ),
-  length('Agent', 'chat-sidebar-radius', 'Conversations sidebar radius', '0px', 0, 32, 1),
+  length('Agent', 'agent-sidebar-radius', 'Conversations sidebar radius', '0px', 0, 32, 1),
   {
     group: 'Agent',
-    name: '--chat-sidebar-margin',
+    name: '--agent-sidebar-margin',
     label: 'Conversations sidebar margin',
     type: 'text',
     dark: '0px',
@@ -470,26 +470,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
   color(
     'Agent',
-    'chat-panel-background',
+    'agent-panel-background',
     'Agent panel background',
     'var(--main-background)',
     'var(--main-background)',
   ),
-  color('Agent', 'chat-main-background', 'Agent main background', 'transparent', 'transparent'),
-  length('Agent', 'chat-main-radius', 'Agent main radius', '0px', 0, 32, 1),
+  color('Agent', 'agent-main-background', 'Agent main background', 'transparent', 'transparent'),
+  length('Agent', 'agent-main-radius', 'Agent main radius', '0px', 0, 32, 1),
   {
     group: 'Agent',
-    name: '--chat-main-margin',
-    label: 'Chat main margin',
+    name: '--agent-main-margin',
+    label: 'Agent main margin',
     type: 'text',
     dark: '0px',
     light: '0px',
   },
-  length('Agent', 'chat-row-height', 'Conversation row height', '1.75rem', 1.25, 3, 0.125, 'rem'),
-  length('Agent', 'chat-row-radius', 'Conversation row radius', '0.375rem', 0, 1.5, 0.125, 'rem'),
+  length('Agent', 'agent-row-height', 'Conversation row height', '1.75rem', 1.25, 3, 0.125, 'rem'),
+  length('Agent', 'agent-row-radius', 'Conversation row radius', '0.375rem', 0, 1.5, 0.125, 'rem'),
   length(
     'Agent',
-    'chat-row-font-size',
+    'agent-row-font-size',
     'Conversation row font size',
     '0.875rem',
     0.75,
