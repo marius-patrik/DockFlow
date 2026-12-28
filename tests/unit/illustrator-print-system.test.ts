@@ -223,9 +223,9 @@ describe('illustrator print system (slice 35)', () => {
     expect(roundTrip[0].name).toBe('press a4');
     expect(roundTrip[0].settings.copies).toBe(5);
     expect(importPrintPresets('not json')).toEqual([]);
-    expect(normalizePrintPresets([{ name: '' }, 'junk', { name: 'Ok', settings: 42 }])).toHaveLength(
-      1,
-    );
+    expect(
+      normalizePrintPresets([{ name: '' }, 'junk', { name: 'Ok', settings: 42 }]),
+    ).toHaveLength(1);
     expect(deletePrintPreset(presets, 'PRESS A4')).toEqual([]);
   });
 

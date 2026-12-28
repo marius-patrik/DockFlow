@@ -4294,7 +4294,12 @@ export function IllustratorPanel() {
               />
             )}
             {sidebarTab === 'prepress' && (
-              <PrepressPanel doc={doc} onDoc={commit} onStatus={setStatus} />
+              <PrepressPanel
+                doc={doc}
+                onDoc={commit}
+                onStatus={setStatus}
+                selectedId={selectedId}
+              />
             )}
             {sidebarTab === 'data' && (
               <DataPanel doc={doc} selection={selection} onDoc={commit} onStatus={setStatus} />

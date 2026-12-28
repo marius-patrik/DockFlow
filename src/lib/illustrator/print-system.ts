@@ -1,16 +1,16 @@
 import { nodeBounds, type VectorDocument, type VectorNode } from './model';
 import {
   defaultPrintSettings,
-  linkInventory,
-  planPrintPages,
-  preflight,
-  resolvePrintSettings,
-  separations,
   type LinkEntry,
+  linkInventory,
   type PrintPage,
   type PrintPlacement,
   type PrintSettings,
+  planPrintPages,
+  preflight,
   type ResolvedPrintSettings,
+  resolvePrintSettings,
+  separations,
 } from './prepress';
 
 /** Print & prepress depth engine (slice 35, parity §21). Pure functions
@@ -55,10 +55,7 @@ const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback
  * wrong types fall back to defaults, numbers clamped (§21 presets and
  * stored settings from older builds stay valid). */
 export function normalizePrintSettings(input: unknown): ResolvedPrintSettings {
-  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<
-    string,
-    unknown
-  >;
+  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>;
   const defaults = defaultPrintSettings();
   const marks = (typeof raw.marks === 'object' && raw.marks !== null ? raw.marks : {}) as Record<
     string,
@@ -140,9 +137,7 @@ export function screeningTable(doc: VectorDocument, input: PrintSettings): Scree
   let spotIndex = 0;
   return sep.plates.map((plate) => {
     const base =
-      plate.kind === 'process'
-        ? (PROCESS_ANGLES[plate.name] ?? 45)
-        : 45 + spotIndex++ * 15;
+      plate.kind === 'process' ? (PROCESS_ANGLES[plate.name] ?? 45) : 45 + spotIndex++ * 15;
     return {
       plate: plate.name,
       kind: plate.kind,
@@ -229,8 +224,7 @@ export function flattenerRegions(doc: VectorDocument): FlattenerRegion[] {
       reasons: [...new Set(reasons)],
       bounds,
       complexity: Math.min(100, reasons.length * 20 + Math.round(Math.log10(area) * 8)),
-      fitZoom:
-        Math.round((320 / Math.max(bounds.width, bounds.height, 1)) * 100) / 100,
+      fitZoom: Math.round((320 / Math.max(bounds.width, bounds.height, 1)) * 100) / 100,
     });
   });
   return regions.sort((a, b) => b.complexity - a.complexity);
@@ -252,7 +246,8 @@ export function flattenerDecision(
 ) {
   const settings = resolvePrintSettings(input);
   const regions = flattenerRegions(doc);
-  const flatten = regions.length > 0 && (context.pdfx1a === true || settings.output === 'separations');
+  const flatten =
+    regions.length > 0 && (context.pdfx1a === true || settings.output === 'separations');
   return {
     preset: settings.flattener,
     rasterPpi: FLATTENER_PPI[settings.flattener],
