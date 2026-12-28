@@ -8861,3 +8861,16 @@ if (preferredLanguage !== 'en') void ensureLanguage(preferredLanguage);
         edge_south: 'South',
         edge_east: 'East',
         edge_west: 'West',
+ * Every locale, English included, loads as an async chunk (perf budget:
+ * EN alone was ~352 kB eager in the initial JS). The entry point awaits
+ * `i18nReady` before first render, so strings are present exactly as
+ * before; language switches go through `ensureLanguage` so the bundle is
+ * registered before i18next changes language.
+  en: () => import('./en'),
+const loadedLocales = new Set<string>();
+async function loadLocale(code: string): Promise<void> {
+  // English is the fallback locale: always registered alongside.
+  await Promise.all([loadLocale('en'), loadLocale(code)]);
+  resources: {},
+/** Resolves once the detected locale + English fallback are registered. */
+export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');
