@@ -77,7 +77,7 @@ export function EditLayoutButtonElement({ region }: ShellElementProps) {
             tooltip={`Edit shell layout${shortcut ? ` (${shortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid size={16} animateOnHover />
+            <LayoutGrid className="size-4" animateOnHover />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>

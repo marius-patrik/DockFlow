@@ -11,10 +11,11 @@
  * point it at a real deployment's database.
  */
 import { Client } from 'pg';
+import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 
 const base = (process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/').replace(/\/$/, '');
-const email = 'e2e-test@example.com';
-const password = 'E2eTest!2026-dockflow';
+const email = E2E_EMAIL;
+const password = E2E_PASSWORD;
 
 const signUp = await fetch(`${base}/api/auth/sign-up/email`, {
   method: 'POST',

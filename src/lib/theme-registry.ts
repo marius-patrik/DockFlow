@@ -160,8 +160,8 @@ export const THEME_PRESETS: ThemePreset[] = [
  * Entries recovered from land-batch union-merge fusion: this tail sat
  * after THEME_PRESETS with fragmented entries (missing length()/color()
  * openers and trailing args, restored from the setup/icon-token
- * branches) and no longer parsed. These are the newer setup/icon-token
- * values (matching the live index.css defaults), so they override
+ * branches) and no longer parsed. Values aligned to the live
+ * index.css defaults (theme-drift gate, 2026-12-28), so they override
  * same-name entries in THEME_VARIABLES and append the rest. The
  * surface-specific icon-size entries in the same tail were dropped:
  * they were deliberately deleted by the three-icon-token collapse
@@ -170,7 +170,7 @@ export const THEME_PRESETS: ThemePreset[] = [
  */
 const RECOVERED_THEME_VARIABLES: ThemeVariable[] = [
   // Setup checklist (flat list) + dialog (docs/plans/setup-panel-redesign.md).
-  length('Setup', 'setup-width', 'List width', '30rem', 16, 48, 1, 'rem'),
+  length('Setup', 'setup-width', 'List width', '36rem', 16, 48, 1, 'rem'),
   length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-padding', 'Surface padding', '0px', 0, 3, 0.125, 'rem'),
   length('Setup', 'setup-gap', 'Section gap', '1.25rem', 0, 2, 0.125, 'rem'),
@@ -184,35 +184,26 @@ const RECOVERED_THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length('Setup', 'setup-title-size', 'Title font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
-  length(
-    'Setup',
-    'setup-label-size',
-    'Step label font size',
-    '0.9375rem',
-    0.75,
-    1.5,
-    0.0625,
-    'rem',
-  ),
-  length('Setup', 'setup-hint-size', 'Step hint font size', '0.875rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.75rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '0.8125rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
-  color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),
+  length('Setup', 'setup-title-size', 'Title font size', '1.375rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Setup', 'setup-label-size', 'Step label font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Setup', 'setup-hint-size', 'Step hint font size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.875rem', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '1rem', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-chip-size', 'Step icon slot size', '2.25rem', 1, 3, 0.125, 'rem'),
+  color('Setup', 'setup-chip-background', 'Step icon background', 'var(--muted)', 'var(--muted)'),
   color(
     'Setup',
     'setup-chip-done-background',
     'Done icon background',
-    'transparent',
-    'transparent',
+    'var(--primary)',
+    'var(--primary)',
   ),
   color(
     'Setup',
     'setup-chip-done-foreground',
     'Done icon foreground',
-    'var(--primary)',
-    'var(--primary)',
+    'var(--primary-foreground)',
+    'var(--primary-foreground)',
   ),
   length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
   length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),

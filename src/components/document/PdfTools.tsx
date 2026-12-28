@@ -310,7 +310,7 @@ export function PdfTools({
         disabled={!doc || busy}
         onClick={onExtractToEditor}
       >
-        <HoverAnimatedIcon icon={FileTextIcon} size={14} />
+        <HoverAnimatedIcon icon={FileTextIcon} className="size-3.5" />
         {t('document.extractToEditor', 'Extract text to editor')}
       </Button>
 
@@ -334,7 +334,7 @@ export function PdfTools({
               disabled={busy || page === 1}
               onClick={() => movePage(page, -1)}
             >
-              <HoverAnimatedIcon icon={ChevronUpIcon} size={14} />
+              <HoverAnimatedIcon icon={ChevronUpIcon} className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -344,7 +344,7 @@ export function PdfTools({
               disabled={busy || page === pageCount}
               onClick={() => movePage(page, 1)}
             >
-              <HoverAnimatedIcon icon={ChevronDownIcon} size={14} />
+              <HoverAnimatedIcon icon={ChevronDownIcon} className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -363,7 +363,7 @@ export function PdfTools({
                 )
               }
             >
-              <HoverAnimatedIcon icon={RotateCwIcon} size={14} />
+              <HoverAnimatedIcon icon={RotateCwIcon} className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -430,7 +430,7 @@ export function PdfTools({
               );
             }}
           >
-            <HoverAnimatedIcon icon={DownloadIcon} size={14} />
+            <HoverAnimatedIcon icon={DownloadIcon} className="size-3.5" />
             {t('document.split', 'Split')}
           </Button>
         </div>
@@ -447,7 +447,7 @@ export function PdfTools({
         disabled={!bytes || busy}
         onClick={() => mergeInputRef.current?.click()}
       >
-        <HoverAnimatedIcon icon={UploadIcon} size={14} />
+        <HoverAnimatedIcon icon={UploadIcon} className="size-3.5" />
         {t('document.merge', 'Merge PDFs…')}
       </Button>
       <input
@@ -558,7 +558,7 @@ export function PdfTools({
       )}
 
       <div className={sectionTitle}>{t('document.redact', 'Redact')}</div>
-      <p className="px-1 py-1 text-[11px] leading-snug opacity-70">
+      <p className="px-1 py-1 text-[11px] leading-ui opacity-70">
         {t(
           'document.redactHint',
           'Draw boxes over sensitive content. Applying rasterises those pages, so the text is genuinely removed (the page becomes an image).',
@@ -571,7 +571,7 @@ export function PdfTools({
         disabled={!bytes || busy}
         onClick={() => onRedactMode(!redactMode)}
       >
-        <HoverAnimatedIcon icon={PenToolIcon} size={14} />
+        <HoverAnimatedIcon icon={PenToolIcon} className="size-3.5" />
         {redactMode
           ? t('document.redactDrawing', 'Drawing… click to stop')
           : t('document.redactDraw', 'Draw redaction boxes')}

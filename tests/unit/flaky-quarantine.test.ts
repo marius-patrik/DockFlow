@@ -27,6 +27,14 @@ describe('flaky quarantine', () => {
     expect(findSkips('tests/unit/a.test.ts', 'const skipped = 1; // skip')).toHaveLength(0);
   });
 
+  test('skip inside a fixture string or comment is not a skip site', () => {
+    const fixture = `{ preview: "  it.${'skip'}('later', () => {});" },`;
+    expect(findSkips('tests/unit/a.test.ts', fixture)).toHaveLength(0);
+    expect(findSkips('tests/unit/a.test.ts', `// it.${'skip'}('later')`)).toHaveLength(0);
+    // The real thing on the next line is still found.
+    expect(findSkips('tests/unit/a.test.ts', `${fixture}\n${skipLine}`)).toHaveLength(1);
+  });
+
   test('empty registry and no skips passes', () => {
     const verdict = evaluateQuarantine([], [], '2026-12-27');
     expect(verdict.ok).toBe(true);

@@ -230,7 +230,7 @@ export const PdfPage = memo(function PdfPage({
                   onAnnotationClick(annotation);
                 }}
               >
-                <HoverAnimatedIcon icon={MessageSquareIcon} size={14} className="text-black/80" />
+                <HoverAnimatedIcon icon={MessageSquareIcon} className="size-3.5 text-black/80" />
               </button>
             );
           })}

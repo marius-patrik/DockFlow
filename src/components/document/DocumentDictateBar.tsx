@@ -160,7 +160,7 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
           ))}
         </select>
         <Button size="sm" className="h-7 text-xs" disabled={!supported} onClick={toggle}>
-          <HoverAnimatedIcon icon={listening ? MicOffIcon : MicIcon} size={14} />
+          <HoverAnimatedIcon icon={listening ? MicOffIcon : MicIcon} className="size-3.5" />
           {listening
             ? t('document.dictateStop', 'Stop')
             : t('document.dictateStart', 'Start dictating')}
@@ -173,7 +173,7 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
         ) : null}
         <span className="flex-1" />
         <Button size="sm" variant="ghost" className="h-7 px-1" onClick={onClose}>
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
       {!supported ? (

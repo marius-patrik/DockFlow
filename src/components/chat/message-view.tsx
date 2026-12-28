@@ -39,7 +39,7 @@ export function JsonDetails({ label, value }: { label: string; value: unknown })
         <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
         {label}
       </summary>
-      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words">
+      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-[11px] leading-prose whitespace-pre-wrap break-words">
         {JSON.stringify(value, null, 2)}
       </pre>
     </details>

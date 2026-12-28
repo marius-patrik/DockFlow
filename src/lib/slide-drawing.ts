@@ -1,3 +1,4 @@
+import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   makeSlideShape,
   newSlideId,
@@ -54,7 +55,7 @@ export function makeGalleryShape(preset: string, theme: SlideTheme): SlideShape 
     y: 2.8,
     w: 2.5,
     h: isLine ? 0.05 : 1.6,
-    fontSize: 18,
+    fontSize: SLIDE_FONT_SIZE.body,
     color: '#ffffff',
     fontFamily: theme.bodyFont,
     fill: isLine ? 'transparent' : theme.accent,

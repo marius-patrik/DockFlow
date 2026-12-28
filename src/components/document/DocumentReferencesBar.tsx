@@ -95,7 +95,7 @@ export function DocumentReferencesBar({
         ))}
         <div className="flex-1" />
         <Button size="sm" variant="ghost" aria-label={t('common.close', 'Close')} onClick={onClose}>
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
 

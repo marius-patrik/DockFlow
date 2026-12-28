@@ -95,7 +95,9 @@ describe('icon size tokens', () => {
     expect(css).toContain('width: var(--icon-size-sm);');
     expect(css).toContain('svg.lucide.size-4');
     expect(css).toContain('width: var(--icon-size);');
-    expect(css).toContain('svg.lucide.size-40');
+    // Large bucket is generic (any size-* step past base, token classes
+    // excluded) rather than an enumeration of every step.
+    expect(css).toContain('[class*="size-"]:not([class*="size-("])');
     expect(css).toContain('width: var(--icon-size-lg);');
   });
 });

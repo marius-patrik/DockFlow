@@ -61,7 +61,7 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
     return <span className="flex shrink-0 items-center">{icon as ReactNode}</span>;
   }
   const Icon = icon as React.ComponentType<{ size?: number; className?: string }>;
-  return <Icon size={14} className="shrink-0 text-muted-foreground" />;
+  return <Icon className="size-3.5 shrink-0 text-muted-foreground" />;
 }
 
 function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
@@ -361,7 +361,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             onClick={submit}
           >
             <span className="flex size-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center justify-center rounded-(--omnibar-chip-radius) transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
-              <SubmitIcon size={14} />
+              <SubmitIcon className="size-3.5" />
             </span>
           </button>
         </Tip>
@@ -467,7 +467,7 @@ function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean })
             tooltip={`${mode === 'panel' ? (active?.contribution.placeholder ?? t('search')) : t('search')} (${binding})`}
             onClick={openGlobalPalette}
           >
-            <Icon size={16} />
+            <Icon className="size-4" />
             <span className="flex-1 truncate">{t('search')}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -512,7 +512,7 @@ export function ActivityBarOmnibar({
             height: 'var(--activitybar-button-size)',
           }}
         >
-          <Search size={20} animateOnHover />
+          <Search className="size-5" animateOnHover />
         </button>
       </Tip>
     );
@@ -598,7 +598,7 @@ export function FloatingOmnibar() {
           }
         }}
       >
-        <GripVertical size={16} />
+        <GripVertical className="size-4" />
       </button>
       <OmnibarBar variant="floating" />
     </div>

@@ -134,7 +134,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
         {!launchpad.returning && (
-          <p className="max-w-md text-sm leading-snug text-balance text-muted-foreground">
+          <p className="max-w-md text-sm leading-ui text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}
           </p>
         )}
@@ -221,7 +221,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                           className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
                           onClick={() => openPanel(id as PanelId)}
                         >
-                          {Icon ? <Icon size={16} animateOnHover /> : null}
+                          {Icon ? <Icon className="size-4" animateOnHover /> : null}
                           <span className="truncate">{panelTitle(id)}</span>
                         </button>
                       );
