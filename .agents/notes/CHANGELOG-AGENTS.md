@@ -5906,3 +5906,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   music fixture completion, webhook closure snapshot. Baseline held
   at 347 pending a quiet-tree full measurement.
 - 2026-12-27: Dockflow profile floating-window setup unified with macOS/Windows as layer data (rounded corners already shared; added custom window controls, scale minimise, minimise-into-icon, liquid-glass material) and the shared default titlebar now places window-controls + window-title for every profile (controls render only when a profile enables them). Regression tests in theme-stack + shell-layout.
+
+- 2026-12-28 Remote host-shell: per-host authMethod (agent/identity-file/keychain-key/keychain-password) + credentialItemId, in-memory credential session (15m TTL, temp 0600 key/askpass), per-host terminal hostId, Remote UI auth+keychain picker+Shell. db:push additive on merge.
