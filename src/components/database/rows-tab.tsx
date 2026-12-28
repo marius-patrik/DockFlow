@@ -5,7 +5,7 @@ import {
   type LegacyColumnDef,
   useLegacyTable,
 } from '@tanstack/react-table/legacy';
-import { ArrowUpDown, Download, KeyRound, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Download, KeyRound, ListFilter, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -46,6 +46,7 @@ import {
   type RowCopyFormat,
 } from '@/lib/panel-ux/format-row-copy';
 import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
+import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -54,6 +55,7 @@ import { useTRPC } from '@/lib/trpc';
 import { ConfirmDialog } from './confirm-dialog';
 import type { ConfirmState, Row } from './database-types';
 import { draftOf } from './draft-of';
+import { FilterBuilder } from './filter-builder';
 import { formatValue } from './format-value';
 import { mutationToast } from './mutation-toast';
 import { parseValue } from './parse-value';
@@ -126,6 +128,11 @@ export function RowsTab({
   const [orderDir, setOrderDir] = useState<'asc' | 'desc'>('asc');
   const [filter, setFilter] = useState('');
   const [appliedFilter, setAppliedFilter] = useState('');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [conditions, setConditions] = useState<RowFilterCondition[]>([]);
+  const [appliedConditions, setAppliedConditions] = useState<RowFilterCondition[]>([]);
+  const [rawWhere, setRawWhere] = useState('');
+  const [appliedRawWhere, setAppliedRawWhere] = useState('');
   const [editing, setEditing] = useState<{ row: Row; column: string; draft: string } | null>(null);
   const [focusedCell, setFocusedCell] = useState<{ row: Row; column: string } | null>(null);
   const [rowForm, setRowForm] = useState<{ mode: 'insert' } | { mode: 'edit'; row: Row } | null>(
@@ -148,6 +155,8 @@ export function RowsTab({
       orderBy,
       orderDir,
       filter: appliedFilter || undefined,
+      conditions: appliedConditions.length > 0 ? appliedConditions : undefined,
+      rawWhere: appliedRawWhere || undefined,
     }),
   );
 
@@ -164,6 +173,23 @@ export function RowsTab({
   const rows = useMemo(() => rowsQuery.data?.rows ?? [], [rowsQuery.data]);
   const total = rowsQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const activeFilterCount =
+    appliedConditions.length + (appliedRawWhere ? 1 : 0) + (appliedFilter ? 1 : 0);
+  const applyFilters = () => {
+    setAppliedFilter(filter);
+    setAppliedConditions(conditions.filter((condition) => condition.column));
+    setAppliedRawWhere(rawWhere.trim());
+    setPage(0);
+  };
+  const clearAllFilters = () => {
+    setFilter('');
+    setAppliedFilter('');
+    setConditions([]);
+    setAppliedConditions([]);
+    setRawWhere('');
+    setAppliedRawWhere('');
+    setPage(0);
+  };
 
   const pkOf = (row: Row): Row => Object.fromEntries(pkColumns.map((name) => [name, row[name]]));
 
@@ -536,6 +562,17 @@ export function RowsTab({
             className="h-8 w-56 pl-8"
           />
         </div>
+        <Button
+          size="sm"
+          variant={filterOpen || activeFilterCount > 0 ? 'secondary' : 'ghost'}
+          className="h-8"
+          aria-expanded={filterOpen}
+          onClick={() => setFilterOpen(!filterOpen)}
+        >
+          <ListFilter className="size-4" />
+          {i18n.t('panelUx.filterBuilder')}
+          {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </Button>
         {!hasPk && columnsMeta.length > 0 ? (
           <span className="text-xs text-muted-foreground">
             No primary key: inline edit/delete disabled, use SQL.
@@ -545,6 +582,18 @@ export function RowsTab({
           {formatCount(total, i18n.language)} rows
         </span>
       </div>
+
+      {filterOpen ? (
+        <FilterBuilder
+          columns={columnsMeta.map((column) => column.name)}
+          conditions={conditions}
+          rawWhere={rawWhere}
+          onConditionsChange={setConditions}
+          onRawWhereChange={setRawWhere}
+          onApply={applyFilters}
+          onClearAll={clearAllFilters}
+        />
+      ) : null}
 
       <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
         {meta.isPending || rowsQuery.isPending ? (
@@ -580,21 +629,17 @@ export function RowsTab({
                     colSpan={columns.length}
                     className="py-8 text-center text-muted-foreground"
                   >
-                    {appliedFilter
-                      ? `No rows match “${appliedFilter}”.`
+                    {activeFilterCount > 0
+                      ? 'No rows match the active filters.'
                       : 'This table is empty. Insert a row from the toolbar.'}
-                    {appliedFilter ? (
+                    {activeFilterCount > 0 ? (
                       <Button
                         size="sm"
                         variant="ghost"
                         className="ml-2 h-6 px-1.5 text-xs"
-                        onClick={() => {
-                          setFilter('');
-                          setAppliedFilter('');
-                          setPage(0);
-                        }}
+                        onClick={clearAllFilters}
                       >
-                        Clear filter
+                        {i18n.t('panelUx.filterClearAll')}
                       </Button>
                     ) : null}
                   </TableCell>

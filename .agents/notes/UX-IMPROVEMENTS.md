@@ -838,9 +838,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
   EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
   the Database panel menu downloads the visible page with a row-count
-  toast, EN/CS/SK, `formatRowsExport` unit-tested; remaining:
-  keyboard-editing audit, filter builder + raw WHERE, whole-table
-  export with progress.)
+  toast, EN/CS/SK, `formatRowsExport` unit-tested. Filter builder:
+  column/operator/value conditions (contains/equals/starts-with/
+  comparisons/NULL) plus raw WHERE, draft-until-Apply, active count,
+  clear-all; server validates columns, binds every value, refuses
+  multi-statement raw WHERE and raw WHERE on the built-in database
+  while internal tables are hidden; EN/CS/SK, `buildRowsWhere`
+  unit-tested across dialects. Remaining: keyboard-editing audit,
+  whole-table export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (Query history + saved queries done:
   every run recorded account-scoped, deduped, capped at 50, failed

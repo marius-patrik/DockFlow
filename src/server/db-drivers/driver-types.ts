@@ -1,3 +1,5 @@
+import type { RowFilterCondition } from '../../lib/panel-ux/row-filter-condition';
+
 export type Engine = 'postgres' | 'mysql' | 'sqlite';
 
 export interface ConnectionConfig {
@@ -36,6 +38,8 @@ export interface RowsInput {
   orderBy?: string | undefined;
   orderDir: 'asc' | 'desc';
   filter?: string | undefined;
+  conditions?: RowFilterCondition[] | undefined;
+  rawWhere?: string | undefined;
 }
 
 export interface QueryOutput {
