@@ -28,10 +28,12 @@
     "land": "bun run scripts/land-all.ts",
     "format:check": "biome format .",
     "dead-code": "bun run scripts/dead-code.ts",
-    "cleanup:branches": "bun run scripts/cleanup-branches.ts"
+    "cleanup:branches": "bun run scripts/cleanup-branches.ts",
+    "version:print": "bun scripts/app-version.ts",
+    "version:stamp": "bun scripts/app-version.ts --write"
   },
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.2235",
   "dependencies": {
     "@agentclientprotocol/sdk": "^2.16.1",
     "@ai-sdk/openai-compatible": "^3.0.112",

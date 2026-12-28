@@ -249,7 +249,7 @@ export interface GitHubThreadContextInput {
   deletions?: number;
 }
 
-/** Canonical context-bus body for an issue/PR sent to Chat/Percy/ACP. */
+/** Canonical context-bus body for an issue/PR sent to Chat/Assistant/ACP. */
 export function renderGitHubThreadContext(input: GitHubThreadContextInput): string {
   const lines = [
     `# ${input.repo} ${input.kind === 'pull' ? 'PR' : 'issue'} #${input.number}: ${input.title}`,
@@ -284,7 +284,7 @@ export interface GitHubRepoContextInput {
   readme: string | null;
 }
 
-/** Canonical context-bus body for a repository sent to Chat/Percy/ACP. */
+/** Canonical context-bus body for a repository sent to Chat/Assistant/ACP. */
 export function renderGitHubRepoContext(input: GitHubRepoContextInput): string {
   const lines = [
     `# ${input.fullName}`,

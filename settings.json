@@ -839,7 +839,7 @@
         {
           "key": "general.railOverflow",
           "label": "Rail overflow",
-          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit.",
+          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit, overflow menu moves the tail behind a more button.",
           "type": "select",
           "default": "scroll",
           "options": [
@@ -850,6 +850,10 @@
             {
               "label": "Shrink to fit",
               "value": "shrink"
+            },
+            {
+              "label": "Overflow menu",
+              "value": "menu"
             }
           ]
         },
@@ -988,6 +992,31 @@
             {
               "label": "Icons and labels",
               "value": "icons-labels"
+            }
+          ]
+        },
+        {
+          "key": "general.appVersionFormat",
+          "label": "App version display",
+          "description": "Format of the app-version shell element (Dockflow title bar and VS Code status bar by default; move or remove it in shell layout edit mode). The version itself always shows in Settings.",
+          "type": "select",
+          "default": "name-version",
+          "options": [
+            {
+              "label": "Dockflow 0.1.0",
+              "value": "name-version"
+            },
+            {
+              "label": "v0.1.0",
+              "value": "version"
+            },
+            {
+              "label": "0.1.0",
+              "value": "plain"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
             }
           ]
         },

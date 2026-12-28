@@ -700,3 +700,9 @@ export const sheetRouter = t.router({
       return { path: rel, bytes: bytes.length };
     }),
 });
+ *
+ * Migration barrel: the implementation lives one function per file in
+ * ./sheet/ (inputs, workbook serialiser/ownership/resolution renamed
+ * descriptively, workbook/conversion/template/file procedure groups in
+ * original order composed by sheet-router.ts).
+export { sheetRouter } from './sheet/sheet-router';
