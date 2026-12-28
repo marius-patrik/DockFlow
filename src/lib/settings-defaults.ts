@@ -380,10 +380,6 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'video.wheelStepSec': 5,
   'video.doubleClick': 'fullscreen',
   'video.hotkeyProfile': 'dockflow',
-};
- * Setting defaults (key -> default value), generated from settings.json.
- * Regenerate when settings.json defaults change — a unit test asserts
-  'editor.wordWrap': 'on',
   'workbench.editor.showTabs': 'multiple',
   'editor.wordWrapColumn': 80,
   'editor.wrappingIndent': 'same',
@@ -399,14 +395,9 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'editor.guidesBracketPairsHorizontal': false,
   'editor.scrollBeyondLastColumn': 5,
   'editor.dragAndDrop': true,
-  'explorer.fileNesting.patterns':
-    '*.ts: ${capture}.js, ${capture}.d.ts; *.js: ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx: ${capture}.js; *.tsx: ${capture}.ts; tsconfig.json: tsconfig.*.json; package.json: package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; .env: .env.*; *.md: ${capture}.html',
   'explorer.fileNesting.expand': true,
   'workbench.panel.alignment': 'justify',
   'workbench.editor.editorActionsLocation': 'default',
-  'workbench.preferredDarkColorTheme': 'Default Dark Modern',
-  'workbench.preferredLightColorTheme': 'Default Light Modern',
-  'files.hotExit': 'onExit',
   'terminal.integrated.tabs.enabled': true,
   'workbench.welcomePage.walkthroughs.openOnInstall': true,
   'telemetry.telemetryLevel': 'off',
@@ -420,3 +411,4 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'remote.autoForwardPorts': true,
   'inlineChat.enabled': true,
   'files.simpleDialog.enable': false,
+};

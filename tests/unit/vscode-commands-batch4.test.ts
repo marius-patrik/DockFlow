@@ -38,7 +38,7 @@ describe('vscode commands batch 4', () => {
   });
 
   test('VS Code keymap binds batch-4 commands as profile data', () => {
-    const layout = JSON.parse(readFileSync('profiles/vscode/keybindings.json', 'utf8')) as {
+    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/profiles/vscode-keybindings.json', 'utf8')) as {
       settings: Record<string, Record<string, string>>;
     };
     const keymap = layout.settings['keybindings.overrides'];

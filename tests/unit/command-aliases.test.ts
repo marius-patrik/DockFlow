@@ -181,7 +181,7 @@ describe('command aliases', () => {
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
     expect(THEME_MANAGED_KEYS).toContain('keybindings.overrides');
-    const layout = parseYaml(readFileSync('profiles/vscode/keybindings.yaml', 'utf8')) as {
+    const layout = parseYaml(readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8')) as {
       settings: Record<string, Record<string, string>>;
     };
     const keymap = layout.settings['keybindings.overrides'];
@@ -205,4 +205,3 @@ describe('command aliases', () => {
     expect(keymap['editor.action.marker.next']).toBe('f8');
   });
 });
-    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/profiles/vscode-keybindings.json', 'utf8')) as {
