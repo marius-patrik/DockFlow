@@ -1,7 +1,7 @@
 import { Settings } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
@@ -33,10 +33,11 @@ export function AccountSettingsItem() {
   if (placed || location !== 'account') return null;
   return (
     <DropdownMenuItem onClick={() => openPanel('settings')}>
-      <Settings size={16} className="text-muted-foreground" /> Settings
-      <span className="ml-auto text-xs text-muted-foreground">
-        {bindingLabel('general.settings')}
-      </span>
+      <Settings size={16} className="text-muted-foreground" />
+      <span className="min-w-0 flex-1 truncate">Settings</span>
+      {bindingLabel('general.settings') ? (
+        <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
+      ) : null}
     </DropdownMenuItem>
   );
 }
@@ -84,16 +85,3 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
     </Tip>
   );
 }
-      <Settings size={16} /> Settings
-    <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
-      <Settings size={16} />
-      <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
-        <Settings className="size-4" />
-import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu';
-      <Settings className="text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate">Settings</span>
-      {bindingLabel('general.settings') ? (
-        <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
-      ) : null}
-      <Settings className="text-muted-foreground" />
-        <Settings />
