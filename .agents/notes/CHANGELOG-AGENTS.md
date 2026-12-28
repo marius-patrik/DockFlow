@@ -5684,3 +5684,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (36rem), measured 19px title / 16px labels / 14px hint in new
   --setup-hint-foreground (80% foreground) instead of 12px muted,
   short hints (next step only), no card-in-dialog, bigger padding.
+
+- 2026-12-27 assistant generalisation: Percy special case removed — kind/router/files renamed to assistant, display name via DOCKFLOW_ASSISTANT_NAME, owner rule DOCKFLOW_OWNER_EMAIL/isMachineOwner, legacy kind/env fallbacks kept.

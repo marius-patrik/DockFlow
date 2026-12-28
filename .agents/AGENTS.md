@@ -32,14 +32,14 @@ Binaries in `~/workspace/tools/`.
 
 ## Rules from Patrik (binding)
 
-- **This codebase is entirely Percy's** (Patrik 2026-12-27): do anything to
+- **This codebase is entirely Assistant's** (Patrik 2026-12-27): do anything to
   make it better; never be scared to delete or rewrite anything. No legacy
   preservation for its own sake — if a rewrite is cleaner, rewrite.
 - **Ultracustomizable is the goal** (Patrik 2026-12-27): customisation depth
   (theme vars, shell layout, keybindings, highlight/tab styles, placements)
   is a feature, not over-engineering. Never cut customisation for simplicity;
   make it consistent and discoverable instead.
-- **No profile special cases** (Patrik 2026-12-27, hard rule): everything
+- **No profile or person special cases** (Patrik 2026-12-27, hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
   VS Code exact match, `docs/plans/vscode-profile.md`) needs something,
@@ -360,7 +360,7 @@ reference/history load just-in-time). Update it same-change.
   (requested and symlink-resolved; nested `src/data/` stays ordinary),
   hidden in listings/search/watcher/git, and `data/` is gitignored.
   Built-in DB internal tables are hidden/blocked unless the owner
-  account (Percy-bridge rule) enables `database.showInternalTables`
+  account (Assistant-bridge rule) enables `database.showInternalTables`
   (server-protected key, stripped for non-owners on settings save);
   raw SQL on the built-in connection runs single-statement under the
   restricted `dockflow_panel` role (internal tables revoked, COPY to
