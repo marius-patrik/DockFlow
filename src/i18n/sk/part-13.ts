@@ -64,6 +64,7 @@ export default {
   },
   searchReplaceSingle: 'Nahradiť',
   editorBreadcrumbs: 'Cesta k súboru',
+  location: { label: 'Aktuálne umiestnenie' },
   sidebarSection: {
     label: 'Zobrazenie bočného panela',
     switch: 'Prepnúť zobrazenie bočného panela',

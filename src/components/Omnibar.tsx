@@ -8,7 +8,14 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerDownLeft, GripVertical, Search, Send, Sparkles } from '@/components/AnimatedIcon';
+import {
+  ChevronRight,
+  CornerDownLeft,
+  GripVertical,
+  Search,
+  Send,
+  Sparkles,
+} from '@/components/AnimatedIcon';
 import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
@@ -21,7 +28,8 @@ import {
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import { openPanel } from '@/lib/layout';
+import { openPanel, panelTitle } from '@/lib/layout';
+import { resolveLocationCrumbs } from '@/lib/location/resolve-location-crumbs';
 import {
   getActiveOmnibarContribution,
   type OmnibarSuggestion,
@@ -33,7 +41,7 @@ import {
 } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
-import { useAppStore } from '@/store/app-store';
+import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
  * The omnibar in its placements (header/titlebar, statusbar, activity
@@ -656,8 +664,10 @@ export function ShellOmnibar({ region }: { region: ShellRegionId }) {
 
 /**
  * Command centre (general shell element, any profile): centred search box
- * showing the workspace name; click opens quick open / the command
- * palette, sparkle opens Chat. Styled from the omnibar theme vars.
+ * showing where you are — workspace, then the active panel or the open
+ * file's path (UX §2 breadcrumbs). Each crumb navigates on click
+ * (workspace/search opens the palette, panel/folder/file focus their
+ * surface); sparkle opens Agent. Styled from the omnibar theme vars.
  */
 export function CommandCentre() {
   const { t } = useTranslation();
@@ -667,24 +677,56 @@ export function CommandCentre() {
   const chatEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const activeDatabaseTable = useAppStore((state) => state.activeDatabaseTable);
   const workspace = activeRepo.fullName ?? activeRepo.label;
   if (!commandCenter) return null;
+  const crumbs = resolveLocationCrumbs({
+    workspace,
+    panelId: activePanelId,
+    panelTitle: activePanelId ? panelTitle(activePanelId) : null,
+    filePath: activeFilePathFromPanelId(activePanelId),
+    databaseTable: activePanelId === 'data' ? activeDatabaseTable : null,
+  });
+  const searchLabel = t('commandCentre.search', {
+    defaultValue: 'Search files and commands',
+  });
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-(--shell-spacing)">
-      <Tip
-        content={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
-        shortcut={binding}
+      <nav
+        aria-label={t('location.label', { defaultValue: 'Current location' })}
+        data-location-breadcrumbs
+        className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-0.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-2 text-sm text-muted-foreground"
       >
-        <button
-          type="button"
-          onClick={() => openGlobalPalette()}
-          aria-label={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
-          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <Search className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate">{workspace}</span>
-        </button>
-      </Tip>
+        <Tip content={searchLabel} shortcut={binding}>
+          <button
+            type="button"
+            onClick={() => openGlobalPalette()}
+            aria-label={searchLabel}
+            className="flex shrink-0 items-center rounded-md p-1 hover:text-foreground"
+          >
+            <Search className="size-3.5" />
+          </button>
+        </Tip>
+        {crumbs.map((crumb, index) => (
+          <span key={crumb.id} className="flex min-w-0 items-center gap-0.5">
+            {index > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden /> : null}
+            <button
+              type="button"
+              aria-current={crumb.current ? 'page' : undefined}
+              onClick={() => {
+                if (crumb.target === 'palette') openGlobalPalette();
+                else if (crumb.target) openPanel(crumb.target);
+              }}
+              className={`min-w-0 truncate rounded-md px-1 py-0.5 hover:text-foreground ${
+                crumb.current ? 'font-medium text-foreground' : ''
+              }`}
+            >
+              {crumb.label}
+            </button>
+          </span>
+        ))}
+      </nav>
       {chatEnabled ? (
         <Tip content={t('chat', { defaultValue: 'Agent' })}>
           <button

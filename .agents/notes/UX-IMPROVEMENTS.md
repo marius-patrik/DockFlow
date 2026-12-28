@@ -181,8 +181,15 @@ checked — that is the flip condition for these boxes, TODO row 35).
   (files/commands/settings/history/tables/conversations) now rides
   the one omnibar with per-chip counts; unit tests palette-scope,
   TODO row 37.)
-- [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
+- [x] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
+  (Command centre shows workspace › panel, workspace › file path
+  segments for an open file, and workspace › Database › schema.table
+  while a table is selected — the panel mirrors its selection to the
+  store, cleared on unmount/deselect; each crumb navigates —
+  workspace/search opens the palette, panel/folder/file/table focus
+  their surface — `resolveLocationCrumbs`, unit-tested incl. the
+  table trail; branch is the status-bar picker. TODO row 37.)
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
 - [x] **P1** Settings discoverability: every setting searchable by synonym
