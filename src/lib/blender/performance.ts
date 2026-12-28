@@ -196,8 +196,7 @@ export function normalizePerformance(document: BlenderSceneDocument): BlenderPer
     presence.push({
       actorId,
       name: typeof r.name === 'string' && r.name ? r.name.slice(0, 80) : actorId,
-      color:
-        typeof r.color === 'string' && /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#8a8f98',
+      color: typeof r.color === 'string' && /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#8a8f98',
       selectedObjectIds: (Array.isArray(r.selectedObjectIds) ? r.selectedObjectIds : [])
         .filter((v): v is string => typeof v === 'string')
         .slice(0, 512),
@@ -298,7 +297,10 @@ export function objectGeometry(object: BlenderObject): {
   if (object.mesh) {
     const vertices = object.mesh.vertices.length;
     const faces = object.mesh.faces.length;
-    const triangles = object.mesh.faces.reduce((sum, face) => sum + Math.max(0, face.length - 2), 0);
+    const triangles = object.mesh.faces.reduce(
+      (sum, face) => sum + Math.max(0, face.length - 2),
+      0,
+    );
     // Position+normal+uv per vertex, 3 uint32 indices per triangle.
     const bytes = vertices * 32 + triangles * 12;
     let checksum = 0;
@@ -612,8 +614,7 @@ export function enforceUndoBudget(state: BlenderPerformance): number {
     state.undo.deltaUndo ? step.deltaBytes : step.snapshotBytes;
   while (
     state.undo.steps.length > state.undo.stepLimit ||
-    state.undo.steps.reduce((sum, s) => sum + price(s), 0) >
-      state.undo.memoryBudgetMb * 1_048_576
+    state.undo.steps.reduce((sum, s) => sum + price(s), 0) > state.undo.memoryBudgetMb * 1_048_576
   ) {
     if (!state.undo.steps.length) break;
     state.undo.steps.shift();

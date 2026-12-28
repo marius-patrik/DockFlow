@@ -15,8 +15,8 @@ import {
   undoReadout,
 } from '../../src/lib/blender/performance';
 import { applyPerformanceOperator } from '../../src/lib/blender/performance-operators';
-import { defaultSceneDocument } from '../../src/lib/blender/scene-types';
 import type { BlenderObject, BlenderSceneDocument } from '../../src/lib/blender/scene-types';
+import { defaultSceneDocument } from '../../src/lib/blender/scene-types';
 
 function cube(id: string, parentId?: string): BlenderObject {
   return {
@@ -249,7 +249,9 @@ describe('blender performance', () => {
     expect(() =>
       applyPerformanceOperator(document, { operator: 'advanceJob', jobId: low }),
     ).toThrow();
-    expect(() => applyPerformanceOperator(document, { operator: 'enqueueJob', kind: 'nope' })).toThrow();
+    expect(() =>
+      applyPerformanceOperator(document, { operator: 'enqueueJob', kind: 'nope' }),
+    ).toThrow();
   });
 
   test('texture cache eviction follows LRU ledger and budget', () => {

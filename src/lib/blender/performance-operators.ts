@@ -96,10 +96,7 @@ export function applyPerformanceOperator(
       const repaired = normalizePerformance(document);
       const evicted = enforceUndoBudget(repaired);
       const value = (
-        repaired[section as (typeof SETTING_SECTIONS)[number]] as unknown as Record<
-          string,
-          unknown
-        >
+        repaired[section as (typeof SETTING_SECTIONS)[number]] as unknown as Record<string, unknown>
       )[field];
       return done(
         `Setting ${input.key} = ${JSON.stringify(value)}${evicted ? ` (${evicted} undo steps evicted)` : ''}`,
