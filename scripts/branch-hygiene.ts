@@ -32,11 +32,15 @@
  *      no open PR gets a DRAFT PR into dev (or onto its stacked
  *      parent PR) — orphan branches cannot be forgotten, and
  *      draft means unfinished work never lands itself;
- *   5. auto-merge arming is capped (landing efficiency): every
- *      eligible land-all batch PR plus at most the oldest ready
- *      PR into dev (merge commit, never squash; hold/no-auto-merge
- *      opts out) — arming the whole pile under strict protection
- *      only churns, land-all batches drain the rest.
+ *   5. PR stacks (scripts/pr-stack.ts): orphan stack children whose
+ *      parent merged away are retargeted to dev, becoming roots;
+ *   6. auto-merge arming is capped (landing efficiency): every
+ *      eligible land-all batch PR, the bottom PR of every stack
+ *      (independent streams drain bottom-up; children never armed),
+ *      plus at most the oldest ready PR into dev (merge commit,
+ *      never squash; hold/no-auto-merge opts out) — arming the
+ *      whole pile under strict protection only churns, land-all
+ *      batches drain the rest.
  *
  * Ready signal = PR marked ready-for-review. That is the one
  * human/agent action left; everything else is automatic.
@@ -53,6 +57,7 @@ import {
   syncExclusions,
   wipDecision,
 } from './branch-hygiene-classify';
+import { buildStackGraph, retargetPlan } from './pr-stack';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -473,6 +478,32 @@ async function ensureDraftPrs(
   }
 }
 
+/** Stack children whose parent merged away become dev roots. */
+async function retargetOrphans(prs: Pr[]) {
+  const graph = buildStackGraph(prs);
+  const plan = retargetPlan(prs, new Set(graph.orphans.map((o) => o.baseRefName)));
+  for (const step of plan)
+    console.log(`stack retarget: #${step.number} ${step.headRefName} ${step.from} -> ${step.to}`);
+  if (!apply) return;
+  for (const step of plan) {
+    const r = await run([
+      'gh',
+      'pr',
+      'edit',
+      String(step.number),
+      '--repo',
+      repoSlug,
+      '--base',
+      step.to,
+    ]);
+    if (r.code !== 0) errors.push(`stack retarget #${step.number}: ${r.out.trim().slice(0, 200)}`);
+    else {
+      const pr = prs.find((p) => p.number === step.number);
+      if (pr) pr.baseRefName = step.to;
+    }
+  }
+}
+
 async function enableAutoMerge(prs: Pr[]) {
   const { arm, disarm } = planAutoMerge({ prs });
   console.log(
@@ -592,6 +623,7 @@ async function main() {
     );
     if (!noPrs && !localOnly) {
       await ensureDraftPrs(result.tips, branches, prs, remote);
+      await retargetOrphans(prs);
       await enableAutoMerge(prs);
     }
     if (apply) {
