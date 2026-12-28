@@ -16,6 +16,12 @@ export interface ConfirmOptions {
   actionLabel?: string;
   /** Render the action as destructive (red) when true. */
   destructive?: boolean;
+  /**
+   * Typed confirmation (UX §12): only for irreversible vault/account
+   * actions — the action arms when the user types this exact phrase
+   * (usually the object's name).
+   */
+  requireTypedText?: string;
 }
 
 export interface PendingConfirm extends ConfirmOptions {

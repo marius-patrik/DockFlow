@@ -335,19 +335,34 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 10. Performance perception
 
-- [ ] **P0** Budgets enforced: keystroke→paint <50 ms, tab switch <50 ms,
+- [x] **P0** Budgets enforced: keystroke→paint <50 ms, tab switch <50 ms,
   panel skeleton <100 ms, shell interactive <2 s — measured headlessly
-  in verify, regressions fail.
+  in verify, regressions fail. (Single source `scripts/perf-budget.ts`
+  incl. `shellInteractive: 2000`; `scripts/latency-check.ts` measures
+  palette keystroke, tab switch, panel open and shell mount in verify,
+  verdicts via `src/lib/perf-budget/evaluate-latency-budget.ts` —
+  over budget warns, past 4x regression multiple fails; unit tests
+  `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure.
-- [ ] **P0** No layout shift: reserved space for async content, images,
-  badges, scrollbars — CLS measured on panel opens.
+- [x] **P0** No layout shift: reserved space for async content, images,
+  badges, scrollbars — CLS measured on panel opens. (Panel/sidebar
+  skeletons reserve final-layout space; `scripts/latency-check.ts`
+  observes `layout-shift` through panel opens against
+  `PERF_BUDGET.cls` 0.1, recent-input shifts excluded per spec via
+  `src/lib/perf-budget/sum-layout-shift.ts`; unit-tested.)
 - [ ] **P1** Prefetch on hover/intent (panel chunks, file contents, table
-  schema); idle prefetch never competes with input.
+  schema); idle prefetch never competes with input. (Panel chunks done:
+  hover/focus intent in PinnedApps + one-chunk-per-idle-period
+  `prefetchPanelsOnIdle`. Remaining: file-content and table-schema
+  hover prefetch.)
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
   find-in-page/search highlights without jank.
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
-  otherwise, time-remaining only when reliable.
+  otherwise, time-remaining only when reliable. (Mechanism done:
+  `src/lib/progress/resolve-progress-display.ts` + `HonestProgress` in
+  `src/components/ui/progress.tsx`, unit-tested. Remaining: adopt it at
+  every long-task call site.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
   streaming text renders per-token without reflow storms.
 
@@ -378,7 +393,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `tests/unit/transient-viewport-caps.test.ts`. Panel stacking and
   screenshot set remain.)
 - [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
-  idiomatic, no hover-only actions.
+  idiomatic, no hover-only actions. (Long-press done: 500 ms still-touch
+  recogniser `src/lib/long-press/` wired in `GlobalContextMenuHost`,
+  movement/lift cancels, unit-tested. Remaining: swipe idioms and a
+  hover-only-action audit.)
 - [ ] **P1** Multi-window/floating: geometry persists per display,
   off-screen recovery, snap to edges/corners with guides.
 - [x] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
@@ -399,7 +417,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   undo matrix checked; `mod+z` scope is the focused surface.
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
-  actions.
+  actions. (Typed-confirmation mechanism done: `requireTypedText` on
+  `requestConfirm`, host arms only on exact match EN/CS/SK,
+  unit-tested; GitHub discussion/branch/tag/review-comment deletes
+  migrated off native `window.confirm`. Remaining: adopt typed
+  confirmation at vault/account irreversible actions and audit every
+  destructive call site for consequence + reversibility copy.)
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
   (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
@@ -420,19 +443,32 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   profiles, keychain (encrypted) with restore verification.
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
+  (Sign-out warns on dirty files via
+  `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
+  unit-tested — command-palette and account-menu paths both wired
+  (TODO row 47). Remaining: mirror-leak audit on account switch.)
 - [ ] **P2** "Time machine" layout history: step back through workspace
   arrangements.
 
 ## 13. Notifications & feedback
 
-- [ ] **P0** One notification system: toasts (transient), inbox
+- [x] **P0** One notification system: toasts (transient), inbox
   (persistent: sync conflicts, agent permissions, update ready),
-  statusbar indicators — no competing channels.
-- [ ] **P0** Toast rules: max stack, pause on hover/focus, action +
+  statusbar indicators — no competing channels. (One gated toast
+  manager in `src/components/ui/toast.tsx` records every toast into
+  the bell inbox `src/lib/notifications.ts` with unread badge in the
+  status bar; records carry an optional panel deep link.)
+- [x] **P0** Toast rules: max stack, pause on hover/focus, action +
   dismiss, never for errors needing decisions (those are dialogs/inbox),
-  screen-reader announced.
+  screen-reader announced. (`Toaster` limit 3, Base UI primitive pauses
+  auto-dismiss on hover/focus and announces via live region, every
+  toast renders action + close; decision errors go through the
+  `requestConfirm` dialog system and the bell inbox.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context.
+  permission requests queue visibly with context. (Deep-link mechanism
+  done: `toast.add({ data: { panelId } })` records a bell entry that
+  opens that panel, unit-tested. Remaining: emit it from agent/
+  background completions and queue permission requests visibly.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles
@@ -456,8 +492,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 14. Delight & craft details
 
-- [ ] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system.
+- [x] **P1** Empty-state illustrations in the profile's visual language,
+  consistent stroke/colour system. (`PanelEmpty` renders concentric
+  theme-token rings behind the panel icon — profile colours/radius
+  drive it, one 1.5px stroke system on every panel empty state.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.

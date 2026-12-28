@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { normalizeReactionGroups, pollPercent } from '@/lib/github-discussion';
 import type { GitHubRoute } from '@/lib/github-route';
@@ -322,8 +323,12 @@ export function DiscussionDetail({
             className="h-7 px-1.5"
             disabled={deleteComment.isPending}
             onClick={() => {
-              if (window.confirm(t('repository.discussion.deleteCommentQuestion')))
-                deleteComment.mutate({ commentId: item.id });
+              void requestConfirm({
+                title: t('repository.discussion.deleteCommentQuestion'),
+                destructive: true,
+              }).then((ok) => {
+                if (ok) deleteComment.mutate({ commentId: item.id });
+              });
             }}
           >
             {t('repository.discussion.deleteComment')}
@@ -417,8 +422,12 @@ export function DiscussionDetail({
             className="h-7 px-1.5 text-destructive"
             disabled={setState.isPending}
             onClick={() => {
-              if (window.confirm(t('repository.discussion.deleteDiscussionQuestion')))
-                setState.mutate({ discussionId: data.id, action: 'delete' });
+              void requestConfirm({
+                title: t('repository.discussion.deleteDiscussionQuestion'),
+                destructive: true,
+              }).then((ok) => {
+                if (ok) setState.mutate({ discussionId: data.id, action: 'delete' });
+              });
             }}
           >
             {t('repository.discussion.deleteDiscussion')}
