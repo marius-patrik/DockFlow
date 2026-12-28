@@ -47,6 +47,7 @@ import {
   applyGeometryNodeOperator,
   evaluateGeometryGroup,
 } from '../src/lib/blender/geometry-nodes';
+import { applyGreasePencilOperator, evaluateGreasePencil } from '../src/lib/blender/grease-pencil';
 import {
   applyPaintSlotOperator,
   defaultImage,
@@ -1416,6 +1417,31 @@ check(
   evaluateAnimation(materialDoc, 5).values['objects.mat-cube.transform.position[1]'] === 10,
 );
 
+// Grease Pencil (slice 36): add monkey, draw, keyframe, evaluate,
+// onion ghosts, glTF export carries ribbon geometry.
+const smokeGp = applyGreasePencilOperator(materialDoc, 'add', { preset: 'monkey' });
+applyGreasePencilOperator(materialDoc, 'draw', {
+  objectId: smokeGp.objectId,
+  samples: [{ co: [-1.5, -1.5, 0] }, { co: [1.5, -1.5, 0] }],
+});
+applyGreasePencilOperator(materialDoc, 'keyframeDuplicate', {
+  objectId: smokeGp.objectId,
+  frame: 1,
+  targetFrame: 11,
+});
+const smokeGpObject = materialDoc.objects.find((o) => o.id === smokeGp.objectId);
+const smokeGpEval = smokeGpObject?.greasePencil
+  ? evaluateGreasePencil(smokeGpObject.greasePencil, 6)
+  : null;
+check(
+  'grease pencil draw + interpolate + onion ghosts',
+  smokeGpEval !== null && smokeGpEval.strokes.length >= 7 && smokeGpEval.ghosts.length > 0,
+);
+check(
+  'grease pencil glTF ribbon export',
+  exportGltf(materialDoc, 'smoke').includes('dockflowGreasePencil'),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1532,6 +1558,16 @@ for (const expected of [
   'dockflow_blender_animation',
   'dockflow_blender_animationEvaluate',
   'dockflow_blender_animationOperator',
+  'dockflow_blender_greasePencilCatalogue',
+  'dockflow_blender_greasePencilAdd',
+  'dockflow_blender_greasePencilDraw',
+  'dockflow_blender_greasePencilFill',
+  'dockflow_blender_greasePencilEdit',
+  'dockflow_blender_greasePencilLayer',
+  'dockflow_blender_greasePencilMaterial',
+  'dockflow_blender_greasePencilKeyframe',
+  'dockflow_blender_greasePencilConvert',
+  'dockflow_blender_greasePencilEvaluate',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
