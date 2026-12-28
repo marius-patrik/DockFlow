@@ -33,7 +33,8 @@ import { GripVertical } from '@/components/AnimatedIcon';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
-import { useSetting } from '@/lib/settings';
+import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   findShellInstance,
   SHELL_ELEMENT_MAP,
@@ -109,7 +110,15 @@ function instanceStyle(instance: ShellElementInstance, region: ShellRegionId): C
         : undefined,
     background: style.background,
     padding: style.padding !== undefined ? `${style.padding}px` : undefined,
+    margin: style.margin !== undefined ? `${style.margin}px` : undefined,
     borderRadius: style.radius !== undefined ? `${style.radius}px` : undefined,
+    border:
+      style.borderWidth !== undefined
+        ? `${style.borderWidth}px solid ${style.borderColor ?? 'var(--border)'}`
+        : undefined,
+    gap: style.gap !== undefined ? `${style.gap}px` : undefined,
+    fontSize: style.fontSize !== undefined ? `${style.fontSize}px` : undefined,
+    fontWeight: style.fontWeight !== undefined ? style.fontWeight : undefined,
     opacity: style.opacity,
     marginTop: style.marginAuto && region === 'sidebar' ? 'auto' : undefined,
     marginLeft: style.marginAuto && region !== 'sidebar' ? 'auto' : undefined,
@@ -171,7 +180,7 @@ function SortableElement({
         region === 'sidebar' ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
         editMode
-          ? `rounded-md outline-1 outline-dashed outline-offset-1 ${
+          ? `cursor-grab rounded-md outline-1 outline-dashed outline-offset-1 active:cursor-grabbing ${
               selected ? 'outline-primary' : 'outline-muted-foreground/40'
             }`
           : ''
@@ -189,17 +198,20 @@ function SortableElement({
             }
           : undefined
       }
+      {...(editMode ? attributes : {})}
+      {...(editMode ? listeners : {})}
     >
       {editMode ? (
         <button
           type="button"
           aria-label={`Drag ${def?.label ?? instance.elementId}`}
-          className="absolute -top-2 -left-1 z-30 flex size-4 cursor-grab items-center justify-center rounded bg-primary text-primary-foreground shadow active:cursor-grabbing"
+          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-[9px] font-medium whitespace-nowrap text-primary-foreground shadow active:cursor-grabbing"
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
         >
           <GripVertical className="size-3" />
+          {def?.label ?? instance.elementId}
         </button>
       ) : null}
       {/* flex-1 in every region: the wrapper above carries the instance's
@@ -295,21 +307,73 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
 
   // Esc exits edit mode (the chrome itself is pointer-events-none while
   // editing, so menu/account entry points can't be used to leave).
+  // Clicking the Dockview tab bar selects it for the generated tab-bar
+  // inspector instead of switching tabs while editing.
   useEffect(() => {
     if (!editMode) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') useAppStore.getState().setShellEditMode(false);
     };
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('.dv-tabs-and-actions-container')) return;
+      if (target.closest('[data-shell-edit-panel]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
+    };
+    // Dragging the tab bar toward an edge moves it there
+    // (appearance.tabBarPosition); a plain click just selects it.
+    let dragStart: { x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('.dv-tabs-and-actions-container')) return;
+      if (target.closest('[data-shell-edit-panel]')) return;
+      dragStart = { x: event.clientX, y: event.clientY };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      dragStart = null;
+      const position =
+        Math.abs(dy) > 48 && Math.abs(dy) >= Math.abs(dx)
+          ? dy > 0
+            ? 'bottom'
+            : 'top'
+          : Math.abs(dx) > 64
+            ? dx > 0
+              ? 'right'
+              : 'left'
+            : null;
+      if (position) {
+        updateSettingsValues({ 'appearance.tabBarPosition': position });
+        useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('click', onClick, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('click', onClick, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+    };
   }, [editMode]);
 
   const regionOfOver = (overId: string): ShellRegionId | null => {
     if (overId.startsWith(REGION_PREFIX))
       return overId.slice(REGION_PREFIX.length) as ShellRegionId;
-    const found = findShellInstance(useAppStore.getState().shellLayout, overId);
+    const found = findShellInstance(
+      useAppStore.getState().shellLayout,
+      overId.startsWith('row:') ? overId.slice(4) : overId,
+    );
     return found?.region ?? null;
   };
+
+  const normalizeDragId = (id: string) => (id.startsWith('row:') ? id.slice(4) : id);
 
   const onDragStart = (event: DragStartEvent) => {
     dragOrigin.current = useAppStore.getState().shellLayout;
@@ -325,7 +389,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     const { active, over } = event;
     if (!over || String(active.id).startsWith('palette:')) return;
     const config = useAppStore.getState().shellLayout;
-    const from = findShellInstance(config, String(active.id));
+    const from = findShellInstance(config, normalizeDragId(String(active.id)));
     if (!from) return;
     const targetRegion = regionOfOver(String(over.id));
     if (!targetRegion || targetRegion === from.region) return;
@@ -335,7 +399,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     regions[from.region] = regions[from.region].filter(
       (entry) => entry.instanceId !== from.instance.instanceId,
     );
-    const overFound = findShellInstance(config, String(over.id));
+    const overFound = findShellInstance(config, normalizeDragId(String(over.id)));
     const list = [...regions[targetRegion]];
     list.splice(overFound ? overFound.index : list.length, 0, from.instance);
     regions[targetRegion] = list;
@@ -346,7 +410,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
   const onDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDrag(null);
-    const activeId = String(active.id);
+    const activeId = normalizeDragId(String(active.id));
 
     if (activeId.startsWith('palette:')) {
       if (!over) return;
@@ -361,7 +425,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     const config = useAppStore.getState().shellLayout;
     if (over && String(over.id) !== activeId) {
       const from = findShellInstance(config, activeId);
-      const to = findShellInstance(config, String(over.id));
+      const to = findShellInstance(config, normalizeDragId(String(over.id)));
       if (from && to && from.region === to.region) {
         const regions = { ...config.regions };
         regions[from.region] = arrayMove(regions[from.region], from.index, to.index);
@@ -409,68 +473,3 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     </DndContext>
   );
 }
-import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
-    margin: style.margin !== undefined ? `${style.margin}px` : undefined,
-    border:
-      style.borderWidth !== undefined
-        ? `${style.borderWidth}px solid ${style.borderColor ?? 'var(--border)'}`
-    gap: style.gap !== undefined ? `${style.gap}px` : undefined,
-    fontSize: style.fontSize !== undefined ? `${style.fontSize}px` : undefined,
-    fontWeight: style.fontWeight !== undefined ? style.fontWeight : undefined,
-          ? `cursor-grab rounded-md outline-1 outline-dashed outline-offset-1 active:cursor-grabbing ${
-      {...(editMode ? attributes : {})}
-      {...(editMode ? listeners : {})}
-          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-[9px] font-medium whitespace-nowrap text-primary-foreground shadow active:cursor-grabbing"
-          {def?.label ?? instance.elementId}
-  // Clicking the Dockview tab bar selects it for the generated tab-bar
-  // inspector instead of switching tabs while editing.
-    const onClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target?.closest('.dv-tabs-and-actions-container')) return;
-      if (target.closest('[data-shell-edit-panel]')) return;
-      event.preventDefault();
-      event.stopPropagation();
-      useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
-    // Dragging the tab bar toward an edge moves it there
-    // (appearance.tabBarPosition); a plain click just selects it.
-    let dragStart: { x: number; y: number } | null = null;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target?.closest('.dv-tabs-and-actions-container')) return;
-      if (target.closest('[data-shell-edit-panel]')) return;
-      dragStart = { x: event.clientX, y: event.clientY };
-    const onPointerUp = (event: PointerEvent) => {
-      if (!dragStart) return;
-      const dx = event.clientX - dragStart.x;
-      const dy = event.clientY - dragStart.y;
-      dragStart = null;
-      const position =
-        Math.abs(dy) > 48 && Math.abs(dy) >= Math.abs(dx)
-          ? dy > 0
-            ? 'bottom'
-            : 'top'
-          : Math.abs(dx) > 64
-            ? dx > 0
-              ? 'right'
-              : 'left'
-            : null;
-      if (position) {
-        updateSettingsValues({ 'appearance.tabBarPosition': position });
-        useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
-    window.addEventListener('click', onClick, true);
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('pointerup', onPointerUp, true);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('click', onClick, true);
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('pointerup', onPointerUp, true);
-    const found = findShellInstance(
-      useAppStore.getState().shellLayout,
-      overId.startsWith('row:') ? overId.slice(4) : overId,
-  const normalizeDragId = (id: string) => (id.startsWith('row:') ? id.slice(4) : id);
-    const from = findShellInstance(config, normalizeDragId(String(active.id)));
-    const overFound = findShellInstance(config, normalizeDragId(String(over.id)));
-    const activeId = normalizeDragId(String(active.id));
-      const to = findShellInstance(config, normalizeDragId(String(over.id)));
