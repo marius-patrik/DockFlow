@@ -1,0 +1,40 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  mergeJsonValues,
+  resolveConflict,
+  unionLines,
+  unionMarkdown,
+} from '../../scripts/land-all';
+
+describe('land-all union resolvers', () => {
+  test('json deep three-way merge keeps both sides (i18n shape)', () => {
+    const merged = mergeJsonValues(
+      { a: { x: '1' }, keep: true },
+      { a: { x: '1', y: 'ours' }, keep: true },
+      { a: { x: '1', z: 'theirs' }, keep: true, extra: 1 },
+    );
+    expect(merged).toEqual({ a: { x: '1', y: 'ours', z: 'theirs' }, keep: true, extra: 1 });
+  });
+
+  test('json arrays union without duplicates', () => {
+    expect(mergeJsonValues([1], [1, 2], [1, 3])).toEqual([1, 2, 3]);
+  });
+
+  test('resolveConflict parses and merges json files', () => {
+    const out = resolveConflict('en.json', '{"a":1}', '{"a":1,"b":2}', '{"a":1,"c":3}');
+    expect(JSON.parse(out)).toEqual({ a: 1, b: 2, c: 3 });
+  });
+
+  test('markdown table rows union by row number, no duplicates', () => {
+    const ours = '| # | Item |\n| 1 | a |\n| 2 | ours |\n';
+    const theirs = '| # | Item |\n| 1 | a |\n| 3 | theirs |\n';
+    const out = unionMarkdown(ours, theirs);
+    expect(out).toContain('| 2 | ours |');
+    expect(out).toContain('| 3 | theirs |');
+    expect(out.match(/\| 1 \|/g)).toHaveLength(1);
+  });
+
+  test('line union dedupes append-only entries', () => {
+    expect(unionLines('a\nb\n', 'a\nc\n')).toBe('a\nb\nc\n');
+  });
+});
