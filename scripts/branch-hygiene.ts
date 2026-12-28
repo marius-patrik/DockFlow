@@ -402,6 +402,12 @@ async function deleteBranches(
   }
 }
 
+/** A draft PR that already exists (created since the open-PR list
+ * was fetched) is the desired end state, not a failure. */
+export function draftPrAlreadyExists(out: string): boolean {
+  return out.includes('a pull request for branch') && out.includes('already exists');
+}
+
 async function ensureDraftPrs(
   tips: string[],
   branches: BranchInfo[],
@@ -461,8 +467,9 @@ async function ensureDraftPrs(
         'Mark ready for review to land it (auto-merge then applies); ' +
         'label `hold` to keep it out of auto-merge.',
     ]);
-    if (r.code !== 0) errors.push(`draft PR ${name}: ${r.out.trim().slice(0, 200)}`);
-    else console.log(`draft PR created: ${name} -> ${base}`);
+    if (r.code !== 0 && !draftPrAlreadyExists(r.out)) {
+      errors.push(`draft PR ${name}: ${r.out.trim().slice(0, 200)}`);
+    } else console.log(`draft PR present: ${name} -> ${base}`);
   }
 }
 

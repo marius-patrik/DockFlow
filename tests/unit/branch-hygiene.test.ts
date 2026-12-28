@@ -221,7 +221,12 @@ test('branch-hygiene script parses (import has no side effects)', async () => {
 });
 
 test('remote deletes are lease-guarded to the classified sha', async () => {
-  const { deleteRemoteArgs } = await import('../../scripts/branch-hygiene');
+  const { deleteRemoteArgs, draftPrAlreadyExists } = await import('../../scripts/branch-hygiene');
+  expect(
+    draftPrAlreadyExists(
+      'a pull request for branch "agent/x" into branch "dev" already exists:\nhttps://github.com/marius-patrik/DockFlow/pull/666',
+    ),
+  ).toBe(true);
   const remote = new Map([
     ['agent/a', { sha: 'aaa111' }],
     ['agent/b', { sha: 'bbb222' }],
