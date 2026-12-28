@@ -243,7 +243,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--muted)',
     'var(--muted)',
   ),
-  length('Window controls', 'window-control-gap', 'Disc gap', '8px', 0, 24, 1),
+  length(
+    'Window controls',
+    'window-control-gap',
+    'Disc gap',
+    'calc(var(--shell-spacing) * 2)',
+    0,
+    24,
+    1,
+  ),
   length('Window controls', 'window-control-cluster-gap', 'Cluster gap', '0px', 0, 24, 1),
   {
     group: 'Window controls',

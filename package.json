@@ -38,6 +38,7 @@
     "github:protection": "bun run scripts/branch-protection.ts",
     "prepare": "bun scripts/install-hooks.ts",
     "preflight": "bun run scripts/preflight.ts",
+    "theme:css": "bun scripts/generate-theme-css.ts",
     "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises src scripts tests",
     "stacks": "bun run scripts/pr-stack.ts"
   },
