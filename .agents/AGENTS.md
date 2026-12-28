@@ -15,8 +15,8 @@ every commit pushed straight to GitHub, local branches always match remote — e
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on
-VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
+Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM;
+signed auto-update via tauri-plugin-updater, TODO 111), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
 embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query,
 Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms),
 Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons),
