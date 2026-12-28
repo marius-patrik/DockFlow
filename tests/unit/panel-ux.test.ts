@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { branchTitle } from '../../src/lib/panel-ux/branch-title';
+import { appendDictation } from '../../src/lib/panel-ux/append-dictation';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
 import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import {
@@ -9,6 +10,7 @@ import {
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
+import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
@@ -422,5 +424,20 @@ describe('branchTitle (TODO row 63 message branch)', () => {
     const title = branchTitle('x'.repeat(250), '(branch)');
     expect(title).toHaveLength(200);
     expect(title.endsWith(' (branch)')).toBe(true);
+  });
+
+  test('dictation appends to the draft with one separating space', () => {
+    expect(appendDictation('', '  hello there ')).toBe('hello there');
+    expect(appendDictation('fix the bug', 'in the parser')).toBe('fix the bug in the parser');
+    expect(appendDictation('fix the bug ', 'in the parser')).toBe('fix the bug in the parser');
+    expect(appendDictation('fix the bug\n', 'in the parser')).toBe('fix the bug\nin the parser');
+    expect(appendDictation('fix the bug', '   ')).toBe('fix the bug');
+  });
+
+  test('dictation locale maps shipped languages to their home region', () => {
+    expect(dictationLocale('cs')).toBe('cs-CZ');
+    expect(dictationLocale('sk')).toBe('sk-SK');
+    expect(dictationLocale('en')).toBe('en-GB');
+    expect(dictationLocale('en-US')).toBe('en-US');
   });
 });

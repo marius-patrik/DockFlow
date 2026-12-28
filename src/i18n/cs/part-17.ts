@@ -669,6 +669,8 @@ export default {
     exportConversation: 'Exportovat konverzaci jako Markdown',
     exportedConversation: 'Konverzace „{{title}}“ exportována jako Markdown',
     exportConversationFailed: 'Konverzaci se nepodařilo exportovat',
+    voiceBlocked: 'Povolte mikrofon v nastavení webu v prohlížeči a zkuste to znovu.',
+    voiceNotHeard: 'Mluvte o něco blíž k mikrofonu a zkuste to znovu.',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvětli přiložený kontext',

@@ -18,6 +18,7 @@ import { useSetting } from '@/lib/settings';
 import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
+import { VoiceDictation } from './voice-dictation';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -385,7 +386,12 @@ export function ChatComposer({
               />
             ) : undefined
           }
-          toolbar={toolbar}
+          toolbar={
+            <span className="flex min-w-0 items-center gap-1.5">
+              {toolbar}
+              <VoiceDictation value={value} onValueChange={onValueChange} disabled={disabled} />
+            </span>
+          }
           allowEmpty={
             (attachments?.attachments.length ?? 0) > 0 || useContextBus.getState().chips.length > 0
           }

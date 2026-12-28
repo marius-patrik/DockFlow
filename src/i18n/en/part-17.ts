@@ -501,6 +501,8 @@ export default {
     exportConversation: 'Export conversation as Markdown',
     exportedConversation: 'Exported “{{title}}” as Markdown',
     exportConversationFailed: 'Could not export conversation',
+    voiceBlocked: 'Allow the microphone in your browser site settings, then try again.',
+    voiceNotHeard: 'Speak a little closer to the microphone, then try again.',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',
