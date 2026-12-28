@@ -94,6 +94,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'terminal.cursorStyle': 'cursor shape block bar kurzor',
   'terminal.cursorBlink': 'cursor blinking flash blikanie blikani',
   'terminal.scrollback': 'history lines buffer historia historie',
+  'terminal.bellAnnounce': 'terminal bell announce screen reader accessibility zvonek oznameni',
   'terminal.shell': 'bash zsh fish powershell shell',
   'browser.searchEngine': 'google duckduckgo bing search vyhladavac vyhledavac',
   'browser.homepage': 'home page start page domovska stranka',

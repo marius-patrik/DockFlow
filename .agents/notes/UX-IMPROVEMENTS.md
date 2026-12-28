@@ -288,7 +288,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-  streaming completion, terminal bell (opt-in).
+  streaming completion, terminal bell (opt-in). (Terminal bell: visual
+  badge plus opt-in `terminal.bellAnnounce` polite live region that
+  re-announces every ring, TODO row 43 stack on checklist J.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.

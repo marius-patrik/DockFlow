@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
@@ -92,6 +93,8 @@ export function TerminalPanel() {
   const shellIntegration = useSetting<boolean>('terminal.shellIntegration') === true;
   const [pickedProfile, setPickedProfile] = useState<string | null>(null);
   const [bell, setBell] = useState(false);
+  const [bellCount, setBellCount] = useState(0);
+  const bellAnnounce = useSetting<boolean>('terminal.bellAnnounce') === true;
   const [findOpen, setFindOpen] = useState(false);
   const [findQuery, setFindQuery] = useState('');
   const [findIndex, setFindIndex] = useState(0);
@@ -225,7 +228,10 @@ export function TerminalPanel() {
       const text = terminal.getSelection();
       if (text) void writeClipboardText(text, { source: 'Terminal' });
     });
-    const bellDisposable = terminal.onBell(() => setBell(true));
+    const bellDisposable = terminal.onBell(() => {
+      setBell(true);
+      setBellCount((count) => count + 1);
+    });
     const linkDisposable = terminal.registerLinkProvider({
       provideLinks: (lineNumber, callback) => {
         const text = terminal.buffer.active.getLine(lineNumber - 1)?.translateToString(true) ?? '';
@@ -480,11 +486,15 @@ export function TerminalPanel() {
           paddingBlock: 'var(--terminal-padding-y)',
         }}
       />
+      <span role="status" aria-live="polite" className="sr-only">
+        {terminalBellAnnouncement(bellAnnounce, bellCount, t('panelUx.terminalBell'))}
+      </span>
       {bell ? (
         <button
           type="button"
           onClick={() => {
             setBell(false);
+            setBellCount(0);
             terminalRef.current?.focus();
           }}
           className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
