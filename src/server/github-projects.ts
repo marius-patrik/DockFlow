@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import {
+  degradedGithubProjectsResult,
+  GithubProjectsFailureCache,
+  type GithubProjectsResult,
+} from './github-projects-errors';
+import {
   PROJECT_FIELD_FRAGMENT as FIELD_FRAGMENT,
   mapField,
   mapItem,
@@ -75,6 +80,63 @@ const optionInput = z.object({
     .default('GRAY'),
 });
 
+const projectsFailureCache = new GithubProjectsFailureCache<ReturnType<typeof mapSummary>>();
+
+type GithubProjectsInput = {
+  scope: 'viewer' | 'owner' | 'repo';
+  owner?: string | undefined;
+  repo?: string | undefined;
+  query: string;
+  state: 'OPEN' | 'CLOSED' | 'ALL';
+};
+
+async function listGithubProjects(
+  ctx: { headers: Headers; session: { user: { id: string } } },
+  input: GithubProjectsInput,
+): Promise<GithubProjectsResult<ReturnType<typeof mapSummary>>> {
+  const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+  const connection = `projectsV2(first: 50, query: $query, orderBy: {field: UPDATED_AT, direction: DESC}${
+    input.state === 'ALL' ? '' : ', filterBy: {state: $state}'
+  }) { totalCount nodes { ...ProjectSummaryParts } }`;
+  const variables = {
+    query: input.query,
+    ...(input.state === 'ALL' ? {} : { state: input.state }),
+    ...(input.scope !== 'viewer' ? { owner: input.owner ?? '' } : {}),
+    ...(input.scope === 'repo' ? { repo: input.repo ?? '' } : {}),
+  };
+  const query =
+    input.scope === 'repo'
+      ? `query($owner: String!, $repo: String!, $query: String!${input.state === 'ALL' ? '' : ', $state: ProjectV2State'}) {
+           repository(owner: $owner, name: $repo) { ${connection} } } ${SUMMARY_FRAGMENT}`
+      : input.scope === 'owner'
+        ? `query($owner: String!, $query: String!${input.state === 'ALL' ? '' : ', $state: ProjectV2State'}) {
+             repositoryOwner(login: $owner) {
+               ... on User { ${connection} }
+               ... on Organization { ${connection} }
+             } } ${SUMMARY_FRAGMENT}`
+        : `query($query: String!${input.state === 'ALL' ? '' : ', $state: ProjectV2State'}) {
+             viewer { ${connection} } } ${SUMMARY_FRAGMENT}`;
+  // Deliberately not runGithub: the caller classifies the raw upstream
+  // error (status, GraphQL error types) into a degraded result.
+  const data = await octokit.graphql<
+    Record<string, { projectsV2?: { totalCount: number; nodes: Array<RawSummary | null> } } | null>
+  >(query, variables);
+  const holder = data.viewer ?? data.repositoryOwner ?? data.repository;
+  if (!holder?.projectsV2) {
+    // Null holder with no GraphQL error: owner/repo does not exist or
+    // is not visible to this connection. Honest error, not empty list.
+    return degradedGithubProjectsResult<ReturnType<typeof mapSummary>>({
+      errors: [{ type: 'NOT_FOUND', message: 'Owner or repository not found.' }],
+    });
+  }
+  const nodes = holder.projectsV2.nodes ?? [];
+  return {
+    totalCount: holder.projectsV2.totalCount ?? 0,
+    projects: nodes.filter((node): node is RawSummary => Boolean(node)).map(mapSummary),
+    error: null,
+  };
+}
+
 export const githubProjectsProcedures = {
   githubProjects: protectedProcedure
     .input(
@@ -87,42 +149,23 @@ export const githubProjectsProcedures = {
       }),
     )
     .query(async ({ ctx, input }) => {
-      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const connection = `projectsV2(first: 50, query: $query, orderBy: {field: UPDATED_AT, direction: DESC}${
-        input.state === 'ALL' ? '' : ', filterBy: {state: $state}'
-      }) { totalCount nodes { ...ProjectSummaryParts } }`;
-      const variables = {
-        query: input.query,
-        ...(input.state === 'ALL' ? {} : { state: input.state }),
-        ...(input.scope !== 'viewer' ? { owner: input.owner ?? '' } : {}),
-        ...(input.scope === 'repo' ? { repo: input.repo ?? '' } : {}),
-      };
-      const query =
-        input.scope === 'repo'
-          ? `query($owner: String!, $repo: String!, $query: String!${input.state === 'ALL' ? '' : ', $state: ProjectV2State'}) {
-               repository(owner: $owner, name: $repo) { ${connection} } } ${SUMMARY_FRAGMENT}`
-          : input.scope === 'owner'
-            ? `query($owner: String!, $query: String!${input.state === 'ALL' ? '' : ', $state: ProjectV2State'}) {
-                 repositoryOwner(login: $owner) {
-                   ... on User { ${connection} }
-                   ... on Organization { ${connection} }
-                 } } ${SUMMARY_FRAGMENT}`
-            : `query($query: String!${input.state === 'ALL' ? '' : ', $state: ProjectV2State'}) {
-                 viewer { ${connection} } } ${SUMMARY_FRAGMENT}`;
-      const data = await runGithub(() =>
-        octokit.graphql<
-          Record<
-            string,
-            { projectsV2?: { totalCount: number; nodes: Array<RawSummary | null> } } | null
-          >
-        >(query, variables),
-      );
-      const holder = data.viewer ?? data.repositoryOwner ?? data.repository;
-      const nodes = holder?.projectsV2?.nodes ?? [];
-      return {
-        totalCount: holder?.projectsV2?.totalCount ?? 0,
-        projects: nodes.filter((node): node is RawSummary => Boolean(node)).map(mapSummary),
-      };
+      // Expected upstream/auth failures (missing project scope on an
+      // older connection, expired token, rate limit, unknown repo)
+      // degrade to an empty list + classified error instead of a 502;
+      // see github-projects-errors.ts. Repeat failures within the TTL
+      // are served from the negative cache, not re-sent to GitHub.
+      const cacheKey = `${ctx.session.user.id}:${JSON.stringify(input)}`;
+      const cached = projectsFailureCache.get(cacheKey);
+      if (cached) return cached;
+      try {
+        const result = await listGithubProjects(ctx, input);
+        projectsFailureCache.clear(cacheKey);
+        return result;
+      } catch (error) {
+        const degraded = degradedGithubProjectsResult<ReturnType<typeof mapSummary>>(error);
+        projectsFailureCache.set(cacheKey, degraded);
+        return degraded;
+      }
     }),
 
   githubProject: protectedProcedure

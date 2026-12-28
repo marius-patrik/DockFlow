@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KanbanSquare, Plus, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -43,6 +43,12 @@ export function ProjectList({
     initialOwner && initialRepo ? `${initialOwner}/${initialRepo}` : '',
   );
   const [query, setQuery] = useState('');
+  // Debounced: one upstream GraphQL request per pause, not per keystroke.
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
   const [state, setState] = useState<'OPEN' | 'CLOSED' | 'ALL'>('ALL');
   const [title, setTitle] = useState('');
   const repoParts = splitFullName(repoFull);
@@ -53,10 +59,14 @@ export function ProjectList({
       scope,
       owner: scope === 'repo' ? repoParts?.owner : owner.trim() || undefined,
       repo: scope === 'repo' ? repoParts?.repo : undefined,
-      query,
+      query: debouncedQuery,
       state,
     }),
     enabled: ready,
+    // Server degrades expected GitHub failures to data.error; retrying
+    // (global default retry: 1) would just re-fire a doomed request.
+    retry: false,
+    staleTime: 60_000,
   });
   const create = useMutation(
     trpc.integrations.githubCreateProject.mutationOptions({
@@ -177,6 +187,13 @@ export function ProjectList({
             <PanelError
               title={t('repository.projectsPage.couldNotLoadList')}
               error={projects.error}
+              onRetry={() => void projects.refetch()}
+            />
+          ) : projects.data.error ? (
+            <PanelError
+              title={t('repository.projectsPage.couldNotLoadList')}
+              error={new Error(projects.data.error.message)}
+              onRetry={() => void projects.refetch()}
             />
           ) : projects.data.projects.length === 0 ? (
             <p className="px-2 py-3 text-sm text-muted-foreground">
