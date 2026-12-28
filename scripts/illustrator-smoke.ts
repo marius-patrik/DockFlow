@@ -1034,6 +1034,68 @@ const foreignPdf = await renderPdf(slice7Doc, {});
 const foreignBack = await importPdf(foreignPdf.bytes, 'Foreign');
 check('foreign pdf artwork extraction', foreignBack.document.nodes.length >= 1);
 
+// Slice 35: print & prepress depth (§21).
+const {
+  normalizePrintSettings,
+  printSummary,
+  screeningTable,
+  upsertPrintPreset,
+  importPrintPresets,
+  exportPrintPresets,
+  flattenerRegions,
+  readAttributes,
+  setAttributes,
+} = await import('../src/lib/illustrator/print-system');
+const { illustratorPrintProcedures } = await import('../src/server/illustrator-print');
+check(
+  'slice-35 procedures present for MCP projection',
+  'printCatalogue' in illustratorPrintProcedures && 'printOp' in illustratorPrintProcedures,
+);
+check(
+  'print settings normalize junk',
+  normalizePrintSettings({ copies: 0, placement: 'bogus' }).copies === 1 &&
+    normalizePrintSettings({ placement: 'top-left' }).placement === 'top-left',
+);
+check(
+  'print placement + tile imageable plan',
+  planPrintPages(slice7Doc, {
+    ...defaultPrintSettings(),
+    placement: 'top-left',
+    placementOffsetX: 12,
+  })[0].placement.x === 12 &&
+    planPrintPages(slice7Doc, {
+      ...defaultPrintSettings(),
+      scaleMode: 'tile',
+      tileMode: 'imageable',
+      mediaWidth: 300,
+      mediaHeight: 300,
+    })[0].placement.x === 36,
+);
+check('screening table plates', screeningTable(slice7Doc, defaultPrintSettings()).length === 4);
+check(
+  'print summary + presets round-trip',
+  printSummary(slice7Doc, defaultPrintSettings()).pages === 1 &&
+    importPrintPresets(
+      exportPrintPresets(upsertPrintPreset([], 'Press', defaultPrintSettings())),
+    )[0].name === 'Press',
+);
+check('flattener regions empty without transparency', flattenerRegions(slice7Doc).length === 0);
+check(
+  'attributes overprint round-trip',
+  readAttributes(
+    setAttributes(slice7Doc, 's7-box', { overprint: true, hyperlink: 'https://example.com' }),
+    's7-box',
+  )?.items[0].overprint === true,
+);
+const printPdf = await renderPdf(slice7Doc, {
+  preset: 'press-quality',
+  printSettings: { ...defaultPrintSettings(), overprintBlack: true, placement: 'top-left' },
+});
+check(
+  'print pdf honours placement + overprint black notes',
+  printPdf.bytes.length > 1000 && printPdf.notes.some((n) => n.includes('Overprint black')),
+);
+
 // Slice 8: trace, perspective, variables, graphs, actions, script.
 const { tracePixels, defaultTraceOptions } = await import('../src/lib/illustrator/trace');
 const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
@@ -2101,6 +2163,8 @@ check(
       { name: 'Move', coalesceKey: 'd' },
     ]).stepCount === 1 &&
     core33.performanceBudget(createDocument()).budgetMs === 16,
+);
+
 // Slice 34: verification harness (§28).
 const ver34 = await import('../src/lib/illustrator/verification');
 const { illustratorVerificationProcedures: verProcs34 } = await import(
@@ -2122,4 +2186,3 @@ check(
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
-  star13.kind === 'shape' && shapes13.shapeSvgElement(star13)?.includes('<polygon') === true,
