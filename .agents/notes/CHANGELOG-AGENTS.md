@@ -5686,3 +5686,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   short hints (next step only), no card-in-dialog, bigger padding.
 
 - 2026-12-27 assistant generalisation: Percy special case removed — kind/router/files renamed to assistant, display name via DOCKFLOW_ASSISTANT_NAME, owner rule DOCKFLOW_OWNER_EMAIL/isMachineOwner, legacy kind/env fallbacks kept.
+- 2026-12-27: Canonical todo list moved from repo-root `TODO.md` to
+  `.agents/TODO.md`, symlinked at the root as `PLAN.md` (exact case,
+  Patrik 22:54). AGENTS rule and todo header updated same-change.
