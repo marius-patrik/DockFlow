@@ -30,6 +30,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
   },
@@ -1617,15 +1621,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {
@@ -1656,7 +1652,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
-    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
   },
   {
