@@ -423,3 +423,4 @@ Waiting on Patrik.
 | 121 | DB slice 8: production migrations (generate+migrate, expand-contract) + PITR backup/restore drill | 🛠️ Infra | P1 | no | — | `docs/plans/database-design.md`, #65 | Never db:push in production |
 | 122 | DB: UUIDv7 for new user-visible tables (33 serial PKs ratchet in db-audit) | 📦 Backlog | P3 | no | — | `scripts/db-audit.ts` | Migrate existing only when touched |
 | 101 | DB audit vs database-design research — gaps/risks/counts, fix sequence | ✨ Active | P1 | yes | `agent/db-audit` | `docs/DB-AUDIT.md` | 46 tables, 0 migrations/RLS/workspace/audit; P0 push-only + no backup, app-only isolation |
+| 123 | Project Management app — Jira/Linear/Asana/ClickUp/MS Project parity, plan + contracts | 📦 Backlog | P2 | no | `agent/project-management-plan` | `docs/parity/project-management.md`, `.agents/notes/plans/project-management.md` | Plan done 2026-12-28: 0/175 checked, 12 slices, D1-D7 defaults |
