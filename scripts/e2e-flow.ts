@@ -196,6 +196,44 @@ try {
       // seconds instead of burning the 60s default timeout per attempt.
       if ((await button.count().catch(() => 0)) > 0)
         await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+      else if (
+        (await page
+          .getByRole('button', { name: 'Show sidebar', exact: true })
+          .first()
+          .count()
+          .catch(() => 0)) > 0
+      ) {
+        // Sidebar collapsed completely (default layout; also after the
+        // density reload): pinned panel buttons do not exist until it
+        // is expanded, as a user would. Next attempt clicks the panel.
+        await page
+          .getByRole('button', { name: 'Show sidebar', exact: true })
+          .first()
+          .evaluate((element: HTMLElement) => element.click())
+          .catch(() => undefined);
+        await page.waitForTimeout(1200);
+      } else {
+        // No direct button (e.g. Appearance with the sidebar collapsed
+        // completely / unpinned by the user): the account menu carries
+        // Preferences + Appearance in every placement, as a user would.
+        const account = page.getByRole('button', { name: 'Account', exact: true }).first();
+        if ((await account.count().catch(() => 0)) > 0) {
+          // Real clicks here: a DOM click on a Base UI menu item opens
+          // the panel but leaves the menu's inert overlay mounted,
+          // which then intercepts every later pointer event.
+          await account.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.waitForTimeout(800);
+          const item = page.getByRole('menuitem', { name, exact: true }).first();
+          if ((await item.count().catch(() => 0)) > 0)
+            await item.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.keyboard.press('Escape').catch(() => undefined);
+          await page
+            .locator('[data-base-ui-inert]')
+            .first()
+            .waitFor({ state: 'detached', timeout: 5_000 })
+            .catch(() => undefined);
+        }
+      }
       await page.waitForTimeout(4000);
       opened = await probe();
     }
@@ -219,10 +257,27 @@ try {
     }
   }
 
+  // Default layout: sidebar collapsed completely (no leftover icons);
+  // expand it so the pinned panel buttons exist, as a user would.
+  const showSidebar = page.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+  if ((await showSidebar.count().catch(() => 0)) > 0) {
+    await showSidebar.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+    await page.waitForTimeout(1200);
+  }
   await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
-  await openPanel('Settings', async () =>
+  await openPanel('Preferences', async () =>
     page
       .locator('[data-setting-key], input[placeholder*="Search" i]')
+      .first()
+      .isVisible()
+      .catch(() => false),
+  );
+  // Density lives in Appearance (Preferences holds everything else).
+  // Probe the density field itself: a search input also exists in
+  // Preferences, so it cannot prove the Appearance panel opened.
+  await openPanel('Appearance', async () =>
+    page
+      .locator('[data-setting-key="appearance.density"]')
       .first()
       .isVisible()
       .catch(() => false),
@@ -235,8 +290,11 @@ try {
   // Jump to the Appearance section if the density field is not mounted.
   const densityField = page.locator('[data-setting-key="appearance.density"]');
   if (!(await densityField.isVisible().catch(() => false))) {
+    // Scope to the section nav: bare text 'Appearance' matches the
+    // panel tab first, which does not switch the form section.
     await page
-      .getByText('Appearance', { exact: true })
+      .locator('nav[aria-label="Settings sections"] button', { hasText: 'Appearance' })
+      .filter({ visible: true })
       .first()
       .click()
       .catch(() => undefined);

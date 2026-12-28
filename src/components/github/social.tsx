@@ -7,7 +7,6 @@ import {
   GitFork,
   Link2,
   Lock,
-  MapPin,
   Pencil,
   Plus,
   Star,
@@ -16,7 +15,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -255,12 +256,12 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               <div className="flex h-10 items-end gap-px" aria-hidden>
                 {withContentKeys(info.contributions.weeks, (count) => String(count)).map(
                   ({ key, item: count }) => (
-                    <div
-                      key={key}
-                      className="min-w-0 flex-1 rounded-sm bg-success/70"
-                      style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
-                      title={t('repository.socialPage.contributions', { count })}
-                    />
+                    <Tip key={key} content={t('repository.socialPage.contributions', { count })}>
+                      <div
+                        className="min-w-0 flex-1 rounded-sm bg-success/70"
+                        style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
+                      />
+                    </Tip>
                   ),
                 )}
               </div>

@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ErcMarker, Schematic } from '@/lib/kicad/schematic';
@@ -268,15 +269,16 @@ export function SchematicChecksSection(props: Props) {
             key={`${marker.sheetPath ?? ''}-${marker.rule}-${marker.message}`}
             className="flex items-start gap-1"
           >
-            <button
-              type="button"
-              className={`min-w-0 flex-1 text-left ${marker.severity === 'error' ? 'text-destructive' : ''}`}
-              title="Click to locate"
-              onClick={() => props.onLocate(marker)}
-            >
-              [{marker.rule}] {marker.sheetName ? `${marker.sheetName}: ` : ''}
-              {marker.message}
-            </button>
+            <Tip content="Click to locate">
+              <button
+                type="button"
+                className={`min-w-0 flex-1 text-left ${marker.severity === 'error' ? 'text-destructive' : ''}`}
+                onClick={() => props.onLocate(marker)}
+              >
+                [{marker.rule}] {marker.sheetName ? `${marker.sheetName}: ` : ''}
+                {marker.message}
+              </button>
+            </Tip>
             <Button
               size="sm"
               variant="ghost"
