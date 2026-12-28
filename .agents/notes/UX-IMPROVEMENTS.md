@@ -192,15 +192,42 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
 - [ ] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved").
+  was preserved ("Your draft is saved"). Mechanism landed:
+  `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
+  compose the four parts in order; wired at video job and video
+  preferences import errors. Remaining: migrate the other raw
+  `toast.error(error.message)` sites, then flip.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
-  persist above fields.
+  persist above fields. (Row 39 slice: shared `Input`/`Textarea`
+  derive a persistent accessible name from a naming placeholder via
+  `placeholderAriaLabel` — explicit aria names and id-labelled
+  fields keep their own naming, example placeholders name nothing;
+  47 shared placeholder fields measured without an in-tag name.
+  Remaining: visible persistent labels above fields and the raw
+  `<input>`/`<textarea>` sites, then flip.)
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
-  no tooltip repeats the visible label verbatim.
+  no tooltip repeats the visible label verbatim. (Row 39 slice:
+  `resolveTooltipCopy` drops an action line that repeats the visible
+  label, keeping shortcut/consequence, and renders no tooltip when
+  nothing is added; `Tip` and `ToolbarAction` carry `consequence`,
+  wired for browser clear-data, clipboard-item and custom-action
+  deletes; unit tests `resolve-tooltip-copy`. Remaining: consequence
+  audit over the other destructive `Tip` sites, then flip.)
 - [ ] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No).
+  consequence, buttons are the outcomes (never Yes/No). (Row 39 slice:
+  every `window.confirm` call site migrated to the themed
+  `requestConfirm` host — GitHub deletes, custom actions, illustrator
+  artboard/layer/recovery/open, slide timings/ink, video resume — with
+  outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
+  "Discard timings", "Start over"), EN/CS/SK copy; remaining bespoke
+  AlertDialogs still to audit before flipping.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
-  in 30 s"), action where useful.
+  in 30 s"), action where useful. Mechanism landed: `successCopy`
+  (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
+  action?)` compose done/detail/next with an optional action button;
+  wired at video snapshot (Reveal/Open snapshot), git commit/sync and
+  layout save. Remaining: migrate the other vague one-word
+  `toast.add({ title })` success sites, then flip.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
   "Nothing here yet" without a next step.
 - [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)

@@ -14,6 +14,13 @@ export interface ConfirmOptions {
   description?: string;
   /** Label of the confirming action; defaults to the localised "Confirm". */
   actionLabel?: string;
+  /**
+   * Label of the dismissing action; defaults to the localised "Cancel".
+   * Name the outcome when dismissal does something other than abort
+   * ("Keep artwork", "Discard timings", "Start over") — buttons are
+   * outcomes, never Yes/No (UX checklist §4).
+   */
+  cancelLabel?: string;
   /** Render the action as destructive (red) when true. */
   destructive?: boolean;
 }

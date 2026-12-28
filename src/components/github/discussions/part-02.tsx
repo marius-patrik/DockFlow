@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { normalizeReactionGroups, pollPercent } from '@/lib/github-discussion';
 import type { GitHubRoute } from '@/lib/github-route';
@@ -321,8 +322,14 @@ export function DiscussionDetail({
             variant="ghost"
             className="h-7 px-1.5"
             disabled={deleteComment.isPending}
-            onClick={() => {
-              if (window.confirm(t('repository.discussion.deleteCommentQuestion')))
+            onClick={async () => {
+              if (
+                await requestConfirm({
+                  title: t('repository.discussion.deleteCommentQuestion'),
+                  actionLabel: t('repository.discussion.deleteComment'),
+                  destructive: true,
+                })
+              )
                 deleteComment.mutate({ commentId: item.id });
             }}
           >
@@ -416,8 +423,14 @@ export function DiscussionDetail({
             variant="ghost"
             className="h-7 px-1.5 text-destructive"
             disabled={setState.isPending}
-            onClick={() => {
-              if (window.confirm(t('repository.discussion.deleteDiscussionQuestion')))
+            onClick={async () => {
+              if (
+                await requestConfirm({
+                  title: t('repository.discussion.deleteDiscussionQuestion'),
+                  actionLabel: t('repository.discussion.deleteDiscussion'),
+                  destructive: true,
+                })
+              )
                 setState.mutate({ discussionId: data.id, action: 'delete' });
             }}
           >

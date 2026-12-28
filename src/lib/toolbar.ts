@@ -33,6 +33,9 @@ export interface ToolbarAction {
   label: string;
   icon?: ToolbarIcon | undefined;
   shortcut?: string | undefined;
+  /** What happens when the action runs; shown in its tooltip for
+   * destructive or surprising actions (UX checklist §4). */
+  consequence?: string | undefined;
   disabled?: boolean | undefined;
   /** Rendered as a checkbox menu item when defined. */
   checked?: boolean;

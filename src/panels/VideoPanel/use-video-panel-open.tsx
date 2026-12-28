@@ -2,6 +2,8 @@
 import JASSUB from 'jassub';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getSettingsValues } from '@/lib/settings';
 import { resolveAudioPrefs } from '@/lib/video-audio';
 import { resolveDisplayPrefs } from '@/lib/video-display';
@@ -107,15 +109,16 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
         (!resumeEffects.rememberPosition || resumeEffects.continuePlayback === 'never')
       ) {
         resumeAt = 0;
-      } else if (
-        usePrefs &&
-        resumeAt > 0 &&
-        resumeEffects.continuePlayback === 'ask' &&
-        !window.confirm(
-          `Resume from ${Math.floor(resumeAt / 60)}:${String(Math.floor(resumeAt % 60)).padStart(2, '0')}?`,
+      } else if (usePrefs && resumeAt > 0 && resumeEffects.continuePlayback === 'ask') {
+        const position = `${Math.floor(resumeAt / 60)}:${String(Math.floor(resumeAt % 60)).padStart(2, '0')}`;
+        if (
+          !(await requestConfirm({
+            title: i18n.t('confirmDialog.resumeTitle', { position }),
+            actionLabel: i18n.t('confirmDialog.resume'),
+            cancelLabel: i18n.t('confirmDialog.startOver'),
+          }))
         )
-      ) {
-        resumeAt = 0;
+          resumeAt = 0;
       }
       const prefs = usePrefs
         ? (parsePlaybackPrefs(localStorage.getItem('dockflow.video.filePrefs'))[target] ?? {})

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import {
   activeArtboard,
@@ -131,10 +133,15 @@ export function StructurePanel({
                 variant="ghost"
                 className={small}
                 aria-label={`Delete ${b.name}`}
-                onClick={() =>
+                onClick={async () =>
                   onDoc(
                     deleteArtboard(doc, b.id, {
-                      deleteArtwork: window.confirm('Delete contained artwork too?'),
+                      deleteArtwork: await requestConfirm({
+                        title: i18n.t('confirmDialog.deleteArtboardArtworkTitle'),
+                        actionLabel: i18n.t('confirmDialog.deleteArtworkToo'),
+                        cancelLabel: i18n.t('confirmDialog.keepArtwork'),
+                        destructive: true,
+                      }),
                     }),
                   )
                 }
@@ -471,10 +478,15 @@ export function StructurePanel({
             size="sm"
             variant="outline"
             className={small}
-            onClick={() =>
+            onClick={async () =>
               onDoc(
                 deleteLayer(doc, activeLayer.id, {
-                  deleteArtwork: window.confirm('Delete artwork on this layer too?'),
+                  deleteArtwork: await requestConfirm({
+                    title: i18n.t('confirmDialog.deleteLayerArtworkTitle'),
+                    actionLabel: i18n.t('confirmDialog.deleteArtworkToo'),
+                    cancelLabel: i18n.t('confirmDialog.keepArtwork'),
+                    destructive: true,
+                  }),
                 }),
               )
             }

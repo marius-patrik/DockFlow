@@ -141,7 +141,10 @@ export function SourceControl({
         setMessage('');
         setCommitSubmitted(false);
         onCommitted?.();
-        toast.add({ title: 'Committed' });
+        toast.successCopy({
+          done: 'Committed changes',
+          detail: 'Push to share them with the remote',
+        });
         await invalidateGit();
       },
       onError,
@@ -188,7 +191,10 @@ export function SourceControl({
     try {
       await pull.mutateAsync();
       await push.mutateAsync();
-      toast.add({ title: 'Synced' });
+      toast.successCopy({
+        done: 'Pulled and pushed changes',
+        detail: 'Your branch matches the remote',
+      });
     } catch {
       // mutationOptions onError already toasted.
     }
