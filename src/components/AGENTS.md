@@ -3,6 +3,8 @@
 Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only component-local gotchas; keep it short.
 
+Form follows function.
+
 - No secondary headers/toolbars inside panels; tools go through the
   titlebar hook systems (toolbar registry, context-menu
   contributions, keybinding registry, custom tooltips — never native
