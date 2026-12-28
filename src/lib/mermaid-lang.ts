@@ -273,12 +273,12 @@ export const MERMAID_TEMPLATES: Array<{ name: string; code: string }> = [
     code: `journey
     title Morning with Dockflow
     section Open
-      Load live client: 5: Patrik
-      Sign in: 4: Patrik
+      Load live client: 5: Alex
+      Sign in: 4: Alex
     section Work
-      Edit files: 5: Patrik
-      Run SQL: 4: Patrik
-      Draw diagram: 5: Patrik
+      Edit files: 5: Alex
+      Run SQL: 4: Alex
+      Draw diagram: 5: Alex
 `,
   },
 ];
