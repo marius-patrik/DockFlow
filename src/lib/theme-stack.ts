@@ -1,15 +1,18 @@
 /**
  * Stacking themes + profiles.
  *
- * A profile is a FOLDER of JSON documents:
- *   profiles/<id>/profile.yaml    manifest {id,label,description,stack}
- *   profiles/<id>/layout.yaml     {kind:'layout',  label, settings:{…}}
- *   profiles/<id>/color.yaml      {kind:'color',   label, settings:{…}}
- *   profiles/<id>/ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
- *   profiles/<id>/file-icons.yaml {kind:'file-icons',label,settings:{…}}
- *   profiles/<id>/context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   profiles/<id>/keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   profiles/<id>/video.yaml      {kind:'video', label, settings:{'video.*':…}}
+ * A built-in profile is a RESOURCE PACK: a folder of YAML documents
+ * under .data/resourcepacks/<pack>/profiles/ (the zed pack still
+ * ships as profiles/zed/*.json); a user profile folder is the same
+ * YAML document shape:
+ *   profile.yaml      manifest {id,label,description,stack}
+ *   layout.yaml       {kind:'layout',  label, settings:{…}}
+ *   color.yaml        {kind:'color',   label, settings:{…}}
+ *   ui-icons.yaml     {kind:'ui-icons',label, settings:{…}}
+ *   file-icons.yaml   {kind:'file-icons',label,settings:{…}}
+ *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   video.yaml        {kind:'video', label, settings:{'video.*':…}}
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/
  * styling-profile-inheritance.md).
