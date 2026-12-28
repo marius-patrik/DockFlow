@@ -22,6 +22,7 @@ import {
   upsertCellStyle,
 } from '../lib/sheet-cell-styles';
 import { resolveCellStyle } from '../lib/sheet-format';
+import {
   sheetCellStyleFormatSchema,
   sheetFormatPatchSchema,
   sheetWorkbookSchema,
@@ -48,6 +49,13 @@ import { protectedProcedure } from './procedure';
  * `format`, `sourceWorkbook` + `onConflict`), since this spread
  * follows sheet-styles-procedures in the sheet router and the panel
  * calls the plain names with both shapes.
+ * Home Styles cell-style procedures (docs/plans/sheet-cell-styles.md),
+ * spread into the sheet router; auto-project as MCP tools. The plain
+ * apply/upsert/duplicate/delete/merge names (slice 15) sit alongside
+ * the named-style variants, which additionally record cell->style
+ * with skip/overwrite/rename conflict modes. All processing runs here
+ * on the server; the panel renders the gallery.
+ */
 const protectionSchema = z.object({
   locked: z.boolean().optional(),
   hidden: z.boolean().optional(),
@@ -104,6 +112,9 @@ function merge(input: z.infer<typeof mergeInput>) {
     onConflict: input.onConflict,
     overwrite: input.overwrite,
 
+  workbook: sheetWorkbookSchema,
+});
+
 export const sheetCellStyleProcedures = {
   cellStyleCatalogue: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema.optional() }).optional())
@@ -150,6 +161,12 @@ export const sheetCellStyleProcedures = {
       return deleteCellStyle(input.workbook, { name });
   deleteNamedCellStyle: protectedProcedure
     .input(z.object({ ...workbookInput, name: z.string().min(1).max(255) }))
+  upsertCellStyle: protectedProcedure
+        name: z.string().min(1).max(255),
+        format: sheetFormatPatchSchema,
+        protection: protectionSchema.optional(),
+        category: z.string().max(64).optional(),
+    .mutation(({ input }) => upsertCellStyle(input.workbook, input)),
     .input(
       z.object({
         workbook: sheetWorkbookSchema,
@@ -173,6 +190,26 @@ export const sheetCellStyleProcedures = {
       }),
     )
     .mutation(({ input }) => cellStyleFromSelection(input.workbook, input)),
+        format: sheetCellStyleFormatSchema.optional(),
+        sourceName: z.string().min(1).max(255).optional(),
+  duplicateCellStyle: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        name: z.string().min(1).max(255).optional(),
+  deleteCellStyle: protectedProcedure
+  deleteNamedCellStyle: protectedProcedure
+  cellStyleFromSelection: protectedProcedure
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+  mergeCellStyles: protectedProcedure
+        sourceWorkbook: sheetWorkbookSchema,
+        onConflict: z.enum(['skip', 'overwrite', 'rename']).optional(),
+    .mutation(({ input }) =>
+      mergeCellStyles(input.workbook, {
+        source: input.sourceWorkbook,
+        onConflict: input.onConflict,
+    ),
   mergeNamedCellStyles: protectedProcedure
     .input(
       z.object({
@@ -180,5 +217,8 @@ export const sheetCellStyleProcedures = {
         source: sheetWorkbookSchema.optional(),
         sourceWorkbook: sheetWorkbookSchema.optional(),
         onConflict: z.enum(['skip', 'overwrite', 'rename']).optional(),
+        source: sheetWorkbookSchema,
+      }),
+    )
     .mutation(({ input }) => mergeCellStyles(input.workbook, input)),
 };

@@ -811,6 +811,7 @@ export function SheetPanel() {
               }),
             merge: async (workbook, sourceWorkbook, onConflict) =>
               mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+          }}
           modifyCellStyle={async (workbook, styleName, patch) => {
             const catalogue = await queryClient.fetchQuery(
               trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
@@ -847,6 +848,7 @@ export function SheetPanel() {
           fromSelection={async (workbook, range, styleName) =>
             cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
           mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          }
           mergeFrom={async (workbook, sourceId, onConflict) => {
             const source = await queryClient.fetchQuery(
               trpc.sheet.get.queryOptions({ id: sourceId }),

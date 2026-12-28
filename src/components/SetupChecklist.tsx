@@ -32,6 +32,9 @@ import { useAppStore } from '@/store/app-store';
  * surface — width/spacing also honour the --setup-checklist-* vars.
  * Embedded in a dialog, the dialog title is the heading (no
  * duplicate) and there is no dismiss button.
+ * --setup-checklist-* geometry vars remain as fallbacks. Embedded in a
+ * dialog the dialog title is the heading, so the checklist heading is
+ * suppressed.
  */
 
 /** Shared setup.status query (checklist + setup-status shell element). */
@@ -184,7 +187,10 @@ export function SetupChecklist({
         boxShadow: 'var(--setup-shadow)',
       }}
     >
-      <div className="flex items-baseline justify-between pr-10">
+      <div
+        className="flex items-baseline justify-between pr-10"
+        style={{ gap: 'var(--setup-row-gap)' }}
+      >
         {embedded ? (
           <span />
         ) : (
@@ -204,6 +210,7 @@ export function SetupChecklist({
         <span className="text-base tabular-nums" style={{ color: 'var(--setup-hint-foreground)' }}>
         <span
           className="shrink-0 text-sm tabular-nums"
+          className="shrink-0 text-base tabular-nums"
           style={{ color: 'var(--setup-hint-foreground)' }}
         >
           {doneCount} of {steps.length} done
@@ -284,6 +291,7 @@ export function SetupChecklist({
                     className={`block truncate font-medium ${done ? 'line-through' : ''}`}
                   {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
                     className={`block truncate ${next ? 'font-semibold' : 'font-medium'}`}
+                    className={`block truncate ${next ? 'font-semibold' : 'font-medium'} ${done ? 'line-through' : ''}`}
                     style={{
                       fontSize: 'var(--setup-label-size)',
                       lineHeight: 1.4,

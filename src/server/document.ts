@@ -1191,63 +1191,6 @@ const referencesProcedures = t.router({
     })),
 });
 
-const themeColourInput = z.string().regex(/^#[0-9a-f]{6}$/i);
-const designInput = z.object({
-  themeId: z.string().max(80),
-  themeName: z.string().max(80),
-  colours: z.object({
-    text: themeColourInput,
-    background: themeColourInput,
-    accent1: themeColourInput,
-    accent2: themeColourInput,
-    accent3: themeColourInput,
-    accent4: themeColourInput,
-    accent5: themeColourInput,
-    accent6: themeColourInput,
-    hyperlink: themeColourInput,
-    followedHyperlink: themeColourInput,
-  }),
-  fonts: z.object({ heading: z.string().max(100), body: z.string().max(100) }),
-  effects: z.enum(['none', 'subtle', 'moderate', 'intense']),
-  styleSet: z.string().max(40),
-  spacing: z.string().max(40),
-  defaults: z.object({
-    fontFamily: z.string().max(100),
-    fontSizePt: z.number().min(6).max(36),
-    spaceAfterPt: z.number().min(0).max(72),
-    lineSpacing: z.number().min(0.5).max(4),
-  }),
-  watermark: z.object({
-    kind: z.enum(['none', 'text', 'picture']),
-    text: z.string().max(100),
-    fontFamily: z.string().max(100),
-    sizePt: z.number().min(8).max(288),
-    colour: themeColourInput,
-    opacity: z.number().min(0.05).max(1),
-    layout: z.enum(['diagonal', 'horizontal']),
-    picture: z.string().max(2_000_000),
-    scale: z.number().min(0.1).max(1),
-    washout: z.boolean(),
-  }),
-  pageBackground: z.object({
-    kind: z.enum(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture']),
-    colour: themeColourInput,
-    colour2: themeColourInput,
-    angle: z.number().min(0).max(360),
-    pattern: z.string().max(40),
-    picture: z.string().max(2_000_000),
-  }),
-  pageBorder: z.object({
-    style: z.enum(['none', 'solid', 'double', 'dashed', 'dotted', 'art']),
-    colour: themeColourInput,
-    widthPt: z.number().min(0.25).max(12),
-    art: z.enum(BORDER_ART),
-    offsetPt: z.number().min(0).max(144),
-    applyTo: z.enum(['all', 'first', 'section']),
-  }),
-  printBackground: z.boolean(),
-});
-
 const designProcedures = t.router({
   catalogue: protectedProcedure.query(() => ({
     themes: DOCUMENT_THEMES,

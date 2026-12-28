@@ -648,8 +648,13 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
 
 /**
  * Patch: face filling a closed sketch profile at height `z`.
+ * Patch: planar face filling a closed sketch profile at height `z`.
  * Guide points dome the patch through an internal section;
  * edgeCondition records the boundary continuity intent (§5).
+ * With `boundary` set (slice 32) the patch instead fills that closed
+ * loop; `edgeConditions` are per boundary segment, `guides` /
+ * `guidePoints` are internal curves/points the surface passes
+ * through. Legacy sketch patch unchanged when `boundary` is absent.
  */
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
@@ -698,6 +703,7 @@ export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   edgeB?: Array<[number, number, number]> | undefined;
   directionType?: CadRuledDirectionType | undefined;
   /** Slice 32: ruled surface between two edge polylines. */
+  /** Ruled surface between two edge polylines (parity §5, slice 32). */
   /** Sweep direction / tangent correspondence shift (0..1). */
   direction?: [number, number, number] | undefined;
   distance?: number | undefined;
@@ -714,6 +720,7 @@ export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   keep?: CadSurfaceKeep | undefined;
   /** Slice-32 tool form: trim by curve/sketch/face/plane. */
   /** Slice 32: trim the current sheet by curve/sketch/face/plane. */
+  /** Trim the current sheet by curve/sketch/face/plane (parity §5). */
   tool?: CadTrimTool | undefined;
   keepSide?: CadTrimKeepSide | undefined;
   /** Closed loop for the curve tool. */
@@ -721,6 +728,7 @@ export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   sketchId?: string | undefined;
   z?: number | undefined;
   face?: 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right' | undefined;
+  face?: CadMirrorFace | undefined;
   planePoint?: [number, number, number] | undefined;
   planeNormal?: [number, number, number] | undefined;
 }
@@ -750,6 +758,7 @@ export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
   targetFeatureId: string;
   extensionType?: CadExtendType | undefined;
   /** Slice 32: extend the current sheet from a boundary edge. */
+  /** Extend the current sheet from a boundary edge (parity §5). */
 }
 
 /** Fillet shared edges of a stitched sheet body (§5). */
@@ -843,6 +852,7 @@ export interface CadFormFeature extends CadSolidFeatureBase {
    * editing it reopens the control net, finish converts to
    * solid/surface B-rep.
    */
+  /** Stored control net (sculpt-session form); finish converts to B-rep. */
   body?: CadFormBody | undefined;
   finish?: 'solid' | 'surface' | undefined;
   thickenMm?: number | undefined;

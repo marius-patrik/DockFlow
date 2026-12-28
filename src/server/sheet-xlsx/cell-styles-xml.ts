@@ -1,3 +1,13 @@
+import JSZip from 'jszip';
+import { builtinCellStyles, listCellStyles } from '../../lib/sheet-cell-styles';
+import type { SheetFormatPatch } from '../../lib/sheet-format';
+import {
+  columnIndex,
+  columnLetters,
+  type SheetCellStyle,
+  type SheetWorkbook,
+} from '../../lib/sheet-model';
+
 /**
  * Named cell styles in OOXML (docs/plans/sheet-cell-styles.md):
  * definitions as cellStyleXfs/cellStyles in xl/styles.xml plus cell
@@ -29,6 +39,9 @@ import {
  * for assignments. ExcelJS writes direct formatting only, so export
  * post-processes its buffer with JSZip and import pre-parses the
  * same parts before ExcelJS reads values/direct formatting.
+ * same parts before ExcelJS reads values/direct formatting. The
+ * exported helpers below are the minimal styles.xml primitives the
+ * inject/parse passes share (docs/plans/sheet-cell-styles.md).
  */
 
 export function escapeXml(value: string): string {
@@ -96,11 +109,6 @@ export function splitChildren(inner: string, tag: string): string[] {
   return children;
 }
 
-export function attr(element: string, name: string): string | undefined {
-  const match = new RegExp(`\\b${name}="([^"]*)"`).exec(element);
-  return match ? unescapeXml(match[1] as string) : undefined;
-}
-
 export function setAttr(element: string, name: string, value: string): string {
   const pattern = new RegExp(`\\b${name}="[^"]*"`);
   if (pattern.test(element)) return element.replace(pattern, `${name}="${escapeXml(value)}"`);
@@ -160,6 +168,7 @@ export const BUILT_IN_NUM_FORMATS: Record<number, string> = {
   48: '##0.0E+0',
   49: '@',
 };
+
 const BUILTIN_NUM_FMT: Record<string, number> = {
   General: 0,
   '0': 1,
@@ -193,6 +202,10 @@ function hexFromArgb(value: string | undefined): string | undefined {
   return `#${value.slice(2).toLowerCase()}`;
 }
 
+export function attr(tag: string, name: string): string | undefined {
+  const match = new RegExp(`\\b${name}="([^"]*)"`).exec(tag);
+  return match ? unescapeXml(match[1] as string) : undefined;
+}
 function sectionEntries(xml: string, section: string, entry: string): string[] {
   const sectionMatch = new RegExp(`<${section}\\b[^>]*>([\\s\\S]*?)</${section}>`).exec(xml);
   if (!sectionMatch) return [];
@@ -223,7 +236,7 @@ function fontXml(format: SheetFormatPatch): string | null {
   if (format.strikethrough) parts.push('<strike/>');
   if (format.fontSize) parts.push(`<sz val="${format.fontSize}"/>`);
   if (format.fontColor) parts.push(`<color rgb="${argb(format.fontColor)}"/>`);
-  if (format.fontFamily) parts.push(`<name val="${escapeAttr(format.fontFamily)}"/>`);
+  if (format.fontFamily) parts.push(`<name val="${escapeXml(format.fontFamily)}"/>`);
   if (format.underline && format.underline !== 'none') {
     const val =
       format.underline === 'single'
@@ -353,6 +366,7 @@ export const BUILT_IN_NUM_FORMATS: Record<number, string> = {
   48: '##0.0E+0',
   49: '@',
 };
+  }
 export async function addCellStylesToXlsx(
   buffer: Buffer,
   workbook: SheetWorkbook,
@@ -403,7 +417,7 @@ export async function addCellStylesToXlsx(
         if (existing) numFmtId = Number(attr(existing, 'numFmtId'));
         else {
           numFmtId = nextNumFmtId++;
-          numFmts.push(`<numFmt numFmtId="${numFmtId}" formatCode="${escapeAttr(pattern)}"/>`);
+          numFmts.push(`<numFmt numFmtId="${numFmtId}" formatCode="${escapeXml(pattern)}"/>`);
         }
       }
     }
@@ -424,14 +438,14 @@ export async function addCellStylesToXlsx(
       (entry) => (attr(entry, 'name') ?? '').toLowerCase() !== definition.name.toLowerCase(),
     );
     cellStyles.push(
-      `<cellStyle name="${escapeAttr(definition.name)}" xfId="${xfIndex}"${definition.name === 'Normal' ? ' builtinId="0"' : ''}/>`,
+      `<cellStyle name="${escapeXml(definition.name)}" xfId="${xfIndex}"${definition.name === 'Normal' ? ' builtinId="0"' : ''}/>`,
     );
   }
 
   // Assignment linkage: clone each assigned cell's xf with xfId set.
   const workbookXml = (await zip.file('xl/workbook.xml')?.async('string')) ?? '';
   const relsXml = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? '';
-  const partPaths = sheetPartPaths(workbookXml, relsXml);
+  const partPaths = worksheetPaths(workbookXml, relsXml);
   for (const [index, sheetId] of workbook.sheetOrder.entries()) {
     const assignments = workbook.cellStyleAssignments[sheetId];
     const partPath = partPaths[index];
@@ -499,7 +513,7 @@ function formatFromXf(
   const size = /<sz val="([\d.]+)"/.exec(font);
   if (size) format.fontSize = Number(size[1]);
   const name = /<name val="([^"]*)"/.exec(font);
-  if (name) format.fontFamily = unescapeAttr(name[1] as string);
+  if (name) format.fontFamily = unescapeXml(name[1] as string);
   const color = hexFromArgb(/<color[^>]*rgb="([0-9a-fA-F]{8})"/.exec(font)?.[1]);
   if (color) format.fontColor = color;
   const underline = /<u(?: val="([^"]*)")?\s*\/>/.exec(font);
@@ -656,7 +670,7 @@ export async function readCellStylesFromXlsx(buffer: Buffer): Promise<{
   const assignmentsBySheetIndex: Record<number, Record<string, string>> = {};
   const workbookXml = (await zip.file('xl/workbook.xml')?.async('string')) ?? '';
   const relsXml = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? '';
-  const partPaths = sheetPartPaths(workbookXml, relsXml);
+  const partPaths = worksheetPaths(workbookXml, relsXml);
   for (const [index, partPath] of partPaths.entries()) {
     const part = zip.file(partPath);
     if (!part) continue;

@@ -700,15 +700,19 @@ export type SheetFormatPatchInput = z.infer<typeof sheetFormatPatchSchema>;
  * other's styles. `format` accepts the full serialisable Home
  * format patch (slice 11/15), a superset of the absolute-only
  * SheetCellStyleFormat above.
+ * always carry a definition; `patch` defaults to {} and writers
+ * mirror it with `format`, so catalogue literals carrying only
+ * `format` still parse with both fields present.
  */
 export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
-  /** Named cell style definition (slice 15, docs/plans/sheet-cell-styles.md). */
   builtIn: z.boolean().optional(),
   category: z.string().max(128).optional(),
   format: sheetFormatPatchSchema.default({}),
   /** Slice-12 shape: SheetFormatPatch kept as a record (see above). */
   patch: z.record(z.string(), z.unknown()).optional(),
+  /** Slice-12 shape: SheetFormatPatch kept as a record; mirrored with `format`. */
+  patch: z.record(z.string(), z.unknown()).default({}),
   /** Stored on the definition; enforcement is the Protection section. */
   protection: z
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
