@@ -135,8 +135,11 @@ export function ProjectDetail({
         title={t('repository.projectsPage.notFound')}
         error={
           resolved.error ??
-          new Error(t('repository.projectsPage.notFoundDetail', { number, owner }))
+          (resolved.data?.error
+            ? new Error(resolved.data.error.message)
+            : new Error(t('repository.projectsPage.notFoundDetail', { number, owner })))
         }
+        onRetry={() => void resolved.refetch()}
       />
     );
   }

@@ -42,6 +42,10 @@ export function useProjectDetail({
       state: 'ALL',
     }),
     enabled: !id && Boolean(owner && number),
+    // Degraded server result (data.error) is not a query error; do not
+    // retry-hammer GitHub when the connection cannot list projects.
+    retry: false,
+    staleTime: 60_000,
   });
   const projectId = id ?? resolved.data?.projects.find((project) => project.number === number)?.id;
   const [archived, setArchived] = useState(false);
