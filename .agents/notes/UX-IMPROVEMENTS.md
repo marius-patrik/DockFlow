@@ -1279,7 +1279,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Checklist E: find/replace/word-wrap added to the editor-action
   palette catalogue; toolbar gained find, find/replace, go-to-line,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
-  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
+  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.
+  Breadcrumb segments reveal their own folder/file in Explorer via
+  `requestExplorerReveal` instead of opening it wherever it was;
+  pure `editorBreadcrumbSegments`, unit tests 4/4. Remaining:
+  palette/toolbar parity audit.)
 - [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
   (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
