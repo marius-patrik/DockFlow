@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { firstSuccessVerdict } from '../../src/lib/measurement/first-success-verdict';
 import { parseChecklistSections } from '../../src/lib/measurement/parse-checklist-sections';
 import { productionBarVerdict } from '../../src/lib/measurement/production-bar-verdict';
 
@@ -44,5 +45,26 @@ describe('production bar', () => {
       { title: 'A', checked: 1, open: 1 },
       { title: 'B', checked: 1, open: 0 },
     ]);
+  });
+
+  test('first success inside the 60s budget meets the bar criterion', () => {
+    expect(firstSuccessVerdict({ elapsedMs: 12_345, succeeded: true })).toEqual({
+      met: true,
+      budgetMs: 60_000,
+      elapsedMs: 12_345,
+      detail: 'first success in 12345ms of 60000ms budget',
+    });
+    expect(firstSuccessVerdict({ elapsedMs: 60_000, succeeded: true }).met).toBe(true);
+  });
+
+  test('a slow or unreached first success reports its exact elapsed time', () => {
+    expect(firstSuccessVerdict({ elapsedMs: 61_000, succeeded: true })).toMatchObject({
+      met: false,
+      detail: 'first success took 61000ms, over 60000ms budget',
+    });
+    expect(firstSuccessVerdict({ elapsedMs: 5_000, succeeded: false })).toMatchObject({
+      met: false,
+      detail: 'no first success reached (5000ms elapsed)',
+    });
   });
 });

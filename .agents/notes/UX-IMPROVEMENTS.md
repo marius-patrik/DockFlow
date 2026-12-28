@@ -52,6 +52,10 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
+  (TODO row 35: headless half wired — `scripts/e2e-flow.ts` times
+  navigation start to Explorer showing real file content and checks
+  the 60s budget via `firstSuccessVerdict`; guided human run remains,
+  so the box stays open.)
 - [ ] **P0** Every surface has designed empty, loading, error, success,
   offline, signed-out and permission-denied states — accept: state
   matrix (§3) fully checked, screenshot per state.
