@@ -408,14 +408,14 @@
 
 ### Bodies and components in modelling
 
-- [ ] Multiple solid bodies per component
-- [ ] Body naming, material assignment per body (§10)
-- [ ] New component from body / body to component conversion
-- [ ] Activate component: features land in active component timeline
-- [ ] Ground component to origin
-- [ ] Rigid group of components
-- [ ] Component origin planes/axes independent of root origin
-- [ ] Body properties: volume, area, mass, centroid, moments of inertia
+- [x] Multiple solid bodies per component — bodies slice: New Body keeps separate solids in the component compound, kernel per-body split (`cad.bodies.*`; body identity is metadata order per component)
+- [x] Body naming, material assignment per body (§10) — bodies slice: rename + per-body material with component/design fallback, panel + `cad.bodies.assignMaterial`
+- [x] New component from body / body to component conversion — bodies slice: owned features move into the new definition; reverse dissolves instance, removed joints/groups reported
+- [x] Activate component: features land in active component timeline — bodies slice: active picker, panel-added features stamped with the active component, per-component timeline scopes them
+- [x] Ground component to origin — bodies slice: ground toggle with snap-to-origin; grounded joints ignored in assembly evaluation, rigid-group move blocked
+- [x] Rigid group of components — bodies slice: named groups, one delta move preserves relative placement (joint-driven members diagnosed)
+- [x] Component origin planes/axes independent of root origin — bodies slice: definition origin transform applied inside instance placement, XY/XZ/YZ plane readout
+- [x] Body properties: volume, area, mass, centroid, moments of inertia — bodies slice: kernel per-solid properties + material-density mass, panel/server readout
 - [x] Mass properties update live after every recompute
 
 ## 5. Surface Modelling

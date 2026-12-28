@@ -249,6 +249,8 @@ export function SetupChecklist({
                       ? 'var(--setup-chip-done-foreground)'
                       : 'var(--setup-chip-foreground)',
                   }}
+                  {done ? <Check size={20} /> : <Icon size={20} animateOnHover />}
+                    className="block truncate font-medium"
                 >
                   {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
                 </span>
@@ -282,7 +284,7 @@ export function SetupChecklist({
                   </span>
                 ) : null}
                 <ChevronRight
-                  size={18}
+                  size={20}
                   className="shrink-0"
                   style={{ color: 'var(--setup-hint-foreground)' }}
                 />

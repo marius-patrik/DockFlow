@@ -293,7 +293,7 @@ sections:
             value: top
       - key: general.tilingLayout
         label: Tiling layout
-        description: "Desktop tiling layout applied to tiled windows (floating windows are peers and stay floating). Apply from the command palette: Tiling layout / Tile all panels / Cycle tiling layout."
+        description: "Desktop tiling layout applied to tiled windows (floating windows are peers and stay floating). Changing it re-tiles immediately; the command palette Tiling layout / Tile all panels / Cycle tiling layout commands update it too."
         type: select
         default: grid
         options:
@@ -305,10 +305,50 @@ sections:
             value: grid
           - label: Main + stack
             value: main-stack
+          - label: Main + bottom stack
+            value: main-bottom
+          - label: Centre main
+            value: center-main
+          - label: BSP
+            value: bsp
           - label: Spiral
             value: spiral
           - label: Monocle
             value: monocle
+      - key: general.windowFocusMode
+        label: "Window focus mode"
+        description: "Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below."
+        type: select
+        default: "click"
+        options:
+          - label: "Click to focus"
+            value: "click"
+          - label: "Focus follows mouse"
+            value: "sloppy"
+          - label: "Strict focus follows mouse"
+            value: "strict"
+      - key: general.windowAutoRaiseDelayMs
+        label: "Autoraise delay (ms)"
+        description: "How long a hover-focused floating window waits before raising above its peers. 0 raises immediately."
+        type: number
+        default: 250
+        min: 0
+        max: 2000
+        step: 50
+      - key: general.appVersionFormat
+        label: "App version display"
+        description: "Format of the app-version shell element (Dockflow title bar and VS Code status bar by default; move or remove it in shell layout edit mode). The version itself always shows in Settings."
+        type: select
+        default: "name-version"
+        options:
+          - label: "Dockflow 0.1.0"
+            value: "name-version"
+          - label: "v0.1.0"
+            value: "version"
+          - label: "0.1.0"
+            value: "plain"
+          - label: "Hidden"
+            value: "hidden"
       - key: general.windowGap
         label: Window gap
         description: Gap in pixels between tiled windows and snapped floating windows. 0 keeps the shell spacing token as the only separation.
@@ -1280,6 +1320,20 @@ sections:
             value: genie
           - label: None
             value: none
+      - key: appearance.tabBarPosition
+        label: "Tab bar position"
+        description: "Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately."
+        type: select
+        default: "top"
+        options:
+          - label: "Top"
+            value: "top"
+          - label: "Bottom"
+            value: "bottom"
+          - label: "Left"
+            value: "left"
+          - label: "Right"
+            value: "right"
       - key: appearance.tabStyle
         label: Tab style
         description: Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.
@@ -1544,9 +1598,18 @@ sections:
         default: true
       - key: editor.wordWrap
         label: Word wrap
-        description: Wrap long lines instead of scrolling horizontally.
-        type: boolean
-        default: true
+        description: "Wrap long lines instead of scrolling horizontally. Word wrap column wraps at the wrap column; bounded wraps at the smaller of the viewport and the wrap column."
+        type: select
+        default: "on"
+        options:
+          - label: "Off"
+            value: "off"
+          - label: "On"
+            value: "on"
+          - label: Word wrap column
+            value: wordWrapColumn
+          - label: Bounded
+            value: bounded
       - key: editor.minimap
         label: Minimap
         description: Show the code minimap on the right of the editor.
@@ -1978,6 +2041,113 @@ sections:
             label: Always
           - value: multiline
             label: Multiline selection
+      - key: editor.wordWrapColumn
+        label: "Word wrap column"
+        description: "Column used by wordWrapColumn and bounded wrapping."
+        type: number
+        default: 80
+      - key: editor.wrappingIndent
+        label: "Wrapping indent"
+        description: "Indentation of wrapped lines."
+        type: select
+        default: "same"
+        options:
+          - label: "none"
+            value: "none"
+          - label: "same"
+            value: "same"
+          - label: "indent"
+            value: "indent"
+          - label: "deepIndent"
+            value: "deepIndent"
+      - key: editor.lineNumbers
+        label: "Line numbers"
+        description: "Line number mode: on, off, relative or interval."
+        type: select
+        default: "on"
+        options:
+          - label: "on"
+            value: "on"
+          - label: "off"
+            value: "off"
+          - label: "relative"
+            value: "relative"
+          - label: "interval"
+            value: "interval"
+      - key: editor.glyphMargin
+        label: "Glyph margin"
+        description: "Show the glyph margin (breakpoints and decorations) left of line numbers."
+        type: boolean
+        default: true
+      - key: editor.overviewRuler
+        label: "Overview ruler"
+        description: "Show error, warning, find and cursor markers on the right edge."
+        type: boolean
+        default: true
+      - key: editor.renderLineHighlight
+        label: "Render line highlight"
+        description: "Highlight the current line in the gutter, the line, both, or neither."
+        type: select
+        default: "gutter"
+        options:
+          - label: "none"
+            value: "none"
+          - label: "gutter"
+            value: "gutter"
+          - label: "line"
+            value: "line"
+          - label: "all"
+            value: "all"
+      - key: editor.cursorWidth
+        label: "Cursor width"
+        description: "Cursor width in pixels; 0 follows the theme variable."
+        type: number
+        default: 0
+      - key: editor.minimapSide
+        label: "Minimap side"
+        description: "Side of the editor the minimap renders on."
+        type: select
+        default: "right"
+        options:
+          - label: "right"
+            value: "right"
+          - label: "left"
+            value: "left"
+      - key: editor.minimapScale
+        label: "Minimap scale"
+        description: "Minimap scale factor; 0 follows the theme variable."
+        type: number
+        default: 0
+      - key: editor.minimapShowSlider
+        label: "Minimap slider"
+        description: "When the minimap slider is visible."
+        type: select
+        default: "mouseover"
+        options:
+          - label: "mouseover"
+            value: "mouseover"
+          - label: "always"
+            value: "always"
+      - key: editor.unicodeHighlightInvisible
+        label: "Highlight invisible unicode"
+        description: "Highlight invisible unicode characters."
+        type: boolean
+        default: true
+      - key: editor.guidesBracketPairsHorizontal
+        label: "Horizontal bracket pair guides"
+        description: "Show horizontal bracket pair guides."
+        type: boolean
+        default: false
+      - key: editor.scrollBeyondLastColumn
+        label: "Scroll beyond last column"
+        description: "Extra columns to scroll past the longest line."
+        type: number
+        default: 5
+      - key: editor.dragAndDrop
+        label: "Editor drag and drop"
+        description: "Drag selected text within the editor to move it."
+        type: boolean
+        default: true
   - id: workspace
     title: Workspace
     description: Files, Explorer, search and git behaviour.
@@ -2308,6 +2478,11 @@ sections:
         description: Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.
         type: boolean
         default: false
+      - key: terminal.integrated.tabs.enabled
+        label: "Terminal tabs"
+        description: "Show the Terminal panel tab in tab strips."
+        type: boolean
+        default: true
   - id: browser
     title: Browser
     description: Proxied web browser behaviour.
@@ -2545,7 +2720,7 @@ sections:
         default: false
   - id: music
     title: Music
-    description: Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music → Settings and stored here.
+    description: Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets) are edited in Music → Settings and stored here.
     fields:
       - key: music.streamQuality
         label: Stream quality
@@ -2715,11 +2890,6 @@ sections:
       - key: music.customEqPresets
         label: Custom EQ presets (JSON)
         description: Your saved equaliser presets, edited in Music → Settings.
-        type: text
-        default: ""
-      - key: music.scrobbleServices
-        label: Scrobble services (JSON)
-        description: Last.fm / ListenBrainz / Libre.fm connection state, edited in Music → Settings. Tokens are never stored here.
         type: text
         default: ""
       - key: music.libraryRoots
@@ -3045,18 +3215,6 @@ sections:
         min: 0
         max: 10000
         step: 50
-      - key: video.clockSync
-        label: Clock synchronisation
-        description: Reference clock for A/V sync.
-        type: select
-        default: audio
-        options:
-          - value: audio
-            label: Audio clock
-          - value: video
-            label: Video clock
-          - value: system
-            label: System clock
       - key: video.defaultDirectory
         label: Default media directory
         description: Folder the open dialog starts in. Empty = workspace.
@@ -3067,24 +3225,6 @@ sections:
         description: Proxy URL for stream fetching. Empty = direct.
         type: text
         default: ""
-      - key: video.hardwareAcceleration
-        label: Hardware acceleration
-        description: Server decode/encode acceleration (status in Capabilities).
-        type: select
-        default: auto
-        options:
-          - value: auto
-            label: Auto
-          - value: off
-            label: Off (software)
-          - value: vaapi
-            label: VAAPI
-          - value: nvenc
-            label: NVENC
-          - value: qsv
-            label: QuickSync
-          - value: videotoolbox
-            label: VideoToolbox
       - key: video.maxHeightDefault
         label: Maximum quality default
         description: Cap rendition height for new sessions.
@@ -3117,11 +3257,6 @@ sections:
             label: Matroska
           - value: webm
             label: WebM
-      - key: video.streamChain
-        label: Default stream chain
-        description: Sout chain applied to new stream outputs. Empty = direct.
-        type: text
-        default: ""
       - key: video.streamTtl
         label: Multicast TTL
         description: Time-to-live for UDP/RTP multicast output.
@@ -3223,13 +3358,3 @@ sections:
             label: Play / pause
           - value: none
             label: Nothing
-      - key: video.hotkeyProfile
-        label: Hotkey profile
-        description: Keybinding set for the player (rebindable in Settings → Keybindings).
-        type: select
-        default: dockflow
-        options:
-          - value: dockflow
-            label: Dockflow
-          - value: vlc
-            label: VLC defaults

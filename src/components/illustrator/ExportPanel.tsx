@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import { useTRPCClient } from '@/lib/trpc';
@@ -33,6 +34,7 @@ export function ExportPanel({
   onStatus: (status: string) => void;
 }) {
   const client = useTRPCClient();
+  const { t } = useTranslation();
   const [format, setFormat] = useState<'png' | 'jpeg' | 'svg' | 'pdf' | 'webp' | 'avif' | 'gif'>(
     'png',
   );
@@ -50,6 +52,50 @@ export function ExportPanel({
     'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia'
   >('deuteranopia');
   const [report, setReport] = useState<string[]>([]);
+  // Colour-table editing (slice 36): edits + locks persist per account.
+  const [colourEdits, setColourEdits] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('dockflow:illustrator:colour-table-edits') ?? '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [lockedColours, setLockedColours] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('dockflow:illustrator:colour-table-locks') ?? '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [colourRows, setColourRows] = useState<
+    { colour: string; editedTo: string | null; locked: boolean; sources: number }[]
+  >([]);
+  const [showBatchFile, setShowBatchFile] = useState(
+    () => localStorage.getItem('dockflow:illustrator:batch-show-file') !== '0',
+  );
+  const [batch, setBatch] = useState<{
+    jobId: string;
+    percent: number;
+    phase: string;
+    completed: number;
+    total: number;
+    currentFile: string | null;
+  } | null>(null);
+  const batchTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(
+    () => () => {
+      if (batchTimer.current) clearInterval(batchTimer.current);
+    },
+    [],
+  );
+  const persistEdits = (next: Record<string, string>) => {
+    setColourEdits(next);
+    localStorage.setItem('dockflow:illustrator:colour-table-edits', JSON.stringify(next));
+  };
+  const persistLocks = (next: string[]) => {
+    setLockedColours(next);
+    localStorage.setItem('dockflow:illustrator:colour-table-locks', JSON.stringify(next));
+  };
   const selected = selection[0];
 
   const run = async (label: string, fn: () => Promise<void>) => {
@@ -122,21 +168,112 @@ export function ExportPanel({
           <Button
             size="sm"
             variant="outline"
+            disabled={batch !== null && batch.phase !== 'done' && batch.phase !== 'failed'}
             onClick={() =>
               run('Batch export', async () => {
-                const result = await client.illustrator.batchExport.mutate({
+                const started = await client.illustrator.batchExportStart.mutate({
                   document: doc,
                   rows,
                   template: '{name}-{format}',
                 });
-                downloadBase64(result.filename, result.base64);
-                onDoc(result.document as VectorDocument);
-                onStatus(`Batch exported ${result.files.length} file(s)`);
+                setBatch({
+                  jobId: started.jobId,
+                  percent: started.progress.percent,
+                  phase: started.progress.phase,
+                  completed: started.progress.completed,
+                  total: started.progress.total,
+                  currentFile: started.progress.currentFile,
+                });
+                if (batchTimer.current) clearInterval(batchTimer.current);
+                batchTimer.current = setInterval(() => {
+                  void client.illustrator.batchExportStatus
+                    .mutate({ jobId: started.jobId })
+                    .then((status) => {
+                      setBatch({
+                        jobId: started.jobId,
+                        percent: status.progress.percent,
+                        phase: status.progress.phase,
+                        completed: status.progress.completed,
+                        total: status.progress.total,
+                        currentFile: status.progress.currentFile,
+                      });
+                      if (status.progress.phase === 'done' && status.base64 && status.filename) {
+                        if (batchTimer.current) clearInterval(batchTimer.current);
+                        downloadBase64(status.filename, status.base64);
+                        if (status.document) onDoc(status.document as VectorDocument);
+                        onStatus(`Batch exported ${status.files.length} file(s)`);
+                      } else if (
+                        status.progress.phase === 'failed' ||
+                        status.progress.phase === 'cancelled'
+                      ) {
+                        if (batchTimer.current) clearInterval(batchTimer.current);
+                        onStatus(
+                          `Batch ${status.progress.phase}${status.progress.error ? `: ${status.progress.error}` : ''}`,
+                        );
+                      }
+                    })
+                    .catch(() => {
+                      if (batchTimer.current) clearInterval(batchTimer.current);
+                    });
+                }, 400);
               })
             }
           >
-            Batch (artboards + assets)
+            {t('vectorWeb.batchExport')}
           </Button>
+          {batch && (
+            <div className="w-full">
+              <div
+                className="h-2 w-full overflow-hidden rounded border"
+                role="progressbar"
+                aria-valuenow={batch.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={t('vectorWeb.batchProgress')}
+              >
+                <div
+                  className="h-full bg-foreground transition-[width]"
+                  style={{ width: `${batch.percent}%` }}
+                />
+              </div>
+              <p className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                <span>
+                  {batch.phase} · {batch.completed}/{batch.total} · {batch.percent}%
+                  {showBatchFile && batch.currentFile ? ` · ${batch.currentFile}` : ''}
+                </span>
+                <span className="flex gap-2">
+                  <label className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      checked={showBatchFile}
+                      onChange={(e) => {
+                        setShowBatchFile(e.target.checked);
+                        localStorage.setItem(
+                          'dockflow:illustrator:batch-show-file',
+                          e.target.checked ? '1' : '0',
+                        );
+                      }}
+                    />
+                    {t('vectorWeb.showFile')}
+                  </label>
+                  {batch.phase !== 'done' && batch.phase !== 'failed' && (
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() =>
+                        void client.illustrator.batchExportStatus.mutate({
+                          jobId: batch.jobId,
+                          cancel: true,
+                        })
+                      }
+                    >
+                      {t('vectorWeb.cancel')}
+                    </button>
+                  )}
+                </span>
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -236,12 +373,77 @@ export function ExportPanel({
             Export slices + map
           </Button>
         </div>
-        {doc.slices.map((slice) => (
-          <p key={slice.id} className="text-xs text-muted-foreground">
-            {slice.name} · {Math.round(slice.width)}×{Math.round(slice.height)}
-            {slice.url ? ` · ${slice.url}` : ''}
-          </p>
-        ))}
+        <p className="text-xs text-muted-foreground">{t('vectorWeb.sliceToolHint')}</p>
+        {doc.slices.map((slice) => {
+          const commitSlice = (patch: Record<string, unknown>) =>
+            run('Slice options', async () => {
+              const result = await client.illustrator.updateSlice.mutate({
+                document: doc,
+                sliceId: slice.id,
+                ...patch,
+              } as never);
+              onDoc(result.document as VectorDocument);
+            });
+          const field = (
+            label: string,
+            value: string,
+            key: string,
+            type: 'text' | 'number' = 'text',
+          ) => (
+            <label className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">{label}</span>
+              <input
+                type={type}
+                className="w-36 rounded border bg-transparent px-1 py-0.5"
+                defaultValue={value}
+                key={`${slice.id}-${key}-${value}`}
+                onBlur={(e) =>
+                  commitSlice({
+                    [key]: type === 'number' ? Number(e.target.value) : e.target.value,
+                  })
+                }
+              />
+            </label>
+          );
+          return (
+            <details key={slice.id} className="rounded border p-2">
+              <summary className="cursor-pointer text-xs">
+                {slice.name} · {Math.round(slice.width)}×{Math.round(slice.height)}
+                {slice.url ? ` · ${slice.url}` : ''}
+              </summary>
+              <div className="mt-2 space-y-1">
+                {field(t('vectorWeb.sliceName'), slice.name, 'name')}
+                {field('URL', slice.url ?? '', 'url')}
+                {field(t('vectorWeb.sliceTarget'), slice.target ?? '', 'target')}
+                {field(t('vectorWeb.sliceAlt'), slice.altText ?? '', 'altText')}
+                {field(t('vectorWeb.sliceBackground'), slice.background ?? '', 'background')}
+                <Sel
+                  label={t('vectorWeb.sliceType')}
+                  value={slice.type}
+                  options={[
+                    ['image', t('vectorWeb.sliceTypeImage')],
+                    ['no-image', t('vectorWeb.sliceTypeNoImage')],
+                    ['html-text', t('vectorWeb.sliceTypeHtml')],
+                  ]}
+                  onCommit={(v) => commitSlice({ type: v })}
+                />
+                <div className="grid grid-cols-2 gap-1">
+                  {field('X', String(Math.round(slice.x)), 'x', 'number')}
+                  {field('Y', String(Math.round(slice.y)), 'y', 'number')}
+                  {field('W', String(Math.round(slice.width)), 'width', 'number')}
+                  {field('H', String(Math.round(slice.height)), 'height', 'number')}
+                </div>
+                <button
+                  type="button"
+                  className="text-xs underline"
+                  onClick={() => commitSlice({ delete: true })}
+                >
+                  {t('vectorWeb.deleteSlice')}
+                </button>
+              </div>
+            </details>
+          );
+        })}
       </section>
 
       <section className={panelSection}>
@@ -292,12 +494,15 @@ export function ExportPanel({
                 paletteColors,
                 paletteMethod,
                 compare,
+                colourTableEdits: colourEdits,
+                lockedColours,
               });
               downloadBase64(
                 result.filename,
                 result.base64,
                 webFormat === 'svg' ? 'image/svg+xml' : `image/${webFormat}`,
               );
+              setColourRows(result.colourTableRows);
               setReport([
                 `${result.filename}: ${(result.bytes / 1024).toFixed(1)} kB`,
                 ...result.variants.map((v) => `${v.label}: ${(v.bytes / 1024).toFixed(1)} kB`),
@@ -309,6 +514,65 @@ export function ExportPanel({
         >
           Save for Web
         </Button>
+        {colourRows.length > 0 && (
+          <div>
+            <p className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{t('vectorWeb.colourTable')}</span>
+              <button
+                type="button"
+                className="underline"
+                onClick={() => {
+                  persistEdits({});
+                  persistLocks([]);
+                }}
+              >
+                {t('vectorWeb.resetColourTable')}
+              </button>
+            </p>
+            <div className="mt-1 grid grid-cols-2 gap-1">
+              {colourRows.map((row) => {
+                const current = colourEdits[row.colour] ?? row.editedTo ?? row.colour;
+                const locked = lockedColours.includes(row.colour);
+                return (
+                  <div key={row.colour} className="flex items-center gap-1 rounded border p-1">
+                    <input
+                      type="color"
+                      aria-label={`${t('vectorWeb.editColour')} ${row.colour}`}
+                      className="h-6 w-6 shrink-0 cursor-pointer bg-transparent"
+                      value={/^#[0-9a-f]{6}$/i.test(current) ? current : row.colour}
+                      disabled={locked}
+                      onChange={(e) =>
+                        persistEdits({ ...colourEdits, [row.colour]: e.target.value })
+                      }
+                    />
+                    <span className="min-w-0 flex-1 truncate text-[11px]">
+                      {row.colour}
+                      {current !== row.colour ? ` → ${current}` : ''} · {row.sources}
+                    </span>
+                    <label className="flex items-center gap-0.5 text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={locked}
+                        aria-label={`${t('vectorWeb.lockColour')} ${row.colour}`}
+                        onChange={(e) =>
+                          persistLocks(
+                            e.target.checked
+                              ? [...lockedColours, row.colour]
+                              : lockedColours.filter((c) => c !== row.colour),
+                          )
+                        }
+                      />
+                      {t('vectorWeb.lockColour')}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {t('vectorWeb.colourTableHint')}
+            </p>
+          </div>
+        )}
       </section>
 
       <section className={panelSection}>
@@ -491,6 +755,85 @@ export function ExportPanel({
         </Button>
       </section>
 
+      <section className={panelSection}>
+        <h3 className={panelHeading}>Web depth</h3>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!selected}
+            onClick={() =>
+              run('Slice from selection', async () => {
+                if (!selected) return;
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'slice-from-drag',
+                  document: doc,
+                  from: { x: selected.x, y: selected.y },
+                  to: { x: selected.x + selected.width, y: selected.y + selected.height },
+                });
+                if (result.document) onDoc(result.document as VectorDocument);
+                onStatus(result.slice ? `Slice ${result.slice.name} created` : 'Slice too small');
+              })
+            }
+          >
+            Slice selection
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run('Auto slices', async () => {
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'auto-slices',
+                  document: doc,
+                });
+                setReport([`${result.slices?.length ?? 0} auto slice(s) complement user slices`]);
+              })
+            }
+          >
+            Auto slices
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run('PDF links', async () => {
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'pdf-links',
+                  document: doc,
+                });
+                setReport(
+                  (result.annotations ?? []).map(
+                    (a) => `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`,
+                  ),
+                );
+                onStatus(`${result.annotations?.length ?? 0} PDF link annotation(s)`);
+              })
+            }
+          >
+            PDF link annotations
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run('Colour table', async () => {
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'colour-table',
+                  palette: ['#ff0000', '#00ff00', '#0000ff'],
+                });
+                setReport((result.table ?? []).map((e) => `${e.colour} count ${e.count}`));
+              })
+            }
+          >
+            Colour table
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {doc.slices.length} slice(s) · slice tool, colour-table editing, PDF links and batch
+          progress via webDepthOp.
+        </p>
+      </section>
       <section className={panelSection}>
         <h3 className={panelHeading}>Export history</h3>
         {doc.exportHistory.length === 0 && (

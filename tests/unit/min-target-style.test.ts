@@ -72,6 +72,7 @@ describe('minimum target size var (STYLING-ENGINE §J)', () => {
 
   test('VS Code ships its 22px floor as data in both modes', () => {
     const color = jsonDoc('.data/resourcepacks/vscode/themes/vscode.json');
+    const color = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       expect(color.settings['appearance.themeVars'][mode]['--min-target-size']).toBe('22px');
     }

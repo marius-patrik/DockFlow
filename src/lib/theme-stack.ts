@@ -1,15 +1,17 @@
 /**
  * Stacking themes + profiles.
  *
- * A profile is a FOLDER of JSON documents:
- *   profiles/<id>/profile.yaml    manifest {id,label,description,stack}
- *   profiles/<id>/layout.yaml     {kind:'layout',  label, settings:{…}}
- *   profiles/<id>/color.yaml      {kind:'color',   label, settings:{…}}
- *   profiles/<id>/ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
- *   profiles/<id>/file-icons.yaml {kind:'file-icons',label,settings:{…}}
- *   profiles/<id>/context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   profiles/<id>/keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   profiles/<id>/video.yaml      {kind:'video', label, settings:{'video.*':…}}
+ * A profile is a FOLDER of YAML documents. Built-ins ship as resource
+ * packs under .data/resourcepacks/<pack>/profiles/ (the zed pack still
+ * ships as profiles/zed/*.json); user profiles use the same names:
+ *   profile.yaml    manifest {id,label,description,stack}
+ *   layout.yaml     {kind:'layout',  label, settings:{…}}
+ *   color.yaml      {kind:'color',   label, settings:{…}}
+ *   ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
+ *   file-icons.yaml {kind:'file-icons',label,settings:{…}}
+ *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   video.yaml      {kind:'video', label, settings:{'video.*':…}}
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/
  * styling-profile-inheritance.md).
@@ -431,6 +433,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.windowMinimizeEffect',
   'general.pinnedDockMinimizeIntoIcon',
   'appearance.tabPlusAlignment',
+  'appearance.tabBarPosition',
   'appearance.titlebarPlacement',
   'appearance.statusbarPlacement',
   'appearance.mainCorners',
@@ -450,6 +453,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.secondaryPanelEnabled',
   'general.secondaryPanelLocation',
   'general.tilingLayout',
+  'general.windowFocusMode',
+  'general.windowAutoRaiseDelayMs',
   'general.windowGap',
   'general.mainStackRatio',
   'general.windowSnapEnabled',
@@ -559,6 +564,21 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'editor.multiCursorModifier',
   'editor.findSeedSearchStringFromSelection',
   'editor.findAutoFindInSelection',
+  'editor.wordWrap',
+  'editor.wordWrapColumn',
+  'editor.wrappingIndent',
+  'editor.lineNumbers',
+  'editor.glyphMargin',
+  'editor.overviewRuler',
+  'editor.renderLineHighlight',
+  'editor.cursorWidth',
+  'editor.minimapSide',
+  'editor.minimapScale',
+  'editor.minimapShowSlider',
+  'editor.unicodeHighlightInvisible',
+  'editor.guidesBracketPairsHorizontal',
+  'editor.scrollBeyondLastColumn',
+  'editor.dragAndDrop',
   // workbench/window/files/explorer/search/git/terminal (VS Code slice 9
   // settings data; the full list is WORKSPACE_SETTING_KEYS in
   // lib/workbench-options)
@@ -624,6 +644,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
+  'terminal.integrated.tabs.enabled',
   'terminal.fontSize',
   // color
   'appearance.theme',
