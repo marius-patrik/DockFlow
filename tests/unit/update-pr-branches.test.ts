@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   decideUpdate,
+  formattableFiles,
   type PullRequestSummary,
   parseBranchCommand,
 } from '../../scripts/update-pr-branches';
@@ -36,5 +37,28 @@ describe('decideUpdate', () => {
     expect(decideUpdate({ ...pr, headRepo: 'fork/DockFlow' }, repo, 3).action).toBe('skip');
     expect(decideUpdate({ ...pr, headRef: 'dev', baseRef: 'main' }, repo, 3).action).toBe('skip');
     expect(decideUpdate({ ...pr, labels: ['no-auto-update'] }, repo, 3).action).toBe('skip');
+  });
+
+  test('force lifts draft and opt-out skips, never fork or protected head', () => {
+    expect(decideUpdate({ ...pr, draft: true }, repo, 3, true)).toEqual({ action: 'update' });
+    expect(decideUpdate({ ...pr, labels: ['no-auto-update'] }, repo, 3, true)).toEqual({
+      action: 'update',
+    });
+    expect(decideUpdate({ ...pr, headRepo: 'fork/DockFlow' }, repo, 3, true).action).toBe('skip');
+    expect(decideUpdate({ ...pr, headRef: 'dev', baseRef: 'main' }, repo, 3, true).action).toBe(
+      'skip',
+    );
+  });
+});
+
+describe('formattableFiles', () => {
+  test('keeps present formattable files only', () => {
+    const changed = ['src/a.ts', 'src/b.tsx', 'src/c.md', 'src/gone.ts', 'data.json', 'x.css'];
+    expect(formattableFiles(changed, (path) => path !== 'src/gone.ts')).toEqual([
+      'src/a.ts',
+      'src/b.tsx',
+      'data.json',
+      'x.css',
+    ]);
   });
 });

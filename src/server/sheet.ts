@@ -40,6 +40,7 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
@@ -619,6 +620,7 @@ export const sheetRouter = t.router({
   ...sheetLinksProcedures,
   ...sheetPageSetupProcedures,
   ...sheetThemesProcedures,
+  ...sheetAuditProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
