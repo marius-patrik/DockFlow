@@ -875,8 +875,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   queries, explain-plan viewer. (Query history + saved queries done:
   every run recorded account-scoped, deduped, capped at 50, failed
   runs marked; save/load/remove saved queries and clear history from
-  the Database panel menu, EN/CS/SK — panel-ux unit tests. Remaining:
-  schema search in its own stack, ER diagram, explain-plan viewer.)
+  the Database panel menu, EN/CS/SK — panel-ux unit tests.
+  Explain-plan viewer: Explain plan action in Database menu/toolbar,
+  plain EXPLAIN per engine — Postgres FORMAT JSON tree with cost/rows,
+  SQLite QUERY PLAN nesting, statement never executed, always
+  read-only; `src/lib/panel-ux/explain-plan-sql.ts` +
+  `parse-explain-plan.ts`, unit tests. Remaining: schema search in
+  its own stack, ER diagram.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram

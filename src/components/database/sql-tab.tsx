@@ -25,6 +25,8 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
+import { explainPlanSql } from '@/lib/panel-ux/explain-plan-sql';
+import { type ExplainPlanNode, parseExplainPlan } from '@/lib/panel-ux/parse-explain-plan';
 import { loadQueryHistoryStore, saveQueryHistoryStore } from '@/lib/panel-ux/query-history-storage';
 import type { QueryHistoryStore } from '@/lib/panel-ux/query-history-types';
 import { recordQueryRun } from '@/lib/panel-ux/record-query-run';
@@ -36,6 +38,7 @@ import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import type { Engine, Row } from './database-types';
+import { ExplainPlanView } from './explain-plan-view';
 import { formatValue } from './format-value';
 import { useInvalidateDb } from './use-invalidate-db';
 
@@ -61,6 +64,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
   const [readOnly, setReadOnly] = useState(true);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [plan, setPlan] = useState<ExplainPlanNode[] | null>(null);
   const [store, setStore] = useState<QueryHistoryStore>(() => loadQueryHistoryStore());
 
   const updateStore = (next: QueryHistoryStore) => {
@@ -84,6 +88,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     trpc.db.query.mutationOptions({
       onSuccess: async (data, variables) => {
         recordRun(variables.sql, true);
+        setPlan(null);
         setResult(data as QueryResult);
         setError(null);
         await invalidate();
@@ -141,6 +146,28 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     runQuery.mutate({ connectionId, sql, readOnly });
   };
 
+  const explainQuery = useMutation(
+    trpc.db.query.mutationOptions({
+      onSuccess: (data) => {
+        const explained = data as QueryResult;
+        setPlan(parseExplainPlan(explained.columns, explained.rows));
+        setResult(null);
+        setError(null);
+      },
+      onError: (mutationError) => {
+        setError(mutationError.message);
+        setPlan(null);
+      },
+    }),
+  );
+
+  // Explain never executes the statement (no ANALYZE) and always
+  // runs read-only, so a write can be planned safely (UX §20).
+  const explainSql = explainPlanSql(sql, engine);
+  const explain = () => {
+    if (explainSql) explainQuery.mutate({ connectionId, sql: explainSql, readOnly: true });
+  };
+
   useToolbarContributions('data', {
     menus: {
       panel: {
@@ -154,6 +181,12 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
             separatorBefore: true,
             disabled: runQuery.isPending || !sql.trim(),
             onSelect: run,
+          },
+          {
+            id: 'db.explain-plan',
+            label: t('panelUx.explainPlanAction'),
+            disabled: explainQuery.isPending || !explainSql,
+            onSelect: explain,
           },
           {
             id: 'db.read-only',
@@ -221,6 +254,12 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
         shortcut: '⌘↵',
         disabled: runQuery.isPending || !sql.trim(),
         onSelect: run,
+      },
+      {
+        id: 'db.explain-plan',
+        label: t('panelUx.explainPlanAction'),
+        disabled: explainQuery.isPending || !explainSql,
+        onSelect: explain,
       },
     ],
     status: [
@@ -293,6 +332,8 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
           <div className="p-3">
             <PanelError title="Query failed" error={new Error(error)} />
           </div>
+        ) : plan ? (
+          <ExplainPlanView nodes={plan} />
         ) : result ? (
           <>
             <p className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
