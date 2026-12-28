@@ -40,7 +40,7 @@ export default defineConfig({
   plugins: [pluginReact()],
   source: {
     define: {
-      __DOCKFLOW_APP_VERSION__: JSON.stringify(appVersion()),
+      '__DOCKFLOW_APP_VERSION__': JSON.stringify(appVersion()),
     },
   },
   resolve: {
