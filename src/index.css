@@ -863,9 +863,6 @@ svg.lucide.size-40,
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
   --window-control-glyph-foreground: var(--foreground);
-  --window-control-foreground: var(--foreground);
-  --window-control-hover-background: var(--shell-accent);
-  --window-control-size: 12px;
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
@@ -6246,3 +6243,340 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   width: var(--icon-size);
   height: var(--icon-size);
 }
+  --window-control-disc-hover-filter: brightness(1.08);
+  --window-control-disc-active-filter: brightness(0.92);
+  --window-control-disc-shadow:
+    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
+  --window-control-active-scale: 0.92;
+  --window-control-focus-ring: var(--ring);
+  --window-control-cluster-padding-inline: var(--shell-spacing);
+  --window-control-glyph-foreground: oklch(0.2 0 0 / 68%);
+  --window-control-foreground: var(--foreground);
+  --window-control-hover-background: var(--shell-accent);
+  --window-control-size: 12px;
+  --tooltip-background: var(--foreground);
+  --tooltip-foreground: var(--background);
+  --tooltip-border: color-mix(in srgb, var(--background) 16%, transparent);
+  --tooltip-border-width: 1px;
+  --tooltip-padding-x: 0.625rem;
+  --tooltip-padding-y: 0.3125rem;
+  --tooltip-line-height: 1.35;
+  --tooltip-font-weight: 500;
+  --tooltip-gap: 0.5rem;
+  --tooltip-shadow: var(--shadow-md);
+  --tooltip-arrow-size: 0.625rem;
+  --tooltip-kbd-background: color-mix(in srgb, var(--background) 14%, transparent);
+  --tooltip-kbd-border: color-mix(in srgb, var(--background) 24%, transparent);
+  --tooltip-kbd-radius: 0.25rem;
+  --tooltip-kbd-padding-x: 0.3125rem;
+  --tooltip-kbd-padding-y: 0.0625rem;
+  --tooltip-kbd-font-size: 0.625rem;
+  --window-control-disc-hover-filter: brightness(1.08);
+  --window-control-disc-active-filter: brightness(0.92);
+  --window-control-disc-shadow:
+    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
+  --window-control-active-scale: 0.92;
+  --window-control-glyph-foreground: oklch(0.2 0 0 / 68%);
+  --window-control-cluster-padding-inline: 0px;
+  --window-control-disc-active-filter: brightness(0.94);
+  --window-control-disc-shadow: none;
+  --window-control-active-scale: 1;
+  padding-inline: var(--window-control-cluster-padding-inline);
+  box-shadow: var(--window-control-disc-shadow);
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-standard);
+.window-controls-cluster
+  [data-window-control]:active:not([aria-disabled="true"])
+  filter: var(--window-control-disc-active-filter);
+  transform: scale(var(--window-control-active-scale));
+.window-controls-cluster [data-window-control]:focus-visible {
+  outline: 2px solid var(--window-control-focus-ring);
+  gap: var(--tooltip-gap);
+  max-width: var(--tooltip-max-width);
+  border: var(--tooltip-border-width) solid var(--tooltip-border);
+  background: var(--tooltip-background);
+  color: var(--tooltip-foreground);
+  font-weight: var(--tooltip-font-weight);
+  line-height: var(--tooltip-line-height);
+[data-slot="tooltip-arrow"] {
+  width: var(--tooltip-arrow-size);
+  height: var(--tooltip-arrow-size);
+  background: var(--tooltip-background);
+  fill: var(--tooltip-background);
+[data-slot="tooltip-kbd"] {
+  border: 1px solid var(--tooltip-kbd-border);
+  border-radius: var(--tooltip-kbd-radius);
+  background: var(--tooltip-kbd-background);
+  padding-inline: var(--tooltip-kbd-padding-x);
+  padding-block: var(--tooltip-kbd-padding-y);
+  font-size: var(--tooltip-kbd-font-size);
+  line-height: 1.2;
+  /* Icon scale: --icon-size is the base (size-4); the steps derive from
+     it in :root below so one override rescales every icon. */
+  --icon-size-xs: calc(var(--icon-size) * 0.75);
+  --icon-size-xl: calc(var(--icon-size) * 1.5);
+/* Icon size everywhere: lucide SVGs and animated-icon wrappers sized
+   with Tailwind size-* utilities follow --icon-size at the same ratio
+   (size-4 = base). Explicit var sizes (size-(--activitybar-icon-size))
+   and non-icon boxes are untouched; defaults reproduce size-* exactly. */
+[data-icon].size-2 {
+  width: calc(var(--icon-size) * 0.5);
+  height: calc(var(--icon-size) * 0.5);
+[data-icon].size-2\.5 {
+  width: calc(var(--icon-size) * 0.625);
+  height: calc(var(--icon-size) * 0.625);
+[data-icon].size-3 {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+[data-icon].size-5 {
+[data-icon].size-6 {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+[data-icon].size-7 {
+  width: calc(var(--icon-size) * 1.75);
+  height: calc(var(--icon-size) * 1.75);
+[data-icon].size-8 {
+  width: calc(var(--icon-size) * 2);
+  height: calc(var(--icon-size) * 2);
+[data-icon].size-9 {
+  width: calc(var(--icon-size) * 2.25);
+  height: calc(var(--icon-size) * 2.25);
+[data-icon].size-10 {
+  width: calc(var(--icon-size) * 2.5);
+  height: calc(var(--icon-size) * 2.5);
+[data-icon].size-12 {
+  width: calc(var(--icon-size) * 3);
+  height: calc(var(--icon-size) * 3);
+  --empty-state-icon-size: 40px;
+  /* Dedicated colour vars (VS Code §29 batch 2): stock aliases keep
+     the current look; profiles may set each surface exactly. */
+  --scrollbar-thumb-hover: var(--scrollbar-thumb);
+  --scrollbar-thumb-active: var(--scrollbar-thumb);
+  --editor-group-header-tabs-background: var(--tab-background);
+  --editor-group-header-tabs-border: var(--tab-border);
+  --panel-title-active-foreground: var(--tab-active-foreground);
+  --panel-title-inactive-foreground: var(--tab-foreground);
+  --panel-title-active-border: var(--tab-active-border-top);
+  --sidebar-section-header-background: transparent;
+  --sidebar-section-header-foreground: var(--sidebar-foreground);
+  --sidebar-section-header-border: transparent;
+  --list-active-selection-background: var(--sidebar-accent);
+  --list-active-selection-foreground: var(--sidebar-accent-foreground);
+  --list-inactive-selection-background: var(--sidebar-accent);
+  --list-focus-background: var(--sidebar-accent);
+  --input-background: transparent;
+  --input-placeholder-foreground: var(--muted-foreground);
+  --selection-background: var(--selection);
+  --error-foreground: var(--destructive);
+  /* Dedicated colour vars (VS Code §29 batch 3). */
+  --list-highlight-foreground: var(--ring);
+  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
+  --menu-selection-background: var(--accent);
+  --quick-input-list-focus-background: var(--accent);
+  --notification-center-header-background: var(--card);
+  --breadcrumb-focus-foreground: var(--foreground);
+  --tree-indent-guides-stroke: var(--border);
+  --git-decoration-modified-foreground: var(--warning);
+  --git-decoration-deleted-foreground: var(--destructive);
+  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-ignored-foreground: var(--muted-foreground);
+  --git-decoration-conflicting-foreground: var(--destructive);
+  --git-decoration-added-foreground: var(--success);
+  /* Dedicated colour vars (VS Code §29 batch 4): editor surface. */
+  --editor-inactive-selection-background: color-mix(
+    var(--editor-selection) 45%,
+  --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
+  --editor-whitespace-foreground: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
+  --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
+  --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
+  --editor-error-foreground: var(--destructive);
+  --editor-warning-foreground: var(--warning);
+  --editor-info-foreground: var(--info);
+  --editor-gutter-background: var(--editor-background);
+  --editor-gutter-modified-background: var(--info);
+  --editor-gutter-added-background: var(--success);
+  --editor-gutter-deleted-background: var(--destructive);
+  --editor-minimap-background: var(--editor-background);
+  --editor-minimap-slider-background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
+  --editor-hover-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-selected-background: var(--accent);
+  /* Dedicated colour vars (VS Code §29 batch 5). */
+  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
+  --peek-view-border: var(--highlight-color);
+  --peek-view-editor-background: var(--editor-background);
+  --peek-view-result-background: color-mix(
+    var(--editor-widget-background) 60%,
+    var(--editor-background)
+  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
+  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  --titlebar-inactive-background: var(--titlebar-background);
+  --main-gap: round(var(--main-inset), 2px);
+  /* Target-size floor (§J): one token floors chrome elements, the
+     collapsed rail and every button; the geometry probe asserts it.
+     Stock 24px (WCAG 2.2 AA); profiles may pin another floor as data
+     (VS Code 22px, a touch profile 44px). */
+     giving 2.5px margins that matched nothing). */
+    round(var(--density-control-height-sm, 1.75rem), 1px)
+  --activitybar-icon-size: 20px;
+  --account-chevron-size: 1rem;
+  --dock-button-radius: var(--radius);
+  --window-control-close-hover-foreground: var(--window-control-foreground);
+  --window-control-disc-size: var(--window-control-size);
+  --window-control-glyph-foreground: var(--window-control-foreground);
+  --search-icon-size: 1rem;
+  --tabbar-control-icon-size: 1rem;
+  --layout-controls-icon-size: 1rem;
+  background: var(--selection-background);
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+*::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+  /* Dedicated colour vars (VS Code §29 batch 2): stock aliases keep
+     the current look; profiles may set each surface exactly. */
+  --scrollbar-thumb-hover: var(--scrollbar-thumb);
+  --scrollbar-thumb-active: var(--scrollbar-thumb);
+  --editor-group-header-tabs-background: var(--tab-background);
+  --editor-group-header-tabs-border: var(--tab-border);
+  --panel-title-active-foreground: var(--tab-active-foreground);
+  --panel-title-inactive-foreground: var(--tab-foreground);
+  --panel-title-active-border: var(--tab-active-border-top);
+  --sidebar-section-header-background: transparent;
+  --sidebar-section-header-foreground: var(--sidebar-foreground);
+  --sidebar-section-header-border: transparent;
+  --list-active-selection-background: var(--sidebar-accent);
+  --list-active-selection-foreground: var(--sidebar-accent-foreground);
+  --list-inactive-selection-background: var(--sidebar-accent);
+  --list-focus-background: var(--sidebar-accent);
+  --input-background: transparent;
+  --input-placeholder-foreground: var(--muted-foreground);
+  --selection-background: var(--selection);
+  --error-foreground: var(--destructive);
+  /* Dedicated colour vars (VS Code §29 batch 3). */
+  --list-highlight-foreground: var(--ring);
+  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
+  --menu-selection-background: var(--accent);
+  --quick-input-list-focus-background: var(--accent);
+  --notification-center-header-background: var(--card);
+  --breadcrumb-focus-foreground: var(--foreground);
+  --tree-indent-guides-stroke: var(--border);
+  --git-decoration-modified-foreground: var(--warning);
+  --git-decoration-deleted-foreground: var(--destructive);
+  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-ignored-foreground: var(--muted-foreground);
+  --git-decoration-conflicting-foreground: var(--destructive);
+  --git-decoration-added-foreground: var(--success);
+  /* Dedicated colour vars (VS Code §29 batch 4): editor surface. */
+  --editor-inactive-selection-background: color-mix(
+    var(--editor-selection) 45%,
+  --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
+  --editor-whitespace-foreground: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
+  --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
+  --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
+  --editor-error-foreground: var(--destructive);
+  --editor-warning-foreground: var(--warning);
+  --editor-info-foreground: var(--info);
+  --editor-gutter-background: var(--editor-background);
+  --editor-gutter-modified-background: var(--info);
+  --editor-gutter-added-background: var(--success);
+  --editor-gutter-deleted-background: var(--destructive);
+  --editor-minimap-background: var(--editor-background);
+  --editor-minimap-slider-background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
+  --editor-hover-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-background: var(--editor-widget-background);
+  --editor-suggest-widget-selected-background: var(--accent);
+  /* Dedicated colour vars (VS Code §29 batch 5). */
+  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
+  --peek-view-border: var(--highlight-color);
+  --peek-view-editor-background: var(--editor-background);
+  --peek-view-result-background: color-mix(
+    var(--editor-widget-background) 60%,
+    var(--editor-background)
+  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
+  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  --titlebar-inactive-background: var(--titlebar-background);
+[data-slot="sidebar-group-label"],
+  height: var(--density-row-height);
+  height: var(--density-row-height-sm);
+  height: var(--density-row-height-lg);
+  gap: calc(var(--density-gap) * 0.5);
+  width: var(--search-icon-size);
+  height: var(--search-icon-size);
+/* Inactive window: title bar paints --titlebar-inactive-background
+   (VS Code titleBar.inactiveBackground, §29 batch 5). TitleBar stamps
+   html[data-window-active] from window focus/blur; the stock var
+   aliases --titlebar-background, so this is invisible by default. */
+html[data-window-active="false"] [data-shell-titlebar] {
+  background: var(--titlebar-inactive-background);
+/* Editor tabs visibility (workbench.editor.showTabs): single keeps
+   only each group's active tab; none collapses the whole tab bar. */
+html[data-show-tabs="single"] .dv-tabs-container .dv-tab.dv-inactive-tab {
+/* Panel alignment (workbench.panel.alignment): bottom panel tab strip. */
+html[data-panel-alignment="left"] .dv-edge-group .dv-tabs-container { justify-content: flex-start; }
+html[data-panel-alignment="center"] .dv-edge-group .dv-tabs-container { justify-content: center; }
+html[data-panel-alignment="right"] .dv-edge-group .dv-tabs-container { justify-content: flex-end; }
+html[data-panel-alignment="justify"] .dv-edge-group .dv-tabs-container .dv-tab { flex: 1 1 0; }
+/* Editor actions location: hidden/titleBar remove group right actions. */
+html[data-editor-actions-location="hidden"] .dv-right-actions-container,
+html[data-editor-actions-location="titleBar"] .dv-right-actions-container { display: none; }
+/* Terminal tabs off: hide Terminal panel tab (palette/rail still open it). */
+html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) { display: none; }
+/* Dedicated colour vars (§29 batch 2): editor group header, panel
+   titles, sidebar section headers, list selection, inputs, errors. */
+  background-color: var(--editor-group-header-tabs-background);
+  border-bottom: 1px solid var(--editor-group-header-tabs-border);
+.dv-edge-group .dv-tab.dv-active-tab {
+  color: var(--panel-title-active-foreground);
+  border-bottom: 1px solid var(--panel-title-active-border);
+.dv-edge-group .dv-tab.dv-inactive-tab {
+  color: var(--panel-title-inactive-foreground);
+[data-sidebar="group-label"] {
+  background-color: var(--sidebar-section-header-background);
+  color: var(--sidebar-section-header-foreground);
+  border-bottom: 1px solid var(--sidebar-section-header-border);
+[data-sidebar="menu-button"][data-active="true"] {
+  background-color: var(--list-active-selection-background);
+  color: var(--list-active-selection-foreground);
+[data-sidebar="menu-button"]:hover {
+  background-color: var(--list-inactive-selection-background);
+[data-sidebar="menu-button"]:focus-visible {
+  background-color: var(--list-focus-background);
+  background-color: var(--input-background);
+[data-slot="input"]::placeholder {
+  color: var(--input-placeholder-foreground);
+[aria-invalid="true"] {
+  color: var(--error-foreground);
+/* Dedicated colour vars (§29 batch 3): list highlight, button hover,
+   menu/quick-input selection, notification header, breadcrumbs. */
+  outline-color: var(--list-highlight-foreground);
+[data-slot="button"][data-variant="default"]:hover {
+  background-color: var(--button-hover-background);
+  [data-slot="menubar-sub-trigger"]
+)[data-highlighted]:not([data-variant="destructive"]) {
+  background-color: var(--menu-selection-background);
+[data-slot="command-item"][data-selected="true"] {
+  background-color: var(--quick-input-list-focus-background);
+[data-notification-center-header] {
+  background-color: var(--notification-center-header-background);
+[data-editor-breadcrumbs] [aria-current="page"],
+[data-editor-breadcrumbs] button:hover {
+  color: var(--breadcrumb-focus-foreground);
+  /* Same 14px glyph as the tab icon slot. */
+  --tabbar-control-icon-size: 0.875rem;
+  width: var(--activitybar-icon-size);
+  height: var(--activitybar-icon-size);
+[data-pinned-surface="activity-bar"] [data-activity-badge] {
+  width: var(--empty-state-icon-size);
+  height: var(--empty-state-icon-size);
+  width: var(--activitybar-horizontal-icon-size, 20px);
+  height: var(--activitybar-horizontal-icon-size, 20px);
+  --window-control-disc-size: var(--window-control-size);
+  --window-control-glyph-foreground: var(--window-control-foreground);
+  --window-control-button-hover-background: var(--window-control-hover-background);
+  width: 2.25rem;
+  height: 2.25rem;
+  --material-tint: color-mix(in oklch, var(--background) 82%, var(--primary) 6%);
+  width: var(--layout-controls-icon-size);
+  height: var(--layout-controls-icon-size);

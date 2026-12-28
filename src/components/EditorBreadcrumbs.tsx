@@ -15,6 +15,7 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
   if (segments.length === 0) return null;
   return (
     <nav
+      data-editor-breadcrumbs
       aria-label={t('editorBreadcrumbs')}
       data-editor-breadcrumbs
       className="flex min-w-0 items-center overflow-x-auto"

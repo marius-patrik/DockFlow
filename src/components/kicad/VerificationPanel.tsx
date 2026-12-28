@@ -82,7 +82,7 @@ export function VerificationPanel() {
         <div className="space-y-1">
           {run.data.checks.map((check) => (
             <div key={check.id} className="rounded border p-2">
-              <span className={check.pass ? 'text-green-600' : 'text-red-600'}>
+              <span className={check.pass ? 'text-success' : 'text-destructive'}>
                 {check.pass ? 'PASS' : 'FAIL'}
               </span>{' '}
               {check.label}
