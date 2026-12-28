@@ -3,6 +3,7 @@ import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
   APPEARANCE_SECTION_IDS,
   APPEARANCE_VIEW_IDS,
+  firstSectionIdForSurface,
   PREFERENCES_VIEW_IDS,
   sectionBelongsToSurface,
   viewBelongsToSurface,
@@ -19,6 +20,13 @@ describe('Appearance / Preferences partition', () => {
       .filter((section) => sectionBelongsToSurface(section.id, 'appearance'))
       .map((section) => section.id);
     expect(appearance).toEqual([...APPEARANCE_SECTION_IDS]);
+  });
+
+  test('each surface opens on its namesake/first section', () => {
+    // Schema order is general, layout, appearance: Appearance must not
+    // open on Layout (density etc. would not be mounted).
+    expect(firstSectionIdForSurface(SETTINGS_SCHEMA.sections, 'appearance')).toBe('appearance');
+    expect(firstSectionIdForSurface(SETTINGS_SCHEMA.sections, 'preferences')).toBe('general');
   });
 
   test('appearance views and preferences views are disjoint', () => {
