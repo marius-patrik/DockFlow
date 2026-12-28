@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import { createBellAnnouncer } from '@/lib/accessibility/create-bell-announcer';
 import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -107,6 +108,10 @@ export function TerminalPanel() {
   const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;
   const copyOnSelectionRef = useRef(copyOnSelection);
   copyOnSelectionRef.current = copyOnSelection;
+  const bellAnnounce = useSetting<boolean>('terminal.bellAnnounce') === true;
+  const bellAnnounceRef = useRef(bellAnnounce);
+  bellAnnounceRef.current = bellAnnounce;
+  const [bellCount, setBellCount] = useState(0);
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
 
@@ -217,6 +222,10 @@ export function TerminalPanel() {
       const text = terminal.getSelection();
       if (text) void writeClipboardText(text, { source: 'Terminal' });
     });
+    const bellAnnouncer = createBellAnnouncer((count) => setBellCount((n) => n + count));
+    const bellDisposable = terminal.onBell(() => {
+      if (bellAnnounceRef.current) bellAnnouncer.ring();
+    });
     const dataDisposable = terminal.onData((data) => {
       if (socket.readyState !== WebSocket.OPEN) return;
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
@@ -274,6 +283,8 @@ export function TerminalPanel() {
       dataDisposable.dispose();
       for (const disposable of oscDisposables) disposable.dispose();
       selectionDisposable.dispose();
+      bellDisposable.dispose();
+      bellAnnouncer.dispose();
       resizeDisposable.dispose();
       socket.onclose = null;
       socket.onerror = null;
@@ -427,6 +438,9 @@ export function TerminalPanel() {
           paddingBlock: 'var(--terminal-padding-y)',
         }}
       />
+      <span role="status" aria-live="polite" className="sr-only">
+        {bellCount > 0 ? t('terminalPanel.bell', { count: bellCount }) : ''}
+      </span>
       <TerminalConnectionBadge
         connection={connection}
         onReconnect={() => setReconnectNonce((n) => n + 1)}

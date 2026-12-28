@@ -4209,6 +4209,13 @@
           "default": false
         },
         {
+          "key": "terminal.bellAnnounce",
+          "label": "Terminal bell announcement",
+          "description": "Announce terminal bell rings to screen readers (bursts are coalesced).",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "terminal.profiles",
           "label": "Terminal profiles",
           "description": "Named shell profiles, semicolon-separated as name=path [args...], e.g. bash=/bin/bash; zsh login=/bin/zsh -l. Profiles appear in the Terminal panel menu and apply to local terminals.",

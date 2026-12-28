@@ -293,6 +293,7 @@ export default {
     newDefault: 'New terminal: Default',
     clear: 'Clear terminal',
     exitCode: 'exit {{code}}',
+    bell: 'Terminal bell ({{count}})',
   },
   pdf: {
     addNote: 'Add sticky note',

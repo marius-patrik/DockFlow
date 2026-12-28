@@ -61,6 +61,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.blame.editorDecoration.enabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
+  'terminal.bellAnnounce',
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',

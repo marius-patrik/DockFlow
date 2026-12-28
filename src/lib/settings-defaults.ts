@@ -329,6 +329,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'git.blame.editorDecoration.enabled': false,
   'terminal.fontFamily': '',
   'terminal.copyOnSelection': false,
+  'terminal.bellAnnounce': false,
   'terminal.profiles': '',
   'terminal.defaultProfile': '',
   'terminal.shellIntegration': false,

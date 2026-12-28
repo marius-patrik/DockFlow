@@ -301,7 +301,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   unlabelled inputs/selects/textareas labelled from their visible
   sibling labels — audit: 0 unlabelled select/textarea, remaining
   inputs are hidden file pickers; sync/music status and chat
-  completion announce via sr-only live text. Terminal bell remains.)
+  completion announce via sr-only live text. Terminal bell announces
+  opt-in (`terminal.bellAnnounce`, bursts coalesced via
+  `create-bell-announcer`, TODO row 43).)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators. (Tab move left/right buttons in the group header;

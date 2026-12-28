@@ -240,6 +240,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
+  'terminal.bellAnnounce',
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',

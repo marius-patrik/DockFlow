@@ -293,6 +293,7 @@ export default {
     newDefault: 'Nový terminál: Predvolený',
     clear: 'Vyčistiť terminál',
     exitCode: 'návratový kód {{code}}',
+    bell: 'Zvonček terminálu ({{count}})',
   },
   pdf: {
     addNote: 'Pridať poznámku',
