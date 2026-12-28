@@ -36,6 +36,21 @@ export interface SlideRecordSectionProps {
   onSlide: (patch: Partial<Slide>) => void;
 }
 
+/**
+ * Pair each item with a content-derived React key, disambiguating
+ * exact duplicates by occurrence. Keeps keys stable across renders
+ * for the same list contents without using the array index as key.
+ */
+function keyedByOccurrence<T>(items: readonly T[], keyOf: (item: T) => string) {
+  const seen = new Map<string, number>();
+  return items.map((item, index) => {
+    const base = keyOf(item);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return { item, index, key: occurrence === 0 ? base : `${base}#${occurrence}` };
+  });
+}
+
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -106,7 +121,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
 
   useEffect(
     () => () => {
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current?.getTracks().forEach((track) => {
+        track.stop();
+      });
     },
     [],
   );
@@ -207,7 +224,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       const chunks: Blob[] = [];
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.onstop = () => {
-        stream.getTracks().forEach((track) => track.stop());
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
         download(new Blob(chunks, { type: recorder.mimeType }), 'screen-recording.webm');
       };
       recorder.start();
@@ -446,7 +465,10 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       )}
       {s.teleprompter && (
         <>
-          <div className="max-h-28 overflow-hidden rounded-md border p-2" aria-label="Teleprompter">
+          <section
+            className="max-h-28 overflow-hidden rounded-md border p-2"
+            aria-label="Teleprompter"
+          >
             <div
               style={{
                 transform: `translateY(${-promptScroll}px)`,
@@ -454,9 +476,13 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
                 lineHeight: 1.4,
               }}
             >
-              {lines.length ? lines.map((line, i) => <p key={i}>{line}</p>) : slide.notes}
+              {lines.length
+                ? keyedByOccurrence(lines, (line) => line).map(({ item: line, key }) => (
+                    <p key={key}>{line}</p>
+                  ))
+                : slide.notes}
             </div>
-          </div>
+          </section>
           <div className="grid grid-cols-2 gap-1">
             <NumericInput
               aria-label="Teleprompter speed"
@@ -619,15 +645,17 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           {t('slide.generateCaptions', { defaultValue: 'Generate captions' })}
         </button>
       </div>
-      {slide.recording.captions.map((cue, i) => (
-        <input
-          key={i}
-          className={inputClass}
-          aria-label={`Caption ${i + 1}`}
-          value={cue.text}
-          onChange={(e) => props.onReplaceDeck(editCaption(deck, index, i, e.target.value))}
-        />
-      ))}
+      {keyedByOccurrence(slide.recording.captions, (cue) => `${cue.startMs}-${cue.endMs}`).map(
+        ({ item: cue, index: i, key }) => (
+          <input
+            key={key}
+            className={inputClass}
+            aria-label={`Caption ${i + 1}`}
+            value={cue.text}
+            onChange={(e) => props.onReplaceDeck(editCaption(deck, index, i, e.target.value))}
+          />
+        ),
+      )}
       <h4 className="text-sm font-medium">
         {t('slide.exportVideo', { defaultValue: 'Export to video' })}
       </h4>

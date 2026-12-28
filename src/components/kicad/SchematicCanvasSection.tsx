@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { PcbPreferences } from '@/lib/kicad/customisation';
-import { coordinateReadout, zoomPercent, type SchematicView } from '@/lib/kicad/schematic-canvas';
+import { coordinateReadout, type SchematicView, zoomPercent } from '@/lib/kicad/schematic-canvas';
 
 /**
  * Canvas section (slice 42): grid style/visibility, rulers, cursor
@@ -65,9 +65,7 @@ export function SchematicCanvasSection({
         </select>
       </label>
       {toggle(t('pcbCanvas.showGrid'), preferences.showGrid, (v) => patch({ showGrid: v }))}
-      {toggle(t('pcbCanvas.showRulers'), preferences.showRulers, (v) =>
-        patch({ showRulers: v }),
-      )}
+      {toggle(t('pcbCanvas.showRulers'), preferences.showRulers, (v) => patch({ showRulers: v }))}
       {toggle(t('pcbCanvas.snap'), preferences.snapToGrid, (v) => patch({ snapToGrid: v }))}
       <label className={rowClass}>
         <span>{t('pcbPrefs.cursor')}</span>
@@ -92,9 +90,9 @@ export function SchematicCanvasSection({
         </Button>
       </div>
       <p className="text-xs text-muted-foreground" role="status">
-        {t('pcbCanvas.absolute')} {readout.absolute.x.toFixed(2)}, {readout.absolute.y.toFixed(2)}{' '}
-        · {t('pcbCanvas.relative')} {readout.relative.x.toFixed(2)},{' '}
-        {readout.relative.y.toFixed(2)} · {t('pcbCanvas.zoom', { percent: Math.round(zoomPercent(view)) })}
+        {t('pcbCanvas.absolute')} {readout.absolute.x.toFixed(2)}, {readout.absolute.y.toFixed(2)} ·{' '}
+        {t('pcbCanvas.relative')} {readout.relative.x.toFixed(2)}, {readout.relative.y.toFixed(2)} ·{' '}
+        {t('pcbCanvas.zoom', { percent: Math.round(zoomPercent(view)) })}
       </p>
       <p className="text-xs text-muted-foreground">{t('pcbCanvas.hint')}</p>
     </section>

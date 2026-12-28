@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { ModelMesh, Vec3 } from '@/lib/kicad/model-mesh';
-import { useTRPCClient } from '@/lib/trpc';
 import {
   buildBoardScene,
   componentCollisions,
@@ -20,6 +19,7 @@ import {
   type SceneBox,
   type View3dPresentation,
 } from '@/lib/kicad/view3d';
+import { useTRPCClient } from '@/lib/trpc';
 
 const shade = (hex: string, factor: number, alpha = 1) => {
   const n = Number.parseInt(hex.replace('#', ''), 16);
@@ -74,9 +74,7 @@ export function Board3dView({
   const [pngWidth, setPngWidth] = useState(1600);
   const [stepComponents, setStepComponents] = useState(true);
   const [modelMeshes, setModelMeshes] = useState<Record<string, ModelMesh[]>>({});
-  const [enclosure, setEnclosure] = useState<{ meshes: ModelMesh[]; opacity: number } | null>(
-    null,
-  );
+  const [enclosure, setEnclosure] = useState<{ meshes: ModelMesh[]; opacity: number } | null>(null);
   const [diagnostics, setDiagnostics] = useState<string[]>([]);
   const storageKey = `dockflow-kicad-view3d-${accountKey}`;
   const [presentation, setPresentation] = useState<View3dPresentation>(() => {
@@ -157,11 +155,14 @@ export function Board3dView({
         Math.sin(lightEl),
       ];
       const faceColour = (colour: string, normal: Vec3, z: number, opacity = 1) => {
-        const diffuse = Math.max(0, normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2]);
-        let factor = presentation.ambient + presentation.lightIntensity * (quality ? diffuse : 0.55);
+        const diffuse = Math.max(
+          0,
+          normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2],
+        );
+        let factor =
+          presentation.ambient + presentation.lightIntensity * (quality ? diffuse : 0.55);
         if (quality && presentation.shadows) factor *= 0.82 + Math.min(0.18, Math.max(0, z) * 0.03);
-        if (quality && presentation.reflections && diffuse > 0.92)
-          factor += (diffuse - 0.92) * 2.2;
+        if (quality && presentation.reflections && diffuse > 0.92) factor += (diffuse - 0.92) * 2.2;
         return shade(colour, factor, opacity);
       };
       const normalOf = (a: Vec3, b: Vec3, c: Vec3): Vec3 => {
@@ -297,8 +298,18 @@ export function Board3dView({
                 box.center[2] + sz * hz,
               ]);
           const edges: Array<[number, number]> = [
-            [0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4],
-            [0, 4], [1, 5], [2, 6], [3, 7],
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 0],
+            [4, 5],
+            [5, 6],
+            [6, 7],
+            [7, 4],
+            [0, 4],
+            [1, 5],
+            [2, 6],
+            [3, 7],
           ];
           ctx.beginPath();
           for (const [from, to] of edges) {
@@ -395,7 +406,12 @@ export function Board3dView({
         return;
       }
       if (!selected) {
-        setDiagnostics([t('kicadView3d.modelDiagnostics', { reference: '—', message: 'select a component first' })]);
+        setDiagnostics([
+          t('kicadView3d.modelDiagnostics', {
+            reference: '—',
+            message: 'select a component first',
+          }),
+        ]);
         return;
       }
       const parsed = await client.kicad.view3d.model.query({ text });

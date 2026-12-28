@@ -5,8 +5,6 @@ import { coverTemplate } from '../../lib/document/insert-pages';
 import { normalizeTextObject, textObjectToText } from '../../lib/document/insert-text';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
-import { normalizeDocumentShape } from '../../lib/document/shapes';
-import { normalizeSmartArt, smartArtToText } from '../../lib/document/smartart';
 import {
   bibliographyEntries,
   buildAuthorities,
@@ -16,11 +14,13 @@ import {
   collectIndexMarks,
   normalizeTocOptions,
 } from '../../lib/document/references';
+import { normalizeDocumentShape } from '../../lib/document/shapes';
+import { normalizeSmartArt, smartArtToText } from '../../lib/document/smartart';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
-import { getActiveDocument } from './active-references';
 import { nextHeadingLabel } from './active-heading-labels';
+import { getActiveDocument } from './active-references';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
 import { inlineToTypst } from './inline-to-typst';
@@ -184,7 +184,9 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
       const root = getActiveDocument();
       const captions = root ? collectCaptions(root) : [];
       const caption = captions.find(
-        (c) => c.label === String(node.attrs?.label ?? 'Figure') && c.text === String(node.attrs?.text ?? ''),
+        (c) =>
+          c.label === String(node.attrs?.label ?? 'Figure') &&
+          c.text === String(node.attrs?.text ?? ''),
       );
       const display = caption?.display ?? String(node.attrs?.text ?? '');
       return `// dockflow-caption: ${JSON.stringify(node.attrs ?? {})}\n#align(center)[#emph[${escapeTypst(display)}]]`;
@@ -192,9 +194,11 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
     case 'documentBibliography': {
       const root = getActiveDocument();
       const opts = (node.attrs?.options ?? {}) as { style?: string; title?: string };
-      const style = (['apa','mla','chicago','harvard','ieee','turabian'].includes(opts.style ?? '')
-        ? opts.style
-        : 'apa') as never;
+      const style = (
+        ['apa', 'mla', 'chicago', 'harvard', 'ieee', 'turabian'].includes(opts.style ?? '')
+          ? opts.style
+          : 'apa'
+      ) as never;
       const entries = root ? bibliographyEntries(root, style) : [];
       const lines = entries.map((e) => escapeTypst(e.text)).join(' \\ \n');
       return `// dockflow-bibliography: ${JSON.stringify(opts)}\n= ${escapeTypst(opts.title ?? 'Bibliography')}\n${lines}`;

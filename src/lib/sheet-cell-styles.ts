@@ -9,20 +9,56 @@ import type {
 } from './sheet-model';
 
 /**
- * Home Styles cell-style engine (docs/plans/sheet-cell-styles.md).
- * Pure over SheetWorkbook; procedures run it server-side. Apply
- * materialises direct formatting via slice 11 and records the
- * assignment; modify re-materialises; delete keeps direct formatting.
+ * Home Styles cell-style engine (slice 15, docs/plans/sheet-cell-styles.md).
+ * Pure over SheetWorkbook; procedures run it server-side. The built-in
+ * catalogue lives in sheet-cell-style-catalogue (plus the slice-15
+ * builtinCellStyles list below); definitions materialise into
+ * workbook.cellStyles on first use, assignments are workbook-level
+ * "row,col" -> style name maps. Apply materialises direct formatting
+ * via slice 11 and records the assignment; modify re-materialises onto
+ * assigned cells; delete keeps direct formatting (Excel semantics).
+ * Writers mirror `format` and the slice-12 `patch` record so either
+ * engine sees the other's styles.
  */
 
+export type { SheetCellStyle };
+
 const MAX_STYLE_CELLS = 262_144;
+const MAX_CELL_STYLES = 512;
+
+/** Effective format: `format` wins, slice-12 `patch` record is the fallback. */
+function effectiveFormat(style: SheetCellStyle): SheetFormatPatch {
+  if (style.format && Object.keys(style.format).length) return style.format;
+  return (style.patch ?? style.format ?? {}) as SheetFormatPatch;
+}
+
+/** Mirror format into the slice-12 `patch` record (and back when empty). */
+function mirrorPatch(style: SheetCellStyle): SheetCellStyle {
+  const format = effectiveFormat(style);
+  style.format = structuredClone(format);
+  style.patch = structuredClone(format);
+  return style;
+}
 
 export function normalizeCellStyleName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 255) {
+  if (!isValidCellStyleName(trimmed)) {
     throw new Error(`Invalid cell style name: ${name}`);
   }
   return trimmed;
+}
+
+/** Excel cell-style name rules: trimmed, no `[]:*?/\\` or controls. */
+export function isValidCellStyleName(name: string): boolean {
+  const trimmed = name.trim();
+  return (
+    trimmed.length >= 1 &&
+    trimmed.length <= 255 &&
+    trimmed === name &&
+    !/[[\]:*?/\\]/.test(name) &&
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting controls is the point
+    !/[\u0000-\u001f\u007f]/.test(name)
+  );
 }
 
 function sameName(a: string, b: string): boolean {
@@ -30,7 +66,10 @@ function sameName(a: string, b: string): boolean {
 }
 
 function builtInStyle(name: string): SheetCellStyle | undefined {
-  return SHEET_BUILT_IN_CELL_STYLES.find((style) => sameName(style.name, name));
+  return (
+    SHEET_BUILT_IN_CELL_STYLES.find((style) => sameName(style.name, name)) ??
+    builtinCellStyles().find((style) => sameName(style.name, name))
+  );
 }
 
 function isDeletedBuiltIn(workbook: SheetWorkbook, name: string): boolean {
@@ -62,7 +101,7 @@ export function cellStyleCatalogue(workbook?: SheetWorkbook) {
     const style = defined ?? builtIn;
     seen.add(style.name.toLowerCase());
     styles.push({
-      ...structuredClone(style),
+      ...mirrorPatch(structuredClone(style)),
       assigned: workbook ? assignedCount(workbook, style.name) : 0,
     });
   }
@@ -70,7 +109,7 @@ export function cellStyleCatalogue(workbook?: SheetWorkbook) {
     if (seen.has(defined.name.toLowerCase())) continue;
     seen.add(defined.name.toLowerCase());
     styles.push({
-      ...structuredClone(defined),
+      ...mirrorPatch(structuredClone(defined)),
       assigned: assignedCount(workbook as SheetWorkbook, defined.name),
     });
   }
@@ -93,12 +132,21 @@ function materialise(workbook: SheetWorkbook, name: string): SheetCellStyle {
   if (!builtIn || isDeletedBuiltIn(workbook, name)) {
     throw new Error(`Cell style not found: ${name}`);
   }
-  const copy = structuredClone(builtIn);
+  if (workbook.cellStyles.length >= MAX_CELL_STYLES) {
+    throw new Error(`Workbook already has ${MAX_CELL_STYLES} cell styles`);
+  }
+  const copy = mirrorPatch(structuredClone(builtIn));
   workbook.cellStyles.push(copy);
+  workbook.deletedBuiltInCellStyles = workbook.deletedBuiltInCellStyles.filter(
+    (deleted) => !sameName(deleted, copy.name),
+  );
   return copy;
 }
 
-function reapplyStyle(workbook: SheetWorkbook, style: SheetCellStyle): SheetWorkbook {
+function reapplyStyle(
+  workbook: SheetWorkbook,
+  style: SheetCellStyle,
+): { workbook: SheetWorkbook; reapplied: number } {
   let next = workbook;
   let reapplied = 0;
   for (const [sheetId, cells] of Object.entries(next.cellStyleAssignments)) {
@@ -114,13 +162,12 @@ function reapplyStyle(workbook: SheetWorkbook, style: SheetCellStyle): SheetWork
     const result = applyCellFormatToCells(next, {
       sheetName: sheet.name,
       cells: targets,
-      format: style.format as SheetFormatPatch,
+      format: effectiveFormat(style),
     });
     next = result.workbook;
     reapplied += result.formatted;
   }
-  void reapplied;
-  return next;
+  return { workbook: next, reapplied };
 }
 
 export function applyCellStyle(
@@ -160,7 +207,8 @@ export function applyCellStyle(
   const result = applyCellFormatToCells(next, {
     sheetName: sheet.name,
     cells,
-    format: style.format as SheetFormatPatch,
+    // Normal clears direct formatting first (Excel semantics).
+    format: sameName(style.name, 'Normal') ? { clearFormats: true } : effectiveFormat(style),
   });
   next = result.workbook;
   // Normal clears the assignment (Excel: cells return to Normal).
@@ -179,11 +227,12 @@ export function upsertCellStyle(
   workbook: SheetWorkbook,
   options: {
     name: string;
-    format?: SheetCellStyleFormat;
+    format?: SheetFormatPatch;
     protection?: { locked?: boolean; hidden?: boolean };
     sourceName?: string;
+    category?: string;
   },
-): { workbook: SheetWorkbook; style: SheetCellStyle; reapplied: number } {
+): { workbook: SheetWorkbook; style: SheetCellStyle; created: boolean; reapplied: number } {
   const name = normalizeCellStyleName(options.name);
   let next = structuredClone(workbook);
   if (options.sourceName) {
@@ -193,16 +242,16 @@ export function upsertCellStyle(
     if (findCellStyle(next, name)) throw new Error(`Cell style already exists: ${name}`);
     const copy: SheetCellStyle = {
       name,
-      category: 'custom',
-      format: structuredClone(options.format ?? source.format),
+      category: options.category ?? 'custom',
+      format: structuredClone(options.format ?? effectiveFormat(source)),
     };
     const protection = options.protection ?? source.protection;
     if (protection) copy.protection = structuredClone(protection);
-    next.cellStyles.push(copy);
+    next.cellStyles.push(mirrorPatch(copy));
     next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
       (deleted) => !sameName(deleted, name),
     );
-    return { workbook: next, style: structuredClone(copy), reapplied: 0 };
+    return { workbook: next, style: structuredClone(copy), created: true, reapplied: 0 };
   }
   const existing = next.cellStyles.find((style) => sameName(style.name, name));
   const style =
@@ -211,22 +260,29 @@ export function upsertCellStyle(
   if (!style) {
     const created: SheetCellStyle = {
       name,
-      category: 'custom',
+      category: options.category ?? 'custom',
       format: structuredClone(options.format ?? {}),
     };
     if (options.protection) created.protection = structuredClone(options.protection);
-    next.cellStyles.push(created);
+    next.cellStyles.push(mirrorPatch(created));
     next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
       (deleted) => !sameName(deleted, name),
     );
-    return { workbook: next, style: structuredClone(created), reapplied: 0 };
+    return { workbook: next, style: structuredClone(created), created: true, reapplied: 0 };
   }
   if (options.format) style.format = structuredClone(options.format);
   if (options.protection) style.protection = structuredClone(options.protection);
-  const before = assignedCount(next, style.name);
-  next = reapplyStyle(next, style);
+  if (options.category) style.category = options.category;
+  mirrorPatch(style);
+  const reapplies = reapplyStyle(next, style);
+  next = reapplies.workbook;
   const saved = next.cellStyles.find((s) => sameName(s.name, style.name)) as SheetCellStyle;
-  return { workbook: next, style: structuredClone(saved), reapplied: before };
+  return {
+    workbook: next,
+    style: structuredClone(saved),
+    created: false,
+    reapplied: reapplies.reapplied,
+  };
 }
 
 export function deleteCellStyle(
@@ -289,49 +345,40 @@ const VERTICAL_BY_CODE: Record<number, SheetCellStyleFormat['vertical']> = {
   3: 'bottom',
 };
 
-/** Inverse of slice 11's style encoding, for new-from-selection. */
-export function cellStyleFormatFromCellStyle(style: Record<string, unknown>): SheetCellStyleFormat {
-  const format: SheetCellStyleFormat = {};
-  if (typeof style.ff === 'string') format.fontFamily = style.ff;
-  if (typeof style.fs === 'number') format.fontSize = style.fs;
-  if (style.bl) format.bold = true;
-  if (style.it) format.italic = true;
-  const ul = style.ul as { s?: number; t?: number } | undefined;
-  if (ul?.s) format.underline = UNDERLINE_BY_CODE[ul.t ?? 12] ?? 'single';
-  const st = style.st as { s?: number } | undefined;
-  if (st?.s) format.strikethrough = true;
-  if (style.va === 3) format.baseline = 'superscript';
-  if (style.va === 2) format.baseline = 'subscript';
-  const cl = style.cl as { rgb?: string } | undefined;
-  if (cl?.rgb) format.fontColor = cl.rgb;
-  const bg = style.bg as { rgb?: string } | undefined;
-  if (bg?.rgb) format.fillColor = bg.rgb;
+type BorderEdgeName = 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp';
+
+// Encoded border keys (tl_br/bl_tr are the wire names) -> patch edge names.
+const BORDER_EDGE_KEYS: ReadonlyArray<readonly [string, BorderEdgeName]> = [
+  ['t', 'top'],
+  ['r', 'right'],
+  ['b', 'bottom'],
+  ['l', 'left'],
+  ['tl_br', 'diagonalDown'],
+  ['bl_tr', 'diagonalUp'],
+];
+
+function borderPatchFromStyleObject(
+  style: Record<string, unknown>,
+): SheetCellStyleFormat['border'] | undefined {
   const bd = style.bd as Record<string, { s?: number; cl?: { rgb?: string } }> | undefined;
-  if (bd && Object.keys(bd).length) {
-    const edgeNames = new Map<string, 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'>([
-      ['t', 'top'],
-      ['r', 'right'],
-      ['b', 'bottom'],
-      ['l', 'left'],
-      ['tl_br', 'diagonalDown'],
-      ['bl_tr', 'diagonalUp'],
-    ]);
-    const edges: NonNullable<SheetCellStyleFormat['border']>['edges'] = {};
-    let first: { s?: number; cl?: { rgb?: string } } | undefined;
-    for (const [key, edge] of Object.entries(bd)) {
-      const name = edgeNames.get(key);
-      if (!name || !edge?.s) continue;
-      edges[name] = true;
-      first ??= edge;
-    }
-    if (first) {
-      format.border = {
-        edges,
-        style: BORDER_STYLE_BY_CODE[first.s ?? 1] ?? 'thin',
-        ...(first.cl?.rgb ? { color: first.cl.rgb } : {}),
-      };
-    }
+  if (!bd || !Object.keys(bd).length) return undefined;
+  const edges: Partial<Record<BorderEdgeName, boolean>> = {};
+  let first: { s?: number; cl?: { rgb?: string } } | undefined;
+  for (const [key, name] of BORDER_EDGE_KEYS) {
+    const edge = bd[key];
+    if (!edge?.s) continue;
+    edges[name] = true;
+    first ??= edge;
   }
+  if (!first) return undefined;
+  return {
+    edges,
+    style: BORDER_STYLE_BY_CODE[first.s ?? 1] ?? 'thin',
+    ...(first.cl?.rgb ? { color: first.cl.rgb } : {}),
+  };
+}
+
+function applyAlignmentPatch(style: Record<string, unknown>, format: SheetCellStyleFormat): void {
   if (typeof style.dockflowHorizontal === 'string') {
     format.horizontal = style.dockflowHorizontal as SheetCellStyleFormat['horizontal'];
   } else if (typeof style.ht === 'number' && HORIZONTAL_BY_CODE[style.ht]) {
@@ -350,6 +397,28 @@ export function cellStyleFormatFromCellStyle(style: Record<string, unknown>): Sh
   else if (typeof tr?.a === 'number' && tr.a !== 0) format.orientation = tr.a;
   if (style.td === 2) format.textDirection = 'rtl';
   if (style.td === 1) format.textDirection = 'ltr';
+}
+
+/** Inverse of slice 11's style encoding, for new-style-from-selection. */
+export function cellStyleFormatFromCellStyle(style: Record<string, unknown>): SheetCellStyleFormat {
+  const format: SheetCellStyleFormat = {};
+  if (typeof style.ff === 'string') format.fontFamily = style.ff;
+  if (typeof style.fs === 'number') format.fontSize = style.fs;
+  if (style.bl !== undefined) format.bold = Boolean(style.bl);
+  if (style.it !== undefined) format.italic = Boolean(style.it);
+  const ul = style.ul as { s?: number; t?: number } | undefined;
+  if (ul?.s) format.underline = UNDERLINE_BY_CODE[ul.t ?? 12] ?? 'single';
+  const st = style.st as { s?: number } | undefined;
+  if (st?.s) format.strikethrough = true;
+  if (style.va === 3) format.baseline = 'superscript';
+  if (style.va === 2) format.baseline = 'subscript';
+  const cl = style.cl as { rgb?: string } | undefined;
+  if (cl?.rgb) format.fontColor = cl.rgb;
+  const bg = style.bg as { rgb?: string } | undefined;
+  if (bg?.rgb) format.fillColor = bg.rgb;
+  const border = borderPatchFromStyleObject(style);
+  if (border) format.border = border;
+  applyAlignmentPatch(style, format);
   const n = style.n as { pattern?: string } | undefined;
   if (n?.pattern) format.numberFormat = n.pattern;
   return format;
@@ -381,32 +450,41 @@ export function cellStyleFromSelection(
     protection: options.protection ?? { locked: true },
   };
   const next = structuredClone(workbook);
-  next.cellStyles.push(structuredClone(style));
+  next.cellStyles.push(mirrorPatch(structuredClone(style)));
   next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
     (deleted) => !sameName(deleted, name),
   );
-  return { workbook: next, style };
+  // The source cells now carry the new style assignment.
+  const nextSheet = findSheet(next, options.sheetName);
+  next.cellStyleAssignments[nextSheet.id] ??= {};
+  const assignments = next.cellStyleAssignments[nextSheet.id] as Record<string, string>;
+  const area = (parsed.endRow - parsed.startRow + 1) * (parsed.endColumn - parsed.startColumn + 1);
+  if (area <= MAX_STYLE_CELLS) {
+    for (let row = parsed.startRow; row <= parsed.endRow; row++) {
+      for (let column = parsed.startColumn; column <= parsed.endColumn; column++) {
+        assignments[`${row},${column}`] = name;
+      }
+    }
+  } else {
+    assignments[`${parsed.startRow},${parsed.startColumn}`] = name;
+    for (const [rowKey, rowData] of Object.entries(nextSheet.cellData)) {
+      const row = Number(rowKey);
+      if (row < parsed.startRow || row > parsed.endRow) continue;
+      for (const columnKey of Object.keys(rowData)) {
+        const column = Number(columnKey);
+        if (column < parsed.startColumn || column > parsed.endColumn) continue;
+        assignments[`${row},${column}`] = name;
+      }
+    }
+  }
+  return { workbook: next, style: mirrorPatch(style) };
 }
 
-export type MergeCellStylesConflict = 'skip' | 'overwrite' | 'rename';
-
-export function mergeCellStyles(
-  workbook: SheetWorkbook,
-  options: { source: SheetWorkbook; onConflict?: MergeCellStylesConflict },
-): {
-  workbook: SheetWorkbook;
-  outcomes: {
-    name: string;
-    action: 'added' | 'skipped' | 'overwritten' | 'renamed';
-    finalName?: string;
-  }[];
-} {
-  const onConflict = options.onConflict ?? 'skip';
-  let next = structuredClone(workbook);
-  // Source definitions plus built-ins its assignments reference.
-  const incoming: SheetCellStyle[] = structuredClone(options.source.cellStyles);
+/** Source definitions plus built-ins its assignments reference. */
+function incomingStyles(source: SheetWorkbook): SheetCellStyle[] {
+  const incoming: SheetCellStyle[] = structuredClone(source.cellStyles);
   const incomingNames = new Set(incoming.map((style) => style.name.toLowerCase()));
-  for (const cells of Object.values(options.source.cellStyleAssignments)) {
+  for (const cells of Object.values(source.cellStyleAssignments)) {
     for (const assigned of Object.values(cells)) {
       if (incomingNames.has(assigned.toLowerCase())) continue;
       const builtIn = builtInStyle(assigned);
@@ -416,15 +494,52 @@ export function mergeCellStyles(
       }
     }
   }
+  return incoming;
+}
+
+export type MergeCellStylesConflict = 'skip' | 'overwrite' | 'rename';
+
+export function mergeCellStyles(
+  workbook: SheetWorkbook,
+  options: {
+    source?: SheetWorkbook;
+    sourceWorkbook?: SheetWorkbook;
+    onConflict?: MergeCellStylesConflict;
+  },
+): {
+  workbook: SheetWorkbook;
+  outcomes: {
+    name: string;
+    action: 'added' | 'skipped' | 'overwritten' | 'renamed';
+    finalName?: string;
+  }[];
+  added: string[];
+  skipped: string[];
+  overwritten: string[];
+  renamed: { from: string; to: string }[];
+} {
+  const source = options.source ?? options.sourceWorkbook;
+  if (!source) throw new Error('mergeCellStyles needs a source workbook');
+  const onConflict = options.onConflict ?? 'skip';
+  let next = structuredClone(workbook);
+  const incoming = incomingStyles(source);
   const outcomes: {
     name: string;
     action: 'added' | 'skipped' | 'overwritten' | 'renamed';
     finalName?: string;
   }[] = [];
   for (const style of incoming) {
+    if (!isValidCellStyleName(style.name)) {
+      outcomes.push({ name: style.name, action: 'skipped' });
+      continue;
+    }
     const conflict = findCellStyle(next, style.name);
     if (!conflict) {
-      next.cellStyles.push(structuredClone(style));
+      if (next.cellStyles.length >= MAX_CELL_STYLES) {
+        outcomes.push({ name: style.name, action: 'skipped' });
+        continue;
+      }
+      next.cellStyles.push(mirrorPatch(structuredClone(style)));
       next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
         (deleted) => !sameName(deleted, style.name),
       );
@@ -438,14 +553,16 @@ export function mergeCellStyles(
     if (onConflict === 'overwrite') {
       const existing = next.cellStyles.find((s) => sameName(s.name, style.name));
       if (existing) {
-        existing.format = structuredClone(style.format);
+        existing.format = structuredClone(effectiveFormat(style));
         if (style.protection) existing.protection = structuredClone(style.protection);
         else delete existing.protection;
+        if (style.category) existing.category = style.category;
+        mirrorPatch(existing);
       } else {
-        next.cellStyles.push(structuredClone(style));
+        next.cellStyles.push(mirrorPatch(structuredClone(style)));
       }
       const saved = next.cellStyles.find((s) => sameName(s.name, style.name)) as SheetCellStyle;
-      next = reapplyStyle(next, saved);
+      next = reapplyStyle(next, saved).workbook;
       outcomes.push({ name: style.name, action: 'overwritten' });
       continue;
     }
@@ -455,42 +572,46 @@ export function mergeCellStyles(
       suffix++;
       finalName = `${style.name} ${suffix}`;
     }
-    next.cellStyles.push({ ...structuredClone(style), name: finalName, builtIn: undefined });
+    next.cellStyles.push(
+      mirrorPatch({ ...structuredClone(style), name: finalName, builtIn: undefined }),
+    );
     outcomes.push({ name: style.name, action: 'renamed', finalName });
   }
-  return { workbook: next, outcomes };
+  return {
+    workbook: next,
+    outcomes,
+    added: outcomes.filter((o) => o.action === 'added').map((o) => o.name),
+    skipped: outcomes.filter((o) => o.action === 'skipped').map((o) => o.name),
+    overwritten: outcomes.filter((o) => o.action === 'overwritten').map((o) => o.name),
+    renamed: outcomes
+      .filter((o) => o.action === 'renamed')
+      .map((o) => ({ from: o.name, to: o.finalName ?? o.name })),
+  };
 }
-import {
-  applyCellFormat,
-  patchCellStyleObject,
-  resolveCellStyle,
-  type SheetBorderStyle,
-  type SheetFormatPatch,
-  type SheetUnderline,
-} from './sheet-format';
-import type { SheetCellStyle, SheetWorkbook } from './sheet-model';
- * Home Styles cell-style engine (slice 15,
- * docs/plans/sheet-cell-styles.md). Pure over SheetWorkbook: the
- * built-in catalogue lives here as data, definitions materialise
- * into workbook.cellStyles on first use, assignments are
- * workbook-level "row,col" -> style name maps. Applying a style
- * materialises its format patch onto cells via the slice-11 engine;
- * modifying a style re-materialises onto assigned cells; deleting
- * keeps direct formatting (Excel semantics).
-export type { SheetCellStyle };
-const MAX_CELL_STYLES = 512;
+
 function tint(hex: string, amount: number): string {
   const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
   const mixed = channels.map((c) => Math.round(c + (255 - c) * amount));
   return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
 const ACCENTS = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47'];
+
 function builtin(
   name: string,
   category: string,
   format: SheetFormatPatch,
   protection?: SheetCellStyle['protection'],
 ): SheetCellStyle {
-  return { name, builtIn: true, category, format, protection };
+  return mirrorPatch({ name, builtIn: true, category, format, protection });
+}
+
+/**
+ * Slice-15 built-in catalogue list. The gallery catalogue
+ * (cellStyleCatalogue) uses sheet-cell-style-catalogue; names only in
+ * this list (e.g. `Accent1 20%`) still resolve through findCellStyle,
+ * applyCellStyle and listCellStyles.
+ */
 export function builtinCellStyles(): SheetCellStyle[] {
   const styles: SheetCellStyle[] = [
     builtin('Normal', 'Good, Bad and Neutral', {
@@ -574,315 +695,66 @@ export function builtinCellStyles(): SheetCellStyle[] {
     const label = `Accent${index + 1}`;
     styles.push(
       builtin(label, 'Themed Cell Styles', { bold: true, fontColor: '#ffffff', fillColor: accent }),
+    );
     for (const percent of [20, 40, 60]) {
       styles.push(
         builtin(`${label} ${percent}%`, 'Themed Cell Styles', {
           fontColor: '#262626',
           fillColor: tint(accent, 1 - percent / 100),
         }),
+      );
+    }
+  });
   return styles;
-/** Excel cell-style name rules: trimmed, no `[]:*?/\` or controls. */
-export function isValidCellStyleName(name: string): boolean {
-  return (
-    trimmed.length >= 1 &&
-    trimmed.length <= 255 &&
-    trimmed === name &&
-    !/[[\]:*?/\\]/.test(name) &&
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting controls is the point
-    !/[\u0000-\u001f\u007f]/.test(name)
-function assertValidName(name: string): string {
-  if (!isValidCellStyleName(trimmed)) throw new Error(`Invalid cell style name: ${name}`);
-const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-/** Gallery list: built-ins (minus tombstones, overridden by materialised defs) + customs. */
+}
+
+/** Gallery list: catalogue built-ins (minus tombstones, overridden by
+ * materialised defs) + slice-15-only built-ins + customs. */
 export function listCellStyles(workbook: SheetWorkbook): SheetCellStyle[] {
-  const materialised = new Map(workbook.cellStyles.map((s) => [s.name.toLowerCase(), s]));
-  const tombstoned = new Set(workbook.deletedBuiltInCellStyles.map((n) => n.toLowerCase()));
-  const out: SheetCellStyle[] = [];
+  const out: SheetCellStyle[] = cellStyleCatalogue(workbook).styles.map(
+    ({ assigned: _assigned, ...style }) => style,
+  );
+  const seen = new Set(out.map((style) => style.name.toLowerCase()));
   for (const style of builtinCellStyles()) {
-    const override = materialised.get(style.name.toLowerCase());
-    if (override) {
-      out.push(structuredClone(override));
-      materialised.delete(style.name.toLowerCase());
-    } else if (!tombstoned.has(style.name.toLowerCase())) {
-      out.push(style);
-  for (const style of workbook.cellStyles) {
-    if (materialised.has(style.name.toLowerCase())) out.push(structuredClone(style));
+    if (seen.has(style.name.toLowerCase())) continue;
+    if (isDeletedBuiltIn(workbook, style.name)) continue;
+    seen.add(style.name.toLowerCase());
+    out.push(style);
+  }
   return out;
-function findStyle(workbook: SheetWorkbook, name: string): SheetCellStyle | undefined {
-  return listCellStyles(workbook).find((s) => sameName(s.name, name));
-/** Ensure a definition is materialised in workbook.cellStyles; returns it. */
-function materialise(workbook: SheetWorkbook, style: SheetCellStyle): SheetCellStyle {
-  const existing = workbook.cellStyles.find((s) => sameName(s.name, style.name));
-  if (workbook.cellStyles.length >= MAX_CELL_STYLES) {
-    throw new Error(`Workbook already has ${MAX_CELL_STYLES} cell styles`);
-  const copy = structuredClone(style);
-  workbook.deletedBuiltInCellStyles = workbook.deletedBuiltInCellStyles.filter(
-    (n) => !sameName(n, style.name),
-function findSheetId(workbook: SheetWorkbook, sheetName?: string): string {
-  return sheet.id;
-/** Re-materialise a definition onto every assigned cell (mutates the clone). */
-function reapplyToAssigned(workbook: SheetWorkbook, style: SheetCellStyle): number {
-  for (const [sheetId, assignments] of Object.entries(workbook.cellStyleAssignments)) {
-    const sheet = workbook.sheets[sheetId];
-    for (const [key, assignedName] of Object.entries(assignments)) {
-      if (!sameName(assignedName, style.name)) continue;
-      if (!Number.isInteger(row) || !Number.isInteger(column)) continue;
-      sheet.cellData[String(row)] ??= {};
-      const rowData = sheet.cellData[String(row)] as Record<string, { s?: unknown }>;
-      rowData[String(column)] ??= {};
-      const cell = rowData[String(column)] as {
-        s?: string | Record<string, unknown>;
-        v?: unknown;
-        f?: string;
-      const base = sameName(style.name, 'Normal') ? {} : resolveCellStyle(workbook, cell);
-      const next = patchCellStyleObject(base, style.format, row, column);
-      if (Object.keys(next).length) cell.s = next;
-      else delete cell.s;
-      if (cell.v === undefined && !cell.f && !cell.s) delete rowData[String(column)];
-      reapplied++;
-  return reapplied;
-  const style = findStyle(workbook, options.styleName.trim());
-  if (!style) throw new Error(`Cell style not found: ${options.styleName}`);
-  if (sameName(style.name, 'Normal')) {
-    next = applyCellFormat(next, {
-      sheetName: options.sheetName,
-      range: options.range,
-      format: { clearFormats: true },
-    }).workbook;
-  next = applyCellFormat(next, {
-    sheetName: options.sheetName,
-    range: options.range,
-    format: style.format,
-  }).workbook;
-  materialise(next, style);
-  const sheetId = findSheetId(next, options.sheetName);
-  const sheet = next.sheets[sheetId] as NonNullable<SheetWorkbook['sheets'][string]>;
-  next.cellStyleAssignments[sheetId] ??= {};
-  const assignments = next.cellStyleAssignments[sheetId] as Record<string, string>;
-  let applied = 0;
-  for (const [rowKey, rowData] of Object.entries(sheet.cellData)) {
-    const row = Number(rowKey);
-    if (row < parsed.startRow || row > parsed.endRow) continue;
-    for (const columnKey of Object.keys(rowData)) {
-      const column = Number(columnKey);
-      if (column < parsed.startColumn || column > parsed.endColumn) continue;
-      assignments[`${row},${column}`] = style.name;
-      applied++;
-  return { workbook: next, applied };
-    format: SheetFormatPatch;
-    protection?: SheetCellStyle['protection'];
-    category?: string;
-): { workbook: SheetWorkbook; created: boolean; reapplied: number } {
-  const name = assertValidName(options.name);
-  const existing = findStyle(next, name);
-  const definition: SheetCellStyle = {
-    name: existing?.name ?? name,
-    builtIn: existing?.builtIn,
-    category: options.category ?? existing?.category ?? 'Custom',
-    format: structuredClone(options.format),
-    protection: options.protection ?? existing?.protection,
-  const stored = materialise(next, definition);
-  stored.format = definition.format;
-  stored.protection = definition.protection;
-  stored.category = definition.category;
-  const reapplied = reapplyToAssigned(next, stored);
-  return { workbook: next, created: !existing, reapplied };
+}
+
 function uniquifiedName(workbook: SheetWorkbook, base: string): string {
   const taken = new Set(listCellStyles(workbook).map((s) => s.name.toLowerCase()));
   if (!taken.has(base.toLowerCase())) return base;
   for (let i = 2; ; i++) {
     const candidate = `${base} ${i}`;
     if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+}
+
+/** Duplicate a style under a uniquified name (`Mine Copy`, `Mine Copy 2`). */
 export function duplicateCellStyle(
+  workbook: SheetWorkbook,
   options: { sourceName: string; name?: string },
-): { workbook: SheetWorkbook; name: string } {
-  const source = findStyle(workbook, options.sourceName.trim());
+): { workbook: SheetWorkbook; name: string; style: SheetCellStyle } {
+  const source = findCellStyle(workbook, normalizeCellStyleName(options.sourceName));
   if (!source) throw new Error(`Cell style not found: ${options.sourceName}`);
-  const base = options.name ? assertValidName(options.name) : `${source.name} Copy`;
+  const next = structuredClone(workbook);
+  const base = options.name ? normalizeCellStyleName(options.name) : `${source.name} Copy`;
   const name = uniquifiedName(next, base);
-  materialise(next, {
+  if (next.cellStyles.length >= MAX_CELL_STYLES) {
+    throw new Error(`Workbook already has ${MAX_CELL_STYLES} cell styles`);
+  }
+  const copy = mirrorPatch({
+    name,
     category: source.category ?? 'Custom',
-    format: structuredClone(source.format),
+    format: structuredClone(effectiveFormat(source)),
     protection: structuredClone(source.protection),
-  return { workbook: next, name };
-  const style = findStyle(workbook, options.name.trim());
-  if (!style) throw new Error(`Cell style not found: ${options.name}`);
-  if (sameName(style.name, 'Normal')) throw new Error('The Normal cell style cannot be deleted');
-  next.cellStyles = next.cellStyles.filter((s) => !sameName(s.name, style.name));
-  if (style.builtIn && !next.deletedBuiltInCellStyles.some((n) => sameName(n, style.name))) {
-    next.deletedBuiltInCellStyles.push(style.name);
-  for (const assignments of Object.values(next.cellStyleAssignments)) {
-    for (const [key, assignedName] of Object.entries(assignments)) {
-      if (sameName(assignedName, style.name)) {
-        delete assignments[key];
-const UNDERLINE_BY_CODE: Record<number, SheetUnderline> = {
-const BORDER_BY_CODE: Record<number, SheetBorderStyle> = {
-/** Inverse of the slice-11 style encoding, for new-style-from-selection. */
-function formatPatchFromStyleObject(style: Record<string, unknown>): SheetFormatPatch {
-  const patch: SheetFormatPatch = {};
-  if (typeof style.ff === 'string') patch.fontFamily = style.ff;
-  if (typeof style.fs === 'number') patch.fontSize = style.fs;
-  if (style.bl !== undefined) patch.bold = Boolean(style.bl);
-  if (style.it !== undefined) patch.italic = Boolean(style.it);
-  if (ul?.s) patch.underline = UNDERLINE_BY_CODE[ul.t ?? 12] ?? 'single';
-  if (st?.s) patch.strikethrough = true;
-  if (style.va === 3) patch.baseline = 'superscript';
-  if (style.va === 2) patch.baseline = 'subscript';
-  if (cl?.rgb) patch.fontColor = cl.rgb;
-  if (bg?.rgb) patch.fillColor = bg.rgb;
-    const edges: NonNullable<SheetFormatPatch['border']>['edges'] = {};
-    const map = {
-      t: 'top',
-      r: 'right',
-      b: 'bottom',
-      l: 'left',
-      tl_br: 'diagonalDown',
-      bl_tr: 'diagonalUp',
-    } as const;
-    let borderStyle: SheetBorderStyle | undefined;
-    let borderColor: string | undefined;
-    for (const [key, name] of Object.entries(map)) {
-      const edge = bd[key];
-      if (!edge?.s) continue;
-      borderStyle ??= BORDER_BY_CODE[edge.s];
-      borderColor ??= edge.cl?.rgb;
-    if (Object.keys(edges).length) {
-      patch.border = { edges, style: borderStyle, color: borderColor };
-  const horizontalByCode: Record<number, SheetFormatPatch['horizontal']> = {
-    1: 'left',
-    2: 'center',
-    3: 'right',
-    4: 'justify',
-    6: 'distributed',
-  if (style.dockflowHorizontal === 'fill' || style.dockflowHorizontal === 'centerContinuous') {
-    patch.horizontal = style.dockflowHorizontal;
-  } else if (typeof style.ht === 'number' && horizontalByCode[style.ht]) {
-    patch.horizontal = horizontalByCode[style.ht];
-  const verticalByCode: Record<number, SheetFormatPatch['vertical']> = {
-    1: 'top',
-    2: 'middle',
-    3: 'bottom',
-  if (style.dockflowVertical === 'justify' || style.dockflowVertical === 'distributed') {
-    patch.vertical = style.dockflowVertical;
-  } else if (typeof style.vt === 'number' && verticalByCode[style.vt]) {
-    patch.vertical = verticalByCode[style.vt];
-  if (style.tb === 3) patch.wrap = true;
-  if (style.stf) patch.shrinkToFit = true;
-  if (typeof style.dockflowIndent === 'number') patch.indent = style.dockflowIndent;
-  if (tr?.v) patch.orientation = 'vertical';
-  else if (typeof tr?.a === 'number' && tr.a !== 0) patch.orientation = tr.a;
-  if (style.td === 2) patch.textDirection = 'rtl';
-  if (style.td === 1) patch.textDirection = 'ltr';
-  if (n?.pattern) patch.numberFormat = n.pattern;
-  return patch;
-    protection?: SheetCellStyle['protection'];
-  const name = assertValidName(options.name);
-  if (findStyle(workbook, name)) throw new Error(`Cell style already exists: ${name}`);
-  const sheetId = findSheetId(next, options.sheetName);
-  const sheet = next.sheets[sheetId] as NonNullable<SheetWorkbook['sheets'][string]>;
-  const anchor = sheet.cellData[String(parsed.startRow)]?.[String(parsed.startColumn)];
-    category: 'Custom',
-    format: formatPatchFromStyleObject(resolveCellStyle(next, anchor)),
-    protection: options.protection,
-  materialise(next, style);
-  next.cellStyleAssignments[sheetId] ??= {};
-  const assignments = next.cellStyleAssignments[sheetId] as Record<string, string>;
-  assignments[`${parsed.startRow},${parsed.startColumn}`] = name;
-  for (const [rowKey, rowData] of Object.entries(sheet.cellData)) {
-    const row = Number(rowKey);
-    if (row < parsed.startRow || row > parsed.endRow) continue;
-    for (const columnKey of Object.keys(rowData)) {
-      const column = Number(columnKey);
-      if (column < parsed.startColumn || column > parsed.endColumn) continue;
-      assignments[`${row},${column}`] = name;
-  return { workbook: next, style: structuredClone(style) };
-    sourceWorkbook: SheetWorkbook;
-    onConflict?: 'skip' | 'overwrite' | 'rename';
-  added: string[];
-  skipped: string[];
-  overwritten: string[];
-  renamed: { from: string; to: string }[];
-  const added: string[] = [];
-  const skipped: string[] = [];
-  const overwritten: string[] = [];
-  const renamed: { from: string; to: string }[] = [];
-  for (const source of options.sourceWorkbook.cellStyles) {
-    if (!isValidCellStyleName(source.name)) {
-      skipped.push(source.name);
-    const existing = findStyle(next, source.name);
-    if (!existing) {
-      if (next.cellStyles.length >= MAX_CELL_STYLES) {
-        skipped.push(source.name);
-        continue;
-      materialise(next, { ...structuredClone(source), category: source.category ?? 'Custom' });
-      added.push(source.name);
-      skipped.push(source.name);
-    } else if (onConflict === 'rename') {
-      const name = uniquifiedName(next, source.name);
-      materialise(next, {
-        ...structuredClone(source),
-        name,
-        builtIn: undefined,
-        category: source.category ?? 'Custom',
-      });
-      renamed.push({ from: source.name, to: name });
-    } else {
-      const stored = materialise(next, {
-        ...structuredClone(source),
-        name: existing.name,
-        builtIn: existing.builtIn,
-      });
-      stored.format = structuredClone(source.format);
-      stored.protection = structuredClone(source.protection);
-      stored.category = source.category ?? existing.category;
-      reapplyToAssigned(next, stored);
-      overwritten.push(existing.name);
-  return { workbook: next, added, skipped, overwritten, renamed };
-type BorderEdgeName = 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp';
-// Encoded border keys (tl_br/bl_tr are the wire names) -> patch edge names.
-const BORDER_EDGE_KEYS: ReadonlyArray<readonly [string, BorderEdgeName]> = [
-  ['t', 'top'],
-  ['r', 'right'],
-  ['b', 'bottom'],
-  ['l', 'left'],
-  ['tl_br', 'diagonalDown'],
-  ['bl_tr', 'diagonalUp'],
-];
-function borderPatchFromStyleObject(
-  style: Record<string, unknown>,
-): SheetFormatPatch['border'] | undefined {
-  if (!bd || !Object.keys(bd).length) return undefined;
-  const edges: Partial<Record<BorderEdgeName, boolean>> = {};
-  let borderStyle: SheetBorderStyle | undefined;
-  let borderColor: string | undefined;
-  for (const [key, name] of BORDER_EDGE_KEYS) {
-    const edge = bd[key];
-    if (!edge?.s) continue;
-    edges[name] = true;
-    borderStyle ??= BORDER_BY_CODE[edge.s];
-    borderColor ??= edge.cl?.rgb;
-  return Object.keys(edges).length ? { edges, style: borderStyle, color: borderColor } : undefined;
-function applyAlignmentPatch(style: Record<string, unknown>, patch: SheetFormatPatch): void {
-  const border = borderPatchFromStyleObject(style);
-  if (border) patch.border = border;
-  applyAlignmentPatch(style, patch);
-  copy.patch = structuredClone(copy.format ?? {});
-      format: (style.format ?? style.patch ?? {}) as SheetFormatPatch,
-    format: (style.format ?? style.patch ?? {}) as SheetFormatPatch,
-      format: structuredClone(options.format ?? source.format ?? source.patch ?? {}),
-    copy.patch = structuredClone(copy.format ?? {});
-    created.patch = structuredClone(created.format ?? {});
-  if (options.format) {
-    style.format = structuredClone(options.format);
-    style.patch = structuredClone(options.format);
-    const edgeNames = new Map<
-      string,
-      'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'
-    >([
-  style.patch = structuredClone(style.format ?? {});
-        existing.format = structuredClone(style.format ?? style.patch ?? {});
-        existing.patch = structuredClone(existing.format);
-        const copy = structuredClone(style);
-        copy.format ??= structuredClone(copy.patch ?? {});
-        copy.patch ??= structuredClone(copy.format);
-        next.cellStyles.push(copy);
+  });
+  next.cellStyles.push(copy);
+  next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
+    (deleted) => !sameName(deleted, name),
+  );
+  return { workbook: next, name, style: structuredClone(copy) };
+}

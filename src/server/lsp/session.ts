@@ -1,8 +1,8 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
-import { serverAppVersion } from '../app-version';
 import { type HostInfo, LOCAL_HOST } from '../../lib/host-types';
+import { serverAppVersion } from '../app-version';
 import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
 import { LspConnection } from './connection';
 import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './file-uri';

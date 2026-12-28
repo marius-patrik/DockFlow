@@ -54,13 +54,6 @@ import {
   replaceSlideMatches,
 } from '../src/lib/slide-editing';
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
-import {
-  applyMaster,
-  createSlideFromLayoutDef,
-  ensureMasters,
-  insertLayout,
-  mastersSummary,
-} from '../src/lib/slide-masters';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
   chartToGrid,
@@ -102,6 +95,13 @@ import {
   resetSlideToLayout,
   SLIDE_THEMES,
 } from '../src/lib/slide-layouts';
+import {
+  applyMaster,
+  createSlideFromLayoutDef,
+  ensureMasters,
+  insertLayout,
+  mastersSummary,
+} from '../src/lib/slide-masters';
 import {
   classifyMediaSource,
   makeMediaShape,
@@ -923,11 +923,7 @@ let masterDeck = ensureMasters(pitch as never);
 assert(masterDeck.masters[0].layouts.length === 11, 'default master has 11 layouts');
 masterDeck = insertLayout(masterDeck, masterDeck.masters[0].id, 'Smoke layout');
 const smokeLayoutId = masterDeck.masters[0].layouts.at(-1)?.id ?? '';
-const masterSlide = createSlideFromLayoutDef(
-  masterDeck,
-  masterDeck.masters[0].id,
-  smokeLayoutId,
-);
+const masterSlide = createSlideFromLayoutDef(masterDeck, masterDeck.masters[0].id, smokeLayoutId);
 assert(masterSlide.layoutId === smokeLayoutId, 'slide created from custom layout');
 masterDeck = applyMaster(
   { ...masterDeck, slides: [masterSlide, ...masterDeck.slides.slice(1)] },

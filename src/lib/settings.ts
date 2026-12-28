@@ -38,7 +38,6 @@ import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
-import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,
@@ -875,5 +874,3 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
-  const editorShowTabsRaw =
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);

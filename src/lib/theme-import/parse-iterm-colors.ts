@@ -9,9 +9,7 @@ function plistColour(block: string | undefined): string | undefined {
   const component = (name: string): number | null => {
     const match = new RegExp(
       `<key>${name} Component</key>\\s*<(?:real|integer)>([0-9.eE+-]+)</(?:real|integer)>`,
-    ).exec(
-      block,
-    );
+    ).exec(block);
     return match ? Number(match[1]) : null;
   };
   const r = component('Red');

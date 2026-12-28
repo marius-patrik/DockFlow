@@ -82,6 +82,7 @@ import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/ke
 import {
   activatePanelById,
   applyEditorGroupLayout,
+  applyLayoutPresetByIndex,
   applySecondaryEnabledSettings,
   applyTabBarPosition,
   applyTilingLayout,
@@ -92,17 +93,10 @@ import {
   clearWindowRule,
   closeActivePanel,
   createWorkspace,
-  cycleFloatingWindow,
-  toggleWindowMode,
-  applyLayoutPresetByIndex,
   cycleDisplayZones,
-  moveActivePanelToAdjacentDisplayZone,
-  saveLayoutPreset,
-  snapActivePanelToDisplayZone,
+  cycleFloatingWindow,
   cycleTilingLayout,
   cycleWindowFocusModeSetting,
-  navigateFocusHistory,
-  stackWindowById,
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
@@ -119,10 +113,12 @@ import {
   loadLayout,
   maximizeActivePanel,
   minimizePanelById,
+  moveActivePanelToAdjacentDisplayZone,
   moveActivePanelToSecondarySidebar,
   moveActiveWindow,
   movePanelToAdjacentWorkspace,
   movePanelToWorkspace,
+  navigateFocusHistory,
   openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
@@ -134,6 +130,7 @@ import {
   removePanelFromScratchpad,
   reopenClosedEditor,
   resizeActiveWindow,
+  saveLayoutPreset,
   sendPanelToScratchpad,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
@@ -142,7 +139,9 @@ import {
   setSecondarySidebarWidth,
   setWindowRule,
   snapActivePanel,
+  snapActivePanelToDisplayZone,
   splitPanel,
+  stackWindowById,
   swapWindowDirection,
   switchAdjacentWorkspace,
   switchWorkspaceByIndex,
@@ -156,6 +155,7 @@ import {
   toggleSecondarySidebar,
   toggleShowDesktop,
   toggleStickyPanelById,
+  toggleWindowMode,
   useDockAreaState,
 } from '@/lib/layout';
 import { requestLineReveal } from '@/lib/outline';
@@ -183,6 +183,7 @@ import {
   WORKSPACE_SYMBOL_QUERY,
 } from '@/lib/symbols/parse-workspace-symbol-results';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
 import {
   ensureBuiltinProfile,
   parseProfileState,
@@ -190,7 +191,6 @@ import {
   profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
 import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';

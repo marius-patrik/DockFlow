@@ -63,22 +63,29 @@ export function SlideDrawSection(props: {
   const duration = replayDurationMs(slide.shapes);
   const pad = draw.touchMode ? 'px-3 py-2.5 text-sm' : 'px-2 py-1 text-xs';
 
+  // Replay loop: each frame writes replayAtMs back through onDraw, so
+  // depending on draw/onDraw would tear down and restart the loop on
+  // every frame. Read the latest draw/onDraw through refs instead;
+  // the loop itself is keyed to playing/speed/duration only.
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  const onDrawRef = useRef(props.onDraw);
+  onDrawRef.current = props.onDraw;
   useEffect(() => {
     if (!playing) return;
-    const start = performance.now() - (draw.replayAtMs ?? 0) / speed;
+    const start = performance.now() - (drawRef.current.replayAtMs ?? 0) / speed;
     const tick = () => {
       const at = (performance.now() - start) * speed;
       if (at >= duration) {
-        props.onDraw({ ...draw, replayAtMs: duration });
+        onDrawRef.current({ ...drawRef.current, replayAtMs: duration });
         setPlaying(false);
         return;
       }
-      props.onDraw({ ...draw, replayAtMs: at });
+      onDrawRef.current({ ...drawRef.current, replayAtMs: at });
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop reads latest draw via closure restart
   }, [playing, speed, duration]);
 
   const setPen = (pen: PenPreset) => props.onDraw({ ...draw, pen, tool: pen.tool });
@@ -116,9 +123,8 @@ export function SlideDrawSection(props: {
       )}
       {draw.rulerReadout && <p className="text-xs">{draw.rulerReadout}</p>}
 
-      <div
-        className="flex flex-wrap gap-1"
-        role="group"
+      <fieldset
+        className="flex min-w-0 flex-wrap gap-1"
         aria-label={t('slide.drawPenSets', { defaultValue: 'Pen sets' })}
       >
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
@@ -141,7 +147,7 @@ export function SlideDrawSection(props: {
             {pen.label}
           </button>
         ))}
-      </div>
+      </fieldset>
       <div className="flex items-center gap-2">
         <ColorPicker
           value={draw.pen.color}

@@ -624,8 +624,7 @@ const boardStep41 = view3d.exportBoardStep(board10, {
 const reparsed41 = stepModel.parseStepModel(boardStep41);
 check(
   '3d STEP board export filtered round-trip',
-  reparsed41.meshes.some((m) => m.name === ref41) &&
-    reparsed41.meshes.length === 2,
+  reparsed41.meshes.some((m) => m.name === ref41) && reparsed41.meshes.length === 2,
 );
 check(
   '3d presentation normalise',
@@ -1874,7 +1873,11 @@ ps39 = settings39.upsertNetClass(ps39, {
   patterns: ['VBUS*'],
   members: ['VBUS'],
 }).settings;
-ps39 = { ...ps39, modelSearchPaths: ['${KIPRJMOD}/models'], spiceLibraryPaths: ['${KIPRJMOD}/spice'] };
+ps39 = {
+  ...ps39,
+  modelSearchPaths: ['${KIPRJMOD}/models'],
+  spiceLibraryPaths: ['${KIPRJMOD}/spice'],
+};
 const written39 = settings39.writeProjectSettings(project39.defaultProject('smoke'), ps39);
 const reread39 = settings39.readProjectSettings(
   project39.parseProject(project39.serializeProject(written39)),
@@ -1897,18 +1900,39 @@ check(
   ),
 );
 
-
 // Slice 40: board navigation (filter/find/measure/inspect) + MCP.
 const nav40 = await import('../src/lib/kicad/board-navigation');
 const board40 = await import('../src/lib/kicad/board');
 const b40 = {
   ...board40.emptyBoard(),
   nets: [{ id: 1, name: 'VBUS' }],
-  footprints: [{
-    uuid: 'fp1', libId: 'R_0603', reference: 'R1', value: '10k', x: 10, y: 10,
-    angle: 0, layer: 'F.Cu', courtyardWidth: 3, courtyardHeight: 2,
-    pads: [{ number: '1', type: 'smd', shape: 'rect', x: -0.8, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 1 }],
-  }],
+  footprints: [
+    {
+      uuid: 'fp1',
+      libId: 'R_0603',
+      reference: 'R1',
+      value: '10k',
+      x: 10,
+      y: 10,
+      angle: 0,
+      layer: 'F.Cu',
+      courtyardWidth: 3,
+      courtyardHeight: 2,
+      pads: [
+        {
+          number: '1',
+          type: 'smd',
+          shape: 'rect',
+          x: -0.8,
+          y: 0,
+          width: 0.8,
+          height: 0.8,
+          layers: ['F.Cu'],
+          netId: 1,
+        },
+      ],
+    },
+  ],
   tracks: [{ uuid: 't1', start: [9.2, 10], end: [20, 10], width: 0.5, layer: 'F.Cu', netId: 1 }],
 };
 check(
@@ -1923,11 +1947,19 @@ check(
 );
 check(
   'MCP navigation tools projected (slice 40)',
-  ['catalogue', 'filter', 'boxSelect', 'cycle', 'find', 'measure', 'inspectNet', 'inspectLength', 'inspectClearance', 'zoomFit'].every(
-    (name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_navigation_${name}`),
-  ),
+  [
+    'catalogue',
+    'filter',
+    'boxSelect',
+    'cycle',
+    'find',
+    'measure',
+    'inspectNet',
+    'inspectLength',
+    'inspectClearance',
+    'zoomFit',
+  ].every((name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_navigation_${name}`)),
 );
-
 
 // Slice 41: project home (recent/tree/gallery/scan/title block) + MCP.
 const home41 = await import('../src/lib/kicad/project-home');
@@ -1968,7 +2000,6 @@ check(
   ),
 );
 
-
 // Slice 42: schematic canvas (pan/zoom/grid/snap/cursor/rulers) + MCP.
 const canvas42 = await import('../src/lib/kicad/schematic-canvas');
 const view42 = { x: 40, y: 40, scale: 4 };
@@ -1983,8 +2014,10 @@ check(
       grid42.xs.length > 100 &&
       canvas42.snapSheetPoint({ x: 1.4, y: 2.6 }, 1.27, true).x === 1.27 &&
       canvas42.snapSheetPoint({ x: 1.4, y: 2.6 }, 1.27, true, true).x === 1.4 &&
-      canvas42.cursorGeometry('full-crosshair', { x: 10, y: 10 }, view42, { width: 800, height: 600 })
-        .segments.length === 2 &&
+      canvas42.cursorGeometry('full-crosshair', { x: 10, y: 10 }, view42, {
+        width: 800,
+        height: 600,
+      }).segments.length === 2 &&
       canvas42.rulerTicks(view42, { width: 800, height: 600 }, 'x').some((tick) => tick.major) &&
       canvas42.coordinateReadout({ x: 13, y: 14 }, { x: 10, y: 10 }).distanceMm === 5,
   ),
@@ -2052,7 +2085,6 @@ check(
     kicadTools.some((tool) => tool.name === `dockflow_kicad_schematicClipboard_${name}`),
   ),
 );
-
 
 console.log(`  kicad tools total: ${kicadTools.length}`);
 

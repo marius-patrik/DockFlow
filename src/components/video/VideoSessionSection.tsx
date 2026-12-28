@@ -1,5 +1,5 @@
 import { History } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +40,7 @@ function loadPrefs(): SessionPrefs {
  */
 export function VideoSessionSection({ positionSec }: { positionSec: number }) {
   const { t } = useTranslation();
+  const fieldId = useId();
   const [prefs, setPrefs] = useState<SessionPrefs>(loadPrefs);
   const [stateJson, setStateJson] = useState('');
   const [importResult, setImportResult] = useState('');
@@ -76,9 +77,13 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
           <option value="allow-all">{t('video.session.allowAll')}</option>
         </select>
       </label>
-      <label className="flex items-center justify-between gap-2 text-sm">
+      <label
+        className="flex items-center justify-between gap-2 text-sm"
+        htmlFor={`${fieldId}-duck-level`}
+      >
         {t('video.session.duckLevel')}
         <Input
+          id={`${fieldId}-duck-level`}
           className="w-20"
           type="number"
           min={0}
@@ -100,9 +105,13 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
         </select>
       </label>
       {prefs.sleepMode === 'minutes' ? (
-        <label className="flex items-center justify-between gap-2 text-sm">
+        <label
+          className="flex items-center justify-between gap-2 text-sm"
+          htmlFor={`${fieldId}-sleep-minutes`}
+        >
           {t('video.session.minutes')}
           <Input
+            id={`${fieldId}-sleep-minutes`}
             className="w-20"
             type="number"
             min={1}

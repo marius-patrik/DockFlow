@@ -1,7 +1,7 @@
 import { Plus, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFormField, FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   SMART_FIELDS,

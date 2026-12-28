@@ -9,7 +9,7 @@
  * and glTF / VRML export — one evaluated form, no second geometry path.
  */
 import type { Board, FootprintInstance } from './board';
-import { boxMesh, meshBounds, type ModelMesh, transformModelMesh, type Vec3 } from './model-mesh';
+import { boxMesh, type ModelMesh, meshBounds, transformModelMesh, type Vec3 } from './model-mesh';
 import { exportStepMeshes } from './step-model';
 
 export type { Vec3 } from './model-mesh';
@@ -111,9 +111,24 @@ export function normalizePresentation(input: unknown): View3dPresentation {
   const raw = (input ?? {}) as Partial<View3dPresentation>;
   return {
     mode: raw.mode === 'fast' ? 'fast' : 'quality',
-    lightAzimuth: clamp(raw.lightAzimuth ?? Number.NaN, -360, 360, DEFAULT_PRESENTATION.lightAzimuth),
-    lightElevation: clamp(raw.lightElevation ?? Number.NaN, -90, 90, DEFAULT_PRESENTATION.lightElevation),
-    lightIntensity: clamp(raw.lightIntensity ?? Number.NaN, 0, 3, DEFAULT_PRESENTATION.lightIntensity),
+    lightAzimuth: clamp(
+      raw.lightAzimuth ?? Number.NaN,
+      -360,
+      360,
+      DEFAULT_PRESENTATION.lightAzimuth,
+    ),
+    lightElevation: clamp(
+      raw.lightElevation ?? Number.NaN,
+      -90,
+      90,
+      DEFAULT_PRESENTATION.lightElevation,
+    ),
+    lightIntensity: clamp(
+      raw.lightIntensity ?? Number.NaN,
+      0,
+      3,
+      DEFAULT_PRESENTATION.lightIntensity,
+    ),
     ambient: clamp(raw.ambient ?? Number.NaN, 0, 1, DEFAULT_PRESENTATION.ambient),
     shadows: raw.shadows !== false,
     reflections: raw.reflections !== false,
@@ -546,14 +561,7 @@ export function exportBoardStep(board: Board, options: ExportStepOptions = {}): 
     if (box.kind === 'enclosure') continue;
     if (box.reference && only && !only.has(box.reference)) continue;
     if (box.reference && exclude.has(box.reference)) continue;
-    const source =
-      box.mesh ??
-      boxMesh(
-        box.reference ?? box.id,
-        box.center,
-        box.size,
-        box.colour,
-      );
+    const source = box.mesh ?? boxMesh(box.reference ?? box.id, box.center, box.size, box.colour);
     // Rotate box bodies by the footprint angle; meshes are pre-placed.
     const rotated = box.mesh
       ? source
@@ -568,9 +576,7 @@ export function exportBoardStep(board: Board, options: ExportStepOptions = {}): 
       ...rotated,
       name: box.reference ?? box.id,
       vertices: rotated.vertices.map((v) => [v[0], -v[1], v[2]] as Vec3),
-      faces: rotated.faces.map(
-        (face) => [face[0], face[2], face[1]] as [number, number, number],
-      ),
+      faces: rotated.faces.map((face) => [face[0], face[2], face[1]] as [number, number, number]),
     });
   }
   return exportStepMeshes(meshes, options.projectName ?? 'dockflow');
@@ -652,10 +658,7 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
   const idxBytes = new Uint16Array(indices);
   // Model/enclosure meshes get their own geometry appended to the buffer.
   const meshBoxes = scene.boxes.filter((box) => box.mesh);
-  const chunks: Uint8Array[] = [
-    new Uint8Array(posBytes.buffer),
-    new Uint8Array(idxBytes.buffer),
-  ];
+  const chunks: Uint8Array[] = [new Uint8Array(posBytes.buffer), new Uint8Array(idxBytes.buffer)];
   const accessors: unknown[] = [
     {
       bufferView: 0,
@@ -761,7 +764,11 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
   for (let i = 0; i < materialMeshCount(); i += 1)
     meshes.push({ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: i }] });
   for (let i = meshNodeStart; i < nodes.length; i += 1) {
-    const node = nodes[i] as { mesh: number; _geometry: { position: number; indices: number }; _material: number };
+    const node = nodes[i] as {
+      mesh: number;
+      _geometry: { position: number; indices: number };
+      _material: number;
+    };
     node.mesh = meshes.length;
     meshes.push({
       primitives: [
@@ -805,8 +812,7 @@ export function exportVrml(board: Board, options: View3dOptions = {}): string {
   for (const box of scene.boxes) {
     const [r, g, b] = hexToRgb(box.colour);
     const transparency = box.opacity !== undefined ? ` transparency ${f(1 - box.opacity)}` : '';
-    const appearance =
-      `appearance Appearance { material Material { diffuseColor ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}${transparency} } }`;
+    const appearance = `appearance Appearance { material Material { diffuseColor ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}${transparency} } }`;
     if (box.mesh) {
       const points = box.mesh.vertices.map((v) => `${f(v[0])} ${f(v[2])} ${f(-v[1])}`).join(' ');
       const index = box.mesh.faces.map((face) => `${face[0]} ${face[2]} ${face[1]} -1`).join(' ');
