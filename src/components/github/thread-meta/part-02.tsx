@@ -3,10 +3,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, UserChip, useInvalidateGitHub } from '../shared';
 import { ReactionsBar } from './part-01';
@@ -117,6 +119,7 @@ export function CommentTools({
   const viewer = useQuery(trpc.integrations.githubViewer.queryOptions());
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(body);
+  const [submitted, setSubmitted] = useState(false);
   const update = useMutation(
     trpc.integrations.githubUpdateComment.mutationOptions({
       onSuccess: () => {
@@ -133,26 +136,63 @@ export function CommentTools({
     }),
   );
   const own = viewer.data?.login != null && viewer.data.login === authorLogin;
+  const commentFieldId = `github-thread-comment-${commentId}`;
+  const commentErrors = submitted
+    ? validateRequiredText(
+        [{ fieldId: commentFieldId, label: t('repository.thread.editComment'), value: draft }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const commentError = commentErrors[0];
+  const submitComment = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: commentFieldId, label: t('repository.thread.editComment'), value: draft }],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    update.mutate({ owner, repo, commentId, body: draft.trim() });
+  };
   if (editing) {
     return (
       <div className="grid gap-1.5">
-        <Textarea
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          rows={4}
-          aria-label={t('repository.thread.editComment')}
-          className="min-w-0"
-        />
+        <FormErrorSummary errors={commentErrors} />
+        <span className="grid gap-1">
+          <label htmlFor={commentFieldId} className="text-xs text-muted-foreground">
+            {t('repository.thread.editComment')}
+            <RequiredMark />
+          </label>
+          <Textarea
+            id={commentFieldId}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                event.preventDefault();
+                submitComment();
+              }
+            }}
+            rows={4}
+            className="min-w-0"
+            aria-required="true"
+            aria-invalid={!!commentError}
+            aria-describedby={commentError ? `${commentFieldId}-error` : undefined}
+          />
+          {commentError ? (
+            <span id={`${commentFieldId}-error`} className="text-xs text-destructive">
+              {commentError.message}
+            </span>
+          ) : null}
+        </span>
         <span className="flex justify-end gap-1.5">
           <Button size="sm" variant="outline" className="h-7" onClick={() => setEditing(false)}>
             {t('repository.cancel')}
           </Button>
-          <Button
-            size="sm"
-            className="h-7"
-            disabled={!draft.trim() || update.isPending}
-            onClick={() => update.mutate({ owner, repo, commentId, body: draft.trim() })}
-          >
+          <Button size="sm" className="h-7" disabled={update.isPending} onClick={submitComment}>
             {t('repository.thread.saveComment')}
           </Button>
         </span>
@@ -169,6 +209,7 @@ export function CommentTools({
             variant="ghost"
             className="h-7 px-1.5"
             onClick={() => {
+              setSubmitted(false);
               setDraft(body);
               setEditing(true);
             }}
@@ -214,6 +255,7 @@ export function EditThread({
   const [open, setOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftBody, setDraftBody] = useState(body);
+  const [submitted, setSubmitted] = useState(false);
   const onSuccess = () => {
     setOpen(false);
     invalidate();
@@ -230,6 +272,40 @@ export function EditThread({
       onError: githubErrorToast(t('repository.thread.couldNotUpdatePull')),
     }),
   );
+  const formErrors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-thread-edit-title',
+            label: t('repository.thread.title'),
+            value: draftTitle,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const titleError = formErrors[0];
+  const submitThread = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-thread-edit-title',
+          label: t('repository.thread.title'),
+          value: draftTitle,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    if (kind === 'issue')
+      updateIssue.mutate({ owner, repo, number, title: draftTitle.trim(), body: draftBody });
+    else updatePull.mutate({ owner, repo, number, title: draftTitle.trim(), body: draftBody });
+  };
   if (!open) {
     return (
       <span className="flex flex-wrap gap-1.5">
@@ -238,6 +314,7 @@ export function EditThread({
           variant="outline"
           className="h-7"
           onClick={() => {
+            setSubmitted(false);
             setDraftTitle(title);
             setDraftBody(body);
             setOpen(true);
@@ -313,12 +390,33 @@ export function EditThread({
   }
   return (
     <div className="grid gap-1.5 rounded-md border border-border px-3 py-2">
-      <Input
-        value={draftTitle}
-        onChange={(event) => setDraftTitle(event.target.value)}
-        aria-label={t('repository.thread.title')}
-        className="h-8"
-      />
+      <FormErrorSummary errors={formErrors} />
+      <span className="grid gap-1">
+        <label htmlFor="github-thread-edit-title" className="text-xs text-muted-foreground">
+          {t('repository.thread.title')}
+          <RequiredMark />
+        </label>
+        <Input
+          id="github-thread-edit-title"
+          value={draftTitle}
+          onChange={(event) => setDraftTitle(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              submitThread();
+            }
+          }}
+          className="h-8"
+          aria-required="true"
+          aria-invalid={!!titleError}
+          aria-describedby={titleError ? 'github-thread-edit-title-error' : undefined}
+        />
+        {titleError ? (
+          <span id="github-thread-edit-title-error" className="text-xs text-destructive">
+            {titleError.message}
+          </span>
+        ) : null}
+      </span>
       <Textarea
         value={draftBody}
         onChange={(event) => setDraftBody(event.target.value)}
@@ -333,24 +431,8 @@ export function EditThread({
         <Button
           size="sm"
           className="h-7"
-          disabled={!draftTitle.trim() || updateIssue.isPending || updatePull.isPending}
-          onClick={() =>
-            kind === 'issue'
-              ? updateIssue.mutate({
-                  owner,
-                  repo,
-                  number,
-                  title: draftTitle.trim(),
-                  body: draftBody,
-                })
-              : updatePull.mutate({
-                  owner,
-                  repo,
-                  number,
-                  title: draftTitle.trim(),
-                  body: draftBody,
-                })
-          }
+          disabled={updateIssue.isPending || updatePull.isPending}
+          onClick={submitThread}
         >
           {t('repository.thread.save')}
         </Button>

@@ -39,9 +39,24 @@ case "${1:-status}" in
   restart) stop_stack; sleep 2; start_stack ;;
   supervise) while :; do start_stack; sleep 20; curl -sf -m 5 http://127.0.0.1:5173/api/health >/dev/null || { log "health failed; restarting"; stop_stack; sleep 5; }; done ;;
   update)
-    before=$(git rev-parse HEAD); git fetch origin "$BRANCH"; git checkout "$BRANCH"; git merge --ff-only "origin/$BRANCH"
-    after=$(git rev-parse HEAD)
-    if [ "$before" != "$after" ]; then log "updated $before -> $after"; "$BUN" install; start_one db run scripts/db-embedded.ts; sleep 5; "$BUN" run db:push; stop_stack; sleep 2; start_stack; else log "already at latest"; fi ;;
+    # Restart only what changed (scripts/classify-update.ts): client-only
+    # merges ff under the running Rsbuild dev server and apply via HMR —
+    # page/session untouched. API restart only server/db/deps, batched
+    # max 1/10min; db:push only schema.
+    before=$(git rev-parse HEAD); git fetch origin "$BRANCH"; after=$(git rev-parse "origin/$BRANCH")
+    if [ "$before" = "$after" ]; then log "already at latest"; else
+      class=$(git diff --name-only "$before..$after" | "$BUN" run scripts/classify-update.ts)
+      stamp="$LOGDIR/last-api-restart"
+      case "$class" in *'"apiRestart":true'*)
+        if [ -f "$stamp" ] && [ $(( $(date +%s) - $(date -r "$stamp" +%s 2>/dev/null || stat -f %m "$stamp") )) -lt 600 ]; then log "update pending (api restart batched)"; exit 0; fi ;;
+      esac
+      git checkout "$BRANCH"; git merge --ff-only "origin/$BRANCH"; log "updated $before -> $after $class"
+      case "$class" in *'"install":true'*) "$BUN" install ;; esac
+      case "$class" in *'"dbPush":true'*) start_one db run scripts/db-embedded.ts; sleep 5; "$BUN" run db:push ;; esac
+      case "$class" in *'"devRestart":true'*) stop_one dev ;; esac
+      case "$class" in *'"apiRestart":true'*) stop_one api; touch "$stamp" ;; esac
+      start_stack
+    fi ;;
   autostart)
     if [ "$(uname)" = Darwin ]; then
       plist="$HOME/Library/LaunchAgents/com.dockflow.host.plist"
