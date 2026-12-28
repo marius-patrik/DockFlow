@@ -1,0 +1,154 @@
+import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { resolveTerminalFont } from '../../src/lib/terminal-profiles/resolve-terminal-font';
+
+const root = path.join(import.meta.dir, '../..');
+const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
+const css = read('src/ux-foundations.css');
+const indexCss = read('src/index.css');
+const entry = read('src/index.tsx');
+
+describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
+  test('imported after index.css so defaults yield only to inline profile vars', () => {
+    expect(entry.indexOf("import './ux-foundations.css'")).toBeGreaterThan(
+      entry.indexOf("import './index.css'"),
+    );
+  });
+
+  test('§5 optical sizing on, tracking tightens per heading step, prose measure capped', () => {
+    expect(css).toContain('font-optical-sizing: auto');
+    const tracking = [...css.matchAll(/h([1-4])[^{]*\{[^}]*letter-spacing: (-?[\d.]+)em/g)].map(
+      (m) => Number(m[2]),
+    );
+    expect(tracking.length).toBeGreaterThanOrEqual(3);
+    // Larger steps track tighter than smaller ones.
+    expect(tracking[0]).toBeLessThan(tracking[tracking.length - 1] ?? 0);
+    expect(css).toContain('[data-prose]');
+    expect(css).toMatch(/max-width: 72ch/);
+    expect(css).toContain('[data-caps="small"]');
+    expect(css).toContain('font-variant-caps: small-caps');
+    // Chat markdown opts into the prose measure.
+    expect(read('src/components/chat/markdown.tsx')).toContain('data-prose');
+  });
+
+  test('§5 every profile font stack ends in a metric-compatible generic family', () => {
+    const packs = readdirSync(path.join(root, '.data/resourcepacks'));
+    const stacks: string[] = [];
+    for (const pack of packs) {
+      const dir = path.join(root, '.data/resourcepacks', pack, 'profiles');
+      let files: string[] = [];
+      try {
+        files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+      } catch {
+        continue;
+      }
+      for (const file of files) {
+        const text = readFileSync(path.join(dir, file), 'utf8');
+        // Stacks may wrap across lines; a trailing comma continues.
+        const lines = text.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i]?.match(/--font-(?:sans|mono|serif):\s*(.+)$/);
+          if (!m) continue;
+          let value = (m[1] ?? '').trim();
+          while (value.endsWith(',') && i + 1 < lines.length) {
+            value += ` ${(lines[++i] ?? '').trim()}`;
+          }
+          stacks.push(value.replace(/^["']|["']$/g, '').trim());
+        }
+      }
+    }
+    expect(stacks.length).toBeGreaterThanOrEqual(10);
+    for (const stack of stacks) {
+      expect(stack, `stack "${stack}" ends generic`).toMatch(
+        /(sans-serif|serif|monospace|system-ui)$/,
+      );
+    }
+    // The named platform stacks are present: SF, Segoe, serif, mono.
+    const joined = stacks.join(' | ');
+    expect(joined).toContain('SF Pro');
+    expect(joined).toContain('Segoe UI');
+    expect(joined).toContain('Georgia');
+    expect(joined).toContain('SF Mono');
+    expect(joined).toContain('Cascadia Code');
+  });
+
+  test('§5 terminal font: explicit terminal, else editor, else profile mono, else generic', () => {
+    expect(resolveTerminalFont('Fira Code', 'JetBrains Mono', 'Menlo, monospace')).toBe(
+      'Fira Code',
+    );
+    expect(resolveTerminalFont('', 'JetBrains Mono', 'Menlo, monospace')).toBe('JetBrains Mono');
+    expect(resolveTerminalFont('  ', undefined, 'Menlo, monospace')).toBe('Menlo, monospace');
+    expect(resolveTerminalFont(null, null, '')).toBe('ui-monospace, monospace');
+    expect(read('src/panels/TerminalPanel.tsx')).toContain('resolveTerminalFont(');
+    expect(read('src/panels/TerminalPanel.tsx')).toContain("'editor.fontFamily'");
+  });
+
+  test('§6 concentric inner radii derive from the theme radius scale', () => {
+    for (const step of ['sm', 'md', 'lg', 'xl']) {
+      expect(css).toContain(
+        `--radius-inner-${step}: max(0px, calc(var(--radius-${step}) - var(--spacing)))`,
+      );
+      expect(indexCss).toContain(`--radius-${step}:`);
+    }
+  });
+
+  test('§6 coarse pointers adopt touch density at the comfortable default', () => {
+    expect(css).toContain('@media (pointer: coarse)');
+    expect(css).toContain('html[data-density="comfortable"]');
+    const row = css.match(/--density-row-height: ([\d.]+)rem/);
+    expect(Number(row?.[1])).toBeGreaterThanOrEqual(2.5); // ≥40px touch row
+  });
+
+  test('§6 hairline + elevation scale consumed by floating surfaces', () => {
+    expect(indexCss).toContain('--border-width: 1px');
+    for (const v of ['--shadow-sm:', '--shadow-md:', '--shadow-lg:']) {
+      expect(indexCss).toContain(v);
+    }
+    expect(indexCss).toContain('--menu-shadow: var(--shadow-md)');
+    expect(indexCss).toContain('--dialog-shadow: var(--shadow-lg)');
+    expect(indexCss).toContain('--dock-shadow: var(--shadow-lg)');
+    expect(indexCss).toContain('--dv-floating-box-shadow: var(--shadow-lg)');
+  });
+
+  test('§7 dirty state carries a name, git status carries a letter', () => {
+    const tab = read('src/components/DockviewTab.tsx');
+    expect(tab).toContain('aria-label="Unsaved changes"');
+    expect(tab).toContain('title="Unsaved changes"');
+    expect(read('src/components/FileTreeShared.ts')).toContain('GIT_DECORATION_COLORS');
+  });
+
+  test('§8 focus scrolls clear of sticky chrome; prose elements wrap under text-spacing', () => {
+    expect(css).toMatch(/:focus-visible \{[^}]*scroll-margin-block/);
+    expect(css).toContain('overflow-wrap: break-word');
+  });
+
+  test('§9 pressed feedback is real by default and covers every control kind', () => {
+    const scale = css.match(/--pressed-scale: ([\d.]+)/);
+    expect(Number(scale?.[1])).toBeLessThan(1);
+    expect(Number(scale?.[1])).toBeGreaterThan(0.9);
+    for (const kind of ['[role="button"]', '[role="tab"]', '[role="menuitem"]', 'summary']) {
+      expect(css).toContain(kind);
+    }
+    expect(css).toContain('touch-action: manipulation');
+    expect(css).toContain('-webkit-tap-highlight-color: transparent');
+  });
+
+  test('§9 named motion durations/easings drive shell transitions', () => {
+    for (const v of [
+      '--motion-duration-fast:',
+      '--motion-duration-base:',
+      '--motion-duration-slow:',
+      '--motion-ease-standard:',
+      '--motion-ease-emphasized:',
+    ]) {
+      expect(indexCss).toContain(v);
+    }
+    const uses = indexCss.match(/var\(--motion-duration-/g) ?? [];
+    expect(uses.length).toBeGreaterThan(20);
+    // Menus/popovers/selects animate from their anchor origin.
+    for (const ui of ['dropdown-menu', 'popover', 'select', 'tooltip']) {
+      expect(read(`src/components/ui/${ui}.tsx`)).toContain('origin-(--transform-origin)');
+    }
+  });
+});

@@ -213,8 +213,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   audit shows only scale sizes in shell.
 - [x] **P0** Minimum UI text 12 px, body 13–14 px, line-height ≥1.4 for
   prose, ≥1.25 for UI rows; user font-size setting scales the scale.
-- [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
+- [x] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
   mono) with metric-compatible fallbacks; no FOUT layout shift.
+  (Done 2026-12-28: every profile stack is system fonts ending in a
+  generic family — SF Pro/SF Mono, Segoe UI/Cascadia, Georgia serif —
+  so nothing downloads and nothing swaps; gate in
+  `tests/unit/ux-foundations.test.ts`.)
 - [x] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
   hyphenation and truncation with full-text tooltip. (Done 2026-12-28:
   tabular via one base CSS rule + `tests/unit/tabular-numbers.test.ts`;
@@ -223,10 +227,20 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `src/text-flow.css`.)
 - [ ] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
+  (Ligatures live: `editor.fontLigatures`; terminal now follows
+  `editor.fontFamily` unless `terminal.fontFamily` overrides —
+  `resolveTerminalFont`, unit-tested. Editor font picker with preview
+  remains: the setting is a plain text field today.)
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
-  measure (line length) capped for prose surfaces.
-- [ ] **P2** Optical sizing/letter-spacing per size step; small-caps
-  labels only where the scale defines them.
+  measure (line length) capped for prose surfaces. (Chat markdown
+  headings use one scale and now opt into the 72ch `data-prose`
+  measure in `src/ux-foundations.css`; Document/Settings heading
+  audit remains.)
+- [x] **P2** Optical sizing/letter-spacing per size step; small-caps
+  labels only where the scale defines them. (Done 2026-12-28:
+  `font-optical-sizing: auto`, heading tracking tightens per step,
+  small caps only via the scale-defined `[data-caps="small"]` label
+  style — `src/ux-foundations.css`, gate-tested.)
 
 ## 6. Spacing, layout & visual consistency
 
@@ -238,14 +252,27 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
   vendor components restyled to the system or removed.
 - [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
-  not just shell; touch density auto on coarse pointers.
+  not just shell; touch density auto on coarse pointers. (Touch half
+  done 2026-12-28: coarse pointers adopt ≥40px row/control density at
+  the comfortable default, explicit compact/spacious respected —
+  `src/ux-foundations.css`. Per-panel verification remains: density
+  vars are consumed from shell CSS, not yet audited panel by panel.)
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
-  overlay/scroll-shadow part remains.)
-- [ ] **P1** Dividers/borders: one hairline system; elevation/shadow scale
-  for floating windows, menus, dialogs, dock.
+  overlay/scroll-shadow part remains; overscroll now contained per
+  scroll container so wheeling a list never chains to the panel
+  behind it, `src/ux-foundations.css`.)
+- [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale
+  for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
+  `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
+  by menu/popover/dialog/dock/floating-window vars — gate in
+  `tests/unit/ux-foundations.test.ts`.)
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
+  (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
+  radii derive from it; concentric inner tokens
+  `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption across
+  nested surfaces remains, box stays open.)
 - [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
 
@@ -261,12 +288,20 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
   never raw palette values.
-- [ ] **P0** Colour is never the only signal: status/diff/dirty/error also
-  carry icon, text or shape.
+- [x] **P0** Colour is never the only signal: status/diff/dirty/error also
+  carry icon, text or shape. (Done 2026-12-28 audit: git decorations
+  carry M/A/D/U letters, toasts/status carry icons + text, diff
+  carries +/-; the tab dirty dot gained an "Unsaved changes" name +
+  tooltip, gate-tested.)
 - [ ] **P1** Theme editor warns live when a custom colour breaks contrast,
-  offers one-click fix; profile stack preview before apply.
+  offers one-click fix; profile stack preview before apply. (Contrast
+  maths exists in `scripts/contrast-audit.ts`; the live editor warning
+  + one-click fix remain — `ColorPicker.tsx` is claimed by the
+  theme-drift branch, not duplicated here.)
 - [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
-  option; Monaco/xterm/diagram/PDF surfaces follow instantly.
+  option; Monaco/xterm/diagram/PDF surfaces follow instantly. (OS
+  following live via `prefers-color-scheme` listener in settings;
+  Monaco/xterm read the resolved theme. Scheduled switch remains.)
 - [ ] **P1** Colour-vision-safe diff/status palettes option
   (deuteranopia/protanopia/tritanopia presets). Red-green preset live:
   `appearance.colourVisionSafe` blue/orange diff+status+chart palette;
@@ -283,12 +318,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
+  (Base UI dialog/menu/select primitives trap + restore focus and
+  rove within menus; shell-wide tab-order walk + list roving audit
+  remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-  streaming completion, terminal bell (opt-in).
+  streaming completion, terminal bell (opt-in). (Toasts announce via
+  the Base UI viewport `aria-live="polite"`; sync/save state is a
+  `role="status"` region. Chat streaming completion + opt-in terminal
+  bell announcements remain.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.
@@ -302,7 +343,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open.)
+  text-spacing part remains, box stays open. 2026-12-28:
+  prose-bearing elements wrap under text-spacing overrides and
+  keyboard focus scrolls clear of sticky chrome —
+  `src/ux-foundations.css`.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
@@ -315,7 +359,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Motion system: named durations/easings (enter/exit/move),
   transform/opacity only, 60 fps on panel/tab/menu transitions —
-  accept: frame-time trace in verify.
+  accept: frame-time trace in verify. (Named
+  `--motion-duration-{fast,base,slow}` + ease tokens drive shell
+  transitions, gate-tested 2026-12-28; frame-time trace remains.)
 - [x] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
   (icons, dock magnification, panel transitions, chat streaming) —
   verified 2026-12-27 (UX phase 5, `docs/plans/ux-phase5.md`): one
@@ -325,13 +371,28 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   index.css; resolver truth table unit-tested (5/5). Headless
   screenshot pending a quieter VM.
 - [ ] **P1** Spatial continuity: panels/menus/dialogs animate from their
-  origin (tab, button, dock icon); closing reverses.
-- [ ] **P1** Hover/pressed/selected states on every control within one
-  frame; optimistic pressed feedback before async work.
+  origin (tab, button, dock icon); closing reverses. (Menus, popovers,
+  selects and tooltips animate from their anchor origin
+  (`origin-(--transform-origin)` + side-aware slide/zoom, closing
+  reverses); panel/dock-icon origin remains.)
+- [x] **P1** Hover/pressed/selected states on every control within one
+  frame; optimistic pressed feedback before async work. (Done
+  2026-12-28: `--pressed-scale` defaulted to 1 — no pressed feedback
+  at all; stock is now 0.97 across button/link/summary/role=button/
+  tab/menuitem/option, `touch-action: manipulation` + no tap flash
+  so touch feedback lands in-frame, profiles may restyle inline.
+  Gate-tested.)
 - [ ] **P1** Drag feedback: lift, shadow, insertion line, snap guides,
   cancel returns smoothly; drop targets highlight by validity.
-- [ ] **P2** Subtle ambient motion only where it signals state (streaming
-  caret, recording, sync) — nothing loops decoratively.
+  (Ghost opacity + drop-indicator outline/fill/dashed styles exist;
+  ghost no longer intercepts the pointer and the indicator eases
+  between targets, 2026-12-28. Lift/shadow/snap-guide/cancel audit
+  remains.)
+- [x] **P2** Subtle ambient motion only where it signals state (streaming
+  caret, recording, sync) — nothing loops decoratively. (Done
+  2026-12-28 audit: looping animations are spin/pulse/ping progress
+  and attention signals plus the skeleton shimmer; reduced-motion
+  collapses all of them except the slowed progress spinner.)
 
 ## 10. Performance perception
 
