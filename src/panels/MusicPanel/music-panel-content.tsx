@@ -43,6 +43,7 @@ import {
 import { nextQueueIndex } from '@/lib/music-queue';
 import { crossfadeInFactor, crossfadeOutFactor } from '@/lib/music-settings';
 import { omitUndefined } from '@/lib/omit-undefined';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 
@@ -141,7 +142,11 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
         <div className="mb-4 flex items-center gap-3 rounded-lg border p-3">
           <button type="button" aria-label={t('music.now')} onClick={() => setView('now')}>
             {nowPlaying.artworkUrl ? (
-              <img src={nowPlaying.artworkUrl} alt="" className="size-14 rounded" />
+              <img
+                src={endpointMediaUrl(nowPlaying.artworkUrl)}
+                alt=""
+                className="size-14 rounded"
+              />
             ) : (
               <span className="flex size-14 items-center justify-center rounded bg-muted">
                 <Music2 className="size-6" />

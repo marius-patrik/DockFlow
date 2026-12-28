@@ -27,10 +27,10 @@ export function computeTilingRects(
       const cols = Math.ceil(Math.sqrt(count));
       const rows = Math.ceil(count / cols);
       const rects: WindowRect[] = [];
+      const rowRects = splitEvenly(rows, area, gap, 'y');
       for (let row = 0; row < rows; row++) {
         const inRow = Math.min(cols, count - row * cols);
-        const rowRect = slice(area, gap, 'y', row, rows);
-        rects.push(...splitEvenly(inRow, rowRect, gap, 'x'));
+        rects.push(...splitEvenly(inRow, rowRects[row], gap, 'x'));
       }
       return rects;
     }
@@ -127,24 +127,28 @@ function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y')
   ];
 }
 
-function slice(area: WindowRect, gap: number, axis: 'x' | 'y', index: number, total: number) {
-  const size = axis === 'x' ? area.width : area.height;
-  const each = (size - gap * (total - 1)) / total;
-  const offset = index * (each + gap);
-  return axis === 'x'
-    ? { ...area, x: area.x + offset, width: each }
-    : { ...area, y: area.y + offset, height: each };
-}
-
+/**
+ * Exact integer partition: boundaries are rounded cumulatively, so the
+ * parts plus gaps sum to the area size exactly at any nesting depth.
+ * Rounding each part independently (the previous shape) let nested
+ * BSP/spiral splits drift past the area edge by a pixel per level, and
+ * spiral's shrinking tail eventually produced negative sizes. The gap
+ * shrinks when the area is too small to hold it, never below zero, so
+ * sizes stay non-negative.
+ */
 function splitEvenly(count: number, area: WindowRect, gap: number, axis: 'x' | 'y'): WindowRect[] {
+  const size = axis === 'x' ? area.width : area.height;
+  const effectiveGap =
+    count > 1 ? Math.max(0, Math.min(gap, Math.floor(size / count))) : Math.max(0, gap);
+  const inner = size - effectiveGap * (count - 1);
+  const boundary = (index: number) =>
+    Math.round((index * inner) / count) + Math.min(index, count - 1) * effectiveGap;
   return Array.from({ length: count }, (_, index) => {
-    const rect = slice(area, gap, axis, index, count);
-    return {
-      x: Math.round(rect.x),
-      y: Math.round(rect.y),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
-    };
+    const start = boundary(index);
+    const length = boundary(index + 1) - (index + 1 < count ? effectiveGap : 0) - start;
+    return axis === 'x'
+      ? { x: area.x + start, y: area.y, width: length, height: area.height }
+      : { x: area.x, y: area.y + start, width: area.width, height: length };
   });
 }
 

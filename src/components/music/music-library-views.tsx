@@ -21,6 +21,7 @@ import {
 } from '@/lib/music-performance';
 import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useSetting } from '@/lib/settings';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
@@ -201,7 +202,7 @@ function TrackRows({
               />
               {track.artworkUrl ? (
                 <img
-                  src={track.artworkUrl}
+                  src={endpointMediaUrl(track.artworkUrl)}
                   alt=""
                   className={`${artworkSize === 'small' ? 'size-8' : artworkSize === 'large' ? 'size-12' : 'size-10'} rounded`}
                   loading="lazy"
@@ -377,7 +378,12 @@ export function MusicLibraryView(props: Props) {
                   }}
                 >
                   {entry.artworkUrl ? (
-                    <img src={entry.artworkUrl} alt="" className="size-8 rounded" loading="lazy" />
+                    <img
+                      src={endpointMediaUrl(entry.artworkUrl)}
+                      alt=""
+                      className="size-8 rounded"
+                      loading="lazy"
+                    />
                   ) : (
                     <Disc3 className="size-8 shrink-0 text-muted-foreground" />
                   )}
@@ -429,7 +435,7 @@ export function MusicLibraryView(props: Props) {
             >
               {album.artworkUrl ? (
                 <img
-                  src={album.artworkUrl}
+                  src={endpointMediaUrl(album.artworkUrl)}
                   alt=""
                   className="mb-2 aspect-square w-full rounded object-cover"
                   loading="lazy"
@@ -495,7 +501,7 @@ export function MusicLibraryView(props: Props) {
               <div className="flex items-center gap-3">
                 {artist.artworkUrl ? (
                   <img
-                    src={artist.artworkUrl}
+                    src={endpointMediaUrl(artist.artworkUrl)}
                     alt=""
                     className="size-10 rounded-full object-cover"
                     loading="lazy"
@@ -555,7 +561,7 @@ export function MusicLibraryView(props: Props) {
               <div className="flex items-center gap-3">
                 {group.artworkUrl ? (
                   <img
-                    src={group.artworkUrl}
+                    src={endpointMediaUrl(group.artworkUrl)}
                     alt=""
                     className="size-10 rounded object-cover"
                     loading="lazy"

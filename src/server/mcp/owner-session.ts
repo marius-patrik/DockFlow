@@ -45,6 +45,10 @@ async function userSessionForToken(request: Request): Promise<Session | null> {
 }
 
 /**
+ * Headless MCP auth: `Authorization: Bearer <DOCKFLOW_MCP_TOKEN>` acts
+ * as the owner account (stored owner role; bootstrap fallback
+ * configured owner email, else first registered user). Unset token =
+ * bearer auth disabled; browser session cookie remains the human path.
  * Headless MCP auth. A per-user `dfmcp_…` token acts as its owning
  * account. The legacy operator token
  * `Authorization: Bearer <DOCKFLOW_MCP_TOKEN>` acts as the owner
@@ -65,10 +69,24 @@ export async function ownerSessionForBearer(request: Request): Promise<Session |
   if (header !== `Bearer ${token}`) return null;
   try {
     const db = requireDb();
-    const configured = process.env.ASSISTANT_BRIDGE_EMAIL?.trim().toLowerCase();
-    const [row] = configured
-      ? await db.select().from(user).where(eq(user.email, configured)).limit(1)
-      : await db.select().from(user).orderBy(asc(user.createdAt), asc(user.email)).limit(1);
+    const configured = (
+      process.env.DOCKFLOW_OWNER_EMAIL ??
+      process.env.ASSISTANT_BRIDGE_EMAIL ??
+      process.env.PERCY_BRIDGE_EMAIL
+    )
+      ?.trim()
+      .toLowerCase();
+    const [storedOwner] = await db
+      .select()
+      .from(user)
+      .where(eq(user.role, 'owner'))
+      .orderBy(asc(user.createdAt), asc(user.email))
+      .limit(1);
+    const [row] = storedOwner
+      ? [storedOwner]
+      : configured
+        ? await db.select().from(user).where(eq(user.email, configured)).limit(1)
+        : await db.select().from(user).orderBy(asc(user.createdAt), asc(user.email)).limit(1);
     if (!row) return null;
     return bearerSession(row, 'mcp-bearer');
   } catch {
