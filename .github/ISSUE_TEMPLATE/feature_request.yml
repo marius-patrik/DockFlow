@@ -48,3 +48,12 @@ body:
     attributes:
       label: Alternatives considered
       description: Other approaches, workarounds, or prior art in other apps.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This request contains no secrets, tokens, or `.env` values.
+          required: true
