@@ -475,7 +475,7 @@ export interface BlenderSceneDocument {
   objects: BlenderObject[];
   assets: Record<string, BlenderAsset>;
   /** Saved brush assets per mode (slice 19); absent on older scenes. */
-  brushAssets?: import('./brush-assets').BrushAsset[];
+  brushAssets?: import('.././brush-assets').BrushAsset[];
   /** Material data-blocks (slice 21, §8); absent on older scenes. */
   materials?: BlenderMaterial[] | undefined;
   /** Image data-blocks (slice 23, §8); absent on older scenes. */

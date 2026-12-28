@@ -145,7 +145,7 @@ export function FlowPanel() {
     if (mode !== 'code' || CodeEditor) return;
     let cancelled = false;
     const load = () => {
-      void import('./DiagramCodeEditor').then((module) => {
+      void import('.././DiagramCodeEditor').then((module) => {
         if (cancelled) return;
         if (editorFocusedRef.current) pendingEditorRef.current = module.DiagramCodeEditor;
         else setCodeEditor(() => module.DiagramCodeEditor);
@@ -170,7 +170,7 @@ export function FlowPanel() {
   useEffect(() => {
     if (mode !== 'visual' || VisualEditor) return;
     let cancelled = false;
-    void import('./DiagramVisualEditor').then((module) => {
+    void import('.././DiagramVisualEditor').then((module) => {
       if (!cancelled) setVisualEditor(() => module.DiagramVisualEditor);
     });
     return () => {

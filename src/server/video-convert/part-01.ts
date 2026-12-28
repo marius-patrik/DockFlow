@@ -206,7 +206,7 @@ export async function resolveInput(relPath: string): Promise<string> {
 }
 
 export async function probe(abs: string) {
-  const { probeFile } = await import('./video');
+  const { probeFile } = await import('.././video');
   return probeFile(abs).catch(() => null);
 }
 
@@ -369,7 +369,7 @@ export async function startConvertJob(input: {
     const ordinal = subs.findIndex((s) => s.index === input.options.burnSubtitleStream);
     if (ordinal < 0)
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'Burn subtitle stream not found' });
-    const { isBitmapSubtitle } = await import('./video');
+    const { isBitmapSubtitle } = await import('.././video');
     // Text subs burn via the subtitles filter; bitmap subs (PGS/VobSub)
     // overlay-burn through filter_complex (slice 18).
     if (isBitmapSubtitle(subs[ordinal]!.codec))
