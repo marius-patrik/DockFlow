@@ -52,8 +52,8 @@ Binaries in `~/workspace/tools/`.
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
-- **`.agents/TODO.md` is the canonical todo list** (Patrik 2026-12-27 21:46; table 22:07–22:09; moved 22:54):
-  ONE table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Sections Urgent/Priority/Active/Backlog/Integration/Decisions/Infra/Done (emojis in Section values), Priority P0/P1/P2/P3/— shared, stable globally-unique numbers (moves keep number, never reused). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- **`.agents/TODO.md` + `.agents/BACKLOG.md` + `.agents/DECISIONS.md` are the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; split 2026-12-28):
+  one table per file, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Split rule: DECISIONS = 🙋 Decisions section; BACKLOG = 📦 Backlog section plus every P2/P3 row; TODO = the rest (P0/P1 Urgent/Priority/Active/Integration/Infra). Sections keep their emojis, Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,

@@ -31,7 +31,7 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { isTodoPath, parseTodoRows, todoItemKey } from './todo-table';
+import { isTodoPath, parseTodoRows, todoFileForRow, todoItemKey } from './todo-table';
 
 export interface ArtefactFinding {
   rule: string;
@@ -664,6 +664,14 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         detail: `duplicate item also at line ${firstItem}: ${item.slice(0, 80)}`,
       });
     else byItem.set(key, row.line);
+    const home = todoFileForRow(row.cells);
+    if (home !== filePath.replace(/^\.\//, ''))
+      findings.push({
+        rule: 'todo-wrong-file',
+        path: filePath,
+        line: row.line,
+        detail: `row ${num} (${row.cells[2]}, ${row.cells[3]}) belongs in ${home} per the TODO/BACKLOG/DECISIONS split rule`,
+      });
   }
   return findings;
 }
@@ -713,6 +721,30 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
           detail: `identical date/title/surface to entry at ${firstAt} (union merge kept both copies?)`,
         });
       else if (!firstAt) seenSignatures.set(signature, `${relPath}:${line}`);
+    }
+  }
+  // Cross-file TODO/BACKLOG/DECISIONS duplicates: numbers and items are
+  // globally unique across the three canonical tables.
+  const seenRows = new Map<string, string>();
+  for (const relPath of relPaths.filter(isTodoPath)) {
+    const absPath = path.join(root, relPath);
+    if (!existsSync(absPath)) continue;
+    for (const row of parseTodoRows(readFileSync(absPath, 'utf8'))) {
+      for (const [kind, key] of [
+        ['number', row.cells[0]],
+        ['item', todoItemKey(row.cells[1])],
+      ] as const) {
+        const seenKey = `${kind}:${key}`;
+        const firstAt = seenRows.get(seenKey);
+        if (firstAt && !firstAt.startsWith(`${relPath}:`))
+          findings.push({
+            rule: `todo-duplicate-${kind}`,
+            path: relPath,
+            line: row.line,
+            detail: `row ${kind} also used at ${firstAt} (unique across TODO/BACKLOG/DECISIONS)`,
+          });
+        else if (!firstAt) seenRows.set(seenKey, `${relPath}:${row.line}`);
+      }
     }
   }
   return findings;

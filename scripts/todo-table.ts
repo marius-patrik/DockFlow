@@ -1,5 +1,5 @@
 /**
- * Canonical TODO table merge (`.agents/TODO.md`).
+ * Canonical TODO/BACKLOG/DECISIONS table merge (`.agents/TODO.md`, `.agents/BACKLOG.md`, `.agents/DECISIONS.md`).
  *
  * Root cause of the 332-row duplication (2026-12-28): land-all unioned
  * markdown table rows keyed by row NUMBER only, numbers collided across
@@ -16,8 +16,26 @@ export interface TodoRow {
   line: number;
 }
 
-export const TODO_PATHS = new Set(['.agents/TODO.md']);
+export const TODO_PATHS = new Set([
+  '.agents/TODO.md',
+  '.agents/BACKLOG.md',
+  '.agents/DECISIONS.md',
+]);
 export const isTodoPath = (p: string) => TODO_PATHS.has(p.replace(/^\.\//, ''));
+
+/**
+ * Split rule (Patrik 2026-12-28): DECISIONS holds the Decisions section,
+ * BACKLOG holds the Backlog section plus every P2/P3 row, TODO holds the
+ * rest (P0/P1 Urgent/Priority/Active/Integration/Infra). Numbers stay
+ * globally unique across all three files.
+ */
+export function todoFileForRow(cells: string[]): string {
+  const [, , section, priority] = cells;
+  if (section === '🙋 Decisions') return '.agents/DECISIONS.md';
+  if (section === '📦 Backlog' || priority === 'P2' || priority === 'P3')
+    return '.agents/BACKLOG.md';
+  return '.agents/TODO.md';
+}
 
 const SECTION_ORDER = [
   '🚨 Urgent',

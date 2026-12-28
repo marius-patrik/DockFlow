@@ -85,7 +85,11 @@ function areaOf(path: string): string {
   if (path.startsWith('src/')) return 'src-other';
   if (path.startsWith('tests/')) return 'tests';
   if (path.startsWith('scripts/')) return 'scripts';
-  if (path.startsWith('.agents/notes/') || path === '.agents/TODO.md') return 'docs';
+  if (
+    path.startsWith('.agents/notes/') ||
+    ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'].includes(path)
+  )
+    return 'docs';
   if (path.startsWith('.data/resourcepacks/')) return 'resourcepacks';
   return 'root-other';
 }
@@ -150,7 +154,10 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
         : 'no code change',
   });
   const docsTouched = paths.some(
-    (p) => p.startsWith('.agents/notes/') || p === '.agents/TODO.md' || p.includes('whats-new'),
+    (p) =>
+      p.startsWith('.agents/notes/') ||
+      ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'].includes(p) ||
+      p.includes('whats-new'),
   );
   checks.push({
     name: 'docs same-change',

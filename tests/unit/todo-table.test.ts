@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
-import { mergeTodoTables, parseTodoRows } from '../../scripts/todo-table';
+import { mergeTodoTables, parseTodoRows, todoFileForRow } from '../../scripts/todo-table';
 
 const header = [
   '# TODO',
@@ -44,11 +44,40 @@ describe('todo-table merge', () => {
     expect(rules).toContain('todo-duplicate-table');
   });
 
-  test('shipped TODO is one unique table with issue links', () => {
-    const text = readFileSync(path.join(import.meta.dir, '../../.agents/TODO.md'), 'utf8');
-    expect(scanTodoTable('.agents/TODO.md', text)).toEqual([]);
-    const rows = parseTodoRows(text);
-    expect(rows.length).toBeGreaterThan(100);
-    for (const r of rows) if (r.cells[2] !== '✅ Done') expect(r.cells[7]).toContain('Issue #');
+  test('split rule: decisions, backlog section and P2/P3 leave TODO', () => {
+    const cells = (section: string, priority: string) => [
+      '1',
+      'X',
+      section,
+      priority,
+      'no',
+      '—',
+      '—',
+      'open',
+    ];
+    expect(todoFileForRow(cells('🙋 Decisions', 'P1'))).toBe('.agents/DECISIONS.md');
+    expect(todoFileForRow(cells('📦 Backlog', 'P0'))).toBe('.agents/BACKLOG.md');
+    expect(todoFileForRow(cells('✨ Active', 'P2'))).toBe('.agents/BACKLOG.md');
+    expect(todoFileForRow(cells('✨ Active', 'P3'))).toBe('.agents/BACKLOG.md');
+    expect(todoFileForRow(cells('✨ Active', 'P0'))).toBe('.agents/TODO.md');
+    expect(todoFileForRow(cells('🛠️ Infra', 'P1'))).toBe('.agents/TODO.md');
+    const misplaced = `${header}\n| 9 | Later | ✨ Active | P2 | no | — | — | open |\n`;
+    expect(scanTodoTable('.agents/TODO.md', misplaced).map((f) => f.rule)).toContain(
+      'todo-wrong-file',
+    );
+    expect(scanTodoTable('.agents/BACKLOG.md', misplaced)).toEqual([]);
+  });
+
+  test('shipped TODO/BACKLOG/DECISIONS are unique tables with issue links', () => {
+    const files = ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'];
+    const all = files.flatMap((f) => {
+      const text = readFileSync(path.join(import.meta.dir, '../..', f), 'utf8');
+      expect(scanTodoTable(f, text)).toEqual([]);
+      return parseTodoRows(text);
+    });
+    expect(all.length).toBeGreaterThan(100);
+    expect(new Set(all.map((r) => r.cells[0])).size).toBe(all.length);
+    expect(new Set(all.map((r) => r.cells[1].toLowerCase())).size).toBe(all.length);
+    for (const r of all) if (r.cells[2] !== '✅ Done') expect(r.cells[7]).toContain('Issue #');
   });
 });
