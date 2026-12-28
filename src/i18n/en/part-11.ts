@@ -328,7 +328,7 @@ export default {
       listing: 'Your sponsor listing is',
       live: 'live',
       notSetUp: 'not set up',
-      sponsorsSummary: '{{sponsors}} sponsor(s) · sponsoring {{sponsoring}}',
+      sponsorsSummary: 'Sponsors: {{sponsors}} · sponsoring {{sponsoring}}',
       private: 'private',
       yourSponsors: 'Your sponsors:',
       customAmount: 'Custom amount',
