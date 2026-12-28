@@ -48,6 +48,14 @@ Reconciled 2026-12-28 01:30 CET against origin/dev `34886e30`: union-merge dupli
 | 23 | VS Code next17 | ✨ Active | P2 | yes | VS Code slice agent | `docs/parity/vscode.md`, `docs/plans/vscode-profile.md`, `agent/vscode-next10`, `agent/annie-vscode-tab-context-menu` | 345 checked / 306 open built; next7–16 merge-pending, next17 running; §6 tab context menu remainder (close-saved/copy path/relative/reveal) built on `agent/annie-vscode-tab-context-menu`, 187/466 on dev base, merge-pending, live check pending |
 | 24 | Sheet 14 | ✨ Active | P2 | yes | Sheet slice agent | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 126 checked / 728 open built; 12–13 merge-pending, 14 running |
 | 25 | Slide 12 | ✨ Active | P2 | yes | Slide slice agent | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 110 checked / 487 open built; 4–11 need port onto split SlidePanel, 12 running |
+| 92 | App version display (Settings, Dockflow title, VS Code status) | ✨ Active | P2 | yes | `agent/app-version-display` | `package.json` 0.1.0 | Built merge-pending into dev via PR |
+| 93 | Dockflow floating windows = macOS/Windows setup (custom controls, scale minimise, liquid glass) | ✨ Active | P2 | yes | `agent/dockflow-floating-windows` | `c39e6d8d` | Built merge-pending; reconcile titlebar visibility with #92 |
+| 109 | museic verify on iPhone (background/lock/swipe) + free-team signing expiry renewal | ✨ Active | P2 | no | — | `~/workspace/projects/museic`, #78 | Installed v0.1.0; behaviour unverified; 7-day expiry |
+| 133 | Location selector icon right of label + position setting (Annie relay) | ✨ Active | P2 | yes | `agent/selection-icon-position` | `00673e93`, `general.locationSwitcherIconPosition` | Built merge-pending; default right, left setting |
+| 150 | Passkeys enable (PASSKEY_RP_ID/PASSKEY_ORIGIN env, enrol, verify ceremony) | ✨ Active | P2 | yes | `agent/passkey-plan` | Better Auth passkey | Implemented env-gated off; enable on ts.net origin after landing |
+| 14 | Repository 48 | ✨ Active | P3 | yes | Repository slice agent | `docs/parity/github.md`, `docs/plans/github-client.md`, `docs/plans/github-i18n.md` | 171 checked / 5 open; 47 built merge-pending, 48 respawn needed |
+| 17 | 3D 35 | ✨ Active | P3 | yes | 3D slice agent | `docs/parity/blender.md`, `docs/plans/blender-geometry-nodes.md`, `docs/plans/blender-particles.md` | Compound 0/715; slices 32–34 built merge-pending, 35 running |
+| 22 | Image 34 | ✨ Active | P3 | yes | Image slice agent | `docs/parity/photoshop.md`, `docs/plans/image-prepress.md`, `docs/plans/image-detail-verification.md` | Compound 0/688; slices 31–33 built merge-pending, 34 running |
 | 26 | Styling engine — rail overflow, zoom, region density, remaining customisation depth | 📦 Backlog | P1 | no | — | `docs/STYLING-ENGINE.md` | 239 checked / 7 open |
 Parity merged main measured 2,298 checked / 5,012 open.
 Last reorganised: 2026-12-27 22:09 CET.
