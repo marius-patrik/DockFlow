@@ -108,6 +108,8 @@ export default {
     contextEmpty:
       'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
     whatsNewOpen: 'Open',
+    whatsNewPromptTitle: "What's new: {{count}} update(s) since your last visit",
+    whatsNewPromptAction: "See what's new",
     aboutVersionUpdated: 'Version {{version}} · Updated {{date}}',
     context: {
       keychain: {

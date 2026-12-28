@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -22,6 +26,7 @@ const b64Bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt
  * script events, declarative plugins, contact sheet / picture package /
  * PDF presentation. All execution is server-side (image.* MCP). */
 export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const onSuccess = { onSuccess: onDone };
   const state = useQuery(trpc.image.automationState.queryOptions({ id: doc.id }));
@@ -32,6 +37,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
     'console.log(app.activeDocument.name);\napp.activeDocument.adjust({ saturation: 0.2 });',
   );
   const [importText, setImportText] = useState('');
+  const [importSubmitted, setImportSubmitted] = useState(false);
   const [log, setLog] = useState<{ id: string; text: string }[]>([]);
   const showLog = (lines: string[]) =>
     setLog(lines.map((text, at) => ({ id: `${at}-${text}`, text })));
@@ -60,6 +66,35 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
   const contact = useMutation(trpc.image.contactSheet.mutationOptions());
   const pkg = useMutation(trpc.image.picturePackage.mutationOptions());
   const presentation = useMutation(trpc.image.pdfPresentation.mutationOptions());
+
+  const importErrors = importSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'image-automation-import-text',
+            label: 'Action set to import',
+            value: importText,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitImport = () => {
+    setImportSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'image-automation-import-text',
+          label: 'Action set to import',
+          value: importText,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    importSet.mutate({ id: doc.id, content: importText });
+  };
 
   const ownSets = state.data?.automation.actionSets ?? [];
   const sampleSets = state.data?.sampleSets ?? [];
@@ -172,20 +207,32 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
         </div>
       ))}
 
-      <textarea
-        className={inputCls}
-        rows={2}
-        placeholder="Paste an exported .atn action set to import"
-        value={importText}
-        onChange={(e) => setImportText(e.target.value)}
-      />
+      <FormErrorSummary errors={importErrors} />
+      <label className="grid gap-0.5" htmlFor="image-automation-import-text">
+        <span className={labelCls}>
+          Action set to import
+          <RequiredMark />
+        </span>
+        <textarea
+          id="image-automation-import-text"
+          className={inputCls}
+          rows={2}
+          placeholder="Paste an exported .atn action set to import"
+          aria-required
+          aria-invalid={importErrors[0] ? true : undefined}
+          aria-describedby={importErrors[0] ? 'image-automation-import-text-error' : undefined}
+          value={importText}
+          onChange={(e) => setImportText(e.target.value)}
+          onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && submitImport()}
+        />
+        {importErrors[0] ? (
+          <span id="image-automation-import-text-error" className="text-xs text-destructive">
+            {importErrors[0].message}
+          </span>
+        ) : null}
+      </label>
       <div className="flex flex-wrap gap-1">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!importText.trim()}
-          onClick={() => importSet.mutate({ id: doc.id, content: importText })}
-        >
+        <Button size="sm" variant="outline" disabled={importSet.isPending} onClick={submitImport}>
           Import action set
         </Button>
         <Button
