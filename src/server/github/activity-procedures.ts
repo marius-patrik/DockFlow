@@ -229,6 +229,4 @@ export const githubActivityProcedures = {
         })),
       };
     }),
-
-  // --- Pull request reviews -------------------------------------------------
 };

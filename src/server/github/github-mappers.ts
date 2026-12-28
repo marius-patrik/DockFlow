@@ -1,4 +1,8 @@
-type OctoUser = { login?: string; avatar_url?: string } | Record<string, never> | null | undefined;
+type OctoUser =
+  | { login?: string | undefined; avatar_url?: string | undefined }
+  | Record<string, never>
+  | null
+  | undefined;
 export const mapUser = (user: OctoUser) =>
   user && 'login' in user && user.login
     ? { login: user.login, avatarUrl: user.avatar_url ?? '' }
@@ -12,6 +16,7 @@ export const mapLabels = (
       : { name: label.name ?? '', color: label.color ?? '888888' },
   );
 
+/** Value of a settled promise, or the fallback when it rejected. */
 export const settledValue = <T>(result: PromiseSettledResult<T>, fallback: T): T =>
   result.status === 'fulfilled' ? result.value : fallback;
 
