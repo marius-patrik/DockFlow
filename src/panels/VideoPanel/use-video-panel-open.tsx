@@ -37,6 +37,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
     setSecondarySubtitleIndex,
     setExternalLabel,
     subtitlePrefsRef,
+    selectSubtitleRef,
     subtitleFontsRef,
     setError,
     options,

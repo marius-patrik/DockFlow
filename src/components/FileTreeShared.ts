@@ -16,12 +16,15 @@ export const GIT_DECORATION_COLORS: Record<string, string> = {
   '!': 'var(--git-decoration-ignored-foreground)',
 };
 
-const fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
+let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
   null;
 
 /** Actions of the mounted full Files tree, for toolbar contributions. */
 export function getFileTreeActions() {
   return fileTreeActions;
+}
+export function setFileTreeActions(actions: typeof fileTreeActions) {
+  fileTreeActions = actions;
 }
 
 export interface FileEntry {
