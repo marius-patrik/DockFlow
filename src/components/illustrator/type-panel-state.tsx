@@ -228,7 +228,7 @@ export function useTypePanel(props: TypePanelProps) {
   };
 }
 
-export type TypePanelCtx = ReturnType<typeof useTypePanel>;
+type TypePanelCtx = ReturnType<typeof useTypePanel>;
 
 /** Context after the panel's early return: node/character/paragraph set. */
 export type TypePanelReadyCtx = Omit<TypePanelCtx, 'node' | 'character' | 'paragraph'> & {
