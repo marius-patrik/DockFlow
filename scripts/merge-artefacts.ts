@@ -31,7 +31,13 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { isTodoPath, parseTodoRows, todoFileForRow, todoItemKey } from './todo-table';
+import {
+  isTodoPath,
+  parseTodoRows,
+  todoFileForRow,
+  todoItemKey,
+  todoRowNumber,
+} from './todo-table';
 
 export interface ArtefactFinding {
   rule: string;
@@ -633,7 +639,7 @@ export function whatsNewEntrySignatures(text: string): { signature: string; line
 // unique items — anything else is a merge artefact, never intentional.
 export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
   const findings: ArtefactFinding[] = [];
-  const headers = text.split('\n').filter((l) => /^\| # \| Item \|/.test(l)).length;
+  const headers = text.split('\n').filter((l) => /^\| Item \| Priority \|/.test(l)).length;
   if (headers !== 1)
     findings.push({
       rule: 'todo-duplicate-table',
@@ -644,7 +650,8 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
   const byNumber = new Map<string, number>();
   const byItem = new Map<string, number>();
   for (const row of parseTodoRows(text)) {
-    const [num, item] = row.cells;
+    const item = row.cells[0];
+    const num = todoRowNumber(row.cells);
     const firstNum = byNumber.get(num);
     if (firstNum !== undefined)
       findings.push({
@@ -664,13 +671,13 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         detail: `duplicate item also at line ${firstItem}: ${item.slice(0, 80)}`,
       });
     else byItem.set(key, row.line);
-    const home = todoFileForRow(row.cells);
+    const home = todoFileForRow(row.cells, filePath);
     if (home !== filePath.replace(/^\.\//, ''))
       findings.push({
         rule: 'todo-wrong-file',
         path: filePath,
         line: row.line,
-        detail: `row ${num} (${row.cells[2]}, ${row.cells[3]}) belongs in ${home} per the TODO/BACKLOG/DECISIONS split rule`,
+        detail: `row ${num} (${row.cells[1]}) belongs in ${home} per the TODO/BACKLOG/DECISIONS split rule`,
       });
   }
   return findings;
@@ -731,8 +738,8 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     if (!existsSync(absPath)) continue;
     for (const row of parseTodoRows(readFileSync(absPath, 'utf8'))) {
       for (const [kind, key] of [
-        ['number', row.cells[0]],
-        ['item', todoItemKey(row.cells[1])],
+        ['number', todoRowNumber(row.cells)],
+        ['item', todoItemKey(row.cells[0])],
       ] as const) {
         const seenKey = `${kind}:${key}`;
         const firstAt = seenRows.get(seenKey);
