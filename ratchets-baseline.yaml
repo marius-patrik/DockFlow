@@ -8,7 +8,7 @@ eslintDisable: 4
 paletteColorClasses: 0
 profileIdentityBranches: 0
 maxFileLines: 1141
-filesOver800Lines: 5
+filesOver800Lines: 4
 filesOver1200Lines: 0
 shellHardcodedColours: 0
 shellArbitraryPx: 0
