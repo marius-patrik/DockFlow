@@ -271,6 +271,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--segmented-active-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-active-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--segmented-background': [
     {
       area: 'index.css',
@@ -488,18 +500,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--setup-shadow': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-title-size': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-width': [
     {
       area: 'components',
       count: 1,

@@ -285,6 +285,7 @@
   --omnibar-radius: var(--input-radius);
   --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
   --omnibar-background: var(--background);
+  --omnibar-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --omnibar-border: var(--border);
   --omnibar-backdrop: var(--overlay);
   --omnibar-backdrop-filter: none;
@@ -412,7 +413,6 @@
   --highlight-color: var(--primary);
   --highlight-fill: color-mix(in oklch, var(--highlight-color) 26%, transparent);
   --highlight-foreground: var(--foreground);
-  --highlight-solid-foreground: oklch(from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0);
   --highlight-width: 2px;
   --highlight-glow-blur: 12px;
   /* Charts */
