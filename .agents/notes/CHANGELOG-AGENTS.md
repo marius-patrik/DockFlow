@@ -5767,3 +5767,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   separator, `document.styles.*` auto-MCP, styles.xml emit/parse
   round-trip. Parity 304→319 checked (table/list galleries stay
   with §14/§15).
+
+- 2026-12-27: UX phase 50 form-error adoption wave 8
+  (docs/plans/ux-phase50.md): Source Control new branch,
+  Database rename table and Video new playlist get visible
+  labels + required markers, submit explains a blank name
+  (summary + inline + focus) instead of disabling; wiring
+  pins in form-adoption tests (11/11).
