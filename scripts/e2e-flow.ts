@@ -196,7 +196,23 @@ try {
       // seconds instead of burning the 60s default timeout per attempt.
       if ((await button.count().catch(() => 0)) > 0)
         await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
-      else {
+      else if (
+        (await page
+          .getByRole('button', { name: 'Show sidebar', exact: true })
+          .first()
+          .count()
+          .catch(() => 0)) > 0
+      ) {
+        // Sidebar collapsed completely (default layout; also after the
+        // density reload): pinned panel buttons do not exist until it
+        // is expanded, as a user would. Next attempt clicks the panel.
+        await page
+          .getByRole('button', { name: 'Show sidebar', exact: true })
+          .first()
+          .evaluate((element: HTMLElement) => element.click())
+          .catch(() => undefined);
+        await page.waitForTimeout(1200);
+      } else {
         // No direct button (e.g. Appearance with the sidebar collapsed
         // completely / unpinned by the user): the account menu carries
         // Preferences + Appearance in every placement, as a user would.
