@@ -46,12 +46,21 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     target: { kind: 'panel', panelId: 'video' },
   },
   { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
+  {
+    date: '2026-12-28',
+    title:
+      'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle',
+    surface: 'Sheet → Formula Auditing',
+    target: { kind: 'panel', panelId: 'sheet' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Git blame annotation now uses the exact VS Code setting git.blame.editorDecoration.enabled and speaks your language: relative age and the uncommitted label in English, Czech and Slovak',
     surface: 'Editor / Source Control',
       'Document keyboard shortcuts: full Word shortcut catalogue (file, editing, formatting, paragraph, styles, navigation, selection, insert, fields, tables, outline, review, view, ribbon, symbols) with a Customize Keyboard bar — search, capture-to-assign, remove, reset, conflict resolution, per-template assignments, Windows/macOS labels, ribbon keytips and print key assignments',
     surface: 'Document → View → Keyboard shortcuts',
   },
-  { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
     title:
@@ -128,12 +137,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
-    surface: 'CAD',
-  },
-  {
-    date: '2026-12-28',
-    title:
       'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
     surface: 'Slide',
   },
@@ -188,6 +191,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit faces, edges or vertices with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
     surface: 'CAD',
   },
@@ -215,6 +224,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
   },
   {
     date: '2026-12-27',
@@ -251,6 +266,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles / Styling / Settings → Appearance',
+    surface: 'Styling',
   },
   {
     date: '2026-12-27',
@@ -2179,6 +2195,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    title:
+      'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
     surface: 'Slide panel',
   },
   {
@@ -2237,6 +2255,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts / Repository',
+    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',
@@ -2324,6 +2343,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    title:
+      'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
   },
   {

@@ -434,6 +434,9 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
         cellStyleAssignments[sheetId] = { ...cellStyleAssignments[sheetId], ...assignments };
       }
     }
+  for (const [index, assignments] of Object.entries(parsedStyles?.assignmentsBySheetIndex ?? {})) {
+    const sheetId = sheetOrder[Number(index)];
+    if (sheetId) cellStyleAssignments[sheetId] = assignments;
   }
   return {
     definedNames,
@@ -490,3 +493,5 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       ),
     },
     deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
+    cellStyles: parsedStyles?.cellStyles ?? [],
+    cellStyleAssignments,

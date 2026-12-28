@@ -4,6 +4,9 @@
  * A profile is a FOLDER of YAML documents. Built-ins ship as resource
  * packs under .data/resourcepacks/<pack>/profiles/ (the zed pack still
  * ships as profiles/zed/*.json); user profiles use the same names:
+ * A built-in profile is a RESOURCE PACK: YAML documents under
+ * .data/resourcepacks/<pack>/profiles/ (the zed pack still ships as
+ * profiles/zed/*.json). A user profile folder is YAML documents:
  *   profile.yaml    manifest {id,label,description,stack}
  *   layout.yaml     {kind:'layout',  label, settings:{…}}
  *   color.yaml      {kind:'color',   label, settings:{…}}
@@ -649,6 +652,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.autofetch',
   'git.autofetchPeriod',
   'git.blame.editorDecoration.enabled',
+  'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',

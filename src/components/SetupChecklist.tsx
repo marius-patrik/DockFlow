@@ -28,6 +28,10 @@ import { useAppStore } from '@/store/app-store';
  * profiles restyle it with data only. Flat list: no outer card surface
  * by default (transparent --setup-background/border/shadow); the
  * --setup-checklist-* geometry vars remain as fallbacks.
+ * profiles restyle it with data only. Flat list: no outer card
+ * surface — width/spacing also honour the --setup-checklist-* vars.
+ * Embedded in a dialog, the dialog title is the heading (no
+ * duplicate) and there is no dismiss button.
  */
 
 /** Shared setup.status query (checklist + setup-status shell element). */
@@ -73,6 +77,8 @@ export function SetupChecklist({
   embedded?: boolean;
   dismissible?: boolean;
 } = {}) {
+  dismissible,
+  const showDismiss = dismissible ?? !embedded;
   const { data: session } = useSession();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
   const [state, setState] = useState<ChecklistState>(loadState);
@@ -100,6 +106,8 @@ export function SetupChecklist({
       icon: Lock,
       label: session ? `Signed in as ${session.user.email}` : 'Create your account',
       hint: 'Syncs your workspace, settings and keychain across devices.',
+      label: session ? `Signed in as ${session.user.email}` : 'Create account',
+      hint: 'Sync across your devices.',
       action: () => {
         if (!session) setAuthDialogOpen(true);
       },
@@ -109,22 +117,22 @@ export function SetupChecklist({
       icon: LayoutGrid,
       label: 'Pick a profile and theme',
       hint: 'Dockflow, VS Code, Claude, ChatGPT, macOS or Windows — switch any time.',
+      label: 'Pick a look',
+      hint: 'Change it any time.',
       action: () => openPanel('settings'),
     },
     {
       id: 'github',
       icon: Github,
       label: 'Connect GitHub',
-      hint:
-        serverItem('github')?.detail ??
-        'Browse repos, issues and pull requests without leaving Dockflow.',
+      hint: serverItem('github')?.detail ?? 'Repos, issues and pull requests.',
       action: () => openPanel('github'),
     },
     {
       id: 'ai',
       icon: Sparkles,
       label: 'Add an AI provider',
-      hint: serverItem('chat')?.detail ?? 'Chat with any model through the built-in gateway.',
+      hint: serverItem('chat')?.detail ?? 'Chat with any model.',
       action: () => openPanel('chat'),
     },
     {
@@ -132,6 +140,8 @@ export function SetupChecklist({
       icon: FolderOpen,
       label: 'Open your first file, chat or document',
       hint: 'Everything lives in tabs you can split, float and rearrange.',
+      label: 'Open something',
+      hint: 'A file, chat or document.',
       action: () => openPanel('files'),
     },
   ];
@@ -148,6 +158,7 @@ export function SetupChecklist({
         variant="ghost"
         size="sm"
         className="pointer-events-auto text-sm text-muted-foreground"
+        className="pointer-events-auto text-sm"
         onClick={() => update({ ...state, dismissed: false })}
       >
         Setup checklist ({doneCount}/{steps.length})
@@ -165,6 +176,7 @@ export function SetupChecklist({
       className="pointer-events-auto w-full text-left"
       style={{
         width: 'min(100%, var(--setup-width, var(--setup-checklist-max-width)))',
+        width: 'min(100%, max(var(--setup-width), var(--setup-checklist-max-width)))',
         borderRadius: 'var(--setup-radius)',
         padding: 'var(--setup-padding)',
         background: 'var(--setup-background)',
@@ -176,6 +188,12 @@ export function SetupChecklist({
         {embedded ? (
           <span />
         ) : (
+      <div
+        className="flex items-baseline justify-between pr-10"
+        style={{ gap: 'var(--setup-row-gap)' }}
+      >
+        {embedded ? <span /> : null}
+        {embedded ? null : (
           <h2
             className="font-semibold tracking-tight"
             style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
@@ -184,6 +202,10 @@ export function SetupChecklist({
           </h2>
         )}
         <span className="text-base tabular-nums" style={{ color: 'var(--setup-hint-foreground)' }}>
+        <span
+          className="shrink-0 text-sm tabular-nums"
+          style={{ color: 'var(--setup-hint-foreground)' }}
+        >
           {doneCount} of {steps.length} done
         </span>
       </div>
@@ -206,6 +228,10 @@ export function SetupChecklist({
         />
       </div>
       <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.25rem' }}>
+      <ol
+        className="flex flex-col"
+        style={{ marginTop: 'var(--setup-gap)', gap: 'var(--setup-checklist-gap)' }}
+      >
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;
@@ -224,6 +250,7 @@ export function SetupChecklist({
                   paddingInline: 'var(--setup-row-padding-x)',
                   paddingBlock:
                     'var(--setup-row-padding-y, var(--setup-checklist-row-padding-block))',
+                    'max(var(--setup-row-padding-y), var(--setup-checklist-row-padding-block))',
                   background: next ? 'var(--setup-row-next-background)' : undefined,
                   boxShadow: next ? 'inset 0 0 0 1px var(--setup-row-next-border)' : undefined,
                 }}
@@ -255,6 +282,8 @@ export function SetupChecklist({
                 <span className="min-w-0 flex-1">
                   <span
                     className={`block truncate font-medium ${done ? 'line-through' : ''}`}
+                  {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
+                    className={`block truncate ${next ? 'font-semibold' : 'font-medium'}`}
                     style={{
                       fontSize: 'var(--setup-label-size)',
                       lineHeight: 1.4,
@@ -268,7 +297,7 @@ export function SetupChecklist({
                       className="block text-pretty"
                       style={{
                         fontSize: 'var(--setup-hint-size)',
-                        lineHeight: 1.5,
+                        lineHeight: 1.45,
                         color: 'var(--setup-hint-foreground)',
                       }}
                     >
@@ -292,6 +321,7 @@ export function SetupChecklist({
         })}
       </ol>
       {dismissible ? (
+      {showDismiss ? (
         <div className="flex justify-end" style={{ marginTop: 'var(--setup-gap)' }}>
           <Button
             variant="ghost"

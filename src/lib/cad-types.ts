@@ -240,7 +240,7 @@ export interface CadExtrudeFeature extends CadSolidFeatureBase {
   /** Thin-wall extrude: wall thickness instead of a filled profile. */
   thinWall?: number;
   thinSide?: 'inside' | 'outside' | 'both';
-  /** Draft angle (degrees) applied to the extrude walls. */
+  /** Draft/taper angle: degrees; positive tapers vertical faces inward going up. */
   taperAngle?: number;
   operation: CadBooleanOperation;
 }
@@ -607,6 +607,12 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
  * free/tangent/curvature intent. Both vocabularies are stored.
  */
 export type CadPatchEdgeCondition = 'g0' | 'g1' | 'g2' | 'free' | 'tangent' | 'curvature';
+/** Patch edge continuity condition: legacy names + slice-32 G-continuity. */
+export type CadPatchEdgeCondition = 'free' | 'tangent' | 'curvature' | 'g0' | 'g1' | 'g2';
+export type CadTrimTool = 'curve' | 'sketch' | 'face' | 'plane';
+export type CadTrimKeepSide = 'inside' | 'outside' | 'both';
+export type CadExtendType = 'natural' | 'linear';
+export type CadExtendEdge = 'north' | 'south' | 'east' | 'west';
 export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
 export type CadSurfaceKeep = 'positive' | 'negative' | 'both';
 export type CadSurfaceExtensionType = 'natural' | 'linear';
@@ -661,6 +667,24 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
   boundary?: Array<[number, number, number]> | undefined;
   edgeConditions?: CadPatchEdgeCondition[] | undefined;
   guides?: Array<Array<[number, number, number]>> | undefined;
+  /** Slice 32: closed boundary loop filled instead of the sketch profile. */
+  /** Per-boundary-segment continuity conditions. */
+  /** Internal guide curves the surface passes through. */
+  operation: CadBooleanOperation;
+}
+
+/**
+ * Sweep surface with rails (parity §5, slice 32): open profile swept
+ * along `path`; the first rail pins the profile end and the second
+ * rail pins the profile start at every path station.
+ */
+export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'sweepSurface';
+  profile?: Array<[number, number, number]> | undefined;
+  sketchId?: string | undefined;
+  path: Array<[number, number, number]>;
+  rails?: Array<Array<[number, number, number]>> | undefined;
+  orientation?: 'tangent' | 'fixed' | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -673,6 +697,7 @@ export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   edgeA?: Array<[number, number, number]> | undefined;
   edgeB?: Array<[number, number, number]> | undefined;
   directionType?: CadRuledDirectionType | undefined;
+  /** Slice 32: ruled surface between two edge polylines. */
   /** Sweep direction / tangent correspondence shift (0..1). */
   direction?: [number, number, number] | undefined;
   distance?: number | undefined;
@@ -688,6 +713,7 @@ export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   offset?: number | undefined;
   keep?: CadSurfaceKeep | undefined;
   /** Slice-32 tool form: trim by curve/sketch/face/plane. */
+  /** Slice 32: trim the current sheet by curve/sketch/face/plane. */
   tool?: CadTrimTool | undefined;
   keepSide?: CadTrimKeepSide | undefined;
   /** Closed loop for the curve tool. */
@@ -697,6 +723,12 @@ export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   face?: 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right' | undefined;
   planePoint?: [number, number, number] | undefined;
   planeNormal?: [number, number, number] | undefined;
+}
+
+/** Untrim: restore the boundary before the named trim (parity §5). */
+export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'untrimSurface';
+  targetFeatureId: string;
 }
 
 /** Extend the sheet boundary by `distance` (§5). */
@@ -716,6 +748,8 @@ export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
 export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
   kind: 'untrimSurface';
   targetFeatureId: string;
+  extensionType?: CadExtendType | undefined;
+  /** Slice 32: extend the current sheet from a boundary edge. */
 }
 
 /** Fillet shared edges of a stitched sheet body (§5). */
@@ -1060,8 +1094,10 @@ export type CadSolidFeature =
   | CadSurfaceSweepFeature
   | CadSweepSurfaceFeature
   | CadPatchFeature
+  | CadSweepSurfaceFeature
   | CadRuledSurfaceFeature
   | CadTrimSurfaceFeature
+  | CadUntrimSurfaceFeature
   | CadExtendSurfaceFeature
   | CadUntrimSurfaceFeature
   | CadSurfaceFilletFeature
