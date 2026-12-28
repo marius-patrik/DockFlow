@@ -6546,3 +6546,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   parity 378/96 → 382/92 (4 boxes; ordered segment-linking
   transport, DVD menu VM, audio fingerprint partial); unit 10/10 new,
   smoke check added.
+- 2026-12-28: PCB slice 41 (§6 3D viewer models & presentation, plan
+  `docs/plans/kicad-view3d-models.md`): server-side STEP AP203/AP214
+  faceted/edge-loop + VRML97 parsers into triangulated meshes
+  (`src/lib/kicad/step-model.ts`, `vrml-model.ts`, `model-mesh.ts`),
+  model/enclosure scene kinds, paste boxes, presentation settings
+  (lighting/shadows/reflections/background gradient/axes/bboxes,
+  fast vs high-quality shaded — not raytraced), pan/flip/click-measure,
+  cross-probe to footprint+symbol, filtered board STEP export with
+  re-parse round-trip, VRML export corrected to KiCad mm convention,
+  `kicad.view3d.model/resolveModel/enclosure/exportStep/crossProbe/
+  presentation` auto-MCP. 7 parity boxes flipped (407 checked / 124
+  open on dev; 428/103 built incl. merge-pending slices).
