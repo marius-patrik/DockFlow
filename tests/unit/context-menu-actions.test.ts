@@ -20,6 +20,17 @@ mock.module('@/lib/layout', () => ({
   saveLayout: () => {},
   toggleSecondaryPanel: () => {},
   toggleSecondarySidebar: () => {},
+  clearWindowRule: () => {},
+  getWindowsMeta: () => ({ workspaces: [], activeWorkspaceId: null }),
+  minimizePanelById: () => {},
+  movePanelToWorkspace: () => {},
+  pictureInPicturePanelById: () => {},
+  removePanelFromScratchpad: () => {},
+  sendPanelToScratchpad: () => {},
+  setWindowRule: () => {},
+  snapPanelById: () => {},
+  toggleAlwaysOnTopById: () => {},
+  toggleFloatPanelById: () => {},
 }));
 mock.module('@/store/app-store', () => ({
   useAppStore: Object.assign(() => null, {
@@ -71,6 +82,17 @@ describe('context-menu action builders', () => {
       'window.split-below',
       'window.float',
       'window.maximize',
+      'window.minimize',
+      'window.scratchpad-send',
+      'window.scratchpad-remove',
+      'window.always-on-top',
+      'window.picture-in-picture',
+      'window.snap-left-half',
+      'window.snap-right-half',
+      'window.snap-full',
+      'window.rule-float',
+      'window.rule-tile',
+      'window.rule-clear',
       'window.close',
     ]);
     actions[0]?.onSelect?.();
