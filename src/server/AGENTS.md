@@ -40,3 +40,4 @@ Form follows function.
   `resolve-server-config.ts` (https PUBLIC_URL + trusted client
   origin => None; Secure; `DOCKFLOW_COOKIE_SAMESITE` overrides,
   misconfig warns/fails fast at startup).
+- Passkey RP config is `resolve-passkey-config.ts`: explicit PASSKEY_RP_ID/PASSKEY_ORIGIN (validated fail-closed) or derived from the single https trusted origin / localhost PUBLIC_URL; `authProviders` returns `passkeyOrigins` and the client shows passkey UI only on those origins.

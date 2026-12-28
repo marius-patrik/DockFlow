@@ -47,6 +47,7 @@ export function TwoFactorDialog({
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
   const passkeyUi =
     Boolean(configured?.passkey) &&
+    (configured?.passkeyOrigins ?? []).includes(window.location.origin) &&
     passkeySupport({
       isSecureContext: window.isSecureContext,
       hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
