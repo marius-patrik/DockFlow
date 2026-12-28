@@ -46,8 +46,6 @@ interface QueueViewProps {
   onPlayItem: (index: number, item: MusicQueueItem) => void;
   onSaveAsPlaylist: () => void;
   onBrowse: () => void;
-  /** Playhead inside the current item, for remaining/end-time (slice 43). */
-  positionMs?: number;
 }
 
 export function MusicQueueView({
