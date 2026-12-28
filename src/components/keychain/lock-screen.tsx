@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
+import { HonestProgress } from '@/components/ui/progress';
 import { StrengthMeter } from './fields';
 import { Key, LockKeyhole, ShieldCheck } from './icon';
 
@@ -185,7 +185,9 @@ export function LockScreen({
           </div>
         )}
 
-        {progress !== null ? <Progress value={Math.round(progress * 100)} /> : null}
+        {progress !== null ? (
+          <HonestProgress done={Math.round(progress * 100)} total={100} stage={t('keychain.working', { defaultValue: 'Working…' })} />
+        ) : null}
 
         <Button type="submit" disabled={!canSubmit}>
           <Key className="size-4" />
