@@ -50,7 +50,7 @@ describe('standards audit', () => {
     }
     const border = css.match(/--mermaid-primary-border:\s*#([0-9a-f]{6})/i)?.[1] ?? '';
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(border.slice(i, i + 2), 16));
-    expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(16);
+    expect(Math.max(r!, g!, b!) - Math.min(r!, g!, b!)).toBeLessThanOrEqual(16);
   });
 
   test('no page titles (h1) in app surfaces', () => {

@@ -32,10 +32,10 @@ export function planPrintPages(doc: VectorDocument, input: PrintSettings): Print
           ...canvasBounds(doc),
         },
       ]
-    : parsePrintRange(settings.range, doc.artboards.length).map((index) => ({
-        ...doc.artboards[index],
-        index,
-      }));
+    : parsePrintRange(settings.range, doc.artboards.length).flatMap((index) => {
+        const board = doc.artboards[index];
+        return board ? [{ ...board, index }] : [];
+      });
   const pages: PrintPage[] = [];
   for (const board of boards) {
     if (settings.scaleMode === 'tile') {
@@ -210,7 +210,7 @@ export function convertColorMode(
     // toward the printable boundary and the shift is reported by name.
     const match = color.match(/^#([0-9a-f]{6})$/i);
     if (!match) return color;
-    const value = Number.parseInt(match[1], 16);
+    const value = Number.parseInt(match[1] ?? '0', 16);
     const channels = [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
     const max = Math.max(...channels);
     const min = Math.min(...channels);
@@ -310,7 +310,7 @@ export function parseXmp(xmp: string): Partial<VectorDocument['metadata']> {
     title: unesc(pick(/<dc:title>[\s\S]*?<rdf:li[^>]*>([^<]*)<\/rdf:li>/)),
     author: unesc(pick(/<dc:creator>[\s\S]*?<rdf:li>([^<]*)<\/rdf:li>/)),
     description: unesc(pick(/<dc:description>[\s\S]*?<rdf:li[^>]*>([^<]*)<\/rdf:li>/)),
-    keywords: [...subject.matchAll(/<rdf:li>([^<]*)<\/rdf:li>/g)].map((m) => unesc(m[1])),
+    keywords: [...subject.matchAll(/<rdf:li>([^<]*)<\/rdf:li>/g)].map((m) => unesc(m[1] ?? '')),
     copyrightNotice: unesc(pick(/<dc:rights>[\s\S]*?<rdf:li[^>]*>([^<]*)<\/rdf:li>/)),
     copyrightUrl: unesc(pick(/<xmpRights:WebStatement>([^<]*)<\/xmpRights:WebStatement>/)),
     copyrightStatus: /<xmpRights:Marked>True<\/xmpRights:Marked>/.test(xmp)

@@ -146,7 +146,7 @@ export function buildEnvelopeBlendRepeatMenuItems(ctx: EffectMenuContext): Toolb
       label: 'Repeat',
       submenu: (['radial', 'grid', 'mirror'] as const).map((mode) => ({
         id: `illustrator.repeat-${mode}`,
-        label: `${mode[0].toUpperCase() + mode.slice(1)} Repeat`,
+        label: `${mode.charAt(0).toUpperCase() + mode.slice(1)} Repeat`,
         onSelect: () => {
           if (selection.length) {
             commit(

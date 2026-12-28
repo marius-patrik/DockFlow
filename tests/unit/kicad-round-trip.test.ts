@@ -22,12 +22,12 @@ describe('kicad round-trip fidelity (§14)', () => {
       'design-rules',
       'worksheet',
     ]);
-    expect(detectKicadFile('a.kicad_sch', KICAD_FIXTURES[0].text).kicadMajor).toBe(8);
-    expect(detectKicadFile('a.kicad_pcb', KICAD_FIXTURES[1].text).kicadMajor).toBe(9);
+    expect(detectKicadFile('a.kicad_sch', KICAD_FIXTURES[0]!.text).kicadMajor).toBe(8);
+    expect(detectKicadFile('a.kicad_pcb', KICAD_FIXTURES[1]!.text).kicadMajor).toBe(9);
   });
 
   test('KiCad 7 file upgrades with a conversion report', () => {
-    const old = KICAD_FIXTURES[0].text.replace('(version 20231120)', '(version 20221018)');
+    const old = KICAD_FIXTURES[0]!.text.replace('(version 20231120)', '(version 20221018)');
     const report = upgradeReport('old.kicad_sch', old);
     expect(report.needsUpgrade).toBe(true);
     expect(report.info.kicadMajor).toBe(7);
@@ -49,7 +49,7 @@ describe('kicad round-trip fidelity (§14)', () => {
   });
 
   test('board stackup and pad/property UUIDs survive save', () => {
-    const report = roundTripFile('fixture.kicad_pcb', KICAD_FIXTURES[1].text);
+    const report = roundTripFile('fixture.kicad_pcb', KICAD_FIXTURES[1]!.text);
     expect(report.output).toContain('(stackup');
     expect(report.output).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
     expect(report.output).toContain('88888888-8888-4888-8888-888888888888');

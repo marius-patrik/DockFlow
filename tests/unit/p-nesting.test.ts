@@ -70,13 +70,13 @@ function divRenderingImports(text: string): Set<string> {
     const [, list, source] = match;
     const divSource =
       source === 'lucide-animated' ||
-      source.endsWith('/AnimatedIcon') ||
-      source.endsWith('pdf/animated-icon') ||
-      source.endsWith('ui/skeleton') ||
-      source.endsWith('ImagePanelIcon') ||
-      source.endsWith('browser/icons');
+      source!.endsWith('/AnimatedIcon') ||
+      source!.endsWith('pdf/animated-icon') ||
+      source!.endsWith('ui/skeleton') ||
+      source!.endsWith('ImagePanelIcon') ||
+      source!.endsWith('browser/icons');
     if (!divSource) continue;
-    for (const raw of list.split(',')) {
+    for (const raw of list!.split(',')) {
       const name = raw.trim();
       if (!name || name.startsWith('type ')) continue;
       names.add((name.includes(' as ') ? name.split(' as ').at(-1) : name)?.trim() ?? name);
@@ -108,7 +108,7 @@ export function findPNestingViolations(file: string, text: string): string[] {
       if (close === -1) continue;
       const inner = text.slice(tagEnd + 1, close);
       for (const child of inner.matchAll(/<([A-Za-z][A-Za-z0-9.]*)/g)) {
-        const tag = child[1];
+        const tag = child[1]!;
         if (BLOCK_TAGS.has(tag) || divNames.has(tag)) {
           const line = text.slice(0, match.index).split('\n').length;
           violations.push(`${file}:${line} <${parent}> contains <${tag}>`);

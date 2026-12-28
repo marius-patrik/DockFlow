@@ -95,7 +95,7 @@ export function measureRatchets(): Record<string, number> {
   for (const f of files) {
     const text = readFileSync(path.join(root, f), 'utf8');
     for (const [name, re] of Object.entries(PATTERNS)) {
-      counts[name] += text.match(re)?.length ?? 0;
+      counts[name] = (counts[name] ?? 0) + (text.match(re)?.length ?? 0);
     }
   }
   // God-file ratchets (phase 2): non-vendor file sizes may only shrink.

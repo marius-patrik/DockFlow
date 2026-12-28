@@ -258,7 +258,7 @@ export function recordResume(map: ResumeMap, key: string, entry: ResumeEntry): R
   const keys = Object.keys(next);
   if (keys.length > RESUME_CAP) {
     keys
-      .sort((a, b) => next[a].updatedAtMs - next[b].updatedAtMs)
+      .sort((a, b) => (next[a]?.updatedAtMs ?? 0) - (next[b]?.updatedAtMs ?? 0))
       .slice(0, keys.length - RESUME_CAP)
       .forEach((stale) => {
         delete next[stale];

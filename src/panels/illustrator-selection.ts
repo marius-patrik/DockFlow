@@ -120,7 +120,7 @@ export function useIllustratorSelection(prev: ReturnType<typeof useIllustratorSt
   const runShapeBuilder = async (gesture: Vec[], alt: boolean, shift: boolean) => {
     const operands = selection.length ? selection : doc.nodes;
     if (alt && shift) {
-      const picked = pickPaintAt(doc, gesture[0]);
+      const picked = pickPaintAt(doc, gesture[0] ?? { x: 0, y: 0 });
       const color = picked ? paintBaseColor(picked, doc.swatches) : null;
       if (color) {
         setPaintOptions({ ...paintOptions, fillColor: color });

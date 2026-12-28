@@ -539,7 +539,11 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                       setAlbumImages((all) => {
                         if (i === 0) return all;
                         const next = [...all];
-                        [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                        const currentItem = next[i];
+                        const previousItem = next[i - 1];
+                        if (currentItem === undefined || previousItem === undefined) return all;
+                        next[i - 1] = currentItem;
+                        next[i] = previousItem;
                         return next;
                       })
                     }

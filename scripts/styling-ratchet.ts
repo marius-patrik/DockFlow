@@ -108,11 +108,11 @@ export function measureStylingRatchet(texts: Iterable<string>): Record<string, n
       })
       .join('\n');
     for (const [name, re] of Object.entries(COUNT_PATTERNS)) {
-      counts[name] += body.match(re)?.length ?? 0;
+      counts[name] = (counts[name] ?? 0) + (body.match(re)?.length ?? 0);
     }
     for (const [name, re] of Object.entries(DISTINCT_PATTERNS)) {
       for (const match of body.matchAll(re)) {
-        distinct.get(name)?.add(match[1]);
+        distinct.get(name)?.add(match[1]!);
       }
     }
   }

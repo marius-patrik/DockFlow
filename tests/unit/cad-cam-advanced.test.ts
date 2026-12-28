@@ -72,7 +72,7 @@ describe('CAM 3D milling strategies', () => {
     ];
     for (const kind of kinds) {
       const result = generate([surfaceOp(kind)]);
-      const op = result.operations[0];
+      const op = result.operations[0]!;
       expect(op.moves.some((m) => m.type === 'feed')).toBe(true);
       const feedZ = op.moves.filter((m) => m.type === 'feed').map((m) => m.z);
       // Finishing follows the dome: Z varies and stays in the stock band.
@@ -92,20 +92,20 @@ describe('CAM 3D milling strategies', () => {
         surface: { kind: 'heightfield', baseZMm: 10, grid, gridBounds: [-25, -15, 25, 15] },
       }),
     ]);
-    expect(result.operations[0].metrics?.valleyPoints).toBeGreaterThan(0);
-    expect(result.operations[0].moves.some((m) => m.type === 'feed')).toBe(true);
+    expect(result.operations[0]!.metrics?.valleyPoints).toBeGreaterThan(0);
+    expect(result.operations[0]!.moves.some((m) => m.type === 'feed')).toBe(true);
   });
 
   test('rest machining only cuts where stock remains', () => {
-    const full = generate([surfaceOp('adaptive-3d')]).operations[0];
-    const rest = generate([surfaceOp('adaptive-3d', { restStockTopMm: 14 })]).operations[0];
+    const full = generate([surfaceOp('adaptive-3d')]).operations[0]!;
+    const rest = generate([surfaceOp('adaptive-3d', { restStockTopMm: 14 })]).operations[0]!;
     expect(rest.metrics?.restFraction).toBeGreaterThan(0);
     expect(rest.metrics?.restFraction).toBeLessThan(1);
     expect(rest.moves.length).toBeLessThan(full.moves.length);
   });
 
   test('scallop stepover follows the cusp-height formula', () => {
-    const op = generate([surfaceOp('scallop-finishing', { scallopHeightMm: 0.01 })]).operations[0];
+    const op = generate([surfaceOp('scallop-finishing', { scallopHeightMm: 0.01 })]).operations[0]!;
     // sqrt(8 * R(3) * 0.01) = 0.49mm, below the op stepover cap.
     expect(op.metrics?.scallopStepMm).toBeCloseTo(Math.sqrt(8 * 3 * 0.01), 2);
   });
@@ -113,13 +113,13 @@ describe('CAM 3D milling strategies', () => {
   test('3+2 indexes the work plane and multi-axis clamps tool tilt', () => {
     const indexed = generate([
       surfaceOp('indexed-3plus2', { workPlane: { tiltDeg: 30, rotateDeg: 15 } }),
-    ]).operations[0];
+    ]).operations[0]!;
     expect(indexed.orientation).toEqual({ aDeg: 30, bDeg: 15 });
     expect(indexed.moves.every((m) => m.aDeg === 30 && m.bDeg === 15)).toBe(true);
 
     const multi = generate([
       surfaceOp('multi-axis-contour', { toolAxisTiltDeg: 80, maxToolAxisDeg: 30 }),
-    ]).operations[0];
+    ]).operations[0]!;
     const axes = multi.moves.filter((m) => m.toolAxis).map((m) => m.toolAxis!);
     expect(axes.length).toBeGreaterThan(0);
     for (const axis of axes) {
@@ -146,8 +146,8 @@ describe('CAM 3D milling strategies', () => {
       depthMm: 8,
       pitchMm: 1.5,
     };
-    const internal = generate([base]).operations[0];
-    const external = generate([{ ...base, threadSide: 'external' }]).operations[0];
+    const internal = generate([base]).operations[0]!;
+    const external = generate([{ ...base, threadSide: 'external' }]).operations[0]!;
     const maxRadius = (moves: typeof internal.moves) =>
       Math.max(...moves.filter((m) => m.type === 'feed').map((m) => Math.hypot(m.x, m.y)));
     expect(maxRadius(internal.moves)).toBeLessThan(10);
@@ -192,10 +192,10 @@ describe('CAM turning', () => {
     const rough = generate(
       [turnOp('turn-rough', { grooves: [{ zMm: 22, widthMm: 3, depthMm: 6 }] })],
       latheSetup,
-    ).operations[0];
+    ).operations[0]!;
     expect(rough.metrics?.passes).toBeGreaterThan(1);
     expect(rough.warnings.some((w) => w.includes('groove'))).toBe(true);
-    const finish = generate([turnOp('turn-finish')], latheSetup).operations[0];
+    const finish = generate([turnOp('turn-finish')], latheSetup).operations[0]!;
     const diameters = finish.moves.filter((m) => m.type === 'feed').map((m) => m.x);
     expect(Math.max(...diameters)).toBeCloseTo(30.32, 1);
     expect(Math.min(...diameters)).toBeCloseTo(20.32, 1);
@@ -205,20 +205,20 @@ describe('CAM turning', () => {
     const groove = generate(
       [turnOp('groove-part', { grooveZMm: 22, grooveWidthMm: 4 })],
       latheSetup,
-    ).operations[0];
+    ).operations[0]!;
     expect(groove.turning?.cycle).toBe('groove');
     const part = generate([turnOp('groove-part', { grooveZMm: 46, parting: true })], latheSetup)
-      .operations[0];
+      .operations[0]!;
     expect(Math.min(...part.moves.map((m) => m.x))).toBe(0);
 
     const thread = generate(
       [turnOp('thread-turn', { pitchMm: 1.5, threadStarts: 2, infeed: 'flank' })],
       latheSetup,
-    ).operations[0];
+    ).operations[0]!;
     expect(thread.turning).toMatchObject({ cycle: 'thread', starts: 2, infeed: 'flank' });
     expect(thread.metrics?.leadMm).toBe(3);
 
-    const drill = generate([turnOp('turn-drill', { depthMm: 20 })], latheSetup).operations[0];
+    const drill = generate([turnOp('turn-drill', { depthMm: 20 })], latheSetup).operations[0]!;
     expect(drill.moves.some((m) => m.x === 0 && m.z < 30)).toBe(true);
 
     const live = generate(
@@ -236,11 +236,11 @@ describe('CAM turning', () => {
         }),
       ],
       { ...latheSetup, machineId: 'mazak-millturn' },
-    ).operations[0];
+    ).operations[0]!;
     expect(live.metrics?.holes).toBe(3);
     expect(live.moves.some((m) => m.cDeg === 90)).toBe(true);
 
-    const transfer = generate([turnOp('subspindle-transfer')], latheSetup).operations[0];
+    const transfer = generate([turnOp('subspindle-transfer')], latheSetup).operations[0]!;
     expect(transfer.turning?.events?.length).toBeGreaterThan(3);
 
     const gcode = postProcessCam({
@@ -258,7 +258,7 @@ describe('CAM turning', () => {
         probeKind: 'bore',
         geometry: { kind: 'circle', cx: 0, cy: 0, radius: 12 },
       }),
-    ]).operations[0];
+    ]).operations[0]!;
     expect(probe.probe?.kind).toBe('bore');
     expect(probe.probe?.points.length).toBe(4);
     expect(probe.probe?.macros[0]).toContain('P9814');
@@ -294,7 +294,7 @@ describe('CAM additive, cutting, inspection', () => {
       machine,
       shape: { kind: 'sphere', sizeMm: [40, 40, 40] },
     });
-    expect(candidates[0].score).toBeLessThanOrEqual(candidates[candidates.length - 1].score);
+    expect(candidates[0]!.score).toBeLessThanOrEqual(candidates[candidates.length - 1]!.score);
     expect(candidates.every((c) => c.fitsBuildVolume)).toBe(true);
   });
 
@@ -387,7 +387,7 @@ describe('CAM additive, cutting, inspection', () => {
       surface,
     });
     expect(verification.length).toBe(2);
-    expect(verification[1].completeFraction).toBeGreaterThan(verification[0].completeFraction);
-    expect(verification[1].remainingVolumeMm3).toBeLessThan(verification[0].remainingVolumeMm3);
+    expect(verification[1]!.completeFraction).toBeGreaterThan(verification[0]!.completeFraction);
+    expect(verification[1]!.remainingVolumeMm3).toBeLessThan(verification[0]!.remainingVolumeMm3);
   });
 });

@@ -201,7 +201,7 @@ describe('swatches + LUT', () => {
     expect(out.data[0]).toBe(out.data[1]);
     expect(out.data[0]).toBeGreaterThan(40);
     const identity = applyCubeLut(sample, generateCubeLut(8, 'identity'));
-    expect(Math.abs(identity.data[4] - sample.data[4])).toBeLessThanOrEqual(2);
+    expect(Math.abs(identity.data[4]! - sample.data[4]!)).toBeLessThanOrEqual(2);
     expect(() => parseCubeLut('LUT_3D_SIZE 2\n0 0 0\n')).toThrow();
   });
 });
@@ -221,8 +221,8 @@ describe('fidelity + clipboard/drop plans', () => {
   test('clipboard + drop plans honest about status', () => {
     expect(clipboardPlan('copy-merged', false).scope).toBe('composite');
     const plan = dropPlan(['a.png', 'b.heic', 'c.xyz']);
-    expect(plan[0].action).toBe('open-as-document');
-    expect(plan[1].action).toBe('open-as-document');
-    expect(plan[2].action).toBe('reject');
+    expect(plan[0]!.action).toBe('open-as-document');
+    expect(plan[1]!.action).toBe('open-as-document');
+    expect(plan[2]!.action).toBe('reject');
   });
 });

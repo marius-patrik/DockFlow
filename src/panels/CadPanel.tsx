@@ -238,7 +238,7 @@ export function CadPanel() {
 
   const addRectangle = () => {
     const preset = defaultCadDesign().features[0];
-    if (preset.kind === 'sketch') setSketchEntities(preset.entities, preset.constraints ?? []);
+    if (preset?.kind === 'sketch') setSketchEntities(preset.entities, preset.constraints ?? []);
   };
 
   const addCircle = () =>
@@ -253,7 +253,7 @@ export function CadPanel() {
   const closeDraft = () => {
     if (draftPoints.length < 3) return;
     const entities: CadSketchEntity[] = draftPoints.map(([x1, y1], i) => {
-      const [x2, y2] = draftPoints[(i + 1) % draftPoints.length];
+      const [x2, y2] = draftPoints[(i + 1) % draftPoints.length] ?? [x1, y1];
       return { type: 'line', x1, y1, x2, y2 };
     });
     // Constraint inference: coincident corners, near-axis lines snap H/V.
@@ -303,7 +303,11 @@ export function CadPanel() {
     const target = index + delta;
     if (index < 0 || target < 0 || target >= design.features.length) return;
     const features = [...design.features];
-    [features[index], features[target]] = [features[target], features[index]];
+    const currentItem = features[index];
+    const nextItem = features[target];
+    if (currentItem === undefined || nextItem === undefined) return;
+    features[index] = nextItem;
+    features[target] = currentItem;
     applyDesign({ ...design, features });
   };
 
@@ -680,7 +684,9 @@ export function CadPanel() {
             <div>
               Size:{' '}
               {result.mass.bbox.max
-                .map((value, i) => formatCadLength(cadPrefs, value - result.mass.bbox.min[i]))
+                .map((value, i) =>
+                  formatCadLength(cadPrefs, value - (result.mass.bbox.min[i] ?? value)),
+                )
                 .join(' × ')}
             </div>
           </div>

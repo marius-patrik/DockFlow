@@ -113,7 +113,7 @@ function streaks(entries: readonly MusicHistoryEntryLike[], now: number) {
   let previous: number | null = null;
   const sorted = [...days]
     .map((key) => {
-      const [year, month, day] = key.split('-').map(Number);
+      const [year = 0, month = 0, day] = key.split('-').map(Number);
       return new Date(year, month, day).getTime();
     })
     .sort((a, b) => a - b);
@@ -193,9 +193,11 @@ export function musicListeningStats(
   for (const entry of scoped) {
     const date = new Date(playedTime(entry));
     const weekday = (date.getDay() + 6) % 7;
-    byHour[date.getHours()] += 1;
-    byWeekday[weekday] += 1;
-    heatmap[weekday][date.getHours()] += 1;
+    byHour[date.getHours()] = (byHour[date.getHours()] ?? 0) + 1;
+    byWeekday[weekday] = (byWeekday[weekday] ?? 0) + 1;
+    if (!heatmap[weekday]) heatmap[weekday] = [];
+    const heatRow = heatmap[weekday];
+    heatRow[date.getHours()] = (heatRow[date.getHours()] ?? 0) + 1;
     const track = entry.trackId != null ? trackById.get(entry.trackId) : undefined;
     if (!track) continue;
     knownPlays += 1;

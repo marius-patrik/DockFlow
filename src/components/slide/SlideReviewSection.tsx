@@ -304,7 +304,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
                     className={buttonClass}
                     onClick={() =>
                       props.onReplaceDeck(
-                        changeSpelling(deck, issue.word, issue.suggestions[0], true),
+                        changeSpelling(deck, issue.word, issue.suggestions[0] ?? issue.word, true),
                       )
                     }
                   >

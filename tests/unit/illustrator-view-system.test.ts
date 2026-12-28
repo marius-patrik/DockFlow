@@ -57,7 +57,7 @@ describe('view system (§18)', () => {
     const ticks = rulerTicks(0, 200, 'pt', 0, 1);
     const majors = ticks.filter((t) => t.major);
     expect(majors.length).toBeGreaterThan(1);
-    expect(majors[0].label).toBe('0');
+    expect(majors[0]!.label).toBe('0');
     expect(ticks.some((t) => !t.major && t.label === '')).toBe(true);
     const mm = rulerTicks(0, 72, 'mm', 0, 2);
     expect(mm.filter((t) => t.major).at(-1)?.label).toBe('20');
@@ -71,7 +71,7 @@ describe('view system (§18)', () => {
     doc.viewPrefs.rulerOrigin = { x: 10, y: 20 };
     expect(rulerOrigin(doc)).toEqual({ x: 10, y: 20 });
     doc.viewPrefs.globalRulers = false;
-    expect(rulerOrigin(doc)).toEqual({ x: doc.artboards[0].x, y: doc.artboards[0].y });
+    expect(rulerOrigin(doc)).toEqual({ x: doc.artboards[0]!.x, y: doc.artboards[0]!.y });
   });
 
   test('grid lines honour spacing/subdivisions and cap junk', () => {
@@ -178,7 +178,7 @@ describe('view system (§18)', () => {
     const saved = savePerspectivePreset(doc, 'My grid');
     expect(saved.perspectivePresets?.length).toBe(1);
     const changed = { ...saved, perspective: { ...saved.perspective, spacing: 99 } };
-    const applied = applyPerspectivePreset(changed, saved.perspectivePresets?.[0].id ?? '');
+    const applied = applyPerspectivePreset(changed, saved.perspectivePresets![0]!.id ?? '');
     expect(applied.perspective.spacing).toBe(doc.perspective.spacing);
     const lockedGrid = { ...doc.perspective, locked: true };
     expect(movePerspectiveHandle(lockedGrid, 'left', { x: 0, y: 0 })).toBe(lockedGrid);
@@ -196,7 +196,7 @@ describe('view system (§18)', () => {
   test('in-plane move translates along plane axes, scale grows', () => {
     const doc = createDocument('t');
     const node = rect('a', 300, 250, 50, 50);
-    const board = doc.artboards[0];
+    const board = doc.artboards[0]!;
     const moved = moveInPlane(node, doc.perspective, 'left', board, 0.1, 0);
     expect(nodeBounds(moved).x).not.toBe(nodeBounds(node).x);
     const path = {

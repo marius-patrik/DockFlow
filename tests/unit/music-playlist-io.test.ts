@@ -62,8 +62,8 @@ describe('playlist file parsing', () => {
       { filename: 'road.m3u8', basePath: '/music/playlists' },
     );
     expect(parsed.format).toBe('m3u');
-    expect(parsed.playlists[0].name).toBe('Road');
-    expect(parsed.playlists[0].entries[0]).toMatchObject({
+    expect(parsed.playlists[0]!.name).toBe('Road');
+    expect(parsed.playlists[0]!.entries[0]).toMatchObject({
       artist: 'Yzomandias',
       title: 'Co Ty Oči??',
       durationMs: 180_000,
@@ -78,18 +78,18 @@ describe('playlist file parsing', () => {
       '[playlist]\nFile1=/music/a.mp3\nTitle1=A - Intro\nLength1=60\nNumberOfEntries=1\nVersion=2\n',
     );
     expect(pls.format).toBe('pls');
-    expect(pls.playlists[0].entries[0]).toMatchObject({ artist: 'A', durationMs: 60_000 });
+    expect(pls.playlists[0]!.entries[0]).toMatchObject({ artist: 'A', durationMs: 60_000 });
 
     const xspf = parsePlaylistFile(
       '<?xml version="1.0"?><playlist xmlns="http://xspf.org/ns/0/"><title>Mix &amp; More</title><trackList><track><title>Co Ty Oči??</title><creator>Yzomandias</creator><duration>180000</duration><identifier>urn:isrc:CZA123456789</identifier></track></trackList></playlist>',
     );
     expect(xspf.format).toBe('xspf');
-    expect(xspf.playlists[0].name).toBe('Mix & More');
-    expect(xspf.playlists[0].entries[0].isrc).toBe('CZA123456789');
+    expect(xspf.playlists[0]!.name).toBe('Mix & More');
+    expect(xspf.playlists[0]!.entries[0]!.isrc).toBe('CZA123456789');
 
     const text = parsePlaylistFile('1. Yzomandias – Co Ty Oči??\n# comment\nA - Intro\n');
     expect(text.format).toBe('text');
-    expect(text.playlists[0].entries).toHaveLength(2);
+    expect(text.playlists[0]!.entries).toHaveLength(2);
 
     const json = parsePlaylistFile(
       JSON.stringify({
@@ -97,8 +97,8 @@ describe('playlist file parsing', () => {
         tracks: [{ trackName: 'Intro', artistName: 'B', albumName: 'Two', durationMs: 61000 }],
       }),
     );
-    expect(json.playlists[0].name).toBe('Exported');
-    expect(json.playlists[0].entries[0].artist).toBe('B');
+    expect(json.playlists[0]!.name).toBe('Exported');
+    expect(json.playlists[0]!.entries[0]!.artist).toBe('B');
   });
 
   test('spotify-style csv with quoted cells and ISRC', () => {
@@ -107,7 +107,7 @@ describe('playlist file parsing', () => {
       { filename: 'spotify.csv' },
     );
     expect(parsed.format).toBe('csv');
-    expect(parsed.playlists[0].entries[0]).toMatchObject({
+    expect(parsed.playlists[0]!.entries[0]).toMatchObject({
       title: 'Co Ty Oči??',
       album: 'Album, Deluxe',
       durationMs: 180_000,
@@ -130,9 +130,12 @@ describe('playlist file parsing', () => {
     const parsed = parsePlaylistFile(xml, { filename: 'Library.xml' });
     expect(parsed.format).toBe('itunes-xml');
     expect(parsed.playlists).toHaveLength(1);
-    expect(parsed.playlists[0].name).toBe('Favourites');
-    expect(parsed.playlists[0].entries.map((item) => item.title)).toEqual(['Intro', 'Co Ty Oči??']);
-    expect(parsed.playlists[0].entries[1].location).toBe('/music/yzomandias/co-ty-oci.flac');
+    expect(parsed.playlists[0]!.name).toBe('Favourites');
+    expect(parsed.playlists[0]!.entries.map((item) => item.title)).toEqual([
+      'Intro',
+      'Co Ty Oči??',
+    ]);
+    expect(parsed.playlists[0]!.entries[1]!.location).toBe('/music/yzomandias/co-ty-oci.flac');
   });
 
   test('format detection by content', () => {
@@ -190,7 +193,7 @@ describe('library matching', () => {
       [null, null],
       [null, null],
     ]);
-    expect(matches[2].confidence).toBe(100);
+    expect(matches[2]!.confidence).toBe(100);
     expect(normalizeForMatch('Příliš (feat. X) [Explicit]')).toBe('prilis');
   });
 });
@@ -231,14 +234,14 @@ describe('playlist tools and export', () => {
   test('xspf and pls export round-trip through the parser', () => {
     const xspf = exportPlaylistXspf(tracks.slice(0, 2), 'Mix & More');
     const parsedXspf = parsePlaylistFile(xspf, { filename: 'mix.xspf' });
-    expect(parsedXspf.playlists[0].name).toBe('Mix & More');
-    expect(parsedXspf.playlists[0].entries[0]).toMatchObject({
+    expect(parsedXspf.playlists[0]!.name).toBe('Mix & More');
+    expect(parsedXspf.playlists[0]!.entries[0]).toMatchObject({
       title: 'Co Ty Oči??',
       isrc: 'CZA123456789',
     });
     const pls = exportPlaylistPls(tracks.slice(0, 1), 'One');
     const parsedPls = parsePlaylistFile(pls, { filename: 'one.pls' });
-    expect(parsedPls.playlists[0].entries[0].location).toBe('/music/yzomandias/co-ty-oci.flac');
-    expect(parsedPls.playlists[0].entries[0].durationMs).toBe(180_000);
+    expect(parsedPls.playlists[0]!.entries[0]!.location).toBe('/music/yzomandias/co-ty-oci.flac');
+    expect(parsedPls.playlists[0]!.entries[0]!.durationMs).toBe(180_000);
   });
 });

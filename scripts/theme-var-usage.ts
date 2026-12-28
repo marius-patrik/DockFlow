@@ -37,7 +37,7 @@ export function buildThemeVarUsage(root: string): ThemeVarUsage {
     if (EXCLUDED.some((prefix) => file.startsWith(prefix))) continue;
     const text = readFileSync(path.join(root, file), 'utf8');
     for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      const name = match[1];
+      const name = match[1]!;
       if (!registered.has(name)) continue;
       const area = areaOf(file);
       const byArea = counts.get(name) ?? new Map<string, number>();

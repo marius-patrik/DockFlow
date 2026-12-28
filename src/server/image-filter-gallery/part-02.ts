@@ -254,7 +254,7 @@ export function applyGalleryFilterRaw(
             if (Math.hypot(xx - x, yy - y) > rad) continue;
             const i = (yy * w + xx) * 4;
             for (let c = 0; c < 3; c++)
-              out[i + c] = clamp(out[i + c]! * (1 - alpha) + col[c] * alpha);
+              out[i + c] = clamp(out[i + c]! * (1 - alpha) + (col[c] ?? 0) * alpha);
           }
       };
       const branch = (

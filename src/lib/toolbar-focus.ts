@@ -126,5 +126,5 @@ export function mergeFocusedActions(
   const rest = panel.filter((action) => !focusedIds.has(action.id));
   if (rest.length === 0) return focused;
   const [first, ...others] = rest;
-  return [...focused, { ...first, separatorBefore: true }, ...others];
+  return [...focused, { ...first!, separatorBefore: true }, ...others];
 }

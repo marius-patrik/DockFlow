@@ -22,7 +22,7 @@ describe('forced-colors completeness (UX §8)', () => {
     expect(mappings.length).toBeGreaterThan(80);
     for (const [, name, value] of mappings) {
       expect(indexCss, `${name} must be a real theme var`).toContain(`${name}:`);
-      expect(value.trim(), `${name} must map to a system colour`).toMatch(SYSTEM);
+      expect(value!.trim(), `${name} must map to a system colour`).toMatch(SYSTEM);
     }
   });
 

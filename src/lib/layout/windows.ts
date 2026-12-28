@@ -115,7 +115,7 @@ export function listWindows(): WindowInfo[] {
         groupMode(group) === 'floating'
           ? stackingPosition(
               normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
-              group.panels[0].id,
+              group.panels[0]?.id ?? '',
             )
           : null,
     }));
@@ -192,7 +192,7 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
     : gridGroups.map((group) => group.panels.map((panel) => panel.id));
 
   if (layout === 'monocle') {
-    const target = gridGroups[0];
+    const target = gridGroups[0]!;
     for (const panelIds of windows.slice(1)) {
       for (const panelId of panelIds) {
         api.getPanel(panelId)?.api.moveTo({ group: target, skipSetActive: true });
@@ -200,7 +200,7 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
     }
   } else {
     const tree = tilingSplitTree(layout, windows.length, mainCardRect());
-    const slots: DockGroup[] = [gridGroups[0]];
+    const slots: DockGroup[] = [gridGroups[0]!];
     for (const slot of tree.slice(1)) {
       const reference = slots[slot.from ?? 0] ?? slots[0];
       slots.push(api.addGroup({ referenceGroup: reference, direction: slot.direction ?? 'right' }));
@@ -208,8 +208,8 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
     windows.forEach((panelIds, index) => {
       for (const panelId of panelIds) {
         const panel = api?.getPanel(panelId);
-        if (panel && panel.group.id !== slots[index].id) {
-          panel.api.moveTo({ group: slots[index], skipSetActive: true });
+        if (panel && panel.group.id !== (slots[index]?.id ?? '')) {
+          panel.api.moveTo({ group: slots[index]!, skipSetActive: true });
         }
       }
     });
@@ -239,7 +239,7 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
 
 export function cycleTilingLayout(): TilingLayoutId {
   const index = TILING_LAYOUTS.findIndex((entry) => entry.id === windowsMeta.tilingLayout);
-  const next = TILING_LAYOUTS[(index + 1) % TILING_LAYOUTS.length].id;
+  const next = TILING_LAYOUTS[(index + 1) % TILING_LAYOUTS.length]?.id ?? windowsMeta.tilingLayout;
   applyTilingLayout(next);
   return next;
 }
@@ -369,7 +369,7 @@ export function focusWindowDirection(direction: Direction): boolean {
     from,
     direction,
   );
-  const panelId = target >= 0 ? windows[target].activePanelId : null;
+  const panelId = target >= 0 ? (windows[target]?.activePanelId ?? '') : null;
   if (!panelId) return false;
   activatePanelById(panelId);
   raiseFloatingWindow(panelId);
@@ -387,8 +387,8 @@ export function swapWindowDirection(direction: Direction): boolean {
     direction,
   );
   if (targetIndex < 0) return false;
-  const source = api.groups.find((group) => group.id === windows[from].groupId);
-  const target = api.groups.find((group) => group.id === windows[targetIndex].groupId);
+  const source = api.groups.find((group) => group.id === (windows[from]?.groupId ?? ''));
+  const target = api.groups.find((group) => group.id === (windows[targetIndex]?.groupId ?? ''));
   if (!source || !target || source === target) return false;
   const sourcePanels = [...source.panels];
   const targetPanels = [...target.panels];
@@ -658,7 +658,7 @@ export function floatingElements(): HTMLElement[] {
 function floatingWindowKeys(): string[] {
   return (api?.groups ?? [])
     .filter((group) => group.api.location.type === 'floating' && group.panels.length > 0)
-    .map((group) => group.panels[0].id);
+    .map((group) => group.panels[0]?.id ?? '');
 }
 
 function stackingKeyForPanel(panelId: string): string | null {
@@ -680,7 +680,7 @@ export function applyStackingOrder() {
   );
   const order = normalizeStackingOrder(
     windowsMeta.stackingOrder,
-    floating.map((group) => group.panels[0].id),
+    floating.map((group) => group.panels[0]?.id ?? ''),
   );
   if (order.join('\n') !== windowsMeta.stackingOrder.join('\n')) {
     setWindowsMeta({ ...windowsMeta, stackingOrder: order });
@@ -688,13 +688,13 @@ export function applyStackingOrder() {
   const onTopKeys = new Set(
     floating
       .filter((group) => group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)))
-      .map((group) => group.panels[0].id),
+      .map((group) => group.panels[0]?.id ?? ''),
   );
   const elements = floatingElements();
   floating.forEach((group, index) => {
     const element = elements[index];
     if (!element) return;
-    const key = group.panels[0].id;
+    const key = group.panels[0]?.id ?? '';
     element.dataset.alwaysOnTop = onTopKeys.has(key) ? 'true' : 'false';
     element.style.zIndex = String(stackingZIndex(order, key, onTopKeys));
   });

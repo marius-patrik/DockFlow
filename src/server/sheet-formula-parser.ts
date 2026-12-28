@@ -23,7 +23,7 @@ const REF_RE = /^(\$?)([A-Za-z]{1,3})(\$?)(\d+)$/;
 function parseRef(text: string, sheet?: string): FormulaNode | null {
   const m = REF_RE.exec(text);
   if (!m) return null;
-  return { kind: 'ref', sheet, col: columnIndex(m[2]), row: Number(m[4]) - 1 };
+  return { kind: 'ref', sheet, col: columnIndex(m[2] ?? ''), row: Number(m[4]) - 1 };
 }
 
 export class FormulaParser {
@@ -129,9 +129,9 @@ export class FormulaParser {
     const quoted = /^'((?:[^']|'')+)'!/.exec(this.src.slice(this.pos));
     const plain = /^([A-Za-z_][A-Za-z0-9_.]*)!/.exec(this.src.slice(this.pos));
     if (quoted) {
-      sheet = quoted[1].replace(/''/g, "'");
+      sheet = quoted[1]!.replace(/''/g, "'");
       this.pos += quoted[0].length;
-    } else if (plain && !REF_RE.test(plain[1])) {
+    } else if (plain && !REF_RE.test(plain[1] ?? '')) {
       sheet = plain[1];
       this.pos += plain[0].length;
     }

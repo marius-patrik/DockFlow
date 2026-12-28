@@ -152,7 +152,7 @@ export function moveSlide(deck: SlideDeck, from: number, to: number): SlideDeck 
   const target = Math.min(deck.slides.length - 1, Math.max(0, to));
   const slides = [...deck.slides];
   const [moved] = slides.splice(from, 1);
-  slides.splice(target, 0, moved);
+  slides.splice(target, 0, moved!);
   return { ...deck, slides };
 }
 
@@ -200,7 +200,7 @@ export function sorterCells(deck: SlideDeck): SorterCell[] {
 }
 
 export function notesPageModel(deck: SlideDeck, slideIndex: number) {
-  const slide = deck.slides[Math.min(Math.max(0, slideIndex), deck.slides.length - 1)];
+  const slide = deck.slides[Math.min(Math.max(0, slideIndex), deck.slides.length - 1)]!;
   return {
     slideIndex: deck.slides.indexOf(slide),
     title: slide.shapes.find((sh) => sh.role === 'title')?.text ?? '',
@@ -506,7 +506,7 @@ export function moveSection(deck: SlideDeck, name: string, direction: 1 | -1): S
   const swap = idx + direction;
   if (idx < 0 || swap < 0 || swap >= sections.length) return deck;
   const order = sections.map((s) => s.name);
-  [order[idx], order[swap]] = [order[swap], order[idx]];
+  [order[idx], order[swap]] = [order[swap]!, order[idx]!];
   const slides = order.flatMap((n) =>
     deck.slides.filter((slide) => (slide.section || 'Default Section') === n),
   );

@@ -183,7 +183,7 @@ describe('blender workspaces', () => {
     });
     let state = normalizeWorkspaces(document);
     expect(state.studioLights.some((l) => l.name === 'My HDR')).toBe(true);
-    expect(state.preferences.lights.studioLight).toBe(added.output[0]);
+    expect(state.preferences.lights.studioLight).toBe(added.output[0]!);
     applyWorkspacesOperator(document, { operator: 'removeStudioLight', key: added.output[0] });
     expect(normalizeWorkspaces(document).studioLights.some((l) => l.name === 'My HDR')).toBe(false);
     expect(() =>

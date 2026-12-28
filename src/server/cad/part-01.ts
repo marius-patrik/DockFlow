@@ -115,10 +115,10 @@ export const cadProceduresPart01 = {
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: input.document })
         .returning();
-      await snapshotCadVersion(ctx.session.user, row.id, input.document as CadDesign, {
+      await snapshotCadVersion(ctx.session.user, row!.id, input.document as CadDesign, {
         source: 'save',
       });
-      return toClient(row);
+      return toClient(row!);
     }),
   save: protectedProcedure
     .input(

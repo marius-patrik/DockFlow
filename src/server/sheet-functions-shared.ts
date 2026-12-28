@@ -36,7 +36,7 @@ export function percentile(xs: number[], k: number, exc: boolean): number {
   const frac = exc ? rank - Math.floor(rank) : rank - lo;
   if (lo < 0 || lo >= s.length) throw new FormulaError('#NUM!');
   const hi = Math.min(lo + 1, s.length - 1);
-  return s[lo] + frac * (s[hi] - s[lo]);
+  return (s[lo] ?? 0) + frac * ((s[hi] ?? 0) - (s[lo] ?? 0));
 }
 export function erf(x: number): number {
   const t = 1 / (1 + 0.3275911 * Math.abs(x));

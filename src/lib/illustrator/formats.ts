@@ -35,19 +35,21 @@ const num = (value: number) => {
 function rgb01(color: string): [number, number, number] {
   const match = color.match(/^#([0-9a-f]{6})$/i);
   if (!match) return [0, 0, 0];
-  const value = Number.parseInt(match[1], 16);
+  const value = Number.parseInt(match[1] ?? '0', 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
 function subpathPs(sp: Subpath, flipY: (y: number) => number): string[] {
   const lines: string[] = [];
   const anchors = sp.anchors;
-  if (!anchors.length) return lines;
-  lines.push(`${num(anchors[0].point.x)} ${num(flipY(anchors[0].point.y))} moveto`);
+  const firstAnchor = anchors[0];
+  if (!firstAnchor) return lines;
+  lines.push(`${num(firstAnchor.point.x)} ${num(flipY(firstAnchor.point.y))} moveto`);
   const count = sp.closed ? anchors.length : anchors.length - 1;
   for (let i = 0; i < count; i++) {
     const from = anchors[i];
     const to = anchors[(i + 1) % anchors.length];
+    if (from === undefined || to === undefined) continue;
     if (from.outHandle || to.inHandle) {
       const c1 = from.outHandle ?? from.point;
       const c2 = to.inHandle ?? to.point;
@@ -73,7 +75,15 @@ export function exportEps(
     markOffset?: number | undefined;
   } = {},
 ): string {
-  const board = doc.artboards[options.artboardIndex ?? 0] ?? doc.artboards[0];
+  const board = doc.artboards[options.artboardIndex ?? 0] ??
+    doc.artboards[0] ?? {
+      id: 'artboard-1',
+      name: 'Artboard 1',
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 600,
+    };
   const bleed = doc.bleed;
   const markSpace = options.marks?.trim || options.marks?.registration ? 72 : 0;
   const width = board.width + bleed.left + bleed.right + markSpace * 2;
@@ -193,7 +203,7 @@ export function importEps(
   const bbox = source.match(/%%BoundingBox:\s*([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)/);
   let height = 600;
   if (bbox) {
-    const [x1, y1, x2, y2] = bbox.slice(1).map(Number);
+    const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = bbox.slice(1).map(Number);
     height = y2 - y1;
     doc.artboards = [
       { id: newId('artboard'), name: 'Artboard 1', x: 0, y: 0, width: x2 - x1, height: y2 - y1 },
@@ -254,20 +264,21 @@ export function importEps(
     const pop = (count: number) => stack.splice(Math.max(0, stack.length - count), count);
     switch (token) {
       case 'moveto': {
-        const [x, y] = pop(2);
+        const [x = 0, y = 0] = pop(2);
         if (open) current.push(open);
         open = { closed: false, anchors: [{ point: point(x, y) }] };
         break;
       }
       case 'lineto': {
-        const [x, y] = pop(2);
+        const [x = 0, y = 0] = pop(2);
         open?.anchors.push({ point: point(x, y) });
         break;
       }
       case 'curveto': {
-        const [x1, y1, x2, y2, x3, y3] = pop(6);
-        if (open && open.anchors.length) {
-          open.anchors[open.anchors.length - 1].outHandle = point(x1, y1);
+        const [x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0] = pop(6);
+        const lastAnchor = open?.anchors[open.anchors.length - 1];
+        if (open && lastAnchor) {
+          lastAnchor.outHandle = point(x1, y1);
           open.anchors.push({ point: point(x3, y3), inHandle: point(x2, y2), smooth: true });
         }
         break;
@@ -289,7 +300,7 @@ export function importEps(
         flush('stroke');
         break;
       case 'setrgbcolor': {
-        const [r, g, b] = pop(3);
+        const [r = 0, g = 0, b = 0] = pop(3);
         fill = stroke = `#${[r, g, b]
           .map((v) =>
             Math.round(Math.min(1, Math.max(0, v)) * 255)
@@ -300,7 +311,7 @@ export function importEps(
         break;
       }
       case 'setcmykcolor': {
-        const [c, m, y, k] = pop(4);
+        const [c = 0, m = 0, y = 0, k = 0] = pop(4);
         const channel = (v: number) =>
           Math.round(255 * (1 - Math.min(1, v)) * (1 - Math.min(1, k)));
         fill =
@@ -309,7 +320,7 @@ export function importEps(
         break;
       }
       case 'setgray': {
-        const [gray] = pop(1);
+        const [gray = 0] = pop(1);
         const hex = Math.round(Math.min(1, Math.max(0, gray)) * 255)
           .toString(16)
           .padStart(2, '0');
@@ -320,7 +331,7 @@ export function importEps(
         lineWidth = pop(1)[0] ?? 1;
         break;
       case 'translate': {
-        const [x, y] = pop(2);
+        const [x = 0, y = 0] = pop(2);
         tx += x;
         ty += y;
         break;
@@ -349,7 +360,7 @@ export function importEps(
         break;
       }
       case 'rectfill': {
-        const [x, y, w, h] = pop(4);
+        const [x = 0, y = 0, w = 0, h = 0] = pop(4);
         const a = point(x, y + h);
         nodes.push({
           kind: 'shape',
@@ -517,7 +528,12 @@ export function importDxf(
   const conversions: string[] = [];
   const lines = source.split(/\r?\n/);
   const pairs: [string, string][] = [];
-  for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([lines[i].trim(), lines[i + 1].trim()]);
+  for (let i = 0; i + 1 < lines.length; i += 2) {
+    const codeLine = lines[i];
+    const valueLine = lines[i + 1];
+    if (codeLine !== undefined && valueLine !== undefined)
+      pairs.push([codeLine.trim(), valueLine.trim()]);
+  }
   const layers = new Map<string, VectorNode[]>();
   const add = (layer: string, node: VectorNode) => {
     const list = layers.get(layer) ?? [];
@@ -529,7 +545,9 @@ export function importDxf(
   const pending: { node: VectorNode; layer: string }[] = [];
   let i = 0;
   while (i < pairs.length) {
-    const [code, value] = pairs[i];
+    const pair = pairs[i];
+    if (!pair) break;
+    const [code, value] = pair;
     if (code !== '0') {
       i += 1;
       continue;
@@ -537,10 +555,12 @@ export function importDxf(
     const type = value;
     const fields = new Map<string, string[]>();
     i += 1;
-    while (i < pairs.length && pairs[i][0] !== '0') {
-      const list = fields.get(pairs[i][0]) ?? [];
-      list.push(pairs[i][1]);
-      fields.set(pairs[i][0], list);
+    while (i < pairs.length) {
+      const fieldPair = pairs[i];
+      if (!fieldPair || fieldPair[0] === '0') break;
+      const list = fields.get(fieldPair[0]) ?? [];
+      list.push(fieldPair[1]);
+      fields.set(fieldPair[0], list);
       i += 1;
     }
     const get = (key: string, fallback = 0) => Number(fields.get(key)?.[0] ?? fallback);
@@ -663,19 +683,21 @@ export function importDxf(
     return node;
   };
   for (const entry of pending) add(entry.layer, flipNode(entry.node));
-  doc.nodes = [...layers.entries()].map(([layer, children]) =>
-    children.length === 1
-      ? children[0]
-      : {
-          kind: 'group' as const,
-          id: newId('group'),
-          name: `Layer ${layer}`,
-          children,
-          appearance: { items: [], opacity: 1 },
-          visible: true,
-          locked: false,
-        },
-  );
+  doc.nodes = [...layers.entries()].flatMap(([layer, children]) => {
+    const onlyChild = children[0];
+    if (children.length === 1) return onlyChild ? [onlyChild] : [];
+    return [
+      {
+        kind: 'group' as const,
+        id: newId('group'),
+        name: `Layer ${layer}`,
+        children,
+        appearance: { items: [], opacity: 1 },
+        visible: true,
+        locked: false,
+      },
+    ];
+  });
   doc.artboards = [
     {
       id: newId('artboard'),

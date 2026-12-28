@@ -82,7 +82,7 @@ export function normalizeHexColour(value: string): string | null {
   const text = value.trim().toLowerCase();
   const short = /^#?([0-9a-f]{3})$/.exec(text);
   if (short) {
-    const [r, g, b] = short[1];
+    const [r = '0', g = '0', b = '0'] = short[1] ?? '';
     return `#${r}${r}${g}${g}${b}${b}`;
   }
   const full = /^#?([0-9a-f]{6})$/.exec(text);
@@ -131,7 +131,7 @@ export function applyColourTableEdits(
       continue;
     }
     for (const key of Object.keys(nextMapping)) {
-      if (nextMapping[key].toLowerCase() === from) nextMapping[key] = to;
+      if (nextMapping[key]?.toLowerCase() === from) nextMapping[key] = to;
     }
     applied.push({ from, to });
   }

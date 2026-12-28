@@ -196,7 +196,10 @@ export function applyGreasePencilOperator(
       if (positions.length === 0) throw new Error('drawStroke needs positions');
       const brush = options.brush ?? 'pencil';
       if (brush.startsWith('eraser')) {
-        return applyGreasePencilOperator(document, 'erase', { ...options, position: positions[0] });
+        return applyGreasePencilOperator(document, 'erase', {
+          ...options,
+          position: positions[0]!,
+        });
       }
       const keyframe = editableKeyframe(layer(), frame);
       const offset: Vec3 =

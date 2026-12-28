@@ -99,7 +99,7 @@ export function parseZedTheme(doc: unknown): ImportedTheme | null {
   if (!isRecord(doc) || !Array.isArray(doc.themes)) return null;
   const variants = doc.themes.filter(isRecord).filter((t) => isRecord(t.style));
   if (!variants.length) return null;
-  const variant = variants.find((t) => t.appearance === 'dark') ?? variants[0];
+  const variant = (variants.find((t) => t.appearance === 'dark') ?? variants[0])!;
   const style = variant.style as Record<string, unknown>;
   const vars: Record<string, string> = {};
   for (const [key, targets] of Object.entries(MAP)) {

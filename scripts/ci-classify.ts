@@ -100,8 +100,9 @@ if (import.meta.main) {
   );
   for (const s of verdict.signals) console.log(`  signal: ${s}`);
   const diffIdx = argv.indexOf('--diff');
-  if (diffIdx !== -1) {
-    const weakening = findTestWeakening(readFileSync(argv[diffIdx + 1], 'utf8'));
+  const diffPath = diffIdx !== -1 ? argv[diffIdx + 1] : undefined;
+  if (diffPath) {
+    const weakening = findTestWeakening(readFileSync(diffPath, 'utf8'));
     for (const w of weakening) console.log(`  WEAKENING: ${w}`);
     if (weakening.length) process.exit(1);
   }

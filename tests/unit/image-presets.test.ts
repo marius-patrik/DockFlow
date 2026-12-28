@@ -44,7 +44,7 @@ describe('built-in preset catalogue (§32)', () => {
   test('payloads are engine-shaped: gradient stops, swatch hex, action steps, doc spec', () => {
     const sunset = BUILTIN_PRESET_ITEMS.find((i) => i.name === 'Sunset');
     const stops = sunset?.data.stops as { offset: number; color: string }[];
-    expect(stops[0].offset).toBe(0);
+    expect(stops[0]!.offset).toBe(0);
     expect(stops.at(-1)?.offset).toBe(100);
     for (const swatch of BUILTIN_PRESET_ITEMS.filter((i) => i.type === 'swatches'))
       expect(swatch.data.hex).toMatch(/^#[0-9a-f]{6}$/);
@@ -73,10 +73,10 @@ describe('user library: groups, reorder, manager ops', () => {
       type: 'brushes',
       group: 'Favourites',
     });
-    const first = state.items[0];
+    const first = state.items[0]!;
     state = presetContentOp(state, { action: 'move', id: first.id, group: 'Favourites', index: 1 });
     expect(state.items.map((i) => i.name)).toEqual(['Second Brush', 'My Brush']);
-    expect(state.items[1].group).toBe('Favourites');
+    expect(state.items[1]!.group).toBe('Favourites');
     state = presetContentOp(state, { action: 'duplicate', id: first.id });
     expect(state.items.some((i) => i.name === 'My Brush copy')).toBe(true);
     state = presetContentOp(state, {
@@ -137,7 +137,7 @@ describe('user library: groups, reorder, manager ops', () => {
 describe('search, thumbnails, apply plans', () => {
   test('search folds diacritics and ranks name matches first', () => {
     const hits = searchPresets('sunset');
-    expect(hits[0].name).toBe('Sunset');
+    expect(hits[0]!.name).toBe('Sunset');
     expect(hits.some((h) => h.name === 'Golden Sunset')).toBe(true);
     const user = searchPresets('zluťoučký', {
       userItems: [
@@ -153,7 +153,7 @@ describe('search, thumbnails, apply plans', () => {
       includeBuiltin: false,
     });
     expect(user).toHaveLength(1);
-    expect(user[0].source).toBe('user');
+    expect(user[0]!.source).toBe('user');
     expect(searchPresets('brush', { type: 'swatches' }).every((h) => h.type === 'swatches')).toBe(
       true,
     );

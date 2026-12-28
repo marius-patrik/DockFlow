@@ -80,10 +80,10 @@ describe('character format', () => {
       const { source, unsupported } = tiptapToTypst(doc);
       expect(unsupported).toEqual([]);
       const back = typstToTiptap(source).doc;
-      const marks = back.content?.[0].content?.[0].marks ?? [];
+      const marks = back.content![0]!.content![0]!.marks ?? [];
       const character = marks.filter((mark) => mark.type === 'characterFormat');
       expect(character.length).toBe(1);
-      const merged = character[0].attrs ?? {};
+      const merged = character[0]!.attrs ?? {};
       expect(merged.fontFamily).toBe('Liberation Serif');
       expect(merged.fontSizePt).toBe(14);
       expect(merged.underlineStyle).toBe(underlineStyle);
@@ -152,11 +152,11 @@ describe('character format', () => {
       expect(source).toContain('#scale(x: 150%');
       expect(source).toContain('#move(dy: 3pt)');
       const back = typstToTiptap(source).doc;
-      const character = (back.content?.[0].content?.[0].marks ?? []).filter(
+      const character = (back.content![0]!.content![0]!.marks ?? []).filter(
         (mark) => mark.type === 'characterFormat',
       );
       expect(character.length).toBe(1);
-      const merged = normalizeCharacterFormat(character[0].attrs);
+      const merged = normalizeCharacterFormat(character[0]!.attrs);
       expect(merged.fontSizePt).toBe(14);
       expect(merged.scalePercent).toBe(150);
       expect(merged.spacingPt).toBe(1.5);
@@ -248,12 +248,12 @@ describe('character format OpenType', () => {
     expect(source).toContain('region: "GB"');
     expect(source).toContain('#text(dir: rtl)');
     const back = typstToTiptap(source).doc;
-    expect(back.content?.[0].attrs?.textDirection).toBe('rtl');
-    const character = (back.content?.[0].content?.[0].marks ?? []).filter(
+    expect(back.content![0]!.attrs?.textDirection).toBe('rtl');
+    const character = (back.content![0]!.content![0]!.marks ?? []).filter(
       (mark) => mark.type === 'characterFormat',
     );
     expect(character.length).toBe(1);
-    const merged = normalizeCharacterFormat(character[0].attrs);
+    const merged = normalizeCharacterFormat(character[0]!.attrs);
     expect(merged.ligatures).toBe('none');
     expect(merged.numberForm).toBe('lining');
     expect(merged.numberSpacing).toBe('proportional');
@@ -324,17 +324,17 @@ describe('character format enclose / phonetic / fit text', () => {
         expect(source).toContain(`/* ruby: ${rubyAlign} `);
         expect(source).toContain('#box(width: 3.5cm)');
         const back = typstToTiptap(source).doc;
-        const character = (back.content?.[0].content?.[0].marks ?? []).filter(
+        const character = (back.content![0]!.content![0]!.marks ?? []).filter(
           (mark) => mark.type === 'characterFormat',
         );
         expect(character.length).toBe(1);
-        const merged = normalizeCharacterFormat(character[0].attrs);
+        const merged = normalizeCharacterFormat(character[0]!.attrs);
         expect(merged.enclose).toBe(enclose);
         expect(merged.encloseStyle).toBe('enlarge');
         expect(merged.rubyText).toBe('かんじ');
         expect(merged.rubyAlign).toBe(rubyAlign);
         expect(merged.fitTextWidthCm).toBe(3.5);
-        expect(back.content?.[0].content?.[0].text).toBe('漢字 test');
+        expect(back.content![0]!.content![0]!.text).toBe('漢字 test');
       }
     }
   });
@@ -372,11 +372,11 @@ describe('character format East Asian layout', () => {
       expect(unsupported).toEqual([]);
       expect(source).toContain(`/* east-asian: ${eastAsianLayout} */`);
       const back = typstToTiptap(source).doc;
-      const mark = (back.content?.[0].content?.[0].marks ?? []).find(
+      const mark = (back.content![0]!.content![0]!.marks ?? []).find(
         (entry) => entry.type === 'characterFormat',
       );
       expect(normalizeCharacterFormat(mark?.attrs).eastAsianLayout).toBe(eastAsianLayout);
-      expect(back.content?.[0].content?.[0].text).toBe('2026年');
+      expect(back.content![0]!.content![0]!.text).toBe('2026年');
     }
     expect(normalizeCharacterFormat({ eastAsianLayout: 'sideways' }).eastAsianLayout).toBeNull();
   });

@@ -89,7 +89,7 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: input.name, deck: input.deck })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   update: protectedProcedure
     .input(
@@ -178,7 +178,7 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: deck.title, deck })
         .returning();
-      return { deck, presentation: toClient(row) };
+      return { deck, presentation: toClient(row!) };
     }),
   duplicate: protectedProcedure
     .input(
@@ -210,7 +210,7 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name, deck: copy })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   statistics: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
@@ -250,7 +250,7 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: deck.title, deck })
         .returning();
-      return { deck, presentation: toClient(row) };
+      return { deck, presentation: toClient(row!) };
     }),
   info: protectedProcedure
     .input(z.object({ id: z.number().int().optional(), deck: slideDeckSchema.optional() }))
@@ -311,7 +311,7 @@ export const presentationsProceduresPart01 = {
         .set({ deck, updatedAt: existing.updatedAt })
         .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   clearRecent: protectedProcedure.mutation(async ({ ctx }) => {
     const db = requireDb();
@@ -343,7 +343,7 @@ export const presentationsProceduresPart01 = {
         .set({ name: input.name, deck, updatedAt: new Date() })
         .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   saveAs: protectedProcedure
     .input(
@@ -386,7 +386,7 @@ export const presentationsProceduresPart01 = {
         filename: input.name,
         dataBase64: null,
         bytes: 0,
-        presentation: toClient(row),
+        presentation: toClient(row!),
       };
     }),
   /** Validate a clipboard payload string (slice 5). */

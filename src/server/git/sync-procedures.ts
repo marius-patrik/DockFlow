@@ -57,7 +57,7 @@ export const gitSyncProcedures = {
       const seen = new Map<string, string>();
       for (const line of out.split('\n')) {
         const m = /^(\S+)\s+(\S+)\s+\(fetch\)/.exec(line);
-        if (m) seen.set(m[1], m[2]);
+        if (m) seen.set(m[1] ?? '', m[2] ?? '');
       }
       return { remotes: [...seen].map(([name, url]) => ({ name, url })) };
     }

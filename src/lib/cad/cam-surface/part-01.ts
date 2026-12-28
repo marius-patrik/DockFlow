@@ -123,8 +123,8 @@ export function boundaryPolygon(geometry: CadCamGeometry, stock: CadCamBounds): 
 export function pointInPolygon(x: number, y: number, polygon: Pt[]): boolean {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i];
-    const [xj, yj] = polygon[j];
+    const [xi, yi] = polygon[i]!;
+    const [xj, yj] = polygon[j]!;
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
@@ -165,18 +165,19 @@ export class CamSurfaceModel {
         return this.baseZ + a * (0.5 + (u - 0.5) ** 2 * 2 - (v - 0.5) ** 2 * 2);
       case 'heightfield': {
         const grid = this.spec.grid ?? [];
-        if (grid.length === 0 || grid[0].length === 0) return this.baseZ;
+        if (grid.length === 0 || grid[0]?.length === 0) return this.baseZ;
         const gb = this.spec.gridBounds ?? [minX, minY, maxX, maxY];
-        const gu = clamp((x - gb[0]) / Math.max(gb[2] - gb[0], 1e-6), 0, 1) * (grid[0].length - 1);
+        const gu =
+          clamp((x - gb[0]) / Math.max(gb[2] - gb[0], 1e-6), 0, 1) * ((grid[0]?.length ?? 0) - 1);
         const gv = clamp((y - gb[1]) / Math.max(gb[3] - gb[1], 1e-6), 0, 1) * (grid.length - 1);
         const x0 = Math.floor(gu);
         const y0 = Math.floor(gv);
-        const x1 = Math.min(x0 + 1, grid[0].length - 1);
+        const x1 = Math.min(x0 + 1, (grid[0]?.length ?? 0) - 1);
         const y1 = Math.min(y0 + 1, grid.length - 1);
         const tx = gu - x0;
         const ty = gv - y0;
-        const top = grid[y0][x0] * (1 - tx) + grid[y0][x1] * tx;
-        const bottom = grid[y1][x0] * (1 - tx) + grid[y1][x1] * tx;
+        const top = (grid[y0]?.[x0] ?? 0) * (1 - tx) + (grid[y0]?.[x1] ?? 0) * tx;
+        const bottom = (grid[y1]?.[x0] ?? 0) * (1 - tx) + (grid[y1]?.[x1] ?? 0) * tx;
         return this.baseZ + top * (1 - ty) + bottom * ty;
       }
       default: // dome
@@ -245,11 +246,11 @@ export class SurfaceMoves {
     options: { closed?: boolean | undefined; zFloor?: number | undefined } = {},
   ) {
     let cutting = false;
-    const list = options.closed && points.length > 2 ? [...points, points[0]] : points;
+    const list = options.closed && points.length > 2 ? [...points, points[0]!] : points;
     for (const point of list) {
       if (!pointInPolygon(point.x, point.y, this.polygon)) {
         if (cutting) {
-          const last = this.moves[this.moves.length - 1];
+          const last = this.moves[this.moves.length - 1]!;
           this.rapid(last.x, last.y, this.ctx.safeZ);
           cutting = false;
         }
@@ -273,7 +274,7 @@ export class SurfaceMoves {
       } else this.feed(point.x, point.y, z, point.extra);
     }
     if (cutting) {
-      const last = this.moves[this.moves.length - 1];
+      const last = this.moves[this.moves.length - 1]!;
       this.rapid(last.x, last.y, this.ctx.safeZ);
     }
   }
@@ -350,16 +351,16 @@ export function contourSegments(
       const crossings: Pt[] = [];
       for (let e = 0; e < 4; e++) {
         const next = (e + 1) % 4;
-        if (values[e] === 0 || values[e] * values[next] < 0)
-          crossings.push(interp(corners[e], corners[next], values[e], values[next]));
+        if (values[e] === 0 || (values[e] ?? 0) * (values[next] ?? 0) < 0)
+          crossings.push(interp(corners[e]!, corners[next]!, values[e] ?? 0, values[next] ?? 0));
       }
       for (let k = 0; k + 1 < crossings.length; k += 2) {
         const mid: Pt = [
-          (crossings[k][0] + crossings[k + 1][0]) / 2,
-          (crossings[k][1] + crossings[k + 1][1]) / 2,
+          ((crossings[k]?.[0] ?? 0) + (crossings[k + 1]?.[0] ?? 0)) / 2,
+          ((crossings[k]?.[1] ?? 0) + (crossings[k + 1]?.[1] ?? 0)) / 2,
         ];
         if (pointInPolygon(mid[0], mid[1], polygon))
-          segments.push([crossings[k], crossings[k + 1]]);
+          segments.push([crossings[k]!, crossings[k + 1]!]);
       }
     }
   return segments;
@@ -375,10 +376,10 @@ export function chainSegments(segments: Array<[Pt, Pt]>, tolerance: number): Pt[
     let grew = true;
     while (grew && remaining.length > 0) {
       grew = false;
-      const tail = chain[chain.length - 1];
-      const head = chain[0];
+      const tail = chain[chain.length - 1]!;
+      const head = chain[0]!;
       for (let i = 0; i < remaining.length; i++) {
-        const [a, b] = remaining[i];
+        const [a, b] = remaining[i]!;
         if (Math.hypot(a[0] - tail[0], a[1] - tail[1]) <= tolerance) {
           chain.push(b);
         } else if (Math.hypot(b[0] - tail[0], b[1] - tail[1]) <= tolerance) {

@@ -212,8 +212,8 @@ describe('marquee / lasso / group ascent', () => {
 describe('saved selections, lock/hide, delete semantics', () => {
   test('save/apply/delete round-trip + normalize migration', () => {
     let doc = saveSelection(fixture(), 'Reds', ['red-a', 'locked']);
-    expect(applySavedSelection(doc, doc.savedSelections[0].id)).toEqual(['red-a']);
-    doc = deleteSavedSelection(doc, doc.savedSelections[0].id);
+    expect(applySavedSelection(doc, doc.savedSelections[0]!.id)).toEqual(['red-a']);
+    doc = deleteSavedSelection(doc, doc.savedSelections[0]!.id);
     expect(doc.savedSelections).toEqual([]);
     const migrated = normalizeDocument({ name: 'old', nodes: [] });
     expect(migrated.savedSelections).toEqual([]);
@@ -235,7 +235,7 @@ describe('saved selections, lock/hide, delete semantics', () => {
     expect(curve?.kind === 'path' && curve.subpaths).toEqual([]);
     const moved = moveAnchors(doc, [{ nodeId: 'curve', subpath: 0, anchor: 0 }], 5, -5);
     const movedCurve = moved.nodes.find((n) => n.id === 'curve');
-    expect(movedCurve?.kind === 'path' && movedCurve.subpaths[0].anchors[0].point).toEqual({
+    expect(movedCurve?.kind === 'path' && movedCurve.subpaths[0]!.anchors[0]!.point).toEqual({
       x: 305,
       y: 295,
     });
@@ -252,9 +252,9 @@ describe('saved selections, lock/hide, delete semantics', () => {
       ),
     ];
     const opened = deleteSegment(tri, 'tri', 0, 0);
-    const triNode = opened.nodes[0];
-    expect(triNode.kind === 'path' && triNode.subpaths[0].closed).toBe(false);
-    expect(triNode.kind === 'path' && triNode.subpaths[0].anchors[0].point).toEqual({
+    const triNode = opened.nodes[0]!;
+    expect(triNode.kind === 'path' && triNode.subpaths[0]!.closed).toBe(false);
+    expect(triNode.kind === 'path' && triNode.subpaths[0]!.anchors[0]!.point).toEqual({
       x: 10,
       y: 0,
     });
@@ -266,9 +266,9 @@ describe('clipboard variants', () => {
     const doc = fixture();
     const payload = copyNodes(doc, ['red-a']);
     const front = pasteClipboard(doc, payload, 'front');
-    expect(front.document.nodes[front.document.nodes.length - 1].id).toBe(front.nodeIds[0]);
+    expect(front.document.nodes[front.document.nodes.length - 1]!.id).toBe(front.nodeIds[0]!);
     const back = pasteClipboard(doc, payload, 'back');
-    expect(back.document.nodes[0].id).toBe(back.nodeIds[0]);
+    expect(back.document.nodes[0]!.id).toBe(back.nodeIds[0]!);
     const inPlace = pasteClipboard(doc, payload, 'in-place');
     const copy = inPlace.document.nodes.find((n) => n.id === inPlace.nodeIds[0]);
     expect(copy?.kind === 'shape' && copy.x).toBe(10);
@@ -352,8 +352,8 @@ describe('hit test, snap, highlights, find, history', () => {
       ['curve'],
       [{ nodeId: 'curve', subpath: 0, anchor: 1 }],
     );
-    expect(highlights[0].anchors.map((a) => a.selected)).toEqual([false, true, false]);
-    expect(highlights[0].segments).toHaveLength(2);
+    expect(highlights[0]!.anchors.map((a) => a.selected)).toEqual([false, true, false]);
+    expect(highlights[0]!.segments).toHaveLength(2);
     expect(findByName(doc, 'red').nodeIds).toEqual(['red-a', 'red-b']);
     const view = zoomToSelection(doc, ['red-a'], { width: 900, height: 600 });
     expect(view && view.scale).toBeGreaterThan(1);

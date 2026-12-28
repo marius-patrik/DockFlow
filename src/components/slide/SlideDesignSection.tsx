@@ -261,7 +261,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
           <div key={slot} className="flex flex-col gap-0.5 text-[11px] text-muted-foreground">
             {slot}
             <ColorPicker
-              value={themeColors(deck.theme)[i]}
+              value={themeColors(deck.theme)[i] ?? '#000000'}
               onChange={(c) => {
                 const colors = themeColors(deck.theme);
                 colors[i] = c;

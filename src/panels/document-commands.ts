@@ -52,7 +52,7 @@ export function useDocumentCommands({
         case 'cycle-mode': {
           const order: DocumentMode[] = ['wysiwyg', 'typst', 'latex', 'markdown', 'pdf'];
           const index = order.indexOf(stateRef.current.mode);
-          void switchMode(order[(index + 1) % order.length]);
+          void switchMode(order[(index + 1) % order.length] ?? stateRef.current.mode);
           break;
         }
         case 'toggle-outline':

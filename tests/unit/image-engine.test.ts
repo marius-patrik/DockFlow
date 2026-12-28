@@ -95,7 +95,7 @@ describe('colour pipeline (§27)', () => {
     const out = ditherBuffer(buf, 2, 1);
     expect(out[3]).toBe(255);
     expect(out[7]).toBe(128);
-    expect([0, 255]).toContain(out[0]);
+    expect([0, 255]).toContain(out[0]!);
   });
 });
 
@@ -139,9 +139,9 @@ describe('determinism, journal, jobs, audit (§27)', () => {
       },
     ];
     expect(nextRunnableJob(jobs)?.id).toBe('1');
-    jobs[0].status = 'running' as never;
+    jobs[0]!.status = 'running' as never;
     expect(nextRunnableJob(jobs)).toBeNull();
-    jobs[0].status = 'failed' as never;
+    jobs[0]!.status = 'failed' as never;
     expect(nextRunnableJob(jobs)?.id).toBe('2');
   });
 
@@ -160,7 +160,7 @@ describe('determinism, journal, jobs, audit (§27)', () => {
       },
     ]);
     expect(audit.reEditableCount).toBe(1);
-    expect(audit.layers[1].features.join(' ')).toContain('smart filter');
+    expect(audit.layers[1]!.features.join(' ')).toContain('smart filter');
   });
 });
 
@@ -183,8 +183,8 @@ describe('menus (§28)', () => {
     expect(summary.total).toBeGreaterThan(200);
     expect(summary.available).toBeGreaterThan(150);
     expect(summary.statusOnly).toBeGreaterThan(0);
-    expect(searchMenus('liquify')[0].id).toBe('filter.liquify');
-    expect(searchMenus('colour range')[0].id).toBe('select.colour-range');
+    expect(searchMenus('liquify')[0]!.id).toBe('filter.liquify');
+    expect(searchMenus('colour range')[0]!.id).toBe('select.colour-range');
     // Diacritics-folded search.
     expect(searchMenus('COLOUR').length).toBeGreaterThan(3);
   });
@@ -202,7 +202,7 @@ describe('menus (§28)', () => {
 
 describe('shortcuts (§29)', () => {
   test('catalogue, mac mapping, search', () => {
-    expect(searchShortcuts('free transform')[0].keys).toBe('Ctrl+T');
+    expect(searchShortcuts('free transform')[0]!.keys).toBe('Ctrl+T');
     expect(macKeys('Ctrl+Shift+Alt+S')).toBe('Cmd+Shift+Option+S');
     expect(searchShortcuts('brush').length).toBeGreaterThan(3);
   });
@@ -225,7 +225,7 @@ describe('shortcuts (§29)', () => {
   test('conflicts are documented, sets validate', () => {
     const conflicts = shortcutConflicts();
     expect(conflicts.shellConflicts.some((c) => c.command === 'file.save')).toBe(true);
-    expect(conflicts.shellConflicts[0].resolution).toContain('Panel-scoped');
+    expect(conflicts.shellConflicts[0]!.resolution).toContain('Panel-scoped');
     expect(validateShortcutSet({ 'file.save': 'Ctrl+Alt+S' }).ok).toBe(true);
     expect(validateShortcutSet({ 'nope.nope': 'Ctrl+X' }).ok).toBe(false);
     expect(validateShortcutSet({ 'file.save': 'Ctrl+X', 'file.open': 'Ctrl+X' }).ok).toBe(false);

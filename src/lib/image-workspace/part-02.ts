@@ -111,9 +111,9 @@ export function simulateColourVision(
   const m = VISION_MATRICES[vision];
   const clamp = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
   return {
-    r: clamp(m[0] * rgb.r + m[1] * rgb.g + m[2] * rgb.b),
-    g: clamp(m[3] * rgb.r + m[4] * rgb.g + m[5] * rgb.b),
-    b: clamp(m[6] * rgb.r + m[7] * rgb.g + m[8] * rgb.b),
+    r: clamp((m[0] ?? 0) * rgb.r + (m[1] ?? 0) * rgb.g + (m[2] ?? 0) * rgb.b),
+    g: clamp((m[3] ?? 0) * rgb.r + (m[4] ?? 0) * rgb.g + (m[5] ?? 0) * rgb.b),
+    b: clamp((m[6] ?? 0) * rgb.r + (m[7] ?? 0) * rgb.g + (m[8] ?? 0) * rgb.b),
   };
 }
 

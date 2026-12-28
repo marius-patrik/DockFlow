@@ -71,7 +71,7 @@ describe('window title element (STYLING-ENGINE §L)', () => {
       ).toBe(true);
       const color = yamlDoc(`.data/resourcepacks/${profile}/profiles/color.yaml`);
       for (const mode of ['dark', 'light']) {
-        expect(color.settings['appearance.themeVars'][mode]['--window-title-align']).toBe(align);
+        expect(color.settings['appearance.themeVars']![mode]!['--window-title-align']).toBe(align);
       }
     }
   });

@@ -46,11 +46,11 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('spot-check exact Dark Modern values', () => {
-    expect(darkVars[VSCODE_COLOR_MAP['activityBar.background']]).toBe('#181818');
-    expect(darkVars[VSCODE_COLOR_MAP['editor.background']]).toBe('#1f1f1f');
-    expect(darkVars[VSCODE_COLOR_MAP['terminal.ansiRed']]).toBe('#cd3131');
-    expect(darkVars[VSCODE_COLOR_MAP['statusBar.background']]).toBe('#181818');
-    expect(darkVars[VSCODE_COLOR_MAP['tab.activeBackground']]).toBe('#1f1f1f');
+    expect(darkVars[VSCODE_COLOR_MAP['activityBar.background']!]!).toBe('#181818');
+    expect(darkVars[VSCODE_COLOR_MAP['editor.background']!]!).toBe('#1f1f1f');
+    expect(darkVars[VSCODE_COLOR_MAP['terminal.ansiRed']!]!).toBe('#cd3131');
+    expect(darkVars[VSCODE_COLOR_MAP['statusBar.background']!]!).toBe('#181818');
+    expect(darkVars[VSCODE_COLOR_MAP['tab.activeBackground']!]!).toBe('#1f1f1f');
   });
 
   test('batch 2 keys map to dedicated vars with exact Dark Modern values', () => {

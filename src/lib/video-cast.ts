@@ -120,7 +120,7 @@ export function parseSoapValue(xml: string, tag: string): string | null {
   const match = xml.match(
     new RegExp(`<(?:[\\w-]+:)?${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?${tag}>`),
   );
-  return match ? decodeXmlEntities(match[1].trim()) : null;
+  return match ? decodeXmlEntities((match[1] ?? '').trim()) : null;
 }
 
 export function parseSoapFault(xml: string): string | null {
@@ -146,7 +146,7 @@ export function parseRelTime(value: string | null): number | null {
   if (!value) return null;
   const parts = value.trim().split(':').map(Number);
   if (parts.length !== 3 || !parts.every(Number.isFinite)) return null;
-  return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
 }
 
 export interface RendererMediaMetadata {
@@ -340,7 +340,7 @@ export const RENDERER_PROFILES: RendererProfile[] = [
 ];
 
 export function rendererProfileById(id: string): RendererProfile {
-  return RENDERER_PROFILES.find((profile) => profile.id === id) ?? RENDERER_PROFILES[2];
+  return (RENDERER_PROFILES.find((profile) => profile.id === id) ?? RENDERER_PROFILES[2])!;
 }
 
 const DIRECT_VIDEO_CODECS = new Set(['h264', 'hevc', 'mpeg2video', 'mpeg4', 'vp9', 'av1']);
@@ -414,19 +414,20 @@ export function decideRendererPlayback(
   if (sink.length > 0 && mimeAccepted && codecOk) {
     return {
       mode: 'direct',
-      profile: RENDERER_PROFILES[0],
+      profile: RENDERER_PROFILES[0]!,
       reason: `Renderer accepts ${source.mimeType} and ${source.videoCodec}: direct play.`,
     };
   }
   const height = source.height ?? 720;
-  const profile =
+  const profile = (
     height > 1080
       ? RENDERER_PROFILES[1]
       : height > 720
         ? RENDERER_PROFILES[1]
         : height > 480
           ? RENDERER_PROFILES[2]
-          : RENDERER_PROFILES[3];
+          : RENDERER_PROFILES[3]
+  )!;
   const reason =
     sink.length === 0
       ? 'Renderer sink list unavailable: transcoding to H.264/AAC MPEG-TS, the DLNA lowest common denominator.'

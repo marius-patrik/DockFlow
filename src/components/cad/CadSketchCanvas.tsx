@@ -170,7 +170,7 @@ export function CadSketchCanvas({
         {sketch?.kind === 'sketch' &&
           sketchConstraints.map((constraint) => {
             const first = constraintEntityIndexes(constraint)[0];
-            const entity = sketch.entities[first];
+            const entity = first === undefined ? undefined : sketch.entities[first];
             if (!entity) return null;
             const [gx, gy] = entityPoint(entity, 'mid');
             const conflicting = solveResult?.conflictingConstraintIds.includes(constraint.id);

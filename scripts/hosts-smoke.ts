@@ -23,12 +23,12 @@ Host jump-box
     Port 2222
     ProxyJump example-mac
 `);
-check('parse aliases, wildcard skipped', parsed.length === 2 && parsed[0].alias === 'example-mac');
+check('parse aliases, wildcard skipped', parsed.length === 2 && parsed[0]!.alias === 'example-mac');
 check(
   'parse fields',
-  parsed[0].hostname === '100.1.2.3' &&
-    parsed[1].port === 2222 &&
-    parsed[1].proxyJump === 'example-mac',
+  parsed[0]!.hostname === '100.1.2.3' &&
+    parsed[1]!.port === 2222 &&
+    parsed[1]!.proxyJump === 'example-mac',
 );
 
 const aliasArgs = sshArgs({ ...LOCAL_HOST, id: 1, kind: 'ssh', sshAlias: 'example-mac' });
@@ -53,10 +53,10 @@ check('local exec', local.exitCode === 0 && local.stdout.includes('dockflow-host
 const layout = defaultShellLayout({});
 check(
   'host > repo > location default first in statusbar (screenshot layout)',
-  layout.regions.statusbar[0].elementId === 'host-switcher' &&
-    layout.regions.statusbar[1].elementId === 'chevron-right' &&
-    layout.regions.statusbar[2].elementId === 'repo-selector' &&
-    layout.regions.statusbar[4].elementId === 'location-switcher',
+  layout.regions.statusbar[0]!.elementId === 'host-switcher' &&
+    layout.regions.statusbar[1]!.elementId === 'chevron-right' &&
+    layout.regions.statusbar[2]!.elementId === 'repo-selector' &&
+    layout.regions.statusbar[4]!.elementId === 'location-switcher',
 );
 const migrated = parseShellLayout({
   version: 6,

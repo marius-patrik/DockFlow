@@ -14,8 +14,8 @@ export function splitShortcutLabel(label: string): string[][] {
       if (stroke.includes('+')) return stroke.split('+').filter(Boolean);
       const keys: string[] = [];
       let rest = stroke;
-      while (rest.length > 1 && MAC_MODIFIERS.has(rest[0])) {
-        keys.push(rest[0]);
+      while (rest.length > 1 && MAC_MODIFIERS.has(rest[0] ?? '')) {
+        keys.push(rest[0] ?? '');
         rest = rest.slice(1);
       }
       if (rest) keys.push(rest);

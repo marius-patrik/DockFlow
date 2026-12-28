@@ -17,7 +17,7 @@ import { blankDeck, blankSlide, makeSlideShape } from '../../src/lib/slide-model
 describe('slide clipboard', () => {
   test('payload round-trips and junk is refused', () => {
     const deck = blankDeck();
-    const payload = shapesPayload(deck.slides[0].shapes, deck.theme);
+    const payload = shapesPayload(deck.slides[0]!.shapes, deck.theme);
     expect(parseClipboardPayload(serializeClipboardPayload(payload))).toEqual(payload);
     expect(parseClipboardPayload('hello')).toBeNull();
     expect(parseClipboardPayload('dockflow-slide-clipboard:{bad')).toBeNull();
@@ -28,7 +28,7 @@ describe('slide clipboard', () => {
     const deck = blankDeck();
     const shape = makeSlideShape({ kind: 'rect', role: 'title', x: 1, y: 2, fill: '#ff0000' });
     const result = pastePayload(deck, 0, shapesPayload([shape], deck.theme));
-    const pasted = result.deck.slides[0].shapes.at(-1);
+    const pasted = result.deck.slides[0]!.shapes.at(-1);
     expect(pasted?.id).not.toBe(shape.id);
     expect(pasted?.x).toBeCloseTo(1.3);
     expect(pasted?.role).toBe('none');
@@ -60,14 +60,14 @@ describe('slide clipboard', () => {
       fontFamily: source.theme.bodyFont,
     });
     const keep = pastePayload(destination, 0, shapesPayload([shape], source.theme));
-    expect(keep.deck.slides[0].shapes.at(-1)?.color).toBe(source.theme.text);
+    expect(keep.deck.slides[0]!.shapes.at(-1)?.color).toBe(source.theme.text);
     const themed = pastePayload(
       destination,
       0,
       shapesPayload([shape], source.theme),
       'destination-theme',
     );
-    const pasted = themed.deck.slides[0].shapes.at(-1);
+    const pasted = themed.deck.slides[0]!.shapes.at(-1);
     expect(pasted?.color).toBe('#eeeeee');
     expect(pasted?.fill).toBe('#00ff00');
     expect(pasted?.fontFamily).toBe('Verdana');
@@ -79,20 +79,20 @@ describe('slide clipboard', () => {
     const result = pastePayload(deck, 0, slidesPayload(other.slides, other.theme));
     expect(result.deck.slides).toHaveLength(3);
     expect(result.slideIndex).toBe(1);
-    expect(result.deck.slides[1].id).not.toBe(other.slides[0].id);
+    expect(result.deck.slides[1]!.id).not.toBe(other.slides[0]!.id);
   });
 
   test('picture and unformatted-text paste modes', () => {
     const deck = blankDeck();
     const shape = makeSlideShape({ kind: 'rect', text: 'Box', fill: '#123456' });
     const picture = pastePayload(deck, 0, shapesPayload([shape], deck.theme), 'picture');
-    expect(picture.deck.slides[0].shapes.at(-1)?.kind).toBe('image');
-    expect(picture.deck.slides[0].shapes.at(-1)?.imageDataUrl).toStartWith('data:image/svg+xml');
+    expect(picture.deck.slides[0]!.shapes.at(-1)?.kind).toBe('image');
+    expect(picture.deck.slides[0]!.shapes.at(-1)?.imageDataUrl).toStartWith('data:image/svg+xml');
     const plain = pastePayload(deck, 0, shapesPayload([shape], deck.theme), 'unformatted-text');
-    expect(plain.deck.slides[0].shapes.at(-1)?.text).toBe('Box');
-    expect(plain.deck.slides[0].shapes.at(-1)?.fill).toBe('transparent');
+    expect(plain.deck.slides[0]!.shapes.at(-1)?.text).toBe('Box');
+    expect(plain.deck.slides[0]!.shapes.at(-1)?.fill).toBe('transparent');
     const text = pastePayload(deck, 0, { kind: 'text', text: 'from browser' });
-    expect(text.deck.slides[0].shapes.at(-1)?.text).toBe('from browser');
+    expect(text.deck.slides[0]!.shapes.at(-1)?.text).toBe('from browser');
   });
 
   test('format painter captures and applies formatting only', () => {

@@ -33,7 +33,12 @@ const mul = (m: Mat, v: Rgb): Rgb =>
   m.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]) as Rgb;
 const mulMat = (a: Mat, b: Mat): Mat =>
   a.map((row) =>
-    [0, 1, 2].map((j) => row[0] * b[0][j] + row[1] * b[1][j] + row[2] * b[2][j]),
+    [0, 1, 2].map(
+      (j) =>
+        row[0] * ((b[0] ?? [])[j] ?? 0) +
+        row[1] * ((b[1] ?? [])[j] ?? 0) +
+        row[2] * ((b[2] ?? [])[j] ?? 0),
+    ),
   ) as Mat;
 
 const xyToXyz = ([x, y]: [number, number]): Xyz => [x / y, 1, (1 - x - y) / y];
@@ -54,12 +59,12 @@ function adaptMatrix(white: [number, number]): Mat {
 export function spaceMatrix(space: WorkingSpace, adapt = true): Mat {
   const cols = space.primaries.map(xyToXyz);
   const primaries: Mat = [
-    [cols[0][0], cols[1][0], cols[2][0]],
-    [cols[0][1], cols[1][1], cols[2][1]],
-    [cols[0][2], cols[1][2], cols[2][2]],
+    [(cols[0] ?? [0, 0])[0], (cols[1] ?? [0, 0])[0], (cols[2] ?? [0, 0])[0]],
+    [(cols[0] ?? [0, 0])[1], (cols[1] ?? [0, 0])[1], (cols[2] ?? [0, 0])[1]],
+    [(cols[0] ?? [0, 0, 0])[2], (cols[1] ?? [0, 0, 0])[2], (cols[2] ?? [0, 0, 0])[2]],
   ];
   const scales = mul(invert(primaries), xyToXyz(space.white));
-  const scaled = primaries.map((row) => row.map((v, j) => v * scales[j])) as Mat;
+  const scaled = primaries.map((row) => row.map((v, j) => v * (scales[j] ?? 0))) as Mat;
   return adapt ? mulMat(adaptMatrix(space.white), scaled) : scaled;
 }
 
@@ -114,7 +119,7 @@ export function convertRgb(
   const adapt = intent !== 'absolute';
   let xyz = rgbToXyz(rgb, fromId, adapt);
   if (intent === 'perceptual') {
-    xyz = xyz.map((v, i) => v * 0.92 + D50[i] * 0.04) as Xyz;
+    xyz = xyz.map((v, i) => v * 0.92 + (D50[i] ?? 0) * 0.04) as Xyz;
   }
   return xyzToRgb(xyz, toId, adapt);
 }
@@ -138,7 +143,7 @@ export function gamutStats(
   let out = 0;
   for (let i = 0; i + 2 < pixels.length; i += 4) {
     total++;
-    if (!inGamut([pixels[i], pixels[i + 1], pixels[i + 2]], fromId, toId)) out++;
+    if (!inGamut([pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0], fromId, toId)) out++;
   }
   return { total, outOfGamut: out, percent: total ? (out / total) * 100 : 0 };
 }

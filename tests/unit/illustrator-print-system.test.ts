@@ -139,8 +139,8 @@ describe('illustrator print system (slice 35)', () => {
       placement: 'top-left',
       placementOffsetX: 12,
     });
-    expect(plan[0].placement.x).toBe(12);
-    expect(plan[0].placement.y).toBeGreaterThan(0);
+    expect(plan[0]!.placement.x).toBe(12);
+    expect(plan[0]!.placement.y).toBeGreaterThan(0);
   });
 
   test('tile imageable vs full page geometry', () => {
@@ -162,10 +162,10 @@ describe('illustrator print system (slice 35)', () => {
       mediaHeight: 300,
       tileOverlap: 0,
     });
-    expect(full[0].placement).toEqual({ x: 0, y: 0 });
-    expect(full[0].source.width).toBe(300);
-    expect(imageable[0].placement).toEqual({ x: 36, y: 36 });
-    expect(imageable[0].source.width).toBe(228);
+    expect(full[0]!.placement).toEqual({ x: 0, y: 0 });
+    expect(full[0]!.source.width).toBe(300);
+    expect(imageable[0]!.placement).toEqual({ x: 36, y: 36 });
+    expect(imageable[0]!.source.width).toBe(228);
     expect(imageable.length).toBeGreaterThan(full.length);
   });
 
@@ -194,8 +194,8 @@ describe('illustrator print system (slice 35)', () => {
     const doc = fixture();
     const regions = flattenerRegions(doc);
     expect(regions.map((r) => r.nodeId)).toContain('box');
-    expect(regions[0].reasons).toContain('object opacity');
-    expect(regions[0].fitZoom).toBeGreaterThan(0);
+    expect(regions[0]!.reasons).toContain('object opacity');
+    expect(regions[0]!.fitZoom).toBeGreaterThan(0);
     const composite = flattenerDecision(doc, defaultPrintSettings());
     expect(composite.flatten).toBe(false);
     expect(composite.rasterPpi).toBe(300);
@@ -218,10 +218,10 @@ describe('illustrator print system (slice 35)', () => {
       copies: 5,
     });
     expect(presets).toHaveLength(1);
-    expect(presets[0].settings.copies).toBe(5);
+    expect(presets[0]!.settings.copies).toBe(5);
     const roundTrip = importPrintPresets(exportPrintPresets(presets));
-    expect(roundTrip[0].name).toBe('press a4');
-    expect(roundTrip[0].settings.copies).toBe(5);
+    expect(roundTrip[0]!.name).toBe('press a4');
+    expect(roundTrip[0]!.settings.copies).toBe(5);
     expect(importPrintPresets('not json')).toEqual([]);
     expect(
       normalizePrintPresets([{ name: '' }, 'junk', { name: 'Ok', settings: 42 }]),
@@ -233,8 +233,8 @@ describe('illustrator print system (slice 35)', () => {
     const doc = fixture();
     const links = linkInventory(doc);
     expect(links).toHaveLength(2);
-    expect(links[0].effectivePpi).toBe(72);
-    expect(links[1].status).toBe('embedded');
+    expect(links[0]!.effectivePpi).toBe(72);
+    expect(links[1]!.status).toBe('embedded');
     const flight = preflight(doc);
     const codes = flight.issues.map((i) => i.code);
     expect(codes).toContain('missing-link');

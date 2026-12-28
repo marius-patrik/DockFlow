@@ -241,21 +241,21 @@ export function normalizePreferencesStrict(input: unknown): VectorPreferences {
   >;
   const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
   for (const section of PREFERENCE_CATALOGUE) {
+    const sectionPrefs = prefs[section.id];
+    const sectionDefaults = defaults[section.id];
+    if (!sectionPrefs) continue;
     for (const field of section.fields) {
-      const value = prefs[section.id][field.key];
+      const value = sectionPrefs[field.key];
       if (field.kind === 'number' && typeof value === 'number') {
-        prefs[section.id][field.key] = Math.min(
-          field.max ?? value,
-          Math.max(field.min ?? value, value),
-        );
+        sectionPrefs[field.key] = Math.min(field.max ?? value, Math.max(field.min ?? value, value));
       } else if (
         field.kind === 'select' &&
         field.options &&
         !field.options.some(([v]) => v === value)
       ) {
-        prefs[section.id][field.key] = defaults[section.id][field.key];
+        sectionPrefs[field.key] = sectionDefaults?.[field.key];
       } else if (field.kind === 'text' && typeof value === 'string') {
-        prefs[section.id][field.key] = value.slice(0, 200);
+        sectionPrefs[field.key] = value.slice(0, 200);
       }
     }
   }
@@ -280,8 +280,8 @@ export function preferenceDiff(prefs: VectorPreferences): PreferenceChange[] {
   const changes: PreferenceChange[] = [];
   for (const section of PREFERENCE_CATALOGUE) {
     for (const field of section.fields) {
-      const value = current[section.id][field.key];
-      const defaultValue = defaults[section.id][field.key];
+      const value = current[section.id]?.[field.key];
+      const defaultValue = defaults[section.id]?.[field.key];
       if (value !== defaultValue) {
         changes.push({
           section: section.id,

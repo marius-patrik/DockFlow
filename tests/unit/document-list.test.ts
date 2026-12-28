@@ -96,7 +96,7 @@ describe('list format', () => {
     const bulletBack = typstToTiptap(bulletSource).doc as {
       content: Array<{ attrs?: Record<string, unknown> }>;
     };
-    expect(bulletBack.content[0].attrs).toEqual({ listStyle: 'check' });
+    expect(bulletBack.content[0]!.attrs).toEqual({ listStyle: 'check' });
 
     const numbered = {
       type: 'orderedList',
@@ -108,7 +108,7 @@ describe('list format', () => {
     const numberedBack = typstToTiptap(numberedSource).doc as {
       content: Array<{ attrs?: Record<string, unknown> }>;
     };
-    expect(numberedBack.content[0].attrs).toEqual({ listStyle: 'lowerAlpha', start: 3 });
+    expect(numberedBack.content[0]!.attrs).toEqual({ listStyle: 'lowerAlpha', start: 3 });
   });
 
   test('multilevel ordered list round-trips with nesting intact', () => {
@@ -129,8 +129,8 @@ describe('list format', () => {
         content: Array<{ content: Array<{ type: string; content?: unknown[] }> }>;
       }>;
     };
-    expect(back.content[0].attrs).toEqual({ multilevel: true });
-    const nested = back.content[0].content[0].content[1];
+    expect(back.content[0]!.attrs).toEqual({ multilevel: true });
+    const nested = back.content[0]!.content[0]!.content[1]!;
     expect(nested.type).toBe('orderedList');
     expect(nested.content).toHaveLength(2);
   });
@@ -145,6 +145,6 @@ describe('list format', () => {
     const back = typstToTiptap(source).doc as {
       content: Array<{ attrs?: Record<string, unknown> }>;
     };
-    expect(back.content[0].attrs).toEqual({ bulletSymbol: '❖' });
+    expect(back.content[0]!.attrs).toEqual({ bulletSymbol: '❖' });
   });
 });

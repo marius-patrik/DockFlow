@@ -30,9 +30,14 @@ export function scanSymbols(content: string): EditorSymbol[] {
       const match = pattern.exec(text);
       if (match) {
         if (kind === 'heading') {
-          symbols.push({ name: match[2], kind, line: index + 1, depth: match[1].length });
+          symbols.push({
+            name: match[2] ?? '',
+            kind,
+            line: index + 1,
+            depth: (match[1] ?? '').length,
+          });
         } else {
-          symbols.push({ name: match[1], kind, line: index + 1, depth: 0 });
+          symbols.push({ name: match[1] ?? '', kind, line: index + 1, depth: 0 });
         }
         break;
       }

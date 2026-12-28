@@ -270,7 +270,7 @@ export function probes(): Record<string, Probe> {
     'delete-anchor': () => check(penOp(anchors, 'delete', 1).length === 2, 'anchor deleted'),
     'convert-point': () => {
       const converted = penOp(penOp(anchors, 'curve'), 'convert', 1);
-      return check(!converted[1].smooth, 'smooth → corner');
+      return check(!converted[1]!.smooth, 'smooth → corner');
     },
     'type-horizontal': () =>
       check(maskCount(marqueeMask('rect', 16, 16, 2, 6, 13, 9)) === 48, 'type bbox 12×4'),
@@ -293,7 +293,7 @@ export function probes(): Record<string, Probe> {
         'whole path selected',
       ),
     'direct-selection': () =>
-      check(penOp(anchors, 'add', 0, [0, 0])[0].x === 0, 'single anchor moved/selected'),
+      check((penOp!(anchors, 'add', 0, [0, 0])[0]?.x ?? 0) === 0, 'single anchor moved/selected'),
     'shape-rectangle': () => check(maskCount(shapeMask('rect', 16, 16)) === 144, 'rect 12×12'),
     'shape-rounded': () =>
       check(maskCount(shapeMask('rounded', 16, 16)) === 140, 'rounded corners cut'),

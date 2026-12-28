@@ -12,7 +12,7 @@ import {
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Audit');
-  const sheet = wb.sheets['sheet-1'];
+  const sheet = wb.sheets['sheet-1']!;
   sheet.cellData = {
     '0': { '0': { v: 2 }, '1': { v: 3 }, '2': { f: '=A1+B1' }, '3': { f: '=C1*2' } },
     '1': { '0': { v: '42', t: 1 }, '1': { f: '=1/0' }, '2': { f: '=Z9+1' } },
@@ -27,7 +27,7 @@ describe('sheet formula auditing (slice 18)', () => {
     const wb = workbook();
     const direct = tracePrecedents(wb, { ref: 'D1', levels: 2 });
     expect(direct.precedents.map((p) => `${p.ref}@${p.level}`)).toEqual(['C1@1', 'A1@2', 'B1@2']);
-    expect(direct.precedents[0].value).toBe(5);
+    expect(direct.precedents[0]!.value).toBe(5);
     const named = tracePrecedents(wb, { ref: 'A3' });
     expect(named.precedents.map((p) => p.ref)).toEqual(['A1']);
   });
@@ -50,7 +50,7 @@ describe('sheet formula auditing (slice 18)', () => {
 
   test('error check detects circular references and inconsistent formulas', () => {
     const wb = blankWorkbook('Cycle');
-    const sheet = wb.sheets['sheet-1'];
+    const sheet = wb.sheets['sheet-1']!;
     sheet.cellData = {
       '0': { '0': { f: '=B1+1' }, '1': { f: '=A1+1' }, '2': { v: 1 } },
       '1': { '2': { f: '=C1*2' } },
@@ -78,6 +78,6 @@ describe('sheet formula auditing (slice 18)', () => {
     const removed = removeWatch(added.workbook, { ref: 'D1' });
     expect(removed.watches).toEqual([]);
     const shown = setShowFormulas(wb, { show: true });
-    expect(shown.workbook.sheets['sheet-1'].showFormulas).toBe(true);
+    expect(shown.workbook.sheets['sheet-1']!.showFormulas).toBe(true);
   });
 });

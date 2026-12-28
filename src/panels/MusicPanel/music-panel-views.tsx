@@ -115,7 +115,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 {
                   onSuccess: (row) => {
                     setSmartBuilder(null);
-                    setView(row.id);
+                    if (row.id !== undefined) setView(row.id);
                     void invalidatePlaylists();
                   },
                 },

@@ -62,21 +62,21 @@ const entry = (
   playedAt: at(daysAgo, hour),
 });
 const history = [
-  entry(tracks[0], 0, 20),
-  entry(tracks[0], 1, 20),
-  entry(tracks[1], 1, 9),
-  entry(tracks[0], 2, 20),
-  entry(tracks[2], 40, 9),
+  entry(tracks[0]!, 0, 20),
+  entry(tracks[0]!, 1, 20),
+  entry(tracks[1]!, 1, 9),
+  entry(tracks[0]!, 2, 20),
+  entry(tracks[2]!, 40, 9),
   { trackId: null, title: 'Preview, "live"', artist: 'Niekto', album: '', playedAt: at(0, 8) },
 ];
 
 const week = musicListeningStats(history, tracks, '7d', now);
 assert.equal(week.totalPlays, 5);
 assert.equal(week.uniqueTracks, 3);
-assert.equal(week.topTracks[0].name, 'Co Ty Oči??');
-assert.equal(week.topTracks[0].plays, 3);
-assert.equal(week.topArtists[0].name, 'Yzomandias');
-assert.equal(week.topGenres[0].name, 'Hip hop');
+assert.equal(week.topTracks[0]!.name, 'Co Ty Oči??');
+assert.equal(week.topTracks[0]!.plays, 3);
+assert.equal(week.topArtists[0]!.name, 'Yzomandias');
+assert.equal(week.topGenres[0]!.name, 'Hip hop');
 assert.equal(week.listeningMs, 180_000 * 3 + 120_000);
 assert.equal(week.byHour[20], 3);
 assert.equal(
@@ -87,7 +87,7 @@ assert.equal(week.currentStreakDays, 3);
 assert.equal(week.longestStreakDays, 3);
 assert.equal(week.taste.averageBpm, 128);
 assert.equal(week.taste.favouriteShare, 0.75);
-assert.ok(week.milestones[0].reached === false);
+assert.ok(week.milestones[0]!.reached === false);
 
 const all = musicListeningStats(history, tracks, 'all', now);
 assert.equal(all.totalPlays, 6);

@@ -236,13 +236,13 @@ export class SheetCalculator {
     const { name, args } = node;
     if (name === 'IF') {
       if (args.length < 2) throw new FormulaError('#VALUE!');
-      const cond = truthy(this.scalar(args[0], sheetId));
-      if (cond) return this.scalar(args[1], sheetId);
+      const cond = truthy(this.scalar(args[0]!, sheetId));
+      if (cond) return this.scalar(args[1]!, sheetId);
       return args[2] ? this.scalar(args[2], sheetId) : false;
     }
     if (name === 'IFERROR') {
       try {
-        return this.scalar(args[0], sheetId);
+        return this.scalar(args[0]!, sheetId);
       } catch {
         return args[1] ? this.scalar(args[1], sheetId) : null;
       }
@@ -253,9 +253,9 @@ export class SheetCalculator {
     // rows, 1-11 still ignore filter-hidden rows. AGGREGATE options
     // select hidden/error/nested ignoring per Excel's table.
     if (name === 'SUBTOTAL' || name === 'AGGREGATE') {
-      const code = Math.trunc(toNumber(this.scalar(args[0], sheetId)));
+      const code = Math.trunc(toNumber(this.scalar(args[0]!, sheetId)));
       const options =
-        name === 'AGGREGATE' ? Math.trunc(toNumber(this.scalar(args[1], sheetId))) : 0;
+        name === 'AGGREGATE' ? Math.trunc(toNumber(this.scalar(args[1]!, sheetId))) : 0;
       const ignoreHidden = name === 'SUBTOTAL' ? code >= 100 : [1, 3, 5, 7].includes(options);
       const ignoreNested = name === 'SUBTOTAL' ? true : [0, 4, 5, 6, 7].includes(options);
       const ignoreErrors = name === 'AGGREGATE' && [0, 2, 3, 6, 7].includes(options);
@@ -302,20 +302,20 @@ export class SheetCalculator {
     const numsOf = (vals: CellValue[]) => vals.filter((v): v is number => typeof v === 'number');
     if (name === 'IFS') {
       for (let i = 0; i + 1 < args.length; i += 2)
-        if (truthy(this.scalar(args[i], sheetId))) return this.scalar(args[i + 1], sheetId);
+        if (truthy(this.scalar(args[i]!, sheetId))) return this.scalar(args[i + 1]!, sheetId);
       throw new FormulaError('#N/A');
     }
     if (name === 'SWITCH') {
-      const v = this.scalar(args[0], sheetId);
+      const v = this.scalar(args[0]!, sheetId);
       for (let i = 1; i + 1 < args.length; i += 2)
-        if (matchesCriteria(v, this.scalar(args[i], sheetId)))
-          return this.scalar(args[i + 1], sheetId);
-      if (args.length % 2 === 0) return this.scalar(args[args.length - 1], sheetId);
+        if (matchesCriteria(v, this.scalar(args[i]!, sheetId)))
+          return this.scalar(args[i + 1]!, sheetId);
+      if (args.length % 2 === 0) return this.scalar(args[args.length - 1]!, sheetId);
       throw new FormulaError('#N/A');
     }
     if (name === 'IFNA') {
       try {
-        return this.scalar(args[0], sheetId);
+        return this.scalar(args[0]!, sheetId);
       } catch (e) {
         if (e instanceof FormulaError && e.code === '#N/A')
           return args[1] ? this.scalar(args[1], sheetId) : null;
@@ -323,8 +323,8 @@ export class SheetCalculator {
       }
     }
     if (name === 'SUMIF' || name === 'COUNTIF' || name === 'AVERAGEIF') {
-      const test = flat(args[0]);
-      const crit = this.scalar(args[1], sheetId);
+      const test = flat(args[0]!);
+      const crit = this.scalar(args[1]!, sheetId);
       const target = args[2] ? flat(args[2]) : test;
       const picked = target.filter((_, i) => matchesCriteria(test[i] ?? null, crit));
       if (name === 'COUNTIF') return picked.length;
@@ -341,17 +341,17 @@ export class SheetCalculator {
       name === 'MINIFS'
     ) {
       const hasTarget = name !== 'COUNTIFS';
-      const target = hasTarget ? flat(args[0]) : null;
+      const target = hasTarget ? flat(args[0]!) : null;
       const start = hasTarget ? 1 : 0;
       const pairs: { vals: CellValue[]; crit: CellValue }[] = [];
       for (let i = start; i + 1 < args.length; i += 2)
-        pairs.push({ vals: flat(args[i]), crit: this.scalar(args[i + 1], sheetId) });
+        pairs.push({ vals: flat(args[i]!), crit: this.scalar(args[i + 1]!, sheetId) });
       const len = target ? target.length : (pairs[0]?.vals.length ?? 0);
       const idx: number[] = [];
       for (let i = 0; i < len; i++)
         if (pairs.every((pr) => matchesCriteria(pr.vals[i] ?? null, pr.crit))) idx.push(i);
       if (name === 'COUNTIFS') return idx.length;
-      const ns = numsOf(idx.map((i) => (target as CellValue[])[i]));
+      const ns = numsOf(idx.map((i) => (target as CellValue[])[i] ?? null));
       if (name === 'SUMIFS') return ns.reduce((a, b) => a + b, 0);
       if (name === 'AVERAGEIFS') {
         if (!ns.length) throw new FormulaError('#DIV/0!');
@@ -372,16 +372,16 @@ export class SheetCalculator {
       return total;
     }
     if (name === 'INDEX') {
-      const g = this.grid(args[0], sheetId);
-      const row = Math.trunc(toNumber(this.scalar(args[1], sheetId)));
+      const g = this.grid(args[0]!, sheetId);
+      const row = Math.trunc(toNumber(this.scalar(args[1]!, sheetId)));
       const col = args[2] ? Math.trunc(toNumber(this.scalar(args[2], sheetId))) : 1;
       const v = g[row - 1]?.[col - 1];
       if (v === undefined) throw new FormulaError('#REF!');
       return v;
     }
     if (name === 'MATCH' || name === 'XMATCH') {
-      const v = this.scalar(args[0], sheetId);
-      const vals = flat(args[1]);
+      const v = this.scalar(args[0]!, sheetId);
+      const vals = flat(args[1]!);
       const type = args[2] ? toNumber(this.scalar(args[2], sheetId)) : name === 'XMATCH' ? 0 : 1;
       if (type === 0) {
         const i = vals.findIndex((x) => matchesCriteria(x, v));
@@ -397,14 +397,14 @@ export class SheetCalculator {
       return best + 1;
     }
     if (name === 'VLOOKUP' || name === 'HLOOKUP') {
-      const v = this.scalar(args[0], sheetId);
-      const g = this.grid(args[1], sheetId);
-      const idx = Math.trunc(toNumber(this.scalar(args[2], sheetId)));
+      const v = this.scalar(args[0]!, sheetId);
+      const g = this.grid(args[1]!, sheetId);
+      const idx = Math.trunc(toNumber(this.scalar(args[2]!, sheetId)));
       const exact = args[3] !== undefined && !truthy(this.scalar(args[3], sheetId));
-      const lines = name === 'VLOOKUP' ? g : g[0].map((_, c) => g.map((r) => r[c]));
+      const lines = name === 'VLOOKUP' ? g : g[0]!.map((_, c) => g.map((r) => r[c]));
       for (const line of lines) {
         const hit = exact
-          ? matchesCriteria(line[0], v)
+          ? matchesCriteria(line[0] ?? null, v)
           : typeof line[0] === 'number' && typeof v === 'number' && line[0] <= v;
         if (hit) {
           const out = line[idx - 1];
@@ -415,9 +415,9 @@ export class SheetCalculator {
       throw new FormulaError('#N/A');
     }
     if (name === 'XLOOKUP') {
-      const v = this.scalar(args[0], sheetId);
-      const keys = flat(args[1]);
-      const vals = flat(args[2]);
+      const v = this.scalar(args[0]!, sheetId);
+      const keys = flat(args[1]!);
+      const vals = flat(args[2]!);
       const i = keys.findIndex((x) => matchesCriteria(x, v));
       if (i < 0) {
         if (args[3]) return this.scalar(args[3], sheetId);
@@ -426,12 +426,12 @@ export class SheetCalculator {
       return vals[i] ?? null;
     }
     if (name === 'CHOOSE') {
-      const i = Math.trunc(toNumber(this.scalar(args[0], sheetId)));
+      const i = Math.trunc(toNumber(this.scalar(args[0]!, sheetId)));
       if (!args[i]) throw new FormulaError('#VALUE!');
       return this.scalar(args[i], sheetId);
     }
     if (name === 'TEXTJOIN') {
-      const delim = toText(this.scalar(args[0], sheetId));
+      const delim = toText(this.scalar(args[0]!, sheetId));
       const ignore = args[1] && truthy(this.scalar(args[1], sheetId));
       const vals = args
         .slice(2)
@@ -551,7 +551,7 @@ export class SheetCalculator {
         if (!nums.length) throw new FormulaError('#NUM!');
         const a = [...nums].sort((x, y) => x - y);
         const m = Math.floor(a.length / 2);
-        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+        return a.length % 2 ? (a[m] ?? null) : ((a[m - 1] ?? 0) + (a[m] ?? 0)) / 2;
       }
       case 'MODE':
       case 'MODE.SNGL': {
@@ -574,13 +574,13 @@ export class SheetCalculator {
         const a = [...nums].sort((x, y) => y - x);
         const k = Math.trunc(toNumber(values[1] ?? 1));
         if (k < 1 || k > a.length) throw new FormulaError('#NUM!');
-        return a[k - 1];
+        return a[k - 1] ?? null;
       }
       case 'SMALL': {
         const a = [...nums].sort((x, y) => x - y);
         const k = Math.trunc(toNumber(values[1] ?? 1));
         if (k < 1 || k > a.length) throw new FormulaError('#NUM!');
-        return a[k - 1];
+        return a[k - 1] ?? null;
       }
       case 'STDEV':
       case 'STDEV.S':
@@ -655,15 +655,18 @@ export class SheetCalculator {
         return this.serialFromDate(
           new Date(
             Date.UTC(
-              Math.trunc(toNumber(values[0])),
-              Math.trunc(toNumber(values[1])) - 1,
-              Math.trunc(toNumber(values[2])),
+              Math.trunc(toNumber(values[0] ?? null)),
+              Math.trunc(toNumber(values[1] ?? null)) - 1,
+              Math.trunc(toNumber(values[2] ?? null)),
             ),
           ),
         );
       case 'TIME':
         return (
-          (toNumber(values[0]) * 3600 + toNumber(values[1]) * 60 + toNumber(values[2] ?? 0)) / 86400
+          (toNumber(values[0] ?? null) * 3600 +
+            toNumber(values[1] ?? null) * 60 +
+            toNumber(values[2] ?? 0)) /
+          86400
         );
       case 'YEAR':
         return this.dateFromSerial(first()).getUTCFullYear();

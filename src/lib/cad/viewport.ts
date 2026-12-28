@@ -269,10 +269,10 @@ export function meshBounds(positions: ArrayLike<number>): CadBounds | null {
   const max: CadVec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i + 2 < positions.length; i += 3) {
     for (let axis = 0; axis < 3; axis++) {
-      const value = positions[i + axis];
+      const value = positions[i + axis] ?? Number.NaN;
       if (!Number.isFinite(value)) continue;
-      min[axis] = Math.min(min[axis], value);
-      max[axis] = Math.max(max[axis], value);
+      min[axis] = Math.min(min[axis] ?? 0, value);
+      max[axis] = Math.max(max[axis] ?? 0, value);
     }
   }
   if (!Number.isFinite(min[0])) return null;
@@ -421,7 +421,7 @@ export function boxSelect(
 export function cycleHit(hits: string[], current: string | null): string | null {
   if (hits.length === 0) return null;
   const index = current ? hits.indexOf(current) : -1;
-  return hits[(index + 1) % hits.length];
+  return hits[(index + 1) % hits.length] ?? null;
 }
 
 export type CadSelectionSetOp =
@@ -471,7 +471,7 @@ export function applySelectionSetOp(
 }
 
 /** Deterministic component colour cycling palette. */
-export const CAD_CYCLE_COLOURS = [
+export const CAD_CYCLE_COLOURS: [string, ...string[]] = [
   '#60a5fa',
   '#f87171',
   '#34d399',
@@ -485,7 +485,7 @@ export const CAD_CYCLE_COLOURS = [
 ];
 
 export function cycleColour(index: number): string {
-  return CAD_CYCLE_COLOURS[Math.abs(Math.trunc(index)) % CAD_CYCLE_COLOURS.length];
+  return CAD_CYCLE_COLOURS[Math.abs(Math.trunc(index)) % CAD_CYCLE_COLOURS.length]!;
 }
 
 // ---- Measure / inspect over the tessellated mesh ----
@@ -540,15 +540,15 @@ export function inspectMesh(
   const draft = { positive: 0, neutral: 0, negative: 0 };
   const pull = normalize(pullDirection);
   const vertex = (index: number): CadVec3 => [
-    positions[index * 3],
-    positions[index * 3 + 1],
-    positions[index * 3 + 2],
+    positions[index * 3] ?? 0,
+    positions[index * 3 + 1] ?? 0,
+    positions[index * 3 + 2] ?? 0,
   ];
   let triangles = 0;
   for (let i = 0; i + 2 < indices.length; i += 3) {
-    const a = vertex(indices[i]);
-    const b = vertex(indices[i + 1]);
-    const c = vertex(indices[i + 2]);
+    const a = vertex(indices[i] ?? 0);
+    const b = vertex(indices[i + 1] ?? 0);
+    const c = vertex(indices[i + 2] ?? 0);
     if (![...a, ...b, ...c].every(Number.isFinite)) continue;
     triangles++;
     const area = triangleArea(a, b, c);
@@ -560,7 +560,8 @@ export function inspectMesh(
       6;
     volume += tetra;
     for (let axis = 0; axis < 3; axis++) {
-      centroid[axis] += ((a[axis] + b[axis] + c[axis]) / 4) * tetra;
+      centroid[axis] =
+        (centroid[axis] ?? 0) + (((a[axis] ?? 0) + (b[axis] ?? 0) + (c[axis] ?? 0)) / 4) * tetra;
     }
     const u: CadVec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const v: CadVec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -600,7 +601,11 @@ export function minDistanceBetween(
   const cap = 2000;
   for (let i = 0; i < Math.min(a.length, cap); i++) {
     for (let j = 0; j < Math.min(b.length, cap); j++) {
-      const distance = Math.hypot(a[i][0] - b[j][0], a[i][1] - b[j][1], a[i][2] - b[j][2]);
+      const distance = Math.hypot(
+        (a[i]?.[0] ?? 0) - (b[j]?.[0] ?? 0),
+        (a[i]?.[1] ?? 0) - (b[j]?.[1] ?? 0),
+        (a[i]?.[2] ?? 0) - (b[j]?.[2] ?? 0),
+      );
       if (distance < best.distance) best = { distance, aIndex: i, bIndex: j };
     }
   }
@@ -611,7 +616,8 @@ export function minDistanceBetween(
 export function interferenceVolume(a: CadBounds, b: CadBounds): number {
   let volume = 1;
   for (let axis = 0; axis < 3; axis++) {
-    const overlap = Math.min(a.max[axis], b.max[axis]) - Math.max(a.min[axis], b.min[axis]);
+    const overlap =
+      Math.min(a.max[axis] ?? 0, b.max[axis] ?? 0) - Math.max(a.min[axis] ?? 0, b.min[axis] ?? 0);
     if (overlap <= 0) return 0;
     volume *= overlap;
   }
@@ -629,27 +635,34 @@ export function sectionAnalysis(
   axis: 'x' | 'y' | 'z',
   offset: number,
 ): { area: number; segmentCount: number; perimeter: number } {
-  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
-  const [uAxis, vAxis] = [0, 1, 2].filter((a) => a !== axisIndex);
+  const axisIndex = ({ x: 0, y: 1, z: 2 } as const)[axis];
+  const [uAxis = 0, vAxis = 1] = [0, 1, 2].filter((a) => a !== axisIndex);
   const segments: Array<[[number, number], [number, number]]> = [];
   const vertex = (index: number): CadVec3 => [
-    positions[index * 3],
-    positions[index * 3 + 1],
-    positions[index * 3 + 2],
+    positions[index * 3] ?? 0,
+    positions[index * 3 + 1] ?? 0,
+    positions[index * 3 + 2] ?? 0,
   ];
   for (let i = 0; i + 2 < indices.length; i += 3) {
-    const tri = [vertex(indices[i]), vertex(indices[i + 1]), vertex(indices[i + 2])];
+    const tri: [CadVec3, CadVec3, CadVec3] = [
+      vertex(indices[i] ?? 0),
+      vertex(indices[i + 1] ?? 0),
+      vertex(indices[i + 2] ?? 0),
+    ];
     const points: Array<[number, number]> = [];
     for (let edge = 0; edge < 3; edge++) {
-      const a = tri[edge];
-      const b = tri[(edge + 1) % 3];
+      const a = tri[edge]!;
+      const b = tri[(edge + 1) % 3]!;
       const da = a[axisIndex] - offset;
       const db = b[axisIndex] - offset;
       if ((da < 0 && db < 0) || (da > 0 && db > 0) || da === db) continue;
       const t = da / (da - db);
-      points.push([a[uAxis] + (b[uAxis] - a[uAxis]) * t, a[vAxis] + (b[vAxis] - a[vAxis]) * t]);
+      points.push([
+        (a[uAxis] ?? 0) + ((b[uAxis] ?? 0) - (a[uAxis] ?? 0)) * t,
+        (a[vAxis] ?? 0) + ((b[vAxis] ?? 0) - (a[vAxis] ?? 0)) * t,
+      ]);
     }
-    if (points.length === 2) segments.push([points[0], points[1]]);
+    if (points.length === 2) segments.push([points[0]!, points[1]!]);
   }
   let perimeter = 0;
   for (const [a, b] of segments) perimeter += Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -667,21 +680,23 @@ export function sectionAnalysis(
   let area = 0;
   for (let start = 0; start < segments.length; start++) {
     if (used.has(start)) continue;
-    const loop: Array<[number, number]> = [segments[start][0], segments[start][1]];
+    const loop: Array<[number, number]> = [segments[start]![0], segments[start]![1]];
     used.add(start);
     for (let guard = 0; guard < segments.length; guard++) {
-      const tail = loop[loop.length - 1];
-      if (loop.length > 2 && key(tail) === key(loop[0])) break;
+      const tail = loop[loop.length - 1]!;
+      if (loop.length > 2 && key(tail) === key(loop[0]!)) break;
       const next = (byStart.get(key(tail)) ?? []).find((index) => !used.has(index));
       if (next === undefined) break;
       used.add(next);
-      const [a, b] = segments[next];
+      const [a, b] = segments[next]!;
       loop.push(key(a) === key(tail) ? b : a);
     }
-    if (loop.length > 3 && key(loop[loop.length - 1]) === key(loop[0])) {
+    if (loop.length > 3 && key(loop[loop.length - 1]!) === key(loop[0]!)) {
       let shoelace = 0;
       for (let i = 0; i < loop.length - 1; i++) {
-        shoelace += loop[i][0] * loop[i + 1][1] - loop[i + 1][0] * loop[i][1];
+        shoelace +=
+          (loop[i]?.[0] ?? 0) * (loop[i + 1]?.[1] ?? 0) -
+          (loop[i + 1]?.[0] ?? 0) * (loop[i]?.[1] ?? 0);
       }
       area += Math.abs(shoelace) / 2;
     }

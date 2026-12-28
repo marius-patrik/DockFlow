@@ -29,7 +29,7 @@ export function parseItermColors(text: string, nameHint?: string): ImportedTheme
   if (!text.includes('<plist') || !text.includes('Ansi 0 Color')) return null;
   const blocks = new Map<string, string>();
   for (const match of text.matchAll(/<key>([^<]+)<\/key>\s*<dict>([\s\S]*?)<\/dict>/g)) {
-    blocks.set(match[1], match[2]);
+    blocks.set(match[1] ?? '', match[2] ?? '');
   }
   const background = plistColour(blocks.get('Background Color'));
   const foreground = plistColour(blocks.get('Foreground Color'));

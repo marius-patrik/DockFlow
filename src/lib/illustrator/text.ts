@@ -154,11 +154,11 @@ const VOWELS: Record<string, string> = {
 };
 /** Candidate break offsets inside a word (after a vowel group, ≥2 chars each side). */
 export function hyphenationPoints(word: string, language = 'en'): number[] {
-  const vowels = VOWELS[language.slice(0, 2)] ?? VOWELS.en;
+  const vowels = VOWELS[language.slice(0, 2)] ?? VOWELS.en ?? 'aeiouyAEIOUY';
   const points: number[] = [];
   for (let i = 2; i < word.length - 1; i++) {
-    const prevVowel = vowels.includes(word[i - 1]);
-    const curVowel = vowels.includes(word[i]);
+    const prevVowel = vowels.includes(word.charAt(i - 1));
+    const curVowel = vowels.includes(word.charAt(i));
     // break before a consonant that follows a vowel: "hy-phen", "do-bry"
     if (prevVowel && !curVowel && i >= 2 && word.length - i >= 2) points.push(i);
   }
@@ -190,7 +190,7 @@ export function wrapText(
   const lines: WrappedLine[] = [];
   const paragraphs = text.split('\n');
   for (let p = 0; p < paragraphs.length; p++) {
-    const words = paragraphs[p].split(/\s+/).filter(Boolean);
+    const words = (paragraphs[p] ?? '').split(/\s+/).filter(Boolean);
     if (words.length === 0) {
       lines.push({
         text: '',
@@ -218,6 +218,7 @@ export function wrapText(
     let i = 0;
     while (i < words.length) {
       const word = words[i];
+      if (word === undefined) break;
       const candidate = current ? `${current} ${word}` : word;
       const available = widthForLine(p, first);
       if (measure(candidate) <= available || !current) {
@@ -336,20 +337,25 @@ function samplePath(subpaths: Subpath[]): { samples: PathSample[]; total: number
   for (const sp of subpaths) {
     const pts = flattenSubpath(sp, 32);
     for (let i = 1; i < pts.length; i++) {
-      const dx = pts[i].x - pts[i - 1].x;
-      const dy = pts[i].y - pts[i - 1].y;
+      const cur = pts[i];
+      const prev = pts[i - 1];
+      if (!cur || !prev) continue;
+      const dx = cur.x - prev.x;
+      const dy = cur.y - prev.y;
       const len = Math.hypot(dx, dy);
       if (len === 0) continue;
       total += len;
-      samples.push({ point: pts[i], tangent: { x: dx / len, y: dy / len }, length: total });
+      samples.push({ point: cur, tangent: { x: dx / len, y: dy / len }, length: total });
     }
   }
   return { samples, total };
 }
 function sampleAt(samples: PathSample[], distance: number): PathSample | null {
   if (samples.length === 0) return null;
-  const clamped = Math.max(0, Math.min(distance, samples[samples.length - 1].length));
-  const found = samples.find((s) => s.length >= clamped) ?? samples[samples.length - 1];
+  const lastSample = samples[samples.length - 1];
+  if (!lastSample) return null;
+  const clamped = Math.max(0, Math.min(distance, lastSample.length));
+  const found = samples.find((s) => s.length >= clamped) ?? lastSample;
   const back = found.length - clamped;
   return {
     point: { x: found.point.x - found.tangent.x * back, y: found.point.y - found.tangent.y * back },

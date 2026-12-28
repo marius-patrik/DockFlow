@@ -18,8 +18,8 @@ export function listNodeFromLines(
     const m = /^(\s*)([-+])\s+(?:\[([ xX])\]\s+)?(.*)$/.exec(line);
     if (!m) continue;
     items.push({
-      depth: Math.floor(m[1].length / 2),
-      text: m[4],
+      depth: Math.floor(m[1]!.length / 2),
+      text: m[4] ?? '',
       checked: m[3] === undefined ? null : m[3].toLowerCase() === 'x',
       ordered: m[2] === '+',
     });
@@ -30,16 +30,16 @@ export function listNodeFromLines(
     const ordered = items[start]?.ordered === true;
     const content: TiptapNode[] = [];
     let index = start;
-    while (index < items.length && items[index].depth >= depth) {
-      if (items[index].depth > depth) {
+    while (index < items.length && items[index]!.depth >= depth) {
+      if (items[index]!.depth > depth) {
         // Nested list belongs to the previous item.
-        const nested = build(index, items[index].depth);
+        const nested = build(index, items[index]!.depth);
         const parent = content[content.length - 1];
         if (parent) parent.content = [...(parent.content ?? []), nested.node];
         index = nested.next;
         continue;
       }
-      const item = items[index];
+      const item = items[index]!;
       content.push({
         type: task ? 'taskItem' : 'listItem',
         ...(task ? { attrs: { checked: item.checked === true } } : {}),
@@ -56,5 +56,5 @@ export function listNodeFromLines(
       next: index,
     };
   };
-  return build(0, items[0].depth).node;
+  return build(0, items[0]!.depth).node;
 }

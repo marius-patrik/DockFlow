@@ -26,12 +26,12 @@ describe('todo-table merge', () => {
     const out = mergeTodoTables(ours, '', theirs);
     const rows = parseTodoRows(out);
     expect(rows.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Beta', 'Gamma']);
-    expect(rows[0].cells[5]).toContain('built');
-    expect(rows[0].cells[5]).toContain('merged');
-    expect(rows[0].cells[5]).toContain('Issue #10');
+    expect(rows[0]!.cells[5]).toContain('built');
+    expect(rows[0]!.cells[5]).toContain('merged');
+    expect(rows[0]!.cells[5]).toContain('Issue #10');
     // Gamma collided on number 2 with Beta: renumbered fresh, link kept.
-    expect(todoRowNumber(rows[2].cells)).toBe('3');
-    expect(rows[2].cells[5]).toContain('Issue #11');
+    expect(todoRowNumber(rows[2]!.cells)).toBe('3');
+    expect(rows[2]!.cells[5]).toContain('Issue #11');
     expect(scanTodoTable('.agents/TODO.md', out)).toEqual([]);
   });
 
@@ -68,7 +68,7 @@ describe('todo-table merge', () => {
     const legacy = '| 7 | Old item | ✨ Active | P1 | yes | — | `a.ts` | open · Issue #12 |';
     const rows = parseTodoRows(legacy);
     expect(rows).toHaveLength(1);
-    expect(rows[0].cells).toEqual(['7. Old item', 'P1', 'yes', '—', '`a.ts`', 'open · Issue #12']);
+    expect(rows[0]!.cells).toEqual(['7. Old item', 'P1', 'yes', '—', '`a.ts`', 'open · Issue #12']);
     const out = mergeTodoTables(header, '', legacy);
     expect(out).toContain('| Item | Priority | Active | Branch | Files | Status/counts |');
     expect(out).not.toContain('Section');

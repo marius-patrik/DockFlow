@@ -49,7 +49,7 @@ interface Props {
 
 function RankedList({ title, rows }: { title: string; rows: MusicRankedName[] }) {
   if (!rows.length) return null;
-  const max = rows[0].plays || 1;
+  const max = rows[0]?.plays || 1;
   return (
     <div className="min-w-0">
       <p className="mb-1 text-sm font-medium">{title}</p>

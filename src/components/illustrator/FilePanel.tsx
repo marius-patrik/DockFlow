@@ -34,6 +34,7 @@ import {
   documentFonts,
   documentSetup,
   formatLength,
+  INTENT_PRESETS,
   instantiateTemplate,
   intentPresets,
   makeUserTemplate,
@@ -110,7 +111,10 @@ export function FilePanel({
 }) {
   const [intent, setIntent] = useState<DocumentIntent>('print');
   const [presetId, setPresetId] = useState('print-a4');
-  const preset = intentPresets(intent).find((p) => p.id === presetId) ?? intentPresets(intent)[0];
+  const preset =
+    intentPresets(intent).find((p) => p.id === presetId) ??
+    intentPresets(intent)[0] ??
+    INTENT_PRESETS[0];
   const [spec, setSpec] = useState(() => specFromPreset(preset));
   const [recents, setRecents] = useState<RecentEntry[]>(() =>
     normalizeRecents(load(RECENTS_KEY, [])),
@@ -179,7 +183,7 @@ export function FilePanel({
         ]}
         onCommit={(next) => {
           setIntent(next);
-          const first = intentPresets(next)[0];
+          const first = intentPresets(next)[0] ?? INTENT_PRESETS[0];
           setPresetId(first.id);
           setSpec(specFromPreset(first));
         }}

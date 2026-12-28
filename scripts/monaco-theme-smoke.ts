@@ -54,7 +54,7 @@ check(
 );
 check(
   'selection follows accent-derived --selection',
-  dark.colors['editor.selectionBackground'].startsWith('#'),
+  dark.colors['editor.selectionBackground']!.startsWith('#'),
   dark.colors['editor.selectionBackground'],
 );
 check('cursor follows highlight colour', dark.colors['editorCursor.foreground'] === '#7c6cf0');

@@ -280,11 +280,13 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
           {drawingOptions.rubberBand && hoverPoint && (
             <line
               x1={
-                penSession.anchors[penSession.anchors.length - 1].point.x * view.scale +
+                (penSession.anchors[penSession.anchors.length - 1]?.point.x ?? hoverPoint.x) *
+                  view.scale +
                 view.offsetX
               }
               y1={
-                penSession.anchors[penSession.anchors.length - 1].point.y * view.scale +
+                (penSession.anchors[penSession.anchors.length - 1]?.point.y ?? hoverPoint.y) *
+                  view.scale +
                 view.offsetY
               }
               x2={hoverPoint.x * view.scale + view.offsetX}

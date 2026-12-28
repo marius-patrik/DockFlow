@@ -54,9 +54,9 @@ const tracks = [
 
 describe('music offline', () => {
   test('quality estimates use bitrate × duration', () => {
-    expect(estimateOfflineBytes(tracks[0], 'original')).toBe(30_000_000);
-    expect(estimateOfflineBytes(tracks[0], 'normal')).toBe(2_880_000);
-    expect(estimateOfflineBytes(tracks[0], 'low')).toBe(1_440_000);
+    expect(estimateOfflineBytes(tracks[0]!, 'original')).toBe(30_000_000);
+    expect(estimateOfflineBytes(tracks[0]!, 'normal')).toBe(2_880_000);
+    expect(estimateOfflineBytes(tracks[0]!, 'low')).toBe(1_440_000);
   });
 
   test('collections group album/artist/favourites with downloadable counts', () => {
@@ -97,7 +97,7 @@ describe('music offline', () => {
       'junk',
     ]);
     expect(downloads).toHaveLength(1);
-    expect(downloads[0].bytes).toBe(200);
+    expect(downloads[0]!.bytes).toBe(200);
   });
 
   test('storage summary and oldest-first eviction', () => {
@@ -121,10 +121,10 @@ describe('music offline', () => {
     ]);
     expect(sanitizePathSegment('...', 'Unknown')).toBe('Unknown');
     const playlist = buildPortablePlaylist('Album A', [
-      { path: paths[0].path, title: 'One', artist: 'Yzomandias', durationMs: 180_000 },
+      { path: paths[0]!.path, title: 'One', artist: 'Yzomandias', durationMs: 180_000 },
     ]);
     expect(playlist).toContain('#EXTINF:180,Yzomandias - One');
-    expect(playlist).toContain(paths[0].path);
+    expect(playlist).toContain(paths[0]!.path);
   });
 
   test('byte formatting', () => {

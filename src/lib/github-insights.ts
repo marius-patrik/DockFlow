@@ -94,8 +94,8 @@ export function summarisePunchCard(rows: Array<[number, number, number]>) {
   let total = 0;
   for (const [day, hour, commits] of rows) {
     if (day < 0 || day > 6 || hour < 0 || hour > 23 || commits < 0) continue;
-    byDay[day] += commits;
-    byHour[hour] += commits;
+    byDay[day] = (byDay[day] ?? 0) + commits;
+    byHour[hour] = (byHour[hour] ?? 0) + commits;
     total += commits;
     if (!busiest || commits > busiest.commits) busiest = { day, hour, commits };
   }

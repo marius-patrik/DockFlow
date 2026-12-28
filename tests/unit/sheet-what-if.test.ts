@@ -14,13 +14,13 @@ import {
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('WhatIf');
-  wb.sheets['sheet-1'].cellData = {
+  wb.sheets['sheet-1']!.cellData = {
     '0': { '0': { v: 2 }, '1': { f: '=A1*3+1', v: 7 } },
   };
   return wb;
 }
 const cell = (wb: SheetWorkbook, row: number, col: number) =>
-  wb.sheets['sheet-1'].cellData[String(row)]?.[String(col)];
+  wb.sheets['sheet-1']!.cellData[String(row)]?.[String(col)];
 
 describe('sheet what-if (slice 20)', () => {
   test('goal seek solves linear and reports iterations', () => {
@@ -33,7 +33,7 @@ describe('sheet what-if (slice 20)', () => {
 
   test('goal seek solves non-linear, rejects bad cells', () => {
     const wb = workbook();
-    wb.sheets['sheet-1'].cellData['0']['1'] = { f: '=A1^2', v: 4 };
+    wb.sheets['sheet-1']!.cellData['0']!['1'] = { f: '=A1^2', v: 4 };
     const result = goalSeek(wb, { setCell: 'Sheet1!B1', toValue: 81, byChangingCell: 'A1' });
     expect(result.found).toBe(true);
     expect(Math.abs(result.changingValue)).toBeCloseTo(9, 4);
@@ -47,7 +47,7 @@ describe('sheet what-if (slice 20)', () => {
 
   test('goal seek leaves the changing cell alone when already solved or unsolvable', () => {
     const constant = workbook();
-    constant.sheets['sheet-1'].cellData['0']['1'] = { f: '=5', v: 5 };
+    constant.sheets['sheet-1']!.cellData['0']!['1'] = { f: '=5', v: 5 };
     const solved = goalSeek(constant, { setCell: 'B1', toValue: 5, byChangingCell: 'A1' });
     expect(solved.found).toBe(true);
     expect(solved.iterations).toBe(0);
@@ -83,8 +83,8 @@ describe('sheet what-if (slice 20)', () => {
 
   test('data table two-variable grid', () => {
     const wb = workbook();
-    wb.sheets['sheet-1'].cellData['1'] = { '0': { v: 10 } };
-    wb.sheets['sheet-1'].cellData['0']['1'] = { f: '=A1*A2', v: 20 };
+    wb.sheets['sheet-1']!.cellData['1'] = { '0': { v: 10 } };
+    wb.sheets['sheet-1']!.cellData['0']!['1'] = { f: '=A1*A2', v: 20 };
     const { workbook: out, cells } = dataTable(wb, {
       resultCell: 'B1',
       destination: 'D1',
@@ -102,13 +102,13 @@ describe('sheet what-if (slice 20)', () => {
 
   test('data table qualifies cross-sheet input cells in TABLE formulas', () => {
     const wb = workbook();
-    const inputs = structuredClone(wb.sheets['sheet-1']);
+    const inputs = structuredClone(wb.sheets['sheet-1']!);
     inputs.id = 'sheet-2';
     inputs.name = 'My Inputs';
     inputs.cellData = { '0': { '0': { v: 2 } } };
     wb.sheets['sheet-2'] = inputs;
     wb.sheetOrder.push('sheet-2');
-    wb.sheets['sheet-1'].cellData['0']['1'] = { f: "='My Inputs'!A1*3", v: 6 };
+    wb.sheets['sheet-1']!.cellData['0']!['1'] = { f: "='My Inputs'!A1*3", v: 6 };
     const { workbook: out } = dataTable(wb, {
       resultCell: 'B1',
       destination: 'D1',
@@ -122,8 +122,8 @@ describe('sheet what-if (slice 20)', () => {
 
   test('consolidate accepts quoted sheet names with spaces, refuses 3D ranges', () => {
     const wb = workbook();
-    wb.sheets['sheet-1'].name = 'My Sheet';
-    wb.sheets['sheet-1'].cellData = { '0': { '0': { v: 1 }, '1': { v: 2 } } };
+    wb.sheets['sheet-1']!.name = 'My Sheet';
+    wb.sheets['sheet-1']!.cellData = { '0': { '0': { v: 1 }, '1': { v: 2 } } };
     const { workbook: out } = consolidate(wb, {
       function: 'sum',
       references: ["'My Sheet'!A1:B1"],
@@ -132,7 +132,7 @@ describe('sheet what-if (slice 20)', () => {
     });
     expect(cell(out, 0, 3)?.v).toBe(1);
     expect(cell(out, 0, 3)?.f).toContain("'My Sheet'!A1");
-    const other = structuredClone(wb.sheets['sheet-1']);
+    const other = structuredClone(wb.sheets['sheet-1']!);
     other.id = 'sheet-2';
     other.name = 'Other';
     wb.sheets['sheet-2'] = other;
@@ -178,7 +178,7 @@ describe('sheet what-if (slice 20)', () => {
 
   test('consolidate by labels with links', () => {
     const wb = blankWorkbook('Consolidate');
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': { '0': { v: 'Item' }, '1': { v: 'Jan' }, '2': { v: 'Feb' } },
       '1': { '0': { v: 'Apples' }, '1': { v: 3 }, '2': { v: 4 } },
       '2': { '0': { v: 'Pears' }, '1': { v: 5 }, '2': { v: 6 } },

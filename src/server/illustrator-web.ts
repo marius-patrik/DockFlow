@@ -399,7 +399,7 @@ export const illustratorWebProcedures = {
       if (input.format === 'gif' || (input.format === 'png' && input.paletteColors < 256)) {
         document = remapDocumentColors(document, editedMapping);
       }
-      const board = document.artboards[0];
+      const board = document.artboards[0]!;
       const render = async (quality: number, format: string) => {
         if (format === 'svg') {
           const text = optimizeSvg(exportSvg(document), {

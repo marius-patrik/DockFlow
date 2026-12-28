@@ -43,11 +43,11 @@ describe('worktree audit', () => {
       ].join('\n'),
     );
     expect(entries).toHaveLength(4);
-    expect(entries[0].branch).toBe('main');
-    expect(entries[1].branch).toBe('agent/a');
-    expect(entries[2].detached).toBe(true);
-    expect(entries[2].branch).toBeNull();
-    expect(entries[3].prunable).toBe(true);
+    expect(entries[0]!.branch).toBe('main');
+    expect(entries[1]!.branch).toBe('agent/a');
+    expect(entries[2]!.detached).toBe(true);
+    expect(entries[2]!.branch).toBeNull();
+    expect(entries[3]!.prunable).toBe(true);
   });
 
   test('classification: main/prunable/detached win over merged', () => {

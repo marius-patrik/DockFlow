@@ -11,7 +11,7 @@ export function tokenizeWhenClause(source: string): WhenClauseToken[] | string {
   const tokens: WhenClauseToken[] = [];
   let i = 0;
   while (i < source.length) {
-    const char = source[i];
+    const char = source[i] ?? '';
     if (/\s/.test(char)) {
       i += 1;
       continue;
@@ -54,7 +54,7 @@ export function tokenizeWhenClause(source: string): WhenClauseToken[] | string {
       let closed = false;
       while (i < source.length) {
         if (source[i] === '\\' && i + 1 < source.length) {
-          pattern += source[i] + source[i + 1];
+          pattern += (source[i] ?? '') + (source[i + 1] ?? '');
           i += 2;
         } else if (source[i] === '/') {
           closed = true;
@@ -67,7 +67,7 @@ export function tokenizeWhenClause(source: string): WhenClauseToken[] | string {
       }
       if (!closed) return 'Unterminated regex literal';
       let flags = '';
-      while (i < source.length && /[a-z]/.test(source[i])) {
+      while (i < source.length && /[a-z]/.test(source[i] ?? '')) {
         flags += source[i];
         i += 1;
       }

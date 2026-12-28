@@ -103,9 +103,9 @@ describe('cad templates', () => {
   test('template presets land: direct, sheet-metal, drawing, cam, electronics, inch', () => {
     expect(cadDesignFromTemplate('direct-modelling').documentMeta?.directModelling).toBe(true);
     expect(cadDesignFromTemplate('sheet-metal').sheetMetalRule?.thickness).toBe(1.5);
-    expect(cadDesignFromTemplate('drawing').drawings?.[0].sheets[0].preset).toBe('A3');
-    expect(cadDesignFromTemplate('manufacturing').camSetups?.[0].stock.kind).toBe('from-body');
-    expect(cadDesignFromTemplate('electronics').electronicsLinks?.[0].outline).toHaveLength(4);
+    expect(cadDesignFromTemplate('drawing').drawings![0]!.sheets[0]!.preset).toBe('A3');
+    expect(cadDesignFromTemplate('manufacturing').camSetups![0]!.stock.kind).toBe('from-body');
+    expect(cadDesignFromTemplate('electronics').electronicsLinks![0]!.outline).toHaveLength(4);
     const inch = cadDesignFromTemplate('parametric-inch');
     expect(inch.documentMeta?.settings.displayUnit).toBe('in');
     expect(inch.documentMeta?.settings.standard).toBe('asme');

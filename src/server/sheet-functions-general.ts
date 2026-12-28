@@ -30,10 +30,10 @@ export function evaluateGeneralFunction(args: ExtendedFunctionArgs): FnValue | u
       for (let i = 0; i < Math.min(g1.length, g2.length); i++)
         s +=
           name === 'SUMX2MY2'
-            ? g1[i] ** 2 - g2[i] ** 2
+            ? (g1[i] ?? 0) ** 2 - (g2[i] ?? 0) ** 2
             : name === 'SUMX2PY2'
-              ? g1[i] ** 2 + g2[i] ** 2
-              : (g1[i] - g2[i]) ** 2;
+              ? (g1[i] ?? 0) ** 2 + (g2[i] ?? 0) ** 2
+              : ((g1[i] ?? 0) - (g2[i] ?? 0)) ** 2;
       return s;
     }
     case 'SUBTOTAL':
@@ -162,8 +162,8 @@ export function evaluateGeneralFunction(args: ExtendedFunctionArgs): FnValue | u
       if (g.length !== (g[0]?.length ?? 0)) throw new FormulaError('#VALUE!');
       const det = (m: number[][]): number =>
         m.length === 1
-          ? m[0][0]
-          : m[0].reduce(
+          ? (m[0]![0] ?? 0)
+          : m[0]!.reduce(
               (s, v, j) =>
                 s + (j % 2 ? -1 : 1) * v * det(m.slice(1).map((r) => r.filter((_, c) => c !== j))),
               0,
@@ -181,11 +181,11 @@ export function evaluateGeneralFunction(args: ExtendedFunctionArgs): FnValue | u
       // Scalar result = top-left element (no spill yet).
       if (name === 'MUNIT') return 1;
       const g = (grids[0] ?? []).map((r) => r.map((v) => n(v)));
-      if (g.length === 1) return 1 / g[0][0];
+      if (g.length === 1) return 1 / (g[0]![0] ?? 0);
       if (g.length === 2) {
-        const d = g[0][0] * g[1][1] - g[0][1] * g[1][0];
+        const d = (g[0]![0] ?? 0) * (g[1]![1] ?? 0) - (g[0]![1] ?? 0) * (g[1]![0] ?? 0);
         if (d === 0) throw new FormulaError('#NUM!');
-        return g[1][1] / d;
+        return (g[1]![1] ?? 0) / d;
       }
       throw new FormulaError('#VALUE!');
     }
@@ -220,9 +220,9 @@ export function evaluateGeneralFunction(args: ExtendedFunctionArgs): FnValue | u
       const s = text(a).toUpperCase();
       let total = 0;
       for (let i = 0; i < s.length; i++) {
-        const v = vals[s[i]];
+        const v = vals[s[i] ?? ''];
         if (!v) throw new FormulaError('#VALUE!');
-        total += v < (vals[s[i + 1]] ?? 0) ? -v : v;
+        total += v < (vals[s[i + 1] ?? ''] ?? 0) ? -v : v;
       }
       return total;
     }
@@ -394,9 +394,9 @@ export function evaluateGeneralFunction(args: ExtendedFunctionArgs): FnValue | u
         sxx = 0,
         syy = 0;
       for (let i = 0; i < len; i++) {
-        sxy += (xsv[i] - mx) * (ys[i] - my);
-        sxx += (xsv[i] - mx) ** 2;
-        syy += (ys[i] - my) ** 2;
+        sxy += ((xsv[i] ?? 0) - mx) * ((ys[i] ?? 0) - my);
+        sxx += ((xsv[i] ?? 0) - mx) ** 2;
+        syy += ((ys[i] ?? 0) - my) ** 2;
       }
       if (name === 'COVARIANCE.P') return sxy / len;
       if (name === 'COVARIANCE.S') return len < 2 ? div0() : sxy / (len - 1);

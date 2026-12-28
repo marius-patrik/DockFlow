@@ -19,14 +19,14 @@ import { blankDeck, makeSlideShape } from '../../src/lib/slide-model';
 
 function deckWithText() {
   const deck = blankDeck();
-  deck.slides[0].shapes = [
+  deck.slides[0]!.shapes = [
     makeSlideShape({ kind: 'text', role: 'title', text: 'Cat cat CAT scatter' }),
     makeSlideShape({
       kind: 'table',
       table: { headerRow: true, bandedRows: true, rows: [['cat', 'dog']] },
     }),
   ];
-  deck.slides[0].notes = 'a cat in notes';
+  deck.slides[0]!.notes = 'a cat in notes';
   return deck;
 }
 
@@ -37,18 +37,18 @@ describe('slide editing find/replace', () => {
     expect(findSlideText(deck, 'cat', { matchCase: true })).toHaveLength(4);
     expect(findSlideText(deck, 'cat', { wholeWord: true })).toHaveLength(5);
     const notes = findSlideText(deck, 'notes');
-    expect(notes[0].field).toBe('notes');
+    expect(notes[0]!.field).toBe('notes');
   });
 
   test('replace all and replace one honour options', () => {
     const deck = deckWithText();
     const all = replaceSlideMatches(deck, 'cat', 'fox', { wholeWord: true });
     expect(all.count).toBe(5);
-    expect(all.deck.slides[0].shapes[0].text).toBe('fox fox fox scatter');
+    expect(all.deck.slides[0]!.shapes[0]!.text).toBe('fox fox fox scatter');
     const match = findSlideText(deck, 'cat', { matchCase: true })[0];
     const one = replaceSlideMatches(deck, 'cat', 'fox', { matchCase: true }, match);
     expect(one.count).toBe(1);
-    expect(one.deck.slides[0].shapes[0].text).toBe('Cat fox CAT scatter');
+    expect(one.deck.slides[0]!.shapes[0]!.text).toBe('Cat fox CAT scatter');
   });
 
   test('highlight segments mark matches', () => {
@@ -59,8 +59,8 @@ describe('slide editing find/replace', () => {
 
   test('select all vs select objects', () => {
     const deck = deckWithText();
-    expect(selectAllShapeIds(deck.slides[0])).toHaveLength(2);
-    expect(selectObjectIds(deck.slides[0])).toHaveLength(1);
+    expect(selectAllShapeIds(deck.slides[0]!)).toHaveLength(2);
+    expect(selectObjectIds(deck.slides[0]!)).toHaveLength(1);
   });
 });
 

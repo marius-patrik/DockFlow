@@ -1,4 +1,9 @@
-import { type SlideDeck, type SlideShowSettings, slideShowSettingsSchema } from './slide-model';
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShowSettings,
+  slideShowSettingsSchema,
+} from './slide-model';
 
 /** Slide Show engine (slice 18, §8): setup, custom shows, sequence,
  * navigation, rehearse timings, presenter model, pointer ink. */
@@ -38,7 +43,7 @@ export function showSequence(deck: SlideDeck): number[] {
         .map((id) => deck.slides.findIndex((sl) => sl.id === id))
         .filter((i) => i >= 0);
   }
-  const visible = indexes.filter((i) => !deck.slides[i].hidden);
+  const visible = indexes.filter((i) => !deck!.slides[i]!.hidden);
   return visible.length ? visible : indexes.slice(0, 1);
 }
 
@@ -192,7 +197,7 @@ export function keepShowInk(deck: SlideDeck, strokes: ShowInkStroke[]): SlideDec
         const xs = stroke.points.map((p) => p.x);
         const ys = stroke.points.map((p) => p.y);
         const base = slide.shapes[0];
-        return {
+        return makeSlideShape({
           ...base,
           id: `show-ink-${i}-${k}-${stroke.points.length}`,
           kind: 'ink' as const,
@@ -214,7 +219,7 @@ export function keepShowInk(deck: SlideDeck, strokes: ShowInkStroke[]): SlideDec
             tiltY: 0,
             t: 0,
           })),
-        };
+        });
       });
       return { ...slide, shapes: [...slide.shapes, ...shapes].slice(0, 500) };
     }),

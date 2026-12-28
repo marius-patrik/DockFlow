@@ -172,18 +172,18 @@ export async function searchPdf(
       from = at + Math.max(1, needle.length);
       // Item containing the match start.
       let itemIndex = starts.length - 1;
-      while (itemIndex > 0 && starts[itemIndex] > at) itemIndex -= 1;
+      while (itemIndex > 0 && (starts[itemIndex] ?? 0) > at) itemIndex -= 1;
       const item = items[itemIndex];
       if (!item) continue;
-      const charOffset = Math.max(0, at - starts[itemIndex]);
+      const charOffset = Math.max(0, at - (starts[itemIndex] ?? 0));
       const frac = item.str.length > 0 ? Math.min(1, charOffset / item.str.length) : 0;
       const matchFrac = item.str.length > 0 ? Math.min(1, needle.length / item.str.length) : 1;
       // Item transform: [a b c d e f], origin bottom-left in PDF space.
       // width/height are in text space; scale x by the horizontal axis.
-      const xPdf = item.transform[4] + frac * item.width;
-      const yPdf = item.transform[5];
+      const xPdf = (item!.transform[4] ?? 0) + frac * item.width;
+      const yPdf = item.transform[5] ?? 0;
       const wPdf = Math.max(2, matchFrac * item.width);
-      const hPdf = Math.max(2, item.height || Math.abs(item.transform[3]) || 10);
+      const hPdf = Math.max(2, item.height || Math.abs(item.transform[3] ?? 0) || 10);
       const [vx1, vy1] = viewport.convertToViewportPoint(xPdf, yPdf);
       const [vx2, vy2] = viewport.convertToViewportPoint(xPdf + wPdf, yPdf + hPdf);
       matches.push({

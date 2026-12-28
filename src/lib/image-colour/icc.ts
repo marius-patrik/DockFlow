@@ -53,7 +53,11 @@ function descTag(text: string): number[] {
 export function buildIccProfile(spaceId: string): Uint8Array {
   const space = workingSpace(spaceId);
   const matrix = spaceMatrix(space);
-  const col = (j: number): [number, number, number] => [matrix[0][j], matrix[1][j], matrix[2][j]];
+  const col = (j: number): [number, number, number] => [
+    matrix[0][j] ?? 0,
+    matrix[1][j] ?? 0,
+    matrix[2][j] ?? 0,
+  ];
   const white: [number, number, number] = [0.9642, 1, 0.8249];
   const tags: [string, number[]][] = [
     ['desc', descTag(space.name)],
@@ -127,7 +131,8 @@ export interface ParsedIcc {
 }
 
 const readU32 = (b: Uint8Array, at: number) =>
-  ((b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3]) >>> 0;
+  (((b[at] ?? 0) << 24) | ((b[at + 1] ?? 0) << 16) | ((b[at + 2] ?? 0) << 8) | (b[at + 3] ?? 0)) >>>
+  0;
 const readS15 = (b: Uint8Array, at: number) => {
   const v = readU32(b, at);
   return (v > 0x7fffffff ? v - 0x100000000 : v) / 65536;
@@ -163,7 +168,7 @@ export function parseIccProfile(bytes: Uint8Array): ParsedIcc | null {
       if (tag === 'wtpt') whitePoint = xyz;
       else primaries[tag] = xyz;
     } else if (type === 'curv' && length >= 14 && readU32(bytes, offset + 8) === 1) {
-      gamma = ((bytes[offset + 12] << 8) | bytes[offset + 13]) / 256;
+      gamma = (((bytes[offset + 12] ?? 0) << 8) | (bytes[offset + 13] ?? 0)) / 256;
     } else if (type === 'desc' && length > 12) {
       const len = readU32(bytes, offset + 8);
       name = dec.decode(bytes.slice(offset + 12, offset + 12 + Math.max(0, len - 1)));
@@ -173,7 +178,7 @@ export function parseIccProfile(bytes: Uint8Array): ParsedIcc | null {
   }
   return {
     size,
-    version: `${bytes[8]}.${bytes[9] >> 4}`,
+    version: `${bytes[8]}.${(bytes[9] ?? 0) >> 4}`,
     deviceClass: readSig(bytes, 12).trim(),
     colourSpace: readSig(bytes, 16).trim(),
     pcs: readSig(bytes, 20).trim(),
@@ -192,12 +197,12 @@ const ICC_MARKER = enc.encode('ICC_PROFILE\0');
 
 function jpegSegments(jpeg: Uint8Array): { marker: number; start: number; end: number }[] | null {
   if (jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8) return null;
-  const segments = [];
+  const segments: { marker: number; start: number; end: number }[] = [];
   let at = 2;
   while (at + 4 <= jpeg.length && jpeg[at] === 0xff) {
-    const marker = jpeg[at + 1];
+    const marker = jpeg[at + 1] ?? 0;
     if (marker === 0xda) break; // SOS: scan data follows
-    const length = (jpeg[at + 2] << 8) | jpeg[at + 3];
+    const length = ((jpeg[at + 2] ?? 0) << 8) | (jpeg[at + 3] ?? 0);
     if (length < 2 || at + 2 + length > jpeg.length) return null;
     segments.push({ marker, start: at, end: at + 2 + length });
     at += 2 + length;
@@ -217,7 +222,7 @@ export function extractJpegIcc(jpeg: Uint8Array): Uint8Array | null {
       seq: jpeg[s.start + 4 + ICC_MARKER.length],
       data: jpeg.slice(s.start + 4 + ICC_MARKER.length + 2, s.end),
     }))
-    .sort((a, b) => a.seq - b.seq);
+    .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
   if (!chunks.length) return null;
   const out = new Uint8Array(chunks.reduce((n, c) => n + c.data.length, 0));
   let at = 0;
@@ -279,7 +284,7 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
 });
 export function pngCrc(bytes: Uint8Array): number {
   let crc = 0xffffffff;
-  for (const b of bytes) crc = CRC_TABLE[(crc ^ b) & 255] ^ (crc >>> 8);
+  for (const b of bytes) crc = (CRC_TABLE[(crc ^ b) & 255] ?? 0) ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
 }
 
@@ -328,7 +333,7 @@ export function embedPngIcc(png: Uint8Array, name: string, compressed: Uint8Arra
     ...typeAndData,
     ...u32be(pngCrc(typeAndData)),
   ]);
-  const insertAt = chunks[0].end; // after IHDR
+  const insertAt = chunks[0]?.end ?? 0; // after IHDR
   const out = new Uint8Array(stripped.length + chunk.length);
   out.set(stripped.slice(0, insertAt));
   out.set(chunk, insertAt);

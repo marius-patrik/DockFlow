@@ -280,7 +280,9 @@ export function applyPatternToSelection(
     }
     const items = [...node.appearance.items];
     const index = items.findIndex((i) => i.kind === target);
-    if (index >= 0) items[index] = { ...items[index], paint: structuredClone(paint) };
+    const existingItem = items[index];
+    if (index >= 0 && existingItem)
+      items[index] = { ...existingItem, paint: structuredClone(paint) };
     else
       items.unshift({
         id: newId(target),

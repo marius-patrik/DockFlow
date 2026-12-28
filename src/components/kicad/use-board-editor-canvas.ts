@@ -290,7 +290,7 @@ export function useBoardEditorCanvas(state: BoardEditorState) {
       ctx.setLineDash([2, 2]);
       for (const halo of courtyardHalos(board, setup.constraints.minClearance).halos) {
         if (!visible(halo.layer)) continue;
-        ctx.strokeStyle = displayColours[halo.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
+        ctx.strokeStyle = displayColours[halo.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'] ?? '#888';
         ctx.lineWidth = 1;
         ctx.strokeRect(
           pxX(halo.halo.left),
@@ -311,7 +311,7 @@ export function useBoardEditorCanvas(state: BoardEditorState) {
       if (fp.layer === 'B.Cu') ctx.scale(-1, 1);
       ctx.strokeStyle = isSelected
         ? boardTheme.selection
-        : displayColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
+        : (displayColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'] ?? '#888');
       ctx.lineWidth = isSelected ? 2 * preferences.selectionWidth : 1;
       ctx.strokeRect(
         (-fp.courtyardWidth / 2) * view.scale,

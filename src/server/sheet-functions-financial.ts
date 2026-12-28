@@ -353,7 +353,8 @@ export function evaluateFinancialFunction(args: ExtendedFunctionArgs): FnValue |
             .slice(1)
             .some((critRow) =>
               critRow.every(
-                (c, j) => c === null || c === '' || matchesCriteria(row[critHeads[j]] ?? null, c),
+                (c, j) =>
+                  c === null || c === '' || matchesCriteria(row[critHeads[j] ?? -1] ?? null, c),
               ),
             ),
         );

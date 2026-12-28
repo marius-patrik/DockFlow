@@ -359,8 +359,8 @@ export function cycleSelection<T extends PlaceableItem>(
   if (items.length === 0) return null;
   const ordered = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
   const index = ordered.findIndex((item) => item.uuid === currentUuid);
-  if (index === -1) return ordered[direction === 1 ? 0 : ordered.length - 1]!.uuid;
-  return ordered[(index + direction + ordered.length) % ordered.length]!.uuid;
+  if (index === -1) return ordered[direction === 1 ? 0 : ordered.length - 1]?.uuid ?? '';
+  return ordered[(index + direction + ordered.length) % ordered.length]?.uuid ?? '';
 }
 
 /**
@@ -410,7 +410,7 @@ export function pcbGridPositions(
   max: number,
 ): number[] {
   if (!prefs.showGrid) return [];
-  const pitch = prefs.gridMm[editor];
+  const pitch = prefs.gridMm[editor] ?? 0;
   if (!(pitch > 0) || !(max > min)) return [];
   const out: number[] = [];
   for (let v = Math.ceil(min / pitch) * pitch; v <= max && out.length < 400; v += pitch) {

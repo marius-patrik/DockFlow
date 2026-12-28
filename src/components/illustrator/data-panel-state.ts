@@ -48,9 +48,10 @@ export function useDataPanel(props: DataPanelProps) {
   const selected = selection[0];
   const selectedImage = selected?.kind === 'image' ? selected : images[0];
   const measure = useMemo(() => {
-    if (selection.length < 2) return null;
-    const a = nodeBounds(selection[0]);
-    const b = nodeBounds(selection[1]);
+    const [first, second] = selection;
+    if (!first || !second) return null;
+    const a = nodeBounds(first);
+    const b = nodeBounds(second);
     return measurePoints(
       { x: a.x + a.width / 2, y: a.y + a.height / 2 },
       { x: b.x + b.width / 2, y: b.y + b.height / 2 },

@@ -55,7 +55,7 @@ export function compareFeatureMatrix(
 export function sheetMetalHarness(): CadVerificationCheck[] {
   const allowance = bendAllowance(90, 2, 2, 0.44);
   const deduction = bendDeduction(90, 2, 2, 0.44);
-  const pattern = sheetMetalFlatPattern(CAD_FIXTURES[3].design);
+  const pattern = sheetMetalFlatPattern(CAD_FIXTURES[3]!.design);
   return [
     numericCheck({
       id: 'sheet-metal.bend-allowance',
@@ -117,7 +117,7 @@ export const boxMesh = (size: [number, number, number]) => {
     [x, y, z],
     [0, y, z],
   ];
-  const quads = [
+  const quads: Array<[number, number, number, number]> = [
     [0, 1, 2, 3],
     [4, 7, 6, 5],
     [0, 4, 5, 1],
@@ -340,7 +340,7 @@ export function drawingHarness(): CadVerificationCheck[] {
     },
   ];
   const generated = generateDrawing({ design, drawing, result, designName: 'Verification' });
-  const texts = generated.sheets[0].primitives
+  const texts = (generated.sheets[0]?.primitives ?? [])
     .filter((p) => p.kind === 'text')
     .map((p) => (p.kind === 'text' ? p.text : ''));
   const dimensionText = texts.find((text) => text.includes('±')) ?? '';
@@ -369,7 +369,7 @@ export function drawingHarness(): CadVerificationCheck[] {
       id: 'drawing.hole-callout',
       harness: 'drawing',
       label: 'Hole callout diameter equals hole feature',
-      pass: generated.holes.length === 1 && generated.holes[0].callout.includes('⌀6.00'),
+      pass: generated.holes.length === 1 && generated.holes[0]!.callout.includes('⌀6.00'),
       expected: '⌀6.00 THRU',
       actual: generated.holes[0]?.callout ?? '(no hole row)',
       detail: 'hole table driven by the ⌀6 through-hole feature',
@@ -384,7 +384,8 @@ export function boxOverlapVolume(
 ): number {
   let volume = 1;
   for (let axis = 0; axis < 3; axis++) {
-    const overlap = Math.min(a.max[axis], b.max[axis]) - Math.max(a.min[axis], b.min[axis]);
+    const overlap =
+      Math.min(a.max[axis] ?? 0, b.max[axis] ?? 0) - Math.max(a.min[axis] ?? 0, b.min[axis] ?? 0);
     if (overlap <= 0) return 0;
     volume *= overlap;
   }
@@ -493,13 +494,13 @@ export function assemblyHarness(): CadVerificationCheck[] {
 
 export function sketchSolverHarness(): CadVerificationCheck[] {
   const design = defaultCadDesign();
-  const sketch = design.features[0];
+  const sketch = design.features[0]!;
   if (sketch.kind !== 'sketch') throw new Error('default design sketch missing');
   const widened = (sketch.constraints ?? []).map((constraint) =>
     constraint.id === 'c9' && 'value' in constraint ? { ...constraint, value: 80 } : constraint,
   );
   const solved = solveSketch(sketch.entities, widened);
-  const bottom = solved.entities[0];
+  const bottom = solved.entities[0]!;
   const width = bottom.type === 'line' ? bottom.x2 - bottom.x1 : Number.NaN;
   return [
     booleanCheck({

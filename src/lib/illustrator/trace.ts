@@ -112,7 +112,7 @@ const hex = ([r, g, b]: Rgb) =>
 const parseHex = (value: string): Rgb => {
   const m = /^#?([0-9a-f]{6})$/i.exec(value.trim());
   if (!m) return [0, 0, 0];
-  const n = Number.parseInt(m[1], 16);
+  const n = Number.parseInt(m[1] ?? '0', 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
@@ -130,8 +130,9 @@ export function quantizePalette(pixels: Rgb[], count: number): Rgb[] {
         let lo = 255;
         let hi = 0;
         for (const p of box) {
-          if (p[c] < lo) lo = p[c];
-          if (p[c] > hi) hi = p[c];
+          const value = p[c] ?? 0;
+          if (value < lo) lo = value;
+          if (value > hi) hi = value;
         }
         if (hi - lo > bestRange) {
           bestRange = hi - lo;
@@ -140,8 +141,9 @@ export function quantizePalette(pixels: Rgb[], count: number): Rgb[] {
         }
       }
     });
-    if (best < 0 || bestRange === 0) break;
-    const box = [...boxes[best]].sort((a, b) => a[bestChannel] - b[bestChannel]);
+    const bestBox = boxes[best];
+    if (best < 0 || bestRange === 0 || !bestBox) break;
+    const box = [...bestBox].sort((a, b) => (a[bestChannel] ?? 0) - (b[bestChannel] ?? 0));
     const mid = Math.floor(box.length / 2);
     boxes = [...boxes.slice(0, best), box.slice(0, mid), box.slice(mid), ...boxes.slice(best + 1)];
   }
@@ -182,13 +184,16 @@ export function simplifyRing(points: Vec[], epsilon: number): Vec[] {
     const [a, b] = stack.pop() as [number, number];
     const pa = points[a];
     const pb = points[b];
+    if (pa === undefined || pb === undefined) break;
     const dx = pb.x - pa.x;
     const dy = pb.y - pa.y;
     const len = Math.hypot(dx, dy) || 1;
     let worst = -1;
     let worstDist = epsilon;
     for (let i = a + 1; i < b; i++) {
-      const d = Math.abs((points[i].x - pa.x) * dy - (points[i].y - pa.y) * dx) / len;
+      const point = points[i];
+      if (!point) continue;
+      const d = Math.abs((point.x - pa.x) * dy - (point.y - pa.y) * dx) / len;
       if (d > worstDist) {
         worstDist = d;
         worst = i;
@@ -230,10 +235,12 @@ export function maskBoundaryRings(mask: Uint8Array, width: number, height: numbe
   const rings: Vec[][] = [];
   while (edges.size > 0) {
     const [startKey, first] = edges.entries().next().value as [string, Vec[]];
-    const [sx, sy] = startKey.split(',').map(Number);
+    const [sx = 0, sy = 0] = startKey.split(',').map(Number);
     const ring: Vec[] = [{ x: sx, y: sy }];
-    let current = first.pop() as Vec;
+    const firstCurrent = first.pop();
     if (first.length === 0) edges.delete(startKey);
+    if (!firstCurrent) continue;
+    let current: Vec = firstCurrent;
     let guard = width * height * 4 + 16;
     while (!(current.x === sx && current.y === sy) && guard-- > 0) {
       ring.push(current);
@@ -242,6 +249,7 @@ export function maskBoundaryRings(mask: Uint8Array, width: number, height: numbe
       if (!nexts || nexts.length === 0) break;
       // Prefer turning right (keeps holes as separate rings).
       const prev = ring[ring.length - 2] ?? ring[0];
+      if (prev === undefined) break;
       const dir = { x: Math.sign(current.x - prev.x), y: Math.sign(current.y - prev.y) };
       let pick = 0;
       let pickScore = -Infinity;
@@ -255,8 +263,10 @@ export function maskBoundaryRings(mask: Uint8Array, width: number, height: numbe
           pick = i;
         }
       });
-      current = nexts.splice(pick, 1)[0];
+      const nextCurrent = nexts.splice(pick, 1)[0];
       if (nexts.length === 0) edges.delete(key);
+      if (!nextCurrent) break;
+      current = nextCurrent;
     }
     if (ring.length >= 4) rings.push(ring);
   }
@@ -269,8 +279,8 @@ function ringToSubpath(ring: Vec[], options: TraceOptions, scale: Vec, origin: V
   // Drop collinear points (snap curves to lines makes this aggressive).
   const collinearEps = options.snapCurvesToLines ? 0.35 : 0.02;
   pts = pts.filter((p, i) => {
-    const a = pts[(i + pts.length - 1) % pts.length];
-    const b = pts[(i + 1) % pts.length];
+    const a = pts[(i + pts.length - 1) % pts.length] ?? p;
+    const b = pts[(i + 1) % pts.length] ?? p;
     const area = Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x));
     return area > collinearEps;
   });
@@ -281,8 +291,8 @@ function ringToSubpath(ring: Vec[], options: TraceOptions, scale: Vec, origin: V
     closed: true,
     anchors: mapped.map((point, i) => {
       if (smooth < 0.15) return { point };
-      const prev = mapped[(i + mapped.length - 1) % mapped.length];
-      const next = mapped[(i + 1) % mapped.length];
+      const prev = mapped[(i + mapped.length - 1) % mapped.length] ?? point;
+      const next = mapped[(i + 1) % mapped.length] ?? point;
       const k = smooth * 0.18;
       return {
         point,
@@ -311,8 +321,8 @@ export function tracePixels(
   const stride = Math.max(1, Math.floor(count / 60000));
   for (let i = 0; i < count; i += stride) {
     const o = i * 4;
-    if (rgba[o + 3] < 16) continue;
-    let rgb: Rgb = [rgba[o], rgba[o + 1], rgba[o + 2]];
+    if ((rgba[o + 3] ?? 0) < 16) continue;
+    let rgb: Rgb = [rgba[o] ?? 0, rgba[o + 1] ?? 0, rgba[o + 2] ?? 0];
     if (options.mode !== 'color') {
       const g = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
       rgb = [g, g, g];
@@ -337,8 +347,8 @@ export function tracePixels(
   const labels = new Int32Array(count).fill(-1);
   for (let i = 0; i < count; i++) {
     const o = i * 4;
-    if (rgba[o + 3] < 16) continue;
-    let rgb: Rgb = [rgba[o], rgba[o + 1], rgba[o + 2]];
+    if ((rgba[o + 3] ?? 0) < 16) continue;
+    let rgb: Rgb = [rgba[o] ?? 0, rgba[o + 1] ?? 0, rgba[o + 2] ?? 0];
     if (options.mode === 'black-white') {
       const g = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
       labels[i] = g < options.threshold ? 0 : 1;
@@ -397,8 +407,9 @@ export function tracePixels(
     const seen = new Uint8Array(count);
     const regions: { color: Rgb; mask: Uint8Array; area: number }[] = [];
     for (let i = 0; i < count; i++) {
-      if (labels[i] < 0 || seen[i]) continue;
+      if ((labels[i] ?? -1) < 0 || seen[i]) continue;
       const label = labels[i];
+      if (label === undefined) continue;
       const mask = new Uint8Array(count);
       const stack = [i];
       seen[i] = 1;
@@ -423,8 +434,9 @@ export function tracePixels(
           }
         }
       }
-      if (area > options.noise && !(options.ignoreWhite && isWhite(palette[label])))
-        regions.push({ color: palette[label], mask, area });
+      const color: Rgb = palette[label] ?? [0, 0, 0];
+      if (area > options.noise && !(options.ignoreWhite && isWhite(color)))
+        regions.push({ color, mask, area });
     }
     regions.sort((a, b) => b.area - a.area);
     for (const region of regions.slice(0, 4000)) {

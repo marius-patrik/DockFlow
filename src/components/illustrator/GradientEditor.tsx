@@ -224,7 +224,7 @@ export function GradientEditor({
           />
         ))}
         {sorted.slice(0, -1).map((s, index) => {
-          const next = sorted[index + 1];
+          const next = sorted[index + 1] ?? s;
           const mid = s.offset + (next.offset - s.offset) * (s.midpoint ?? 0.5);
           return (
             <button

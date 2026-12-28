@@ -50,11 +50,11 @@ describe('gradient stops + midpoints', () => {
   test('add/move/remove/set stops, min two kept', () => {
     const added = addGradientStop(bw, 0.5);
     expect(added.stops).toHaveLength(3);
-    expect(added.stops[1].color).toBe('#808080');
+    expect(added.stops[1]!.color).toBe('#808080');
     expect(removeGradientStop(bw, 0).stops).toHaveLength(2);
     expect(removeGradientStop(added, 1).stops).toHaveLength(2);
     const moved = moveGradientStop(added, 1, 0.25);
-    expect(moved.stops[1].offset).toBe(0.25);
+    expect(moved.stops[1]!.offset).toBe(0.25);
     const set = setGradientStop(bw, 0, { color: '#ff0000', opacity: 0.5, midpoint: 0.25 });
     expect(set.stops[0]).toMatchObject({ color: '#ff0000', opacity: 0.5, midpoint: 0.25 });
   });
@@ -75,7 +75,7 @@ describe('gradient stops + midpoints', () => {
       ],
     };
     const reversed = reverseGradient(paint);
-    expect(reversed.stops[0].color).toBe('#ffffff');
+    expect(reversed.stops[0]!.color).toBe('#ffffff');
     expect(reversed.vector?.x1).toBe(1);
     expect(reversed.angle).toBe(180);
   });
@@ -89,7 +89,7 @@ describe('gradient stops + midpoints', () => {
     const c = sampleGradientStops(tinted.stops, 0, swatches);
     expect(c.g).toBeGreaterThan(0.4);
     // Redefining the spot swatch recolours the stop live.
-    swatches[0].color = '#00ff00';
+    swatches[0]!.color = '#00ff00';
     expect(sampleGradientStops(paint.stops, 0, swatches).g).toBe(1);
   });
 });
@@ -102,7 +102,7 @@ describe('annotator + Gradient tool', () => {
     const annotator = gradientAnnotator(addGradientStop(paint, 0.5), bounds);
     expect(annotator.stops).toHaveLength(3);
     expect(annotator.midpoints).toHaveLength(2);
-    expect(annotator.stops[1].point).toEqual({ x: 50, y: 50 });
+    expect(annotator.stops[1]!.point).toEqual({ x: 50, y: 50 });
   });
   test('vector + focal sampling; dither deterministic', () => {
     const paint = applyGradientDrag(bw, { x: 25, y: 50 }, { x: 75, y: 50 }, bounds);
@@ -131,9 +131,9 @@ describe('freeform gradients', () => {
     expect(paint.gradientType).toBe('freeform');
     const nearRed = sampleFreeform(paint, 0.05, 0.5, []);
     expect(nearRed.r).toBeGreaterThan(nearRed.b);
-    const id = paint.freeform?.points[0].id as string;
+    const id = paint.freeform!.points[0]!.id as string;
     paint = updateFreeformPoint(paint, id, { x: 0.2 });
-    expect(paint.freeform?.points[0].x).toBe(0.2);
+    expect(paint.freeform!.points[0]!.x).toBe(0.2);
     paint = deleteFreeformPoint(paint, id);
     expect(paint.freeform?.points.some((p) => p.id === id)).toBe(false);
   });
@@ -162,7 +162,7 @@ describe('gradient mesh', () => {
     expect(shrunk.mesh?.cols).toBe(1);
     const recoloured = meshPointOp(paint, {
       kind: 'update',
-      pointId: paint.mesh?.points[4].id as string,
+      pointId: paint.mesh!.points[4]!.id as string,
       patch: { color: '#00ff00', handleOut: { x: 0.2, y: 0 } },
     });
     expect(sampleMesh(recoloured, 0.5, 0.5, []).g).toBeGreaterThan(0.8);
@@ -186,7 +186,7 @@ describe('gradient mesh', () => {
     doc.nodes = [node];
     const expanded = expandMesh(doc, 'rect-1');
     expect(expanded.nodes).toHaveLength(4);
-    expect(expanded.nodes[0].kind).toBe('path');
+    expect(expanded.nodes[0]!.kind).toBe('path');
   });
 });
 
@@ -210,7 +210,7 @@ describe('document ops + normalisation + SVG', () => {
       } as unknown as VectorNode,
     ];
     const next = applyGradientToSelection(doc, ['a'], bw, 'fill');
-    expect(next.nodes[0].appearance.items.some((i) => i.paint.type === 'gradient')).toBe(true);
+    expect(next.nodes[0]!.appearance.items.some((i) => i.paint.type === 'gradient')).toBe(true);
     const junk = normalizePaint({
       type: 'gradient',
       gradientType: 'bogus',
@@ -226,7 +226,7 @@ describe('document ops + normalisation + SVG', () => {
       expect(junk.mesh?.rows).toBe(32);
     }
     const roundTripped = normalizeDocument(JSON.parse(JSON.stringify(next)));
-    expect(roundTripped.nodes[0].appearance.items.some((i) => i.paint.type === 'gradient')).toBe(
+    expect(roundTripped.nodes[0]!.appearance.items.some((i) => i.paint.type === 'gradient')).toBe(
       true,
     );
   });

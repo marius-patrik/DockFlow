@@ -25,10 +25,10 @@ import { exportSvg } from '../../src/lib/illustrator/svg';
 let seq = 0;
 const makeId = () => `shape-${++seq}`;
 const area = (node: ShapeNode) => {
-  const pts = flattenSubpath(nodeSubpaths(node)[0], 24);
+  const pts = flattenSubpath(nodeSubpaths(node)[0]!, 24);
   let sum = 0;
   pts.forEach((p, i) => {
-    const q = pts[(i + 1) % pts.length];
+    const q = pts[(i + 1) % pts.length]!;
     sum += p.x * q.y - q.x * p.y;
   });
   return Math.abs(sum / 2);
@@ -52,7 +52,7 @@ describe('live shapes', () => {
       cornerRadii: [10, 0, 20, 5],
       cornerTypes: ['round', 'round', 'chamfer', 'inverted'],
     });
-    expect(nodeSubpaths(mixed)[0].anchors.length).toBe(7);
+    expect(nodeSubpaths(mixed)[0]!.anchors.length).toBe(7);
     expect(shapeSvgElement(mixed)).toBeNull();
     expect(shapeSvgElement(node)).toContain('rx="50"');
   });
@@ -60,7 +60,7 @@ describe('live shapes', () => {
   test('ellipse pie wedge and full ellipse', () => {
     const pie = shape({ kind: 'ellipse', width: 80, height: 80, pieStart: 0, pieEnd: 90 });
     expect(area(pie)).toBeCloseTo((Math.PI * 1600) / 4, -1);
-    expect(nodeSubpaths(pie)[0].anchors[0].point).toEqual({ x: 40, y: 40 });
+    expect(nodeSubpaths(pie)[0]!.anchors[0]!.point).toEqual({ x: 40, y: 40 });
     const full = shape({ kind: 'ellipse', width: 80, height: 80 });
     expect(shapeSvgElement(full)).toContain('<circle');
     const oval = shape({ kind: 'ellipse', width: 80, height: 40 });
@@ -69,12 +69,12 @@ describe('live shapes', () => {
 
   test('polygon, star, corner radius, properties', () => {
     const polygon = shape({ kind: 'polygon', width: 100, height: 100, sides: 6 });
-    expect(nodeSubpaths(polygon)[0].anchors.length).toBe(6);
+    expect(nodeSubpaths(polygon)[0]!.anchors.length).toBe(6);
     expect(shapeSvgElement(polygon)).toContain('<polygon');
     const star = shape({ kind: 'star', width: 100, height: 100, sides: 5, starInnerRatio: 0.4 });
-    expect(nodeSubpaths(star)[0].anchors.length).toBe(10);
+    expect(nodeSubpaths(star)[0]!.anchors.length).toBe(10);
     const rounded = updateLiveShape(polygon, { cornerRadii: [8, 8, 8, 8] });
-    expect(nodeSubpaths(rounded)[0].anchors.length).toBe(12);
+    expect(nodeSubpaths(rounded)[0]!.anchors.length).toBe(12);
     expect(shapeProperties(star).starInnerRatio).toBe(0.4);
     expect(shapeProperties(star).sides).toBe(5);
   });
@@ -99,7 +99,7 @@ describe('live shapes', () => {
       makeId,
     );
     expect(spiral.kind).toBe('path');
-    if (spiral.kind === 'path') expect(spiral.subpaths[0].anchors.length).toBe(161);
+    if (spiral.kind === 'path') expect(spiral.subpaths[0]!.anchors.length).toBe(161);
     const grid = createShapeNode(
       {
         kind: 'rectangular-grid',

@@ -221,7 +221,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
     deleted: input.files.reduce((n, f) => n + f.deleted, 0),
     areas,
     tier: risk.tier,
-    gate: TIER_GATE[risk.tier],
+    gate: TIER_GATE[risk.tier]!,
     tierReasons: risk.reasons,
     checks,
     mergeReady: !checks.some((c) => c.status === 'block'),
@@ -271,10 +271,10 @@ if (import.meta.main) {
   let json = false;
   let check = false;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--base') base = argv[++i];
+    if (argv[i] === '--base') base = argv[++i] ?? base;
     else if (argv[i] === '--json') json = true;
     else if (argv[i] === '--check') check = true;
-    else branch = argv[i];
+    else branch = argv[i]!;
   }
   if (!branch) branch = git(['branch', '--show-current']).trim() || 'HEAD';
   const mergeBase = git(['merge-base', base, branch]).trim();

@@ -44,16 +44,16 @@ export function renderDimension(
   switch (dimension.kind) {
     case 'linear-horizontal':
     case 'linear-aligned':
-      linear(sheetPoints[0], sheetPoints[1], text, false);
+      linear(sheetPoints[0] ?? [0, 0], sheetPoints[1] ?? [0, 0], text, false);
       break;
     case 'linear-vertical':
-      linear(sheetPoints[0], sheetPoints[1], text, true);
+      linear(sheetPoints[0] ?? [0, 0], sheetPoints[1] ?? [0, 0], text, true);
       break;
     case 'baseline':
       for (let i = 1; i < sheetPoints.length; i++) {
         const subDimension = {
           ...dimension,
-          points: [dimension.points[0], dimension.points[i]],
+          points: [dimension.points[0]!, dimension.points[i]!],
           offsetMm: offset + (i - 1) * 7,
         };
         primitives.push(
@@ -65,7 +65,7 @@ export function renderDimension(
       for (let i = 1; i < sheetPoints.length; i++) {
         const subDimension = {
           ...dimension,
-          points: [dimension.points[i - 1], dimension.points[i]],
+          points: [dimension.points[i - 1]!, dimension.points[i]!],
         };
         primitives.push(
           ...renderDimension({ ...subDimension, kind: 'linear-horizontal' }, transform, design),
@@ -73,7 +73,7 @@ export function renderDimension(
       }
       break;
     case 'ordinate': {
-      const at = sheetPoints[1] ?? sheetPoints[0];
+      const at = sheetPoints[1] ?? sheetPoints[0] ?? [0, 0];
       primitives.push(
         { kind: 'line', layer: 'DIMENSION', a: at, b: [at[0], at[1] - offset], widthMm: 0.18 },
         {
@@ -89,7 +89,7 @@ export function renderDimension(
     }
     case 'diameter':
     case 'radius': {
-      const centre = sheetPoints[0];
+      const centre = sheetPoints[0] ?? [0, 0];
       const edge = sheetPoints[1] ?? [centre[0] + 10, centre[1]];
       const labelAt: Vec2 = [edge[0] + offset, edge[1] + offset];
       primitives.push(
@@ -102,14 +102,14 @@ export function renderDimension(
     }
     case 'angle':
     case 'arc-length': {
-      const vertex = sheetPoints[dimension.kind === 'angle' ? 1 : 0];
+      const vertex = sheetPoints[dimension.kind === 'angle' ? 1 : 0] ?? sheetPoints[0] ?? [0, 0];
       primitives.push(
-        { kind: 'line', layer: 'DIMENSION', a: vertex, b: sheetPoints[0], widthMm: 0.18 },
+        { kind: 'line', layer: 'DIMENSION', a: vertex, b: sheetPoints[0] ?? [0, 0], widthMm: 0.18 },
         {
           kind: 'line',
           layer: 'DIMENSION',
           a: vertex,
-          b: sheetPoints[sheetPoints.length - 1],
+          b: sheetPoints[sheetPoints.length - 1] ?? [0, 0],
           widthMm: 0.18,
         },
         {
@@ -326,8 +326,8 @@ export function renderAnnotation(
       if (points.length >= 2) {
         const cloud: Vec2[] = [];
         for (let i = 0; i < points.length; i++) {
-          const a = points[i];
-          const b = points[(i + 1) % points.length];
+          const a = points[i]!;
+          const b = points[(i + 1) % points.length]!;
           const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
           const bumps = Math.max(1, Math.round(length / 8));
           for (let bump = 0; bump < bumps; bump++) {
@@ -346,7 +346,7 @@ export function renderAnnotation(
           closed: true,
           widthMm: 0.4,
         });
-        const tagAt = points[0];
+        const tagAt = points[0]!;
         primitives.push(
           {
             kind: 'polyline',
@@ -421,7 +421,7 @@ export function renderTable(
         text: cell,
         sizeMm: 2.8,
       });
-      x += columnWidths[columnIndex];
+      x += columnWidths[columnIndex] ?? 0;
       if (columnIndex < row.length - 1)
         primitives.push({
           kind: 'line',
@@ -577,7 +577,7 @@ export function renderSheetChrome(
       kind: 'text',
       layer: 'TITLE',
       at: [x + 2, y + 2],
-      text: `GENERAL TOLERANCE ISO 2768-${(drawing.generalTolerance ?? 'medium')[0].toUpperCase()} · ${drawing.standard} · ${sheet.preset}`,
+      text: `GENERAL TOLERANCE ISO 2768-${(drawing.generalTolerance ?? 'medium')[0]?.toUpperCase()} · ${drawing.standard} · ${sheet.preset}`,
       sizeMm: 2.4,
     });
   }

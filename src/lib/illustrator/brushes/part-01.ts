@@ -48,28 +48,29 @@ export function sampleSubpath(sp: Subpath, step = 4): PathSample[] {
   if (pts.length < 2) return [];
   const cumulative = [0];
   for (let i = 1; i < pts.length; i++) {
-    cumulative.push(
-      cumulative[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y),
-    );
+    const prev = pts[i - 1] ?? { x: 0, y: 0 };
+    const cur = pts[i] ?? prev;
+    cumulative.push((cumulative[i - 1] ?? 0) + Math.hypot(cur.x - prev.x, cur.y - prev.y));
   }
   if (sp.closed) {
+    const first = pts[0] ?? { x: 0, y: 0 };
+    const last = pts[pts.length - 1] ?? first;
     cumulative.push(
-      cumulative[cumulative.length - 1] +
-        Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y),
+      (cumulative[cumulative.length - 1] ?? 0) + Math.hypot(first.x - last.x, first.y - last.y),
     );
   }
-  const total = cumulative[cumulative.length - 1];
+  const total = cumulative[cumulative.length - 1] ?? 0;
   if (total <= 0) return [];
   const at = (distance: number): { point: Vec; tangent: Vec } => {
     const d = sp.closed
       ? ((distance % total) + total) % total
       : Math.min(Math.max(distance, 0), total);
     let i = 1;
-    while (i < cumulative.length - 1 && cumulative[i] < d) i++;
-    const segLen = cumulative[i] - cumulative[i - 1] || 1;
-    const t = (d - cumulative[i - 1]) / segLen;
-    const a = pts[i - 1];
-    const b = pts[i % pts.length];
+    while (i < cumulative.length - 1 && (cumulative[i] ?? 0) < d) i++;
+    const segLen = (cumulative[i] ?? 0) - (cumulative[i - 1] ?? 0) || 1;
+    const t = (d - (cumulative[i - 1] ?? 0)) / segLen;
+    const a = pts[i - 1] ?? pts[0] ?? { x: 0, y: 0 };
+    const b = pts[i % pts.length] ?? a;
     return {
       point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
       tangent: unit({ x: b.x - a.x, y: b.y - a.y }),
@@ -96,6 +97,7 @@ export function subpathLength(sp: Subpath): number {
   for (let i = 0; i < segments; i++) {
     const a = pts[i];
     const b = pts[(i + 1) % pts.length];
+    if (a === undefined || b === undefined) continue;
     total += Math.hypot(b.x - a.x, b.y - a.y);
   }
   return total;
@@ -113,12 +115,15 @@ export function widthAt(
     left: p.leftWidth ?? p.width / 2,
     right: p.rightWidth ?? p.width / 2,
   });
-  if (t <= sorted[0].position) return sides(sorted[0]);
-  if (t >= sorted[sorted.length - 1].position) return sides(sorted[sorted.length - 1]);
+  const firstStop = sorted[0];
+  const lastStop = sorted[sorted.length - 1];
+  if (!firstStop || !lastStop) return { left: fallback / 2, right: fallback / 2 };
+  if (t <= firstStop.position) return sides(firstStop);
+  if (t >= lastStop.position) return sides(lastStop);
   for (let i = 1; i < sorted.length; i++) {
-    if (t <= sorted[i].position) {
-      const a = sorted[i - 1];
-      const b = sorted[i];
+    const b = sorted[i];
+    if (b && t <= b.position) {
+      const a = sorted[i - 1] ?? firstStop;
       const span = b.position - a.position || 1;
       const raw = (t - a.position) / span;
       const smooth = raw * raw * (3 - 2 * raw);
@@ -130,7 +135,7 @@ export function widthAt(
       };
     }
   }
-  return sides(sorted[sorted.length - 1]);
+  return sides(lastStop);
 }
 
 /** Built-in width profiles (§9/§11 preset list). */
@@ -275,7 +280,7 @@ export function bristleSubpaths(
           : brush.bristleShape === 'flat'
             ? 1
             : Math.sqrt(Math.max(0, 1 - (across * 2) ** 2));
-      const jitter = seededUnit(s * 131 + samples[0].point.x) - 0.5;
+      const jitter = seededUnit(s * 131 + (samples[0]?.point.x ?? 0)) - 0.5;
       const width = Math.max(0.4, (brush.thickness / 100) * 3 * shapeScale);
       const strandStyle: StrokeStyle = {
         ...style,
@@ -463,12 +468,20 @@ export function artNodes(
   for (const sp of nodeSubpaths(node)) {
     const samples = sampleSubpath(sp, 2);
     if (samples.length < 2) continue;
-    const total = samples[samples.length - 1].distance || 1;
+    const total = samples[samples.length - 1]?.distance || 1;
     const atDistance = (distance: number): PathSample => {
       let best = samples[0];
       for (const s of samples)
-        if (Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
-      return best;
+        if (!best || Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
+      return (
+        best ?? {
+          point: { x: 0, y: 0 },
+          tangent: { x: 1, y: 0 },
+          normal: { x: 0, y: 1 },
+          distance: 0,
+          t: 0,
+        }
+      );
     };
     const flip = brush.direction === 'right-to-left' || brush.direction === 'bottom-to-top';
     const vertical = brush.direction === 'top-to-bottom' || brush.direction === 'bottom-to-top';
@@ -539,8 +552,16 @@ export function patternNodes(
     const atDistance = (distance: number): PathSample => {
       let best = samples[0];
       for (const s of samples)
-        if (Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
-      return best;
+        if (!best || Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
+      return (
+        best ?? {
+          point: { x: 0, y: 0 },
+          tangent: { x: 1, y: 0 },
+          normal: { x: 0, y: 1 },
+          distance: 0,
+          t: 0,
+        }
+      );
     };
     if (brush.startArtwork && !sp.closed) {
       const s = atDistance(0);
@@ -568,9 +589,13 @@ export function patternNodes(
       // Corner tiles at sharp anchor turns.
       const anchors = sp.anchors;
       for (let i = 1; i < anchors.length - 1; i++) {
-        const a = anchors[i - 1].point;
-        const b = anchors[i].point;
-        const c = anchors[i + 1].point;
+        const prevAnchor = anchors[i - 1];
+        const anchor = anchors[i];
+        const nextAnchor = anchors[i + 1];
+        if (!prevAnchor || !anchor || !nextAnchor) continue;
+        const a = prevAnchor.point;
+        const b = anchor.point;
+        const c = nextAnchor.point;
         const d1 = unit({ x: b.x - a.x, y: b.y - a.y });
         const d2 = unit({ x: c.x - b.x, y: c.y - b.y });
         if (d1.x * d2.x + d1.y * d2.y < 0.7) {

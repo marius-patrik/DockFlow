@@ -179,7 +179,7 @@ export const illustratorFormatsProcedures = {
     )
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
-      const board = doc.artboards[0];
+      const board = doc.artboards[0]!;
       const width = Math.round(board.width * input.scale);
       let pipeline = sharp(Buffer.from(exportSvg(doc)), { density: 72 * input.scale }).resize({
         width,

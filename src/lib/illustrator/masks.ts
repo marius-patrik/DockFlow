@@ -44,6 +44,7 @@ export function makeOpacityMask(doc: VectorDocument, ids: string[]): VectorDocum
   const selected = doc.nodes.filter((n) => ids.includes(n.id));
   if (selected.length < 2) return doc;
   const maskNode = selected[selected.length - 1];
+  if (!maskNode) return doc;
   const group: VectorNode = {
     kind: 'group',
     id: newId('opacity-mask-group'),

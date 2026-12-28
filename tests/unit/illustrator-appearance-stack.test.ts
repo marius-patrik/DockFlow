@@ -94,18 +94,18 @@ describe('appearance rows (§7)', () => {
   test('unified stacking order with opacity pinned at the bottom', () => {
     const rows = appearanceRows(stacked());
     expect(rows.map((row) => row.type)).toEqual(['item', 'item', 'effect', 'effect', 'opacity']);
-    expect(rows[0].label).toContain('Stroke 3pt');
-    expect(rows[2].label).toContain('Warp');
-    expect(rows[4].label).toBe('Opacity 80%');
+    expect(rows[0]!.label).toContain('Stroke 3pt');
+    expect(rows[2]!.label).toContain('Warp');
+    expect(rows[4]!.label).toBe('Opacity 80%');
   });
 
   test('drag reorder interleaves effects and syncs array order', () => {
     const appearance = stacked();
-    const fillId = appearance.items[1].id;
+    const fillId = appearance.items[1]!.id;
     const next = reorderAppearanceRow(appearance, 'fx-shadow', 0);
     expect(appearanceRows(next).map((row) => row.id)).toEqual([
       'fx-shadow',
-      appearance.items[0].id,
+      appearance.items[0]!.id,
       fillId,
       'fx-warp',
       'opacity',
@@ -113,13 +113,13 @@ describe('appearance rows (§7)', () => {
     // Effects array relative order follows the stack (evaluation order).
     expect(next.effects?.map((effect) => effect.id)).toEqual(['fx-shadow', 'fx-warp']);
     const moved = moveAppearanceRow(next, fillId, -1);
-    expect(moved.items.map((item) => item.id)).toEqual([fillId, appearance.items[0].id]);
+    expect(moved.items.map((item) => item.id)).toEqual([fillId, appearance.items[0]!.id]);
   });
 
   test('junk stackOrder is repaired, missing rows appended', () => {
     const appearance = { ...stacked(), stackOrder: ['fx-warp', 'nope', 'fx-warp'] };
     const rows = appearanceRows(appearance);
-    expect(rows[0].id).toBe('fx-warp');
+    expect(rows[0]!.id).toBe('fx-warp');
     expect(rows).toHaveLength(5);
     expect(new Set(rows.map((row) => row.id)).size).toBe(5);
   });
@@ -128,8 +128,8 @@ describe('appearance rows (§7)', () => {
     const appearance = stacked();
     const dup = duplicateAppearanceRow(appearance, 'fx-warp');
     expect(dup.effects).toHaveLength(3);
-    expect(appearanceRows(dup)[2].label).toContain('Warp');
-    const removed = removeAppearanceRow(dup, appearance.items[0].id);
+    expect(appearanceRows(dup)[2]!.label).toContain('Warp');
+    const removed = removeAppearanceRow(dup, appearance.items[0]!.id);
     expect(removed.items).toHaveLength(1);
     expect(removeAppearanceRow(appearance, 'opacity')).toEqual(
       expect.objectContaining({ items: appearance.items }),
@@ -141,12 +141,12 @@ describe('appearance rows (§7)', () => {
     const a = { ...rect('a'), appearance: stacked() };
     doc.nodes = [a, rect('b', 60)];
     const copied = copyAppearanceRowToNode(doc, 'a', 'fx-warp', 'b');
-    const b = copied.nodes[1];
-    expect(b.appearance.effects?.[0].kind).toBe('warp');
-    expect(b.appearance.effects?.[0].id).not.toBe('fx-warp');
+    const b = copied.nodes[1]!;
+    expect(b.appearance.effects![0]!.kind).toBe('warp');
+    expect(b.appearance.effects![0]!.id).not.toBe('fx-warp');
     const whole = copyAppearanceToNode(doc, 'a', 'b');
-    expect(whole.nodes[1].appearance.items).toHaveLength(2);
-    expect(whole.nodes[1].appearance.opacity).toBe(0.8);
+    expect(whole.nodes[1]!.appearance.items).toHaveLength(2);
+    expect(whole.nodes[1]!.appearance.opacity).toBe(0.8);
   });
 });
 
@@ -175,10 +175,10 @@ describe('appearance targets (§7)', () => {
     expect(appearanceTarget(doc, 'a', 'layer')?.kind).toBe('layer');
     const fill: Appearance = { items: [fillItem(solidPaint('#0000ff'))], opacity: 0.5 };
     const next = setAppearanceTarget(doc, { kind: 'group', id: 'g1' }, fill);
-    const group = next.nodes[0];
+    const group = next.nodes[0]!;
     expect(group.appearance.items).toHaveLength(1);
     const layered = setAppearanceTarget(doc, { kind: 'layer', id: 'layer-1' }, fill);
-    expect(layered.layers[0].appearance?.opacity).toBe(0.5);
+    expect(layered.layers[0]!.appearance?.opacity).toBe(0.5);
   });
 
   test('group appearance paints over contained artwork in evaluation', () => {
@@ -202,7 +202,7 @@ describe('appearance targets (§7)', () => {
 
   test('layer appearance paints over that layer only, in node order', () => {
     const doc = createDocument('t');
-    doc.layers.push({ ...doc.layers[0], id: 'layer-2', name: 'Layer 2' });
+    doc.layers.push({ ...doc.layers[0]!, id: 'layer-2', name: 'Layer 2' });
     doc.nodes = [rect('a'), { ...rect('b', 60), layerId: 'layer-2' }];
     const next = setAppearanceTarget(
       doc,
@@ -222,11 +222,11 @@ describe('graphic styles (§7)', () => {
     const doc = createDocument('t');
     doc.nodes = [{ ...rect('a'), appearance: stacked() }, rect('b', 60), rect('c', 120)];
     let next = createGraphicStyle(doc, 'a', 'Mine');
-    const styleId = next.graphicStyles[0].id;
-    expect(next.nodes[0].appearance.graphicStyleId).toBe(styleId);
+    const styleId = next.graphicStyles[0]!.id;
+    expect(next.nodes[0]!.appearance.graphicStyleId).toBe(styleId);
     next = applyGraphicStyleToNodes(next, styleId, ['b']);
-    expect(next.nodes[1].appearance.items).toHaveLength(2);
-    expect(next.nodes[1].appearance.graphicStyleId).toBe(styleId);
+    expect(next.nodes[1]!.appearance.items).toHaveLength(2);
+    expect(next.nodes[1]!.appearance.graphicStyleId).toBe(styleId);
     // Edit a, redefine: b follows, c untouched.
     next = {
       ...next,
@@ -237,31 +237,31 @@ describe('graphic styles (§7)', () => {
       ),
     };
     next = redefineGraphicStyle(next, styleId, 'a');
-    expect(next.nodes[1].appearance.items).toHaveLength(1);
-    expect(next.nodes[2].appearance.items[0].paint).toEqual(solidPaint('#ff0000'));
+    expect(next.nodes[1]!.appearance.items).toHaveLength(1);
+    expect(next.nodes[2]!.appearance.items[0]!.paint).toEqual(solidPaint('#ff0000'));
     next = breakGraphicStyleLink(next, 'b');
-    expect(next.nodes[1].appearance.graphicStyleId).toBeUndefined();
-    expect(next.nodes[1].appearance.items).toHaveLength(1);
+    expect(next.nodes[1]!.appearance.graphicStyleId).toBeUndefined();
+    expect(next.nodes[1]!.appearance.items).toHaveLength(1);
   });
 
   test('options apply scope, duplicate, delete clears links, search', () => {
     const doc = createDocument('t');
     doc.nodes = [rect('a'), rect('b', 60)];
     let next = createGraphicStyle(doc, 'a', 'Additive');
-    const styleId = next.graphicStyles[0].id;
+    const styleId = next.graphicStyles[0]!.id;
     next = setGraphicStyleOptions(next, styleId, { name: 'Renamed', applyScope: 'add' });
-    expect(next.graphicStyles[0].name).toBe('Renamed');
+    expect(next.graphicStyles[0]!.name).toBe('Renamed');
     next = applyGraphicStyleToNodes(next, styleId, ['b']); // scope add: keeps own fill
-    expect(next.nodes[1].appearance.items).toHaveLength(2);
-    expect(next.nodes[1].appearance.graphicStyleId).toBeUndefined();
+    expect(next.nodes[1]!.appearance.items).toHaveLength(2);
+    expect(next.nodes[1]!.appearance.graphicStyleId).toBeUndefined();
     next = applyGraphicStyleToNodes(next, 'style-outline', ['b'], 'replace');
-    expect(next.nodes[1].appearance.graphicStyleId).toBe('style-outline');
+    expect(next.nodes[1]!.appearance.graphicStyleId).toBe('style-outline');
     expect(filterGraphicStyles(next.graphicStyles, 'ren')).toHaveLength(1);
     expect(filterGraphicStyles(next.graphicStyles, 'zzz')).toHaveLength(0);
     next = deleteGraphicStyle(next, styleId);
     expect(next.graphicStyles).toHaveLength(0);
-    expect(next.nodes[0].appearance.graphicStyleId).toBeUndefined();
-    expect(next.nodes[0].appearance.items.length).toBeGreaterThan(0);
+    expect(next.nodes[0]!.appearance.graphicStyleId).toBeUndefined();
+    expect(next.nodes[0]!.appearance.items.length).toBeGreaterThan(0);
   });
 
   test('libraries: built-in sets open, export/import round-trips, junk refused', () => {
@@ -274,7 +274,7 @@ describe('graphic styles (§7)', () => {
     const json = exportGraphicStyleLibrary(next);
     const imported = importGraphicStyleLibrary(createDocument('u'), json);
     expect(imported.graphicStyles).toHaveLength(3);
-    expect(imported.graphicStyles[0].id).not.toBe(next.graphicStyles[0].id);
+    expect(imported.graphicStyles[0]!.id).not.toBe(next.graphicStyles[0]!.id);
     expect(() => importGraphicStyleLibrary(doc, 'not json')).toThrow('not valid JSON');
     expect(() => importGraphicStyleLibrary(doc, '{"format":"x","styles":[]}')).toThrow(
       'dockflow-graphic-styles',
@@ -298,8 +298,8 @@ describe('default appearance (§7)', () => {
     const doc = createDocument('t');
     doc.nodes = [{ ...rect('a'), appearance: { ...stacked(), stackOrder: ['fx-warp'] } }];
     const roundTripped = normalizeDocument(JSON.parse(JSON.stringify(doc)));
-    expect(roundTripped.nodes[0].appearance.stackOrder).toEqual(['fx-warp']);
-    expect(appearanceRows(roundTripped.nodes[0].appearance)[0].id).toBe('fx-warp');
+    expect(roundTripped.nodes[0]!.appearance.stackOrder).toEqual(['fx-warp']);
+    expect(appearanceRows(roundTripped.nodes[0]!.appearance)[0]!.id).toBe('fx-warp');
   });
 });
 

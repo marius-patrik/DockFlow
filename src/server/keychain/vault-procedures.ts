@@ -35,7 +35,7 @@ export const vaultProcedures = t.router({
         .insert(keychainVaults)
         .values({ ...input, userId: ctx.session.user.id })
         .returning();
-      return vaultToClient(row);
+      return vaultToClient(row!);
     }),
   /** Re-wrap after password change / recovery rotation. */
   updateWrapped: protectedProcedure
@@ -56,7 +56,7 @@ export const vaultProcedures = t.router({
         .set({ ...input, updatedAt: new Date() })
         .where(and(eq(keychainVaults.id, vault.id), eq(keychainVaults.userId, ctx.session.user.id)))
         .returning();
-      return vaultToClient(row);
+      return vaultToClient(row!);
     }),
   /** Delete the vault and (cascade) every item. Irreversible. */
   delete: protectedProcedure.mutation(async ({ ctx }) => {

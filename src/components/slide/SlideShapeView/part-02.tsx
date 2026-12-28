@@ -152,7 +152,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         >
           {withContentKeys(shape.inkPoints.slice(1), (pt) => `${pt.x}:${pt.y}:${pt.pressure}`).map(
             ({ key, item: pt }, i) => {
-              const prev = shape.inkPoints[i];
+              const prev = shape.inkPoints[i] ?? pt;
               const widthPt =
                 shape.inkTool === 'highlighter'
                   ? shape.inkWidthPt
@@ -180,10 +180,10 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           )}
           {shape.inkClosed && shape.inkPoints.length > 2 && (
             <line
-              x1={shape.inkPoints[shape.inkPoints.length - 1].x}
-              y1={shape.inkPoints[shape.inkPoints.length - 1].y}
-              x2={shape.inkPoints[0].x}
-              y2={shape.inkPoints[0].y}
+              x1={shape.inkPoints[shape.inkPoints.length - 1]?.x ?? 0}
+              y1={shape.inkPoints[shape.inkPoints.length - 1]?.y ?? 0}
+              x2={shape.inkPoints[0]?.x ?? 0}
+              y2={shape.inkPoints[0]?.y ?? 0}
               stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
               strokeWidth={shape.inkWidthPt / 72}
               strokeLinecap="round"

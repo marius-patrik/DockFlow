@@ -110,7 +110,7 @@ export function buildWysiwygFocusActionsFormatting({
             id: `document.underline-colour.${colour}`,
             label: `${t('document.underlineColour', 'Underline colour')}: ${name}`,
             icon: swatchIcon(colour),
-            separatorBefore: colour === FONT_COLOURS[0][1],
+            separatorBefore: colour === FONT_COLOURS[0]?.[1],
             checked: format.underlineColor === colour,
             onSelect: () =>
               apply({
@@ -237,7 +237,7 @@ export function buildWysiwygFocusActionsFormatting({
             id: `document.character-advanced.effect-colour.${colour}`,
             label: `${t('document.textEffectColour', 'Effect colour')}: ${name}`,
             icon: swatchIcon(colour),
-            separatorBefore: colour === FONT_COLOURS[0][1],
+            separatorBefore: colour === FONT_COLOURS[0]?.[1],
             checked: format.effectColor === colour,
             onSelect: () =>
               apply({ textEffect: format.textEffect ?? 'shadow', effectColor: colour }),
@@ -246,7 +246,7 @@ export function buildWysiwygFocusActionsFormatting({
             id: `document.character-advanced.shading.${colour}`,
             label: `${t('document.characterShading', 'Character shading')}: ${name}`,
             icon: swatchIcon(colour),
-            separatorBefore: colour === FONT_COLOURS[0][1],
+            separatorBefore: colour === FONT_COLOURS[0]?.[1],
             checked: format.shadingColor === colour,
             onSelect: () => apply({ shadingColor: colour }),
           })),
@@ -260,7 +260,7 @@ export function buildWysiwygFocusActionsFormatting({
             id: `document.character-advanced.border.${colour}`,
             label: `${t('document.characterBorder', 'Character border')}: ${name}`,
             icon: swatchIcon(colour),
-            separatorBefore: colour === FONT_COLOURS[0][1],
+            separatorBefore: colour === FONT_COLOURS[0]?.[1],
             checked: format.borderColor === colour,
             onSelect: () => apply({ borderColor: colour }),
           })),

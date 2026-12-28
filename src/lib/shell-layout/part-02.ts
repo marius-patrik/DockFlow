@@ -200,7 +200,7 @@ export function findShellInstance(
 ): { region: ShellRegionId; index: number; instance: ShellElementInstance } | null {
   for (const { id: region } of SHELL_REGIONS) {
     const index = config.regions[region].findIndex((entry) => entry.instanceId === instanceId);
-    if (index >= 0) return { region, index, instance: config.regions[region][index] };
+    if (index >= 0) return { region, index, instance: config.regions[region][index]! };
   }
   return null;
 }
@@ -224,7 +224,7 @@ export function findShellElementInstance(
 ): { region: ShellRegionId; index: number; instance: ShellElementInstance } | null {
   for (const { id: region } of SHELL_REGIONS) {
     const index = config.regions[region].findIndex((entry) => entry.elementId === elementId);
-    if (index >= 0) return { region, index, instance: config.regions[region][index] };
+    if (index >= 0) return { region, index, instance: config.regions[region][index]! };
   }
   return null;
 }

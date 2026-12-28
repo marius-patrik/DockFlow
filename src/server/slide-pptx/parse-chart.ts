@@ -22,11 +22,11 @@ export function parseChart(xml: string, chartXml: string | undefined): SlideShap
                 ? 'bar'
                 : 'column';
   const series = [...chartXml.matchAll(/<c:ser>([\s\S]*?)<\/c:ser>/g)].map((m, i) => {
-    const name = m[1].match(/<c:tx>[\s\S]*?<c:v>([\s\S]*?)<\/c:v>/)?.[1];
+    const name = m[1]!.match(/<c:tx>[\s\S]*?<c:v>([\s\S]*?)<\/c:v>/)?.[1];
     const values = [
-      ...(m[1].match(/<c:val>([\s\S]*?)<\/c:val>/)?.[1] ?? '').matchAll(/<c:v>([\s\S]*?)<\/c:v>/g),
+      ...(m[1]!.match(/<c:val>([\s\S]*?)<\/c:val>/)?.[1] ?? '').matchAll(/<c:v>([\s\S]*?)<\/c:v>/g),
     ].map((v) => Number(v[1]) || 0);
-    const color = m[1].match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+    const color = m[1]!.match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
     return {
       name: name ? decodeXml(name) : `Series ${i + 1}`,
       values,
@@ -37,7 +37,7 @@ export function parseChart(xml: string, chartXml: string | undefined): SlideShap
     ...(chartXml.match(/<c:cat>([\s\S]*?)<\/c:cat>/)?.[1] ?? '').matchAll(
       /<c:v>([\s\S]*?)<\/c:v>/g,
     ),
-  ].map((v) => decodeXml(v[1]));
+  ].map((v) => decodeXml(v[1] ?? ''));
   if (series.length === 0) return null;
   return makeSlideShape({
     kind: 'chart',

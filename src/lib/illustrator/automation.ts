@@ -140,12 +140,12 @@ export function importVariablesXml(
   const varRe = /<variable\s+varName="([^"]+)"\s+trait="[^"]*\/([a-z-]+)"/g;
   for (let m = varRe.exec(xml); m; m = varRe.exec(xml)) {
     const kind = (
-      ['visibility', 'text', 'linked-file', 'graph-data'].includes(m[2]) ? m[2] : 'text'
+      ['visibility', 'text', 'linked-file', 'graph-data'].includes(m[2] ?? '') ? m[2] : 'text'
     ) as VariableDef['kind'];
-    const existing = doc.variables.find((v) => v.name === unesc(m[1]));
+    const existing = doc.variables.find((v) => v.name === unesc(m[1] ?? ''));
     variables.push({
       id: existing?.id ?? newId('variable'),
-      name: unesc(m[1]),
+      name: unesc(m[1] ?? ''),
       kind,
       nodeId: existing?.nodeId,
     });
@@ -157,9 +157,10 @@ export function importVariablesXml(
     for (const variable of variables) {
       const block = new RegExp(
         `<v:${variable.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}>([\\s\\S]*?)</v:${variable.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}>`,
-      ).exec(m[2]);
+      ).exec(m[2] ?? '');
       if (!block) continue;
       const inner = block[1];
+      if (inner === undefined) continue;
       if (variable.kind === 'visibility') values[variable.id] = /<v:visibility>true/.test(inner);
       else {
         const fileref = /<v:fileref>([\s\S]*?)<\/v:fileref>/.exec(inner);
@@ -167,7 +168,7 @@ export function importVariablesXml(
         values[variable.id] = unesc(fileref?.[1] ?? para?.[1] ?? '');
       }
     }
-    dataSets.push({ id: newId('dataset'), name: unesc(m[1]), values });
+    dataSets.push({ id: newId('dataset'), name: unesc(m[1] ?? ''), values });
   }
   return {
     document: { ...doc, variables, dataSets },
@@ -499,7 +500,7 @@ export function runScript(
     raw.split(',').map((part) => {
       const trimmed = part.trim();
       const quoted = /^"(.*)"$/.exec(trimmed) ?? /^'(.*)'$/.exec(trimmed);
-      if (quoted) return quoted[1];
+      if (quoted) return quoted[1] ?? '';
       const num = Number(trimmed);
       return Number.isFinite(num) ? num : trimmed;
     });
@@ -511,7 +512,7 @@ export function runScript(
       errors.push(`Line ${lineNo}: cannot parse "${line}"`);
       return;
     }
-    const [, fn, rawArgs] = call;
+    const [, fn, rawArgs = ''] = call;
     const args = rawArgs.trim() ? argList(rawArgs) : [];
     const num = (i: number, fallback = 0) =>
       typeof args[i] === 'number' ? (args[i] as number) : fallback;
@@ -607,20 +608,20 @@ export function runScript(
   };
   let i = 0;
   while (i < lines.length) {
-    const repeat = /^repeat\s+(\d+)\s*$/.exec(lines[i].trim());
+    const repeat = /^repeat\s+(\d+)\s*$/.exec((lines[i] ?? '').trim());
     if (repeat) {
       const times = Math.min(1000, Number(repeat[1]));
       const body: [string, number][] = [];
       i++;
-      while (i < lines.length && lines[i].trim() !== 'end') {
-        body.push([lines[i], i + 1]);
+      while (i < lines.length && (lines[i] ?? '').trim() !== 'end') {
+        body.push([lines[i] ?? '', i + 1]);
         i++;
       }
       for (let t = 0; t < times; t++) for (const [line, no] of body) runLine(line, no);
       i++;
       continue;
     }
-    runLine(lines[i], i + 1);
+    runLine(lines[i] ?? '', i + 1);
     i++;
   }
   return { document: current, log, errors };

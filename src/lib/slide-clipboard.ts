@@ -126,7 +126,7 @@ export function shapeToSvgPicture(shape: SlideShape): SlideShape {
         ? `<line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="${stroke === 'none' ? shape.color : stroke}" stroke-width="${shape.lineWidth}"/>`
         : `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" fill="${fill}" stroke="${stroke}" stroke-width="${shape.lineWidth}"/>`;
   const text = shape.text
-    ? `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" dominant-baseline="middle" font-family="${escapeXml(shape.fontFamily)}" font-size="${shape.fontSize}" font-weight="${shape.bold ? 'bold' : 'normal'}" font-style="${shape.italic ? 'italic' : 'normal'}" fill="${shape.color}">${escapeXml(shape.text.split('\n')[0])}</text>`
+    ? `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" dominant-baseline="middle" font-family="${escapeXml(shape.fontFamily)}" font-size="${shape.fontSize}" font-weight="${shape.bold ? 'bold' : 'normal'}" font-style="${shape.italic ? 'italic' : 'normal'}" fill="${shape.color}">${escapeXml(shape.text.split('\n')[0] ?? '')}</text>`
     : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}${text}</svg>`;
   return makeSlideShape({
@@ -155,7 +155,7 @@ export function slideToSvgPicture(slide: Slide, deck: Pick<SlideDeck, 'widthIn' 
       const sh = Math.round(s.h * 96);
       const fill = s.fill === 'transparent' ? 'none' : s.fill;
       const text = s.text
-        ? `<text x="${x + 8}" y="${y + s.fontSize}" font-family="${escapeXml(s.fontFamily)}" font-size="${s.fontSize}" font-weight="${s.bold ? 'bold' : 'normal'}" fill="${s.color}">${escapeXml(s.text.split('\n')[0])}</text>`
+        ? `<text x="${x + 8}" y="${y + s.fontSize}" font-family="${escapeXml(s.fontFamily)}" font-size="${s.fontSize}" font-weight="${s.bold ? 'bold' : 'normal'}" fill="${s.color}">${escapeXml(s.text.split('\n')[0] ?? '')}</text>`
         : '';
       return `<rect x="${x}" y="${y}" width="${sw}" height="${sh}" fill="${fill}"/>${text}`;
     })
@@ -267,7 +267,7 @@ export function pastePayload(
       ),
     },
     slideIndex: index,
-    selectedShapeId: shapes[shapes.length - 1].id,
+    selectedShapeId: shapes[shapes.length - 1]?.id ?? '',
   };
 }
 
@@ -408,7 +408,9 @@ export function pushClipboardHistory(
 export function moveSlides(deck: SlideDeck, indexes: number[], target: number): SlideDeck {
   const moving = [...new Set(indexes)].sort((a, b) => a - b);
   if (moving.length === 0) return deck;
-  const block = moving.map((i) => deck.slides[i]).filter(Boolean);
+  const block = moving
+    .map((i) => deck.slides[i])
+    .filter((slide): slide is NonNullable<(typeof deck.slides)[number]> => slide !== undefined);
   const rest = deck.slides.filter((_, i) => !moving.includes(i));
   const before = moving.filter((i) => i < target).length;
   const insertAt = Math.min(Math.max(0, target - before), rest.length);

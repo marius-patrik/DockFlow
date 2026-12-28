@@ -24,7 +24,7 @@ function deck2() {
 describe('slide record engine', () => {
   test('old decks parse with recording defaults', () => {
     const deck = slideDeckSchema.parse({ slides: [{ id: 'a', shapes: [] }] });
-    expect(deck.slides[0].recording.narrationDataUrl).toBe('');
+    expect(deck.slides[0]!.recording.narrationDataUrl).toBe('');
     expect(deck.recordSettings.quality).toBe('1080p');
   });
 
@@ -35,21 +35,21 @@ describe('slide record engine', () => {
       mime: 'audio/webm',
       durationMs: 4200,
     });
-    expect(deck.slides[0].transition.advanceAfterMs).toBe(4200);
+    expect(deck.slides[0]!.transition.advanceAfterMs).toBe(4200);
     deck = setNarration(deck, 0, {
       dataUrl: 'data:audio/webm;base64,BB',
       mime: 'audio/webm',
       durationMs: 3000,
     });
-    expect(deck.slides[0].recording.narrationDataUrl).toContain('BB');
+    expect(deck.slides[0]!.recording.narrationDataUrl).toContain('BB');
     deck = setNarration(deck, 1, { dataUrl: 'data:x', mime: 'audio/webm', durationMs: 2000 });
     deck = clearNarration(deck, 0);
-    expect(deck.slides[0].recording.narrationDataUrl).toBe('');
-    expect(deck.slides[1].recording.narrationDataUrl).not.toBe('');
+    expect(deck.slides[0]!.recording.narrationDataUrl).toBe('');
+    expect(deck.slides[1]!.recording.narrationDataUrl).not.toBe('');
     deck = clearNarration(deck);
-    expect(deck.slides[1].recording.narrationDurationMs).toBe(0);
+    expect(deck.slides[1]!.recording.narrationDurationMs).toBe(0);
     deck = clearRecordTiming(deck);
-    expect(deck.slides[0].transition.advanceAfterMs).toBe(0);
+    expect(deck.slides[0]!.transition.advanceAfterMs).toBe(0);
   });
 
   test('ink strokes clamp, cap and clear', () => {
@@ -62,25 +62,25 @@ describe('slide record engine', () => {
         { x: 2, y: 0.6, tMs: 100 },
       ],
     });
-    expect(deck.slides[0].recording.strokes[0].points[0].x).toBe(0);
-    expect(deck.slides[0].recording.strokes[0].points[1].x).toBe(1);
+    expect(deck.slides[0]!.recording.strokes[0]!.points[0]!.x).toBe(0);
+    expect(deck.slides[0]!.recording.strokes[0]!.points[1]!.x).toBe(1);
     deck = addRecordStroke(deck, 0, {
       tool: 'pen',
       color: '#000',
       points: [{ x: 0, y: 0, tMs: 0 }],
     });
-    expect(deck.slides[0].recording.strokes).toHaveLength(1);
+    expect(deck.slides[0]!.recording.strokes).toHaveLength(1);
   });
 
   test('captions from transcript, edit, webvtt', () => {
     const cues = captionsFromTranscript('Hello there. This is slide one! Questions?', 6000);
     expect(cues).toHaveLength(3);
-    expect(cues[0].startMs).toBe(0);
-    expect(cues[2].endMs).toBeLessThanOrEqual(6000);
+    expect(cues[0]!.startMs).toBe(0);
+    expect(cues[2]!.endMs).toBeLessThanOrEqual(6000);
     let deck = setCaptions(deck2(), 0, cues);
     deck = editCaption(deck, 0, 1, 'Edited cue');
-    expect(deck.slides[0].recording.captions[1].text).toBe('Edited cue');
-    const vtt = captionsToWebVtt(deck.slides[0].recording.captions, 1000);
+    expect(deck.slides[0]!.recording.captions[1]!.text).toBe('Edited cue');
+    const vtt = captionsToWebVtt(deck.slides[0]!.recording.captions, 1000);
     expect(vtt.startsWith('WEBVTT')).toBe(true);
     expect(vtt).toContain('00:00:01.000 -->');
     expect(captionsFromTranscript('   ')).toEqual([]);
@@ -113,8 +113,8 @@ describe('slide record engine', () => {
     const plan = exportVideoPlan(deck);
     expect(plan.height).toBe(720);
     expect(plan.width).toBe(1280);
-    expect(plan.slides[0].durationMs).toBe(4000);
-    expect(plan.slides[1].durationMs).toBe(5000);
+    expect(plan.slides[0]!.durationMs).toBe(4000);
+    expect(plan.slides[1]!.durationMs).toBe(5000);
     expect(plan.totalMs).toBe(9000);
     expect(plan.cameo.enabled).toBe(true);
     expect(plan.cameo.x + plan.cameo.w).toBeLessThanOrEqual(plan.width);

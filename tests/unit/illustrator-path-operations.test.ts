@@ -85,10 +85,10 @@ describe('pathfinder options', () => {
       defaultPathfinderOptions(),
     );
     expect(pieces).toHaveLength(1);
-    expect(pieces[0].rings).toHaveLength(1);
+    expect(pieces[0]!.rings).toHaveLength(1);
     // Collinear midpoint removed, coordinates snapped to 3 decimals.
-    expect(pieces[0].rings[0]).toHaveLength(4);
-    expect(pieces[0].rings[0][0]).toEqual([0, 0]);
+    expect(pieces[0]!.rings[0]).toHaveLength(4);
+    expect(pieces[0]!.rings[0]![0]).toEqual([0, 0]);
   });
 
   test('divide/outline unpainted removal honours painted flags + options', () => {
@@ -142,19 +142,19 @@ describe('pathfinder options', () => {
       [0, 100],
     ];
     const united = pathfinder(c, 'unite', [[bowtie], [rectRing(200, 200, 10, 10)]]);
-    expect(united[0].rings.length).toBeGreaterThanOrEqual(2);
+    expect(united[0]!.rings.length).toBeGreaterThanOrEqual(2);
     // Hole: minus front punches a hole ring pair.
     const holed = pathfinder(c, 'minusFront', [
       [rectRing(0, 0, 100, 100)],
       [rectRing(25, 25, 50, 50)],
     ]);
-    expect(holed[0].rings).toHaveLength(2);
+    expect(holed[0]!.rings).toHaveLength(2);
     // Coincident edges: two rects sharing an edge unite cleanly.
     const coincident = pathfinder(c, 'unite', [
       [rectRing(0, 0, 50, 50)],
       [rectRing(50, 0, 50, 50)],
     ]);
-    expect(coincident[0].rings).toHaveLength(1);
+    expect(coincident[0]!.rings).toHaveLength(1);
   });
 });
 
@@ -189,9 +189,9 @@ describe('compound shape', () => {
     doc.nodes = [group];
     const evaluated = evaluateDocument(doc);
     expect(evaluated).toHaveLength(1);
-    expect(evaluated[0].node.kind).toBe('path');
-    if (evaluated[0].node.kind === 'path') {
-      expect(evaluated[0].node.subpaths[0].anchors).toHaveLength(8);
+    expect(evaluated[0]!.node.kind).toBe('path');
+    if (evaluated[0]!.node.kind === 'path') {
+      expect(evaluated[0]!.node.subpaths[0]!.anchors).toHaveLength(8);
     }
   });
 
@@ -207,7 +207,7 @@ describe('compound shape', () => {
       } as never,
     ];
     const normalized = normalizeDocument(doc);
-    const node = normalized.nodes[0];
+    const node = normalized.nodes[0]!;
     expect(node.kind === 'group' && node.compoundShape?.op).toBe('unite');
     expect(node.kind === 'group' && node.compoundShape?.rings).toEqual([]);
   });
@@ -253,7 +253,7 @@ describe('simplify options', () => {
       straightLines: true,
       auto: false,
     });
-    const points = result.subpaths[0].anchors.map((a) => a.point);
+    const points = result.subpaths[0]!.anchors.map((a) => a.point);
     expect(points).toContainEqual({ x: 50, y: 0 });
     expect(points).toContainEqual({ x: 50, y: 50 });
   });
@@ -266,7 +266,7 @@ describe('simplify options', () => {
       auto: true,
     });
     expect(Math.abs(result.simplifiedPoints - 20)).toBeLessThanOrEqual(8);
-    expect(result.subpaths[0].anchors.every((a) => !a.inHandle && !a.outHandle)).toBe(true);
+    expect(result.subpaths[0]!.anchors.every((a) => !a.inHandle && !a.outHandle)).toBe(true);
   });
 });
 
@@ -303,8 +303,8 @@ describe('direction, grid, guides, trim marks', () => {
     });
     expect(nodes).toHaveLength(8);
     expect(guides).toHaveLength(4); // 3 vertical + 1 horizontal
-    const first = nodes[0];
-    const corner = first.kind === 'path' ? first.subpaths[0].anchors[2].point : { x: 0, y: 0 };
+    const first = nodes[0]!;
+    const corner = first.kind === 'path' ? first.subpaths[0]!.anchors[2]!.point : { x: 0, y: 0 };
     expect(corner.x).toBeCloseTo(42.5);
     expect(corner.y).toBeCloseTo(45);
     const total = splitIntoGrid(rectNode('g', 0, 0, 200, 100), {
@@ -322,11 +322,11 @@ describe('direction, grid, guides, trim marks', () => {
   test('guides from path round-trip through release', () => {
     const guides = guidesFromNodes([rectNode('guide-src', 10, 10, 80, 60)]);
     expect(guides).toHaveLength(1);
-    expect(guides[0].points?.length).toBeGreaterThanOrEqual(4);
-    expect(guides[0].closed).toBe(true);
+    expect(guides[0]!.points?.length).toBeGreaterThanOrEqual(4);
+    expect(guides[0]!.closed).toBe(true);
     const released = nodesFromGuides(guides, defaultAppearance());
     expect(released).toHaveLength(1);
-    expect(released[0].kind === 'path' && released[0].subpaths[0].closed).toBe(true);
+    expect(released[0]!.kind === 'path' && released[0]!.subpaths[0]!.closed).toBe(true);
   });
 
   test('trim marks are 8 offset lines around bounds', () => {
@@ -335,7 +335,7 @@ describe('direction, grid, guides, trim marks', () => {
       { offset: 12, length: 24 },
     );
     expect(marks).toHaveLength(8);
-    expect(marks[0].anchors).toEqual([{ point: { x: 100, y: 64 } }, { point: { x: 100, y: 88 } }]);
+    expect(marks[0]!.anchors).toEqual([{ point: { x: 100, y: 64 } }, { point: { x: 100, y: 88 } }]);
   });
 });
 
@@ -392,7 +392,7 @@ describe('expand gradient', () => {
     expect(first?.kind).toBe('group');
     if (first?.kind === 'group') {
       expect(first.clip).toBe(true);
-      const fill = first.children[0].appearance.items.find((i) => i.kind === 'fill');
+      const fill = first.children[0]!.appearance.items.find((i) => i.kind === 'fill');
       expect(fill?.paint).toEqual({
         type: 'solid',
         color: gradientColorAt(
@@ -420,6 +420,6 @@ describe('expand gradient', () => {
   test('radial rings stack outer-first', () => {
     const rings = expandGradientBands(gradientNode('radial'), 3);
     expect(rings).toHaveLength(3);
-    expect(rings?.[0].name).toContain('gradient 3');
+    expect(rings![0]!.name).toContain('gradient 3');
   });
 });

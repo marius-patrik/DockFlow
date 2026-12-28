@@ -186,7 +186,7 @@ export function moveSection(
   const target = index + delta;
   if (index < 0 || target < 0 || target >= out.length) return out;
   const [moved] = out.splice(index, 1);
-  out.splice(target, 0, moved);
+  out.splice(target, 0, moved!);
   return out;
 }
 

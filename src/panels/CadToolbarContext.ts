@@ -50,7 +50,7 @@ export function nextConstraintId() {
 export function parseDimensionInput(text: string): number | null {
   const match = text.trim().match(/^(-?[\d.]+(?:\/[\d.]+)?)\s*(mm|cm|in|")?$/i);
   if (!match) return null;
-  const [numerator, denominator] = match[1].split('/').map(Number);
+  const [numerator = Number.NaN, denominator] = (match[1] ?? '').split('/').map(Number);
   const value = denominator ? numerator / denominator : numerator;
   if (!Number.isFinite(value)) return null;
   const unit = (match[2] ?? 'mm').toLowerCase();

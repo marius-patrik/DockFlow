@@ -57,21 +57,33 @@ function morph(previous: Glyph[], text: string, nextKey: () => number): Glyph[] 
   if (!a.length || !b.length) return fresh();
 
   const dp = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
-  for (let i = a.length - 1; i >= 0; i--)
-    for (let j = b.length - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const cell = (row: number, col: number): number => dp[row]?.[col] ?? 0;
+  for (let i = a.length - 1; i >= 0; i--) {
+    const row = dp[i];
+    if (!row) continue;
+    for (let j = b.length - 1; j >= 0; j--)
+      row[j] = a[i] === b[j] ? cell(i + 1, j + 1) + 1 : Math.max(cell(i + 1, j), cell(i, j + 1));
+  }
 
   // Too little in common reads as two different words: crossfade them instead.
-  if (dp[0][0] < Math.min(a.length, b.length) * 0.5) return fresh();
+  if (cell(0, 0) < Math.min(a.length, b.length) * 0.5) return fresh();
 
   const out: Glyph[] = [];
   let i = 0;
   let j = 0;
   while (j < b.length) {
-    if (i < a.length && a[i] === b[j]) {
-      out.push(previous[i++]);
+    const kept = previous[i];
+    const char = b[j];
+    if (char === undefined) break;
+    if (kept && a[i] === char) {
+      out.push(kept);
+      i++;
       j++;
-    } else if (i < a.length && dp[i + 1][j] >= dp[i][j + 1]) i++;
-    else out.push({ key: nextKey(), char: b[j++] });
+    } else if (i < a.length && cell(i + 1, j) >= cell(i, j + 1)) i++;
+    else {
+      out.push({ key: nextKey(), char });
+      j++;
+    }
   }
   return out;
 }
@@ -178,8 +190,9 @@ export function TextMorph({ children: text, duration = 460, direction = "up", an
   // Words stay unbroken; lines may only wrap at spaces.
   const words: Glyph[][] = [];
   for (const g of glyphs) {
-    if (g.char === " " || !words.length || words[words.length - 1][0]?.char === " ") words.push([g]);
-    else words[words.length - 1].push(g);
+    const last = words[words.length - 1];
+    if (g.char === " " || !last || last[0]?.char === " ") words.push([g]);
+    else last.push(g);
   }
 
   return (

@@ -4,7 +4,7 @@ import type { SlideDeck } from '../lib/slide-model';
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!match) return null;
-  const value = Number.parseInt(match[1], 16);
+  const value = Number.parseInt(match[1] ?? '', 16);
   return { r: ((value >> 16) & 255) / 255, g: ((value >> 8) & 255) / 255, b: (value & 255) / 255 };
 }
 

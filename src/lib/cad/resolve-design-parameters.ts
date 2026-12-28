@@ -68,7 +68,7 @@ export function resolveDesignParameters(document: CadDesign): CadDesign {
       const resolved = { ...feature } as Record<string, unknown>;
       for (const [field, expression] of Object.entries(feature.expressions)) {
         const value = evaluateCadExpression(expression, values);
-        const [head, index] = field.split('.');
+        const [head = '', index] = field.split('.');
         if (index === undefined) {
           resolved[head] = value;
         } else {

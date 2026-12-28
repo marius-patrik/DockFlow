@@ -93,7 +93,7 @@ describe('dialog transforms', () => {
       axis: 'angle',
       angle: 45,
     });
-    const b = nodeBounds(document.nodes[0]);
+    const b = nodeBounds(document.nodes[0]!);
     // Reflect across 45° through centre swaps width/height.
     expect(b.width).toBeCloseTo(50);
     expect(b.height).toBeCloseTo(100);
@@ -101,7 +101,7 @@ describe('dialog transforms', () => {
   test('scale with strokes, shear', () => {
     const doc = docWith(rect('a', 0, 0));
     const scaled = applyDialogTransform(doc, ['a'], { kind: 'scale', scaleX: 200, scaleY: 50 });
-    const b = nodeBounds(scaled.document.nodes[0]);
+    const b = nodeBounds(scaled.document.nodes[0]!);
     expect(b.width).toBeCloseTo(200);
     expect(b.height).toBeCloseTo(25);
     const sheared = applyDialogTransform(doc, ['a'], {
@@ -109,7 +109,7 @@ describe('dialog transforms', () => {
       angle: 45,
       axis: 'horizontal',
     });
-    expect(nodeBounds(sheared.document.nodes[0]).width).toBeGreaterThan(100);
+    expect(nodeBounds(sheared.document.nodes[0]!).width).toBeGreaterThan(100);
   });
 });
 
@@ -117,7 +117,7 @@ describe('transform each + fills only', () => {
   test('preview bounds and copy', () => {
     const doc = docWith(rect('a', 0, 0), rect('b', 200, 0));
     const preview = transformEachPreview(doc, ['a', 'b'], { rotate: 90 });
-    expect(preview.bounds[0].width).toBeCloseTo(50);
+    expect(preview.bounds[0]!.width).toBeCloseTo(50);
     const { document, nodeIds } = applyTransformEach(doc, ['a', 'b'], {
       scaleX: 50,
       scaleY: 50,
@@ -129,10 +129,10 @@ describe('transform each + fills only', () => {
   test('pattern-only rotate leaves geometry', () => {
     const doc = docWith(rect('a', 0, 0));
     const out = transformFillsOnly(doc, ['a'], { kind: 'rotate', angle: 30 });
-    const paint = out.nodes[0].appearance.items[0].paint;
+    const paint = out.nodes[0]!.appearance.items[0]!.paint;
     expect(paint?.type).toBe('pattern');
     if (paint?.type === 'pattern') expect(paint.rotation).toBe(30);
-    expect(nodeBounds(out.nodes[0]).width).toBeCloseTo(100);
+    expect(nodeBounds(out.nodes[0]!).width).toBeCloseTo(100);
     const gradient = transformPaintOnly(
       {
         type: 'gradient',
@@ -173,8 +173,8 @@ describe('free distort + hints', () => {
         { x: 20, y: 100 },
       ],
     );
-    expect(out.nodes[0].kind).toBe('path');
-    expect(nodeBounds(out.nodes[0]).height).toBeCloseTo(100);
+    expect(out.nodes[0]!.kind).toBe('path');
+    expect(nodeBounds(out.nodes[0]!).height).toBeCloseTo(100);
   });
   test('snap hints centre/edge', () => {
     const doc = docWith(rect('a', 0, 0), rect('b', 300, 0));
@@ -194,12 +194,12 @@ describe('spine, repeat handles, puppet depth', () => {
       spine: [{ closed: false, anchors: [{ point: { x: 0, y: 0 } }, { point: { x: 100, y: 0 } }] }],
     };
     const added = editBlendSpine(spec, { kind: 'add-point', at: { x: 50, y: 10 } });
-    expect(added.spine?.[0].anchors).toHaveLength(3);
-    expect(added.spine?.[0].anchors[1].point).toEqual({ x: 50, y: 10 });
+    expect(added.spine![0]!.anchors).toHaveLength(3);
+    expect(added.spine![0]!.anchors[1]!.point).toEqual({ x: 50, y: 10 });
     const moved = editBlendSpine(added, { kind: 'move-point', index: 1, to: { x: 50, y: 40 } });
-    expect(moved.spine?.[0].anchors[1].point.y).toBe(40);
+    expect(moved.spine![0]!.anchors[1]!.point.y).toBe(40);
     expect(
-      editBlendSpine(moved, { kind: 'delete-point', index: 1 }).spine?.[0].anchors,
+      editBlendSpine(moved, { kind: 'delete-point', index: 1 }).spine![0]!.anchors,
     ).toHaveLength(2);
   });
   test('repeat handles + drag', () => {
