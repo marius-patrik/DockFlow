@@ -7,6 +7,7 @@
  */
 export const SETTING_SYNONYMS: Record<string, string> = {
   'general.language': 'locale translation cesky slovensky english jazyk',
+  'general.timeZone': 'timezone time zone clock region casove pasmo',
   'general.autosave': 'auto save automatically ukladanie ukladani',
   'general.startPanel': 'startup home launch open first startovaci',
   'general.prefetchStrategy': 'preload performance speed rychlost',
