@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
+import { useSession } from '@/lib/auth-client';
 import { parseFeatureTipState } from '@/lib/feature-tips/parse-feature-tip-state';
 import { pickFeatureTip } from '@/lib/feature-tips/pick-feature-tip';
 import {
@@ -8,10 +10,15 @@ import {
   markFeatureTipShown,
   optOutFeatureTips,
 } from '@/lib/feature-tips/update-feature-tip-state';
-import { runCommandById } from '@/lib/keybindings';
-import { openPanel, type PanelId } from '@/lib/layout';
+import { bindingLabel, listCommands, runCommandById } from '@/lib/keybindings';
+import { openPanel, PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
+import { appDiscovery } from '@/lib/personalised-start/app-discovery';
+import { greetingPeriod } from '@/lib/personalised-start/greeting-period';
+import { shortcutOfTheDay } from '@/lib/personalised-start/shortcut-of-the-day';
+import { useAppStore } from '@/store/app-store';
 
 const STORAGE_KEY = 'dockflow-feature-tips-v1';
+const PERSONALISED_KEY = 'dockflow-personalised-start-v1';
 
 function localDay(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
@@ -26,17 +33,43 @@ function loadState() {
   }
 }
 
+function loadPersonalisedHidden(): boolean {
+  try {
+    return localStorage.getItem(PERSONALISED_KEY) === 'hidden';
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Feature discovery rotation (UX phase 22, §2): one subtle
- * "did you know" line in the returning-user launchpad — at most one
- * tip per day, dismissible forever, opt-out in place, never modal.
- * Semantic theme tokens only, so every profile restyles it as data.
+ * Returning-user launchpad lines (UX §1/§2): a personalised start —
+ * time-aware greeting with the account name/avatar, the shortcut of
+ * the day, and a local-only discovery self-check ("you've used X of
+ * Y apps") with the next unopened app as the nudge — above the
+ * feature discovery rotation (phase 22): one subtle "did you know"
+ * line, at most one tip per day, dismissible forever, opt-out in
+ * place, never modal. Semantic theme tokens only, so every profile
+ * restyles it as data.
  */
 export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { t } = useTranslation();
   const [today] = useState(() => localDay(new Date()));
   const [state, setState] = useState(loadState);
+  const [personalisedHidden, setPersonalisedHidden] = useState(loadPersonalisedHidden);
   const tip = pickFeatureTip(state, today);
+  const { data: session } = useSession();
+  const panelMru = useAppStore((store) => store.panelMru);
+  const discovery = useMemo(() => appDiscovery(panelMru, PANEL_IDS), [panelMru]);
+  const shortcut = useMemo(
+    () =>
+      shortcutOfTheDay(
+        listCommands().filter((command) => command.handler && bindingLabel(command.id)),
+        today,
+      ),
+    [today],
+  );
+  const period = greetingPeriod(new Date().getHours());
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0];
 
   useEffect(() => {
     try {
@@ -50,39 +83,114 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
     if (tip) setState((current) => markFeatureTipShown(current, tip.id, today));
   }, [tip, today]);
 
-  if (!tip) return null;
+  const hidePersonalised = () => {
+    setPersonalisedHidden(true);
+    try {
+      localStorage.setItem(PERSONALISED_KEY, 'hidden');
+    } catch {
+      // Storage unavailable: hidden for this session.
+    }
+  };
 
   const tryIt = () => {
+    if (!tip) return;
     const { destination } = tip;
     if (destination.kind === 'palette') onOpenPalette();
     else if (destination.kind === 'panel') openPanel(destination.panelId as PanelId);
     else runCommandById(destination.commandId);
   };
 
+  if (!tip && personalisedHidden) return null;
+
   return (
-    <div
-      data-feature-tip={tip.id}
-      className="pointer-events-auto flex max-w-2xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
-    >
-      <span className="font-medium text-foreground">{t('featureTip.heading')}</span>
-      <span className="text-balance">{t(`featureTip.${tip.id}`)}</span>
-      <Button variant="ghost" size="sm" onClick={tryIt}>
-        {t('featureTip.tryIt')}
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setState((current) => dismissFeatureTip(current, tip.id))}
-      >
-        {t('featureTip.dismiss')}
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setState((current) => optOutFeatureTips(current))}
-      >
-        {t('featureTip.optOut')}
-      </Button>
+    <div className="pointer-events-auto flex max-w-2xl flex-col items-center gap-1 text-sm text-muted-foreground">
+      {!personalisedHidden ? (
+        <div
+          data-personalised-start
+          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
+        >
+          {session?.user?.image ? (
+            <img src={session.user.image} alt="" className="size-5 rounded-full object-cover" />
+          ) : null}
+          <span className="font-medium text-foreground">
+            {firstName
+              ? t(`personalisedStart.${period}Named`, {
+                  name: firstName,
+                  defaultValue:
+                    period === 'morning'
+                      ? `Good morning, ${firstName}`
+                      : period === 'afternoon'
+                        ? `Good afternoon, ${firstName}`
+                        : `Good evening, ${firstName}`,
+                })
+              : t(`personalisedStart.${period}`, {
+                  defaultValue:
+                    period === 'morning'
+                      ? 'Good morning'
+                      : period === 'afternoon'
+                        ? 'Good afternoon'
+                        : 'Good evening',
+                })}
+          </span>
+          <span>
+            {t('personalisedStart.discovery', {
+              used: discovery.usedCount,
+              total: discovery.totalCount,
+              defaultValue: `You've used ${discovery.usedCount} of ${discovery.totalCount} apps.`,
+            })}
+          </span>
+          {discovery.nextAppId ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => openPanel(discovery.nextAppId as PanelId)}
+            >
+              {t('personalisedStart.tryApp', {
+                app: panelTitle(discovery.nextAppId),
+                defaultValue: `Try ${panelTitle(discovery.nextAppId)}`,
+              })}
+            </Button>
+          ) : null}
+          {shortcut ? (
+            <span className="flex items-center gap-1.5">
+              {t('personalisedStart.shortcutOfDay', {
+                label: shortcut.label,
+                defaultValue: `Shortcut of the day: ${shortcut.label}`,
+              })}
+              <ShortcutChips label={bindingLabel(shortcut.id)} />
+            </span>
+          ) : null}
+          <Button variant="ghost" size="sm" onClick={hidePersonalised}>
+            {t('personalisedStart.hide', { defaultValue: 'Hide' })}
+          </Button>
+        </div>
+      ) : null}
+      {tip ? (
+        <div
+          data-feature-tip={tip.id}
+          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
+        >
+          <span className="font-medium text-foreground">{t('featureTip.heading')}</span>
+          <span className="text-balance">{t(`featureTip.${tip.id}`)}</span>
+          <Button variant="ghost" size="sm" onClick={tryIt}>
+            {t('featureTip.tryIt')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setState((current) => dismissFeatureTip(current, tip.id))}
+          >
+            {t('featureTip.dismiss')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setState((current) => optOutFeatureTips(current))}
+          >
+            {t('featureTip.optOut')}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

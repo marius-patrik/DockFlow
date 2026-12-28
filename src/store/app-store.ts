@@ -356,6 +356,7 @@ export const useAppStore = create<AppState>()(
         omnibarLocation: state.omnibarLocation,
         tabDisplay: state.tabDisplay,
         pinnedPanels: state.pinnedPanels,
+        panelMru: state.panelMru,
         recentFiles: state.recentFiles,
         closedFiles: state.closedFiles,
         readonlyFiles: state.readonlyFiles,
