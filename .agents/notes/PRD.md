@@ -101,7 +101,7 @@ tracked feature-by-feature where that matters (`docs/parity/`).
 | Highlight styles: fill (default) / bottom-line / top-line / side-line / border / dot / glow, theme vars, applied UI-wide | done |
 | `+` button in every tab bar (all tab types, opens in that group), alignment setting; layout controls flush right, no border | done |
 | Parametric theming: 125+ variables, 9 groups + Shell, dark/light defaults, presets/import/export, react-colorful picker everywhere (no native colour inputs); Monaco/xterm/Mermaid/Dockview follow vars; Monaco chrome/syntax/widgets derived from shell palette + per-profile editor vars, shared `useMonacoOptions` (font/density/motion) on every Monaco surface | done |
-| Stacking themes + profiles (ADR-0024): profile = folder of JSONs (profile/layout/color/ui-icons/file-icons/context-menu), built-in Dockflow/VS Code (Dark/Light Modern exact-match layers, plan `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`)/Claude/ChatGPT/macOS/Windows, no profile special-case components (general customisation options only), ordered stack editor, settings scoped per profile (switch restores each profile's own settings, plan `docs/plans/settings-per-profile.md`), folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads | partial (built + smoke/headless verified; server restart needed for data/profiles folder mirroring) |
+| Stacking themes + profiles (ADR-0024): profile = folder of JSONs (profile/layout/color/ui-icons/file-icons/context-menu), built-in Dockflow/VS Code (Dark/Light Modern exact-match layers, plan `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`)/Claude/ChatGPT/macOS/Windows/Zed (One Dark/One Light exact hex, plan `docs/plans/zed-profile.md`), no profile special-case components (general customisation options only), ordered stack editor, settings scoped per profile (switch restores each profile's own settings, plan `docs/plans/settings-per-profile.md`), folder/zip import-export, VS Code + Zed theme import, icon packs/mappings/custom SVG uploads | partial (built + smoke/headless verified; server restart needed for data/profiles folder mirroring) |
 | Density (compact/comfortable/spacious) actually scales rows/controls/menus/tables/bars; accent colour derives primary/ring/tints/selection | done |
 | Animated icons (Lucide Animated) everywhere an equivalent exists, parent-hover trigger, reduced-motion, `appearance.animateIcons` toggle | done |
 | i18n EN/CS/SK (i18next), language button location setting | done |
@@ -1070,3 +1070,34 @@ parity: `docs/parity/sheet.md`. Slice 1 landed 2026-12-27.
 - Audit 2026-12-27 (`docs/AUDIT.md`): browser tab load failure, security
   items, spacing leftovers, perf — fix order proposed there.
 - Audit test accounts in DB — delete or keep as fixtures?
+| Omnibar contribution system: active panel drives omnibar (files, settings, chat send, DB tables, code+symbols, diagrams, git, GitHub, terminal, browser address, keychain, document); `Cmd+K` global palette, navigator select sets context (panel vs Workspace, no scope pill in the bar), Escape returns, `mod+l` focus; placement header/statusbar/sidebar/hidden/floating | done |
+requests, Insights (pulse/contributors/activity/frequency/traffic/fork network), Packages (list/versions/delete/restore); issue/PR filters + templates (search syntax, issue forms, PR templates), PR merge readiness (mergeability guidance, update branch, auto-merge, merge queue, CODEOWNERS + required reviews, linked closing issues, check detail/annotations/re-run), issue relationships/development (sub-issues + progress, issue types, transfer, linked PRs/branches, saved replies, convert-to-discussion recreate), shell integration (route history + back/forward, route-following toolbar, keybindings, paste/omnibar deep links, clone into workspace, per-account last-route persistence, full-thread context capture for Chat/Percy/ACP), repository-home completion (GeoJSON/STL previews, symbol navigation, About editor + environments, code-search jump to line), Actions completion (workflow file view/edit, starter workflows, usage/billing minutes, compare tags from a release), PR detail completion (full diff view split/unified + whitespace + file tree + viewed sync, Copilot assignee, project picker), organisation settings (profile, member privileges, Actions permissions/allowed patterns/workflow defaults, org secrets/variables, audit log, SAML/SSO state), wiki (server-cloned <repo>.wiki.git, page list/view/search/edit/rename/delete/history/revisions, sidebar/footer, wiki-link navigation), discovery (Explore trending/topics/Marketplace, mirror-clone repository import, social-preview display, pinned/pinnable state), revert/cherry-pick (server clone + real git, branch + PR, conflict reporting, local guidance), GitHub Enterprise hostname (per-account host, device flow + Octokit /api/v3 + clone URLs follow it), Codespaces + Copilot settings (codespace lifecycle + sealed-box user secrets, org Copilot billing/seats), i18n EN/CS/SK for shell/list/repo-header/tabs/shared plus Explore/Wiki/Discussions/Gists, issue/PR thread detail/meta, Actions/workflow-file, Security (alerts/policy/advisories/dependencies/CodeQL/bypass), Insights/Packages/Releases, Codespaces/Copilot/connect dialog, issue relations/PR readiness/PR files code/refs (file view modes/previews/edit-rename-delete, branches/tags/commits/compare/protection/revert-cherry-pick) global search/notifications/account (search types/sorts/syntax help/saved searches, notification grouping/reasons/watch level, SSH/GPG keys/emails/blocked/Sponsors/social) and Projects (list scopes/search/create, board/table/roadmap, add draft/issue/PR, fields, settings/linked repositories/workflows/status updates, item cards) via the `repository.*` namespace (1549 keys; remaining deep surfaces annotated); parity 170/176 after slice 37).
+links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/highlight/align/character formatting (font/size/underline styles/advanced/OpenType features/run language)/paragraph formatting (line spacing, space before/after, indent, shading, borders, text direction)/list formatting (bullet library + custom symbol, numbering formats, start-at/restart, legal multilevel)/find-replace/outline/comments/word count), Typst
+tracked in `docs/parity/document.md` (789 items, 143 checked). ADR-0016.
+### 5.12 Sheet (Excel parity) — planned
+Not built. 854-item checklist in `docs/parity/sheet.md`. Stack choice
+pending Patrik (Univer recommended vs FortuneSheet vs custom); server-side
+formula engine + xlsx parse/export per ADR-0017/0021.
+### 5.13b Image (Photoshop parity) — slices 1–24 built
+602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+fixture probes 12/12).
+### 5.13c Vector (Illustrator parity) — slices 1–22 built
+714-item checklist in `docs/parity/illustrator.md` (372 checked); plan +
+brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress,
+stops with tint). All
+Annotation & ERC sidebar section, 370 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (354 checked /
+177 open).
+`cad.versioning.*` auto-MCP) —
+381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+### 5.16 3D Model (Blender parity) — slices 1–24 live
+Subdivision/Solidify/Simple Deform/Triangulate/Smooth) and constraint
+into image data-blocks),
+Remaining: knife project/modal tools, node groups,
+geometry nodes, rigging/animation, physics, rendering,
+quadriflow/retopology.
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-30 in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (262 checked / 226 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+backup/restore. Every `music.*` procedure is an MCP tool. Acceptance verified:
+474-item checklist in `docs/parity/video.md` (235 checked); smoke
+`scripts/video-smoke.ts`. Slices 20–22 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), and disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly). Remaining: AI subs/transcript,

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   defaultShellLayout,
   findShellElementInstance,
@@ -8,7 +9,9 @@ import {
   SHELL_ELEMENTS,
   withShellRegionVisible,
 } from '@/lib/shell-layout';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 describe('shell element context actions', () => {
   test('removeShellInstance removes exactly that instance', () => {
@@ -24,7 +27,7 @@ describe('shell element context actions', () => {
     expect(findShellElementInstance(config, 'omnibar')).not.toBeNull();
   });
 
-  test('every Configure… settings key exists in settings.json', () => {
+  test('every Configure… settings key exists in settings.yaml', () => {
     const keys = new Set(
       (schemaJson as { sections: { fields: { key: string }[] }[] }).sections.flatMap((section) =>
         section.fields.map((field) => field.key),

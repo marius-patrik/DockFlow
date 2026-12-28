@@ -420,7 +420,7 @@ export function prefetchPanel(id: string): void {
 
 let prefetchStarted = false;
 export function prefetchPanelsOnIdle(
-  strategy: PrefetchStrategy = 'pinned',
+  strategy: PrefetchStrategy = 'all',
   pinned: string[] = [],
   recents: string[] = [],
 ): void {
@@ -446,7 +446,7 @@ export function prefetchPanelsOnIdle(
   };
   // Latency first: never compete with initial interaction; start late,
   // one chunk per idle period.
-  window.setTimeout(() => idle(next), 6000);
+  window.setTimeout(() => { idle(next); idle(next); idle(next); }, 1500);
 }
 
 /** Default tab renderer for every panel (icon + title per tabDisplay setting). */

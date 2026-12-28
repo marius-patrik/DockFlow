@@ -123,7 +123,7 @@ export function GlobalContextMenu({
   const shellEditMode = useAppStore((state) => state.shellEditMode);
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const [menu, setMenu] = useState<MenuState | null>(null);
-  // Customization layer (settings / profile context-menu.json): filters,
+  // Customization layer (settings / profile context-menu.yaml): filters,
   // renames, reorders, regroups hook actions + custom actions.
   const rawMenuConfig = useSetting<unknown>('general.contextMenu');
   const menuConfig = parseContextMenuConfig(rawMenuConfig);
