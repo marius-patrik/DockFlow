@@ -72,16 +72,11 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
       />
       {(data?.label || editing) && (
         <EdgeLabelRenderer>
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: double-click to edit label; keyboard path is the inspector */}
           <div
             className="nodrag nopan absolute"
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               pointerEvents: 'all',
-            }}
-            onDoubleClick={(event) => {
-              event.stopPropagation();
-              editor.setEditingEdgeId(id);
             }}
           >
             {editing ? (
@@ -102,9 +97,24 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
                 }}
               />
             ) : (
-              <span className="rounded bg-background/85 px-1.5 py-0.5 text-xs text-foreground">
+              <button
+                type="button"
+                aria-label={`Edit edge label: ${data?.label ?? ''}`}
+                className="cursor-text rounded bg-background/85 px-1.5 py-0.5 text-xs text-foreground"
+                onDoubleClick={(event) => {
+                  event.stopPropagation();
+                  editor.setEditingEdgeId(id);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ' || event.key === 'F2') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    editor.setEditingEdgeId(id);
+                  }
+                }}
+              >
                 {data?.label}
-              </span>
+              </button>
             )}
           </div>
         </EdgeLabelRenderer>

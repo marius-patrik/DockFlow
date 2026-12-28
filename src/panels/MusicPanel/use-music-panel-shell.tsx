@@ -16,7 +16,7 @@ import {
   SkipForward,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { useMusicDevices } from '@/components/music/use-music-devices';
 import { toast } from '@/components/ui/toast';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
@@ -493,8 +493,10 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
       }),
     [invalidateLibrary, setPendingPlayback],
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: playContext/queueItemFor read current queue/library; re-running on their identity would replay
-  useEffect(() => {
+  // An Effect Event: playContext/queueItemFor read the current
+  // queue/library, but only a new request or library load triggers
+  // playback — their identity changing must not replay it.
+  const playPendingPlayback = useEffectEvent(() => {
     if (!pendingPlayback) return;
     const tracks = pendingPlayback.trackIds
       .map((id) => libraryById.get(id))
@@ -502,6 +504,10 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
     if (tracks.length === 0) return;
     setPendingPlayback(null);
     playContext(tracks.map(queueItemFor), 0, pendingPlayback.label);
+  });
+  useEffect(() => {
+    void [pendingPlayback, libraryById]; // trigger only: event reads latest values
+    playPendingPlayback();
   }, [pendingPlayback, libraryById]);
 
   // Close the audio graph on unmount, deferred one tick: a StrictMode

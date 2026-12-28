@@ -167,11 +167,14 @@ export function OutputsPanel({ board, schematic }: { board: Board; schematic: Sc
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="mb-2 text-sm font-semibold">Assembly drawing — top</h3>
-        <div
-          className="rounded-md border bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: own generated SVG from board model
-          dangerouslySetInnerHTML={{ __html: preview }}
-        />
+        <div className="rounded-md border bg-white p-2">
+          <img
+            alt="Assembly drawing — top"
+            draggable={false}
+            className="h-auto w-full"
+            src={`data:image/svg+xml;utf8,${encodeURIComponent(preview)}`}
+          />
+        </div>
       </div>
     </div>
   );

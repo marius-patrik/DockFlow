@@ -10,6 +10,27 @@ import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import type { CadDesign, CadDocumentMeta } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
+/**
+ * Stable React identities for editable rows whose data model carries no
+ * id (the value round-trips through a serialized string / parent state).
+ * Ids are kept in step with add/remove/move by the handlers below, and
+ * length-adjusted during render when the list changes externally, so a
+ * row's inputs keep focus and state while its content is edited.
+ */
+function useStableRowIds(count: number) {
+  const [ids, setIds] = useState<string[]>(() =>
+    Array.from({ length: count }, () => crypto.randomUUID()),
+  );
+  if (ids.length !== count) {
+    setIds(
+      ids.length < count
+        ? [...ids, ...Array.from({ length: count - ids.length }, () => crypto.randomUUID())]
+        : ids.slice(0, count),
+    );
+  }
+  return [ids, setIds] as const;
+}
+
 interface OpenedDesign {
   id: number;
   name: string;
@@ -42,6 +63,7 @@ export function DocumentsSection({
   const [search, setSearch] = useState('');
   const [templateId, setTemplateId] = useState(CAD_TEMPLATES[0].id);
   const meta = normalizeCadDocumentMeta(design.documentMeta);
+  const [propertyIds, setPropertyIds] = useStableRowIds(meta.customProperties.length);
   const library = useQuery(
     trpc.cad.documents.library.queryOptions({
       search: search || undefined,
@@ -436,8 +458,7 @@ export function DocumentsSection({
         </div>
         <div className="font-medium text-muted-foreground">{t('cadDocs.customProperties')}</div>
         {meta.customProperties.map((property, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: editable rows, name is the edited field
-          <div key={index} className="flex gap-1">
+          <div key={propertyIds[index]} className="flex gap-1">
             <Input
               aria-label="name"
               className="h-7 min-w-0 flex-1 text-xs"
@@ -489,14 +510,15 @@ export function DocumentsSection({
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() =>
+            onClick={() => {
+              setPropertyIds([...propertyIds, crypto.randomUUID()]);
               patchMeta({
                 customProperties: [
                   ...meta.customProperties,
                   { name: `property-${meta.customProperties.length + 1}`, kind: 'text', value: '' },
                 ],
-              })
-            }
+              });
+            }}
           >
             {t('cadDocs.addProperty')}
           </Button>

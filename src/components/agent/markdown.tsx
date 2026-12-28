@@ -453,14 +453,23 @@ export function Markdown({
   streaming?: boolean | undefined;
 }) {
   const blocks = splitMarkdownBlocks(text);
+  // Key each block by its start offset in the source: earlier blocks keep
+  // their identity while streaming appends tokens, and the tail block's
+  // start offset is stable as it grows, so it stays mounted across tokens
+  // (a content key would remount it per token).
+  let offset = 0;
+  const keyedBlocks = blocks.map((block) => {
+    const key = `md-block-${offset}`;
+    offset += block.length;
+    return { key, block };
+  });
   return (
     <div className="flex min-w-0 flex-col gap-2.5 break-words">
-      {blocks.map((block, index) => (
+      {keyedBlocks.map(({ key, block }, index) => (
         <MemoMarkdownBlock
-          // biome-ignore lint/suspicious/noArrayIndexKey: blocks only append while streaming, position keeps the tail mounted across tokens
-          key={`md-block-${index}`}
+          key={key}
           text={block}
-          streaming={streaming && index === blocks.length - 1}
+          streaming={streaming && index === keyedBlocks.length - 1}
         />
       ))}
     </div>

@@ -24,6 +24,26 @@ import {
 } from '@/lib/slide-paragraph';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+/**
+ * Stable React keys for editable rows whose model items carry no id and
+ * are edited by position (a content key would remount the focused input
+ * mid-edit). Ids belong to row slots of one owner list: they survive
+ * value edits and appends, and regenerate when the owner changes.
+ */
+function usePositionalRowIds(ownerId: string | null, count: number): string[] {
+  const [state, setState] = useState<{ ownerId: string | null; ids: string[] }>({
+    ownerId,
+    ids: [],
+  });
+  if (state.ownerId !== ownerId || state.ids.length !== count) {
+    const ids = state.ownerId === ownerId ? state.ids.slice(0, count) : [];
+    while (ids.length < count) ids.push(crypto.randomUUID());
+    setState({ ownerId, ids });
+    return ids;
+  }
+  return state.ids;
+}
+
 const btnClass = 'rounded-md border px-2 py-1 text-xs disabled:opacity-50';
 const activeBtn = 'rounded-md border px-2 py-1 text-xs bg-accent font-medium';
 
@@ -103,6 +123,7 @@ function Ruler({
 }) {
   const width = Math.max(1, selected.w);
   const pct = (posIn: number) => `${(posIn / width) * 100}%`;
+  const tabStopIds = usePositionalRowIds(selected.id, selected.tabStops.length);
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">Ruler (in) — click adds a tab stop</span>
@@ -167,8 +188,7 @@ function Ruler({
       {selected.tabStops.length > 0 && (
         <div className="flex flex-col gap-1">
           {selected.tabStops.map((stop, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: tab stops are positional
-            <div key={`${stop.posIn}-${i}`} className="flex items-center gap-1">
+            <div key={tabStopIds[i]} className="flex items-center gap-1">
               <span className="w-14 text-xs">{stop.posIn} in</span>
               <select
                 aria-label="Tab stop alignment"

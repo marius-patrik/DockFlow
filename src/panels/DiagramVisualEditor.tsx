@@ -119,8 +119,10 @@ function DiagramVisualEditorInner({
         <div
           ref={wrapperRef}
           className="diagram-visual relative min-w-0 flex-1 outline-none"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: canvas keyboard shortcuts (copy/paste/nudge)
-          tabIndex={0}
+          // Canvas keyboard shortcuts (copy/paste/nudge): click/programmatic
+          // focus target; tab order enters via palette/nodes/controls and
+          // keys bubble to this application region.
+          tabIndex={-1}
           role="application"
           aria-label={t('a11y.diagramCanvas')}
           aria-describedby="diagram-canvas-summary"

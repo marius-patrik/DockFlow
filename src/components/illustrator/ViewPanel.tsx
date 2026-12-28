@@ -120,48 +120,55 @@ export function ViewPanel({
           checked={prefs.scrubbyZoom}
           onChange={(v) => setPrefs({ scrubbyZoom: v })}
         />
-        {/* biome-ignore lint/a11y/useKeyWithClickEvents: navigator click-to-centre; zoom buttons above are the keyboard path */}
-        <svg
-          width={thumb.width}
-          height={thumb.height}
-          className="rounded border"
-          role="img"
-          aria-label="Navigator thumbnail — click to centre the view"
+        <button
+          type="button"
+          className="block rounded border p-0"
+          aria-label="Navigator thumbnail — click to centre the view, arrow keys to pan"
           onClick={(event) => {
-            const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
-            onView(
-              navigatorCentre(
-                bounds,
-                { x: event.clientX - rect.left, y: event.clientY - rect.top },
-                navigatorGeo,
-                view,
-                viewport,
-              ),
-            );
+            const rect = event.currentTarget.getBoundingClientRect();
+            // Keyboard activation (detail 0) centres on the document centre.
+            const point =
+              event.detail === 0
+                ? { x: thumb.width / 2, y: thumb.height / 2 }
+                : { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            onView(navigatorCentre(bounds, point, navigatorGeo, view, viewport));
+          }}
+          onKeyDown={(event) => {
+            const step = event.shiftKey ? 10 : 40;
+            let { offsetX, offsetY } = view;
+            if (event.key === 'ArrowLeft') offsetX += step;
+            else if (event.key === 'ArrowRight') offsetX -= step;
+            else if (event.key === 'ArrowUp') offsetY += step;
+            else if (event.key === 'ArrowDown') offsetY -= step;
+            else return;
+            event.preventDefault();
+            onView({ ...view, offsetX, offsetY });
           }}
         >
-          <rect x={0} y={0} width={thumb.width} height={thumb.height} fill="transparent" />
-          {doc.artboards.map((board) => (
+          <svg width={thumb.width} height={thumb.height} className="block" aria-hidden="true">
+            <rect x={0} y={0} width={thumb.width} height={thumb.height} fill="transparent" />
+            {doc.artboards.map((board) => (
+              <rect
+                key={board.id}
+                x={(board.x - bounds.x) * navigatorGeo.scale}
+                y={(board.y - bounds.y) * navigatorGeo.scale}
+                width={board.width * navigatorGeo.scale}
+                height={board.height * navigatorGeo.scale}
+                fill="none"
+                stroke="#868e96"
+              />
+            ))}
             <rect
-              key={board.id}
-              x={(board.x - bounds.x) * navigatorGeo.scale}
-              y={(board.y - bounds.y) * navigatorGeo.scale}
-              width={board.width * navigatorGeo.scale}
-              height={board.height * navigatorGeo.scale}
+              x={navigatorGeo.viewRect.x}
+              y={navigatorGeo.viewRect.y}
+              width={navigatorGeo.viewRect.width}
+              height={navigatorGeo.viewRect.height}
               fill="none"
-              stroke="#868e96"
+              stroke="#e03131"
+              strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
             />
-          ))}
-          <rect
-            x={navigatorGeo.viewRect.x}
-            y={navigatorGeo.viewRect.y}
-            width={navigatorGeo.viewRect.width}
-            height={navigatorGeo.viewRect.height}
-            fill="none"
-            stroke="#e03131"
-            strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
-          />
-        </svg>
+          </svg>
+        </button>
         <Num
           label="View rotation °"
           value={prefs.viewRotation}

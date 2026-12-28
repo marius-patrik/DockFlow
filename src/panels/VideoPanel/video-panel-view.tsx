@@ -174,9 +174,12 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
   } = ctx;
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: panel-wide drop/paste target, keyboard path is the Open section
+    // Application region: panel-wide drop/paste target; the keyboard
+    // path is the Open section and the video hotkey catalogue.
     <div
       ref={containerRef}
+      role="application"
+      aria-label={t('video.title', { defaultValue: 'Video' })}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();

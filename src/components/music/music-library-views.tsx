@@ -136,8 +136,7 @@ function TrackRows({
     .slice(window_.start, window_.end)
     .map((track, offset) => ({ track, index: window_.start + offset }));
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: key handler delegates from the focusable row buttons (roving tabindex)
-    <div className="flex flex-col gap-1" onKeyDown={onListKeyDown}>
+    <div className="flex flex-col gap-1">
       {selected.size > 0 && (
         <div className="flex items-center gap-2 px-2 py-1 text-xs">
           <span>
@@ -220,6 +219,7 @@ function TrackRows({
                 aria-label={`${t('music.play')}: ${track.title} — ${track.artist}`}
                 className="min-w-0 flex-1 text-left"
                 onFocus={() => setFocusIndex(index)}
+                onKeyDown={onListKeyDown}
                 onClick={() => onPlayContext(tracks, index, label)}
               >
                 <span className="block truncate text-sm font-medium">{track.title}</span>

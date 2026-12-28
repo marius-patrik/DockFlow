@@ -3,7 +3,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
 import { Bell, ChevronDown, ChevronUp, Eraser, Search, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -152,8 +152,10 @@ export function TerminalPanel() {
     }
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reconnect only on session/shell; other settings apply live below
-  useEffect(() => {
+  // An Effect Event: reconnect only on session/shell/reconnect nonce;
+  // the other settings are read at connect time and apply live below,
+  // so their identity changing must not tear down the PTY.
+  const connectTerminal = useEffectEvent(() => {
     if (!userId) return;
     const container = containerRef.current;
     if (!container) return;
@@ -392,6 +394,10 @@ export function TerminalPanel() {
     };
     // Settings are read at (re)connect; live option updates happen below,
     // changing the resolved launch (shell/profile/integration) reconnects.
+  });
+  useEffect(() => {
+    void [userId, launchKey, reconnectNonce]; // trigger only: event reads latest values
+    return connectTerminal();
   }, [userId, launchKey, reconnectNonce]);
 
   // Renderer setting applies live without reconnecting the PTY.

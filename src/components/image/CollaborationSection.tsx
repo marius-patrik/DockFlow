@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusFormField } from '@/components/FormErrorSummary';
 import { CollabRequiredField } from '@/components/image/collab-required-field';
@@ -124,15 +124,32 @@ export function CollaborationSection({
   const licenseStock = useMutation(trpc.image.licenseStock.mutationOptions(refresh));
 
   // Presence heartbeat while the panel is open (server TTL expires stale).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: interval keyed by document; cursor/layer read at beat time
+  // The interval is keyed by document; each beat reads the latest payload.
+  const heartbeatRef = useRef({
+    mutate: heartbeat.mutate,
+    payload: null as null | {
+      id: string;
+      cursor: { x: number; y: number };
+      selectionLabel: string | null;
+      layerId: string | null;
+    },
+  });
   useEffect(() => {
-    const beat = () =>
-      heartbeat.mutate({
+    heartbeatRef.current = {
+      mutate: heartbeat.mutate,
+      payload: {
         id: doc.id,
         cursor: { x: commentX / 100, y: commentY / 100 },
         selectionLabel: doc.selection ? `${doc.selection.kind} selection` : null,
         layerId: activeLayer,
-      });
+      },
+    };
+  });
+  useEffect(() => {
+    const beat = () => {
+      const { mutate, payload } = heartbeatRef.current;
+      if (payload?.id === doc.id) mutate(payload);
+    };
     beat();
     const timer = setInterval(beat, 20_000);
     return () => clearInterval(timer);

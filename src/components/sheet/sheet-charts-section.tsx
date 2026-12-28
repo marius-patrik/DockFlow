@@ -1,5 +1,5 @@
 import { BarChart3, PieChart, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import {
@@ -463,16 +463,24 @@ export function SheetChartsSection(props: Props) {
     return undefined;
   }, [props, refresh, chart]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: panel callbacks are inline; refetch only on chart/refresh change
+  // Preview refetches when the chart identity or refresh counter changes;
+  // the inline panel callbacks and chart object are read latest via ref so
+  // unrelated re-renders do not refetch.
+  const chartId = chart?.id;
+  const previewSourceRef = useRef({ props, chart });
+  previewSourceRef.current = { props, chart };
   useEffect(() => {
+    void refresh;
+    void chartId;
     let cancelled = false;
-    const wb = props.peek();
-    if (!wb || !chart) {
+    const { props: latestProps, chart: latestChart } = previewSourceRef.current;
+    const wb = latestProps.peek();
+    if (!wb || !latestChart) {
       setPreview(null);
       return;
     }
-    void props
-      .chartData(wb, chart.id)
+    void latestProps
+      .chartData(wb, latestChart.id)
       .then((result) => {
         if (!cancelled) setPreview(result.chart);
       })
@@ -482,7 +490,7 @@ export function SheetChartsSection(props: Props) {
     return () => {
       cancelled = true;
     };
-  }, [chart?.id, refresh]);
+  }, [chartId, refresh]);
 
   const run = (action: (wb: SheetWorkbook) => Result) => {
     const wb = props.snapshot();

@@ -121,12 +121,34 @@ function EnumEditor({
   );
 }
 
+/**
+ * Stable React identities for editable rows whose data model carries no
+ * id (the value round-trips through a serialized string / parent state).
+ * Ids are kept in step with add/remove/move by the handlers below, and
+ * length-adjusted during render when the list changes externally, so a
+ * row's inputs keep focus and state while its content is edited.
+ */
+function useStableRowIds(count: number) {
+  const [ids, setIds] = useState<string[]>(() =>
+    Array.from({ length: count }, () => crypto.randomUUID()),
+  );
+  if (ids.length !== count) {
+    setIds(
+      ids.length < count
+        ? [...ids, ...Array.from({ length: count - ids.length }, () => crypto.randomUUID())]
+        : ids.slice(0, count),
+    );
+  }
+  return [ids, setIds] as const;
+}
+
 const SHADOW_REFERENCES = THEME_VARIABLES.filter(
   (variable) => classifyThemeVar(variable).kind === 'shadow',
 ).map((variable) => variable.name);
 
 function ShadowEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const layers = parseShadow(value);
+  const [layerIds, setLayerIds] = useStableRowIds(layers?.length ?? 0);
   if (!layers) {
     // none / var(--…) reference: pick another shadow var, none, or
     // start custom layers.
@@ -164,8 +186,7 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
   return (
     <div className="grid gap-1.5">
       {layers.map((layer, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: layers have no identity beyond position
-        <div key={index} className="flex flex-wrap items-center gap-1.5">
+        <div key={layerIds[index]} className="flex flex-wrap items-center gap-1.5">
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Checkbox
               checked={layer.inset}
@@ -196,7 +217,10 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
               size="icon"
               aria-label="Remove layer"
               className="size-7"
-              onClick={() => update(layers.filter((_, i) => i !== index))}
+              onClick={() => {
+                setLayerIds(layerIds.filter((_, i) => i !== index));
+                update(layers.filter((_, i) => i !== index));
+              }}
             >
               <X className="size-3.5" />
             </Button>
@@ -208,7 +232,10 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          onClick={() => update([...layers, createDefaultShadowLayer(2, 6, 30)])}
+          onClick={() => {
+            setLayerIds([...layerIds, crypto.randomUUID()]);
+            update([...layers, createDefaultShadowLayer(2, 6, 30)]);
+          }}
         >
           <Plus className="size-3.5" /> Add layer
         </Button>
@@ -227,6 +254,7 @@ function FontStackEditor({
   onChange: (value: string) => void;
 }) {
   const families = parseFontStack(value);
+  const [familyIds, setFamilyIds] = useStableRowIds(families?.length ?? 0);
   if (!families) {
     const references = THEME_VARIABLES.filter((variable) => variable.type === 'font').map(
       (variable) => variable.name,
@@ -257,7 +285,15 @@ function FontStackEditor({
     const [moved] = next.splice(index, 1);
     if (moved === undefined) return;
     next.splice(index + delta, 0, moved);
+    const nextIds = [...familyIds];
+    const [movedId] = nextIds.splice(index, 1);
+    if (movedId !== undefined) nextIds.splice(index + delta, 0, movedId);
+    setFamilyIds(nextIds);
     update(next);
+  };
+  const addFamily = (family: string) => {
+    setFamilyIds([...familyIds, crypto.randomUUID()]);
+    update([...families, family]);
   };
   return (
     <div className="grid gap-1.5">
@@ -265,8 +301,7 @@ function FontStackEditor({
         The quick brown fox jumps over the lazy dog 0123456789
       </p>
       {families.map((family, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: families have no identity beyond position
-        <div key={index} className="flex items-center gap-1.5">
+        <div key={familyIds[index]} className="flex items-center gap-1.5">
           <Input
             value={family}
             className="w-52 text-xs"
@@ -301,7 +336,10 @@ function FontStackEditor({
             className="size-7"
             aria-label="Remove family"
             disabled={families.length === 1}
-            onClick={() => update(families.filter((_, i) => i !== index))}
+            onClick={() => {
+              setFamilyIds(familyIds.filter((_, i) => i !== index));
+              update(families.filter((_, i) => i !== index));
+            }}
           >
             <X className="size-3.5" />
           </Button>
@@ -312,7 +350,7 @@ function FontStackEditor({
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          onClick={() => update([...families, 'sans-serif'])}
+          onClick={() => addFamily('sans-serif')}
         >
           <Plus className="size-3.5" /> Add family
         </Button>
@@ -322,7 +360,7 @@ function FontStackEditor({
             size="sm"
             variant="ghost"
             className="h-7 font-mono text-caption"
-            onClick={() => update([...families, generic])}
+            onClick={() => addFamily(generic)}
           >
             + {generic}
           </Button>
