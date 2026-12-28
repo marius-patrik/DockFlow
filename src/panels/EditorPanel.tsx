@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Lock, Redo, Undo } from '@/components/AnimatedIcon';
 import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +35,7 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -623,6 +625,16 @@ function UntitledEditor() {
   });
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsPath, setSaveAsPath] = useState('untitled.txt');
+  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
+  const saveAsErrors = saveAsSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'untitled-path',
+          label: 'Project-relative path',
+          message: saveAsPath.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const editorRef = useRef<
     Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0] | null
   >(null);
@@ -638,6 +650,7 @@ function UntitledEditor() {
         }
         setContent('');
         setSaveAsOpen(false);
+        setSaveAsSubmitted(false);
         await queryClient.invalidateQueries(trpc.files.list.queryFilter());
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
         openFileInEditor(variables.path);
@@ -646,6 +659,15 @@ function UntitledEditor() {
       onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
     }),
   );
+
+  const submitSaveAs = () => {
+    setSaveAsSubmitted(true);
+    if (!saveAsPath.trim()) {
+      focusFormField('untitled-path');
+      return;
+    }
+    write.mutate({ path: saveAsPath.trim(), content });
+  };
 
   useEditorOmnibar('editor', null, content, editorRef);
 
@@ -779,32 +801,45 @@ function UntitledEditor() {
           </Empty>
         </div>
       ) : null}
-      <Dialog open={saveAsOpen} onOpenChange={setSaveAsOpen}>
+      <Dialog
+        open={saveAsOpen}
+        onOpenChange={(open) => {
+          setSaveAsOpen(open);
+          if (!open) setSaveAsSubmitted(false);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Save untitled file as</DialogTitle>
           </DialogHeader>
           <div className="grid gap-1.5">
-            <Label htmlFor="untitled-path">Project-relative path</Label>
+            <FormErrorSummary errors={saveAsErrors} />
+            <Label htmlFor="untitled-path">
+              Project-relative path
+              <RequiredMark />
+            </Label>
             <Input
               id="untitled-path"
               value={saveAsPath}
               onChange={(event) => setSaveAsPath(event.target.value)}
+              aria-required
+              aria-invalid={saveAsErrors.length > 0 || undefined}
+              aria-describedby={saveAsErrors.length > 0 ? 'untitled-path-error' : undefined}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && saveAsPath.trim()) {
-                  write.mutate({ path: saveAsPath.trim(), content });
-                }
+                if (event.key === 'Enter') submitSaveAs();
               }}
             />
+            {saveAsErrors[0] ? (
+              <p id="untitled-path-error" className="text-xs text-destructive">
+                {saveAsErrors[0].message}
+              </p>
+            ) : null}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setSaveAsOpen(false)}>
               Cancel
             </Button>
-            <Button
-              disabled={!saveAsPath.trim() || write.isPending}
-              onClick={() => write.mutate({ path: saveAsPath.trim(), content })}
-            >
+            <Button disabled={write.isPending} onClick={submitSaveAs}>
               Save
             </Button>
           </DialogFooter>
