@@ -397,6 +397,26 @@ try {
     check(`panel ${panel.title} console clean`, newErrors.length === 0, newErrors[0] ?? '');
   }
 
+  // --- Sheet close/reopen: unmount + render-read warnings ------------------
+  // Opening alone never unmounts Univer's React root or re-renders the
+  // sidebar sections against a failing snapshot; closing and reopening
+  // the tab exercises both (Patrik 2026-12-28 21:59: synchronous
+  // unmount + ToastList update while rendering). Console errors are
+  // React warnings here, so the clean check below is the gate.
+  {
+    const errorsBefore = pageErrors.length + consoleErrors.length;
+    await openPanel('Sheet', async () => (await bodyText()).includes('Sheet'));
+    const closeSheet = page.getByRole('button', { name: 'Close Sheet', exact: true }).first();
+    if ((await closeSheet.count().catch(() => 0)) > 0) {
+      await closeSheet.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+      await page.waitForTimeout(1500);
+    }
+    await openPanel('Sheet', async () => (await bodyText()).includes('Sheet'));
+    await page.waitForTimeout(1500);
+    const newErrors = [...pageErrors, ...consoleErrors].slice(errorsBefore);
+    check('sheet close/reopen console clean', newErrors.length === 0, newErrors[0] ?? '');
+  }
+
   check('no page errors during flow', pageErrors.length === 0, pageErrors[0] ?? '');
   check('no console errors during flow', consoleErrors.length === 0, consoleErrors[0] ?? '');
   if (failures > 0) {
