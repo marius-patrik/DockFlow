@@ -163,6 +163,7 @@ import { requestLineReveal } from '@/lib/outline';
 import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
+import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
@@ -237,7 +238,7 @@ function useLayoutSync() {
           layoutBaseRef.current,
         );
         reportSyncSuccess();
-        layoutBaseRef.current = result.updatedAt;
+        layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, result.updatedAt);
         if (isCurrentAccount(epoch)) {
           useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
         }
@@ -286,7 +287,7 @@ function useLayoutSync() {
     const key = `${userId}:${serverLayout.data.updatedAt}`;
     if (appliedFor.current === key) return;
     appliedFor.current = key;
-    layoutBaseRef.current = serverLayout.data.updatedAt;
+    layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, serverLayout.data.updatedAt);
     const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
     const serverNewer =
       !localUpdatedAt ||

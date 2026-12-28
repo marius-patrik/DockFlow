@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 
 const conflict = () =>
@@ -50,6 +51,37 @@ describe('saveWithConflictRetry', () => {
       ),
     ).rejects.toThrow('Record changed');
     expect(attempts).toBe(3);
+  });
+
+  test('retry base never regresses below the version named in the conflict', async () => {
+    const bases: Array<string | undefined> = [];
+    const named = '2026-12-28T03:00:00.000Z';
+    const result = await saveWithConflictRetry(
+      async (base) => {
+        bases.push(base);
+        if (base !== named) {
+          throw Object.assign(new Error(`Record changed since x; current updatedAt is ${named}`), {
+            data: { code: 'CONFLICT', httpStatus: 409 },
+          });
+        }
+        return 'saved';
+      },
+      async () => '2026-12-28T02:00:00.000Z',
+      '2026-12-28T01:00:00.000Z',
+    );
+    expect(result).toBe('saved');
+    expect(bases).toEqual(['2026-12-28T01:00:00.000Z', named]);
+  });
+
+  test('advanceSaveBase is monotonic', () => {
+    expect(advanceSaveBase(undefined, '2026-12-28T01:00:00.000Z')).toBe('2026-12-28T01:00:00.000Z');
+    expect(advanceSaveBase('2026-12-28T03:00:00.000Z', '2026-12-28T02:00:00.000Z')).toBe(
+      '2026-12-28T03:00:00.000Z',
+    );
+    expect(advanceSaveBase('2026-12-28T02:00:00.000Z', '2026-12-28T03:00:00.000Z')).toBe(
+      '2026-12-28T03:00:00.000Z',
+    );
+    expect(advanceSaveBase('2026-12-28T02:00:00.000Z', undefined)).toBe('2026-12-28T02:00:00.000Z');
   });
 
   test('non-conflict failures surface immediately without retry', async () => {
