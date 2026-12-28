@@ -1863,6 +1863,11 @@ sections:
         description: Animate editor scrolling. Reduced motion always turns this off.
         type: boolean
         default: true
+      - key: editor.splitSyncScroll
+        label: Sync scroll in split editors
+        description: Scrolling one split editor of a file scrolls the other split editors of the same file to the same position.
+        type: boolean
+        default: false
       - key: editor.scrollBeyondLastLine
         label: Scroll beyond last line
         description: Allow scrolling past the end of the file so the last line can sit at the top.

@@ -633,5 +633,9 @@ export default {
     explainPlanTitle: 'Plán dotazu — príkaz nebol spustený',
     explainCost: 'cena {{cost}}',
     explainRows: '~{{count}} riadkov',
+    editorPreview: {
+      title: 'Náhľad editora',
+      label: 'Ukážkový kód vykreslený s aktuálnym nastavením editora',
+    },
   },
 };

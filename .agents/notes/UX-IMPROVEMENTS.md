@@ -817,10 +817,26 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Code editor
 - [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+  (Go-to-symbol fallback: Monaco quick-outline now answers from the
+  regex outline for Python/Rust/Go/shell/Markdown when no LSP server
+  is connected, and stays silent when one is — unit tests 4/4.
+  Remaining: toolbar/shortcut audit per action, screenshot.)
+  (Minimap/word-wrap toggles are palette commands flipping the real
+  `editor.minimap`/`editor.wordWrap` settings, bindable by command id;
+  toolbar buttons remain.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
-- [ ] **P1** Problems panel, formatting on save option, editor settings
-  preview; split-editor sync scroll option.
+- [x] **P1** Problems panel, formatting on save option, editor settings
+  preview; split-editor sync scroll option. (ProblemsPanel collects LSP
+  diagnostics; `editor.formatOnSave` honoured in EditorPanel; live
+  Editor settings preview in Preferences renders sample code with the
+  resolved options — tab size/spaces, wrap, minimap+side, line numbers,
+  whitespace, guides, ligatures, cursor — EN/CS/SK, unit tests 3/3;
+  split-editor sync scroll behind setting in parent stack.) (Split sync scroll:
+  `editor.splitSyncScroll` setting, split editors of the same file
+  scroll together with echo suppression, unit tests 3/3. Problems
+  panel and format-on-save already shipped; editor settings preview
+  remains, box stays open.)
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control

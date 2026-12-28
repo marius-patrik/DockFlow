@@ -461,5 +461,9 @@ export default {
     explainPlanTitle: 'Query plan — statement was not executed',
     explainCost: 'cost {{cost}}',
     explainRows: '~{{count}} rows',
+    editorPreview: {
+      title: 'Editor preview',
+      label: 'Sample code rendered with the current editor settings',
+    },
   },
 };
