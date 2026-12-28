@@ -7,6 +7,7 @@ import type { PointCloudOperator, PointCloudPreset } from '@/lib/blender/evaluat
 import { pointCloudStatistics } from '@/lib/blender/evaluate-point-cloud';
 import type { BlenderPointCloud, PointAttributeType, Vec3 } from '@/lib/blender/scene-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { NumberField } from './NumberField';
 
 /** Point cloud properties (slice 13): distribution presets, scatter,
  * per-point position/radius/colour, typed attribute columns
