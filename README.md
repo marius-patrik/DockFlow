@@ -69,6 +69,11 @@ bun run dev           # Rsbuild dev server on http://127.0.0.1:5173 with HMR
 The Rsbuild dev server proxies `/api/*` (including WebSockets) to the Bun
 API on port 3001.
 
+Running as a systemd stack (api/db/dev/tunnel/LiteLLM units), on this
+host or any other: units are templates rendered from env vars by
+`ops/ensure-stack.sh` — see `ops/README.md` for every variable and its
+default, plus `BETTER_AUTH_URL` origin guidance.
+
 Database alternatives: `docker compose up -d` runs PostgreSQL 17 in Docker
 instead of the embedded cluster. Data for the embedded cluster persists in
 `./.postgres-data` (gitignored).
