@@ -55,6 +55,10 @@ settings:
     workbench.action.focusSeventhEditorGroup: mod+7
     workbench.action.focusEighthEditorGroup: mod+8
     workbench.action.focusLastEditorGroup: mod+9
+    workbench.action.nextEditor: mod+pagedown
+    workbench.action.previousEditor: mod+pageup
+    window.next-editor: mod+tab
+    window.previous-editor: mod+shift+tab
     workbench.action.toggleFullScreen: f11
     editor.action.formatDocument: shift+alt+f
     editor.action.rename: f2
