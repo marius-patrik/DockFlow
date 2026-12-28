@@ -308,7 +308,7 @@
 - [x] Global swatch: editing swatch recolours all artwork using it live
 - [x] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [x] Spot colour definition with Lab/CMYK alternate values for proofing (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
-- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI (slice 21: library browser + generic built-in sets live; licensed Pantone data is a Patrik licensing decision)
+- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI (slice 21: library browser + generic built-in sets live; licensed books import-only, never bundled — Patrik 2026-12-28; user book import preserves spot colorMode/values/alternate, gate-tested)
 - [ ] Colour Books: Pantone solid/coated/uncoated, metallic, pastels/neons, CMYK books, HKS, DIC, Toyo, Trumatch, Focoltone, ANPA
 - [x] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [x] Colour groups: create, add swatches, rename, delete, harmony-linked groups (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)

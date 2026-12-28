@@ -27,6 +27,7 @@ import {
 } from '../lib/image-import';
 import { fetchUpstream } from './fetch-upstream';
 import { createDocument, type ImageDocument, type ImageLayer, newId } from './image-core';
+import { decodeExternalImage, needsExternalDecoder } from './image-decoders';
 
 const run = promisify(execFile);
 const MAX_BYTES = 64 * 1024 * 1024;
@@ -89,7 +90,10 @@ export async function decodeImportSource(
   const decision = classifyBytes(name, buffer);
   const format = decision.format ?? detectFormat(buffer) ?? 'unknown';
   if (format === 'eps') throw new Error(rasterisePlan('eps', rasterise).note);
-  if (decision.action === 'status' || decision.action === 'reject')
+  if (
+    (decision.action === 'status' || decision.action === 'reject') &&
+    !needsExternalDecoder(format)
+  )
     throw new Error(decision.message);
   let png: Buffer;
   let note: string | undefined;
@@ -108,6 +112,10 @@ export async function decodeImportSource(
     }
     png = await pipeline.png().toBuffer();
     note = plan.note;
+  } else if (needsExternalDecoder(format)) {
+    const decoded = await decodeExternalImage(format, buffer);
+    png = await sharp(decoded).ensureAlpha().png().toBuffer();
+    note = `${format.toUpperCase()} decoded server-side (row 56).`;
   } else {
     png = await sharp(buffer).ensureAlpha().png().toBuffer();
   }
@@ -413,12 +421,12 @@ export async function verifyImportWorkflows(): Promise<{
   await probe('drop', 'Drag-drop classification', async () => {
     const decisions = classifyDrop(['a.png', 'b.heic', 'c.xyz', 'd.pdf'], 'canvas');
     assert(decisions[0]!.action === 'place', 'png should place');
-    assert(decisions[1]!.action === 'status', 'heic should be status');
+    assert(decisions[1]!.action === 'place', 'heic decodes server-side (row 56)');
     assert(decisions[2]!.action === 'reject', 'xyz should reject');
     assert(decisions[3]!.action === 'place', 'pdf should place');
     const open = classifyDrop(['a.png'], 'document');
     assert(open[0]!.action === 'open', 'document target should open');
-    return 'png/pdf place, heic status, unknown rejected, document target opens';
+    return 'png/pdf/heic place, unknown rejected, document target opens';
   });
 
   await probe('place', 'Place embedded/linked with transform', async () => {

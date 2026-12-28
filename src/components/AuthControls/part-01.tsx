@@ -74,8 +74,8 @@ export function useAvailableProviders() {
   return providers.filter((provider) => configured?.[provider.id]);
 }
 
-/** Passkey UI shows only when server env (RP ID/origin) and the
- * browser both support it (docs/plans/passkeys.md). */
+/** Passkey UI shows only when the server has an RP config covering
+ * this origin and the browser supports it (.agents/notes/plans/passkeys.md). */
 export function usePasskeyEnabled() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
@@ -99,8 +99,11 @@ export function usePasskeyEnabled() {
     hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
     conditionalMediationAvailable: conditionalUi,
   });
+  const originMatches =
+    typeof window !== 'undefined' &&
+    (configured?.passkeyOrigins ?? []).includes(window.location.origin);
   return {
-    enabled: Boolean(configured?.passkey) && support.supported,
+    enabled: Boolean(configured?.passkey) && originMatches && support.supported,
     conditionalUi: support.conditionalUi,
   };
 }
