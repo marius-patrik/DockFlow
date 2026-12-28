@@ -234,7 +234,6 @@ function RealFileEditor({ path }: { path: string }) {
   const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
   const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
   const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
@@ -257,7 +256,6 @@ function RealFileEditor({ path }: { path: string }) {
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
     insertSpaces,
     detectIndentation,
-    wordWrap: wordWrap === false ? 'off' : 'on',
     rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
   });
   const trpc = useTRPC();
@@ -605,12 +603,10 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
   const openFile = useAppStore((state) => state.openFile);
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
   const monacoOptions = useMonacoOptions({
     minimap: { enabled: minimap === true },
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
-    wordWrap: wordWrap === false ? 'off' : 'on',
   });
   const trpc = useTRPC();
   const queryClient = useQueryClient();
