@@ -2183,6 +2183,9 @@ html[data-touch-mode="on"] {
    data-status-segment (host switcher when an SSH host is active,
    setup badge when items need attention). Defaults chain into the
    palette, so local/complete states look stock. */
+[data-shell-region="statusbar"] > [data-shell-element] button {
+  border-radius: var(--statusbar-item-radius);
+}
 [data-shell-region="statusbar"] > [data-shell-element] button:hover {
   background-color: var(--statusbar-item-hover-background);
 }

@@ -540,9 +540,7 @@ export function FileTree({
           onDoubleClick={() => openFile(entry.path, { permanent: true })}
           data-compact={compact || undefined}
           className={cn(
-            'flex w-full min-w-0 items-center text-left hover:bg-accent',
-            (selectedFile === entry.path || revealPath === entry.path) &&
-              'bg-accent text-accent-foreground',
+            'flex w-full min-w-0 items-center text-left hover:bg-(--list-inactive-selection-background)',
             selectedPaths.size > 1 &&
               selectedPaths.has(entry.path) &&
               'outline outline-1 -outline-offset-1 outline-ring',
