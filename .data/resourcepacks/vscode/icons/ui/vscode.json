@@ -2,7 +2,7 @@
   "kind": "ui-icons",
   "label": "VS Code Codicons",
   "settings": {
-    "appearance.uiIconPack": "static",
+    "appearance.uiIconPack": "codicons",
     "appearance.animateIcons": false,
     "appearance.uiIconColorMode": "inherit",
     "appearance.iconSize": 16,

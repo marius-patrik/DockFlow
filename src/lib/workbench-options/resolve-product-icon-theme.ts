@@ -5,14 +5,18 @@
  * `appearance.uiIconPack`; `default` (and junk) follows the UI pack,
  * which itself falls back to `animated`.
  */
-export type ProductIconPack = 'animated' | 'static';
+export type ProductIconPack = 'animated' | 'static' | 'codicons';
 
 export function resolveProductIconTheme(
   productIconTheme: unknown,
   uiIconPack: unknown,
 ): ProductIconPack {
-  if (productIconTheme === 'animated' || productIconTheme === 'static') {
+  if (
+    productIconTheme === 'animated' ||
+    productIconTheme === 'static' ||
+    productIconTheme === 'codicons'
+  ) {
     return productIconTheme;
   }
-  return uiIconPack === 'static' ? 'static' : 'animated';
+  return uiIconPack === 'static' || uiIconPack === 'codicons' ? uiIconPack : 'animated';
 }

@@ -31,7 +31,7 @@ Patrik is its owner and first user. Canonical docs: `.agents/AGENTS.md` (rules; 
   `.agents/notes/plans/language-pack-format.md`)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
-- **Icons:** Lucide, Lucide Animated, Simple Icons
+- **Icons:** Lucide, Lucide Animated, Simple Icons, Codicons (CC-BY-4.0, Microsoft), Seti-UI icons (MIT)
 - **Lists:** TanStack Virtual (`@tanstack/react-virtual`)
 - **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — the
   33 registry components in use live in `src/components/ui`, re-addable via

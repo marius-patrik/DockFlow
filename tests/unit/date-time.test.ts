@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { formatAbsoluteDateTime } from '../../src/lib/date-time/format-absolute-date-time';
 import { formatFileSize } from '../../src/lib/date-time/format-file-size';
 import { formatRelativeTime } from '../../src/lib/date-time/format-relative-time';
+import { resolveTimeZone } from '../../src/lib/date-time/resolve-time-zone';
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
 const ago = (ms: number) => NOW - ms;
@@ -40,6 +41,26 @@ describe('formatAbsoluteDateTime', () => {
   test('null/invalid input renders nothing', () => {
     expect(formatAbsoluteDateTime(null, 'en')).toBe('');
     expect(formatAbsoluteDateTime('junk', 'cs')).toBe('');
+  });
+});
+
+describe('resolveTimeZone (anyone row 102)', () => {
+  test('valid IANA setting wins, trimmed', () => {
+    expect(resolveTimeZone(' Europe/Prague ', 'UTC')).toBe('Europe/Prague');
+    expect(resolveTimeZone('America/New_York', 'UTC')).toBe('America/New_York');
+  });
+  test('blank, non-string and unknown values fall back to device zone', () => {
+    expect(resolveTimeZone('', 'Europe/Berlin')).toBe('Europe/Berlin');
+    expect(resolveTimeZone('  ', 'Europe/Berlin')).toBe('Europe/Berlin');
+    expect(resolveTimeZone(undefined, 'Europe/Berlin')).toBe('Europe/Berlin');
+    expect(resolveTimeZone(42, 'Europe/Berlin')).toBe('Europe/Berlin');
+    expect(resolveTimeZone('Not/AZone', 'Europe/Berlin')).toBe('Europe/Berlin');
+  });
+  test('absolute format honours the resolved zone', () => {
+    const prague = formatAbsoluteDateTime('2026-12-27T12:00:00Z', 'en-GB', 'Europe/Prague');
+    const utc = formatAbsoluteDateTime('2026-12-27T12:00:00Z', 'en-GB', 'UTC');
+    expect(prague).toContain('13:00');
+    expect(utc).toContain('12:00');
   });
 });
 
