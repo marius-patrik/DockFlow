@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  artboardGuides,
+  visibleArtboards,
+  zoomToFit,
+} from '../../src/lib/illustrator/artboard-view';
 import { evaluateDocument } from '../../src/lib/illustrator/evaluate';
 import {
   createDocument,
@@ -10,7 +15,6 @@ import {
 import {
   applyLayerComp,
   arrangeNode,
-  artboardGuides,
   captureLayerComp,
   collectInNewLayer,
   convertRectangleToArtboard,
@@ -35,8 +39,6 @@ import {
   ungroupNode,
   updateArtboard,
   updateLayer,
-  visibleArtboards,
-  zoomToFit,
 } from '../../src/lib/illustrator/structure';
 import { exportSvg, importSvg } from '../../src/lib/illustrator/svg';
 

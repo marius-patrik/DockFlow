@@ -1,3 +1,4 @@
+import type { Rect } from './artboard-view';
 import { flattenSubpath, type Vec, type VectorDocument, type VectorNode } from './model';
 import { type AnchorRef, findNode, flattenNodes } from './selection';
 import {
@@ -6,7 +7,7 @@ import {
   type SnapResult,
   smartSnap,
 } from './selection-transform';
-import { boundsOf, type Rect } from './structure';
+import { boundsOf } from './structure';
 
 /**
  * Direct-selection canvas engine (parity §5 completion): anchor/handle/

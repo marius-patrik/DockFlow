@@ -5,6 +5,8 @@
  * blend-spine editing, repeat control geometry, puppet pin depth.
  * Pure, shared client/server.
  */
+
+import type { Rect } from './artboard-view';
 import {
   type BlendSpec,
   nodeBounds,
@@ -27,7 +29,7 @@ import {
   transformNode,
   translateMatrix,
 } from './path-ops';
-import { boundsOf, cloneNodeWithNewIds, type Rect } from './structure';
+import { boundsOf, cloneNodeWithNewIds } from './structure';
 
 // --- Unit expressions -------------------------------------------------------
 

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import { allArtboardsBounds } from '@/lib/illustrator/artboard-view';
 import type { Vec, VectorDocument } from '@/lib/illustrator/model';
-import { allArtboardsBounds } from '@/lib/illustrator/structure';
 import {
   alignNodeToPixelGrid,
   applyPerspectivePreset,

@@ -1285,14 +1285,14 @@ async function landBatches(
       await cleanupBatch(batch, false);
       // Bisect halves build and land concurrently: a red mega-
       // batch costs one parallel CI round, not two serial ones.
-      await Promise.all(
+      const results = await Promise.all(
         halves.map(async (half) => {
           await git(['fetch', 'origin', base]);
           const child = await buildBatch(splitCounter++, half, `origin/${base}`);
-          await landOrBisect(child, depth + 1);
+          return landOrBisect(child, depth + 1);
         }),
       );
-      return true;
+      return results.some(Boolean);
     }
     failures.push(
       outcome === 'check-failed' && batch.landed.length === 1

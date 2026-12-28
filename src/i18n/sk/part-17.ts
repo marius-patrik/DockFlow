@@ -1,4 +1,4 @@
-/** Slovak translations, part 17 of 17 — merged by ../sk.ts. */
+/** Slovak translations, part 17 (first half; continued in part-17b) — merged by ../sk.ts. */
 export default {
   promptDialog: {
     cancel: 'Zrušiť',

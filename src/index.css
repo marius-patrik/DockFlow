@@ -35,6 +35,9 @@
    fractional shell text; body UI text starts at xs. */
 @theme {
   --breakpoint-shell: 720px;
+  /* Mirrors BREAKPOINT_MIN_WIDTH.standard (src/lib/responsive/resolve-breakpoint.ts):
+     max-standard: sheds below the standard window width. */
+  --breakpoint-standard: 960px;
   --text-micro: calc(9 / 14 * 1rem);
   --text-mini: calc(10 / 14 * 1rem);
   --text-caption: calc(11 / 14 * 1rem);

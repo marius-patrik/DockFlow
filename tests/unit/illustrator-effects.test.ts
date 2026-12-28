@@ -22,7 +22,6 @@ import {
   removeEffect,
   subpathsBounds,
   updateEffect,
-  warpPoint,
 } from '../../src/lib/illustrator/effects';
 import { evaluateDocument, expandAppearance } from '../../src/lib/illustrator/evaluate';
 import {
@@ -37,6 +36,7 @@ import {
 } from '../../src/lib/illustrator/model';
 import { exportSvg } from '../../src/lib/illustrator/svg';
 import { applyWarpBrush } from '../../src/lib/illustrator/warp-brush';
+import { warpPoint } from '../../src/lib/illustrator/warp-effect';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

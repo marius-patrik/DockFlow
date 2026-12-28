@@ -1,5 +1,5 @@
 import { colorToRgba01, paintBaseColor, rgba01ToHex } from './appearance';
-import { type EffectBounds, subpathsBounds, warpPoint } from './effects';
+import { type EffectBounds, subpathsBounds } from './effects';
 import {
   type Appearance,
   type BlendSpec,
@@ -22,6 +22,7 @@ import {
   rotateMatrix,
   translateMatrix,
 } from './path-ops';
+import { warpPoint } from './warp-effect';
 
 /**
  * Live containers (parity §14): Envelope Distort, Blend and Repeat.

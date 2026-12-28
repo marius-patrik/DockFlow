@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { evaluateDocument } from '../../src/lib/illustrator/evaluate';
 import {
-  closeGaps,
   computeEdges,
   computeFaces,
   editShaperShape,
@@ -18,6 +17,7 @@ import {
   shapeBuilder,
   shaperScribble,
 } from '../../src/lib/illustrator/live-paint';
+import { closeGaps } from '../../src/lib/illustrator/live-paint-geometry';
 import {
   createDocument,
   fillItem,

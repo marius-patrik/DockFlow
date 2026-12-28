@@ -13,7 +13,9 @@ import {
   newDiagramKey,
   saveLocalDiagrams,
 } from '@/components/flow/diagram-storage';
-import { loadMermaid } from '@/components/flow/load-mermaid';
+import { loadDiagramMode } from '@/components/flow/load-diagram-mode';
+import { renderDiagramSvg } from '@/components/flow/render-diagram-svg';
+import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
 import { useDiagramExport } from '@/components/flow/use-diagram-export';
 import { useFlowContributions } from '@/components/flow/use-flow-contributions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -37,7 +39,6 @@ import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-sa
 import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
 import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import { useSetting } from '@/lib/settings';
-import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -66,13 +67,7 @@ export function FlowPanel() {
     onChange: (value: string) => void;
   }> | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
-  const [mode, setModeState] = useState<'visual' | 'code'>(() => {
-    try {
-      return localStorage.getItem('dockflow-diagram-mode') === 'code' ? 'code' : 'visual';
-    } catch {
-      return 'visual';
-    }
-  });
+  const [mode, setModeState] = useState<'visual' | 'code'>(loadDiagramMode);
   const [noticeDismissedKey, setNoticeDismissedKey] = useState<string | null>(null);
   const [VisualEditor, setVisualEditor] = useState<ComponentType<{
     model: VisualModel;
@@ -373,11 +368,7 @@ export function FlowPanel() {
 
   const setMode = useCallback((next: 'visual' | 'code') => {
     setModeState(next);
-    try {
-      localStorage.setItem('dockflow-diagram-mode', next);
-    } catch {
-      // mode preference is best-effort
-    }
+    storeDiagramMode(next);
   }, []);
 
   const switchMode = (next: 'visual' | 'code') => {
@@ -472,34 +463,7 @@ export function FlowPanel() {
   const renderMermaidSvg = useCallback(
     async (source: string, idSuffix: string): Promise<string> => {
       void [themeVars]; // trigger only: themeVars re-applies theme from CSS vars
-      const mermaid = await loadMermaid();
-      const v = (name: string, fallback: string) =>
-        fallback === 'transparent' && computedThemeVar(name) === 'transparent'
-          ? 'transparent'
-          : themeColorHex(name, fallback);
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: 'strict',
-        theme: 'base',
-        fontFamily: v('--font-sans', 'inherit'),
-        themeVariables: {
-          darkMode: resolvedTheme === 'dark',
-          background: v('--mermaid-background', 'transparent'),
-          primaryColor: v('--mermaid-primary', '#1f2020'),
-          primaryTextColor: v('--mermaid-primary-text', '#cccccc'),
-          primaryBorderColor: v('--mermaid-primary-border', '#9370db'),
-          lineColor: v('--mermaid-line', '#d3d3d3'),
-          secondaryColor: v('--mermaid-secondary', '#2a2a2a'),
-          tertiaryColor: v('--mermaid-tertiary', '#1a1a1a'),
-          noteBkgColor: v('--mermaid-note-background', '#fff5ad'),
-          noteTextColor: v('--mermaid-note-text', '#333333'),
-          errorBkgColor: v('--mermaid-error-background', '#552222'),
-          errorTextColor: v('--mermaid-error-text', '#ffcccc'),
-          fontFamily: v('--font-sans', 'inherit'),
-        },
-      });
-      const { svg: rendered } = await mermaid.render(`dockflow-diagram-${idSuffix}`, source);
-      return rendered;
+      return renderDiagramSvg(source, idSuffix, resolvedTheme);
     },
     [resolvedTheme, themeVars],
   );

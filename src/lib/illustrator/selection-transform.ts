@@ -1,3 +1,4 @@
+import { type Rect, zoomToFit } from './artboard-view';
 import {
   flattenSubpath,
   nodeBounds,
@@ -22,7 +23,7 @@ import {
   rectContains,
   selectableTopLevel,
 } from './selection';
-import { boundsOf, cloneNodeWithNewIds, type Rect, zoomToFit } from './structure';
+import { boundsOf, cloneNodeWithNewIds } from './structure';
 
 /**
  * Selection transforms + interaction maths (parity §5): move dialog,

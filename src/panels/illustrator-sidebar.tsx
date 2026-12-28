@@ -22,9 +22,10 @@ import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
 import { ViewPanel } from '@/components/illustrator/ViewPanel';
 import { WorkspacePanel } from '@/components/illustrator/WorkspacePanel';
+import { allArtboardsBounds, zoomToFit } from '@/lib/illustrator/artboard-view';
 import { normalizeDocument, solidPaint, type VectorDocument } from '@/lib/illustrator/model';
 import { zoomToSelection } from '@/lib/illustrator/selection-transform';
-import { activeArtboard, allArtboardsBounds, zoomToFit } from '@/lib/illustrator/structure';
+import { activeArtboard } from '@/lib/illustrator/structure';
 import type { IllustratorCtx } from './illustrator-toolbar';
 
 /** Right sidebar: tab strip, active panel and status footer.

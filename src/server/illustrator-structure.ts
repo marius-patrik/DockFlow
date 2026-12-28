@@ -1,11 +1,11 @@
 import { z } from 'zod';
+import { artboardGuides, visibleArtboards } from '../lib/illustrator/artboard-view';
 import { normalizeDocument, type VectorDocument, type VectorNode } from '../lib/illustrator/model';
 import {
   activeArtboard,
   allArtboardPresets,
   applyLayerComp,
   arrangeNode,
-  artboardGuides,
   captureLayerComp,
   collectInNewLayer,
   convertRectangleToArtboard,
@@ -38,7 +38,6 @@ import {
   ungroupNode,
   updateArtboard,
   updateLayer,
-  visibleArtboards,
 } from '../lib/illustrator/structure';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

@@ -9,7 +9,7 @@ export function toggleEditorViewSetting(
   current: unknown,
 ): boolean | 'on' | 'off' {
   if (key === 'editor.minimap') return current !== true;
-  // wordWrap: any wrapping mode (on/bounded/wordWrapColumn, or the
+  // wordWrap — every wrapping mode (on/bounded/wordWrapColumn, or the
   // unset default which resolves to on) toggles off; off toggles on.
   return current === 'off' ? 'on' : 'off';
 }

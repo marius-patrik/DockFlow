@@ -1,4 +1,5 @@
 import { paintBaseColor, proxyPaint } from './appearance';
+import type { Rect } from './artboard-view';
 import {
   type Appearance,
   type LayerDef,
@@ -11,13 +12,7 @@ import {
   type VectorNode,
 } from './model';
 import { transformNode, translateMatrix } from './path-ops';
-import {
-  activeArtboard,
-  boundsOf,
-  cloneNodeWithNewIds,
-  effectiveLayerState,
-  type Rect,
-} from './structure';
+import { activeArtboard, boundsOf, cloneNodeWithNewIds, effectiveLayerState } from './structure';
 
 /**
  * Selection & path-editing engine (parity §5). Pure functions shared by

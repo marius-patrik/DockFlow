@@ -197,8 +197,9 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           style={textStyle}
           value={shape.text}
           spellCheck={props.spellcheck ?? true}
-          // biome-ignore lint/a11y/noAutofocus: entering text edit focuses the editor
-          autoFocus
+          ref={(element) => {
+            if (element && document.activeElement !== element) element.focus();
+          }}
           onChange={(e) => props.onTextChange?.(shape, e.target.value)}
           onBlur={props.onEditEnd}
           onPointerDown={(e) => e.stopPropagation()}

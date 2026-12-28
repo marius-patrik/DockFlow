@@ -49,8 +49,6 @@ import {
   findProfile,
   type ProfileFolder,
   type ProfileState,
-  parseKeybindingOverrides,
-  parseKeybindingWhenClauses,
   parseProfileFolder,
   parseProfileState,
   profileActivationPatch,
@@ -61,11 +59,11 @@ import {
   snapshotProfileSettings,
   stackPatch,
   THEME_LAYER_KINDS,
-  type ThemeLayerKind,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
+import { snapshotProfileLayers } from './snapshot-profile-layers';
 
 export function ProfileStackEditor() {
   const { t } = useTranslation();
@@ -165,42 +163,7 @@ export function ProfileStackEditor() {
     // Snapshot the resolved stack + user overrides into folder layers by kind.
     const resolved = { ...resolveStack(state) };
     const current = values();
-    const byKind: Record<ThemeLayerKind, Record<string, unknown>> = {
-      layout: {},
-      color: {},
-      'ui-icons': {},
-      'file-icons': {},
-      'context-menu': {},
-      keybindings: {},
-      video: {},
-    };
-    const kindOf = (key: string): ThemeLayerKind =>
-      key === 'keybindings.overrides' || key === 'keybindings.whenClauses'
-        ? 'keybindings'
-        : key.startsWith('video.')
-          ? 'video'
-          : key === 'general.contextMenu'
-            ? 'context-menu'
-            : key.includes('Icon') || key === 'appearance.animateIcons'
-              ? key.startsWith('appearance.file')
-                ? 'file-icons'
-                : 'ui-icons'
-              : key === 'appearance.theme' ||
-                  key === 'appearance.accentColor' ||
-                  key === 'appearance.themeVars'
-                ? 'color'
-                : 'layout';
-    for (const key of Object.keys(resolved)) {
-      if (current[key] !== undefined) byKind[kindOf(key)][key] = current[key];
-    }
-    // Live keybinding overrides become the profile's keybindings layer
-    // even when no stack layer set them.
-    byKind.keybindings['keybindings.overrides'] = parseKeybindingOverrides(
-      current['keybindings.overrides'],
-    );
-    byKind.keybindings['keybindings.whenClauses'] = parseKeybindingWhenClauses(
-      current['keybindings.whenClauses'],
-    );
+    const byKind = snapshotProfileLayers(resolved, current);
     const profile: ProfileFolder = {
       manifest: {
         id,

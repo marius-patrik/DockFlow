@@ -229,7 +229,7 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
   const label = (
     <>
       {item.icon ? <item.icon className="size-3.5 shrink-0" /> : null}
-      <span className={shedLabel ? 'max-[959px]:hidden' : undefined}>{item.label}</span>
+      <span className={shedLabel ? 'max-standard:hidden' : undefined}>{item.label}</span>
     </>
   );
   if (item.menu && item.menu.length > 0) {

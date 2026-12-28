@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { paintBaseColor, proxyPaint } from '@/lib/illustrator/appearance';
+import { allArtboardsBounds, artboardGuides } from '@/lib/illustrator/artboard-view';
 import {
   freeTransformHandles,
   smartGuidesComplete,
@@ -18,7 +19,6 @@ import {
   vectorSmartGuidesEnabled,
 } from '@/lib/illustrator/preferences';
 import { shapeWidgets } from '@/lib/illustrator/shape-widgets';
-import { allArtboardsBounds, artboardGuides } from '@/lib/illustrator/structure';
 import {
   gridLines,
   guideFromRuler,

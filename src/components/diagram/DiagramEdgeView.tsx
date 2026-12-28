@@ -86,8 +86,9 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
           >
             {editing ? (
               <input
-                // biome-ignore lint/a11y/noAutofocus: inline label edit on double-click
-                autoFocus
+                ref={(element) => {
+                  if (element && document.activeElement !== element) element.focus();
+                }}
                 aria-label="Edge label"
                 className="w-28 rounded border border-ring bg-background px-1 py-0.5 text-center text-xs outline-none"
                 value={draft}

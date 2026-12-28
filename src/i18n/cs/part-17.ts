@@ -1,4 +1,4 @@
-/** Czech translations, part 17 of 17 — merged by ../cs.ts. */
+/** Czech translations, part 17 (first half; continued in part-17b) — merged by ../cs.ts. */
 export default {
   promptDialog: {
     cancel: 'Zrušit',

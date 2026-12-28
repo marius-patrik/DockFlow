@@ -10,6 +10,7 @@ import {
 import {
   addRecordStroke,
   captionsFromTranscript,
+  captionsToWebVtt,
   clearNarration,
   clearRecordInk,
   clearRecordTiming,
@@ -526,8 +527,16 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       </div>
       {slide.recording.narrationDataUrl && (
         <>
-          {/* biome-ignore lint/a11y/useMediaCaption: recorded narration playback */}
-          <audio controls src={slide.recording.narrationDataUrl} className="w-full" />
+          <audio controls src={slide.recording.narrationDataUrl} className="w-full">
+            <track
+              kind="captions"
+              label={t('slide.recordCaptions', { defaultValue: 'Captions from narration' })}
+              src={`data:text/vtt;charset=utf-8,${encodeURIComponent(
+                captionsToWebVtt(slide.recording.captions),
+              )}`}
+              default={slide.recording.captions.length > 0}
+            />
+          </audio>
           <button
             type="button"
             className={buttonClass}

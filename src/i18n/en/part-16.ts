@@ -1,4 +1,4 @@
-/** English translations, part 16 of 17 — merged by ../en.ts. */
+/** English translations, part 16 (first half; continued in part-16b) — merged by ../en.ts. */
 export default {
   document: {
     hfFormat: 'Format',

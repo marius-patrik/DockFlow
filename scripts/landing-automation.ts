@@ -247,18 +247,17 @@ export function restPrToPr(raw: Record<string, unknown>): {
     labels: ((raw.labels as { name: string }[] | undefined) ?? []).map((l) => ({ name: l.name })),
     autoMergeRequest: raw.auto_merge ?? null,
     // REST mergeable_state vocabulary -> mergeStateStatus tiers.
-    mergeStateStatus:
-      mergeableState === 'clean' || mergeableState === 'has_hooks'
-        ? 'CLEAN'
-        : mergeableState === 'unstable' || mergeableState === 'blocked'
-          ? 'BLOCKED'
-          : mergeableState === 'behind'
-            ? 'BEHIND'
-            : mergeableState === 'dirty'
-              ? 'DIRTY'
-              : mergeableState === 'draft'
-                ? 'DRAFT'
-                : undefined,
+    ...(mergeableState === 'clean' || mergeableState === 'has_hooks'
+      ? { mergeStateStatus: 'CLEAN' }
+      : mergeableState === 'unstable' || mergeableState === 'blocked'
+        ? { mergeStateStatus: 'BLOCKED' }
+        : mergeableState === 'behind'
+          ? { mergeStateStatus: 'BEHIND' }
+          : mergeableState === 'dirty'
+            ? { mergeStateStatus: 'DIRTY' }
+            : mergeableState === 'draft'
+              ? { mergeStateStatus: 'DRAFT' }
+              : {}),
   };
 }
 

@@ -1,3 +1,4 @@
+import { allArtboardsBounds } from '@/lib/illustrator/artboard-view';
 import { hoverAnchor, selectionOverlay } from '@/lib/illustrator/direct-selection';
 import { gradientAnnotator } from '@/lib/illustrator/gradients';
 import { livePaintHit } from '@/lib/illustrator/live-paint';
@@ -9,7 +10,6 @@ import {
   vectorGuideColor,
   vectorGuideDash,
 } from '@/lib/illustrator/preferences';
-import { allArtboardsBounds } from '@/lib/illustrator/structure';
 import { gridLines } from '@/lib/illustrator/view-system';
 import type { IllustratorCtx } from './illustrator-toolbar';
 
