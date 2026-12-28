@@ -125,8 +125,8 @@ function ensureWatcher(): void {
 }
 
 const server = Bun.serve<SocketData>({
-  // Bind from env config (resolve-server-config.ts): loopback by
-  // default, HOST=0.0.0.0 exposes a standalone server release.
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
   hostname: serverConfig.host,
   port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
