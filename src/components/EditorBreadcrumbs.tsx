@@ -1,53 +1,57 @@
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
+import { editorBreadcrumbSegments } from '@/lib/editor-breadcrumb-segments';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
+import { useAppStore } from '@/store/app-store';
 
 /**
- * `breadcrumbs.enabled`: slim path bar above the code editor. Folder
- * segments open Explorer; the file segment is the current editor.
- * Content, not a toolbar — navigation only. Geometry/colours come
- * from the `--breadcrumb-*` theme vars (§T); profiles set them as data.
+ * `breadcrumbs.enabled`: slim path bar above the code editor. Every
+ * segment reveals its own path in Explorer — a folder segment lands
+ * on that folder, the file segment on the open file — instead of
+ * merely opening Explorer wherever it last was. Content, not a
+ * toolbar — navigation only. Geometry/colours come from the
+ * `--breadcrumb-*` theme vars (§T); profiles set them as data.
  */
 export function EditorBreadcrumbs({ path }: { path: string }) {
   const { t } = useTranslation();
-  const segments = path.split('/').filter(Boolean);
+  const segments = editorBreadcrumbSegments(path);
   if (segments.length === 0) return null;
+  const reveal = (segmentPath: string) => {
+    useAppStore.getState().requestExplorerReveal(segmentPath);
+    openPanel('files');
+  };
   return (
     <nav
       data-editor-breadcrumbs
       aria-label={t('editorBreadcrumbs')}
       className="flex min-w-0 items-center overflow-x-auto"
     >
-      {segments.map((segment, index) => {
-        const isFile = index === segments.length - 1;
-        const segmentPath = segments.slice(0, index + 1).join('/');
-        return (
-          <span key={segmentPath} data-breadcrumb-segment className="flex shrink-0 items-center">
-            {index > 0 ? (
-              <span data-breadcrumb-separator className="flex shrink-0 items-center">
-                <ChevronRight className="size-3.5" />
-              </span>
-            ) : null}
-            {isFile ? (
-              <span aria-current="page" data-breadcrumb-item className="flex items-center">
-                <FileTypeIcon name={segment} />
-                {segment}
-              </span>
+      {segments.map((segment, index) => (
+        <span key={segment.path} data-breadcrumb-segment className="flex shrink-0 items-center">
+          {index > 0 ? (
+            <span data-breadcrumb-separator className="flex shrink-0 items-center">
+              <ChevronRight className="size-3.5" />
+            </span>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => reveal(segment.path)}
+            aria-current={segment.isFile ? 'page' : undefined}
+            aria-label={segment.path}
+            data-breadcrumb-item
+            data-breadcrumb-path={segment.path}
+            className="flex items-center"
+          >
+            {segment.isFile ? (
+              <FileTypeIcon name={segment.name} />
             ) : (
-              <button
-                type="button"
-                onClick={() => openPanel('files')}
-                data-breadcrumb-item
-                className="flex items-center"
-              >
-                <FolderTypeIcon name={segment} open={false} />
-                {segment}
-              </button>
+              <FolderTypeIcon name={segment.name} open={false} />
             )}
-          </span>
-        );
-      })}
+            {segment.name}
+          </button>
+        </span>
+      ))}
     </nav>
   );
 }

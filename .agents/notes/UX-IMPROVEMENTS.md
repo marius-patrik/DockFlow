@@ -885,13 +885,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Code editor
 - [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
-  (Go-to-symbol fallback: Monaco quick-outline now answers from the
-  regex outline for Python/Rust/Go/shell/Markdown when no LSP server
-  is connected, and stays silent when one is — unit tests 4/4.
+  (Breadcrumb segments reveal their own folder/file in Explorer via
+  `requestExplorerReveal` instead of opening it wherever it was;
+  pure `editorBreadcrumbSegments`, unit tests 4/4. Go-to-symbol
+  fallback: Monaco quick-outline now answers from the regex outline
+  for Python/Rust/Go/shell/Markdown when no LSP server is connected,
+  and stays silent when one is — unit tests 4/4. Minimap/word-wrap
+  toggles are palette commands flipping the real
+  `editor.minimap`/`editor.wordWrap` settings, bindable by command id.
   Remaining: toolbar/shortcut audit per action, screenshot.)
-  (Minimap/word-wrap toggles are palette commands flipping the real
-  `editor.minimap`/`editor.wordWrap` settings, bindable by command id;
-  toolbar buttons remain.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
 - [x] **P1** Problems panel, formatting on save option, editor settings
