@@ -790,7 +790,6 @@ export const slideMasterTextStyleSchema = z.object({
   listType: z.enum(['none', 'bullet', 'number']).default('bullet'),
   bulletChar: z.string().max(8).default('•'),
 });
-export type SlideMasterTextStyle = z.infer<typeof slideMasterTextStyleSchema>;
 
 /** Set-as-default style captured from a shape (text box / shape / line). */
 export const slideDefaultStyleSchema = z.object({
@@ -802,7 +801,6 @@ export const slideDefaultStyleSchema = z.object({
   lineColor: z.string().max(32).default('transparent'),
   lineWidth: z.number().min(0).max(24).default(1.5),
 });
-export type SlideDefaultStyle = z.infer<typeof slideDefaultStyleSchema>;
 
 export const slideMasterSchema = z.object({
   id: z.string().min(1).max(64),
@@ -831,14 +829,12 @@ export const slideHandoutMasterSchema = z.object({
   backgroundFill: slideBackgroundFillSchema.prefault({}),
   placeholders: z.array(slidePlaceholderSchema).max(20).default([]),
 });
-export type SlideHandoutMaster = z.infer<typeof slideHandoutMasterSchema>;
 
 export const slideNotesMasterSchema = z.object({
   theme: slideThemeSchema.prefault({}),
   backgroundFill: slideBackgroundFillSchema.prefault({}),
   placeholders: z.array(slidePlaceholderSchema).max(20).default([]),
 });
-export type SlideNotesMaster = z.infer<typeof slideNotesMasterSchema>;
 
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),
