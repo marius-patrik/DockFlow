@@ -14,7 +14,7 @@ import {
   splitIcyTitle,
   streamUrlFromPlaylist,
 } from '../lib/music-radio';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 import { assertUpstreamUrlAllowed } from './upstream-url';
@@ -279,7 +279,7 @@ export async function handleMusicRadioStream(request: Request): Promise<Response
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/api\/music\/radio\/(\d+)$/);
   if (!match) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const db = requireDb();
   const [station] = await db
