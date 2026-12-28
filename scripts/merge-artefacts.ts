@@ -20,13 +20,6 @@
  * (NUL byte / known binary extension) and files over 5 MB are
  * skipped. A marker example in docs must be indented or fenced
  * mid-line: a line that is exactly a marker is a finding.
- * line + detail; exit 1 on any finding, 0 clean. There is no
- * baseline: a merge artefact is never intentional, so the fix is
- * always to split/union the fused content properly, never to
- * allowlist it. Binary files (NUL byte / known binary extension) and
- * files over 5 MB are skipped. A marker example in docs must be
- * indented or fenced mid-line: a line that is exactly a marker is a
- * finding.
  *
  * Two naming families share one implementation each: the `scan*`
  * names (autonomy-smoke, unit tests) and the `find*`/`check*` names
@@ -39,7 +32,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-export interface MergeArtefactFinding {
 export interface ArtefactFinding {
   rule: string;
   path: string;
@@ -49,8 +41,6 @@ export interface ArtefactFinding {
 
 /** Alias kept for the `find*`/`check*` API family; same shape. */
 export type MergeArtefactFinding = ArtefactFinding;
-/** Compatibility alias for the autonomy item-17 naming family. */
-export type ArtefactFinding = MergeArtefactFinding;
 
 export const WHATS_NEW_PATH = 'src/lib/help/whats-new.ts';
 
@@ -62,8 +52,8 @@ const BINARY_EXTENSIONS = new Set([
   '.gif',
   '.webp',
   '.ico',
-  '.icns',
   '.svgz',
+  '.icns',
   '.pdf',
   '.zip',
   '.gz',
@@ -79,15 +69,9 @@ const BINARY_EXTENSIONS = new Set([
   '.mp4',
   '.wav',
   '.ogg',
-  '.webm',
-  '.pdf',
-  '.zip',
-  '.gz',
-  '.xz',
-  '.bz2',
-  '.7z',
   '.wasm',
   '.node',
+  '.webm',
   '.dylib',
   '.dll',
   '.so',
@@ -111,14 +95,6 @@ function lineAt(text: string, index: number): number {
   return line;
 }
 
-// --- Conflict markers ------------------------------------------------------
-// Git conflict markers are exactly seven characters at line start,
-// followed by a space + label or end of line: `<<<<<<< ref`,
-// `||||||| base` (diff3), `=======` alone, `>>>>>>> ref`. Six or
-// eight chars, an indented marker, or a longer markdown setext
-// underline is ordinary text.
-const CONFLICT_MARKER = /^(<{7}(?:\s|$)|[|]{7}(?:\s|$)|={7}$|>{7}(?:\s|$))/;
-
 export function scanConflictMarkers(filePath: string, text: string): ArtefactFinding[] {
   const findings: ArtefactFinding[] = [];
   const lines = text.split('\n');
@@ -136,9 +112,6 @@ export function scanConflictMarkers(filePath: string, text: string): ArtefactFin
   return findings;
 }
 
-/** Compatibility name for the same conflict-marker scan. */
-export function scanConflictMarkers(filePath: string, text: string): ArtefactFinding[] {
-  return findConflictMarkers(filePath, text);
 export function findConflictMarkers(filePath: string, text: string): MergeArtefactFinding[] {
   return scanConflictMarkers(filePath, text);
 }
@@ -164,11 +137,16 @@ export function topLevelObjects(
     if (lineComment) {
       if (ch === '\n') lineComment = false;
       continue;
+    }
     if (blockComment) {
       if (ch === '*' && next === '/') blockComment = false;
+      continue;
+    }
     if (quote) {
       if (ch === '\\') i++;
       else if (ch === quote) quote = null;
+      continue;
+    }
     if (ch === '/' && next === '/') lineComment = true;
     else if (ch === '/' && next === '*') blockComment = true;
     else if (ch === "'" || ch === '"' || ch === '`') quote = ch;
@@ -186,8 +164,13 @@ export function topLevelObjects(
           body: text.slice(objectStart, i + 1),
         });
         objectStart = -1;
+      }
       if (depth === 0) break;
+    }
+  }
   return objects;
+}
+
 /** Whats-new entries each carry exactly one date/title/surface (target
  * optional, at most one). A fused merge shows up as a duplicate key —
  * the second entry's date/title silently overwrites the first — or a
@@ -197,6 +180,8 @@ export function topLevelObjects(
  * containing `surface:` is not a key). */
 function stripStringLiterals(text: string): string {
   return text.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
+}
+
 export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] {
   const arrayAt = text.indexOf('WHATS_NEW');
   if (arrayAt < 0) return [];
@@ -219,6 +204,9 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
         path: filePath,
         line: i + 1,
         detail: 'bare title string inside entry — fused merge entry, split it into its own entry',
+      });
+    }
+  }
   for (const entry of topLevelObjects(text, bracketAt)) {
     const structure = stripStringLiterals(entry.body);
     for (const key of ['date', 'title', 'surface'] as const) {
@@ -229,8 +217,14 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
           path: filePath,
           line: entry.line,
           detail: `entry has ${count} \`${key}:\` keys (expected exactly 1) — fused or split merge entry`,
+        });
+      }
+    }
     const targets = structure.match(/\btarget:/g)?.length ?? 0;
     if (targets > 1) {
+      findings.push({
+        rule: 'whats-new-fused',
+        path: filePath,
         line: entry.line,
         detail: `entry has ${targets} \`target:\` keys (expected at most 1) — fused merge entry`,
       });
@@ -239,8 +233,6 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
   return findings;
 }
 
-export function findConflictMarkers(filePath: string, text: string): MergeArtefactFinding[] {
-  return scanConflictMarkers(filePath, text);
 /** Index of the closing quote of the JSON string starting at `start`. */
 function jsonStringEnd(text: string, start: number): number {
   let j = start + 1;
@@ -252,6 +244,7 @@ function jsonStringEnd(text: string, start: number): number {
 }
 
 type JsonFrame = { keys: Set<string> | null; expectKey: boolean };
+
 /** Record a string token against the innermost object frame; returns a
  * finding when it repeats a key already seen in that object. */
 function recordJsonKey(
@@ -266,26 +259,32 @@ function recordJsonKey(
     key = JSON.parse(raw) as string;
   } catch {
     /* keep raw */
+  }
   frame.expectKey = false;
   if (!frame.keys.has(key)) {
     frame.keys.add(key);
     return null;
+  }
   return {
     rule: 'duplicate-json-key',
     path: filePath,
     line,
     detail: `duplicate key ${JSON.stringify(key)} in one object — fused merge, earlier value silently lost`,
   };
+}
+
 /** Duplicate keys in one JSON object: JSON.parse keeps the last value,
  * so a fused profile/settings merge loses keys silently. Also reports
  * invalid JSON (a missing comma from a fused merge) with its line. */
 export function scanJson(filePath: string, text: string): ArtefactFinding[] {
+  try {
     JSON.parse(text);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const position = /position (\d+)/.exec(message);
     const line = position ? text.slice(0, Number(position[1])).split('\n').length : 1;
     return [{ rule: 'invalid-json', path: filePath, line, detail: message }];
+  }
   const findings: ArtefactFinding[] = [];
   const stack: JsonFrame[] = [];
   let line = 1;
@@ -304,19 +303,21 @@ export function scanJson(filePath: string, text: string): ArtefactFinding[] {
       const top = stack[stack.length - 1];
       if (top?.keys) top.expectKey = true;
     }
+  }
   return findings;
+}
+
 export function scanText(filePath: string, text: string): ArtefactFinding[] {
   const findings = scanConflictMarkers(filePath, text);
   if (filePath.endsWith('whats-new.ts')) findings.push(...scanWhatsNew(filePath, text));
   if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
+  return findings;
 }
 
 // --- JSON: validity + duplicate keys ---------------------------------------
 // JSON.parse alone cannot see duplicate keys (last value wins), which
-// is exactly what a union merge of two profile/settings files
-// produces. This is a small strict recursive-descent parser reporting
-// both, with the JSON path of each duplicate; duplicates found before
-// a later syntax error are still reported.
+// is exactly what a union merge of two profile/settings files produces.
+// This is a small strict recursive-descent parser reporting both.
 
 export function checkJsonText(filePath: string, text: string): MergeArtefactFinding[] {
   const findings: MergeArtefactFinding[] = [];
@@ -432,130 +433,6 @@ export function checkJsonText(filePath: string, text: string): MergeArtefactFind
   return findings;
 }
 
-export function scanJson(filePath: string, text: string): ArtefactFinding[] {
-  return checkJsonText(filePath, text);
-}
-
-// --- What's-new fused entries (scan* family) -------------------------------
-/** Split a JS/TS array literal body into its top-level object literals,
- * string- and comment-aware, returning each object's start line + body. */
-export function topLevelObjects(
-  text: string,
-  arrayStart: number,
-): { line: number; body: string }[] {
-  const objects: { line: number; body: string }[] = [];
-  let depth = 0;
-  let objectStart = -1;
-  let objectLine = 1;
-  let line = text.slice(0, arrayStart).split('\n').length;
-  let quote: string | null = null;
-  let lineComment = false;
-  let blockComment = false;
-  for (let i = arrayStart; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1] ?? '';
-    if (ch === '\n') line++;
-    if (lineComment) {
-      if (ch === '\n') lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (ch === '*' && next === '/') blockComment = false;
-      continue;
-    }
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '/' && next === '/') lineComment = true;
-    else if (ch === '/' && next === '*') blockComment = true;
-    else if (ch === "'" || ch === '"' || ch === '`') quote = ch;
-    else if (ch === '{' || ch === '[') {
-      if (depth === 1 && ch === '{') {
-        objectStart = i;
-        objectLine = line;
-      }
-      depth++;
-    } else if (ch === '}' || ch === ']') {
-      depth--;
-      if (depth === 1 && ch === '}' && objectStart >= 0) {
-        objects.push({
-          line: objectLine,
-          body: text.slice(objectStart, i + 1),
-        });
-        objectStart = -1;
-      }
-      if (depth === 0) break;
-    }
-  }
-  return objects;
-}
-
-/** Whats-new entries each carry exactly one date/title/surface (target
- * optional, at most one). A fused merge shows up as a duplicate key —
- * the second entry's date/title silently overwrites the first — or a
- * missing key where the split dropped it. Findings point at the
- * entry's opening line. */
-/** Blank string-literal contents so key counting sees structure only
- * (single-line entries count the same as multi-line ones, and a title
- * containing `surface:` is not a key). */
-function stripStringLiterals(text: string): string {
-  return text.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
-}
-
-export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] {
-  const arrayAt = text.indexOf('WHATS_NEW');
-  if (arrayAt < 0) return [];
-  // '= [' skips the `WhatsNewEntry[]` type annotation brackets.
-  const bracketAt = text.indexOf('= [', arrayAt) + 2;
-  if (bracketAt < 2) return [];
-  const findings: ArtefactFinding[] = [];
-  // Bare title lines: a fused entry keeps the next entry's title as a
-  // bare string after `surface:`/`target:` (invalid syntax, and the
-  // key counts can still look right). Title continuations follow a
-  // lone `title:` line and are legal.
-  const lines = text.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    if (!/^\s{6}['"]/.test(lines[i])) continue;
-    const prev = lines[i - 1]?.trim() ?? '';
-    if (prev === 'title:' || prev.startsWith('title:')) continue;
-    if (/^(surface|target):/.test(prev) || /^\s{6}['"]/.test(lines[i - 1] ?? '')) {
-      findings.push({
-        rule: 'whats-new-fused',
-        path: filePath,
-        line: i + 1,
-        detail: 'bare title string inside entry — fused merge entry, split it into its own entry',
-      });
-    }
-  }
-  for (const entry of topLevelObjects(text, bracketAt)) {
-    const structure = stripStringLiterals(entry.body);
-    for (const key of ['date', 'title', 'surface'] as const) {
-      const count = structure.match(new RegExp(`\\b${key}:`, 'g'))?.length ?? 0;
-      if (count !== 1) {
-        findings.push({
-          rule: 'whats-new-fused',
-          path: filePath,
-          line: entry.line,
-          detail: `entry has ${count} \`${key}:\` keys (expected exactly 1) — fused or split merge entry`,
-        });
-      }
-    }
-    const targets = structure.match(/\btarget:/g)?.length ?? 0;
-    if (targets > 1) {
-      findings.push({
-        rule: 'whats-new-fused',
-        path: filePath,
-        line: entry.line,
-        detail: `entry has ${targets} \`target:\` keys (expected at most 1) — fused merge entry`,
-      });
-    }
-  }
-  return findings;
-}
-
-// --- What's-new fused entries (check* family) ------------------------------
 // --- What's-new fused entries ----------------------------------------------
 // Entries are object literals in the WHATS_NEW array: exactly one each
 // of date/title/surface, optional target object, nothing else. A fused
@@ -778,12 +655,6 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
 }
 
 // --- Scan ------------------------------------------------------------------
-export function scanText(filePath: string, text: string): ArtefactFinding[] {
-  const findings = scanConflictMarkers(filePath, text);
-  if (filePath.endsWith('whats-new.ts')) findings.push(...scanWhatsNew(filePath, text));
-  if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
-  return findings;
-}
 
 export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtefactFinding[] {
   const findings: MergeArtefactFinding[] = [];
@@ -808,117 +679,6 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
   return findings;
 }
 
-// --- Compatibility API (autonomy item 17 implementation) -------------------
-// The gate was implemented twice in parallel; both surfaces are kept:
-// scanText/scanJson/scanWhatsNew/scanConflictMarkers for the autonomy
-// smoke + unit tests, findConflictMarkers/checkJsonText/
-// checkWhatsNewText/scanMergeArtefacts above for the tree scan.
-
-export type ArtefactFinding = MergeArtefactFinding;
-export function scanConflictMarkers(filePath: string, text: string): ArtefactFinding[] {
-  return findConflictMarkers(filePath, text);
-}
-export function scanJson(filePath: string, text: string): ArtefactFinding[] {
-  return checkJsonText(filePath, text);
-/** Split a JS/TS array literal body into its top-level object literals,
- * string- and comment-aware, returning each object's start line + body. */
-export function topLevelObjects(
-  text: string,
-  arrayStart: number,
-): { line: number; body: string }[] {
-  const objects: { line: number; body: string }[] = [];
-  let depth = 0;
-  let objectStart = -1;
-  let objectLine = 1;
-  let line = text.slice(0, arrayStart).split('\n').length;
-  let quote: string | null = null;
-  let lineComment = false;
-  let blockComment = false;
-  for (let i = arrayStart; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1] ?? '';
-    if (ch === '\n') line++;
-    if (lineComment) {
-      if (ch === '\n') lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (ch === '*' && next === '/') blockComment = false;
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = null;
-    if (ch === '/' && next === '/') lineComment = true;
-    else if (ch === '/' && next === '*') blockComment = true;
-    else if (ch === "'" || ch === '"' || ch === '`') quote = ch;
-    else if (ch === '{' || ch === '[') {
-      if (depth === 1 && ch === '{') {
-        objectStart = i;
-        objectLine = line;
-      }
-      depth++;
-    } else if (ch === '}' || ch === ']') {
-      depth--;
-      if (depth === 1 && ch === '}' && objectStart >= 0) {
-        objects.push({
-          line: objectLine,
-          body: text.slice(objectStart, i + 1),
-        });
-        objectStart = -1;
-      if (depth === 0) break;
-  }
-  return objects;
-/** Whats-new entries each carry exactly one date/title/surface (target
- * optional, at most one). A fused merge shows up as a duplicate key —
- * the second entry's date/title silently overwrites the first — or a
- * missing key where the split dropped it. Findings point at the
- * entry's opening line. */
-/** Blank string-literal contents so key counting sees structure only
- * (single-line entries count the same as multi-line ones, and a title
- * containing `surface:` is not a key). */
-function stripStringLiterals(text: string): string {
-  return text.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
-export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] {
-  const arrayAt = text.indexOf('WHATS_NEW');
-  if (arrayAt < 0) return [];
-  // '= [' skips the `WhatsNewEntry[]` type annotation brackets.
-  const bracketAt = text.indexOf('= [', arrayAt) + 2;
-  if (bracketAt < 2) return [];
-  const findings: ArtefactFinding[] = [];
-  // Bare title lines: a fused entry keeps the next entry's title as a
-  // bare string after `surface:`/`target:` (invalid syntax, and the
-  // key counts can still look right). Title continuations follow a
-  // lone `title:` line and are legal.
-  const lines = text.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    if (!/^\s{6}['"]/.test(lines[i])) continue;
-    const prev = lines[i - 1]?.trim() ?? '';
-    if (prev === 'title:' || prev.startsWith('title:')) continue;
-    if (/^(surface|target):/.test(prev) || /^\s{6}['"]/.test(lines[i - 1] ?? '')) {
-      findings.push({
-        rule: 'whats-new-fused',
-        path: filePath,
-        line: i + 1,
-        detail: 'bare title string inside entry — fused merge entry, split it into its own entry',
-      });
-  for (const entry of topLevelObjects(text, bracketAt)) {
-    const structure = stripStringLiterals(entry.body);
-    for (const key of ['date', 'title', 'surface'] as const) {
-      const count = structure.match(new RegExp(`\\b${key}:`, 'g'))?.length ?? 0;
-      if (count !== 1) {
-        findings.push({
-          rule: 'whats-new-fused',
-          path: filePath,
-          line: entry.line,
-          detail: `entry has ${count} \`${key}:\` keys (expected exactly 1) — fused or split merge entry`,
-    const targets = structure.match(/\btarget:/g)?.length ?? 0;
-    if (targets > 1) {
-        line: entry.line,
-        detail: `entry has ${targets} \`target:\` keys (expected at most 1) — fused merge entry`,
-  return findings;
-export function scanText(filePath: string, text: string): ArtefactFinding[] {
-  const findings = scanConflictMarkers(filePath, text);
-  if (filePath.endsWith('whats-new.ts')) findings.push(...scanWhatsNew(filePath, text));
-  if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
 function gitFiles(args: string[], cwd: string): string[] {
   const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
   if (proc.exitCode !== 0) {
