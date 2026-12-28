@@ -5782,3 +5782,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   no new deps/keys. Wiring pins form-adoption 11/11. Also removed
   a pre-existing duplicate `NumberField` import in
   PointCloudProperties (local component already existed).
+
+- 2026-12-28 database design research integrated (`docs/plans/database-design.md`): 46-table audit vs research (shared schema/user_id tenancy aligned; gaps: no workspace/RLS, 33 serial PKs, unindexed FKs, no schema_version/audit/outbox/search projection). Slice 1: FK/owner + (user_id, updated_at) indexes on 23 tables, bounded pool with statement/idle-in-tx timeouts (env-tunable), `scripts/db-audit.ts` gate green (0 errors). PLAN rows 114-122. db:push + API restart on merge.
