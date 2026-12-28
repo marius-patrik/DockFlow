@@ -1,0 +1,32 @@
+# ADR-0036: CI desktop runner pool and stack-child queue guard
+
+- Status: Accepted 2026-12-28
+- Date: 2026-12-28
+
+## Context
+
+Landing queue saturated 2026-12-28 22:25 CET: 100 runs queued
+(59 CI + 40 Up-to-date + 1 hygiene), 5 in progress hosted, desktop
+runner online idle. 93/100 queued runs were stack children
+(base = parent branch) that cannot merge to `dev` until retargeted,
+starving dev-root PRs including landing batch #714.
+
+## Decision
+
+- The desktop runs three runner instances sharing label
+  `dockflow-desktop` (services `patrik-desktop-dockflow{,-2,-3}`,
+  fork-gate job-started hook on each).
+- Typecheck/Lint/Format/Dead code route to the desktop pool when
+  the Changes probe sees a runner online, the variable is true and
+  the head is non-fork; ubuntu fallback otherwise. Heavy shards
+  (postgres services, linux tools, headless) stay ubuntu.
+- CI and Up-to-date trigger only for base `dev`/`main`. Retargeting
+  a stack child fires `edited`, running full CI on the exact tree
+  that would land; no stale-head green can merge.
+
+## Consequences
+
+Cancelling queued stack-child runs drained the queue 100 → 3.
+Desktop named jobs measured 19–41s on PR #817. Stack children get
+their first CI at retarget, so defects surface later in exchange
+for roots landing first; batch landing remains the drain path.

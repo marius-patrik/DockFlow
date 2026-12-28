@@ -10,6 +10,8 @@
  *   bun run land --only agent/foo,agent/bar
  *   bun run land --no-cleanup --skip-verify
  *   bun run land --batches 8   # max efficiency (Patrik 2026-12-28)
+ *   bun run land --no-speculative  # serial batch order (opt out)
+ *   bun run land --speculative-threshold 12
  *
  * Batch mode is the DEFAULT (Patrik 2026-12-28 efficiency): serial
  * landing under strict dev invalidates every other PR per merge and
@@ -43,6 +45,24 @@
  *      so stack ancestry survives. Retries the whole
  *      update-merge-push cycle if dev moved underneath;
  *   5. fetch the new origin/dev and continue with the next tip.
+ *
+ * Speculative by default (Patrik 2026-12-28 16:57: "waiting
+ * isnt gonan get it done faster"; 16:58 apply improvements to
+ * the process, not manual mega-batches): above the threshold
+ * (default 8 ready tips) land-all graph-colours tips by changed
+ * files into mega-batches (<=16 tips, zero intra-batch code-file
+ * overlap where the graph allows; .agents/** and lockfiles are
+ * shared append surfaces, excluded from the graph), builds them
+ * in parallel worktrees, publishes and arms ONLY the batch PRs
+ * (constituent PRs are disarmed first, so no duplicate CI or
+ * auto-merge theatre), and polls/lands all batches CONCURRENTLY
+ * — CI runs once per batch in parallel, whichever batch is
+ * green and up to date merges first, the rest re-merge dev and
+ * continue; no manual integrator order. Split-on-fail bisect
+ * halves also land concurrently. After a batch merges, its
+ * constituent PRs are closed superseded if still open, batch
+ * and constituent branches/worktrees are cleaned, and local vs
+ * GitHub branch names are reconciled and reported.
  *
  * Batch landing is fail-fast (2026-12-28): the batch PR gets
  * auto-merge armed, then landBatch polls mergeStateStatus +
@@ -110,6 +130,13 @@ const limit = Number(opt('--limit') ?? '0') || Number.POSITIVE_INFINITY;
 const only = (opt('--only') ?? '').split(',').filter(Boolean);
 const base = opt('--base') ?? 'dev';
 const serial = flag('--serial');
+const speculativeForce = flag('--speculative');
+const speculativeOptOut = flag('--no-speculative');
+const speculativeThreshold =
+  Number(
+    opt('--speculative-threshold') ?? process.env.DOCKFLOW_LAND_SPECULATIVE_THRESHOLD ?? '8',
+  ) || 8;
+let speculative = false; // resolved in main() once tip count is known
 /** Default batch count when --batches is absent (pure, unit-tested). */
 export function defaultBatches(
   tipCount: number,
@@ -128,6 +155,93 @@ export function defaultBatches(
 export function splitTips<T>(tips: T[]): [T[], T[]] {
   const mid = Math.ceil(tips.length / 2);
   return [tips.slice(0, mid), tips.slice(mid)];
+}
+
+/**
+ * Speculative mode: default above the ready-tip threshold, so a
+ * pile never waits on manual integrator order or serial batch
+ * CI. --speculative forces it, --no-speculative/--serial opt out.
+ */
+export function speculativeEnabled(
+  tipCount: number,
+  threshold: number,
+  force: boolean,
+  optOut: boolean,
+  serialFlag: boolean,
+): boolean {
+  if (optOut || serialFlag || tipCount <= 1) return false;
+  return force || tipCount > threshold;
+}
+
+export interface TipFiles {
+  branch: string;
+  size: number;
+  files: string[];
+}
+
+/** Shared append surfaces: every tip touches them, union-resolved. */
+export function isSharedLandingFile(file: string): boolean {
+  return (
+    file.startsWith('.agents/') ||
+    file === 'bun.lock' ||
+    file === 'package-lock.json' ||
+    /(whats-new|CHANGELOG)/.test(file)
+  );
+}
+
+/**
+ * Graph-colour tips into mega-batches: tips sharing a code file
+ * get different colours (batches) where possible, so each batch
+ * pre-merges clean and parallel batch CI is not wasted on
+ * intra-batch conflicts; cumulative re-merge resolves the rest.
+ * Greedy by overlap degree, then size; batch cap bounds blast
+ * radius, split-on-fail bisect bounds a red batch.
+ */
+export function graphColourBatches(
+  tips: TipFiles[],
+  maxBatchSize = 16,
+  maxBatches = 6,
+): TipFiles[][] {
+  const codeFiles = (t: TipFiles) => t.files.filter((f) => !isSharedLandingFile(f));
+  const degree = new Map<string, number>();
+  for (const t of tips) {
+    const mine = new Set(codeFiles(t));
+    degree.set(
+      t.branch,
+      tips.filter((o) => o !== t && codeFiles(o).some((f) => mine.has(f))).length,
+    );
+  }
+  const ordered = [...tips].sort(
+    (a, b) =>
+      (degree.get(b.branch) ?? 0) - (degree.get(a.branch) ?? 0) ||
+      b.size - a.size ||
+      a.branch.localeCompare(b.branch),
+  );
+  const batches: { items: TipFiles[]; files: Set<string>; total: number }[] = [];
+  for (const tip of ordered) {
+    const mine = codeFiles(tip);
+    const overlap = (b: (typeof batches)[number]) => mine.filter((f) => b.files.has(f)).length;
+    const candidates = batches.filter((b) => b.items.length < maxBatchSize);
+    const clean = candidates
+      .filter((b) => overlap(b) === 0)
+      .sort((a, b) => a.total - b.total || a.items.length - b.items.length)[0];
+    const target =
+      clean ??
+      (batches.length < maxBatches
+        ? undefined
+        : candidates.sort(
+            (a, b) =>
+              overlap(a) - overlap(b) || a.total - b.total || a.items.length - b.items.length,
+          )[0]);
+    if (target) {
+      target.items.push(tip);
+      for (const f of mine) target.files.add(f);
+      target.total += tip.size;
+    } else {
+      batches.push({ items: [tip], files: new Set(mine), total: tip.size });
+    }
+  }
+  return batches.map((b) => b.items).filter((b) => b.length > 0);
 }
 const batchesArg = opt('--batches') ?? opt('--parallel');
 const batchesRequested = batchesArg === undefined ? null : Number(batchesArg) || 0;
@@ -877,6 +991,77 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   return 'failed';
 }
 
+/**
+ * Arm only batch PRs: disarm constituent PR auto-merge before
+ * batch CI starts, so constituents neither burn duplicate CI
+ * nor merge out from under the batch. No PR / not armed is fine.
+ */
+async function disarmConstituents(tips: string[]): Promise<number> {
+  let disarmed = 0;
+  await pool(tips, 8, async (tip) => {
+    const r = await gh(['pr', 'merge', tip, '--repo', repoSlug, '--disable-auto']);
+    if (r.code === 0) disarmed++;
+  });
+  if (disarmed > 0) console.log(`land-all: disarmed auto-merge on ${disarmed} constituent PR(s)`);
+  return disarmed;
+}
+
+/** Close constituent PRs still open after their batch merged. */
+async function closeSuperseded(tips: string[]): Promise<number> {
+  let closed = 0;
+  await pool(tips, 8, async (tip) => {
+    const view = await gh(['pr', 'view', tip, '--repo', repoSlug, '--json', 'state,number']);
+    try {
+      const pr = JSON.parse(view.out) as { state?: string; number?: number };
+      if (pr.state !== 'OPEN' || !pr.number) return;
+      const r = await gh([
+        'pr',
+        'close',
+        String(pr.number),
+        '--repo',
+        repoSlug,
+        '--comment',
+        'Closed by land-all: landed via speculative batch into dev (superseded).',
+      ]);
+      if (r.code === 0) closed++;
+    } catch {}
+  });
+  if (closed > 0) console.log(`land-all: closed ${closed} superseded constituent PR(s)`);
+  return closed;
+}
+
+/** Remove a finished batch worktree + branch (local and remote). */
+async function cleanupBatch(batch: BatchResult, landedOk: boolean) {
+  await git(['worktree', 'remove', '--force', batch.dir]);
+  rmSync(batch.dir, { recursive: true, force: true });
+  if (landedOk) {
+    await git(['branch', '-D', batch.branch]);
+    await git(['push', 'origin', `:refs/heads/${batch.branch}`]);
+  }
+}
+
+/** Local vs GitHub branch names must match; report any mismatch. */
+async function syncReport(): Promise<string[]> {
+  await git(['fetch', '--prune', 'origin']);
+  const local = new Set(
+    lines((await git(['for-each-ref', 'refs/heads', '--format=%(refname:short)'])).out),
+  );
+  const remote = new Set(
+    lines((await git(['for-each-ref', 'refs/remotes/origin', '--format=%(refname:short)'])).out)
+      .filter((b) => b !== 'origin/HEAD')
+      .map((b) => b.replace(/^origin\//, '')),
+  );
+  const mismatch = [
+    ...[...local].filter((b) => !remote.has(b)).map((b) => `local-only ${b}`),
+    ...[...remote].filter((b) => !local.has(b)).map((b) => `github-only ${b}`),
+  ];
+  console.log(
+    `land-all: branches local ${local.size} = github ${remote.size}` +
+      (mismatch.length ? `; mismatch: ${mismatch.join(', ')}` : ' (exact match)'),
+  );
+  return mismatch;
+}
+
 async function landBatches(
   selected: string[],
   baseRef: string,
@@ -885,16 +1070,19 @@ async function landBatches(
   const sized = await pool(selected, 16, async (branch) => ({
     branch,
     size: Number((await git(['rev-list', '--count', `${baseRef}..${branch}`])).out.trim()) || 1,
+    files: lines((await git(['diff', '--name-only', `${baseRef}...${branch}`])).out),
     dirty: wts.has(branch) ? !(await isClean(wts.get(branch) as string)) : false,
   }));
   const clean = sized.filter((t) => !t.dirty);
   for (const t of sized.filter((t) => t.dirty)) console.log(`  skip dirty tip ${t.branch}`);
-  const groups = partitionBatches(clean, batches);
+  const groups = speculative ? graphColourBatches(clean) : partitionBatches(clean, batches);
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
   console.log(
-    `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es): ` +
+    `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es)` +
+      `${speculative ? ' (speculative graph-coloured mega-batches, CI in parallel, no integrator order)' : ''}: ` +
       groups.map((g) => g.length).join('/'),
   );
+  if (speculative) await disarmConstituents(clean.map((t) => t.branch));
   const built = await Promise.all(
     groups.map((g, i) =>
       buildBatch(
@@ -922,6 +1110,8 @@ async function landBatches(
     if (outcome === 'landed') {
       for (const t of batch.landed) landed.add(t);
       await git(['fetch', 'origin', base]);
+      if (speculative) await closeSuperseded(batch.landed);
+      await cleanupBatch(batch, true);
       return;
     }
     if (outcome === 'check-failed' && batch.landed.length > 1 && depth < 6) {
@@ -929,16 +1119,21 @@ async function landBatches(
       console.log(
         `land-all: ${batch.branch} failed checks; bisecting ${batch.landed.length} tip(s) into ${halves.map((h) => h.length).join('+')}`,
       );
-      for (const half of halves) {
-        await git(['fetch', 'origin', base]);
-        const child = await buildBatch(
-          splitCounter++,
-          `${stamp}s${depth + 1}`,
-          half,
-          `origin/${base}`,
-        );
-        await landOrBisect(child, depth + 1);
-      }
+      await cleanupBatch(batch, false);
+      // Bisect halves build and land concurrently: a red mega-
+      // batch costs one parallel CI round, not two serial ones.
+      await Promise.all(
+        halves.map(async (half) => {
+          await git(['fetch', 'origin', base]);
+          const child = await buildBatch(
+            splitCounter++,
+            `${stamp}s${depth + 1}`,
+            half,
+            `origin/${base}`,
+          );
+          await landOrBisect(child, depth + 1);
+        }),
+      );
       return;
     }
     failures.push(
@@ -947,19 +1142,30 @@ async function landBatches(
         : `${batch.branch}: batch PR did not land (${batch.landed.join(', ')})`,
     );
   };
-  for (const batch of built) await landOrBisect(batch, 0);
+  if (speculative) {
+    // All batch PRs publish, arm and poll concurrently; first
+    // green+up-to-date merges, others re-merge dev in landBatch.
+    await Promise.all(built.map((batch) => landOrBisect(batch, 0)));
+  } else {
+    for (const batch of built) await landOrBisect(batch, 0);
+  }
   return { landed, failures };
 }
 
 // ---------- cleanup ----------
 
-async function cleanup(merged: string[], wts: Map<string, string>, landedNow: Set<string>) {
+async function cleanup(
+  merged: string[],
+  wts: Map<string, string>,
+  landedNow: Set<string>,
+  forceLanded = false,
+) {
   const current = (await git(['branch', '--show-current'])).out.trim();
   const remoteDelete: string[] = [];
   let removed = 0;
   for (const b of merged) {
     if (b === current || b === base || b === 'main') continue;
-    if (landedNow.has(b) && !cleanupLanded) continue;
+    if (landedNow.has(b) && !cleanupLanded && !forceLanded) continue;
     const dir = wts.get(b);
     if (dir) {
       if (!(await isClean(dir))) continue;
@@ -1075,7 +1281,21 @@ async function main() {
     `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
       `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,
   );
-  batches = defaultBatches(selected.length, batchesRequested, serial);
+  speculative = speculativeEnabled(
+    selected.length,
+    speculativeThreshold,
+    speculativeForce,
+    speculativeOptOut,
+    serial,
+  );
+  batches = speculative
+    ? Math.min(6, Math.ceil(selected.length / 16))
+    : defaultBatches(selected.length, batchesRequested, serial);
+  if (speculative)
+    console.log(
+      `land-all: speculative default (${selected.length} tips > threshold ${speculativeThreshold}): ` +
+        'graph-coloured mega-batches, parallel CI, arm batch PRs only',
+    );
   const listing = await pool(selected, 16, async (t) => {
     const ahead = (await git(['rev-list', '--count', `${baseRef}..${t}`])).out.trim();
     const dir = wts.get(t);
@@ -1100,7 +1320,10 @@ async function main() {
     if (!noCleanup) {
       await git(['fetch', 'origin', base]);
       const after = await discover(baseRef);
-      await cleanup(after.merged, await worktreeMap(), landed);
+      // Speculative mode cleans landed constituents too (clean
+      // worktrees only): pile branches must not linger as litter.
+      await cleanup(after.merged, await worktreeMap(), landed, speculative);
+      if (speculative) await syncReport();
     }
     console.log(
       `land-all: landed ${landed.size}/${selected.length} stack(s) in ${batches} batch(es), failed ${failures.length}` +
