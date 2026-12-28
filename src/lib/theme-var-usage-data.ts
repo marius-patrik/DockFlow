@@ -3239,3 +3239,4 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-shadow': [
   '--setup-title-size': [
   '--setup-width': [
+      count: 29,

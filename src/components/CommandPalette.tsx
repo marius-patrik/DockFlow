@@ -549,3 +549,7 @@ export function CommandPalette({
     </CommandDialog>
   );
 }
+import { ShortcutChips } from '@/components/ShortcutChips';
+              <Search size={12} />
+                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
+                    <ShortcutChips label={bindingLabel(command.id)} />
