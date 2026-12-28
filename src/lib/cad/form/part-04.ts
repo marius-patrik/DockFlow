@@ -106,7 +106,7 @@ export function resolveFormBody(feature: Record<string, unknown>) {
   if (feature.kind !== 'form') warnings.push(`unknown form feature kind: ${String(feature.kind)}`);
   const { body, warnings: bodyWarnings } = normalizeFormBody(feature.body);
   warnings.push(...bodyWarnings);
-  const finish = feature.finish === 'surface' ? 'surface' : 'solid';
+  const finish: 'solid' | 'surface' = feature.finish === 'surface' ? 'surface' : 'solid';
   const thickenMm = Math.abs(finite(feature.thickenMm, 0));
   const validation = validateForm(body);
   if (finish === 'solid' && !validation.closed && !thickenMm) {

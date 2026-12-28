@@ -44,7 +44,12 @@ import {
   type SubtitlePreferences,
   type SubtitleStyle,
 } from '@/lib/video-subtitles';
-import { DEFAULT_OPTIONS, type OpenedVideo, type VideoOptionsState } from './shared';
+import {
+  DEFAULT_OPTIONS,
+  type OpenedVideo,
+  type SubtitleTrack,
+  type VideoOptionsState,
+} from './shared';
 
 export function useVideoPanelCore() {
   const { t } = useTranslation();
@@ -234,6 +239,11 @@ export function useVideoPanelCore() {
 
   const playNextRef = useRef<() => void>(() => undefined);
   const playPreviousRef = useRef<() => void>(() => undefined);
+  // Filled by the controls hook; the open hook (composed before it)
+  // auto-selects a subtitle track through this ref.
+  const selectSubtitleRef = useRef<(track: SubtitleTrack | null) => Promise<void>>(
+    async () => undefined,
+  );
   const {
     volume,
     setVolume,
@@ -493,6 +503,7 @@ export function useVideoPanelCore() {
     preloadedRef,
     playNextRef,
     playPreviousRef,
+    selectSubtitleRef,
     volume,
     setVolume,
     muted,

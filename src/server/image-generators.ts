@@ -184,7 +184,7 @@ export async function encodeExport(
       )
       .toBuffer();
   if (settings.format === 'png' || settings.format === 'jpeg') {
-    let bytes = new Uint8Array(encoded);
+    let bytes: Uint8Array = new Uint8Array(encoded);
     const info = applyMetadataPolicy(documentFileInfo(doc), settings.metadata);
     bytes =
       settings.metadata === 'none'

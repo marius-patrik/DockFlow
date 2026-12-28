@@ -233,7 +233,7 @@ function Inspector() {
               value={instance.props?.action ?? 'toggle-sidebar'}
               onValueChange={(value) =>
                 updateShellInstance(instance.instanceId, {
-                  props: { ...instance.props, action: value },
+                  props: { ...instance.props, action: value ?? undefined },
                 })
               }
             >

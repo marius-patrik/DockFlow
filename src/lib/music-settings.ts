@@ -37,7 +37,7 @@ export interface MusicSettings {
   scanIntervalHours: number;
   autoTag: boolean;
   lyricsSources: string[];
-  metadataSources: string[];
+  metadataSources: Array<(typeof METADATA_SOURCES)[number]>;
   sidebarSections: SectionCustomisation[];
   homeSections: SectionCustomisation[];
 }
@@ -116,15 +116,18 @@ function bool(value: unknown, fallback: boolean): boolean {
 }
 
 /** Ordered source priority: known sources only, deduped, missing appended. */
-export function normaliseSourcePriority(value: unknown, known: readonly string[]): string[] {
+export function normaliseSourcePriority<T extends string>(
+  value: unknown,
+  known: readonly T[],
+): T[] {
   const wanted = Array.isArray(value)
     ? value
     : typeof value === 'string'
       ? value.split(/[,\s]+/)
       : [];
-  const out: string[] = [];
+  const out: T[] = [];
   for (const item of wanted) {
-    const id = String(item).trim().toLowerCase();
+    const id = String(item).trim().toLowerCase() as T;
     if (known.includes(id) && !out.includes(id)) out.push(id);
   }
   for (const id of known) if (!out.includes(id)) out.push(id);

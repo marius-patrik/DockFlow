@@ -72,7 +72,9 @@ export const videoSessionProcedures = {
     .input(z.object({ scheduledAt: z.number(), now: z.number().optional() }))
     .query(({ input }) => ({ status: wakeStatus(input.scheduledAt, input.now ?? Date.now()) })),
   sessionExport: protectedProcedure
-    .input(z.object({ session: z.unknown(), preferences: z.record(z.unknown()).optional() }))
+    .input(
+      z.object({ session: z.unknown(), preferences: z.record(z.string(), z.unknown()).optional() }),
+    )
     .query(({ input }) =>
       exportVideoState({ session: input.session, preferences: input.preferences, now: Date.now() }),
     ),
