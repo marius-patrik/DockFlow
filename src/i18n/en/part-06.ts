@@ -2,6 +2,11 @@
 export default {
   video: {
     title: 'Video',
+    watch: {
+      roomCode: 'Room code',
+      roomCodeTooShort: 'Enter at least 4 characters.',
+      chatMessage: 'Message',
+    },
     interface: {
       title: 'Interface',
       viewMode: 'View mode',

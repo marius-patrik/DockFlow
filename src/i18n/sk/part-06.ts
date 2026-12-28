@@ -2,6 +2,11 @@
 export default {
   video: {
     title: 'Video',
+    watch: {
+      roomCode: 'Kód miestnosti',
+      roomCodeTooShort: 'Zadajte aspoň 4 znaky.',
+      chatMessage: 'Správa',
+    },
     interface: {
       title: 'Rozhranie',
       viewMode: 'Režim zobrazenia',

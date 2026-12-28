@@ -246,7 +246,7 @@ function Grow({
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   placeholder: string;
   invalid?: boolean;
-  describedBy?: string;
+  describedBy?: string | undefined;
   autoFocus?: boolean;
 }) {
   const ref = React.useRef<HTMLTextAreaElement>(null);

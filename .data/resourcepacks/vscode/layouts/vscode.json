@@ -16,7 +16,6 @@
     "appearance.statusbarPlacement": "full",
     "appearance.mainCorners": "straight",
     "appearance.floatingCorners": "rounded",
-    "appearance.windowControls": "macos",
     "appearance.windowMinimizeEffect": "none",
     "appearance.motion": "reduced",
     "appearance.tooltipsEnabled": true,
@@ -66,14 +65,6 @@
       "version": 8,
       "regions": {
         "titlebar": [
-          {
-            "instanceId": "window-controls@titlebar",
-            "elementId": "window-controls",
-            "flexGrow": 0,
-            "flexShrink": 1,
-            "flexBasis": "auto",
-            "align": "auto"
-          },
           {
             "instanceId": "sidebar-toggle@titlebar",
             "elementId": "sidebar-toggle",

@@ -174,6 +174,8 @@ export default {
       usedAgo: 'used {{time}}',
       deleteDeployKeyAria: 'Delete deploy key {{title}}',
       deployKeyTitlePlaceholder: 'Title',
+      deployKeyLabel: 'Public key',
+      deployKeyTooShort: 'Enter the full public key.',
       readOnly: 'Read-only',
       addDeployKey: 'Add deploy key',
       deployKeyAdded: 'Deploy key added',

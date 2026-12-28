@@ -47,8 +47,6 @@ describe('classifyThemeVar', () => {
     }
     const easing = byName.get('--motion-ease-standard');
     if (easing) expect(classifyThemeVar(easing).kind).toBe('easing');
-    const filter = byName.get('--window-control-disc-hover-filter');
-    if (filter) expect(classifyThemeVar(filter).kind).toBe('filter');
     const features = byName.get('--font-feature-settings');
     if (features) expect(classifyThemeVar(features).kind).toBe('font-features');
   });
