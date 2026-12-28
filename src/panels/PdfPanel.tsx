@@ -1426,10 +1426,10 @@ export function PdfViewer({
           {loading || !doc ? (
             <div className="grid gap-3 p-6">
               <Skeleton className="mx-auto h-[70vh] w-full max-w-2xl" />
-              <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} />
                 {t('pdf.loading', { title, defaultValue: `Loading ${title}…` })}
-              </p>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-4 px-6 py-4">
