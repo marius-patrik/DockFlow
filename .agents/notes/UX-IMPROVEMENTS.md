@@ -945,6 +945,12 @@ Boxes flip only with verification evidence named in the same change.
   Document open-by-path/URL and new style-set name (visible labels,
   blank explained, Enter submits); silent-disabled submits 102 → 99
   measured; wiring pins in form-adoption tests.)
+  Phase 56, .agents/notes/plans/ux-phase56.md: adoption wave 14 —
+  CAD viewport named view, selection set and rename node (visible
+  labels, blank and missing selection explained in field order,
+  Enter submits); missing cadViewport i18n keys added EN/CS/SK;
+  silent-disabled submits 115 → 112 measured; wiring pins in
+  form-adoption tests.
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;
