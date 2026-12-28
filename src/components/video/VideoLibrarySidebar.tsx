@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +31,7 @@ import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepth
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
@@ -78,6 +81,7 @@ export function VideoLibrarySidebar({
   playlistSection?: ReactNode;
   snapshotSection?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const dockedSpec = useSetting<string>('video.dockedSections');
   const docked = parseIdList(dockedSpec ?? '', VIDEO_DOCKED_SECTIONS).visible;
@@ -86,6 +90,16 @@ export function VideoLibrarySidebar({
   const [folder, setFolder] = useState('.');
   const [search, setSearch] = useState('');
   const [playlistName, setPlaylistName] = useState('');
+  const [playlistSubmitted, setPlaylistSubmitted] = useState(false);
+  const playlistErrors = playlistSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'video-playlist-name',
+          label: 'Playlist name',
+          message: playlistName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const library = useQuery(trpc.video.library.queryOptions({ search: search || undefined }));
   const continueWatching = useQuery(trpc.video.continueWatching.queryOptions());
   const playlists = useQuery(trpc.video.playlists.queryOptions());
@@ -241,18 +255,32 @@ export function VideoLibrarySidebar({
             ))}
           </div>
         ))}
+        <FormErrorSummary errors={playlistErrors} />
+        <label htmlFor="video-playlist-name" className="mt-1 block text-xs text-muted-foreground">
+          Playlist name
+          <RequiredMark />
+        </label>
         <div className="mt-1 flex gap-2">
           <Input
+            id="video-playlist-name"
             value={playlistName}
             onChange={(e) => setPlaylistName(e.target.value)}
             aria-label="Playlist name"
+            aria-required
+            aria-invalid={playlistErrors.length > 0 || undefined}
+            aria-describedby={playlistErrors.length > 0 ? 'video-playlist-name-error' : undefined}
             placeholder="New playlist"
           />
           <Button
             size="sm"
             variant="outline"
-            disabled={!playlistName.trim()}
             onClick={() => {
+              setPlaylistSubmitted(true);
+              if (!playlistName.trim()) {
+                focusFormField('video-playlist-name');
+                return;
+              }
+              setPlaylistSubmitted(false);
               createPlaylist.mutate({ name: playlistName.trim(), smartRules: null });
               setPlaylistName('');
             }}
@@ -272,6 +300,11 @@ export function VideoLibrarySidebar({
             Smart
           </Button>
         </div>
+        {playlistErrors[0] ? (
+          <p id="video-playlist-name-error" className="mt-1 text-xs text-destructive">
+            {playlistErrors[0].message}
+          </p>
+        ) : null}
       </section>
       {currentPath ? (
         <section>
@@ -360,49 +393,3 @@ export function VideoLibrarySidebar({
     </PanelSidebar>
   );
 }
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-  const { t } = useTranslation();
-  const [playlistSubmitted, setPlaylistSubmitted] = useState(false);
-  const playlistErrors = playlistSubmitted
-    ? collectFormErrors([
-        {
-          fieldId: 'video-playlist-name',
-          label: 'Playlist name',
-          message: playlistName.trim() ? null : t('formFieldRequired'),
-        },
-      ])
-    : [];
-        <FormErrorSummary errors={playlistErrors} />
-        <label htmlFor="video-playlist-name" className="mt-1 block text-xs text-muted-foreground">
-          Playlist name
-          <RequiredMark />
-        </label>
-            id="video-playlist-name"
-            aria-required
-            aria-invalid={playlistErrors.length > 0 || undefined}
-            aria-describedby={playlistErrors.length > 0 ? 'video-playlist-name-error' : undefined}
-              setPlaylistSubmitted(true);
-              if (!playlistName.trim()) {
-                focusFormField('video-playlist-name');
-                return;
-              }
-              setPlaylistSubmitted(false);
-        {playlistErrors[0] ? (
-          <p id="video-playlist-name-error" className="mt-1 text-xs text-destructive">
-            {playlistErrors[0].message}
-          </p>
-      <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} />
-      <VideoNetworkSection
-        onPlayUrl={onPlayUrl}
-        onPlayPath={(itemPath) => onPlay(itemPath, 0)}
-      <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
-      <VideoExtensionsSection
-        currentTitle={currentTitle}
-        onPlayUrl={onPlayUrl}
-        onApplyFilter={onApplyFilter}
-        onRemoteCommand={onRemoteCommand}
-      <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
-      <VideoConvertSection currentPath={currentPath} />
-      <VideoPreferencesSection />
