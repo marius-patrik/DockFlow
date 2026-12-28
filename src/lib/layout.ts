@@ -36,7 +36,12 @@ import {
 } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
-import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
+import {
+  getSettingsValues,
+  loadLocalSettings,
+  subscribeSettings,
+  updateSettingsValues,
+} from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import {
@@ -61,6 +66,7 @@ import {
   setScratchpadShown,
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
+import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
 import {
   matchWindowRule,
   moveWindowRule,
@@ -2000,6 +2006,19 @@ function mainStackRatio(): number {
  * stacks first split into one window per panel.
  */
 export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false): boolean {
+  // Record the choice first (workspace meta + general.tilingLayout
+  // setting stay in sync) even when there is nothing to tile yet, so
+  // the next tile/palette command uses the chosen layout.
+  setWindowsMeta({
+    ...windowsMeta,
+    tilingLayout: layout,
+    workspaces: windowsMeta.workspaces.map((slot) =>
+      slot.id === windowsMeta.activeWorkspaceId ? { ...slot, tilingLayout: layout } : slot,
+    ),
+  });
+  if (getSettingsValues()['general.tilingLayout'] !== layout) {
+    updateSettingsValues({ 'general.tilingLayout': layout });
+  }
   if (!api) return false;
   const gridGroups = api.groups.filter(
     (group) => group.api.location.type === 'grid' && group.panels.length > 0,
@@ -2009,13 +2028,6 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
   const windows: string[][] = tileAllPanels
     ? gridGroups.flatMap((group) => group.panels.map((panel) => [panel.id]))
     : gridGroups.map((group) => group.panels.map((panel) => panel.id));
-  setWindowsMeta({
-    ...windowsMeta,
-    tilingLayout: layout,
-    workspaces: windowsMeta.workspaces.map((slot) =>
-      slot.id === windowsMeta.activeWorkspaceId ? { ...slot, tilingLayout: layout } : slot,
-    ),
-  });
 
   if (layout === 'monocle') {
     const target = gridGroups[0];
@@ -2073,6 +2085,18 @@ export function cycleTilingLayout(): TilingLayoutId {
 export function equalizeSplits(): boolean {
   return applyTilingLayout(windowsMeta.tilingLayout);
 }
+
+// Editing general.tilingLayout in Settings re-tiles immediately;
+// applyTilingLayout writes the setting back when a command changes
+// it. tilingLayoutToApply guards startup (restored layout wins) and
+// the write-back loop.
+let lastTilingSetting: unknown = getSettingsValues()['general.tilingLayout'];
+subscribeSettings(() => {
+  const next = getSettingsValues()['general.tilingLayout'];
+  const toApply = tilingLayoutToApply(lastTilingSetting, next, windowsMeta.tilingLayout);
+  lastTilingSetting = next;
+  if (toApply) applyTilingLayout(toApply);
+});
 
 function activeWindowIndex(windows: WindowInfo[]): number {
   const activeId = api?.activePanel?.id;

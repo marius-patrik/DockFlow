@@ -278,6 +278,14 @@ reference/history load just-in-time). Update it same-change.
   in-memory snapshot, which holds DEFAULTS until `applySettings` runs —
   persisting a setting during `initLayout` through it wipes user settings;
   merge into `loadLocalSettings().values` instead (see `persistSetting`).
+- Settings schema is `settings.yaml` only (`settings.json` is a stale
+  duplicate; keys defined only there are dead — the form never shows
+  them and `mergeWithDefaults` drops stored values). Every yaml key
+  needs a live consumer; `settings-defaults.ts` is generated from the
+  yaml and asserted equal by test. Location settings
+  (omnibar/settings/language/secondary toggles) move their element in
+  a customised shell layout on change (`withShellElementLocation`);
+  `general.tilingLayout` re-tiles on edit and commands write it back.
 - Base UI variants: `data-horizontal:` not `data-orientation` (giant tabs).
 - cmdk: use `data-[selected=true]`, not presence selector.
 - HMR resets module-level Dockview api — api on globalThis +
