@@ -1,0 +1,71 @@
+import { z } from 'zod';
+import {
+  applyCellStyle,
+  cellStyleCatalogue,
+  cellStyleFromSelection,
+  deleteCellStyle,
+  mergeCellStyles,
+  upsertCellStyle,
+} from '../lib/sheet-cell-styles';
+import { sheetCellStyleFormatSchema, sheetWorkbookSchema } from '../lib/sheet-model';
+import { protectedProcedure } from './procedure';
+
+/**
+ * Home Styles cell-style procedures (docs/plans/sheet-cell-styles.md),
+ * spread into the sheet router; auto-project as MCP tools. All
+ * processing runs here on the server; the panel renders the gallery.
+ */
+const protectionSchema = z.object({
+  locked: z.boolean().optional(),
+  hidden: z.boolean().optional(),
+});
+
+export const sheetCellStyleProcedures = {
+  cellStyleCatalogue: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema.optional() }).optional())
+    .query(({ input }) => cellStyleCatalogue(input?.workbook)),
+  applyCellStyle: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        styleName: z.string().min(1).max(255),
+      }),
+    )
+    .mutation(({ input }) => applyCellStyle(input.workbook, input)),
+  upsertCellStyle: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        name: z.string().min(1).max(255),
+        format: sheetCellStyleFormatSchema.optional(),
+        protection: protectionSchema.optional(),
+        sourceName: z.string().min(1).max(255).optional(),
+      }),
+    )
+    .mutation(({ input }) => upsertCellStyle(input.workbook, input)),
+  deleteCellStyle: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema, name: z.string().min(1).max(255) }))
+    .mutation(({ input }) => deleteCellStyle(input.workbook, input)),
+  cellStyleFromSelection: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        name: z.string().min(1).max(255),
+        protection: protectionSchema.optional(),
+      }),
+    )
+    .mutation(({ input }) => cellStyleFromSelection(input.workbook, input)),
+  mergeCellStyles: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        source: sheetWorkbookSchema,
+        onConflict: z.enum(['skip', 'overwrite', 'rename']).optional(),
+      }),
+    )
+    .mutation(({ input }) => mergeCellStyles(input.workbook, input)),
+};
