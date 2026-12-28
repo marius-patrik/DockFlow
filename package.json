@@ -31,7 +31,8 @@
     "cleanup:branches": "bun run scripts/cleanup-branches.ts",
     "version:print": "bun scripts/app-version.ts",
     "version:stamp": "bun scripts/app-version.ts --write",
-    "github:sync": "bun run scripts/github-sync-branches.ts"
+    "github:sync": "bun run scripts/github-sync-branches.ts",
+    "prepare": "bun scripts/install-hooks.ts"
   },
   "type": "module",
   "version": "0.1.2235",
