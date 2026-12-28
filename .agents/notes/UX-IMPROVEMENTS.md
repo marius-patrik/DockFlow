@@ -760,6 +760,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   frame no longer commits 0/NaN/a fallback mid-edit. Remaining:
   69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
   VS Code/Music/Vector/CAD and the theme-var editor.
+  Adoption wave 13 (TODO row 53): every Video numeric field (MaxCLL
+  nits, sequence fps, master volume %, OSD duration ms, duck level %,
+  sleep minutes and the 16 channel-matrix gains) renders the shared
+  control with its existing bounds and units; clearing a volume, fps
+  or matrix gain no longer commits 0 mid-edit, typed units convert
+  (`2s` in the ms field, `1h` in the minutes field). Remaining:
+  62 raw number fields in Image/Sheet/Slide/Document/KiCad/VS Code/
+  Music/Vector/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

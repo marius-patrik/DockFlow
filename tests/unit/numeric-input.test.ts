@@ -107,4 +107,25 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('0,05', { min: 0.001, step: 0.001 })).toBe(0.05);
     expect(commitNumericInput('2', { min: 0, max: 1, step: 0.1 })).toBe(1);
   });
+
+  // Field configs the Video sections render (TODO row 53): typed
+  // units convert into the field unit, bounds clamp, clearing
+  // commits nothing.
+  test('video fields convert units and clamp to their bounds', () => {
+    expect(commitNumericInput('1000nits', { min: 0, max: 10000, step: 1, unit: 'nits' })).toBe(
+      1000,
+    );
+    expect(commitNumericInput('240fps', { min: 1, max: 120, step: 1, unit: 'fps' })).toBe(120);
+    expect(commitNumericInput('200%', { min: 0, max: 150, step: 1, unit: '%' })).toBe(150);
+    expect(commitNumericInput('2s', { min: 500, max: 10000, step: 250, unit: 'ms' })).toBe(2000);
+    expect(commitNumericInput('1h', { min: 1, max: 1440, step: 1, unit: 'min' })).toBe(60);
+    expect(commitNumericInput('', { min: 0, max: 100, step: 1, unit: '%' })).toBeNull();
+  });
+
+  test('video channel-matrix gains snap to tenths within range', () => {
+    const gain = { min: -2, max: 2, step: 0.1 };
+    expect(commitNumericInput('0,5', gain)).toBe(0.5);
+    expect(commitNumericInput('-3', gain)).toBe(-2);
+    expect(commitNumericInput('1.26', gain)).toBe(1.3);
+  });
 });
