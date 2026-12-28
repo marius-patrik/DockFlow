@@ -9,10 +9,11 @@ export const SIDEBAR_SECTION_WORKSPACE_CAP = 24;
 export interface SidebarSectionPatch {
   expanded?: Record<string, boolean>;
   scroll?: Record<string, number>;
+  order?: string[];
 }
 
 /**
- * Merge one workspace's expansion/scroll patch into the stored memory.
+ * Merge one workspace's expansion/scroll/order patch into the stored memory.
  * The touched workspace moves to the most-recent end, so the cap prunes
  * stale workspaces first. A patch that changes nothing returns the
  * resolved current state, so callers can skip the settings write.
@@ -24,12 +25,13 @@ export function updateSidebarSectionState(
 ): SidebarSectionState {
   const state = resolveSidebarSectionState(current);
   if (!workspaceId) return state;
-  const memory = state[workspaceId] ?? { expanded: {}, scroll: {} };
+  const memory = state[workspaceId] ?? { expanded: {}, scroll: {}, order: [] };
   const next: SidebarSectionState = { ...state };
   delete next[workspaceId];
   next[workspaceId] = {
     expanded: { ...memory.expanded, ...patch.expanded },
     scroll: { ...memory.scroll },
+    order: patch.order ? [...new Set(patch.order.filter(Boolean))].slice(0, 32) : [...memory.order],
   };
   for (const [view, top] of Object.entries(patch.scroll ?? {})) {
     if (Number.isFinite(top) && top > 0) next[workspaceId].scroll[view] = Math.round(top);

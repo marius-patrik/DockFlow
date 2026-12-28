@@ -20,6 +20,7 @@ import {
   FolderTree,
   GitBranch,
   Github,
+  GripVertical,
   List,
   Search,
   X,
@@ -55,6 +56,8 @@ import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { moveSidebarSection } from '@/lib/sidebar-section-state/move-sidebar-section';
+import { orderSidebarSections } from '@/lib/sidebar-section-state/order-sidebar-sections';
 import { resolveSidebarSectionState } from '@/lib/sidebar-section-state/resolve-sidebar-section-state';
 import {
   type SidebarSectionPatch,
@@ -192,6 +195,7 @@ export function SidebarSection() {
   };
   const toggleSection = (sectionId: string, open: boolean) =>
     persistMemory({ expanded: { [sectionId]: open } });
+  const reorderSections = (order: string[]) => persistMemory({ order });
 
   // Scroll: capture the primary scrollable's position (debounced write,
   // flushed on view/workspace switch and unmount), restore it when the
@@ -349,7 +353,9 @@ export function SidebarSection() {
             <ExplorerSections
               {...explorerSections}
               expanded={memory?.expanded ?? {}}
+              order={memory?.order ?? []}
               onToggleSection={toggleSection}
+              onReorderSections={reorderSections}
             />
           ) : (
             <FileTree density="compact" />
@@ -394,36 +400,78 @@ export function SidebarSection() {
 }
 
 /** Collapsible stacked section (Open Editors / Explorer / Outline / Timeline).
- * Expansion is controlled by the caller so it persists per workspace. */
+ * Expansion and order are controlled by the caller so both persist per
+ * workspace. The header drags to reorder (drop takes the target's
+ * place); Alt+ArrowUp/Down on the focused header is the keyboard path. */
 function StackedSection({
+  sectionId,
   title,
   grow,
   open,
   onToggle,
+  onMove,
   children,
 }: {
+  sectionId: string;
   title: string;
   grow?: boolean;
   open: boolean;
   onToggle: (open: boolean) => void;
+  onMove: (sectionId: string, target: string | number) => void;
   children: ReactNode;
 }) {
   const Chevron = open ? ChevronDown : ChevronRight;
+  const [dropTarget, setDropTarget] = useState(false);
   return (
     <div
+      data-sidebar-section={sectionId}
       className={cn(
         'flex min-h-0 w-full min-w-0 flex-col border-t border-sidebar-border first:border-t-0',
         grow && open ? 'flex-1' : 'shrink-0',
+        dropTarget && 'shadow-[inset_0_2px_0_0_var(--color-ring)]',
       )}
     >
       <button
         type="button"
+        draggable
         aria-expanded={open}
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+        onDragStart={(event) => {
+          event.dataTransfer.setData('application/x-dockflow-sidebar-section', sectionId);
+          event.dataTransfer.effectAllowed = 'move';
+        }}
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes('application/x-dockflow-sidebar-section')) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            setDropTarget(true);
+          }
+        }}
+        onDragLeave={() => setDropTarget(false)}
+        onDrop={(event) => {
+          const dragged = event.dataTransfer.getData('application/x-dockflow-sidebar-section');
+          setDropTarget(false);
+          if (dragged && dragged !== sectionId) {
+            event.preventDefault();
+            onMove(dragged, sectionId);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (!event.altKey) return;
+          if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            onMove(sectionId, -1);
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            onMove(sectionId, 1);
+          }
+        }}
         onClick={() => onToggle(!open)}
-        className="flex h-(--sidebar-header-height,1.5rem) w-full shrink-0 items-center gap-1 px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 hover:bg-accent hover:text-accent-foreground"
+        className="group/section flex h-(--sidebar-header-height,1.5rem) w-full shrink-0 cursor-grab items-center gap-1 px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
       >
         <Chevron className="size-3.5 shrink-0" />
-        <span className="min-w-0 truncate">{title}</span>
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <GripVertical className="size-3.5 shrink-0 opacity-0 group-hover/section:opacity-60" />
       </button>
       {open ? <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div> : null}
     </div>
@@ -539,58 +587,101 @@ function TimelineView() {
 
 /**
  * Stacked Explorer sections (general.explorer* settings, any profile):
- * Open Editors above the tree, Outline + Timeline below, each collapsible.
+ * Open Editors, the tree, Outline and Timeline, each collapsible and
+ * drag/keyboard reorderable; the order persists per workspace and
+ * hidden sections return to their remembered place when re-enabled.
  */
 function ExplorerSections({
   openEditors,
   outline,
   timeline,
   expanded,
+  order,
   onToggleSection,
+  onReorderSections,
 }: {
   openEditors: boolean;
   outline: boolean;
   timeline: boolean;
   expanded: Record<string, boolean>;
+  order: string[];
   onToggleSection: (sectionId: string, open: boolean) => void;
+  onReorderSections: (order: string[]) => void;
 }) {
-  const section = (sectionId: string) => ({
-    open: expanded[sectionId] !== false,
-    onToggle: (open: boolean) => onToggleSection(sectionId, open),
-  });
   const { t } = useTranslation();
   // The sidebar view header above already says Explorer; the stacked
   // tree section is the workspace folder (VS Code shows the folder
   // name here), never a second Explorer header.
   const workspaceLabel = useAppStore((state) => state.activeRepo.label);
+  const available = [
+    ...(openEditors ? ['open-editors'] : []),
+    'explorer',
+    ...(outline ? ['outline'] : []),
+    ...(timeline ? ['timeline'] : []),
+  ];
+  const ordered = orderSidebarSections(available, order);
+  const move = (sectionId: string, target: string | number) => {
+    const next = moveSidebarSection(ordered, sectionId, target);
+    if (next.join() === ordered.join()) return;
+    // Persist the full known order: apply the same move to the
+    // remembered order (hidden sections included) so a hidden section
+    // keeps its place relative to the visible ones.
+    const full = orderSidebarSections([...available, ...order], order);
+    const targetId =
+      typeof target === 'string' ? target : ordered[ordered.indexOf(sectionId) + target];
+    onReorderSections(targetId ? moveSidebarSection(full, sectionId, targetId) : next);
+  };
+  const section = (sectionId: string) => ({
+    sectionId,
+    open: expanded[sectionId] !== false,
+    onToggle: (open: boolean) => onToggleSection(sectionId, open),
+    onMove: move,
+  });
+  const render = (sectionId: string) => {
+    switch (sectionId) {
+      case 'open-editors':
+        return (
+          <StackedSection
+            key={sectionId}
+            title={t('explorer.openEditors', { defaultValue: 'Open Editors' })}
+            {...section(sectionId)}
+          >
+            <OpenEditorsView />
+          </StackedSection>
+        );
+      case 'outline':
+        return (
+          <StackedSection
+            key={sectionId}
+            title={t('outline', { defaultValue: 'Outline' })}
+            {...section(sectionId)}
+          >
+            <div className="max-h-56 min-h-0 overflow-hidden">
+              <OutlineView />
+            </div>
+          </StackedSection>
+        );
+      case 'timeline':
+        return (
+          <StackedSection
+            key={sectionId}
+            title={t('explorer.timeline', { defaultValue: 'Timeline' })}
+            {...section(sectionId)}
+          >
+            <TimelineView />
+          </StackedSection>
+        );
+      default:
+        return (
+          <StackedSection key={sectionId} title={workspaceLabel} grow {...section(sectionId)}>
+            <FileTree density="compact" />
+          </StackedSection>
+        );
+    }
+  };
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
-      {openEditors ? (
-        <StackedSection
-          title={t('explorer.openEditors', { defaultValue: 'Open Editors' })}
-          {...section('open-editors')}
-        >
-          <OpenEditorsView />
-        </StackedSection>
-      ) : null}
-      <StackedSection title={workspaceLabel} grow {...section('explorer')}>
-        <FileTree density="compact" />
-      </StackedSection>
-      {outline ? (
-        <StackedSection title={t('outline', { defaultValue: 'Outline' })} {...section('outline')}>
-          <div className="max-h-56 min-h-0 overflow-hidden">
-            <OutlineView />
-          </div>
-        </StackedSection>
-      ) : null}
-      {timeline ? (
-        <StackedSection
-          title={t('explorer.timeline', { defaultValue: 'Timeline' })}
-          {...section('timeline')}
-        >
-          <TimelineView />
-        </StackedSection>
-      ) : null}
+      {ordered.map(render)}
     </div>
   );
 }
