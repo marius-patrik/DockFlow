@@ -296,6 +296,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       </h4>
       <div className="grid grid-cols-2 gap-2">
         <select
+          aria-label={t('a11y.dateFormat')}
           className={inputClass}
           value={dateFormat}
           onChange={(e) => setDateFormat(e.target.value)}
@@ -307,6 +308,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           ))}
         </select>
         <select
+          aria-label="Date language"
           className={inputClass}
           value={dateLanguage}
           onChange={(e) => setDateLanguage(e.target.value)}
@@ -316,6 +318,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           <option value="sk">Slovenčina</option>
         </select>
         <select
+          aria-label="Calendar"
           className={inputClass}
           value={dateCalendar}
           onChange={(e) => setDateCalendar(e.target.value as SlideShape['fieldCalendar'])}
@@ -366,6 +369,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
 
       <h4 className="mt-1 font-medium">{t('slide.object', { defaultValue: 'Object (OLE)' })}</h4>
       <select
+        aria-label={t('a11y.oleProgram')}
         className={inputClass}
         value={oleProgram}
         onChange={(e) => setOleProgram(e.target.value)}
@@ -448,6 +452,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <h4 className="mt-1 font-medium">{t('slide.symbol', { defaultValue: 'Symbol' })}</h4>
       <div className="grid grid-cols-2 gap-2">
         <select
+          aria-label={t('a11y.symbolFont')}
           className={inputClass}
           value={symbolFont}
           onChange={(e) => setSymbolFont(e.target.value)}
@@ -459,6 +464,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           ))}
         </select>
         <select
+          aria-label="Symbol subset"
           className={inputClass}
           value={symbolSubset}
           onChange={(e) => setSymbolSubset(e.target.value)}

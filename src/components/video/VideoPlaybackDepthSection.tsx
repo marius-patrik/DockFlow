@@ -98,6 +98,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.stopBehaviour')}
         <select
+          aria-label={t('video.playbackDepth.stopBehaviour')}
           className={selectClass}
           value={prefs.stopBehaviour}
           onChange={(e) => update({ stopBehaviour: e.target.value as StopBehaviour })}
@@ -112,6 +113,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.loop')}
         <select
+          aria-label={t('video.playbackDepth.loop')}
           className={selectClass}
           value={prefs.loop}
           onChange={(e) => update({ loop: e.target.value as LoopMode })}
@@ -124,6 +126,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.shuffle')}
         <input
+          aria-label={t('video.playbackDepth.shuffle')}
           type="checkbox"
           checked={prefs.shuffle}
           onChange={(e) => update({ shuffle: e.target.checked })}
@@ -154,6 +157,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.osdEnabled')}
         <input
+          aria-label={t('video.playbackDepth.osdEnabled')}
           type="checkbox"
           checked={prefs.osdEnabled}
           onChange={(e) => update({ osdEnabled: e.target.checked })}
@@ -162,6 +166,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.osdPosition')}
         <select
+          aria-label={t('video.playbackDepth.osdPosition')}
           className={selectClass}
           value={prefs.osdPosition}
           onChange={(e) => update({ osdPosition: e.target.value as OsdPosition })}

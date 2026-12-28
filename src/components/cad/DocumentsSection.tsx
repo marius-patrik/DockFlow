@@ -304,6 +304,7 @@ export function DocumentsSection({
         <div>
           {t('cadDocs.partNumber')}
           <Input
+            aria-label={t('cadDocs.partNumber')}
             className="h-7 text-xs"
             value={meta.partNumber}
             onChange={(event) => patchMeta({ partNumber: event.target.value })}
@@ -312,6 +313,7 @@ export function DocumentsSection({
         <div>
           {t('cadDocs.description')}
           <Input
+            aria-label={t('cadDocs.description')}
             className="h-7 text-xs"
             value={meta.description}
             onChange={(event) => patchMeta({ description: event.target.value })}
@@ -321,6 +323,7 @@ export function DocumentsSection({
           <div className="min-w-0 flex-1">
             {t('cadDocs.project')}
             <Input
+              aria-label={t('cadDocs.project')}
               className="h-7 text-xs"
               value={meta.project}
               onChange={(event) => patchMeta({ project: event.target.value })}
@@ -329,6 +332,7 @@ export function DocumentsSection({
           <div className="min-w-0 flex-1">
             {t('cadDocs.folder')}
             <Input
+              aria-label={t('cadDocs.folder')}
               className="h-7 text-xs"
               value={meta.folder}
               onChange={(event) => patchMeta({ folder: event.target.value })}
@@ -339,6 +343,7 @@ export function DocumentsSection({
           <div className="min-w-0 flex-1">
             {t('cadDocs.displayUnit')}
             <select
+              aria-label={t('cadDocs.displayUnit')}
               className="w-full rounded-md border bg-transparent px-1 py-1"
               value={meta.settings.displayUnit}
               onChange={(event) =>
@@ -360,6 +365,7 @@ export function DocumentsSection({
           <div className="min-w-0 flex-1">
             {t('cadDocs.orientation')}
             <select
+              aria-label={t('cadDocs.orientation')}
               className="w-full rounded-md border bg-transparent px-1 py-1"
               value={meta.settings.orientation}
               onChange={(event) =>
@@ -378,6 +384,7 @@ export function DocumentsSection({
           <div className="min-w-0 flex-1">
             {t('cadDocs.standard')}
             <select
+              aria-label={t('cadDocs.standard')}
               className="w-full rounded-md border bg-transparent px-1 py-1"
               value={meta.settings.standard}
               onChange={(event) =>

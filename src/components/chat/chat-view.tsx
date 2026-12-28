@@ -2,7 +2,7 @@ import { useChat } from '@ai-sdk/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { CircleAlert } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageSquare, SquarePen, X } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -300,6 +300,17 @@ function ChatConversation({
   });
 
   const busy = chat.status === 'submitted' || chat.status === 'streaming';
+  const wasBusyRef = useRef(false);
+  const [completionAnnouncement, setCompletionAnnouncement] = useState('');
+  useEffect(() => {
+    if (busy) {
+      wasBusyRef.current = true;
+      setCompletionAnnouncement('');
+    } else if (wasBusyRef.current) {
+      wasBusyRef.current = false;
+      setCompletionAnnouncement(t('a11y.chatComplete'));
+    }
+  }, [busy, t]);
   const lastUserIndex = chat.messages.map((message) => message.role).lastIndexOf('user');
   const lastAssistantIndex = chat.messages.map((message) => message.role).lastIndexOf('assistant');
 
@@ -379,6 +390,9 @@ function ChatConversation({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <span className="sr-only" role="status">
+        {completionAnnouncement}
+      </span>
       <MessageScroll stickKey={stickKey}>
         <GatewayAlert gateway={gateway} />
         {chat.messages.length === 0 ? (

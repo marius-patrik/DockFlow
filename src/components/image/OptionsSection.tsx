@@ -123,6 +123,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
               <span className={`${labelCls} w-40`}>{field.label}</span>
               {field.kind === 'toggle' && (
                 <input
+                  aria-label={field.label}
                   type="checkbox"
                   checked={values[field.key] === true}
                   onChange={(e) => setValue(field, e.target.checked)}
@@ -130,6 +131,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
               )}
               {field.kind === 'select' && (
                 <select
+                  aria-label={field.label}
                   className={inputCls}
                   value={String(values[field.key] ?? field.default)}
                   onChange={(e) => setValue(field, e.target.value)}
@@ -158,6 +160,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
               )}
               {field.kind === 'text' && (
                 <input
+                  aria-label={field.label}
                   className={inputCls}
                   value={String(values[field.key] ?? field.default)}
                   onChange={(e) => setValue(field, e.target.value)}

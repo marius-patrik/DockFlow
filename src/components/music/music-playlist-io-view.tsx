@@ -302,6 +302,7 @@ export function MusicPlaylistIoView() {
           <>
             <div className="flex flex-wrap items-center gap-2">
               <select
+                aria-label={t('a11y.playlist')}
                 value={selectedId ?? ''}
                 onChange={(event) => setPlaylistId(Number(event.target.value))}
                 className={inputClass}
@@ -314,6 +315,7 @@ export function MusicPlaylistIoView() {
                 ))}
               </select>
               <select
+                aria-label={t('a11y.exportFormat')}
                 value={exportFormat}
                 onChange={(event) => setExportFormat(event.target.value as typeof exportFormat)}
                 className={inputClass}
@@ -387,6 +389,7 @@ export function MusicPlaylistIoView() {
                 {t('music.playlistDedupe')}
               </button>
               <select
+                aria-label={t('a11y.sortBy')}
                 value={sortField}
                 onChange={(event) => setSortField(event.target.value as PlaylistSortField)}
                 className={inputClass}
@@ -398,6 +401,7 @@ export function MusicPlaylistIoView() {
                 ))}
               </select>
               <select
+                aria-label={t('a11y.sortBy')}
                 value={sortDirection}
                 onChange={(event) => setSortDirection(event.target.value as 'asc' | 'desc')}
                 className={inputClass}

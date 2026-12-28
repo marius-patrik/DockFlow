@@ -217,6 +217,7 @@ export function ImportExportDialog({
                     {t('keychain.import.exportPassword', { defaultValue: 'Export password' })}
                   </Label>
                   <Input
+                    aria-label={t('keychain.import.exportPassword')}
                     type="password"
                     className="h-8"
                     value={importPassword}
@@ -245,6 +246,7 @@ export function ImportExportDialog({
                   {t('keychain.export.password', { defaultValue: 'Export password' })}
                 </Label>
                 <Input
+                  aria-label={t('keychain.export.password')}
                   type="password"
                   className="h-8"
                   autoComplete="new-password"

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '@/components/ui/preview-card';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import type { DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separators';
@@ -415,12 +416,20 @@ export function PinnedAppButton({
           <div className="truncate font-medium">{panelTitle(id)}</div>
         )}
         {hover.jumpList ? (
-          <div className="flex flex-col" role="menu" aria-label={`${panelTitle(id)} jump list`}>
-            {card.actions.map((action) => (
+          <div
+            className="flex flex-col"
+            role="menu"
+            aria-label={`${panelTitle(id)} jump list`}
+            onKeyDown={(event) =>
+              handleRovingKeyDown(event, '[role="menuitem"]', 'vertical', false)
+            }
+          >
+            {card.actions.map((action, actionIndex) => (
               <button
                 key={action.id}
                 type="button"
                 role="menuitem"
+                tabIndex={actionIndex === 0 ? 0 : -1}
                 data-pinned-hover-action={action.id}
                 onClick={() => runAction(action.id)}
                 className="rounded-sm px-2 py-1 text-left text-sm hover:bg-accent hover:text-accent-foreground"

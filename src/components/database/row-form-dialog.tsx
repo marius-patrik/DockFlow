@@ -140,6 +140,7 @@ export function RowFormDialog({
                   </Select>
                 ) : column.type.toLowerCase().includes('json') ? (
                   <Textarea
+                    aria-label={column.name}
                     value={drafts[column.name] ?? ''}
                     onChange={(event) =>
                       setDrafts({ ...drafts, [column.name]: event.target.value })
@@ -149,6 +150,7 @@ export function RowFormDialog({
                   />
                 ) : (
                   <Input
+                    aria-label={column.name}
                     value={drafts[column.name] ?? ''}
                     onChange={(event) =>
                       setDrafts({ ...drafts, [column.name]: event.target.value })
