@@ -88,9 +88,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     firstSectionIdForSurface(SETTINGS_SCHEMA.sections, surface),
   );
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState(() =>
-    initialSettingsTab(surface, consumePendingSettingsTab()),
-  );
+  const [tab, setTab] = useState(() => initialSettingsTab(surface, consumePendingSettingsTab()));
   // Tab deep-links (general.keybindings / general.select-theme, setup
   // checklist pick-a-look), filtered to this surface: Appearance owns
   // profiles/themes, Preferences owns the rest.
