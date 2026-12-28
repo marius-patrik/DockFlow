@@ -33,7 +33,10 @@ export const E2E_PANELS: E2ePanel[] = [
   { id: 'cad', title: 'CAD', probe: 'CAD' },
   { id: 'music', title: 'Music', probe: 'Music' },
   { id: 'video', title: 'Video', probe: 'Video' },
-  { id: 'settings', title: 'Preferences', probe: 'Preferences' },
+  // Preferences/Appearance probes are nav labels only that surface owns
+  // (settings-surface partition), so a blank panel or the wrong surface
+  // cannot pass on the panel title alone (TODO rows 6-7).
+  { id: 'settings', title: 'Preferences', probe: 'Keybindings' },
   { id: 'layout', title: 'Layout', probe: 'Layout' },
-  { id: 'appearance', title: 'Appearance', probe: 'Appearance' },
+  { id: 'appearance', title: 'Appearance', probe: 'Profiles & themes' },
 ];
