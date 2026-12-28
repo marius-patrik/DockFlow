@@ -77,6 +77,7 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   'circuit-board': lazyAnimatedIcon('Workflow', CircuitBoard, 'CircuitBoard'),
   music: lazyAnimatedIcon('Workflow', Music2, 'Music'),
   clapperboard: lazyAnimatedIcon('Workflow', Clapperboard, 'Clapperboard'),
+  'circle-alert': lazyAnimatedIcon('CircleAlert', CircleAlert, 'CircleAlert'),
 };
 
 const STATIC: Record<string, ComponentType<IconProps>> = {
@@ -152,9 +153,15 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
       }
     }
     const isStatic = theme.uiPack === 'static';
-    const Icon = isStatic
-      ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
-      : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+    // Never render undefined: an icon name missing from the active pack
+    // (e.g. a mapping override) falls back through the other pack to a
+    // plain glyph instead of crashing the shell render.
+    const Icon =
+      (isStatic
+        ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
+        : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]])) ??
+      STATIC[iconName] ??
+      CircleAlert;
     // `animateOnHover` is an AnimatedIcon-wrapper prop: the static
     // lucide-react glyphs spread unknown props onto the <svg>, which
     // React rejects in the console. Only the animated pack receives it.

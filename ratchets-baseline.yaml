@@ -1,9 +1,9 @@
 asAny: 0
 anyAnnotation: 0
 anyGeneric: 0
-tsExpectError: 1
+tsExpectError: 0
 tsIgnore: 0
-biomeIgnore: 87
+biomeIgnore: 86
 eslintDisable: 4
 paletteColorClasses: 0
 profileIdentityBranches: 0
