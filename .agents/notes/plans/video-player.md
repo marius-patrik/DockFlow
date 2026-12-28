@@ -1,8 +1,7 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **chapters depth contract** (parity §14 + §13 chapters list,
-stacked on slice 38 / PR #16 tip; parallel to in-flight slice 39 audio
-codecs, which this change does not touch): pure
+Status: **chapters depth implemented** (parity §14 + §13 chapters list, 382/474 parity,
+built on slice 38 tip, rebased onto dev after slices 38+39 landed): pure
 `src/lib/video-chapters.ts` owns chapter normalisation (sort, clamp,
 dedupe, end-filling, overlap/gap/untitled issue report), navigation
 (current/previous-restart/next, in-chapter progress, menu entries with
