@@ -118,15 +118,32 @@ try {
     // lazy panel chunks; the handler exercised is the same.
     let opened = false;
     for (let attempt = 0; attempt < 4 && !opened; attempt++) {
-      await page
-        .getByRole('button', { name, exact: true })
-        .first()
-        .evaluate((element: HTMLElement) => element.click())
-        .catch(() => undefined);
+      const button = page.getByRole('button', { name, exact: true }).first();
+      // count() does not wait: a missing button fails the probe in
+      // seconds instead of burning the 60s default timeout per attempt.
+      if ((await button.count().catch(() => 0)) > 0)
+        await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
       await page.waitForTimeout(4000);
       opened = await probe();
     }
     check(`open ${name} panel`, opened);
+    if (!opened) {
+      // Diagnostics: verify only surfaces FAIL lines, so state that
+      // explains the failure must ride on one.
+      const buttons = await page
+        .evaluate(() =>
+          [...document.querySelectorAll('button')]
+            .map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim() ?? '')
+            .filter(Boolean)
+            .slice(0, 40)
+            .join(' | '),
+        )
+        .catch(() => '');
+      const body = (await bodyText()).replace(/\s+/g, ' ').slice(0, 600);
+      console.log(`FAIL diagnostic ${name}: buttons=[${buttons}]`);
+      console.log(`FAIL diagnostic ${name}: body=[${body}]`);
+      console.log(`FAIL diagnostic ${name}: pageErrors=[${pageErrors.join(' | ')}]`);
+    }
   }
 
   await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
