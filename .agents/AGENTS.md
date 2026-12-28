@@ -168,7 +168,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
-  checklists in `docs/parity/` — parity means every box checked + verified.
+  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
