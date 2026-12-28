@@ -102,6 +102,13 @@ function createAuth() {
       enabled: true,
       minPasswordLength: 8,
     },
+    session: {
+      // Signed cookie cache: getSession (every tRPC request, incl. the
+      // 2s mcp.pendingUiCommands poll) must not hit Postgres each time —
+      // under DB load that lookup timed out and 500'd the poll
+      // (2026-12-28). 5 min revocation lag is the trade-off.
+      cookieCache: { enabled: true, maxAge: 5 * 60 },
+    },
     // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
     // off: no mail sender is configured, so it would fake a channel.
     plugins: [
