@@ -90,10 +90,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   length('Highlight', 'highlight-glow-blur', 'Highlight glow blur', '12px', 0, 32, 1),
 
   // --- Charts ---------------------------------------------------------------
-  color('Charts', 'chart-1', 'Chart 1', 'oklch(0.488 0.243 264.376)', 'oklch(0.646 0.222 41.116)'),
+  color('Charts', 'chart-1', 'Chart 1', 'oklch(0.85 0 0)', 'oklch(0.646 0.222 41.116)'),
   color('Charts', 'chart-2', 'Chart 2', 'oklch(0.696 0.17 162.48)', 'oklch(0.6 0.118 184.704)'),
   color('Charts', 'chart-3', 'Chart 3', 'oklch(0.769 0.188 70.08)', 'oklch(0.398 0.07 227.392)'),
-  color('Charts', 'chart-4', 'Chart 4', 'oklch(0.627 0.265 303.9)', 'oklch(0.828 0.189 84.429)'),
+  color('Charts', 'chart-4', 'Chart 4', 'oklch(0.55 0 0)', 'oklch(0.828 0.189 84.429)'),
   color('Charts', 'chart-5', 'Chart 5', 'oklch(0.645 0.246 16.439)', 'oklch(0.769 0.188 70.08)'),
 
   // --- Diff -----------------------------------------------------------------
@@ -640,7 +640,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   color('Diagram', 'mermaid-background', 'Diagram background', 'transparent', 'transparent'),
   color('Diagram', 'mermaid-primary', 'Node fill', '#1f2020', '#ececff'),
   color('Diagram', 'mermaid-primary-text', 'Node text', '#cccccc', '#333333'),
-  color('Diagram', 'mermaid-primary-border', 'Node border', '#9370db', '#9370db'),
+  color('Diagram', 'mermaid-primary-border', 'Node border', '#a3a3a3', '#a3a3a3'),
   color('Diagram', 'mermaid-line', 'Edge line', '#d3d3d3', '#333333'),
   color('Diagram', 'mermaid-secondary', 'Secondary fill', '#2a2a2a', '#ffffde'),
   color('Diagram', 'mermaid-tertiary', 'Tertiary fill', '#1a1a1a', '#fff5ad'),

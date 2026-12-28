@@ -76,9 +76,7 @@ Binaries in `~/workspace/tools/`.
   mechanism over one-off features.
 - **Design principle** (Patrik 2026-12-28):
 Form follows function.
-- **Dependency choices: discuss first.** Before adding features, propose
-  dependencies with trade-offs and ask. Never pick libraries unilaterally.
-  Inherent deps of an explicit "add all" install are OK; flag them.
+- **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
   toolbar registry (`src/lib/toolbar.ts`), context-menu contributions,
@@ -160,6 +158,8 @@ Form follows function.
   `appearance.animateIcons` toggle; respect reduced motion. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
+- Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`):
+  neutral OLED dark default, no purple default accent/chart/mermaid, no page titles (`<h1>` in app surfaces), one shell sidebar, dead settings forbidden (wire or delete; allowlist stays empty). Defaults only — every value stays adjustable via settings/theme vars.
 - Motion/focus contract (`docs/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
