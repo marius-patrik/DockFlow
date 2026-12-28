@@ -1,5 +1,13 @@
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
+import {
+  chartTypeInfo,
+  histogramBins,
+  iconSvgDataUrl,
+  normaliseLink,
+  SMARTART_PALETTE,
+  smartArtNodes,
+} from '../../lib/slide-illustrations';
 import { evaluateSheetCells } from '../../lib/slide-insert';
 import type { SlideDeck, SlideShape } from '../../lib/slide-model';
 import { paragraphLines } from '../../lib/slide-paragraph';
@@ -64,6 +72,32 @@ function paragraphRuns(shape: SlideShape) {
   }));
 }
 
+function shapeHyperlink(deck: SlideDeck, shape: SlideShape) {
+  const tooltip = shape.screenTip || undefined;
+  if (shape.linkKind === 'web' || shape.linkKind === 'email') {
+    const verdict = normaliseLink(shape.linkKind, shape.linkTarget);
+    return verdict.ok ? { url: verdict.href, tooltip } : undefined;
+  }
+  if (shape.linkKind === 'slide' || shape.linkKind === 'zoomSlide') {
+    const idx = deck.slides.findIndex((entry) => entry.id === shape.linkTarget);
+    return idx >= 0 ? { slide: idx + 1, tooltip } : undefined;
+  }
+  if (shape.linkKind === 'bookmark') {
+    const idx = deck.slides.findIndex((entry) => entry.bookmark === shape.linkTarget);
+    return idx >= 0 ? { slide: idx + 1, tooltip } : undefined;
+  }
+  if (shape.linkKind === 'zoomSection') {
+    const idx = deck.slides.findIndex((entry) => entry.section === shape.linkTarget);
+    return idx >= 0 ? { slide: idx + 1, tooltip } : undefined;
+  }
+  if (shape.linkKind === 'customShow') {
+    const show = deck.customShows.find((entry) => entry.name === shape.linkTarget);
+    const idx = show ? deck.slides.findIndex((entry) => entry.id === show.slideIds[0]) : -1;
+    return idx >= 0 ? { slide: idx + 1, tooltip } : undefined;
+  }
+  return shape.hyperlink ? { url: shape.hyperlink, tooltip } : undefined;
+}
+
 export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: 'DOCKFLOW', width: deck.widthIn, height: deck.heightIn });
@@ -88,7 +122,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
         flipV: shape.flipV,
         objectName: shape.name || shape.kind,
         altText: shape.altText || undefined,
-        hyperlink: shape.hyperlink ? { url: shape.hyperlink } : undefined,
+        hyperlink: shapeHyperlink(deck, shape),
       };
       const transparency = Math.round((1 - shape.opacity) * 100);
       if (shape.kind === 'image' && shape.imageDataUrl) {
@@ -111,6 +145,90 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
                 },
               }
             : {}),
+        } as never);
+      } else if (shape.kind === 'ink' && shape.inkPoints.length > 1) {
+        // Ink/freeform as custGeom path (slice 11, §4).
+        s.addShape(
+          'custGeom' as never,
+          {
+            ...base,
+            points: [
+              ...shape.inkPoints.map((pt) => ({ x: pt.x - shape.x, y: pt.y - shape.y })),
+              ...(shape.inkClosed ? [{ close: true }] : []),
+            ],
+            fill: { type: 'none' },
+            line: {
+              color: hexColor(shape.lineColor === 'transparent' ? shape.color : shape.lineColor),
+              width: shape.inkWidthPt,
+              transparency,
+              dashType: shape.dash === 'dash' ? 'dash' : shape.dash === 'dot' ? 'sysDot' : 'solid',
+            },
+          } as never,
+        );
+      } else if (shape.kind === 'icon' && shape.iconId) {
+        s.addImage({
+          ...base,
+          data: iconSvgDataUrl(shape.iconId, shape.iconColor),
+          transparency,
+        } as never);
+      } else if (shape.kind === 'smartart') {
+        // SmartArt as preset shapes + text (no graphic-frame writer).
+        for (const [nodeIndex, node] of smartArtNodes(
+          shape.smartArtLayout,
+          shape.smartArtItems,
+        ).entries()) {
+          s.addText(node.text, {
+            x: shape.x + node.x * shape.w,
+            y: shape.y + node.y * shape.h,
+            w: node.w * shape.w,
+            h: node.h * shape.h,
+            shape: (node.geometry === 'ellipse'
+              ? 'ellipse'
+              : node.geometry === 'chevron'
+                ? 'chevron'
+                : node.geometry === 'trapezoid'
+                  ? 'trapezoid'
+                  : 'roundRect') as never,
+            fill: { color: hexColor(SMARTART_PALETTE[node.accent % SMARTART_PALETTE.length]) },
+            line: { type: 'none' },
+            color: 'FFFFFF',
+            align: 'center',
+            valign: 'middle',
+            fontSize: 14,
+            objectName: `SmartArtNode:${shape.smartArtLayout}:${nodeIndex}`,
+          } as never);
+        }
+      } else if (
+        (shape.kind === 'video' || shape.kind === 'audio') &&
+        shape.mediaSource &&
+        !shape.mediaSource.includes('player.vimeo.com')
+      ) {
+        // Media (slice 14, §3.6): embedded/linked/online via addMedia.
+        const online = shape.mediaSource.includes('youtube-nocookie.com/embed/');
+        s.addMedia({
+          ...base,
+          type: online ? 'online' : shape.kind,
+          ...(online
+            ? {
+                link: shape.mediaSource.replace(
+                  'youtube-nocookie.com/embed/',
+                  'youtube.com/watch?v=',
+                ),
+              }
+            : shape.mediaSource.startsWith('data:')
+              ? { data: shape.mediaSource }
+              : { path: shape.mediaSource }),
+          ...(shape.mediaPosterDataUrl ? { cover: shape.mediaPosterDataUrl } : {}),
+        } as never);
+      } else if (shape.kind === 'video' || shape.kind === 'audio' || shape.kind === 'cameo') {
+        s.addText(`${shape.kind === 'audio' ? '♪' : '▶'} ${shape.name || shape.kind}`, {
+          ...base,
+          shape: 'roundRect' as never,
+          fill: { color: '111827' },
+          color: 'FFFFFF',
+          align: 'center',
+          valign: 'middle',
+          fontSize: 16,
         } as never);
       } else if (shape.kind === 'table' && shape.table) {
         const cellRows = shape.table.embeddedSheet
@@ -147,13 +265,28 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
           } as never,
         );
       } else if (shape.kind === 'chart' && shape.chart) {
-        const data = shape.chart.series.map((series) => ({
-          name: series.name,
-          labels: shape.chart?.categories ?? [],
-          values: series.values,
-        }));
-        s.addChart(shape.chart.chartType as never, data, {
+        const info = chartTypeInfo(shape.chart.chartType);
+        const bins =
+          shape.chart.chartType === 'histogram'
+            ? histogramBins(shape.chart.series.flatMap((series) => series.values))
+            : null;
+        const data = bins
+          ? [
+              {
+                name: 'Count',
+                labels: bins.map((bin) => bin.label),
+                values: bins.map((bin) => bin.count),
+              },
+            ]
+          : shape.chart.series.map((series) => ({
+              name: series.name,
+              labels: shape.chart?.categories ?? [],
+              values: series.values,
+            }));
+        s.addChart(info.pptxType as never, data, {
           ...base,
+          barDir:
+            shape.chart.chartType === 'bar' || shape.chart.chartType === 'funnel' ? 'bar' : 'col',
           chartColors: shape.chart.series.map((series) => hexColor(series.color)),
           showLegend: shape.chart.series.length > 1,
           showTitle: Boolean(shape.text),
@@ -312,6 +445,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
         slide.shapes.some(
           (shape) =>
             shape.animation.effect !== 'none' ||
+            shape.animations.length > 0 ||
             shape.hidden ||
             shape.altText ||
             needsParagraphInjection(shape) ||
@@ -455,7 +589,15 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
       return next;
     });
     const injection = transitionXml(slide.transition) + timingXml(slide, spids);
-    if (injection) xml = xml.replace('</p:sld>', `${injection}</p:sld>`);
+    if (injection) {
+      if (injection.includes('mc:AlternateContent') && !xml.includes('xmlns:mc=')) {
+        xml = xml.replace(
+          /<p:sld([^>]*)>/,
+          '<p:sld$1 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">',
+        );
+      }
+      xml = xml.replace('</p:sld>', `${injection}</p:sld>`);
+    }
     zip.file(path, xml);
   }
   return zip.generateAsync({ type: 'nodebuffer' });

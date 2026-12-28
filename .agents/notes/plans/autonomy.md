@@ -249,6 +249,18 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    chunk 103 diagnostics addressed (CSS side-effect artefacts
    excluded). Baseline stays 347 until a quiet-tree full
    measurement shrinks it — never raised.
+   Slice 9 2026-12-27 (stacked on slice 8): chunk measurement with
+   `tsc --singleThreaded --checkers 1` (full-tree and panels/tests
+   chunks OOM-killed under parallel load). Scripts chunk 12 -> 0
+   diagnostics: shell-layout v8 migration check, illustrator
+   shapeSvgElement null, image runImageScript/runPlugin imported
+   from image-scripting (their owning module), kicad zone-report
+   optional chaining, music smart-playlist fixture completed to
+   LibraryTrackLike, webhook received snapshot through its declared
+   type (closure assignment invisible to control-flow analysis),
+   catalogue explicitness fixtures. tests/acceptance chunk 0.
+   Baseline stays 347 until a quiet-tree full measurement shrinks
+   it — never raised.
    Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** — boundaries DONE

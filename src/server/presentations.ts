@@ -3,12 +3,62 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
 import {
+  addAnimation,
+  animationPane,
+  animationsCatalogue,
+  animationTags,
+  animationTimingSummary,
+  changeAnimation,
+  copyAnimationsToSlide,
+  paintAnimations,
+  patchAnimation,
+  removeAllAnimations,
+  removeAnimation,
+  reorderAnimation,
+  shapePlayback,
+} from '../lib/slide-animations';
+import {
   clipboardPreview,
   PASTE_MODES,
   parseClipboardPayload,
   pastePayload,
   slideClipboardPayloadSchema,
 } from '../lib/slide-clipboard';
+import {
+  addComment,
+  applyWordArt,
+  commentCounts,
+  commentsTextCatalogue,
+  deleteComment,
+  linearToProfessional,
+  makeEquationShape,
+  makeFieldShape,
+  makeOleShape,
+  makeTextBox,
+  makeWordArtShape,
+  oleVerdict,
+  renderField,
+  replyToComment,
+  resolveHeaderFooter,
+  searchEmoji,
+  setCommentResolved,
+  symbolFromCode,
+} from '../lib/slide-comments-text';
+import {
+  applyBackgroundFill,
+  applyColorVariant,
+  applyDesignIdea,
+  applyThemeScope,
+  backgroundStyleFill,
+  DESIGN_THEMES,
+  designCatalogue,
+  designIdeas,
+  parseThemeXml,
+  resetSlideBackground,
+  resizeDeck,
+  saveCustomTheme,
+  themeToXml,
+} from '../lib/slide-design';
 import {
   alignShapes,
   distributeShapes,
@@ -44,6 +94,19 @@ import {
   stepFontSize,
 } from '../lib/slide-font';
 import {
+  actionVerdict,
+  chartToGrid,
+  gridToChart,
+  illustrationsCatalogue,
+  makeGalleryChartShape,
+  makeIconShape,
+  makeSmartArtShape,
+  makeZoomShape,
+  normaliseLink,
+  resolveLink,
+  searchIcons,
+} from '../lib/slide-illustrations';
+import {
   buildPhotoAlbumDeck,
   drawnTableShape,
   evaluateSheetCells,
@@ -61,7 +124,32 @@ import {
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
 } from '../lib/slide-insert';
-import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
+import {
+  breakMediaLink,
+  captionAt,
+  classifyMediaSource,
+  makeMediaShape,
+  mediaCatalogue,
+  mediaInventory,
+  parseWebVtt,
+  playbackPlan,
+  searchStockVideos,
+  svgToShapes,
+} from '../lib/slide-media';
+import {
+  type SlideDeck,
+  slideAnimationEntrySchema,
+  slideBackgroundFillSchema,
+  slideCaptionCueSchema,
+  slideDeckSchema,
+  slideRecordSettingsSchema,
+  slideRecordStrokeSchema,
+  slideSchema,
+  slideShapeSchema,
+  slideShowSettingsSchema,
+  slideThemeSchema,
+  slideTransitionSchema,
+} from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
   BULLET_GALLERY,
@@ -70,7 +158,46 @@ import {
   paragraphLines,
   shiftListLevels,
 } from '../lib/slide-paragraph';
+import {
+  addRecordStroke,
+  captionsFromTranscript,
+  clearNarration,
+  clearRecordInk,
+  clearRecordTiming,
+  editCaption,
+  exportVideoPlan,
+  normalizeRecordSettings,
+  recordCatalogue,
+  recordSummary,
+  setCaptions,
+  setNarration,
+} from '../lib/slide-record';
+import {
+  clearTimings,
+  copyCustomShow,
+  createCustomShow,
+  editCustomShow,
+  normalizeShowSettings,
+  presenterModel,
+  rehearseKeep,
+  removeCustomShow,
+  showCatalogue,
+  showSequence,
+  showSummary,
+} from '../lib/slide-show';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
+import {
+  applyTransition,
+  applyTransitionToAll,
+  applyTransitionToSection,
+  morphPairing,
+  normalizeTransition,
+  paintTransition,
+  removeTransition,
+  transitionPlan,
+  transitionSummary,
+  transitionsCatalogue,
+} from '../lib/slide-transitions';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { fetchUpstream } from './fetch-upstream';
@@ -959,6 +1086,560 @@ export const presentationsRouter = t.router({
       } catch {
         return { provider: 'openverse', status: 'unreachable', results: [] };
       }
+    }),
+  /** Illustrations catalogue (slice 12): icons, SmartArt, charts. */
+  illustrationsCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).default('') }).default({ query: '' }))
+    .query(({ input }) => ({
+      ...illustrationsCatalogue(),
+      icons: searchIcons(input.query).map(({ id, title, category, keywords }) => ({
+        id,
+        title,
+        category,
+        keywords,
+      })),
+    })),
+  /** Insert illustration (slice 12): icon, SmartArt, chart or zoom. */
+  insertIllustration: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['icon', 'smartart', 'chart', 'zoom']).default('icon'),
+        id: z.string().max(64).default(''),
+        color: z.string().max(32).default('#2563eb'),
+        chartType: z
+          .enum([
+            'column',
+            'bar',
+            'line',
+            'area',
+            'pie',
+            'doughnut',
+            'scatter',
+            'radar',
+            'waterfall',
+            'funnel',
+            'histogram',
+            'treemap',
+            'sunburst',
+            'stock',
+            'surface',
+            'map',
+            'boxWhisker',
+            'combo',
+          ])
+          .default('column'),
+        zoomKind: z.enum(['zoomSlide', 'zoomSection', 'zoomSummary']).default('zoomSlide'),
+        target: z.string().max(2_000).default(''),
+        label: z.string().max(200).default('Zoom'),
+      }),
+    )
+    .mutation(({ input }) => {
+      const shape =
+        input.mode === 'icon'
+          ? makeIconShape(input.id, input.deck, input.color)
+          : input.mode === 'smartart'
+            ? makeSmartArtShape(input.id, input.deck)
+            : input.mode === 'chart'
+              ? makeGalleryChartShape(input.chartType, input.deck)
+              : makeZoomShape(input.zoomKind, input.target, input.label, input.deck);
+      if (!shape) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown illustration' });
+      return { shape };
+    }),
+  /** Chart data grid (slice 12): read or apply the embedded-sheet grid. */
+  chartData: protectedProcedure
+    .input(
+      z.object({
+        shape: slideShapeSchema,
+        grid: z
+          .array(z.array(z.string().max(500)).max(20))
+          .max(100)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      if (!input.shape.chart) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Shape has no chart data' });
+      }
+      const chart = input.grid ? gridToChart(input.grid, input.shape.chart) : input.shape.chart;
+      return { chart, grid: chartToGrid(chart) };
+    }),
+  /** Link resolve (slice 12): verdict + resolution + action verdict. */
+  linkResolve: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        shape: slideShapeSchema,
+        fromIndex: z.number().int().min(0).max(500).default(0),
+      }),
+    )
+    .query(({ input }) => ({
+      verdict: normaliseLink(input.shape.linkKind, input.shape.linkTarget),
+      resolution: resolveLink(input.deck, input.shape, input.fromIndex),
+      action: actionVerdict(input.shape),
+    })),
+  /** Comments + Text catalogue (slice 13). */
+  commentsTextCatalogue: protectedProcedure
+    .input(z.object({ emojiQuery: z.string().max(100).default('') }).default({ emojiQuery: '' }))
+    .query(({ input }) => ({ ...commentsTextCatalogue(), emoji: searchEmoji(input.emojiQuery) })),
+  /** Comment operation (slice 13): add/reply/resolve/reopen/delete. */
+  commentOp: protectedProcedure
+    .input(
+      z.object({
+        slide: slideSchema,
+        op: z.enum(['add', 'reply', 'resolve', 'reopen', 'delete']).default('add'),
+        commentId: z.string().max(64).default(''),
+        anchor: z.enum(['slide', 'shape', 'textRange']).default('slide'),
+        shapeId: z.string().max(64).default(''),
+        rangeStart: z.number().int().min(0).max(20_000).default(0),
+        rangeEnd: z.number().int().min(0).max(20_000).default(0),
+        author: z.string().max(200).default(''),
+        body: z.string().max(4_000).default(''),
+      }),
+    )
+    .mutation(({ input }) => {
+      const slide =
+        input.op === 'add'
+          ? addComment(input.slide, input)
+          : input.op === 'reply'
+            ? replyToComment(input.slide, input.commentId, input.author, input.body)
+            : input.op === 'delete'
+              ? deleteComment(input.slide, input.commentId)
+              : setCommentResolved(input.slide, input.commentId, input.op === 'resolve');
+      return { slide, comments: slide.comments };
+    }),
+  /** Insert text object (slice 13): box, WordArt, field, equation, OLE, symbol. */
+  insertTextObject: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z
+          .enum([
+            'textBox',
+            'verticalTextBox',
+            'wordArt',
+            'dateTime',
+            'slideNumber',
+            'equation',
+            'ole',
+            'symbol',
+          ])
+          .default('textBox'),
+        id: z.string().max(64).default(''),
+        text: z.string().max(2_000).default(''),
+        format: z.string().max(64).default('dmy'),
+        language: z.string().max(35).default('en'),
+        calendar: z.enum(['gregory', 'buddhist', 'islamic']).default('gregory'),
+        autoUpdate: z.boolean().default(true),
+        displayAsIcon: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      const { deck } = input;
+      const shape =
+        input.mode === 'verticalTextBox'
+          ? makeTextBox(true, deck)
+          : input.mode === 'wordArt'
+            ? makeWordArtShape(input.id, deck)
+            : input.mode === 'dateTime' || input.mode === 'slideNumber'
+              ? makeFieldShape(input.mode, deck, input)
+              : input.mode === 'equation'
+                ? makeEquationShape(input.text, deck)
+                : input.mode === 'ole'
+                  ? makeOleShape(input.id, input.text, input.displayAsIcon, deck)
+                  : input.mode === 'symbol'
+                    ? {
+                        ...makeTextBox(false, deck),
+                        text: symbolFromCode(input.text) || input.text,
+                      }
+                    : makeTextBox(false, deck);
+      return { shape, ole: oleVerdict(shape) };
+    }),
+  /** Field render (slice 13): live field text + header/footer + counts. */
+  fieldRender: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        shape: slideShapeSchema.optional(),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        linear: z.string().max(2_000).default(''),
+        wordArtStyle: z.string().max(64).default(''),
+      }),
+    )
+    .query(({ input }) => ({
+      fieldText: input.shape
+        ? renderField(input.shape, input.slideIndex, input.deck.slides.length)
+        : '',
+      headerFooter: resolveHeaderFooter(input.deck, input.slideIndex),
+      commentCounts: commentCounts(input.deck),
+      professional: linearToProfessional(input.linear),
+      wordArt:
+        input.shape && input.wordArtStyle ? applyWordArt(input.shape, input.wordArtStyle) : null,
+    })),
+  /** Media catalogue (slice 14). */
+  mediaCatalogue: protectedProcedure
+    .input(z.object({ stockQuery: z.string().max(100).default('') }).default({ stockQuery: '' }))
+    .query(({ input }) => ({ ...mediaCatalogue(), stock: searchStockVideos(input.stockQuery) })),
+  /** Insert media shape (slice 14): video/audio/cameo/gif from source. */
+  insertMedia: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['video', 'audio', 'cameo', 'gif']).default('video'),
+        source: z.string().max(16_000_000).default(''),
+        name: z.string().max(200).default(''),
+      }),
+    )
+    .mutation(({ input }) => ({
+      shape: makeMediaShape(input.mode, input.source, input.deck, input.name),
+      classification: input.source ? classifyMediaSource(input.source) : null,
+    })),
+  /** Media operation (slice 14): classify/plan/captions/inventory/break-link/svg. */
+  mediaOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        shape: slideShapeSchema.optional(),
+        source: z.string().max(500_000).default(''),
+        atSec: z.number().min(0).max(86_400).default(0),
+      }),
+    )
+    .query(({ input }) => {
+      const cues = input.shape ? parseWebVtt(input.shape.mediaCaptionsVtt) : [];
+      return {
+        classification: input.source ? classifyMediaSource(input.source) : null,
+        plan: input.shape ? playbackPlan(input.shape) : null,
+        cues,
+        captionAt: captionAt(cues, input.atSec),
+        inventory: mediaInventory(input.deck),
+        brokenLink: input.shape ? breakMediaLink(input.shape) : null,
+        svgShapes: input.source.includes('<svg') ? svgToShapes(input.source, input.deck) : [],
+      };
+    }),
+  /** Design catalogue (slice 15): themes, variants, sizes, patterns. */
+  designCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => designCatalogue()),
+  /** Design operation (slice 15): theme/variant/size/background/idea. */
+  designOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'applyTheme',
+            'colorVariant',
+            'backgroundStyle',
+            'resize',
+            'background',
+            'resetBackground',
+            'idea',
+            'saveCustomTheme',
+            'themeXml',
+            'ideas',
+          ])
+          .default('ideas'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        themeName: z.string().max(100).default(''),
+        theme: slideThemeSchema.optional(),
+        variantId: z.string().max(64).default(''),
+        widthIn: z.number().min(1).max(30).default(13.333),
+        heightIn: z.number().min(1).max(30).default(7.5),
+        resizeMode: z.enum(['maximize', 'fit', 'none']).default('fit'),
+        fill: slideBackgroundFillSchema.optional(),
+        ideaId: z.string().max(100).default(''),
+        seed: z.number().int().min(0).max(10_000).default(0),
+      }),
+    )
+    .mutation(({ input }) => {
+      const deck = input.deck;
+      const slide = deck.slides[input.slideIndex] ?? deck.slides[0];
+      const ideas = designIdeas(deck, input.slideIndex, input.seed);
+      let next = deck;
+      if (input.op === 'applyTheme') {
+        const theme =
+          input.theme ??
+          DESIGN_THEMES.find((t) => t.name === input.themeName) ??
+          deck.customThemes.find((t) => t.name === input.themeName);
+        if (theme) next = applyThemeScope(deck, theme, null);
+      } else if (input.op === 'colorVariant')
+        next = applyThemeScope(deck, applyColorVariant(deck.theme, input.variantId), null);
+      else if (input.op === 'backgroundStyle')
+        next = applyBackgroundFill(deck, backgroundStyleFill(deck.theme, input.variantId), null);
+      else if (input.op === 'resize')
+        next = resizeDeck(deck, input.widthIn, input.heightIn, input.resizeMode);
+      else if (input.op === 'background' && input.fill)
+        next = applyBackgroundFill(deck, input.fill, [slide.id]);
+      else if (input.op === 'resetBackground') next = resetSlideBackground(deck, slide.id);
+      else if (input.op === 'idea') {
+        const idea = ideas.find((i) => i.id === input.ideaId);
+        if (idea) next = applyDesignIdea(deck, input.slideIndex, idea);
+      } else if (input.op === 'saveCustomTheme') next = saveCustomTheme(deck, input.themeName);
+      return { deck: next, ideas, themeXml: themeToXml(next.theme) };
+    }),
+  /** Import .thmx/.potx/theme XML (slice 15): server unzips + parses. */
+  importTheme: protectedProcedure
+    .input(
+      z.object({
+        fileBase64: z.string().max(24_000_000).default(''),
+        name: z.string().max(200).default('Imported theme'),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const bytes = decodeBase64WithCap(input.fileBase64, 16_000_000);
+      const text = bytes.toString('utf8');
+      if (text.includes('clrScheme')) return { theme: parseThemeXml(text, input.name) };
+      const JSZip = (await import('jszip')).default;
+      const zip = await JSZip.loadAsync(bytes);
+      const candidates = Object.keys(zip.files).filter(
+        (path) => path.endsWith('.xml') && path.includes('theme'),
+      );
+      for (const path of candidates) {
+        const xml = await zip.file(path)?.async('string');
+        if (xml?.includes('clrScheme')) return { theme: parseThemeXml(xml, input.name) };
+      }
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'No theme found in file' });
+    }),
+  /** Transitions catalogue (slice 16): subtle + exciting kinds, sounds. */
+  transitionsCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => transitionsCatalogue()),
+  /** Transition operation (slice 16): apply/remove/paint/all/section/plan. */
+  transitionOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum(['apply', 'remove', 'paint', 'applyAll', 'applySection', 'plan', 'pairing'])
+          .default('plan'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        toIndex: z.number().int().min(0).max(500).default(0),
+        transition: slideTransitionSchema.optional(),
+        reducedMotion: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      const deck = input.deck;
+      const current =
+        input.transition ??
+        deck.slides[input.slideIndex]?.transition ??
+        slideTransitionSchema.parse({});
+      let next = deck;
+      if (input.op === 'apply') next = applyTransition(deck, input.slideIndex, current);
+      else if (input.op === 'remove') next = removeTransition(deck, input.slideIndex);
+      else if (input.op === 'paint') next = paintTransition(deck, input.slideIndex, input.toIndex);
+      else if (input.op === 'applyAll') next = applyTransitionToAll(deck, current);
+      else if (input.op === 'applySection')
+        next = applyTransitionToSection(deck, input.slideIndex, current);
+      return {
+        deck: next,
+        transition: normalizeTransition(current),
+        plan: transitionPlan(current, {
+          reducedMotion: input.reducedMotion || deck.transitionReducedMotion,
+        }),
+        summary: transitionSummary(current),
+        pairing: morphPairing(next),
+      };
+    }),
+  /** Animations catalogue (slice 17): entrance/emphasis/exit/path. */
+  animationsCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => animationsCatalogue()),
+  /** Animation operation (slice 17): add/change/remove/reorder/
+   * painter/copy/plan/pane on a deck slide. */
+  animationOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'add',
+            'change',
+            'patch',
+            'remove',
+            'removeAllObject',
+            'removeAllSlide',
+            'reorder',
+            'paint',
+            'copyToSlide',
+            'plan',
+            'pane',
+          ])
+          .default('pane'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        toSlideIndex: z.number().int().min(0).max(500).default(0),
+        shapeId: z.string().max(64).default(''),
+        toShapeId: z.string().max(64).default(''),
+        entryId: z.string().max(64).default(''),
+        category: z.enum(['entrance', 'emphasis', 'exit', 'path']).default('entrance'),
+        effect: z.string().max(64).default('fade'),
+        delta: z.union([z.literal(-1), z.literal(1)]).default(1),
+        step: z.number().int().min(0).max(999).default(0),
+        patch: slideAnimationEntrySchema.partial().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const slide = input.deck.slides[input.slideIndex];
+      if (!slide) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No such slide' });
+      let nextSlide = slide;
+      if (input.op === 'add')
+        nextSlide = addAnimation(slide, input.shapeId, input.category, input.effect);
+      else if (input.op === 'change')
+        nextSlide = changeAnimation(
+          slide,
+          input.shapeId,
+          input.entryId,
+          input.category,
+          input.effect,
+        );
+      else if (input.op === 'patch' && input.patch)
+        nextSlide = patchAnimation(slide, input.shapeId, input.entryId, input.patch);
+      else if (input.op === 'remove')
+        nextSlide = removeAnimation(slide, input.shapeId, input.entryId);
+      else if (input.op === 'removeAllObject')
+        nextSlide = removeAllAnimations(slide, input.shapeId);
+      else if (input.op === 'removeAllSlide') nextSlide = removeAllAnimations(slide);
+      else if (input.op === 'reorder')
+        nextSlide = reorderAnimation(slide, input.shapeId, input.entryId, input.delta);
+      else if (input.op === 'paint')
+        nextSlide = paintAnimations(slide, input.shapeId, input.toShapeId);
+      let deck = {
+        ...input.deck,
+        slides: input.deck.slides.map((sl, i) => (i === input.slideIndex ? nextSlide : sl)),
+      };
+      if (input.op === 'copyToSlide')
+        deck = copyAnimationsToSlide(deck, input.slideIndex, input.toSlideIndex, input.shapeId);
+      const shape = nextSlide.shapes.find((sh) => sh.id === input.shapeId);
+      return {
+        deck,
+        pane: animationPane(nextSlide),
+        tags: animationTags(nextSlide),
+        timing: animationTimingSummary(nextSlide),
+        playback: shape ? shapePlayback(nextSlide, shape, input.step) : null,
+      };
+    }),
+  /** Slide Show catalogue (slice 18): types, modes, tools. */
+  showCatalogue: protectedProcedure.input(z.object({}).default({})).query(() => showCatalogue()),
+  /** Slide Show operation (slice 18): settings/custom shows/sequence/
+   * rehearse/presenter on a deck. */
+  showOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'settings',
+            'customCreate',
+            'customEdit',
+            'customCopy',
+            'customRemove',
+            'sequence',
+            'rehearseKeep',
+            'clearTimings',
+            'presenter',
+          ])
+          .default('sequence'),
+        settings: slideShowSettingsSchema.partial().optional(),
+        name: z.string().max(100).default(''),
+        slideIds: z.array(z.string().max(64)).max(500).default([]),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        timings: z.record(z.string(), z.number().min(0).max(3_600_000)).default({}),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          showSettings: normalizeShowSettings({ ...deck.showSettings, ...input.settings }),
+        };
+      else if (input.op === 'customCreate')
+        deck = createCustomShow(deck, input.name, input.slideIds);
+      else if (input.op === 'customEdit') deck = editCustomShow(deck, input.name, input.slideIds);
+      else if (input.op === 'customCopy') deck = copyCustomShow(deck, input.name);
+      else if (input.op === 'customRemove') deck = removeCustomShow(deck, input.name);
+      else if (input.op === 'rehearseKeep')
+        deck = rehearseKeep(deck, {
+          timings: Object.fromEntries(
+            Object.entries(input.timings).map(([k, v]) => [Number(k), v]),
+          ),
+          totalMs: Object.values(input.timings).reduce((a, b) => a + b, 0),
+        });
+      else if (input.op === 'clearTimings') deck = clearTimings(deck);
+      return {
+        deck,
+        sequence: showSequence(deck),
+        summary: showSummary(deck),
+        presenter: presenterModel(deck, Math.min(input.slideIndex, deck.slides.length - 1)),
+      };
+    }),
+  /** Record catalogue (slice 19): qualities, formats, cameo corners. */
+  recordCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => recordCatalogue()),
+  /** Record operation (slice 19): narration/timings/ink/captions/
+   * settings/export plan on a deck. */
+  recordOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'settings',
+            'setNarration',
+            'clearNarration',
+            'clearAllNarration',
+            'clearTiming',
+            'clearAllTimings',
+            'addInk',
+            'clearInk',
+            'captions',
+            'editCaption',
+            'exportPlan',
+          ])
+          .default('exportPlan'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideRecordSettingsSchema.partial().optional(),
+        narrationDataUrl: z.string().max(12_000_000).default(''),
+        narrationMime: z.string().max(100).default(''),
+        narrationDurationMs: z.number().min(0).max(3_600_000).default(0),
+        stroke: slideRecordStrokeSchema.optional(),
+        transcript: z.string().max(50_000).default(''),
+        captions: z.array(slideCaptionCueSchema).max(1_000).optional(),
+        cueIndex: z.number().int().min(0).max(1_000).default(0),
+        cueText: z.string().max(500).default(''),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          recordSettings: normalizeRecordSettings({ ...deck.recordSettings, ...input.settings }),
+        };
+      else if (input.op === 'setNarration')
+        deck = setNarration(deck, i, {
+          dataUrl: input.narrationDataUrl,
+          mime: input.narrationMime,
+          durationMs: input.narrationDurationMs,
+        });
+      else if (input.op === 'clearNarration') deck = clearNarration(deck, i);
+      else if (input.op === 'clearAllNarration') deck = clearNarration(deck);
+      else if (input.op === 'clearTiming') deck = clearRecordTiming(deck, i);
+      else if (input.op === 'clearAllTimings') deck = clearRecordTiming(deck);
+      else if (input.op === 'addInk' && input.stroke) deck = addRecordStroke(deck, i, input.stroke);
+      else if (input.op === 'clearInk') deck = clearRecordInk(deck, i);
+      else if (input.op === 'captions')
+        deck = setCaptions(
+          deck,
+          i,
+          input.captions ??
+            captionsFromTranscript(input.transcript, deck.slides[i].recording.narrationDurationMs),
+        );
+      else if (input.op === 'editCaption')
+        deck = editCaption(deck, i, input.cueIndex, input.cueText);
+      return { deck, plan: exportVideoPlan(deck), summary: recordSummary(deck) };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

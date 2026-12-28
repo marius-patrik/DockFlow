@@ -45,6 +45,20 @@ describe('builtin profiles', () => {
     }
   });
 
+  test('dockflow/macos/windows share the floating-window setup as data', () => {
+    for (const id of ['dockflow', 'macos', 'windows']) {
+      const layout = BUILTIN_PROFILES.find((p) => p.manifest.id === id)?.layers.layout?.settings;
+      expect(layout?.['appearance.floatingCorners']).toBe('rounded');
+      expect(layout?.['appearance.windowControls']).not.toBeUndefined();
+      expect(layout?.['appearance.windowControls']).not.toBe('none');
+      expect(layout?.['appearance.windowMinimizeEffect']).not.toBeUndefined();
+      expect(layout?.['appearance.windowMinimizeEffect']).not.toBe('none');
+      expect(layout?.['general.pinnedDockMinimizeIntoIcon']).toBe(true);
+      expect(layout?.['appearance.material']).not.toBeUndefined();
+      expect(layout?.['appearance.material']).not.toBe('flat');
+    }
+  });
+
   test('layers only set theme-managed keys', () => {
     const managed = new Set(THEME_MANAGED_KEYS);
     for (const profile of BUILTIN_PROFILES) {

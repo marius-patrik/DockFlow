@@ -1,5 +1,14 @@
 import JSZip from 'jszip';
 import {
+  addAnimation,
+  animationPane,
+  animationsCatalogue,
+  clickStepCount,
+  effectiveAnimations,
+  paintAnimations,
+  shapePlayback,
+} from '../src/lib/slide-animations';
+import {
   applyFormat,
   captureFormat,
   moveSlides,
@@ -9,6 +18,27 @@ import {
   shapesPayload,
   slidesPayload,
 } from '../src/lib/slide-clipboard';
+import {
+  addComment,
+  commentCounts,
+  makeEquationShape,
+  makeFieldShape,
+  makeWordArtShape,
+  replyToComment,
+  resolveHeaderFooter,
+  setCommentResolved,
+} from '../src/lib/slide-comments-text';
+import {
+  applyDesignIdea,
+  backgroundCss,
+  backgroundStyleFill,
+  DESIGN_THEMES,
+  designIdeas,
+  parseThemeXml,
+  resizeDeck,
+  themeColors,
+  themeToXml,
+} from '../src/lib/slide-design';
 import {
   alignShapes,
   distributeShapes,
@@ -26,6 +56,29 @@ import {
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
+  chartToGrid,
+  gridToChart,
+  illustrationsCatalogue,
+  makeGalleryChartShape,
+  makeIconShape,
+  makeSmartArtShape,
+  makeZoomShape,
+  resolveLink,
+  searchIcons,
+} from '../src/lib/slide-illustrations';
+import {
+  inkToShape,
+  lassoSelectIds,
+  makeInkShape,
+  PEN_PRESETS,
+  pointErase,
+  recogniseInk,
+  replayDurationMs,
+  rulerSnap,
+  simplifyInk,
+  strokeEraseIds,
+} from '../src/lib/slide-ink';
+import {
   buildPhotoAlbumDeck,
   drawnTableShape,
   evaluateSheetCells,
@@ -42,6 +95,12 @@ import {
   resetSlideToLayout,
   SLIDE_THEMES,
 } from '../src/lib/slide-layouts';
+import {
+  classifyMediaSource,
+  makeMediaShape,
+  mediaInventory,
+  parseWebVtt,
+} from '../src/lib/slide-media';
 import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
 import {
   alignShapeToSlide,
@@ -55,7 +114,32 @@ import {
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
 import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
+import {
+  captionsFromTranscript,
+  clearNarration,
+  exportVideoPlan,
+  recordSummary,
+  setCaptions,
+  setNarration,
+} from '../src/lib/slide-record';
+import {
+  createCustomShow,
+  jumpToSlideNumber,
+  normalizeShowSettings,
+  presenterModel,
+  rehearseKeep,
+  showKeyAction,
+  showSequence,
+} from '../src/lib/slide-show';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
+import {
+  applyTransition,
+  blankTransition,
+  morphPairing,
+  paintTransition,
+  transitionPlan,
+  transitionsCatalogue,
+} from '../src/lib/slide-transitions';
 import { exportDeckToPdf } from '../src/server/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
@@ -523,6 +607,309 @@ const insertBackTable = insertBack.slides[0].shapes.find((sh) => sh.kind === 'ta
 assert(insertBackTable?.table?.colWidthsIn.length === 2, 'pptx drawn table col widths round-trip');
 const backImage = insertBack.slides[0].shapes.find((sh) => sh.kind === 'image');
 assert(Math.round(backImage?.cropLeftPct ?? 0) === 25, 'pptx picture crop round-trip');
+
+// --- Slice 11: Draw ink -----------------------------------------------------
+const pt = (x: number, y: number, t = 0) => ({ x, y, pressure: 0.6, tiltX: 10, tiltY: -5, t });
+const stroke = makeInkShape(
+  [pt(1, 1, 0), pt(1.5, 1.02, 100), pt(2, 1, 200), pt(3, 1, 400)],
+  PEN_PRESETS[0],
+);
+assert(stroke.kind === 'ink' && stroke.inkPoints.length >= 2, 'ink shape');
+assert(simplifyInk(stroke.inkPoints, 0.05).length < stroke.inkPoints.length, 'ink simplify');
+assert(strokeEraseIds([stroke], 2, 1).includes(stroke.id), 'stroke eraser hit');
+assert(
+  pointErase(stroke, 2, 1, 0.3).every((sh) => sh.inkPoints.every((q) => Math.abs(q.x - 2) > 0.3)),
+  'point eraser splits',
+);
+assert(
+  lassoSelectIds([stroke], [pt(0, 0), pt(4, 0), pt(4, 2), pt(0, 2)]).includes(stroke.id),
+  'lasso select',
+);
+assert(recogniseInk(stroke.inkPoints) === 'line', 'ink to line');
+const rectStroke = makeInkShape(
+  [pt(1, 1), pt(3, 1), pt(3, 2.5), pt(1, 2.5), pt(1.02, 1.02)],
+  PEN_PRESETS[1],
+);
+assert(recogniseInk(rectStroke.inkPoints) === 'rect', 'ink to rect');
+assert(inkToShape(rectStroke)?.kind === 'rect', 'ink converted to shape');
+const circlePts = Array.from({ length: 25 }, (_, i) => {
+  const a = (i / 24) * Math.PI * 2;
+  return pt(5 + Math.cos(a), 3 + Math.sin(a) * 0.7, i * 20);
+});
+assert(recogniseInk(circlePts) === 'ellipse', 'ink to ellipse');
+assert(replayDurationMs([stroke]) === 400, 'ink replay duration');
+assert(rulerSnap(pt(0, 0), pt(1, 0.1)).angleDeg === 0, 'ruler snaps to 15 degrees');
+const inkDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [stroke, rectStroke] }, ...pitch.slides.slice(1)],
+};
+const inkBack = await importPptxToDeck(await exportDeckToPptx(inkDeck));
+const backInk = inkBack.slides[0].shapes.filter((sh) => sh.kind === 'ink');
+assert(backInk.length === 2 && backInk[0].inkPoints.length >= 2, 'pptx ink custGeom round-trip');
+
+// --- Slice 12: Illustrations + Links ---------------------------------------
+assert(searchIcons('chart').length >= 1, 'icon search');
+assert(illustrationsCatalogue().smartArt.length === 16, 'smartart catalogue');
+const iconShape = makeIconShape('target', pitch, '#dc2626');
+const smartShape = makeSmartArtShape('basic-process', pitch);
+const chartShape = makeGalleryChartShape('doughnut', pitch);
+assert(iconShape?.kind === 'icon' && smartShape?.kind === 'smartart', 'illustration shapes');
+if (!chartShape.chart) throw new Error('chart missing');
+assert(
+  gridToChart(chartToGrid(chartShape.chart), chartShape.chart).series[0].values[0] === 4.3,
+  'chart grid round-trip',
+);
+const linkShape = {
+  ...makeZoomShape('zoomSlide', pitch.slides[1].id, 'Zoom', pitch),
+  screenTip: 'Go there',
+};
+assert(resolveLink(pitch, linkShape, 0).action === 'slide', 'zoom link resolves');
+const illDeck = {
+  ...pitch,
+  slides: [
+    { ...pitch.slides[0], shapes: [iconShape, smartShape, chartShape, linkShape] },
+    ...pitch.slides.slice(1),
+  ],
+};
+const illBytes = await exportDeckToPptx(illDeck as never);
+const illBack = await importPptxToDeck(illBytes);
+assert(
+  illBack.slides[0].shapes.some((sh) => sh.kind === 'icon' && sh.iconId === 'target'),
+  'pptx icon round-trip',
+);
+assert(
+  illBack.slides[0].shapes.some((sh) => sh.kind === 'chart' && sh.chart?.chartType === 'doughnut'),
+  'pptx doughnut chart round-trip',
+);
+assert(
+  illBack.slides[0].shapes.some((sh) => sh.name.startsWith('SmartArtNode:basic-process')),
+  'pptx smartart nodes exported',
+);
+const illZip = await JSZip.loadAsync(illBytes);
+const illSlideXml = await illZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(illSlideXml?.includes('tooltip="Go there"') ?? false, 'pptx screentip tooltip exported');
+
+// --- Slice 13: Comments + Text ---------------------------------------------
+let commentSlide = addComment(pitch.slides[0], { anchor: 'slide', author: 'A', body: 'note' });
+commentSlide = replyToComment(commentSlide, commentSlide.comments[0].id, 'B', 'reply');
+commentSlide = setCommentResolved(commentSlide, commentSlide.comments[0].id, true);
+assert(
+  commentCounts({ ...pitch, slides: [commentSlide] }).resolved === 1,
+  'comment thread lifecycle',
+);
+const textDeck = {
+  ...pitch,
+  headerFooter: {
+    ...pitch.headerFooter,
+    slideFooter: true,
+    slideFooterText: 'Confidential',
+    slideNumber: true,
+  },
+  slides: [
+    {
+      ...commentSlide,
+      shapes: [
+        makeWordArtShape('glow', pitch),
+        makeEquationShape('a^2 + b^2 = c^2', pitch),
+        makeFieldShape('slideNumber', pitch),
+      ],
+    },
+    ...pitch.slides.slice(1),
+  ],
+};
+assert(
+  resolveHeaderFooter(textDeck as never, 1).footerText === 'Confidential',
+  'header/footer resolves',
+);
+const textBytes = await exportDeckToPptx(textDeck as never);
+const textBack = await importPptxToDeck(textBytes);
+assert(
+  textBack.slides[0].shapes.some((sh) => sh.text.includes('a²')),
+  'pptx equation professional form exported',
+);
+assert(
+  textBack.slides[0].shapes.some((sh) => sh.text.includes('Your text here')),
+  'pptx wordart text exported',
+);
+
+// --- Slice 14: Media --------------------------------------------------------
+assert(classifyMediaSource('https://youtu.be/dQw4w9WgXcQ').playable, 'youtube embed classified');
+const mediaDeck = {
+  ...pitch,
+  slides: [
+    {
+      ...pitch.slides[0],
+      shapes: [
+        {
+          ...makeMediaShape('video', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', pitch, 'Clip'),
+          mediaDurationSec: 30,
+          mediaTrimStartSec: 2,
+          mediaCaptionsVtt: 'WEBVTT\n\n00:00.000 --> 00:02.000\nHello\n',
+          altText: 'Demo clip',
+        },
+        makeMediaShape('audio', 'data:audio/mpeg;base64,AAAA', pitch, 'Song'),
+        makeMediaShape('cameo', '', pitch),
+      ],
+    },
+    ...pitch.slides.slice(1),
+  ],
+};
+assert(mediaInventory(mediaDeck as never).items.length === 3, 'media inventory counts');
+assert(parseWebVtt(mediaDeck.slides[0].shapes[0].mediaCaptionsVtt).length === 1, 'captions parse');
+const mediaBytes = await exportDeckToPptx(mediaDeck as never);
+const mediaZip = await JSZip.loadAsync(mediaBytes);
+const mediaXml = await mediaZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(mediaXml?.includes('Clip') ?? false, 'pptx media shape exported');
+
+// --- Slice 15: Design -------------------------------------------------------
+const designTheme = DESIGN_THEMES[1];
+assert(themeColors(parseThemeXml(themeToXml(designTheme))).length === 12, 'theme xml round-trip');
+const resized = resizeDeck(pitch as never, 10, 7.5, 'fit');
+assert(
+  resized.widthIn === 10 && resized.slides[0].shapes[0].w < pitch.slides[0].shapes[0].w,
+  'resize fit scales',
+);
+assert(
+  (
+    backgroundCss(backgroundStyleFill(pitch.theme as never, 'accent-gradient')).backgroundImage ??
+    ''
+  ).includes('linear-gradient'),
+  'gradient background css',
+);
+const idea = designIdeas(pitch as never, 0).find((i) => i.kind === 'theme');
+assert(idea !== undefined, 'design idea offered');
+assert(
+  applyDesignIdea(pitch as never, 0, idea).theme.name === idea.themeName,
+  'design idea applies',
+);
+
+// --- Slice 16: Transitions --------------------------------------------------
+const trCatalogue = transitionsCatalogue();
+assert(
+  trCatalogue.subtle.length === 12 && trCatalogue.exciting.length === 24,
+  'transition catalogue',
+);
+assert(
+  transitionPlan({ ...blankTransition(), kind: 'cube', durationMs: 2000 }, { reducedMotion: true })
+    .degraded,
+  'reduced motion degrades cube',
+);
+let trDeck = applyTransition(pitch as never, 0, {
+  ...blankTransition(),
+  kind: 'morph',
+  durationMs: 1500,
+  sound: 'whoosh',
+  soundLoop: true,
+});
+trDeck = paintTransition(trDeck as never, 0, 1);
+assert(trDeck.slides[1].transition.kind === 'morph', 'transition painter copies');
+assert(morphPairing(trDeck as never).length === 2, 'morph pairing reported');
+const trBytes = await exportDeckToPptx(trDeck as never);
+const trZip = await JSZip.loadAsync(trBytes);
+const trXml = await trZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(trXml?.includes('p14:morph') ?? false, 'pptx morph extension exported');
+assert(trXml?.includes('xmlns:mc=') ?? false, 'pptx mc namespace declared');
+assert(trXml?.includes('name="whoosh"') ?? false, 'pptx transition sound exported');
+const trBack = await importPptxToDeck(trBytes);
+assert(trBack.slides[0].transition.kind === 'morph', 'pptx morph round-trip');
+assert(trBack.slides[0].transition.sound === 'whoosh', 'pptx sound round-trip');
+const wipeDeck = applyTransition(pitch as never, 0, {
+  ...blankTransition(),
+  kind: 'wipe',
+  direction: 'bottomRight',
+  durationMs: 800,
+});
+const wipeBack = await importPptxToDeck(await exportDeckToPptx(wipeDeck as never));
+assert(
+  wipeBack.slides[0].transition.kind === 'wipe' &&
+    wipeBack.slides[0].transition.direction === 'bottomRight',
+  'pptx wipe direction round-trip',
+);
+
+// --- Animations (slice 17, §7) ----------------------------------------------
+const animCatalogue = animationsCatalogue();
+assert(
+  animCatalogue.counts.entrance >= 44 &&
+    animCatalogue.counts.emphasis >= 24 &&
+    animCatalogue.counts.exit === animCatalogue.counts.entrance &&
+    animCatalogue.counts.path >= 20,
+  'animation catalogue counts',
+);
+let animSlide = pitch.slides[0];
+const animShapeId = animSlide.shapes[0].id;
+animSlide = addAnimation(animSlide as never, animShapeId, 'entrance', 'bounce');
+animSlide = addAnimation(animSlide as never, animShapeId, 'emphasis', 'spin');
+animSlide = addAnimation(animSlide as never, animShapeId, 'path', 'path-circle');
+animSlide = addAnimation(animSlide as never, animShapeId, 'exit', 'fade-out');
+assert(animationPane(animSlide as never).length === 4, 'animation pane rows');
+assert(clickStepCount(animSlide as never) === 4, 'animation click steps');
+const animShape = animSlide.shapes[0];
+assert(
+  !shapePlayback(animSlide as never, animShape as never, 0).visible,
+  'entrance hidden pre-click',
+);
+assert(
+  shapePlayback(animSlide as never, animShape as never, 1).visible,
+  'entrance visible at step 1',
+);
+assert(!shapePlayback(animSlide as never, animShape as never, 4).visible, 'exit hides at step 4');
+const painted = paintAnimations(
+  animSlide as never,
+  animShapeId,
+  animSlide.shapes[1]?.id ?? animShapeId,
+);
+assert(
+  effectiveAnimations(painted.shapes[1] as never).length === 4,
+  'animation painter copies list',
+);
+const animDeck = { ...pitch, slides: [animSlide, ...pitch.slides.slice(1)] };
+const animBytes = await exportDeckToPptx(animDeck as never);
+const animZip = await JSZip.loadAsync(animBytes);
+const animXml = await animZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(animXml?.includes('presetClass="emph"') ?? false, 'pptx emphasis preset exported');
+assert(animXml?.includes('presetClass="path"') ?? false, 'pptx path preset exported');
+const animBack = await importPptxToDeck(animBytes);
+const backAnims = effectiveAnimations(animBack.slides[0].shapes[0] as never);
+assert(
+  backAnims.map((a) => a.category).join(',') === 'entrance,emphasis,path,exit',
+  `pptx animation round-trip categories (${backAnims.map((a) => a.category).join(',')})`,
+);
+assert(backAnims[0].effect === 'bounce', 'pptx bounce round-trip');
+
+// --- Slide Show (slice 18, §8) ----------------------------------------------
+const showDeck = { ...pitch, slides: pitch.slides.map((sl, i) => ({ ...sl, hidden: i === 1 })) };
+assert(
+  showSequence(showDeck as never).length === pitch.slides.length - 1,
+  'show sequence excludes hidden',
+);
+const customDeck = createCustomShow(showDeck as never, 'Short', [pitch.slides[0].id]);
+customDeck.showSettings = normalizeShowSettings({ slidesMode: 'custom', customShowName: 'Short' });
+assert(showSequence(customDeck as never).join(',') === '0', 'custom show sequence');
+assert(showKeyAction('.') === 'black' && showKeyAction('p', true) === 'pen', 'show key map');
+assert(jumpToSlideNumber(showDeck as never, '2') === 1, 'number jump reaches hidden');
+const rehearsed = rehearseKeep(showDeck as never, { timings: { 0: 4000 }, totalMs: 4000 });
+assert(rehearsed.slides[0].transition.advanceAfterMs === 4000, 'rehearse keep writes timing');
+assert(
+  presenterModel(showDeck as never, 0).total === pitch.slides.length - 1,
+  'presenter model total',
+);
+
+// --- Record (slice 19, §9) ---------------------------------------------------
+let recordDeck = setNarration(showDeck as never, 0, {
+  dataUrl: 'data:audio/webm;base64,AA',
+  mime: 'audio/webm',
+  durationMs: 4000,
+});
+assert(recordDeck.slides[0].transition.advanceAfterMs === 4000, 'narration writes timing');
+recordDeck = setCaptions(recordDeck, 0, captionsFromTranscript('Hello. Welcome everyone.', 4000));
+const videoPlan = exportVideoPlan(recordDeck);
+assert(videoPlan.slides[0].durationMs === 4000, 'export plan uses recorded timing');
+assert(videoPlan.captionsWebVtt.includes('Hello.'), 'export plan caption track');
+assert(recordSummary(recordDeck).includes('1/'), 'record summary narrated count');
+assert(
+  clearNarration(recordDeck, 0).slides[0].recording.narrationDataUrl === '',
+  'clear narration on slide',
+);
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

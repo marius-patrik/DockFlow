@@ -1,3 +1,4 @@
+import { SLIDE_ICONS } from '../../lib/slide-illustrations';
 import { makeSlideShape, type SlideShape } from '../../lib/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
@@ -13,8 +14,12 @@ export function parseShape(
   const ext = xml.match(/<a:ext cx="(\d+)" cy="(\d+)"/);
   if (!off || !ext) return null;
   const prst = xmlAttr(xml, 'prst');
-  const kind =
-    prst === 'ellipse'
+  const custPath = xml.match(
+    /<a:custGeom>[\s\S]*?<a:path w="(\d+)" h="(\d+)">([\s\S]*?)<\/a:path>/,
+  );
+  const kind = custPath
+    ? 'ink'
+    : prst === 'ellipse'
       ? 'ellipse'
       : prst === 'triangle'
         ? 'triangle'
@@ -59,7 +64,23 @@ export function parseShape(
             : /prstDash val="sysDot"/.test(xml)
               ? 'dot'
               : 'solid',
-    geometry: prst ?? '',
+    geometry: custPath ? '' : (prst ?? ''),
+    inkClosed: custPath ? /<a:close\/>/.test(custPath[3]) : false,
+    inkWidthPt: lineBlock ? Number(xmlAttr(lineBlock[1], 'w') ?? 28575) / 12700 : 2.25,
+    inkPoints: custPath
+      ? [...custPath[3].matchAll(/<a:pt x="(-?\d+)" y="(-?\d+)"/g)].map((m, i) => ({
+          x:
+            Number(off[1]) / EMU_PER_INCH +
+            (Number(m[1]) / Math.max(1, Number(custPath[1]))) * (Number(ext[1]) / EMU_PER_INCH),
+          y:
+            Number(off[2]) / EMU_PER_INCH +
+            (Number(m[2]) / Math.max(1, Number(custPath[2]))) * (Number(ext[2]) / EMU_PER_INCH),
+          pressure: 0.5,
+          tiltX: 0,
+          tiltY: 0,
+          t: i * 16,
+        }))
+      : [],
     fillType: /<a:gradFill/.test(xml) ? 'gradient' : /<a:noFill\/>/.test(xml) ? 'none' : 'solid',
     gradientFrom: (() => {
       const c = xml.match(
@@ -104,6 +125,14 @@ export function parseShape(
     })(),
     opacity: alpha ? Number(alpha) / 100000 : 1,
     hyperlink: hlinkId ? (rels.get(hlinkId) ?? '') : '',
+    linkKind:
+      hlinkId && rels.get(hlinkId)?.startsWith('mailto:')
+        ? 'email'
+        : hlinkId && rels.get(hlinkId)
+          ? 'web'
+          : 'none',
+    linkTarget: hlinkId ? (rels.get(hlinkId) ?? '').replace(/^mailto:/, '') : '',
+    screenTip: decodeXml(xml.match(/<a:hlinkClick[^>]*tooltip="([^"]*)"/)?.[1] ?? ''),
     italic: /i="1"/.test(xml),
     underline: /u="sng"/.test(xml),
     strike: /strike="sngStrike"/.test(xml),
@@ -136,6 +165,12 @@ export function parseShape(
           90,
           Math.max(0, Number(srcRect.match(new RegExp(`${attr}="(-?\\d+)"`))?.[1] ?? 0) / 1000),
         );
+      const iconMatch = shape.name.startsWith('Icon: ')
+        ? SLIDE_ICONS.find((entry) => entry.title === shape.name.slice(6))
+        : undefined;
+      if (iconMatch) {
+        return { ...shape, kind: 'icon', iconId: iconMatch.id, imageDataUrl: undefined };
+      }
       return {
         ...shape,
         kind: 'image',

@@ -1,30 +1,33 @@
+import { animationPane } from '../../lib/slide-animations';
 import type { Slide } from '../../lib/slide-model';
 import { effectXml } from './effect-xml';
 
-/** Entrance-animation timing tree (mainSeq) for one slide, or '' if none. */
+/** Animation timing tree (mainSeq) for one slide, or '' if none.
+ * Effects in pane order grouped by click sequence (slice 17). */
 export function timingXml(slide: Slide, spids: number[]): string {
-  const animated = slide.shapes
-    .map((shape, i) => ({ shape, spid: spids[i] }))
-    .filter(({ shape, spid }) => shape.animation.effect !== 'none' && spid !== undefined);
-  if (animated.length === 0) return '';
+  const spidByShape = new Map(slide.shapes.map((s, i) => [s.id, spids[i]]));
+  const rows = animationPane(slide).filter(
+    (r) => r.entry.triggerKind === 'none' && spidByShape.get(r.shapeId) !== undefined,
+  );
+  if (rows.length === 0) return '';
   let nextId = 3;
   const nodeId = () => nextId++;
-  const groups: (typeof animated)[] = [];
-  for (const item of animated) {
-    if (item.shape.animation.start === 'on-click' || groups.length === 0) groups.push([item]);
-    else groups[groups.length - 1].push(item);
+  const groups: (typeof rows)[] = [];
+  for (const row of rows) {
+    if (row.entry.start === 'on-click' || groups.length === 0) groups.push([row]);
+    else groups[groups.length - 1]?.push(row);
   }
   const clickPars = groups
     .map((group) => {
       const effects = group
-        .map((item, i) =>
+        .map((row, i) =>
           effectXml(
-            item.shape,
-            item.spid as number,
+            row.entry,
+            spidByShape.get(row.shapeId) as number,
             nodeId,
             i === 0
               ? 'clickEffect'
-              : item.shape.animation.start === 'after-previous'
+              : row.entry.start === 'after-previous'
                 ? 'afterEffect'
                 : 'withEffect',
           ),
