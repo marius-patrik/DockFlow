@@ -76,7 +76,7 @@ export default {
       webhooksTitle: 'Webhooky',
       webhooksDesc: 'Při událostech se na váš endpoint odesílají payloady.',
       webhooksUnavailable: 'Webhooky nejsou dostupné',
-      noWebhooks: 'Zatím žádné webhooky.',
+      noWebhooks: 'Zatím žádné webhooky — přidejte jeden pro události repozitáře.',
       disable: 'Zakázat',
       enable: 'Povolit',
       ping: 'Ping',

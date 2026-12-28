@@ -223,7 +223,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   layout save. Remaining: migrate the other vague one-word
   `toast.add({ title })` success sites, then flip.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
-  "Nothing here yet" without a next step.
+  "Nothing here yet" without a next step. (Row 39 slice: the bare
+  empties — music library/artists/podcast, automation hooks, sheet
+  outline/links, wiki/gist, repository table/project/webhooks, PDF
+  outline — now name what is missing and the next step, EN/CS/SK
+  together. Remaining: audit the rest of the empty keys per panel,
+  then flip.)
 - [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
   within the guide; zero jokes in errors/security.
 
