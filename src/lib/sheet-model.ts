@@ -316,6 +316,8 @@ export const sheetWorksheetSchema = z.object({
   hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
   /** Page setup + scale to fit (slice 16). */
   pageSetup: sheetPageSetupSchema.default(blankPageSetup),
+  /** Formulas > Show Formulas toggle (slice 18). */
+  showFormulas: z.boolean().default(false),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -388,7 +390,7 @@ export const sheetCustomPropertySchema = z.object({
 export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
 
 /**
- * Serialisable Home Font/Alignment/Number format patch (slice 11);
+ * Serialisable Home Font/Alignment/Number format patch (slice 11/15);
  * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
  * the format procedures and cell-style definitions (slice 15).
  */
@@ -474,14 +476,16 @@ export const sheetFormatPatchSchema = z.object({
 export type SheetFormatPatchInput = z.infer<typeof sheetFormatPatchSchema>;
 
 /**
- * Named cell style (slice 12): custom styles and built-in overrides.
- * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
+ * Named cell style definition (slices 12 + 15,
+ * docs/plans/sheet-cell-styles.md): custom styles and built-in
+ * overrides. `format` is the slice-15 definition; `patch` is the
+ * slice-12 SheetFormatPatch (src/lib/sheet-format.ts), kept as a
  * record here to avoid a model/format import cycle; procedures
- * validate its shape at the boundary.
+ * validate its shape at the boundary. Both default to {} so parsed
+ * workbooks always carry both engines' definitions.
  */
 export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
-  /** Named cell style definition (slice 15, docs/plans/sheet-cell-styles.md). */
   builtIn: z.boolean().optional(),
   category: z.string().max(128).optional(),
   format: sheetFormatPatchSchema.default({}),
@@ -561,6 +565,13 @@ export const officeTheme = (): SheetTheme => ({
   effects: 'office',
 });
 
+/** Watch Window entry (slice 18, docs/plans/sheet-audit.md). */
+export const sheetWatchSchema = z.object({
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+});
+export type SheetWatch = z.infer<typeof sheetWatchSchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -579,7 +590,8 @@ export const sheetWorkbookSchema = z.object({
     .array(z.array(z.string().max(255)).min(1).max(256))
     .max(64)
     .default([]),
-  /** Custom cell styles + built-in overrides (slice 12). */
+  /** Custom cell styles + built-in overrides (slice 12); materialised
+   * named cell styles (slice 15) — built-ins live in the lib catalogue. */
   cellStyles: z.array(sheetCellStyleSchema).max(512).default([]),
   /** Custom table styles (slice 12). */
   tableStyles: z.array(sheetTableStyleSchema).max(256).default([]),
@@ -589,7 +601,8 @@ export const sheetWorkbookSchema = z.object({
   theme: sheetThemeSchema.default(officeTheme),
   /** Saved custom themes (slice 17); .thmx export covers files. */
   customThemes: z.array(sheetThemeSchema).max(64).default([]),
-  /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */
+  /** Watch Window cells (slice 18). */
+  watches: z.array(sheetWatchSchema).max(256).default([]),
   /** Built-in cell styles deleted from the gallery (slice 15). */
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
   /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
@@ -618,6 +631,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     recentSymbols: [],
     theme: officeTheme(),
     customThemes: [],
+    watches: [],
     deletedBuiltInCellStyles: [],
     cellStyleAssignments: {},
     sheets: {

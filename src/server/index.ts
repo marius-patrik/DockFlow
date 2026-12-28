@@ -27,6 +27,9 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
+// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
+// lazy so importing the router (CI smokes, no .env) never throws.
+getAuth();
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
 
@@ -126,8 +129,8 @@ function ensureWatcher(): void {
 getAuth();
 
 const server = Bun.serve<SocketData>({
-  // Bind from env config (resolve-server-config.ts): loopback by
-  // default, HOST=0.0.0.0 exposes a standalone server release.
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
   hostname: serverConfig.host,
   port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;

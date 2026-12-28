@@ -2178,6 +2178,80 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     nonLinear: false,
   });
   assert(historyLinear.futureStates === 0, 'linear branch clears redo states');
+  // Slice 35: generators & asset export (§1)
+  const generatorCatalogue = await caller.generatorCatalogue();
+  assert(generatorCatalogue.summary.cases === 10, 'generator catalogue');
+  const genDoc = await caller.create({
+    name: 'gen-fixture',
+    width: 40,
+    height: 30,
+    background: 'color',
+    backgroundColor: { r: 200, g: 80, b: 40 },
+  });
+  await caller.updateLayer({
+    id: genDoc.id,
+    layerId: genDoc.layers[0]!.id,
+    name: 'hero.png, 200% web/hero.jpg-80, icon.png8',
+  });
+  const genPlan = await caller.generatorPlan({ id: genDoc.id });
+  assert(genPlan.assets.length === 3, 'generator plan parses layer-name assets');
+  assert(genPlan.state.folderName === 'gen-fixture-assets', 'default assets folder');
+  const genRun = await caller.runGenerators({ id: genDoc.id });
+  assert('files' in genRun && genRun.files.length === 3, 'generators write assets');
+  assert('errors' in genRun && genRun.errors.length === 0, 'generator run has no errors');
+  const heroPng = 'files' in genRun ? genRun.files.find((f) => f.path === 'hero.png') : undefined;
+  assert(heroPng && heroPng.width === 40 && heroPng.bytes > 50, 'hero.png at 1x');
+  const heroJpg =
+    'files' in genRun ? genRun.files.find((f) => f.path === 'web/hero.jpg') : undefined;
+  assert(heroJpg && heroJpg.width === 80, '200% subfolder jpeg at 2x');
+  const genEnabled = await caller.setGeneratorsEnabled({ id: genDoc.id, enabled: true });
+  assert(genEnabled.state.enabled, 'generators enabled per document');
+  const layersOut = await caller.exportLayersToFiles({
+    id: genDoc.id,
+    settings: { format: 'jpeg', quality: 80, trim: true, metadata: 'copyright' },
+  });
+  assert('files' in layersOut && layersOut.files.length >= 1, 'export layers to files');
+  await caller.createComp({ id: genDoc.id, name: 'Comp A' });
+  const compsPdf = await caller.exportLayerComps({ id: genDoc.id, toPdf: true });
+  assert('pages' in compsPdf && compsPdf.pages === 1, 'layer comps to PDF');
+  const quick = await caller.quickExport({
+    id: genDoc.id,
+    settings: { format: 'jpeg', quality: 75 },
+    location: 'assets-folder',
+  });
+  assert(quick.settings.format === 'jpeg' && quick.files.length === 1, 'quick export remembered');
+  const exportAsPng = await caller.exportAs({
+    id: genDoc.id,
+    settings: {
+      format: 'png',
+      scale: 0.5,
+      suffix: '@half',
+      metadata: 'all',
+      colourSpace: 'adobe-rgb',
+    },
+  });
+  assert(
+    exportAsPng.width === 20 && exportAsPng.name.endsWith('@half.png'),
+    'export as scaled png',
+  );
+  const pngBytes = Buffer.from(exportAsPng.base64, 'base64');
+  assert(pngBytes[0] === 137 && pngBytes[1] === 80, 'export as PNG magic bytes');
+  const reparsedGen = await caller.parseMetadata({ base64: exportAsPng.base64 });
+  assert(reparsedGen.container === 'png', 'export as metadata re-parses');
+  const profileGen = await caller.parseProfile({ base64: exportAsPng.base64 });
+  assert(profileGen.profile?.name === 'Adobe RGB (1998)', 'export as ICC embed re-parses');
+  let svgStatus = false;
+  try {
+    await caller.exportAs({ id: genDoc.id, settings: { format: 'svg' } });
+  } catch {
+    svgStatus = true;
+  }
+  assert(svgStatus, 'SVG export is honest status, not raster-in-SVG');
+  const hooks = await caller.generatorHooks({
+    hooks: [{ id: 'q70', stage: 'before-encode', action: 'set-quality', value: '70' }],
+  });
+  assert(hooks.hooks.length === 1, 'generator pipeline hook registered');
+  await caller.generatorHooks({ hooks: [] });
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2427,6 +2501,16 @@ for (const name of [
   'dockflow_image_interactiveProbe',
   'dockflow_image_interactiveReport',
   'dockflow_image_mixerStroke',
+  'dockflow_image_generatorCatalogue',
+  'dockflow_image_generatorPlan',
+  'dockflow_image_setGeneratorsEnabled',
+  'dockflow_image_runGenerators',
+  'dockflow_image_exportLayersToFiles',
+  'dockflow_image_exportArtboards',
+  'dockflow_image_exportLayerComps',
+  'dockflow_image_quickExport',
+  'dockflow_image_exportAs',
+  'dockflow_image_generatorHooks',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
