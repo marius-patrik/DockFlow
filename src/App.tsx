@@ -42,6 +42,11 @@ import {
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
+const RemoteServerStartupGate = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((m) => ({
+    default: m.RemoteServerStartupGate,
+  })),
+);
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
@@ -1428,6 +1433,9 @@ function DockflowShell() {
       {zenMode ? null : <FloatingOmnibar />}
       {zenMode ? null : <ConnectionBanner />}
       <CoachMarks />
+      <Suspense fallback={null}>
+        <RemoteServerStartupGate />
+      </Suspense>
       <ClipboardSync />
       <MruSwitcher />
       <WindowOverview />

@@ -22,7 +22,6 @@ import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
-
   consumePendingSettingsField,
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
@@ -102,6 +101,11 @@ const HostAccessAdmin = lazy(() =>
 const LanguageServersSettings = lazy(() =>
   import('@/components/LanguageServersSettings').then((module) => ({
     default: module.LanguageServersSettings,
+  })),
+);
+const RemoteServerSettings = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((module) => ({
+    default: module.RemoteServerSettings,
   })),
 );
 const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
@@ -705,6 +709,13 @@ export function SettingsPanel() {
         ]
       : []),
     {
+      id: 'view-remote-servers',
+      group: 'Advanced',
+      label: 'Remote servers',
+      active: tab === 'remote-servers',
+      onSelect: () => setTab('remote-servers'),
+    },
+    {
       id: 'view-language-servers',
       group: 'Advanced',
       label: 'Language servers',
@@ -802,6 +813,12 @@ export function SettingsPanel() {
           <ScrollArea className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading host access…" />}>
               <HostAccessAdmin />
+            </Suspense>
+          </ScrollArea>
+        ) : tab === 'remote-servers' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading remote servers…" />}>
+              <RemoteServerSettings />
             </Suspense>
           </ScrollArea>
         ) : tab === 'language-servers' ? (
