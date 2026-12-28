@@ -75,7 +75,7 @@ settings:
   debug.openDebug: openOnDebugBreak
   security.workspace.trust.enabled: true
   remote.autoForwardPorts: true
-  inlineChat.enabled: true
+  inlineAgent.enabled: true
   files.simpleDialog.enable: false
   editor.renderControlCharacters: true
   editor.scrollBeyondLastLine: true

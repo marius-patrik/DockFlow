@@ -194,7 +194,7 @@ export const PdfPage = memo(function PdfPage({
             annotation.rects.map((rect) => (
               <div
                 key={`${annotation.id}-${rect.x}-${rect.y}-${rect.w}-${rect.h}`}
-                className="absolute rounded-[2px] mix-blend-multiply"
+                className="absolute rounded-xs mix-blend-multiply"
                 style={{
                   ...rectStyle(rotateRect(rect, annotation.rotation, rotation)),
                   backgroundColor: highlightColorCss(annotation.color),
@@ -205,7 +205,7 @@ export const PdfPage = memo(function PdfPage({
         {searchHighlights.map((highlight) => (
           <div
             key={`search-${highlight.rect.x}-${highlight.rect.y}-${highlight.active}`}
-            className={`absolute rounded-[2px] ${
+            className={`absolute rounded-xs ${
               highlight.active ? 'bg-warning/60 outline outline-1 outline-warning' : 'bg-warning/50'
             }`}
             style={rectStyle(rotateRect(highlight.rect, highlight.rotation, rotation))}

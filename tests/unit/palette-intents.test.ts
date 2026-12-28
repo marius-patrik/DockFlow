@@ -57,7 +57,7 @@ const PANEL_IDS_BY_LABEL: Record<string, string> = {
   'Open Repository': 'github',
   'Open Diagram': 'flow',
   'Open Database': 'data',
-  'Open Agent': 'chat',
+  'Open Agent': 'agent',
   'Open Browser': 'browser',
   'Open Keychain': 'keychain',
   'Open Document': 'document',

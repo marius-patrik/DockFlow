@@ -204,6 +204,8 @@
   --secondary-panel-max-size: 0px;
   --sash-line-width: 2px;
   --sash-hit-extent: 12px;
+  --window-resize-zone: 6px;
+  --window-snap-distance: 12px;
   --sash-color: transparent;
   --sash-hover-color: var(--primary);
   --sidebar-header-font-weight: 500;
@@ -280,7 +282,7 @@
   --tab-spacing: calc(var(--shell-spacing) * 1.5);
   /* Shell */
   --statusbar-font-size: 12px;
-  --omnibar-radius: 999px;
+  --omnibar-radius: var(--input-radius);
   --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
   --omnibar-background: var(--background);
   --omnibar-border: var(--border);
@@ -366,10 +368,10 @@
   --tab-dirty-indicator: var(--warning);
   --tab-pill-background: var(--secondary);
   --tab-pill-foreground: var(--secondary-foreground);
-  --tab-pill-active-background: var(--primary);
-  --tab-pill-active-foreground: var(--primary-foreground);
+  --tab-pill-active-background: var(--highlight-color);
+  --tab-pill-active-foreground: var(--highlight-solid-foreground);
   --tab-pill-border: var(--border);
-  --tab-pill-active-border: var(--primary);
+  --tab-pill-active-border: var(--highlight-color);
   --tab-radius: var(--radius);
   --group-control-foreground: var(--muted-foreground);
   --group-control-hover-background: var(--accent);

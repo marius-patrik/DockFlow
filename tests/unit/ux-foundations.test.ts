@@ -163,7 +163,9 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   test('§7 dirty state carries a name, git status carries a letter', () => {
     const tab = read('src/components/DockviewTab.tsx');
     expect(tab).toContain('aria-label="Unsaved changes"');
-    expect(tab).toContain('title="Unsaved changes"');
+    // No native title= tooltip (native-title gate): the tab's Tip
+    // carries the hover text, aria-label carries the name.
+    expect(tab).not.toContain('title="Unsaved changes"');
     expect(read('src/components/FileTreeShared.ts')).toContain('GIT_DECORATION_COLORS');
   });
 

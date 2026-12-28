@@ -16,9 +16,9 @@ const css =
   readFileSync(path.join(import.meta.dir, '../../src/theme-defaults.generated.css'), 'utf8');
 
 function tokenValue(name: string): string {
-  const match = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'));
-  if (!match) throw new Error(`token ${name} not defined in theme CSS`);
-  return match[1]!.trim();
+  const value = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'))?.[1];
+  if (value === undefined) throw new Error(`token ${name} not defined in theme CSS`);
+  return value.trim();
 }
 
 describe('shell spacing tokens', () => {

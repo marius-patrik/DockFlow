@@ -89,6 +89,7 @@ export function SyncStatusElement() {
       aria-label={label}
     >
       <Icon className={`size-4 ${syncState === 'syncing' ? 'animate-pulse' : ''}`} />
+      <span className="sr-only">{label}</span>
     </span>
   );
 

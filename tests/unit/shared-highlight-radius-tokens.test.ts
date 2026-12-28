@@ -7,7 +7,10 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('shared highlight/radius tokens', () => {
   test('omnibar radius derives from the shared input radius', () => {
-    const css = read('src/index.css');
+    // Registry defaults reach CSS through the generated stylesheet,
+    // which index.css imports before its own rules.
+    expect(read('src/index.css')).toContain('@import "./theme-defaults.generated.css";');
+    const css = read('src/theme-defaults.generated.css');
     expect(css).toContain('--omnibar-radius: var(--input-radius);');
     expect(css).not.toContain('--omnibar-radius: 999px');
     expect(read('src/lib/theme-registry/part-02.ts')).toContain(
@@ -16,7 +19,7 @@ describe('shared highlight/radius tokens', () => {
   });
 
   test('active pill tab derives from highlight tokens, no tab-only solid', () => {
-    const css = read('src/index.css');
+    const css = read('src/theme-defaults.generated.css');
     expect(css).toContain('--tab-pill-active-background: var(--highlight-color);');
     expect(css).toContain('--tab-pill-active-foreground: var(--highlight-solid-foreground);');
     expect(css).toContain('--tab-pill-active-border: var(--highlight-color);');

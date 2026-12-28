@@ -180,16 +180,16 @@ export function DocumentSidebar({
           <div className="grid gap-2 p-1">
             {pendingQuote !== null ? (
               <div className="grid gap-1.5 rounded-md border border-border p-2">
-                <span className="text-[11px] font-medium">
+                <span className="text-caption font-medium">
                   {t('document.newComment', 'New comment')}
                 </span>
                 {pendingQuote ? (
-                  <blockquote className="border-l-2 border-border pl-2 text-[11px] italic opacity-70">
+                  <blockquote className="border-l-2 border-border pl-2 text-caption italic opacity-70">
                     {pendingQuote.slice(0, 160)}
                   </blockquote>
                 ) : null}
                 <FormErrorSummary errors={commentErrors} />
-                <Label htmlFor="document-new-comment" className="text-[11px]">
+                <Label htmlFor="document-new-comment" className="text-caption">
                   {t('document.addComment', 'Comment')}
                   <RequiredMark />
                 </Label>
@@ -244,7 +244,7 @@ export function DocumentSidebar({
                 </div>
               </div>
             ) : (
-              <p className="text-[11px] opacity-60">
+              <p className="text-caption opacity-60">
                 {t(
                   'document.commentHint',
                   'Select text in the editor and use the comment button, or comment on the whole document.',
@@ -262,7 +262,7 @@ export function DocumentSidebar({
                 {comment.quote ? (
                   <button
                     type="button"
-                    className="border-l-2 border-border pl-2 text-left text-[11px] italic opacity-70 hover:opacity-100"
+                    className="border-l-2 border-border pl-2 text-left text-caption italic opacity-70 hover:opacity-100"
                     onClick={() => onCommentJump(comment)}
                   >
                     {comment.quote.slice(0, 160)}
@@ -301,7 +301,7 @@ export function DocumentSidebar({
         {tab === 'page' ? (
           <div className="grid gap-3 p-1.5">
             <div className="grid gap-1">
-              <Label className="text-[11px]">{t('document.paper', 'Paper size')}</Label>
+              <Label className="text-caption">{t('document.paper', 'Paper size')}</Label>
               <select
                 aria-label={t('document.paper')}
                 className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
@@ -317,7 +317,7 @@ export function DocumentSidebar({
               </select>
             </div>
             <div className="grid gap-1">
-              <Label className="text-[11px]">
+              <Label className="text-caption">
                 {t('document.margins', 'Margins (cm)')}: {pageSetup.marginCm}
               </Label>
               <input
@@ -333,7 +333,7 @@ export function DocumentSidebar({
               />
             </div>
             <div className="grid gap-1">
-              <Label className="text-[11px]">{t('document.font', 'Font')}</Label>
+              <Label className="text-caption">{t('document.font', 'Font')}</Label>
               <select
                 aria-label={t('document.font')}
                 className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
@@ -354,7 +354,7 @@ export function DocumentSidebar({
               </select>
             </div>
             <div className="grid gap-1">
-              <Label className="text-[11px]">
+              <Label className="text-caption">
                 {t('document.fontSize', 'Font size (pt)')}: {pageSetup.fontSizePt}
               </Label>
               <input
@@ -370,7 +370,7 @@ export function DocumentSidebar({
               />
             </div>
             <div className="grid gap-1">
-              <Label className="text-[11px]">{t('document.header', 'Header')}</Label>
+              <Label className="text-caption">{t('document.header', 'Header')}</Label>
               <Input
                 aria-label={t('document.header')}
                 value={pageSetup.header}
@@ -387,7 +387,7 @@ export function DocumentSidebar({
               />
             </div>
             <div className="grid gap-1">
-              <Label className="text-[11px]">{t('document.footer', 'Footer')}</Label>
+              <Label className="text-caption">{t('document.footer', 'Footer')}</Label>
               <Input
                 aria-label={t('document.footer')}
                 value={pageSetup.footer}
@@ -419,7 +419,7 @@ export function DocumentSidebar({
               />
               {t('document.pageNumbers', 'Page numbers')}
             </label>
-            <p className="text-[11px] leading-ui opacity-60">
+            <p className="text-caption leading-ui opacity-60">
               {t(
                 'document.pageSetupHint',
                 'Page setup drives the Typst template for PDF export and the editor page shape.',

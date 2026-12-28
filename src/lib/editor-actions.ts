@@ -37,7 +37,9 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   ['editor.action.marker.prev', 'Go to previous problem'],
   ['actions.find', 'Find'],
   ['editor.action.startFindReplaceAction', 'Find and replace'],
-  ['editor.action.toggleWordWrap', 'Toggle word wrap'],
+  // editor.action.toggleWordWrap is registered separately in
+  // shell-view-commands (flips the persisted editor.wordWrap setting);
+  // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
 ];

@@ -45,7 +45,8 @@ export function SampleWorkspaceCard() {
         title: t('launchpad.sampleCreated'),
         description: t('launchpad.sampleCreatedHint'),
       });
-      openFileInEditor(files[0].path, { permanent: true });
+      const firstFile = files[0];
+      if (firstFile) openFileInEditor(firstFile.path, { permanent: true });
     } catch (error) {
       toast.add({
         title: t('launchpad.sampleFailed'),

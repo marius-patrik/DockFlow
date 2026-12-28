@@ -366,15 +366,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   dialogs audited ("Close anyway", "Delete forever", "Fill") and the
   voice wordlist flags Yes/No. Remaining: bespoke AlertDialogs audit
   before flipping.)
-  audit over the other destructive `Tip` sites.)
-- [x] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No). (Shared
-  `requestConfirm` host plus the keychain/chat/browser dialogs audited:
-  question titles, consequence bodies, outcome labels — "Close anyway",
-  "Delete forever", "Fill"; the voice wordlist flags Yes/No. Row 39
-  slice: every `window.confirm` call site migrated to the themed
-  "Discard timings", "Start over"), EN/CS/SK copy; remaining bespoke
-  AlertDialogs still to audit.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
   in 30 s"), action where useful. Mechanism landed: `successCopy`
   (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
@@ -708,17 +699,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/perf/create-intent-prefetch.ts` — 80 ms dwell, leave
   cancels, each key loads once, failure retries next dwell; unit
   tests `intent-prefetch.test.ts`.)
-- [x] **P0** No layout shift: reserved space for async content, images,
-  badges, scrollbars — CLS measured on panel opens. (Panel/sidebar
-  skeletons reserve final-layout space; `scripts/latency-check.ts`
-  observes `layout-shift` through panel opens against
-  `PERF_BUDGET.cls` 0.1, recent-input shifts excluded per spec via
-  `src/lib/perf-budget/sum-layout-shift.ts`; unit-tested.)
-- [ ] **P1** Prefetch on hover/intent (panel chunks, file contents, table
-  schema); idle prefetch never competes with input. (Panel chunks done:
-  hover/focus intent in PinnedApps + one-chunk-per-idle-period
-  `prefetchPanelsOnIdle`. Remaining: file-content and table-schema
-  hover prefetch.)
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
   find-in-page/search highlights without jank. (TODO row 45: one
   shared fixed-pitch engine `src/lib/perf/virtual-window.ts` +
@@ -1579,7 +1559,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ### Database
 - [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-- [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
   destructive SQL confirmation with row-count preview. (TODO row 61:
   `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE,
   `classifyDestructiveSql` adds ALTER … DROP COLUMN; writes-enabled
@@ -1590,8 +1569,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   state explicit in the sidebar (`databaseConnectionState`:
   connecting/failed/connected + SSL in every state, built-in named,
   EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
-  EN/CS/SK, unit-tested; read-only state lives on the SQL tab).
-  Remaining: row-count preview.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
@@ -1739,8 +1716,6 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   password is typed — count shown with a Generate action, hash prefix only leaves
   the device, stale results never attach to a newer password;
   `tests/unit/keychain-breach-warning.test.ts`.)
-- [ ] **P0** Item creation guidance per type; strength + breach warnings
-  actionable; TOTP enrolment with test code.
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
   (Import report landed as stack slice: parsed items classified

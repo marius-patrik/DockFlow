@@ -97,7 +97,7 @@
         ]
       }
     },
-    "chat.composerLayout": "stacked",
+    "agent.composerLayout": "stacked",
     "general.activityBarSide": "left",
     "appearance.titlebarVisible": true,
     "appearance.statusbarVisible": false,

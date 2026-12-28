@@ -129,8 +129,8 @@ export function collectAuditedElements(root: AuditableRootLike): AuditedElement[
     return {
       id: el.getAttribute('data-testid') || el.id || `${el.tagName.toLowerCase()}[${index}]`,
       accessibleName: accessibleName(el, visible),
-      visibleText: visible || undefined,
-      scanOrder: scanRank.get(el),
+      ...(visible ? { visibleText: visible } : {}),
+      scanOrder: scanRank.get(el) ?? index + 1,
       widthPx: Math.round(rect.width),
       heightPx: Math.round(rect.height),
     };

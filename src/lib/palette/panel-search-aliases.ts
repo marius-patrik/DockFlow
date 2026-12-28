@@ -11,7 +11,7 @@ const PANEL_SEARCH_ALIASES: Record<string, string> = {
   github: 'github repository repo pull request issues',
   flow: 'diagram flowchart graph schema',
   data: 'database sql table databaze databaza tabulka',
-  chat: 'chat agent ai conversation konverzace konverzacia',
+  agent: 'chat agent ai conversation konverzace konverzacia',
   browser: 'browser web site prohlizec prehliadac',
   keychain: 'keychain passwords vault hesla trezor',
   document: 'document doc editor dokument',

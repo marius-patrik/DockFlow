@@ -42,7 +42,7 @@ function Favicon({ url, faviconUrl }: { url: string; faviconUrl?: string | null 
     <img
       src={src}
       alt=""
-      className="size-3.5 shrink-0 rounded-[2px]"
+      className="size-3.5 shrink-0 rounded-xs"
       onError={() => setFailed(true)}
       loading="lazy"
     />

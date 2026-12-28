@@ -201,7 +201,7 @@ function PreviewButton({
       }}
     >
       {children}
-      {label ? <span className="max-w-full truncate text-[9px] leading-none">{label}</span> : null}
+      {label ? <span className="max-w-full truncate text-micro leading-flat">{label}</span> : null}
       {model.showIndicator && active ? (
         <span
           className="absolute rounded-full"

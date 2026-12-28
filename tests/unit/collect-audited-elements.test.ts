@@ -23,14 +23,18 @@ function fake(spec: FakeSpec): AuditableElementLike {
   const attrs = spec.attrs ?? {};
   return {
     tagName: spec.tag ?? 'BUTTON',
-    id: spec.id,
+    ...(spec.id !== undefined ? { id: spec.id } : {}),
     textContent: spec.text ?? '',
-    disabled: spec.disabled,
-    hidden: spec.hidden,
-    labels: spec.labels?.map((textContent) => ({ textContent })),
+    ...(spec.disabled !== undefined ? { disabled: spec.disabled } : {}),
+    ...(spec.hidden !== undefined ? { hidden: spec.hidden } : {}),
+    ...(spec.labels !== undefined
+      ? { labels: spec.labels.map((textContent) => ({ textContent })) }
+      : {}),
     ownerDocument: {
-      getElementById: (id) =>
-        spec.labelledBy?.[id] !== undefined ? { textContent: spec.labelledBy[id] } : null,
+      getElementById: (id) => {
+        const labelled = spec.labelledBy?.[id];
+        return labelled !== undefined ? { textContent: labelled } : null;
+      },
     },
     getAttribute: (name) => attrs[name] ?? null,
     getBoundingClientRect: () => ({

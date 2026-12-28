@@ -35,7 +35,7 @@ export function NewTabPage(props: NewTabPageProps) {
       <img
         src={`https://${hostnameOf(url)}/favicon.ico`}
         alt=""
-        className="size-4 shrink-0 rounded-[2px]"
+        className="size-4 shrink-0 rounded-xs"
         loading="lazy"
         onError={(event) => {
           (event.target as HTMLImageElement).style.visibility = 'hidden';

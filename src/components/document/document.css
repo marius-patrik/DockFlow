@@ -35,29 +35,29 @@
 }
 .dockflow-doc-editor .tiptap h1 {
   font-size: 2em;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1.2;
 }
 .dockflow-doc-editor .tiptap h2 {
   font-size: 1.5em;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1.25;
 }
 .dockflow-doc-editor .tiptap h3 {
   font-size: 1.25em;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap h4 {
   font-size: 1.1em;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap h5 {
   font-size: 1em;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap h6 {
   font-size: 0.9em;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   /* Small caps come from the heading scale's last step (§5), not an
      ad-hoc uppercase transform. */
   font-variant-caps: small-caps;
@@ -161,7 +161,7 @@
 }
 .dockflow-doc-editor .tiptap th {
   background: color-mix(in srgb, var(--doc-accent, var(--muted)) 18%, var(--doc-background, #fff));
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   text-align: left;
 }
 .dockflow-doc-editor .tiptap .selectedCell::after {
@@ -291,12 +291,12 @@
 .dockflow-doc-editor .tiptap .dockflow-bookmark::before {
   content: "[";
   color: var(--primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap .dockflow-bookmark::after {
   content: "]";
   color: var(--primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap .dockflow-bookmark-hidden::before,
 .dockflow-doc-editor .tiptap .dockflow-bookmark-hidden::after {
@@ -387,7 +387,7 @@
 .dockflow-doc-editor .tiptap .dockflow-cc-tab {
   display: none;
   font-size: 0.72em;
-  line-height: 1.4;
+  line-height: var(--leading-ui);
   padding: 0 0.35em;
   border-radius: 2px 2px 0 0;
   background: color-mix(in srgb, var(--cc-colour) 80%, transparent);
@@ -445,7 +445,7 @@
 }
 .dockflow-doc-editor .tiptap .dockflow-cc-item-button {
   font: inherit;
-  line-height: 1;
+  line-height: var(--leading-flat);
   padding: 0 0.3em;
   border: 1px solid var(--border);
   border-radius: 2px;

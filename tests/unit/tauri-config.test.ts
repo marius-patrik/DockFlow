@@ -31,9 +31,20 @@ describe('tauri desktop config (row 31)', () => {
     }
   });
 
-  test('capabilities stay minimal: core defaults + signed updater only', () => {
+  test('capabilities stay minimal: core defaults + signed updater + window resize-drag only', () => {
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
-    expect(capability.permissions).toEqual(['core:default', 'updater:default']);
+    // Window permissions are exactly the set WindowEdgeResizeHandles
+    // calls (startResizeDragging/setPosition/currentMonitor/
+    // outerPosition/outerSize); no duplicates, nothing else.
+    expect(capability.permissions).toEqual([
+      'core:default',
+      'updater:default',
+      'core:window:allow-start-resize-dragging',
+      'core:window:allow-set-position',
+      'core:window:allow-current-monitor',
+      'core:window:allow-outer-position',
+      'core:window:allow-outer-size',
+    ]);
   });
 
   test('CSP is set and fail-closed (row 111)', () => {

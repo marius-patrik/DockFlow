@@ -20,4 +20,12 @@ export const SETTING_KEY_ALIASES: Readonly<Record<string, string>> = Object.free
   'workbench.editorActionsLocation': 'workbench.editor.editorActionsLocation',
   'workbench.walkthroughsOpenOnInstall': 'workbench.welcomePage.walkthroughs.openOnInstall',
   'workbench.statusBarVisible': 'appearance.statusbarVisible',
+  // Chat renamed Agent user-visible; schema/defaults/consumers use agent.*.
+  'chat.defaultModel': 'agent.defaultModel',
+  'chat.systemPrompt': 'agent.systemPrompt',
+  'chat.composerLayout': 'agent.composerLayout',
+  'chat.sendKey': 'agent.sendKey',
+  'chat.messageAlignment': 'agent.messageAlignment',
+  'chat.temperature': 'agent.temperature',
+  'inlineChat.enabled': 'inlineAgent.enabled',
 });

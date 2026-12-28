@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import csPart16 from '../../src/i18n/cs/part-16';
-import enPart16 from '../../src/i18n/en/part-16';
-import skPart16 from '../../src/i18n/sk/part-16';
+import csPart16b from '../../src/i18n/cs/part-16b';
+import enPart16b from '../../src/i18n/en/part-16b';
+import skPart16b from '../../src/i18n/sk/part-16b';
 import { nextRovingIndex } from '../../src/lib/accessibility/next-roving-index';
 import { nextTabIndex } from '../../src/lib/accessibility/next-tab-index';
 
@@ -79,12 +79,12 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
 });
 
 describe('live regions + canvas alternatives (UX §8)', () => {
-  test('sync, music and chat completion announce via sr-only live text', () => {
+  test('sync, music and agent completion announce via sr-only live text', () => {
     expect(read('src/components/SyncStatusElement.tsx')).toContain(
       '<span className="sr-only">{label}</span>',
     );
     expect(read('src/components/MusicStatusElement.tsx')).toContain('role="status"');
-    const chat = read('src/components/chat/chat-view.tsx');
+    const chat = read('src/components/agent/agent-view.tsx');
     expect(chat).toContain("t('a11y.chatComplete')");
     expect(chat).toContain('role="status"');
   });
@@ -128,9 +128,9 @@ describe('input labels (UX §8)', () => {
 
 describe('a11y i18n parity (EN/CS/SK)', () => {
   test('every a11y key exists in all three locales', () => {
-    const en = Object.keys(enPart16.a11y).sort();
-    expect(Object.keys(csPart16.a11y).sort()).toEqual(en);
-    expect(Object.keys(skPart16.a11y).sort()).toEqual(en);
+    const en = Object.keys(enPart16b.a11y).sort();
+    expect(Object.keys(csPart16b.a11y).sort()).toEqual(en);
+    expect(Object.keys(skPart16b.a11y).sort()).toEqual(en);
     expect(en.length).toBeGreaterThan(30);
   });
 });

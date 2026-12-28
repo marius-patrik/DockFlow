@@ -13,8 +13,10 @@ describe('filterHelpList', () => {
     expect(filterHelpList(entries, '  ', text)).toEqual(entries);
   });
   test('every token must match, diacritics folded', () => {
-    expect(filterHelpList(entries, 'pruzkumnik explorer', text)).toEqual([entries[0]]);
-    expect(filterHelpList(entries, 'explorer 2026-12-22', text)).toEqual([entries[2]]);
+    const [first, , third] = entries;
+    if (first === undefined || third === undefined) throw new Error('fixture entries missing');
+    expect(filterHelpList(entries, 'pruzkumnik explorer', text)).toEqual([first]);
+    expect(filterHelpList(entries, 'explorer 2026-12-22', text)).toEqual([third]);
   });
   test('no match returns an empty list for the empty state', () => {
     expect(filterHelpList(entries, 'keychain', text)).toEqual([]);

@@ -156,7 +156,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           </span>
         ) : null}
         {showText ? (
-          <TruncatedText text={label} className="dockflow-tab-label max-w-40 leading-none" />
+          <TruncatedText text={label} className="dockflow-tab-label max-w-40 leading-flat" />
         ) : null}
         {readonly ? (
           <span
@@ -177,7 +177,6 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               data-dirty-dot
               role="img"
               aria-label="Unsaved changes"
-              title="Unsaved changes"
               className="size-2 rounded-full bg-foreground/70"
             />
           ) : null}

@@ -1,6 +1,6 @@
 /**
  * Every implemented panel the signed-in e2e flow opens and probes.
- * Ids mirror PANEL_IDS in src/lib/layout/panel-registry.ts (unit test
+ * Ids mirror PANEL_IDS in src/lib/layout/panel-ids.ts (unit test
  * enforces the two lists match, so a new panel cannot skip signed-in
  * verification); titles are the English panel/button names a user
  * clicks. `probe` is body text proving the panel rendered.
@@ -17,7 +17,7 @@ export const E2E_PANELS: E2ePanel[] = [
   { id: 'github', title: 'Repository', probe: 'Repository' },
   { id: 'flow', title: 'Diagram', probe: 'Diagram' },
   { id: 'data', title: 'Database', probe: 'Database' },
-  { id: 'chat', title: 'Agent', probe: 'Agent' },
+  { id: 'agent', title: 'Agent', probe: 'Agent' },
   { id: 'browser', title: 'Browser', probe: 'Browser' },
   { id: 'keychain', title: 'Keychain', probe: 'Keychain' },
   { id: 'document', title: 'Document', probe: 'Document' },

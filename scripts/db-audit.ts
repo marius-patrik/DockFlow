@@ -29,7 +29,7 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
   'browser_downloads',
   'browser_history',
   'cad_designs',
-  'agent_messages',
+  'chat_messages',
   'clipboard_items',
   'conversations',
   'db_connections',

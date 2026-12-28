@@ -173,7 +173,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
               {l.placeholders.map((p) => (
                 <span
                   key={p.id}
-                  className="absolute rounded-[2px] border border-muted-foreground/50 bg-muted/60"
+                  className="absolute rounded-xs border border-muted-foreground/50 bg-muted/60"
                   style={{
                     left: `${(p.x / 13.333) * 100}%`,
                     top: `${(p.y / 7.5) * 100}%`,

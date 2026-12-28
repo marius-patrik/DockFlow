@@ -34,13 +34,13 @@ export const LABS_FLAGS: readonly LabsFlag[] = [
     feedbackUrl: feedback('palette-frecency', 'Command palette frecency ranking'),
   },
   {
-    id: 'inline-chat',
+    id: 'inline-agent',
     key: 'inlineAgent.enabled',
-    label: 'Inline chat',
+    label: 'Inline agent',
     description:
-      'Experimental: enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.',
+      'Experimental: enable inline agent in the editor. No inline agent surface exists yet; the resolved value is the contract it will read.',
     defaultEnabled: true,
-    feedbackUrl: feedback('inline-chat', 'Inline chat'),
+    feedbackUrl: feedback('inline-agent', 'Inline agent'),
   },
   {
     id: 'simple-file-dialog',

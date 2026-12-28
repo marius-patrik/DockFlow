@@ -216,12 +216,12 @@ sections:
         type: boolean
         default: true
         feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Command%20palette%20frecency%20ranking&labels=labs&body=Labs%20feature%3A%20palette-frecency%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
-      - key: inlineChat.enabled
-        label: Inline chat
-        description: "Experimental: enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read."
+      - key: inlineAgent.enabled
+        label: Inline agent
+        description: "Experimental: enable inline agent in the editor. No inline agent surface exists yet; the resolved value is the contract it will read."
         type: boolean
         default: true
-        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Inline%20chat&labels=labs&body=Labs%20feature%3A%20inline-chat%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Inline%20agent&labels=labs&body=Labs%20feature%3A%20inline-agent%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
       - key: files.simpleDialog.enable
         label: Simple file dialog
         description: "Experimental: use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read."
@@ -932,8 +932,8 @@ sections:
         type: boolean
         default: false
       - key: chat.commandCenterEnabled
-        label: Chat in command centre
-        description: Show the chat button beside the command centre search box.
+        label: Agent in command centre
+        description: Show the agent button beside the command centre search box.
         type: boolean
         default: true
       - key: workbench.preferredDarkColorTheme
@@ -2636,6 +2636,11 @@ sections:
         description: Expose terminal rows as text and announce new output to screen readers. On by default because the browser cannot detect a running screen reader; turn off only if terminal output feels slow.
         type: boolean
         default: true
+      - key: terminal.bellAnnounce
+        label: Announce terminal bell
+        description: Announce terminal bell events to screen readers. Off by default; the bell still shows in the terminal.
+        type: boolean
+        default: false
       - key: terminal.integrated.tabs.enabled
         label: Terminal tabs
         description: Show the Terminal panel tab in tab strips.
@@ -2705,23 +2710,23 @@ sections:
         min: 0.25
         max: 3
         step: 0.05
-  - id: chat
-    title: Chat
-    description: AI chat, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.
+  - id: agent
+    title: Agent
+    description: AI agent, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.
     fields:
-      - key: chat.defaultModel
+      - key: agent.defaultModel
         label: Default model
-        description: Model used for new chats, e.g. a LiteLLM model name. Empty = server default (LITELLM_DEFAULT_MODEL). The picker in the Chat panel overrides this per conversation.
+        description: Model used for new agent conversations, e.g. a LiteLLM model name. Empty = server default (LITELLM_DEFAULT_MODEL). The picker in the Agent panel overrides this per conversation.
         type: text
         default: ""
         placeholder: e.g. gpt-4o-mini
-      - key: chat.systemPrompt
+      - key: agent.systemPrompt
         label: System prompt
-        description: System prompt sent with every model chat request. Empty = none.
+        description: System prompt sent with every model agent request. Empty = none.
         type: textarea
         default: ""
         placeholder: You are a helpful assistant…
-      - key: chat.composerLayout
+      - key: agent.composerLayout
         label: Composer layout
         description: Stacked puts attachments and tools under the text; inline is a single-row pill with attach, text and send on one line.
         type: select
@@ -2731,9 +2736,9 @@ sections:
             value: stacked
           - label: Inline pill
             value: inline
-      - key: chat.sendKey
+      - key: agent.sendKey
         label: Send key
-        description: Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and Percy composers; the send button always sends.
+        description: Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Agent and Percy composers; the send button always sends.
         type: select
         default: enter
         options:
@@ -2741,7 +2746,7 @@ sections:
             value: enter
           - label: Cmd/Ctrl+Enter sends
             value: mod-enter
-      - key: chat.messageAlignment
+      - key: agent.messageAlignment
         label: Message alignment
         description: Bubble puts your messages in a right-aligned bubble with answers full width; full width stretches both; bubbles gives answers a left bubble too.
         type: select
@@ -2753,9 +2758,9 @@ sections:
             value: full-width
           - label: Both bubbles
             value: bubbles
-      - key: chat.temperature
+      - key: agent.temperature
         label: Temperature
-        description: Sampling temperature for model chats (0 = deterministic, 2 = wild).
+        description: Sampling temperature for model agent conversations (0 = deterministic, 2 = wild).
         type: slider
         default: 0.7
         min: 0

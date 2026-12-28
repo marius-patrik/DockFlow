@@ -30,7 +30,7 @@ export function useInteractionActivity<T extends Element>() {
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false));
     observer.observe(el);
     const visibility = () => setHidden(document.hidden);
     visibility(); document.addEventListener('visibilitychange', visibility);
@@ -154,11 +154,16 @@ export function createSpring(initial: number, config: SpringConfig, onFrame: () 
 export type PointerSample = { x: number; time: number };
 export function samplePointer(samples: PointerSample[], x: number, time: number) {
   samples.push({ x, time });
-  while (samples.length > 2 && time - samples[0].time > 100) samples.shift();
+  while (samples.length > 2) {
+    const first = samples[0];
+    if (!first || time - first.time <= 100) break;
+    samples.shift();
+  }
 }
 export function releaseVelocity(samples: PointerSample[], now: number) {
-  if (samples.length < 2 || now - samples[samples.length - 1].time > 100) return 0;
-  const first = samples[0], last = samples[samples.length - 1];
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  if (!first || !last || samples.length < 2 || now - last.time > 100) return 0;
   return (last.x - first.x) / Math.max(1, last.time - first.time);
 }
 

@@ -146,7 +146,7 @@ function Trace({
       let down = '';
       const scale = 1 - flat;
       for (let k = 0; k < samples.length && k < n; k++) {
-        const a = samples[samples.length - 1 - k] * scale;
+        const a = (samples[samples.length - 1 - k] ?? 0) * scale;
         const x = width - 1.5 - k * PITCH - shift;
         if (x < -1) break;
         const top = Math.max(0.75, a * (BASE - 3));

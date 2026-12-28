@@ -2,12 +2,21 @@ import { describe, expect, test } from 'bun:test';
 import { menuHonestyIssues } from '@/lib/menu/menu-honesty-issues';
 import type { ToolbarAction } from '@/lib/toolbar';
 
-const item = (over: Partial<ToolbarAction>): ToolbarAction => ({
-  id: 'x',
-  label: 'X',
-  onSelect: () => {},
-  ...over,
-});
+type ItemOverrides = Omit<Partial<ToolbarAction>, 'onSelect'> & {
+  onSelect?: (() => void) | undefined;
+};
+
+const item = (over: ItemOverrides): ToolbarAction => {
+  const { onSelect, ...rest } = over;
+  return {
+    id: 'x',
+    label: 'X',
+    // An explicit `onSelect: undefined` means no action at all; only an
+    // omitted onSelect gets the default handler.
+    ...('onSelect' in over ? (onSelect !== undefined ? { onSelect } : {}) : { onSelect: () => {} }),
+    ...rest,
+  };
+};
 
 describe('menuHonestyIssues (UX §2 honest menus, TODO row 37)', () => {
   test('a menu where every item works or explains itself is clean', () => {

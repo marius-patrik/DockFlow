@@ -491,6 +491,7 @@ export function TerminalPanel() {
     const next = ((index % matches.length) + matches.length) % matches.length;
     setFindIndex(next);
     const match = matches[next];
+    if (!match) return;
     terminal.scrollToLine(match.line);
     terminal.select(match.column, match.line, match.length);
   };

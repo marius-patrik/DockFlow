@@ -372,7 +372,7 @@ function AccessSettings({ fullName }: { fullName: string }) {
           value={username}
           onChange={setUsername}
           onEnter={submit}
-          error={errors[0]?.message}
+          error={errors[0]?.message ?? ''}
           className="h-7 w-48"
         />
         <select
@@ -739,7 +739,7 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
           onChange={setUrl}
           onEnter={submit}
           placeholder="https://example.com/hook"
-          error={errors[0]?.message}
+          error={errors[0]?.message ?? ''}
           className="h-7 min-w-56 flex-1"
         />
         <Input

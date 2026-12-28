@@ -71,7 +71,7 @@ html {
 [data-prose] h3 {
   font-size: var(--heading-3-size);
   font-weight: var(--heading-weight);
-  line-height: 1.4;
+  line-height: var(--leading-ui);
 }
 [data-heading="4"],
 [data-prose] h4,
@@ -79,13 +79,13 @@ html {
 [data-prose] h5 {
   font-size: var(--heading-4-size);
   font-weight: var(--heading-weight);
-  line-height: 1.45;
+  line-height: var(--leading-list);
 }
 [data-heading="6"],
 [data-prose] h6 {
   font-size: var(--heading-6-size);
   font-weight: var(--heading-weight);
-  line-height: 1.5;
+  line-height: var(--leading-code);
   letter-spacing: 0.04em;
   font-variant-caps: small-caps;
   color: var(--muted-foreground);

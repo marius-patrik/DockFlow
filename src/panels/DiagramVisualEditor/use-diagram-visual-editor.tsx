@@ -640,7 +640,9 @@ export function useDiagramVisualEditor({
     }
     if (!mod && key === 'c' && selectedNodes.length === 1) {
       event.preventDefault();
-      setConnectSourceId(selectedNodes[0].id);
+      const target = selectedNodes[0];
+      if (!target) return;
+      setConnectSourceId(target.id);
       setStatusKey('panelUx.diagramConnectArmed');
       return;
     }

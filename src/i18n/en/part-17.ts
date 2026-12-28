@@ -559,7 +559,7 @@ export default {
       rewriteText: 'Rewrite the attached text clearly',
       summariseText: 'Summarise the attached text',
       planTask: 'Help me plan a task',
-      explainTopic: 'Explain a topic simply',
+      explainTopic: 'Explain a topic in plain language',
       draftText: 'Help me draft a message',
       brainstorm: 'Brainstorm ideas with me',
     },

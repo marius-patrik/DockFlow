@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -274,20 +275,22 @@ function ToolbarRow({
             {customiseItems.length > 0 ? (
               <>
                 {overflow.length > 0 ? <DropdownMenuSeparator /> : null}
-                <DropdownMenuLabel>{t('panelUx.toolbarCustomise')}</DropdownMenuLabel>
-                <ToolbarDropdownItems items={customiseItems} />
-                {customisation.order.length > 0 || customisation.hidden.length > 0 ? (
-                  <ToolbarDropdownItems
-                    items={[
-                      {
-                        id: 'customise-reset',
-                        label: t('panelUx.toolbarResetCustomisation'),
-                        separatorBefore: true,
-                        onSelect: () => writeCustomisation({ order: [], hidden: [] }),
-                      },
-                    ]}
-                  />
-                ) : null}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{t('panelUx.toolbarCustomise')}</DropdownMenuLabel>
+                  <ToolbarDropdownItems items={customiseItems} />
+                  {customisation.order.length > 0 || customisation.hidden.length > 0 ? (
+                    <ToolbarDropdownItems
+                      items={[
+                        {
+                          id: 'customise-reset',
+                          label: t('panelUx.toolbarResetCustomisation'),
+                          separatorBefore: true,
+                          onSelect: () => writeCustomisation({ order: [], hidden: [] }),
+                        },
+                      ]}
+                    />
+                  ) : null}
+                </DropdownMenuGroup>
               </>
             ) : null}
           </DropdownMenuContent>

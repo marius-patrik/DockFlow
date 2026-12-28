@@ -21,7 +21,10 @@ function blockVars(css: string, selector: string): Map<string, string> {
       else if (stripped[end] === '}' && --depth === 0) break;
     }
     for (const match of stripped.slice(start, end).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-      vars.set(match[1], match[2].trim());
+      const [, name, value] = match;
+      if (name === undefined || value === undefined)
+        throw new Error('custom property match without a name or value');
+      vars.set(name, value.trim());
     }
     from = end;
   }

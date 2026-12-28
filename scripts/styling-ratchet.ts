@@ -67,9 +67,9 @@ export const COUNT_PATTERNS: Record<string, RegExp> = {
   // CSS declarations with literal values (index.css included: its
   // font-size: declarations are consumption, token definitions are
   // --var: declarations and never match).
-  cssFontSizeLiteral: /font-size:\s*\d+(?:\.\d+)?(?:px|rem|em)\b/g,
-  cssFontWeightLiteral: /font-weight:\s*\d+\b/g,
-  cssLineHeightLiteral: /line-height:\s*\d+(?:\.\d+)?(?:rem|em|px)?\s*;/g,
+  cssFontSizeLiteral: /(?<![\w-])font-size:\s*\d+(?:\.\d+)?(?:px|rem|em)\b/g,
+  cssFontWeightLiteral: /(?<![\w-])font-weight:\s*\d+\b/g,
+  cssLineHeightLiteral: /(?<![\w-])line-height:\s*\d+(?:\.\d+)?(?:rem|em|px)?\s*;/g,
   // Inline style / canvas fontSize: 13 — document-content values are
   // legitimate but still ratcheted so the queue only shrinks.
   inlineFontSizeNumeric: /\bfontSize:\s*\d+(?:\.\d+)?(?=[,}\s])/g,

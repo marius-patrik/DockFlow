@@ -89,5 +89,5 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-  chat.composerLayout: stacked
+  agent.composerLayout: stacked
   general.activityBarSide: left

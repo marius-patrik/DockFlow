@@ -303,7 +303,15 @@ if (inSection('build') && quick) {
 }
 
 // --- Smoke tests ----------------------------------------------------------
-const smokes = inSection('build') ? globSync('scripts/*-smoke.ts', { cwd: root }).sort() : [];
+// client-smoke drives the signed-in app in a real browser
+// (playwright-core + dev server): it belongs to the headless section
+// below, which installs that tooling in CI. Globbing it into the
+// build shard made that job fail with playwright not found.
+const smokes = inSection('build')
+  ? globSync('scripts/*-smoke.ts', { cwd: root })
+      .filter((s) => path.basename(s) !== 'client-smoke.ts')
+      .sort()
+  : [];
 if (inSection('build') && smokes.length === 0) record('smoke tests', 'warn', 'none found');
 for (const s of smokes) {
   await run(`smoke: ${path.basename(s)}`, ['bun', 'run', s], { timeoutMs: 300_000 });

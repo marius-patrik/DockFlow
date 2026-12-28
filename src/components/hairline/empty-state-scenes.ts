@@ -253,11 +253,11 @@ function search(): SceneDef {
 
 /** All caught up: a thick check standing on a low platform, turned to face you. */
 function done(): SceneDef {
-  const [A, B, Cp] = [
+  const [A, B, Cp]: [[number, number], [number, number], [number, number]] = [
     [-1.35, 1.95],
     [-0.45, 1.0],
     [1.7, 3.15],
-  ] as [number, number][];
+  ];
   const unit = (v: [number, number]): [number, number] => {
     const l = Math.hypot(v[0], v[1]);
     return [v[0] / l, v[1] / l];
@@ -291,22 +291,25 @@ function done(): SceneDef {
   const at = (depth: number) =>
     outline.map(([u, z]) => [3 + u / Math.SQRT2 + depth, 3 - u / Math.SQRT2 + depth, z] as Vec3);
   const [front, back] = [0.16, -0.16];
-  const edge = (p: [number, number], q: [number, number]): Vec3[] => {
-    const [pb, qb] = [at(back), at(back)];
-    const [pf, qf] = [at(front), at(front)];
-    const i = outline.indexOf(p);
-    const j = outline.indexOf(q);
-    return [pb[i], qb[j], qf[j], pf[i]];
-  };
-  const sides = outline
-    .map((p, i) => ({ p, q: outline[(i + 1) % outline.length], nrm: normals[i] }))
-    .filter(({ nrm }) => nrm[1] > 0.02)
-    .map(({ p, q }) => ({
-      d: path(edge(p, q)),
-      fill: 'accent-side' as const,
-      stroke: 'accent' as const,
-      hero: true,
-    }));
+  const backPoints = at(back);
+  const frontPoints = at(front);
+  const sides = outline.flatMap((_, i) => {
+    const j = (i + 1) % outline.length;
+    const nrm = normals[i];
+    const pb = backPoints[i];
+    const qb = backPoints[j];
+    const qf = frontPoints[j];
+    const pf = frontPoints[i];
+    if (!nrm || nrm[1] <= 0.02 || !pb || !qb || !qf || !pf) return [];
+    return [
+      {
+        d: path([pb, qb, qf, pf]),
+        fill: 'accent-side' as const,
+        stroke: 'accent' as const,
+        hero: true,
+      },
+    ];
+  });
   return {
     shapes: [
       ...box(1.3, 1.3, 0, 3.4, 3.4, 0.55),
@@ -379,12 +382,14 @@ function chart(): SceneDef {
           'faint',
         ),
       ),
-      ...[
-        [0.9, 0.9],
-        [2.05, 1.6],
-        [3.2, 1.2],
-        [4.35, 2.1],
-      ].flatMap(([x, h]) =>
+      ...(
+        [
+          [0.9, 0.9],
+          [2.05, 1.6],
+          [3.2, 1.2],
+          [4.35, 2.1],
+        ] as [number, number][]
+      ).flatMap(([x, h]) =>
         box(x, 2.2, 0, 0.85, 0.85, h, { stroke: 'line', dashed: true, hero: true }),
       ),
     ],

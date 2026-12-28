@@ -39,6 +39,17 @@ describe('styling ratchet', () => {
     expect(counts.inlineFontSizeNumeric).toBe(1);
   });
 
+  test('token definitions are not consumption', () => {
+    // --sidebar-font-size: 12px defines a token; only a bare
+    // font-size: declaration consumes a hardcoded value.
+    const counts = measureStylingRatchet([
+      '--sidebar-font-size: 12px; --x-font-weight: 500; --y-line-height: 1.4;',
+    ]);
+    expect(counts.cssFontSizeLiteral).toBe(0);
+    expect(counts.cssFontWeightLiteral).toBe(0);
+    expect(counts.cssLineHeightLiteral).toBe(0);
+  });
+
   test('distinct metrics count steps, not occurrences', () => {
     const counts = measureStylingRatchet([
       'className="text-[11px] text-[11px] size-3.5 size-3.5 p-1 gap-2"',

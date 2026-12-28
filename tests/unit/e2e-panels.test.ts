@@ -4,9 +4,11 @@ import { E2E_PANELS } from '../../scripts/e2e-panels';
 
 describe('e2e signed-in panel coverage', () => {
   test('covers every registered panel exactly once', () => {
-    const registry = readFileSync('src/lib/layout/panel-registry.ts', 'utf8');
+    const registry = readFileSync('src/lib/layout/panel-ids.ts', 'utf8');
     const block = registry.match(/export const PANEL_IDS = \[([\s\S]*?)\] as const/);
-    const registered = [...(block?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
+    const registered = [...(block?.[1] ?? '').matchAll(/'([a-z]+)'/g)].flatMap((m) =>
+      m[1] !== undefined ? [m[1]] : [],
+    );
     expect(registered.length).toBeGreaterThan(0);
     expect(E2E_PANELS.map((panel) => panel.id).sort()).toEqual([...registered].sort());
   });

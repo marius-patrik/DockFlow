@@ -35,7 +35,7 @@ describe('heading scale (UX §5, TODO row 41)', () => {
     }
     // Chat markdown and Settings legends ride the one scale;
     // Settings descriptions take the capped prose measure.
-    expect(read('src/components/chat/markdown.tsx')).toContain('data-heading={level}');
+    expect(read('src/components/agent/markdown.tsx')).toContain('data-heading={level}');
     const settings = read('src/components/settings/SettingsForm.tsx');
     expect(settings).toContain('data-heading="3"');
     expect(settings).toContain('data-prose');

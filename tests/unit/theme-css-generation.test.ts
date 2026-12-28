@@ -13,7 +13,10 @@ function blockVars(css: string, selector: string): Map<string, string> {
   expect(start).toBeGreaterThan(-1);
   const body = css.slice(start, css.indexOf('\n}', start));
   return new Map(
-    [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]),
+    [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].flatMap((match) => {
+      const [, name, value] = match;
+      return name !== undefined && value !== undefined ? [[name, value.trim()] as const] : [];
+    }),
   );
 }
 
@@ -63,7 +66,9 @@ describe('CSS defaults generated from the registry (styling engine)', () => {
         if (found === -1) break;
         const body = indexCss.slice(found, indexCss.indexOf('\n}', found));
         for (const match of body.matchAll(/(--[\w-]+)\s*:/g)) {
-          expect(registered.has(match[1])).toBe(false);
+          const name = match[1];
+          if (name === undefined) throw new Error('custom property match without a name');
+          expect(registered.has(name)).toBe(false);
         }
         from = found + 1;
       }

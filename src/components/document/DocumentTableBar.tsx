@@ -268,7 +268,7 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
                   rows: row + 1,
                   defaultValue: `${col + 1} × ${row + 1} table`,
                 })}
-                className={`size-5 cursor-pointer rounded-[2px] border ${
+                className={`size-5 cursor-pointer rounded-xs border ${
                   row < gridSize.rows && col < gridSize.cols
                     ? 'border-primary bg-primary/25'
                     : 'border-border bg-background'

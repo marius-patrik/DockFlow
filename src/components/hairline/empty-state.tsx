@@ -404,7 +404,7 @@ export function EmptyState({
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry?.isIntersecting) return;
         setSeen(true);
         observer.disconnect();
       },

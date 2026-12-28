@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { readSourceWithParts } from './read-source-with-parts';
 
 /**
@@ -6,7 +7,11 @@ import { readSourceWithParts } from './read-source-with-parts';
  * floating window by default when layout edit mode is entered — not a
  * fixed portal overlay rendered by the shell.
  */
-const registry = readSourceWithParts('src/lib/layout/panel-registry.ts');
+// PANEL_IDS lives in the leaf panel-ids module (split out of the
+// registry); the registry re-exports it and carries the definitions.
+const registry =
+  readSourceWithParts('src/lib/layout/panel-registry.ts') +
+  readFileSync('src/lib/layout/panel-ids.ts', 'utf8');
 const shellLayout = readSourceWithParts('src/components/ShellLayout.tsx');
 const editPanel = readSourceWithParts('src/components/ShellEditPanel.tsx');
 

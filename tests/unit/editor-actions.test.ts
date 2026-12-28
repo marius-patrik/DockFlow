@@ -41,9 +41,10 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(21);
+    expect(ids.length).toBe(23);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      expect(id.startsWith('editor.action.')).toBe(true);
+      // Monaco's find action id is actions.find, not editor.action.*.
+      expect(id.startsWith('editor.action.') || id === 'actions.find').toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');
