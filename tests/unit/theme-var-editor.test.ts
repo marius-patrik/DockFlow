@@ -3,6 +3,7 @@ import path from 'node:path';
 import { buildThemeVarUsage } from '../../scripts/theme-var-usage';
 import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 import { classifyThemeVar } from '../../src/lib/theme-var-editor/classify-theme-var';
+import { createDefaultShadowLayer } from '../../src/lib/theme-var-editor/create-default-shadow-layer';
 import { parseEasing } from '../../src/lib/theme-var-editor/parse-easing';
 import { parseFilter } from '../../src/lib/theme-var-editor/parse-filter';
 import { parseFontFeatures } from '../../src/lib/theme-var-editor/parse-font-features';
@@ -76,6 +77,9 @@ describe('shadow parse/serialise', () => {
     expect(parseShadow('none')).toBeNull();
     expect(parseShadow('var(--shadow-lg)')).toBeNull();
     expect(parseShadow('banana')).toBeNull();
+    expect(serializeShadow([createDefaultShadowLayer(4, 12, 40)])).toBe(
+      '0 4px 12px oklch(0 0 0 / 40%)',
+    );
   });
 });
 
