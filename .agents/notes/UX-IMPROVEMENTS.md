@@ -1067,7 +1067,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   keys reseed (`unseenWhatsNew` + `unseenWhatsNewSinceDate`,
   `src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
   ux-checklist-d). Remaining: headless screenshot.)
-- [ ] **P1** In-app docs search over PRD/help content from omnibar;
+- [x] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, .agents/notes/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
   contextual topics, tour steps, what's-new, shortcuts cheat sheet —
@@ -1081,7 +1081,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
-  Docs section, unit tests 8/8. Remaining: headless screenshot.)
+  Docs section, unit tests 8/8. Headless screenshot verified 2026-12-29: command palette query 'keyboard shortcuts' signed out shows Help scope with 6 results incl. docs entry; workspace/screenshots/help-docs-search-2-palette.png.)
 - [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
