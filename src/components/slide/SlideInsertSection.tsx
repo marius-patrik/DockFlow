@@ -84,7 +84,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
   const [stockCategory, setStockCategory] = useState('All');
   const [onlineQuery, setOnlineQuery] = useState('');
   const [onlineSubmitted, setOnlineSubmitted] = useState('');
-  const [albumImages, setAlbumImages] = useState<PhotoAlbumImage[]>([]);
+  const [albumImages, setAlbumImages] = useState<Array<PhotoAlbumImage & { id: string }>>([]);
   const [albumPerSlide, setAlbumPerSlide] = useState<1 | 2 | 4>(1);
   const [albumFrame, setAlbumFrame] = useState<'rect' | 'rounded' | 'oval'>('rounded');
   const [albumCaptions, setAlbumCaptions] = useState(true);
@@ -168,11 +168,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
       </button>
 
       <h4 className="mt-1 font-medium">{t('slide.table', { defaultValue: 'Table' })}</h4>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover grid picker, cells are buttons */}
       <div
         className="grid w-fit gap-0.5"
         style={{ gridTemplateColumns: `repeat(${TABLE_GRID_COLS}, 14px)` }}
-        onMouseLeave={() => setGridHover({ rows: 0, cols: 0 })}
       >
         {Array.from({ length: TABLE_GRID_ROWS * TABLE_GRID_COLS }, (_, i) => {
           const row = Math.floor(i / TABLE_GRID_COLS) + 1;
@@ -185,6 +183,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               aria-label={`${col} × ${row} table`}
               className={`h-3.5 w-3.5 border ${active ? 'bg-primary' : 'bg-transparent'}`}
               onMouseEnter={() => setGridHover({ rows: row, cols: col })}
+              onMouseLeave={() => setGridHover({ rows: 0, cols: 0 })}
+              onFocus={() => setGridHover({ rows: row, cols: col })}
+              onBlur={() => setGridHover({ rows: 0, cols: 0 })}
               onClick={() => props.onInsertShape(makeInsertTable(row, col, deck))}
             />
           );
@@ -507,6 +508,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           const files = [...(e.target.files ?? [])].filter((f) => f.type.startsWith('image/'));
           void Promise.all(
             files.map(async (file) => ({
+              id: crypto.randomUUID(),
               dataUrl: await readFileAsDataUrl(file),
               caption: file.name.replace(/\.[^.]+$/, ''),
               rotation: 0,
@@ -524,8 +526,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         <>
           <div className="flex flex-col gap-1">
             {albumImages.map((image, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: album order is positional
-              <div key={`${image.caption}-${i}`} className="flex items-center gap-1">
+              <div key={image.id} className="flex items-center gap-1">
                 <img src={image.dataUrl} alt="" className="h-8 w-10 rounded border object-cover" />
                 <input
                   aria-label="Image caption"

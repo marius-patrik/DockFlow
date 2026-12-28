@@ -235,8 +235,10 @@ export function SearchView() {
     return <p className="px-2 py-1 text-xs text-muted-foreground">Sign in to search.</p>;
   }
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: ArrowUp/Down move between search results; rows stay Tab-reachable
-    <div
+    // <search> landmark: ArrowUp/Down delegation moves between the
+    // result rows, which stay Tab-reachable themselves.
+    <search
+      aria-label={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
       className="flex h-full min-h-0 w-full min-w-0 flex-col"
       onKeyDown={(event) => {
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -482,6 +484,6 @@ export function SearchView() {
           )}
         </div>
       </ScrollArea>
-    </div>
+    </search>
   );
 }

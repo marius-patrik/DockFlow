@@ -10,7 +10,7 @@ settings:
       --card: "#2c2c2e"
       --popover: "#2c2c2e"
       --primary: "#0a84ff"
-      --primary-foreground: "#ffffff"
+      --primary-foreground: "#101418"
       --secondary: "#3a3a3c"
       --muted: "#2c2c2e"
       --muted-foreground: "#98989f"
@@ -21,6 +21,7 @@ settings:
       --sidebar-foreground: "#f5f5f7"
       --sidebar-accent: "#48484a"
       --sidebar-primary: "#0a84ff"
+      --sidebar-primary-foreground: "#101418"
       --shell-background: "color-mix(in oklch, #2c2c2e 78%, transparent)"
       --radius: 0.625rem
       --account-avatar-radius: 999px
@@ -83,6 +84,7 @@ settings:
       --sidebar-foreground: "#1d1d1f"
       --sidebar-accent: "#e8e8ed"
       --sidebar-primary: "#0071e3"
+      --sidebar-primary-foreground: "#ffffff"
       --shell-background: "color-mix(in oklch, #f5f5f7 78%, transparent)"
       --radius: 0.625rem
       --account-avatar-radius: 999px

@@ -1,6 +1,6 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF document, page rendering and annotation state hook (part 1). Behavior preserved verbatim. */
 import { FileTextIcon } from 'lucide-animated';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
@@ -192,8 +192,10 @@ export function usePdfViewerCore({
   const title = pdfSourceTitle(source);
 
   // ---- document loading ---------------------------------------------------
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reload per source only; pdfClient identity is not a real dependency
-  useEffect(() => {
+  // An Effect Event: reloads are triggered by the source only; the
+  // client/callbacks read at load time are the latest without their
+  // identity (inline callbacks from the document panel) reloading it.
+  const loadDocument = useEffectEvent(() => {
     let cancelled = false;
     let destroy: (() => Promise<void>) | null = null;
     setLoading(true);
@@ -258,6 +260,10 @@ export function usePdfViewerCore({
       cancelled = true;
       void destroy?.();
     };
+  });
+  useEffect(() => {
+    void source; // trigger only: the event reads the latest source
+    return loadDocument();
   }, [source]);
 
   // ---- sizing / zoom ------------------------------------------------------

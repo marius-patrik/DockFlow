@@ -6,7 +6,7 @@ import {
   useLegacyTable,
 } from '@tanstack/react-table/legacy';
 import { ArrowUpDown, Download, KeyRound, ListFilter, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -123,7 +123,14 @@ export function RowsTab({
   table: string;
 }) {
   const trpc = useTRPC();
-  const invalidate = useInvalidateDb();
+  // useInvalidateDb returns a fresh closure per render; route it through
+  // a latest-ref so callbacks below (and the column memo) stay stable.
+  const invalidateDb = useInvalidateDb();
+  const invalidateRef = useRef(invalidateDb);
+  useEffect(() => {
+    invalidateRef.current = invalidateDb;
+  });
+  const invalidate = useCallback(() => invalidateRef.current(), []);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(50);
   const [orderBy, setOrderBy] = useState<string | undefined>(undefined);
@@ -141,10 +148,10 @@ export function RowsTab({
     null,
   );
   const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
-  const setConfirm = (next: ConfirmState | null) => {
+  const setConfirm = useCallback((next: ConfirmState | null) => {
     if (next && !confirmDestructiveEnabled()) next.run();
     else setConfirmState(next);
-  };
+  }, []);
 
   const meta = useQuery(trpc.db.table.queryOptions({ connectionId, schema, table }));
   const rowsQuery = useQuery(
@@ -162,53 +169,65 @@ export function RowsTab({
     }),
   );
 
-  const restoreRow = useMutation(
+  const { mutate: restoreRowMutate } = useMutation(
     trpc.db.insertRow.mutationOptions(mutationToast('Row restored', invalidate)),
   );
-  const revertRow = useMutation(
+  const { mutate: revertRowMutate } = useMutation(
     trpc.db.updateRow.mutationOptions(mutationToast('Row restored', invalidate)),
   );
-  const updateRow = useMutation(
+  const { mutate: updateRowMutate } = useMutation(
     trpc.db.updateRow.mutationOptions({
       onError: (error) => toast.add({ title: 'Row updated failed', description: error.message }),
     }),
   );
-  const deleteRow = useMutation(
+  const { mutate: deleteRowMutate } = useMutation(
     trpc.db.deleteRow.mutationOptions({
       onError: (error) => toast.add({ title: 'Row deleted failed', description: error.message }),
     }),
   );
-  const deleteWithUndo = (row: Row) => {
-    const snapshot = rowSnapshot(
-      row,
-      columnsMeta.map((column) => column.name),
-    );
-    deleteRow.mutate(
-      { connectionId, schema, table, pk: pkOf(row) },
-      {
-        onSuccess: async () => {
-          toast.add({
-            type: 'success',
-            title: 'Row deleted',
-            actionProps: {
-              children: i18n.t('dataLoss.undo'),
-              onClick: () => restoreRow.mutate({ connectionId, schema, table, values: snapshot }),
-            },
-          });
-          await invalidate();
-        },
-      },
-    );
-  };
 
   const columnsMeta = useMemo(() => meta.data?.columns ?? [], [meta.data]);
-  const pkColumns = columnsMeta.filter((column) => column.primaryKey).map((c) => c.name);
+  const pkColumns = useMemo(
+    () => columnsMeta.filter((column) => column.primaryKey).map((c) => c.name),
+    [columnsMeta],
+  );
   const hasPk = pkColumns.length > 0;
   const rows = useMemo(() => rowsQuery.data?.rows ?? [], [rowsQuery.data]);
   const total = rowsQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const activeFilterCount =
     appliedConditions.length + (appliedRawWhere ? 1 : 0) + (appliedFilter ? 1 : 0);
+
+  const pkOf = useCallback(
+    (row: Row): Row => Object.fromEntries(pkColumns.map((name) => [name, row[name]])),
+    [pkColumns],
+  );
+
+  const deleteWithUndo = useCallback(
+    (row: Row) => {
+      const snapshot = rowSnapshot(
+        row,
+        columnsMeta.map((column) => column.name),
+      );
+      deleteRowMutate(
+        { connectionId, schema, table, pk: pkOf(row) },
+        {
+          onSuccess: async () => {
+            toast.add({
+              type: 'success',
+              title: 'Row deleted',
+              actionProps: {
+                children: i18n.t('dataLoss.undo'),
+                onClick: () => restoreRowMutate({ connectionId, schema, table, values: snapshot }),
+              },
+            });
+            await invalidate();
+          },
+        },
+      );
+    },
+    [columnsMeta, connectionId, schema, table, pkOf, deleteRowMutate, restoreRowMutate, invalidate],
+  );
   const applyFilters = () => {
     setAppliedFilter(filter);
     setAppliedConditions(conditions.filter((condition) => condition.column));
@@ -225,15 +244,13 @@ export function RowsTab({
     setPage(0);
   };
 
-  const pkOf = (row: Row): Row => Object.fromEntries(pkColumns.map((name) => [name, row[name]]));
-
-  const saveCell = () => {
+  const saveCell = useCallback(() => {
     if (!editing) return;
     const column = columnsMeta.find((entry) => entry.name === editing.column);
     if (!column) return;
     const before = editing.row;
     const values = { [editing.column]: parseValue(column, editing.draft, false) };
-    updateRow.mutate(
+    updateRowMutate(
       { connectionId, schema, table, pk: pkOf(before), values },
       {
         onSuccess: async () => {
@@ -243,7 +260,7 @@ export function RowsTab({
             actionProps: {
               children: i18n.t('dataLoss.undo'),
               onClick: () =>
-                revertRow.mutate({
+                revertRowMutate({
                   connectionId,
                   schema,
                   table,
@@ -257,9 +274,18 @@ export function RowsTab({
       },
     );
     setEditing(null);
-  };
+  }, [
+    editing,
+    columnsMeta,
+    connectionId,
+    schema,
+    table,
+    pkOf,
+    updateRowMutate,
+    revertRowMutate,
+    invalidate,
+  ]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: cell closures capture editing/order state via listed deps
   const columns = useMemo<LegacyColumnDef<Row>[]>(
     () => [
       ...columnsMeta.map(
@@ -382,7 +408,17 @@ export function RowsTab({
         ),
       },
     ],
-    [columnsMeta, editing, orderBy, orderDir, rows],
+    [
+      columnsMeta,
+      editing,
+      orderBy,
+      orderDir,
+      pkColumns,
+      hasPk,
+      saveCell,
+      deleteWithUndo,
+      setConfirm,
+    ],
   );
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });

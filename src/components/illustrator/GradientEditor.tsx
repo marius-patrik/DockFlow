@@ -71,6 +71,15 @@ export function GradientEditor({
   const barRef = useRef<HTMLDivElement>(null);
   const sorted = [...paint.stops].sort((a, b) => a.offset - b.offset);
   const stop = sorted[Math.min(selectedStop, sorted.length - 1)];
+  // Stops carry no id: key by colour identity (not offset/midpoint, so
+  // dragging a stop does not remount it), occurrence-suffixed for duplicates.
+  const seenStops = new Map<string, number>();
+  const stopKeys = sorted.map((s) => {
+    const identity = `${s.color}|${s.opacity}|${s.swatchId ?? ''}|${s.tint ?? ''}`;
+    const occurrence = seenStops.get(identity) ?? 0;
+    seenStops.set(identity, occurrence + 1);
+    return `${identity}#${occurrence}`;
+  });
   const ff = paint.gradientType === 'freeform' ? defaultFreeform(paint) : null;
   const barOffset = (clientX: number) => {
     const rect = barRef.current?.getBoundingClientRect();
@@ -207,8 +216,7 @@ export function GradientEditor({
       >
         {sorted.map((s, index) => (
           <button
-            // biome-ignore lint/suspicious/noArrayIndexKey: stops positional
-            key={index}
+            key={stopKeys[index]}
             type="button"
             aria-label={`Gradient stop ${index + 1} at ${Math.round(s.offset * 100)}%`}
             className={`absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ${index === selectedStop ? 'border-foreground' : 'border-white'}`}
@@ -224,8 +232,7 @@ export function GradientEditor({
           const mid = s.offset + (next.offset - s.offset) * (s.midpoint ?? 0.5);
           return (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: midpoints positional
-              key={`mid-${index}`}
+              key={`mid-${stopKeys[index]}-${stopKeys[index + 1] ?? ''}`}
               type="button"
               aria-label={`Midpoint ${index + 1}`}
               className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-foreground bg-background"

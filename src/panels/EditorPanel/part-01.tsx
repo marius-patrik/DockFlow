@@ -354,12 +354,17 @@ export function RealFileEditor({ path }: { path: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [cursor, setCursor] = useState<CursorState>({ line: 1, column: 1, selected: 0 });
   const loadedPath = useRef<string | null>(null);
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const [comparing, setComparing] = useState(false);
 
-  // Reset the draft whenever a different file is opened.
+  // Reset the draft and the external-change baseline whenever a
+  // different file is opened.
   useEffect(() => {
     if (loadedPath.current !== path) {
       loadedPath.current = path;
       setDraft(null);
+      setBaseline(null);
+      setComparing(false);
     }
   }, [path]);
 
@@ -373,13 +378,6 @@ export function RealFileEditor({ path }: { path: string }) {
   // last agreed with. Disk moving under a clean buffer reloads with a
   // toast; disk moving under a dirty buffer is a conflict — saving
   // (manual + autosave) pauses until reload / keep mine / compare.
-  const [baseline, setBaseline] = useState<string | null>(null);
-  const [comparing, setComparing] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the reset trigger when the editor switches files
-  useEffect(() => {
-    setBaseline(null);
-    setComparing(false);
-  }, [path]);
   const changeState =
     file.data && baseline !== null
       ? externalChangeState({ baseline, disk: file.data.content, draft })

@@ -198,8 +198,10 @@ function DockflowShell() {
 
   // Warm panel chunks on idle so first panel opens are instant;
   // general.prefetchStrategy picks pinned (default) / recents / all / off.
-  const prefetchStrategy = useSetting<string>('general.prefetchStrategy');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once per launch, launch strategy value
+  const prefetchStrategySetting = useSetting<string>('general.prefetchStrategy');
+  // Prefetch runs once per launch with the strategy in effect at launch;
+  // later setting changes apply on the next launch.
+  const [prefetchStrategy] = useState(prefetchStrategySetting);
   useEffect(() => {
     const state = useAppStore.getState();
     const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
@@ -209,7 +211,7 @@ function DockflowShell() {
         ? prefetchStrategy
         : 'pinned';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
-  }, []);
+  }, [prefetchStrategy]);
 
   // Tab bar position setting applies live (also set by dragging the
   // tab bar in layout edit mode).

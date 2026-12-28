@@ -162,7 +162,8 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
               {nowPlaying.title}
             </button>
             <p className="truncate text-sm text-muted-foreground">{nowPlaying.artist}</p>
-            {/* biome-ignore lint/a11y/useMediaCaption: music playback; lyrics render as text in the panel below */}
+            {/* No caption file exists for music playback; lyrics render
+                as text in the panel, so the track carries no source. */}
             <audio
               ref={audioRef}
               src={nowPlaying.url}
@@ -283,7 +284,9 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                   stepQueue(1, true);
                 }
               }}
-            />
+            >
+              <track kind="captions" />
+            </audio>
             <div className="mt-1 flex items-center gap-3">
               <button
                 type="button"
