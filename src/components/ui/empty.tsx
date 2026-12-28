@@ -30,7 +30,7 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
-        icon: "flex size-(--empty-state-media-size) shrink-0 items-center justify-center rounded-(--empty-state-radius) bg-muted text-foreground [&_svg:not([class*='size-'])]:size-(--empty-state-icon-size)",
+        icon: "flex size-(--empty-state-media-size) shrink-0 items-center justify-center rounded-(--empty-state-radius) bg-muted text-foreground [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
