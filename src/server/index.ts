@@ -147,7 +147,7 @@ const server = Bun.serve<SocketData>({
     // clients only from trusted origins, never `*`.
     const gate = corsGate(request, serverConfig.trustedOrigins);
     if (gate) return gate;
-    const cors = (response: Response | undefined) =>
+    const cors = (response: Response | null | undefined) =>
       response ? withCorsHeaders(request, response, serverConfig.trustedOrigins) : response;
 
     if (url.pathname.startsWith('/api/auth')) {

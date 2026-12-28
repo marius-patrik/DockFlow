@@ -35,6 +35,7 @@ const merged = mergeCatalogueTracks(
       providers: ['musicbrainz'],
       externalRefs: [],
       score: 90,
+      explicitness: null,
     },
     {
       title: 'Test',
@@ -47,6 +48,7 @@ const merged = mergeCatalogueTracks(
       providers: ['deezer'],
       externalRefs: [],
       score: 40,
+      explicitness: null,
     },
   ],
   'yzomandias',

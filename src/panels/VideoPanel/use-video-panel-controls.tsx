@@ -1,5 +1,5 @@
 /** Video panel snapshot, display/audio and control actions (split from ../VideoPanel.tsx). */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
 import type {
@@ -84,6 +84,7 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     playPrevious,
     stop,
     applySubtitleSelection,
+    selectSubtitleRef,
   } = ctx;
 
   const selectSubtitle = useCallback(
@@ -101,7 +102,6 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     },
     [applySubtitleSelection, opened, subtitleIndex],
   );
-  const selectSubtitleRef = useRef(selectSubtitle);
   selectSubtitleRef.current = selectSubtitle;
 
   // Position heartbeat to the server session (resume across tabs).

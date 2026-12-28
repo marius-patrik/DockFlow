@@ -3,11 +3,7 @@ import { EQUATION_GALLERY, type EquationPreset, equationPreview } from './symbol
 
 export {
   EQUATION_STRUCTURES,
-  type EquationStructure,
-  type EquationStructureKind,
   MATH_SYMBOL_GALLERIES,
-  type MathSymbol,
-  type MathSymbolGallery,
 } from './equations-galleries';
 
 /**

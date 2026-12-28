@@ -4,6 +4,7 @@ import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucid
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
+import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -195,11 +196,11 @@ export function FileTree({
   });
 
   if (!compact) {
-    fileTreeActions = {
+    setFileTreeActions({
       newFile: () => openDialog({ kind: 'create-file', parentPath: '' }),
       newFolder: () => openDialog({ kind: 'create-folder', parentPath: '' }),
       refresh: () => void invalidate(),
-    };
+    });
   }
 
   /** explorer.confirmDragAndDrop: ask first when the setting is on. */

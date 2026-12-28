@@ -12,7 +12,6 @@ import { SHAPE_GALLERY_EXTENDED } from './slide-shape-gallery-extended';
 export {
   type GalleryShape,
   SHAPE_CATEGORIES,
-  type ShapeCategory,
 } from './slide-shape-gallery-basic';
 
 /** Drawing (slice 8, §2.5 Home): shape gallery, quick styles, fill /

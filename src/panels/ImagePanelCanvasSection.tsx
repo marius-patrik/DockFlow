@@ -26,6 +26,7 @@ import {
   imageZoomFactor,
   resolveImageCanvasColour,
 } from '@/lib/image-workspace';
+import type { ImagePanelState } from '@/panels/use-image-panel';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {

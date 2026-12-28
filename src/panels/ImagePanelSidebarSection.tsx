@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { FILTER_CATALOGUE } from '@/lib/image-filter-catalogue';
+import type { ImagePanelState } from '@/panels/use-image-panel';
 import { ImagePanelLayersSection } from './ImagePanelLayersSection';
 
 export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) {

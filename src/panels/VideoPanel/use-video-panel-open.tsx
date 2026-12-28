@@ -37,6 +37,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
     setSecondarySubtitleIndex,
     setExternalLabel,
     subtitlePrefsRef,
+    selectSubtitleRef,
     subtitleFontsRef,
     setError,
     options,
@@ -315,7 +316,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
       setError,
       subtitleFontsRef,
       audioPrefsRef.current,
-      videoRef.current.pause,
+      videoRef.current?.pause,
       setOptions,
       subtitlePrefsRef.current.languages,
       setSubtitleIndex,
@@ -332,6 +333,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
       setExternalLabel,
       setExternalVttUrl,
       videoRef.current,
+      selectSubtitleRef.current,
     ],
   );
 

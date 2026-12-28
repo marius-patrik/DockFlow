@@ -119,7 +119,7 @@ export interface DocumentPageBorder {
   style: 'none' | 'solid' | 'double' | 'dashed' | 'dotted' | 'art';
   colour: string;
   widthPt: number;
-  art: string;
+  art: 'stars' | 'diamonds' | 'leaves' | 'hearts' | 'waves' | 'checks';
   /** Distance from page edge, pt. */
   offsetPt: number;
   applyTo: 'all' | 'first' | 'section';
