@@ -5774,3 +5774,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   normalisation); `image.history*` auto-MCP (403 image tools),
   History, undo & snapshots verification panel section (EN/CS/SK
   strings), probes 12/12, unit tests 14/14. Compound boxes 0/736.
+- 2026-12-27: UX phase 51 form-error adoption wave 9 (docs/plans/ux-phase51.md): Code untitled Save as, Diagram rename and Image preset create group gain required markers, inline + summary errors and focus-to-first-error; Enter and button share one submit, no silent disabled/no-op. Also split fused imports in EditorPanel/FlowPanel and the fused form-adoption test file. Unit tests form-adoption 15/15.
