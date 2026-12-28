@@ -59,11 +59,11 @@ import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
-import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import {
   ContentControlNode,
   ContentControlProtectionExtension,
 } from '@/components/document/content-control-extension';
+import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import {
   applyContentControlDesign,

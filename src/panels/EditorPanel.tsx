@@ -334,8 +334,8 @@ function RealFileEditor({ path }: { path: string }) {
     ? resolveEditorLanguage(
         languageOverrides,
         path,
-        (associatedLanguage(path, fileAssociations) ??
-          associatedLanguageGlob(path, fileAssociations)) ??
+        associatedLanguage(path, fileAssociations) ??
+          associatedLanguageGlob(path, fileAssociations) ??
           file.data.language,
       )
     : 'plaintext';
@@ -654,40 +654,6 @@ function RealFileEditor({ path }: { path: string }) {
       </div>
     </div>
   );
-}
-
-type MountedEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0];
-
-/**
- * Publish this editor on the editor-action bus under its panel id, so
- * shell commands run Monaco actions (VS Code ids) on the active
- * editor. Unknown action ids decline instead of swallowing the key.
- */
-function publishEditorActions(editor: MountedEditor, panelId: string) {
-  const dispose = registerEditorActions(panelId, (actionId) => {
-    const action = editor.getAction(actionId);
-    if (!action) return false;
-    void action.run();
-    return true;
-  });
-  editor.onDidDispose(dispose);
-}
-
-/**
- * User snippets (`.vscode/dockflow.code-snippets`): refresh the
- * completion-provider cache from the files API; absent file = none.
- */
-function useUserSnippets(enabled: boolean) {
-  const trpc = useTRPC();
-  const snippets = useQuery({
-    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
-    enabled,
-    retry: false,
-  });
-  const content = snippets.data?.content;
-  useEffect(() => {
-    setUserSnippets(parseCodeSnippets(content ?? null));
-  }, [content]);
 }
 
 const UNTITLED_KEY = 'dockflow-untitled';

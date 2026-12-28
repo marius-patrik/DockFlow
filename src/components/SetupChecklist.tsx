@@ -67,7 +67,10 @@ function saveState(state: ChecklistState) {
 export function SetupChecklist({
   dismissible = true,
   embedded = false,
-}: { dismissible?: boolean; embedded?: boolean } = {}) {
+}: {
+  dismissible?: boolean;
+  embedded?: boolean;
+} = {}) {
   const { data: session } = useSession();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
   const [state, setState] = useState<ChecklistState>(loadState);

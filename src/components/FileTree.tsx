@@ -176,7 +176,7 @@ export function FileTree({
   const excludePatterns = parseFilesExclude(useSetting('files.exclude'));
   const compactFolders = useSetting<boolean>('explorer.compactFolders') === true;
   const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
-  const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
+  const _fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
   const confirmDragAndDrop = useSetting<boolean>('explorer.confirmDragAndDrop') !== false;
   const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
   const listHorizontalScrolling = useSetting<boolean>('workbench.listHorizontalScrolling') === true;
