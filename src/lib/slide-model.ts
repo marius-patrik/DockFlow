@@ -506,7 +506,6 @@ export const slideHeaderFooterSchema = z.object({
   notesFooterText: z.string().max(300).default(''),
   notesPageNumber: z.boolean().default(false),
 });
-export type SlideHeaderFooter = z.infer<typeof slideHeaderFooterSchema>;
 
 /** Format Background fill (slice 15, §5). `slide.background` mirrors colour. */
 export const slideBackgroundFillSchema = z.object({
@@ -599,7 +598,6 @@ export const slideRecordingSchema = z.object({
   cameo: z.boolean().default(false),
   cameoCorner: z.enum(['bottomRight', 'bottomLeft', 'topRight', 'topLeft']).default('bottomRight'),
 });
-export type SlideRecording = z.infer<typeof slideRecordingSchema>;
 
 /** Record/export settings (slice 19, §9). */
 export const slideRecordSettingsSchema = z.object({
@@ -648,7 +646,6 @@ export const slidePropertiesSchema = z.object({
   status: z.string().max(100).default(''),
   company: z.string().max(300).default(''),
 });
-export type SlideProperties = z.infer<typeof slidePropertiesSchema>;
 
 /** Set Up Slide Show (slice 18, §8). */
 export const slideShowSettingsSchema = z.object({
