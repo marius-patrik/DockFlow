@@ -17,6 +17,7 @@
     "appearance.mainCorners": "straight",
     "appearance.floatingCorners": "rounded",
     "appearance.windowControls": "macos",
+    "appearance.windowMinimizeEffect": "none",
     "appearance.motion": "reduced",
     "appearance.tooltipsEnabled": true,
     "appearance.tooltipDelay": 500,
