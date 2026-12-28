@@ -423,5 +423,10 @@ export default {
     sqlConfirmAction: 'Run SQL',
     sqlRowCountPreview: '{{table}} currently holds {{count}} rows.',
     sqlRowCountUnknown: 'Rows in {{table}} could not be counted.',
+    sqlSaveQuery: 'Save query',
+    sqlSavedQueries: 'Saved queries',
+    sqlRemoveSavedQuery: 'Remove saved query',
+    sqlQueryHistory: 'Query history',
+    sqlClearHistory: 'Clear query history',
   },
 };

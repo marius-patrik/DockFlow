@@ -595,5 +595,10 @@ export default {
     sqlConfirmAction: 'Spustiť SQL',
     sqlRowCountPreview: 'Tabuľka {{table}} má teraz {{count}} riadkov.',
     sqlRowCountUnknown: 'Riadky v tabuľke {{table}} sa nepodarilo spočítať.',
+    sqlSaveQuery: 'Uložiť dotaz',
+    sqlSavedQueries: 'Uložené dotazy',
+    sqlRemoveSavedQuery: 'Odobrať uložený dotaz',
+    sqlQueryHistory: 'História dotazov',
+    sqlClearHistory: 'Vymazať históriu dotazov',
   },
 };

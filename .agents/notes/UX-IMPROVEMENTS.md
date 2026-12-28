@@ -836,7 +836,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress.
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer.
+  queries, explain-plan viewer. (Query history + saved queries done:
+  every run recorded account-scoped, deduped, capped at 50, failed
+  runs marked; save/load/remove saved queries and clear history from
+  the Database panel menu, EN/CS/SK — panel-ux unit tests. Remaining:
+  schema search in its own stack, ER diagram, explain-plan viewer.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram

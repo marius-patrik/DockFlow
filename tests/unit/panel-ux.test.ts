@@ -5,10 +5,19 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
+import {
+  loadQueryHistoryStore,
+  saveQueryHistoryStore,
+} from '../../src/lib/panel-ux/query-history-storage';
+import { recordQueryRun } from '../../src/lib/panel-ux/record-query-run';
+import { removeSavedQuery } from '../../src/lib/panel-ux/remove-saved-query';
+import { savedQueryName } from '../../src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
+import { upsertSavedQuery } from '../../src/lib/panel-ux/upsert-saved-query';
 
 describe('panel UX helpers (§20)', () => {
   test('tab hover preview carries title, path and dirty state', () => {
@@ -118,5 +127,68 @@ describe('panel UX helpers (§20)', () => {
       [],
     );
     expect(sqlRowCountPreview('delete from t; delete from t', 'postgres')).toHaveLength(1);
+  });
+
+  test('query history dedupes re-runs to the front and caps', () => {
+    let history = recordQueryRun([], { sql: 'select 1', connectionId: 1, ranAt: 1, ok: true });
+    history = recordQueryRun(history, { sql: 'select 2', connectionId: 1, ranAt: 2, ok: false });
+    history = recordQueryRun(history, { sql: ' select 1 ', connectionId: 1, ranAt: 3, ok: true });
+    expect(history.map((entry) => entry.sql)).toEqual(['select 1', 'select 2']);
+    expect(history[0]?.ranAt).toBe(3);
+    const otherConnection = recordQueryRun(history, {
+      sql: 'select 1',
+      connectionId: 2,
+      ranAt: 4,
+      ok: true,
+    });
+    expect(otherConnection).toHaveLength(3);
+    let capped = otherConnection;
+    for (let i = 0; i < 60; i += 1) {
+      capped = recordQueryRun(capped, { sql: `select ${i}`, connectionId: 1, ranAt: i, ok: true });
+    }
+    expect(capped).toHaveLength(50);
+    expect(capped[0]?.sql).toBe('select 59');
+  });
+
+  test('saved queries name, refresh and suffix collisions', () => {
+    expect(savedQueryName('-- note\nselect * from users;')).toBe('select * from users');
+    let saved = upsertSavedQuery([], 'select * from users', 1, 1);
+    saved = upsertSavedQuery(saved, 'select * from users where id = 1', 1, 2);
+    expect(saved.map((entry) => entry.name)).toEqual([
+      'select * from users where id = 1',
+      'select * from users',
+    ]);
+    saved = upsertSavedQuery(saved, 'select * from users', 1, 3);
+    expect(saved).toHaveLength(2);
+    expect(saved[0]?.savedAt).toBe(3);
+    const colliding = upsertSavedQuery(saved, 'select * from users', 2, 4);
+    expect(colliding[0]?.name).toBe('select * from users (2)');
+    expect(removeSavedQuery(colliding, 'select * from users (2)')).toHaveLength(2);
+  });
+
+  test('query history store parses defensively and round-trips storage', () => {
+    expect(
+      parseQueryHistoryStore({
+        history: [{ sql: 'select 1', connectionId: 1, ranAt: 5, ok: true }, { sql: '' }, 'junk'],
+        saved: [{ name: 'q', sql: 'select 2', connectionId: null, savedAt: 6 }, { name: 'x' }],
+      }),
+    ).toEqual({
+      history: [{ sql: 'select 1', connectionId: 1, ranAt: 5, ok: true }],
+      saved: [{ name: 'q', sql: 'select 2', connectionId: null, savedAt: 6 }],
+    });
+    const backing = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => backing.get(key) ?? null,
+      setItem: (key: string, value: string) => backing.set(key, value),
+      removeItem: (key: string) => backing.delete(key),
+    };
+    const store = {
+      history: [{ sql: 'select 1', connectionId: 1, ranAt: 5, ok: true }],
+      saved: [{ name: 'q', sql: 'select 2', connectionId: null, savedAt: 6 }],
+    };
+    saveQueryHistoryStore(store, storage);
+    expect(loadQueryHistoryStore(storage)).toEqual(store);
+    saveQueryHistoryStore({ history: [], saved: [] }, storage);
+    expect(loadQueryHistoryStore(storage)).toEqual({ history: [], saved: [] });
   });
 });

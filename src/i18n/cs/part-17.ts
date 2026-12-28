@@ -591,5 +591,10 @@ export default {
     sqlConfirmAction: 'Spustit SQL',
     sqlRowCountPreview: 'Tabulka {{table}} má nyní {{count}} řádků.',
     sqlRowCountUnknown: 'Řádky v tabulce {{table}} se nepodařilo spočítat.',
+    sqlSaveQuery: 'Uložit dotaz',
+    sqlSavedQueries: 'Uložené dotazy',
+    sqlRemoveSavedQuery: 'Odebrat uložený dotaz',
+    sqlQueryHistory: 'Historie dotazů',
+    sqlClearHistory: 'Vymazat historii dotazů',
   },
 };
