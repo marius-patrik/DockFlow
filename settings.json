@@ -2575,6 +2575,13 @@
           "default": false
         },
         {
+          "key": "appearance.colourVisionSafe",
+          "label": "Colour-vision-safe palette",
+          "description": "Diff and status colours switch from red/green to blue/orange (Okabe-Ito), distinguishable with red-green colour-vision deficiency. Applies immediately and wins over profile theme colours while on.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "appearance.animateIcons",
           "label": "Animate icons",
           "description": "Animate icons on hover. Respects your system reduced-motion setting.",

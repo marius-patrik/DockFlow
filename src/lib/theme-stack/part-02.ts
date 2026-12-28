@@ -262,6 +262,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.material',
   'appearance.reduceTransparency',
   'appearance.increaseContrast',
+  'appearance.colourVisionSafe',
   'appearance.uiIconPack',
   'appearance.fileIconPack',
   'appearance.uiIconColorMode',
