@@ -15,7 +15,9 @@ import { useAppStore } from '@/store/app-store';
  * account step completes automatically with a session. Account,
  * GitHub and AI steps complete from the server `setup.status` query
  * (docs/plans/setup-state.md) — visited state only covers the steps
- * the server cannot observe (profile, first open).
+ * the server cannot observe (profile, first open). Flat list: no
+ * outer card surface — width/spacing are `--setup-checklist-*`
+ * theme vars (registry + index.css defaults).
  */
 
 /** Shared setup.status query (checklist + setup-status shell element). */
@@ -54,7 +56,7 @@ function saveState(state: ChecklistState) {
   }
 }
 
-export function SetupChecklist() {
+export function SetupChecklist({ embedded = false }: { embedded?: boolean } = {}) {
   const { data: session } = useSession();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
   const [state, setState] = useState<ChecklistState>(loadState);
@@ -129,16 +131,18 @@ export function SetupChecklist() {
   return (
     <section
       aria-label="Setup checklist"
-      className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card/60 p-3 text-left"
+      data-setup-checklist
+      className="pointer-events-auto flex w-full max-w-[var(--setup-checklist-max-width)] flex-col gap-[var(--setup-checklist-gap)] text-left"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Get set up</h2>
+        {/* Embedded in a dialog: its title is the heading (no duplicate). */}
+        {embedded ? <span /> : <h2 className="text-sm font-semibold">Get set up</h2>}
         <span className="text-xs text-muted-foreground">
           {doneCount} of {steps.length} done
         </span>
       </div>
       <div
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 overflow-hidden rounded-full bg-muted"
         role="progressbar"
         aria-valuenow={doneCount}
         aria-valuemin={0}
@@ -150,7 +154,7 @@ export function SetupChecklist() {
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>
-      <ol className="mt-2 flex flex-col">
+      <ol className="flex flex-col">
         {steps.map((step) => {
           const done = isDone(step.id);
           return (
@@ -158,7 +162,7 @@ export function SetupChecklist() {
               <button
                 type="button"
                 onClick={() => visit(step.id, step.action)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-[var(--setup-checklist-row-padding-block)] text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span
                   aria-hidden
@@ -186,7 +190,7 @@ export function SetupChecklist() {
           );
         })}
       </ol>
-      <div className="mt-2 flex justify-end">
+      <div className="flex justify-end">
         <Button variant="ghost" size="sm" onClick={() => update({ ...state, dismissed: true })}>
           Dismiss
         </Button>
