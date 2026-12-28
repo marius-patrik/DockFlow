@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Lock, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import { TruncatedText } from '@/components/TruncatedText';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
@@ -117,7 +118,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           </span>
         ) : null}
         {showText ? (
-          <span className="dockflow-tab-label max-w-40 truncate leading-none">{label}</span>
+          <TruncatedText text={label} className="dockflow-tab-label max-w-40 leading-none" />
         ) : null}
         {readonly ? (
           <span
