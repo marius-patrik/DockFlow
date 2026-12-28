@@ -145,6 +145,13 @@ import {
 } from '@/lib/illustrator/path-ops';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
+  loadVectorPreferences,
+  nudgeDistance,
+  VECTOR_PREFERENCES_EVENT,
+  vectorCanvasColor,
+  vectorCanvasCursor,
+} from '@/lib/illustrator/preferences';
+import {
   type AnchorRef,
   type ClipboardPayload,
   copyNodes,
@@ -439,6 +446,15 @@ export function IllustratorPanel() {
   const selectedRef = useRef(selectedId);
   selectedRef.current = selectedId;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Preferences (WorkspacePanel catalogue) applied live to the canvas:
+  // keyboardIncrement nudge, canvasColor surround, preciseCursors,
+  // antiAliasedArtwork rendering.
+  const [vectorPrefs, setVectorPrefs] = useState(loadVectorPreferences);
+  useEffect(() => {
+    const reload = () => setVectorPrefs(loadVectorPreferences());
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
+  }, []);
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{
     start: Vec;
@@ -3053,7 +3069,7 @@ export function IllustratorPanel() {
         }
         if (key.startsWith('arrow') && (selection.length || anchorSelection.length)) {
           event.preventDefault();
-          const step = event.shiftKey ? 10 : 1;
+          const step = nudgeDistance(vectorPrefs, event.shiftKey);
           const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0;
           const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0;
           if (anchorSelection.length) {
@@ -3184,21 +3200,27 @@ export function IllustratorPanel() {
         )}
         <div
           className="relative flex min-h-0 min-w-0 flex-1"
-          style={
-            doc.viewPrefs.viewRotation !== 0
+          style={{
+            background: vectorCanvasColor(vectorPrefs),
+            ...(doc.viewPrefs.viewRotation !== 0
               ? { transform: `rotate(${doc.viewPrefs.viewRotation}deg)` }
-              : undefined
-          }
+              : {}),
+          }}
         >
           <canvas
             ref={canvasRef}
             style={{
-              cursor:
+              cursor: vectorCanvasCursor(
+                vectorPrefs,
                 drawingOptions.preciseCursor &&
-                (tool === 'pen' || tool === 'curvature' || tool === 'pencil')
+                  (tool === 'pen' || tool === 'curvature' || tool === 'pencil')
                   ? 'crosshair'
                   : undefined,
-              imageRendering: doc.viewPrefs.pixelPreview ? 'pixelated' : undefined,
+              ),
+              imageRendering:
+                doc.viewPrefs.pixelPreview || !vectorPrefs.general.antiAliasedArtwork
+                  ? 'pixelated'
+                  : undefined,
               opacity: doc.viewPrefs.previewMode === 'outline' ? 0.15 : undefined,
             }}
             className="min-h-0 min-w-0 flex-1 touch-none"
