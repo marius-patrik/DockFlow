@@ -444,12 +444,6 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - name: Lint
         run: bun run lint
-      # Type-aware lint (noFloatingPromises, biome.type-aware.json):
-      # same script verify's code section runs locally, gated here
-      # inside the named Lint job so the required-check set and the
-      # Verify aggregator stay unchanged.
-      - name: Type-aware lint
-        run: bun run lint:type-aware
 
   format:
     name: Format
