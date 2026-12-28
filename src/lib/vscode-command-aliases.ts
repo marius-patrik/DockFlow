@@ -316,6 +316,18 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     targetId: 'view.focus-last-group',
   },
   {
+    id: 'workbench.action.nextEditor',
+    label: 'Open Next Editor',
+    category: 'View',
+    targetId: 'window.next-editor-in-tab-order',
+  },
+  {
+    id: 'workbench.action.previousEditor',
+    label: 'Open Previous Editor',
+    category: 'View',
+    targetId: 'window.previous-editor-in-tab-order',
+  },
+  {
     id: 'workbench.action.navigateBack',
     label: 'Go Back',
     category: 'Go',
