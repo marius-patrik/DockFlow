@@ -118,10 +118,14 @@ jobs:
             echo "DOCKFLOW_CHROME_BIN=$chrome_bin"
           } >> "$GITHUB_ENV"
 
-      - name: Install media smoke-test tools
+      - name: Install media smoke-test tools and fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg ripgrep ngspice
+          # fonts-noto-core: the server type engine's default family is
+          # Noto Sans (src/server/illustrator-text.ts); without it CI
+          # falls back to DejaVu, whose diacritic contours extrude to a
+          # non-manifold mesh in blender-smoke.
+          sudo apt-get install -y -qq ffmpeg ripgrep ngspice fonts-noto-core
 
       - name: Create database schema
         run: bun run db:push

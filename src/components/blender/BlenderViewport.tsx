@@ -7,15 +7,11 @@ import { WebGPURenderer } from 'three/webgpu';
 import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
 import { sampleSpline } from '@/lib/blender/evaluate-curve';
 import { metaballBounds, metaballFamily } from '@/lib/blender/evaluate-metaball';
-
 import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
-
 import { compositePaintChannel } from '@/lib/blender/images';
 import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
 import { meshEdges } from '@/lib/blender/mesh-operators';
-
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
-
 import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import {
   blenderFontSize,
@@ -29,7 +25,6 @@ import {
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
 import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
-
 import {
   type BlenderViewportProps,
   displayMesh,

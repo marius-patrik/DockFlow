@@ -523,8 +523,7 @@ export function WindowOverview() {
                 }}
               >
                 <input
-                  // biome-ignore lint/a11y/noAutofocus: rename starts from an explicit click
-                  autoFocus
+                  ref={(element) => element?.focus()}
                   aria-label={t('windowManager.layoutPresetName', {
                     defaultValue: 'Layout preset name',
                   })}
@@ -552,8 +551,7 @@ export function WindowOverview() {
                 }}
               >
                 <input
-                  // biome-ignore lint/a11y/noAutofocus: rename starts from an explicit click
-                  autoFocus
+                  ref={(element) => element?.focus()}
                   aria-label={t('windowManager.renameWorkspaceLabel', {
                     defaultValue: 'Workspace name',
                   })}
