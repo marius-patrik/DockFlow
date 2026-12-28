@@ -531,8 +531,10 @@ const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('form'),
-    primitive: z.enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe']),
-    size: vec3,
+    primitive: z
+      .enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe'])
+      .optional(),
+    size: vec3.optional(),
     origin: vec3.optional(),
     segments: z.tuple([num, num]).optional(),
     sourceFace: z.enum(['top', 'bottom']).optional(),
