@@ -311,9 +311,14 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   runs every 30 min (GitHub workflow remote half + VM systemd timer
   local half, runner worktree pinned to `origin/dev`) — syncs
   local<->remote, deletes merged/ancestor/duplicate branches +
-  clean worktrees, draft-PRs orphan tips, auto-merges ready PRs
-  into `dev` (`hold`/`no-auto-merge` label opts out). Ready signal
-  = PR ready-for-review; draft = WIP, never lands itself. WIP limit
+  clean worktrees, draft-PRs orphan tips, arms auto-merge capped
+  (land-all batch PRs + oldest ready PR into `dev`;
+  `hold`/`no-auto-merge` opts out — arming the whole pile under
+  strict protection only churns). Ready signal
+  = PR ready-for-review; draft = WIP, never lands itself and runs
+  no CI (job-level skip, ready triggers full run); behind-base PRs
+  skip heavy CI shards (required Up-to-date still blocks merge,
+  branch update = new head = full CI). WIP limit
   24 tips+dirty enforced in `scripts/dispatch.ts` (integration tasks
   exempt); one tip per stack — extending a stack deletes its ancestor
   branch/worktree, hygiene enforces within 30 min.
