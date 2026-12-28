@@ -23,8 +23,8 @@
  *      has a clean one, else a temp worktree) — branch is brought
  *      up to date with dev before merge, as CI requires;
  *   2. auto-resolve conflicts by union: JSON deep three-way merge
- *      (i18n / settings / profile JSON), markdown table-row union
- *      by row number (PLAN/TODO), line union for append-only files
+ *      (i18n / settings / profile JSON), TODO table merge by item
+ *      (scripts/todo-table.ts), markdown table-row union by row number, line union for append-only files
  *      (whats-new, changelogs, registries), delete/modify keeps the
  *      modified side. Anything else also line-unions and is then
  *      caught by verify if the result is invalid;
@@ -52,6 +52,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { isTodoPath, mergeTodoTables } from './todo-table';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -159,6 +160,7 @@ export function resolveConflict(file: string, baseT: string, ours: string, their
       return unionLines(ours, theirs);
     }
   }
+  if (isTodoPath(file)) return mergeTodoTables(ours, baseT, theirs);
   if (file.endsWith('.md')) return unionMarkdown(ours, theirs);
   if (/(whats-new|CHANGELOG|registry|\.ya?ml)$/.test(file)) return unionLines(ours, theirs);
   return mergeThreeWay(ours, baseT, theirs);
