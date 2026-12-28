@@ -4,7 +4,7 @@ canonical: .agents/PLAN.md
 symlink: PLAN.md
 sections: [TODO, BACKLOG, DECISIONS]
 self-maintaining: true
-rows: 63
+rows: 62
 updated: 2026-12-28
 ---
 
@@ -28,7 +28,7 @@ updated: 2026-12-28
 
 **Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item, and the merge-artefacts gate enforces section placement and global uniqueness.
 
-**Counts (2026-12-28):** 63 open rows = 44 TODO + 13 BACKLOG + 6 DECISIONS.
+**Counts (2026-12-28):** 62 open rows = 43 TODO + 13 BACKLOG + 6 DECISIONS.
 
 **Positive-only artefacts (Patrik 2026-12-28):** PLAN, PRD, AGENTS, README, notes and plans state what the system is and does, with current facts and next actions.
 
@@ -62,7 +62,6 @@ updated: 2026-12-28
 | 117. DB slice 4: chat per-conversation seq + read cursors, keyset pagination | P0 | no | — | `.agents/notes/plans/database-design.md` | Not started; fixes cursor-skip risk · Issue #297 |
 | 119. DB slice 6: nodes identity table for new doc types; playlist join tables | P0 | no | — | `.agents/notes/plans/database-design.md` | Not started; no polymorphic refs, existing types backfill opportunistically · Issue #298 |
 | 120. DB slice 7: search projection (search_chunks, tsvector/GIN, pg_trgm; pgvector when picked) | P0 | no | — | `.agents/notes/plans/database-design.md` | Not present on dev (no `search_chunks` in src/scripts, audited 2026-12-28); not started · Issue #299 |
-| 122. DB: UUIDv7 for new user-visible tables (33 serial PKs ratchet in db-audit) | P0 | no | — | `scripts/db-audit.ts`, `src/db/` | Serial PKs remain in `src/db/` schemas; migrate existing only when touched · Issue #305 |
 | 123. Project Management app — Jira/Linear/Asana/ClickUp/MS Project parity, plan + contracts | P0 | no | — | `.agents/notes/parity/project-management.md`, `.agents/notes/plans/project-management.md` | Plan + parity on dev: 0 checked / 175 open, 12 slices; needs Patrik approval — do not implement until approved · Issue #300 |
 | 148. Game-dev capability plan into repo + parity checklist + PLAN row | P0 | no | — | `~/workspace/goals/dockflow-project/files/game-dev-capability-plan.md` | Plan only outside repo, no parity file on dev; decisions D1–D8 pending; needs Patrik approval · Issue #302 |
 | 150. Passkeys enable (PASSKEY_RP_ID/PASSKEY_ORIGIN env, enrol, verify ceremony) | P0 | no | — | Better Auth passkey (`@better-auth/passkey`) | Implemented env-gated off on dev; enable PASSKEY_RP_ID/PASSKEY_ORIGIN on ts.net origin, enrol + verify ceremony outstanding · Issue #255 |
