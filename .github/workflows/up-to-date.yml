@@ -7,8 +7,10 @@ name: Up to date
 
 "on":
   pull_request:
-    # Drafts skip (job-level if below); ready_for_review re-triggers.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Base dev/main only (stack children cannot land until
+    # retargeted, which fires `edited`); drafts skip below.
+    branches: [dev, main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
