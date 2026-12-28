@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
 import {
   CHAR_SPACING_PRESETS,
   type ChangeCaseMode,
@@ -72,15 +73,15 @@ function Swatches({
         const v = typeof c === 'string' ? c : c.value;
         const label = typeof c === 'string' ? c : c.label;
         return (
-          <button
-            key={`${label}-${v}`}
-            type="button"
-            aria-label={label}
-            title={label}
-            className={`h-5 w-5 rounded-sm border ${value === v ? 'ring-2 ring-[var(--ring)]' : ''}`}
-            style={{ background: v }}
-            onClick={() => onPick(v)}
-          />
+          <Tip key={`${label}-${v}`} content={label}>
+            <button
+              type="button"
+              aria-label={label}
+              className={`h-5 w-5 rounded-sm border ${value === v ? 'ring-2 ring-[var(--ring)]' : ''}`}
+              style={{ background: v }}
+              onClick={() => onPick(v)}
+            />
+          </Tip>
         );
       })}
     </div>

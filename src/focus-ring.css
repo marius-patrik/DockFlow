@@ -1,0 +1,24 @@
+/* Field focus ring (UX checklist §8, TODO row 42).
+   The shell rule in index.css gives one visible keyboard ring to
+   buttons/links/tabs/[tabindex]; form fields were missing from it, so a
+   raw input/select/textarea carrying `outline-none` without a
+   focus-visible:ring-* utility showed no focus indication at all.
+   Fields carrying their own ring utility keep theirs; Monaco, xterm,
+   Dockview tabs and the Tiptap editor render their own focus.
+   Separate file: index.css is a god-file (row 28) and touching it trips
+   the line-count lint in preflight. */
+:is(
+  input:not([type="hidden"]),
+  select,
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"],
+  [role="searchbox"],
+  [role="combobox"],
+  [role="spinbutton"]
+):focus-visible:not([class*="focus-visible:ring"]):not(.dv-tab *):not(.monaco-editor *):not(
+  .xterm *
+):not(.tiptap):not(.tiptap *) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}

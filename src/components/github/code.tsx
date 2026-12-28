@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, Download, FilePen, History, Link2, Pencil, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   filePermalink,
   filePreviewKind,
@@ -647,6 +649,57 @@ function FileActionDialog({
     }),
   );
   const pending = write.isPending || rename.isPending || remove.isPending;
+  const [submitted, setSubmitted] = useState(false);
+  const validate = () =>
+    collectFormErrors([
+      ...(kind === 'rename'
+        ? [
+            {
+              fieldId: 'github-code-new-path',
+              label: t('repository.code.newPath'),
+              message: !newPath.trim()
+                ? t('formFieldRequired')
+                : newPath.trim() === path
+                  ? t('repository.code.newPathDifferent')
+                  : null,
+            },
+          ]
+        : []),
+      {
+        fieldId: 'github-code-message',
+        label: t('repository.code.commitMessage'),
+        message: message.trim() ? null : t('formFieldRequired'),
+      },
+    ]);
+  const formErrors = submitted ? validate() : [];
+  const newPathError = formErrors.find((e) => e.fieldId === 'github-code-new-path');
+  const messageError = formErrors.find((e) => e.fieldId === 'github-code-message');
+  const submitCommit = () => {
+    setSubmitted(true);
+    const first = validate()[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    if (kind === 'edit')
+      write.mutate({ owner, repo, path, content, message: message.trim(), branch, sha });
+    else if (kind === 'rename')
+      rename.mutate({
+        owner,
+        repo,
+        path,
+        newPath: newPath.trim(),
+        message: message.trim(),
+        branch,
+      });
+    else remove.mutate({ owner, repo, path, message: message.trim(), branch, sha });
+  };
+  const enterSubmit = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitCommit();
+    }
+  };
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={kind === 'edit' ? 'max-w-3xl' : 'max-w-lg'}>
@@ -660,6 +713,7 @@ function FileActionDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
+          <FormErrorSummary errors={formErrors} />
           {kind === 'edit' ? (
             <div className="h-80 overflow-hidden rounded-md border border-border">
               <Suspense fallback={<Skeleton className="h-full w-full" />}>
@@ -673,11 +727,26 @@ function FileActionDialog({
             </div>
           ) : null}
           {kind === 'rename' ? (
-            <Input
-              value={newPath}
-              onChange={(event) => setNewPath(event.target.value)}
-              aria-label={t('repository.code.newPath')}
-            />
+            <span className="grid gap-1">
+              <label htmlFor="github-code-new-path" className="text-xs text-muted-foreground">
+                {t('repository.code.newPath')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-code-new-path"
+                value={newPath}
+                onChange={(event) => setNewPath(event.target.value)}
+                onKeyDown={enterSubmit}
+                aria-required="true"
+                aria-invalid={!!newPathError}
+                aria-describedby={newPathError ? 'github-code-new-path-error' : undefined}
+              />
+              {newPathError ? (
+                <span id="github-code-new-path-error" className="text-xs text-destructive">
+                  {newPathError.message}
+                </span>
+              ) : null}
+            </span>
           ) : null}
           {kind === 'delete' ? (
             <p className="text-sm text-muted-foreground">
@@ -686,38 +755,33 @@ function FileActionDialog({
                 : t('repository.code.deleteDescription', { path })}
             </p>
           ) : null}
-          <Input
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder={t('repository.code.commitMessage')}
-            aria-label={t('repository.code.commitMessage')}
-          />
+          <span className="grid gap-1">
+            <label htmlFor="github-code-message" className="text-xs text-muted-foreground">
+              {t('repository.code.commitMessage')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="github-code-message"
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              onKeyDown={enterSubmit}
+              placeholder={t('repository.code.commitMessage')}
+              aria-required="true"
+              aria-invalid={!!messageError}
+              aria-describedby={messageError ? 'github-code-message-error' : undefined}
+            />
+            {messageError ? (
+              <span id="github-code-message-error" className="text-xs text-destructive">
+                {messageError.message}
+              </span>
+            ) : null}
+          </span>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             {t('repository.code.cancel')}
           </Button>
-          <Button
-            disabled={
-              pending ||
-              !message.trim() ||
-              (kind === 'rename' && (!newPath.trim() || newPath.trim() === path))
-            }
-            onClick={() => {
-              if (kind === 'edit')
-                write.mutate({ owner, repo, path, content, message: message.trim(), branch, sha });
-              else if (kind === 'rename')
-                rename.mutate({
-                  owner,
-                  repo,
-                  path,
-                  newPath: newPath.trim(),
-                  message: message.trim(),
-                  branch,
-                });
-              else remove.mutate({ owner, repo, path, message: message.trim(), branch, sha });
-            }}
-          >
+          <Button disabled={pending} onClick={submitCommit}>
             {pending
               ? t('repository.code.committing')
               : kind === 'delete'

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -220,15 +221,16 @@ export function TypeShapeSection({
           {glyphs.data && (
             <div className="flex flex-wrap gap-0.5 text-base">
               {glyphs.data.glyphs.map((g) => (
-                <button
-                  key={g.codepoint}
-                  type="button"
-                  title={g.name}
-                  className="rounded px-1 hover:bg-accent"
-                  onClick={() => setTextForm({ ...textForm, text: textForm.text + g.char })}
-                >
-                  {g.char}
-                </button>
+                <Tip key={g.codepoint} content={g.name}>
+                  <button
+                    type="button"
+                    aria-label={g.name}
+                    className="rounded px-1 hover:bg-accent"
+                    onClick={() => setTextForm({ ...textForm, text: textForm.text + g.char })}
+                  >
+                    {g.char}
+                  </button>
+                </Tip>
               ))}
             </div>
           )}

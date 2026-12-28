@@ -509,6 +509,7 @@ export default {
     symRecent: 'Nedávno použité',
     symGridLimit: 'Zobrazených prvých {{limit}} — zúžte hľadaním alebo podmnožinou.',
     symPick: 'Vyberte symbol a kliknite na Vložiť (alebo poklepte).',
+    symPickFirst: 'Najprv vyberte symbol.',
     symInsert: 'Vložiť',
     symAutoCorrect: 'Automatické opravy:',
     symAssign: 'Priradiť',

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronsUpDown, Database, LayoutGrid, MapPin, Workflow } from '@/components/AnimatedIcon';
+import { ChevronsUpDown, Database, LayoutGrid, Workflow } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Button } from '@/components/ui/button';
 import {
@@ -135,8 +135,8 @@ export function LocationSwitcher() {
     });
 
   // The actual selection icon (current file/panel/workspace), placed
-  // left of the label beside the pin or right of it per
-  // general.locationSwitcherIconPosition (right by default).
+  // left of the label by default or right of it per
+  // general.locationSwitcherIconPosition. No generic pin icon.
   const selectionIcon =
     activeFile && !workspaceContext ? (
       <FileTypeIcon name={activeFile} className="size-4 shrink-0" />
@@ -151,11 +151,14 @@ export function LocationSwitcher() {
           <Button variant="ghost" size="sm" className="h-7 max-w-56 gap-1.5 px-2 font-normal" />
         }
       >
-        <MapPin className="size-4 shrink-0 text-muted-foreground" />
         {iconPosition === 'left' ? selectionIcon : null}
         <span className="truncate">{currentLabel}</span>
         {iconPosition === 'right' ? selectionIcon : null}
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+        {/* Chevron is decorative only — it never collapses anything. */}
+        <ChevronsUpDown
+          aria-hidden="true"
+          className="pointer-events-none size-3.5 shrink-0 text-muted-foreground"
+        />
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="start">
         <Command shouldFilter={false}>

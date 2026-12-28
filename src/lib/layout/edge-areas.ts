@@ -20,11 +20,11 @@ import { schedulePersist, syncStore } from './sync';
 // Two Dockview edge groups (built-in EdgeGroup module in dockview-core
 // 8.11, not enterprise: AutoHide/AutoEdgeGroup are, and are not used):
 // the secondary PANEL (bottom/right/left/top, `general.
-// secondaryPanelLocation`) and the sidebar TAB AREA (left/right only;
-// the one shell sidebar's content swapped for tabs, at the canonical
-// `appearance.sidebarPosition`/`appearance.sidebarWidth` — legacy
-// `general.secondarySidebarSide/Width` are fallbacks only, see
-// docs/plans/one-shell-sidebar.md). Same Dockview instance as the
+// secondaryPanelLocation`) and the sidebar TAB AREA (left/right only,
+// independent of the primary shell sidebar: its own
+// `general.secondarySidebarSide/Width`, so primary-right +
+// secondary-left shows both at once — see
+// .agents/notes/plans/one-shell-sidebar.md). Same Dockview instance as the
 // main grid, so tab drag between
 // either area and main (and between the two areas), the group header
 // actions (+ / layout controls) and sash resizing are all native.
@@ -149,7 +149,7 @@ export const sidebarArea: EdgeArea = {
   wasOpen: false,
   defaultSize: () => {
     const values = loadLocalSettings().values;
-    const width = values['appearance.sidebarWidth'] ?? values['general.secondarySidebarWidth'];
+    const width = values['general.secondarySidebarWidth'];
     return clampEdgeSize(
       typeof width === 'number' && width >= edgeMinSize()
         ? width
@@ -163,8 +163,7 @@ export const sidebarArea: EdgeArea = {
   },
   settingLocation: () => {
     const values = loadLocalSettings().values;
-    const side = values['appearance.sidebarPosition'] ?? values['general.secondarySidebarSide'];
-    return side === 'right' ? 'right' : 'left';
+    return values['general.secondarySidebarSide'] === 'right' ? 'right' : 'left';
   },
   storeLocation: () => useAppStore.getState().secondarySidebarSide,
   storeOpen: () => useAppStore.getState().secondarySidebarOpen,
@@ -179,7 +178,7 @@ export const sidebarArea: EdgeArea = {
     }),
   persistLocation: (location) => {
     if (location === 'left' || location === 'right') {
-      persistSetting('appearance.sidebarPosition', location);
+      persistSetting('general.secondarySidebarSide', location);
     }
   },
 };

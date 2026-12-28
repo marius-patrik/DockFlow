@@ -1,9 +1,13 @@
 /** Part 3 of 3 — split from ../AppearancePanel.tsx; entry re-exports all parts. */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { paintBaseColor, proxyPaint, setProxyPaint } from '@/lib/illustrator/appearance';
 import {
   allGraphicStyles,
@@ -298,8 +302,48 @@ export function GraphicStylesPanel({
   const [query, setQuery] = useState('');
   const [thumbSize, setThumbSize] = useState<'small' | 'large' | 'list'>('large');
   const [libraryName, setLibraryName] = useState(GRAPHIC_STYLE_LIBRARIES[0].name);
+  const { t } = useTranslation();
   const [libraryJson, setLibraryJson] = useState('');
+  const [librarySubmitted, setLibrarySubmitted] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const libraryErrors = librarySubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'illustrator-style-library-json',
+            label: 'Graphic style library JSON',
+            value: libraryJson,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const libraryJsonError = libraryErrors[0]?.message;
+  const submitImportLibrary = () => {
+    setLibrarySubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'illustrator-style-library-json',
+          label: 'Graphic style library JSON',
+          value: libraryJson,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    try {
+      onDoc(importGraphicStyleLibrary(doc, libraryJson));
+      onStatus('Imported graphic style library');
+      setLibrarySubmitted(false);
+    } catch (error) {
+      onStatus(error instanceof Error ? error.message : 'Import failed');
+    }
+  };
   const styles = filterGraphicStyles(allGraphicStyles(doc), query);
   const apply = (style: GraphicStyle, alt: boolean) => {
     if (!node) {
@@ -499,27 +543,27 @@ export function GraphicStylesPanel({
             Export library JSON
           </Button>
         </div>
+        <FormErrorSummary errors={libraryErrors} />
+        <label htmlFor="illustrator-style-library-json" className="text-xs">
+          Graphic style library JSON
+          <RequiredMark />
+        </label>
         <textarea
+          id="illustrator-style-library-json"
           value={libraryJson}
-          aria-label="Graphic style library JSON"
+          aria-required
+          aria-invalid={libraryJsonError ? true : undefined}
+          aria-describedby={libraryJsonError ? 'illustrator-style-library-json-error' : undefined}
           placeholder="Paste a dockflow-graphic-styles library JSON to import…"
           className="h-20 w-full rounded border bg-background p-1 text-[11px]"
           onChange={(event) => setLibraryJson(event.target.value)}
         />
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 text-xs"
-          disabled={!libraryJson.trim()}
-          onClick={() => {
-            try {
-              onDoc(importGraphicStyleLibrary(doc, libraryJson));
-              onStatus('Imported graphic style library');
-            } catch (error) {
-              onStatus(error instanceof Error ? error.message : 'Import failed');
-            }
-          }}
-        >
+        {libraryJsonError ? (
+          <p id="illustrator-style-library-json-error" className="text-xs text-destructive">
+            {libraryJsonError}
+          </p>
+        ) : null}
+        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={submitImportLibrary}>
           Import library
         </Button>
       </div>
