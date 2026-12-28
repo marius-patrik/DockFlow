@@ -434,10 +434,6 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
         cellStyleAssignments[sheetId] = { ...cellStyleAssignments[sheetId], ...assignments };
       }
     }
-  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
-  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
-    const sheetId = sheetOrder[Number(index)];
-    if (sheetId) cellStyleAssignments[sheetId] = assignments;
   }
   return {
     definedNames,

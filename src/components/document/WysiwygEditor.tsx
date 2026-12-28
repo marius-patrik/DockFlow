@@ -110,9 +110,6 @@ import {
 import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
-import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
-import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
-import { REFERENCE_NODES } from '@/components/document/references-extension';
 import {
   DocumentReferencesBar,
   type DocumentReferencesTab,
@@ -123,6 +120,7 @@ import {
   TRACK_CHANGES_KEY,
 } from '@/components/document/DocumentReviewBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import {
   DocumentSymbolsBar,
@@ -143,6 +141,7 @@ import {
   selectSimilarFormatting,
   setEditingHighlight,
 } from '@/components/document/document-editing';
+import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { EquationNode } from '@/components/document/equation-extension';
 import { FieldNode } from '@/components/document/field-extension';
@@ -202,6 +201,16 @@ import {
 } from '@/lib/document/design';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
+import {
+  DOCUMENT_SHORTCUTS,
+  effectiveBinding,
+  keytipsFor,
+  lastEditCycleTarget,
+  matchShortcut,
+  mergedShortcutOverrides,
+  SHORTCUT_CATEGORIES,
+  shortcutById,
+} from '@/lib/document/keyboard-shortcuts';
 import { resolveLayout } from '@/lib/document/layout';
 import {
   BULLET_STYLES,
@@ -265,16 +274,6 @@ import {
   VIEW_MODES,
   type ViewSettings,
 } from '@/lib/document/view';
-import {
-  DOCUMENT_SHORTCUTS,
-  effectiveBinding,
-  keytipsFor,
-  lastEditCycleTarget,
-  matchShortcut,
-  mergedShortcutOverrides,
-  SHORTCUT_CATEGORIES,
-  shortcutById,
-} from '@/lib/document/keyboard-shortcuts';
 import { bindingFromEvent, getBindingOverrides, registerCommand } from '@/lib/keybindings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -1744,7 +1743,6 @@ export function WysiwygEditor({
     [editor],
   );
 
-
   // Keyboard shortcuts (§19): catalogue commands register in the shell
   // keybinding registry (Settings rebinds them); dispatch is a
   // capture-phase listener here so Tiptap keymaps/shell commands never
@@ -1769,23 +1767,20 @@ export function WysiwygEditor({
       editor.off('update', onUpdate);
     };
   }, [editor]);
-  useEffect(
-    () => {
-      const disposers = DOCUMENT_SHORTCUTS.map((shortcut) =>
-        registerCommand({
-          id: shortcut.id,
-          label: shortcut.labels.en,
-          category: 'Document',
-          defaultBinding: shortcut.binding,
-          allowInInput: true,
-        }),
-      );
-      return () => {
-        for (const dispose of disposers) dispose();
-      };
-    },
-    [],
-  );
+  useEffect(() => {
+    const disposers = DOCUMENT_SHORTCUTS.map((shortcut) =>
+      registerCommand({
+        id: shortcut.id,
+        label: shortcut.labels.en,
+        category: 'Document',
+        defaultBinding: shortcut.binding,
+        allowInInput: true,
+      }),
+    );
+    return () => {
+      for (const dispose of disposers) dispose();
+    };
+  }, []);
   const runShortcut = useCallback(
     (slug: string) => {
       if (!editor) return;
@@ -1838,7 +1833,12 @@ export function WysiwygEditor({
     const onKeyDown = (event: KeyboardEvent) => {
       if (suppressShortcutRef.current || event.defaultPrevented) return;
       const overrides = mergedShortcutOverrides(getBindingOverrides());
-      if (keytipsOpenRef.current && /^[a-z]$/i.test(event.key) && !event.ctrlKey && !event.metaKey) {
+      if (
+        keytipsOpenRef.current &&
+        /^[a-z]$/i.test(event.key) &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
         const tips = keytipsFor(SHORTCUT_CATEGORIES.map((category) => category));
         const index = tips.indexOf(event.key.toUpperCase());
         if (index >= 0) {
@@ -4264,6 +4264,7 @@ export function WysiwygEditor({
       {keytipsOpen ? (
         <div
           className="flex flex-wrap gap-1 border-b border-border px-3 py-1"
+          role="toolbar"
           aria-label={t('document.shortcutsKeytips', 'Ribbon keytips')}
         >
           {SHORTCUT_CATEGORIES.map((category, index) => (
