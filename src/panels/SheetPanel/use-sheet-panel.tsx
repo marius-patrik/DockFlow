@@ -11,6 +11,7 @@ import type { SheetStructureOp } from '@/components/sheet/sheet-structure-sectio
 import type { ViewAction } from '@/components/sheet/sheet-view-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -341,17 +342,34 @@ export function useSheetPanel() {
     }, 5000);
     return () => {
       window.clearInterval(timer);
-      handle.dispose();
-      univerRef.current = null;
+      if (univerRef.current === handle) univerRef.current = null;
+      // Univer owns a React root inside the container; disposing it
+      // synchronously in this cleanup unmounts that root while React
+      // is already committing (StrictMode double-invoke / tab close:
+      // "Attempted to synchronously unmount a root while React was
+      // already rendering"). Defer past the commit; the old root
+      // unmounts only its own DOM, so a remounted handle is safe.
+      queueMicrotask(() => handle.dispose());
     };
   }, [rememberExtras]);
 
+  // Sections read snapshot() during render, so the not-ready toast
+  // must be deferred + deduped (createDeferredNotice): a synchronous
+  // toast add updates ToastList while a section is rendering.
+  const notifyNotReadyRef = useRef<(() => void) | null>(null);
+  notifyNotReadyRef.current ??= createDeferredNotice(() =>
+    toast.add({
+      id: 'sheet-workbook-not-ready',
+      type: 'error',
+      title: 'Workbook is not ready yet',
+    }),
+  );
   const snapshot = useCallback((): SheetWorkbook | null => {
     try {
       const saved = univerRef.current?.save();
       return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
     } catch {
-      toast.add({ type: 'error', title: 'Workbook is not ready yet' });
+      notifyNotReadyRef.current?.();
       return null;
     }
   }, [withTables]);
