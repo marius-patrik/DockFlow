@@ -31,3 +31,7 @@ Form follows function.
   engine; internal tables hidden unless owner reveals them.
   Regression checks: `scripts/security-smoke.ts`,
   `scripts/streaming-caps-smoke.ts`.
+- Server origin/config is env-only via `resolve-server-config.ts`
+  (HOST/PORT/PUBLIC_URL/TRUSTED_ORIGINS, secret fail-fast, sign-up
+  bootstrap guard, built client served from CLIENT_DIST); no
+  deployment origin is hardcoded in server code.
