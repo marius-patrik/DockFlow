@@ -230,5 +230,3 @@ describe('remote server registry ops + session', () => {
     expect(down.error).toBe('refused');
   });
 });
-    const ok = await probeRemoteServer(parsed, { fetchFn: async () => ({ status: 200 }) });
-    expect(ok).toEqual({ ok: true, status: 200, error: null });
