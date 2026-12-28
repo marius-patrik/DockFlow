@@ -1,5 +1,16 @@
-import { ChevronDown, ChevronUp, Copy, Disc3, Pencil, Play, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Copy,
+  Disc3,
+  ListMusic,
+  Pencil,
+  Play,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   dedupeQueue,
@@ -11,6 +22,14 @@ import {
   removeQueueItem,
   shuffleQueue,
 } from '@/lib/music-queue';
+import {
+  clearQueuedItems,
+  type MusicQueueDepthPrefs,
+  parseQueueDepthPrefs,
+  queueSummary,
+  queueTiming,
+  returnToContextIndex,
+} from '@/lib/music-queue-depth';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';
@@ -24,6 +43,8 @@ interface QueueViewProps {
   onPlayItem: (index: number, item: MusicQueueItem) => void;
   onSaveAsPlaylist: () => void;
   onBrowse: () => void;
+  /** Playhead inside the current item, for remaining/end-time (slice 43). */
+  positionMs?: number;
 }
 
 export function MusicQueueView({
@@ -32,18 +53,57 @@ export function MusicQueueView({
   onPlayItem,
   onSaveAsPlaylist,
   onBrowse,
+  positionMs = 0,
 }: QueueViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [prefs, setPrefs] = useState<MusicQueueDepthPrefs>(() =>
+    parseQueueDepthPrefs(localStorage.getItem('dockflow.music.queueDepth')),
+  );
+  useEffect(() => {
+    localStorage.setItem('dockflow.music.queueDepth', JSON.stringify(prefs));
+  }, [prefs]);
   const formatDuration = formatMusicDuration;
+  const summary = queueSummary(queue);
+  const timing = queueTiming(queue, { nowMs: Date.now(), positionMs });
+  const endsAt =
+    prefs.showEndTime && timing.endsAtMs != null
+      ? new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(
+          timing.endsAtMs,
+        )
+      : null;
+  const resumeIndex = returnToContextIndex(queue);
   return (
     <section className="mb-4 rounded-lg border p-3">
       <div className="mb-2 flex flex-wrap items-center gap-3">
-        <p className="text-sm font-medium">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <ListMusic className="size-4" />
           {t('music.queue')}
-          {queue.contextLabel ? ` — ${queue.contextLabel}` : ''} · {queue.items.length} ·{' '}
-          {formatDuration(queueDurationMs(queue.items))}
+          {queue.contextLabel
+            ? ` — ${t(`music.queueContext.${summary.contextKind}`)}: ${queue.contextLabel}`
+            : ''}{' '}
+          · {queue.items.length} · {formatDuration(queueDurationMs(queue.items))}
+          {timing.remainingMs > 0 && (
+            <>
+              {' '}
+              · {formatDuration(timing.remainingMs)} {t('music.queueRemaining')}
+            </>
+          )}
+          {endsAt && (
+            <span className="flex items-center gap-1 text-muted-foreground">
+              <Clock className="size-4" /> {t('music.queueEndsAt')} {endsAt}
+              {timing.unknownDurationCount > 0 ? '+' : ''}
+            </span>
+          )}
         </p>
+        {summary.queuedUpNextCount > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {t('music.queueQueuedNext', { count: summary.queuedUpNextCount })}
+            {summary.resumesContextAt >= 0 && queue.contextLabel
+              ? ` · ${t('music.queueThenContext', { label: queue.contextLabel })}`
+              : ''}
+          </p>
+        )}
         <button
           type="button"
           className="text-xs underline"
@@ -78,6 +138,56 @@ export function MusicQueueView({
         <button type="button" className="text-xs underline" onClick={onBrowse}>
           {t('music.browse')}
         </button>
+        {summary.queuedCount > 0 && (
+          <button
+            type="button"
+            className="text-xs underline"
+            onClick={() => onQueueChange(clearQueuedItems(queue))}
+          >
+            {t('music.queueClearQueued')}
+          </button>
+        )}
+        {summary.queuedUpNextCount > 0 && resumeIndex >= 0 && (
+          <button
+            type="button"
+            className="text-xs underline"
+            onClick={() => {
+              const item = queue.items[resumeIndex];
+              if (item) onPlayItem(resumeIndex, item);
+            }}
+          >
+            {t('music.queueReturnToContext')}
+          </button>
+        )}
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={prefs.showEndTime}
+            onChange={(event) => setPrefs({ ...prefs, showEndTime: event.target.checked })}
+          />
+          {t('music.queueShowEndTime')}
+        </label>
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={prefs.showOriginBadges}
+            onChange={(event) => setPrefs({ ...prefs, showOriginBadges: event.target.checked })}
+          />
+          {t('music.queueShowBadges')}
+        </label>
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          {t('music.queuePlayNextOrder')}
+          <select
+            value={prefs.playNextOrder}
+            onChange={(event) =>
+              setPrefs({ ...prefs, playNextOrder: event.target.value as 'fifo' | 'lifo' })
+            }
+            className="rounded-md border bg-background px-1 py-0.5"
+          >
+            <option value="fifo">{t('music.queuePlayNextFifo')}</option>
+            <option value="lifo">{t('music.queuePlayNextLifo')}</option>
+          </select>
+        </label>
       </div>
       {queue.items.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('music.queueEmpty')}</p>
@@ -105,7 +215,14 @@ export function MusicQueueView({
               className="min-w-0 flex-1 text-left"
               onClick={() => onPlayItem(index, item)}
             >
-              <span className="block truncate text-sm">{item.title}</span>
+              <span className="block truncate text-sm">
+                {item.title}
+                {prefs.showOriginBadges && item.origin === 'queued' && (
+                  <span className="ml-2 rounded-full border px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                    {t('music.queueQueuedBadge')}
+                  </span>
+                )}
+              </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {item.artist} · {formatDuration(item.durationMs)}
               </span>

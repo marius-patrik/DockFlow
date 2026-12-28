@@ -212,14 +212,14 @@
 - [x] Clear queue
 - [x] Queue history (previously played, replay from history)
 - [x] Queue persistence across reload/restart
-- [ ] Queue from album/playlist/artist/radio with context label
-- [ ] Context-aware next (continues album/playlist after queued items)
+- [x] Queue from album/playlist/artist/radio with context label — `buildContextQueue` kind+label, queue header shows kind: label (slice 43)
+- [x] Context-aware next (continues album/playlist after queued items) — origin tags, queued-first insert (fifo/lifo adjustable), clear-queued + return-to-context, `music.queueInsert/queueClearQueued` (slice 43)
 - [x] Save queue as playlist
-- [ ] Queue total duration and end time
+- [x] Queue total duration and end time — total + remaining + projected end clock in queue header, `queueTiming`/`music.queueTiming`, unknown durations flagged (slice 43)
 - [x] Jump to queue item
 - [x] Shuffle queue in place
 - [x] Deduplicate queue action
-- [ ] Queue survives panel close (playback is shell-level, not panel-bound)
+- [ ] Queue survives panel close (playback is shell-level, not panel-bound) — queue state persists server-side and rehydrates on reopen; audio element still panel-bound, shell-level playback remains (slice 43)
 
 ## Now playing & player surfaces
 
