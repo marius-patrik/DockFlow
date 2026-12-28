@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { resolvePreferredLanguage } from '../lib/resolve-preferred-language';
 
 export const resources = {
   en: {
@@ -6812,12 +6813,23 @@ export async function ensureLanguage(code: string): Promise<void> {
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
+// First run (no explicit `general.language` setting yet) follows the
+// browser's language preferences; applySettings overrides this the
+// moment a stored/explicit choice exists. CS/SK bundles are lazy, so a
+// non-English default renders the English fallback until its bundle
+// lands via ensureLanguage below.
+const preferredLanguage = resolvePreferredLanguage(
+  typeof navigator !== 'undefined' ? navigator.languages : undefined,
+);
+
 void i18n.use(initReactI18next).init({
   resources,
-  lng: 'en',
+  lng: preferredLanguage,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });
+
+if (preferredLanguage !== 'en') void ensureLanguage(preferredLanguage);
 
 // html lang always follows the active locale (UX P0 §8).
 const syncHtmlLang = (language: string) => {
