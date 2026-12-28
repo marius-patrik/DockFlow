@@ -10,6 +10,11 @@ import { classifyAccess, mapAccessError } from '../src/lib/video-access';
 import { evaluateProfileDefaults, multiViewLayout } from '../src/lib/video-and-more';
 import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import {
+  audioCodecPlan,
+  audioCodecsCatalogue,
+  selectAudioTrack,
+} from '../src/lib/video-audio-codecs';
+import {
   buildRendererTranscodeArgs,
   buildSsdpSearch,
   decideRendererPlayback,
@@ -1964,6 +1969,23 @@ check(
       'codecPlan' in videoRouter._def.procedures &&
       'codecHdr' in videoRouter._def.procedures &&
       'codecGeometry' in videoRouter._def.procedures,
+  );
+  check(
+    'audio codecs catalogue + DTS plan + track select (§4)',
+    audioCodecsCatalogue().total === 18 &&
+      audioCodecPlan({ codecName: 'dts', channels: 6, clientDirect: true }).action ===
+        'transcode' &&
+      audioCodecPlan({ codecName: 'aac', disabled: true }).action === 'disabled' &&
+      selectAudioTrack(
+        [
+          { index: 1, codec: 'eac3', language: 'en', isDefault: true },
+          { index: 2, codec: 'aac', language: 'cs' },
+        ],
+        { languages: ['cs'] },
+      ).index === 2 &&
+      'audioCodecsCatalogue' in videoRouter._def.procedures &&
+      'audioCodecPlan' in videoRouter._def.procedures &&
+      'audioTrackSelect' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

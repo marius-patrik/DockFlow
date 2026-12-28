@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
 import { useTRPC } from '@/lib/trpc';
+import { MusicPodcastDepthSection } from './music-podcast-depth-view';
 
 export interface PlayableEpisode {
   episodeId: number;
@@ -631,6 +632,20 @@ export function MusicPodcastView({
           </div>
         )}
       </form>
+
+      <MusicPodcastDepthSection
+        episodes={(episodes.data ?? []).map((episode) => ({
+          id: String(episode.id),
+          title: episode.title,
+          publishedAt: episode.publishedAt ? new Date(episode.publishedAt).toISOString() : null,
+          played: episode.played,
+          downloaded: false,
+          bookmarked: (bookmarks.data ?? []).some((b) => b.episodeId === episode.id),
+          durationSec: episode.durationSec,
+          positionSec: episode.positionSec,
+        }))}
+        onSeek={onSeekCurrent}
+      />
 
       <form
         className="rounded-md border p-3"

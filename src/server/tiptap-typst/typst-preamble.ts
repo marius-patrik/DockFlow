@@ -50,3 +50,14 @@ export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
     '',
   ].join('\n');
 }
+import { designTypst, normalizeDocumentDesign } from '../../lib/document/design';
+  // Design tab (docs/plans/document-design.md): theme colours/fonts,
+  // spacing and print background/watermark/border. Absent design
+  // emits nothing, keeping stock preambles byte-identical.
+  const designLines = setup.design
+    ? designTypst(normalizeDocumentDesign(setup.design), escapeTypst)
+    : [];
+      `#set page(paper: "${setup.paper}", margin: ${setup.marginCm}cm, ${clauses})`,
+      ...designLines,
+    `#set page(paper: "${setup.paper}", margin: ${setup.marginCm}cm, ${numbering} ${header} ${footer})`,
+    ...designLines,

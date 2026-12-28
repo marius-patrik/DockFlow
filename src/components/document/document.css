@@ -11,11 +11,21 @@
 .dockflow-doc-editor .tiptap {
   outline: none;
   min-height: 60vh;
-  line-height: 1.65;
+  line-height: var(--doc-line-spacing, 1.65);
   overflow-wrap: break-word;
 }
 .dockflow-doc-editor .tiptap > * + * {
-  margin-top: 0.75em;
+  margin-top: var(--doc-space-after, 0.75em);
+}
+.dockflow-doc-editor .tiptap h1,
+.dockflow-doc-editor .tiptap h2,
+.dockflow-doc-editor .tiptap h3,
+.dockflow-doc-editor .tiptap h4,
+.dockflow-doc-editor .tiptap h5,
+.dockflow-doc-editor .tiptap h6 {
+  font-family: var(--doc-heading-font, inherit);
+  color: var(--doc-accent, inherit);
+  text-shadow: var(--doc-heading-shadow, none);
 }
 .dockflow-doc-editor .tiptap h1 {
   font-size: 2em;
@@ -45,11 +55,11 @@
   text-transform: uppercase;
 }
 .dockflow-doc-editor .tiptap a {
-  color: var(--primary);
+  color: var(--doc-hyperlink, var(--primary));
   text-decoration: underline;
 }
 .dockflow-doc-editor .tiptap blockquote {
-  border-left: 3px solid var(--border);
+  border-left: 3px solid var(--doc-accent, var(--border));
   padding-left: 1em;
   color: var(--muted-foreground);
   font-style: italic;
@@ -141,7 +151,7 @@
   position: relative;
 }
 .dockflow-doc-editor .tiptap th {
-  background: var(--muted);
+  background: color-mix(in srgb, var(--doc-accent, var(--muted)) 18%, var(--doc-background, #fff));
   font-weight: 600;
   text-align: left;
 }

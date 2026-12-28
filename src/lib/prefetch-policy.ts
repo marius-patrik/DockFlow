@@ -6,7 +6,6 @@ export type PrefetchStrategy = 'pinned' | 'recents' | 'all' | 'off';
 
 /** >1 MB-class editor chunks: deferred last unless strategy is 'all'. */
 export const HEAVY_PANELS = new Set([
-  'editor',
   'document',
   'flow',
   'browser',
