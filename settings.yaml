@@ -2745,10 +2745,10 @@ sections:
     description: Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).
     fields:
       - key: document.defaultMode
-        label: Open source files in
-        description: How Typst, LaTeX and Markdown files open by default.
+        label: Visual editor by default
+        description: How Typst, LaTeX and Markdown files open by default. Visual (WYSIWYG) unless you choose source.
         type: select
-        default: source
+        default: wysiwyg
         options:
           - label: Source editor (Typst/LaTeX/Markdown)
             value: source

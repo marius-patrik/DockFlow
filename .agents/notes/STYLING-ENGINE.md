@@ -531,9 +531,6 @@ parameter values. Every row must be a Dockflow parameter:
   rewrite only that class's var subset — chrome writes
   `--chrome-control-height`, forms the control vars, so neither leaks
   into the other)
-- [x] Minimum target size var enforced in geometry probe
-  (`--min-target-size` consumed by buttons/chrome/rail; headless
-  probe above asserts it via the shared engine)
 - [x] Touch mode (`appearance.touchMode`, theme-managed): 44px
   `--min-target-size` + `--touch-spacing-multiplier` 1.5 on the one
   shell gap, so every junction grows equally; explicit var values win
