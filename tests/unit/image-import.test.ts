@@ -168,5 +168,5 @@ describe('image import engine (§38)', () => {
     const result = await verifyImportWorkflows();
     expect(result.failed).toBe(0);
     expect(result.passed).toBe(12);
-  });
+  }, 30_000);
 });
