@@ -6,6 +6,11 @@ import { dynamicTopology } from '@/lib/blender/sculpt-remesh';
 import { collapseShortEdges, strokeDabs } from '@/lib/blender/sculpt-stroke';
 import { brushTextureWeight } from '@/lib/blender/sculpt-texture';
 import { faceCentroid } from '../mesh-geometry';
+import type { BlenderMesh, Vec3 } from '../scene-types';
+import { syncMultiresAfterEdit } from '../sculpt-multires';
+import { dynamicTopology } from '../sculpt-remesh';
+import { collapseShortEdges, strokeDabs } from '../sculpt-stroke';
+import { brushTextureWeight } from '../sculpt-texture';
 import type { SculptBrush, SculptDab, SculptData } from './part-01';
 import {
   clamp,
