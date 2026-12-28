@@ -471,8 +471,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
-- [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
-  every surface; custom cursors only in canvas editors.
+- [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
+  every surface; custom cursors only in canvas editors. (TODO row 49:
+  systemic base-layer rules in `src/index.css` — actionable controls
+  point, text fields/contenteditable take the I-beam, draggables grab/
+  grabbing, resize handles + separators show their axis, disabled and
+  aria-disabled controls say not-allowed; shared Button/Input no longer
+  hide the disabled cursor behind pointer-events-none. Utilities still
+  win for menus/handles; canvas editors keep custom cursors. Unit tests
+  `tests/unit/cursor-affordances.test.ts`.)
 
 ## 15. Settings UX
 
