@@ -1,4 +1,5 @@
 import { APP_VERSION } from '@/lib/help/app-version';
+import { isSecretBackupKey } from './is-secret-backup-key';
 
 export interface BackupExport {
   app: 'dockflow';
@@ -10,9 +11,6 @@ export interface BackupExport {
   /** Secret-looking Dockflow keys left out, counted so the gap is visible. */
   excludedSecretKeys: number;
 }
-
-const SECRET_KEY =
-  /token|password|passwd|secret|credential|keychain|vault|session|passkey|private[-_]?key|api[-_]?key/i;
 
 /**
  * One-click local backup (§12): every Dockflow local entry — settings,
@@ -28,7 +26,7 @@ export function buildBackupExport(
   let excludedSecretKeys = 0;
   for (const [key, value] of storage) {
     if (!key.toLowerCase().includes('dockflow')) continue;
-    if (SECRET_KEY.test(key)) {
+    if (isSecretBackupKey(key)) {
       excludedSecretKeys += 1;
       continue;
     }

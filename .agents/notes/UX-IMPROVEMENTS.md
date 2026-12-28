@@ -442,8 +442,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Export backup downloads every local Dockflow entry (settings,
   layout, profiles, panel state) as one dated JSON with a manifest;
   secret-looking keys are excluded and counted, never exported —
-  unit tests 2/2, EN/CS/SK. Remaining: server workspace data in the
-  same export + restore verification, so the box stays open.)
+  unit tests 2/2, EN/CS/SK. Restore verification landed (TODO row
+  47): Help centre Restore backup verifies the manifest before
+  writing anything, refuses secret/foreign keys even in a crafted
+  file (counted), confirms count + date, restores and reloads —
+  round-trip unit tests, EN/CS/SK. Remaining: server workspace
+  data in the same export, so the box stays open.)
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
   (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
