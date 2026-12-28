@@ -940,7 +940,11 @@ Boxes flip only with verification evidence named in the same change.
   GitHub thread new label/milestone, Sheet custom theme name and
   Music artwork URL + genre rename (visible labels, blank explained
   in field order, Enter submits where single-field); silent-disabled
-  submits 107 → 102 measured; wiring pins in form-adoption tests.)
+  submits 107 → 102 measured; wiring pins in form-adoption tests.
+  Phase 55, .agents/notes/plans/ux-phase55.md: adoption wave 13 —
+  Document open-by-path/URL and new style-set name (visible labels,
+  blank explained, Enter submits); silent-disabled submits 102 → 99
+  measured; wiring pins in form-adoption tests.)
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;

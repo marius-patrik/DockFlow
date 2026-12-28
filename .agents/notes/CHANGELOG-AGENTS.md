@@ -6623,3 +6623,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   genre rename gain visible labels, required markers, inline +
   summary errors and focus-on-first-error; silent-disabled submits
   107 → 102 measured; form-adoption unit tests 33/33.
+
+- 2026-12-28: UX phase 55 form-error adoption wave 13
+  (`.agents/notes/plans/ux-phase55.md`): Document open-by-path/URL
+  and new style-set name gain visible labels, required markers,
+  inline + summary errors and focus-on-first-error; silent-disabled
+  submits 102 → 99 measured; form-adoption unit tests 35/35.
