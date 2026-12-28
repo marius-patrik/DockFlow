@@ -3,6 +3,8 @@ anyAnnotation: 0
 anyGeneric: 0
 tsExpectError: 0
 tsIgnore: 0
+silentDisabledSubmits: 108
+rawNumberInputs: 90
 biomeIgnore: 86
 eslintDisable: 4
 paletteColorClasses: 0
