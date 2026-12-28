@@ -3,6 +3,7 @@ import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-stat
 import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
+import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
@@ -113,6 +114,22 @@ describe('panel UX helpers (§20)', () => {
       'editor:src/příliš.ts',
     ]);
     expect(filterTabsByQuery(tabs, '')).toHaveLength(2);
+  });
+
+  test('schema search matches tokens across name and type, folded', () => {
+    const entries = [
+      { name: 'user_accounts', type: 'table' },
+      { name: 'příliš_žluťoučký', type: 'table' },
+      { name: 'active_users', type: 'view' },
+    ];
+    expect(filterSchemaEntries(entries, 'user accounts').map((e) => e.name)).toEqual([
+      'user_accounts',
+    ]);
+    expect(filterSchemaEntries(entries, 'prilis zlutoucky').map((e) => e.name)).toEqual([
+      'příliš_žluťoučký',
+    ]);
+    expect(filterSchemaEntries(entries, 'view').map((e) => e.name)).toEqual(['active_users']);
+    expect(filterSchemaEntries(entries, '  ')).toHaveLength(3);
   });
 
   test('GitHub state distinguishes offline, rate-limited and ok', () => {

@@ -964,16 +964,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   keyboard-editing audit, filter builder + raw WHERE, whole-table
   export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer. (Query history + saved queries done:
-  every run recorded account-scoped, deduped, capped at 50, failed
-  runs marked; save/load/remove saved queries and clear history from
-  the Database panel menu, EN/CS/SK — panel-ux unit tests.
-  Explain-plan viewer: Explain plan action in Database menu/toolbar,
-  plain EXPLAIN per engine — Postgres FORMAT JSON tree with cost/rows,
-  SQLite QUERY PLAN nesting, statement never executed, always
-  read-only; `src/lib/panel-ux/explain-plan-sql.ts` +
-  `parse-explain-plan.ts`, unit tests. Remaining: schema search in
-  its own stack, ER diagram.)
+  queries, explain-plan viewer. (Schema search is tokenised,
+  diacritics-folded, `_`/`-`/space-equivalent and matches entry type,
+  EN/CS/SK copy, empty state only when tables loaded. Query history +
+  saved queries done: every run recorded account-scoped, deduped,
+  capped at 50, failed runs marked; save/load/remove saved queries
+  and clear history from the Database panel menu, EN/CS/SK —
+  panel-ux unit tests. Explain-plan viewer: Explain plan action in
+  Database menu/toolbar, plain EXPLAIN per engine — Postgres FORMAT
+  JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
+  never executed, always read-only;
+  `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
+  unit tests. Remaining: ER diagram.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram
