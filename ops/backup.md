@@ -99,11 +99,14 @@ without client tools must fail the drill loudly, not skip it silently.
 
 Templates in `ops/backup/` (`dockflow-backup.service` + `.timer`, daily,
 `Persistent=true`) follow the `ops/systemd/` placeholder convention
-(`@DOCKFLOW_…@`, see `ops/README.md`) but are **not yet rendered/installed
-by `ops/ensure-stack.sh`** — wiring them in (plus a `DOCKFLOW_BACKUP_DIR`
-default in `ops/defaults.sh`) is the remaining #341 serving slice. Until
-then, render/install manually or run `scripts/backup.ts` from cron with
-`DATABASE_URL` and `DOCKFLOW_BACKUP_DIR` set in the environment file.
+(`@DOCKFLOW_…@`, see `ops/README.md`) and are rendered, installed and
+enabled by `ops/ensure-stack.sh` alongside the branch-sync/hygiene
+timers (#341): it creates `$DOCKFLOW_BACKUP_DIR` (default
+`$DOCKFLOW_HOME/workspace/backups/dockflow`, `ops/defaults.sh`), renders
+that path into the service, and `enable --now`s the timer. The service
+takes `DATABASE_URL` from the project `.env`; `scripts/backup.ts` still
+refuses to run without a source. Preview with
+`ops/ensure-stack.sh --render-only DIR` (includes both backup units).
 
 ## Limits (honest scope)
 
