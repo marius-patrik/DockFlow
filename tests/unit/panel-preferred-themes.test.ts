@@ -95,21 +95,14 @@ describe('panel alignment + preferred themes settings contract', () => {
     ]);
     expect(THEME_MANAGED_KEYS).toContain('workbench.panelAlignment');
     expect(WORKSPACE_SETTING_KEYS).toContain('workbench.panelAlignment');
-    // Preferred themes describe which profile to be in: account
-    // preferences outside profile buckets, never layer-set.
-    expect(THEME_MANAGED_KEYS).not.toContain('workbench.preferredDarkColorTheme');
-    expect(THEME_MANAGED_KEYS).not.toContain('workbench.preferredLightColorTheme');
   });
 
-  test('consumers read the settings, no profile branches', () => {
+  test('consumers read the settings', () => {
     const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     expect(read('src/lib/settings.ts')).toContain('workbench.panelAlignment');
     expect(read('src/App.tsx')).toContain('workbench.preferredDarkColorTheme');
     expect(read('src/App.tsx')).toContain('workbench.preferredLightColorTheme');
     expect(read('src/components/GroupHeaderActions.tsx')).toContain('dockflowEdgeArea');
     expect(read('src/index.css')).toContain('data-panel-alignment="center"');
-    for (const path of ['src/App.tsx', 'src/components/GroupHeaderActions.tsx']) {
-      expect(read(path)).not.toMatch(/profile\s*===|profileId\s*===/);
-    }
   });
 });

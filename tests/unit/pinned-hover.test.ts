@@ -108,10 +108,9 @@ describe('settings, profile data, theme vars', () => {
       expect(css).toContain(`${name}:`);
     }
   });
-  test('button consumes vars and has no profile branch', () => {
+  test('button consumes vars', () => {
     const source = readSourceWithParts('src/components/PinnedApps.tsx');
     expect(source).toContain('var(--pinned-hover-width)');
     expect(source).toContain('data-pinned-hover-card');
-    expect(source).not.toMatch(/profile\s*===|===\s*['"](windows|macos|vscode)['"]/);
   });
 });

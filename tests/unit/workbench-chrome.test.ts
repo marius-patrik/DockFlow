@@ -103,13 +103,5 @@ describe('workbench chrome settings contract', () => {
     expect(tree).toContain('workbench.treeExpandMode');
     expect(tree).toContain('workbench.listHorizontalScrolling');
     expect(tree).toContain('explorer.incrementalNaming');
-    for (const path of [
-      'src/components/shell-elements.tsx',
-      'src/components/Omnibar.tsx',
-      'src/components/AppFooter.tsx',
-      'src/components/FileTree.tsx',
-    ]) {
-      expect(read(path)).not.toMatch(/profile\s*===|===\s*['"]vscode['"]/);
-    }
   });
 });

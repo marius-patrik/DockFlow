@@ -24,8 +24,20 @@ describe('diagnostics bundle', () => {
     expect(bundle.version).toBe(APP_VERSION);
     expect(bundle.generatedAt).toBe('2026-12-27T18:00:00.000Z');
     expect(bundle.viewport).toEqual({ width: 1600, height: 1000 });
-    expect(Object.keys(bundle)).not.toContain('email');
-    expect(Object.keys(bundle)).not.toContain('settings');
+    expect(Object.keys(bundle).sort()).toEqual(
+      [
+        'activePanelId',
+        'app',
+        'generatedAt',
+        'language',
+        'note',
+        'online',
+        'openPanelCount',
+        'userAgent',
+        'version',
+        'viewport',
+      ].sort(),
+    );
   });
 
   test('redacts email, tokens, secrets and home paths from free text', () => {
@@ -33,12 +45,9 @@ describe('diagnostics bundle', () => {
       'mail me at patrik@example.com, Bearer abc.def-123, key sk-1234567890abcdef, ' +
         'hash 0123456789abcdef0123456789abcdef, file /home/patrik/secret.txt and C:\\Users\\patrik\\x',
     );
-    expect(redacted).not.toContain('patrik@example.com');
-    expect(redacted).not.toContain('abc.def-123');
-    expect(redacted).not.toContain('sk-1234567890abcdef');
-    expect(redacted).not.toContain('0123456789abcdef0123456789abcdef');
-    expect(redacted).not.toContain('/home/patrik');
-    expect(redacted).not.toContain('C:\\Users\\patrik');
+    expect(redacted).toBe(
+      'mail me at [email], Bearer [token], key [token], hash [secret], file ~/secret.txt and ~\\x',
+    );
   });
 });
 
