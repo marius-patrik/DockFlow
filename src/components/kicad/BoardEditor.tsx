@@ -69,6 +69,20 @@ export function BoardEditor(props: BoardEditorProps) {
     setViaType,
     routeWidth,
     setRouteWidth,
+    viaSize,
+    setViaSize,
+    diffPairSize,
+    setDiffPairSize,
+    snapToPads,
+    setSnapToPads,
+    optimize,
+    setOptimize,
+    removeRedundant,
+    setRemoveRedundant,
+    netColour,
+    setNetColour,
+    isolatedNet,
+    setIsolatedNet,
     setZonePoints,
     placing,
     setPlacing,
@@ -156,6 +170,20 @@ export function BoardEditor(props: BoardEditorProps) {
           onViaType={setViaType}
           routeWidth={routeWidth}
           onRouteWidth={setRouteWidth}
+          viaSize={viaSize}
+          onViaSize={setViaSize}
+          diffPairSize={diffPairSize}
+          onDiffPairSize={setDiffPairSize}
+          snapToPads={snapToPads}
+          onSnapToPads={setSnapToPads}
+          optimize={optimize}
+          onOptimize={setOptimize}
+          removeRedundant={removeRedundant}
+          onRemoveRedundant={setRemoveRedundant}
+          netColour={netColour}
+          onNetColour={setNetColour}
+          isolatedNet={isolatedNet}
+          onIsolatedNet={setIsolatedNet}
           onChange={onChange}
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />

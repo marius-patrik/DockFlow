@@ -62,6 +62,8 @@ export function PdfViewer({
       pageOverlay,
     }),
   );
+  // usePdfViewer returns a sign-in/error element instead of state.
+  if (!('t' in core)) return core;
   const {
     t,
     doc,

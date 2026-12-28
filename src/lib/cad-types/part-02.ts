@@ -18,6 +18,7 @@ import type {
   CadMirrorFeature,
   CadMoveFeature,
   CadPatchEdgeCondition,
+  CadPatchNamedEdgeCondition,
   CadPatternFeature,
   CadPipeFeature,
   CadPrimitiveFeature,
@@ -42,21 +43,6 @@ import type {
 import type { CadTransform } from './part-03';
 
 /**
- * Sweep surface with rails (parity §5, slice 32): open profile swept
- * along `path`; the first rail pins the profile end and the second
- * rail pins the profile start at every path station.
- */
-export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
-  kind: 'sweepSurface';
-  profile?: Array<[number, number, number]> | undefined;
-  sketchId?: string | undefined;
-  path?: Array<[number, number, number]> | undefined;
-  rails?: Array<Array<[number, number, number]>> | undefined;
-  orientation?: 'tangent' | 'fixed' | undefined;
-  operation: CadBooleanOperation;
-}
-
-/**
  * Patch: face filling a closed sketch profile at height `z`.
  * Patch: planar face filling a closed sketch profile at height `z`.
  * Guide points dome the patch through an internal section;
@@ -69,9 +55,9 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
   /** Legacy sketch patch: closed sketch profile at height `z`. */
-  sketchId?: string | undefined;
-  z?: number | undefined;
-  edgeCondition?: CadPatchEdgeCondition | undefined;
+  sketchId: string;
+  z: number;
+  edgeCondition?: CadPatchNamedEdgeCondition | undefined;
   guidePoints?: Array<[number, number, number]> | undefined;
   /**
    * Slice 32: with `boundary` set the patch instead fills that closed
@@ -86,9 +72,6 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
   /** Per-boundary-segment continuity conditions. */
   /** Internal guide curves the surface passes through. */
   operation: CadBooleanOperation;
-  boundary?: Array<[number, number, number]> | undefined;
-  edgeConditions?: CadPatchEdgeCondition[] | undefined;
-  guides?: Array<Array<[number, number, number]>> | undefined;
 }
 
 /**
@@ -110,7 +93,7 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
  * Ruled surface (§5): between two section sketches (`sections`) or
  * between two edge polylines (`edgeA`/`edgeB`, slice 32).
  */
-export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
+interface CadRuledSurfaceFeatureBase extends CadSolidFeatureBase {
   kind: 'ruledSurface';
   sections?: Array<{ sketchId: string; z: number; scale?: number | undefined }> | undefined;
   edgeA?: Array<[number, number, number]> | undefined;
@@ -122,13 +105,21 @@ export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   tangentShift?: number | undefined;
   operation: CadBooleanOperation;
 }
+export type CadRuledSurfaceFeature =
+  | (CadRuledSurfaceFeatureBase & {
+      sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
+    })
+  | (CadRuledSurfaceFeatureBase & {
+      edgeA: Array<[number, number, number]>;
+      edgeB: Array<[number, number, number]>;
+    });
 
 /**
  * Trim the sheet body (§5): by an origin plane (`plane`/`offset`,
  * keeping one/both sides) or by curve/sketch/face/plane tool
  * (`tool`, slice 32).
  */
-export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
+interface CadTrimSurfaceFeatureBase extends CadSolidFeatureBase {
   kind: 'trimSurface';
   plane?: 'XY' | 'XZ' | 'YZ' | undefined;
   offset?: number | undefined;
@@ -143,6 +134,9 @@ export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   planePoint?: [number, number, number] | undefined;
   planeNormal?: [number, number, number] | undefined;
 }
+export type CadTrimSurfaceFeature =
+  | (CadTrimSurfaceFeatureBase & { plane: 'XY' | 'XZ' | 'YZ'; offset: number })
+  | (CadTrimSurfaceFeatureBase & { tool: CadTrimTool });
 
 /** Untrim: restore the boundary before the named trim (parity §5). */
 export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
@@ -242,8 +236,8 @@ export type CadFormOperation =
  */
 export interface CadFormFeature extends CadSolidFeatureBase {
   kind: 'form';
-  primitive?: CadFormPrimitive | undefined;
-  size?: [number, number, number] | undefined;
+  primitive: CadFormPrimitive;
+  size: [number, number, number];
   origin?: [number, number, number] | undefined;
   segments?: [number, number] | undefined;
   sourceFace?: 'top' | 'bottom' | undefined;

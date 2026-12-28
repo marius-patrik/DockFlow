@@ -63,19 +63,19 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
       : '';
     return `${value.files?.length ?? 0} files -> ${value.folder ?? ''}${stale}${errors}`;
   };
-  const onDone = {
-    onSuccess: (result: unknown) => {
+  const onDone = <TResult,>() => ({
+    onSuccess: (result: TResult) => {
       setNote(describe(result));
       void plan.refetch();
     },
-    onError: (error: Error) => setNote(error.message),
-  };
-  const setEnabled = useMutation(trpc.image.setGeneratorsEnabled.mutationOptions(onDone));
-  const run = useMutation(trpc.image.runGenerators.mutationOptions(onDone));
-  const exportLayers = useMutation(trpc.image.exportLayersToFiles.mutationOptions(onDone));
-  const exportArtboards = useMutation(trpc.image.exportArtboards.mutationOptions(onDone));
-  const exportComps = useMutation(trpc.image.exportLayerComps.mutationOptions(onDone));
-  const quick = useMutation(trpc.image.quickExport.mutationOptions(onDone));
+    onError: (error: { message: string }) => setNote(error.message),
+  });
+  const setEnabled = useMutation(trpc.image.setGeneratorsEnabled.mutationOptions(onDone()));
+  const run = useMutation(trpc.image.runGenerators.mutationOptions(onDone()));
+  const exportLayers = useMutation(trpc.image.exportLayersToFiles.mutationOptions(onDone()));
+  const exportArtboards = useMutation(trpc.image.exportArtboards.mutationOptions(onDone()));
+  const exportComps = useMutation(trpc.image.exportLayerComps.mutationOptions(onDone()));
+  const quick = useMutation(trpc.image.quickExport.mutationOptions(onDone()));
   const exportAs = useMutation(
     trpc.image.exportAs.mutationOptions({
       onSuccess: (result) => {
@@ -88,7 +88,7 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
         URL.revokeObjectURL(url);
         setNote(`${result.name}: ${result.width}x${result.height}, ${result.bytes} bytes`);
       },
-      onError: (error: Error) => setNote(error.message),
+      onError: (error) => setNote(error.message),
     }),
   );
   const enabled = plan.data?.state.enabled ?? false;
