@@ -8,6 +8,7 @@ import {
   detectSmartTags,
   renderFormattingMarks,
   SPECIAL_CHARACTERS,
+  SQUIGGLE_STYLES,
   wordCountWordRules,
 } from '@/lib/document/core-editing';
 
@@ -88,6 +89,12 @@ export function DocumentCoreEditingBar({
           {renderFormattingMarks(text.slice(0, 2000))}
         </pre>
       ) : null}
+      <p className="text-xs text-muted-foreground">
+        {t('document.coreEditingSquiggles', 'Proofing squiggles')}:{' '}
+        {Object.entries(SQUIGGLE_STYLES)
+          .map(([kind, style]) => `${kind} (${style.colour} ${style.style})`)
+          .join(' · ')}
+      </p>
       {tags.length ? (
         <p className="text-xs text-muted-foreground">
           {t('document.coreEditingSmartTags', 'Smart tags')}:{' '}

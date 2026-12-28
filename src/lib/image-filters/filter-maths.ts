@@ -780,15 +780,6 @@ export function filterAvailability(mode: ColourMode, depth: 8 | 16 | 32) {
   return { available: mode !== 'bitmap', reasons };
 }
 
-export function imageStats(img: RgbaImage) {
-  let sum = 0;
-  const changed = 0;
-  const n = img.width * img.height;
-  for (let i = 0; i < n; i++)
-    sum += (img.data[i * 4]! + img.data[i * 4 + 1]! + img.data[i * 4 + 2]!) / 3;
-  return { meanLuminance: n ? sum / n : 0, pixels: n, changed };
-}
-
 export function diffStats(before: RgbaImage, after: RgbaImage) {
   let changed = 0;
   let totalDelta = 0;
