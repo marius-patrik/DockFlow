@@ -43,7 +43,7 @@ export function resolveBiome(
 }
 
 async function run(cmd: string[]): Promise<{ code: number; out: string }> {
-  let proc: ReturnType<typeof Bun.spawn>;
+  let proc: Bun.Subprocess<'ignore', 'pipe', 'pipe'>;
   try {
     proc = Bun.spawn(cmd, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   } catch (error) {
