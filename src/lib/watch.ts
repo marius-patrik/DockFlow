@@ -4,7 +4,6 @@ import { useSession } from '@/lib/auth-client';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 import { getSettingsValues, useSetting } from '@/lib/settings';
-import { useSetting } from '@/lib/settings';
 import { watcherChangeSurvives } from '@/lib/workbench-options/resolve-settings-batch4';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 

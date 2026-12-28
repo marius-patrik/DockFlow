@@ -36,21 +36,6 @@ export interface SlideRecordSectionProps {
   onSlide: (patch: Partial<Slide>) => void;
 }
 
-/**
- * Pair each item with a content-derived React key, disambiguating
- * exact duplicates by occurrence. Keeps keys stable across renders
- * for the same list contents without using the array index as key.
- */
-function keyedByOccurrence<T>(items: readonly T[], keyOf: (item: T) => string) {
-  const seen = new Map<string, number>();
-  return items.map((item, index) => {
-    const base = keyOf(item);
-    const occurrence = seen.get(base) ?? 0;
-    seen.set(base, occurrence + 1);
-    return { item, index, key: occurrence === 0 ? base : `${base}#${occurrence}` };
-  });
-}
-
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -480,8 +465,6 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
                 ? lines.map((line, i) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: note lines are positional, text may repeat
                     <p key={i}>{line}</p>
-                ? keyedByOccurrence(lines, (line) => line).map(({ item: line, key }) => (
-                    <p key={key}>{line}</p>
                   ))
                 : slide.notes}
             </div>
@@ -658,17 +641,6 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           onChange={(e) => props.onReplaceDeck(editCaption(deck, index, i, e.target.value))}
         />
       ))}
-      {keyedByOccurrence(slide.recording.captions, (cue) => `${cue.startMs}-${cue.endMs}`).map(
-        ({ item: cue, index: i, key }) => (
-          <input
-            key={key}
-            className={inputClass}
-            aria-label={`Caption ${i + 1}`}
-            value={cue.text}
-            onChange={(e) => props.onReplaceDeck(editCaption(deck, index, i, e.target.value))}
-          />
-        ),
-      )}
       <h4 className="text-sm font-medium">
         {t('slide.exportVideo', { defaultValue: 'Export to video' })}
       </h4>

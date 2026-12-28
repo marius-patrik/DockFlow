@@ -19,7 +19,7 @@ import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { GraphicsSection } from '@/components/kicad/GraphicsSection';
 import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
-import { type DiffPairSize, RoutingSection } from '@/components/kicad/RoutingSection';
+import { RoutingSection } from '@/components/kicad/RoutingSection';
 import { ZonesSection } from '@/components/kicad/ZonesSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
@@ -44,30 +44,8 @@ import {
   resolveLayerDisplay,
   themeColours,
 } from '@/lib/kicad/board-appearance';
-import {
-  boardToScreen,
-  cycleLayer,
-  dragBoxMode,
-  dragBoxRect,
-  isClickTravel,
-  normalizeLayerPair,
-  screenToBoard,
-  swapLayerPair,
-  zoomAtPoint,
-} from '@/lib/kicad/board-canvas';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
 import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
-import {
-  type BoardItemKind,
-  type BoardVisibility,
-  boardCatalogueBounds,
-  boardItems,
-  boxSelect,
-  cycleAtPoint,
-  normalizeBoardVisibility,
-  normalizeSelectionFilter,
-  zoomFit,
-} from '@/lib/kicad/board-navigation';
 import {
   type BoardDesignSetup,
   boardLayersForSetup,
@@ -96,18 +74,12 @@ import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kic
 import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
 import {
   type CornerMode,
-  midRouteVia,
-  netHighlightView,
-  nextViaType,
-  optimizeRoutePoints,
   placeVia,
   type RouterMode,
   routePath,
   routingCollisions,
   shoveTracks,
-  snapRoutePoint,
   tracksFromPath,
-  type ViaSize,
   type ViaType,
   walkAroundPath,
 } from '@/lib/kicad/routing';
@@ -174,31 +146,12 @@ export function BoardEditor({
   const [routerMode, setRouterMode] = useState<RouterMode>('highlight');
   const [viaType, setViaType] = useState<ViaType>('through');
   const [routeWidth, setRouteWidth] = useState(0.25);
-  const [viaSize, setViaSize] = useState<ViaSize>({ diameter: 0.6, drill: 0.3 });
-  const [diffPairSize, setDiffPairSize] = useState<DiffPairSize>({ width: 0.2, gap: 0.2 });
-  const [snapToPads, setSnapToPads] = useState(true);
-  const [optimizeRoute, setOptimizeRoute] = useState(true);
-  const [removeRedundant, setRemoveRedundant] = useState(true);
-  const [netColours, setNetColours] = useState<Record<number, string>>({});
-  const [isolatedNet, setIsolatedNet] = useState(false);
   const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
   const trpc = useTRPC();
   const refillZonesMutation = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const [placing, setPlacing] = useState<string | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
   const [view, setView] = useState({ x: 30, y: 30, scale: 6 });
-  const [flipped, setFlipped] = useState(false);
-  const [visibility, setVisibility] = useState<BoardVisibility>(() =>
-    normalizeBoardVisibility(null),
-  );
-  const [filterKinds, setFilterKinds] = useState<BoardItemKind[]>([]);
-  const [layerPair, setLayerPair] = useState({ primary: 'F.Cu', secondary: 'B.Cu' });
-  const [boxDrag, setBoxDrag] = useState<{
-    start: [number, number];
-    end: [number, number];
-    additive: boolean;
-  } | null>(null);
-  const clickRef = useRef<{ px: [number, number]; point: [number, number] } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
@@ -210,10 +163,6 @@ export function BoardEditor({
   const [showHalos, setShowHalos] = useState(false);
   const copper = useMemo(() => copperLayerNames(setup.copperLayers), [setup.copperLayers]);
   const nest = useMemo(() => ratsnest(board), [board]);
-  const flipAxisX = useMemo(() => {
-    const bounds = boardCatalogueBounds(board);
-    return bounds ? (bounds.minX + bounds.maxX) / 2 : 0;
-  }, [board]);
   const drc = useMemo(() => runDrcFull(board, setup), [board, setup]);
   const selectedFootprint = board.footprints.find((fp) => fp.uuid === selected);
   useEffect(() => {
@@ -471,13 +420,6 @@ export function BoardEditor({
         disabled: !selected,
         onSelect: deleteSelected,
       },
-      {
-        id: 'kicad.board-flip-view',
-        label: flipped ? 'Unflip board view (M)' : 'Flip board view (M)',
-        icon: FlipHorizontal2,
-        checked: flipped,
-        onSelect: () => setFlipped((cur) => !cur),
-      },
     ],
     menus: {
       file: [
@@ -551,7 +493,7 @@ export function BoardEditor({
       },
     },
     status: [
-      { id: 'kicad.board-layer', label: `${activeLayer} / ${layerPair.secondary}` },
+      { id: 'kicad.board-layer', label: activeLayer },
       {
         id: 'kicad.board-nest',
         label: nest.length === 0 ? 'Fully routed' : `${nest.length} unrouted`,
@@ -580,7 +522,7 @@ export function BoardEditor({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(ratio, ratio);
-    const pxX = (x: number) => boardToScreen(view, [x, 0], flipped, flipAxisX)[0];
+    const pxX = (x: number) => view.x + x * view.scale;
     const pxY = (y: number) => view.y + y * view.scale;
     ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
     ctx.fillStyle = boardTheme.background;
@@ -588,18 +530,9 @@ export function BoardEditor({
     ctx.fillStyle = boardTheme.grid;
     for (let gx = 0; gx <= 160; gx += grid * 10)
       for (let gy = 0; gy <= 120; gy += grid * 10) ctx.fillRect(pxX(gx), pxY(gy), 1, 1);
-    const highlightView = new Map(
-      netHighlightView(board, highlightNet, netColours, isolatedNet).map((entry) => [
-        entry.netId,
-        entry,
-      ]),
-    );
-    const dim = (netId: number) => (highlightView.get(netId)?.alpha ?? 1) < 1;
-    const netVisible = (netId: number) => highlightView.get(netId)?.visible !== false;
-    const netColour = (netId: number) => highlightView.get(netId)?.colour ?? null;
+    const dim = (netId: number) => highlightNet !== null && highlightNet !== netId;
     // Zones: computed fill rings (even-odd), hatched lines, keepout hatch
     for (const zone of board.zones) {
-      if (!netVisible(zone.netId)) continue;
       const settings = normalizeZoneSettings(zone);
       for (const layer of zoneLayers(zone)) {
         if (!visible(layer) || zone.polygon.length < 3) continue;
@@ -634,7 +567,7 @@ export function BoardEditor({
           ctx.globalAlpha = 1;
           continue;
         }
-        if (filled.length && visibility.zoneFill) {
+        if (filled.length) {
           if (settings.fillMode === 'hatched') {
             ctx.strokeStyle = colour;
             ctx.globalAlpha = dim(zone.netId) ? 0.1 : 0.75;
@@ -660,7 +593,7 @@ export function BoardEditor({
         } else {
           ctx.beginPath();
           trace(zone.polygon);
-          ctx.globalAlpha = visibility.zoneFill ? (dim(zone.netId) ? 0.05 : 0.18) : 0;
+          ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.18;
           ctx.fillStyle = colour;
           ctx.fill();
           ctx.globalAlpha = 1;
@@ -798,12 +731,10 @@ export function BoardEditor({
     // Tracks
     ctx.lineCap = 'round';
     for (const track of board.tracks) {
-      if (!visible(track.layer) || !netVisible(track.netId)) continue;
+      if (!visible(track.layer)) continue;
       ctx.globalAlpha = dim(track.netId) ? 0.2 : 1;
       ctx.strokeStyle =
-        track.uuid === selected
-          ? boardTheme.selection
-          : (netColour(track.netId) ?? displayColours[track.layer] ?? '#c83434');
+        track.uuid === selected ? boardTheme.selection : (displayColours[track.layer] ?? '#c83434');
       ctx.lineWidth = Math.max(1.5, track.width * view.scale);
       ctx.beginPath();
       ctx.moveTo(pxX(track.start[0]), pxY(track.start[1]));
@@ -814,12 +745,10 @@ export function BoardEditor({
     // Ratsnest (net-class colour/visibility, slice 37)
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
-    for (const line of visibility.ratsnest
-      ? ratsnestView(board, {
-          mode: 'all',
-          netClassOf: (net) => resolveNetClass(setup, net),
-        })
-      : []) {
+    for (const line of ratsnestView(board, {
+      mode: 'all',
+      netClassOf: (net) => resolveNetClass(setup, net),
+    })) {
       if (!line.visible || dim(line.netId)) continue;
       ctx.strokeStyle = line.colour ?? boardTheme.ratsnest;
       ctx.beginPath();
@@ -851,7 +780,7 @@ export function BoardEditor({
       ctx.save();
       ctx.translate(pxX(fp.x), pxY(fp.y));
       ctx.rotate((fp.angle * Math.PI) / 180);
-      if ((fp.layer === 'B.Cu') !== flipped) ctx.scale(-1, 1);
+      if (fp.layer === 'B.Cu') ctx.scale(-1, 1);
       ctx.strokeStyle = isSelected
         ? boardTheme.selection
         : displayColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
@@ -863,9 +792,8 @@ export function BoardEditor({
         fp.courtyardHeight * view.scale,
       );
       for (const pad of fp.pads) {
-        if (!netVisible(pad.netId)) continue;
         ctx.globalAlpha = dim(pad.netId) ? 0.25 : 1;
-        ctx.fillStyle = netColour(pad.netId) ?? displayColours[padLayer(fp, pad)] ?? '#c83434';
+        ctx.fillStyle = displayColours[padLayer(fp, pad)] ?? '#c83434';
         const w = pad.width * view.scale;
         const h = pad.height * view.scale;
         if (pad.shape === 'circle' || pad.shape === 'oval') {
@@ -890,18 +818,16 @@ export function BoardEditor({
       ctx.globalAlpha = 1;
       ctx.fillStyle = boardTheme.text;
       ctx.font = `${Math.round(11 * preferences.fontScale)}px ${preferences.textFont}`;
-      if (visibility.footprintText)
-        ctx.fillText(
-          fp.reference,
-          pxX(fp.x) - 8,
-          pxY(fp.y) - (fp.courtyardHeight / 2) * view.scale - 3,
-        );
+      ctx.fillText(
+        fp.reference,
+        pxX(fp.x) - 8,
+        pxY(fp.y) - (fp.courtyardHeight / 2) * view.scale - 3,
+      );
     }
     // Vias
     for (const via of board.vias) {
-      if (!netVisible(via.netId)) continue;
       ctx.globalAlpha = dim(via.netId) ? 0.25 : 1;
-      ctx.fillStyle = netColour(via.netId) ?? '#d8b13a';
+      ctx.fillStyle = '#d8b13a';
       ctx.beginPath();
       ctx.arc(pxX(via.x), pxY(via.y), Math.max(2, (via.size / 2) * view.scale), 0, Math.PI * 2);
       ctx.fill();
@@ -931,20 +857,6 @@ export function BoardEditor({
         else ctx.lineTo(pxX(x), pxY(y));
       });
       ctx.stroke();
-    }
-    // Drag-box selection overlay (slice 44): solid contain, dashed intersect
-    if (boxDrag) {
-      const rect = dragBoxRect(boxDrag.start, boxDrag.end);
-      ctx.strokeStyle = boardTheme.selection;
-      ctx.lineWidth = 1;
-      ctx.setLineDash(dragBoxMode(boxDrag.start, boxDrag.end) === 'intersect' ? [5, 4] : []);
-      ctx.strokeRect(
-        pxX(rect.minX),
-        pxY(rect.minY),
-        (rect.maxX - rect.minX) * view.scale * (flipped ? -1 : 1),
-        (rect.maxY - rect.minY) * view.scale,
-      );
-      ctx.setLineDash([]);
     }
     // DRC markers
     ctx.strokeStyle = '#ff5252';
@@ -977,25 +889,17 @@ export function BoardEditor({
     preferences.selectionWidth,
     preferences.textFont,
     cornerMode,
-    netColours,
-    isolatedNet,
     imageTick,
     setup,
     showHalos,
-    flipped,
-    flipAxisX,
-    visibility,
-    boxDrag,
   ]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const raw = screenToBoard(
-      view,
-      [event.clientX - rect.left, event.clientY - rect.top],
-      flipped,
-      flipAxisX,
-    );
+    const raw: [number, number] = [
+      (event.clientX - rect.left - view.x) / view.scale,
+      (event.clientY - rect.top - view.y) / view.scale,
+    ];
     if (!preferences.snapToGrid) return raw;
     const snapped = magneticSnap(
       board,
@@ -1112,28 +1016,6 @@ export function BoardEditor({
           onViaType={setViaType}
           routeWidth={routeWidth}
           onRouteWidth={setRouteWidth}
-          viaSize={viaSize}
-          onViaSize={setViaSize}
-          diffPairSize={diffPairSize}
-          onDiffPairSize={setDiffPairSize}
-          snapToPads={snapToPads}
-          onSnapToPads={setSnapToPads}
-          optimize={optimizeRoute}
-          onOptimize={setOptimizeRoute}
-          removeRedundant={removeRedundant}
-          onRemoveRedundant={setRemoveRedundant}
-          netColour={highlightNet !== null ? (netColours[highlightNet] ?? null) : null}
-          onNetColour={(colour) => {
-            if (highlightNet === null) return;
-            setNetColours((cur) => {
-              const next = { ...cur };
-              if (colour) next[highlightNet] = colour;
-              else delete next[highlightNet];
-              return next;
-            });
-          }}
-          isolatedNet={isolatedNet}
-          onIsolatedNet={setIsolatedNet}
           onChange={onChange}
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />
@@ -1145,10 +1027,6 @@ export function BoardEditor({
           onSelect={setSelected}
           onHighlightNet={setHighlightNet}
           onJump={setView}
-          visibility={visibility}
-          onVisibility={setVisibility}
-          kinds={filterKinds}
-          onKinds={setFilterKinds}
         />
         <BoardSetupSection
           board={board}
@@ -1214,83 +1092,17 @@ export function BoardEditor({
               setSelected(cycleSelection(board.footprints, selected, event.shiftKey ? -1 : 1));
             } else if (event.key === 'Escape') {
               setSelected(null);
-              setSelectedSet([]);
-              setBoxDrag(null);
               setTool('select');
-            } else if (event.key === 'PageUp' || event.key === 'PageDown') {
-              event.preventDefault();
-              if (event.shiftKey) {
-                const pair = swapLayerPair(normalizeLayerPair(layerPair, copper));
-                setLayerPair(pair);
-                setActiveLayer(pair.primary);
-                setAnnouncement(`Layer pair ${pair.primary} / ${pair.secondary}`);
-              } else {
-                const layer = cycleLayer(copper, activeLayer, event.key === 'PageUp' ? 1 : -1);
-                setActiveLayer(layer);
-                setLayerPair((cur) => ({ ...cur, primary: layer }));
-                setAnnouncement(`Active layer ${layer}`);
-              }
-            } else if (event.key === 'Home') {
-              event.preventDefault();
-              const bounds = boardCatalogueBounds(board);
-              if (bounds) setView(zoomFit(bounds, { width: 800, height: 600 }));
-            } else if (event.key === 'End') {
-              event.preventDefault();
-              const item = boardItems(board).find((entry) => entry.uuid === selected);
-              if (item) setView(zoomFit(item.bounds, { width: 800, height: 600 }, 120));
-            } else if (event.key.toLowerCase() === 'm' && !event.metaKey && !event.ctrlKey) {
-              setFlipped((cur) => !cur);
-              setAnnouncement(
-                flipped ? 'Board view unflipped' : 'Board view flipped (bottom side)',
-              );
-            } else if (event.key === 'V') {
-              const next = nextViaType(viaType);
-              setViaType(next);
-              setAnnouncement(`Via type ${next}`);
-            } else if (event.key === 'v' && tool === 'route' && routeStart) {
-              const placed = midRouteVia(
-                board,
-                cursor,
-                highlightNet ?? 0,
-                viaType,
-                activeLayer,
-                setup,
-                viaSize,
-              if (placed.valid) {
-                const points = optimizeRoutePoints(
-                  routePath(routeStart, cursor, cornerMode, false),
-                  { optimize: optimizeRoute, removeRedundant },
-                );
-                onChange({
-                  ...placed.board,
-                  tracks: [
-                    ...placed.board.tracks,
-                    ...tracksFromPath(points, routeWidth, activeLayer, highlightNet ?? 0),
-                  ],
-                });
-                setActiveLayer(placed.continueLayer);
-                setRouteStart(cursor);
-                setAnnouncement(`${viaType} via placed, routing on ${placed.continueLayer}`);
-              } else setAnnouncement(placed.reason ?? 'Via refused');
             }
           }}
           onWheel={(event) => {
-            if (preferences.wheelAction === 'pan' && !event.ctrlKey && !event.metaKey) {
+            if (preferences.wheelAction === 'pan') {
               setView((v) => ({ ...v, x: v.x - event.deltaX, y: v.y - event.deltaY }));
             } else {
-              const rect = event.currentTarget.getBoundingClientRect();
-              const factor = Math.exp(
-                -event.deltaY * (event.ctrlKey || event.metaKey ? 0.01 : 0.002),
-              );
-              setView((v) =>
-                zoomAtPoint(
-                  v,
-                  [event.clientX - rect.left, event.clientY - rect.top],
-                  factor,
-                  flipped,
-                  flipAxisX,
-                ),
-              );
+              setView((v) => ({
+                ...v,
+                scale: Math.min(40, Math.max(1.5, v.scale * (event.deltaY < 0 ? 1.1 : 0.9))),
+              }));
             }
           }}
           onPointerMove={(event) => {
@@ -1308,7 +1120,6 @@ export function BoardEditor({
                   event.clientY -
                   (panRef.current?.y ?? event.clientY),
               }));
-            if (boxDrag) setBoxDrag((cur) => (cur ? { ...cur, end: point } : cur));
             if (dragRef.current) {
               const { uuid, dx, dy } = dragRef.current;
               patch((b) => ({
@@ -1344,9 +1155,7 @@ export function BoardEditor({
             }
             if (tool === 'route') {
               const hit = padAt(point[0], point[1]);
-              const at: [number, number] = hit
-                ? [hit.x, hit.y]
-                : (snapRoutePoint(board, point, snapToPads).point as [number, number]);
+              const at: [number, number] = hit ? [hit.x, hit.y] : point;
               if (!routeStart) {
                 setRouteStart(at);
                 if (hit) {
@@ -1355,7 +1164,7 @@ export function BoardEditor({
                 }
               } else {
                 const netId = hit?.pad.netId ?? highlightNet ?? 0;
-                const rawPoints =
+                const points =
                   routerMode === 'walk-around'
                     ? walkAroundPath(
                         board,
@@ -1367,10 +1176,6 @@ export function BoardEditor({
                         board.setup.clearance,
                       )
                     : routePath(routeStart, at, cornerMode, false);
-                const points = optimizeRoutePoints(rawPoints, {
-                  optimize: optimizeRoute,
-                  removeRedundant,
-                });
                 const collisions = routingCollisions(
                   board,
                   points,
@@ -1416,7 +1221,6 @@ export function BoardEditor({
                 activeLayer,
                 otherLayer,
                 setup,
-                viaSize,
               );
               if (placed.valid) onChange(placed.board);
               setAnnouncement(
@@ -1462,56 +1266,23 @@ export function BoardEditor({
               }
               return;
             }
-            clickRef.current = { px: [event.clientX, event.clientY], point };
-            if (!hit || event.shiftKey) {
-              setBoxDrag({ start: point, end: point, additive: event.shiftKey });
+            if (hit && event.shiftKey) {
+              setSelectedSet((cur) =>
+                cur.includes(hit.uuid)
+                  ? cur.filter((uuid) => uuid !== hit.uuid)
+                  : [...cur, hit.uuid],
+              );
+              setSelected(hit.uuid);
               return;
             }
-            setSelected(hit.uuid);
-            setSelectedSet([hit.uuid]);
-            if (!hit.locked)
+            setSelected(hit?.uuid ?? null);
+            setSelectedSet(hit ? [hit.uuid] : []);
+            if (hit && !hit.locked)
               dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
           }}
-          onPointerUp={(event) => {
-            const click = clickRef.current;
-            clickRef.current = null;
+          onPointerUp={() => {
             dragRef.current = null;
             panRef.current = null;
-            if (boxDrag) {
-              const travelled = click
-                ? !isClickTravel(click.px, [event.clientX, event.clientY])
-                : false;
-              if (travelled) {
-                const ids = boxSelect(
-                  board,
-                  dragBoxRect(boxDrag.start, boxDrag.end),
-                  normalizeSelectionFilter({ kinds: filterKinds }),
-                  dragBoxMode(boxDrag.start, boxDrag.end),
-                );
-                const next = boxDrag.additive ? [...new Set([...selectedSet, ...ids])] : ids;
-                setSelectedSet(next);
-                setSelected(next[0] ?? null);
-                setAnnouncement(`${next.length} item(s) selected`);
-              } else if (!boxDrag.additive) {
-                setSelected(null);
-                setSelectedSet([]);
-              }
-              setBoxDrag(null);
-              return;
-            }
-            if (click && isClickTravel(click.px, [event.clientX, event.clientY])) {
-              const item = cycleAtPoint(
-                board,
-                click.point,
-                normalizeSelectionFilter({ kinds: filterKinds }),
-                selected,
-              );
-              if (item) {
-                setSelected(item.uuid);
-                setSelectedSet([item.uuid]);
-                setAnnouncement(`Selected ${item.kind} ${item.label} on ${item.layer}`);
-              }
-            }
           }}
           onDoubleClick={() => {
             if (tool === 'zone') finishZone();

@@ -305,17 +305,15 @@ export const cadViewportRouter = t.router({
   lassoPaint: protectedProcedure
     .input(
       z.object({
-        entities: z
-          .array(z.object({ id: z.string().max(200), x: num, y: num }))
-          .max(10000),
-        polygon: z.array(z.object({ x: num, y: num })).max(1000).optional(),
-        stroke: z.array(z.object({ x: num, y: num })).max(1000).optional(),
         entities: z.array(z.object({ id: z.string().max(200), x: num, y: num })).max(10000),
         polygon: z
           .array(z.object({ x: num, y: num }))
           .max(1000)
           .optional(),
         stroke: z
+          .array(z.object({ x: num, y: num }))
+          .max(1000)
+          .optional(),
         radius: num.min(0).max(10000).optional(),
         current: z.array(z.string().max(200)).max(10000).optional(),
         mode: z.enum(['replace', 'add', 'remove']).optional(),
@@ -350,9 +348,6 @@ export const cadViewportRouter = t.router({
   explode: protectedProcedure
     .input(
       z.object({
-        components: z
-          .array(z.object({ id: z.string().max(200), centre: vec3 }))
-          .max(1000),
         components: z.array(z.object({ id: z.string().max(200), centre: vec3 })).max(1000),
         factor: num.min(-10).max(10),
         manual: z.record(z.string().max(200), vec3).optional(),

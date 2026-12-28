@@ -16,20 +16,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      '3D Model Performance: scene statistics with instancing draw-call analysis, frame-budget estimate, simplify/streaming/LOD plans, dependency-graph tagging, undo memory budget, simulation/render/bake job queue, texture cache and deterministic scene hash',
-    surface: '3D Model sidebar → Performance & large scenes',
-      'Image Filters verification: blur/distort/noise/pixelate/render/sharpen/stylize/gallery catalogue with server probes, smart-filter stack and fade, availability matrix and composite preview',
-    surface: 'Image panel',
-      'PCB canvas navigation: zoom stays anchored under your cursor, drag to box-select (left-to-right contained, right-to-left intersecting), click repeatedly to cycle overlapping pads/footprints/tracks, PageUp/PageDown switch copper layers, Shift+PageUp swaps the routing layer pair, M flips the board view for bottom-side work, and the ratsnest/zone-fill/footprint-text toggles now change the canvas',
-    surface: 'PCB → Board canvas',
-    target: { kind: 'panel', panelId: 'kicad' },
-      'Image export extras: export a colour lookup table (.cube/.3dl) baked from your adjustment layers, package a document with its linked assets and a fonts report, and export work paths to Illustrator (.ai/.eps)',
-    surface: 'Image → Package, LUT & paths',
-    target: { kind: 'panel', panelId: 'image' },
-  },
-  {
-    date: '2026-12-28',
-    title:
       'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
     surface: 'Remote',
     target: { kind: 'panel', panelId: 'remote' },
@@ -40,32 +26,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
     surface: 'Vector → Prepress',
   },
-  { date: '2026-12-28', title: 'Vector web export completed: canvas Slice tool (Shift+K) with per-slice URL/alt/background options, Save for Web colour-table editor with locks, clickable PDF hyperlink annotations, and batch export with live progress and cancel', surface: 'Vector → Export', target: { kind: 'panel', panelId: 'illustrator' } },
-      'Video subtitle provider: add your own OpenSubtitles API key and account in the Subtitles section — stored server-side on your account, never shown again; search/download state plainly when unconfigured',
-    surface: 'Video sidebar → Subtitles',
-    target: { kind: 'panel', panelId: 'video' },
-  },
-  { date: '2026-12-28', title: 'Sheet View: Normal / Page Break Preview / Page Layout modes, Custom Views with print and hidden-row/filter capture, Sheet Views, Show toggles, per-sheet zoom with slider, presets, Zoom to Selection and Ctrl+wheel, Freeze and Split panes, New Window with Arrange All and Side by Side, navigation pane and selection summary', surface: 'Sheet → View', target: { kind: 'panel', panelId: 'sheet' } },
-  { date: '2026-12-28', title: 'Sheet Review: threaded comments with @mentions, reply, resolve and previous/next navigation, legacy notes with convert-to-comment, Workbook Statistics, and Check Accessibility with chart alt text and reading order', surface: 'Sheet → Review', target: { kind: 'panel', panelId: 'sheet' } },
-  { date: '2026-12-28', title: 'Sheet Forecast: Create Forecast Sheet with seasonality detection, confidence interval, missing-point fill and duplicate aggregation, live FORECAST.ETS / CONFINT / SEASONALITY / STAT formulas, and a line or column chart preview', surface: 'Sheet → Forecast', target: { kind: 'panel', panelId: 'sheet' } },
-  { date: '2026-12-28', title: 'Sheet What-If Analysis: Goal Seek, one/two-variable Data Tables with real TABLE formulas, Scenario Manager with summary report, Consolidate by labels with links, and Flash Fill that reports unmatched rows instead of guessing', surface: 'Sheet → What-If Analysis', target: { kind: 'panel', panelId: 'sheet' } },
-  { date: '2026-12-28', title: 'Sheet Calculation: Automatic / Automatic Except Data Tables / Manual options, Calculate Now, Calculate Sheet and force full recalc, iterative calculation for circular references, volatile and dirty-cell tracking, dependency ordering, precision as displayed, 1904 date system and external-link update policy — round-tripping through xlsx calcPr', surface: 'Sheet → Calculation', target: { kind: 'panel', panelId: 'sheet' } },
-  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
-  {
-    date: '2026-12-28',
-    title:
-      'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle',
-    surface: 'Sheet → Formula Auditing',
-    target: { kind: 'panel', panelId: 'sheet' },
-  },
-  {
-    date: '2026-12-28',
-    title:
-      'Git blame annotation now uses the exact VS Code setting git.blame.editorDecoration.enabled and speaks your language: relative age and the uncommitted label in English, Czech and Slovak',
-    surface: 'Editor / Source Control',
-      'Document keyboard shortcuts: full Word shortcut catalogue (file, editing, formatting, paragraph, styles, navigation, selection, insert, fields, tables, outline, review, view, ribbon, symbols) with a Customize Keyboard bar — search, capture-to-assign, remove, reset, conflict resolution, per-template assignments, Windows/macOS labels, ribbon keytips and print key assignments',
-    surface: 'Document → View → Keyboard shortcuts',
-  },
   {
     date: '2026-12-28',
     title:
@@ -84,9 +44,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document keyboard shortcuts: full Word shortcut catalogue (file, editing, formatting, paragraph, styles, navigation, selection, insert, fields, tables, outline, review, view, ribbon, symbols) with a Customize Keyboard bar — search, capture-to-assign, remove, reset, conflict resolution, per-template assignments, Windows/macOS labels, ribbon keytips and print key assignments',
     surface: 'Document → View → Keyboard shortcuts',
-      'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
-    surface: 'Remote',
-    target: { kind: 'panel', panelId: 'remote' },
   },
   {
     date: '2026-12-28',
@@ -145,6 +102,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
     surface: 'Slide',
   },
@@ -195,12 +158,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
-  },
-  {
-    date: '2026-12-28',
-    title:
-      'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit faces, edges or vertices with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
-    surface: 'CAD',
   },
   {
     date: '2026-12-28',
@@ -273,7 +230,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
-    surface: 'Settings → Profiles / Styling / Settings → Appearance',
     surface: 'Settings → Profiles',
     surface: 'Styling',
   },
@@ -2210,13 +2166,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
-    title:
-      'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
     surface: 'Slide panel',
   },
   {
@@ -2274,7 +2223,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts / Repository',
     surface: 'Autonomy scripts',
   },
   {
@@ -2294,12 +2242,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts / Repository',
   },
   {
     date: '2026-12-27',
@@ -2369,8 +2311,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
-    title:
-      'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
   },
   {

@@ -111,10 +111,8 @@ import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
-import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
-import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -172,11 +170,6 @@ interface ClipperModule {
 }
 let clipperPromise: Promise<ClipperModule> | null = null;
 function loadClipper(): Promise<ClipperModule> {
-  clipperPromise ??= import(
-    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
-    'clipper2-wasm/dist/es/clipper2z.js'
-  ).then((m) => (m.default as () => Promise<ClipperModule>)());
-  // clipper2-wasm ships no types; shape is ClipperModule.
   clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
     (m.default as () => Promise<ClipperModule>)(),
   );
@@ -1025,6 +1018,4 @@ export const illustratorRouter = t.router({
   ...illustratorFormatFidelityProcedures,
   ...illustratorCoreProcedures,
   ...illustratorVerificationProcedures,
-  ...illustratorPrintProcedures,
-  ...illustratorWebDepthProcedures,
 });

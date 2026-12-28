@@ -126,7 +126,6 @@ export function SlideDrawSection(props: {
 
       <fieldset
         className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0"
-        className="flex min-w-0 flex-wrap gap-1"
         aria-label={t('slide.drawPenSets', { defaultValue: 'Pen sets' })}
       >
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
