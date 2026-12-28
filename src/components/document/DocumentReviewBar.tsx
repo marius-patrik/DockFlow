@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { ProofingIssue } from '@/lib/document/proofing';
 import {
   adjacentCommentIndex,
   compareDocuments,
@@ -26,6 +27,27 @@ import {
   visibleRevisions,
   wordCountStats,
 } from '@/lib/document/review';
+import {
+  adjacentRevisionIndex,
+  applyProofingAction,
+  authorColour,
+  detectProofingLanguage,
+  normalizeProofingSession,
+  normalizeProtectionSession,
+  normalizeTrackDisplay,
+  PROOFING_LANGUAGES,
+  type ProofingAction,
+  type ProofingLanguage,
+  type ProofingSessionOptions,
+  type ProtectionSession,
+  runProofingCheck,
+  settleComparedRevision,
+  splitReadAloudSentences,
+  startProtection,
+  stopProtection,
+  type TrackChangesDisplay,
+  translateGlossary,
+} from '@/lib/document/review-session';
 
 export const TRACK_CHANGES_KEY = 'dockflow-document-track-changes';
 export const REVIEW_AUTHOR_KEY = 'dockflow-document-review-author';
@@ -86,7 +108,7 @@ export function DocumentReviewBar({
   onClose,
 }: {
   editor: Editor;
-  initialTab?: 'comments' | 'tracking' | 'thesaurus' | 'word-count';
+  initialTab?: 'comments' | 'tracking' | 'thesaurus' | 'word-count' | 'proofing';
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -109,6 +131,26 @@ export function DocumentReviewBar({
     ),
   );
   const [dictWord, setDictWord] = useState('');
+  const [session, setSession] = useState<ProofingSessionOptions>(() =>
+    normalizeProofingSession(
+      JSON.parse(localStorage.getItem('dockflow-document-proofing') ?? '{}'),
+    ),
+  );
+  const [issues, setIssues] = useState<ProofingIssue[]>([]);
+  const [excludeWord, setExcludeWord] = useState('');
+  const [translation, setTranslation] = useState('');
+  const [currentRevision, setCurrentRevision] = useState(-1);
+  const [display, setDisplay] = useState<TrackChangesDisplay>(() =>
+    normalizeTrackDisplay(
+      JSON.parse(localStorage.getItem('dockflow-document-track-display') ?? '{}'),
+    ),
+  );
+  const [protection, setProtection] = useState<ProtectionSession>(() =>
+    normalizeProtectionSession(
+      JSON.parse(localStorage.getItem('dockflow-document-protect') ?? '{}'),
+    ),
+  );
+  const [protectPassword, setProtectPassword] = useState('');
   const [includeFootnotes, setIncludeFootnotes] = useState(false);
 
   useEffect(() => {
@@ -233,7 +275,79 @@ export function DocumentReviewBar({
     ['tracking', t('document.reviewTracking', 'Tracking')],
     ['thesaurus', t('document.reviewThesaurus', 'Thesaurus')],
     ['word-count', t('document.wordCountTitle', 'Word count')],
+    ['proofing', t('document.reviewProofing', 'Proofing')],
   ] as const;
+
+  const saveSession = (next: ProofingSessionOptions) => {
+    setSession(next);
+    localStorage.setItem('dockflow-document-proofing', JSON.stringify(next));
+  };
+  const runCheck = (scope: 'document' | 'selection' | 'recheck') => {
+    const paragraphs = paragraphsOf(editor);
+    const sel = editor.state.selection;
+    let fromParagraph = 0;
+    let toParagraph = paragraphs.length - 1;
+    if (scope === 'selection') {
+      let index = -1;
+      editor.state.doc.descendants((node, pos) => {
+        if (node.isTextblock) {
+          index += 1;
+          if (pos <= sel.from) fromParagraph = index;
+          if (pos <= sel.to) toParagraph = index;
+          return false;
+        }
+        return true;
+      });
+    }
+    setIssues(
+      runProofingCheck(
+        paragraphs,
+        session,
+        scope === 'selection' ? { kind: 'selection', fromParagraph, toParagraph } : { kind: scope },
+      ).issues,
+    );
+  };
+  const actOnIssue = (issue: ProofingIssue, action: ProofingAction) => {
+    const paragraphs = paragraphsOf(editor);
+    const result = applyProofingAction(paragraphs, issue, action, session);
+    saveSession(result.options);
+    // Apply replacements back-to-front by paragraph text search in doc.
+    for (const rep of [...result.replacements].reverse()) {
+      const text = paragraphs[rep.paragraph] ?? '';
+      const needle = text.slice(rep.start, rep.end);
+      let done = false;
+      editor.state.doc.descendants((node, pos) => {
+        if (done || !node.isText || !node.text?.includes(needle)) return true;
+        const at = pos + node.text.indexOf(needle);
+        editor
+          .chain()
+          .focus()
+          .setTextSelection({ from: at, to: at + needle.length })
+          .insertContent(rep.fix)
+          .run();
+        done = true;
+        return false;
+      });
+    }
+    setIssues((prev) => prev.filter((i) => i.id !== issue.id));
+  };
+  const goRevision = (direction: 1 | -1) => {
+    const index = adjacentRevisionIndex(revisions, currentRevision, direction);
+    setCurrentRevision(index);
+    const range = revisionRanges[index];
+    if (range)
+      editor
+        .chain()
+        .focus()
+        .setTextSelection({ from: range.from, to: range.to })
+        .scrollIntoView()
+        .run();
+  };
+  const saveProtection = (next: ProtectionSession) => {
+    setProtection(next);
+    saveProtect(next);
+    localStorage.setItem('dockflow-document-protect', JSON.stringify(next));
+  };
 
   return (
     <div className="flex max-h-80 shrink-0 flex-col gap-2 overflow-auto border-b border-border bg-(--shell-background) px-2 py-2 text-xs">
@@ -326,6 +440,169 @@ export function DocumentReviewBar({
           <span>
             {t('document.reviewAntonyms', 'Antonyms')}: {thesaurus.antonyms.join(', ') || '—'}
           </span>
+        </div>
+      ) : null}
+
+      {tab === 'proofing' ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" className="h-7 text-xs" onClick={() => runCheck('document')}>
+              {t('document.reviewCheckDocument', 'Check document')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => runCheck('selection')}
+            >
+              {t('document.reviewCheckSelection', 'Check selection')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => runCheck('recheck')}
+            >
+              {t('document.reviewRecheck', 'Recheck')}
+            </Button>
+            <select
+              value={session.selectionLanguage}
+              aria-label={t('document.reviewLanguage', 'Proofing language')}
+              className="h-7 rounded border border-border bg-transparent px-1"
+              onChange={(e) =>
+                saveSession({ ...session, selectionLanguage: e.target.value as ProofingLanguage })
+              }
+            >
+              <option value="und">
+                {detectProofingLanguage(paragraphsOf(editor).join(' ')).language} (auto)
+              </option>
+              {PROOFING_LANGUAGES.map((lang) => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+            {(
+              [
+                ['checkAsYouType', 'Check as you type'],
+                ['markGrammar', 'Mark grammar'],
+                ['frequentlyConfusedWords', 'Confused words'],
+                ['ignoreUppercase', 'Ignore uppercase'],
+                ['ignoreNumbers', 'Ignore numbers'],
+                ['ignoreUrls', 'Ignore URLs'],
+                ['flagRepeatedWords', 'Flag repeated'],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={session[key]}
+                  onChange={(e) => saveSession({ ...session, [key]: e.target.checked })}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              value={excludeWord}
+              onChange={(e) => setExcludeWord(e.target.value)}
+              placeholder={t('document.reviewExcludeWord', 'Exclude word…')}
+              className="h-7 w-40 text-xs"
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => {
+                const word = excludeWord.trim().toLowerCase();
+                if (word)
+                  saveSession({
+                    ...session,
+                    excludeWords: [...new Set([...session.excludeWords, word])],
+                  });
+                setExcludeWord('');
+              }}
+            >
+              {t('document.reviewAddExclude', 'Add to exclude dictionary')}
+            </Button>
+            <span>{session.excludeWords.join(', ')}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => {
+                const text = selectionText || paragraphsOf(editor).join(' ');
+                for (const sentence of splitReadAloudSentences(text)) {
+                  const utterance = new SpeechSynthesisUtterance(sentence.text);
+                  utterance.rate = 1;
+                  window.speechSynthesis?.speak(utterance);
+                }
+              }}
+            >
+              {t('document.reviewReadAloud', 'Read aloud')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => window.speechSynthesis?.cancel()}
+            >
+              {t('document.reviewStopReading', 'Stop reading')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() =>
+                setTranslation(
+                  translateGlossary(
+                    selectionText || paragraphsOf(editor).join(' '),
+                    detectProofingLanguage(selectionText).language,
+                    session.selectionLanguage === 'und' ? 'cs' : session.selectionLanguage,
+                  ).text,
+                )
+              }
+            >
+              {t('document.reviewTranslateSelection', 'Translate selection')}
+            </Button>
+            {translation ? <span>{translation}</span> : null}
+          </div>
+          {issues.length === 0 ? (
+            <span>{t('document.reviewNoIssues', 'No proofing issues')}</span>
+          ) : (
+            issues.map((issue) => (
+              <div
+                key={issue.id}
+                className="flex flex-wrap items-center gap-2 rounded border border-border p-2"
+              >
+                <strong>{issue.category}</strong>
+                <span>{issue.message}</span>
+                <span className="flex-1" />
+                {(
+                  ['ignore', 'ignore-all', 'add-to-dictionary', 'change', 'change-all'] as const
+                ).map((action) => (
+                  <Button
+                    key={action}
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 text-xs"
+                    onClick={() => actOnIssue(issue, action)}
+                  >
+                    {action === 'ignore'
+                      ? t('document.reviewIgnore', 'Ignore')
+                      : action === 'ignore-all'
+                        ? t('document.reviewIgnoreAll', 'Ignore all')
+                        : action === 'add-to-dictionary'
+                          ? t('document.reviewAddToDictionary', 'Add to dictionary')
+                          : action === 'change'
+                            ? t('document.reviewChange', 'Change')
+                            : t('document.reviewChangeAll', 'Change all')}
+                  </Button>
+                ))}
+              </div>
+            ))
+          )}
         </div>
       ) : null}
 
@@ -513,6 +790,29 @@ export function DocumentReviewBar({
             >
               {t('document.reviewRejectAll', 'Reject all')}
             </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => goRevision(-1)}
+            >
+              {t('document.reviewPrevChange', 'Previous change')}
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => goRevision(1)}>
+              {t('document.reviewNextChange', 'Next change')}
+            </Button>
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={display.balloons}
+                onChange={(e) => {
+                  const next = { ...display, balloons: e.target.checked };
+                  setDisplay(next);
+                  localStorage.setItem('dockflow-document-track-display', JSON.stringify(next));
+                }}
+              />
+              {t('document.reviewBalloons', 'Balloons')}
+            </label>
             <span>
               {t('document.reviewSummary', {
                 total: summary.total,
@@ -528,6 +828,11 @@ export function DocumentReviewBar({
                 key={revision.id}
                 className="flex flex-wrap items-center gap-2 rounded border border-border p-2"
               >
+                <span
+                  aria-hidden
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ background: authorColour(revision.author) }}
+                />
                 <strong>{revision.kind}</strong>
                 <span>{revision.author}</span>
                 <span className="text-muted-foreground">
@@ -573,9 +878,39 @@ export function DocumentReviewBar({
             >
               {t('document.reviewCompare', 'Compare')}
             </Button>
-            <span>
-              {compareResult.map((r) => `${r.kind === 'insert' ? '+' : '−'}${r.text}`).join(' ')}
+            <span className="basis-full">
+              {paragraphsOf(editor).join(' ')} → {compareText}
             </span>
+            {compareResult.map((r) => (
+              <span key={r.id} className="flex items-center gap-1">
+                {r.kind === 'insert' ? '+' : '−'}
+                {r.text}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 text-xs"
+                  onClick={() =>
+                    setCompareResult(
+                      settleComparedRevision(compareResult, r.id, 'accept').revisions,
+                    )
+                  }
+                >
+                  {t('document.reviewAccept', 'Accept')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 text-xs"
+                  onClick={() =>
+                    setCompareResult(
+                      settleComparedRevision(compareResult, r.id, 'reject').revisions,
+                    )
+                  }
+                >
+                  {t('document.reviewReject', 'Reject')}
+                </Button>
+              </span>
+            ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span>{t('document.reviewProtect', 'Restrict editing')}</span>
@@ -593,6 +928,36 @@ export function DocumentReviewBar({
                 </option>
               ))}
             </select>
+            <Input
+              value={protectPassword}
+              type="password"
+              onChange={(e) => setProtectPassword(e.target.value)}
+              placeholder={t('document.reviewProtectionPassword', 'Protection password…')}
+              className="h-7 w-44 text-xs"
+            />
+            {protection.enforcing ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs"
+                onClick={() => saveProtection(stopProtection(protection, protectPassword).session)}
+              >
+                {t('document.reviewStopProtection', 'Stop protection')}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs"
+                onClick={() =>
+                  saveProtection(
+                    startProtection({ ...protection, mode: protect.mode }, protectPassword),
+                  )
+                }
+              >
+                {t('document.reviewStartProtection', 'Start enforcing')}
+              </Button>
+            )}
             <Input
               value={dictWord}
               onChange={(e) => setDictWord(e.target.value)}

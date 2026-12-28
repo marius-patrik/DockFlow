@@ -64,6 +64,7 @@ import {
   ContentControlProtectionExtension,
 } from '@/components/document/content-control-extension';
 import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
+import { DocumentBackstageBar } from '@/components/document/DocumentBackstageBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import {
   applyContentControlDesign,
@@ -71,6 +72,9 @@ import {
   loadContentControlsSettings,
 } from '@/components/document/DocumentContentControlsBar';
 import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
+import { DocumentCollaborationBar } from '@/components/document/DocumentCollaborationBar';
+import { DocumentCoreEditingBar } from '@/components/document/DocumentCoreEditingBar';
+import { DocumentFormatsBar } from '@/components/document/DocumentFormatsBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
@@ -114,6 +118,7 @@ import {
   DocumentReferencesBar,
   type DocumentReferencesTab,
 } from '@/components/document/DocumentReferencesBar';
+import { DocumentMacrosBar } from '@/components/document/DocumentMacrosBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
@@ -132,6 +137,7 @@ import {
 } from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
+import { DocumentVerificationBar } from '@/components/document/DocumentVerificationBar';
 import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
 import {
   autoFormatDocument,
@@ -1020,6 +1026,12 @@ export function WysiwygEditor({
   const [printOpen, setPrintOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [keytipsOpen, setKeytipsOpen] = useState(false);
+  const [macrosOpen, setMacrosOpen] = useState(false);
+  const [collaborationOpen, setCollaborationOpen] = useState(false);
+  const [formatsOpen, setFormatsOpen] = useState(false);
+  const [coreEditingOpen, setCoreEditingOpen] = useState(false);
+  const [verificationOpen, setVerificationOpen] = useState(false);
+  const [backstageOpen, setBackstageOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -4416,6 +4428,42 @@ export function WysiwygEditor({
                 onSelect: () => setShortcutsOpen((open) => !open),
               },
               {
+                id: 'document.view.macros',
+                label: t('document.macros', 'Macros'),
+                checked: macrosOpen,
+                onSelect: () => setMacrosOpen((open) => !open),
+              },
+              {
+                id: 'document.view.collaboration',
+                label: t('document.collaboration', 'Collaboration'),
+                checked: collaborationOpen,
+                onSelect: () => setCollaborationOpen((open) => !open),
+              },
+              {
+                id: 'document.view.formats',
+                label: t('document.formats', 'File formats'),
+                checked: formatsOpen,
+                onSelect: () => setFormatsOpen((open) => !open),
+              },
+              {
+                id: 'document.view.coreEditing',
+                label: t('document.coreEditing', 'Core editing'),
+                checked: coreEditingOpen,
+                onSelect: () => setCoreEditingOpen((open) => !open),
+              },
+              {
+                id: 'document.view.backstage',
+                label: t('document.backstage', 'File'),
+                checked: backstageOpen,
+                onSelect: () => setBackstageOpen((open) => !open),
+              },
+              {
+                id: 'document.view.verification',
+                label: t('document.verification', 'Verification'),
+                checked: verificationOpen,
+                onSelect: () => setVerificationOpen((open) => !open),
+              },
+              {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
                 checked: viewSettings.split,
@@ -4577,6 +4625,32 @@ export function WysiwygEditor({
             </span>
           ))}
         </div>
+      {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
+      {macrosOpen && editor ? (
+        <DocumentMacrosBar editor={editor} onClose={() => setMacrosOpen(false)} />
+      {collaborationOpen && editor ? (
+        <DocumentCollaborationBar editor={editor} onClose={() => setCollaborationOpen(false)} />
+      {formatsOpen && editor ? (
+        <DocumentFormatsBar editor={editor} onClose={() => setFormatsOpen(false)} />
+      {coreEditingOpen && editor ? (
+        <DocumentCoreEditingBar editor={editor} onClose={() => setCoreEditingOpen(false)} />
+      {verificationOpen ? (
+        <DocumentVerificationBar onClose={() => setVerificationOpen(false)} />
+      {backstageOpen && editor ? (
+        <DocumentBackstageBar
+          editor={editor}
+          onClose={() => setBackstageOpen(false)}
+          onOpenBar={(id) => {
+            if (id === 'formats') setFormatsOpen(true);
+            else if (id === 'accessibility') setAccessibilityOpen(true);
+            else if (id === 'print') setPrintOpen(true);
+            else if (id === 'collaboration') setCollaborationOpen(true);
+            else if (id === 'macros') setMacrosOpen(true);
+            else if (id === 'shortcuts') setShortcutsOpen(true);
+            else if (id === 'verification') setVerificationOpen(true);
+            else if (id === 'coreEditing') setCoreEditingOpen(true);
+          }}
+        />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
@@ -5286,14 +5360,18 @@ export function WysiwygEditor({
             <section
             </section>
       </section>
+
 import { TableKit } from '@tiptap/extension-table';
+
   type DocumentReferencesTab,
   DocumentReferencesBar,
 } from '@/components/document/DocumentReferencesBar';
+
 import { REFERENCE_NODES } from '@/components/document/references-extension';
+
   const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
       ...REFERENCE_NODES,
-      TableKit.configure({ table: { resizable: true } }),
+      TableKit.configure({ resizable: true }),
                 id: 'document.references.contents',
                 label: t('document.refContents', 'Contents'),
                 checked: referencesTab === 'contents',
@@ -5434,9 +5512,9 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
           className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
           style={
               width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
-              padding: `${pageSetup.marginCm}cm`,
+              padding: `$pageSetup.marginCmcm`,
               fontFamily: pageSetup.fontFamily,
-              fontSize: `${pageSetup.fontSizePt}pt`,
+              fontSize: `$pageSetup.fontSizePtpt`,
               ...(design
                 ? {
                     ...designCssVariables(design),
@@ -5451,7 +5529,7 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
                 style={{
                   fontFamily: design.watermark.fontFamily,
-                  fontSize: `${design.watermark.sizePt}pt`,
+                  fontSize: `$design.watermark.sizePtpt`,
                   color: design.watermark.colour,
                   opacity: design.watermark.opacity,
                   transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
@@ -5466,10 +5544,9 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
                 src={design.watermark.picture}
                 alt=""
                 style={{
-                  width: `${design.watermark.scale * 100}%`,
+                  width: `$design.watermark.scale * 100%`,
                   opacity: design.watermark.opacity,
-                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
-          {design && pageBorderCss(design.pageBorder) ? (
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,design && pageBorderCss(design.pageBorder) ? (
             <div
               aria-hidden
               className="pointer-events-none absolute"
