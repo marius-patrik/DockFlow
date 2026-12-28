@@ -176,8 +176,6 @@ import { createCadExportRouter } from './cad-export';
 import { cadFormRouter } from './cad-form';
 import { cadHistoryRouter } from './cad-history';
 import { cadHoleThreadRouter } from './cad-hole-thread';
-import { cadModifyRouter } from './cad-modify';
-import { cadSurfaceRouter } from './cad-surface';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -198,6 +196,7 @@ import {
   storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadModifyRouter } from './cad-modify';
 import { cadPatternRouter } from './cad-pattern';
 import {
   cadRenderJobs,
@@ -209,6 +208,7 @@ import {
   storyboardRenderOptions,
 } from './cad-render';
 import { cadSketchRouter } from './cad-sketch';
+import { cadSurfaceRouter } from './cad-surface';
 import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
 import { cadViewportRouter } from './cad-viewport';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -2589,14 +2589,6 @@ export const cadRouter = t.router({
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
-  modify: cadModifyRouter,
-  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
-  surface: cadSurfaceRouter,
-  /** Form / T-spline sculpting (§6): catalogue, resolution, analysis,
-   * primitives, edit, topology, validate. */
-  form: cadFormRouter,
-  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
-  history: cadHistoryRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
@@ -2612,6 +2604,18 @@ export const cadRouter = t.router({
           : (document.camSetups?.[0] ?? findCamSetup(document, '')),
       ),
   }),
+  modify: cadModifyRouter,
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+  surface: cadSurfaceRouter,
+  /** Form / T-spline sculpting (§6): catalogue, resolution, analysis,
+   * primitives, edit, topology, validate. */
+
+  /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
+  form: cadFormRouter,
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+  history: cadHistoryRouter,
 });
-import { cadSurfaceRouter } from './cad-surfaces';
-/** Surfaces (§5): creation + boundary editing catalogue/resolution. */

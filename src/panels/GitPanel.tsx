@@ -91,6 +91,10 @@ export function GitPanel() {
   const [commitMessage, setCommitMessage] = useState('');
   const [newBranch, setNewBranch] = useState('');
   const [showNewBranch, setShowNewBranch] = useState(false);
+  const [showStash, setShowStash] = useState(false);
+  const [stashMessage, setStashMessage] = useState('');
+  const [stashUntracked, setStashUntracked] = useState(false);
+  const [showMerge, setShowMerge] = useState(false);
   const [branchSubmitted, setBranchSubmitted] = useState(false);
   const branchErrors = branchSubmitted
     ? collectFormErrors([
@@ -101,10 +105,6 @@ export function GitPanel() {
         },
       ])
     : [];
-  const [showStash, setShowStash] = useState(false);
-  const [stashMessage, setStashMessage] = useState('');
-  const [stashUntracked, setStashUntracked] = useState(false);
-  const [showMerge, setShowMerge] = useState(false);
 
   const enabled = Boolean(session);
   const status = useQuery({ ...trpc.git.status.queryOptions(), enabled });
@@ -505,6 +505,24 @@ export function GitPanel() {
     },
     context: [
       {
+        id: 'git.stash',
+        label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
+        disabled: !session,
+        onSelect: () => setShowStash(true),
+      },
+      {
+        id: 'git.stash-pop',
+        label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
+        disabled: !session || stashPop.isPending,
+        onSelect: () => stashPop.mutate(undefined),
+      },
+      {
+        id: 'git.merge',
+        label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
+        disabled: !session,
+        onSelect: () => setShowMerge(true),
+      },
+      {
         id: 'git.fetch',
         label: 'Fetch',
         icon: RefreshCw,
@@ -894,11 +912,3 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
     />
   );
 }
-  // git.autofetch: silent interval fetch while this panel is mounted;
-  // errors stay silent so an offline remote cannot spam toasts. Fetch
-  // once on mount too, then on the configured period.
-      onError: () => {},
-  const silentFetchRef = silentFetch.mutate;
-    silentFetchRef();
-    const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
-  }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);

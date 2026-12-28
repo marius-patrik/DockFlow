@@ -488,5 +488,3 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
     </div>
   );
 }
-          key={`cf-${rule.priority}-${formatA1Range(rule.range)}-${rule.type}`}
-          key={`dv-${formatA1Range(rule.range)}-${rule.type}-${rule.operator ?? ''}-${rule.formulae.join(' ')}`}

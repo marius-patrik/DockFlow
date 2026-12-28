@@ -1,15 +1,23 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { List, Workflow } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 import {
   BULLET_GALLERY,
+  canConvertToSmartArt,
+  convertParagraphsToSmartArt,
+  convertSmartArtToParagraphs,
   LINE_SPACING_PRESETS,
   NUMBER_STYLES,
   paragraphLines,
   rulerTicks,
+  type SmartArtGrouping,
   shiftListLevels,
+  smartArtConversionPreview,
+  suggestSmartArtLayout,
   toggleListType,
 } from '@/lib/slide-paragraph';
 
@@ -201,6 +209,148 @@ function Ruler({
   );
 }
 
+/** Convert to SmartArt (§2.4): layout/grouping/node-cap controls with
+ * live preview; convert back to text on a SmartArt graphic. */
+function SmartArtConvertBlock({
+  selected,
+  onShape,
+}: {
+  selected: SlideShape;
+  onShape: (patch: Partial<SlideShape>) => void;
+}) {
+  const { t } = useTranslation();
+  const [smartArtLayoutChoice, setSmartArtLayoutChoice] = useState<string | null>(null);
+  const [smartArtGrouping, setSmartArtGrouping] = useState<SmartArtGrouping>('grouped');
+  const [smartArtMaxNodes, setSmartArtMaxNodes] = useState(12);
+  const [smartArtShapeId, setSmartArtShapeId] = useState(selected.id);
+  if (smartArtShapeId !== selected.id) {
+    setSmartArtShapeId(selected.id);
+    setSmartArtLayoutChoice(null);
+  }
+  const smartArtOptions = {
+    layoutId: smartArtLayoutChoice ?? suggestSmartArtLayout(selected),
+    grouping: smartArtGrouping,
+    maxItems: smartArtMaxNodes,
+  };
+  const smartArtPreview = smartArtConversionPreview(selected, smartArtOptions);
+  const smartArtCategories = [...new Set(SMARTART_LAYOUTS.map((layout) => layout.category))];
+  const smartArtLayoutSelect = (value: string, onChange: (layoutId: string) => void) => (
+    <Field label={t('slide.smartArtLayout', 'SmartArt layout')}>
+      <select
+        className={inputClass}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={t('slide.smartArtLayout', 'SmartArt layout')}
+      >
+        {smartArtCategories.map((category) => (
+          <optgroup
+            key={category}
+            label={t(
+              `slide.smartArtCategory${category[0].toUpperCase()}${category.slice(1)}`,
+              category,
+            )}
+          >
+            {SMARTART_LAYOUTS.filter((layout) => layout.category === category).map((layout) => (
+              <option key={layout.id} value={layout.id}>
+                {layout.title}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </Field>
+  );
+  return (
+    <>
+      {selected.kind === 'smartart' ? (
+        <div className="flex flex-col gap-2">
+          {smartArtLayoutSelect(selected.smartArtLayout || 'basic-list', (layoutId) =>
+            onShape({ smartArtLayout: layoutId }),
+          )}
+          <button
+            type="button"
+            className={`${btnClass} inline-flex items-center gap-1`}
+            onClick={() => {
+              const patch = convertSmartArtToParagraphs(selected);
+              if (patch) onShape(patch);
+            }}
+          >
+            <List className="size-(--icon-size-sm)" />
+            {t('slide.convertSmartArtToText', 'Convert back to text')}
+          </button>
+        </div>
+      ) : canConvertToSmartArt(selected) && smartArtPreview ? (
+        <div className="flex flex-col gap-2">
+          {smartArtLayoutSelect(smartArtOptions.layoutId, setSmartArtLayoutChoice)}
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={t('slide.smartArtGrouping', 'Paragraph grouping')}>
+              <select
+                className={inputClass}
+                value={smartArtGrouping}
+                onChange={(e) => setSmartArtGrouping(e.target.value as SmartArtGrouping)}
+                aria-label={t('slide.smartArtGrouping', 'Paragraph grouping')}
+              >
+                <option value="grouped">
+                  {t('slide.smartArtGroupingGrouped', 'Sub-levels inside node')}
+                </option>
+                <option value="flat">
+                  {t('slide.smartArtGroupingFlat', 'Every paragraph a node')}
+                </option>
+                <option value="topOnly">
+                  {t('slide.smartArtGroupingTopOnly', 'Top level only')}
+                </option>
+              </select>
+            </Field>
+            <Num
+              label={t('slide.smartArtMaxNodes', 'Max nodes')}
+              step={1}
+              min={1}
+              max={12}
+              value={smartArtMaxNodes}
+              onChange={(v) => setSmartArtMaxNodes(Math.round(v))}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t('slide.smartArtConvertPreview', {
+              defaultValue: '{{nodes}} node(s) from {{lines}} paragraph(s)',
+              nodes: smartArtPreview.items.length,
+              lines: smartArtPreview.sourceLines,
+            })}
+            {smartArtPreview.overflowMerged > 0 &&
+              ` · ${t('slide.smartArtConvertOverflow', {
+                defaultValue: '{{count}} extra paragraph(s) merge into the last node',
+                count: smartArtPreview.overflowMerged,
+              })}`}
+            {smartArtPreview.skippedLines > 0 &&
+              ` · ${t('slide.smartArtConvertSkipped', {
+                defaultValue: '{{count}} sub-level paragraph(s) skipped',
+                count: smartArtPreview.skippedLines,
+              })}`}
+          </p>
+          <button
+            type="button"
+            className={`${btnClass} inline-flex items-center gap-1`}
+            onClick={() => {
+              const patch = convertParagraphsToSmartArt(selected, smartArtOptions);
+              if (patch) onShape(patch);
+            }}
+          >
+            <Workflow className="size-(--icon-size-sm)" />
+            {t('slide.convertToSmartArt', 'Convert to SmartArt')}
+          </button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {t(
+            'slide.smartArtConvertHint',
+            'Select a text shape with paragraphs to convert it to SmartArt.',
+          )}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** Home §2.4 Paragraph section (slice 7): bullets, numbering, multilevel
  * levels, line spacing, alignment, direction, columns, Paragraph dialog,
  * ruler with tab stops, AutoFit, wrap, margins, RTL. */
@@ -334,6 +484,7 @@ export function SlideParagraphSection({
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
       <h4 className="font-medium">{t('slide.paragraph', 'Paragraph')}</h4>
+      <SmartArtConvertBlock selected={selected} onShape={onShape} />
       <div className="flex flex-wrap gap-1">
         <button
           type="button"
