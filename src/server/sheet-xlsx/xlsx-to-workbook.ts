@@ -427,8 +427,6 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       language: clean((wb as { language?: string }).language),
     },
     customProperties: [],
-    customLists: [],
-    cellStyles: [],
     tableStyles: [],
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),
@@ -447,4 +445,3 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
   };
 }
-import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';

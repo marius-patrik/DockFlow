@@ -308,7 +308,10 @@ export function cellStyleFormatFromCellStyle(style: Record<string, unknown>): Sh
   if (bg?.rgb) format.fillColor = bg.rgb;
   const bd = style.bd as Record<string, { s?: number; cl?: { rgb?: string } }> | undefined;
   if (bd && Object.keys(bd).length) {
-    const edgeNames = new Map<string, 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'>([
+    const edgeNames = new Map<
+      string,
+      'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'
+    >([
       ['t', 'top'],
       ['r', 'right'],
       ['b', 'bottom'],

@@ -730,10 +730,10 @@ console.log('sheet slice17 smoke: all ok');
 // Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
 import {
   applyCellStyle as applyNamedCellStyle,
-  cellStyleCatalogue as namedCellStyleCatalogue,
   cellStyleFromSelection,
   deleteCellStyle as deleteNamedCellStyle,
   mergeCellStyles as mergeNamedCellStyles,
+  cellStyleCatalogue as namedCellStyleCatalogue,
   upsertCellStyle as upsertNamedCellStyle,
 } from '../src/lib/sheet-cell-styles';
 
