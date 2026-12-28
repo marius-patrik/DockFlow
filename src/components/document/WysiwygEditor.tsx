@@ -1097,7 +1097,7 @@ export function WysiwygEditor({
           const mark = view.state.schema.marks.revision?.create({
             id: `rev-${Date.now().toString(36)}`,
             kind: 'insert',
-            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '',
             createdAt: Date.now(),
             detail: '',
           });
