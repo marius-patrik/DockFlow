@@ -1,10 +1,14 @@
-import { cp, mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { encodeFileContent, FILE_ENCODINGS } from '../file-encoding';
+import { moveToTrash } from '../file-trash/move-to-trash';
+import { purgeExpiredTrash } from '../file-trash/purge-expired-trash';
+import { readTrashEntries } from '../file-trash/read-trash-entries';
+import { restoreTrashEntry } from '../file-trash/restore-trash-entry';
 import { effectiveHost } from '../hosts/effective-host';
 import {
   remoteCopy,
@@ -115,9 +119,17 @@ export const mutationProcedures = {
       return { path: to.rel };
     }),
 
+  /**
+   * Delete moves the payload to the account trash (UX §12) and
+   * returns its entry id for undo; retention purge runs opportunistically.
+   * SSH hosts keep the remote delete (no trash store on the far side).
+   */
   delete: hostProcedure.input(z.object({ path: pathInput })).mutation(async ({ ctx, input }) => {
     const host = await effectiveHost(ctx.session.user.id);
-    if (host.kind === 'ssh') return remoteDelete(host, input.path);
+    if (host.kind === 'ssh') {
+      const result = await remoteDelete(host, input.path);
+      return { ...result, trashId: null as string | null };
+    }
     const root = await activeRepoRoot(ctx.session.user.id);
     const { abs, rel } = resolveWorkspacePath(input.path, root);
     if (!rel) {
@@ -131,12 +143,41 @@ export const mutationProcedures = {
     });
     try {
       await stat(abs);
-      await rm(abs, { recursive: true, force: false });
+      await purgeExpiredTrash(ctx.session.user.id).catch(() => 0);
+      const meta = await moveToTrash({
+        userId: ctx.session.user.id,
+        absPath: abs,
+        originalPath: rel,
+        repoRoot: root,
+        origin: 'delete',
+      });
+      return { path: rel, trashId: meta.id as string | null };
     } catch (error) {
       throw fsError(error, rel);
     }
-    return { path: rel };
   }),
+
+  /** Trash contents for this account, expired entries purged first. */
+  trashList: hostProcedure.query(async ({ ctx }) => {
+    await purgeExpiredTrash(ctx.session.user.id).catch(() => 0);
+    const entries = await readTrashEntries(ctx.session.user.id);
+    return {
+      entries: entries.map(({ id, originalPath, deletedAt, origin, kind }) => ({
+        id,
+        originalPath,
+        deletedAt,
+        origin,
+        kind,
+      })),
+    };
+  }),
+
+  /** Undo a trash entry back to its original path. */
+  trashRestore: hostProcedure
+    .input(z.object({ id: z.string().max(64), overwrite: z.boolean().optional() }))
+    .mutation(async ({ ctx, input }) =>
+      restoreTrashEntry(ctx.session.user.id, input.id, { overwrite: input.overwrite }),
+    ),
 
   /** Copy a file/directory (clipboard paste). Destination must not exist. */
   copy: hostProcedure

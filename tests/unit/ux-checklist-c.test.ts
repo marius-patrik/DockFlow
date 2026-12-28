@@ -5,7 +5,7 @@ import { clearNotifications, getNotifications, recordNotification } from '@/lib/
 import { evaluateLatencyBudget } from '@/lib/perf-budget/evaluate-latency-budget';
 import { sumLayoutShift } from '@/lib/perf-budget/sum-layout-shift';
 import { resolveProgressDisplay } from '@/lib/progress/resolve-progress-display';
-import { confirmSignOutIfDirty } from '@/lib/session/confirm-sign-out-if-dirty';
+import { signOutGuard } from '@/lib/session/sign-out-guard';
 
 describe('UX §10 latency budgets', () => {
   test('medians pass, warn over budget, fail past the regression multiple', () => {
@@ -68,12 +68,12 @@ describe('UX §12 typed confirmation and sign-out guard', () => {
     expect(typedConfirmationMatches('my-vault', 'My-Vault')).toBe(false);
   });
 
-  test('clean session signs out without a prompt', async () => {
-    const ok = await confirmSignOutIfDirty(
-      { 'a.ts': false },
-      { title: 'Sign out?', body: (count) => `${count} dirty`, actionLabel: 'Sign out' },
-    );
-    expect(ok).toBe(true);
+  test('clean session signs out without a prompt; dirty files are named', () => {
+    expect(signOutGuard({ 'a.ts': false })).toEqual({ needsConfirm: false, unsavedPaths: [] });
+    expect(signOutGuard({ 'b.ts': true, 'a.ts': true })).toEqual({
+      needsConfirm: true,
+      unsavedPaths: ['a.ts', 'b.ts'],
+    });
   });
 });
 

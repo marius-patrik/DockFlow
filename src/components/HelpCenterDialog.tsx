@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SetupChecklist } from '@/components/SetupChecklist';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { downloadBackupExport } from '@/lib/backup/download-backup-export';
+import { restoreBackupEntries } from '@/lib/backup/restore-backup-entries';
+import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
@@ -67,6 +71,7 @@ export function HelpCenterDialog({
   const activePanelId = useAppStore((state) => state.activePanelId);
   const openPanelCount = useAppStore((state) => state.panelIds.length);
   const [note, setNote] = useState('');
+  const restoreInputRef = useRef<HTMLInputElement>(null);
   const [listQuery, setListQuery] = useState('');
   const [tutorials, setTutorials] = useState<TutorialProgress>(() =>
     parseTutorialProgress(localStorage.getItem('dockflow-panel-tutorials-v1')),
@@ -463,6 +468,76 @@ export function HelpCenterDialog({
                   }}
                 >
                   {t('help.downloadDiagnostics', { defaultValue: 'Download diagnostics' })}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const count = downloadBackupExport();
+                    toast.add({
+                      title: t('help.backupExported', {
+                        defaultValue: 'Backup exported — {{count}} local entries, secrets excluded',
+                        count,
+                      }),
+                    });
+                  }}
+                >
+                  {t('help.exportBackup', { defaultValue: 'Export backup' })}
+                </Button>
+                <input
+                  ref={restoreInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  aria-label={t('help.restoreBackup', { defaultValue: 'Restore backup' })}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file) return;
+                    void file.text().then(async (text) => {
+                      const verified = verifyBackupRestore(text);
+                      if (!verified.ok) {
+                        toast.add({
+                          type: 'error',
+                          title: t('help.backupRestoreInvalid', {
+                            defaultValue:
+                              'That file is not a Dockflow backup — nothing was restored',
+                          }),
+                        });
+                        return;
+                      }
+                      const confirmed = await requestConfirm({
+                        title: t('help.backupRestoreConfirmTitle', {
+                          defaultValue: 'Restore this backup?',
+                        }),
+                        description: t('help.backupRestoreConfirmBody', {
+                          defaultValue:
+                            '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
+                          count: verified.entries.length,
+                          date: verified.exportedAt.slice(0, 10) || file.name,
+                        }),
+                        actionLabel: t('help.restoreBackup', {
+                          defaultValue: 'Restore backup',
+                        }),
+                      });
+                      if (!confirmed) return;
+                      const count = restoreBackupEntries(localStorage, verified.entries);
+                      toast.add({
+                        title: t('help.backupRestored', {
+                          defaultValue: 'Backup restored — {{count}} local entries',
+                          count,
+                        }),
+                      });
+                      window.location.reload();
+                    });
+                  }}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => restoreInputRef.current?.click()}
+                >
+                  {t('help.restoreBackup', { defaultValue: 'Restore backup' })}
                 </Button>
                 <Button
                   size="sm"

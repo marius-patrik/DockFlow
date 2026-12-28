@@ -122,6 +122,26 @@ export const conversationsRouter = t.router({
       });
     }),
 
+  setArchived: protectedProcedure
+    .input(z.object({ id: z.number().int(), archived: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (owned.kind === 'assistant' || owned.kind === 'percy') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'The pinned Assistant conversation cannot be archived',
+        });
+      }
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ archivedAt: input.archived ? new Date() : null, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {

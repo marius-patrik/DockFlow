@@ -13,6 +13,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.prefetchStrategy': 'preload performance speed rychlost',
   'general.confirmDestructive': 'delete warning prompt ask confirmation potvrdenie potvrzeni',
   'general.confirmCloseDirty': 'unsaved warning prompt discard neulozene neulozene',
+  'general.trashRetentionDays': 'trash retention deleted recover days kos smazane obnovit dni',
   'appearance.sidebarPosition': 'side panel left right bocny panel',
   'appearance.sidebarCollapsed': 'hide sidebar rail skryt',
   'appearance.sidebarWidth': 'side panel width sirka',
@@ -92,7 +93,10 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'terminal.cursorStyle': 'cursor shape block bar kurzor',
   'terminal.cursorBlink': 'cursor blinking flash blikanie blikani',
   'terminal.scrollback': 'history lines buffer historia historie',
+  'terminal.bellAnnounce': 'terminal bell announce screen reader accessibility zvonek oznameni',
   'terminal.shell': 'bash zsh fish powershell shell',
+  'terminal.screenReaderMode':
+    'screen reader accessibility voiceover nvda citacka obrazovky ctecka',
   'browser.searchEngine': 'google duckduckgo bing search vyhladavac vyhledavac',
   'browser.homepage': 'home page start page domovska stranka',
   'browser.adBlock': 'adblock ads trackers blocking reklamy',

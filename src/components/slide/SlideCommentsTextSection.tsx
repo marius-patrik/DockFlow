@@ -193,7 +193,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
               className={buttonClass}
               onClick={() => props.onSlide({ comments: deleteComment(slide, comment.id).comments })}
             >
-              {t('slide.delete', { defaultValue: 'Delete' })}
+              {t('slide.delete', { defaultValue: 'Delete comment' })}
             </button>
           </div>
         </div>

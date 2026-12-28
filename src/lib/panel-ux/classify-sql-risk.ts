@@ -60,7 +60,7 @@ export function classifySqlRisk(sql: string): SqlRisk {
     for (const word of [verb, ...found]) {
       if (!verbs.includes(word)) verbs.push(word);
     }
-    const hasWhere = words.includes('WHERE');
+    const hasWhere = (words as string[]).includes('WHERE');
     for (const word of found) {
       if (word === 'DROP' || word === 'TRUNCATE') {
         reasons.push(`${word} removes data or schema`);

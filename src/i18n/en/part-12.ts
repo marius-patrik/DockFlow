@@ -408,7 +408,7 @@ export default {
       draftOnly: 'Draft only',
       readyOnly: 'Ready only',
       filter: 'Filter',
-      clear: 'Clear',
+      clear: 'Clear filters',
       saved: 'Saved filters',
       saveFilter: 'Save filter',
       filterName: 'Filter name',

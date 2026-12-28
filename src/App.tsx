@@ -113,6 +113,7 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 
+import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import {
   ensureBuiltinProfile,
@@ -352,10 +353,12 @@ function DockflowShell() {
         settingsSaveQueue.enqueue(async () => {
           if (!isCurrentAccount(epoch)) return;
           reportSyncStart();
-          const result = await client.settings.save.mutate({
+          const result = await saveSettingsWithConflictChoice(
+            (baseUpdatedAt) => client.settings.save.mutate({ data, baseUpdatedAt }),
+            () => client.settings.get.query(),
             data,
-            baseUpdatedAt: settingsServerUpdatedAt() ?? undefined,
-          });
+            settingsServerUpdatedAt() ?? undefined,
+          );
           reportSyncSuccess();
           noteSettingsServerUpdatedAt(result.updatedAt);
         });

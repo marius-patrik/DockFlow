@@ -35,7 +35,11 @@ describe('requestConfirm', () => {
 
   test('outcome labels ride the pending request for the host to render', async () => {
     resetConfirmForTests();
-    const seen: Array<{ action?: string; cancel?: string; destructive?: boolean }> = [];
+    const seen: Array<{
+      action: string | undefined;
+      cancel: string | undefined;
+      destructive: boolean | undefined;
+    }> = [];
     const unsubscribe = subscribeConfirm((pending) => {
       if (pending)
         seen.push({

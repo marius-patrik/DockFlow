@@ -47,8 +47,8 @@ const suppressedToasts = new Map<
     type?: string | undefined;
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
+    actionProps?: Parameters<typeof toastManager.add>[0]['actionProps'];
     data?: unknown;
-    actionProps?: unknown;
   }
 >();
 /** Live toast id → last type, so a cue sounds on type change only. */
@@ -67,11 +67,15 @@ function recordToast(
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
     type?: string | undefined;
-    data?: unknown;
     actionProps?: unknown;
+    data?: unknown;
   },
 ): void {
   if (typeof options.title !== 'string') return;
+  // Decision toasts (§13) also land in the inbox half of the centre,
+  // action included, until the action runs.
+  const decision = isDecisionToast(options);
+  const handler = decision ? decisionActionHandler(options.actionProps) : undefined;
   // Deep link (UX §13): toast.add({ data: { panelId } }) makes the
   // bell record open that panel — agent/background completions land
   // the user back on the surface that finished.
@@ -79,20 +83,16 @@ function recordToast(
     options.data && typeof options.data === 'object' && 'panelId' in options.data
       ? (options.data as { panelId?: unknown }).panelId
       : undefined;
-  // Decision toasts (§13) also land in the inbox half of the centre,
-  // action included, until the action runs.
-  const decision = isDecisionToast(options);
-  const handler = decision ? decisionActionHandler(options.actionProps) : undefined;
   recordNotification({
     toastId: id,
     title: options.title,
     ...(typeof options.description === 'string' ? { description: options.description } : {}),
     ...(options.type ? { type: options.type } : {}),
-    ...(typeof panelId === 'string' && panelId ? { panelId } : {}),
     ...(decision ? { decision: true } : {}),
     ...(handler
       ? { action: { label: decisionActionLabel(options.actionProps), onClick: handler } }
       : {}),
+    ...(typeof panelId === 'string' && panelId ? { panelId } : {}),
   });
 }
 

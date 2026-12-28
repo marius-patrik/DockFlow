@@ -18,6 +18,12 @@ import { useChatContributions } from '@/components/chat/use-chat-contributions';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { downloadText } from '@/lib/document';
+import {
+  conversationExportFilename,
+  conversationMarkdown,
+} from '@/lib/panel-ux/conversation-markdown';
+import { groupConversations } from '@/lib/panel-ux/group-conversations';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -248,6 +254,47 @@ export function ChatPanel() {
     }
   };
 
+  const exportConversation = async (conversation: Conversation) => {
+    const title = conversationTitle(
+      conversation,
+      conversation.kind === 'assistant' ? 'Assistant' : t('newChat'),
+    );
+    try {
+      const messages = await client.chat.messages.list.query({
+        conversationId: conversation.id,
+      });
+      downloadText(
+        conversationMarkdown(
+          title,
+          messages.map((message) => ({ ...message, parts: message.parts ?? null })),
+        ),
+        conversationExportFilename(title),
+        'text/markdown',
+      );
+      toast.add({ title: t('panelUx.exportedConversation', { title }) });
+    } catch (error) {
+      toast.add({
+        title: t('panelUx.exportConversationFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
+
+  const setArchived = async (conversation: Conversation, archived: boolean) => {
+    try {
+      await client.chat.conversations.setArchived.mutate({ id: conversation.id, archived });
+      invalidateConversations();
+      toast.add({
+        title: archived ? t('panelUx.conversationArchived') : t('panelUx.conversationUnarchived'),
+      });
+    } catch (error) {
+      toast.add({
+        title: t('panelUx.archiveFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
+
   const requestDelete = (conversation: Conversation) => {
     if (confirmDestructiveEnabled()) setDeleteTarget(conversation);
     else void remove(conversation);
@@ -286,7 +333,9 @@ export function ChatPanel() {
     createConversation,
     select,
     requestRename,
+    exportConversation,
     requestDelete,
+    setArchived: (conversation, archived) => void setArchived(conversation, archived),
     refreshAll,
   });
 
@@ -300,12 +349,7 @@ export function ChatPanel() {
     conversationTitle(conversation, t('newChat')).toLowerCase().includes(query) ||
     (conversation.model ?? '').toLowerCase().includes(query) ||
     (conversation.agentId ?? '').toLowerCase().includes(query);
-  const chatConversations = conversations.filter(
-    (entry) => entry.kind === 'chat' && matches(entry),
-  );
-  const agentConversations = conversations.filter(
-    (entry) => entry.kind === 'acp' && matches(entry),
-  );
+  const grouped = groupConversations(conversations.filter(matches));
 
   return (
     <div data-chat-panel className="flex h-full">
@@ -314,8 +358,9 @@ export function ChatPanel() {
           agents={agents}
           assistantConversation={assistantConversation}
           assistantPending={assistantQuery.isPending}
-          chatConversations={chatConversations}
-          agentConversations={agentConversations}
+          chatConversations={grouped.chats}
+          agentConversations={grouped.agents}
+          archivedConversations={grouped.archived}
           selectedId={selectedId}
           search={search}
           onSearchChange={setSearch}

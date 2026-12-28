@@ -408,7 +408,7 @@ export default {
       draftOnly: 'Len koncepty',
       readyOnly: 'Len pripravené',
       filter: 'Filtrovať',
-      clear: 'Vymazať',
+      clear: 'Vymazať filtre',
       saved: 'Uložené filtre',
       saveFilter: 'Uložiť filter',
       filterName: 'Názov filtra',

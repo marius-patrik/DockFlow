@@ -321,15 +321,25 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
+  (35 bare Delete/Remove/Clear/Revoke labels renamed verb+object in
+  EN/CS/SK with usage-verified objects, TODO row 39; shared generic
+  keys — common delete, repository.delete, orgs remove, browser
+  remove, document textDelete — remain, object from row context.)
 - [ ] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved"). (`composeErrorCopy` in
-  `src/lib/microcopy/`, rendered by the shared `PanelError` surface,
-  unit-tested; `errorCopy` (`src/lib/microcopy/error-copy.ts`) +
-  `toast.errorCopy` compose the four parts in order, wired at video
-  job and video preferences import errors. Remaining: migrate the
-  other raw `toast.error(error.message)` sites, then flip.)
+  was preserved ("Your draft is saved"). Mechanisms landed:
+  `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
+  compose the four parts in order, wired at video job and video
+  preferences import errors; `composeErrorCopy` in `src/lib/microcopy/`
+  rendered by the shared `PanelError` surface, unit-tested. Remaining:
+  migrate the other raw `toast.error(error.message)` sites, then flip.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
-  persist above fields.
+  persist above fields. (Row 39 slice: shared `Input`/`Textarea`
+  derive a persistent accessible name from a naming placeholder via
+  `placeholderAriaLabel` — explicit aria names and id-labelled
+  fields keep their own naming, example placeholders name nothing;
+  47 shared placeholder fields measured without an in-tag name.
+  Remaining: visible persistent labels above fields and the raw
+  `<input>`/`<textarea>` sites, then flip.)
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
   no tooltip repeats the visible label verbatim. (Row 39 slice:
   `resolveTooltipCopy` drops an action line that repeats the visible
@@ -347,8 +357,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `requestConfirm` host — GitHub deletes, custom actions, illustrator
   artboard/layer/recovery/open, slide timings/ink, video resume — with
   outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
-  "Discard timings", "Start over"), EN/CS/SK copy; remaining bespoke
-  AlertDialogs still to audit before flipping.)
+  "Discard timings", "Start over"), EN/CS/SK copy; keychain/chat/browser
+  dialogs audited ("Close anyway", "Delete forever", "Fill") and the
+  voice wordlist flags Yes/No. Remaining: bespoke AlertDialogs audit
+  before flipping.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
   in 30 s"), action where useful. Mechanism landed: `successCopy`
   (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
@@ -363,8 +375,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   outline — now name what is missing and the next step, EN/CS/SK
   together. Remaining: audit the rest of the empty keys per panel,
   then flip.)
-- [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
-  within the guide; zero jokes in errors/security.
+- [x] **P2** Personality in low-stakes copy (empty chat, new-tab page)
+  within the guide; zero jokes in errors/security — daily-rotating
+  warm line on the empty Agent chat and the non-private browser
+  new-tab page only, EN/CS/SK (`personality.*`,
+  `src/lib/microcopy/personality-line-key.ts`, unit-tested rotation
+  + locale parity); private tab, errors and security copy stay plain.
 
 ## 5. Typography
 
@@ -548,7 +564,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   inputs are hidden file pickers; toasts announce via the Base UI
   viewport `aria-live="polite"`, sync/save state is a `role="status"`
   region, and sync/music status and chat completion announce via
-  sr-only live text. Opt-in terminal bell announcements remain.)
+  sr-only live text. Terminal bell: visual badge plus opt-in
+  `terminal.bellAnnounce` polite live region that re-announces every
+  ring, TODO row 43.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators. (Tab move left/right buttons in the group header;
@@ -565,7 +583,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   alternatives/summaries. (Diagram canvas has an sr-only node/edge/
   selection summary, PDF canvas is aria-hidden beside its text layer
   with named pages, image/UV canvases are named — UV arrows select
-  islands. VoiceOver/NVDA passes and terminal text remain.)
+  islands. Terminal: xterm screenReaderMode on by default via
+  `terminal.screenReaderMode`, live-applied, rows exposed as text
+  with output announced; resolver gate-tested. VoiceOver/NVDA
+  passes remain, box stays open.)
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
@@ -749,49 +770,93 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [ ] **P0** Autosave everywhere with visible saved/saving/unsaved state;
   dirty indicators on tabs, documents, settings, diagrams.
+  (Editor autosave modes + tab dirty dot + statusbar sync element
+  saved/syncing/offline/conflict, now EN/CS/SK; settings/layout save
+  queues report into it. Remaining: per-surface saved state on
+  documents/diagrams/settings themselves.)
 - [ ] **P0** Undo/redo for every mutation class: file delete/rename/move,
   git discard, DB row edit/delete, keychain delete (trash), settings
   change, layout change, profile switch, context-menu edit — accept:
   undo matrix checked; `mod+z` scope is the focused surface.
+  (Matrix now: file delete → trash + Undo toast, rename/move → Undo
+  toast, git discard → trash snapshot + Undo toast, keychain delete →
+  trash, layout change → history step back/forward. DB row edit/delete now Undo-toast
+  (inverse values / snapshot re-insert). Remaining: settings change,
+  profile switch, context-menu edit,
+  `mod+z` scope audit.)
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
-  actions. (Typed-confirmation mechanism done: `requireTypedText` on
-  `requestConfirm`, host arms only on exact match EN/CS/SK,
-  unit-tested; GitHub discussion/branch/tag/review-comment deletes
-  migrated off native `window.confirm`. Remaining: adopt typed
-  confirmation at vault/account irreversible actions and audit every
-  destructive call site for consequence + reversibility copy.)
+  actions.
+  (Delete/discard confirmations name the path, consequence and trash
+  reversibility EN/CS/SK. Typed-confirmation mechanism done:
+  `requireTypedText` on `requestConfirm`, host arms only on exact
+  match EN/CS/SK, unit-tested; GitHub discussion/branch/tag/
+  review-comment deletes migrated off native `window.confirm`.
+  Remaining: adopt typed confirmation at vault/account irreversible
+  actions and audit every destructive surface against this copy rule.)
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
-  (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
-  conversation across Chat/ACP/Percy composers, account-scoped
-  localStorage, debounced write + flush on unmount/pagehide,
-  clear-on-send writes through so sent text never resurrects,
-  "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
-  unsaved editor buffers, terminal scrollback, form inputs.)
-  (Phase 8: reload/close confirms while editor files are dirty, so the
-  window-close path no longer loses edits silently; buffer restore
-  itself remains.)
+  (Chat drafts done phase 27; editor hot-exit buffers now
+  account-scoped with 30-day expiry + "Unsaved changes recovered"
+  notice EN/CS/SK, untitled buffer account-scoped, terminal
+  scrollback persisted account-scoped — 500 lines/128k chars, 7-day
+  expiry, recovered banner in-terminal. Generic form inputs:
+  `useFormRecovery` + `src/lib/form-recovery/` persist text fields
+  account-scoped (7-day expiry, caps, secret-named fields never
+  stored), restore with a "recovered" notice + discard, clear on
+  submit; adopted in GitHub create issue/pull and new-file forms.
+  Remaining: adopt in the remaining long forms.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
+  (Statusbar sync element covers saved/syncing/offline/conflict
+  EN/CS/SK; layout conflict retry keeps the local copy. Settings
+  conflicts now surface a diff/choice dialog from the sync element
+  (TODO row 47): a stale base no longer 409s every later save, an
+  identical server copy adopts its base as already-synced, and a
+  genuine difference lists each disagreeing key with local/server
+  values for Keep mine / Use server — neither side overwritten
+  before the choice, EN/CS/SK, unit tests in
+  `tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
+  and screenshot evidence, so the box stays open.)
 - [ ] **P1** Version history for documents/diagrams/settings/profiles
   with restore; trash with retention setting for files/keychain/chats.
+  (File trash: delete/discard payloads kept 30 days with list/restore
+  procedures and opportunistic purge; keychain trash exists.
+  Retention is the `general.trashRetentionDays` setting (1–365,
+  default 30, server purge honours it per account).
+  Remaining: chat trash, version history for
+  documents/diagrams/profiles; settings history in flight in group D.)
 - [ ] **P1** Backup/export: one-click export of workspace data, settings,
   profiles, keychain (encrypted) with restore verification.
+  (Server backup/restore with checksum manifest + drill in
+  `ops/backup.md`; keychain encrypted export/import exists.
+  One-click in-app local export landed (TODO row 47): Help centre
+  Export backup downloads every local Dockflow entry (settings,
+  layout, profiles, panel state) as one dated JSON with a manifest;
+  secret-looking keys are excluded and counted, never exported —
+  unit tests 2/2, EN/CS/SK. Restore verification landed (TODO row
+  47): Help centre Restore backup verifies the manifest before
+  writing anything, refuses secret/foreign keys even in a crafted
+  file (counted), confirms count + date, restores and reloads —
+  round-trip unit tests, EN/CS/SK. Remaining: server workspace
+  data in the same export, so the box stays open.)
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
-  (Sign-out warns on dirty files via
-  `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
-  unit-tested — command-palette and account-menu paths both wired
-  (TODO row 47). Remaining: mirror-leak audit on account switch.)
+  (TODO row 47 slice: both sign-out paths — account menu and palette —
+  run `requestSignOut`, which names every dirty file in a confirm dialog
+  and keeps the session on cancel; clean buffers sign out directly.
+  Unsynced-work warning and mirror-leak audit remain, box stays open.)
+  (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
+  hot-exit buffers, untitled buffer, terminal scrollback, layout
+  history; legacy unscoped buffer keys removed unread.)
 - [x] **P2** "Time machine" layout history: step back through workspace
   arrangements. (TODO row 47 slice: every distinct arrangement saved
   is recorded in a capped local ring (`src/lib/layout-history/`,
   consecutive duplicates collapse, recording after stepping back
-  truncates the forward branch like undo); View menu Previous/Next
-  arrangement steps through it, toasting the position ("Arrangement
-  2 of 5") or explaining at either end; stepped arrangements persist
+  truncates the forward branch like undo); View menu and Layout
+  context-menu Previous/Next arrangement step through it, toasting the
+  position or explaining at either end; stepped arrangements persist
   as current without re-recording. Unit tests in
   `tests/unit/layout-history.test.ts`.)
 
@@ -1398,14 +1463,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 ### Code editor
 - [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
-  (Checklist E: find/replace/word-wrap added to the editor-action
-  palette catalogue; toolbar gained find, find/replace, go-to-line,
+  (Checklist E: find/replace/word-wrap in the editor-action palette
+  catalogue; toolbar gained find, find/replace, go-to-line,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
-  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.
-  Go-to-symbol fallback: Monaco quick-outline answers from the regex
-  outline for Python/Rust/Go/shell/Markdown when no LSP server is
-  connected, and stays silent when one is — unit tests 4/4;
-  minimap/word-wrap toggles are also palette commands flipping the
+  Monaco shortcuts native. Breadcrumb segments reveal their own
+  folder/file in Explorer via `requestExplorerReveal` instead of
+  opening it wherever it was; pure `editorBreadcrumbSegments`, unit
+  tests 4/4. Go-to-symbol fallback: Monaco quick-outline answers
+  from the regex outline for Python/Rust/Go/shell/Markdown when no
+  LSP server is connected, and stays silent when one is — unit tests
+  4/4. Minimap/word-wrap toggles are palette commands flipping the
   real `editor.minimap`/`editor.wordWrap` settings, bindable by
   command id. Remaining: toolbar/shortcut audit per action,
   screenshot.)
@@ -1473,15 +1540,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Command blocks (Warp-style) with per-command actions.
 
 ### Database
-- [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
+- [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
   destructive SQL confirmation with row-count preview. (TODO row 61:
   `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE,
-  and `classifyDestructiveSql` adds DROP COLUMN;
-  writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
-  honouring general.confirmDestructive; read-only never prompts.
-  Row-count preview: `sqlRowCountPreview` counts each named table
-  read-only before the confirm, EN/CS/SK, failed counts stated.
-  Remaining: connection-state audit.)
+  `classifyDestructiveSql` adds ALTER … DROP COLUMN; writes-enabled
+  SQL tab confirms via the shared confirm host, EN/CS/SK, honouring
+  general.confirmDestructive; read-only never prompts. Row-count
+  preview: `sqlRowCountPreview` counts each named table read-only
+  before the confirm, EN/CS/SK, failed counts stated. Connection
+  state explicit in the sidebar (`databaseConnectionState`:
+  connecting/failed/connected + SSL in every state, built-in named,
+  EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
@@ -1496,11 +1565,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   unit-tested across dialects. Remaining: keyboard-editing audit,
   whole-table export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer. (Query history + saved queries done:
-  every run recorded account-scoped, deduped, capped at 50, failed
-  runs marked; save/load/remove saved queries and clear history from
-  the Database panel menu, EN/CS/SK — panel-ux unit tests. Remaining:
-  schema search in its own stack, ER diagram, explain-plan viewer.)
+  queries, explain-plan viewer. (Schema search is tokenised,
+  diacritics-folded, `_`/`-`/space-equivalent and matches entry type,
+  EN/CS/SK copy, empty state only when tables loaded. Query history +
+  saved queries done: every run recorded account-scoped, deduped,
+  capped at 50, failed runs marked; save/load/remove saved queries
+  and clear history from the Database panel menu, EN/CS/SK —
+  panel-ux unit tests. Explain-plan viewer: Explain plan action in
+  Database menu/toolbar, plain EXPLAIN per engine — Postgres FORMAT
+  JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
+  never executed, always read-only;
+  `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
+  unit tests. Remaining: ER diagram.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram
@@ -1534,25 +1610,41 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   session-only.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
-  (Message copy + quote-in-reply shipped: hover action and context menu
-  on user/assistant messages in chat/assistant/ACP, quote appends a
-  blockquote to the live draft without destroying it —
-  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Message branch
-  shipped: hover + context-menu "Branch from here" on any chat message
-  copies persisted history up to that message into a new same-model
-  conversation (seq renumbered, read cursor at tip, localised "(branch)"
-  title EN/CS/SK) and selects it; Assistant/ACP do not branch.
-  Search/rename/archive/export and code-block run/open remain in their
-  stacks.)
+  (Search + rename in sidebar; Export as Markdown from panel menu and
+  conversation context menu, server transcript, attachments named.
+  Archive: `archived_at` + `chat.conversations.setArchived`, Archived
+  sidebar group, toolbar/context Archive/Unarchive, EN/CS/SK,
+  grouping unit tests; pinned Assistant never archives. Message copy
+  + quote-in-reply: hover action and context menu on user/assistant
+  messages in chat/assistant/ACP, quote appends a blockquote to the
+  live draft without destroying it — `src/lib/panel-ux/quote-message.ts`,
+  unit tests 4/4. Message branch: hover + context-menu "Branch from
+  here" copies persisted history up to that message into a new
+  same-model conversation (seq renumbered, read cursor at tip,
+  localised "(branch)" title EN/CS/SK) and selects it; Assistant/ACP
+  do not branch. Code blocks: Copy + Open in editor — writes a
+  uniquified scratch snippet under `.dockflow/snippets/` with the
+  fence language's extension, reuses an identical snippet, never
+  overwrites; EN/CS/SK; unit tests 3/3. Remaining: code-block run.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
-  choice, audit trail.
-- [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:
+  choice, audit trail. (TODO row 63: ACP requests show the exact tool
+  title + raw input, every option carries its scope — this once vs
+  remembered always allow/reject — from the option kind with a label
+  fallback, remembered choices explain they apply to later requests,
+  EN/CS/SK; `src/lib/panel-ux/permission-option-scope.ts`, unit tests
+  in `tests/unit/panel-ux.test.ts`. Remaining: audit trail.)
+- [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
   — generic starters with no context, deduped and capped, EN/CS/SK,
   picking fills the composer draft for review and never sends;
-  `src/lib/panel-ux/suggested-prompts.ts`, unit tests in
-  `tests/unit/panel-ux.test.ts`. Remaining: voice input.)
+  `src/lib/panel-ux/suggested-prompts.ts`. Voice input: the shared
+  composer carries a mic where Web Speech recognition exists —
+  interim words live, final transcripts appended to the draft for
+  review and never sent, recognition locale follows the UI language,
+  blocked/not-heard states explain themselves EN/CS/SK, no mic where
+  recognition is absent; `src/components/chat/voice-dictation.tsx`,
+  unit tests in `tests/unit/panel-ux.test.ts`.)
 
 ### Browser
 - [ ] **P0** Address bar: lock/identity, search vs URL clarity, history
@@ -1560,7 +1652,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Load progress, failure page with cause + retry + open
   externally; download shelf with progress/open/reveal.
 - [ ] **P1** Bookmarks bar/folders, reading list, find-in-page, zoom per
-  site, private-mode unmistakable chrome.
+  site, private-mode unmistakable chrome. (Zoom per site live: remembered
+  per origin, applied on navigation, forgotten at the default, never
+  recorded in private tabs — `src/lib/browser-zoom/`, unit tests 4/4.
+  Bookmarks bar/reading list/private chrome remain.)
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
 
 ### Keychain

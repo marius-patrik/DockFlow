@@ -39,6 +39,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
+import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
 import { rowsToCsv } from '@/lib/database/rows-to-csv';
 import { formatCount } from '@/lib/number-format/format-count';
 import {
@@ -161,12 +162,44 @@ export function RowsTab({
     }),
   );
 
+  const restoreRow = useMutation(
+    trpc.db.insertRow.mutationOptions(mutationToast('Row restored', invalidate)),
+  );
+  const revertRow = useMutation(
+    trpc.db.updateRow.mutationOptions(mutationToast('Row restored', invalidate)),
+  );
   const updateRow = useMutation(
-    trpc.db.updateRow.mutationOptions(mutationToast('Row updated', invalidate)),
+    trpc.db.updateRow.mutationOptions({
+      onError: (error) => toast.add({ title: 'Row updated failed', description: error.message }),
+    }),
   );
   const deleteRow = useMutation(
-    trpc.db.deleteRow.mutationOptions(mutationToast('Row deleted', invalidate)),
+    trpc.db.deleteRow.mutationOptions({
+      onError: (error) => toast.add({ title: 'Row deleted failed', description: error.message }),
+    }),
   );
+  const deleteWithUndo = (row: Row) => {
+    const snapshot = rowSnapshot(
+      row,
+      columnsMeta.map((column) => column.name),
+    );
+    deleteRow.mutate(
+      { connectionId, schema, table, pk: pkOf(row) },
+      {
+        onSuccess: async () => {
+          toast.add({
+            type: 'success',
+            title: 'Row deleted',
+            actionProps: {
+              children: i18n.t('dataLoss.undo'),
+              onClick: () => restoreRow.mutate({ connectionId, schema, table, values: snapshot }),
+            },
+          });
+          await invalidate();
+        },
+      },
+    );
+  };
 
   const columnsMeta = useMemo(() => meta.data?.columns ?? [], [meta.data]);
   const pkColumns = columnsMeta.filter((column) => column.primaryKey).map((c) => c.name);
@@ -198,13 +231,31 @@ export function RowsTab({
     if (!editing) return;
     const column = columnsMeta.find((entry) => entry.name === editing.column);
     if (!column) return;
-    updateRow.mutate({
-      connectionId,
-      schema,
-      table,
-      pk: pkOf(editing.row),
-      values: { [editing.column]: parseValue(column, editing.draft, false) },
-    });
+    const before = editing.row;
+    const values = { [editing.column]: parseValue(column, editing.draft, false) };
+    updateRow.mutate(
+      { connectionId, schema, table, pk: pkOf(before), values },
+      {
+        onSuccess: async () => {
+          toast.add({
+            type: 'success',
+            title: 'Row updated',
+            actionProps: {
+              children: i18n.t('dataLoss.undo'),
+              onClick: () =>
+                revertRow.mutate({
+                  connectionId,
+                  schema,
+                  table,
+                  pk: pkOf(before),
+                  values: inverseRowValues(before, values),
+                }),
+            },
+          });
+          await invalidate();
+        },
+      },
+    );
     setEditing(null);
   };
 
@@ -320,8 +371,7 @@ export function RowsTab({
                       .map((name) => `${name} = ${formatValue(row.original[name])}`)
                       .join(', ')}?`,
                     actionLabel: 'Delete',
-                    run: () =>
-                      deleteRow.mutate({ connectionId, schema, table, pk: pkOf(row.original) }),
+                    run: () => deleteWithUndo(row.original),
                   })
                 }
               >
@@ -459,13 +509,7 @@ export function RowsTab({
                           .map((name) => `${name} = ${formatValue(focusedCell.row[name])}`)
                           .join(', ')}?`,
                         actionLabel: 'Delete',
-                        run: () =>
-                          deleteRow.mutate({
-                            connectionId,
-                            schema,
-                            table,
-                            pk: pkOf(focusedCell.row),
-                          }),
+                        run: () => deleteWithUndo(focusedCell.row),
                       }),
                   },
                 ]

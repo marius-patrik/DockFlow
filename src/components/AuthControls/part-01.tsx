@@ -51,7 +51,7 @@ import { AUTH_PASSWORD_MIN_LENGTH } from '@/lib/auth-form/validate-auth-password
 import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import { confirmSignOutIfDirty } from '@/lib/session/confirm-sign-out-if-dirty';
+import { requestSignOut } from '@/lib/session/request-sign-out';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { useSyncState } from '@/lib/sync-status';
 import {
@@ -128,8 +128,8 @@ export function AccountMenu({
 }: {
   variant?: 'sidebar' | 'bar' | 'activity' | undefined;
 }) {
-  const { data: session, isPending } = useSession();
   const { t } = useTranslation();
+  const { data: session, isPending } = useSession();
   const trpc = useTRPC();
   const [githubDialogOpen, setGithubDialogOpen] = useState(false);
   const [twoFactorDialogOpen, setTwoFactorDialogOpen] = useState(false);
@@ -350,19 +350,15 @@ export function AccountMenu({
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        onClick={async () => {
-          const ok = await confirmSignOutIfDirty(useAppStore.getState().dirtyFiles, {
-            title: t('confirmDialog.signOutDirtyTitle'),
-            body: (count) => t('confirmDialog.signOutDirtyBody', { count }),
-            actionLabel: t('confirmDialog.signOutAnyway'),
-          });
-          if (!ok) return;
-          if (getSettingsValues()['clipboard.clearOnLogout'] === true) {
-            clearClipboardHistory(false);
-          }
-          await signOut();
-          await queryClient.invalidateQueries();
-        }}
+        onClick={() =>
+          void requestSignOut(t, async () => {
+            if (getSettingsValues()['clipboard.clearOnLogout'] === true) {
+              clearClipboardHistory(false);
+            }
+            await signOut();
+            await queryClient.invalidateQueries();
+          })
+        }
       >
         <LogOut />
         Sign out

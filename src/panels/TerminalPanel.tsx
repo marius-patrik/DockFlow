@@ -8,6 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import i18n from '@/i18n';
+import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
+import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
@@ -27,6 +30,9 @@ import {
   EMPTY_SHELL_INTEGRATION_STATE,
   type ShellIntegrationState,
 } from '@/lib/terminal-profiles/shell-integration-state';
+import { parseScrollback } from '@/lib/terminal-scrollback/parse-scrollback';
+import { scrollbackStorageKey } from '@/lib/terminal-scrollback/scrollback-storage-key';
+import { serializeScrollback } from '@/lib/terminal-scrollback/serialize-scrollback';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
@@ -92,8 +98,15 @@ export function TerminalPanel() {
   const profilesSetting = useSetting<string>('terminal.profiles');
   const defaultProfile = useSetting<string>('terminal.defaultProfile');
   const shellIntegration = useSetting<boolean>('terminal.shellIntegration') === true;
+  const screenReaderMode = resolveTerminalScreenReaderMode(
+    useSetting<boolean>('terminal.screenReaderMode'),
+  );
+  const screenReaderModeRef = useRef(screenReaderMode);
+  screenReaderModeRef.current = screenReaderMode;
   const [pickedProfile, setPickedProfile] = useState<string | null>(null);
   const [bell, setBell] = useState(false);
+  const [bellCount, setBellCount] = useState(0);
+  const bellAnnounce = useSetting<boolean>('terminal.bellAnnounce') === true;
   const [findOpen, setFindOpen] = useState(false);
   const [findQuery, setFindQuery] = useState('');
   const [findIndex, setFindIndex] = useState(0);
@@ -159,6 +172,7 @@ export function TerminalPanel() {
         Math.max(100, typeof scrollback === 'number' ? scrollback : 5000),
       ),
       smoothScrollDuration: 0,
+      screenReaderMode: screenReaderModeRef.current,
       theme: terminalTheme(),
       ...terminalGeometry(),
     });
@@ -168,6 +182,39 @@ export function TerminalPanel() {
     terminal.open(container);
     if (renderer !== 'dom') loadWebglRenderer(terminal);
     fitAddon.fit();
+
+    // Crash/reload recovery (UX §12): replay the previous session's
+    // plain-text scrollback (account-scoped, capped, expiring), then
+    // keep it updated while output arrives.
+    const scrollbackKey = scrollbackStorageKey(userId);
+    try {
+      const recovered = parseScrollback(window.localStorage.getItem(scrollbackKey), Date.now());
+      if (recovered.length > 0) {
+        for (const line of recovered) terminal.writeln(line);
+        terminal.writeln(i18n.t('dataLoss.scrollbackRecovered'));
+      }
+    } catch {
+      // Recovery is a convenience, never a crash.
+    }
+    let lastScrollbackSignature = '';
+    const persistScrollback = () => {
+      try {
+        const buffer = terminal.buffer.active;
+        const signature = `${buffer.length}:${buffer.cursorY}:${buffer.cursorX}`;
+        if (signature === lastScrollbackSignature) return;
+        lastScrollbackSignature = signature;
+        const lines: string[] = [];
+        for (let i = 0; i < buffer.length; i += 1) {
+          lines.push(buffer.getLine(i)?.translateToString(true) ?? '');
+        }
+        const serialized = serializeScrollback(lines, Date.now());
+        if (serialized) window.localStorage.setItem(scrollbackKey, serialized);
+      } catch {
+        // Quota/private mode: scrollback simply does not persist.
+      }
+    };
+    const scrollbackTimer = window.setInterval(persistScrollback, 5000);
+    window.addEventListener('pagehide', persistScrollback);
 
     const params = new URLSearchParams();
     if (launch.shell) params.set('shell', launch.shell);
@@ -246,7 +293,10 @@ export function TerminalPanel() {
       const text = terminal.getSelection();
       if (text) void writeClipboardText(text, { source: 'Terminal' });
     });
-    const bellDisposable = terminal.onBell(() => setBell(true));
+    const bellDisposable = terminal.onBell(() => {
+      setBell(true);
+      setBellCount((count) => count + 1);
+    });
     const linkDisposable = terminal.registerLinkProvider({
       provideLinks: (lineNumber, callback) => {
         const text = terminal.buffer.active.getLine(lineNumber - 1)?.translateToString(true) ?? '';
@@ -313,6 +363,9 @@ export function TerminalPanel() {
     observer.observe(container);
 
     return () => {
+      persistScrollback();
+      window.clearInterval(scrollbackTimer);
+      window.removeEventListener('pagehide', persistScrollback);
       disposeClipboard();
       if (fitFrame) cancelAnimationFrame(fitFrame);
       observer.disconnect();
@@ -356,6 +409,7 @@ export function TerminalPanel() {
       terminal.options.cursorStyle = cursorStyle;
     }
     terminal.options.cursorBlink = cursorBlink !== false;
+    terminal.options.screenReaderMode = screenReaderMode;
     if (typeof scrollback === 'number') {
       terminal.options.scrollback = Math.min(50000, Math.max(100, scrollback));
     }
@@ -369,7 +423,16 @@ export function TerminalPanel() {
     terminal.options.lineHeight = geometry.lineHeight;
     terminal.options.letterSpacing = geometry.letterSpacing;
     terminal.options.cursorWidth = geometry.cursorWidth;
-  }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars, fontFamilySetting]);
+  }, [
+    fontSize,
+    cursorStyle,
+    cursorBlink,
+    scrollback,
+    resolvedTheme,
+    themeVars,
+    fontFamilySetting,
+    screenReaderMode,
+  ]);
 
   // Custom context-menu shell actions: openPanel('terminal') then this
   // event; queue briefly if the PTY socket is still connecting.
@@ -501,11 +564,15 @@ export function TerminalPanel() {
           paddingBlock: 'var(--terminal-padding-y)',
         }}
       />
+      <span role="status" aria-live="polite" className="sr-only">
+        {terminalBellAnnouncement(bellAnnounce, bellCount, t('panelUx.terminalBell'))}
+      </span>
       {bell ? (
         <button
           type="button"
           onClick={() => {
             setBell(false);
+            setBellCount(0);
             terminalRef.current?.focus();
           }}
           className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"

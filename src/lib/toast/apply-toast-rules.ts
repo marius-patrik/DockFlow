@@ -18,7 +18,9 @@ export interface ToastRuleOptions {
   actionProps?: unknown;
 }
 
-export function applyToastRules<T extends ToastRuleOptions>(options: T): T {
+export function applyToastRules<T extends ToastRuleOptions>(
+  options: T,
+): T & { priority: 'low' | 'high'; timeout?: number } {
   const urgent = options.type === 'error' || options.type === 'warning';
   return {
     ...options,
