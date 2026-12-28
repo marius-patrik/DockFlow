@@ -133,10 +133,6 @@ export function PdfTools({
   const [pageCount, setPageCount] = useState(0);
   const [splitRange, setSplitRange] = useState('');
   const [splitSubmitted, setSplitSubmitted] = useState(false);
-  const [fields, setFields] = useState<PdfFormField[]>([]);
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const mergeInputRef = useRef<HTMLInputElement | null>(null);
   const splitErrors = splitSubmitted
     ? collectFormErrors([
         {
@@ -146,6 +142,10 @@ export function PdfTools({
         },
       ])
     : [];
+  const [fields, setFields] = useState<PdfFormField[]>([]);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const mergeInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;

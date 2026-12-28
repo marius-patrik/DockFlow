@@ -3,16 +3,16 @@ Description=Dockflow local=remote branch sync enforcement
 After=network-online.target
 
 [Service]
-Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-Environment=HOME=/home/hatch
-Environment=HTTPS_PROXY=http://hatch-egress-proxy:3128
-Environment=HTTP_PROXY=http://hatch-egress-proxy:3128
-Environment=https_proxy=http://hatch-egress-proxy:3128
-Environment=http_proxy=http://hatch-egress-proxy:3128
-Environment=NO_PROXY=127.0.0.1,localhost,::1
-Environment=no_proxy=127.0.0.1,localhost,::1
+Environment=PATH=@DOCKFLOW_PATH@
+Environment=HOME=@DOCKFLOW_HOME@
+Environment=HTTPS_PROXY=@DOCKFLOW_EGRESS_PROXY@
+Environment=HTTP_PROXY=@DOCKFLOW_EGRESS_PROXY@
+Environment=https_proxy=@DOCKFLOW_EGRESS_PROXY@
+Environment=http_proxy=@DOCKFLOW_EGRESS_PROXY@
+Environment=NO_PROXY=@DOCKFLOW_NO_PROXY@
+Environment=no_proxy=@DOCKFLOW_NO_PROXY@
 Type=oneshot
-WorkingDirectory=/home/hatch/workspace/projects/dockflow
+WorkingDirectory=@DOCKFLOW_PROJECT_DIR@
 # Exits 1 on any remaining local/remote mismatch: a failed unit in
 # journalctl is the enforcement signal, not a silent log line.
-ExecStart=/opt/hatch-image/bin/bun scripts/github-sync-branches.ts --prune-merged --repeat=3
+ExecStart=@DOCKFLOW_BUN_BIN@ scripts/github-sync-branches.ts --prune-merged --repeat=3

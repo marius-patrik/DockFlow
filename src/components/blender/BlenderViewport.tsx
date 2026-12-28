@@ -31,8 +31,16 @@ import type {
 import type { SculptDab } from '@/lib/blender/sculpt';
 import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import {
-  blenderResolutionScale,
+  blenderDabPressure,
+  blenderDragThresholdScale,
+  blenderFontSize,
+  blenderLineWidth,
+  blenderOrbitStyle,
+  blenderPixelRatio,
   blenderShowGizmos,
+  blenderStudioLightIntensity,
+  blenderToneExposure,
+  blenderZoomToMouse,
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
 import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
@@ -438,7 +446,7 @@ export function BlenderViewport(props: Props) {
         scene.background = new Three.Color(palette.background);
         hemisphere.color.set(palette.foreground);
         hemisphere.groundColor.set(palette.background);
-        hemisphere.intensity = 1.2;
+        hemisphere.intensity = blenderStudioLightIntensity(normalizeWorkspaces(doc).preferences);
       }
       scene.remove(grid);
       grid = new Three.GridHelper(20, 20, palette.gridMajor, palette.gridMinor);
@@ -903,7 +911,7 @@ export function BlenderViewport(props: Props) {
             pointGeometry(editMesh.vertices.map((_, i) => i)),
             new Three.PointsMaterial({
               color: palette.foreground,
-              size: 5,
+              size: 5 * blenderLineWidth(normalizeWorkspaces(doc).preferences),
               sizeAttenuation: false,
             }),
           ),
@@ -914,7 +922,7 @@ export function BlenderViewport(props: Props) {
               pointGeometry(editSel.vertices),
               new Three.PointsMaterial({
                 color: palette.selection,
-                size: 8,
+                size: 8 * blenderLineWidth(normalizeWorkspaces(doc).preferences),
                 sizeAttenuation: false,
               }),
             ),
@@ -952,7 +960,7 @@ export function BlenderViewport(props: Props) {
             lineGeometry(data),
             new Three.PointsMaterial({
               color: palette.selection,
-              size: 8,
+              size: 8 * blenderLineWidth(normalizeWorkspaces(doc).preferences),
               sizeAttenuation: false,
               depthTest: false,
             }),
@@ -973,10 +981,18 @@ export function BlenderViewport(props: Props) {
         if (target) gizmo.attach(target);
         else gizmo.detach();
       }
-      // resolutionScale preference scales the render pixel ratio.
+      // resolutionScale + viewport.quality scale the pixel ratio;
+      // navigation/colour-management prefs drive orbit + tone.
       if (renderer) {
-        const scale = blenderResolutionScale(normalizeWorkspaces(doc).preferences);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * scale);
+        const prefs = normalizeWorkspaces(doc).preferences;
+        renderer.setPixelRatio(blenderPixelRatio(prefs, window.devicePixelRatio));
+        renderer.toneMappingExposure = blenderToneExposure(prefs);
+        if (orbit) {
+          orbit.zoomToCursor = blenderZoomToMouse(prefs);
+          const style = blenderOrbitStyle(prefs);
+          orbit.screenSpacePanning = style.screenSpacePanning;
+          orbit.rotateSpeed = style.rotateSpeed;
+        }
       }
     };
     syncRef.current = sync;
@@ -1038,7 +1054,10 @@ export function BlenderViewport(props: Props) {
         dab: {
           co: [local.x, local.y, local.z] as Vec3,
           normal: [localNormal.x, localNormal.y, localNormal.z] as Vec3,
-          pressure: event.pressure > 0 ? event.pressure : 1,
+          pressure: blenderDabPressure(
+            normalizeWorkspaces(state.document).preferences,
+            event.pressure,
+          ),
           time: performance.now(),
         },
         worldPoint: hit.point,
@@ -1068,7 +1087,8 @@ export function BlenderViewport(props: Props) {
             hit.dab.co[0] - last.co[0],
             hit.dab.co[1] - last.co[1],
             hit.dab.co[2] - last.co[2],
-          ) > 0.01
+          ) >
+          0.01 * blenderDragThresholdScale(normalizeWorkspaces(state.document).preferences)
         ) {
           lassoPoints.push(hit.dab);
         }
@@ -1080,7 +1100,10 @@ export function BlenderViewport(props: Props) {
           hit.dab.co[1] - last.co[1],
           hit.dab.co[2] - last.co[2],
         ];
-        if (Math.hypot(...delta) > 0.005) {
+        if (
+          Math.hypot(...delta) >
+          0.005 * blenderDragThresholdScale(normalizeWorkspaces(state.document).preferences)
+        ) {
           sculptPoints.push({ ...hit.dab, delta });
         }
       }
@@ -1317,5 +1340,11 @@ export function BlenderViewport(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={hostRef} className="relative h-full min-h-0 flex-1 overflow-hidden" />;
+  return (
+    <div
+      ref={hostRef}
+      className="relative h-full min-h-0 flex-1 overflow-hidden"
+      style={{ fontSize: blenderFontSize(normalizeWorkspaces(document).preferences) }}
+    />
+  );
 }
