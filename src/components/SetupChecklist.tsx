@@ -225,7 +225,10 @@ export function SetupChecklist({
           style={{ width: `${percent}%`, background: 'var(--setup-progress-fill)' }}
         />
       </div>
-      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.25rem' }}>
+      <ol
+        className="flex flex-col"
+        style={{ marginTop: 'var(--setup-gap)', gap: 'var(--setup-checklist-gap)' }}
+      >
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;

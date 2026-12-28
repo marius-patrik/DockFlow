@@ -17,7 +17,7 @@ silent-disabled surface untouched by open branches at claim time
 - Pages source validates branch the same way.
 - Transfer ownership validates new owner the same way.
 - Buttons disable only while their mutation is pending.
-- Silent-disabled ratchet baseline 108 → 96 (99 measured, 3 removed).
+- Silent-disabled ratchet baseline 108 → 93 (99 measured at claim, 3 removed; dev wave landed meanwhile).
 
 Positive tests: `tests/unit/deploy-key-form.test.ts` proves a deploy
 key, Pages branch and transfer owner submit with valid values.
