@@ -5835,3 +5835,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   team; unfused leftover `<Input type="number">` tag in
   settings-actions (broke parsing on main). Wiring pins in
   form-adoption tests (16/16).
+
+- 2026-12-28 explorer header fix: stacked section title = workspace label (no duplicate Explorer), files.list/remoteList report symlink + tree link marker, account stack border separator, status-bar elements shrink-0/overflow-visible, tree bottom padding, compact-folder aria-label.
