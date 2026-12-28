@@ -29,6 +29,7 @@ import { TemplateFormFields } from '../thread-discovery';
 
 export function CreateDialog({
   kind,
+  prefill,
   fullName,
   defaultBranch,
   branches,
@@ -36,6 +37,7 @@ export function CreateDialog({
   onCreated,
 }: {
   kind: 'issue' | 'pull' | null;
+  prefill?: { title: string; body: string } | null;
   fullName: string;
   defaultBranch: string;
   branches: string[];
@@ -45,8 +47,8 @@ export function CreateDialog({
   const { t } = useTranslation();
   const trpc = useTRPC();
   const { owner, repo } = splitRepo(fullName);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [title, setTitle] = useState(prefill?.title ?? '');
+  const [body, setBody] = useState(prefill?.body ?? '');
   const [head, setHead] = useState('');
   const [baseBranch, setBaseBranch] = useState(defaultBranch);
   const [draft, setDraft] = useState(false);

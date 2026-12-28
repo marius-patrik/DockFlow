@@ -1304,7 +1304,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   via `githubQuotaNotice`; search/GraphQL exhaustion classifies
   rate-limited too.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
-  inbox, create issue/PR from context.
+  inbox, create issue/PR from context. (Saved filters + triage keys
+  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
+  TODO row 59; named issue/PR filters save/apply/delete per kind,
+  persisted locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  create-from-context shipped: issue/PR row context menu opens a
+  follow-up issue prefilled with title + source reference;
+  notifications inbox remains in its own stack, box stays open.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line

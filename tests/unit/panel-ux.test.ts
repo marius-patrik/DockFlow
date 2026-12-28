@@ -7,11 +7,61 @@ import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { githubQuotaNotice } from '../../src/lib/panel-ux/github-quota-notice';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
+import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
+import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
+import {
+  parseSavedThreadFilters,
+  type SavedThreadFilter,
+} from '../../src/lib/panel-ux/parse-saved-thread-filters';
+import { removeSavedThreadFilter } from '../../src/lib/panel-ux/remove-saved-thread-filter';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
+import { upsertSavedThreadFilter } from '../../src/lib/panel-ux/upsert-saved-thread-filter';
 
 describe('panel UX helpers (§20)', () => {
+  test('triage keys move, clamp at ends, jump Home/End', () => {
+    expect(nextTriageIndex(0, 5, 'j')).toBe(1);
+    expect(nextTriageIndex(4, 5, 'ArrowDown')).toBe(4);
+    expect(nextTriageIndex(2, 5, 'k')).toBe(1);
+    expect(nextTriageIndex(0, 5, 'ArrowUp')).toBe(0);
+    expect(nextTriageIndex(3, 5, 'Home')).toBe(0);
+    expect(nextTriageIndex(1, 5, 'End')).toBe(4);
+    expect(nextTriageIndex(9, 5, 'k')).toBe(3);
+    expect(nextTriageIndex(0, 0, 'j')).toBeNull();
+    expect(nextTriageIndex(0, 5, 'x')).toBeNull();
+  });
+
+  test('create-from-context prefill references the source thread', () => {
+    const labels = {
+      followUpTitle: (title: string) => `Follow-up: ${title}`,
+      referenceBody: (reference: string, url: string) => `Follow-up to ${reference} (${url}).`,
+    };
+    expect(
+      githubCreatePrefill({
+        sourceKind: 'pull',
+        repo: 'octo/widgets',
+        number: 42,
+        title: '  Fix   crash ',
+        ...labels,
+      }),
+    ).toEqual({
+      kind: 'issue',
+      title: 'Follow-up: Fix crash',
+      body: 'Follow-up to #42 (https://github.com/octo/widgets/pull/42).\n\n',
+    });
+    const long = githubCreatePrefill({
+      sourceKind: 'issue',
+      repo: 'octo/widgets',
+      number: 7,
+      title: 'x'.repeat(300),
+      ...labels,
+    });
+    expect(long.title.length).toBe(200);
+    expect(long.title.startsWith('Follow-up: xxx')).toBe(true);
+    expect(long.body).toContain('https://github.com/octo/widgets/issues/7');
+  });
+
   test('tab hover preview carries title, path and dirty state', () => {
     expect(
       tabHoverPreview({
@@ -133,5 +183,48 @@ describe('branchTitle (TODO row 63 message branch)', () => {
     const title = branchTitle('x'.repeat(250), '(branch)');
     expect(title).toHaveLength(200);
     expect(title.endsWith(' (branch)')).toBe(true);
+  });
+});
+
+describe('saved thread filters (TODO row 59)', () => {
+  const entry = (name: string, kind: 'issue' | 'pull', label: string): SavedThreadFilter => ({
+    name,
+    kind,
+    value: {
+      query: '',
+      label,
+      author: '',
+      assignee: '',
+      mentioned: '',
+      milestone: '',
+      reviewer: '',
+      draft: '',
+    },
+  });
+
+  test('parse returns only the requested kind with fields intact', () => {
+    const raw = JSON.stringify([entry('Bugs', 'issue', 'bug'), entry('Mine', 'pull', 'x')]);
+    const parsed = parseSavedThreadFilters(raw, 'issue');
+    expect(parsed.map((filter) => filter.name)).toEqual(['Bugs']);
+    expect(parsed[0]?.value.label).toBe('bug');
+    expect(parseSavedThreadFilters('not json', 'issue')).toEqual([]);
+  });
+
+  test('upsert replaces same name case-insensitively, newest first', () => {
+    const next = upsertSavedThreadFilter(
+      [entry('Bugs', 'issue', 'bug'), entry('Old', 'issue', 'old')],
+      entry('bugs', 'issue', 'regression'),
+    );
+    expect(next.map((filter) => filter.name)).toEqual(['bugs', 'Old']);
+    expect(next[0]?.value.label).toBe('regression');
+  });
+
+  test('remove deletes only the named filter of that kind', () => {
+    const next = removeSavedThreadFilter(
+      [entry('Bugs', 'issue', 'bug'), entry('Bugs', 'pull', 'bug')],
+      'issue',
+      'bugs',
+    );
+    expect(next.map((filter) => filter.kind)).toEqual(['pull']);
   });
 });
