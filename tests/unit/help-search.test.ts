@@ -51,7 +51,7 @@ describe('help search index', () => {
     expect(sections).toEqual(
       new Set(['context', 'tour', 'setup', 'whats-new', 'about', 'report', 'shortcuts']),
     );
-    expect(index.filter((entry) => entry.panelId)).toHaveLength(4);
+    expect(index.filter((entry) => entry.panelId)).toHaveLength(9);
     expect(index.length).toBeGreaterThan(20);
   });
 

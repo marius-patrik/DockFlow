@@ -117,8 +117,62 @@ export default {
     searchGroup: 'Nápověda',
     contextOpen: 'Otevřít {{surface}}',
     contextEmpty:
-      'Otevřete Klíčenku, Databázi, Diagram nebo Nastavení a zvolte Nápověda pro tento panel.',
+      'Otevřete panel jako Průzkumník, Agent, Prohlížeč, Klíčenku nebo Databázi a zvolte Nápověda pro tento panel.',
     context: {
+      files: {
+        title: 'Průzkumník',
+        summary:
+          'Soubory pracovního prostoru jako strom, vedle otevřené editory, osnova a časová osa.',
+        point1:
+          'Otevřete soubor k úpravě; pravým tlačítkem přejmenujete, přesunete, smažete a použijete další akce, s vrácením tam, kde hrozí ztráta práce.',
+        point2:
+          'Přetáhněte soubory mezi složkami, nebo použijte klávesnici, a indikátor ukáže přesně, kam soubor dopadne.',
+        point3:
+          'Sekce si pamatují pořadí, rozbalení i posun pro každý pracovní prostor, takže strom najdete tak, jak jste ho nechali.',
+      },
+      git: {
+        title: 'Správa verzí',
+        summary:
+          'Připravujte, commitujte a synchronizujte repozitář pracovního prostoru bez opuštění Dockflow.',
+        point1:
+          'Připravte nebo odeberte soubor či jednotlivý hunk; seznamy se přesunou okamžitě a při odmítnutí gitu se vrátí s vysvětlením.',
+        point2:
+          'Napište zprávu commitu a commitněte — chytrý commit nejdřív vše připraví a při selhání přípravy se zastaví.',
+        point3:
+          'Větve, fetch, pull i push zvládnete ze stejného panelu; neuložené změny se vysvětlí dřív, než přepnutí větve něco ztratí.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Chatujte s modelem nebo spusťte agentní relaci s pracovním prostorem jako kontextem.',
+        point1:
+          'Přiložte soubory nebo zmiňte kontext přes @, aby odpověď vycházela z vašeho projektu, ne z odhadu.',
+        point2:
+          'Žádosti o oprávnění pojmenují přesnou akci i její rozsah dřív, než se cokoli spustí; volbu si pamatujte jen tak široce, jak myslíte.',
+        point3:
+          'Konverzace hledejte, přejmenujte, archivujte nebo exportujte a z libovolné zprávy vytvořte větev bez ztráty originálu.',
+      },
+      browser: {
+        title: 'Prohlížeč',
+        summary:
+          'Webové stránky v záložkách vedle vaší práce, s historií, záložkami a zoomem pro každý web.',
+        point1:
+          'Do adresního řádku napište hledání nebo adresu; zámek a identita webu ukážou, kde skutečně jste.',
+        point2:
+          'Hledejte na stránce, uložte záložku nebo do seznamu ke čtení a nastavte zoom pro daný web — pamatuje se jen pro něj.',
+        point3:
+          'Soukromé záložky vypadají viditelně jinak a neukládají historii; stahování ukazují průběh s akcemi otevřít a zobrazit.',
+      },
+      terminal: {
+        title: 'Terminál',
+        summary: 'Skutečný shell v záložce, s profily, rozdělením a prohledávatelnou historií.',
+        point1:
+          'Kopírujte, vkládejte, mažte a hledejte z klávesnice; odkazy ve výstupu jsou klikatelné a zvonek se ukáže jako indikátor.',
+        point2:
+          'Otevřete další terminály nebo rozdělte pohled; každý profil nese svůj shell, pracovní složku a prostředí.',
+        point3:
+          'Titulek záložky sleduje pracovní složku a hledání v historii příkazů najde dříve spuštěný příkaz.',
+      },
       keychain: {
         title: 'Trezor Klíčenky',
         summary:

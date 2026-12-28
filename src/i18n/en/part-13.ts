@@ -106,7 +106,7 @@ export default {
     searchGroup: 'Help',
     contextOpen: 'Open {{surface}}',
     contextEmpty:
-      'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
+      'Open a panel such as Explorer, Agent, Browser, Keychain or Database, then choose Help for this panel to see its explanation here.',
     whatsNewOpen: 'Open',
     tutorialTitle: 'Panel tutorials',
     tutorialHint:
@@ -119,6 +119,57 @@ export default {
     whatsNewPromptAction: "See what's new",
     aboutVersionUpdated: 'Version {{version}} · Updated {{date}}',
     context: {
+      files: {
+        title: 'Explorer',
+        summary:
+          'Your workspace files as a tree, with open editors, outline and timeline alongside.',
+        point1:
+          'Open a file to edit it; right-click for rename, move, delete and the other file actions, each with undo where it can lose work.',
+        point2:
+          'Drag files between folders, or use the keyboard path, and watch the drop indicator show exactly where the file will land.',
+        point3:
+          'Sections remember their order, expansion and scroll per workspace, so the tree is where you left it when you come back.',
+      },
+      git: {
+        title: 'Source Control',
+        summary: 'Stage, commit and sync the workspace repository without leaving Dockflow.',
+        point1:
+          'Stage or unstage a file or a single hunk; the lists move immediately and move back with an explanation if git refuses.',
+        point2:
+          'Write the commit message, then commit — smart commit stages everything first and stops if staging fails.',
+        point3:
+          'Branch, fetch, pull and push from the same panel; a dirty tree is explained before a branch switch can lose changes.',
+      },
+      chat: {
+        title: 'Agent',
+        summary: 'Chat with a model or run an agent session, with your workspace as context.',
+        point1:
+          'Attach files or mention context with @ so the answer is about your actual project, not a guess.',
+        point2:
+          'Permission requests name the exact action and its scope before anything runs; remember a choice only for as wide as you mean.',
+        point3:
+          'Search, rename, archive or export conversations, and branch from any message to try another direction without losing the original.',
+      },
+      browser: {
+        title: 'Browser',
+        summary: 'Web pages in tabs beside your work, with history, bookmarks and per-site zoom.',
+        point1:
+          'Type a search or an address in the address bar; the lock and site identity show where you actually are.',
+        point2:
+          'Find in page, bookmark or add to the reading list, and set zoom per site — it is remembered for that site only.',
+        point3:
+          'Private tabs are visibly different and keep no history; downloads show progress with open and reveal actions.',
+      },
+      terminal: {
+        title: 'Terminal',
+        summary: 'A real shell in a tab, with profiles, splits and searchable history.',
+        point1:
+          'Copy, paste, clear and find from the keyboard; links in output are clickable and the bell shows as an indicator, not just a sound.',
+        point2:
+          'Open more terminals or split the view; each profile carries its shell, working directory and environment.',
+        point3:
+          'The tab title follows the working directory, and command history search finds the command you ran earlier.',
+      },
       keychain: {
         title: 'Keychain vault',
         summary:

@@ -117,8 +117,62 @@ export default {
     searchGroup: 'Pomocník',
     contextOpen: 'Otvoriť {{surface}}',
     contextEmpty:
-      'Otvorte Kľúčenku, Databázu, Diagram alebo Nastavenia a zvoľte Pomoc pre tento panel.',
+      'Otvorte panel ako Prieskumník, Agent, Prehliadač, Kľúčenku alebo Databázu a zvoľte Pomoc pre tento panel.',
     context: {
+      files: {
+        title: 'Prieskumník',
+        summary:
+          'Súbory pracovného priestoru ako strom, vedľa otvorené editory, osnova a časová os.',
+        point1:
+          'Otvorte súbor na úpravu; pravým tlačidlom premenujete, presuniete, zmažete a použijete ďalšie akcie, s vrátením tam, kde hrozí strata práce.',
+        point2:
+          'Pretiahnite súbory medzi priečinkami, alebo použite klávesnicu, a indikátor ukáže presne, kam súbor dopadne.',
+        point3:
+          'Sekcie si pamätajú poradie, rozbalenie aj posun pre každý pracovný priestor, takže strom nájdete tak, ako ste ho nechali.',
+      },
+      git: {
+        title: 'Správa verzií',
+        summary:
+          'Pripravujte, commitujte a synchronizujte repozitár pracovného priestoru bez opustenia Dockflow.',
+        point1:
+          'Pripravte alebo odoberte súbor či jednotlivý hunk; zoznamy sa presunú okamžite a pri odmietnutí gitu sa vrátia s vysvetlením.',
+        point2:
+          'Napíšte správu commitu a commitnite — chytrý commit najprv všetko pripraví a pri zlyhaní prípravy sa zastaví.',
+        point3:
+          'Vetvy, fetch, pull aj push zvládnete z toho istého panela; neuložené zmeny sa vysvetlia skôr, než prepnutie vetvy niečo stratí.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Chatujte s modelom alebo spustite agentnú reláciu s pracovným priestorom ako kontextom.',
+        point1:
+          'Priložte súbory alebo spomeňte kontext cez @, aby odpoveď vychádzala z vášho projektu, nie z odhadu.',
+        point2:
+          'Žiadosti o oprávnenie pomenujú presnú akciu aj jej rozsah skôr, než sa čokoľvek spustí; voľbu si pamätajte len tak široko, ako myslíte.',
+        point3:
+          'Konverzácie hľadajte, premenujte, archivujte alebo exportujte a z ľubovoľnej správy vytvorte vetvu bez straty originálu.',
+      },
+      browser: {
+        title: 'Prehliadač',
+        summary:
+          'Webové stránky v kartách vedľa vašej práce, s históriou, záložkami a zoomom pre každý web.',
+        point1:
+          'Do adresného riadka napíšte hľadanie alebo adresu; zámok a identita webu ukážu, kde skutočne ste.',
+        point2:
+          'Hľadajte na stránke, uložte záložku alebo do zoznamu na čítanie a nastavte zoom pre daný web — pamätá sa len preň.',
+        point3:
+          'Súkromné karty vyzerajú viditeľne inak a neukladajú históriu; sťahovanie ukazuje priebeh s akciami otvoriť a zobraziť.',
+      },
+      terminal: {
+        title: 'Terminál',
+        summary: 'Skutočný shell v karte, s profilmi, rozdelením a prehľadávateľnou históriou.',
+        point1:
+          'Kopírujte, vkladajte, mažte a hľadajte z klávesnice; odkazy vo výstupe sú klikateľné a zvonček sa ukáže ako indikátor.',
+        point2:
+          'Otvorte ďalšie terminály alebo rozdeľte pohľad; každý profil nesie svoj shell, pracovný priečinok a prostredie.',
+        point3:
+          'Titulok karty sleduje pracovný priečinok a hľadanie v histórii príkazov nájde skôr spustený príkaz.',
+      },
       keychain: {
         title: 'Trezor Kľúčenky',
         summary:

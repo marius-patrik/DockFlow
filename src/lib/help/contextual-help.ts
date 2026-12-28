@@ -16,6 +16,11 @@ export interface ContextualHelpTopic {
 }
 
 export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
+  { panelId: 'files', pointCount: 3 },
+  { panelId: 'git', pointCount: 3 },
+  { panelId: 'chat', pointCount: 3 },
+  { panelId: 'browser', pointCount: 3 },
+  { panelId: 'terminal', pointCount: 3 },
   { panelId: 'keychain', pointCount: 3 },
   { panelId: 'data', pointCount: 3 },
   { panelId: 'flow', pointCount: 3 },

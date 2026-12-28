@@ -7,6 +7,11 @@ import { tutorialProgress } from '../../src/lib/help/tutorial-progress';
 describe('panel tutorials', () => {
   test('every contextual surface gets a tutorial with steps', () => {
     expect(PANEL_TUTORIALS.map((tutorial) => tutorial.panelId)).toEqual([
+      'files',
+      'git',
+      'chat',
+      'browser',
+      'terminal',
       'keychain',
       'data',
       'flow',
@@ -18,7 +23,7 @@ describe('panel tutorials', () => {
   });
 
   test('toggling steps tracks progress to completion and back', () => {
-    const tutorial = PANEL_TUTORIALS[0];
+    const tutorial = PANEL_TUTORIALS.find((entry) => entry.panelId === 'keychain');
     if (!tutorial) throw new Error('tutorial missing');
     let progress = toggleTutorialStep({}, 'keychain', 'point2');
     expect(tutorialProgress(tutorial, progress)).toEqual({

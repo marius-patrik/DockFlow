@@ -538,8 +538,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   tutorial per contextual-help surface — Keychain, Database, Diagram,
   Settings — derived from the topic registry; open-the-panel action,
   tick-off steps reusing topic copy, progress + complete state,
-  reset, persisted on device, EN/CS/SK, unit tests 3/3. Remaining:
-  tutorials for panels without a contextual topic yet; screenshot.)
+  reset, persisted on device, EN/CS/SK, unit tests 3/3. Core-surface
+  wave: Explorer, Source Control, Agent, Browser and Terminal topics
+  added EN/CS/SK, so their `?` help, tutorials and help-search entries
+  ride the same registry with no component changes. Remaining:
+  tutorials for the remaining panels; screenshot.)
 
 ## 17. Auth & account UX
 
