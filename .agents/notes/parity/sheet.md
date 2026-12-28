@@ -523,18 +523,18 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Calculation
 
-- [ ] Calculation options: Automatic, Automatic Except Data Tables, Manual
-- [ ] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9)
-- [ ] Iterative calculation settings (enable, max iterations, max change)
-- [ ] Volatile functions recalc semantics (NOW, TODAY, RAND, OFFSET, INDIRECT, CELL, INFO, etc.)
-- [ ] Dependency tree / calc chain ordering, dirty-cell tracking
-- [ ] Multi-threaded calculation (server-side parallel calc)
-- [ ] Precision as displayed option
-- [ ] 1904 date system option
-- [ ] Data Table (What-If) recalculation integration
-- [ ] Calculation progress / cancel for long calcs
+- [x] Calculation options: Automatic, Automatic Except Data Tables, Manual (slice 19: workbook.calculation persisted + sidebar select + xlsx calcPr; manual keeps stored values stale on auto recalc, auto-except skips TABLE cells)
+- [x] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9) (slice 19: sheet.calculateNow/calculateSheet/calculateFull + sidebar buttons; keybindings open)
+- [x] Iterative calculation settings (enable, max iterations, max change) (slice 19: circular formulas iterate from stored values to fixed point, convergence + passes reported, xlsx iterate/iterateCount/iterateDelta)
+- [x] Volatile functions recalc semantics (NOW, TODAY, RAND, OFFSET, INDIRECT, CELL, INFO, etc.) (slice 19: volatile detection per formula, always dirty, re-rolled every pass; OFFSET/INDIRECT/CELL/INFO evaluation itself in Function Library)
+- [x] Dependency tree / calc chain ordering, dirty-cell tracking (slice 19: topological order + levels from direct precedents, dirty = stored vs computed, status report drives Calculate indicator)
+- [ ] Multi-threaded calculation (server-side parallel calc) (slice 19: dependency levels reported as the parallel unit; worker-pool evaluation open)
+- [x] Precision as displayed option (slice 19: results round to number-format decimals before dependents consume them, percent patterns scale)
+- [x] 1904 date system option (slice 19: 1,462-day epoch shift in DATE/TODAY/NOW/YEAR…/EDATE/EOMONTH + xlsx workbookPr date1904 round-trip)
+- [ ] Data Table (What-If) recalculation integration (slice 19: TABLE cells detected + skipped under Automatic Except Data Tables; What-If Data Table itself in Data Tools)
+- [x] Calculation progress / cancel for long calcs (slice 19: engine progress callback per cell + AbortSignal between cells, stats report; streaming progress to panel open)
 - [ ] Spill/dynamic array calc in dependency order
-- [ ] External link calculation update prompts (automatic/manual/never)
+- [x] External link calculation update prompts (automatic/manual/never) (slice 19: externalLinkUpdate setting + [Book] reference detection + prompt decision in status; live link refresh in Queries & Connections)
 
 ## Data
 

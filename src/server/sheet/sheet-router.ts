@@ -1,4 +1,6 @@
 import { t } from '../procedure';
+import { sheetAuditProcedures } from '../sheet-audit-procedures';
+import { sheetCalculationProcedures } from '../sheet-calculation-procedures';
 import { conversionProcedures } from './conversion-procedures';
 import { fileProcedures } from './file-procedures';
 import { templateProcedures } from './template-procedures';
@@ -28,4 +30,6 @@ export const sheetRouter = t.router({
   evaluateRules: conversionProcedures.evaluateRules,
   openFile: fileProcedures.openFile,
   saveFile: fileProcedures.saveFile,
+  ...sheetAuditProcedures,
+  ...sheetCalculationProcedures,
 });

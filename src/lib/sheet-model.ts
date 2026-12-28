@@ -558,6 +558,26 @@ export const sheetWatchSchema = z.object({
 });
 export type SheetWatch = z.infer<typeof sheetWatchSchema>;
 
+/** Calculation options (slice 19, docs/plans/sheet-calculation.md). */
+export const sheetCalculationSchema = z.object({
+  /** Excel Formulas > Calculation Options. */
+  mode: z.enum(['auto', 'autoExceptDataTables', 'manual']).default('auto'),
+  /** Iterative calculation for circular references. */
+  iterate: z.boolean().default(false),
+  maxIterations: z.number().int().min(1).max(32767).default(100),
+  maxChange: z.number().positive().max(1e9).default(0.001),
+  /** Round results to the decimals the number format displays. */
+  precisionAsDisplayed: z.boolean().default(false),
+  /** 1904 date system (1,462-day epoch shift). */
+  date1904: z.boolean().default(false),
+  /** External-link update prompt behaviour on open. */
+  externalLinkUpdate: z.enum(['auto', 'manual', 'never']).default('auto'),
+  /** Force a full recalculation when the workbook loads. */
+  fullCalcOnLoad: z.boolean().default(false),
+});
+export type SheetCalculation = z.infer<typeof sheetCalculationSchema>;
+export const defaultCalculation = (): SheetCalculation => sheetCalculationSchema.parse({});
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -588,6 +608,8 @@ export const sheetWorkbookSchema = z.object({
   customThemes: z.array(sheetThemeSchema).max(64).default([]),
   /** Watch Window cells (slice 18). */
   watches: z.array(sheetWatchSchema).max(256).default([]),
+  /** Calculation options (slice 19). */
+  calculation: sheetCalculationSchema.default(defaultCalculation),
   /** Built-in cell styles deleted from the gallery (slice 15). */
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
   /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
@@ -617,6 +639,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     theme: officeTheme(),
     customThemes: [],
     watches: [],
+    calculation: defaultCalculation(),
     deletedBuiltInCellStyles: [],
     cellStyleAssignments: {},
     sheets: {
@@ -634,6 +657,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         outline: blankOutline(),
         hyperlinks: [],
         pageSetup: blankPageSetup(),
+        showFormulas: false,
         dataValidations: [],
       },
     },

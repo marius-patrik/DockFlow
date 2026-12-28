@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import {
   blankPageSetup,
   columnLetters,
+  defaultCalculation,
   officeTheme,
   type SheetHyperlink,
   type SheetPageSetup,
@@ -11,6 +12,7 @@ import {
 } from '../../lib/sheet-model';
 import { paperSizeFromCode } from '../../lib/sheet-page-setup';
 import { themeFromXml } from '../../lib/sheet-theme-xml';
+import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 
@@ -29,6 +31,8 @@ interface SheetXmlExtras {
   hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
   /** Workbook theme from xl/theme/theme1.xml (slice 17). */
   theme?: SheetWorkbook['theme'];
+  /** calcPr + workbookPr date1904 (slice 19). */
+  calculation?: SheetWorkbook['calculation'];
 }
 
 async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
@@ -79,12 +83,30 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       /<definedName[^>]*name="_xlnm\.Print_Area"[^>]*localSheetId="(\d+)"[^>]*>([^<]*)<\/definedName>/g,
     ))
       printAreas.set(Number(match[1]), match[2] as string);
+    const calcPr = workbookXml.match(/<calcPr\b([^>]*)\/>/)?.[1] ?? '';
+    const attr = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(calcPr)?.[1];
+    const calcMode = attr('calcMode');
+    const calculation = {
+      ...defaultCalculation(),
+      mode:
+        calcMode === 'manual'
+          ? ('manual' as const)
+          : calcMode === 'autoNoTable'
+            ? ('autoExceptDataTables' as const)
+            : ('auto' as const),
+      iterate: attr('iterate') === '1' || attr('iterate') === 'true',
+      maxIterations: Math.min(32767, Math.max(1, Number(attr('iterateCount')) || 100)),
+      maxChange: Number(attr('iterateDelta')) > 0 ? Number(attr('iterateDelta')) : 0.001,
+      fullCalcOnLoad: attr('fullCalcOnLoad') === '1' || attr('fullCalcOnLoad') === 'true',
+      date1904: /<workbookPr\b[^>]*\bdate1904="(1|true)"/.test(workbookXml),
+    };
     return {
       rowBreaks: breaks,
       colBreaks,
       printAreas,
       hyperlinkAttrs,
       theme: themeXml ? themeFromXml(themeXml) : undefined,
+      calculation,
     };
   } catch {
     return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
@@ -222,6 +244,12 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(bytes as unknown as ExcelJS.Buffer);
   const xmlExtras = await readSheetXmlExtras(bytes);
+  const namedStyles = await readCellStylesFromXlsx(bytes);
+  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
+  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+    const sheetId = `sheet-${Number(index) + 1}`;
+    cellStyleAssignments[sheetId] = assignments;
+  }
   const rowBreaksBySheet = xmlExtras.rowBreaks;
   const sheets: Record<string, SheetWorksheet> = {};
   const sheetOrder: string[] = [];
@@ -426,21 +454,15 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     },
     customProperties: [],
     customLists: [],
-    cellStyles: [],
+    cellStyles: namedStyles.cellStyles,
     tableStyles: [],
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),
     customThemes: [],
+    watches: [],
+    calculation: xmlExtras.calculation ?? defaultCalculation(),
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments,
     final: false,
   };
 }
-import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
-import { readCellStylesFromXlsx } from './cell-styles-xml';
-  const namedStyles = await readCellStylesFromXlsx(bytes);
-  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
-  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
-    const sheetId = sheetOrder[Number(index)];
-    if (sheetId) cellStyleAssignments[sheetId] = assignments;
-    cellStyles: namedStyles.cellStyles,
-    deletedBuiltInCellStyles: [],
-    cellStyleAssignments,
