@@ -50,7 +50,7 @@ export function ContextProducers() {
         makeContextItem({
           kind: 'selection',
           label: path ? `selection: ${path}` : 'selection',
-          source: { panelId: target.panelId ?? 'editor', targetType: target.type },
+          source: { panelId: target.panelId ?? 'document', targetType: target.type },
           ref: path ? { path } : undefined,
           body: selection,
         }),

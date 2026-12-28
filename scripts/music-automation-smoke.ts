@@ -153,3 +153,12 @@ server.stop(true);
 
 console.log(failures ? `${failures} failure(s)` : 'all ok');
 process.exit(failures ? 1 : 0);
+    durationMs: null,
+    durationMs: null,
+let received: { body: string; signature: string | null; event: string | null } | null = null;
+    received = {
+for (let attempt = 0; attempt < 50 && !received; attempt++) {
+check('webhook delivered', received !== null);
+// Assignment happens inside the server closure, which control-flow
+// analysis cannot see — snapshot through the declared type.
+const delivered = received as { body: string; signature: string | null; event: string | null } | null;

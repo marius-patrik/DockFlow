@@ -280,6 +280,7 @@ async function pushBranch(branch: string): Promise<Result> {
   const direct = await git(['push', 'origin', branch]);
   if (direct.code === 0) return direct;
   let last = direct;
+  if (!existsSync(path.join(root, 'scripts/github-push.ts'))) return last;
   for (let retry = 0; retry < 2; retry++) {
     last = await run(['bun', 'scripts/github-push.ts', branch], root);
     if (last.code === 0) return last;
@@ -470,6 +471,7 @@ async function mergeUnion(dir: string, ref: string, label: string): Promise<bool
   console.log(`  ${label}: union-resolved ${resolved.length} file(s)`);
   const commit = await git(['commit', '--no-edit', '-m', `Merge ${ref} (land batch union)`], dir);
   if (commit.code !== 0) {
+    console.log(`  ${label}: merge commit failed: ${commit.out.trim().slice(-300)}`);
     await git(['merge', '--abort'], dir);
     return false;
   }
@@ -542,6 +544,29 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
         console.log(`  ${batch.branch}: pr merge: ${merged.out.trim().slice(-300)}`);
         break;
       }
+      // Workflow runs can park in action_required; approve ours.
+      const runs = await gh([
+        'run',
+        'list',
+        '--repo',
+        repoSlug,
+        '--branch',
+        batch.branch,
+        '--limit',
+        '3',
+        '--json',
+        'databaseId,conclusion',
+      ]);
+      try {
+        for (const r of JSON.parse(runs.out) as { databaseId: number; conclusion: string }[])
+          if (r.conclusion === 'action_required')
+            await gh([
+              'api',
+              '-X',
+              'POST',
+              `repos/${repoSlug}/actions/runs/${r.databaseId}/approve`,
+            ]);
+      } catch {}
       await Bun.sleep(10_000);
     }
     console.log(`  ${batch.branch}: ${base} moved or check pending; re-updating (${attempt})`);

@@ -2405,3 +2405,10 @@ export function CadPanel() {
     </div>
   );
 }
+import { ModifySection } from '@/components/cad/ModifySection';
+import { FormSection } from '@/components/cad/FormSection';
+        <ModifySection design={design} onChange={applyDesign} />
+      <FormSection design={design} onChange={applyDesign} />
+import { SurfaceSection } from '@/components/cad/SurfaceSection';
+        <SurfaceSection design={design} onChange={applyDesign} />
+        <FormSection design={design} onChange={applyDesign} />

@@ -76,7 +76,7 @@ export function ToolInventorySection({ doc }: { doc: Doc }) {
                 <span className="opacity-60">{tool.procedures.join(', ') || '—'}</span>
                 {tool.note && <span className="opacity-60">({tool.note})</span>}
                 {result && (
-                  <span className={result.pass ? 'text-green-600' : 'text-red-600'}>
+                  <span className={result.pass ? 'text-success' : 'text-destructive'}>
                     {result.pass ? '✓' : '✗'} {result.evidence}
                   </span>
                 )}

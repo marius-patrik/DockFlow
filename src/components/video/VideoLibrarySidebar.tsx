@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoAccessSection } from '@/components/video/VideoAccessSection';
 import { VideoAndMoreSection } from '@/components/video/VideoAndMoreSection';
+import { VideoAudioCodecsSection } from '@/components/video/VideoAudioCodecsSection';
 import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoCodecsSection } from '@/components/video/VideoCodecsSection';
 import { VideoContainersSection } from '@/components/video/VideoContainersSection';
@@ -346,6 +347,7 @@ export function VideoLibrarySidebar({
       <VideoPlaybackDepthSection positionSec={positionSec} />
       <VideoContainersSection currentPath={currentPath} />
       <VideoCodecsSection />
+      <VideoAudioCodecsSection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}
