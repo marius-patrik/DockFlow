@@ -7677,23 +7677,31 @@ export const resources = {
 };
 
 /**
- * English ships in the initial chunk; Czech/Slovak load on first use
- * (perf budget). Every language switch goes through here so the bundle
- * is registered before i18next changes language.
+ * Every locale, English included, loads as an async chunk (perf budget:
+ * EN alone was ~352 kB eager in the initial JS). The entry point awaits
+ * `i18nReady` before first render, so strings are present exactly as
+ * before; language switches go through `ensureLanguage` so the bundle is
+ * registered before i18next changes language.
  */
 const lazyLocales: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
+  en: () => import('./en'),
   cs: () => import('./cs'),
   sk: () => import('./sk'),
 };
-const loadedLocales = new Set<string>(['en']);
+const loadedLocales = new Set<string>();
 
-export async function ensureLanguage(code: string): Promise<void> {
+async function loadLocale(code: string): Promise<void> {
   const load = lazyLocales[code];
   if (load && !loadedLocales.has(code)) {
     const bundle = await load();
     i18n.addResourceBundle(code, 'translation', bundle.default, true, true);
     loadedLocales.add(code);
   }
+}
+
+export async function ensureLanguage(code: string): Promise<void> {
+  // English is the fallback locale: always registered alongside.
+  await Promise.all([loadLocale('en'), loadLocale(code)]);
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
@@ -7705,11 +7713,14 @@ const detectedLanguage =
     : undefined;
 
 void i18n.use(initReactI18next).init({
-  resources,
+  resources: {},
   lng: detectedLanguage ?? 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });
+
+/** Resolves once the detected locale + English fallback are registered. */
+export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');
 
 // html lang always follows the active locale (UX P0 §8).
 const syncHtmlLang = (language: string) => {
