@@ -774,7 +774,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
-  at 14 px.
+  at 14 px. (TODO row 49: animated glyph now honours the caller's
+  strokeWidth via `--icon-stroke-width` instead of lucide-animated's
+  hard-coded 2, so weight no longer jumps when the animated set swaps
+  in for the static glyph — `src/lib/icon-stroke-style.ts`, unit tests
+  `tests/unit/icon-stroke-style.test.ts`. File icons at 14px: brand
+  colours now clamp into a luminance band holding ≥3:1 against both
+  white and near-black surfaces, so near-black marks (Bun, Rust) stay
+  visible on dark and pale marks (JavaScript, Drizzle) on light, hue
+  preserved, explicit tints untouched —
+  `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
+  `tests/unit/legible-icon-colour.test.ts`. Remaining: optical-size
+  screenshot evidence, animation-meaning audit.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   docs/plans/ux-phase24.md: `general.soundEnabled` off by default,
@@ -785,8 +796,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
-- [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
-  every surface; custom cursors only in canvas editors.
+- [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
+  every surface; custom cursors only in canvas editors. (TODO row 49:
+  systemic base-layer rules in `src/index.css` — actionable controls
+  point, text fields/contenteditable take the I-beam, draggables grab/
+  grabbing, resize handles + separators show their axis, disabled and
+  aria-disabled controls say not-allowed; shared Button/Input no longer
+  hide the disabled cursor behind pointer-events-none. Utilities still
+  win for menus/handles; canvas editors keep custom cursors. Unit tests
+  `tests/unit/cursor-affordances.test.ts`.)
 
 ## 15. Settings UX
 

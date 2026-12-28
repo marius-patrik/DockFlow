@@ -2455,6 +2455,62 @@ html {
   button:active:not(:disabled) {
     scale: var(--pressed-scale);
   }
+  /* Cursor affordances (UX §14, TODO row 49): one systemic rule set so
+     every surface signals what the pointer can do — actionable controls
+     point, text fields take the I-beam, draggables grab, resize handles
+     show their axis, and disabled controls say not-allowed. Utilities
+     (cursor-grab on a handle, cursor-default in menus) still win over
+     this base layer; canvas editors keep their custom cursors. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  summary,
+  label[for],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  input[type="color"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"]
+  ):not(:disabled),
+  textarea:not(:disabled),
+  [contenteditable="true"] {
+    cursor: text;
+  }
+  [draggable="true"]:not([aria-disabled="true"]) {
+    cursor: grab;
+  }
+  [draggable="true"]:active:not([aria-disabled="true"]) {
+    cursor: grabbing;
+  }
+  [data-resize-handle="horizontal"],
+  [role="separator"][aria-orientation="vertical"] {
+    cursor: col-resize;
+  }
+  [data-resize-handle="vertical"],
+  [role="separator"][aria-orientation="horizontal"] {
+    cursor: row-resize;
+  }
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
   [data-drag-ghost] {
     opacity: var(--drag-ghost-opacity);
   }
