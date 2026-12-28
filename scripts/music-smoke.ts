@@ -36,7 +36,6 @@ const merged = mergeCatalogueTracks(
       explicitness: null,
       externalRefs: [],
       score: 90,
-      explicitness: null,
     },
     {
       title: 'Test',
@@ -50,7 +49,6 @@ const merged = mergeCatalogueTracks(
       explicitness: 'explicit',
       externalRefs: [],
       score: 40,
-      explicitness: null,
     },
   ],
   'yzomandias',

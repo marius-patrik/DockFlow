@@ -12,7 +12,6 @@ import {
   runCommandById,
   setBindingOverrides,
 } from '@/lib/keybindings';
-import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
@@ -181,7 +180,9 @@ describe('command aliases', () => {
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
     expect(THEME_MANAGED_KEYS).toContain('keybindings.overrides');
-    const layout = parseYaml(readFileSync('profiles/vscode/keybindings.yaml', 'utf8')) as {
+    const layout = JSON.parse(
+      readFileSync('.data/resourcepacks/vscode/profiles/vscode-keybindings.json', 'utf8'),
+    ) as {
       settings: Record<string, Record<string, string>>;
     };
     const keymap = layout.settings['keybindings.overrides'];
