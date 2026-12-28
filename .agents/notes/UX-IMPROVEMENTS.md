@@ -516,7 +516,11 @@ State matrix — shared surface per state (total in
   behind the once-only milestone claim; deterministic seeded burst in
   theme tokens, pointer-events-none self-removing overlay, skipped
   entirely at reduced/off motion — unit tests in panel-states.
-  Remaining: seasonal/profile Easter eggs themselves.)
+  Seasonal half done: `resolveSeasonalEgg` (lib/delight) resolves
+  new-year/equinox/midsummer/halloween/solstice local-calendar days
+  to one static muted line on the empty workspace, EN/CS/SK, no
+  animation — reduced-motion safe by construction, unit tests 3/3.
+  Remaining: profile-specific eggs, headless screenshot.)
 - [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
   every surface; custom cursors only in canvas editors.
 

@@ -566,6 +566,11 @@ export default {
     welcomePitch:
       'Vaše soubory, kód, git, GitHub, chat, prohlížeč, dokumenty a klíčenka v jednom pracovním prostoru. Začněte jedním z těchto, nebo hledejte ve všem.',
     continueTitle: 'Pokračujte, kde jste skončili',
+    seasonalNewYear: 'Šťastný nový rok — čerstvý pracovní prostor, čerstvý start.',
+    seasonalSpringEquinox: 'První jarní den. Delší světlo, lehčí karty.',
+    seasonalMidsummer: 'Letní slunovrat — nejdelší den v roce.',
+    seasonalHalloween: 'Veselý Halloween. Žádné strašidelné konflikty při slučování.',
+    seasonalWinterSolstice: 'Zimní slunovrat — světlo se odtud vrací.',
     openFiles: 'Otevřít soubory',
     startChat: 'Zahájit chat',
     newDocument: 'Nový dokument',

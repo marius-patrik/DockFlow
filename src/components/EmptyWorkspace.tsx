@@ -9,6 +9,7 @@ import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
 import {
@@ -92,6 +93,17 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     pinnedPanels,
     validPanelIds: PANEL_IDS,
   });
+  const seasonalEgg = resolveSeasonalEgg(new Date());
+  const seasonalEggKey =
+    seasonalEgg === 'new-year'
+      ? 'launchpad.seasonalNewYear'
+      : seasonalEgg === 'spring-equinox'
+        ? 'launchpad.seasonalSpringEquinox'
+        : seasonalEgg === 'midsummer'
+          ? 'launchpad.seasonalMidsummer'
+          : seasonalEgg === 'halloween'
+            ? 'launchpad.seasonalHalloween'
+            : 'launchpad.seasonalWinterSolstice';
   const dateFormat = new Intl.DateTimeFormat(i18n.language, {
     day: 'numeric',
     month: 'short',
@@ -129,6 +141,11 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
+        {seasonalEgg && (
+          <p className="text-sm text-muted-foreground" data-seasonal-egg={seasonalEgg}>
+            {t(seasonalEggKey)}
+          </p>
+        )}
         {!launchpad.returning && (
           <p className="max-w-md text-sm leading-ui text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}

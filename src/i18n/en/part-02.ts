@@ -556,6 +556,11 @@ export default {
     welcomePitch:
       'Your files, code, git, GitHub, chat, browser, documents and keychain in one workspace. Start with one of these, or search everything.',
     continueTitle: 'Continue where you left off',
+    seasonalNewYear: 'Happy New Year — fresh workspace, fresh start.',
+    seasonalSpringEquinox: 'First day of spring. Longer light, lighter tabs.',
+    seasonalMidsummer: 'Midsummer — the longest day of the year.',
+    seasonalHalloween: 'Happy Halloween. No haunted merge conflicts tonight.',
+    seasonalWinterSolstice: 'Winter solstice — the light comes back from here.',
     openFiles: 'Open Files',
     startChat: 'Start a chat',
     newDocument: 'New document',
