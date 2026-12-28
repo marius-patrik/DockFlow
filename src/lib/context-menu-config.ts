@@ -201,7 +201,7 @@ export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[
   ],
   app: [
     { id: 'app.palette', label: 'Command palette' },
-    { id: 'app.settings', label: 'Settings' },
+    { id: 'app.settings', label: 'Preferences' },
     { id: 'app.find-in-files', label: 'Find in files…' },
     { id: 'app.edit-shell-layout', label: 'Edit shell layout (chrome)' },
   ],

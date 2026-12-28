@@ -129,6 +129,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   music: 'music',
   video: 'clapperboard',
   settings: 'settings',
+  appearance: 'pen-tool',
 };
 
 function panelIconComponent(panelId: PanelId): AnimatedIcon {

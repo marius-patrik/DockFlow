@@ -5,6 +5,13 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Appearance tab owns every appearance setting (layout, profiles & themes, theme variables, pinned panels, window rules, shell-layout editing); Settings is now Preferences with everything else — nothing duplicated',
+    surface: 'Appearance / Preferences',
+    target: { kind: 'panel', panelId: 'appearance' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       '3D Model Performance: scene statistics with instancing draw-call analysis, frame-budget estimate, simplify/streaming/LOD plans, dependency-graph tagging, undo memory budget, simulation/render/bake job queue, texture cache and deterministic scene hash',
     surface: '3D Model sidebar → Performance & large scenes',
   },

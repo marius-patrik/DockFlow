@@ -36,6 +36,12 @@ import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
+import {
+  type SettingsSurface,
+  sectionBelongsToSurface,
+  surfaceTitle,
+  viewBelongsToSurface,
+} from '@/lib/settings-surface';
 import { validateSettings } from '@/lib/settings-validation';
 import {
   isShellRegionHidden,
@@ -81,7 +87,8 @@ export const prefetchJsonView = () => {
   void import('@/lib/monaco');
 };
 
-export function useSettingsPanel() {
+export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
+  const title = surfaceTitle(surface);
   const { t } = useTranslation();
   const trpc = useTRPC();
   const { data: session } = useSession();
@@ -93,13 +100,16 @@ export function useSettingsPanel() {
   const [values, setValues] = useState<SettingsValues>(initial.values);
   const [savedValues, setSavedValues] = useState<SettingsValues>(initial.values);
   const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(initial.updatedAt);
-  const [sectionId, setSectionId] = useState(SETTINGS_SCHEMA.sections[0]?.id ?? '');
+  const [sectionId, setSectionId] = useState(
+    SETTINGS_SCHEMA.sections.find((section) => sectionBelongsToSurface(section.id, surface))?.id ??
+      '',
+  );
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState(() => {
     try {
       const pending = sessionStorage.getItem('dockflow.pendingSettingsTab');
       if (pending) sessionStorage.removeItem('dockflow.pendingSettingsTab');
-      return pending ?? 'form';
+      return pending && viewBelongsToSurface(pending, surface) ? pending : 'form';
     } catch {
       return 'form';
     }
@@ -108,11 +118,11 @@ export function useSettingsPanel() {
   useEffect(() => {
     const onTab = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
-      if (detail) setTab(detail);
+      if (detail && viewBelongsToSurface(detail, surface)) setTab(detail);
     };
     window.addEventListener('dockflow:settings-tab', onTab);
     return () => window.removeEventListener('dockflow:settings-tab', onTab);
-  }, []);
+  }, [surface]);
   const [searchOpen, setSearchOpen] = useState(false);
   // A change entering a field's dangerous value, held until the user
   // confirms the consequence (docs/plans/ux-phase9.md).
@@ -218,7 +228,7 @@ export function useSettingsPanel() {
         try {
           await settingsSaveQueue.flush();
           if (notify)
-            toast.add({ title: 'Settings saved', description: 'Synced to your account.' });
+            toast.add({ title: `${title} saved`, description: 'Synced to your account.' });
         } catch (error) {
           toast.add({
             title: 'Saved locally only',
@@ -226,10 +236,10 @@ export function useSettingsPanel() {
           });
         }
       } else if (notify) {
-        toast.add({ title: 'Settings saved', description: 'Stored in this browser.' });
+        toast.add({ title: `${title} saved`, description: 'Stored in this browser.' });
       }
     },
-    [session, saveMutation.mutateAsync],
+    [session, saveMutation.mutateAsync, title],
   );
 
   // Account switch: the form reloads that account's own local mirror, so
@@ -332,6 +342,7 @@ export function useSettingsPanel() {
   const visibleSections = useMemo(
     () =>
       SETTINGS_SCHEMA.sections
+        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .map((section) => ({
           ...section,
           // Synonym-aware, diacritics-insensitive, multi-token (phase 16):
@@ -345,7 +356,7 @@ export function useSettingsPanel() {
             : section.fields,
         }))
         .filter((section) => section.fields.length > 0),
-    [query],
+    [query, surface],
   );
   const activeSection = query
     ? null
@@ -425,12 +436,12 @@ export function useSettingsPanel() {
     return () => window.removeEventListener(SETTINGS_FIELD_EVENT, onRequest);
   }, []);
 
-  useOmnibarContribution('settings', {
-    placeholder: t('omnibar.settingsPlaceholder', { defaultValue: 'Search settings…' }),
-    modeLabel: t('settings'),
+  useOmnibarContribution(surface === 'appearance' ? 'appearance' : 'settings', {
+    placeholder: `Search ${title.toLowerCase()}…`,
+    modeLabel: title,
     icon: Settings,
     value: search,
-    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No settings match' }),
+    emptySuggestionsLabel: `No ${title.toLowerCase()} match`,
     onChange: (value) => {
       setSearch(value);
       if (value) setTab('form');
@@ -439,6 +450,7 @@ export function useSettingsPanel() {
       const needle = query.trim().toLowerCase();
       const matches = (text: string) => !needle || text.toLowerCase().includes(needle);
       const views = [
+        { id: 'profiles', label: 'Profiles & themes' },
         { id: 'theme', label: 'Theme variables' },
         { id: 'pinned', label: 'Pinned panels' },
         { id: 'keybindings', label: 'Keybindings' },
@@ -446,6 +458,7 @@ export function useSettingsPanel() {
         { id: 'context-menu', label: 'Context menu' },
         { id: 'json', label: 'JSON values' },
       ]
+        .filter((view) => viewBelongsToSurface(view.id, surface))
         .filter((view) => matches(view.label))
         .map((view) => ({
           id: `settings-view:${view.id}`,
@@ -457,6 +470,7 @@ export function useSettingsPanel() {
           },
         }));
       const sections = SETTINGS_SCHEMA.sections
+        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .filter((section) => matchesSectionQuery(section, needle))
         .map((section) => ({
           id: `settings-section:${section.id}`,
@@ -470,6 +484,7 @@ export function useSettingsPanel() {
           },
         }));
       const fields = SETTINGS_SCHEMA.sections
+        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .flatMap((section) =>
           section.fields.map((field) => ({
             score: scoreSettingMatch(field, section, needle),
@@ -477,7 +492,7 @@ export function useSettingsPanel() {
               id: `setting:${field.key}`,
               label: field.label,
               description: `${section.title} · ${field.key}`,
-              group: 'Settings',
+              group: title,
               onSelect: () => jumpToField(section.id, field.key),
             },
           })),
@@ -492,6 +507,7 @@ export function useSettingsPanel() {
       if (!needle) return;
       // Enter jumps to the best-ranked synonym-aware match (phase 16).
       const best = SETTINGS_SCHEMA.sections
+        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .flatMap((section) =>
           section.fields.map((field) => ({
             section,
@@ -505,26 +521,28 @@ export function useSettingsPanel() {
     },
   });
 
-  useToolbarContributions('settings', {
+  useToolbarContributions(surface === 'appearance' ? 'appearance' : 'settings', {
     menus: {
       view: [
         {
           id: 'settings.sections',
-          label: 'Settings section',
-          submenu: SETTINGS_SCHEMA.sections.map((section) => ({
-            id: `settings.section.${section.id}`,
-            label: section.title,
-            checked: !query && section.id === activeSection?.id,
-            onSelect: () => {
-              setSearch('');
-              setSectionId(section.id);
-              setTab('form');
-            },
-          })),
+          label: `${title} section`,
+          submenu: SETTINGS_SCHEMA.sections
+            .filter((section) => sectionBelongsToSurface(section.id, surface))
+            .map((section) => ({
+              id: `settings.section.${section.id}`,
+              label: section.title,
+              checked: !query && section.id === activeSection?.id,
+              onSelect: () => {
+                setSearch('');
+                setSectionId(section.id);
+                setTab('form');
+              },
+            })),
         },
         {
           id: 'settings.view-mode',
-          label: 'Settings view',
+          label: `${title} view`,
           submenu: [
             {
               id: 'settings.view.form',
@@ -568,22 +586,22 @@ export function useSettingsPanel() {
               checked: tab === 'context-menu',
               onSelect: () => setTab('context-menu'),
             },
-          ],
+          ].filter((item) => viewBelongsToSurface(item.id.replace('settings.view.', ''), surface)),
         },
       ],
       panel: {
-        label: 'Settings',
+        label: title,
         items: [
           {
             id: 'settings.save',
-            label: 'Save settings',
+            label: `Save ${title.toLowerCase()}`,
             icon: Save,
             disabled: !dirty || Object.keys(errors).length > 0 || saveMutation.isPending,
             onSelect: () => void persist(values, true),
           },
           {
             id: 'settings.search',
-            label: 'Search settings…',
+            label: `Search ${title.toLowerCase()}…`,
             icon: Search,
             onSelect: () => setSearchOpen(true),
           },
@@ -597,7 +615,7 @@ export function useSettingsPanel() {
           },
           {
             id: 'settings.reset-all',
-            label: 'Reset all settings',
+            label: `Reset all ${title.toLowerCase()}`,
             icon: RotateCcw,
             onSelect: resetAll,
           },
@@ -607,14 +625,14 @@ export function useSettingsPanel() {
     context: [
       {
         id: 'settings.save',
-        label: 'Save settings',
+        label: `Save ${title.toLowerCase()}`,
         icon: Save,
         disabled: !dirty || Object.keys(errors).length > 0 || saveMutation.isPending,
         onSelect: () => void persist(values, true),
       },
       {
         id: 'settings.reset-all',
-        label: 'Reset all settings',
+        label: `Reset all ${title.toLowerCase()}`,
         icon: RotateCcw,
         onSelect: resetAll,
       },
@@ -622,14 +640,16 @@ export function useSettingsPanel() {
     actions: [
       {
         id: 'settings.save',
-        label: dirty ? 'Save settings (unsaved changes)' : 'Save settings',
+        label: dirty
+          ? `Save ${title.toLowerCase()} (unsaved changes)`
+          : `Save ${title.toLowerCase()}`,
         icon: Save,
         disabled: !dirty || Object.keys(errors).length > 0 || saveMutation.isPending,
         onSelect: () => void persist(values, true),
       },
       {
         id: 'settings.search',
-        label: 'Search settings',
+        label: `Search ${title.toLowerCase()}`,
         icon: Search,
         onSelect: () => setSearchOpen(true),
       },
@@ -643,18 +663,20 @@ export function useSettingsPanel() {
   });
 
   const navItems: SettingsNavItem[] = [
-    ...SETTINGS_SCHEMA.sections.map((section) => ({
-      id: `section-${section.id}`,
-      label: section.title,
-      group: 'Settings',
-      modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
-      active: tab === 'form' && !query && activeSection?.id === section.id,
-      onSelect: () => {
-        setSearch('');
-        setSectionId(section.id);
-        setTab('form');
-      },
-    })),
+    ...SETTINGS_SCHEMA.sections
+      .filter((section) => sectionBelongsToSurface(section.id, surface))
+      .map((section) => ({
+        id: `section-${section.id}`,
+        label: section.title,
+        group: title,
+        modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
+        active: tab === 'form' && !query && activeSection?.id === section.id,
+        onSelect: () => {
+          setSearch('');
+          setSectionId(section.id);
+          setTab('form');
+        },
+      })),
     {
       id: 'view-profiles',
       group: 'Customise',
@@ -728,7 +750,7 @@ export function useSettingsPanel() {
     },
     {
       id: 'view-shell-layout',
-      group: 'Advanced',
+      group: 'Customise',
       label: 'Edit shell layout',
       active: false,
       onSelect: () => useAppStore.getState().setShellEditMode(true),
@@ -741,8 +763,16 @@ export function useSettingsPanel() {
       onSelect: () => setTab('json'),
       prefetch: prefetchJsonView,
     },
-  ];
+  ].filter(
+    (item) =>
+      item.id.startsWith('section-') ||
+      (item.id === 'view-shell-layout'
+        ? surface === 'appearance'
+        : viewBelongsToSurface(item.id.replace('view-', ''), surface)),
+  );
   return {
+    surface,
+    title,
     t,
     session,
     adminStatus,
