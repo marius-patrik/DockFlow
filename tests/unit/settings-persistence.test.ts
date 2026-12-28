@@ -65,9 +65,8 @@ describe('settingsServerUpdatedAt precondition', () => {
 });
 
 describe('validateSettings persistence guards', () => {
-  const sections = (
-    schemaJson as { sections: { fields: { key: string; default: unknown }[] }[] }
-  ).sections;
+  const sections = (schemaJson as { sections: { fields: { key: string; default: unknown }[] }[] })
+    .sections;
   const defaults = Object.fromEntries(
     sections.flatMap((section) => section.fields.map((field) => [field.key, field.default])),
   );

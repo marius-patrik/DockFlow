@@ -2719,9 +2719,7 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "options": [
             {
               "label": "80",
@@ -3592,7 +3590,7 @@
           "unit": "min"
         },
         {
-          "key": "git.blameEditorDecorationEnabled",
+          "key": "git.blame.editorDecoration.enabled",
           "label": "Git blame editor decoration",
           "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
           "type": "boolean",
@@ -7026,9 +7024,7 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "options": [
             {
               "label": "80",

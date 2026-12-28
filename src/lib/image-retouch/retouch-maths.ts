@@ -192,7 +192,6 @@ export function contentAwareMove(
 }
 
 export const SAMPLING_AREA_MODES = ['rectangular', 'custom', 'object'] as const;
-export type SamplingAreaMode = (typeof SAMPLING_AREA_MODES)[number];
 export const OUTPUT_TARGETS = ['current-layer', 'new-layer', 'duplicate-layer'] as const;
 export type OutputTarget = (typeof OUTPUT_TARGETS)[number];
 
@@ -213,7 +212,8 @@ export function cafCandidateTransforms(options: {
   const mirrors = options.mirror ? [false, true] : [false];
   const out: CafTransform[] = [];
   for (const rotationDeg of rotations)
-    for (const scale of scales) for (const mirror of mirrors) out.push({ rotationDeg, scale, mirror });
+    for (const scale of scales)
+      for (const mirror of mirrors) out.push({ rotationDeg, scale, mirror });
   return out;
 }
 
@@ -240,7 +240,10 @@ export interface CloneSourceTransform {
 }
 
 /** Map a destination point to its clone-source point. */
-export function cloneSourcePoint(point: RetouchPoint, transform: CloneSourceTransform): RetouchPoint {
+export function cloneSourcePoint(
+  point: RetouchPoint,
+  transform: CloneSourceTransform,
+): RetouchPoint {
   const flipped = {
     x: transform.flipHorizontal ? -point.x : point.x,
     y: transform.flipVertical ? -point.y : point.y,
@@ -296,7 +299,11 @@ export function cloneOverlay(
 ): RetouchRgb {
   const blended =
     blend === 'multiply'
-      ? { r: (base.r * overlay.r) / 255, g: (base.g * overlay.g) / 255, b: (base.b * overlay.b) / 255 }
+      ? {
+          r: (base.r * overlay.r) / 255,
+          g: (base.g * overlay.g) / 255,
+          b: (base.b * overlay.b) / 255,
+        }
       : blend === 'screen'
         ? {
             r: 255 - ((255 - base.r) * (255 - overlay.r)) / 255,
@@ -317,10 +324,7 @@ export function redEyeFix(
   options: { pupilSize: number; darkenAmount: number },
 ): RetouchRgb {
   if (redEyeScore(rgb) < 60 || rgb.r < 1.5 * Math.max(rgb.g, rgb.b)) return rgb;
-  const strength = Math.min(
-    1,
-    (options.darkenAmount / 100) * (0.5 + options.pupilSize / 200),
-  );
+  const strength = Math.min(1, (options.darkenAmount / 100) * (0.5 + options.pupilSize / 200));
   const target = (rgb.g + rgb.b) / 2;
   return { r: rgb.r + (target - rgb.r) * strength, g: rgb.g, b: rgb.b };
 }
@@ -520,8 +524,7 @@ export function nextRemoveState(
   state: RemoveToolState,
   event: 'stroke-end' | 'apply' | 'toggle',
 ): RemoveToolState {
-  if (event === 'toggle')
-    return { ...state, removeAfterEachStroke: !state.removeAfterEachStroke };
+  if (event === 'toggle') return { ...state, removeAfterEachStroke: !state.removeAfterEachStroke };
   if (event === 'apply') return { ...state, pendingRemoval: false };
   return {
     ...state,

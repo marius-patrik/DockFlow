@@ -28,6 +28,7 @@ import { githubAdminActionsProcedures } from './github-admin-actions';
 import { githubAuthRouter } from './github-auth';
 import { githubCodeProcedures } from './github-code';
 import { githubCodespacesProcedures } from './github-codespaces';
+import { githubCommentMinimizeProcedures } from './github-comment-minimize';
 import { githubCommitOpsProcedures } from './github-commit-ops';
 import { githubDiscoveryProcedures } from './github-discovery';
 import { githubDiscussionsProcedures } from './github-discussions';
@@ -179,6 +180,7 @@ export const appRouter = t.router({
     ...githubOrgSettingsProcedures,
     ...githubWikiProcedures,
     ...githubDiscussionsProcedures,
+    ...githubCommentMinimizeProcedures,
     ...githubReviewThreadsProcedures,
     ...githubDiscoveryProcedures,
     ...githubCommitOpsProcedures,

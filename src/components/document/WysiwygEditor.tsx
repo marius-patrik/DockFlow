@@ -101,7 +101,6 @@ import {
 } from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
-import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
@@ -973,7 +972,6 @@ export function WysiwygEditor({
   const [viewOpen, setViewOpen] = useState(false);
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -992,8 +990,6 @@ export function WysiwygEditor({
   const userAutoTextRef = useRef(userAutoText);
   userAutoTextRef.current = userAutoText;
   const extendRef = useRef<{ level: number; anchor: number }>({ level: -1, anchor: 0 });
-  const lastEditPositionsRef = useRef<number[]>([]);
-  const lastEditCycleRef = useRef(0);
   const rectRangesRef = useRef<EditingRange[]>([]);
   const lastEditRef = useRef<
     | { kind: 'text'; text: string; marks: never[] }
@@ -1291,13 +1287,6 @@ export function WysiwygEditor({
     onSelectionUpdate: () => selectionChangeRef.current(),
     onTransaction: ({ transaction: tr }) => {
       if (!tr.docChanged || tr.getMeta('history$')) return;
-      // Shift+F5 last-edit cycle (Word: last three edit locations).
-      const editPos = tr.selection.from;
-      const positions = lastEditPositionsRef.current.filter(
-        (pos) => Math.abs(pos - editPos) > 1,
-      );
-      lastEditPositionsRef.current = [editPos, ...positions].slice(0, 3);
-      lastEditCycleRef.current = 0;
       // Undo-dropdown labels + F4 repeat source, from the steps.
       let label = 'Edit';
       for (const step of tr.steps) {
@@ -1629,160 +1618,6 @@ export function WysiwygEditor({
         event.stopPropagation();
         setLinksTab('hyperlink');
         return;
-      }
-      // §19 Keyboard Shortcuts (slice 19): formatting, paragraph,
-      // styles, insert fields, navigation, view, symbols.
-      {
-        const mod = event.ctrlKey || event.metaKey;
-        const paraType = editor.isActive('heading') ? 'heading' : 'paragraph';
-        const paraAttrs = () => normalizeParagraphFormat(editor.getAttributes(paraType));
-        const setPara = (attrs: Record<string, unknown>) =>
-          editor.chain().focus().updateAttributes(paraType, attrs).run();
-        const insertField = (instruction: string, result: string) =>
-          editor
-            .chain()
-            .focus()
-            .insertContent({ type: 'field', attrs: { instruction, result, locked: false } })
-            .run();
-        const insertText = (text: string) => editor.chain().focus().insertContent(text).run();
-        let handled = true;
-        if (mod && event.shiftKey && event.code === 'KeyW') {
-          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-          editor
-            .chain()
-            .focus()
-            .setUnderline()
-            .setMark('characterFormat', { ...current, underlineStyle: 'single' })
-            .run();
-        } else if (mod && event.shiftKey && event.code === 'KeyD') {
-          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-          editor
-            .chain()
-            .focus()
-            .setUnderline()
-            .setMark('characterFormat', { ...current, underlineStyle: 'double' })
-            .run();
-        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Space') {
-          editor.chain().focus().unsetAllMarks().run();
-        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'KeyQ') {
-          setPara(Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null])));
-        } else if (mod && event.shiftKey && (event.code === 'Period' || event.code === 'Comma')) {
-          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-          const size = growFontSize(
-            current.fontSizePt ?? 11,
-            event.code === 'Period' ? 1 : -1,
-          );
-          editor
-            .chain()
-            .focus()
-            .setMark('characterFormat', { ...current, fontSizePt: size })
-            .run();
-        } else if (mod && !event.shiftKey && !event.altKey && ['KeyL','KeyE','KeyR','KeyJ'].includes(event.code)) {
-          const align = { KeyL: 'left', KeyE: 'center', KeyR: 'right', KeyJ: 'justify' }[
-            event.code
-          ] as 'left' | 'center' | 'right' | 'justify';
-          editor.chain().focus().setTextAlign(align).run();
-        } else if (mod && event.code === 'KeyT') {
-          setPara({ firstLineIndentCm: event.shiftKey ? null : -1.27 });
-        } else if (mod && !event.shiftKey && ['Digit1','Digit2','Digit5'].includes(event.code)) {
-          const multiple = event.code === 'Digit1' ? 1 : event.code === 'Digit2' ? 2 : 1.5;
-          setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: multiple });
-        } else if (mod && !event.shiftKey && event.code === 'Digit0') {
-          setPara({ spaceBeforePt: paraAttrs().spaceBeforePt ? null : 12 });
-        } else if (mod && event.shiftKey && event.code === 'KeyN') {
-          editor.chain().focus().setParagraph().updateAttributes('paragraph', { styleId: 'normal' }).run();
-        } else if (mod && event.altKey && ['Digit1','Digit2','Digit3'].includes(event.code)) {
-          const level = Number(event.code.slice(5)) as 1 | 2 | 3;
-          editor
-            .chain()
-            .focus()
-            .setHeading({ level })
-            .updateAttributes('heading', { styleId: `heading-${level}` })
-            .run();
-        } else if (mod && event.shiftKey && event.code === 'KeyL') {
-          editor.chain().focus().toggleBulletList().run();
-        } else if (event.code === 'F5' && !mod && !event.shiftKey) {
-          setFindMode('goto');
-        } else if (event.code === 'F5' && event.shiftKey) {
-          const positions = lastEditPositionsRef.current;
-          if (positions.length > 0) {
-            const index = lastEditCycleRef.current % positions.length;
-            lastEditCycleRef.current += 1;
-            const pos = Math.min(positions[index] ?? 1, editor.state.doc.content.size);
-            editor.chain().focus().setTextSelection(pos).run();
-          }
-        } else if (event.code === 'F4' && event.shiftKey) {
-          setFindMode('find');
-        } else if (mod && event.shiftKey && event.code === 'Enter') {
-          setPara({ columnBreakBefore: true });
-        } else if (event.altKey && event.shiftKey && event.code === 'KeyD') {
-          insertField('DATE', new Date().toLocaleDateString());
-        } else if (event.altKey && event.shiftKey && event.code === 'KeyT') {
-          insertField('TIME', new Date().toLocaleTimeString());
-        } else if (event.altKey && event.shiftKey && event.code === 'KeyP') {
-          insertField('PAGE', '1');
-        } else if (mod && event.altKey && event.code === 'KeyF') {
-          insertField('FOOTNOTE', '');
-        } else if (mod && event.altKey && event.code === 'KeyD') {
-          insertField('ENDNOTE', '');
-        } else if (event.altKey && event.shiftKey && event.code === 'KeyX') {
-          const selected = editor.state.doc.textBetween(
-            editor.state.selection.from,
-            editor.state.selection.to,
-            ' ',
-          );
-          insertField(`XE "${selected || 'entry'}"`, '');
-        } else if (event.altKey && event.shiftKey && event.code === 'KeyI') {
-          insertField('TA', '');
-        } else if (event.altKey && event.shiftKey && event.code === 'KeyO') {
-          insertField('TC', '');
-        } else if (event.altKey && !mod && event.code === 'Home' && editor.isActive('table')) {
-          editor.chain().focus().goToPreviousCell().run();
-        } else if (event.altKey && !mod && event.code === 'End' && editor.isActive('table')) {
-          editor.chain().focus().goToNextCell().run();
-        } else if (
-          event.altKey &&
-          event.shiftKey &&
-          (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
-        ) {
-          const current = [1, 2, 3, 4, 5, 6].find((level) =>
-            editor.isActive('heading', { level }),
-          );
-          if (current) {
-            const next = Math.min(
-              6,
-              Math.max(1, current + (event.code === 'ArrowRight' ? 1 : -1)),
-            ) as 1 | 2 | 3 | 4 | 5 | 6;
-            editor
-              .chain()
-              .focus()
-              .setHeading({ level: next })
-              .updateAttributes('heading', { styleId: `heading-${next}` })
-              .run();
-          }
-        } else if (mod && event.altKey && event.code === 'KeyP') {
-          setViewSettings((v) => ({ ...v, mode: 'print' }));
-        } else if (mod && event.altKey && event.code === 'KeyO') {
-          setViewSettings((v) => ({ ...v, mode: 'outline' }));
-        } else if (mod && event.altKey && event.code === 'KeyN') {
-          setViewSettings((v) => ({ ...v, mode: 'draft' }));
-        } else if (mod && event.altKey && event.code === 'KeyR') {
-          setViewSettings((v) => ({ ...v, rulers: !v.rulers }));
-        } else if (mod && event.shiftKey && event.code === 'Space') {
-          insertText('\u00A0');
-        } else if (mod && event.shiftKey && event.code === 'Minus') {
-          insertText('\u2011');
-        } else if (mod && event.altKey && event.code === 'Minus') {
-          insertText('\u2014');
-        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Minus') {
-          insertText('\u00AD');
-        } else {
-          handled = false;
-        }
-        if (handled) {
-          event.preventDefault();
-          return;
-        }
       }
       // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
@@ -4010,12 +3845,6 @@ export function WysiwygEditor({
                 },
               },
               {
-                id: 'document.view.shortcuts',
-                label: t('document.shortcuts', 'Keyboard shortcuts'),
-                checked: shortcutsOpen,
-                onSelect: () => setShortcutsOpen((open) => !open),
-              },
-              {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
                 checked: viewSettings.split,
@@ -4151,7 +3980,6 @@ export function WysiwygEditor({
           onClose={() => setPrintOpen(false)}
         />
       ) : null}
-      {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
@@ -4927,3 +4755,151 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               ) : null}
           <div className="relative">
                   <EditorContent editor={editor} />
+    if (editor) applyFieldDisplay(editor, fieldsSettingsRef.current);
+            className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''} dockflow-doc-view-${viewSettings.mode}${viewSettings.mode === 'outline' && !viewSettings.outlineShowFormatting ? ' dockflow-doc-outline-plain' : ''}${viewSettings.mode === 'outline' && viewSettings.outlineFirstLineOnly ? ' dockflow-doc-outline-first-line' : ''}`}
+                    color: pageColour ?? design.colours.text,
+                      pageBackground ??
+                      (pageBackgroundCss(design.pageBackground) || design.colours.background),
+            } as React.CSSProperties}
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const lastEditPositionsRef = useRef<number[]>([]);
+  const lastEditCycleRef = useRef(0);
+      // Shift+F5 last-edit cycle (Word: last three edit locations).
+      const editPos = tr.selection.from;
+      const positions = lastEditPositionsRef.current.filter(
+        (pos) => Math.abs(pos - editPos) > 1,
+      lastEditPositionsRef.current = [editPos, ...positions].slice(0, 3);
+      lastEditCycleRef.current = 0;
+      // §19 Keyboard Shortcuts (slice 19): formatting, paragraph,
+      // styles, insert fields, navigation, view, symbols.
+        const mod = event.ctrlKey || event.metaKey;
+        const paraType = editor.isActive('heading') ? 'heading' : 'paragraph';
+        const paraAttrs = () => normalizeParagraphFormat(editor.getAttributes(paraType));
+        const setPara = (attrs: Record<string, unknown>) =>
+          editor.chain().focus().updateAttributes(paraType, attrs).run();
+        const insertField = (instruction: string, result: string) =>
+            .insertContent({ type: 'field', attrs: { instruction, result, locked: false } })
+        const insertText = (text: string) => editor.chain().focus().insertContent(text).run();
+        let handled = true;
+        if (mod && event.shiftKey && event.code === 'KeyW') {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            .setUnderline()
+            .setMark('characterFormat', { ...current, underlineStyle: 'single' })
+        } else if (mod && event.shiftKey && event.code === 'KeyD') {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            .setUnderline()
+            .setMark('characterFormat', { ...current, underlineStyle: 'double' })
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Space') {
+          editor.chain().focus().unsetAllMarks().run();
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'KeyQ') {
+          setPara(Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null])));
+        } else if (mod && event.shiftKey && (event.code === 'Period' || event.code === 'Comma')) {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+          const size = growFontSize(
+            current.fontSizePt ?? 11,
+            event.code === 'Period' ? 1 : -1,
+            .setMark('characterFormat', { ...current, fontSizePt: size })
+        } else if (mod && !event.shiftKey && !event.altKey && ['KeyL','KeyE','KeyR','KeyJ'].includes(event.code)) {
+          const align = { KeyL: 'left', KeyE: 'center', KeyR: 'right', KeyJ: 'justify' }[
+            event.code
+          ] as 'left' | 'center' | 'right' | 'justify';
+          editor.chain().focus().setTextAlign(align).run();
+        } else if (mod && event.code === 'KeyT') {
+          setPara({ firstLineIndentCm: event.shiftKey ? null : -1.27 });
+        } else if (mod && !event.shiftKey && ['Digit1','Digit2','Digit5'].includes(event.code)) {
+          const multiple = event.code === 'Digit1' ? 1 : event.code === 'Digit2' ? 2 : 1.5;
+          setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: multiple });
+        } else if (mod && !event.shiftKey && event.code === 'Digit0') {
+          setPara({ spaceBeforePt: paraAttrs().spaceBeforePt ? null : 12 });
+        } else if (mod && event.shiftKey && event.code === 'KeyN') {
+          editor.chain().focus().setParagraph().updateAttributes('paragraph', { styleId: 'normal' }).run();
+        } else if (mod && event.altKey && ['Digit1','Digit2','Digit3'].includes(event.code)) {
+          const level = Number(event.code.slice(5)) as 1 | 2 | 3;
+            .setHeading({ level })
+            .updateAttributes('heading', { styleId: `heading-${level}` })
+        } else if (mod && event.shiftKey && event.code === 'KeyL') {
+          editor.chain().focus().toggleBulletList().run();
+        } else if (event.code === 'F5' && !mod && !event.shiftKey) {
+          setFindMode('goto');
+        } else if (event.code === 'F5' && event.shiftKey) {
+          const positions = lastEditPositionsRef.current;
+          if (positions.length > 0) {
+            const index = lastEditCycleRef.current % positions.length;
+            lastEditCycleRef.current += 1;
+            const pos = Math.min(positions[index] ?? 1, editor.state.doc.content.size);
+            editor.chain().focus().setTextSelection(pos).run();
+        } else if (event.code === 'F4' && event.shiftKey) {
+          setFindMode('find');
+        } else if (mod && event.shiftKey && event.code === 'Enter') {
+          setPara({ columnBreakBefore: true });
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyD') {
+          insertField('DATE', new Date().toLocaleDateString());
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyT') {
+          insertField('TIME', new Date().toLocaleTimeString());
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyP') {
+          insertField('PAGE', '1');
+        } else if (mod && event.altKey && event.code === 'KeyF') {
+          insertField('FOOTNOTE', '');
+        } else if (mod && event.altKey && event.code === 'KeyD') {
+          insertField('ENDNOTE', '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyX') {
+          const selected = editor.state.doc.textBetween(
+            editor.state.selection.from,
+            editor.state.selection.to,
+            ' ',
+          insertField(`XE "${selected || 'entry'}"`, '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyI') {
+          insertField('TA', '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyO') {
+          insertField('TC', '');
+        } else if (event.altKey && !mod && event.code === 'Home' && editor.isActive('table')) {
+          editor.chain().focus().goToPreviousCell().run();
+        } else if (event.altKey && !mod && event.code === 'End' && editor.isActive('table')) {
+          editor.chain().focus().goToNextCell().run();
+        } else if (
+          event.altKey &&
+          event.shiftKey &&
+          (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+          const current = [1, 2, 3, 4, 5, 6].find((level) =>
+            editor.isActive('heading', { level }),
+          if (current) {
+            const next = Math.min(
+              6,
+              Math.max(1, current + (event.code === 'ArrowRight' ? 1 : -1)),
+            ) as 1 | 2 | 3 | 4 | 5 | 6;
+              .setHeading({ level: next })
+              .updateAttributes('heading', { styleId: `heading-${next}` })
+        } else if (mod && event.altKey && event.code === 'KeyP') {
+          setViewSettings((v) => ({ ...v, mode: 'print' }));
+        } else if (mod && event.altKey && event.code === 'KeyO') {
+          setViewSettings((v) => ({ ...v, mode: 'outline' }));
+        } else if (mod && event.altKey && event.code === 'KeyN') {
+          setViewSettings((v) => ({ ...v, mode: 'draft' }));
+        } else if (mod && event.altKey && event.code === 'KeyR') {
+          setViewSettings((v) => ({ ...v, rulers: !v.rulers }));
+        } else if (mod && event.shiftKey && event.code === 'Space') {
+          insertText('\u00A0');
+        } else if (mod && event.shiftKey && event.code === 'Minus') {
+          insertText('\u2011');
+        } else if (mod && event.altKey && event.code === 'Minus') {
+          insertText('\u2014');
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Minus') {
+          insertText('\u00AD');
+          handled = false;
+        if (handled) {
+                id: 'document.view.shortcuts',
+                label: t('document.shortcuts', 'Keyboard shortcuts'),
+                checked: shortcutsOpen,
+                onSelect: () => setShortcutsOpen((open) => !open),
+      {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
+      if (styleId.startsWith('heading-')) {
+        const level = Number(styleId.slice('heading-'.length)) as 1;
+        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
+        if (current?.next && current.next !== current.id) {
+          applyParagraphStyle(current.next);
+  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
+              ...catalogue
+                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...catalogue
+                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
