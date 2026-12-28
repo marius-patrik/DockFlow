@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { inspectSlideDeck, slideDeckInfo } from '@/lib/slide-file';
 import type { SlideDeck } from '@/lib/slide-model';
@@ -97,13 +98,15 @@ export function SlideFileSection(props: SlideFileSectionProps) {
       {property('status', 'Status')}
       {property('company', 'Company')}
       {property('comments', 'Comments')}
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={buttonClass}
         onClick={() => props.onDeck({ final: !deck.final })}
       >
         {deck.final ? 'Unmark as final' : 'Mark as final'}
-      </button>
+      </Button>
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">Save As</span>
         <input
@@ -123,7 +126,9 @@ export function SlideFileSection(props: SlideFileSectionProps) {
           <option value="pptx">PowerPoint (.pptx)</option>
           <option value="pdf">PDF</option>
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={saveAs.isPending}
@@ -142,11 +147,17 @@ export function SlideFileSection(props: SlideFileSectionProps) {
           }}
         >
           Save As
-        </button>
+        </Button>
       </div>
-      <button type="button" className={buttonClass} onClick={() => setShowInspector((v) => !v)}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={buttonClass}
+        onClick={() => setShowInspector((v) => !v)}
+      >
         Inspect Document
-      </button>
+      </Button>
       {showInspector &&
         findings.map((finding) => (
           <div key={finding.kind} className="flex items-center justify-between gap-2 text-xs">
@@ -154,7 +165,9 @@ export function SlideFileSection(props: SlideFileSectionProps) {
               {finding.label}: {finding.count}
             </span>
             {finding.removable && finding.count > 0 && !deck.final && (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="rounded border px-1.5 py-0.5"
                 onClick={async () => {
@@ -163,7 +176,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
                 }}
               >
                 Remove all
-              </button>
+              </Button>
             )}
           </div>
         ))}
@@ -171,7 +184,9 @@ export function SlideFileSection(props: SlideFileSectionProps) {
         <span className="text-xs text-muted-foreground">Recent presentations</span>
         {(list.data ?? []).slice(0, 12).map((row) => (
           <div key={row.id} className="flex items-center gap-1 text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 flex-1 truncate rounded border px-1.5 py-1 text-left"
               onClick={() => props.onOpen(row.id)}
@@ -179,8 +194,10 @@ export function SlideFileSection(props: SlideFileSectionProps) {
               {row.pinned ? '📌 ' : ''}
               {row.name} · {row.slideCount} slides
               {row.final ? ' · final' : ''}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="rounded border px-1.5 py-1"
               aria-label={row.pinned ? `Unpin ${row.name}` : `Pin ${row.name}`}
@@ -191,8 +208,10 @@ export function SlideFileSection(props: SlideFileSectionProps) {
               }}
             >
               {row.pinned ? 'Unpin' : 'Pin'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="rounded border px-1.5 py-1"
               aria-label={`Remove ${row.name}`}
@@ -202,10 +221,12 @@ export function SlideFileSection(props: SlideFileSectionProps) {
               }}
             >
               Remove
-            </button>
+            </Button>
           </div>
         ))}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={async () => {
@@ -217,7 +238,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
           }}
         >
           Clear unpinned recents
-        </button>
+        </Button>
       </div>
     </section>
   );

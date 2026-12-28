@@ -1,6 +1,7 @@
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
@@ -142,16 +143,24 @@ function TrackRows({
           <span>
             {selected.size} {t('music.selected')}
           </span>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="underline"
             onClick={() => onEditMetadata(tracks.filter((track) => selected.has(track.id)))}
           >
             {t('music.editMetadata')}
-          </button>
-          <button type="button" className="underline" onClick={() => setSelected(new Set())}>
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            className="underline"
+            onClick={() => setSelected(new Set())}
+          >
             {t('music.clearSelection')}
-          </button>
+          </Button>
         </div>
       )}
       <div
@@ -209,7 +218,9 @@ function TrackRows({
                   className={`${artworkSize === 'small' ? 'size-8' : artworkSize === 'large' ? 'size-12' : 'size-10'} shrink-0 text-muted-foreground`}
                 />
               )}
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 data-music-row={index}
                 ref={(element) => {
@@ -226,44 +237,58 @@ function TrackRows({
                 <span className="block truncate text-xs text-muted-foreground">
                   {trackColumnLine(track, trackColumns, formatMusicDuration)}
                 </span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.playNext')}
                 onClick={() => onEnqueue(track, true)}
               >
                 <SkipForward className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.addToQueue')}
                 onClick={() => onEnqueue(track, false)}
               >
                 <ListPlus className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.favourite')}
                 onClick={() => onFavourite(track)}
               >
                 <Heart className={`size-4 ${track.favourite ? 'fill-current' : ''}`} />
-              </button>
+              </Button>
               {(track.rating ?? 0) > 0 && (
                 <span className="flex items-center gap-0.5 text-xs">
                   <Star className="size-3 fill-current" />
                   {track.rating}
                 </span>
               )}
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.editMetadata')}
                 onClick={() => onEditMetadata([track])}
               >
                 <Pencil className="size-4" />
-              </button>
-              <button type="button" aria-label={t('music.remove')} onClick={() => onRemove(track)}>
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
+                type="button"
+                aria-label={t('music.remove')}
+                onClick={() => onRemove(track)}
+              >
                 <Trash2 className="size-4" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -360,7 +385,9 @@ export function MusicLibraryView(props: Props) {
           ) : (
             <div className="mb-4 flex flex-col gap-1">
               {props.history.map((entry, index) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   key={entry.id}
                   type="button"
                   className="flex items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted"
@@ -394,7 +421,7 @@ export function MusicLibraryView(props: Props) {
                   <span className="text-xs text-muted-foreground">
                     {formatAbsoluteDateTime(entry.playedAt, i18n.language)}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -447,20 +474,24 @@ export function MusicLibraryView(props: Props) {
                 {formatMusicDuration(album.totalDurationMs)}
               </p>
               <div className="mt-1 flex gap-2 text-xs">
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex items-center gap-1 underline"
                   onClick={() => props.onPlayContext(album.tracks, 0, album.album)}
                 >
                   <Play className="size-3" /> {t('music.playAll')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="underline"
                   onClick={() => setOpenGroup(openGroup === album.key ? null : album.key)}
                 >
                   {t('music.tracks')}
-                </button>
+                </Button>
               </div>
               {openGroup === album.key && (
                 <div className="mt-2">
@@ -514,20 +545,24 @@ export function MusicLibraryView(props: Props) {
                     {t('music.albums')} · {formatMusicDuration(artist.totalDurationMs)}
                   </p>
                 </div>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex items-center gap-1 text-xs underline"
                   onClick={() => props.onPlayContext(artist.tracks, 0, artist.artist)}
                 >
                   <Play className="size-3" /> {t('music.playAll')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-xs underline"
                   onClick={() => setOpenGroup(openGroup === artist.key ? null : artist.key)}
                 >
                   {t('music.tracks')}
-                </button>
+                </Button>
               </div>
               {openGroup === artist.key && (
                 <div className="mt-2">
@@ -543,14 +578,16 @@ export function MusicLibraryView(props: Props) {
           {props.section === 'years' && decadeGroups.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {decadeGroups.map((group) => (
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   key={group.key}
                   type="button"
                   className="rounded-full border px-2 py-1 text-xs"
                   onClick={() => props.onPlayContext(group.tracks, 0, group.label)}
                 >
                   {group.label} · {group.tracks.length}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -574,20 +611,24 @@ export function MusicLibraryView(props: Props) {
                     {formatMusicDuration(group.totalDurationMs)}
                   </p>
                 </div>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex items-center gap-1 text-xs underline"
                   onClick={() => props.onPlayContext(group.tracks, 0, group.label)}
                 >
                   <Play className="size-3" /> {t('music.playAll')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-xs underline"
                   onClick={() => setOpenGroup(openGroup === group.key ? null : group.key)}
                 >
                   {t('music.tracks')}
-                </button>
+                </Button>
               </div>
               {openGroup === group.key && (
                 <div className="mt-2">

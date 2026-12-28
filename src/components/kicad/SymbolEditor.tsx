@@ -126,7 +126,9 @@ export function SymbolEditor({
                 {group.library}
               </div>
               {group.symbols.map((entry) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={entry.libId}
                   type="button"
                   onClick={() => {
@@ -140,7 +142,7 @@ export function SymbolEditor({
                     {entry.derived ? ' (derived)' : ''}
                   </span>
                   <span className="text-xs text-muted-foreground">{entry.pinCount} pins</span>
-                </button>
+                </Button>
               ))}
             </div>
           ))}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type {
   SheetAutoSumFunction,
@@ -166,7 +167,9 @@ export function SheetClipboardSection({
         {t('sheet.clipboard.transpose')}
       </label>
       <div className="flex flex-wrap gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -181,11 +184,19 @@ export function SheetClipboardSection({
           }
         >
           {t('sheet.clipboard.copy')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => doPaste(mode)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => doPaste(mode)}
+        >
           {t('sheet.clipboard.paste')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -200,15 +211,23 @@ export function SheetClipboardSection({
           }
         >
           {t('sheet.clipboard.cut')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => doPaste('formats')}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => doPaste('formats')}
+        >
           {t('sheet.clipboard.formatPainter')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.clipboard.fillTitle')}</p>
       <div className="flex flex-wrap gap-1.5">
         {(['down', 'right', 'up', 'left'] as const).map((direction) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={direction}
             type="button"
             className={btnCls}
@@ -224,7 +243,7 @@ export function SheetClipboardSection({
             }
           >
             {t(`sheet.clipboard.fill${direction[0]?.toUpperCase()}${direction.slice(1)}`)}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex gap-1.5">
@@ -245,7 +264,9 @@ export function SheetClipboardSection({
           aria-label={t('sheet.clipboard.step')}
           placeholder={t('sheet.clipboard.step')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -264,7 +285,7 @@ export function SheetClipboardSection({
           }
         >
           {t('sheet.clipboard.series')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <select
@@ -279,7 +300,9 @@ export function SheetClipboardSection({
           <option value="MAX">MAX</option>
           <option value="MIN">MIN</option>
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -291,7 +314,7 @@ export function SheetClipboardSection({
           }
         >
           {t('sheet.clipboard.autoSum')}
-        </button>
+        </Button>
       </div>
     </div>
   );

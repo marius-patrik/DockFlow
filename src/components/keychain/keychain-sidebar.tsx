@@ -37,7 +37,9 @@ export interface KeychainSidebarProps {
 export function KeychainSidebar({ records, search, newItem, lock }: KeychainSidebarProps) {
   const { t } = useTranslation();
   const categoryRow = (category: KeychainCategory, label: string, icon: React.ReactNode) => (
-    <button
+    <Button
+      variant="row"
+      size="sm"
       key={category}
       type="button"
       onClick={() => search.setCategory(category)}
@@ -52,7 +54,7 @@ export function KeychainSidebar({ records, search, newItem, lock }: KeychainSide
       <span className="shrink-0 text-caption text-(--shell-foreground)/50">
         {countKeychainCategory(records, category)}
       </span>
-    </button>
+    </Button>
   );
   return (
     <aside className="flex w-52 shrink-0 flex-col bg-(--shell-background) text-(--shell-foreground)">

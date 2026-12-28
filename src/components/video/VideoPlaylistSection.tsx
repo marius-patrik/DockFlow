@@ -374,14 +374,16 @@ export function VideoPlaylistSection(props: {
               className={`flex items-center gap-1 px-2 text-sm hover:bg-accent ${index === props.queueIndex ? 'bg-accent font-medium' : ''}`}
               style={{ height: ROW_HEIGHT }}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 onClick={() => props.onPlayQueueIndex(index)}
               >
                 {item.title}
                 {item.watched ? <span className="text-muted-foreground"> · watched</span> : null}
-              </button>
+              </Button>
               <span className="text-xs tabular-nums text-muted-foreground">
                 {formatDuration(item.durationSec ?? null)}
               </span>
@@ -488,7 +490,9 @@ export function VideoPlaylistSection(props: {
                 className={`absolute inset-x-0 flex items-center gap-1 px-2 text-sm hover:bg-accent ${row.missing ? 'opacity-50' : ''} ${selectedRow?.id === row.id ? 'bg-accent' : ''}`}
                 style={{ top: win.offsetTop + offset * ROW_HEIGHT, height: ROW_HEIGHT }}
               >
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="min-w-0 flex-1 truncate text-left"
                   onClick={() => {
@@ -503,7 +507,7 @@ export function VideoPlaylistSection(props: {
                   {row.artist ? (
                     <span className="text-muted-foreground"> — {row.artist}</span>
                   ) : null}
-                </button>
+                </Button>
                 <span className="text-xs text-muted-foreground">
                   {row.track !== null ? `#${row.track} ` : ''}
                   {row.rating > 0 ? `${row.rating}★ ` : ''}
@@ -706,7 +710,9 @@ export function VideoPlaylistSection(props: {
             </Button>
           </div>
           {props.chapters.map((chapter, index) => (
-            <button
+            <Button
+              variant="secondary"
+              size="default"
               key={`${chapter.startSec}-${chapter.endSec}-${chapter.title ?? ''}`}
               type="button"
               className={`flex px-2 py-1 text-left text-sm hover:bg-accent ${index === currentChapter ? 'bg-accent font-medium' : ''}`}
@@ -718,7 +724,7 @@ export function VideoPlaylistSection(props: {
               <span className="text-xs tabular-nums text-muted-foreground">
                 {formatDuration(chapter.startSec)}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}
@@ -757,13 +763,15 @@ export function VideoPlaylistSection(props: {
       </div>
       {(bookmarks.data ?? []).map((bookmark) => (
         <div key={bookmark.id} className="flex items-center gap-1 text-sm">
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             className="flex-1 truncate px-1 py-0.5 text-left hover:bg-accent"
             onClick={() => props.onSeek(bookmark.positionSec)}
           >
             {bookmark.name || formatDuration(bookmark.positionSec)}
-          </button>
+          </Button>
           <Button
             size="sm"
             variant="ghost"

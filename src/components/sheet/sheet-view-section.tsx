@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
@@ -87,7 +88,9 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
       <h3 className={headCls}>{t('sheet.view.title')}</h3>
       <div className="flex flex-wrap gap-1 px-1 pt-1">
         {(['normal', 'pageBreakPreview', 'pageLayout'] as const).map((mode) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={mode}
             type="button"
             className={btnCls}
@@ -95,9 +98,11 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
             onClick={() => act('setViewMode', { mode, sheetId })}
           >
             {t(`sheet.view.mode.${mode}`)}
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={async () => {
@@ -109,7 +114,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.view.fullScreen')}
-        </button>
+        </Button>
       </div>
       {(
         [
@@ -154,13 +159,15 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           label={t('sheet.view.zoom')}
           onZoom={(next) => act('setZoom', { sheetId, zoom: next })}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => act('setZoom', { sheetId, zoom: 100 })}
         >
           100%
-        </button>
+        </Button>
       </div>
       <ZoomPresets onZoom={(next) => act('setZoom', { sheetId, zoom: next })} />
       <div className="px-1 pt-1">
@@ -172,7 +179,9 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
         />
       </div>
       <div className="flex flex-wrap gap-1 px-1 pt-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -185,8 +194,10 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           }
         >
           {t('sheet.view.zoomToSelection')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={async () => {
@@ -198,8 +209,10 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.view.selectionSummary')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={async () => {
@@ -210,7 +223,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           }}
         >
           {t('sheet.view.pageBreaks')}
-        </button>
+        </Button>
       </div>
       {summary && (
         <p className="px-1 pt-1 text-xs text-muted-foreground">
@@ -233,21 +246,27 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
 
       <h4 className={headCls}>{t('sheet.view.window')}</h4>
       <div className="flex flex-wrap gap-1 px-1 pt-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => act('freezePanes', { sheetId, kind: 'topRow' })}
         >
           {t('sheet.view.freezeTopRow')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => act('freezePanes', { sheetId, kind: 'firstColumn' })}
         >
           {t('sheet.view.freezeFirstColumn')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -255,37 +274,61 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           }
         >
           {t('sheet.view.freezePanes')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => act('freezePanes', { sheetId, kind: 'none' })}
         >
           {t('sheet.view.unfreeze')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => act('splitWindow', { sheetId, ref: selection.split(':')[0] })}
         >
           {t('sheet.view.split')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => act('removeSplit', { sheetId })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => act('removeSplit', { sheetId })}
+        >
           {t('sheet.view.removeSplit')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => act('newWindow', { sheetId })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => act('newWindow', { sheetId })}
+        >
           {t('sheet.view.newWindow')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => act('setSideBySide', { enabled: true, synchronousScrolling: true })}
         >
           {t('sheet.view.sideBySide')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => act('resetWindowPosition', {})}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => act('resetWindowPosition', {})}
+        >
           {t('sheet.view.resetPosition')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1 px-1 pt-1">
         <select
@@ -300,9 +343,15 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
             </option>
           ))}
         </select>
-        <button type="button" className={btnCls} onClick={() => act('arrangeWindows', { layout })}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => act('arrangeWindows', { layout })}
+        >
           {t('sheet.view.arrangeAll')}
-        </button>
+        </Button>
       </div>
       <WindowList workbook={workbook} act={act} />
       <h4 className={headCls}>{t('sheet.view.customViews')}</h4>
@@ -315,7 +364,9 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
         />
       </div>
       <div className="flex flex-wrap gap-1 px-1 pt-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -329,36 +380,48 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           }
         >
           {t('sheet.view.addCustomView')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => viewName && act('createSheetView', { name: viewName, sheetId })}
         >
           {t('sheet.view.createSheetView')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => act('exitSheetView', {})}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => act('exitSheetView', {})}
+        >
           {t('sheet.view.exitSheetView')}
-        </button>
+        </Button>
       </div>
       <ul className="px-1 pt-1 text-xs">
         {(workbook?.customViews ?? []).map((view) => (
           <li key={view.id} className="flex items-center gap-1 pt-1">
             <span className="min-w-0 flex-1 truncate">{view.name}</span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => act('showCustomView', { id: view.id })}
             >
               {t('sheet.view.show')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => act('deleteCustomView', { id: view.id })}
             >
               {t('sheet.view.delete')}
-            </button>
+            </Button>
           </li>
         ))}
         {(workbook?.sheetViews ?? []).map((view) => (
@@ -367,29 +430,35 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
               {view.name}
               {view.temporary ? ` (${t('sheet.view.temporary')})` : ''}
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => act('applySheetView', { id: view.id })}
             >
               {t('sheet.view.enter')}
-            </button>
+            </Button>
             {view.temporary && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnCls}
                 onClick={() => act('keepSheetView', { id: view.id })}
               >
                 {t('sheet.view.keep')}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnCls}
               onClick={() => act('deleteSheetView', { id: view.id })}
             >
               {t('sheet.view.delete')}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -401,9 +470,16 @@ function ZoomPresets({ onZoom }: { onZoom: (zoom: number) => void }) {
   return (
     <div className="flex flex-wrap gap-1 px-1 pt-1">
       {[50, 75, 100, 150, 200].map((preset) => (
-        <button key={preset} type="button" className={btnCls} onClick={() => onZoom(preset)}>
+        <Button
+          variant="outline"
+          size="sm"
+          key={preset}
+          type="button"
+          className={btnCls}
+          onClick={() => onZoom(preset)}
+        >
           {preset}%
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -444,20 +520,24 @@ function WindowList({ workbook, act }: { workbook: SheetWorkbook | null; act: Ac
             {win.title}
             {win.hidden ? ` (${t('sheet.view.hidden')})` : ''}
           </span>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() => act('switchWindow', { id: win.id })}
           >
             {t('sheet.view.switch')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() => act('setWindowHidden', { id: win.id, hidden: !win.hidden })}
           >
             {win.hidden ? t('sheet.view.unhide') : t('sheet.view.hide')}
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

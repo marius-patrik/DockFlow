@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
  */
@@ -127,7 +128,9 @@ export function DirectoryNode({
   const doubleClickExpand = expandMode === 'doubleClick';
 
   const row = (
-    <button
+    <Button
+      variant="row"
+      size="sm"
       type="button"
       data-explorer-path={entry.path}
       data-explorer-name={entry.name}
@@ -205,7 +208,7 @@ export function DirectoryNode({
           {decoration}
         </span>
       ) : null}
-    </button>
+    </Button>
   );
   const content = children.isPending ? (
     <Skeleton className="mx-2 my-1 h-4 w-1/2" />

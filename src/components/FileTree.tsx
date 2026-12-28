@@ -7,6 +7,7 @@ import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/Animat
 import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -504,7 +505,9 @@ export function FileTree({
   ): React.ReactNode => {
     if (entry.type === 'file') {
       const row = (nestedOpen: boolean, toggleNested?: () => void) => (
-        <button
+        <Button
+          variant="secondary"
+          size="default"
           key={entry.path}
           type="button"
           data-explorer-path={entry.path}
@@ -594,7 +597,7 @@ export function FileTree({
               {decorationFor(entry.path)}
             </span>
           ) : null}
-        </button>
+        </Button>
       );
       if (nested.length === 0) return row(false);
       return (

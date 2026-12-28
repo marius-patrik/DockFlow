@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
+import { Button } from '@/components/ui/button';
 import {
   checkCompatibility,
   DOCUMENT_FORMATS,
@@ -53,14 +54,16 @@ export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClos
             {t('document.formatsLossWarning', 'Content will be lost — confirmation required')}
           </span>
         ) : null}
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={t('document.formatsClose', 'Close file formats')}
           className="ml-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />
-        </button>
+        </Button>
       </div>
 
       {features.length ? (

@@ -308,14 +308,16 @@ export function SchematicChecksSection(props: Props) {
             className="flex items-start gap-1"
           >
             <Tip content="Click to locate">
-              <button
+              <Button
+                variant="destructive"
+                size="default"
                 type="button"
                 className={`min-w-0 flex-1 text-left ${marker.severity === 'error' ? 'text-destructive' : ''}`}
                 onClick={() => props.onLocate(marker)}
               >
                 [{marker.rule}] {marker.sheetName ? `${marker.sheetName}: ` : ''}
                 {marker.message}
-              </button>
+              </Button>
             </Tip>
             <Button
               size="sm"

@@ -243,7 +243,9 @@ export function VideoExtensionsSection({
                 Disable
               </Button>
             ) : (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`Remove ${ext.name}`}
                 onClick={() =>
@@ -254,7 +256,7 @@ export function VideoExtensionsSection({
                 }
               >
                 <Trash2 className="size-4" />
-              </button>
+              </Button>
             )}
           </div>
         ))}
@@ -357,14 +359,16 @@ export function VideoExtensionsSection({
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">{resolve.data.note}</p>
           {resolve.data.items.slice(0, 20).map((item) => (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               key={item.url}
               type="button"
               className="flex items-center gap-2 truncate rounded px-2 py-1 text-left text-sm hover:bg-accent"
               onClick={() => onPlayUrl(item.url)}
             >
               <Play className="size-3 shrink-0" /> {item.title}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}

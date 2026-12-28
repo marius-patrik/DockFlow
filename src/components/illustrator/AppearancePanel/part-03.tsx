@@ -110,7 +110,9 @@ export function SwatchesPanel({
           <div className="flex flex-wrap gap-1">
             {doc.recentColors.map((color) => (
               <Tip key={color} content={color}>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   aria-label={`Recent colour ${color}`}
                   className="size-6 rounded border"
@@ -131,7 +133,9 @@ export function SwatchesPanel({
             key={swatch.id}
             content={`${swatch.name}${swatch.global ? ' (global)' : ''}${swatch.kind === 'spot' ? ' (spot)' : ''} — click fill, Alt-click stroke, double-click edit`}
           >
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={`Swatch ${swatch.name}`}
               className="relative aspect-square rounded border"
@@ -147,7 +151,7 @@ export function SwatchesPanel({
               {swatch.global && (
                 <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-1 ring-black/40" />
               )}
-            </button>
+            </Button>
           </Tip>
         ))}
       </div>
@@ -270,7 +274,9 @@ export function ColourGuide({
       <div className="flex gap-1">
         {colors.map((color) => (
           <Tip key={color} content={color}>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={`Harmony colour ${color}`}
               className="h-8 flex-1 rounded border"
@@ -401,7 +407,9 @@ export function GraphicStylesPanel({
           const editing = editingId === style.id;
           return (
             <div key={style.id} className="rounded border p-1">
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 className="w-full text-left"
                 aria-label={`Graphic style ${style.name}${style.library ? `, library ${style.library}` : ''}`}
@@ -428,7 +436,7 @@ export function GraphicStylesPanel({
                   {style.library ? ` · ${style.library}` : ''}
                   {(style.applyScope ?? 'replace') === 'add' ? ' · adds' : ''}
                 </span>
-              </button>
+              </Button>
               <div className="flex flex-wrap gap-1">
                 <Button
                   size="sm"

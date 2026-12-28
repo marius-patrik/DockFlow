@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import type { MusicListeningStats, MusicRankedName, MusicStatsPeriod } from '@/lib/music-stats';
@@ -220,23 +221,29 @@ export function MusicStatsView(props: Props) {
               className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
             />
             {(['csv', 'json'] as const).map((format) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={format}
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => props.onExportHistory(format)}
               >
                 {t('music.exportHistory')} .{format}
-              </button>
+              </Button>
             ))}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               onClick={() => props.onDeleteHistory('before30d')}
             >
               {t('music.deleteOlder30d')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm text-destructive"
               onClick={() => {
@@ -247,7 +254,7 @@ export function MusicStatsView(props: Props) {
               }}
             >
               {confirmClear ? t('music.confirmClearHistory') : t('music.clearHistory')}
-            </button>
+            </Button>
           </div>
           <div className="mt-2 max-h-72 overflow-y-auto">
             {props.history.length === 0 && (
@@ -269,14 +276,16 @@ export function MusicStatsView(props: Props) {
 
           <div className="mt-3 flex gap-2">
             {(['m3u8', 'csv', 'json'] as const).map((format) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={format}
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => props.onExportLibrary(format)}
               >
                 {t('music.exportLibrary')} .{format}
-              </button>
+              </Button>
             ))}
           </div>
         </>

@@ -63,7 +63,9 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
       {grid.ok ? (
         <div className="grid grid-cols-2 gap-1">
           {grid.cells.map((cell) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={cell.index}
               type="button"
               className="truncate rounded-md border px-2 py-3 text-left text-xs"
@@ -71,7 +73,7 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
             >
               {cell.source}{' '}
               {cell.audioFocus ? `· ${t('video.more.audioFocus')}` : `· ${t('video.more.muted')}`}
-            </button>
+            </Button>
           ))}
         </div>
       ) : (

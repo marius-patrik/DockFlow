@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { SHEET_FONTS } from '@/lib/sheet-format';
@@ -116,7 +117,9 @@ export function SheetThemesSection(props: Props) {
       <p className={headCls}>{t('sheet.themes.gallery')}</p>
       <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto px-1">
         {info.gallery.map((entry) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={entry.name}
             type="button"
             className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-accent ${
@@ -126,7 +129,7 @@ export function SheetThemesSection(props: Props) {
           >
             {swatches(entry)}
             <span className="min-w-0 truncate">{entry.name}</span>
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -145,14 +148,16 @@ export function SheetThemesSection(props: Props) {
           </div>
         ))}
       </div>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         disabled={!Object.keys(pendingColors).length}
         onClick={() => run((wb) => props.setThemeColors(wb, pendingColors))}
       >
         {t('sheet.themes.applyColors')}
-      </button>
+      </Button>
 
       <p className={headCls}>{t('sheet.themes.fonts')}</p>
       <label className="flex flex-col gap-0.5 px-1 text-xs">
@@ -229,31 +234,43 @@ export function SheetThemesSection(props: Props) {
             </p>
           ) : null}
         </div>
-        <button type="button" className={`${btnCls} shrink-0`} onClick={submitCustomTheme}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={`${btnCls} shrink-0`}
+          onClick={submitCustomTheme}
+        >
           {t('sheet.themes.saveCustom')}
-        </button>
+        </Button>
       </div>
       {info.customThemes.map((entry) => (
         <div key={entry.name} className="flex items-center gap-1 px-1">
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-accent"
             onClick={() => run((wb) => props.applyTheme(wb, entry.name))}
           >
             {swatches(entry)}
             <span className="min-w-0 truncate">{entry.name}</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() => run((wb) => props.deleteCustomTheme(wb, entry.name))}
           >
             {t('sheet.themes.deleteCustom')}
-          </button>
+          </Button>
         </div>
       ))}
       <div className="flex gap-1 px-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => {
@@ -279,10 +296,16 @@ export function SheetThemesSection(props: Props) {
           }}
         >
           {t('sheet.themes.exportThmx')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => fileRef.current?.click()}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => fileRef.current?.click()}
+        >
           {t('sheet.themes.importThmx')}
-        </button>
+        </Button>
       </div>
       <input
         ref={fileRef}

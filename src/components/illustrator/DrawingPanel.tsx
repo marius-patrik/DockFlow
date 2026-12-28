@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import type { DrawingMode, DrawingOptions } from '@/lib/illustrator/drawing';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -47,7 +48,9 @@ export function DrawingPanel({
             ['inside', 'Draw Inside'],
           ] as [DrawingMode, string][]
         ).map(([value, label]) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={value}
             type="button"
             aria-pressed={mode === value}
@@ -55,7 +58,7 @@ export function DrawingPanel({
             onClick={() => onMode(value)}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </fieldset>
       <p className="text-xs text-muted-foreground">
@@ -67,9 +70,9 @@ export function DrawingPanel({
             ? 'New artwork lands behind the selected object (or at the back).'
             : 'New artwork lands on top.'}
       </p>
-      <button type="button" className={btn} onClick={onFinishPath}>
+      <Button variant="ghost" size="sm" type="button" className={btn} onClick={onFinishPath}>
         Finish path (Enter / Esc)
-      </button>
+      </Button>
 
       <h3 className={panelHeading}>Pencil</h3>
       <Num label="Fidelity" value={options.fidelity} onCommit={(v) => set({ fidelity: v })} />

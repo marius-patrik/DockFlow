@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import type { SheetClearMode } from '@/lib/sheet-structure';
@@ -111,14 +112,16 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
       />
       <div className="flex flex-wrap gap-1.5">
         {rangeButtons.map((button) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={button.label}
             type="button"
             className={btnCls}
             onClick={() => run(button.op, button.options)}
           >
             {t(`sheet.structure.${button.label}`)}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex gap-1.5">
@@ -132,13 +135,15 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           <option value="formats">{t('sheet.structure.clearFormats')}</option>
           <option value="contents">{t('sheet.structure.clearContents')}</option>
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run('clearRange', { range, mode: clearMode })}
         >
           {t('sheet.structure.clear')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <input
@@ -148,7 +153,9 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           aria-label={t('sheet.structure.rowHeight')}
           placeholder={t('sheet.structure.rowHeight')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -159,7 +166,7 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           }
         >
           {height ? t('sheet.structure.set') : t('sheet.structure.autoFit')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <input
@@ -169,7 +176,9 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           aria-label={t('sheet.structure.columnWidth')}
           placeholder={t('sheet.structure.columnWidth')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -180,7 +189,7 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           }
         >
           {width ? t('sheet.structure.set') : t('sheet.structure.autoFit')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.structure.sheetsTitle')}</p>
       <input
@@ -198,29 +207,51 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         placeholder={t('sheet.structure.newName')}
       />
       <div className="flex flex-wrap gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run('insertSheet', { name: newName || undefined, position: 'after' })}
         >
           {t('sheet.structure.insertSheet')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => run('deleteSheet', {})}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => run('deleteSheet', {})}
+        >
           {t('sheet.structure.deleteSheet')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => run('renameSheet', { newName })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => run('renameSheet', { newName })}
+        >
           {t('sheet.structure.renameSheet')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run('copySheet', { newName: newName || undefined })}
         >
           {t('sheet.structure.copySheet')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => run('moveSheet', { toIndex: 0 })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => run('moveSheet', { toIndex: 0 })}
+        >
           {t('sheet.structure.moveFirst')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <input
@@ -230,13 +261,15 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           aria-label={t('sheet.structure.tabColor')}
           placeholder={t('sheet.structure.tabColor')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run('sheetTabColor', { color: tabColor || undefined })}
         >
           {t('sheet.structure.set')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <select
@@ -249,13 +282,15 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
           <option value="hidden">{t('sheet.structure.hidden')}</option>
           <option value="veryHidden">{t('sheet.structure.veryHidden')}</option>
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run('sheetHidden', { state: visibility })}
         >
           {t('sheet.structure.set')}
-        </button>
+        </Button>
       </div>
     </div>
   );

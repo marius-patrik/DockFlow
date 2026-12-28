@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import {
   applySavedSelection,
@@ -43,13 +44,15 @@ const SectionTitle = ({ children }: { children: string }) => (
   <h3 className={panelHeading}>{children}</h3>
 );
 const PanelButton = (props: { onClick: () => void; children: string }) => (
-  <button
+  <Button
+    variant="ghost"
+    size="sm"
     type="button"
     className="rounded border px-1.5 py-1 text-xs hover:bg-accent"
     onClick={props.onClick}
   >
     {props.children}
-  </button>
+  </Button>
 );
 const NumField = (props: { label: string; value: number; onChange: (value: number) => void }) => (
   <Num label={props.label} value={props.value} onCommit={props.onChange} />
@@ -408,7 +411,9 @@ export function SelectionPanel(props: {
             'bottom-right',
           ] as const
         ).map((name, i) => (
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             key={name}
             type="button"
             aria-label={`Reference point ${i + 1}`}

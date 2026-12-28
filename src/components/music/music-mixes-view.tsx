@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/music-shell';
 import { useTRPC } from '@/lib/trpc';
@@ -157,22 +158,26 @@ export function MusicMixesView() {
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs hover:bg-muted disabled:opacity-50"
                   disabled={mix.trackIds.length === 0}
                   onClick={() => requestMusicPlayback({ trackIds: mix.trackIds, label: mix.title })}
                 >
                   <Play className="size-3.5" /> {t('music.mixesPlay')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs hover:bg-muted disabled:opacity-50"
                   disabled={mix.trackIds.length === 0 || save.isPending}
                   onClick={() => save.mutate({ ...options, kind: mix.kind })}
                 >
                   <Save className="size-3.5" /> {t('music.mixesSave')}
-                </button>
+                </Button>
               </div>
             </div>
             {mix.tracks.length === 0 && mix.external.length === 0 ? (

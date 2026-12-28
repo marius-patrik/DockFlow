@@ -152,7 +152,9 @@ export function SchematicEditSection(props: Props) {
         aria-label="Find in schematic"
       />
       {hits.map((hit) => (
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           key={`${hit.kind}-${hit.uuid}-${hit.matchedField}`}
           type="button"
           className="rounded-md px-2 py-1 text-left hover:bg-accent"
@@ -165,7 +167,7 @@ export function SchematicEditSection(props: Props) {
           <span className="text-muted-foreground">
             {hit.matchedField}: {hit.matchedValue}
           </span>
-        </button>
+        </Button>
       ))}
       <div className="flex flex-wrap items-center gap-1">
         <span className="text-muted-foreground">Box select:</span>

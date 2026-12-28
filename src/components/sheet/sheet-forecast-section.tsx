@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
@@ -223,7 +224,9 @@ export function SheetForecastSection(props: Props) {
         <option value="line">{t('sheet.forecast.chartLine', 'Line chart')}</option>
         <option value="column">{t('sheet.forecast.chartColumn', 'Column chart')}</option>
       </select>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -233,8 +236,10 @@ export function SheetForecastSection(props: Props) {
         }
       >
         {t('sheet.forecast.preview', 'Preview Forecast')}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -252,7 +257,7 @@ export function SheetForecastSection(props: Props) {
         }
       >
         {t('sheet.forecast.create', 'Create Forecast Sheet')}
-      </button>
+      </Button>
       {preview ? <ForecastChart data={preview} kind={chartType} /> : null}
       {preview ? (
         <div className="px-1 text-xs text-muted-foreground">

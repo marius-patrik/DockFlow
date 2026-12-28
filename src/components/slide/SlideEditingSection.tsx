@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
@@ -176,22 +177,26 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
         />
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={matches.length === 0}
           onClick={() => jump(activeMatch - 1)}
         >
           ↑
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={matches.length === 0}
           onClick={() => jump(activeMatch + 1)}
         >
           ↓
-        </button>
+        </Button>
         <span className="text-xs text-muted-foreground">
           {props.findQuery
             ? matches.length > 0
@@ -199,7 +204,9 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
               : t('slide.noMatches', { defaultValue: 'No matches' })
             : ''}
         </span>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={matches.length === 0}
@@ -210,8 +217,10 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
           }}
         >
           {t('slide.replace', { defaultValue: 'Replace' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={matches.length === 0}
@@ -222,7 +231,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
         >
           {t('slide.replaceAll', { defaultValue: 'Replace all' })}
           {matches.length ? ` (${matches.length})` : ''}
-        </button>
+        </Button>
       </div>
       {matches.length > 0 && (
         <div className="flex max-h-36 flex-col gap-0.5 overflow-y-auto">
@@ -230,7 +239,9 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
             matches.slice(0, 50),
             (match) => `${match.slideId}-${match.shapeId}-${match.field}-${match.start}`,
           ).map(({ key, item: match }, i) => (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               key={key}
               type="button"
               className={`rounded px-1.5 py-0.5 text-left text-xs ${i === activeMatch ? 'bg-accent' : ''}`}
@@ -245,27 +256,33 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
                     : ''}{' '}
               </span>
               {match.snippet}
-            </button>
+            </Button>
           ))}
         </div>
       )}
 
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onSelectShapes(selectAllShapeIds(slide))}
         >
           {t('slide.selectAll', { defaultValue: 'Select All' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onSelectShapes(selectObjectIds(slide))}
         >
           {t('slide.selectObjects', { defaultValue: 'Select Objects' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={!props.repeatLabel}
@@ -273,29 +290,33 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
         >
           {t('slide.repeat', { defaultValue: 'Repeat' })}
           {props.repeatLabel ? `: ${props.repeatLabel}` : ''} (F4)
-        </button>
+        </Button>
       </div>
 
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={`${buttonClass} text-left`}
         onClick={() => setHistoryOpen(!historyOpen)}
       >
         {t('slide.undoHistory', { defaultValue: 'Undo history' })} (
         {props.historyLabels.past.length}) {historyOpen ? '▾' : '▸'}
-      </button>
+      </Button>
       {historyOpen && (
         <div className="flex max-h-40 flex-col gap-0.5 overflow-y-auto">
           {withContentKeys([...props.historyLabels.future].reverse(), (label) => label).map(
             ({ key, item: label }, i) => (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 key={`future-${key}`}
                 type="button"
                 className="rounded px-1.5 py-0.5 text-left text-xs text-muted-foreground"
                 onClick={() => props.onHistoryJump(props.historyLabels.future.length - i)}
               >
                 ↷ {label}
-              </button>
+              </Button>
             ),
           )}
           <div className="px-1.5 py-0.5 text-xs font-medium">
@@ -303,14 +324,16 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
           </div>
           {withContentKeys([...props.historyLabels.past].reverse(), (label) => label).map(
             ({ key, item: label }, i) => (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 key={`past-${key}`}
                 type="button"
                 className="rounded px-1.5 py-0.5 text-left text-xs"
                 onClick={() => props.onHistoryJump(-(i + 1))}
               >
                 ↶ {label}
-              </button>
+              </Button>
             ),
           )}
           {props.historyLabels.past.length === 0 && props.historyLabels.future.length === 0 && (
@@ -413,14 +436,16 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
             </p>
           ) : null}
         </div>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           aria-label={t('slide.addReplacement', { defaultValue: 'Add replacement' })}
           onClick={submitAddReplacement}
         >
           +
-        </button>
+        </Button>
       </div>
       {Object.entries(prefs.replacements).length > 0 && (
         <div className="flex flex-col gap-0.5">
@@ -429,7 +454,9 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
               <span>
                 {from} → {to}
               </span>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="px-1"
                 aria-label={`Remove ${from}`}
@@ -440,7 +467,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
                 }}
               >
                 ×
-              </button>
+              </Button>
             </div>
           ))}
         </div>

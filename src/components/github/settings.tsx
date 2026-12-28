@@ -541,7 +541,9 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
       </div>
       <div className="flex flex-wrap gap-1">
         {RULESET_RULES.map(([rule, label]) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={rule}
             type="button"
             aria-pressed={selected.includes(rule)}
@@ -559,7 +561,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
             }
           >
             {t(label)}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex justify-end">

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
+import { Button } from '@/components/ui/button';
 import { editorBreadcrumbSegments } from '@/lib/editor-breadcrumb-segments';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
@@ -34,7 +35,9 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
               <ChevronRight className="size-3.5" />
             </span>
           ) : null}
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             onClick={() => reveal(segment.path)}
             aria-current={segment.isFile ? 'page' : undefined}
@@ -49,7 +52,7 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
               <FolderTypeIcon name={segment.name} open={false} />
             )}
             {segment.name}
-          </button>
+          </Button>
         </span>
       ))}
     </nav>

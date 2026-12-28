@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import type { PatternMotif, PatternPaint, PatternTileType } from '@/lib/illustrator/model';
 import {
   builtinPatternLibraries,
@@ -170,27 +171,33 @@ export function PatternEditor({
         </div>
       </fieldset>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded border px-2 py-1 text-xs"
           onClick={() => onChange(transformPatternOnly(paint, { dx: 8 }))}
         >
           Move tile →
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded border px-2 py-1 text-xs"
           onClick={() => onChange(transformPatternOnly(paint, { rotation: 15 }))}
         >
           Rotate tile 15°
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded border px-2 py-1 text-xs"
           onClick={() => onChange(transformPatternOnly(paint, { scaleX: 1.25, scaleY: 1.25 }))}
         >
           Scale tile +25%
-        </button>
+        </Button>
       </div>
       <select
         className={selectClass}

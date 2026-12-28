@@ -13,6 +13,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   LOCATION_KINDS,
@@ -467,7 +468,9 @@ export function MusicResidencyView({
                 </span>
               </span>
               {folder.handle ? (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   disabled={busyFolder === folder.id}
                   onClick={() => void rescanFolder(folder, folder.permission !== 'granted')}
@@ -477,9 +480,11 @@ export function MusicResidencyView({
                   {folder.permission === 'granted'
                     ? t('music.residencyRescan')
                     : t('music.residencyRegrant')}
-                </button>
+                </Button>
               ) : null}
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 type="button"
                 aria-label={t('music.residencyRemoveFolder')}
                 onClick={() => {
@@ -489,7 +494,7 @@ export function MusicResidencyView({
                 className="shrink-0 rounded-sm p-1 hover:bg-accent"
               >
                 <Trash2 className="size-4" />
-              </button>
+              </Button>
             </div>
           ))}
           {folders.length === 0 ? (
@@ -497,23 +502,27 @@ export function MusicResidencyView({
           ) : null}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             onClick={() => void addFolder()}
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
             <FolderOpen className="mr-1 inline size-3" />
             {t('music.residencyAddFolder')}
-          </button>
+          </Button>
           {fallbackFiles.current.length > 0 ? (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               onClick={() => void uploadFallbackFiles()}
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             >
               <Upload className="mr-1 inline size-3" />
               {t('music.residencyUploadInstead')}
-            </button>
+            </Button>
           ) : null}
           <input
             ref={fallbackInput}
@@ -599,14 +608,16 @@ export function MusicResidencyView({
 
       <div className="flex flex-wrap gap-1">
         {RESIDENCY_FILTERS.map((value) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={value}
             type="button"
             onClick={() => setFilter(value)}
             className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
           >
             {t(`music.residencyFilter_${value.replace(/-/g, '_')}`)}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -614,7 +625,9 @@ export function MusicResidencyView({
         {(summary.data?.tracks ?? []).map((track) => (
           <div key={track.id} className="border-b py-2">
             <div className="flex min-w-0 items-center gap-2">
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 type="button"
                 aria-label={t('music.play')}
                 disabled={!track.badges.playableHere}
@@ -622,8 +635,10 @@ export function MusicResidencyView({
                 className="shrink-0 rounded-sm p-1 hover:bg-accent disabled:opacity-40"
               >
                 <Play className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 onClick={() => setOpenTrack(openTrack === track.id ? null : track.id)}
                 className="min-w-0 flex-1 truncate text-left text-sm"
@@ -632,7 +647,7 @@ export function MusicResidencyView({
                 <span className="text-muted-foreground">
                   {track.artist} · {track.album}
                 </span>
-              </button>
+              </Button>
               <span className="flex shrink-0 gap-1">
                 {track.badges.kinds.map((kind) => (
                   <span
@@ -671,29 +686,35 @@ export function MusicResidencyView({
                       {t(`music.residencyAvailability_${location.availability.replace(/-/g, '_')}`)}
                     </span>
                     {location.kind === 'client' || location.kind === 'server' ? (
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         onClick={() => void showCopyPlan(location.kind, location.sizeBytes)}
                         className="shrink-0 rounded-md border px-2 py-0.5 text-xs"
                       >
                         {t('music.residencyMakeEverywhere')}
-                      </button>
+                      </Button>
                     ) : null}
                     {recoveryActionsFor({
                       kind: location.kind,
                       availability: location.availability,
                       hasOtherPlayableCopy: track.badges.playableHere && track.locations.length > 1,
                     }).map((action) => (
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         key={action}
                         type="button"
                         onClick={() => runRecovery(action, track.id, location.id)}
                         className="shrink-0 rounded-md border px-2 py-0.5 text-xs"
                       >
                         {t(`music.residencyRecovery_${action.replace(/-/g, '_')}`)}
-                      </button>
+                      </Button>
                     ))}
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
                       type="button"
                       aria-label={t('music.residencyPreferred')}
                       onClick={() => setPreferred.mutate({ id: track.id, locationId: location.id })}
@@ -703,9 +724,11 @@ export function MusicResidencyView({
                         className="size-4"
                         fill={location.preferred ? 'currentColor' : 'none'}
                       />
-                    </button>
+                    </Button>
                     {!location.primary && location.id !== 'preview' ? (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         type="button"
                         aria-label={t('music.remove')}
                         onClick={() =>
@@ -714,7 +737,7 @@ export function MusicResidencyView({
                         className="shrink-0 rounded-sm p-1 hover:bg-accent"
                       >
                         <Trash2 className="size-4" />
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 ))}
@@ -752,12 +775,14 @@ export function MusicResidencyView({
                     placeholder={t('music.residencyUriPlaceholder')}
                     className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 text-sm"
                   />
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="submit"
                     className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                   >
                     {t('music.residencyAddCopy')}
-                  </button>
+                  </Button>
                 </form>
               </div>
             ) : null}

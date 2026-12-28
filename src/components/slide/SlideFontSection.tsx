@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   CHAR_SPACING_PRESETS,
   type ChangeCaseMode,
@@ -75,7 +76,9 @@ function Swatches({
         const label = typeof c === 'string' ? c : c.label;
         return (
           <Tip key={`${label}-${v}`} content={label}>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={label}
               className={`h-5 w-5 rounded-sm border ${value === v ? 'ring-2 ring-[var(--ring)]' : ''}`}
@@ -340,7 +343,9 @@ export function SlideFontSection({
           <>
             <p className="px-2 pt-1 text-caption text-muted-foreground">Recent</p>
             {recentFonts.map((f) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={`recent-${f}`}
                 type="button"
                 className="block w-full px-2 py-0.5 text-left hover:bg-accent"
@@ -348,7 +353,7 @@ export function SlideFontSection({
                 onClick={() => pickFont(f)}
               >
                 {f}
-              </button>
+              </Button>
             ))}
           </>
         )}
@@ -358,7 +363,9 @@ export function SlideFontSection({
             {[deck.theme.headingFont, deck.theme.bodyFont]
               .filter((f, i, a) => a.indexOf(f) === i)
               .map((f) => (
-                <button
+                <Button
+                  variant="row"
+                  size="sm"
                   key={`theme-${f}`}
                   type="button"
                   className="block w-full px-2 py-0.5 text-left hover:bg-accent"
@@ -366,13 +373,15 @@ export function SlideFontSection({
                   onClick={() => pickFont(f)}
                 >
                   {f} ({f === deck.theme.headingFont ? 'Headings' : 'Body'})
-                </button>
+                </Button>
               ))}
             <p className="px-2 pt-1 text-caption text-muted-foreground">All fonts</p>
           </>
         )}
         {fonts.map((f) => (
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             key={f}
             type="button"
             className={`block w-full px-2 py-0.5 text-left hover:bg-accent ${
@@ -382,16 +391,18 @@ export function SlideFontSection({
             onClick={() => pickFont(f)}
           >
             {f}
-          </button>
+          </Button>
         ))}
         {fonts.length === 0 && (
-          <button
+          <Button
+            variant="row"
+            size="sm"
             type="button"
             className="block w-full px-2 py-1 text-left hover:bg-accent"
             onClick={() => pickFont(fontQuery.trim())}
           >
             Use “{fontQuery.trim()}”
-          </button>
+          </Button>
         )}
       </div>
       <div className="flex items-end gap-2">
@@ -424,22 +435,26 @@ export function SlideFontSection({
             onChange={(v) => onShape({ fontSize: v })}
           />
         </label>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnClass}
           aria-label="Increase font size"
           onClick={() => onShape({ fontSize: stepFontSize(selected.fontSize, 1) })}
         >
           A↑
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnClass}
           aria-label="Decrease font size"
           onClick={() => onShape({ fontSize: stepFontSize(selected.fontSize, -1) })}
         >
           A↓
-        </button>
+        </Button>
       </div>
       {characterControls}
       <label className="flex flex-col gap-1">
@@ -460,13 +475,15 @@ export function SlideFontSection({
           <option value="toggle">tOGGLE cASE</option>
         </select>
       </label>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnClass}
         onClick={() => onShape(clearFormatting(selected, deck.theme))}
       >
         {t('slide.clearFormatting', 'Clear all formatting')}
-      </button>
+      </Button>
       <span className="text-xs text-muted-foreground">Font colour — theme</span>
       <Swatches colours={themeColours(deck.theme)} value={selected.color} onPick={pickColour} />
       <span className="text-xs text-muted-foreground">Standard</span>
@@ -479,19 +496,21 @@ export function SlideFontSection({
       )}
       <div className="flex items-center gap-2">
         <ColorPicker value={selected.color} onChange={pickColour} />
-        <button type="button" className={btnClass} onClick={eyedropper}>
+        <Button variant="outline" size="sm" type="button" className={btnClass} onClick={eyedropper}>
           Eyedropper
-        </button>
+        </Button>
       </div>
       <span className="text-xs text-muted-foreground">Highlight colour</span>
       <div className="flex flex-wrap items-center gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnClass}
           onClick={() => onShape({ highlight: 'transparent' })}
         >
           None
-        </button>
+        </Button>
         <Swatches
           colours={HIGHLIGHT_COLOURS}
           value={selected.highlight}
@@ -502,9 +521,15 @@ export function SlideFontSection({
         value={selected.highlight === 'transparent' ? '#ffff00' : selected.highlight}
         onChange={(c) => onShape({ highlight: c })}
       />
-      <button type="button" className={btnClass} onClick={() => setDialogOpen(true)}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={btnClass}
+        onClick={() => setDialogOpen(true)}
+      >
         {t('slide.fontDialog', 'Font dialog…')}
-      </button>
+      </Button>
       {dialogOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
@@ -528,9 +553,15 @@ export function SlideFontSection({
                 {selected.text.split('\n')[0] || 'AaBbCc 0123'}
               </span>
             </div>
-            <button type="button" className={btnClass} onClick={() => setDialogOpen(false)}>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={btnClass}
+              onClick={() => setDialogOpen(false)}
+            >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       )}

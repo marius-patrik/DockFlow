@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { omitUndefined } from '@/lib/omit-undefined';
 import {
   addComment,
@@ -119,25 +120,35 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         onChange={(e) => setBody(e.target.value)}
       />
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} onClick={() => post('slide')}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => post('slide')}
+        >
           {t('slide.commentOnSlide', { defaultValue: 'Comment on slide' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={!selected}
           onClick={() => post('shape')}
         >
           {t('slide.commentOnObject', { defaultValue: 'Comment on object' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={!selected}
           onClick={() => post('textRange')}
         >
           {t('slide.commentOnText', { defaultValue: 'Comment on text' })}
-        </button>
+        </Button>
       </div>
       {slide.comments.map((comment) => (
         <div key={comment.id} className="rounded-md border p-2">
@@ -160,7 +171,9 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
               value={replyBody[comment.id] ?? ''}
               onChange={(e) => setReplyBody({ ...replyBody, [comment.id]: e.target.value })}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => {
@@ -175,8 +188,10 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
               }}
             >
               {t('slide.reply', { defaultValue: 'Reply' })}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() =>
@@ -188,34 +203,40 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
               {comment.resolved
                 ? t('slide.reopen', { defaultValue: 'Reopen' })
                 : t('slide.resolve', { defaultValue: 'Resolve' })}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => props.onSlide({ comments: deleteComment(slide, comment.id).comments })}
             >
               {t('slide.delete', { defaultValue: 'Delete comment' })}
-            </button>
+            </Button>
           </div>
         </div>
       ))}
 
       <h4 className="mt-1 font-medium">{t('slide.textBox', { defaultValue: 'Text Box' })}</h4>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeTextBox(false, deck))}
         >
           {t('slide.textBoxHorizontal', { defaultValue: 'Horizontal text box' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeTextBox(true, deck))}
         >
           {t('slide.textBoxVertical', { defaultValue: 'Vertical text box' })}
-        </button>
+        </Button>
       </div>
 
       <h4 className="mt-1 font-medium">
@@ -277,7 +298,9 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <h4 className="mt-1 font-medium">{t('slide.wordArt', { defaultValue: 'WordArt' })}</h4>
       <div className="flex flex-wrap gap-1">
         {WORDART_STYLES.map((style) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={style.id}
             type="button"
             className={buttonClass}
@@ -288,7 +311,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
             }
           >
             {style.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -338,7 +361,9 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         </label>
       </div>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -353,14 +378,16 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           }
         >
           {t('slide.insertDateTime', { defaultValue: 'Insert date & time' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeFieldShape('slideNumber', deck))}
         >
           {t('slide.insertSlideNumber', { defaultValue: 'Insert slide number' })}
-        </button>
+        </Button>
       </div>
       {selected && selected.fieldKind !== 'none' && (
         <p className="text-xs text-muted-foreground">
@@ -391,13 +418,15 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         <input type="checkbox" checked={oleIcon} onChange={(e) => setOleIcon(e.target.checked)} />
         {t('slide.displayAsIcon', { defaultValue: 'Display as icon' })}
       </label>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={buttonClass}
         onClick={() => props.onInsertShape(makeOleShape(oleProgram, oleSource, oleIcon, deck))}
       >
         {t('slide.insertObject', { defaultValue: 'Insert object' })}
-      </button>
+      </Button>
       {selected && (selected.oleProgram || selected.oleSource) && (
         <p className="text-xs text-muted-foreground">{oleVerdict(selected).note}</p>
       )}
@@ -405,7 +434,9 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <h4 className="mt-1 font-medium">{t('slide.equation', { defaultValue: 'Equation' })}</h4>
       <div className="flex flex-wrap gap-1">
         {EQUATION_GALLERY.map((item) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={item.id}
             type="button"
             className={buttonClass}
@@ -415,7 +446,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
             }}
           >
             {item.label}
-          </button>
+          </Button>
         ))}
       </div>
       <input
@@ -427,22 +458,26 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <p className="text-center text-lg">{linearToProfessional(equation)}</p>
       <div className="flex flex-wrap gap-1">
         {EQUATION_STRUCTURES.map((structure) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={structure.id}
             type="button"
             className={buttonClass}
             onClick={() => setEquation(`${equation} ${structure.template}`.trim())}
           >
             {structure.label}
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeEquationShape(equation, deck))}
         >
           {t('slide.insertEquation', { defaultValue: 'Insert equation' })}
-        </button>
+        </Button>
       </div>
       <p className="text-xs text-muted-foreground">
         {t('slide.inkEquationStatus', {
@@ -479,7 +514,9 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       </div>
       <div className="flex flex-wrap gap-1">
         {[...(subset?.chars ?? '')].slice(0, 96).map((char) => (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             key={char}
             type="button"
             className="rounded-md border px-1.5 py-1 hover:bg-accent"
@@ -487,7 +524,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
             onClick={() => insertChar(char)}
           >
             {char}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex gap-1">
@@ -497,25 +534,29 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           value={symbolCode}
           onChange={(e) => setSymbolCode(e.target.value)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => insertChar(symbolFromCode(symbolCode))}
         >
           {symbolFromCode(symbolCode) || 'Insert'}
-        </button>
+        </Button>
       </div>
       {recents.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {recents.map((char) => (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               key={char}
               type="button"
               className="rounded-md border px-1.5 py-1 hover:bg-accent"
               onClick={() => insertChar(char)}
             >
               {char}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -529,7 +570,9 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       />
       <div className="flex flex-wrap gap-1">
         {searchEmoji(emojiQuery).map((emoji) => (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             key={emoji.char}
             type="button"
             className="rounded-md border px-1.5 py-1 hover:bg-accent"
@@ -537,7 +580,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
             onClick={() => insertChar(emoji.char)}
           >
             {emoji.char}
-          </button>
+          </Button>
         ))}
       </div>
     </section>

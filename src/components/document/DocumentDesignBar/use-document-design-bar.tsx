@@ -1,6 +1,7 @@
 /** Extracted from ../DocumentDesignBar.tsx (ratchet split): document design themes, colours and page setup hook. Behavior preserved verbatim. */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { downloadBytes } from '@/lib/document';
 import {
   DEFAULT_DOCUMENT_DESIGN,
@@ -170,7 +171,9 @@ export function useDocumentDesignBar({
     onSelect: () => void,
     content: React.ReactNode,
   ) => (
-    <button
+    <Button
+      variant="ghost"
+      size="icon-sm"
       key={key}
       type="button"
       aria-pressed={checked}
@@ -178,7 +181,7 @@ export function useDocumentDesignBar({
       className={`min-w-0 rounded-md p-1 text-left ${checked ? 'ring-2 ring-primary' : 'hover:bg-muted'}`}
     >
       {content}
-    </button>
+    </Button>
   );
 
   const selectClass = 'h-8 rounded-md border bg-background px-2 text-sm';

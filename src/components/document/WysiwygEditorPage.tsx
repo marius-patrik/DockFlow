@@ -1,6 +1,7 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 import { type Editor, EditorContent } from '@tiptap/react';
 import type { CSSProperties } from 'react';
+import { Button } from '@/components/ui/button';
 import type { PageSetup } from '@/lib/document';
 import {
   borderArtGlyph,
@@ -286,7 +287,9 @@ export function WysiwygEditorPage({
       </div>
       <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-caption text-muted-foreground">
         {VIEW_MODES.map((mode) => (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             key={mode}
             type="button"
             className={
@@ -295,7 +298,7 @@ export function WysiwygEditorPage({
             onClick={() => setViewSettings((v) => ({ ...v, mode }))}
           >
             {t(`document.viewMode.${mode}`, mode)}
-          </button>
+          </Button>
         ))}
         {viewSettings.statusItems.includes('page') ? (
           <span>
@@ -303,21 +306,41 @@ export function WysiwygEditorPage({
           </span>
         ) : null}
         {viewSettings.statusItems.includes('words') ? (
-          <button type="button" onClick={() => setReviewTab('word-count')}>
+          <Button
+            variant="ghost"
+            size="default"
+            type="button"
+            onClick={() => setReviewTab('word-count')}
+          >
             {viewStatus.words} {t('document.words', 'words')}
-          </button>
+          </Button>
         ) : null}
         {viewSettings.statusItems.includes('proofing') ? (
-          <button type="button" onClick={() => setEditorPaneOpen(true)}>
+          <Button
+            variant="ghost"
+            size="default"
+            type="button"
+            onClick={() => setEditorPaneOpen(true)}
+          >
             {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" onClick={() => setAccessibilityOpen((open) => !open)}>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          onClick={() => setAccessibilityOpen((open) => !open)}
+        >
           {t('document.a11yTitle', 'Accessibility')}
-        </button>
-        <button type="button" onClick={() => setPrintOpen((open) => !open)}>
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          onClick={() => setPrintOpen((open) => !open)}
+        >
           {t('document.printTitle', 'Print')}
-        </button>
+        </Button>
         {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
         {viewSettings.statusItems.includes('track-changes') ? (
           <span>
@@ -342,15 +365,25 @@ export function WysiwygEditorPage({
           </span>
         ) : null}
         <span className="flex-1" />
-        <button type="button" onClick={() => setZoom((v) => clampZoom(v - 10))}>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          onClick={() => setZoom((v) => clampZoom(v - 10))}
+        >
           −
-        </button>
-        <button type="button" onClick={() => setToolBar('zoom')}>
+        </Button>
+        <Button variant="ghost" size="default" type="button" onClick={() => setToolBar('zoom')}>
           {zoom}%
-        </button>
-        <button type="button" onClick={() => setZoom((v) => clampZoom(v + 10))}>
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          onClick={() => setZoom((v) => clampZoom(v + 10))}
+        >
           +
-        </button>
+        </Button>
       </div>
     </>
   );

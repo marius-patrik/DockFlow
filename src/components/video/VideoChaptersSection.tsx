@@ -1,6 +1,7 @@
 import { ListVideo } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   chapterHotkeys,
@@ -130,9 +131,15 @@ export function VideoChaptersSection() {
         onChange={(e) => setMarkerLabel(e.target.value)}
         aria-label={t('video.chapters.skipLabel')}
       />
-      <button type="button" className="text-left text-xs underline" onClick={addMarker}>
+      <Button
+        variant="plain"
+        size="none"
+        type="button"
+        className="text-left text-xs underline"
+        onClick={addMarker}
+      >
         {t('video.chapters.addSkip')}
-      </button>
+      </Button>
       {markers.map((marker) => (
         <p key={marker.id} className="text-xs text-muted-foreground">
           {t('video.chapters.skipEntry', {
@@ -140,13 +147,15 @@ export function VideoChaptersSection() {
             start: formatChapterTime(marker.startSec),
             end: formatChapterTime(marker.endSec),
           })}{' '}
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="underline"
             onClick={() => setMarkers(removeSkipMarker(markers, marker.id))}
           >
             {t('video.chapters.removeSkip')}
-          </button>
+          </Button>
         </p>
       ))}
       <p className="text-xs text-muted-foreground">

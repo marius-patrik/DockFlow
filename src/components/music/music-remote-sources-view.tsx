@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, ExternalLink, Globe, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   downloadEligibility,
@@ -177,15 +178,19 @@ export function MusicRemoteSourcesView({
             <span className="px-1 py-0.5 text-muted-foreground">{track.attribution}</span>
           </span>
         </span>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={`${t('music.play')}: ${track.title}`}
           onClick={() => void playTrack(track)}
         >
           <Play className="size-4" />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:opacity-40"
           aria-label={t('music.remoteDownload')}
@@ -193,7 +198,7 @@ export function MusicRemoteSourcesView({
           onClick={() => downloadTrack(track)}
         >
           <Download className="size-4" />
-        </button>
+        </Button>
         <a
           className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={t('music.remoteOpenSource')}
@@ -269,9 +274,14 @@ export function MusicRemoteSourcesView({
           placeholder={t('music.remoteSearchPlaceholder')}
           aria-label={t('music.remoteSearchPlaceholder')}
         />
-        <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+        <Button
+          variant="plain"
+          size="none"
+          type="submit"
+          className="rounded-md border px-3 py-1.5 text-sm"
+        >
           {t('music.search')}
-        </button>
+        </Button>
       </form>
 
       {submitted && (
@@ -299,14 +309,16 @@ export function MusicRemoteSourcesView({
                   <span className="rounded bg-muted px-1.5 py-0.5 text-caption">
                     {t('music.remoteLocal')}
                   </span>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                     aria-label={`${t('music.play')}: ${track.title}`}
                     onClick={() => onPlayLocal(track.id)}
                   >
                     <Play className="size-4" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -325,14 +337,16 @@ export function MusicRemoteSourcesView({
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium">{t('music.remoteBrowse')}</span>
           {(['internet-archive', 'audius', 'jamendo'] as RemoteSourceId[]).map((id) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={id}
               type="button"
               className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs ${browseSource === id ? 'bg-muted font-medium' : ''}`}
               onClick={() => setBrowseSource(id)}
             >
               {REMOTE_SOURCES.find((source) => source.id === id)?.name}
-            </button>
+            </Button>
           ))}
           {browseSource === 'internet-archive' && (
             <select

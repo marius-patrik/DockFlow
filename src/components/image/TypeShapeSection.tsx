@@ -228,14 +228,16 @@ export function TypeShapeSection({
             <div className="flex flex-wrap gap-0.5 text-base">
               {glyphs.data.glyphs.map((g) => (
                 <Tip key={g.codepoint} content={g.name}>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label={g.name}
                     className="rounded px-1 hover:bg-accent"
                     onClick={() => setTextForm({ ...textForm, text: textForm.text + g.char })}
                   >
                     {g.char}
-                  </button>
+                  </Button>
                 </Tip>
               ))}
             </div>

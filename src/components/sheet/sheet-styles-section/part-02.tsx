@@ -1,6 +1,7 @@
 /** Part 2 of 2 — split from ../sheet-styles-section.tsx; entry re-exports all parts. */
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import type { CellStyleEntry } from '@/lib/sheet-styles';
@@ -64,7 +65,9 @@ export function MergeControls({
               </option>
             ))}
           </select>
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             className={btnCls}
             onClick={() => {
@@ -80,7 +83,7 @@ export function MergeControls({
             }}
           >
             {t('sheet.styles.merge', { defaultValue: 'Merge' })}
-          </button>
+          </Button>
         </div>
       ) : null}
       <textarea
@@ -91,7 +94,9 @@ export function MergeControls({
         placeholder={t('sheet.styles.mergeJson')}
         rows={2}
       />
-      <button
+      <Button
+        variant="ghost"
+        size="default"
         type="button"
         className={btnCls}
         onClick={() => {
@@ -106,7 +111,7 @@ export function MergeControls({
         }}
       >
         {t('sheet.styles.mergeStyles')}
-      </button>
+      </Button>
       {mergeResult ? <p className="px-1 text-xs">{mergeResult}</p> : null}
     </>
   );
@@ -139,7 +144,9 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
             {cellStyles
               .filter((style) => style.category === category)
               .map((style) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   key={style.name}
                   type="button"
                   className={`min-w-0 shrink truncate rounded-md border px-1.5 py-1 text-xs whitespace-normal hover:bg-accent ${
@@ -149,7 +156,7 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
                   onClick={() => onPick(style)}
                 >
                   {style.name}
-                </button>
+                </Button>
               ))}
           </div>
         </div>
@@ -235,7 +242,9 @@ export function NamedStyleGallery({
           aria-label={t('sheet.styles.range')}
           placeholder={t('sheet.styles.range')}
         />
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           className={btnCls}
           onClick={() => {
@@ -245,10 +254,16 @@ export function NamedStyleGallery({
           }}
         >
           {t(`sheet.styles.${density}`)}
-        </button>
-        <button type="button" className={btnCls} onClick={() => refresh(snapshot())}>
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          className={btnCls}
+          onClick={() => refresh(snapshot())}
+        >
           {t('sheet.styles.refresh')}
-        </button>
+        </Button>
       </div>
       {CATEGORIES.map((category) => {
         const group = styles.filter((style) => (style.category ?? 'custom') === category);
@@ -260,7 +275,9 @@ export function NamedStyleGallery({
             </p>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(0,1fr))] gap-1">
               {group.map((style) => (
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   key={style.name}
                   type="button"
                   aria-pressed={selected === style.name}
@@ -287,7 +304,7 @@ export function NamedStyleGallery({
                 >
                   {style.name}
                   {style.assigned > 0 ? ` (${style.assigned})` : ''}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -301,7 +318,9 @@ export function NamedStyleGallery({
         placeholder={t('sheet.styles.styleName')}
       />
       <div className="flex flex-wrap gap-1.5">
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -313,8 +332,10 @@ export function NamedStyleGallery({
           }
         >
           {t('sheet.styles.newFromSelection')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -327,8 +348,10 @@ export function NamedStyleGallery({
           }
         >
           {t('sheet.styles.duplicate')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -336,7 +359,7 @@ export function NamedStyleGallery({
           }
         >
           {t('sheet.styles.delete')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <input
@@ -353,10 +376,19 @@ export function NamedStyleGallery({
           aria-label={t('sheet.format.fillColor')}
           placeholder={t('sheet.format.fillColor')}
         />
-        <button type="button" className={btnCls} aria-pressed={bold} onClick={() => setBold(!bold)}>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          className={btnCls}
+          aria-pressed={bold}
+          onClick={() => setBold(!bold)}
+        >
           {t('sheet.format.bold')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -372,7 +404,7 @@ export function NamedStyleGallery({
           }
         >
           {t('sheet.styles.modify')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.styles.mergeTitle')}</p>
       <div className="flex gap-1.5">
@@ -399,7 +431,9 @@ export function NamedStyleGallery({
           <option value="overwrite">{t('sheet.styles.overwrite')}</option>
           <option value="rename">{t('sheet.styles.rename')}</option>
         </select>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -412,7 +446,7 @@ export function NamedStyleGallery({
           }
         >
           {t('sheet.styles.merge')}
-        </button>
+        </Button>
       </div>
     </div>
   );

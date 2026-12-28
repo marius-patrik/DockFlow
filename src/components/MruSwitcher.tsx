@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TruncatedText } from '@/components/TruncatedText';
+import { Button } from '@/components/ui/button';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
 import { activatePanelById, panelTitle, pathFromPanelId } from '@/lib/layout';
@@ -157,7 +158,9 @@ export function MruSwitcher() {
                 i === index && 'bg-accent text-accent-foreground',
               )}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-current={i === index || undefined}
                 data-mru-candidate={id}
@@ -179,8 +182,10 @@ export function MruSwitcher() {
                     </span>
                   </span>
                 ) : null}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-pressed={favourite}
                 aria-label={t(favourite ? 'mruSwitcher.unfavourite' : 'mruSwitcher.favourite', {
@@ -192,7 +197,7 @@ export function MruSwitcher() {
                 onClick={() => toggleFavourite(id)}
               >
                 <Star aria-hidden className={cn('size-4', favourite && 'fill-current')} />
-              </button>
+              </Button>
             </li>
           );
         })}

@@ -446,14 +446,16 @@ export function TypePanelSectionsB({ ctx }: { ctx: TypePanelReadyCtx }) {
         <div className="grid grid-cols-8 gap-0.5 pt-1">
           {(glyphsQuery.data?.glyphs ?? []).map((glyph) => (
             <Tip key={glyph.codepoint} content={glyph.name}>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={glyph.name}
                 className="rounded border py-1 text-base hover:bg-accent"
                 onClick={() => setText(node.text + glyph.char)}
               >
                 {glyph.char}
-              </button>
+              </Button>
             </Tip>
           ))}
         </div>

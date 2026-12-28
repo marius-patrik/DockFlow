@@ -495,7 +495,9 @@ export function GenerativeSection({
               </div>
               <div className="grid grid-cols-2 gap-1">
                 {outcomes.map((outcome) => (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
                     key={outcome.id}
                     type="button"
                     className={`rounded-md border p-1 text-left text-xs ${
@@ -524,7 +526,7 @@ export function GenerativeSection({
                       {outcome.massGrams.toFixed(1)} g · cost {outcome.estimatedCost.toFixed(2)} ·
                       SF {outcome.minSafetyFactor.toFixed(1)}
                     </span>
-                  </button>
+                  </Button>
                 ))}
               </div>
               <div className="text-xs text-muted-foreground">

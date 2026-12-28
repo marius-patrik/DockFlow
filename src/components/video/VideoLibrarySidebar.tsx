@@ -172,7 +172,9 @@ export function VideoLibrarySidebar({
         <section>
           <h3 className="mb-1 text-xs font-medium text-muted-foreground">Continue watching</h3>
           {continueWatching.data?.map((item) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={item.id}
               type="button"
               className="block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-accent"
@@ -183,7 +185,7 @@ export function VideoLibrarySidebar({
                 {' '}
                 · {Math.round(item.positionSec / 60)}m in
               </span>
-            </button>
+            </Button>
           ))}
         </section>
       ) : null}
@@ -193,7 +195,9 @@ export function VideoLibrarySidebar({
             key={item.id}
             className={`flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
           >
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 flex-1 truncate text-left"
               onClick={() => onPlay(item.path, item.watched ? 0 : item.positionSec)}
@@ -207,14 +211,16 @@ export function VideoLibrarySidebar({
                 </span>
               ) : null}
               {item.watched ? <span className="text-muted-foreground"> · watched</span> : null}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={item.favourite ? 'Unfavourite' : 'Favourite'}
               onClick={() => update.mutate({ id: item.id, favourite: !item.favourite })}
             >
               <Star className={`size-4 ${item.favourite ? 'fill-current' : ''}`} />
-            </button>
+            </Button>
             <select
               aria-label="Rating"
               className="bg-transparent text-xs"
@@ -245,14 +251,16 @@ export function VideoLibrarySidebar({
               · {list.items.length} items{list.smartRules ? ' · smart' : ''}
             </span>
             {list.items.slice(0, 5).map((item) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={item.id}
                 type="button"
                 className="block w-full truncate pl-3 text-left text-sm hover:bg-accent"
                 onClick={() => onPlay(item.path, 0)}
               >
                 {item.title}
-              </button>
+              </Button>
             ))}
           </div>
         ))}
@@ -315,21 +323,25 @@ export function VideoLibrarySidebar({
           </h3>
           {(bookmarks.data ?? []).map((bookmark) => (
             <div key={bookmark.id} className="flex items-center gap-2 px-2 py-1 text-sm">
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="flex-1 text-left hover:bg-accent"
                 onClick={() => onSeek(bookmark.positionSec)}
               >
                 {bookmark.name ||
                   `${Math.floor(bookmark.positionSec / 60)}:${String(bookmark.positionSec % 60).padStart(2, '0')}`}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label="Delete bookmark"
                 onClick={() => deleteBookmark.mutate({ id: bookmark.id })}
               >
                 ×
-              </button>
+              </Button>
             </div>
           ))}
           <Button

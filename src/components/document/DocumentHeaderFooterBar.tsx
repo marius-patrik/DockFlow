@@ -175,7 +175,9 @@ export function DocumentHeaderFooterBar({
             aria-label={t('document.hfPageNumber', 'Page number')}
           >
             {PAGE_NUMBER_GALLERY.map((entry) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={entry.id}
                 type="button"
                 role="option"
@@ -188,7 +190,7 @@ export function DocumentHeaderFooterBar({
                 onClick={() => apply(applyPageNumberGallery(config, entry.id))}
               >
                 {t(`document.hfGallery.${entry.id}`, entry.label)}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex flex-wrap items-end gap-3">
@@ -338,7 +340,9 @@ export function DocumentHeaderFooterBar({
             }
           >
             {gallery.map((entry) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={entry.id}
                 type="button"
                 role="option"
@@ -354,7 +358,7 @@ export function DocumentHeaderFooterBar({
                     .filter(Boolean)
                     .join(' · ') || '—'}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex flex-wrap items-end gap-2">

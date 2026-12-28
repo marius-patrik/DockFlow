@@ -174,7 +174,9 @@ export function KeychainPanel() {
     const subtitle = record.username || record.urls[0] || '';
     const breach = breachCounts[record.id];
     return (
-      <button
+      <Button
+        variant="row"
+        size="sm"
         key={record.id}
         type="button"
         {...ctxAttrs('keychain-item', { id: record.id, label: record.title })}
@@ -203,7 +205,7 @@ export function KeychainPanel() {
           </Badge>
         ) : null}
         {record.favourite ? <Star className="size-3.5 shrink-0 fill-current" /> : null}
-      </button>
+      </Button>
     );
   };
 

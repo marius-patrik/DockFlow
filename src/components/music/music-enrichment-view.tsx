@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bell, BookOpen, Check, Play, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   type FollowedArtist,
   parseFollowedArtists,
@@ -95,18 +96,22 @@ export function MusicEnrichmentView({
             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
         </label>
-        <button
+        <Button
+          variant="default"
+          size="default"
           type="submit"
           className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground"
         >
           {t('music.enrichOpen')}
-        </button>
+        </Button>
       </form>
 
       {(overview.data?.artists.length ?? 0) > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {overview.data?.artists.slice(0, 24).map((entry) => (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               key={entry.artist}
               type="button"
               onClick={() => openArtist(entry.artist)}
@@ -114,7 +119,7 @@ export function MusicEnrichmentView({
             >
               {entry.artist}
               <span className="text-muted-foreground"> · {entry.tracks}</span>
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -130,13 +135,15 @@ export function MusicEnrichmentView({
           )}
           {alerts.data?.alerts.map((alert) => (
             <div key={alert.artist} className="px-2 py-1 text-sm">
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="font-medium underline-offset-2 hover:underline"
                 onClick={() => openArtist(alert.artist)}
               >
                 {alert.artist}
-              </button>
+              </Button>
               {alert.unavailable ? (
                 <span className="text-muted-foreground"> · {t('music.enrichUnavailable')}</span>
               ) : alert.releases.length === 0 ? (
@@ -174,7 +181,9 @@ export function MusicEnrichmentView({
             <div className="min-w-0">
               <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold">
                 {data.artist?.name ?? artist}
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   onClick={() =>
                     toggleFollow(data.artist?.name ?? artist, data.artist?.mbid ?? null)
@@ -185,7 +194,7 @@ export function MusicEnrichmentView({
                   {isFollowed(data.artist?.name ?? artist)
                     ? t('music.enrichFollowing')
                     : t('music.enrichFollow')}
-                </button>
+                </Button>
               </h3>
               <p className="text-xs text-muted-foreground">
                 {[
@@ -276,7 +285,9 @@ export function MusicEnrichmentView({
                     </span>
                   </span>
                   {release.ownedAlbum && (
-                    <button
+                    <Button
+                      variant="plain"
+                      size="none"
                       type="button"
                       className="flex shrink-0 items-center gap-1 text-xs underline"
                       onClick={() =>
@@ -287,7 +298,7 @@ export function MusicEnrichmentView({
                       }
                     >
                       <BookOpen className="size-3.5" /> {t('music.enrichCredits')}
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}
@@ -368,7 +379,9 @@ export function MusicEnrichmentView({
             <section>
               <h4 className="mb-1 text-sm font-medium">{t('music.enrichTopTracks')}</h4>
               {data.topTracks.map((entry) => (
-                <button
+                <Button
+                  variant="row"
+                  size="sm"
                   key={entry.track.id}
                   type="button"
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
@@ -382,7 +395,7 @@ export function MusicEnrichmentView({
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {t('music.enrichPopularity', { score: entry.score, plays: entry.plays })}
                   </span>
-                </button>
+                </Button>
               ))}
             </section>
           )}
@@ -392,7 +405,9 @@ export function MusicEnrichmentView({
               <h4 className="mb-1 text-sm font-medium">{t('music.enrichRelated')}</h4>
               <div className="flex flex-wrap gap-1.5">
                 {data.related.map((entry) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     key={`${entry.mbid}|${entry.relation}`}
                     type="button"
                     onClick={() => openArtist(entry.name)}
@@ -400,10 +415,12 @@ export function MusicEnrichmentView({
                   >
                     {entry.name}
                     <span className="text-muted-foreground"> · {entry.relation}</span>
-                  </button>
+                  </Button>
                 ))}
                 {data.similarLocal.map((entry) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     key={`local|${entry.artist}`}
                     type="button"
                     onClick={() => openArtist(entry.artist)}
@@ -414,7 +431,7 @@ export function MusicEnrichmentView({
                       {' '}
                       · {t('music.enrichSimilarLocal')}
                     </span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </section>
@@ -454,7 +471,9 @@ export function MusicEnrichmentView({
             <section>
               <h4 className="mb-1 text-sm font-medium">{t('music.enrichPopular')}</h4>
               {overview.data.popular.map((entry) => (
-                <button
+                <Button
+                  variant="row"
+                  size="sm"
                   key={entry.track.id}
                   type="button"
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
@@ -468,7 +487,7 @@ export function MusicEnrichmentView({
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {t('music.enrichPopularity', { score: entry.score, plays: entry.plays })}
                   </span>
-                </button>
+                </Button>
               ))}
             </section>
           )}

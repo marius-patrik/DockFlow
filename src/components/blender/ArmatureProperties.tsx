@@ -145,7 +145,9 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                 return count;
               })();
               return (
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   key={entry.id}
                   type="button"
                   className={`block w-full truncate rounded px-1 py-0.5 text-left text-xs ${
@@ -156,7 +158,7 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                 >
                   {entry.name}
                   {entry.deform ? '' : ' (no deform)'}
-                </button>
+                </Button>
               );
             })}
           </div>

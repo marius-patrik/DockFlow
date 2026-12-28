@@ -160,13 +160,15 @@ export function BranchesTab({
               className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
             >
               <GitBranch className="size-4 shrink-0 text-muted-foreground" />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 truncate font-medium hover:underline"
                 onClick={() => onOpenFiles(branch.name)}
               >
                 {branch.name}
-              </button>
+              </Button>
               {branch.name === defaultBranch ? (
                 <Badge variant="secondary">{t('repository.refs.defaultBadge')}</Badge>
               ) : null}
@@ -472,7 +474,9 @@ export function CommitsTab({
     <ScrollArea className="h-full min-w-0">
       <div className="grid gap-0.5 p-2">
         {commits.data.items.map((commit) => (
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             key={commit.sha}
             type="button"
             className="flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
@@ -494,7 +498,7 @@ export function CommitsTab({
             <span className="shrink-0 font-mono text-caption text-muted-foreground">
               {commit.sha.slice(0, 7)}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       {selected ? (
