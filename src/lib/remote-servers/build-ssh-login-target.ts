@@ -10,7 +10,5 @@ import type { RemoteServerEntry } from './remote-server-types';
 export function buildSshLoginTarget(entry: RemoteServerEntry): string | null {
   if (!entry.ssh) return null;
   if (entry.ssh.alias) return entry.ssh.alias;
-  return entry.ssh.username
-    ? `${entry.ssh.username}@${entry.ssh.hostname}`
-    : entry.ssh.hostname;
+  return entry.ssh.username ? `${entry.ssh.username}@${entry.ssh.hostname}` : entry.ssh.hostname;
 }
