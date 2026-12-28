@@ -1,4 +1,13 @@
 /** Part 1 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
+
+import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/part-01';
+import { cloneMultires, multiresOf } from '@/lib/blender/sculpt-multires';
+import type { SculptStrokeMethod } from '@/lib/blender/sculpt-stroke';
+import {
+  type BrushTexture,
+  defaultBrushTexture,
+  normalizeBrushTexture,
+} from '@/lib/blender/sculpt-texture';
 import { faceNormal, meshEdges } from '../mesh-geometry';
 
 export type SculptBrushType =

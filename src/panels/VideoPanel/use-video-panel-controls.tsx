@@ -84,6 +84,7 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     playPrevious,
     stop,
     applySubtitleSelection,
+    selectSubtitleRef,
   } = ctx;
 
   const selectSubtitle = useCallback(
@@ -101,7 +102,6 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     },
     [applySubtitleSelection, opened, subtitleIndex],
   );
-  const selectSubtitleRef = useRef(selectSubtitle);
   selectSubtitleRef.current = selectSubtitle;
 
   // Position heartbeat to the server session (resume across tabs).

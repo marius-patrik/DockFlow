@@ -2,6 +2,27 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { signIn, signUp, twoFactor } from '@/lib/auth-client';
+import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
+import { validateAuthConfirmPassword } from '@/lib/auth-form/validate-auth-confirm-password';
+import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
+import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { useAppStore } from '@/store/app-store';
 import {
   PasswordStrengthMeter,
   ProviderIcon,
