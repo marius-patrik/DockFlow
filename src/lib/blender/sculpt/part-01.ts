@@ -9,6 +9,8 @@ import {
   normalizeBrushTexture,
 } from '@/lib/blender/sculpt-texture';
 import { faceNormal, meshEdges } from '../mesh-geometry';
+import { multiresOf } from '../sculpt-multires';
+import { defaultBrushTexture } from '../sculpt-texture';
 
 export type SculptBrushType =
   | 'draw'

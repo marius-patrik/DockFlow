@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { readSourceWithParts } from './read-source-with-parts';
 import type { SettingField } from '@/lib/settings';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';

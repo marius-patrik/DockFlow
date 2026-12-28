@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readSourceWithParts } from './read-source-with-parts';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
@@ -86,7 +86,7 @@ describe('workbench behaviour settings contract', () => {
   });
 
   test('consumers read the settings, no profile branches', () => {
-    const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    const read = readSourceWithParts;
     expect(read('src/components/PinnedApps.tsx')).toContain('workbench.activityBarCompact');
     expect(read('src/components/FileTree.tsx')).toContain('workbench.listKeyboardNavigation');
     expect(read('src/App.tsx')).toContain('workbench.secondarySideBarDefaultVisibility');
