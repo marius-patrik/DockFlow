@@ -7863,12 +7863,12 @@ export async function ensureLanguage(code: string): Promise<void> {
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
-// First run (no explicit `general.language` setting yet) follows the
-// browser's language preferences; applySettings overrides this the
-// moment a stored/explicit choice exists.
-const preferredLanguage = resolvePreferredLanguage(
-  typeof navigator !== 'undefined' ? navigator.languages : undefined,
-);
+const detectedLanguage =
+  typeof navigator !== 'undefined'
+    ? navigator.languages
+        ?.map((language) => language.slice(0, 2).toLowerCase())
+        .find((language) => ['en', 'cs', 'sk'].includes(language))
+    : undefined;
 
 void i18n.use(initReactI18next).init({
   resources: {},

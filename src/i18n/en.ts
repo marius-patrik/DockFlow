@@ -1,11 +1,4 @@
-/** English translations — lazy-loaded by ensureLanguage (perf budget: no locale ships in the initial chunk).
- *
- * Recovered 2026-12-28 from land-batch union-merge fusion (PR #145):
- * main tree + orphan section tails that sat after the export (and
- * shadowed duplicate sections inside the main tree) merged back at
- * their true paths, EN/CS/SK in full parity. Never union-merge this
- * file; resolve conflicts semantically section by section.
- */
+/** English translations — lazy-loaded by ensureLanguage (perf budget: no locale ships in the initial chunk). */
 export default {
   kicadRules: {
     title: 'Custom design rules (.kicad_dru)',
@@ -416,20 +409,6 @@ export default {
     measureBounds: 'Bounds {{x}} × {{y}} × {{z}} mm',
     measureVolume: 'Volume {{volume}} mm³, area {{area}} mm²',
     measureCom: 'Centre of mass {{x}}, {{y}}, {{z}}',
-    browserTree: 'Browser tree',
-    commandSearch: 'Search commands…',
-    explodeFactor: 'Explode factor',
-    suppress: 'Suppress',
-    unsuppress: 'Unsuppress',
-    isolateNode: 'Isolate',
-    renameNode: 'Rename…',
-    applyRename: 'Rename',
-    closeDesign: 'Close design',
-    closePrompt: 'Unsaved changes — save before closing?',
-    saveClose: 'Save & close',
-    discardClose: 'Discard',
-    cancelClose: 'Cancel',
-    undercutReadout: 'Undercut faces {{count}}, accessible {{percent}}%',
   },
   cadHoleThread: {
     title: 'Hole & thread',
@@ -1333,7 +1312,6 @@ export default {
     profileTitle: 'Pick a look',
     profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
     profileActive: 'Active',
-    percyChat: 'Percy',
   },
   featureTip: {
     heading: 'Did you know?',
@@ -3718,22 +3696,6 @@ export default {
       merge: 'Merge',
       mergeResult:
         'Added {{added}}, skipped {{skipped}}, overwritten {{overwritten}}, renamed {{renamed}}',
-      compact: 'Compact',
-      comfortable: 'Comfortable',
-      styleName: 'New style name',
-      modify: 'Modify style',
-      skip: 'Skip',
-      overwrite: 'Overwrite',
-      rename: 'Rename',
-      merge: 'Merge',
-      category: {
-        goodBadNeutral: 'Good, Bad and Neutral',
-        dataModel: 'Data and Model',
-        titlesHeadings: 'Titles and Headings',
-        themed: 'Themed Cell Styles',
-        numberFormat: 'Number Format',
-        custom: 'Custom',
-      },
     },
     tables: {
       title: 'Tables',
@@ -6477,22 +6439,6 @@ export default {
       packages: 'Packages',
       settings: 'Settings',
     },
-    minimize: {
-      hidden: 'This comment was hidden.',
-      hiddenAs: 'This comment was hidden as {{reason}}.',
-      show: 'Show comment',
-      hidePeek: 'Hide comment',
-      unhide: 'Unhide',
-      hideComment: 'Hide comment',
-      reason: 'Reason for hiding',
-      spam: 'Spam',
-      abuse: 'Abuse',
-      offTopic: 'Off-topic',
-      outdated: 'Outdated',
-      duplicate: 'Duplicate',
-      resolved: 'Resolved',
-      couldNotUpdate: 'Could not update comment visibility',
-    },
   },
   searchView: {
     matchCase: 'Match case',
@@ -8251,28 +8197,6 @@ export default {
     switchToGlobal: 'Switch to global search',
     terminalPlaceholder: 'Run command in terminal…',
     keychainPlaceholder: 'Search vault…',
-  },
-  databasePanel: {
-    roleHealthTitle: 'Role separation',
-    roleHealthToggle: 'Role separation status',
-    roleStatusSeparated: 'separated',
-    roleStatusPartial: 'partial',
-    roleStatusUnseparated: 'not separated',
-    roleCurrent: 'app: {{role}}',
-    roleMigrator: 'migrator: {{role}}',
-    rolePanel: 'panel: {{role}}',
-    roleMissing: 'missing',
-    roleOwnedTables: 'app owns {{owned}}/{{total}} tables',
-    roleWarningAppSuperuser: 'app role is superuser',
-    roleWarningAppBypassRls: 'app role bypasses RLS',
-    roleWarningAppCreateRole: 'app role can create roles',
-    roleWarningAppOwnsTables: 'app role owns tables (migrator should)',
-    roleWarningMigratorMissing: 'migrator role missing',
-    roleWarningMigratorSameAsApp: 'migrator role is the app role',
-    roleWarningMigrationUrlUnset: 'MIGRATION_DATABASE_URL unset',
-    roleWarningMigrationUrlSameUser: 'migration and app URLs share a user',
-    roleWarningPanelMissing: 'panel role missing',
-    roleWarningPanelPrivileged: 'panel role is privileged or can log in',
   },
   terminalPanel: {
     newWithProfile: 'New terminal: {{name}}',
