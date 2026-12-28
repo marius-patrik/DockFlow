@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       '3D Model Performance: scene statistics with instancing draw-call analysis, frame-budget estimate, simplify/streaming/LOD plans, dependency-graph tagging, undo memory budget, simulation/render/bake job queue, texture cache and deterministic scene hash',
     surface: '3D Model sidebar → Performance & large scenes',
+      'Image Filters verification: blur/distort/noise/pixelate/render/sharpen/stylize/gallery catalogue with server probes, smart-filter stack and fade, availability matrix and composite preview',
+    surface: 'Image panel',
   },
   {
     date: '2026-12-28',
