@@ -182,7 +182,7 @@ export function RemoteServerSwitcher() {
           }
         >
           <Globe className="size-3.5" style={active?.color ? { color: active.color } : undefined} />
-          <span>{active?.name ?? t('remoteServers.none')}</span>
+          <span>{active?.name ?? t('remoteServers.thisServer')}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
