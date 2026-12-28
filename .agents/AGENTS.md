@@ -12,7 +12,7 @@ Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
 Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
 `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-every commit pushed straight to GitHub (Patrik 2026-12-27).
+every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
 
 ## Stack
 
