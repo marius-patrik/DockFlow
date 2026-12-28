@@ -775,6 +775,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   copies or levels no longer commits 0 or a fallback mid-edit.
   Remaining: 54 raw number fields in Image/Sheet/Slide/KiCad/
   Illustrator/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 15 (TODO row 53): every Sheet numeric field
+  (calculation iterations/change, fit width/height, scale %,
+  first page number, six margins in inches, break row/column,
+  custom zoom %) renders the shared control with its existing
+  bounds; margins accept typed cm/mm and convert to inches
+  (length units join time/data in the parser), clearing no
+  longer commits 0 or a fallback mid-edit.
+  Remaining: 44 raw number fields in Image/Slide/KiCad/
+  Illustrator/VS Code/Music/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

@@ -140,4 +140,18 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('400%', { min: 50, max: 300, step: 10, unit: '%' })).toBe(300);
     expect(commitNumericInput('1', { min: 2, max: 16, step: 1 })).toBe(2);
   });
+
+  // Field configs the Sheet sections render (TODO row 53): iteration
+  // bounds clamp, margins accept typed lengths in cm/mm and convert
+  // to inches, scale/zoom percent clamps, clearing commits nothing
+  // instead of the old 0/fallback.
+  test('sheet fields clamp, convert lengths and keep value on clear', () => {
+    expect(commitNumericInput('0', { min: 1, max: 32767, step: 1 })).toBe(1);
+    expect(commitNumericInput('0,0015', { min: 0, step: 0.0001 })).toBe(0.0015);
+    expect(commitNumericInput('2.54cm', { min: 0, max: 10, step: 0.05, unit: 'in' })).toBe(1);
+    expect(commitNumericInput('12.7mm', { min: 0, max: 10, step: 0.05, unit: 'in' })).toBe(0.5);
+    expect(commitNumericInput('1in', { min: 0.1, max: 5, step: 0.1, unit: 'cm' })).toBe(2.5);
+    expect(commitNumericInput('500%', { min: 10, max: 400, step: 1, unit: '%' })).toBe(400);
+    expect(commitNumericInput('', { min: 0, step: 1 })).toBeNull();
+  });
 });
