@@ -134,7 +134,7 @@ for (let attempt = 0; attempt < 50 && !received; attempt++) {
   await Bun.sleep(100);
 }
 check('webhook delivered', received !== null);
-const delivered: { body: string; signature: string | null; event: string | null } | null = received;
+const delivered = ((): typeof received => received)();
 if (delivered) {
   const expected = `sha256=${createHmac('sha256', secret).update(delivered.body).digest('hex')}`;
   check('webhook signature', delivered.signature === expected);
