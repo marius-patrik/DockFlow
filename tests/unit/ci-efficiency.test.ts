@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   classifyCompare,
   DESKTOP_RUNNER,
+  desktopRunner,
   hasSymlink,
   isDocsOnly,
   typecheckRunner,
@@ -86,7 +87,7 @@ describe('behind-base classification', () => {
   });
 });
 
-describe('typecheck runner routing', () => {
+describe('desktop runner pool routing (named jobs)', () => {
   const base = {
     variable: 'true',
     eventName: 'pull_request',
@@ -109,5 +110,11 @@ describe('typecheck runner routing', () => {
     expect(typecheckRunner({ ...base, headRepo: 'someone/DockFlow' }).labels).toEqual(
       UBUNTU_RUNNER,
     );
+  });
+});
+
+describe('desktopRunner alias', () => {
+  test('typecheckRunner is the same route function', () => {
+    expect(typecheckRunner).toBe(desktopRunner);
   });
 });

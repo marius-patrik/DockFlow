@@ -79,6 +79,7 @@ jobs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       behind: ${{ steps.classify.outputs.behind }}
       typecheck_runner: ${{ steps.classify.outputs.typecheck_runner }}
+      desktop_runner: ${{ steps.classify.outputs.desktop_runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -394,7 +395,10 @@ jobs:
     # fall back to ubuntu. (2026-12-28: runs-on pinned at run
     # creation queued 12 Typechecks on an offline desktop for
     # hours and flipping the variable did not reroute them.)
-    # Typecheck only: heaviest named job, one runner serialises.
+    # Named jobs (Typecheck/Lint/Format/Dead code) route to the
+    # desktop runner pool (3 instances) when online; heavy shards
+    # stay ubuntu (postgres services, linux tools). Queue measured
+    # 2026-12-28 22:25: 100 runs queued / 5 in progress hosted.
     runs-on: ${{ fromJSON(needs.changes.outputs.typecheck_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
@@ -414,7 +418,7 @@ jobs:
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -433,7 +437,7 @@ jobs:
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -452,7 +456,7 @@ jobs:
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
