@@ -47,12 +47,14 @@ export function resolveWithDirect(
   };
   const layerCharacter = (layer: Partial<StyleCharacter> | undefined) => {
     if (!layer) return;
-    for (const key of ['bold', 'italic', 'underline', 'allCaps', 'smallCaps', 'color'] as const) {
-      if (layer[key] !== null && layer[key] !== undefined) character[key] = layer[key];
+    for (const key of ['bold', 'italic', 'underline', 'allCaps', 'smallCaps'] as const) {
+      const value = layer[key];
+      if (value !== null && value !== undefined) character[key] = value;
     }
+    if (layer.color !== null && layer.color !== undefined) character.color = layer.color;
     for (const [key, value] of Object.entries(layer.format ?? {})) {
       if (value !== null && value !== undefined) {
-        (character.format as Record<string, unknown>)[key] = value;
+        Object.assign(character.format, { [key]: value });
       }
     }
   };

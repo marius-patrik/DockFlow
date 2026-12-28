@@ -298,7 +298,6 @@ export function marginPresetFor(setup: DocumentPageSetup): MarginPresetId | 'cus
  * `applyPageSetupToTypstSource`, and persisted in the local mirror.
  */
 export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
-  const { margins: _margins, mirroredMargins: _mirrored, ...rest } = setup;
   const paper: PageSetup['paper'] =
     setup.paper === 'a4' ||
     setup.paper === 'us-letter' ||
@@ -306,7 +305,17 @@ export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
     setup.paper === 'a3'
       ? setup.paper
       : 'a4';
-  return { ...rest, paper };
+  return {
+    paper,
+    marginCm: setup.marginCm,
+    fontFamily: setup.fontFamily,
+    fontSizePt: setup.fontSizePt,
+    header: setup.header,
+    footer: setup.footer,
+    pageNumbers: setup.pageNumbers,
+    headerFooter: setup.headerFooter,
+    design: setup.design,
+  };
 }
 
 export interface DocumentComment {

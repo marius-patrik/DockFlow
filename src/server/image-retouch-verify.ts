@@ -43,7 +43,10 @@ import type { ImageDocument } from './image-core';
 
 export function retouchReport(doc: ImageDocument) {
   const byKind: Record<string, number> = {};
-  for (const layer of doc.layers) byKind[layer.kind] = (byKind[layer.kind] ?? 0) + 1;
+  for (const layer of doc.layers) {
+    const kind = layer.kind ?? 'raster';
+    byKind[kind] = (byKind[kind] ?? 0) + 1;
+  }
   return {
     width: doc.width,
     height: doc.height,

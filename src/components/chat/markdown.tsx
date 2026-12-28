@@ -172,14 +172,14 @@ function renderList(items: ListItem[], keyPrefix: string): ReactNode {
                     task[1]?.toLowerCase() === 'x' ? 'text-muted-foreground line-through' : ''
                   }
                 >
-                  {renderInline(task[2] ?? '', `${keyPrefix}-${index}`)}
+                  {renderInline(task[2] ?? '', `${keyPrefix}-${key}`)}
                 </span>
               </span>
             ) : (
-              renderInline(item.text, `${keyPrefix}-${index}`)
+              renderInline(item.text, `${keyPrefix}-${key}`)
             )}
             {item.children.length > 0 ? (
-              <div className="mt-1">{renderList(item.children, `${keyPrefix}-${index}`)}</div>
+              <div className="mt-1">{renderList(item.children, `${keyPrefix}-${key}`)}</div>
             ) : null}
           </li>
         );

@@ -12,14 +12,14 @@ import { readFileAsDataUrl } from './use-document-design-bar';
 export function DocumentDesignWatermarkBackground(
   props: Pick<
     ReturnType<typeof useDocumentDesignBar>,
-    't',
-    'tab',
-    'watermarkFileRef',
-    'backgroundFileRef',
-    'design',
-    'patch',
-    'selectClass',
-    'labelClass'
+    | 't'
+    | 'tab'
+    | 'watermarkFileRef'
+    | 'backgroundFileRef'
+    | 'design'
+    | 'patch'
+    | 'selectClass'
+    | 'labelClass'
   >,
 ) {
   const { t, tab, watermarkFileRef, backgroundFileRef, design, patch, selectClass, labelClass } =

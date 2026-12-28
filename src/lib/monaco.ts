@@ -188,9 +188,6 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       fastScrollSensitivity: fromSettings.fastScrollSensitivity,
       multiCursorModifier: fromSettings.multiCursorModifier,
       minimap: {
-        enabled: fromSettings.minimap.enabled,
-        side: 'right',
-        showSlider: 'mouseover',
         scale: varNumber('--editor-minimap-scale', 1, 0.5, 3),
         maxColumn: Math.round(varNumber('--editor-minimap-max-column', 120, 40, 240)),
         ...fromSettings.minimap,
