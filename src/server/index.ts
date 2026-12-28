@@ -183,7 +183,8 @@ const server = Bun.serve<SocketData>({
       const requestedHostId = Number(url.searchParams.get('hostId'));
       const host =
         kind === 'terminal' && Number.isInteger(requestedHostId) && requestedHostId > 0
-          ? ((await ownedHostById(session.user.id, requestedHostId)) ?? (await effectiveHost(session.user.id)))
+          ? ((await ownedHostById(session.user.id, requestedHostId)) ??
+            (await effectiveHost(session.user.id)))
           : await effectiveHost(session.user.id);
       const credential =
         host.kind === 'ssh' && typeof host.id === 'number'
