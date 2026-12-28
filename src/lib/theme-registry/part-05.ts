@@ -129,8 +129,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     light: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
   length('Shape', 'icon-size', 'Icon size (base)', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Shape', 'icon-size-sm', 'Icon size (small)', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-lg', 'Icon size (large)', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'icon-size-sm',
+    'Icon size (small)',
+    'calc(var(--icon-size) * 0.875)',
+    0.5,
+    1.25,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'icon-size-lg',
+    'Icon size (large)',
+    'calc(var(--icon-size) * 1.25)',
+    0.75,
+    2,
+    0.0625,
+    'rem',
+  ),
 
   // Transient surfaces (§R) + controls (§S): menu/dialog/tooltip/toast/
   // sheet and button/input/checkbox/switch/slider/segmented/kbd geometry.
