@@ -2,6 +2,7 @@
   "name": "dockflow",
   "packageManager": "bun@1.4.4",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "build": "rsbuild build",
     "db:generate": "drizzle-kit generate",
