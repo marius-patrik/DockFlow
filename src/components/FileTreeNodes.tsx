@@ -2,14 +2,15 @@
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from '@/components/AnimatedIcon';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import { FolderTypeIcon } from '@/lib/file-icons';
+import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useTRPC } from '@/lib/trpc';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
 import { isExcludedPath } from '@/lib/workbench-options/match-files-exclude';
@@ -72,6 +73,9 @@ export function DirectoryNode({
   labelPrefix?: string | undefined;
 }) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  // §10 intent prefetch: dwelling on a folder row warms its listing.
+  const intentPrefetch = useRef(createIntentPrefetch()).current;
   const [open, setOpen] = useState(false);
   // explorer.autoReveal: expand ancestors of the active file.
   useEffect(() => {
@@ -133,6 +137,18 @@ export function DirectoryNode({
       onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
       onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
       onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
+      onMouseEnter={() =>
+        intentPrefetch.schedule(`folder:${entry.path}`, () =>
+          queryClient.prefetchQuery(trpc.files.list.queryOptions({ path: entry.path })),
+        )
+      }
+      onMouseLeave={() => intentPrefetch.cancel(`folder:${entry.path}`)}
+      onFocus={() =>
+        intentPrefetch.schedule(`folder:${entry.path}`, () =>
+          queryClient.prefetchQuery(trpc.files.list.queryOptions({ path: entry.path })),
+        )
+      }
+      onBlur={() => intentPrefetch.cancel(`folder:${entry.path}`)}
       onClick={() => onFocusEntry(entry)}
       onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
       aria-expanded={open}

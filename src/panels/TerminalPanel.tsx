@@ -16,6 +16,7 @@ import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
+import { resolveTerminalFont } from '@/lib/terminal-profiles/resolve-terminal-font';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
 import {
   applyOsc7Cwd,
@@ -108,6 +109,7 @@ export function TerminalPanel() {
   );
   const launchKey = JSON.stringify([launch.shell, launch.args, shellIntegration]);
   const fontFamilySetting = useSetting<string>('terminal.fontFamily');
+  const editorFontFamilySetting = useSetting<string>('editor.fontFamily');
   const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;
   const copyOnSelectionRef = useRef(copyOnSelection);
   copyOnSelectionRef.current = copyOnSelection;
@@ -140,10 +142,11 @@ export function TerminalPanel() {
     const terminal = new Terminal({
       cursorBlink: cursorBlink !== false,
       cursorStyle: cursorStyle === 'bar' || cursorStyle === 'underline' ? cursorStyle : 'block',
-      fontFamily:
-        (typeof fontFamilySetting === 'string' && fontFamilySetting.trim()) ||
-        computedThemeVar('--font-mono') ||
-        'ui-monospace, monospace',
+      fontFamily: resolveTerminalFont(
+        fontFamilySetting,
+        editorFontFamilySetting,
+        computedThemeVar('--font-mono'),
+      ),
       fontSize: typeof fontSize === 'number' ? fontSize : 13,
       // Cap scrollback: renderer memory cost grows with it.
       scrollback: Math.min(
@@ -474,7 +477,7 @@ export function TerminalPanel() {
       {shellIntegration && integrationState.cwd ? (
         <div
           role="status"
-          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
         >
           <span className="truncate font-mono">{integrationState.cwd}</span>
           {integrationState.lastExitCode !== null ? (
@@ -505,7 +508,7 @@ function TerminalConnectionBadge({
   return (
     <div
       role="status"
-      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
     >
       <span
         className={

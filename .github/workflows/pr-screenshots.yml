@@ -1,0 +1,178 @@
+# PR screenshots (Patrik 2026-12-28): capture the client surfaces
+# a PR changed and post them inline on the PR, so visual review is
+# evidence-based and nobody click-throughs the client hunting errors.
+#
+# Non-required by design: it never blocks landing or auto-merge.
+# The plan step (scripts/pr-screenshots.ts --plan, pure mapping)
+# runs first with no dependencies; PRs with no UI surface, draft
+# PRs, and behind-base heads skip the expensive client setup.
+# Same-repo PRs get an upserted comment with inline images (stored
+# on the dedicated `screenshots` branch — GitHub has no image
+# attachment API); fork PRs get the workflow artifact only, since
+# their token cannot write to this repo.
+name: PR screenshots
+
+"on":
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  # Keep in sync with package.json "packageManager".
+  BUN_VERSION: 1.4.4
+
+concurrency:
+  group: pr-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: PR screenshots
+    if: "!github.event.pull_request.draft"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: dockflow
+          POSTGRES_PASSWORD: dockflow # test-only CI service credential
+          POSTGRES_DB: dockflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dockflow -d dockflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI service
+      BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
+      BETTER_AUTH_URL: http://127.0.0.1:5173
+      API_PORT: "3001"
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Pure changed-files -> surfaces mapping; no dependencies, so
+      # non-UI PRs finish here in seconds.
+      - name: Plan changed surfaces
+        id: plan
+        run: bun scripts/pr-screenshots.ts --plan
+
+      - name: Bun + dependencies
+        if: steps.plan.outputs.has_surfaces == 'true'
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # Same headless provisioning as CI's headless shard (cached
+      # playwright-core + chrome-headless-shell, probed on hit).
+      - name: Cache headless browser
+        if: steps.plan.outputs.has_surfaces == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ${{ runner.temp }}/pwtest
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-core-1.66.1
+
+      - name: Install headless browser
+        if: steps.plan.outputs.has_surfaces == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwtest_dir="$RUNNER_TEMP/pwtest"
+          chrome_bin="$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$chrome_bin" ] \
+            && [ -d "$pwtest_dir/node_modules/playwright-core" ] \
+            && "$chrome_bin" --headless --no-sandbox --disable-gpu \
+                 --dump-dom about:blank > /dev/null 2>&1; then
+            echo "playwright cache hit: $chrome_bin"
+          else
+            mkdir -p "$pwtest_dir"
+            cd "$pwtest_dir"
+            bun add playwright-core@1.66.1
+            ./node_modules/.bin/playwright-core install --with-deps chromium-headless-shell
+            chrome_bin="$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | head -n 1 || true)"
+          fi
+          test -n "$chrome_bin"
+          {
+            echo "DOCKFLOW_PWTEST=$pwtest_dir"
+            echo "DOCKFLOW_CHROME_BIN=$chrome_bin"
+          } >> "$GITHUB_ENV"
+
+      - name: Create database schema
+        if: steps.plan.outputs.has_surfaces == 'true'
+        run: bun run db:push
+        timeout-minutes: 5
+
+      - name: Start API and dev server
+        if: steps.plan.outputs.has_surfaces == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          nohup bun run server > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup bun run dev > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:3001/api/health > /dev/null \
+              && curl --fail --silent http://127.0.0.1:5173/ > /dev/null; then
+              echo "API + dev server up after ${i} tries"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "servers did not come up; api.log:"; tail -n 50 "$RUNNER_TEMP/api.log"
+          echo "dev.log:"; tail -n 50 "$RUNNER_TEMP/dev.log"
+          exit 1
+
+      - name: Seed e2e test account
+        if: steps.plan.outputs.has_surfaces == 'true'
+        run: bun run scripts/ci-seed-e2e.ts
+
+      # Capture always; post inline only for same-repo heads (fork
+      # tokens are read-only). A surface that fails to open still
+      # screenshots and is named in the comment/manifest.
+      - name: Capture changed surfaces
+        if: steps.plan.outputs.has_surfaces == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+            bun scripts/pr-screenshots.ts --post --out pr-screenshots
+          else
+            bun scripts/pr-screenshots.ts --out pr-screenshots
+          fi
+
+      - name: Upload screenshots artifact
+        if: steps.plan.outputs.has_surfaces == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-${{ github.event.pull_request.number }}-screenshots
+          path: pr-screenshots/
+          if-no-files-found: ignore
+
+      - name: Upload server logs on failure
+        if: failure() && steps.plan.outputs.has_surfaces == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-screenshots-server-logs
+          path: |
+            ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/dev.log
+          if-no-files-found: ignore

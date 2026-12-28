@@ -206,6 +206,9 @@ if (inSection('tests'))
 if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
 if (inSection('static')) await run('copy lint', ['bun', 'scripts/copy-lint.ts']);
+// Production-grade bar (TODO row 35): measured criteria report;
+// --strict is the flip condition for the bar boxes.
+if (inSection('static')) await run('production bar report', ['bun', 'scripts/production-bar.ts']);
 // DB design audit: owner scoping, FK indexes, timestamptz, and the
 // UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).
@@ -369,6 +372,16 @@ if (inSection('headless') && noHeadless) {
     await run('headless flow tests (e2e)', ['bun', 'run', 'scripts/e2e-flow.ts'], {
       timeoutMs: 600_000,
     });
+    // Automated client smoke: every menu, every panel, safe-click
+    // every labelled button; console/network blockers fail. Patrik
+    // hand-tests only what needs his judgement.
+    await run(
+      'headless client smoke (menus/panels/buttons)',
+      ['bun', 'run', 'scripts/client-smoke.ts'],
+      {
+        timeoutMs: 900_000,
+      },
+    );
     // Interaction latency medians vs PERF_BUDGET.latencyMs (reports
     // every run; fails only past the 4x regression gate).
     await run('headless latency check', ['bun', 'run', 'scripts/latency-check.ts'], {
