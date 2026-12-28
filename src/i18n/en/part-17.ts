@@ -1,5 +1,9 @@
 /** English translations, part 17 of 17 — merged by ../en.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+  },
   remoteServers: {
     title: 'Remote servers',
     hint: "Servers you can log in to with that machine's system login or an SSH key. Selecting one records the choice and tests reachability; signing in to it lands with the endpoint plumbing slice.",

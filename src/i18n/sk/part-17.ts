@@ -1,5 +1,9 @@
 /** Slovak translations, part 17 of 17 — merged by ../sk.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Zrušiť',
+    confirm: 'Potvrdiť',
+  },
   kicadView3d: {
     explode: 'Rozložiť',
     paste: 'pasta',
