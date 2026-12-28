@@ -5,6 +5,7 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
+import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
 import {
@@ -13,6 +14,7 @@ import {
 } from '../../src/lib/panel-ux/query-history-storage';
 import { recordQueryRun } from '../../src/lib/panel-ux/record-query-run';
 import { removeSavedQuery } from '../../src/lib/panel-ux/remove-saved-query';
+import { rowsExportFileName } from '../../src/lib/panel-ux/rows-export-file-name';
 import { savedQueryName } from '../../src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
@@ -211,5 +213,24 @@ describe('panel UX helpers (§20)', () => {
     expect(formatRowCopy(['a|b'], { 'a|b': 'x|y\nz' }, 'markdown')).toBe(
       '| a\\|b |\n| --- |\n| x\\|y<br>z |',
     );
+  });
+
+  test('grid page export: CSV header once, quoting, null empty', () => {
+    const rows = [
+      { id: 1, name: 'a, "b"', note: null },
+      { id: 2, name: 'plain', note: 'x\ny' },
+    ];
+    expect(formatRowsExport(['id', 'name', 'note'], rows, 'csv')).toBe(
+      'id,name,note\r\n1,"a, ""b""",\r\n2,plain,"x\ny"',
+    );
+  });
+
+  test('grid page export: JSON projects visible columns, safe file name', () => {
+    const parsed = JSON.parse(
+      formatRowsExport(['id', 'name'], [{ id: 1, name: 'a', secret: 'hidden' }], 'json'),
+    );
+    expect(parsed).toEqual([{ id: 1, name: 'a' }]);
+    expect(rowsExportFileName('my table/x', 0, 'csv')).toBe('my-table-x-page-1.csv');
+    expect(rowsExportFileName('users', 2, 'json')).toBe('users-page-3.json');
   });
 });

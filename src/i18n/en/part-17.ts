@@ -432,5 +432,8 @@ export default {
     copyRowCsv: 'Copy row (CSV)',
     copyRowJson: 'Copy row (JSON)',
     copyRowMarkdown: 'Copy row (Markdown)',
+    exportPageCsv: 'Export page (CSV)',
+    exportPageJson: 'Export page (JSON)',
+    exportPageDone: 'Exported {{count}} rows to {{file}}',
   },
 };

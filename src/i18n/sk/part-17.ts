@@ -604,5 +604,8 @@ export default {
     copyRowCsv: 'Kopírovať riadok (CSV)',
     copyRowJson: 'Kopírovať riadok (JSON)',
     copyRowMarkdown: 'Kopírovať riadok (Markdown)',
+    exportPageCsv: 'Exportovať stránku (CSV)',
+    exportPageJson: 'Exportovať stránku (JSON)',
+    exportPageDone: 'Exportovaných {{count}} riadkov do {{file}}',
   },
 };

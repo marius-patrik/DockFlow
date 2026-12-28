@@ -5,7 +5,7 @@ import {
   type LegacyColumnDef,
   useLegacyTable,
 } from '@tanstack/react-table/legacy';
-import { ArrowUpDown, KeyRound, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Download, KeyRound, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
@@ -44,6 +45,8 @@ import {
   ROW_COPY_FORMATS,
   type RowCopyFormat,
 } from '@/lib/panel-ux/format-row-copy';
+import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
+import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -82,6 +85,28 @@ function copyRowActions(row: Row, columns: readonly string[], table: string) {
     label: copyRowLabel(format),
     onSelect: () => copyRow(row, format, columns, table),
   }));
+}
+
+// Download the visible page as CSV/JSON (grid export, §20 Database).
+function exportPage(
+  format: RowsExportFormat,
+  columns: readonly string[],
+  rows: readonly Row[],
+  table: string,
+  page: number,
+) {
+  const file = rowsExportFileName(table, page, format);
+  const url = URL.createObjectURL(
+    new Blob([formatRowsExport(columns, rows, format)], {
+      type: format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8',
+    }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file;
+  link.click();
+  URL.revokeObjectURL(url);
+  toast.success(i18n.t('panelUx.exportPageDone', { count: rows.length, file }));
 }
 
 export function RowsTab({
@@ -434,6 +459,32 @@ export function RowsTab({
             icon: Plus,
             separatorBefore: true,
             onSelect: () => setRowForm({ mode: 'insert' }),
+          },
+          {
+            id: 'db.export-page-csv',
+            label: i18n.t('panelUx.exportPageCsv'),
+            icon: Download,
+            onSelect: () =>
+              exportPage(
+                'csv',
+                columnsMeta.map((c) => c.name),
+                rows,
+                table,
+                page,
+              ),
+          },
+          {
+            id: 'db.export-page-json',
+            label: i18n.t('panelUx.exportPageJson'),
+            icon: Download,
+            onSelect: () =>
+              exportPage(
+                'json',
+                columnsMeta.map((c) => c.name),
+                rows,
+                table,
+                page,
+              ),
           },
         ],
       },

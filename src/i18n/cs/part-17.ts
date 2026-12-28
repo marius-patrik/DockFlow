@@ -600,5 +600,8 @@ export default {
     copyRowCsv: 'Kopírovat řádek (CSV)',
     copyRowJson: 'Kopírovat řádek (JSON)',
     copyRowMarkdown: 'Kopírovat řádek (Markdown)',
+    exportPageCsv: 'Exportovat stránku (CSV)',
+    exportPageJson: 'Exportovat stránku (JSON)',
+    exportPageDone: 'Exportováno {{count}} řádků do {{file}}',
   },
 };
