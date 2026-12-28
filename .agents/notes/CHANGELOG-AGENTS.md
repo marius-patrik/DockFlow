@@ -5650,3 +5650,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   (dock-rail + i18n-parity + settings-defaults); Biome error-level
   clean on touched code. STYLING-ENGINE §N box flipped (stale
   duplicate block flipped with it).
+- 2026-12-27 22:55 Patrik: every commit goes straight to GitHub.
+  `scripts/github-push.ts` pushes branches (direct, else via Mac
+  bare mirror + gh credentials); merge-queue pushes main + merged
+  branch after gates. AGENTS rule updated.

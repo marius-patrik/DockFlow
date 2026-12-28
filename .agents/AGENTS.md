@@ -474,3 +474,40 @@ reference/history load just-in-time). Update it same-change.
 ## Maintenance log
 
 Moved to `docs/CHANGELOG-AGENTS.md`; append there, not here.
+`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). Public repo
+`marius-patrik/DockFlow`; every commit pushes straight to GitHub (below).
+Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46, format 22:01):
+  unnumbered sections (Urgent, Priority, Active, Backlog, Integration, Decisions, Infra, Done), numbered entries with stable globally-unique numbers (moves keep number, never reused), emojis on section headers only. Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+  immediately, then `bun scripts/github-push.ts` pushes the branch (the
+  VM has no GitHub credentials; the script routes via the Mac mirror).
+  Merges push too: merge-queue pushes `dev` + the merged branch;
+  `main` is PR-protected, so it updates via promotion PR from `dev`.
+  A failed push means not done — report it,
+  never leave commits local-only silently. Never force-push.
+  `appearance.animateIcons` toggle; respect reduced motion.
+  placement align/distribute/arrange/arrays, 3D viewer scene/collision/
+  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry (481). Custom LM solver pending.
+- CI (`.github/workflows/ci.yml`, activates on first GitHub push) runs the
+  actual `bun run verify` after checkout/Bun/cache/install and pinned
+  Pandoc/Typst setup for the document smoke test. Do not duplicate checks
+  in YAML; add/change checks in `scripts/verify.ts` so local and CI match.
+- Product requirements: `docs/PRD.md` (self-maintaining, update in the
+- Bottleneck is verification/integration, not generation: deterministic
+  gates first, LLM review second, human only for irreversible risk.
+- Heavy commands (full typecheck/build/e2e) go through the semaphore:
+  `bun scripts/heavy-gate.ts -- bun run typecheck` (max 2 concurrent;
+  editing/reading unlimited).
+- Worktree-by-default (phase 2, enforced): coordinator dispatches via
+  `bun scripts/dispatch.ts <task>` (slot + worktree/branch + `.slot.env`
+  always; no shared-checkout mode). One agent = one slot/worktree/
+  branch/port-block/schema. Direct commits on main are blocked by
+  `scripts/worktree-guard.ts` + `.githooks/pre-commit`
+  (`bun scripts/install-hooks.ts` once per clone; integration escape
+  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrate serially via
+  `bun scripts/merge-queue.ts <branch>` (lock, clean-main check, fast
+  gates); main stays green; release slot + remove worktree after merge.
+  floor only rises (`scripts/coverage-ratchet.ts`, baseline
+  `coverage-baseline.json`). This file
+  holds binding rules + gotchas only; architecture reference is
+  `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
