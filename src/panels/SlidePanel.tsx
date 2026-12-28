@@ -180,8 +180,8 @@ export function SlidePanel() {
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
   const fontScale = canvasWidth / deck.widthIn / 72;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-observe canvas after view switches
   useEffect(() => {
+    void [presenting, sorter]; // trigger only: re-observe canvas after view switches
     const el = canvasRef.current;
     if (!el) return;
     const observer = new ResizeObserver(() => setCanvasWidth(el.clientWidth));

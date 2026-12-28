@@ -821,11 +821,11 @@ function NamedStyleGallery({
     [catalogue],
   );
 
-  // Initial catalogue load only; later loads follow each operation.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only load
+  // Initial catalogue load; later loads follow each operation (and a
+  // changed catalogue/snapshot callback identity).
   useEffect(() => {
     refresh(snapshot());
-  }, []);
+  }, [refresh, snapshot]);
 
   const run = (action: (workbook: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
     const workbook = snapshot();

@@ -282,7 +282,6 @@ export function FlowPanel() {
     })();
   }, [session, serverList.data]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mutation object identities are not real dependencies
   const syncToServer = useCallback(
     (item: DiagramItem) => {
       if (!session) return;
@@ -331,7 +330,7 @@ export function FlowPanel() {
       });
       void queue.flush().catch(() => undefined);
     },
-    [session, queueFor],
+    [session, queueFor, createMutation.mutateAsync, updateMutation.mutateAsync, persistLocal],
   );
 
   const updateCurrent = (patch: Partial<DiagramItem>) => {
@@ -448,9 +447,9 @@ export function FlowPanel() {
   }, [current, parsed, code, seed]);
 
   const hasRenderedRef = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
   const renderMermaidSvg = useCallback(
     async (source: string, idSuffix: string): Promise<string> => {
+      void [themeVars]; // trigger only: themeVars re-applies theme from CSS vars
       const mermaid = await loadMermaid();
       const v = (name: string, fallback: string) =>
         fallback === 'transparent' && computedThemeVar(name) === 'transparent'

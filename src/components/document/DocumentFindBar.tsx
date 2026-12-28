@@ -577,8 +577,8 @@ export function DocumentFindBar({ editor, mode, onModeChange, onClose, customSty
     };
   }, [editor, refresh]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus when the bar switches mode
   useEffect(() => {
+    void [mode]; // trigger only: refocus when the bar switches mode
     queryRef.current?.focus();
     queryRef.current?.select();
   }, [mode]);

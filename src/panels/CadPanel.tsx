@@ -270,7 +270,7 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     controls.object = camera;
     controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
     controls.update();
-  }, [design.viewport]);
+  }, [design.viewport, design.customisation]);
 
   // Appearance (§10): the viewport renders the same resolved PBR
   // appearance agents read via cad.resolveAppearance — body material,
@@ -529,7 +529,6 @@ export function CadPanel() {
     [recompute],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: open-once effect guarded by designId
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
     (async () => {
@@ -547,7 +546,16 @@ export function CadPanel() {
         setError(e instanceof Error ? e.message : 'Could not open design');
       }
     })();
-  }, [session, list.isPending, list.data]);
+  }, [
+    session,
+    list.isPending,
+    list.data,
+    designId,
+    create.mutateAsync,
+    queryClient.fetchQuery,
+    trpc.cad.get.queryOptions,
+    runRecompute,
+  ]);
 
   const recoverySave = useMutation(trpc.cad.documents.recoverySave.mutationOptions());
   const designRef = useRef(design);
