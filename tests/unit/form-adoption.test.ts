@@ -388,3 +388,24 @@ describe('UX phase 54 form-error adoption wave 12 wiring', () => {
     expect(source).not.toContain('disabled={!genreFrom.trim()');
   });
 });
+
+describe('UX phase 55 form-error adoption wave 13 wiring', () => {
+  test('document open path/URL explain blank, Enter submits', () => {
+    const source = readSource('src/panels/DocumentEmptyState.tsx');
+    expect(source).toContain('htmlFor="document-open-path"');
+    expect(source).toContain('htmlFor="document-open-url"');
+    expect(source).toContain('<FormErrorSummary errors={pathErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={urlErrors} />');
+    expect(source).toContain("focusFormField('document-open-path')");
+    expect(source).toContain("focusFormField('document-open-url')");
+    expect(source).not.toContain('disabled={!path.trim()}');
+    expect(source).not.toContain('disabled={!url.trim()}');
+  });
+  test('document style-set name explains blank, Enter submits', () => {
+    const source = readSource('src/components/document/DocumentStylesPane.tsx');
+    expect(source).toContain('htmlFor="document-new-style-set-name"');
+    expect(source).toContain('<FormErrorSummary errors={setErrors} />');
+    expect(source).toContain("focusFormField('document-new-style-set-name')");
+    expect(source).not.toContain('disabled={!newSetName.trim()}');
+  });
+});
