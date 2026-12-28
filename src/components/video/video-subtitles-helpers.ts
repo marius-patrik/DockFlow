@@ -1,4 +1,6 @@
+import type { TFunction } from 'i18next';
 import { isSdhTrack, type SubtitlePreferences, type SubtitleStyle } from '@/lib/video-subtitles';
+import type { ProviderConfigStatus } from '@/lib/video-subtitles/part-02';
 
 export interface PanelSubtitleTrack {
   index: number;
@@ -27,7 +29,7 @@ export function subtitleTrackLabel(track: PanelSubtitleTrack): string {
 }
 
 export function subtitleProviderStatusText(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction,
   provider: ProviderConfigStatus | undefined,
 ): string {
   if (!provider) return t('video.privacy.providerChecking');
