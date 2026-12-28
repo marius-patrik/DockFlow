@@ -24,9 +24,13 @@ runner consumes, in `src/lib/remote-servers/ssh-login/`:
 - `decide-host-key-trust.ts` — TOFU decision; a changed key is
   always rejected until removed out of band.
 
-Still missing for a real two-server live login: the runner that
-spawns the argv (Tauri/companion, Percy transport scope), wiring
-plan → session state machine + endpoint plumbing (#82), the TOFU
-fingerprint prompt UI, and server-side identity mapping
-(verified system login → account/uid-bound execution). No secret
-is stored or sent to a Dockflow server in this design.
+Runner landed 2026-12-28: Tauri commands in
+`src-tauri/src/ssh_runner.rs` (probe/tunnel start/stop, native argv
+re-validation, stdin closed), client adapter + tunnel lifecycle in
+`ssh-runner.ts` / `connect-remote-server.ts`, TOFU persistence in
+`known-host-keys.ts`, host-key + needs-auth dialogs mounted at shell
+level. Still missing for a real two-server live login: a desktop
+Tauri build/run against two reachable servers, and server-side
+identity mapping (verified system login → account/uid-bound
+execution); until then needs-auth sign-in is that server's own
+account login. No secret is stored or sent to a Dockflow server.
