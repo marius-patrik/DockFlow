@@ -686,7 +686,7 @@ const illDeck = {
   ],
 };
 const illBytes = await exportDeckToPptx(illDeck as never);
-const illBack = await importPptxToDeck(illBytes);
+const illBack = await importPptxToDeck(illBytes, 'smoke.pptx');
 assert(
   illBack.slides[0].shapes.some((sh) => sh.kind === 'icon' && sh.iconId === 'target'),
   'pptx icon round-trip',
@@ -736,7 +736,7 @@ assert(
   'header/footer resolves',
 );
 const textBytes = await exportDeckToPptx(textDeck as never);
-const textBack = await importPptxToDeck(textBytes);
+const textBack = await importPptxToDeck(textBytes, 'smoke.pptx');
 assert(
   textBack.slides[0].shapes.some((sh) => sh.text.includes('a²')),
   'pptx equation professional form exported',
@@ -824,7 +824,7 @@ const trXml = await trZip.file('ppt/slides/slide1.xml')?.async('string');
 assert(trXml?.includes('p14:morph') ?? false, 'pptx morph extension exported');
 assert(trXml?.includes('xmlns:mc=') ?? false, 'pptx mc namespace declared');
 assert(trXml?.includes('name="whoosh"') ?? false, 'pptx transition sound exported');
-const trBack = await importPptxToDeck(trBytes);
+const trBack = await importPptxToDeck(trBytes, 'smoke.pptx');
 assert(trBack.slides[0].transition.kind === 'morph', 'pptx morph round-trip');
 assert(trBack.slides[0].transition.sound === 'whoosh', 'pptx sound round-trip');
 const wipeDeck = applyTransition(pitch as never, 0, {
@@ -882,7 +882,7 @@ const animZip = await JSZip.loadAsync(animBytes);
 const animXml = await animZip.file('ppt/slides/slide1.xml')?.async('string');
 assert(animXml?.includes('presetClass="emph"') ?? false, 'pptx emphasis preset exported');
 assert(animXml?.includes('presetClass="path"') ?? false, 'pptx path preset exported');
-const animBack = await importPptxToDeck(animBytes);
+const animBack = await importPptxToDeck(animBytes, 'smoke.pptx');
 const backAnims = effectiveAnimations(animBack.slides[0].shapes[0] as never);
 assert(
   backAnims.map((a) => a.category).join(',') === 'entrance,emphasis,path,exit',
