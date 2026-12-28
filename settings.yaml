@@ -1109,7 +1109,7 @@ sections:
     fields:
       - key: appearance.theme
         label: Theme
-        description: Colour mode for the whole shell. System follows your OS.
+        description: Colour mode for the whole shell. System follows your OS; Scheduled switches at the times below.
         type: select
         default: dark
         options:
@@ -1119,6 +1119,18 @@ sections:
             value: light
           - label: System
             value: system
+          - label: Scheduled
+            value: scheduled
+      - key: appearance.themeScheduleLightAt
+        label: Scheduled light from
+        description: "Time of day (HH:MM, 24-hour) the Scheduled theme switches to light. Invalid values keep 07:00."
+        type: text
+        default: "07:00"
+      - key: appearance.themeScheduleDarkAt
+        label: Scheduled dark from
+        description: "Time of day (HH:MM, 24-hour) the Scheduled theme switches to dark. Invalid values keep 19:00."
+        type: text
+        default: "19:00"
       - key: appearance.accentColor
         label: Accent colour
         description: Primary accent used for highlights.
@@ -1545,9 +1557,16 @@ sections:
         default: false
       - key: appearance.colourVisionSafe
         label: Colour-vision-safe palette
-        description: "Diff and status colours switch from red/green to blue/orange (Okabe-Ito), distinguishable with red-green colour-vision deficiency. Applies immediately and wins over profile theme colours while on."
-        type: boolean
-        default: false
+        description: "Diff, status and chart colours switch to a palette distinguishable with the chosen colour-vision deficiency: red-green (deuteranopia/protanopia) uses blue/orange, blue-yellow (tritanopia) uses cyan/red/magenta with no yellow or blue status colours. Applies immediately and wins over profile theme colours while on."
+        type: select
+        default: off
+        options:
+          - label: "Off"
+            value: off
+          - label: Red-green (deuteranopia / protanopia)
+            value: red-green
+          - label: Blue-yellow (tritanopia)
+            value: blue-yellow
       - key: appearance.animateIcons
         label: Animate icons
         description: Animate icons on hover. Respects your system reduced-motion setting.

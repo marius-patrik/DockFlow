@@ -150,3 +150,48 @@ html {
 [data-slot="separator"][data-orientation="vertical"] {
   width: var(--menu-separator-height);
 }
+
+/* §6: density reaches every panel control, not just shell chrome.
+   Input/select height classes map onto the density control scale the
+   same way button heights already do in index.css (h-8 was the only
+   mapped input height, so h-7 NumericInputs and h-9 selects in panels
+   stayed fixed at every density); raw <select> elements get the same
+   mapping. List rows opt in with data-list-row instead of a fixed
+   height utility, so compact/comfortable/spacious and touch density
+   scale panel lists exactly like sidebar rows. */
+[data-slot="input"][class~="h-6"],
+[data-slot="native-select"][class~="h-6"],
+select[class~="h-6"] {
+  height: var(--density-control-height-xs);
+}
+[data-slot="input"][class~="h-7"],
+[data-slot="native-select"][class~="h-7"],
+[data-slot="input-group"][class~="h-7"]:not(:has(textarea)),
+select[class~="h-7"] {
+  height: var(--density-control-height-sm);
+}
+select[class~="h-8"] {
+  height: var(--density-control-height);
+}
+[data-slot="input"][class~="h-9"],
+[data-slot="native-select"][class~="h-9"],
+[data-slot="input-group"][class~="h-9"]:not(:has(textarea)),
+select[class~="h-9"] {
+  height: var(--density-control-height-lg);
+}
+[data-slot="input"][class~="h-10"],
+[data-slot="native-select"][class~="h-10"],
+select[class~="h-10"] {
+  height: calc(var(--density-control-height-lg) + var(--density-pad-y));
+}
+[data-list-row] {
+  height: var(--list-row-height);
+  padding-inline: var(--list-row-padding-x);
+  gap: var(--list-row-gap);
+}
+[data-list-row="sm"] {
+  height: var(--list-row-height-sm);
+}
+[data-list-row="lg"] {
+  height: var(--list-row-height-lg);
+}

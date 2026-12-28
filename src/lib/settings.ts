@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
+import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import {
   DENSITY_REGIONS,
@@ -54,6 +55,8 @@ import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferen
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
+import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-ms';
+import { resolveScheduledTheme } from '@/lib/theme-schedule/resolve-scheduled-theme';
 import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/lib/theme-stack';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
@@ -137,6 +140,7 @@ export function useSetting<T = unknown>(key: string): T {
 }
 
 let systemThemeQuery: MediaQueryList | null = null;
+let themeScheduleTimer: ReturnType<typeof setTimeout> | null = null;
 
 // window.title: re-expand the template when the active editor changes
 // (applySettings covers template changes; this covers tab switches).
@@ -229,6 +233,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const theme = values['appearance.theme'];
   const resolveTheme = (): 'dark' | 'light' => {
     if (theme === 'light') return 'light';
+    if (theme === 'scheduled') {
+      return resolveScheduledTheme(
+        merged['appearance.themeScheduleLightAt'],
+        merged['appearance.themeScheduleDarkAt'],
+        new Date(),
+      );
+    }
     if (theme !== 'system') return 'dark';
     const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
       ? 'light'
@@ -267,6 +278,39 @@ export function applySettings(unmigratedValues: SettingsValues): void {
         }
       });
     }
+  }
+
+  // Scheduled theme: one timer for the exact next boundary (no
+  // polling); re-armed on every settings apply, cleared when the
+  // theme leaves Scheduled. The boundary re-apply reads the live
+  // values, so edited times take effect from the next switch.
+  if (themeScheduleTimer) clearTimeout(themeScheduleTimer);
+  themeScheduleTimer = null;
+  if (theme === 'scheduled') {
+    const lightAt = merged['appearance.themeScheduleLightAt'];
+    const darkAt = merged['appearance.themeScheduleDarkAt'];
+    themeScheduleTimer = setTimeout(
+      () => {
+        if (currentValues['appearance.theme'] !== 'scheduled') return;
+        const next = resolveScheduledTheme(
+          currentValues['appearance.themeScheduleLightAt'],
+          currentValues['appearance.themeScheduleDarkAt'],
+          new Date(),
+        );
+        useAppStore.getState().setResolvedTheme(next);
+        document.documentElement.classList.toggle('dark', next === 'dark');
+        document.documentElement.classList.toggle('light', next === 'light');
+        applyThemeOverrides(
+          parseThemeOverrides(currentValues['appearance.themeVars']),
+          next,
+          validAccent(currentValues),
+        );
+        emitSettings();
+        // Re-arm for the following boundary.
+        applySettings(currentValues);
+      },
+      nextScheduleSwitchMs(lightAt, darkAt, new Date()) + 50,
+    );
   }
 
   // Accent colour: derived theme vars are applied together with the theme
@@ -362,7 +406,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     'appearance.colourVisionSafe' in values
       ? values['appearance.colourVisionSafe']
       : previousValues['appearance.colourVisionSafe'];
-  document.documentElement.dataset.colourVision = colourVisionRaw === true ? 'on' : 'off';
+  document.documentElement.dataset.colourVision = resolveColourVisionPreset(colourVisionRaw);
 
   const tabStyleRaw =
     'appearance.tabStyle' in values

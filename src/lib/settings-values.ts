@@ -1,3 +1,4 @@
+import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
@@ -103,6 +104,15 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       merged['general.pinnedPanels'] = migratePinnedPanels(values['general.pinnedPanels']);
     }
     merged['general.pinnedPanelsDocumentMigrated'] = true;
+    // Colour-vision palette was a boolean before the blue-yellow
+    // preset: stored true/false migrate to the preset they meant, so
+    // the select form and validation see a current value and storage
+    // self-heals on the next save.
+    if ('appearance.colourVisionSafe' in values) {
+      merged['appearance.colourVisionSafe'] = resolveColourVisionPreset(
+        values['appearance.colourVisionSafe'],
+      );
+    }
     if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
       merged['keybindings.overrides'] = values['keybindings.overrides'];
     }
