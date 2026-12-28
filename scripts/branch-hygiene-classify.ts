@@ -139,7 +139,7 @@ export interface AutoMergePr {
   isDraft: boolean;
   labels: { name: string }[];
   autoMergeRequest: unknown;
-  mergeStateStatus?: string;
+  mergeStateStatus?: string | undefined;
 }
 
 /**

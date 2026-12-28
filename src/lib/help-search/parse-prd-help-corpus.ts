@@ -41,7 +41,7 @@ export function parsePrdHelpCorpus(markdown: string): PrdHelpEntry[] {
     const heading = /^#{2,3}\s+(.+?)\s*$/.exec(line);
     if (heading) {
       flush();
-      title = heading[1].replace(/\s+—\s+(done|partial|slices).*$/i, '').trim();
+      title = (heading[1] ?? '').replace(/\s+—\s+(done|partial|slices).*$/i, '').trim();
       continue;
     }
     if (!title || lead.join(' ').length >= 280) continue;

@@ -413,7 +413,7 @@ export function elementStress(
           strain[r] = num(strain, r) + num(B, r * 24 + c) * num(local, c);
       const mech = strain.map((v, i) => v - (i < 3 ? thermalStrain : 0));
       const trace = num(mech, 0) + num(mech, 1) + num(mech, 2);
-      const stress = [
+      const stress: [number, number, number, number, number, number] = [
         lambda * trace + 2 * mu * num(mech, 0),
         lambda * trace + 2 * mu * num(mech, 1),
         lambda * trace + 2 * mu * num(mech, 2),

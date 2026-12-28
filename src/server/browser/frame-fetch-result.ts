@@ -15,7 +15,7 @@ import type { UpstreamFetchResult } from './upstream-fetch';
  * The transport (public/scramjet/transport.js) parses this frame and
  * still understands the legacy headers for mixed-version deploys.
  */
-export function frameFetchResult(result: UpstreamFetchResult): Uint8Array {
+export function frameFetchResult(result: UpstreamFetchResult): Uint8Array<ArrayBuffer> {
   const metadata = new TextEncoder().encode(
     JSON.stringify({
       status: result.status,

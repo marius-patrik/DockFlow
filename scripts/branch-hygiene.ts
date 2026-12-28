@@ -135,7 +135,7 @@ interface Pr {
   isDraft: boolean;
   labels: { name: string }[];
   autoMergeRequest: unknown;
-  mergeStateStatus?: string;
+  mergeStateStatus?: string | undefined;
 }
 
 async function openPrs(): Promise<Pr[]> {
