@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -34,11 +38,13 @@ const mb = (bytes: number) =>
  * per-account on the server (image.* auto-MCP); Dockflow profiles/theme
  * vars remain the outer customisation layer. */
 export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const state = useQuery(trpc.image.workspaceState.queryOptions());
   const perf = useQuery(trpc.image.performanceReadout.queryOptions({ id: doc.id }));
   const home = useQuery(trpc.image.homeScreen.queryOptions({}));
   const [customName, setCustomName] = useState('');
+  const [customSubmitted, setCustomSubmitted] = useState(false);
   const [category, setCategory] = useState('general');
   const [log, setLog] = useState<string[]>([]);
   const refresh = {
@@ -76,6 +82,35 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
   const prefs = data.state.preferences;
   const categories = Object.keys(prefs);
 
+  const customErrors = customSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'image-workspace-custom-name',
+            label: 'Custom workspace name',
+            value: customName,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitCustomWorkspace = () => {
+    setCustomSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'image-workspace-custom-name',
+          label: 'Custom workspace name',
+          value: customName,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    saveWorkspace.mutate({ name: customName.trim(), panels: active.panels });
+  };
+
   const setPref = (key: string, value: boolean | number | string) =>
     savePrefs.mutate({ preferences: { [category]: { ...prefs[category], [key]: value } } });
 
@@ -97,20 +132,37 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
               </Button>
             ))}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            <input
-              className={inputCls}
-              placeholder="Custom workspace name"
-              value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
-            />
+          <div className="mt-1">
+            <FormErrorSummary errors={customErrors} />
+          </div>
+          <div className="mt-1 flex flex-wrap items-end gap-1">
+            <label className="grid gap-0.5" htmlFor="image-workspace-custom-name">
+              <span className={labelCls}>
+                Custom workspace name
+                <RequiredMark />
+              </span>
+              <input
+                id="image-workspace-custom-name"
+                className={inputCls}
+                placeholder="Custom workspace name"
+                aria-required
+                aria-invalid={customErrors[0] ? true : undefined}
+                aria-describedby={customErrors[0] ? 'image-workspace-custom-name-error' : undefined}
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && submitCustomWorkspace()}
+              />
+              {customErrors[0] ? (
+                <span id="image-workspace-custom-name-error" className="text-xs text-destructive">
+                  {customErrors[0].message}
+                </span>
+              ) : null}
+            </label>
             <Button
               size="sm"
               variant="outline"
-              disabled={!customName.trim()}
-              onClick={() =>
-                saveWorkspace.mutate({ name: customName.trim(), panels: active.panels })
-              }
+              disabled={saveWorkspace.isPending}
+              onClick={submitCustomWorkspace}
             >
               Save current as custom
             </Button>
