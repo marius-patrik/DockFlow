@@ -1,0 +1,300 @@
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  type ActivityEvent,
+  acquireLock,
+  activityFor,
+  appendActivity,
+  type Checkout,
+  COLLABORATION_STATUS,
+  canEditDocument,
+  defaultShareLink,
+  joinPresence,
+  lockKey,
+  makeAuthor,
+  type RangeLock,
+  releaseLock,
+  remoteCaretFlags,
+  type ShareLink,
+  type ShareRole,
+  shareLinkStatus,
+} from '@/lib/document/collaboration';
+
+export const COLLABORATION_SETTINGS_KEY = 'dockflow-document-collaboration';
+
+interface CollaborationState {
+  authorName: string;
+  share: ShareLink;
+  checkout: Checkout | null;
+  locks: RangeLock[];
+  activity: ActivityEvent[];
+  offline: boolean;
+}
+
+function loadState(): CollaborationState {
+  const fallback: CollaborationState = {
+    authorName: '',
+    share: defaultShareLink(),
+    checkout: null,
+    locks: [],
+    activity: [],
+    offline: false,
+  };
+  try {
+    const parsed = JSON.parse(
+      localStorage.getItem(COLLABORATION_SETTINGS_KEY) ?? '{}',
+    ) as Partial<CollaborationState>;
+    return {
+      ...fallback,
+      ...parsed,
+      share: { ...defaultShareLink(), ...(parsed.share ?? {}) },
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Collaboration bar (§21): presence, share permissions, paragraph lock,
+ * exclusive check-out, offline queue toggle and activity feed. Live
+ * multi-client transport status is stated honestly, never faked.
+ */
+export function DocumentCollaborationBar({
+  editor,
+  onClose,
+}: {
+  editor: Editor;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<CollaborationState>(loadState);
+  const [password, setPassword] = useState('');
+  const author = useMemo(
+    () => makeAuthor(state.authorName || 'local-author', state.authorName || 'You'),
+    [state.authorName],
+  );
+  const sessions = useMemo(() => joinPresence([], author, Date.now()), [author]);
+  const flags = remoteCaretFlags(sessions, author.id, editor.state.doc.content.size);
+  const now = Date.now();
+  const editable = canEditDocument(state.checkout, author.id);
+
+  const save = (next: CollaborationState) => {
+    setState(next);
+    try {
+      localStorage.setItem(COLLABORATION_SETTINGS_KEY, JSON.stringify(next));
+    } catch {
+      // Storage full/blocked: state stays in memory for the session.
+    }
+  };
+
+  const log = (next: CollaborationState, kind: ActivityEvent['kind'], detail: string) =>
+    save({
+      ...next,
+      activity: appendActivity(next.activity, {
+        kind,
+        authorId: author.id,
+        authorName: author.name,
+        detail,
+        at: Date.now(),
+      }),
+    });
+
+  const currentBlockKey = () => {
+    const { from } = editor.state.selection;
+    let index = 0;
+    let found = 0;
+    editor.state.doc.forEach((node, offset) => {
+      if (offset <= from) found = index;
+      index += 1;
+      void node;
+    });
+    return lockKey('body', `p${found}`);
+  };
+
+  const toggleLock = () => {
+    const key = currentBlockKey();
+    const held = state.locks.some((l) => l.key === key && l.authorId === author.id);
+    if (held) {
+      log({ ...state, locks: releaseLock(state.locks, key, author.id) }, 'lock', key);
+      return;
+    }
+    const result = acquireLock(state.locks, key, author, Date.now());
+    if (result.granted) log({ ...state, locks: result.locks }, 'lock', key);
+  };
+
+  const toggleCheckout = () => {
+    if (state.checkout?.authorId === author.id) {
+      log({ ...state, checkout: null }, 'checkout', 'released');
+    } else if (!state.checkout) {
+      log(
+        {
+          ...state,
+          checkout: { authorId: author.id, authorName: author.name, checkedOutAt: Date.now() },
+        },
+        'checkout',
+        'exclusive',
+      );
+    }
+  };
+
+  const setShare = (share: ShareLink, detail: string) => log({ ...state, share }, 'share', detail);
+
+  return (
+    <div className="flex max-h-80 flex-col gap-2 overflow-y-auto border-b border-border p-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium">{t('document.collaboration', 'Collaboration')}</span>
+        <span
+          role="img"
+          aria-label={author.name}
+          className="flex size-6 items-center justify-center rounded-full text-[10px] font-semibold text-white"
+          style={{ background: author.colour }}
+        >
+          {author.name.slice(0, 2).toUpperCase()}
+        </span>
+        <Input
+          value={state.authorName}
+          onChange={(event) => save({ ...state, authorName: event.target.value })}
+          placeholder={t('document.collabYourName', 'Your name')}
+          className="h-7 w-36 text-xs"
+        />
+        <span className="text-xs text-muted-foreground">
+          {flags.length
+            ? flags.map((f) => f.label).join(', ')
+            : t('document.collabOnlyYou', 'Only you here')}
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={toggleLock}
+        >
+          {t('document.collabLockParagraph', 'Lock paragraph')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={toggleCheckout}
+          disabled={!editable}
+        >
+          {state.checkout
+            ? t('document.collabCheckIn', 'Check in')
+            : t('document.collabCheckOut', 'Check out (exclusive)')}
+        </Button>
+        <label className="flex items-center gap-1 text-xs">
+          <input
+            type="checkbox"
+            checked={state.offline}
+            onChange={(event) => save({ ...state, offline: event.target.checked })}
+          />
+          {t('document.collabOfflineQueue', 'Queue edits offline')}
+        </label>
+        <button
+          type="button"
+          aria-label={t('document.collabClose', 'Close collaboration')}
+          className="ml-auto cursor-pointer"
+          onClick={onClose}
+        >
+          <HoverAnimatedIcon icon={XIcon} className="size-4" />
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs">{t('document.collabShareLink', 'Share link')}</span>
+        <select
+          aria-label={t('document.collabShareRole', 'Link permission')}
+          value={state.share.role}
+          onChange={(event) =>
+            setShare({ ...state.share, role: event.target.value as ShareRole }, event.target.value)
+          }
+          className="h-7 rounded border border-border bg-transparent text-xs"
+        >
+          <option value="view">{t('document.collabRoleView', 'Can view')}</option>
+          <option value="comment">{t('document.collabRoleComment', 'Can comment')}</option>
+          <option value="edit">{t('document.collabRoleEdit', 'Can edit')}</option>
+        </select>
+        <Input
+          type="date"
+          aria-label={t('document.collabShareExpiry', 'Link expiry')}
+          value={
+            state.share.expiresAt ? new Date(state.share.expiresAt).toISOString().slice(0, 10) : ''
+          }
+          onChange={(event) =>
+            setShare(
+              {
+                ...state.share,
+                expiresAt: event.target.value ? Date.parse(event.target.value) : null,
+              },
+              'expiry',
+            )
+          }
+          className="h-7 w-36 text-xs"
+        />
+        <Input
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder={t('document.collabSharePassword', 'Link password')}
+          className="h-7 w-36 text-xs"
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={() =>
+            setShare(
+              { ...state.share, passwordVerifier: password ? `set:${password.length}` : null },
+              'password',
+            )
+          }
+        >
+          {t('document.collabSetPassword', 'Set password')}
+        </Button>
+        <label className="flex items-center gap-1 text-xs">
+          <input
+            type="checkbox"
+            checked={state.share.guestAllowed}
+            onChange={(event) =>
+              setShare({ ...state.share, guestAllowed: event.target.checked }, 'guest')
+            }
+          />
+          {t('document.collabGuestAllowed', 'Guest access')}
+        </label>
+        <span className="text-xs text-muted-foreground">
+          {t(
+            `document.collabLinkStatus.${shareLinkStatus(state.share, now)}`,
+            shareLinkStatus(state.share, now),
+          )}
+        </span>
+      </div>
+      <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.transport}</p>
+      <p className="text-xs text-muted-foreground">{COLLABORATION_STATUS.chatMeeting}</p>
+      {state.activity.length ? (
+        <ul className="flex flex-col gap-0.5">
+          {activityFor(state.activity)
+            .slice(0, 8)
+            .map((event) => (
+              <li
+                key={`${event.at}-${event.kind}-${event.detail}`}
+                className="text-xs text-muted-foreground"
+              >
+                {new Date(event.at).toLocaleTimeString()} · {event.authorName} · {event.kind}
+                {event.detail ? ` · ${event.detail}` : ''}
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <span className="text-xs text-muted-foreground">
+          {t('document.collabNoActivity', 'No collaboration activity yet')}
+        </span>
+      )}
+    </div>
+  );
+}

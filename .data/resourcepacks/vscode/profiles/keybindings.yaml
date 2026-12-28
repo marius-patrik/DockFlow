@@ -71,3 +71,50 @@ settings:
     pdf.zoom-out: ""
     pdf.zoom-fit: ""
     pdf.presentation: ""
+    workbench.view.search: mod+shift+f
+    workbench.view.extensions: mod+shift+x
+    workbench.action.files.openFolder: mod+k mod+o
+    workbench.action.files.openFile: mod+o
+    workbench.action.files.saveAll: mod+k s
+    workbench.action.tasks.runTask: mod+shift+b
+    workbench.action.showAllSymbols: mod+t
+    workbench.action.gotoLine: mod+g
+    workbench.action.gotoSymbol: mod+shift+o
+    workbench.action.replaceInFiles: mod+shift+h
+    workbench.action.navigateBack: alt+left
+    workbench.action.navigateForward: alt+right
+    workbench.action.openRecent: mod+r
+    workbench.action.newWindow: mod+shift+n
+    workbench.action.focusFirstEditorGroup: mod+1
+    workbench.action.focusSecondEditorGroup: mod+2
+    workbench.action.focusThirdEditorGroup: mod+3
+    workbench.action.focusFourthEditorGroup: mod+4
+    workbench.action.focusFifthEditorGroup: mod+5
+    workbench.action.focusSixthEditorGroup: mod+6
+    workbench.action.focusSeventhEditorGroup: mod+7
+    workbench.action.focusEighthEditorGroup: mod+8
+    workbench.action.focusLastEditorGroup: mod+9
+    workbench.action.nextEditor: mod+pagedown
+    workbench.action.previousEditor: mod+pageup
+    window.next-editor: mod+tab
+    window.previous-editor: mod+shift+tab
+    workbench.action.toggleFullScreen: f11
+    editor.action.formatDocument: shift+alt+f
+    editor.action.rename: f2
+    editor.action.revealDefinition: f12
+    editor.action.peekDefinition: alt+f12
+    editor.action.goToReferences: shift+f12
+    editor.action.quickFix: mod+.
+    editor.action.commentLine: mod+/
+    editor.action.addSelectionToNextFindMatch: mod+d
+    editor.action.selectHighlights: mod+shift+l
+    editor.action.insertCursorAbove: mod+alt+up
+    editor.action.insertCursorBelow: mod+alt+down
+    editor.action.copyLinesDownAction: shift+alt+down
+    editor.action.moveLinesDownAction: alt+down
+    editor.action.deleteLines: mod+shift+k
+    editor.action.triggerSuggest: mod+space
+    editor.action.triggerParameterHints: mod+shift+space
+    editor.action.showHover: mod+k mod+i
+    editor.action.marker.next: f8
+    editor.action.marker.prev: shift+f8

@@ -84,3 +84,10 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'extensions.ignoreRecommendations',
   'git.blame.editorDecoration.enabled',
 ];
+  'git.openRepositoryInParentFolders',
+  'debug.toolBarLocation',
+  'debug.openDebug',
+  'security.workspace.trust.enabled',
+  'remote.autoForwardPorts',
+  'inlineChat.enabled',
+  'files.simpleDialog.enable',

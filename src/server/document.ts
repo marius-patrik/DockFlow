@@ -267,6 +267,10 @@ import {
   setLinkToPrevious,
   setSectionStartType,
 } from '../lib/document/sections';
+  normalizeProofingSession,
+  reviewSessionCatalogue,
+  runProofingCheck,
+} from '../lib/document/review-session';
 import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
@@ -1539,6 +1543,32 @@ export const documentRouter = t.router({
   /** Review tab (docs/plans/document-review.md); pure computation. */
   review: t.router({
     catalogue: protectedProcedure.query(() => reviewCatalogue()),
+    sessionCatalogue: protectedProcedure.query(() => reviewSessionCatalogue()),
+    proofingCheck: protectedProcedure
+      .input(
+        z.object({
+          paragraphs: z.array(z.string().max(100_000)).max(5000),
+          options: z.record(z.string(), z.unknown()).optional(),
+          scope: z
+            .union([
+              z.object({ kind: z.literal('document') }),
+              z.object({ kind: z.literal('recheck') }),
+              z.object({
+                kind: z.literal('selection'),
+                fromParagraph: z.number().int().min(0),
+                toParagraph: z.number().int().min(0),
+              }),
+            ])
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        runProofingCheck(
+          input.paragraphs,
+          normalizeProofingSession(input.options ?? {}),
+          input.scope ?? { kind: 'document' },
+        ),
+      ),
     wordCount: protectedProcedure
       .input(
         z.object({
