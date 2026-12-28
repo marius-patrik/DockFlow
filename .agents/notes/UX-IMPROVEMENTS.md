@@ -751,6 +751,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   shared control; clearing a stroke width, document width or
   position axis no longer commits mid-edit. Remaining: phases
   37/40/41/43 merging.)
+  Adoption wave 12 (TODO row 53): every 3D-section numeric field
+  (21 raw `type="number"` inputs across the Animation, Armature,
+  Geometry Nodes, Grease Pencil, Node Group, Particle, Performance,
+  Physics, Render, Sequencer, Tracking and Workspaces sections)
+  renders the shared control with normaliser-matching bounds and
+  units (px, %, fps, mm); clearing a render width, brush radius or
+  frame no longer commits 0/NaN/a fallback mid-edit. Remaining:
+  69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
+  VS Code/Music/Vector/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
