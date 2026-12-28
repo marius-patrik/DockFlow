@@ -144,6 +144,7 @@ import {
   slideDeckSchema,
   slideRecordSettingsSchema,
   slideRecordStrokeSchema,
+  slideReviewSettingsSchema,
   slideSchema,
   slideShapeSchema,
   slideShowSettingsSchema,
@@ -172,6 +173,34 @@ import {
   setCaptions,
   setNarration,
 } from '../lib/slide-record';
+import {
+  accessibilityCheck,
+  addAutoCorrect,
+  addToDictionary,
+  applyAutoCorrect,
+  changeSpelling,
+  checkSpelling,
+  cleanDocument,
+  deleteReviewComment,
+  deleteReviewInk,
+  editorCheck,
+  endReview,
+  fixReadingOrder,
+  ignoreWord,
+  newReviewComment,
+  nextComment,
+  normalizeReviewSettings,
+  resolveAllRevisions,
+  resolveRevision,
+  reviewCatalogue,
+  reviewStatistics,
+  reviewSummary,
+  setAltText,
+  startCompare,
+  thesaurusLookup,
+  translateDeck,
+  translateText,
+} from '../lib/slide-review';
 import {
   clearTimings,
   copyCustomShow,
@@ -1640,6 +1669,109 @@ export const presentationsRouter = t.router({
       else if (input.op === 'editCaption')
         deck = editCaption(deck, i, input.cueIndex, input.cueText);
       return { deck, plan: exportVideoPlan(deck), summary: recordSummary(deck) };
+    }),
+  /** Review catalogue (slice 20): languages, revision kinds, checks. */
+  reviewCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => reviewCatalogue()),
+  /** Review operation (slice 20): proofing/accessibility/translate/
+   * comments/compare/ink/restrict/editor/inspect on a deck. */
+  reviewOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        otherDeck: slideDeckSchema.optional(),
+        op: z
+          .enum([
+            'settings',
+            'spell',
+            'change',
+            'changeAll',
+            'ignoreAll',
+            'dictionary',
+            'autocorrect',
+            'applyAutoCorrect',
+            'thesaurus',
+            'stats',
+            'accessibility',
+            'altText',
+            'readingOrder',
+            'translate',
+            'translateDeck',
+            'newComment',
+            'deleteComment',
+            'nextComment',
+            'compare',
+            'accept',
+            'reject',
+            'acceptAll',
+            'rejectAll',
+            'endReview',
+            'deleteInk',
+            'deleteAllInk',
+            'editor',
+            'clean',
+            'summary',
+          ])
+          .default('summary'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideReviewSettingsSchema.partial().optional(),
+        word: z.string().max(200).default(''),
+        replacement: z.string().max(500).default(''),
+        text: z.string().max(20_000).default(''),
+        author: z.string().max(200).default('Reviewer'),
+        body: z.string().max(4_000).default(''),
+        commentId: z.string().max(64).default(''),
+        revisionId: z.string().max(64).default(''),
+        shapeId: z.string().max(64).default(''),
+        from: z.string().max(35).default('en'),
+        to: z.string().max(35).default('cs'),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          reviewSettings: normalizeReviewSettings({ ...deck.reviewSettings, ...input.settings }),
+        };
+      else if (input.op === 'change')
+        deck = changeSpelling(deck, input.word, input.replacement, false);
+      else if (input.op === 'changeAll')
+        deck = changeSpelling(deck, input.word, input.replacement, true);
+      else if (input.op === 'ignoreAll') deck = ignoreWord(deck, input.word, true);
+      else if (input.op === 'dictionary') deck = addToDictionary(deck, input.word);
+      else if (input.op === 'autocorrect')
+        deck = addAutoCorrect(deck, input.word, input.replacement);
+      else if (input.op === 'applyAutoCorrect') deck = applyAutoCorrect(deck);
+      else if (input.op === 'altText') deck = setAltText(deck, i, input.shapeId, input.text);
+      else if (input.op === 'readingOrder') deck = fixReadingOrder(deck, i);
+      else if (input.op === 'translateDeck') deck = translateDeck(deck, input.from, input.to);
+      else if (input.op === 'newComment')
+        deck = newReviewComment(deck, i, input.author, input.body, input.shapeId);
+      else if (input.op === 'deleteComment') deck = deleteReviewComment(deck, i, input.commentId);
+      else if (input.op === 'compare' && input.otherDeck)
+        deck = startCompare(deck, input.otherDeck, input.author);
+      else if (input.op === 'accept') deck = resolveRevision(deck, input.revisionId, true);
+      else if (input.op === 'reject') deck = resolveRevision(deck, input.revisionId, false);
+      else if (input.op === 'acceptAll') deck = resolveAllRevisions(deck, true);
+      else if (input.op === 'rejectAll') deck = resolveAllRevisions(deck, false);
+      else if (input.op === 'endReview') deck = endReview(deck);
+      else if (input.op === 'deleteInk') deck = deleteReviewInk(deck, i);
+      else if (input.op === 'deleteAllInk') deck = deleteReviewInk(deck);
+      else if (input.op === 'clean') deck = cleanDocument(deck);
+      return {
+        deck,
+        summary: reviewSummary(deck),
+        spelling: checkSpelling(deck),
+        accessibility: accessibilityCheck(deck),
+        statistics: reviewStatistics(deck),
+        editor: editorCheck(deck),
+        thesaurus: input.word ? thesaurusLookup(input.word) : null,
+        translated: input.text ? translateText(input.text, input.from, input.to) : '',
+        nextComment: nextComment(deck, i, 1),
+      };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

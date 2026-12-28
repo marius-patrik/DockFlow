@@ -57,8 +57,3 @@ export function saveRemoteServerRegistry(
     return false;
   }
 }
-import { EMPTY_REMOTE_SERVER_REGISTRY, type RemoteServerRegistry } from './remote-server-types';
-  if (!storage) return EMPTY_REMOTE_SERVER_REGISTRY;
-    return raw ? normalizeRemoteServerRegistry(JSON.parse(raw)) : EMPTY_REMOTE_SERVER_REGISTRY;
-    return EMPTY_REMOTE_SERVER_REGISTRY;
-    storage.setItem(REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(registry));
