@@ -197,6 +197,16 @@ describe('video preferences catalogue (§17)', () => {
     expect(custom.loopDefault).toBe('all');
     expect(custom.shuffleDefault).toBe(true);
     expect(custom.doubleClick).toBe('none');
+    expect(stock.skipWatchedDefault).toBe(false);
+    expect(stock.rememberRecent).toBe(true);
+    const dead = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({
+        'video.skipWatchedDefault': true,
+        'video.rememberRecent': false,
+      }),
+    );
+    expect(dead.skipWatchedDefault).toBe(true);
+    expect(dead.rememberRecent).toBe(false);
     const junk = deriveVideoPreferenceEffects(
       normalizeVideoPreferences({ 'video.loopDefault': 'forever', 'video.doubleClick': 'zoom' }),
     );
