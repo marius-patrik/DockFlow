@@ -540,7 +540,7 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   tutorial per contextual-help surface — Keychain, Database, Diagram,
   Settings — derived from the topic registry; open-the-panel action,
   tick-off steps reusing topic copy, progress + complete state,
-  reset, persisted on device, EN/CS/SK, unit tests 3/3. Source Control, Terminal, Browser and Appearance topics/tutorials added (TODO row 51), eight surfaces total. Remaining:
+  reset, persisted on device, EN/CS/SK, unit tests 3/3. Source Control, Terminal, Browser and Appearance topics/tutorials added (TODO row 51), eight surfaces total. Explorer, Agent, Document and Sheet topics/tutorials added (TODO row 51), twelve surfaces total. Remaining:
   tutorials for the remaining panels; screenshot.)
 
 ## 17. Auth & account UX

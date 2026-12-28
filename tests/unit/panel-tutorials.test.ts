@@ -15,6 +15,10 @@ describe('panel tutorials', () => {
       'terminal',
       'browser',
       'appearance',
+      'files',
+      'chat',
+      'document',
+      'sheet',
     ]);
     for (const tutorial of PANEL_TUTORIALS) {
       expect(tutorial.stepIds).toEqual(['point1', 'point2', 'point3']);

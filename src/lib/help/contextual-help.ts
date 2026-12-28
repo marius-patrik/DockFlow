@@ -24,6 +24,10 @@ export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
   { panelId: 'terminal', pointCount: 3 },
   { panelId: 'browser', pointCount: 3 },
   { panelId: 'appearance', pointCount: 3 },
+  { panelId: 'files', pointCount: 3 },
+  { panelId: 'chat', pointCount: 3 },
+  { panelId: 'document', pointCount: 3 },
+  { panelId: 'sheet', pointCount: 3 },
 ];
 
 /**

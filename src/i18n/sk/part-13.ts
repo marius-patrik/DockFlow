@@ -203,6 +203,45 @@ export default {
         point3:
           'Zmeny sa živo náhľadujú na skutočnom prostredí a varovania kontrastu pomenujú nečitateľné kombinácie.',
       },
+      files: {
+        title: 'Prieskumník',
+        summary: 'Súbory pracovného priestoru ako strom, vedľa nich hľadanie, osnova a časová os.',
+        point1:
+          'Súbor otvorte na úpravy v karte; pravé tlačidlo ponúkne premenovanie, duplikáciu, zmazanie aj zobrazenie.',
+        point2:
+          'Hľadanie nájde text v celom pracovnom priestore a nahradenie každú zmenu vopred ukáže.',
+        point3:
+          'Sekcie pretiahnite do iného poradia; rozbalenie a posun sa pamätajú pre každý pracovný priestor.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Konverzácie s vašimi agentmi, s kontextom pracovného priestoru, keď ho chcete pripojiť.',
+        point1:
+          'Zmienkou súborov alebo panelov pripojíte kontext; štítky presne ukazujú, čo agent vidí.',
+        point2:
+          'Žiadosti o oprávnenie pomenujú nástroj a čakajú na vašu voľbu; nič nebeží bez schválenia.',
+        point3: 'Konverzáciu vetvite z ľubovoľnej správy, hotové archivujte a prepis exportujte.',
+      },
+      document: {
+        title: 'Dokument',
+        summary:
+          'Bohaté dokumenty so štýlmi, komentármi a sledovanými zmenami, ukladané s pracovným priestorom.',
+        point1:
+          'Štýly držia nadpisy aj text konzistentné; zmena štýlu aktualizuje každý odsek, ktorý ho používa.',
+        point2: 'Komentáre a návrhy žijú vedľa textu a vyriešia sa bez straty diskusie.',
+        point3: 'Keď dokument opúšťa Dockflow, exportujte ho do PDF alebo Wordu z ponuky Súbor.',
+      },
+      sheet: {
+        title: 'Tabuľka',
+        summary: 'Tabuľky so vzorcami, grafmi a nastavením tlače, prepočítavané pri písaní.',
+        point1:
+          'Vzorce sa prepočítavajú živo; chyby pomenujú bunku aj príčinu namiesto holého kódu.',
+        point2:
+          'Ukotvené panely, filtre a podmienené formáty udržia veľké tabuľky čitateľné pri posune.',
+        point3:
+          'Nastavenie stránky riadi prispôsobenie, okraje a oblasť tlače a náhľad zodpovedá vytlačenej stránke.',
+      },
     },
   },
   keyboardShortcutsHint:

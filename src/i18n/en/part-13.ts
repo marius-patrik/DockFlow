@@ -199,6 +199,46 @@ export default {
         point3:
           'Changes preview live on the real shell, and contrast warnings name unreadable combinations.',
       },
+      files: {
+        title: 'Explorer',
+        summary: 'Your workspace files as a tree, with search, outline and timeline beside them.',
+        point1:
+          'Open a file to edit it in a tab; right-click for rename, duplicate, delete and reveal actions.',
+        point2:
+          'Search finds text across the workspace, and replace previews every change before it applies.',
+        point3: 'Drag sections to reorder them; expansion and scroll are remembered per workspace.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Conversations with your agents, with workspace context attached when you want it.',
+        point1:
+          'Mention files or panels to attach context; chips show exactly what the agent can see.',
+        point2:
+          'Permission requests name the tool and wait for your choice; nothing runs unapproved.',
+        point3:
+          'Branch a conversation from any message, archive finished ones, and export the transcript.',
+      },
+      document: {
+        title: 'Document',
+        summary:
+          'Rich documents with styles, comments and tracked changes, saved with the workspace.',
+        point1:
+          'Styles keep headings and body consistent; changing a style updates every paragraph using it.',
+        point2:
+          'Comments and suggestions live beside the text and resolve without losing the discussion.',
+        point3: 'Export to PDF or Word from the File menu when the document leaves Dockflow.',
+      },
+      sheet: {
+        title: 'Sheet',
+        summary: 'Spreadsheets with formulas, charts and print setup, recalculated as you type.',
+        point1:
+          'Formulas recalculate live; errors name the cell and the cause instead of showing a bare code.',
+        point2:
+          'Freeze panes, filters and conditional formats keep large tables readable while you scroll.',
+        point3:
+          'Page setup controls fit, margins and print area, and the preview matches the printed page.',
+      },
     },
   },
   keyboardShortcutsHint:

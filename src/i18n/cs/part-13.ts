@@ -203,6 +203,44 @@ export default {
         point3:
           'Změny se živě náhledují na skutečném prostředí a varování kontrastu pojmenují nečitelné kombinace.',
       },
+      files: {
+        title: 'Průzkumník',
+        summary: 'Soubory pracovního prostoru jako strom, vedle nich hledání, osnova a časová osa.',
+        point1:
+          'Soubor otevřete k úpravám v kartě; pravé tlačítko nabídne přejmenování, duplikaci, smazání i zobrazení.',
+        point2:
+          'Hledání najde text v celém pracovním prostoru a nahrazení každou změnu předem ukáže.',
+        point3:
+          'Sekce přetáhněte do jiného pořadí; rozbalení a posun se pamatují pro každý pracovní prostor.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Konverzace s vašimi agenty, s kontextem pracovního prostoru, když ho chcete připojit.',
+        point1:
+          'Zmínkou souborů nebo panelů připojíte kontext; štítky přesně ukazují, co agent vidí.',
+        point2:
+          'Žádosti o oprávnění pojmenují nástroj a čekají na vaši volbu; nic neběží bez schválení.',
+        point3: 'Konverzaci větvěte z libovolné zprávy, hotové archivujte a přepis exportujte.',
+      },
+      document: {
+        title: 'Dokument',
+        summary:
+          'Bohaté dokumenty se styly, komentáři a sledovanými změnami, ukládané s pracovním prostorem.',
+        point1:
+          'Styly drží nadpisy i text konzistentní; změna stylu aktualizuje každý odstavec, který ho používá.',
+        point2: 'Komentáře a návrhy žijí vedle textu a vyřeší se bez ztráty diskuse.',
+        point3: 'Když dokument opouští Dockflow, exportujte ho do PDF nebo Wordu z nabídky Soubor.',
+      },
+      sheet: {
+        title: 'Tabulka',
+        summary: 'Tabulky se vzorci, grafy a nastavením tisku, přepočítávané při psaní.',
+        point1: 'Vzorce se přepočítávají živě; chyby pojmenují buňku i příčinu místo holého kódu.',
+        point2:
+          'Ukotvené panely, filtry a podmíněné formáty udrží velké tabulky čitelné při posunu.',
+        point3:
+          'Nastavení stránky řídí přizpůsobení, okraje a oblast tisku a náhled odpovídá vytištěné stránce.',
+      },
     },
   },
   keyboardShortcutsHint:

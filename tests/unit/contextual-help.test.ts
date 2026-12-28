@@ -12,13 +12,17 @@ describe('contextual help topics', () => {
       'terminal',
       'browser',
       'appearance',
+      'files',
+      'chat',
+      'document',
+      'sheet',
     ] as const) {
       expect(contextualHelpTopic(panelId)?.panelId ?? '').toBe(panelId);
     }
   });
 
   test('topic-less and per-instance panels resolve to null', () => {
-    expect(contextualHelpTopic('files')).toBeNull();
+    expect(contextualHelpTopic('github')).toBeNull();
     expect(contextualHelpTopic('music')).toBeNull();
     expect(contextualHelpTopic('editor:src/App.tsx')).toBeNull();
     expect(contextualHelpTopic('browser:abc')).toBeNull();
