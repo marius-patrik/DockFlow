@@ -924,3 +924,7 @@ import { associatedLanguage } from '@/lib/workbench-options/associated-language'
  * `editor` panel id; the Document app hosts the same surface. */
 export function EditorPanel() {
   return <UntitledCodeEditor panelId="editor" />;
+  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
+  // git.blameEditorDecorationEnabled: current-line blame annotation.
+    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+  }, [blameEnabled, blame.data, cursor.line, content]);
