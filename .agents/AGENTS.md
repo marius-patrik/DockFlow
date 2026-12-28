@@ -80,7 +80,7 @@ Binaries in `~/workspace/tools/`.
   toolbar registry (`src/lib/toolbar.ts`), context-menu contributions,
   keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys, VS Code-format keybindings.json editor `src/lib/keybindings-json/`), custom tooltips
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
-  (`useOmnibarContribution`).
+  (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web, TODO 55), overrides win both shells.
 - **One global toolbar for every tab** (Patrik 2026-12-27, ADR-0026,
   contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
