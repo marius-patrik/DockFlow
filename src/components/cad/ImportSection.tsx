@@ -2,8 +2,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Import } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { CadDesign } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
@@ -291,18 +291,18 @@ export function ImportSection({
             </option>
           ))}
         </select>
-        <label htmlFor="cad-import-part-length" className="text-xs text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           {t('cadImport.length')}
-          <Input
+          <NumericInput
             id="cad-import-part-length"
-            type="number"
+            aria-label={t('cadImport.length')}
             className="mt-0.5 h-7 w-16"
             value={partLength}
             min={1}
             max={500}
-            onChange={(event) => setPartLength(Number(event.target.value) || 20)}
+            onChange={setPartLength}
           />
-        </label>
+        </div>
       </div>
       <Button
         size="sm"

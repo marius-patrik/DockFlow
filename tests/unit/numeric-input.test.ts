@@ -194,4 +194,20 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('0,1', { min: 0.1, max: 8, step: 0.25 })).toBe(0.1);
     expect(commitNumericInput('', { min: 0, max: 250, step: 1 })).toBeNull();
   });
+  // Field configs the KiCad/CAD/VS Code/theme-var sections render
+  // (TODO row 53): stackup thickness and margins accept typed cm
+  // converting to mm, epsilon/part-length/debounce/indent clamp to
+  // their markup bounds, easing snaps to twentieths, clearing
+  // commits nothing instead of the old 0/NaN/fallback.
+  test('kicad, cad, testing and theme fields clamp, convert and keep value on clear', () => {
+    expect(commitNumericInput('0', { min: 0.001, step: 0.005, unit: 'mm' })).toBe(0.001);
+    expect(commitNumericInput('1.6mm', { min: 0.001, step: 0.005, unit: 'mm' })).toBe(1.601);
+    expect(commitNumericInput('0', { min: 1, step: 0.1 })).toBe(1);
+    expect(commitNumericInput('2.5cm', { min: 0, max: 50, unit: 'mm' })).toBe(25);
+    expect(commitNumericInput('999', { min: 1, max: 500 })).toBe(500);
+    expect(commitNumericInput('2s', { min: 100, max: 10000, step: 100, unit: 'ms' })).toBe(2000);
+    expect(commitNumericInput('99', { min: 8, max: 32, unit: 'px' })).toBe(32);
+    expect(commitNumericInput('0,53', { step: 0.05 })).toBe(0.55);
+    expect(commitNumericInput('', { min: 0, max: 50, unit: 'mm' })).toBeNull();
+  });
 });

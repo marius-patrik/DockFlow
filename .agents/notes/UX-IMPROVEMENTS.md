@@ -810,6 +810,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   control with its existing bounds; clearing no longer commits
   0 or a fallback mid-edit. Remaining: 14 raw number fields in
   KiCad/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 19 (TODO row 53): every KiCad, CAD-import, VS Code
+  Testing and theme-var numeric field (stackup thickness/epsilon,
+  origin/grid axes, schematic margins/scale, part length, debounce
+  ms, indent px, shadow offsets, easing curve, length amount and
+  multiplier) renders the shared control with its existing bounds;
+  thickness/margins accept typed cm converting to mm, debounce
+  accepts typed s, clearing no longer commits 0, NaN or a fallback
+  mid-edit. Remaining: 2 raw number fields in Music.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
