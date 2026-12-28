@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import {
   BoxIcon,
   CompassIcon,
@@ -41,6 +42,7 @@ import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 
@@ -84,12 +86,14 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'folder-tree': FolderTree,
   'git-branch': GitBranch,
   // lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
-  github: ({ size = 24, className, style }: IconProps) => (
+  github: ({ size, className, style }: IconProps) => (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={className}
+      data-icon=""
+      className={cn(
+        !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
+        className,
+      )}
       style={{ fill: 'currentColor', ...style }}
       aria-hidden="true"
     >
@@ -164,10 +168,15 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
       theme.uiPack === 'static'
         ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
         : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+    const { animateOnHover, ...rest } = props;
+    const sizedByClass =
+      props.className !== undefined && /(?:^|[\s:])(?:size-|[hw]-)/.test(props.className);
     return (
       <Icon
-        {...props}
+        {...rest}
+        {...(theme.uiPack === 'static' ? {} : { animateOnHover })}
         size={size}
+        className={cn(!sizedByClass && iconSizeTokenClass(size), props.className)}
         strokeWidth={props.strokeWidth ?? theme.strokeWidth}
         style={{ ...colorStyle, ...props.style }}
       />

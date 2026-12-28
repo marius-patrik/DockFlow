@@ -6,7 +6,10 @@ import type { KeybindingJsonEntry, KeybindingsLayer } from './keybindings-json-t
  * semantics); stack bindings it does not mention stay effective.
  * A removal entry unbinds only when its key matches the binding that
  * would otherwise be effective (stack, else registered default);
- * otherwise it is a no-op reported in `notes`.
+ * otherwise it is a no-op reported in `notes`. A bind entry without
+ * `when` is unconditional (VS Code semantics): the explicit empty
+ * clause is recorded so a stack/default clause does not resurrect,
+ * which is also what makes a cleared clause round-trip on export.
  */
 export function applyKeybindingsEntries(
   entries: KeybindingJsonEntry[],
@@ -24,7 +27,11 @@ export function applyKeybindingsEntries(
         '';
       if (effective === entry.binding) {
         overrides[entry.commandId] = '';
-        delete whenClauses[entry.commandId];
+        // A removal carrying `when` retains that clause while unbound
+        // (export writes it for an unbound command with a clause
+        // override); without one, any earlier clause is dropped.
+        if (entry.hasWhenClause) whenClauses[entry.commandId] = entry.whenClause;
+        else delete whenClauses[entry.commandId];
       } else {
         notes.push(
           `Removal of "${entry.commandId}" skipped: ${entry.binding} is not its current binding`,
@@ -33,8 +40,7 @@ export function applyKeybindingsEntries(
       continue;
     }
     overrides[entry.commandId] = entry.binding;
-    if (entry.whenClause) whenClauses[entry.commandId] = entry.whenClause;
-    else delete whenClauses[entry.commandId];
+    whenClauses[entry.commandId] = entry.whenClause;
   }
   return { overrides, whenClauses, notes };
 }
