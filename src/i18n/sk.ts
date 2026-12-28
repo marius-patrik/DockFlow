@@ -1,6 +1,9 @@
 /** Slovak translations — lazy-loaded by ensureLanguage (perf budget:
  * only English ships in the initial chunk). */
-export default {
+import { mergeRecoveredTranslations } from '@/lib/i18n-parity/merge-recovered-translations';
+import type { TranslationTree } from '@/lib/i18n-parity/flatten-translations';
+
+const main: TranslationTree = {
   surfaceIntro: {
     gotIt: 'Rozumiem',
     learnMore: 'Viac informácií',
@@ -3168,6 +3171,34 @@ export default {
       symbolSearch: "Hľadať symboly (názov alebo U+00A9)",
       recent: "Nedávne:",
       done: "Hotovo",
+    },
+    styles: {
+      title: 'Štýly buniek',
+      range: 'Oblasť (napr. A1:B2)',
+      refresh: 'Obnoviť',
+      compact: 'Kompaktné',
+      comfortable: 'Pohodlné',
+      styleName: 'Názov nového štýlu',
+      newFromSelection: 'Nový z výberu',
+      duplicate: 'Duplikovať',
+      delete: 'Zmazať štýl',
+      modify: 'Upraviť štýl',
+      mergeTitle: 'Zlúčiť štýly zo zošita',
+      mergeSource: 'Zdrojový zošit',
+      onConflict: 'Pri konflikte názvov',
+      skip: 'Preskočiť',
+      overwrite: 'Prepísať',
+      rename: 'Premenovať',
+      merge: 'Zlúčiť',
+      done: 'Hotovo',
+      category: {
+        goodBadNeutral: 'Dobrý, zlý a neutrálny',
+        dataModel: 'Dáta a model',
+        titlesHeadings: 'Nadpisy a záhlavia',
+        themed: 'Štýly buniek podľa motívu',
+        numberFormat: 'Formát čísla',
+        custom: 'Vlastné',
+      },
     },
     structure: {
       title: 'Bunky a hárky',
@@ -7716,10 +7747,28 @@ export default {
   'imageGenerators.noAssets': 'Zatiaľ žiadne generátorové vrstvy - pomenujte vrstvu napr. hero.png alebo 200% hero.jpg-80',
   none: 'žiadny',
 };
+/**
+ * Sections recovered from land-batch union-merge fusion: the tail of
+ * this file was interleaved section tails (missing openers/closers,
+ * keys after the export) and no longer parsed. Each entry below is one
+ * recovered section tail wrapped at its true parent path, in original
+ * order and wording; mergeRecoveredTranslations fills only paths the
+ * main tree lost (main wins duplicates). Fold these back into the main
+ * tree section-by-section when touching them; never union-merge this
+ * file.
+ */
+const recoveredSk: TranslationTree[] = [
+  { launchpad: {
     percyChat: 'Percy',
+  } },
+  {
   percy: 'Percy',
   percyUnavailable: 'Percy nie je pre tento účet dostupný.',
+  },
+  { document: {
     pageSurface: 'Strana dokumentu',
+  } },
+  { windowManager: {
     layoutPresets: 'Predvoľby rozloženia',
     displayZones: 'Zóny displeja',
     displayZonesHint: 'Presun okna medzi zónami: mod+alt+shift+[ / ]',
@@ -7737,6 +7786,8 @@ export default {
     deleteLayoutPreset: 'Zmazať predvoľbu {{name}}',
     renameLayoutPreset: 'Premenovať predvoľbu {{name}}',
     layoutPresetName: 'Názov predvoľby rozloženia',
+  } },
+  { sheet: {
     pageSetup: {
       title: "Vzhľad strany",
       page: "Strana",
@@ -7801,6 +7852,7 @@ export default {
       errorsDash: "Chyby: --",
       errorsNa: "Chyby: #N/A",
       copyToAllSheets: "Kopírovať vzhľad na všetky hárky",
+    },
     themes: {
       title: 'Motívy',
       gallery: 'Galéria motívov',
@@ -7832,6 +7884,9 @@ export default {
       deleteCustom: 'Odstrániť',
       exportThmx: 'Uložiť .thmx',
       importThmx: 'Prehľadávať motívy…',
+    },
+  } },
+  { vectorA11y: {
     audit: {
       title: 'Audit vzorcov',
       refPlaceholder: 'Bunka (napr. Sheet1!B2)',
@@ -7845,6 +7900,8 @@ export default {
       addWatch: 'Pridať kukátko',
       removeWatch: 'Odobrať kukátko',
     },
+  } },
+  {
   'image.retouchVerify.title': 'Overenie retuše a opráv',
   'image.retouchVerify.search': 'Hľadať kontroly retuše/opráv',
   'image.retouchVerify.report': 'Správa o retuši',
@@ -7860,6 +7917,8 @@ export default {
   'image.historyVerify.report': 'Správa o histórii',
   'image.historyVerify.verify': 'Overiť históriu',
   'image.historyVerify.preview': 'Náhľad časovej osi stavov',
+  },
+  { document: {
     appModeRich: 'Dokument',
     appModeCode: 'Kód',
     design: 'Dizajn',
@@ -7873,6 +7932,7 @@ export default {
       watermark: 'Vodoznak',
       background: 'Farba strany',
       borders: 'Orámovanie strany',
+    },
     designHeaderFooter: 'Dizajny hlavičky/päty',
     designSetDefault: 'Nastaviť ako predvolené',
     designSetDefaultDone: 'Nastavené ako predvolené pre nové dokumenty.',
@@ -7895,6 +7955,7 @@ export default {
       accent6: 'Zvýraznenie 6',
       hyperlink: 'Hypertextový odkaz',
       followedHyperlink: 'Navštívený odkaz',
+    },
     designFont: { heading: 'Písmo nadpisov', body: 'Písmo textu' },
     designDefaultSize: 'Predvolená veľkosť pt',
     designWatermarkRemove: 'Odstrániť vodoznak',
@@ -7914,6 +7975,7 @@ export default {
       texture: 'Textura',
       pattern: 'Vzorka',
       picture: 'Obrázek',
+    },
     designPattern: 'Vzorka',
     designAngle: 'Uhol°',
     designBackgroundPicture: 'Obrázek…',
@@ -7923,6 +7985,7 @@ export default {
     designBorderStyle: 'Štýl',
     designBorderKind: {
       art: 'Ozdobná',
+    },
     designBorderArt: 'Ozdoba',
     designBorderWidth: 'Šírka pt',
     designBorderOffset: 'Odsadenie od okraja pt',
@@ -7930,6 +7993,8 @@ export default {
     designApplyAll: 'Celý dokument',
     designApplyFirst: 'Len prvá strana',
     designApplySection: 'Táto sekcia',
+  } },
+  { music: {
     radioSeeded: 'Rádio zo semienka',
     radioSeedSong: 'Rádio podľa skladby',
     radioSeedArtist: 'Rádio podľa interpreta',
@@ -7949,6 +8014,7 @@ export default {
       mix: 'Mix',
       podcast: 'Podcast',
       other: 'Front',
+    },
     queueRemaining: 'zostáva',
     queueEndsAt: 'končí',
     queueQueuedNext: '{{count}} vo fronte ako ďalšie',
@@ -8040,6 +8106,8 @@ export default {
     lyricsTrackFile: 'Názov súboru skladby',
     lyricsSaveReady: 'Plán uloženia pripravený',
     lyricsSaveProblems: 'Problémy plánu uloženia',
+  } },
+  { video: {
     audioCodecs: {
       title: "Audio kodeky a stopy",
       intro: "Každá rodina audio kodekov, či ju klient dekóduje priamo, alebo server transparentne transkóduje, pravidlá downmixu a výberu stopy a poctivý stav Atmos/DTS:X a passthrough.",
@@ -8051,6 +8119,9 @@ export default {
       disabled: "Zvuk vypnutý (len video)",
       verdict: "{{label}} → {{action}} · {{layout}} · {{bitDepth}} bitov",
       selection: "Výber stopy: {{reason}}",
+    },
+  } },
+  {
   slide: {
     title: 'Slide',
     search: 'Hľadať prezentácie…',
@@ -8121,6 +8192,9 @@ export default {
     searchStock: 'Hľadať vo fotobanke…',
     onlinePictures: 'Online obrázky',
     photoAlbum: 'Fotoalbum',
+  },
+  },
+  { hosts: {
     shell: 'Shell',
     authMethod: 'Authentication',
     authAgent: 'SSH agent / config',
@@ -8129,6 +8203,8 @@ export default {
     authKeychainPassword: 'Keychain password',
     credentialItem: 'Keychain item',
     unlockKeychain: 'Unlock Keychain first',
+  } },
+  { contextBus: {
     stashChanges: 'Uložiť zmeny do stashu…',
     stashMessage: 'Správa stashu (voliteľná)',
     stashIncludeUntracked: 'Zahrnúť nesledované súbory',
@@ -8136,6 +8212,8 @@ export default {
     stashPop: 'Obnoviť stash (najnovší)',
     mergeBranch: 'Zlúčiť vetvu…',
     mergeIntoCurrent: 'Zlúčiť do {{branch}}',
+  } },
+  {
   workbenchCommands: {
     runTask: 'Spustiť úlohu: {{label}}',
     symbol: 'Symbol: {{name}}',
@@ -8148,8 +8226,16 @@ export default {
     upToDateHint: 'Kanál: {{channel}}. Zdrojom aktualizácií je server.',
     updateCheckFailed: 'Aktualizácie sa nepodarilo skontrolovať',
     snippetsFailed: 'Používateľské úryvky sa nepodarilo otvoriť',
+  },
+  },
+  { featureTip: {
+    uiZoom:
       'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
+  } },
+  {
   video: { title: 'Video' },
+  },
+  { slide: {
     illustrations: 'Ilustrácie a odkazy',
     shapesGallery: 'Tvary',
     iconsLibrary: 'Ikony',
@@ -8547,7 +8633,11 @@ export default {
     mastersSlidesPerPage: 'Slides per page',
     mastersNotes: 'Notes Master',
     mastersNotesTheme: 'Use master theme for notes',
+  } },
+  {
   sheet: { title: 'Sheet', saved: 'Zošit uložený' },
+  },
+  { kicadDesignRules: {
     title: "Nastavenia návrhových pravidiel",
     teardrops: "Slzy (teardrops)",
     teardropsEnabled: "Slzy zapnuté",
@@ -8575,9 +8665,26 @@ export default {
     filling: "Vyplnenie (filling)",
     viaFillingClass: "Vyplnené prekovenia pre {{name}}",
     viaCounts: "Prekovenia: {{tented}} zakrytých, {{covered}} prekrytých, {{plugged}} upchatých, {{filled}} vyplnených",
+  } },
+  {
+  vectorPrint: {
+    title: 'Tlač a predtlačová príprava',
+    summary: 'Súhrn',
+    presets: 'Predvoľby tlače',
+    flattenerPreview: 'Náhľad sploštenia',
+    attributes: 'Atribúty',
+    tileMode: 'Režim dlaždíc',
+    screening: 'Rastrovanie',
+    overprintBlack: 'Pretlač čiernej',
+    savePreset: 'Uložiť predvoľbu',
+    noSelection: 'Vyberte objekt na úpravu atribútov',
+  },
+  { music: {
     sleepEndOfContext: 'Koniec albumu/playlistu', replayGain: 'Normalizácia', replayGainOff: 'Vypnuté', replayGainTrack: 'Skladba', replayGainAlbum: 'Album', preamp: 'Predzosilnenie', bass: 'Basy', treble: 'Výšky', balance: 'Vyváženie', mono: 'Mono', nightMode: 'Nočný režim', introSkip: 'Sekundy náhľadu', remaining: 'zostáva',
     radioDirectory: 'Adresár Radio Browser', freeSources: 'Zdroje zadarmo', search: 'Hľadať', remoteHint: 'Legálne katalógy zadarmo v jednom hľadaní: Internet Archive a Audius streamujú hneď, Jamendo sa pripojí s bezplatným client id, Bandcamp/SoundCloud/Free Music Archive sa otvárajú na svojich weboch. Licencia a atribúcia sú pri každej skladbe; sťahovanie len tam, kde to licencia dovoľuje.', remoteSources: 'Zdroje', remoteReady: 'Pripravené', remoteLinkOut: 'Externý odkaz', remoteNeedsKey: 'Vyžaduje {{env}} v .env', remoteSearchThere: 'Hľadať tam', remoteSearchPlaceholder: 'Hľadať v katalógoch zadarmo + vašej knižnici…', remoteResults: 'Výsledky', remoteNoResults: 'V povolených zdrojoch zadarmo sa nič nenašlo.', remoteLocal: 'Lokálne', remoteBrowse: 'Prechádzať', remoteCollection: 'Kolekcia', remoteLicenceUnknown: 'Licencia neuvedená', remoteDownload: 'Stiahnuť do knižnice', remoteDownloaded: '{{title}} stiahnuté do vašej knižnice', remoteOpenSource: 'Otvoriť stránku zdroja', remoteNoFile: 'V tejto položke nie je prehrateľný súbor', residency: 'Umiestnenie', residencyHint: 'Každá kópia každej nahrávky v jednej knižnici: toto zariadenie, server, vzdialené streamy, relay z vašich ďalších zariadení a YouTube. Prehrávanie vyberie najlepšiu kópiu dostupnú tu.', residencyUsage: 'Úložisko podľa umiestnenia', residencyMultiCopy: '{{count}} skladieb s viacerými kópiami', residencyUnavailableCount: '{{count}} tu nedostupných', residencyClientEstimate: 'Úložisko tohto zariadenia', residencyEmpty: 'Žiadne skladby nezodpovedajú tomuto filtru úložiska.', residencyPreferred: 'Preferovaná kópia', residencyAddCopy: 'Pridať kópiu', residencyAddFailed: 'Kópiu sa nepodarilo pridať', residencyUriPlaceholder: 'URL alebo cesta kópie…', residencyLossless: 'bezstratové', residencyKind_client: 'Toto zariadenie', residencyKind_server: 'Server', residencyKind_remote: 'Vzdialené', residencyKind_relay: 'Relay', residencyKind_youtube: 'YouTube', residencyFilter_all: 'Všetko', residencyFilter_this_device: 'Toto zariadenie', residencyFilter_server: 'Server', residencyFilter_remote: 'Vzdialené', residencyFilter_multi_copy: 'Viac kópií', residencyFilter_unavailable: 'Tu nedostupné', residencyAvailability_available: 'dostupné', residencyAvailability_offline: 'zariadenie offline', residencyAvailability_permission_needed: 'chýba oprávnenie', residencyAvailability_missing: 'chýba', residencyAvailability_unknown: 'neznáme', catalogue: 'Katalóg', pages: 'Stránky', pagesHint: 'Stránky albumov, umelcov, žánrov a skladateľov nad vašou knižnicou, s filtrami, stĺpcami, priečinkami a abecedným posuvníkom.', pagesAlbumArtists: 'Umelci albumov', pagesTrackArtists: 'Umelci skladieb', pagesChip_lossless: 'Bezstratové', pagesChip_favourites: 'Obľúbené', pagesChip_downloaded: 'Stiahnuté', pagesChip_explicit: 'Explicitné', pagesChip_clean: 'Čisté', pagesDensity: 'Hustota mriežky', pagesDensityCompact: 'Kompaktná', pagesDensityComfortable: 'Pohodlná', pagesDensityLarge: 'Veľká', pagesColumn_title: 'Názov', pagesColumn_artist: 'Umelec', pagesColumn_album: 'Album', pagesColumn_year: 'Rok', pagesColumn_duration: 'Dĺžka', pagesColumn_plays: 'Prehratia', pagesColumn_rating: 'Hodnotenie', pagesColumn_bitrate: 'Bitrate', pagesColumn_format: 'Formát', pagesColumn_bpm: 'BPM', pagesColumn_key: 'Tónina', pagesColumn_size: 'Veľkosť', pagesColumn_path: 'Cesta', pagesEmpty: 'V knižnici zatiaľ žiadni umelci.', pagesTopTracks: 'Najlepšie skladby', pagesAlbums: 'Albumy, single a EP', pagesAppearsOn: 'Hosťuje na', pagesSimilar: 'Podobní vo vašej knižnici', pagesDisc: 'Disk', pagesMoreByArtist: 'Ďalšie od tohto umelca', pagesFiltered: 'Filtrované skladby', pagesFolders: 'Priečinky', pagesFoldersEmpty: 'Zatiaľ žiadne umiestnenia v priečinkoch — importujte z priečinka.', pagesPlayFolder: 'Prehrať priečinok', catalogueHint: 'Každá skladba, vlastnená aj nie: MusicBrainz, Deezer a iTunes zlúčené a deduplikované, Discogs sa pripojí s tokenom. Stránky umelcov nesú celú diskografiu; zoznam prianí stráži, čo chcete, kým sa neobjaví zdroj.', catalogueProviderReady: 'pripravené', catalogueProviderNeedsKey: 'vyžaduje {{env}} v .env', catalogueArtistPlaceholder: 'Meno umelca…', catalogueAliases: 'Tiež známy ako', catalogueGroup_album: 'Albumy', catalogueGroup_ep: 'EP', catalogueGroup_single: 'Single', catalogueGroup_other: 'Ostatné', catalogueNoArtist: 'Umelec v katalógu nenájdený.', catalogueWishlist: 'Zoznam prianí', catalogueWishlistOwned: '{{count}} teraz vlastnené', catalogueWishlistEmpty: 'Zatiaľ nič — srdiečkujte katalógový album alebo skladbu.', catalogueAddWishlist: 'Pridať do zoznamu prianí', catalogueRemoveWishlist: 'Odobrať zo zoznamu prianí', catalogueOwned: 'Vlastnené', catalogueWanted: 'Hľadané', 
     playlistPages: 'Stránky playlistov', playlistPagesHint: 'Priečinky, pripnuté playlisty, obaly, popisy, spolupracovníci, návrhy, rádio, kôš a história verzií.', playlistDescription: 'Popis', playlistFolder: 'Priečinok', playlistCover: 'URL obalu', playlistSave: 'Uložiť', playlistPin: 'Pripnúť', playlistUnpin: 'Odopnúť', playlistVisibility_private: 'Súkromný', playlistVisibility_public: 'Verejný', playlistToggleVisibility: 'Prepnúť viditeľnosť', playlistTrash: 'Presunúť do koša', playlistRadio: 'Rádio playlistu', playlistFilter: 'Filtrovať v playliste…', playlistSort: 'Radiť podľa…', playlistUndoSort: 'Vrátiť radenie', playlistRemoveSelected: 'Odobrať vybrané', playlistMoveTop: 'Presunúť vybrané nahor', playlistAddSelection: 'Pridať umelca/album', playlistEnhance: 'Vylepšiť — navrhované skladby', playlistAccept: 'Pridať', playlistReject: 'Odmietnuť', playlistCollaborators: 'Spolupracovníci (môžu upravovať)', playlistCollaborative: 'Zdieľané s vami', playlistHistory: 'História verzií', playlistRestoreVersion: 'Obnoviť', playlistTrashSection: 'Kôš', playlistTrashDays: 'dní zostáva', playlistRestore: 'Obnoviť', playlistPurge: 'Zmazať navždy',
+  } },
+  { sheet: { format: {
       title: "Formát",
       range: "Oblasť (napr. A1:B2, B:B)",
       fontFamily: "Písmo",
@@ -8621,6 +8728,7 @@ export default {
       decimalsLess: "Desatinné miesta −",
       sample: "Ukážková hodnota",
       preview: "Náhľad",
+      border: {
         all: "Všetky orámovania",
         outside: "Vonkajšie",
         thickBox: "Hrubý rámik",
@@ -8667,6 +8775,11 @@ export default {
     overprintBlack: 'Pretlač čiernej',
     savePreset: 'Uložiť predvoľbu',
     noSelection: 'Vyberte objekt na úpravu atribútov',
+      },
+  } } },
+  { document: {
+  } },
+  {
   remoteServers: {
     title: "Vzdialené servery",
     hint: "Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber sa uloží a otestuje sa dostupnosť; samotné prihlásenie príde s napojením endpointov.",
@@ -8704,6 +8817,10 @@ export default {
     remove: "Odobrať {{name}}",
     moveUp: "Posunúť {{name}} nahor",
     moveDown: "Posunúť {{name}} nadol",
+  },
+  { sheet: { styles: {
+      title: 'Štýly buniek',
+      range: 'Oblasť (napr. A1:B2)',
       refresh: 'Obnoviť galériu',
       empty: 'Obnovte galériu štýlov. Kliknutím na štýl ho použijete na oblasť.',
       editTitle: 'Vytvoriť / upraviť štýl',
@@ -9337,3 +9454,7 @@ export default {
       'Zlomy oddielov prídu s viacerými oddielmi; zlomy strany/stĺpca platia teraz.',;;
     auth: "ssh-key": "SSH kľúč", "system-login": "Systémové prihlásenie" ,
     transport: "direct": "Priamy", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
+  } } },
+  { slide: { selectionPane: 'Tabla výberu', wholeWord: 'Celé slovo', selectObjects: 'Vybrať objekty', draftAny: 'Koncept: ľubovoľný', textBox: 'Textové pole' } },
+];
+export default mergeRecoveredTranslations(main, recoveredSk);

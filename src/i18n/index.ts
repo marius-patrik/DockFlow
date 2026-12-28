@@ -1,6 +1,9 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import { mergeRecoveredTranslations } from '@/lib/i18n-parity/merge-recovered-translations';
+import type { TranslationTree } from '@/lib/i18n-parity/flatten-translations';
+
 export const resources = {
   en: {
     translation: {
@@ -3138,6 +3141,34 @@ export const resources = {
           symbolSearch: "Search symbols (name or U+00A9)",
           recent: "Recent:",
           done: "Done",
+        },
+        styles: {
+          title: 'Cell styles',
+          range: 'Range (e.g. A1:B2)',
+          refresh: 'Refresh',
+          compact: 'Compact',
+          comfortable: 'Comfortable',
+          styleName: 'New style name',
+          newFromSelection: 'New from selection',
+          duplicate: 'Duplicate',
+          delete: 'Delete style',
+          modify: 'Modify style',
+          mergeTitle: 'Merge styles from workbook',
+          mergeSource: 'Source workbook',
+          onConflict: 'On name conflict',
+          skip: 'Skip',
+          overwrite: 'Overwrite',
+          rename: 'Rename',
+          merge: 'Merge',
+          done: 'Done',
+          category: {
+            goodBadNeutral: 'Good, Bad and Neutral',
+            dataModel: 'Data and Model',
+            titlesHeadings: 'Titles and Headings',
+            themed: 'Themed Cell Styles',
+            numberFormat: 'Number Format',
+            custom: 'Custom',
+          },
         },
         structure: {
           title: 'Cells & sheets',
@@ -7760,11 +7791,26 @@ syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);
 
 export default i18n;
+ * Sections recovered from land-batch union-merge fusion: the tail of
+ * this file was interleaved section tails (missing openers/closers,
+ * keys after the export) and no longer parsed. Each entry below is one
+ * recovered section tail wrapped at its true parent path, in original
+ * order and wording; mergeRecoveredTranslations fills only paths the
+ * main tree lost (main wins duplicates). Fold these back into the main
+ * tree section-by-section when touching them; never union-merge this
+ * file.
+const recoveredEn: TranslationTree[] = [
+  { launchpad: {
         percyChat: 'Percy',
+  } },
+  {
       percy: 'Percy',
       percyUnavailable: 'Percy is unavailable for this account.',
+  },
+  { document: {
         pageSurface: 'Document page',
-  lng: 'en',
+  } },
+  { windowManager: {
         layoutPresets: 'Layout presets',
         displayZones: 'Display zones',
         displayZonesHint: 'Move window between zones: mod+alt+shift+[ / ]',
@@ -7782,6 +7828,8 @@ export default i18n;
         deleteLayoutPreset: 'Delete layout preset {{name}}',
         renameLayoutPreset: 'Rename layout preset {{name}}',
         layoutPresetName: 'Layout preset name',
+  } },
+  { sheet: {
         pageSetup: {
           title: "Page setup",
           page: "Page",
@@ -7846,6 +7894,7 @@ export default i18n;
           errorsDash: "Errors: --",
           errorsNa: "Errors: #N/A",
           copyToAllSheets: "Copy page setup to all sheets",
+        },
         themes: {
           title: "Themes",
           gallery: "Theme gallery",
@@ -7877,6 +7926,9 @@ export default i18n;
           deleteCustom: "Delete",
           exportThmx: "Save .thmx",
           importThmx: "Browse themes…",
+        },
+  } },
+  { vectorA11y: {
         audit: {
           title: "Formula Auditing",
           refPlaceholder: "Cell (e.g. Sheet1!B2)",
@@ -7890,6 +7942,8 @@ export default i18n;
           addWatch: "Add Watch",
           removeWatch: "Remove Watch",
         },
+  } },
+  {
       'image.retouchVerify.title': 'Retouching & repair verification',
       'image.retouchVerify.search': 'Search retouch/repair checks',
       'image.retouchVerify.report': 'Retouch report',
@@ -7900,6 +7954,8 @@ export default i18n;
       'image.historyVerify.report': 'History report',
       'image.historyVerify.verify': 'Verify history',
       'image.historyVerify.preview': 'State-timeline preview',
+  },
+  { document: {
         appModeRich: 'Document',
         appModeCode: 'Code',
         design: 'Design',
@@ -7913,6 +7969,7 @@ export default i18n;
           watermark: 'Watermark',
           background: 'Page colour',
           borders: 'Page borders',
+        },
         designHeaderFooter: 'Header/footer designs',
         designSetDefault: 'Set as default',
         designSetDefaultDone: 'Set as default for new documents.',
@@ -7935,6 +7992,7 @@ export default i18n;
           accent6: 'Accent 6',
           hyperlink: 'Hyperlink',
           followedHyperlink: 'Followed hyperlink',
+        },
         designFont: { heading: 'Heading font', body: 'Body font' },
         designDefaultSize: 'Default size pt',
         designWatermarkRemove: 'Remove watermark',
@@ -7953,6 +8011,7 @@ export default i18n;
           fill: 'Fill',
           texture: 'Texture',
           pattern: 'Pattern',
+        },
         designPattern: 'Pattern',
         designAngle: 'Angle°',
         designBackgroundPicture: 'Picture…',
@@ -7962,6 +8021,7 @@ export default i18n;
         designBorderStyle: 'Style',
         designBorderKind: {
           art: 'Art',
+        },
         designBorderArt: 'Art',
         designBorderWidth: 'Width pt',
         designBorderOffset: 'Offset from edge pt',
@@ -7969,6 +8029,8 @@ export default i18n;
         designApplyAll: 'Whole document',
         designApplyFirst: 'First page only',
         designApplySection: 'This section',
+  } },
+  { music: {
         radioSeeded: 'Seeded radio',
         radioSeedSong: 'Song radio',
         radioSeedArtist: 'Artist radio',
@@ -7987,6 +8049,7 @@ export default i18n;
           mix: 'Mix',
           podcast: 'Podcast',
           other: 'Queue',
+        },
         queueRemaining: 'remaining',
         queueEndsAt: 'ends',
         queueQueuedNext: '{{count}} queued next',
@@ -8078,6 +8141,8 @@ export default i18n;
         lyricsTrackFile: 'Track file name',
         lyricsSaveReady: 'Save plan ready',
         lyricsSaveProblems: 'Save plan problems',
+  } },
+  { video: {
         audioCodecs: {
           title: "Audio codecs & tracks",
           intro: "Every audio codec family, whether the client decodes it direct or the server transcodes transparently, downmix and track-selection rules, and honest Atmos/DTS:X and passthrough status.",
@@ -8089,6 +8154,9 @@ export default i18n;
           disabled: "Audio disabled (video only)",
           verdict: "{{label}} → {{action}} · {{layout}} · {{bitDepth}}-bit",
           selection: "Track choice: {{reason}}",
+        },
+  } },
+  {
       slide: {
         title: 'Slide',
         search: 'Search presentations…',
@@ -8163,6 +8231,9 @@ export default i18n;
         onlinePictures: 'Online pictures',
         photoAlbum: 'Photo album',
           draftAny: 'Draft: all',
+      },
+  },
+  { hosts: {
         shell: 'Shell',
         authMethod: 'Authentication',
         authAgent: 'SSH agent / config',
@@ -8171,6 +8242,8 @@ export default i18n;
         authKeychainPassword: 'Keychain password',
         credentialItem: 'Keychain item',
         unlockKeychain: 'Unlock Keychain first',
+  } },
+  { contextBus: {
         stashChanges: 'Stash changes…',
         stashMessage: 'Stash message (optional)',
         stashIncludeUntracked: 'Include untracked files',
@@ -8178,6 +8251,8 @@ export default i18n;
         stashPop: 'Stash pop (latest)',
         mergeBranch: 'Merge branch…',
         mergeIntoCurrent: 'Merge into {{branch}}',
+  } },
+  {
       workbenchCommands: {
         runTask: 'Run Task: {{label}}',
         symbol: 'Symbol: {{name}}',
@@ -8190,8 +8265,15 @@ export default i18n;
         upToDateHint: 'Channel: {{channel}}. The server is the update source.',
         updateCheckFailed: 'Could not check for updates',
         snippetsFailed: 'Could not open user snippets',
+      },
+  },
+  { featureTip: {
         uiZoom: 'The whole interface zooms from 80% to 150%, independent of browser zoom.',
+  } },
+  {
       video: { title: 'Video' },
+  },
+  { slide: {
         illustrations: 'Illustrations & Links',
         shapesGallery: 'Shapes',
         iconsLibrary: 'Icons',
@@ -8590,7 +8672,11 @@ export default i18n;
         mastersSlidesPerPage: 'Slides per page',
         mastersNotes: 'Notes Master',
         mastersNotesTheme: 'Use master theme for notes',
+  } },
+  {
       sheet: { title: 'Sheet', saved: 'Workbook saved' },
+  },
+  { kicadDesignRules: {
         title: "Design rule settings",
         teardrops: "Teardrops",
         teardropsEnabled: "Teardrops enabled",
@@ -8618,7 +8704,25 @@ export default i18n;
         filling: "Filling",
         viaFillingClass: "Filled vias for {{name}}",
         viaCounts: "Vias: {{tented}} tented, {{covered}} covered, {{plugged}} plugged, {{filled}} filled",
+  } },
+  {
+      vectorPrint: {
+        title: 'Print & prepress',
+        summary: 'Summary',
+        presets: 'Print presets',
+        flattenerPreview: 'Flattener preview',
+        attributes: 'Attributes',
+        tileMode: 'Tile mode',
+        screening: 'Screening',
+        overprintBlack: 'Overprint black',
+        savePreset: 'Save preset',
+        noSelection: 'Select an object to edit its attributes',
+      },
+  },
+  { kicadDesignBlocks: {
         cleanupSummary: 'Cleanup would remove {{wires}} wires, {{labels}} labels, {{junctions}} junctions, {{noConnects}} no-connects',
+  } },
+  { music: {
         sleepEndOfContext: 'End of album/playlist', replayGain: 'Normalisation', replayGainOff: 'Off', replayGainTrack: 'Track', replayGainAlbum: 'Album', preamp: 'Pre-amp', bass: 'Bass', treble: 'Treble', balance: 'Balance', mono: 'Mono', nightMode: 'Night mode', introSkip: 'Preview seconds', remaining: 'left',
         freeSources: "Free sources",
         search: "Search",
@@ -8671,6 +8775,8 @@ export default i18n;
         playlistHistory: 'Version history', playlistRestoreVersion: 'Restore',
         playlistTrashSection: 'Trash', playlistTrashDays: 'days left',
         playlistRestore: 'Restore', playlistPurge: 'Delete forever',
+  } },
+  { sheet: { format: {
           title: "Format",
           range: "Range (e.g. A1:B2, B:B)",
           fontFamily: "Font family",
@@ -8714,6 +8820,7 @@ export default i18n;
           decimalsLess: "Decimals −",
           sample: "Sample value",
           preview: "Preview",
+          border: {
             all: "All borders",
             outside: "Outside",
             thickBox: "Thick box",
@@ -8758,6 +8865,11 @@ export default i18n;
         overprintBlack: 'Overprint black',
         savePreset: 'Save preset',
         noSelection: 'Select an object to edit its attributes',
+          },
+  } } },
+  { document: {
+  } },
+  {
       remoteServers: {
         title: "Remote servers",
         hint: "Servers you can log in to with that machine's system login or an SSH key. Selecting one records the choice and tests reachability; signing in to it lands with the endpoint plumbing slice.",
@@ -8795,6 +8907,11 @@ export default i18n;
         remove: "Remove {{name}}",
         moveUp: "Move {{name}} up",
         moveDown: "Move {{name}} down",
+      },
+  },
+  { sheet: { styles: {
+          title: 'Cell styles',
+          range: 'Range (e.g. A1:B2)',
           refresh: 'Refresh gallery',
           empty: 'Refresh to load the style gallery. Click a style to apply it to the range.',
           editTitle: 'Create / modify style',
@@ -9394,3 +9511,48 @@ export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en')
       remoteServers: 
         auth: "ssh-key": "SSH key", "system-login": "System login" ,
         transport: "direct": "Direct", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
+  } } },
+  { music: { queueContext: { search: 'Search' } } },
+  { document: { designBackgroundKind: { picture: 'Picture' } } },
+];
+
+mergeRecoveredTranslations(
+  resources.en.translation as TranslationTree,
+  recoveredEn,
+/**
+ * English ships in the initial chunk; Czech/Slovak load on first use
+ * (perf budget). Every language switch goes through here so the bundle
+ * is registered before i18next changes language.
+ */
+const lazyLocales: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
+  cs: () => import('./cs'),
+  sk: () => import('./sk'),
+};
+const loadedLocales = new Set<string>(['en']);
+export async function ensureLanguage(code: string): Promise<void> {
+  const load = lazyLocales[code];
+  if (load && !loadedLocales.has(code)) {
+    const bundle = await load();
+    i18n.addResourceBundle(code, 'translation', bundle.default, true, true);
+    loadedLocales.add(code);
+  }
+  if (i18n.language !== code) await i18n.changeLanguage(code);
+}
+const detectedLanguage =
+  typeof navigator !== 'undefined'
+    ? navigator.languages
+        ?.map((language) => language.slice(0, 2).toLowerCase())
+        .find((language) => ['en', 'cs', 'sk'].includes(language))
+    : undefined;
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: detectedLanguage ?? 'en',
+  fallbackLng: 'en',
+  interpolation: { escapeValue: false },
+});
+// html lang always follows the active locale (UX P0 §8).
+const syncHtmlLang = (language: string) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+syncHtmlLang(i18n.language);
+i18n.on('languageChanged', syncHtmlLang);
+export default i18n;
