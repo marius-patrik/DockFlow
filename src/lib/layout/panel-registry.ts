@@ -10,6 +10,7 @@ import { DockviewTab } from '@/components/DockviewTab';
 import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
+import { createPrefetchScheduler } from '@/lib/create-prefetch-scheduler';
 import {
   DOCUMENT_FILE_COMPONENT,
   documentPathFromPanelId,
@@ -79,6 +80,8 @@ export const PANEL_IDS = [
   'music',
   'video',
   'settings',
+  'layout',
+  'appearance',
 ] as const;
 
 export const BROWSER_PAGE_PREFIX = 'browser:';
@@ -270,7 +273,29 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'settings',
     component: lazyPanel(
       () => import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
-      'Loading settings…',
+      'Loading preferences…',
+    ),
+  },
+  appearance: {
+    id: 'appearance',
+    titleKey: 'appearance',
+    component: lazyPanel(
+      () =>
+        import('@/panels/AppearancePanel').then((module) => ({
+          default: module.AppearancePanel,
+        })),
+      'Loading appearance…',
+    ),
+  },
+  layout: {
+    id: 'layout',
+    titleKey: 'layoutEditor.title',
+    component: lazyPanel(
+      () =>
+        import('@/panels/LayoutEditorPanel').then((module) => ({
+          default: module.LayoutEditorPanel,
+        })),
+      'Loading layout editor…',
     ),
   },
 };
@@ -385,6 +410,7 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () => import('@/panels/SettingsPanel'),
+  appearance: () => import('@/panels/AppearancePanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
   problems: () => import('@/panels/ProblemsPanel'),
@@ -405,16 +431,22 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   slide: () => import('@/panels/SlidePanel'),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),
+  layout: () => import('@/panels/LayoutEditorPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();
 
-/** Hover/focus intent prefetch: load one panel chunk right now. */
-export function prefetchPanel(id: string): void {
+/** Hover/focus intent prefetch: load one panel chunk right now.
+ * Resolves when the chunk settles so idle warming can stay sequential. */
+export function prefetchPanel(id: string): Promise<void> {
   const loader = PANEL_PREFETCH[id as PanelId];
-  if (!loader || prefetchedPanels.has(id as PanelId)) return;
+  if (!loader || prefetchedPanels.has(id as PanelId)) return Promise.resolve();
   prefetchedPanels.add(id as PanelId);
-  loader().catch(() => prefetchedPanels.delete(id as PanelId));
+  return loader()
+    .then(() => undefined)
+    .catch(() => {
+      prefetchedPanels.delete(id as PanelId);
+    });
 }
 
 let prefetchStarted = false;
@@ -431,25 +463,17 @@ export function prefetchPanelsOnIdle(
     'requestIdleCallback' in window
       ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 10000 })
       : (cb: () => void) => window.setTimeout(cb, 1500);
-  let index = 0;
-  const next = () => {
-    const id = queue[index++];
-    if (!id) return;
-    const load = () => {
-      prefetchPanel(id);
-      idle(next);
-    };
-    // Heavy chunks wait two extra idle rounds unless prefetching all.
-    if (HEAVY_PANELS.has(id) && strategy !== 'all') idle(() => idle(load));
-    else load();
-  };
   // Latency first: never compete with initial interaction; start late,
-  // one chunk per idle period.
-  window.setTimeout(() => {
-    idle(next);
-    idle(next);
-    idle(next);
-  }, 1500);
+  // one chunk per idle period, sequential — the next chunk waits for
+  // the previous load to settle plus another idle period.
+  const start = createPrefetchScheduler({
+    queue,
+    load: (id) => prefetchPanel(id),
+    scheduleIdle: idle,
+    isHeavy: (id) => HEAVY_PANELS.has(id),
+    deferHeavy: strategy !== 'all',
+  });
+  window.setTimeout(start, 1500);
 }
 
 /** Default tab renderer for every panel (icon + title per tabDisplay setting). */

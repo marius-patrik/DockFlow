@@ -22,6 +22,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": false,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -29,9 +30,24 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "macOS": {
+      "hardenedRuntime": true,
+      "minimumSystemVersion": "11.0"
+    },
     "targets": "all"
   },
   "identifier": "com.patrik.dockflow",
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg3NDc1RDE1MjA5Q0UyRTAKUldUZzRwd2dGVjFIaDRHSFY1Z2Z2VlV4aHlIRVZVdU5ZTloxc0RtK2QzSmVLQVNDYzV6MHlYN1YK",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
   "productName": "Dockflow",
   "version": "0.1.2235"
 }

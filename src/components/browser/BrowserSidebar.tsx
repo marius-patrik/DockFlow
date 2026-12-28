@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { Tip } from '@/components/Tip';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BrowserBookmark, BrowserDownload, BrowserHistoryEntry } from '@/lib/browser-client';
@@ -73,21 +74,22 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
       key={key}
       className="group flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
     >
-      <button
-        type="button"
-        className="flex min-w-0 flex-1 items-center gap-2 text-left"
-        onClick={() => props.onNavigate(url)}
-        onAuxClick={(event) => {
-          if (event.button === 1) props.onOpenInNewTab(url);
-        }}
-        title={url}
-      >
-        <Favicon url={url} faviconUrl={faviconUrl} />
-        <span className="min-w-0 flex-1 truncate">{title || displayUrl(url)}</span>
-        <span className="max-w-24 shrink-0 truncate text-[11px] text-(--shell-foreground)/50">
-          {detail ?? hostnameOf(url)}
-        </span>
-      </button>
+      <Tip content={url}>
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          onClick={() => props.onNavigate(url)}
+          onAuxClick={(event) => {
+            if (event.button === 1) props.onOpenInNewTab(url);
+          }}
+        >
+          <Favicon url={url} faviconUrl={faviconUrl} />
+          <span className="min-w-0 flex-1 truncate">{title || displayUrl(url)}</span>
+          <span className="max-w-24 shrink-0 truncate text-[11px] text-(--shell-foreground)/50">
+            {detail ?? hostnameOf(url)}
+          </span>
+        </button>
+      </Tip>
       <BrowserIconButton
         icon={BrowserIcons.close}
         label={t('browser.remove')}

@@ -10,10 +10,14 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { parseIssueReference } from '@/lib/github-issue-relations';
 import { issueBranchName } from '@/lib/github-remote';
 import type { GitHubRoute } from '@/lib/github-route';
@@ -55,6 +59,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
   const [branchName, setBranchName] = useState('');
   const [transferTarget, setTransferTarget] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
 
   const done = (message: string) => ({
     onSuccess: () => {
@@ -149,7 +154,57 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
   const data = relations.data;
   const categories = discussions.data?.categories ?? [];
 
+  const addErrors = submitted.add
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'issue-relations-add-ref',
+            label: t('repository.relations.existingIssue'),
+            value: addRef,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const createErrors = submitted.create
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'issue-relations-new-sub-title',
+            label: t('repository.relations.newSubIssueTitle'),
+            value: newSubTitle,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const transferErrors = submitted.transfer
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'issue-relations-transfer-target',
+            label: t('repository.relations.transferTarget'),
+            value: transferTarget,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+
   const submitAddRef = () => {
+    setSubmitted((prev) => ({ ...prev, add: true }));
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'issue-relations-add-ref',
+          label: t('repository.relations.existingIssue'),
+          value: addRef,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
     const reference = parseIssueReference(addRef, { owner, repo });
     if (!reference) {
       toast.add({
@@ -172,7 +227,37 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
     );
   };
 
+  const submitCreateSubIssue = () => {
+    setSubmitted((prev) => ({ ...prev, create: true }));
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'issue-relations-new-sub-title',
+          label: t('repository.relations.newSubIssueTitle'),
+          value: newSubTitle,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    createSubIssue.mutate({ owner, repo, number, title: newSubTitle.trim(), body: '' });
+  };
+
   const submitTransfer = () => {
+    setSubmitted((prev) => ({ ...prev, transfer: true }));
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'issue-relations-transfer-target',
+          label: t('repository.relations.transferTarget'),
+          value: transferTarget,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
     const [targetOwner, targetRepo] = transferTarget.trim().split('/');
     if (!targetOwner || !targetRepo) {
       toast.add({ title: t('repository.relations.enterTransferTarget') });
@@ -263,46 +348,75 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             </Button>
           </span>
         ))}
-        <span className="flex flex-wrap items-center gap-2">
-          <Input
-            value={addRef}
-            onChange={(event) => setAddRef(event.target.value)}
-            placeholder={t('repository.relations.addExistingPlaceholder')}
-            className="h-7 w-56 text-xs"
-            onKeyDown={(event) => event.key === 'Enter' && submitAddRef()}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7"
-            disabled={addSubIssue.isPending || !addRef.trim()}
-            onClick={submitAddRef}
-          >
-            <Plus className="size-3.5" /> {t('repository.relations.addSubIssue')}
-          </Button>
-          <Input
-            value={newSubTitle}
-            onChange={(event) => setNewSubTitle(event.target.value)}
-            placeholder={t('repository.relations.newSubIssueTitle')}
-            className="h-7 w-56 text-xs"
-            onKeyDown={(event) =>
-              event.key === 'Enter' &&
-              newSubTitle.trim() &&
-              createSubIssue.mutate({ owner, repo, number, title: newSubTitle.trim(), body: '' })
-            }
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7"
-            disabled={createSubIssue.isPending || !newSubTitle.trim()}
-            onClick={() =>
-              createSubIssue.mutate({ owner, repo, number, title: newSubTitle.trim(), body: '' })
-            }
-          >
-            <Plus className="size-3.5" /> {t('repository.relations.createSubIssue')}
-          </Button>
-        </span>
+        <div className="grid gap-2">
+          <FormErrorSummary errors={[...addErrors, ...createErrors]} />
+          <span className="flex flex-wrap items-end gap-2">
+            <span className="grid gap-1">
+              <Label htmlFor="issue-relations-add-ref" className="text-xs">
+                {t('repository.relations.existingIssue')}
+                <RequiredMark />
+              </Label>
+              <Input
+                id="issue-relations-add-ref"
+                aria-required
+                aria-invalid={addErrors[0] ? true : undefined}
+                aria-describedby={addErrors[0] ? 'issue-relations-add-ref-error' : undefined}
+                value={addRef}
+                onChange={(event) => setAddRef(event.target.value)}
+                placeholder={t('repository.relations.addExistingPlaceholder')}
+                className="h-7 w-56 text-xs"
+                onKeyDown={(event) => event.key === 'Enter' && submitAddRef()}
+              />
+              {addErrors[0] ? (
+                <p id="issue-relations-add-ref-error" className="text-xs text-destructive">
+                  {addErrors[0].message}
+                </p>
+              ) : null}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              disabled={addSubIssue.isPending}
+              onClick={submitAddRef}
+            >
+              <Plus className="size-3.5" /> {t('repository.relations.addSubIssue')}
+            </Button>
+            <span className="grid gap-1">
+              <Label htmlFor="issue-relations-new-sub-title" className="text-xs">
+                {t('repository.relations.newSubIssueTitle')}
+                <RequiredMark />
+              </Label>
+              <Input
+                id="issue-relations-new-sub-title"
+                aria-required
+                aria-invalid={createErrors[0] ? true : undefined}
+                aria-describedby={
+                  createErrors[0] ? 'issue-relations-new-sub-title-error' : undefined
+                }
+                value={newSubTitle}
+                onChange={(event) => setNewSubTitle(event.target.value)}
+                placeholder={t('repository.relations.newSubIssueTitle')}
+                className="h-7 w-56 text-xs"
+                onKeyDown={(event) => event.key === 'Enter' && submitCreateSubIssue()}
+              />
+              {createErrors[0] ? (
+                <p id="issue-relations-new-sub-title-error" className="text-xs text-destructive">
+                  {createErrors[0].message}
+                </p>
+              ) : null}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              disabled={createSubIssue.isPending}
+              onClick={submitCreateSubIssue}
+            >
+              <Plus className="size-3.5" /> {t('repository.relations.createSubIssue')}
+            </Button>
+          </span>
+        </div>
         {data.issueTypes.length > 0 || data.issueType ? (
           <span className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-muted-foreground">{t('repository.relations.type')}</span>
@@ -392,23 +506,44 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
       </div>
 
       <div className="grid gap-2 border-t border-border pt-2">
-        <span className="flex flex-wrap items-center gap-2">
-          <Input
-            value={transferTarget}
-            onChange={(event) => setTransferTarget(event.target.value)}
-            placeholder={t('repository.relations.transferPlaceholder')}
-            className="h-7 w-56 text-xs"
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7"
-            disabled={transfer.isPending || !transferTarget.trim()}
-            onClick={submitTransfer}
-          >
-            <ArrowRightLeft className="size-3.5" /> {t('repository.relations.transferIssue')}
-          </Button>
-        </span>
+        <div className="grid gap-2">
+          <FormErrorSummary errors={transferErrors} />
+          <span className="flex flex-wrap items-end gap-2">
+            <span className="grid gap-1">
+              <Label htmlFor="issue-relations-transfer-target" className="text-xs">
+                {t('repository.relations.transferTarget')}
+                <RequiredMark />
+              </Label>
+              <Input
+                id="issue-relations-transfer-target"
+                aria-required
+                aria-invalid={transferErrors[0] ? true : undefined}
+                aria-describedby={
+                  transferErrors[0] ? 'issue-relations-transfer-target-error' : undefined
+                }
+                value={transferTarget}
+                onChange={(event) => setTransferTarget(event.target.value)}
+                placeholder={t('repository.relations.transferPlaceholder')}
+                className="h-7 w-56 text-xs"
+                onKeyDown={(event) => event.key === 'Enter' && submitTransfer()}
+              />
+              {transferErrors[0] ? (
+                <p id="issue-relations-transfer-target-error" className="text-xs text-destructive">
+                  {transferErrors[0].message}
+                </p>
+              ) : null}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              disabled={transfer.isPending}
+              onClick={submitTransfer}
+            >
+              <ArrowRightLeft className="size-3.5" /> {t('repository.relations.transferIssue')}
+            </Button>
+          </span>
+        </div>
         <span className="flex flex-wrap items-center gap-2">
           <select
             className={selectClassName}

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Compass, Download, GitFork, Import, Pin, Search, Star, Tag } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   MARKETPLACE_CATEGORIES,
   parseImportSource,
@@ -95,6 +97,7 @@ export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
   const [isPrivate, setIsPrivate] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const source = parseImportSource(sourceUrl);
   const importRepo = useMutation(
     trpc.integrations.githubImportRepository.mutationOptions({
@@ -115,9 +118,77 @@ export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
         toast.add({ title: t('repository.discovery.couldNotImport'), description: error.message }),
     }),
   );
+  const formErrors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'github-import-source',
+          label: t('repository.discovery.sourceUrlPlaceholder'),
+          message: source
+            ? null
+            : sourceUrl.trim()
+              ? t('repository.discovery.invalidSourceUrl')
+              : t('formFieldRequired'),
+        },
+        {
+          fieldId: 'github-import-name',
+          label: t('repository.discovery.newRepositoryName'),
+          message: name.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const sourceError = formErrors.find((e) => e.fieldId === 'github-import-source');
+  const nameError = formErrors.find((e) => e.fieldId === 'github-import-name');
+  const submitImport = () => {
+    setSubmitted(true);
+    const errors = collectFormErrors([
+      {
+        fieldId: 'github-import-source',
+        label: t('repository.discovery.sourceUrlPlaceholder'),
+        message: source
+          ? null
+          : sourceUrl.trim()
+            ? t('repository.discovery.invalidSourceUrl')
+            : t('formFieldRequired'),
+      },
+      {
+        fieldId: 'github-import-name',
+        label: t('repository.discovery.newRepositoryName'),
+        message: name.trim() ? null : t('formFieldRequired'),
+      },
+    ]);
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    importRepo.mutate({
+      sourceUrl: sourceUrl.trim(),
+      name: name.trim(),
+      org: org.trim() || undefined,
+      private: isPrivate,
+      description: '',
+      sourceUsername: username.trim() || undefined,
+      sourcePassword: password || undefined,
+    });
+  };
+  const enterSubmit = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitImport();
+    }
+  };
+
   return (
     <>
-      <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setOpen(true)}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2"
+        onClick={() => {
+          setSubmitted(false);
+          setOpen(true);
+        }}
+      >
         <Import className="size-3.5" /> {t('repository.discovery.import')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -129,25 +200,53 @@ export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
             <p className="text-xs text-muted-foreground">
               {t('repository.discovery.importDescription')}
             </p>
-            <Input
-              value={sourceUrl}
-              onChange={(event) => {
-                setSourceUrl(event.target.value);
-                const parsed = parseImportSource(event.target.value);
-                if (parsed && !name) setName(parsed.suggestedName);
-              }}
-              placeholder={t('repository.discovery.sourceUrlPlaceholder')}
-            />
-            {sourceUrl && !source ? (
-              <p className="text-xs text-destructive">
-                {t('repository.discovery.invalidSourceUrl')}
-              </p>
-            ) : null}
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t('repository.discovery.newRepositoryName')}
-            />
+            <FormErrorSummary errors={formErrors} />
+            <span className="grid gap-1">
+              <label htmlFor="github-import-source" className="text-xs text-muted-foreground">
+                {t('repository.discovery.sourceUrlPlaceholder')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-import-source"
+                value={sourceUrl}
+                onChange={(event) => {
+                  setSourceUrl(event.target.value);
+                  const parsed = parseImportSource(event.target.value);
+                  if (parsed && !name) setName(parsed.suggestedName);
+                }}
+                onKeyDown={enterSubmit}
+                placeholder={t('repository.discovery.sourceUrlPlaceholder')}
+                aria-required="true"
+                aria-invalid={!!sourceError}
+                aria-describedby={sourceError ? 'github-import-source-error' : undefined}
+              />
+              {sourceError ? (
+                <span id="github-import-source-error" className="text-xs text-destructive">
+                  {sourceError.message}
+                </span>
+              ) : null}
+            </span>
+            <span className="grid gap-1">
+              <label htmlFor="github-import-name" className="text-xs text-muted-foreground">
+                {t('repository.discovery.newRepositoryName')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-import-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                onKeyDown={enterSubmit}
+                placeholder={t('repository.discovery.newRepositoryName')}
+                aria-required="true"
+                aria-invalid={!!nameError}
+                aria-describedby={nameError ? 'github-import-name-error' : undefined}
+              />
+              {nameError ? (
+                <span id="github-import-name-error" className="text-xs text-destructive">
+                  {nameError.message}
+                </span>
+              ) : null}
+            </span>
             <Input
               value={org}
               onChange={(event) => setOrg(event.target.value)}
@@ -181,20 +280,7 @@ export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t('repository.cancel')}
             </Button>
-            <Button
-              disabled={!source || !name.trim() || importRepo.isPending}
-              onClick={() =>
-                importRepo.mutate({
-                  sourceUrl: sourceUrl.trim(),
-                  name: name.trim(),
-                  org: org.trim() || undefined,
-                  private: isPrivate,
-                  description: '',
-                  sourceUsername: username.trim() || undefined,
-                  sourcePassword: password || undefined,
-                })
-              }
-            >
+            <Button disabled={importRepo.isPending} onClick={submitImport}>
               {importRepo.isPending
                 ? t('repository.discovery.importing')
                 : t('repository.discovery.beginImport')}

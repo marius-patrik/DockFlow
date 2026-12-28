@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Plus, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   type CommitOpTarget,
   cherryPickGuidance,
@@ -45,10 +48,12 @@ export function CommitDialog({
   const commit = useQuery(trpc.integrations.githubCommit.queryOptions({ ...base, sha }));
   const comments = useQuery(trpc.integrations.githubCommitComments.queryOptions({ ...base, sha }));
   const [body, setBody] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const comment = useMutation(
     trpc.integrations.githubCreateCommitComment.mutationOptions({
       onSuccess: () => {
         setBody('');
+        setSubmitted(false);
         invalidate();
       },
       onError,
@@ -61,6 +66,32 @@ export function CommitDialog({
     }),
   );
   const data = commit.data;
+  const formErrors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-commit-comment',
+            label: t('repository.refs.commentAria'),
+            value: body,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const bodyError = formErrors[0];
+  const submitComment = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'github-commit-comment', label: t('repository.refs.commentAria'), value: body }],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    comment.mutate({ ...base, sha, body });
+  };
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
@@ -165,17 +196,38 @@ export function CommitDialog({
                   </Button>
                 </div>
               ))}
-              <Textarea
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-                placeholder={t('repository.refs.commentPlaceholder')}
-                aria-label={t('repository.refs.commentAria')}
-              />
+              <FormErrorSummary errors={formErrors} />
+              <span className="grid gap-1">
+                <label htmlFor="github-commit-comment" className="text-xs text-muted-foreground">
+                  {t('repository.refs.commentAria')}
+                  <RequiredMark />
+                </label>
+                <Textarea
+                  id="github-commit-comment"
+                  value={body}
+                  onChange={(event) => setBody(event.target.value)}
+                  onKeyDown={(event) => {
+                    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                      event.preventDefault();
+                      submitComment();
+                    }
+                  }}
+                  placeholder={t('repository.refs.commentPlaceholder')}
+                  aria-required="true"
+                  aria-invalid={!!bodyError}
+                  aria-describedby={bodyError ? 'github-commit-comment-error' : undefined}
+                />
+                {bodyError ? (
+                  <span id="github-commit-comment-error" className="text-xs text-destructive">
+                    {bodyError.message}
+                  </span>
+                ) : null}
+              </span>
               <Button
                 size="sm"
                 className="w-fit"
-                disabled={!body.trim() || comment.isPending}
-                onClick={() => comment.mutate({ ...base, sha, body })}
+                disabled={comment.isPending}
+                onClick={submitComment}
               >
                 {t('repository.refs.comment')}
               </Button>
@@ -410,8 +462,12 @@ export function TagsTab({ fullName }: { fullName: string }) {
                 className="ml-auto"
                 aria-label={t('repository.refs.deleteTagAria', { tag: tag.name })}
                 onClick={() => {
-                  if (window.confirm(t('repository.refs.deleteTagConfirm', { tag: tag.name })))
-                    remove.mutate({ ...base, tag: tag.name });
+                  void requestConfirm({
+                    title: t('repository.refs.deleteTagConfirm', { tag: tag.name }),
+                    destructive: true,
+                  }).then((ok) => {
+                    if (ok) remove.mutate({ ...base, tag: tag.name });
+                  });
                 }}
               >
                 <Trash2 className="size-3.5" />

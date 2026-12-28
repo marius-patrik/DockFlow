@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
-import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
-import { resolveProductIconTheme } from '@/lib/workbench-options/resolve-product-icon-theme';
+import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
+import { resolveShowTabs as resolveEditorShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../settings.yaml';
@@ -16,10 +15,9 @@ const schemaJson: any = parseYaml(schemaJsonYaml);
 
 const KEYS = [
   'window.titleBarStyle',
-  'workbench.editorShowTabs',
-  'workbench.editorActionsLocation',
-  'workbench.productIconTheme',
-  'workbench.walkthroughsOpenOnInstall',
+  'workbench.editor.showTabs',
+  'workbench.editor.editorActionsLocation',
+  'workbench.welcomePage.walkthroughs.openOnInstall',
 ] as const;
 
 describe('workbench chrome 2 resolvers', () => {
@@ -44,15 +42,6 @@ describe('workbench chrome 2 resolvers', () => {
     expect(resolveEditorActionsLocation('default')).toBe('default');
     expect(resolveEditorActionsLocation(0)).toBe('default');
   });
-
-  test('product icon theme overrides the UI pack, default follows it', () => {
-    expect(resolveProductIconTheme('static', 'animated')).toBe('static');
-    expect(resolveProductIconTheme('animated', 'static')).toBe('animated');
-    expect(resolveProductIconTheme('default', 'static')).toBe('static');
-    expect(resolveProductIconTheme('default', 'animated')).toBe('animated');
-    expect(resolveProductIconTheme('junk', 'junk')).toBe('animated');
-    expect(resolveProductIconTheme(undefined, undefined)).toBe('animated');
-  });
 });
 
 describe('workbench chrome 2 settings contract', () => {
@@ -67,10 +56,9 @@ describe('workbench chrome 2 settings contract', () => {
     );
     const defaults: Record<string, string | boolean> = {
       'window.titleBarStyle': 'custom',
-      'workbench.editorShowTabs': 'multiple',
-      'workbench.editorActionsLocation': 'default',
-      'workbench.productIconTheme': 'default',
-      'workbench.walkthroughsOpenOnInstall': true,
+      'workbench.editor.showTabs': 'multiple',
+      'workbench.editor.editorActionsLocation': 'default',
+      'workbench.welcomePage.walkthroughs.openOnInstall': true,
     };
     for (const key of KEYS) {
       expect(fields.get(key)?.default).toBe(defaults[key]);
@@ -78,28 +66,28 @@ describe('workbench chrome 2 settings contract', () => {
       expect(THEME_MANAGED_KEYS).toContain(key);
       expect(WORKSPACE_SETTING_KEYS).toContain(key);
     }
-    expect(fields.get('workbench.editorShowTabs')?.options?.map((o) => o.value)).toEqual([
+    expect(fields.get('workbench.editor.showTabs')?.options?.map((o) => o.value)).toEqual([
       'multiple',
       'single',
       'none',
     ]);
-    expect(fields.get('workbench.editorActionsLocation')?.options?.map((o) => o.value)).toEqual([
-      'default',
-      'titleBar',
-      'hidden',
-    ]);
+    expect(
+      fields.get('workbench.editor.editorActionsLocation')?.options?.map((o) => o.value),
+    ).toEqual(['default', 'titleBar', 'hidden']);
   });
 
   test('consumers read the settings, no profile branches', () => {
     const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     expect(read('src/components/TitleBar.tsx')).toContain('window.titleBarStyle');
-    expect(read('src/lib/settings.ts')).toContain('workbench.editorShowTabs');
+    expect(read('src/lib/settings.ts')).toContain('workbench.editor.showTabs');
     expect(read('src/index.css')).toContain('data-show-tabs="single"');
     expect(read('src/index.css')).toContain('data-show-tabs="none"');
-    expect(read('src/components/GlobalToolbar.tsx')).toContain('workbench.editorActionsLocation');
-    expect(read('src/lib/icon-theme.ts')).toContain('workbench.productIconTheme');
+    expect(read('src/components/GlobalToolbar.tsx')).toContain(
+      'workbench.editor.editorActionsLocation',
+    );
+    expect(read('src/lib/icon-theme.ts')).toContain('appearance.uiIconPack');
     expect(read('src/components/EmptyWorkspace.tsx')).toContain(
-      'workbench.walkthroughsOpenOnInstall',
+      'workbench.welcomePage.walkthroughs.openOnInstall',
     );
     for (const path of [
       'src/components/TitleBar.tsx',

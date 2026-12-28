@@ -118,9 +118,17 @@ describe('db-audit UUIDv7 ratchet', () => {
 
   test('real schema: 33/33 legacy serial PKs, zero errors', () => {
     const dir = path.resolve(import.meta.dir, '../../src/db');
-    const sources = readdirSync(dir)
-      .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
-      .map((file) => ({ file, src: readFileSync(path.join(dir, file), 'utf8') }));
+    const sources = [
+      ...readdirSync(dir)
+        .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
+        .map((file) => ({ file, src: readFileSync(path.join(dir, file), 'utf8') })),
+      ...readdirSync(path.join(dir, 'tables'))
+        .filter((f) => f.endsWith('.ts'))
+        .map((file) => ({
+          file: `tables/${file}`,
+          src: readFileSync(path.join(dir, 'tables', file), 'utf8'),
+        })),
+    ];
     const result = auditDbSources(sources);
     expect(result.errors).toEqual([]);
     expect(result.serialCount).toBe(33);

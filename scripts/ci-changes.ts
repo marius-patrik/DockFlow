@@ -26,8 +26,20 @@
  * and full CI runs. This script never fails the run.
  *
  * Env in: EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY,
- * GH_TOKEN. Out: docs_only/behind=true|false appended to
- * $GITHUB_OUTPUT.
+ * GH_TOKEN, DESKTOP_RUNNER_VAR, HEAD_REPO. Out:
+ * docs_only/behind=true|false and desktop_runner/typecheck_runner (JSON label
+ * array) appended to $GITHUB_OUTPUT.
+ *
+ * Typecheck routing (2026-12-28 incident: desktop runner went
+ * offline while DOCKFLOW_DESKTOP_RUNNER=true, 12 Typecheck jobs
+ * queued on self-hosted labels for hours; flipping the variable
+ * to false did not reroute already-created runs, because runs-on
+ * is evaluated at run creation). The Changes job runs on ubuntu
+ * first and probes the runner live: Typecheck routes to the
+ * desktop only when the variable is true AND the runner reports
+ * online AND the head is non-fork. Variable false, runner
+ * offline, fork head, or probe failure all fall back to ubuntu,
+ * so an offline desktop can never queue Typecheck again.
  */
 import { appendFileSync, lstatSync } from 'node:fs';
 import path from 'node:path';
@@ -98,6 +110,44 @@ export function classifyCompare(input: {
   };
 }
 
+export const UBUNTU_RUNNER = ['ubuntu-24.04'];
+export const DESKTOP_RUNNER = ['self-hosted', 'Windows', 'X64', 'dockflow-desktop'];
+
+/**
+ * Pure desktop-pool route (Typecheck/Lint/Format/Dead code): desktop only when opted in, runner online,
+ * and head non-fork; ubuntu otherwise (fail-safe fallback).
+ */
+export function desktopRunner(input: {
+  variable: string | undefined;
+  eventName: string | undefined;
+  headRepo: string | undefined;
+  repository: string | undefined;
+  runnerOnline: boolean;
+}): { labels: string[]; reason: string } {
+  if (input.variable !== 'true')
+    return { labels: UBUNTU_RUNNER, reason: 'DOCKFLOW_DESKTOP_RUNNER is not true' };
+  if (input.eventName === 'pull_request' && input.headRepo !== input.repository)
+    return { labels: UBUNTU_RUNNER, reason: 'fork head never runs on the desktop' };
+  if (!input.runnerOnline)
+    return { labels: UBUNTU_RUNNER, reason: 'desktop runner offline/unreachable: ubuntu fallback' };
+  return { labels: DESKTOP_RUNNER, reason: 'desktop runner online and opted in' };
+}
+
+async function desktopRunnerOnline(repo: string): Promise<boolean> {
+  const proc = Bun.spawn(
+    [
+      'gh',
+      'api',
+      `repos/${repo}/actions/runners`,
+      '--jq',
+      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | first // "missing"',
+    ],
+    { stdout: 'pipe', stderr: 'pipe' },
+  );
+  const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+  return code === 0 && out.trim() === 'online';
+}
+
 async function compareFiles(
   repo: string,
   base: string,
@@ -129,7 +179,15 @@ async function compareFiles(
 }
 
 if (import.meta.main) {
-  const { EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY, GITHUB_OUTPUT } = process.env;
+  const {
+    EVENT_NAME,
+    BASE_SHA,
+    HEAD_SHA,
+    GITHUB_REPOSITORY,
+    GITHUB_OUTPUT,
+    DESKTOP_RUNNER_VAR,
+    HEAD_REPO,
+  } = process.env;
   let verdict: CompareVerdict = { docsOnly: false, behind: false, reason: 'full CI' };
   try {
     if (EVENT_NAME === 'workflow_dispatch') {
@@ -148,7 +206,26 @@ if (import.meta.main) {
   } catch (e) {
     verdict = { docsOnly: false, behind: false, reason: `classifier error (${String(e)})` };
   }
+  // Probe only when opted in: variable false needs no API call.
+  const runnerOnline =
+    DESKTOP_RUNNER_VAR === 'true' && GITHUB_REPOSITORY
+      ? await desktopRunnerOnline(GITHUB_REPOSITORY).catch(() => false)
+      : false;
+  const route = desktopRunner({
+    variable: DESKTOP_RUNNER_VAR,
+    eventName: EVENT_NAME,
+    headRepo: HEAD_REPO || GITHUB_REPOSITORY,
+    repository: GITHUB_REPOSITORY,
+    runnerOnline,
+  });
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
+  console.log(`desktop_runner=${JSON.stringify(route.labels)} — ${route.reason}`);
   if (GITHUB_OUTPUT)
-    appendFileSync(GITHUB_OUTPUT, `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\n`);
+    appendFileSync(
+      GITHUB_OUTPUT,
+      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\ndesktop_runner=${JSON.stringify(route.labels)}\n`,
+    );
 }
+
+/** Back-compat alias: routing now covers all named jobs. */
+export const typecheckRunner = desktopRunner;

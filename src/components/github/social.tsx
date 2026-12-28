@@ -7,7 +7,6 @@ import {
   GitFork,
   Link2,
   Lock,
-  MapPin,
   Pencil,
   Plus,
   Star,
@@ -16,7 +15,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,11 +30,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
@@ -255,12 +260,12 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               <div className="flex h-10 items-end gap-px" aria-hidden>
                 {withContentKeys(info.contributions.weeks, (count) => String(count)).map(
                   ({ key, item: count }) => (
-                    <div
-                      key={key}
-                      className="min-w-0 flex-1 rounded-sm bg-success/70"
-                      style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
-                      title={t('repository.socialPage.contributions', { count })}
-                    />
+                    <Tip key={key} content={t('repository.socialPage.contributions', { count })}>
+                      <div
+                        className="min-w-0 flex-1 rounded-sm bg-success/70"
+                        style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
+                      />
+                    </Tip>
                   ),
                 )}
               </div>
@@ -570,6 +575,7 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [org, setOrg] = useState('');
@@ -589,6 +595,43 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
         toast.add({ title: t('repository.socialPage.createFailed'), description: error.message }),
     }),
   );
+  const errors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-create-repo-name',
+            label: t('repository.socialPage.repositoryName'),
+            value: name,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitCreate = () => {
+    setSubmitted(true);
+    const first = firstFormErrorFieldId(
+      validateRequiredText(
+        [
+          {
+            fieldId: 'github-create-repo-name',
+            label: t('repository.socialPage.repositoryName'),
+            value: name,
+          },
+        ],
+        t('formFieldRequired'),
+      ),
+    );
+    if (first) return focusFormField(first);
+    create.mutate({
+      name: name.trim(),
+      description,
+      private: isPrivate,
+      autoInit,
+      org: org.trim() || undefined,
+      gitignoreTemplate: gitignore.trim() || undefined,
+      licenseTemplate: license.trim() || undefined,
+    });
+  };
   return (
     <>
       <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setOpen(true)}>
@@ -600,11 +643,28 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
             <DialogTitle>{t('repository.socialPage.createRepository')}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t('repository.socialPage.repositoryName')}
-            />
+            <FormErrorSummary errors={errors} />
+            <div className="grid gap-1">
+              <Label htmlFor="github-create-repo-name" className="text-xs">
+                {t('repository.socialPage.repositoryName')}
+                <RequiredMark />
+              </Label>
+              <Input
+                id="github-create-repo-name"
+                aria-required
+                aria-invalid={errors[0] ? true : undefined}
+                aria-describedby={errors[0] ? 'github-create-repo-name-error' : undefined}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && submitCreate()}
+                placeholder={t('repository.socialPage.repositoryName')}
+              />
+              {errors[0] ? (
+                <p id="github-create-repo-name-error" className="text-xs text-destructive">
+                  {errors[0].message}
+                </p>
+              ) : null}
+            </div>
             <Textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -649,20 +709,7 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t('repository.cancel')}
             </Button>
-            <Button
-              disabled={!name.trim() || create.isPending}
-              onClick={() =>
-                create.mutate({
-                  name: name.trim(),
-                  description,
-                  private: isPrivate,
-                  autoInit,
-                  org: org.trim() || undefined,
-                  gitignoreTemplate: gitignore.trim() || undefined,
-                  licenseTemplate: license.trim() || undefined,
-                })
-              }
-            >
+            <Button disabled={create.isPending} onClick={submitCreate}>
               {t('repository.socialPage.createRepository')}
             </Button>
           </DialogFooter>

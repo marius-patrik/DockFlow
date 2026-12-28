@@ -7,6 +7,9 @@
  *
  * Usage:
  *   bun scripts/agent-slot.ts claim <task-slug> [--no-worktree]
+ *     [--base <branch>]  stack on a parent branch instead of dev:
+ *     the new branch starts at the parent tip and its PR bases on
+ *     the parent (native GitHub PR stack, scripts/pr-stack.ts)
  *     (worktree-by-default since autonomy phase 2: claim always
  *     creates the slot worktree/branch; --no-worktree is the
  *     explicit opt-out for read-only/docs slots only. Coordinators
@@ -182,6 +185,11 @@ if (command === 'claim') {
     }
   }
   const withWorktree = !process.argv.includes('--no-worktree');
+  const baseAt = process.argv.indexOf('--base');
+  const stackBase = baseAt >= 0 ? process.argv[baseAt + 1] : undefined;
+  if (baseAt >= 0 && !stackBase) throw new Error('usage: agent-slot claim <task> --base <branch>');
+  if (stackBase && !branchExists(stackBase) && !branchExists(`origin/${stackBase}`))
+    throw new Error(`agent-slot: stack base ${stackBase} does not exist locally or on origin`);
   const slot = await withLock(() => {
     git(['worktree', 'prune']);
     const slots = load();
@@ -197,16 +205,24 @@ if (command === 'claim') {
         continue;
       }
       if (withWorktree) {
-        // Branch model: every slot worktree branches off dev (main is
-        // release/promotion only); merges land back in dev. Fallback to
-        // HEAD only where no dev exists yet (fresh clone / smoke repo).
+        // Branch model: slot worktrees branch off dev, or off a stack
+        // parent with --base (dependent work: PR bases on the parent,
+        // lands bottom-up). Main is release/promotion only. Fallback
+        // to HEAD only where no dev exists yet (fresh clone / smoke).
+        const startPoint = stackBase
+          ? branchExists(stackBase)
+            ? stackBase
+            : `origin/${stackBase}`
+          : branchExists('dev')
+            ? 'dev'
+            : undefined;
         const added = git([
           'worktree',
           'add',
           candidate.worktree,
           '-b',
           candidate.branch,
-          ...(branchExists('dev') ? ['dev'] : []),
+          ...(startPoint ? [startPoint] : []),
         ]);
         if (!added.ok) {
           stale.push(`slot ${n}: worktree add failed: ${added.err.trim()}`);

@@ -31,7 +31,7 @@ describe('standards audit', () => {
   });
 
   test('dark default is neutral OLED; no purple chart/mermaid defaults', () => {
-    const css = read('src/index.css');
+    const css = read('src/theme-defaults.generated.css');
     const oklch = (name: string) => {
       const m = css.match(new RegExp(`${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`));
       expect(m, name).not.toBeNull();

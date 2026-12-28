@@ -26,3 +26,6 @@ Form follows function.
 - Smoke scripts (`*-smoke.ts`) run in verify's glob; a new surface
   adds its checks to the matching smoke in the same change.
 - Headless tests use test accounts only, never Patrik's credentials.
+- Client handoff is mechanical: `bun run client:ready <base-url>`
+  with signed-in panel/console/latency evidence exits 1 naming every
+  blocker until the client is ready for Patrik testing (TODO row 13).

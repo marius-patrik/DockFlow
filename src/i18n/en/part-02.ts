@@ -454,9 +454,23 @@ export default {
     upToDate: 'Tailscale is up to date',
     updateUnknown: 'Could not determine Tailscale update state',
   },
+  nativeUpdate: {
+    available: 'Dockflow {{version}} is available',
+    availableHint: 'Signed update, verified before install.',
+    restartPreservesWork: 'Restarting restores your layout and open work.',
+    availableFrom: 'Dockflow {{current}} → {{version}} is available',
+    install: 'Install update',
+    installed: 'Update installed',
+    restart: 'Restart now',
+    channelStable: 'Stable channel',
+    channelInsider: 'Insider channel',
+    failed: 'Update failed — try again next launch',
+  },
   mruSwitcher: {
     label: 'Switch editor',
     unsaved: 'Unsaved changes',
+    favourite: 'Add to favourites',
+    unfavourite: 'Remove from favourites',
   },
   pcbCanvas: {
     title: 'Canvas',

@@ -1,9 +1,11 @@
 /**
- * Headless geometry assertions (STYLING-ENGINE §C/§Y): sign in with the
- * e2e test account, collect live shell rects the same way the edit-mode
- * overlay does, run the shared probe engine, fail on any `fail`
- * measurement (junction spacing, dock offset, rail pitch, min target).
- * Usage: bun scripts/geometry-probe-headless.ts [DOCKFLOW_URL]
+ * Headless geometry assertions (STYLING-ENGINE §C/§Y): for every
+ * built-in profile (or one `--profile <id>`), seed the profile into
+ * the anonymous settings mirror the way visual-regression does,
+ * collect live shell rects the same way the edit-mode overlay does,
+ * run the shared probe engine, fail on any `fail` measurement
+ * (junction spacing, dock offset, rail pitch, min target) in any
+ * profile. Usage: bun scripts/geometry-probe-headless.ts [DOCKFLOW_URL] [--profile <id>]
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -12,9 +14,19 @@ import { measureGeometry } from '../src/lib/geometry-probe/measure-geometry';
 import type { ProbeInput } from '../src/lib/geometry-probe/probe-types';
 import { summariseMeasurements } from '../src/lib/geometry-probe/summarise-measurements';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
-import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import {
+  type ProfileProbeResult,
+  profileProbePlan,
+  summariseProfileProbes,
+} from './geometry-probe-profiles';
+import { profileSeedSettings } from './visual-regression';
 
-const url = process.argv[2] ?? process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
+const args = process.argv.slice(2);
+const url =
+  args.find((arg) => arg.startsWith('http')) ??
+  process.env.DOCKFLOW_URL ??
+  'http://127.0.0.1:5173/';
+const profiles = profileProbePlan(args);
 const pwtest = pwtestDir();
 const chrome = resolveChromeBin();
 const playwrightEntry = path.join(pwtest, 'node_modules/playwright-core/index.mjs');
@@ -25,36 +37,47 @@ if (!chrome || !existsSync(playwrightEntry)) {
 // biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
 const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
 const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
-try {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-  page.setDefaultTimeout(60_000);
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
-  const dismiss = page.locator('button', { hasText: 'Continue without a server' }).first();
-  if ((await dismiss.count().catch(() => 0)) > 0)
-    await dismiss.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
-  const signIn = page.locator('button', { hasText: 'Sign in' }).first();
-  if ((await signIn.count().catch(() => 0)) > 0) {
-    await signIn.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
-    const email = page.locator('#auth-email');
-    if (
-      await email
-        .waitFor({ timeout: 20_000 })
-        .then(() => true)
-        .catch(() => false)
-    ) {
-      await email.fill(E2E_EMAIL);
-      await page.locator('#auth-password').fill(E2E_PASSWORD);
-      await page
-        .locator('button[type="submit"]')
-        .first()
-        .click()
-        .catch(() => undefined);
-      await page.waitForTimeout(3000);
-    }
+
+// biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+async function probeProfile(profileId: string): Promise<ProfileProbeResult> {
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(60_000);
+    await page.addInitScript((seed: string) => {
+      localStorage.setItem('dockflow.remote-servers.startup-dismissed.v1', '1');
+      localStorage.setItem('dockflow-settings:anonymous', seed);
+      localStorage.setItem('dockflow-settings', seed);
+    }, profileSeedSettings(profileId));
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+    const dismiss = page.locator('button', { hasText: 'Continue without a server' }).first();
+    if ((await dismiss.count().catch(() => 0)) > 0)
+      await dismiss.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
+    await page
+      .locator('[data-shell-region]')
+      .first()
+      .waitFor({ state: 'attached', timeout: 60_000 });
+    // Lazy built-in profile layers re-resolve after load; settle before measuring.
+    await page.waitForTimeout(1500);
+    const input = await collectProbeInput(page);
+    const measurements = measureGeometry(input);
+    const summary = summariseMeasurements(measurements);
+    for (const m of measurements.filter((m) => m.status === 'fail' || m.status === 'warn'))
+      console.log(
+        `${m.status.toUpperCase()} [${profileId}] ${m.label}: ${m.value} (expected ${m.expected})`,
+      );
+    console.log(
+      `geometry-probe [${profileId}]: ${summary.counts.pass} pass, ${summary.counts.warn} warn, ${summary.counts.fail} fail, ${summary.counts.info} info (${measurements.length} measurements, spacing ${input.spacing}px)`,
+    );
+    return { profileId, ...summary.counts, measurements: measurements.length };
+  } finally {
+    await context.close();
   }
-  await page.locator('[data-shell-region]').first().waitFor({ state: 'attached', timeout: 60_000 });
-  await page.waitForTimeout(1000);
-  const input = (await page.evaluate(() => {
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+async function collectProbeInput(page: any): Promise<ProbeInput> {
+  return (await page.evaluate(() => {
     const num = (name: string, fallback: number) =>
       Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) ||
       fallback;
@@ -69,7 +92,12 @@ try {
           id,
           label: id,
           axis: id === 'sidebar' ? 'y' : 'x',
-          rect: rect(id, id, container),
+          // Padding owner is the chrome wrapper, not the inner container.
+          rect: rect(
+            id,
+            id,
+            document.querySelector(`[data-shell-region-chrome="${id}"]`) ?? container,
+          ),
           elements: [
             ...document.querySelectorAll(`[data-shell-element][data-shell-region="${id}"]`),
           ].map((el) =>
@@ -103,14 +131,16 @@ try {
       minTargetSize: num('--min-target-size', 24),
     };
   })) as ProbeInput;
-  const measurements = measureGeometry(input);
-  const summary = summariseMeasurements(measurements);
-  for (const m of measurements.filter((m) => m.status === 'fail' || m.status === 'warn'))
-    console.log(`${m.status.toUpperCase()} ${m.label}: ${m.value} (expected ${m.expected})`);
+}
+
+try {
+  const results: ProfileProbeResult[] = [];
+  for (const profileId of profiles) results.push(await probeProfile(profileId));
+  const total = summariseProfileProbes(results);
   console.log(
-    `geometry-probe: ${summary.counts.pass} pass, ${summary.counts.warn} warn, ${summary.counts.fail} fail, ${summary.counts.info} info (${measurements.length} measurements, spacing ${input.spacing}px)`,
+    `geometry-probe: ${results.length} profiles, ${total.pass} pass, ${total.warn} warn, ${total.fail} fail, ${total.info} info (${total.measurements} measurements)`,
   );
-  if (measurements.length === 0 || summary.counts.fail > 0) process.exit(1);
+  if (!total.ok) process.exit(1);
 } finally {
   await browser.close();
 }

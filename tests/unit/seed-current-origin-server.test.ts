@@ -10,7 +10,7 @@ const empty = { servers: [], activeServerId: null };
 describe('seedCurrentOriginServer', () => {
   test('seeds the serving origin, tailscale transport for ts.net', () => {
     const seeded = seedCurrentOriginServer(empty, 'https://desktop.example.ts.net:8443');
-    expect(seeded.activeServerId).toBe('current-origin');
+    expect(seeded.activeServerId).toBeNull(); // seeded, not activated: no needs-auth trap
     expect(seeded.servers[0]).toMatchObject({
       name: 'desktop.example.ts.net',
       origin: 'https://desktop.example.ts.net:8443',
@@ -41,5 +41,32 @@ describe('seedCurrentOriginServer', () => {
     expect(loadRemoteServerRegistry(storage, 'https://host.example').servers).toHaveLength(1);
     store.set(REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(empty));
     expect(loadRemoteServerRegistry(storage, 'https://host.example')).toEqual(empty);
+  });
+});
+
+import { currentOriginServer } from '../../src/lib/remote-servers/current-origin-server';
+import { shouldAutoOpenServerPicker } from '../../src/lib/remote-servers/should-auto-open-server-picker';
+
+describe('startup picker auto-open', () => {
+  test('seeded current origin never auto-opens, status entry resolves', () => {
+    const seeded = seedCurrentOriginServer(empty, 'https://desktop.example.ts.net:8443');
+    expect(shouldAutoOpenServerPicker(seeded, 'https://desktop.example.ts.net:8443')).toBe(false);
+    expect(currentOriginServer(seeded, 'https://desktop.example.ts.net:8443')?.name).toBe(
+      'desktop.example.ts.net',
+    );
+  });
+
+  test('selected current origin and any active server never auto-open', () => {
+    const seeded = seedCurrentOriginServer(empty, 'https://host.example');
+    const selected = { ...seeded, activeServerId: 'current-origin' };
+    expect(shouldAutoOpenServerPicker(selected, 'https://host.example')).toBe(false);
+    expect(shouldAutoOpenServerPicker(selected, 'https://other.example')).toBe(false);
+  });
+
+  test('saved servers with none selected and no current origin still auto-open', () => {
+    const seeded = seedCurrentOriginServer(empty, 'https://elsewhere.example');
+    expect(shouldAutoOpenServerPicker(seeded, 'https://host.example')).toBe(true);
+    expect(shouldAutoOpenServerPicker(empty, 'https://host.example')).toBe(true);
+    expect(currentOriginServer(seeded, 'not a url')).toBeNull();
   });
 });

@@ -22,6 +22,12 @@ export function commitNumericInput(
   let value = anchor + Math.round((parsed - anchor) / step) * step;
   if (field.min !== undefined) value = Math.max(field.min, value);
   if (field.max !== undefined) value = Math.min(field.max, value);
-  const decimals = stepDecimals(step);
+  // A bound finer than the step (radius floor 0.001, step 0.01)
+  // survives the float-noise rounding.
+  const decimals = Math.max(
+    stepDecimals(step),
+    field.min === undefined ? 0 : stepDecimals(field.min),
+    field.max === undefined ? 0 : stepDecimals(field.max),
+  );
   return Number(value.toFixed(decimals));
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { defaultSecurityPolicy, SECURITY_POLICY_PATHS } from '@/lib/github-security';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -95,6 +97,7 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
   const [draft, setDraft] = useState('');
   const [path, setPath] = useState<(typeof SECURITY_POLICY_PATHS)[number]>('SECURITY.md');
   const [editing, setEditing] = useState(false);
+  const [policySubmitted, setPolicySubmitted] = useState(false);
   useEffect(() => {
     if (query.data && !editing) {
       setDraft(policy?.content ?? defaultSecurityPolicy());
@@ -142,6 +145,39 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
         />
       </SecuritySectionScroll>
     );
+
+  const policyErrors = policySubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-security-policy',
+            label: t('repository.security.policyMarkdown'),
+            value: draft,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const policyError = policyErrors[0];
+  const submitPolicy = () => {
+    setPolicySubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-security-policy',
+          label: t('repository.security.policyMarkdown'),
+          value: draft,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    save.mutate({ owner, repo, path, content: draft, sha: policy?.sha });
+  };
 
   return (
     <SecuritySectionScroll>
@@ -194,24 +230,48 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
         ) : null}
         {editing || !policy ? (
           <>
-            <Textarea
-              aria-label={t('repository.security.policyMarkdown')}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              rows={14}
-              className="font-mono text-xs"
-            />
+            <FormErrorSummary errors={policyErrors} />
+            <span className="grid gap-1">
+              <label htmlFor="github-security-policy" className="text-xs text-muted-foreground">
+                {t('repository.security.policyMarkdown')}
+                <RequiredMark />
+              </label>
+              <Textarea
+                id="github-security-policy"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    submitPolicy();
+                  }
+                }}
+                rows={14}
+                className="font-mono text-xs"
+                aria-required="true"
+                aria-invalid={!!policyError}
+                aria-describedby={policyError ? 'github-security-policy-error' : undefined}
+              />
+              {policyError ? (
+                <span id="github-security-policy-error" className="text-xs text-destructive">
+                  {policyError.message}
+                </span>
+              ) : null}
+            </span>
             <div className="flex justify-end gap-2">
               {policy ? (
-                <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setPolicySubmitted(false);
+                    setEditing(false);
+                  }}
+                >
                   {t('repository.cancel')}
                 </Button>
               ) : null}
-              <Button
-                size="sm"
-                disabled={save.isPending || !draft.trim()}
-                onClick={() => save.mutate({ owner, repo, path, content: draft, sha: policy?.sha })}
-              >
+              <Button size="sm" disabled={save.isPending} onClick={submitPolicy}>
                 {save.isPending
                   ? t('repository.saving')
                   : policy
@@ -224,7 +284,14 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
           <>
             <MarkdownBody text={policy.content} />
             <div className="flex justify-end">
-              <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setPolicySubmitted(false);
+                  setEditing(true);
+                }}
+              >
                 {t('repository.security.editPolicy')}
               </Button>
             </div>
@@ -261,6 +328,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
   const [state, setState] = useState<AdvisoryStateFilter>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [advisorySubmitted, setAdvisorySubmitted] = useState(false);
   const [form, setForm] = useState({
     summary: '',
     description: '',
@@ -279,6 +347,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
     }),
   );
   const resetForm = () => {
+    setAdvisorySubmitted(false);
     setEditingId(null);
     setForm({
       summary: '',
@@ -345,6 +414,40 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.security.couldNotRequestCve')),
     }),
   );
+
+  const advisoryErrors = advisorySubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-advisory-summary',
+            label: t('repository.security.advisorySummary'),
+            value: form.summary,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const advisoryError = advisoryErrors[0];
+  const submitAdvisory = () => {
+    setAdvisorySubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-advisory-summary',
+          label: t('repository.security.advisorySummary'),
+          value: form.summary,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    if (editingId) update.mutate({ ...payload(), ghsaId: editingId });
+    else create.mutate(payload());
+  };
 
   return (
     <SecuritySectionScroll>
@@ -441,6 +544,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                       size="sm"
                       variant="outline"
                       onClick={() => {
+                        setAdvisorySubmitted(false);
                         setEditingId(advisory.ghsaId);
                         setForm({
                           summary: advisory.summary,
@@ -534,12 +638,33 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         }
         description={t('repository.security.advisoryDraftDescription')}
       >
-        <Input
-          aria-label={t('repository.security.advisorySummary')}
-          placeholder={t('repository.security.summary')}
-          value={form.summary}
-          onChange={(event) => setForm({ ...form, summary: event.target.value })}
-        />
+        <FormErrorSummary errors={advisoryErrors} />
+        <span className="grid gap-1">
+          <label htmlFor="github-advisory-summary" className="text-xs text-muted-foreground">
+            {t('repository.security.advisorySummary')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="github-advisory-summary"
+            placeholder={t('repository.security.summary')}
+            value={form.summary}
+            onChange={(event) => setForm({ ...form, summary: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                submitAdvisory();
+              }
+            }}
+            aria-required="true"
+            aria-invalid={!!advisoryError}
+            aria-describedby={advisoryError ? 'github-advisory-summary-error' : undefined}
+          />
+          {advisoryError ? (
+            <span id="github-advisory-summary-error" className="text-xs text-destructive">
+              {advisoryError.message}
+            </span>
+          ) : null}
+        </span>
         <Textarea
           aria-label={t('repository.security.advisoryDescription')}
           placeholder={t('repository.security.advisoryDescriptionPlaceholder')}
@@ -615,12 +740,8 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
           ) : null}
           <Button
             size="sm"
-            disabled={!form.summary.trim() || create.isPending || update.isPending}
-            onClick={() =>
-              editingId
-                ? update.mutate({ ...payload(), ghsaId: editingId })
-                : create.mutate(payload())
-            }
+            disabled={create.isPending || update.isPending}
+            onClick={submitAdvisory}
           >
             {editingId
               ? t('repository.security.saveAdvisory')

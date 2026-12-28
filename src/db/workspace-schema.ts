@@ -118,6 +118,71 @@ export const workspaceMembers = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * Workspace invites (TODO row 102 anyone programme): single-use,
+ * expiring tokens an owner/admin issues to bring another account
+ * into a workspace at admin/member role. Only the SHA-256 hash is
+ * stored; the plaintext token is returned once at creation. An
+ * invite can never grant `owner` — ownership moves only through an
+ * explicit transfer, never through a shareable link. When `email`
+ * is set, only the account with that email may accept.
+ */
+export const WORKSPACE_INVITE_ROLES = ['admin', 'member'] as const;
+export type WorkspaceInviteRole = (typeof WORKSPACE_INVITE_ROLES)[number];
+
+export const workspaceInvites = pgTable(
+  'workspace_invites',
+  {
+    id: uuidv7PrimaryKey(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    email: text('email'),
+    role: text('role').notNull().default('member'),
+    tokenHash: text('token_hash').notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    acceptedBy: text('accepted_by').references(() => user.id, { onDelete: 'set null' }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('workspace_invites_token_hash_idx').on(table.tokenHash),
+    index('workspace_invites_workspace_idx').on(table.workspaceId),
+    index('workspace_invites_email_idx').on(table.email),
+    index('workspace_invites_created_by_idx').on(table.createdBy),
+    index('workspace_invites_accepted_by_idx').on(table.acceptedBy),
+    check('workspace_invites_role', sql`${table.role} in ('admin', 'member')`),
+    check('workspace_invites_token_hash', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'workspace_invites_email',
+      sql`${table.email} is null or (${table.email} = lower(${table.email}) and position('@' in ${table.email}) > 1)`,
+    ),
+    check('workspace_invites_expiry', sql`${table.expiresAt} > ${table.createdAt}`),
+    pgPolicy('workspace_invites_admin_all', {
+      as: 'permissive',
+      for: 'all',
+      to: 'public',
+      using: sql`exists (
+        select 1 from workspace_members m
+        where m.workspace_id = ${table.workspaceId}
+          and m.user_id = ${rlsUserId}
+          and m.role in ('owner', 'admin')
+      )`,
+      withCheck: sql`exists (
+        select 1 from workspace_members m
+        where m.workspace_id = ${table.workspaceId}
+          and m.user_id = ${rlsUserId}
+          and m.role in ('owner', 'admin')
+      )`,
+    }),
+  ],
+).enableRLS();
+
 export type Workspace = typeof workspaces.$inferSelect;
 export type NewWorkspace = typeof workspaces.$inferInsert;
 export type WorkspaceMember = typeof workspaceMembers.$inferSelect;
+export type WorkspaceInvite = typeof workspaceInvites.$inferSelect;

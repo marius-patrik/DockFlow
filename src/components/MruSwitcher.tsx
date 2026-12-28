@@ -1,10 +1,16 @@
 import { cn } from 'cn';
+import { Star } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TruncatedText } from '@/components/TruncatedText';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
 import { activatePanelById, panelTitle, pathFromPanelId } from '@/lib/layout';
-import { cycleMruIndex, mruCandidates } from '@/lib/mru-tabs';
+import { cycleMruIndex } from '@/lib/mru-tabs';
+import { loadSwitcherFavourites } from '@/lib/switcher/load-switcher-favourites';
+import { orderSwitcherCandidates } from '@/lib/switcher/order-switcher-candidates';
+import { saveSwitcherFavourites } from '@/lib/switcher/save-switcher-favourites';
+import { toggleSwitcherFavourite } from '@/lib/switcher/toggle-switcher-favourite';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -12,16 +18,24 @@ import { useAppStore } from '@/store/app-store';
  * style, general to every profile: hold the modifier and keep tapping
  * Tab to cycle the highlight through open panels most-recent-first;
  * releasing the modifier (or Enter / click) activates the highlighted
- * panel, Esc cancels. Commands are rebindable in Settings →
- * Keybindings like every other command.
+ * panel, Esc cancels. Favourites (star button or F while open) pin
+ * to the top in MRU order and persist. Commands are rebindable in
+ * Settings → Keybindings like every other command.
  */
 export function MruSwitcher() {
   const { t } = useTranslation();
   const dirtyFiles = useAppStore((state) => state.dirtyFiles);
   const [candidates, setCandidates] = useState<string[] | null>(null);
   const [index, setIndex] = useState(0);
-  const stateRef = useRef({ candidates, index });
-  stateRef.current = { candidates, index };
+  const [favourites, setFavourites] = useState<string[]>(loadSwitcherFavourites);
+  const stateRef = useRef({ candidates, index, favourites });
+  stateRef.current = { candidates, index, favourites };
+
+  const toggleFavourite = useCallback((id: string) => {
+    const next = toggleSwitcherFavourite(stateRef.current.favourites, id);
+    setFavourites(next);
+    saveSwitcherFavourites(next);
+  }, []);
 
   const commit = useCallback(() => {
     const { candidates: list, index: selected } = stateRef.current;
@@ -37,7 +51,12 @@ export function MruSwitcher() {
       return;
     }
     const store = useAppStore.getState();
-    const next = mruCandidates(store.panelIds, store.panelMru, store.activePanelId);
+    const next = orderSwitcherCandidates(
+      store.panelIds,
+      store.panelMru,
+      store.activePanelId,
+      stateRef.current.favourites,
+    );
     if (next.length === 0) return;
     setCandidates(next);
     setIndex(delta < 0 ? next.length - 1 : 0);
@@ -98,6 +117,11 @@ export function MruSwitcher() {
         event.preventDefault();
         event.stopPropagation();
         commit();
+      } else if (event.key.toLowerCase() === 'f' && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        const id = stateRef.current.candidates?.[stateRef.current.index];
+        if (id) toggleFavourite(id);
       } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         event.stopPropagation();
@@ -110,7 +134,7 @@ export function MruSwitcher() {
       window.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [candidates, commit, cycle]);
+  }, [candidates, commit, cycle, toggleFavourite]);
 
   if (!candidates) return null;
   return (
@@ -124,24 +148,29 @@ export function MruSwitcher() {
         {candidates.map((id, i) => {
           const path = pathFromPanelId(id);
           const dirty = path ? Boolean(dirtyFiles[path]) : false;
+          const favourite = favourites.includes(id);
           return (
-            <li key={id}>
+            <li
+              key={id}
+              className={cn(
+                'flex items-center rounded-[var(--menu-item-radius)]',
+                i === index && 'bg-accent text-accent-foreground',
+              )}
+            >
               <button
                 type="button"
                 aria-current={i === index || undefined}
                 data-mru-candidate={id}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-[var(--menu-item-radius)] px-2 py-1.5 text-left text-sm',
-                  i === index && 'bg-accent text-accent-foreground',
-                )}
+                className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-sm"
                 onMouseEnter={() => setIndex(i)}
                 onClick={commit}
               >
-                <span className="min-w-0 flex-1 truncate">{panelTitle(id)}</span>
+                <TruncatedText text={panelTitle(id)} className="flex-1" />
                 {path ? (
-                  <span className="min-w-0 max-w-[55%] truncate text-xs text-muted-foreground">
-                    {path}
-                  </span>
+                  <TruncatedText
+                    text={path}
+                    className="max-w-[55%] text-xs text-muted-foreground"
+                  />
                 ) : null}
                 {dirty ? (
                   <span className="size-2 shrink-0 rounded-full bg-current">
@@ -150,6 +179,19 @@ export function MruSwitcher() {
                     </span>
                   </span>
                 ) : null}
+              </button>
+              <button
+                type="button"
+                aria-pressed={favourite}
+                aria-label={t(favourite ? 'mruSwitcher.unfavourite' : 'mruSwitcher.favourite', {
+                  defaultValue: favourite ? 'Remove from favourites' : 'Add to favourites',
+                })}
+                data-mru-favourite={id}
+                className="shrink-0 rounded-[var(--menu-item-radius)] px-2 py-1.5"
+                onMouseEnter={() => setIndex(i)}
+                onClick={() => toggleFavourite(id)}
+              >
+                <Star aria-hidden className={cn('size-4', favourite && 'fill-current')} />
               </button>
             </li>
           );
