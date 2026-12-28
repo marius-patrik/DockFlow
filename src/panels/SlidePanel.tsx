@@ -2270,3 +2270,223 @@ function loadLocal(): SlideDeck {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
       localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+import { ImagePlus } from 'lucide-react';
+import { SlideCanvas } from '@/components/slide/SlideCanvas';
+import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
+import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
+import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
+import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
+import { useSlideContributions } from '@/components/slide/use-slide-contributions';
+import { useSlideKeybindings } from '@/components/slide/use-slide-keybindings';
+import { applyFormat, captureFormat, moveSlides } from '@/lib/slide-clipboard';
+import { drawnTableShape } from '@/lib/slide-insert';
+  applyThemeToDeck,
+  SLIDE_THEMES,
+  visibleSlideIndexes,
+import { createDeckFromTemplate } from '@/lib/slide-templates';
+  const visibleIndexes = useMemo(() => visibleSlideIndexes(deck), [deck]);
+  const clickSteps = useMemo(
+    () =>
+      slide.shapes.filter((s) => s.animation.effect !== 'none' && s.animation.start === 'on-click')
+        .length,
+    [slide],
+        setPresenting(false);
+    [presentStep, clickSteps, visibleIndexes, slideIndex],
+      setPresentStep(0);
+    [visibleIndexes, slide.hidden, slideIndex],
+    if (!presenting || slide.transition.advanceAfterMs <= 0) return;
+  }, [presenting, slide, presentAdvance]);
+  const clipboard = useSlideClipboard({
+    deckRef,
+    selectedId,
+    selectedSlides,
+    setSlideIndex,
+    setSelectedId,
+    setSelectedSlides,
+    addShape,
+  useSlideKeybindings({
+    setBlankScreen,
+    setPresenting,
+    setSlideIndex,
+    setPresentStep,
+    setSelectedId,
+    painterArmed: Boolean(clipboard.painter),
+    clearPainter: () => clipboard.setPainter(null),
+    copySelection: clipboard.copySelection,
+    cutSelection: clipboard.cutSelection,
+    pasteFromHistory: clipboard.pasteFromHistory,
+    hasClipboardHistory: clipboard.clipboardHistory.length > 0,
+    canRedo: historyRef.current.future.length > 0,
+    setSelectedIds,
+    setSelectedSlides,
+  useSlideContributions({
+    dirty,
+    showGrid,
+    presentations: list.data ?? [],
+    openDeck,
+    setSelectedId,
+    setSlideIndex,
+    setSorter,
+    setShowGrid,
+    insertKind,
+    addShape,
+    doExport,
+    newPresentation: () => {
+      mutate(blankDeck(), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
+    newFromTemplate: (templateId) => {
+      mutate(createDeckFromTemplate(templateId), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
+    saveCopy: () => {
+      void duplicateDeck
+        .mutateAsync({ deck: deckRef.current })
+        .then((row) => {
+          void queryClient.invalidateQueries({
+            queryKey: trpc.presentations.list.queryKey(),
+          toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
+        })
+        .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
+    importPptx: () => fileRef.current?.click(),
+    repeatLabel: repeatAction?.label ?? '',
+    selectShapes,
+    copySelection: clipboard.copySelection,
+    cutSelection: clipboard.cutSelection,
+    pasteFromHistory: clipboard.pasteFromHistory,
+    pasteSpecial: (mode) => {
+      const payload = clipboard.clipboardHistory[0];
+      if (payload) clipboard.doPaste(payload, mode);
+      else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
+    copyPayload: clipboard.copyPayload,
+    clipboardOpen: clipboard.clipboardOpen,
+    setClipboardOpen: clipboard.setClipboardOpen,
+    painter: clipboard.painter,
+    setPainter: clipboard.setPainter,
+    if (clipboard.painter && mode === 'move') {
+      mutateShape(shape.id, applyFormat(shape, clipboard.painter.paint));
+      if (!clipboard.painter.locked) clipboard.setPainter(null);
+                          ? { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
+                            : {
+                                w: Math.max(0.2, snap(drag.orig.w + dx)),
+                                h: Math.max(0.15, snap(drag.orig.h + dy)),
+                              }),
+    historyRef.current.past.push({ deck: deckRef.current, label: 'Move shape' });
+  const renderSlide = (target: Slide, index: number, interactive: boolean) => (
+    <SlideCanvas
+      deck={deck}
+      target={target}
+      index={index}
+      interactive={interactive}
+      presenting={presenting}
+      presentStep={presentStep}
+      showGrid={showGrid}
+      scale={scale}
+      fontScale={fontScale}
+      selectedId={selectedId}
+      selectedIds={selectedIds}
+      editingId={editingId}
+      findQuery={findQuery}
+      spellcheck={editingPrefs.spellcheck}
+      drawTable={drawTable}
+      onDrawTable={setDrawTable}
+      canvasRef={canvasRef}
+      onPointerDown={onPointerDown}
+      onBackgroundPointerDown={() => {
+        setSelectedIds([]);
+        setEditingId(null);
+      onDoubleClick={(s) => setEditingId(s.id)}
+      onTextChange={(s, text) => {
+        // AutoCorrect/AutoFormat on word boundaries (slice 9, §2.6).
+        let next = text;
+        const patch: Partial<SlideShape> = {};
+        if (/[\s.,;:!?)]$/.test(text)) {
+          next = autoCorrectText(next, editingPrefs).text;
+          if (editingPrefs.autoFormat) next = autoFormatText(next);
+          const firstLine = next.split('\n')[0] ?? '';
+          const formatted = autoFormatLine(firstLine);
+          if (editingPrefs.autoFormat && formatted.listType !== 'none' && s.listType === 'none') {
+            patch.listType = formatted.listType;
+            patch.bulletChar = formatted.bulletChar;
+            patch.numberStart = formatted.numberStart;
+            next = [formatted.text, ...next.split('\n').slice(1)].join('\n');
+          const link = detectHyperlink(next);
+          if (link && !s.hyperlink) patch.hyperlink = link;
+        mutateShape(s.id, { ...patch, text: next });
+      onShapePatch={(s, patch) => mutateShape(s.id, patch)}
+      onEditEnd={() => setEditingId(null)}
+    />
+    <SlideThumbnail
+      deck={deck}
+      slide={s}
+      index={i}
+      active={i === slideIndex}
+      multiSelected={selectedSlides.includes(i)}
+      dragSlideRef={dragSlideRef}
+      onSelect={(index, e) => {
+          const from = Math.min(slideIndex, index);
+          const to = Math.max(slideIndex, index);
+            prev.includes(index)
+              ? prev.filter((x) => x !== index)
+              : [...prev, index].sort((a, b) => a - b),
+          setSlideIndex(index);
+          setSlideIndex(index);
+      onContextMenu={(index) => {
+        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
+        setSlideIndex(index);
+        clipboard.setClipboardOpen(true);
+      onDragStartSlide={(index) => {
+        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
+      onDropSlide={(to) => {
+        mutate(moveSlides(deck, indexes, to));
+        setSlideIndex(to);
+    />
+        className="flex h-full items-center justify-center p-4"
+        style={{ background: blankScreen ?? '#000000' }}
+        onClick={() => {
+          if (!blankScreen && slide.transition.advanceOnClick) presentAdvance(1);
+          <div key={slide.id} className="w-full max-w-[1600px]">
+            {renderSlide(slide, slideIndex, false)}
+      {clipboard.clipboardOpen && (
+          history={clipboard.clipboardHistory}
+          defaultMode={clipboard.defaultPasteMode}
+          painterArmed={Boolean(clipboard.painter)}
+          painterLocked={Boolean(clipboard.painter?.locked)}
+          onPaste={clipboard.doPaste}
+          onPasteAll={clipboard.pasteAll}
+          onClear={() => clipboard.setClipboardHistory([])}
+            clipboard.setClipboardHistory((history) => history.filter((_, i) => i !== index))
+          onDefaultMode={clipboard.setDefaultPasteMode}
+            if (clipboard.painter && !lock) clipboard.setPainter(null);
+            else if (selected)
+              clipboard.setPainter({ paint: captureFormat(selected), locked: lock });
+          onClose={() => clipboard.setClipboardOpen(false)}
+        <SlidePanelBanners
+          recovery={recovery}
+          onRestoreRecovery={() => {
+            if (recovery) mutate(recovery, false);
+            setRecovery(null);
+            setDirty(true);
+          onDiscardRecovery={() => {
+            localStorage.removeItem(RECOVERY_KEY);
+            setRecovery(null);
+          pasteOptions={clipboard.pasteOptions}
+          onPasteOption={(mode) => {
+            // Re-paste in the chosen mode instead of the last paste.
+            if (!clipboard.pasteOptions) return;
+            undo();
+            clipboard.doPaste(clipboard.pasteOptions, mode);
+          onDismissPasteOptions={() => clipboard.setPasteOptions(null)}
+          final={deck.final}
+            <div className="mx-auto w-full" style={{ maxWidth: `${zoom * 100}%` }}>
+        onApplyTheme={(name) => {
+          const theme = SLIDE_THEMES.find((th) => th.name === name);
+          if (theme) mutate(applyThemeToDeck(deck, theme));
+        onBackgroundToAll={() =>
+            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
+          })
+        onTransitionToAll={() =>
+            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
+          })

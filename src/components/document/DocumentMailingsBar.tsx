@@ -135,6 +135,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             {issues.length} {t('document.mailIssues', 'with issues')}
           </span>
           {table.records.map((r, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: recipient rows are positional, values may repeat
             <label key={i} className="flex items-center gap-1">
               <input
                 type="checkbox"
@@ -216,9 +217,13 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
           {message ? <span>{message}</span> : null}
         </div>
         <div className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1">
+          <label htmlFor="document-mail-return" className="flex flex-col gap-1">
             {t('document.mailReturn', 'Return address')}
-            <Input value={returnAddress} onChange={(e) => setReturnAddress(e.target.value)} />
+            <Input
+              id="document-mail-return"
+              value={returnAddress}
+              onChange={(e) => setReturnAddress(e.target.value)}
+            />
           </label>
           <div className="flex gap-1">
             <select

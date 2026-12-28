@@ -1091,3 +1091,191 @@ function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGaller
                 actions
                   ? actions.duplicate(wb, styleName, name && name !== styleName ? name : undefined)
                   : props.duplicateCellStyle(wb, styleName),
+import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react';
+import { builtinCellStyles, listCellStyles } from '@/lib/sheet-cell-styles';
+type GalleryStyle = CellStyleEntry & { assigned?: number };
+  /** Server catalogue (named-style engine) with assignment counts. */
+  catalogue?: (workbook: SheetWorkbook | null) => Promise<{ styles: CatalogueStyle[] }>;
+  applyStyle?: (
+  upsert?: (
+  deleteStyle?: (workbook: SheetWorkbook, name: string) => Promise<{ workbook: SheetWorkbook }>;
+  fromSelection?: (
+  mergeFrom?: (
+// Union of both catalogues: slice-12 entries (patch) overlaid with
+// the slice-15 gallery (materialised definitions, format, deleted
+// built-in tombstones), so styles from either engine show, preview
+// and apply. A non-empty slice-15 format wins over the slice-12
+// patch; an empty one falls back to it. Server catalogue rows add
+// assignment counts and any styles only that engine knows.
+function mergedCellStyles(
+  workbook: SheetWorkbook | null,
+  catalogueStyles: CatalogueStyle[],
+): GalleryStyle[] {
+  const deleted = new Set((workbook?.deletedBuiltInCellStyles ?? []).map((n) => n.toLowerCase()));
+  const byName = new Map<string, GalleryStyle>();
+  for (const style of cellStyleCatalogue(workbook ?? undefined).styles) {
+    if (!deleted.has(style.name.toLowerCase())) byName.set(style.name.toLowerCase(), style);
+  }
+  const gallery = workbook ? listCellStyles(workbook) : builtinCellStyles();
+  for (const style of gallery) {
+    const existing = byName.get(style.name.toLowerCase());
+    const format = (style.format ?? {}) as SheetFormatPatch;
+    const patch = Object.keys(format).length ? format : ((style.patch ?? {}) as SheetFormatPatch);
+    const protection = style.protection ?? existing?.protection;
+    byName.set(style.name.toLowerCase(), {
+      name: existing?.name ?? style.name,
+      category: style.category ?? existing?.category ?? 'Custom',
+      builtin: style.builtIn ?? existing?.builtin ?? false,
+      overridden: existing?.overridden ?? false,
+      patch: Object.keys(patch).length ? patch : (existing?.patch ?? patch),
+      ...(protection ? { protection } : {}),
+    });
+  }
+  overlayCatalogueStyles(byName, catalogueStyles, deleted);
+  return [...byName.values()];
+function overlayCatalogueStyles(
+  byName: Map<string, GalleryStyle>,
+  catalogueStyles: CatalogueStyle[],
+  deleted: Set<string>,
+) {
+  for (const style of catalogueStyles) {
+    const existing = byName.get(style.name.toLowerCase());
+    if (existing) {
+      byName.set(style.name.toLowerCase(), { ...existing, assigned: style.assigned });
+    } else if (!deleted.has(style.name.toLowerCase())) {
+      const format = (style.format ?? style.patch ?? {}) as SheetFormatPatch;
+      byName.set(style.name.toLowerCase(), {
+        name: style.name,
+        category: style.category ?? 'custom',
+        builtin: style.builtIn ?? false,
+        overridden: false,
+        patch: format,
+        assigned: style.assigned,
+        ...(style.protection ? { protection: style.protection } : {}),
+    }
+  }
+function previewStyle(style: GalleryStyle): CSSProperties {
+ * gallery with live previews, density and assignment counts, custom
+ * style lifecycle and editor, merge-from-workbook (pasted JSON or a
+ * saved workbook), Format-as-Table gallery + options. Style
+ * operations run server-side; this renders the gallery and sends
+ * commands, deriving the displayed list from the current workbook.
+  const { actions, savedWorkbooks, loadSaved, catalogue } = props;
+  const [catalogueStyles, setCatalogueStyles] = useState<CatalogueStyle[]>([]);
+  const cellStyles = useMemo(
+    () => mergedCellStyles(workbook, catalogueStyles),
+    [workbook, catalogueStyles],
+  const selectedStyle = cellStyles.find((style) => style.name === selected);
+  const refreshCatalogue = useCallback(
+    (wb: SheetWorkbook | null) => {
+      if (!catalogue) return;
+      void catalogue(wb)
+        .then((result) => setCatalogueStyles(result.styles))
+        .catch(() => setCatalogueStyles([]));
+    refreshCatalogue(props.peek());
+        refreshCatalogue(result.workbook);
+  const select = (style: GalleryStyle) => {
+  const formFormat = (): SheetFormatPatch => ({
+    ...(selectedStyle && name === selected ? selectedStyle.patch : {}),
+    bold,
+    ...(fillColor ? { fillColor } : {}),
+    ...(fontColor ? { fontColor } : {}),
+    ...(fontSize ? { fontSize: Number(fontSize) || 11 } : {}),
+    ...(numberFormat ? { numberFormat } : {}),
+  const applySelected = (styleName: string) =>
+      actions
+        ? actions.applyStyle(wb, range, styleName)
+        : props.applyStyle
+          ? props.applyStyle(wb, range, styleName)
+          : props.applyCellStyle(wb, range, styleName),
+  const mergeSourceList = props.mergeSources.length ? props.mergeSources : (savedWorkbooks ?? []);
+            setRefresh((n) => n + 1);
+            refreshCatalogue(props.peek());
+        value={selected}
+          else setSelected(e.target.value);
+          <optgroup
+            key={category}
+            label={
+              (CATEGORIES as readonly string[]).includes(category)
+                ? t(`sheet.styles.category.${category}`)
+                : category
+            }
+      {categories.map((category) => {
+        const group = cellStyles.filter((style) => style.category === category);
+              {(CATEGORIES as readonly string[]).includes(category)
+                ? t(`sheet.styles.category.${category}`)
+                : category}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1">
+                  className={`min-w-0 shrink truncate rounded-md border text-left text-xs whitespace-normal hover:bg-accent ${swatchPadding} ${
+                    applySelected(style.name);
+                  {style.assigned ? ` (${style.assigned})` : ''}
+                  {style.overridden ? ` (${t('sheet.styles.modified')})` : ''}
+        <button type="button" className={btnCls} onClick={() => applySelected(selected)}>
+                  ? actions.duplicate(
+                      wb,
+                      selected,
+                      newName.trim() || (name && name !== selected ? name : undefined),
+                    )
+                  : newName.trim() && props.upsert
+                    ? props
+                        .upsert(wb, { name: newName.trim(), sourceName: selected })
+                        .then((result) => ({ ...result, name: newName.trim() }))
+                    : props
+                        .duplicateCellStyle(wb, selected)
+                        .then((result) => ({ ...result, name: '' })),
+                if (result.name) setName(result.name);
+                ? actions.remove(wb, selected || name)
+                : props.deleteStyle
+                  ? props.deleteStyle(wb, selected)
+                  : props.deleteCellStyle(wb, selected),
+            const styleName = newName.trim() || name || selected;
+                ? actions.fromSelection(wb, range, styleName, { locked, hidden })
+                : props.fromSelection
+                  ? props.fromSelection(wb, range, styleName)
+                  : props.upsertCellStyle(wb, styleName, range),
+                ? actions.upsert(wb, name || selected, formFormat(), { locked, hidden })
+                : props.upsert
+                  ? props.upsert(wb, {
+                      name: name || selected,
+                      format: {
+                        ...(selectedStyle?.patch ?? {}),
+                        ...formFormat(),
+                      },
+                    })
+                  : props.modifyCellStyle(wb, selected, { fontColor, fillColor, bold }),
+            run((wb) => props.modifyCellStyle(wb, selected, { fontColor, fillColor, bold }))
+                ? actions.fromSelection(wb, range, name || selected, { locked, hidden })
+                : props.fromSelection
+                  ? props.fromSelection(wb, range, name || selected)
+                  : props.upsertCellStyle(wb, name || selected, range),
+          {mergeSourceList.map((source) => (
+            if (!sourceId) return;
+            if (actions && loadSaved) {
+              void loadSaved(Number(sourceId)).then((sourceWorkbook) =>
+                run(
+                  (wb) => actions.merge(wb, sourceWorkbook, onConflict),
+                  (result) => {
+                    setMergeResult(
+                      t('sheet.styles.mergeResult', {
+                        added: result.added.length,
+                        skipped: result.skipped.length,
+                        overwritten: result.overwritten.length,
+                        renamed: result.renamed.length,
+                      }),
+                    );
+                  },
+                ),
+              );
+            } else {
+                (wb) =>
+                  props.mergeFrom
+                    ? props.mergeFrom(wb, Number(sourceId), onConflict)
+                    : props.mergeFromWorkbook(wb, Number(sourceId), onConflict),
+                  const count = (action: string) =>
+                    result.outcomes.filter((outcome) => outcome.action === action).length;
+                      added: count('added'),
+                      skipped: count('skipped'),
+                      overwritten: count('overwritten'),
+                      renamed: count('renamed'),
+              );
+            }

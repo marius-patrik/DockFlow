@@ -131,7 +131,7 @@
 - [x] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J) (slice 7, slide-paragraph unit + slide-smoke)
 - [x] Text direction (horizontal, rotate 90°/270°, stacked) (slice 7, slide-paragraph unit + slide-smoke)
 - [x] Align text in shape: top, middle, bottom; more options (slice 2, slide-smoke)
-- [ ] Convert to SmartArt (see §16)
+- [x] Convert to SmartArt (see §16) (layout picker by category + suggested layout, grouped/flat/top-only paragraph grouping, adjustable node cap with overflow merged into last node, in-place conversion keeping source text, convert back to text round-trips levels; server `presentations.convertToSmartArt`/`convertFromSmartArt`, slide-paragraph unit)
 - [x] Columns in text box (number, spacing) (slice 7, slide-paragraph unit + slide-smoke)
 - [x] Paragraph dialog (indents, spacing, tabs, line/page breaks) (slice 7, slide-paragraph unit + slide-smoke)
 - [x] Ruler: indent markers, tab stops (left/centre/right/decimal), margins (slice 7, slide-paragraph unit + slide-smoke)
