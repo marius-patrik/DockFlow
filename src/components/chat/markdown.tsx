@@ -22,11 +22,10 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const pattern =
     /(`+)([\s\S]*?)\1|!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*\n]+)\*|_([^_\n]+)_|(https?:\/\/[^\s<>()[\]]+)/g;
   let last = 0;
-  let match: RegExpExecArray | null;
   let index = 0;
-  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex scan
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
+  for (const match of text.matchAll(pattern)) {
+    const matchIndex = match.index ?? 0;
+    if (matchIndex > last) nodes.push(text.slice(last, matchIndex));
     const key = `${keyPrefix}-${index++}`;
     const [
       ,
@@ -106,7 +105,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       );
       if (trimmed.length < bareUrl.length) nodes.push(bareUrl.slice(trimmed.length));
     }
-    last = match.index + match[0].length;
+    last = matchIndex + match[0].length;
   }
   if (last < text.length) nodes.push(text.slice(last));
   return nodes;

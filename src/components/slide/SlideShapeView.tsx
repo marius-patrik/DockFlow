@@ -584,7 +584,6 @@ export function SlideShapeView(props: SlideShapeViewProps) {
               allowFullScreen
             />
           ) : shape.kind === 'audio' ? (
-            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
             <audio
               src={shape.mediaSource}
               controls
@@ -604,7 +603,6 @@ export function SlideShapeView(props: SlideShapeViewProps) {
               )}
             </audio>
           ) : (
-            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
             <video
               src={shape.mediaSource}
               poster={shape.mediaPosterDataUrl}

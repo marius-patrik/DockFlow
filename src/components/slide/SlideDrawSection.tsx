@@ -63,7 +63,6 @@ export function SlideDrawSection(props: {
   const duration = replayDurationMs(slide.shapes);
   const pad = draw.touchMode ? 'px-3 py-2.5 text-sm' : 'px-2 py-1 text-xs';
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop restarts on play/speed/duration only; draw/props.onDraw are the loop's own output, adding them would restart it every frame
   // Replay loop: each frame writes replayAtMs back through onDraw, so
   // depending on draw/onDraw would tear down and restart the loop on
   // every frame. Read the latest draw/onDraw through refs instead;

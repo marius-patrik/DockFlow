@@ -398,7 +398,6 @@ export function BlenderViewport(props: Props) {
     particleFrame,
   ]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;

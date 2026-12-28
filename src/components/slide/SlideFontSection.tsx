@@ -204,10 +204,10 @@ export function SlideFontSection({
             )}
           </select>
         </label>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested in the label */}
-        <label className="flex flex-col gap-1">
+        <label htmlFor="slide-font-char-spacing" className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Spacing (pt, custom)</span>
           <NumericInput
+            id="slide-font-char-spacing"
             aria-label="Character spacing pt"
             value={selected.charSpacingPt}
             step={0.25}
@@ -216,10 +216,10 @@ export function SlideFontSection({
             onChange={(v) => onShape({ charSpacingPt: v })}
           />
         </label>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested in the label */}
-        <label className="flex flex-col gap-1">
+        <label htmlFor="slide-font-baseline-offset" className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Baseline offset (%)</span>
           <NumericInput
+            id="slide-font-baseline-offset"
             aria-label="Baseline offset percent"
             value={selected.baselineOffsetPct}
             step={5}
@@ -267,10 +267,10 @@ export function SlideFontSection({
             <option value="tabular">Tabular</option>
           </select>
         </label>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested in the label */}
-        <label className="flex flex-col gap-1">
+        <label htmlFor="slide-font-stylistic-set" className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Stylistic set (0 = none)</span>
           <NumericInput
+            id="slide-font-stylistic-set"
             aria-label="Stylistic set"
             value={selected.stylisticSet}
             step={1}
@@ -303,10 +303,10 @@ export function SlideFontSection({
           onChange={(v) => onShape({ textReflection: v })}
         />
       </div>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested in the label */}
-      <label className="flex flex-col gap-1">
+      <label htmlFor="slide-font-rotation-3d" className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">3-D rotation (°)</span>
         <NumericInput
+          id="slide-font-rotation-3d"
           aria-label="3-D rotation degrees"
           value={selected.textRotation3d}
           step={5}
@@ -410,10 +410,10 @@ export function SlideFontSection({
             )}
           </select>
         </label>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested in the label */}
-        <label className="flex flex-1 flex-col gap-1">
+        <label htmlFor="slide-font-custom-size" className="flex flex-1 flex-col gap-1">
           <span className="text-xs text-muted-foreground">Custom size</span>
           <NumericInput
+            id="slide-font-custom-size"
             aria-label="Custom font size"
             value={selected.fontSize}
             step={1}

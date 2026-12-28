@@ -295,8 +295,6 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         </button>
       </div>
       {clipFrame && (
-        // biome-ignore lint/a11y/useKeyWithClickEvents: drag region over capture
-        // biome-ignore lint/a11y/noStaticElementInteractions: drag region over capture
         <img
           src={clipFrame}
           alt="Captured screen — drag to clip"

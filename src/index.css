@@ -5559,7 +5559,6 @@ html[data-motion="reduced"] .animate-spin {
 /* Tab activation/hover fades colour only; geometry never transitions
    (Dockview ships transition:none !important on .dv-tab). */
 :is(.dockview-theme-dark, .dockview-theme-light) .dv-tab {
-  /* biome-ignore lint/complexity/noImportantStyles: beats Dockview's transition:none !important */
   transition:
     background-color var(--motion-duration-fast) var(--motion-ease-standard),
     color var(--motion-duration-fast) var(--motion-ease-standard),
