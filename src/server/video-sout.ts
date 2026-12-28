@@ -232,7 +232,7 @@ export const videoSoutProcedures = {
       touch(room, ctx.session.user);
       return publicRoom(room, Date.now());
     }),
-  watchRoomChat: protectedProcedure
+  watchRoomAgent: protectedProcedure
     .input(z.object({ code: z.string().min(4).max(32), text: z.string().min(1).max(500) }))
     .mutation(({ ctx, input }) => {
       const room = roomByCode(input.code);

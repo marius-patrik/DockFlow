@@ -10,8 +10,8 @@ import {
   buildMusicSearchIndex,
   planScan,
   searchMusicIndex,
-  virtualWindow,
 } from '../src/lib/music-performance';
+import { virtualWindow } from '../src/lib/perf/virtual-window';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

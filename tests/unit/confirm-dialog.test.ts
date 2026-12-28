@@ -93,7 +93,7 @@ describe('native confirm migration (row 42)', () => {
   test('host is mounted once in App and copy exists in EN/CS/SK', () => {
     expect(read('src/App.tsx')).toContain('<ConfirmDialogHost />');
     for (const locale of ['en', 'cs', 'sk']) {
-      const source = read(`src/i18n/${locale}/part-17.ts`);
+      const source = read(`src/i18n/${locale}/${locale === 'en' ? 'part-17' : 'part-17b'}.ts`);
       expect(source).toContain('confirmDialog:');
       expect(source).toContain('closeDirtyTitle');
       expect(source).toContain('syncTitle');

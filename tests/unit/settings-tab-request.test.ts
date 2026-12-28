@@ -41,7 +41,8 @@ describe('settings tab deep-link (setup pick-a-look)', () => {
     expect(checklist).toContain("openPanel('settings')");
     const panel = read('src/panels/SettingsPanel/use-settings-panel.tsx');
     expect(panel).toContain('consumePendingSettingsTab()');
-    expect(panel).toContain("label: 'Profiles & themes'");
-    expect(panel).toContain("tab === 'profiles'");
+    const nav = read('src/panels/SettingsPanel/settings-nav-items.ts');
+    expect(nav).toContain("label: 'Profiles & themes'");
+    expect(nav).toContain("tab === 'profiles'");
   });
 });

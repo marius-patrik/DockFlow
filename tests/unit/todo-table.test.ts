@@ -111,8 +111,8 @@ describe('todo-table merge', () => {
     // Merge driver placement: the row moves to DECISIONS and deactivates.
     const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
     expect(merged).toHaveLength(1);
-    expect(merged[0].section).toBe('DECISIONS');
-    expect(merged[0].cells[2]).toBe('no');
+    expect(merged[0]?.section).toBe('DECISIONS');
+    expect(merged[0]?.cells[2]).toBe('no');
     expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
   });
 
@@ -143,8 +143,8 @@ describe('todo-table merge', () => {
       'todo-new-implementation-not-in-backlog',
     );
     const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
-    expect(merged[0].section).toBe('BACKLOG');
-    expect(merged[0].cells[2]).toBe('no');
+    expect(merged[0]?.section).toBe('BACKLOG');
+    expect(merged[0]?.cells[2]).toBe('no');
     expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
   });
 

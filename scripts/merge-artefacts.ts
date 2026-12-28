@@ -732,7 +732,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         detail: `TODO row has ${cells.length} cells, expected ${expectedCells} (fused or split row?)`,
       });
     const num = legacy ? cells[0] : (cells[0]!.match(/^(\d+)\./)?.[1] ?? '');
-    const item = legacy ? (cells[1] ?? '') : cells[0];
+    const item = legacy ? (cells[1] ?? '') : (cells[0] ?? '');
     if (num && isPlanPath(filePath) && Number(num) !== expectedNumber)
       findings.push({
         rule: 'todo-nonsequential-number',

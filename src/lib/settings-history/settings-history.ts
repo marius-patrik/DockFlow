@@ -15,7 +15,6 @@ export interface SettingsHistoryEntry {
   next: unknown;
 }
 
-export const SETTINGS_HISTORY_KEY = 'dockflow.settings-history.v1';
 export const SETTINGS_HISTORY_LIMIT = 100;
 
 export function appendSettingsHistory(
@@ -49,23 +48,6 @@ export function parseSettingsHistory(raw: string | null): SettingsHistoryEntry[]
       .slice(0, SETTINGS_HISTORY_LIMIT);
   } catch {
     return [];
-  }
-}
-
-export function loadSettingsHistory(): SettingsHistoryEntry[] {
-  try {
-    return parseSettingsHistory(localStorage.getItem(SETTINGS_HISTORY_KEY));
-  } catch {
-    return [];
-  }
-}
-
-export function recordSettingsChange(entry: SettingsHistoryEntry): void {
-  try {
-    const next = appendSettingsHistory(loadSettingsHistory(), entry);
-    localStorage.setItem(SETTINGS_HISTORY_KEY, JSON.stringify(next));
-  } catch {
-    // Storage unavailable/full: history is best-effort audit.
   }
 }
 

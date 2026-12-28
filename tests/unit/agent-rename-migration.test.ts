@@ -22,8 +22,8 @@ describe('chat -> agent rename migration', () => {
       grid: { root: { data: Array<{ data: { views: string[]; activeView: string } }> } };
     };
     expect(Object.keys(pruned.panels)).toEqual(['agent']);
-    expect(pruned.panels.agent.contentComponent).toBe('agent');
-    expect(pruned.grid.root.data[0].data.views).toEqual(['agent']);
-    expect(pruned.grid.root.data[0].data.activeView).toBe('agent');
+    expect(pruned.panels.agent?.contentComponent).toBe('agent');
+    expect(pruned.grid.root.data[0]?.data.views).toEqual(['agent']);
+    expect(pruned.grid.root.data[0]?.data.activeView).toBe('agent');
   });
 });

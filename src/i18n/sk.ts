@@ -9,6 +9,7 @@ import part05 from './sk/part-05';
 import part06 from './sk/part-06';
 import part07 from './sk/part-07';
 import part08 from './sk/part-08';
+import part08b from './sk/part-08b';
 import part09 from './sk/part-09';
 import part10 from './sk/part-10';
 import part11 from './sk/part-11';
@@ -20,6 +21,7 @@ import part16 from './sk/part-16';
 import part16b from './sk/part-16b';
 import part17 from './sk/part-17';
 import part17b from './sk/part-17b';
+import part17c from './sk/part-17c';
 import part18 from './sk/part-18';
 
 export default mergeLocaleParts(
@@ -31,6 +33,7 @@ export default mergeLocaleParts(
   part06,
   part07,
   part08,
+  part08b,
   part09,
   part10,
   part11,
@@ -42,5 +45,6 @@ export default mergeLocaleParts(
   part16b,
   part17,
   part17b,
+  part17c,
   part18,
 );

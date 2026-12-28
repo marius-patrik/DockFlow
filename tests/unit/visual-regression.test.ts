@@ -142,13 +142,12 @@ describe('profile switch tour (TODO row 67)', () => {
 
   test('seed gives every profile bucket its own tweak, first profile active', () => {
     const seed = JSON.parse(switchTourSeedSettings()) as {
-      values: Record<
-        string,
-        {
+      values: Record<string, unknown> & {
+        'appearance.profileState'?: {
           activeProfileId?: string;
           settingsByProfile?: Record<string, Record<string, unknown>>;
-        } & Record<string, unknown>
-      >;
+        };
+      };
     };
     const state = seed.values['appearance.profileState'];
     expect(state?.activeProfileId).toBe(VISUAL_PROFILE_IDS[0]);

@@ -1,0 +1,160 @@
+import type { SettingsNavItem } from '@/components/settings/SettingsNav';
+import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
+import {
+  type SettingsSurface,
+  sectionBelongsToSurface,
+  viewBelongsToSurface,
+} from '@/lib/settings-surface';
+import { useAppStore } from '@/store/app-store';
+import {
+  prefetchContextMenuEditor,
+  prefetchJsonView,
+  prefetchLanguageServers,
+  prefetchProfileEditor,
+  prefetchThemeEditor,
+} from './lazy-editors';
+
+/**
+ * Settings/Appearance navigation items (ratchet split from
+ * use-settings-panel): schema sections for the surface plus the
+ * customise/advanced views, filtered to the owning surface.
+ */
+export function settingsNavItems({
+  surface,
+  title,
+  tab,
+  query,
+  activeSectionId,
+  isModified,
+  isOwner,
+  setSearch,
+  setSectionId,
+  setTab,
+}: {
+  surface: SettingsSurface;
+  title: string;
+  tab: string;
+  query: string;
+  activeSectionId: string | undefined;
+  isModified: (key: string) => boolean;
+  isOwner: boolean | undefined;
+  setSearch: (value: string) => void;
+  setSectionId: (value: string) => void;
+  setTab: (value: string) => void;
+}): SettingsNavItem[] {
+  return [
+    ...SETTINGS_SCHEMA.sections
+      .filter((section) => sectionBelongsToSurface(section.id, surface))
+      .map((section) => ({
+        id: `section-${section.id}`,
+        label: section.title,
+        group: title,
+        modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
+        active: tab === 'form' && !query && activeSectionId === section.id,
+        onSelect: () => {
+          setSearch('');
+          setSectionId(section.id);
+          setTab('form');
+        },
+      })),
+    {
+      id: 'view-profiles',
+      group: 'Customise',
+      label: 'Profiles & themes',
+      active: tab === 'profiles',
+      onSelect: () => setTab('profiles'),
+      prefetch: prefetchProfileEditor,
+    },
+    {
+      id: 'view-theme',
+      group: 'Customise',
+      label: 'Theme',
+      active: tab === 'theme',
+      onSelect: () => setTab('theme'),
+      prefetch: prefetchThemeEditor,
+    },
+    {
+      id: 'view-pinned',
+      group: 'Customise',
+      label: 'Pinned panels',
+      active: tab === 'pinned',
+      onSelect: () => setTab('pinned'),
+    },
+    {
+      id: 'view-keybindings',
+      group: 'Customise',
+      label: 'Keybindings',
+      active: tab === 'keybindings',
+      onSelect: () => setTab('keybindings'),
+    },
+    {
+      id: 'view-window-rules',
+      group: 'Customise',
+      label: 'Window rules',
+      active: tab === 'window-rules',
+      onSelect: () => setTab('window-rules'),
+    },
+    {
+      id: 'view-context-menu',
+      group: 'Customise',
+      label: 'Context menu',
+      active: tab === 'context-menu',
+      onSelect: () => setTab('context-menu'),
+      prefetch: prefetchContextMenuEditor,
+    },
+    ...(isOwner
+      ? [
+          {
+            id: 'view-host-access',
+            group: 'Advanced',
+            label: 'Host access',
+            active: tab === 'host-access',
+            onSelect: () => setTab('host-access'),
+          },
+        ]
+      : []),
+    {
+      id: 'view-remote-servers',
+      group: 'Advanced',
+      label: 'Remote servers',
+      active: tab === 'remote-servers',
+      onSelect: () => setTab('remote-servers'),
+    },
+    {
+      id: 'view-language-servers',
+      group: 'Advanced',
+      label: 'Language servers',
+      active: tab === 'language-servers',
+      onSelect: () => setTab('language-servers'),
+      prefetch: prefetchLanguageServers,
+    },
+    {
+      id: 'view-shell-layout',
+      group: 'Customise',
+      label: 'Edit shell layout',
+      active: false,
+      onSelect: () => useAppStore.getState().setShellEditMode(true),
+    },
+    {
+      id: 'view-history',
+      group: 'Advanced',
+      label: 'History',
+      active: tab === 'history',
+      onSelect: () => setTab('history'),
+    },
+    {
+      id: 'view-json',
+      group: 'Advanced',
+      label: 'JSON values',
+      active: tab === 'json',
+      onSelect: () => setTab('json'),
+      prefetch: prefetchJsonView,
+    },
+  ].filter(
+    (item) =>
+      item.id.startsWith('section-') ||
+      (item.id === 'view-shell-layout'
+        ? surface === 'appearance'
+        : viewBelongsToSurface(item.id.replace('view-', ''), surface)),
+  );
+}

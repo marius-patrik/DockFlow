@@ -125,7 +125,7 @@ describe('constituent disarm + duplicate CI cancel plan', () => {
       restPrToPr({
         number: 7,
         draft: false,
-        head: { ref: 'agent/x' },
+        head: { ref: 'agent/x', sha: 'abc123' },
         base: { ref: 'dev' },
         labels: [{ name: 'hold' }],
         auto_merge: { enabled_by: {} },
@@ -134,6 +134,7 @@ describe('constituent disarm + duplicate CI cancel plan', () => {
     ).toEqual({
       number: 7,
       headRefName: 'agent/x',
+      headRefOid: 'abc123',
       baseRefName: 'dev',
       isDraft: false,
       labels: [{ name: 'hold' }],

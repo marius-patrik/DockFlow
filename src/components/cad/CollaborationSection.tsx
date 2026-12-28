@@ -235,7 +235,11 @@ export function CollaborationSection({
     if (first) return focusFormField(first);
     if (designId === null) return;
     void run(async () => {
-      await commentReply.mutateAsync({ id: designId, commentId, body: replyBody[commentId] });
+      await commentReply.mutateAsync({
+        id: designId,
+        commentId,
+        body: replyBody[commentId] ?? '',
+      });
       setReplyBody({ ...replyBody, [commentId]: '' });
     });
   };

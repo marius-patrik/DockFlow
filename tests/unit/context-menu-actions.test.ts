@@ -33,8 +33,10 @@ mock.module('@/lib/layout', () => ({
   stackWindowById: () => true,
   toggleAlwaysOnTopById: () => {},
   toggleFloatPanelById: () => {},
+  stepLayoutArrangement: () => null,
 }));
 mock.module('@/store/app-store', () => ({
+  registerEditorOpener: () => {},
   useAppStore: Object.assign(() => null, {
     getState: () => ({
       previewFile: null,
@@ -154,6 +156,8 @@ describe('context-menu action builders', () => {
     const editLayout = { id: 'layout.edit-shell', label: 'Edit shell layout' };
     expect(buildLayoutActions(editLayout).map((action) => action.id)).toEqual([
       'layout.save',
+      'layout.undo',
+      'layout.redo',
       'layout.reset',
       'layout.edit-shell',
     ]);

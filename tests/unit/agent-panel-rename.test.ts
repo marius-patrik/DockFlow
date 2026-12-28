@@ -12,7 +12,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 describe('agent panel rename', () => {
   test('i18n panel title is Agent in every locale', () => {
     for (const lang of ['en', 'cs', 'sk']) {
-      expect(read(`src/i18n/${lang}/part-08.ts`)).toContain("agent: 'Agent',");
+      expect(read(`src/i18n/${lang}/part-08b.ts`)).toContain("agent: 'Agent',");
     }
   });
 

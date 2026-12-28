@@ -230,18 +230,20 @@ export function planConstituentActions(prs: ConstituentPr[], tips: string[]): Co
 export function restPrToPr(raw: Record<string, unknown>): {
   number: number;
   headRefName: string;
+  headRefOid: string;
   baseRefName: string;
   isDraft: boolean;
   labels: { name: string }[];
   autoMergeRequest: unknown;
   mergeStateStatus?: string | undefined;
 } {
-  const head = raw.head as { ref?: string } | undefined;
+  const head = raw.head as { ref?: string; sha?: string } | undefined;
   const base = raw.base as { ref?: string } | undefined;
   const mergeableState = typeof raw.mergeable_state === 'string' ? raw.mergeable_state : undefined;
   return {
     number: Number(raw.number),
     headRefName: head?.ref ?? '',
+    headRefOid: head?.sha ?? '',
     baseRefName: base?.ref ?? '',
     isDraft: raw.draft === true,
     labels: ((raw.labels as { name: string }[] | undefined) ?? []).map((l) => ({ name: l.name })),

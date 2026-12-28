@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import csPart16b from '../../src/i18n/cs/part-16b';
-import enPart16b from '../../src/i18n/en/part-16b';
+import enPart16c from '../../src/i18n/en/part-16c';
 import skPart16b from '../../src/i18n/sk/part-16b';
 import { nextRovingIndex } from '../../src/lib/accessibility/next-roving-index';
 import { nextTabIndex } from '../../src/lib/accessibility/next-tab-index';
@@ -128,7 +128,7 @@ describe('input labels (UX §8)', () => {
 
 describe('a11y i18n parity (EN/CS/SK)', () => {
   test('every a11y key exists in all three locales', () => {
-    const en = Object.keys(enPart16b.a11y).sort();
+    const en = Object.keys(enPart16c.a11y).sort();
     expect(Object.keys(csPart16b.a11y).sort()).toEqual(en);
     expect(Object.keys(skPart16b.a11y).sort()).toEqual(en);
     expect(en.length).toBeGreaterThan(30);

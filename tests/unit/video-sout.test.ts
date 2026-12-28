@@ -12,7 +12,7 @@ import {
   parseSapHeader,
   parseSoutDestination,
   projectedWatchPosition,
-  validateWatchChat,
+  validateWatchAgent,
   type WatchState,
   watchDriftAction,
 } from '../../src/lib/video-sout';
@@ -124,14 +124,14 @@ describe('watch together state', () => {
     expect(retitled.positionSec).toBe(0);
     expect(retitled.playing).toBe(false);
   });
-  test('drift thresholds, room codes and chat validation', () => {
+  test('drift thresholds, room codes and agent validation', () => {
     expect(watchDriftAction(0.1)).toBe('none');
     expect(watchDriftAction(-1.5)).toBe('nudge');
     expect(watchDriftAction(5)).toBe('seek');
     expect(normalizeRoomCode(' ab-cd 1234 ')).toBe('ABCD1234');
-    expect(validateWatchChat('  hello  ')).toBe('hello');
-    expect(validateWatchChat('   ')).toBeNull();
-    expect(validateWatchChat('x'.repeat(900))?.length).toBe(500);
+    expect(validateWatchAgent('  hello  ')).toBe('hello');
+    expect(validateWatchAgent('   ')).toBeNull();
+    expect(validateWatchAgent('x'.repeat(900))?.length).toBe(500);
   });
 });
 

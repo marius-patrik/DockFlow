@@ -116,7 +116,7 @@ describe('whats-new unseen (§16 on-update badge)', () => {
     expect(hasUnseenWhatsNew('2026-12-28', '2026-12-28')).toBe(false);
     const unseen = unseenWhatsNewSinceDate(WHATS_NEW, '2000-01-01');
     expect(unseen.length).toBe(WHATS_NEW.length);
-    expect(LATEST_WHATS_NEW_DATE).toBe(WHATS_NEW[0]?.date);
+    expect(WHATS_NEW[0]?.date).toBe(LATEST_WHATS_NEW_DATE);
   });
 });
 

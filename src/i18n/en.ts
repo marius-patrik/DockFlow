@@ -7,6 +7,7 @@ import part05 from './en/part-05';
 import part06 from './en/part-06';
 import part07 from './en/part-07';
 import part08 from './en/part-08';
+import part08b from './en/part-08b';
 import part09 from './en/part-09';
 import part10 from './en/part-10';
 import part11 from './en/part-11';
@@ -16,6 +17,7 @@ import part14 from './en/part-14';
 import part15 from './en/part-15';
 import part16 from './en/part-16';
 import part16b from './en/part-16b';
+import part16c from './en/part-16c';
 import part17 from './en/part-17';
 import part18 from './en/part-18';
 import { mergeLocaleParts } from './merge-locale-parts';
@@ -29,6 +31,7 @@ export default mergeLocaleParts(
   part06,
   part07,
   part08,
+  part08b,
   part09,
   part10,
   part11,
@@ -38,6 +41,7 @@ export default mergeLocaleParts(
   part15,
   part16,
   part16b,
+  part16c,
   part17,
   part18,
 );

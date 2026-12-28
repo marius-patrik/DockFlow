@@ -834,15 +834,19 @@ async function buildBatch(index: number, tips: string[], baseRef: string): Promi
     // latest base + any tips not yet contained below.
     const landed: string[] = [];
     const failed: string[] = [];
+    const stacks: { branch: string; sha: string }[] = [];
     await mergeUnion(existingWt, baseRef, `${branch} <- ${baseRef} (reuse)`);
     for (const tip of tips) {
+      const sha = (await git(['rev-parse', tip])).out.trim();
       const contained = (await git(['merge-base', '--is-ancestor', tip, branch])).code === 0;
-      if (contained || (await mergeUnion(existingWt, tip, `${branch} <- ${tip}`))) landed.push(tip);
-      else failed.push(tip);
+      if (contained || (await mergeUnion(existingWt, tip, `${branch} <- ${tip}`))) {
+        landed.push(tip);
+        stacks.push({ branch: tip, sha });
+      } else failed.push(tip);
     }
     await reconcileTodoInDir(existingWt);
     console.log(`batch ${index + 1}: reused ${branch} (${landed.length}/${tips.length} tip(s))`);
-    return { branch, dir: existingWt, landed, failed };
+    return { branch, dir: existingWt, landed, failed, stacks };
   }
   rmSync(dir, { recursive: true, force: true });
   const branchExists =

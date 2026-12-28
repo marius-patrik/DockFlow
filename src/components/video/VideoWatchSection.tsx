@@ -76,7 +76,7 @@ export function VideoWatchSection({
   );
   const command = useMutation(trpc.video.watchRoomCommand.mutationOptions({ onError }));
   const chat = useMutation(
-    trpc.video.watchRoomChat.mutationOptions({
+    trpc.video.watchRoomAgent.mutationOptions({
       onSuccess: () => setChatText(''),
       onError,
     }),
