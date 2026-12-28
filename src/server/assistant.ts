@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { user } from '../db/auth-schema';
 import { effectiveAccountRole } from './account-role';
 import { isMachineOwner } from './machine-owner';
-import { protectedProcedure, protectedProcedure, requireDb, t, t } from './procedure';
+import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
  * Assistant bridge: a file-based mailbox between Dockflow's Chat panel and
@@ -102,8 +102,6 @@ export async function isAssistantOwner(candidate: { id: string; email: string })
 }
 
 /** General machine-owner rule (admin/host gates share it). */
-export const isMachineOwner = isAssistantOwner;
-export const isAssistantOwner = isMachineOwner;
 export { isMachineOwner };
 
 async function requireOwner(candidate: BridgeUser): Promise<void> {
