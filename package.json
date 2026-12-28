@@ -22,6 +22,7 @@
     "db:embedded": "bun run scripts/db-embedded.ts",
     "test": "bun test tests/unit",
     "test:e2e": "bun run scripts/e2e-flow.ts",
+    "test:smoke": "bun run scripts/client-smoke.ts",
     "verify": "bun run scripts/verify.ts",
     "verify:fast": "bun run scripts/verify-fast.ts",
     "dispatch": "bun run scripts/dispatch.ts",
