@@ -141,7 +141,7 @@ behaviour is unchanged until slice 3 wires selection.
 ## Host-shell finish (2026-12-28)
 
 Slice 4 runner landed: the Tauri shell spawns system OpenSSH
-(`src-tauri/src/ssh_runner.rs`: `ssh_probe`, `ssh_tunnel_start`,
+(`apps/native/src/ssh_runner.rs`: `ssh_probe`, `ssh_tunnel_start`,
 `ssh_tunnel_stop`; argv re-validated natively, `-o` allowlist, stdin
 closed, no password/passphrase ever accepted). Client wiring
 (`connect-remote-server.ts` + `ssh-login/ssh-runner.ts`): probe

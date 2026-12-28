@@ -59,11 +59,11 @@ function stampJsonVersion(file: string, version: string): void {
 
 function stamp(release: ReleaseVersion): void {
   stampJsonVersion(path.join(root, 'package.json'), release.version);
-  stampJsonVersion(path.join(root, 'src-tauri/tauri.conf.json'), release.version);
-  const cargoToml = path.join(root, 'src-tauri/Cargo.toml');
+  stampJsonVersion(path.join(root, 'apps/native/tauri.conf.json'), release.version);
+  const cargoToml = path.join(root, 'apps/native/Cargo.toml');
   const cargo = readFileSync(cargoToml, 'utf8');
   const stamped = cargo.replace(/^version = "[^"]*"$/m, `version = "${release.version}"`);
-  if (stamped === cargo) throw new Error('no version line found in src-tauri/Cargo.toml');
+  if (stamped === cargo) throw new Error('no version line found in apps/native/Cargo.toml');
   writeFileSync(cargoToml, stamped);
 }
 
