@@ -5663,3 +5663,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   comma), repaired same-change. Unit tests
   `tests/unit/merge-artefacts.test.ts` + autonomy-smoke checks.
   Tier 3 (verify gate) — flag for Patrik review at merge.
+- 2026-12-27: Code quality: `src/server/sheet.ts` (298 → 11) split
+  one function per file into `src/server/sheet/` (inputs, workbook
+  serialiser renamed `workbookToClient`, owned-workbook lookup, xlsx
+  path assertion, workbook-or-id resolution deduplicated from three
+  copies into `resolveWorkbookInput`, workbook/conversion/template/
+  file procedure groups composed in original order by
+  `sheet-router.ts`); migration barrel keeps the public API and MCP
+  projection (17 procedures, same names/order). Behaviour identical;
+  new helper unit tests 5/5, sheet smoke all ok, Biome clean.
