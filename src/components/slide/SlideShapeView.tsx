@@ -43,11 +43,12 @@ function ChartView({ shape }: { shape: SlideShape }) {
   const palette = SMARTART_PALETTE;
   const first = chart.series[0].values;
   const label = shape.altText || 'Chart';
+  const count = Math.max(chart.categories.length, ...chart.series.map((s) => s.values.length), 1);
   if (type === 'pie' || type === 'doughnut' || type === 'sunburst') {
     const rings = type === 'sunburst' ? chart.series : [chart.series[0]];
     return (
       <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={label}>
-        {rings.map((series, ring) => {
+        {rings.flatMap((series, ring) => {
           const total = Math.max(
             1,
             series.values.reduce((a, b) => a + Math.abs(b), 0),
@@ -78,7 +79,6 @@ function ChartView({ shape }: { shape: SlideShape }) {
       </svg>
     );
   }
-  const count = Math.max(chart.categories.length, ...chart.series.map((s) => s.values.length), 1);
   const all = chart.series.flatMap((s) => s.values);
   const max = Math.max(1, ...all.map(Math.abs));
   const y = (v: number) => 54 - (Math.max(0, v) / max) * 48;
@@ -228,22 +228,20 @@ function ChartView({ shape }: { shape: SlideShape }) {
     // column / line / area / combo / stock / surface / map fallbacks.
     const bars =
       type === 'column' || type === 'combo' || type === 'map'
-        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) =>
-            series.values.map((value, i) => {
-              const slot = 90 / count;
-              const seriesCount = type === 'combo' ? 1 : chart.series.length;
-              return (
-                <rect
-                  key={`${series.name}-${chart.categories[i] ?? series.name}`}
-                  x={7 + i * slot + (si * slot * 0.7) / seriesCount}
-                  y={y(value)}
-                  width={(slot * 0.7) / seriesCount}
-                  height={54 - y(value)}
-                  fill={series.color}
-                />
-              );
-            }),
-          )
+        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) => {
+            const seriesCount = type === 'combo' ? 1 : chart.series.length;
+            const slot = 90 / count;
+            return series.values.map((value, i) => (
+              <rect
+                key={`${series.name}-${chart.categories[i] ?? series.name}`}
+                x={7 + i * slot + (si * slot * 0.7) / seriesCount}
+                y={y(value)}
+                width={(slot * 0.7) / seriesCount}
+                height={54 - y(value)}
+                fill={series.color}
+              />
+            ));
+          })
         : null;
     const lines =
       type === 'column' || type === 'map'
@@ -292,8 +290,8 @@ function IconView({ shape }: { shape: SlideShape }) {
   if (!found) return null;
   return (
     <svg
-      viewBox="0 0 24 24"
       className="h-full w-full"
+      viewBox="0 0 24 24"
       fill="none"
       stroke={shape.iconColor}
       strokeWidth="1.8"
@@ -765,7 +763,10 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         shape.kind !== 'chart' &&
         shape.kind !== 'ink' &&
         shape.kind !== 'icon' &&
-        shape.kind !== 'smartart' ? (
+        shape.kind !== 'smartart' &&
+        shape.kind !== 'video' &&
+        shape.kind !== 'audio' &&
+        shape.kind !== 'cameo' ? (
         <div
           className="flex h-full w-full flex-col overflow-hidden whitespace-pre-wrap"
           style={{ justifyContent: justify }}
@@ -859,6 +860,10 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     shape.kind === 'chart' ||
     shape.kind === 'icon' ||
     shape.kind === 'smartart' ||
+    shape.kind === 'video' ||
+    shape.kind === 'audio' ||
+    shape.kind === 'cameo' ||
+    shape.kind === 'ink' ||
     shape.kind === 'line'
       ? { background: 'transparent' }
       : fillCss(shape)),
@@ -893,6 +898,26 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     ...props.style,
   };
   const hasLink = Boolean(shape.hyperlink) || shape.linkKind !== 'none';
+  if (!interactive && shape.hyperlink && !props.onFollowLink) {
+    return (
+      <a
+        href={shape.hyperlink}
+        target="_blank"
+        rel="noreferrer"
+        className="absolute block"
+        style={style}
+        aria-label={shape.screenTip || shape.altText || shape.text || shape.name}
+        data-screen-tip={shape.screenTip || undefined}
+        onClick={(e) => e.stopPropagation()}
+        onMouseEnter={() => {
+          if (shape.actionOn === 'hover' && shape.actionKind !== 'none')
+            props.onFollowLink?.(shape);
+        }}
+      >
+        {content}
+      </a>
+    );
+  }
   return (
     <div
       className="absolute"
@@ -925,43 +950,3 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     </div>
   );
 }
-        {rings.flatMap((series, ring) => {
-        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) => {
-            const seriesCount = type === 'combo' ? 1 : chart.series.length;
-            const slot = 90 / count;
-            return series.values.map((value, i) => (
-              <rect
-                key={`${series.name}-${chart.categories[i] ?? series.name}`}
-                x={7 + i * slot + (si * slot * 0.7) / seriesCount}
-                y={y(value)}
-                width={(slot * 0.7) / seriesCount}
-                height={54 - y(value)}
-                fill={series.color}
-            ));
-            key={r}
-        shape.kind !== 'smartart' &&
-        shape.kind !== 'video' &&
-        shape.kind !== 'audio' &&
-        shape.kind !== 'cameo' ? (
-    shape.kind === 'video' ||
-    shape.kind === 'audio' ||
-    shape.kind === 'cameo' ||
-    shape.kind === 'ink' ||
-  if (!interactive && shape.hyperlink && !props.onFollowLink) {
-      <a
-        href={shape.hyperlink}
-        target="_blank"
-        rel="noreferrer"
-        className="absolute block"
-        style={style}
-        aria-label={shape.screenTip || shape.altText || shape.text || shape.name}
-        data-screen-tip={shape.screenTip || undefined}
-        onClick={(e) => e.stopPropagation()}
-        onMouseEnter={() => {
-          if (shape.actionOn === 'hover' && shape.actionKind !== 'none')
-            props.onFollowLink?.(shape);
-        }}
-      >
-        {content}
-      </a>
-                  className="border border-gray-300 px-2 py-1 text-left align-middle"

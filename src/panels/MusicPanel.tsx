@@ -2022,6 +2022,7 @@ export function MusicPanel() {
               const track = libraryById.get(trackId);
               if (track) playContext([queueItemFor(track)], 0, t('music.residency'));
             }}
+            onPlayClientFile={(clientPlay) => play(clientPlay)}
           />
         )}
         {view === 'catalogue' && <MusicCatalogueView />}
@@ -2523,22 +2524,3 @@ export function MusicPanel() {
     </div>
   );
 }
-   * and play from index; kind + label ride along (slice 43). */
-    const next = buildContextQueue(items, {
-    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
-      node.connect(gain).connect(analyser).connect(ctx.destination);
-      graphRef.current = { ctx, gain, analyser, filters };
-      musicStreamUrl(
-        trackId,
-        effectiveStreamQuality(
-          musicSettings,
-          (
-            navigator as Navigator & {
-              connection?: {
-                saveData?: boolean | undefined;
-                effectiveType?: string | undefined;
-                type?: string | undefined;
-              };
-          ).connection,
-      url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
-      url: `/api/music/podcast-episode/${episode.episodeId}`,
