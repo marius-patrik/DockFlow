@@ -99,7 +99,9 @@ export function PanelError({
   const message =
     error instanceof Error
       ? error.message
-      : t('panelErrorFallback', { defaultValue: 'Something went wrong loading this panel.' });
+      : typeof error === 'string' && error.trim()
+        ? error
+        : t('panelErrorFallback', { defaultValue: 'Something went wrong loading this panel.' });
   return (
     <div data-panel-state className="flex h-full items-start justify-center p-4">
       <Alert variant="destructive" className="w-full max-w-xl">
