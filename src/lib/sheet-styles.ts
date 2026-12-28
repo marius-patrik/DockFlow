@@ -210,7 +210,11 @@ export function cellStyleCatalogue(workbook?: SheetWorkbook): { styles: CellStyl
       category: builtin.category,
       builtin: true,
       overridden: Boolean(override),
-      patch: (override?.patch as SheetFormatPatch | undefined) ?? builtin.patch,
+      patch:
+        override &&
+        (Object.keys(override.patch ?? {}).length || Object.keys(override.format ?? {}).length)
+          ? ((override.patch ?? override.format) as SheetFormatPatch)
+          : builtin.patch,
       ...(override?.protection ? { protection: override.protection } : {}),
     };
   });
@@ -221,7 +225,7 @@ export function cellStyleCatalogue(workbook?: SheetWorkbook): { styles: CellStyl
       category: entry.category ?? 'Custom',
       builtin: false,
       overridden: false,
-      patch: entry.patch as SheetFormatPatch,
+      patch: (entry.patch ?? entry.format ?? {}) as SheetFormatPatch,
       ...(entry.protection ? { protection: entry.protection } : {}),
     });
   }
@@ -380,6 +384,7 @@ export function upsertCellStyle(
     name,
     ...(options.category ? { category: options.category } : {}),
     patch: patch as Record<string, unknown>,
+    format: patch as SheetCellStyle['format'],
     ...(options.protection ? { protection: options.protection } : {}),
   };
   const index = next.cellStyles.findIndex((c) => sameName(c.name, name));
@@ -444,7 +449,7 @@ export function mergeCellStyles(
     next = upsertCellStyle(next, {
       name: entry.name,
       ...(entry.category ? { category: entry.category } : {}),
-      patch: entry.patch as SheetFormatPatch,
+      patch: (entry.patch ?? entry.format ?? {}) as SheetFormatPatch,
       ...(entry.protection ? { protection: entry.protection } : {}),
     }).workbook;
     (exists ? overwritten : added).push(entry.name);

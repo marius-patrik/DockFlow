@@ -93,13 +93,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Core', 'input', 'Input border', 'oklch(1 0 0 / 15%)', 'oklch(0.922 0 0)'),
   color('Core', 'ring', 'Focus ring', 'oklch(0.556 0 0)', 'oklch(0.6 0 0)'),
   color('Core', 'overlay', 'Modal overlay', 'oklch(0 0 0 / 45%)', 'oklch(0 0 0 / 25%)'),
-  color(
-    'Core',
-    'selection',
-    'Text selection',
-    'oklch(0.55 0.14 275 / 45%)',
-    'oklch(0.75 0.12 275 / 40%)',
-  ),
+  color('Core', 'selection', 'Text selection', 'oklch(0.55 0 0 / 45%)', 'oklch(0.75 0 0 / 40%)'),
   color('Core', 'scrollbar-thumb', 'Scrollbar thumb', 'oklch(1 0 0 / 18%)', 'oklch(0 0 0 / 22%)'),
   color('Core', 'scrollbar-track', 'Scrollbar track', 'transparent', 'transparent'),
   color(
@@ -493,13 +487,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'oklch(0.985 0 0)',
     'oklch(0.145 0 0)',
   ),
-  color(
-    'Shell',
-    'sidebar-primary',
-    'Sidebar primary',
-    'oklch(0.488 0.243 264.376)',
-    'oklch(0.205 0 0)',
-  ),
+  color('Shell', 'sidebar-primary', 'Sidebar primary', 'oklch(0.985 0 0)', 'oklch(0.205 0 0)'),
   color(
     'Shell',
     'sidebar-primary-foreground',
