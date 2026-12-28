@@ -20,6 +20,11 @@ export function closeDesignDecision(input: {
   dirty: boolean;
   autosaveEnabled: boolean;
 }): { prompt: boolean; choices: CadCloseChoice[]; defaultChoice: CadCloseChoice } {
+export function closeDesignDecision(input: { dirty: boolean; autosaveEnabled: boolean }): {
+  prompt: boolean;
+  choices: CadCloseChoice[];
+  defaultChoice: CadCloseChoice;
+} {
   if (!input.dirty) return { prompt: false, choices: ['discard'], defaultChoice: 'discard' };
   return {
     prompt: true,
@@ -82,6 +87,8 @@ function distanceToSegment(
   const dy = b.y - a.y;
   const lengthSq = dx * dx + dy * dy;
   const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq));
+  const t =
+    lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq));
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
@@ -108,6 +115,11 @@ export function paintSelect(
 }
 
 function mergeSelection(current: string[], hit: string[], mode: 'replace' | 'add' | 'remove'): string[] {
+function mergeSelection(
+  current: string[],
+  hit: string[],
+  mode: 'replace' | 'add' | 'remove',
+): string[] {
   if (mode === 'replace') return [...new Set(hit)];
   if (mode === 'add') return [...new Set([...current, ...hit])];
   const remove = new Set(hit);
@@ -193,6 +205,14 @@ export function vertexCurvature(positions: number[], indices: number[]): number[
     const lb = Math.hypot(b[0] ?? 0, b[1] ?? 0, b[2] ?? 0);
     if (la === 0 || lb === 0) return 0;
     const cos = ((a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0) + (a[2] ?? 0) * (b[2] ?? 0)) / (la * lb);
+    const a = [0, 1, 2].map(
+      (axis) => (positions[p * 3 + axis] ?? 0) - (positions[at * 3 + axis] ?? 0),
+    );
+    const b = [0, 1, 2].map(
+      (axis) => (positions[q * 3 + axis] ?? 0) - (positions[at * 3 + axis] ?? 0),
+    const cos =
+      ((a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0) + (a[2] ?? 0) * (b[2] ?? 0)) /
+      (la * lb);
     return Math.acos(Math.max(-1, Math.min(1, cos)));
   };
   for (let i = 0; i + 2 < indices.length; i += 3) {
@@ -266,6 +286,8 @@ export function undercutAnalysis(
   for (let i = 0; i + 2 < indices.length; i += 3, face++) {
     const normal = faceNormal(positions, indices[i] ?? 0, indices[i + 1] ?? 0, indices[i + 2] ?? 0);
     const dot = normal[0] * (pull[0] ?? 0) + normal[1] * (pull[1] ?? 0) + normal[2] * (pull[2] ?? 0);
+    const dot =
+      normal[0] * (pull[0] ?? 0) + normal[1] * (pull[1] ?? 0) + normal[2] * (pull[2] ?? 0);
     const draftDegrees = 90 - (Math.acos(Math.max(-1, Math.min(1, Math.abs(dot)))) * 180) / Math.PI;
     if (dot < -Math.sin((minDraftDegrees * Math.PI) / 180)) undercutFaces.push(face);
     else if (draftDegrees < minDraftDegrees) lowDraftFaces.push(face);
@@ -288,6 +310,7 @@ export type CadBrowserNodeKind =
   | 'origin'
   | 'joint'
   | 'feature';
+  'root' | 'component' | 'body' | 'sketch' | 'origin' | 'joint' | 'feature';
 
 export interface CadBrowserNode {
   id: string;
@@ -490,6 +513,11 @@ export function shortcutBarCommands(
   return customisation.shortcutBar.map((commandId) => {
     const command = CAD_COMMANDS.find((entry) => entry.id === commandId);
     return { commandId, label: command?.label ?? commandId, workspace: command?.workspace ?? 'design' };
+    return {
+      commandId,
+      label: command?.label ?? commandId,
+      workspace: command?.workspace ?? 'design',
+    };
   });
 }
 

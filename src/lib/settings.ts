@@ -42,14 +42,13 @@ import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,
+  resolvePanelAlignment as resolveCanonicalPanelAlignment,
   resolveEditorActionsLocation,
   resolveHotExit,
-  resolvePanelAlignment,
   resolvePreferredThemeName,
   resolveTerminalTabsEnabled,
 } from '@/lib/workbench-options/resolve-settings-batch3';
@@ -79,19 +78,6 @@ import {
  * plus every profile's snapshot inside `appearance.profileState`
  * (docs/plans/settings-per-profile.md).
  */
-
-let hotExitGuardInstalled = false;
-/** files.hotExit=off: prompt before leaving with dirty editors. */
-function ensureHotExitGuard(): void {
-  if (hotExitGuardInstalled || typeof window === 'undefined') return;
-  hotExitGuardInstalled = true;
-  window.addEventListener('beforeunload', (event) => {
-    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
-    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
-      event.preventDefault();
-    }
-  });
-}
 
 export type SettingFieldType =
   | 'text'
@@ -373,6 +359,19 @@ function validAccent(values: SettingsValues): string | null {
     : null;
 }
 
+let hotExitGuardInstalled = false;
+/** files.hotExit=off: prompt before leaving with dirty editors. */
+function ensureHotExitGuard(): void {
+  if (hotExitGuardInstalled || typeof window === 'undefined') return;
+  hotExitGuardInstalled = true;
+  window.addEventListener('beforeunload', (event) => {
+    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
+    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
+      event.preventDefault();
+    }
+  });
+}
+
 /** Apply every setting that has real app behaviour. */
 export function applySettings(unmigratedValues: SettingsValues): void {
   const rawValues = migrateSettingKeys(unmigratedValues);
@@ -420,20 +419,22 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Theme: dark / light / system (resolved into the store + document class).
   const workbench = resolveWorkbenchOptions(merged);
   const theme = workbench.autoDetectColorScheme ? 'system' : values['appearance.theme'];
-  const systemMode = (): 'dark' | 'light' =>
-    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   const resolveTheme = (): 'dark' | 'light' => {
     if (theme === 'light') return 'light';
     if (theme !== 'system') return 'dark';
-    const mode = systemMode();
+    const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light'
+      : 'dark';
     const preferred = resolvePreferredThemeName(
       merged[
-        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
+        systemMode === 'dark'
+          ? 'workbench.preferredDarkColorTheme'
+          : 'workbench.preferredLightColorTheme'
       ],
-      mode,
+      systemMode,
     );
     document.documentElement.dataset.preferredColorTheme = preferred;
-    return preferredThemeMode(preferred, mode);
+    return preferredThemeMode(preferred, systemMode);
   };
   const resolved = resolveTheme();
   store.setResolvedTheme(resolved);
@@ -639,11 +640,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  const showTabsRaw =
-    'workbench.editorShowTabs' in values
-      ? merged['workbench.editorShowTabs']
-      : previousValues['workbench.editorShowTabs'];
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
+  // Legacy workbench.editorShowTabs is migrated into the canonical key
+  // in merged values; canonical workbench.editor.showTabs wins when present.
+  if ('workbench.editor.showTabs' in values) {
+    document.documentElement.dataset.showTabs = resolveShowTabs(
+      merged['workbench.editor.showTabs'],
+    );
+  }
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
@@ -719,6 +722,40 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? values['workbench.panelAlignment']
       : previousValues['workbench.panelAlignment'],
   );
+  // Canonical VS Code keys (settings batches 3/4): same datasets, the
+  // dotted canonical spelling wins when a profile/settings file uses it.
+  if ('workbench.panel.alignment' in values) {
+    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
+      merged['workbench.panel.alignment'],
+    );
+  }
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  );
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  );
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  );
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
   const secondaryPanelLocation =
     'general.secondaryPanelLocation' in values
       ? values['general.secondaryPanelLocation']
@@ -923,25 +960,3 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
-  const editorShowTabsRaw =
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);
-  resolvePanelAlignment as resolveCanonicalPanelAlignment,
-    const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
-      ? 'light'
-      : 'dark';
-        systemMode === 'dark'
-          ? 'workbench.preferredDarkColorTheme'
-          : 'workbench.preferredLightColorTheme'
-      systemMode,
-    return preferredThemeMode(preferred, systemMode);
-  // Canonical VS Code key (workbench.editor.showTabs) wins when present.
-  if ('workbench.editor.showTabs' in values) {
-    document.documentElement.dataset.showTabs = resolveShowTabs(
-      merged['workbench.editor.showTabs'],
-  // Canonical VS Code keys (settings batches 3/4): same datasets, the
-  // dotted canonical spelling wins when a profile/settings file uses it.
-  if ('workbench.panel.alignment' in values) {
-    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
-      merged['workbench.panel.alignment'],
-const editorShowTabsRaw = (document.documentElement.dataset.showTabs =
-  resolveEditorShowTabs(editorShowTabsRaw));

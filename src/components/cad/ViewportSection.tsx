@@ -593,6 +593,7 @@ export function ViewportSection({
             variant="outline"
             onClick={() => setClosePrompt(false)}
           >
+          <Button type="button" size="sm" variant="outline" onClick={() => setClosePrompt(false)}>
             {t('cadViewport.discardClose')}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setClosePrompt(false)}>

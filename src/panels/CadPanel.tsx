@@ -387,6 +387,7 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
             color: cadViewportEdgeColour(
               normalizeCustomisation(design.customisation).preferences,
             ),
+            color: cadViewportEdgeColour(normalizeCustomisation(design.customisation).preferences),
           }),
         );
         group.add(edges);

@@ -85,6 +85,16 @@ describe('cad viewport interaction slice 35', () => {
     expect(paintSelect(entities, [{ x: 50, y: 50 }], 2)).toEqual(['b']);
     expect(
       paintSelect(entities, [{ x: 0, y: 0 }, { x: 10, y: 10 }], 1, [], 'replace'),
+      paintSelect(
+        entities,
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 10 },
+        ],
+        1,
+        [],
+        'replace',
+      ),
     ).toEqual(['a', 'c']);
   });
 
@@ -115,6 +125,9 @@ describe('cad viewport interaction slice 35', () => {
 
   test('curvature, zebra, comb and undercut inspect a cube', () => {
     const positions = [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10];
+    const positions = [
+      0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
+    ];
     const indices = [
       0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 4, 7, 0, 7, 3, 1,
       2, 6, 1, 6, 5,

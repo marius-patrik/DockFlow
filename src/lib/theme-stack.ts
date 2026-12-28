@@ -50,6 +50,7 @@ import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
+import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import chatgptManifestYaml from '../../.data/resourcepacks/chatgpt/profiles/profile.yaml';
 import claudeManifestYaml from '../../.data/resourcepacks/claude/profiles/profile.yaml';
 import dockflowColorYaml from '../../.data/resourcepacks/dockflow/profiles/color.yaml';
@@ -458,6 +459,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.windowGap',
   'general.mainStackRatio',
   'general.windowSnapEnabled',
+  'general.windowFocusMode',
+  'general.windowAutoRaiseDelayMs',
   'general.secondaryPanelToggleLocation',
   'general.secondarySidebarEnabled',
   'general.secondarySidebarSide',
@@ -675,6 +678,32 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // merged per command)
   'keybindings.overrides',
   'keybindings.whenClauses',
+  // editor/workbench canonical VS Code keys (settings batches 3/4)
+  'editor.wordWrap',
+  'editor.wordWrapColumn',
+  'editor.wrappingIndent',
+  'editor.lineNumbers',
+  'editor.glyphMargin',
+  'editor.overviewRuler',
+  'editor.renderLineHighlight',
+  'editor.cursorWidth',
+  'editor.minimapSide',
+  'editor.minimapScale',
+  'editor.minimapShowSlider',
+  'editor.unicodeHighlightInvisible',
+  'editor.guidesBracketPairsHorizontal',
+  'editor.scrollBeyondLastColumn',
+  'editor.dragAndDrop',
+  'workbench.editor.showTabs',
+  'explorer.fileNesting.expand',
+  'workbench.panel.alignment',
+  'workbench.editor.editorActionsLocation',
+  'terminal.integrated.tabs.enabled',
+  'workbench.welcomePage.walkthroughs.openOnInstall',
+  'telemetry.telemetryLevel',
+  'update.channel',
+  'extensions.autoUpdate',
+  'extensions.ignoreRecommendations',
   // video preferences (video.json layer)
   ...VIDEO_MANAGED_KEYS,
   'general.windowFocusMode',
@@ -1238,8 +1267,8 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   };
   // Foreign theme files import as colour-only profiles, recognised by
   // content (docs/plans/styling-theme-import.md): VS Code colour theme
-  // JSON, Windows Terminal scheme JSON, Windows `.theme` INI, iTerm2
-  // `.itermcolors` plist, Zed theme family JSON.
+  // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
+  // `.theme` INI, iTerm2 `.itermcolors` plist.
   const manifest = parse('profile');
   if (!manifest) {
     for (const [name, text] of Object.entries(files)) {
@@ -1308,44 +1337,6 @@ export function importedThemeProfile(theme: ImportedTheme): ProfileFolder {
   };
 }
 
-const VSCODE_COLOR_MAP: Record<string, string> = {
-  'editor.background': '--editor-background',
-  'editor.foreground': '--editor-foreground',
-  'editor.lineHighlightBackground': '--editor-line-highlight',
-  'editor.selectionBackground': '--editor-selection',
-  'editorCursor.foreground': '--editor-cursor',
-  'editorLineNumber.foreground': '--editor-line-number',
-  'editorLineNumber.activeForeground': '--editor-line-number-active',
-  'editorIndentGuide.background1': '--editor-indent-guide',
-  'editorWidget.background': '--editor-widget-background',
-  'editorWidget.border': '--editor-widget-border',
-  'sideBar.background': '--sidebar',
-  'sideBar.foreground': '--sidebar-foreground',
-  'list.activeSelectionBackground': '--sidebar-accent',
-  'list.activeSelectionForeground': '--sidebar-accent-foreground',
-  'activityBar.background': '--shell-background',
-  'statusBar.background': '--statusbar-background',
-  'statusBar.foreground': '--statusbar-foreground',
-  'titleBar.activeBackground': '--titlebar-background',
-  'titleBar.activeForeground': '--titlebar-foreground',
-  'tab.activeBackground': '--tab-active-background',
-  'tab.activeForeground': '--tab-active-foreground',
-  'tab.inactiveBackground': '--tab-background',
-  'tab.inactiveForeground': '--tab-foreground',
-  'tab.border': '--tab-border',
-  'panel.background': '--background',
-  'terminal.background': '--terminal-background',
-  'terminal.foreground': '--terminal-foreground',
-  'button.background': '--primary',
-  'button.foreground': '--primary-foreground',
-  'input.background': '--card',
-  'input.border': '--input',
-  focusBorder: '--ring',
-  'badge.background': '--sidebar-primary',
-  'badge.foreground': '--sidebar-primary-foreground',
-  'scrollbarSlider.background': '--scrollbar-thumb',
-};
-
 /** Convert a VS Code theme JSON document into a colour-only profile. */
 export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder | null {
   if (!isRecord(doc.colors)) return null;
@@ -1396,132 +1387,3 @@ export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder 
     },
   };
 }
- * A built-in profile is a RESOURCE PACK: a folder of JSON documents
- * under .data/resourcepacks/<pack>/ (manifest in profiles/, layers in
- * layouts/ themes/ icons/ profiles/; the zed pack still ships as
- * profiles/zed/*.json). A user profile folder is YAML documents:
- *   profile.yaml    manifest {id,label,description,stack}
- *   layout.yaml     {kind:'layout',  label, settings:{…}}
- *   color.yaml      {kind:'color',   label, settings:{…}}
- *   ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
- *   file-icons.yaml {kind:'file-icons',label,settings:{…}}
- *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   video.yaml      {kind:'video', label, settings:{'video.*':…}}
-import chatgptManifest from '../../.data/resourcepacks/chatgpt/profiles/chatgpt.json';
-import claudeManifest from '../../.data/resourcepacks/claude/profiles/claude.json';
-import dockflowColor from '../../.data/resourcepacks/dockflow/themes/dockflow.json';
-import dockflowContextMenu from '../../.data/resourcepacks/dockflow/profiles/dockflow-context-menu.json';
-import dockflowFileIcons from '../../.data/resourcepacks/dockflow/icons/file/dockflow.json';
-import dockflowKeybindings from '../../.data/resourcepacks/dockflow/profiles/dockflow-keybindings.json';
-import dockflowLayout from '../../.data/resourcepacks/dockflow/layouts/dockflow.json';
-import dockflowManifest from '../../.data/resourcepacks/dockflow/profiles/dockflow.json';
-import dockflowUiIcons from '../../.data/resourcepacks/dockflow/icons/ui/dockflow.json';
-import dockflowVideo from '../../.data/resourcepacks/dockflow/profiles/dockflow-video.json';
-import macosManifest from '../../.data/resourcepacks/macos/profiles/macos.json';
-import vscodeManifest from '../../.data/resourcepacks/vscode/profiles/vscode.json';
-import windowsManifest from '../../.data/resourcepacks/windows/profiles/windows.json';
-import windowsXpManifest from '../../.data/resourcepacks/windows-xp/profiles/windows-xp.json';
-    layout: (await import('../../.data/resourcepacks/vscode/layouts/vscode.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/resourcepacks/vscode/themes/vscode.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/resourcepacks/vscode/icons/ui/vscode.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/resourcepacks/vscode/icons/file/vscode.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/resourcepacks/vscode/profiles/vscode-context-menu.json')).default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/resourcepacks/vscode/profiles/vscode-keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/resourcepacks/vscode/profiles/vscode-video.json')).default as ThemeLayerDoc,
-    layout: (await import('../../.data/resourcepacks/claude/layouts/claude.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/resourcepacks/claude/themes/claude.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/resourcepacks/claude/icons/ui/claude.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/resourcepacks/claude/icons/file/claude.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/resourcepacks/claude/profiles/claude-context-menu.json')).default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/resourcepacks/claude/profiles/claude-keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/resourcepacks/claude/profiles/claude-video.json')).default as ThemeLayerDoc,
-    layout: (await import('../../.data/resourcepacks/chatgpt/layouts/chatgpt.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/resourcepacks/chatgpt/themes/chatgpt.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/resourcepacks/chatgpt/icons/ui/chatgpt.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/resourcepacks/chatgpt/icons/file/chatgpt.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-context-menu.json')).default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-video.json')).default as ThemeLayerDoc,
-    layout: (await import('../../.data/resourcepacks/macos/layouts/macos.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/resourcepacks/macos/themes/macos.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/resourcepacks/macos/icons/ui/macos.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/resourcepacks/macos/icons/file/macos.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/resourcepacks/macos/profiles/macos-context-menu.json')).default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/resourcepacks/macos/profiles/macos-keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/resourcepacks/macos/profiles/macos-video.json')).default as ThemeLayerDoc,
-    layout: (await import('../../.data/resourcepacks/windows/layouts/windows.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/resourcepacks/windows/themes/windows.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/resourcepacks/windows/icons/ui/windows.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/resourcepacks/windows/icons/file/windows.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/resourcepacks/windows/profiles/windows-context-menu.json')).default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/resourcepacks/windows/profiles/windows-keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/resourcepacks/windows/profiles/windows-video.json')).default as ThemeLayerDoc,
-    layout: (await import('../../.data/resourcepacks/windows-xp/layouts/windows-xp.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/resourcepacks/windows-xp/themes/windows-xp.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/resourcepacks/windows-xp/icons/ui/windows-xp.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/resourcepacks/windows-xp/icons/file/windows-xp.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-context-menu.json')).default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-video.json')).default as ThemeLayerDoc,
-import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
-import chatgptManifestYaml from '../../.data/resourcepacks/chatgpt/profiles/profile.yaml';
-import claudeManifestYaml from '../../.data/resourcepacks/claude/profiles/profile.yaml';
-import dockflowColorYaml from '../../.data/resourcepacks/dockflow/profiles/color.yaml';
-import dockflowContextMenuYaml from '../../.data/resourcepacks/dockflow/profiles/context-menu.yaml';
-import dockflowFileIconsYaml from '../../.data/resourcepacks/dockflow/profiles/file-icons.yaml';
-import dockflowKeybindingsYaml from '../../.data/resourcepacks/dockflow/profiles/keybindings.yaml';
-import dockflowLayoutYaml from '../../.data/resourcepacks/dockflow/profiles/layout.yaml';
-import dockflowManifestYaml from '../../.data/resourcepacks/dockflow/profiles/profile.yaml';
-import dockflowUiIconsYaml from '../../.data/resourcepacks/dockflow/profiles/ui-icons.yaml';
-import dockflowVideoYaml from '../../.data/resourcepacks/dockflow/profiles/video.yaml';
-import macosManifestYaml from '../../.data/resourcepacks/macos/profiles/profile.yaml';
-import vscodeManifestYaml from '../../.data/resourcepacks/vscode/profiles/profile.yaml';
-import windowsManifestYaml from '../../.data/resourcepacks/windows/profiles/profile.yaml';
-import windowsXpManifestYaml from '../../.data/resourcepacks/windows-xp/profiles/profile.yaml';
-      (await import('../../.data/resourcepacks/vscode/profiles/layout.yaml')).default,
-      (await import('../../.data/resourcepacks/vscode/profiles/color.yaml')).default,
-      (await import('../../.data/resourcepacks/vscode/profiles/ui-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/vscode/profiles/file-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/vscode/profiles/context-menu.yaml')).default,
-      (await import('../../.data/resourcepacks/vscode/profiles/keybindings.yaml')).default,
-      (await import('../../.data/resourcepacks/vscode/profiles/video.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/layout.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/color.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/ui-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/file-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/context-menu.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/keybindings.yaml')).default,
-      (await import('../../.data/resourcepacks/claude/profiles/video.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/layout.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/color.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/ui-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/file-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/context-menu.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/keybindings.yaml')).default,
-      (await import('../../.data/resourcepacks/chatgpt/profiles/video.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/layout.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/color.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/ui-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/file-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/context-menu.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/keybindings.yaml')).default,
-      (await import('../../.data/resourcepacks/macos/profiles/video.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/layout.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/color.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/ui-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/file-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/context-menu.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/keybindings.yaml')).default,
-      (await import('../../.data/resourcepacks/windows/profiles/video.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/layout.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/color.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/ui-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/file-icons.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/context-menu.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/keybindings.yaml')).default,
-      (await import('../../.data/resourcepacks/windows-xp/profiles/video.yaml')).default,
-  'git.blameEditorDecorationEnabled',
-  // editor/workbench canonical VS Code keys (settings batches 3/4)
-  // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
-  // `.theme` INI, iTerm2 `.itermcolors` plist.

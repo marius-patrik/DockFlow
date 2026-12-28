@@ -433,6 +433,7 @@ export function vectorGuideDash(
   prefs: VectorPreferences,
   docStyle: string,
 ): string | undefined {
+export function vectorGuideDash(prefs: VectorPreferences, docStyle: string): string | undefined {
   if (prefs.guidesGrid.guideStyle === 'dots') return '0.1 4';
   return docStyle === 'dashed' ? '6 4' : undefined;
 }

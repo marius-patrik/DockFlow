@@ -815,6 +815,12 @@ export function imageWheelZooms(
 
 const prefBool = (prefs: ImagePreferences | undefined, cat: string, key: string, fallback: boolean) =>
   typeof prefs?.[cat]?.[key] === 'boolean' ? (prefs[cat][key] as boolean) : fallback;
+const prefBool = (
+  prefs: ImagePreferences | undefined,
+  cat: string,
+  key: string,
+  fallback: boolean,
+) => (typeof prefs?.[cat]?.[key] === 'boolean' ? (prefs[cat][key] as boolean) : fallback);
 
 /** Root font scaling from uiScaling (stock 100%) × uiFontSize (stock small). */
 export function imageUiFontScale(prefs: ImagePreferences | undefined): number {
@@ -833,6 +839,7 @@ export function imageCanvasCursor(
   prefs: ImagePreferences | undefined,
   tool: string,
 ): string {
+export function imageCanvasCursor(prefs: ImagePreferences | undefined, tool: string): string {
   if (tool === 'hand') return 'grab';
   if (prefBool(prefs, 'tools', 'preciseCursors', false)) return 'crosshair';
   return prefBool(prefs, 'tools', 'richCursors', true) ? 'crosshair' : 'default';
@@ -880,5 +887,9 @@ export function imageChecker(prefs: ImagePreferences | undefined): {
     divisions: size === 'none' ? 0 : size === 'small' ? 64 : size === 'large' ? 16 : 32,
     colour1: c1 === '#ffffff' || c1 === undefined ? [0.85, 0.85, 0.85] : hex(c1, [0.85, 0.85, 0.85]),
     colour2: c2 === '#cccccc' || c2 === undefined ? [0.65, 0.65, 0.65] : hex(c2, [0.65, 0.65, 0.65]),
+    colour1:
+      c1 === '#ffffff' || c1 === undefined ? [0.85, 0.85, 0.85] : hex(c1, [0.85, 0.85, 0.85]),
+    colour2:
+      c2 === '#cccccc' || c2 === undefined ? [0.65, 0.65, 0.65] : hex(c2, [0.65, 0.65, 0.65]),
   };
 }

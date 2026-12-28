@@ -71,6 +71,8 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
+  'workbench.editor.showTabs',
+  'explorer.fileNesting.expand',
   'workbench.panel.alignment',
   'workbench.editor.editorActionsLocation',
   'workbench.preferredDarkColorTheme',
@@ -81,5 +83,5 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'update.channel',
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
-];
   'git.blame.editorDecoration.enabled',
+];
