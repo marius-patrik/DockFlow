@@ -1,10 +1,4 @@
-import {
-  GlobalWorkerOptions,
-  getDocument,
-  type PDFDocumentProxy,
-  type PDFPageProxy,
-  TextLayer,
-} from 'pdfjs-dist';
+import { GlobalWorkerOptions, getDocument, type PDFDocumentProxy, TextLayer } from 'pdfjs-dist';
 import type { PdfRect } from '@/lib/pdf';
 
 /**
@@ -26,7 +20,7 @@ function ensureWorker(): void {
   );
 }
 
-export type { PDFDocumentProxy, PDFPageProxy };
+export type { PDFDocumentProxy };
 export { TextLayer };
 
 export interface LoadedPdf {
