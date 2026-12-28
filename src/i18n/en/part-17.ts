@@ -503,6 +503,7 @@ export default {
     exportPageCsv: 'Export page (CSV)',
     exportPageJson: 'Export page (JSON)',
     exportPageDone: 'Exported {{count}} rows to {{file}}',
+    showMoreRows: 'Show more ({{shown}} of {{total}} shown)',
     dbConnecting: 'Connecting…',
     dbConnectionFailed: 'Connection failed',
     dbConnected: 'Connected',

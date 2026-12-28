@@ -14,6 +14,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
@@ -256,6 +257,9 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
                 Back
               </Button>
             </div>
+            {clone.isPending ? (
+              <HonestProgress stage={`Cloning ${pendingGithub.fullName}…`} />
+            ) : null}
           </div>
         ) : (
           <Command shouldFilter={false}>

@@ -88,6 +88,7 @@ export default {
     exportPageCsv: 'Exportovat stránku (CSV)',
     exportPageJson: 'Exportovat stránku (JSON)',
     exportPageDone: 'Exportováno {{count}} řádků do {{file}}',
+    showMoreRows: 'Zobrazit více (zobrazeno {{shown}} z {{total}})',
     dbConnecting: 'Připojování…',
     dbConnectionFailed: 'Připojení selhalo',
     dbConnected: 'Připojeno',

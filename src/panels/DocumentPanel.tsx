@@ -7,6 +7,7 @@ import type { SourceApi } from '@/components/document/SourceEditor';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
+import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
@@ -481,7 +482,7 @@ function DocumentWorkspace({
     <section
       aria-label={t('document.title', 'Document')}
       data-context="document"
-      className="flex h-full flex-col bg-(--main-background)"
+      className="relative flex h-full flex-col bg-(--main-background)"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
@@ -489,6 +490,11 @@ function DocumentWorkspace({
         if (file) void uploadAndOpen(file);
       }}
     >
+      {converting ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3">
+          <HonestProgress stage={t('document.converting', 'Converting…')} />
+        </div>
+      ) : null}
       <input
         ref={fileInputRef}
         type="file"

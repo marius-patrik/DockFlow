@@ -7,6 +7,7 @@ import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
+import { ChunkedEntryList } from '@/components/chunked-list/chunked-entry-list';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
@@ -219,10 +220,14 @@ export function DirectoryNode({
       empty
     </p>
   ) : (
-    groupNestedEntries(
-      sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
-      nestingPatterns,
-    ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))
+    <ChunkedEntryList
+      items={groupNestedEntries(
+        sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
+        nestingPatterns,
+      )}
+      resetKey={entry.path}
+      renderItem={({ entry: child, nested }) => renderEntry(child, depth + 1, nested)}
+    />
   );
 
   if (doubleClickExpand) {

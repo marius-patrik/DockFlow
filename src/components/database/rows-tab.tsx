@@ -50,6 +50,8 @@ import {
 import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
 import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
+import { expandVirtualWindow } from '@/lib/perf/expand-virtual-window';
+import { virtualWindow } from '@/lib/perf/virtual-window';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -423,6 +425,32 @@ export function RowsTab({
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
 
+  // Virtualised body (UX §10): a 500-row page mounts only the viewport
+  // plus overscan; spacer rows keep the scrollbar and scroll anchor
+  // stable. The editing/focused row is pinned into the window so
+  // scrolling never unmounts its editor or focus.
+  const DbRowHeight = 37;
+  const [gridScroll, setGridScroll] = useState({ top: 0, height: 600 });
+  const gridRows = grid.getRowModel().rows;
+  const pinnedRowIndex = editing
+    ? rows.indexOf(editing.row)
+    : focusedCell
+      ? rows.indexOf(focusedCell.row)
+      : -1;
+  const rowWindow = expandVirtualWindow(
+    virtualWindow({
+      scrollTop: gridScroll.top,
+      viewportHeight: gridScroll.height,
+      rowHeight: DbRowHeight,
+      count: gridRows.length,
+      overscan: 8,
+    }),
+    pinnedRowIndex >= 0 ? pinnedRowIndex : null,
+    DbRowHeight,
+    gridRows.length,
+  );
+  const visibleGridRows = gridRows.slice(rowWindow.start, rowWindow.end);
+
   const columnNames = useMemo(() => columnsMeta.map((column) => column.name), [columnsMeta]);
 
   // Clipboard context for grid cells: copy cell value, paste into cell
@@ -715,7 +743,14 @@ export function RowsTab({
         />
       ) : null}
 
-      <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
+      <div
+        ref={gridRef}
+        className="min-h-0 flex-1 overflow-auto"
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          setGridScroll({ top: element.scrollTop, height: element.clientHeight });
+        }}
+      >
         {meta.isPending || rowsQuery.isPending ? (
           <PanelLoading label="Loading rows…" />
         ) : (
@@ -734,7 +769,12 @@ export function RowsTab({
               ))}
             </TableHeader>
             <TableBody>
-              {grid.getRowModel().rows.map((row) => (
+              {rowWindow.start > 0 ? (
+                <tr aria-hidden style={{ height: rowWindow.offsetTop }}>
+                  <td colSpan={columns.length} className="p-0" />
+                </tr>
+              ) : null}
+              {visibleGridRows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
@@ -743,6 +783,11 @@ export function RowsTab({
                   ))}
                 </TableRow>
               ))}
+              {rowWindow.end < gridRows.length ? (
+                <tr aria-hidden style={{ height: (gridRows.length - rowWindow.end) * DbRowHeight }}>
+                  <td colSpan={columns.length} className="p-0" />
+                </tr>
+              ) : null}
               {rows.length === 0 ? (
                 <TableRow>
                   <TableCell

@@ -198,6 +198,9 @@ export function AssistantView({
         }
         onPersistedRef.current();
       } catch (sendError) {
+        // Rollback: the draft returns to the composer (chips stay
+        // attached) so a failed send never eats the typed message.
+        setDraft(trimmed);
         toast.add({
           title: 'Could not send context to Assistant',
           description: sendError instanceof Error ? sendError.message : undefined,

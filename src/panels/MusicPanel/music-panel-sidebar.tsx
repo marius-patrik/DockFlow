@@ -2,6 +2,7 @@
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { ctxAttrs } from '@/lib/context-target';
 import type { MusicSidebarSection } from '@/lib/music-settings';
@@ -100,6 +101,9 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
         >
           <Download className="size-4" /> {acquire.isPending ? 'Downloading…' : 'Download + import'}
         </button>
+        {acquire.isPending ? (
+          <HonestProgress className="mt-2" stage="Downloading and importing…" />
+        ) : null}
       </div>
 
       <div className="rounded-md border p-2">

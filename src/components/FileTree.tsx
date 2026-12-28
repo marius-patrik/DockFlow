@@ -4,6 +4,7 @@ import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucid
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
+import { ChunkedEntryList } from '@/components/chunked-list/chunked-entry-list';
 import { setFileTreeActions } from '@/components/FileTreeShared';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
@@ -754,10 +755,14 @@ export function FileTree({
               }}
             />
           ) : (
-            groupNestedEntries(
-              sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
-              nestingPatterns,
-            ).map(({ entry, nested }) => renderEntry(entry, 0, nested))
+            <ChunkedEntryList
+              items={groupNestedEntries(
+                sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
+                nestingPatterns,
+              )}
+              resetKey="explorer-root"
+              renderItem={({ entry, nested }) => renderEntry(entry, 0, nested)}
+            />
           )}
         </div>
       </ScrollArea>
