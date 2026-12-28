@@ -21,6 +21,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import {
+  cancelPendingHostKey,
+  confirmPendingHostKey,
+  connectRemoteServer,
+  disconnectRemoteServer,
+  type RemoteSessionState,
+  restorePersistedRemoteServer,
+} from '@/lib/remote-servers/connect-remote-server';
 import { probeRemoteServer } from '@/lib/remote-servers/probe-remote-server';
 import {
   activeRemoteServer,
@@ -38,16 +46,22 @@ import type {
   RemoteServerEntry,
   RemoteServerRegistry,
 } from '@/lib/remote-servers/remote-server-types';
+import {
+  useActiveRemoteServer,
+  useRemoteSessionState,
+} from '@/lib/remote-servers/use-active-remote-server';
 
 /**
  * Remote server picker/login UI (docs/plans/remote-server-login.md):
  * the client-side registry of Dockflow environments the user can log
  * in to, wherever each server runs — via that machine's system login
  * or an SSH key. Starts empty; no server is built in or hardcoded.
- * Selecting an entry records the choice and probes its health
- * endpoint. Re-pointing auth/tRPC/WebSockets and executing the SSH
- * bootstrap are later slices, so this never pretends a login already
- * happened (the hint text says so).
+ * Selecting an entry runs the session wiring (handshake ->
+ * setActiveRemoteServer -> auth refetch -> epoch teardown); the
+ * selection is persisted only once the endpoint actually moved, and
+ * failure states say exactly why it did not. Executing the SSH
+ * bootstrap needs the desktop shell runner (later slice) and reports
+ * `ssh-bootstrap-unavailable` here instead of faking a tunnel.
  */
 const REGISTRY_CHANGED_EVENT = 'dockflow:remote-servers-changed';
 const STARTUP_DISMISSED_KEY = 'dockflow.remote-servers.startup-dismissed.v1';
@@ -90,19 +104,63 @@ function useProbeToast() {
   );
 }
 
+function useConnectToast() {
+  const { t } = useTranslation();
+  return useCallback(
+    (state: RemoteSessionState) => {
+      if (state.status === 'connected') {
+        toast.add({ title: t('remoteServers.connected', { name: state.name }) });
+      } else if (state.status === 'needs-auth') {
+        toast.add({ title: t('remoteServers.needsAuth', { name: state.name }) });
+      } else if (state.status === 'error') {
+        toast.add({
+          title: t(`remoteServers.failure.${state.kind}`, {
+            name: state.name,
+            error: state.error,
+          }),
+        });
+      }
+    },
+    [t],
+  );
+}
+
+/** Shared choose flow: connect first, persist only on a real switch. */
+function useChooseRemoteServer(commit: (next: RemoteServerRegistry) => void) {
+  const connectToast = useConnectToast();
+  return useCallback(
+    async (entry: RemoteServerEntry) => {
+      const state = await connectRemoteServer(entry);
+      if (state.status === 'connected' || state.status === 'needs-auth') {
+        commit(selectRemoteServer(loadRemoteServerRegistry(), entry.id));
+      }
+      connectToast(state);
+      return state;
+    },
+    [commit, connectToast],
+  );
+}
+
 /** Shell element `remote-server-switcher`: pick the login target. */
 export function RemoteServerSwitcher() {
   const { t } = useTranslation();
   const { registry, commit } = useRemoteServerRegistry();
-  const probeToast = useProbeToast();
   const [manageOpen, setManageOpen] = useState(false);
-  const active = activeRemoteServer(registry);
+  const active = useActiveRemoteServer();
+  const session = useRemoteSessionState();
+  const chooseEntry = useChooseRemoteServer(commit);
+
+  useEffect(() => {
+    void restorePersistedRemoteServer();
+  }, []);
 
   const choose = async (serverId: string) => {
-    const next = selectRemoteServer(registry, serverId);
-    commit(next);
-    const entry = activeRemoteServer(next);
-    if (entry) await probeToast(entry);
+    const entry = registry.servers.find((server) => server.id === serverId);
+    if (entry) await chooseEntry(entry);
+  };
+  const disconnect = () => {
+    disconnectRemoteServer();
+    commit(selectRemoteServer(loadRemoteServerRegistry(), null));
   };
 
   return (
@@ -127,7 +185,7 @@ export function RemoteServerSwitcher() {
             <DropdownMenuItem disabled>{t('remoteServers.empty')}</DropdownMenuItem>
           ) : (
             <DropdownMenuRadioGroup
-              value={registry.activeServerId ?? ''}
+              value={active?.id ?? ''}
               onValueChange={(value) => void choose(value)}
             >
               {registry.servers.map((server) => (
@@ -139,6 +197,21 @@ export function RemoteServerSwitcher() {
               ))}
             </DropdownMenuRadioGroup>
           )}
+          {session.status !== 'same-origin' ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem disabled>
+                {t(`remoteServers.status.${session.status}`, {
+                  name: 'name' in session ? session.name : '',
+                })}
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          {active ? (
+            <DropdownMenuItem onClick={disconnect}>
+              {t('remoteServers.disconnect')}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setManageOpen(true)}>
             <Plus />
@@ -152,7 +225,7 @@ export function RemoteServerSwitcher() {
             <DialogTitle>{t('remoteServers.title')}</DialogTitle>
             <DialogDescription>{t('remoteServers.hint')}</DialogDescription>
           </DialogHeader>
-          <ManageRemoteServers registry={registry} onCommit={commit} />
+          <ManageRemoteServers registry={registry} onCommit={commit} onChoose={chooseEntry} />
         </DialogContent>
       </Dialog>
     </>
@@ -163,11 +236,12 @@ export function RemoteServerSwitcher() {
 export function RemoteServerSettings() {
   const { t } = useTranslation();
   const { registry, commit } = useRemoteServerRegistry();
+  const chooseEntry = useChooseRemoteServer(commit);
   return (
     <div className="grid max-w-xl gap-3 p-4">
       <h2 className="text-sm font-medium">{t('remoteServers.title')}</h2>
       <p className="text-xs text-muted-foreground">{t('remoteServers.hint')}</p>
-      <ManageRemoteServers registry={registry} onCommit={commit} />
+      <ManageRemoteServers registry={registry} onCommit={commit} onChoose={chooseEntry} />
     </div>
   );
 }
@@ -180,7 +254,7 @@ export function RemoteServerSettings() {
 export function RemoteServerStartupGate() {
   const { t } = useTranslation();
   const { registry, commit } = useRemoteServerRegistry();
-  const probeToast = useProbeToast();
+  const chooseEntry = useChooseRemoteServer(commit);
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem(STARTUP_DISMISSED_KEY) === '1';
@@ -188,6 +262,9 @@ export function RemoteServerStartupGate() {
       return false;
     }
   });
+  useEffect(() => {
+    void restorePersistedRemoteServer();
+  }, []);
   const needsSelection = !activeRemoteServer(registry);
   if (dismissed || !needsSelection) return null;
 
@@ -200,8 +277,7 @@ export function RemoteServerStartupGate() {
     }
   };
   const choose = async (entry: RemoteServerEntry) => {
-    commit(selectRemoteServer(registry, entry.id));
-    await probeToast(entry);
+    await chooseEntry(entry);
   };
 
   return (
@@ -231,7 +307,7 @@ export function RemoteServerStartupGate() {
             ))}
           </div>
         ) : (
-          <ManageRemoteServers registry={registry} onCommit={commit} />
+          <ManageRemoteServers registry={registry} onCommit={commit} onChoose={chooseEntry} />
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={dismiss}>
@@ -279,9 +355,11 @@ function formFromEntry(entry: RemoteServerEntry): ServerForm {
 function ManageRemoteServers({
   registry,
   onCommit,
+  onChoose,
 }: {
   registry: RemoteServerRegistry;
   onCommit: (next: RemoteServerRegistry) => void;
+  onChoose: (entry: RemoteServerEntry) => Promise<RemoteSessionState>;
 }) {
   const { t } = useTranslation();
   const probeToast = useProbeToast();
@@ -318,9 +396,12 @@ function ManageRemoteServers({
       toast.add({ title: t('remoteServers.invalid') });
       return;
     }
-    onCommit(editingId ? next : selectRemoteServer(next, saved.id));
+    onCommit(next);
     setForm(EMPTY_FORM);
     setEditingId(null);
+    // A new server, or an edit of the live one, connects immediately;
+    // selection persists only if the endpoint actually moves.
+    if (!editingId || saved.id === registry.activeServerId) void onChoose(saved);
   };
 
   const field = (key: keyof ServerForm, label: string, placeholder = '') => (
@@ -368,7 +449,7 @@ function ManageRemoteServers({
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 aria-label={t('remoteServers.select', { name: server.name })}
-                onClick={() => onCommit(selectRemoteServer(registry, server.id))}
+                onClick={() => void onChoose(server)}
               >
                 {server.id === registry.activeServerId ? '● ' : ''}
                 {server.name}{' '}
@@ -418,6 +499,7 @@ function ManageRemoteServers({
                     setEditingId(null);
                     setForm(EMPTY_FORM);
                   }
+                  if (server.id === registry.activeServerId) disconnectRemoteServer();
                   onCommit(removeRemoteServer(registry, server.id));
                 }}
               >
@@ -465,5 +547,35 @@ function ManageRemoteServers({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * TOFU host-key prompt (from the #111 plan): first-seen fingerprint
+ * confirmation. A changed key never reaches this dialog — that is a
+ * hard-stop error state in the wiring.
+ */
+export function RemoteHostKeyPromptDialog() {
+  const { t } = useTranslation();
+  const session = useRemoteSessionState();
+  if (session.status !== 'host-key-prompt') return null;
+  return (
+    <Dialog open onOpenChange={(open) => !open && cancelPendingHostKey()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('remoteServers.hostKeyTitle', { name: session.name })}</DialogTitle>
+          <DialogDescription>{t('remoteServers.hostKeyHint')}</DialogDescription>
+        </DialogHeader>
+        <code className="break-all rounded-md border px-2 py-1 text-xs">{session.fingerprint}</code>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => cancelPendingHostKey()}>
+            {t('remoteServers.hostKeyReject')}
+          </Button>
+          <Button onClick={() => void confirmPendingHostKey()}>
+            {t('remoteServers.hostKeyTrust')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
