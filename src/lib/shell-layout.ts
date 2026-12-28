@@ -92,7 +92,7 @@ export interface ShellElementDef {
   allowedRegions: ShellRegionId[];
   /** Separator / spacer / label can be placed many times. */
   multi?: boolean;
-  /** Global settings.json keys this element owns; shown by Configure… */
+  /** Global settings.yaml keys this element owns; shown by Configure… */
   settingsKeys?: string[];
   defaultFlexGrow?: number;
   defaultFlexShrink?: number;

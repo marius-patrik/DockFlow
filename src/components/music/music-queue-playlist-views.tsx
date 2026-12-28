@@ -8,6 +8,8 @@ import {
   type MusicQueueState,
   moveQueueItem,
   queueDurationMs,
+  queueItemOrigin,
+  queueTiming,
   removeQueueItem,
   shuffleQueue,
 } from '@/lib/music-queue';
@@ -20,6 +22,7 @@ export function formatMusicDuration(ms: number | null | undefined): string {
 
 interface QueueViewProps {
   queue: MusicQueueState;
+  positionMs?: number;
   onQueueChange: (queue: MusicQueueState) => void;
   onPlayItem: (index: number, item: MusicQueueItem) => void;
   onSaveAsPlaylist: () => void;
@@ -28,6 +31,7 @@ interface QueueViewProps {
 
 export function MusicQueueView({
   queue,
+  positionMs = 0,
   onQueueChange,
   onPlayItem,
   onSaveAsPlaylist,
@@ -36,6 +40,7 @@ export function MusicQueueView({
   const { t } = useTranslation();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const formatDuration = formatMusicDuration;
+  const timing = queueTiming(queue, positionMs);
   return (
     <section className="mb-4 rounded-lg border p-3">
       <div className="mb-2 flex flex-wrap items-center gap-3">
@@ -43,7 +48,22 @@ export function MusicQueueView({
           {t('music.queue')}
           {queue.contextLabel ? ` — ${queue.contextLabel}` : ''} · {queue.items.length} ·{' '}
           {formatDuration(queueDurationMs(queue.items))}
+          {timing.remainingCount > 0 &&
+            ` · ${t('music.queueRemaining', { duration: formatDuration(timing.remainingMs) })}`}
+          {timing.endsAtMs != null &&
+            timing.remainingCount > 0 &&
+            ` · ${t('music.queueEndsAt', { time: new Date(timing.endsAtMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) })}`}
         </p>
+        {timing.resumesContextLabel && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('music.queueResumes', { label: timing.resumesContextLabel })}
+          </p>
+        )}
+        {timing.unknownDurationCount > 0 && timing.remainingCount > 0 && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('music.queueUnknownDurations', { count: timing.unknownDurationCount })}
+          </p>
+        )}
         <button
           type="button"
           className="text-xs underline"
@@ -108,6 +128,11 @@ export function MusicQueueView({
               <span className="block truncate text-sm">{item.title}</span>
               <span className="block truncate text-xs text-muted-foreground">
                 {item.artist} · {formatDuration(item.durationMs)}
+                {queueItemOrigin(item) === 'queued' && ` · ${t('music.queueQueuedBadge')}`}
+                {queueItemOrigin(item) === 'autoplay' && ` · ${t('music.queueAutoplayBadge')}`}
+                {queueItemOrigin(item) === 'context' &&
+                  queue.contextLabel &&
+                  ` · ${t('music.queueFromContext', { label: queue.contextLabel })}`}
               </span>
             </button>
             <button
