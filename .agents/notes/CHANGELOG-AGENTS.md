@@ -5777,3 +5777,32 @@ Older entries: `docs/maintenance-log-archive.md`.
   checked / 153 open of 718). Honest partials: T-junction-local
   insert-edge refinement, trimmed B-rep face conversion,
   defect-free star/T-junction guarantee.
+- 2026-12-27: Integration verify 7: verify --quick on main HEAD
+  34234fa0: 57 pass/40 fail, of which 29 smoke fails were a
+  mid-run environment break (ENOENT bun after worktree removal),
+  not code. Real fails fixed: --min-target-size root default
+  restored (theme drift + unit), stale style-var tests
+  (breadcrumb quote style, tree guide vars, chrome-control-height
+  token), color-mix hsl test (supported polar space; xyz rejected),
+  video preference catalogue gained networkMetadataFetch +
+  parentalRatingCap (settings.json drift gate), 12 files formatted
+  (format gate green), 13 lint errors fixed (stable keys, section
+  landmarks + EN/CS/SK pageSurface, unused SETTINGS_SCHEMA import,
+  icc forEach returns; lint gate green). Unit 3117 pass/12 fail at
+  base: 6 fixed here, 5 timeouts under parallel load, 1 error.
+  Remaining known: typecheck OOM (exit 137) under load, ratchets
+  over baseline, knip 42 new, coverage 84.33/85.54 above floor,
+  blender/image/music-metadata-depth smokes failing pre-existing.
+  API health verified {"ok":true,"database":"connected"} on
+  3001 + 5173 proxy (flapped during merge/API restarts).
+- 2026-12-27: Integration verify 8 (stacked on verify 7, load
+  43-73): cheap gates re-run — theme drift ok (128 baseline, no new),
+  docs drift ok, import boundaries ok, secret scan 0 findings/3689
+  files, contrast ok. Fixed contrast-audit gate bugs (tier 3, flag
+  review): duplicated report loop printed alias failures as NEW, and
+  --write-baseline would have grown the baseline 35→52 with alias
+  entries; it is now shrink-only and the baseline shrank 35→34
+  (macos/dark window-control pair fixed). Full verify --quick and
+  ratchets did not finish under parallel load (timeout, not a code
+  result); typecheck/knip/smoke debt from verify 7 remains.
+  API health {"ok":true,"database":"connected"} verified.

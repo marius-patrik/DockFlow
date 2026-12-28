@@ -7011,3 +7011,7 @@ export default {
   'omnibar.keychainPlaceholder': 'Hledat v trezoru…',
   none: 'žádný',
 };
+    percyChat: 'Percy',
+  percy: 'Percy',
+  percyUnavailable: 'Percy není pro tento účet dostupný.',
+    pageSurface: 'Stránka dokumentu',

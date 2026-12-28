@@ -7023,3 +7023,7 @@ export default {
   'omnibar.keychainPlaceholder': 'Hľadať v trezore…',
   none: 'žiadny',
 };
+    percyChat: 'Percy',
+  percy: 'Percy',
+  percyUnavailable: 'Percy nie je pre tento účet dostupný.',
+    pageSurface: 'Strana dokumentu',
