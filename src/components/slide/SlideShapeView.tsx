@@ -159,7 +159,7 @@ function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
                 <Tag
                   // biome-ignore lint/suspicious/noArrayIndexKey: table cells are positional
                   key={c}
-                  className="border border-gray-300 px-2 py-1 text-left align-middle"
+                  className="border border-border px-2 py-1 text-left align-middle"
                   style={{
                     background: header
                       ? accent

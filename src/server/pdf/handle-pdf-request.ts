@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { auth } from '../auth';
+import { getAuth } from '../auth';
 import { fetchRemotePdf } from './fetch-remote-pdf';
 import { pdfResponse } from './pdf-response';
 import { readWorkspacePdf } from './read-workspace-pdf';
@@ -19,7 +19,7 @@ export async function handlePdfRequest(request: Request): Promise<Response | nul
   if (url.pathname !== '/api/pdf/file' && url.pathname !== '/api/pdf/proxy') return null;
   if (request.method !== 'GET')
     return Response.json({ error: 'method not allowed' }, { status: 405 });
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   try {
     if (url.pathname === '/api/pdf/file') {

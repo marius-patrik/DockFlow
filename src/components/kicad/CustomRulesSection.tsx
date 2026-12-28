@@ -38,10 +38,10 @@ function highlight(text: string) {
     const className = match[1]
       ? 'text-muted-foreground italic'
       : match[2]
-        ? 'text-emerald-600 dark:text-emerald-400'
+        ? 'text-success'
         : match[3]
-          ? 'font-semibold text-sky-600 dark:text-sky-400'
-          : 'text-amber-600 dark:text-amber-400';
+          ? 'font-semibold text-info'
+          : 'text-warning';
     parts.push({ text: match[0], className });
     last = index + match[0].length;
   }
