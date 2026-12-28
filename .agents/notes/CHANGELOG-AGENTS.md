@@ -5814,3 +5814,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   RegionVisibility/EditPanel, superseded by lazy ShellEditPanel)
   removed. Repaired files biome error-level clean; the 3 unit files
   pass (38 tests). Full tsc still OOMs under parallel load (137).
+
+- 2026-12-28: Video parity slice 39 audio codecs & tracks (§4):
+  18-family catalogue (AAC/HE-AAC, MP3/MP2, Opus, Vorbis, FLAC, ALAC,
+  AC-3/E-AC-3, DTS/DTS-HD MA/DTS:X status, TrueHD/Atmos status, PCM,
+  ADPCM, WMA, RealAudio status, AMR, GSM, Speex), sample-format
+  bit-depth/float classification, direct-vs-transparent-transcode
+  plan, mono→7.1 layout + ITU downmix coefficients, track labels +
+  language-preference/default selection, audio disable wired
+  (`audioStream: -1`, toolbar None), external-audio delay +
+  ReplayGain plans, passthrough status; `src/lib/video-audio-codecs.ts`,
+  `video.audioCodecsCatalogue/audioCodec*` auto-MCP (7 procedures),
+  Audio codecs sidebar section, EN/CS/SK; parity 367/107 → 378/96
+  (11 boxes; seamless switch + external-audio transport partial);
+  unit 9/9 new + i18n-parity, smoke check added.
