@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { loadLocalSlideDeck } from '@/components/slide/load-local-slide-deck';
 import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
+import { SlideCanvas } from '@/components/slide/SlideCanvas';
 import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { type DrawState, IDLE_DRAW } from '@/components/slide/SlideDrawSection';
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/components/slide/SlideEditingSection';
 import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { clickStepCount } from '@/lib/slide-animations';
@@ -68,6 +70,7 @@ import {
 } from '@/lib/slide-operations';
 import { shiftListLevels } from '@/lib/slide-paragraph';
 import {
+  captionText,
   formatShowClock,
   jumpToSlideNumber,
   keepShowInk,
@@ -77,8 +80,9 @@ import {
   showKeyAction,
   showSequence,
 } from '@/lib/slide-show';
-import { createDeckFromTemplate } from '@/lib/slide-templates';
+import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import { transitionSound } from '@/lib/slide-transitions';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
 const RECOVERY_KEY = 'dockflow-slide-recovery';
@@ -128,13 +132,13 @@ export function SlidePanel() {
   } | null>(null);
   const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
   const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
-  const [_clipboardOpen, _setClipboardOpen] = useState(false);
-  const [defaultPasteMode, _setDefaultPasteMode] = useState<PasteMode>(() => {
+  const [clipboardOpen, setClipboardOpen] = useState(false);
+  const [defaultPasteMode, setDefaultPasteModeState] = useState<PasteMode>(() => {
     const stored = localStorage.getItem(PASTE_MODE_KEY);
     return PASTE_MODES.includes(stored as PasteMode) ? (stored as PasteMode) : 'keep-source';
   });
   const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
-  const [_pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
+  const [pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
   const [zoom, setZoom] = useState(1);
   const [editingPrefs, setEditingPrefs] = useState<SlideEditingPrefs>(loadEditingPrefs);
   const [findQuery, setFindQuery] = useState('');
@@ -329,6 +333,30 @@ export function SlidePanel() {
     else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
   }, [clipboardHistory, doPaste]);
 
+  const clipboard = {
+    copySelection,
+    cutSelection,
+    pasteFromHistory,
+    copyPayload,
+    doPaste,
+    pasteAll: () => {
+      for (const payload of [...clipboardHistory].reverse()) doPaste(payload);
+    },
+    clipboardHistory,
+    setClipboardHistory,
+    clipboardOpen,
+    setClipboardOpen,
+    defaultPasteMode,
+    setDefaultPasteMode: (mode: PasteMode) => {
+      setDefaultPasteModeState(mode);
+      localStorage.setItem(PASTE_MODE_KEY, mode);
+    },
+    painter,
+    setPainter,
+    pasteOptions,
+    setPasteOptions,
+  };
+
   const save = useCallback(async () => {
     if (!session) return;
     try {
@@ -367,6 +395,19 @@ export function SlidePanel() {
 
   const visibleIndexes = useMemo(() => showSequence(deck), [deck]);
   const showSettings = normalizeShowSettings(deck.showSettings);
+  const presenterPosition = visibleIndexes.indexOf(slideIndex);
+  const presenter = {
+    position: presenterPosition >= 0 ? presenterPosition + 1 : slideIndex + 1,
+    total: visibleIndexes.length || deck.slides.length,
+    title: slide.shapes.find((s) => s.role === 'title')?.text ?? deck.title,
+    notes: slide.notes,
+    nextIndex:
+      presenterPosition >= 0 && presenterPosition + 1 < visibleIndexes.length
+        ? (visibleIndexes[presenterPosition + 1] ?? null)
+        : null,
+    sequence: visibleIndexes,
+  };
+  const captions = captionText(deck, slideIndex);
   const clickSteps = useMemo(() => clickStepCount(slide), [slide]);
   const endShow = useCallback(() => {
     if (rehearsing) {
@@ -511,7 +552,6 @@ export function SlidePanel() {
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + snd.seconds);
         osc.connect(gain).connect(ctx.destination);
-        osc.loop = slide.transition.soundLoop;
         osc.start();
         if (!slide.transition.soundLoop) osc.stop(ctx.currentTime + snd.seconds);
       }
@@ -899,72 +939,106 @@ export function SlidePanel() {
       setRecovery(null);
     }
   };
-  useSlideContributions({
-    deck,
-    slide,
-    slideIndex,
-    selected,
-    dirty,
-    sorter,
-    showGrid,
-    presentations: list.data ?? [],
-    openDeck,
-    mutate,
-    mutateSlide,
-    mutateShape,
-    setSelectedId,
-    setSlideIndex,
-    setSorter,
-    setShowGrid,
-    addSlide,
-    insertKind,
-    addShape,
-    save,
-    undo,
-    redo,
-    startPresent,
-    doExport,
-    newPresentation: () => {
-      mutate(blankDeck(), false);
-      historyRef.current = { past: [], future: [] };
-      setDeckId(null);
-      setSlideIndex(0);
+  useToolbarContributions('slide', {
+    actions: [
+      {
+        id: 'slide.new',
+        label: 'New presentation',
+        onSelect: () => {
+          mutate(blankDeck(), false);
+          historyRef.current = { past: [], future: [] };
+          setDeckId(null);
+          setSlideIndex(0);
+        },
+      },
+      { id: 'slide.save', label: 'Save', disabled: !dirty, onSelect: () => void save() },
+      { id: 'slide.undo', label: 'Undo', onSelect: undo },
+      { id: 'slide.redo', label: 'Redo', onSelect: redo },
+      { id: 'slide.add-slide', label: 'Add slide', onSelect: () => addSlide() },
+      { id: 'slide.present', label: 'Present', onSelect: () => startPresent(false) },
+      { id: 'slide.export', label: 'Export PPTX', onSelect: () => void doExport() },
+      {
+        id: 'slide.open',
+        label: 'Open presentation',
+        submenu: (list.data ?? []).map((row) => ({
+          id: `slide.open.${row.id}`,
+          label: row.name,
+          onSelect: () => void openDeck(row.id),
+        })),
+      },
+      {
+        id: 'slide.new-from-template',
+        label: 'New from template',
+        submenu: SLIDE_TEMPLATES.map((template) => ({
+          id: `slide.template.${template.id}`,
+          label: template.name,
+          onSelect: () => {
+            mutate(createDeckFromTemplate(template.id), false);
+            historyRef.current = { past: [], future: [] };
+            setDeckId(null);
+            setSlideIndex(0);
+            setSelectedId(null);
+          },
+        })),
+      },
+      {
+        id: 'slide.save-copy',
+        label: 'Save a copy',
+        onSelect: () => {
+          void duplicateDeck
+            .mutateAsync({ deck: deckRef.current })
+            .then((row) => {
+              void queryClient.invalidateQueries({
+                queryKey: trpc.presentations.list.queryKey(),
+              });
+              toast.add({ title: `Saved copy "${row.name}"` });
+            })
+            .catch((error) =>
+              toast.add({ title: 'Save a copy failed', description: String(error) }),
+            );
+        },
+      },
+      {
+        id: 'slide.insert',
+        label: 'Insert',
+        submenu: [
+          { id: 'slide.insert.text', label: 'Text box', onSelect: () => insertKind('text') },
+          { id: 'slide.insert.shape', label: 'Shape', onSelect: () => insertKind('rect') },
+          { id: 'slide.insert.line', label: 'Line', onSelect: () => insertKind('line') },
+        ],
+      },
+      {
+        id: 'slide.sorter',
+        label: 'Slide sorter',
+        checked: sorter,
+        onSelect: () => setSorter(!sorter),
+      },
+      {
+        id: 'slide.grid',
+        label: 'Show grid',
+        checked: showGrid,
+        onSelect: () => setShowGrid(!showGrid),
+      },
+    ],
+    menus: {
+      edit: [
+        { id: 'edit.copy', label: 'Copy', onSelect: clipboard.copySelection },
+        { id: 'edit.cut', label: 'Cut', onSelect: clipboard.cutSelection },
+        { id: 'edit.paste', label: 'Paste', onSelect: clipboard.pasteFromHistory },
+        {
+          id: 'slide.clipboard',
+          label: 'Clipboard pane',
+          checked: clipboard.clipboardOpen,
+          onSelect: () => clipboard.setClipboardOpen(!clipboard.clipboardOpen),
+        },
+      ],
     },
-    newFromTemplate: (templateId) => {
-      mutate(createDeckFromTemplate(templateId), false);
-      historyRef.current = { past: [], future: [] };
-      setDeckId(null);
-      setSlideIndex(0);
-      setSelectedId(null);
-    },
-    saveCopy: () => {
-      void duplicateDeck
-        .mutateAsync({ deck: deckRef.current })
-        .then((row) => {
-          void queryClient.invalidateQueries({
-            queryKey: trpc.presentations.list.queryKey(),
-          });
-          toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
-        })
-        .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
-    },
-    importPptx: () => fileRef.current?.click(),
-    repeatLabel: repeatAction?.label ?? '',
-    repeatLast,
-    selectShapes,
-    copySelection: clipboard.copySelection,
-    cutSelection: clipboard.cutSelection,
-    pasteFromHistory: clipboard.pasteFromHistory,
-    pasteSpecial: (mode) => {
-      const payload = clipboard.clipboardHistory[0];
-      if (payload) clipboard.doPaste(payload, mode);
-      else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
-    },
-    copyPayload: clipboard.copyPayload,
-    clipboardOpen: clipboard.clipboardOpen,
-    setClipboardOpen: clipboard.setClipboardOpen,
-    painter: clipboard.painter,
-    setPainter: clipboard.setPainter,
+    status: [
+      {
+        id: 'slide.position',
+        label: `Slide ${slideIndex + 1} of ${deck.slides.length}${dirty ? ' · unsaved' : ''}`,
+      },
+    ],
   });
 
   if (isPending) return <PanelLoading label="Loading Slide…" />;
@@ -1578,22 +1652,6 @@ export function SlidePanel() {
           setTransitionPainter((prev) => (prev && !locked ? null : { from: slideIndex, locked }))
         }
         transitionPainterArmed={transitionPainter !== null}
-        onApplyTheme={(name) => {
-          const theme = SLIDE_THEMES.find((th) => th.name === name);
-          if (theme) mutate(applyThemeToDeck(deck, theme));
-        }}
-        onBackgroundToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
-          })
-        }
-        onTransitionToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
-          })
-        }
         onArrange={(mode: ArrangeMode) => {
           if (selected)
             mutateSlide((s) => ({ ...s, shapes: arrangeShape(s.shapes, selected.id, mode) }));
@@ -1658,5 +1716,74 @@ export function SlidePanel() {
         onJumpToSlide={(index) => setSlideIndex(index)}
       />
     </div>
+  );
+}
+
+function SlidePanelBanners({
+  recovery,
+  onRestoreRecovery,
+  onDiscardRecovery,
+  pasteOptions,
+  onPasteOption,
+  onDismissPasteOptions,
+  final,
+}: {
+  recovery: SlideDeck | null;
+  onRestoreRecovery: () => void;
+  onDiscardRecovery: () => void;
+  pasteOptions: SlideClipboardPayload | null;
+  onPasteOption: (mode: PasteMode) => void;
+  onDismissPasteOptions: () => void;
+  final: boolean | undefined;
+}) {
+  return (
+    <>
+      {recovery && (
+        <div className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
+          <span className="flex-1">A newer recovered copy of this presentation is available.</span>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={onRestoreRecovery}
+          >
+            Restore
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={onDiscardRecovery}
+          >
+            Discard
+          </button>
+        </div>
+      )}
+      {pasteOptions && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
+          <span>Paste options:</span>
+          {PASTE_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className="rounded border px-2 py-1 text-xs"
+              onClick={() => onPasteOption(mode)}
+            >
+              {mode}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="ml-auto rounded border px-2 py-1 text-xs"
+            onClick={onDismissPasteOptions}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {final && (
+        <div className="rounded-md border px-3 py-2 text-sm">
+          This presentation is marked final.
+        </div>
+      )}
+    </>
   );
 }
