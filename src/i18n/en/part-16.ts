@@ -538,6 +538,12 @@ export default {
       failed: 'Import failed',
       title: 'Import',
       wrongPassword: 'Wrong export password or corrupt file',
+      report: '{{fresh}} new · {{duplicates}} duplicates · {{conflicts}} conflicts',
+      reportHint:
+        'Duplicates match a vault item exactly. Conflicts share the account but differ — importing everything keeps both copies.',
+      importNewOnly: 'Import new only',
+      importEverything: 'Import everything',
+      doneSkipped: 'Imported {{count}} items, skipped {{skipped}}',
     },
     importExport: {
       description:

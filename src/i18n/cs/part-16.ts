@@ -542,6 +542,12 @@ export default {
       failed: 'Import selhal',
       title: 'Import',
       wrongPassword: 'Špatné heslo exportu nebo poškozený soubor',
+      report: '{{fresh}} nových · {{duplicates}} duplicit · {{conflicts}} konfliktů',
+      reportHint:
+        'Duplicity přesně odpovídají položce v trezoru. Konflikty sdílejí účet, ale liší se — import všeho zachová obě kopie.',
+      importNewOnly: 'Importovat jen nové',
+      importEverything: 'Importovat vše',
+      doneSkipped: 'Importováno {{count}} položek, přeskočeno {{skipped}}',
     },
     importExport: {
       description:
