@@ -130,8 +130,7 @@ export function runProofingCheck(
   scope: ProofingScope = { kind: 'document' },
 ): { issues: ProofingIssue[]; score: number; language: ProofingLanguage } {
   const inScope = (index: number) =>
-    scope.kind !== 'selection' ||
-    (index >= scope.fromParagraph && index <= scope.toParagraph);
+    scope.kind !== 'selection' || (index >= scope.fromParagraph && index <= scope.toParagraph);
   const scoped = paragraphs.map((text, index) =>
     inScope(index) && !options.noProofRuns.includes(index) ? text : '',
   );
@@ -190,7 +189,8 @@ export function runProofingCheck(
   return { issues, score: result.score, language };
 }
 
-export type ProofingAction = 'ignore' | 'ignore-all' | 'add-to-dictionary' | 'change' | 'change-all';
+export type ProofingAction =
+  'ignore' | 'ignore-all' | 'add-to-dictionary' | 'change' | 'change-all';
 
 /**
  * Apply a spelling-pane action. Returns the next options plus, for
@@ -210,8 +210,7 @@ export function applyProofingAction(
     .toLocaleLowerCase();
   const next = { ...options };
   const replacements: Array<{ paragraph: number; start: number; end: number; fix: string }> = [];
-  if (action === 'ignore-all' && word)
-    next.ignoreAll = [...new Set([...options.ignoreAll, word])];
+  if (action === 'ignore-all' && word) next.ignoreAll = [...new Set([...options.ignoreAll, word])];
   if (action === 'add-to-dictionary' && word)
     next.customWords = [...new Set([...options.customWords, word])];
   if ((action === 'change' || action === 'change-all') && issue.fix) {
@@ -230,7 +229,7 @@ export function applyProofingAction(
             paragraph,
             start: match.index ?? 0,
             end: (match.index ?? 0) + match[0].length,
-            fix: issue.fix as string,
+            fix: issue.fix ?? '',
           });
       });
     }
@@ -292,8 +291,8 @@ const AUTHOR_COLOURS = [
 /** Deterministic per-author revision colour. */
 export function authorColour(author: string): string {
   let hash = 0;
-  for (const ch of author) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
-  return AUTHOR_COLOURS[hash % AUTHOR_COLOURS.length] as string;
+  for (const ch of author) hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return AUTHOR_COLOURS[hash % AUTHOR_COLOURS.length] ?? '#c0392b';
 }
 
 /** Accept/reject one revision inside a compare/combine result set. */
@@ -411,14 +410,11 @@ export function normalizeProtectionSession(raw: unknown): ProtectionSession {
 /** Document-level UX gate hash (not cryptographic; stated in the plan). */
 export function protectionGate(password: string): string {
   let hash = 5381;
-  for (const ch of password) hash = ((hash * 33) ^ ch.codePointAt(0)!) >>> 0;
+  for (const ch of password) hash = ((hash * 33) ^ (ch.codePointAt(0) ?? 0)) >>> 0;
   return hash.toString(36);
 }
 
-export function startProtection(
-  session: ProtectionSession,
-  password: string,
-): ProtectionSession {
+export function startProtection(session: ProtectionSession, password: string): ProtectionSession {
   return {
     ...session,
     enforcing: true,

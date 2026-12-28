@@ -58,7 +58,7 @@ describe('document review session §9', () => {
 
   test('proofing actions: ignore-all, dictionary, change-all spans', () => {
     const paragraphs = ['Teh cat.', 'Teh dog, teh bird.'];
-    const issue = runProofingCheck(paragraphs, DEFAULT_PROOFING_SESSION).issues[0]!;
+    const issue = runProofingCheck(paragraphs, DEFAULT_PROOFING_SESSION).issues[0] as never;
     const ignored = applyProofingAction(paragraphs, issue, 'ignore-all', DEFAULT_PROOFING_SESSION);
     expect(ignored.options.ignoreAll).toContain('teh');
     const added = applyProofingAction(
@@ -105,7 +105,9 @@ describe('document review session §9', () => {
     expect(session.enforcing).toBe(true);
     expect(stopProtection(session, 'wrong').stopped).toBe(false);
     expect(stopProtection(session, 'secret').stopped).toBe(true);
-    expect(normalizeProofingSession({ selectionLanguage: 'xx', noProofRuns: [-1, 2] })).toMatchObject({
+    expect(
+      normalizeProofingSession({ selectionLanguage: 'xx', noProofRuns: [-1, 2] }),
+    ).toMatchObject({
       selectionLanguage: 'und',
       noProofRuns: [2],
     });
