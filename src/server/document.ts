@@ -2580,3 +2580,256 @@ import { normalizeCustomStyles } from '../lib/document/styles';
           legacyField: input.instruction
             ? canEditLegacyFormField(protect, input.instruction)
             : null,
+  type SubdocumentOp,
+import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/document-types';
+function asTiptapNode(value: unknown): TiptapNode {
+  if (value && typeof value === 'object' && typeof (value as TiptapNode).type === 'string') {
+    return value as TiptapNode;
+  return { type: 'doc', content: [] };
+function pageSetupFrom(value: unknown): PageSetup {
+  const overrides = value && typeof value === 'object' ? (value as Partial<PageSetup>) : {};
+  return { ...DEFAULT_PAGE_SETUP, ...overrides };
+const sectionsProcedures = t.router({
+  catalogue: protectedProcedure.query(() => SECTION_CATALOGUE),
+  collect: protectedProcedure
+    .input(z.object({ doc: z.unknown(), pageSetup: z.unknown().optional() }))
+    .query(({ input }) => {
+      const setup = pageSetupFrom(input.pageSetup);
+      const sections = collectSections(input.doc, setup);
+        sections,
+        typst: sections.map((section) => sectionTypstClause(section)),
+        sectPr: sections.map((section) => sectPrXml(section)),
+  apply: protectedProcedure
+        doc: z.unknown(),
+        pageSetup: z.unknown().optional(),
+        op: z.enum(['insert', 'delete', 'start-type', 'link', 'patch']),
+        breakIndex: z.number().int().min(0).max(1000).optional(),
+        atBlock: z.number().int().min(0).max(100000).optional(),
+        startType: z.enum(['next-page', 'continuous', 'even-page', 'odd-page']).optional(),
+        linked: z.boolean().optional(),
+        properties: z.unknown().optional(),
+      const setup = pageSetupFrom(input.pageSetup);
+      const breakIndex = input.breakIndex ?? 0;
+      const doc =
+        input.op === 'insert'
+          ? insertSectionBreak(
+              input.doc,
+              input.atBlock ?? 0,
+              input.startType ?? 'next-page',
+              normalizeSectionProperties(input.properties),
+          : input.op === 'delete'
+            ? deleteSectionBreak(input.doc, breakIndex)
+            : input.op === 'start-type'
+              ? setSectionStartType(input.doc, breakIndex, input.startType ?? 'next-page')
+              : input.op === 'link'
+                ? setLinkToPrevious(input.doc, setup, breakIndex, input.linked ?? true)
+                : patchSectionProperties(
+                    input.doc,
+                    breakIndex,
+                    normalizeSectionProperties(input.properties),
+                  );
+      return { doc, sections: collectSections(doc, setup) };
+  numbering: protectedProcedure
+        doc: z.unknown(),
+        pageSetup: z.unknown().optional(),
+        pagesPerSection: z.array(z.number().int().min(0).max(100000)).max(1000),
+    .query(({ input }) => {
+      const setup = pageSetupFrom(input.pageSetup);
+      return resolvePageNumbering(collectSections(input.doc, setup), input.pagesPerSection);
+  sectPr: protectedProcedure
+    .input(z.object({ xml: z.string().max(20000) }))
+    .query(({ input }) => parseSectPrXml(input.xml)),
+  subdocuments: protectedProcedure
+        list: z.unknown(),
+        op: z.object({
+            'insert',
+            'expand',
+            'collapse',
+            'lock',
+            'unlock',
+            'remove',
+            'merge',
+            'split',
+            'relink',
+          id: z.string().max(64).optional(),
+          ids: z.array(z.string().max(64)).max(200).optional(),
+          path: z.string().max(500).optional(),
+          paths: z.array(z.string().max(500)).max(50).optional(),
+          title: z.string().max(200).optional(),
+          at: z.number().int().min(0).max(1000).optional(),
+      const raw = input.op;
+      let op: SubdocumentOp;
+      switch (raw.kind) {
+        case 'insert':
+          if (!raw.path) throw new TRPCError({ code: 'BAD_REQUEST', message: 'path is required' });
+          op = { kind: 'insert', path: raw.path, title: raw.title, at: raw.at };
+          break;
+        case 'expand':
+        case 'collapse':
+        case 'lock':
+        case 'unlock':
+        case 'remove':
+          if (!raw.id) throw new TRPCError({ code: 'BAD_REQUEST', message: 'id is required' });
+          op = { kind: raw.kind, id: raw.id };
+          break;
+        case 'merge':
+          if (!raw.ids?.length)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'ids are required' });
+          op = { kind: 'merge', ids: raw.ids };
+          break;
+        case 'split':
+          if (!raw.id || !raw.paths?.length)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'id and paths are required' });
+          op = { kind: 'split', id: raw.id, paths: raw.paths };
+          break;
+        case 'relink':
+          if (!raw.id || !raw.path)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'id and path are required' });
+          op = { kind: 'relink', id: raw.id, path: raw.path };
+          break;
+        subdocuments: applySubdocumentOp(normalizeSubdocuments(input.list), op),
+const printSectionInput = z.object({
+  startPage: z.number().int().min(1).max(100000),
+  pageCount: z.number().int().min(1).max(100000),
+const printingProcedures = t.router({
+  catalogue: protectedProcedure.query(() => printingCatalogue()),
+  plan: protectedProcedure
+        settings: z.unknown().optional(),
+        pageCount: z.number().int().min(1).max(100000),
+        currentPage: z.number().int().min(1).max(100000).optional(),
+        sections: z.array(printSectionInput).max(1000).optional(),
+        zoomPercent: z.number().min(10).max(400).optional(),
+    .query(({ input }) => {
+      const info = {
+        pageCount: input.pageCount,
+        currentPage: input.currentPage,
+        sections: input.sections,
+      const plan = planPrintJob(input.settings, info);
+        plan,
+        preview: previewModel(plan, input.zoomPercent ?? 100),
+        manifest: printRenderManifest(plan),
+        pdfOptions: printToPdfOptions(input.settings, info),
+        settings: normalizePrintSettings(input.settings),
+  parseRange: protectedProcedure
+        spec: z.string().max(500),
+        pageCount: z.number().int().min(1).max(100000),
+        sections: z.array(printSectionInput).max(1000).optional(),
+    .query(({ input }) => parsePageRange(input.spec, input.pageCount, input.sections ?? [])),
+  prepare: protectedProcedure
+    .input(z.object({ doc: z.unknown(), settings: z.unknown().optional() }))
+    .mutation(({ input }) => prepareDocForPrint(input.doc, input.settings)),
+  printWhat: protectedProcedure
+        what: z.enum([
+          'document',
+          'properties',
+          'tracked-changes',
+          'styles',
+          'autotext',
+          'key-assignments',
+        ]),
+        doc: z.unknown().optional(),
+        data: z.unknown().optional(),
+    .query(({ input }) => {
+      const data = (input.data ?? {}) as Parameters<typeof printWhatContent>[1];
+      if (input.what === 'styles' && input.doc !== undefined && !data.styles) {
+        data.styles = extractPrintStyles(input.doc);
+      return printWhatContent(input.what, data);
+const referencesProcedures = t.router({
+    tocStyles: TOC_STYLES,
+    tocGallery: TOC_GALLERY,
+    citationStyles: CITATION_STYLES,
+    sourceTypes: SOURCE_TYPES,
+    captionLabels: CAPTION_LABELS,
+    authorityCategories: AUTHORITY_CATEGORIES,
+  analyse: protectedProcedure
+        doc: z.unknown(),
+        tocOptions: z.unknown().optional(),
+        noteOptions: z.unknown().optional(),
+    .query(({ input }) =>
+      analyseReferences(
+        asTiptapNode(input.doc),
+        normalizeTocOptions(input.tocOptions),
+        normalizeNoteOptions(input.noteOptions),
+  formatCitation: protectedProcedure
+        source: z.unknown(),
+        style: z.enum(CITATION_STYLES),
+        pages: z.string().max(100).optional(),
+    .query(({ input }) => ({
+      citation: formatCitation(normalizeSource(input.source), input.style, {
+        pages: input.pages,
+  bibliography: protectedProcedure
+    .input(z.object({ doc: z.unknown(), style: z.enum(CITATION_STYLES) }))
+      entries: bibliographyEntries(asTiptapNode(input.doc), input.style),
+  convertNotes: protectedProcedure
+        doc: z.unknown(),
+        to: z.enum(['footnote', 'endnote']),
+        ids: z.array(z.string().max(100)).max(1000).optional(),
+    .mutation(({ input }) => convertNotes(asTiptapNode(input.doc), input.to, input.ids)),
+  concordance: protectedProcedure
+    .input(z.object({ doc: z.unknown(), concordance: z.string().max(100000) }))
+      marks: concordanceMarks(asTiptapNode(input.doc), input.concordance),
+const designProcedures = t.router({
+    themes: DOCUMENT_THEMES,
+    colourSets: COLOUR_SETS,
+    fontPairs: FONT_PAIRS,
+    effects: EFFECTS_SETS,
+    styleSets: STYLE_SETS,
+    spacingSets: SPACING_SETS,
+    watermarks: WATERMARK_GALLERY,
+    borderArt: BORDER_ART,
+    patterns: BACKGROUND_PATTERNS,
+    textures: BACKGROUND_TEXTURES,
+  design: protectedProcedure.input(z.object({ design: z.unknown() })).mutation(({ input }) => {
+    if (JSON.stringify(input.design ?? null).length > 4_500_000) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is too large.' });
+    }
+    const design = normalizeDocumentDesign(input.design);
+      design,
+      styleOverrides: designStyleOverrides(design),
+      cssVariables: designCssVariables(design),
+      typst: designTypst(design, (text) => text),
+  themeFile: protectedProcedure
+        xml: z.string().max(500_000).optional(),
+        design: designInput.optional(),
+      if (input.xml) {
+        const design = parseThmxXml(input.xml);
+        if (!design) {
+            message: 'No OOXML theme scheme found in that file.',
+      return { design, xml: themeToThmxXml(design) };
+          def: z.record(z.string(), z.unknown()).optional(),
+          galleryId: z.string().max(64).optional(),
+          path: z.array(z.number().int().min(0).max(9999)).min(1).max(9),
+          input.def ??
+            MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ??
+            MULTILEVEL_GALLERY[0],
+          previous: z.number().int().min(0).max(9999),
+          mode: z.enum(['new', 'continue', 'set']).optional(),
+          value: z.number().int().min(0).max(9999).optional(),
+          items: z
+            .array(z.object({ text: z.string().max(1000), level: z.number().int().min(0).max(8) }))
+            .max(500),
+          index: z.number().int().min(0).max(499),
+          direction: z.union([z.literal(1), z.literal(-1)]),
+        items: promoteDemote(input.items, input.index, input.direction),
+          op: z.enum(['upsert', 'remove']),
+          styles: z.array(z.record(z.string(), z.unknown())).max(50).optional(),
+          style: z.record(z.string(), z.unknown()).optional(),
+          id: z.string().max(64).optional(),
+          styles:
+            input.op === 'remove'
+              ? removeListStyle(styles as never, input.id ?? '')
+              : upsertListStyle(styles as never, input.style as never),
+          headings: z.array(z.object({ level: z.number().int().min(0).max(8) })).max(500),
+          legal: z.boolean().optional(),
+          def: z.record(z.string(), z.unknown()).optional(),
+          galleryId: z.string().max(64).optional(),
+          overrides: z.record(z.string(), z.number().int().min(0).max(9999)).optional(),
+          normalizeMultilevel(
+            input.def ??
+              MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ??
+              MULTILEVEL_GALLERY[0],
+          ),
+  sections: sectionsProcedures,
+  printing: printingProcedures,
+  references: referencesProcedures,
+  design: designProcedures,

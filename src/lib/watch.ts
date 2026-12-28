@@ -97,3 +97,4 @@ import { getSettingsValues } from '@/lib/settings';
   }, [signedIn, queryClient, endpointEpoch]);
           // do not refresh Explorer / Source Control.
           if (message.type === 'change' && watcherChangeSurvives(watcherExclude, message.paths))
+  }, [signedIn, queryClient]);

@@ -247,13 +247,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   color(
     'Core',
-    'breadcrumb-foreground',
-    'Breadcrumb foreground',
-    'var(--muted-foreground)',
-    'var(--muted-foreground)',
-  ),
-  color(
-    'Core',
     'breadcrumb-focus-foreground',
     'Breadcrumb focus foreground',
     'var(--foreground)',
@@ -1118,13 +1111,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Setup', 'setup-gap', 'Section gap', '1.25rem', 0, 2, 0.125, 'rem'),
   color('Setup', 'setup-background', 'Surface background', 'transparent', 'transparent'),
   color('Setup', 'setup-border', 'Surface border', 'transparent', 'transparent'),
-  // Setup checklist card + dialog (docs/plans/setup-panel-redesign.md).
-  length('Setup', 'setup-width', 'Card width', '36rem', 16, 48, 1, 'rem'),
-  length('Setup', 'setup-radius', 'Card corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-padding', 'Card padding', '0px', 0, 3, 0.125, 'rem'),
-  length('Setup', 'setup-gap', 'Card section gap', '1.25rem', 0, 2, 0.125, 'rem'),
-  color('Setup', 'setup-background', 'Card background', 'transparent', 'transparent'),
-  color('Setup', 'setup-border', 'Card border', 'transparent', 'transparent'),
   {
     group: 'Setup',
     name: '--setup-shadow',
@@ -1152,9 +1138,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'color-mix(in oklch, var(--foreground) 80%, transparent)',
     'color-mix(in oklch, var(--foreground) 80%, transparent)',
   ),
-  length('Setup', 'setup-title-size', 'Title font size', '1.375rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Setup', 'setup-label-size', 'Step label font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Setup', 'setup-hint-size', 'Step hint font size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
   length(
     'Setup',
     'setup-progress-height',
@@ -1171,13 +1154,10 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.75rem', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-row-padding-y', 'Step row padding Y', '0.8125rem', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-row-gap', 'Step row gap', '0.875rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.875rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '1rem', 0, 2, 0.125, 'rem'),
   color('Setup', 'setup-row-hover-background', 'Step row hover', 'var(--accent)', 'var(--accent)'),
   color('Setup', 'setup-row-next-background', 'Next step background', 'transparent', 'transparent'),
   color('Setup', 'setup-row-next-border', 'Next step border', 'transparent', 'transparent'),
   length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
-  length('Setup', 'setup-chip-size', 'Step icon chip size', '2.25rem', 1, 3, 0.125, 'rem'),
   length('Setup', 'setup-chip-radius', 'Step icon chip radius', '999px', 0, 999, 1),
   color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),
   color(
@@ -3776,6 +3756,44 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
+  // Icon-size tokens + chrome icon sizes (union-merge unique entries;
+  // setup/icon-size duplicates keep the card/base entries above).
+  length('Activity bar', 'activitybar-icon-size', 'Activity icon size', '20px', 12, 48, 1),
+  length(
+    'Activity bar',
+    'activitybar-horizontal-icon-size',
+    'Horizontal activity icon size',
+    '20px',
+    12,
+    48,
+    1,
+  ),
+  length('Shell', 'account-chevron-size', 'Account chevron size', '1rem', 0.5, 2, 0.125, 'rem'),
+  length('Omnibar', 'search-icon-size', 'Search icon size', '1rem', 0.625, 1.5, 0.0625, 'rem'),
+  length(
+    'Tabs',
+    'tabbar-control-icon-size',
+    'Group control icon size',
+    '1rem',
+    0.875,
+    1.5,
+    0.0625,
+    'rem',
+  ),
+  length('Editor', 'breadcrumb-separator-size', 'Breadcrumb separator size', '12px', 8, 24, 1),
+  length(
+    'Shell',
+    'layout-controls-icon-size',
+    'Layout controls icon size',
+    '1rem',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length('Shape', 'empty-state-icon-size', 'Empty-state icon size', '40px', 16, 128, 4),
+  length('Shape', 'icon-size-xs', 'Icon size XS', '0.75rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-xl', 'Icon size XL', '1.5rem', 0.75, 2.5, 0.0625, 'rem'),
 ];
 
 export const THEME_GROUPS: string[] = [...new Set(THEME_VARIABLES.map((v) => v.group))];

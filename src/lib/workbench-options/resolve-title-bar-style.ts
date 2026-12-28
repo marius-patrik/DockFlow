@@ -17,3 +17,7 @@ export function resolveTitleBarStyle(value: unknown): TitleBarStyle {
  * OS / browser chrome is the title bar). Composes with
  * `window.customTitleBarVisibility` — either one hiding wins.
  * Junk/missing values resolve to `custom`.
+ * docs/plans/vscode-settings-batch2.md): `custom` renders the
+ * Dockflow title bar, `native` hides it so the OS / browser chrome
+ * is the title bar. Composes with `window.customTitleBarVisibility`
+ * — either one hiding wins. Junk/missing values resolve to `custom`.

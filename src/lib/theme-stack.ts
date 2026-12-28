@@ -1443,3 +1443,64 @@ import windowsXpManifest from '../../.data/resourcepacks/windows-xp/profiles/win
     'context-menu': (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-context-menu.json')).default as ThemeLayerDoc,
     keybindings: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-keybindings.json')).default as ThemeLayerDoc,
     video: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-video.json')).default as ThemeLayerDoc,
+import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
+import chatgptManifestYaml from '../../.data/resourcepacks/chatgpt/profiles/profile.yaml';
+import claudeManifestYaml from '../../.data/resourcepacks/claude/profiles/profile.yaml';
+import dockflowColorYaml from '../../.data/resourcepacks/dockflow/profiles/color.yaml';
+import dockflowContextMenuYaml from '../../.data/resourcepacks/dockflow/profiles/context-menu.yaml';
+import dockflowFileIconsYaml from '../../.data/resourcepacks/dockflow/profiles/file-icons.yaml';
+import dockflowKeybindingsYaml from '../../.data/resourcepacks/dockflow/profiles/keybindings.yaml';
+import dockflowLayoutYaml from '../../.data/resourcepacks/dockflow/profiles/layout.yaml';
+import dockflowManifestYaml from '../../.data/resourcepacks/dockflow/profiles/profile.yaml';
+import dockflowUiIconsYaml from '../../.data/resourcepacks/dockflow/profiles/ui-icons.yaml';
+import dockflowVideoYaml from '../../.data/resourcepacks/dockflow/profiles/video.yaml';
+import macosManifestYaml from '../../.data/resourcepacks/macos/profiles/profile.yaml';
+import vscodeManifestYaml from '../../.data/resourcepacks/vscode/profiles/profile.yaml';
+import windowsManifestYaml from '../../.data/resourcepacks/windows/profiles/profile.yaml';
+import windowsXpManifestYaml from '../../.data/resourcepacks/windows-xp/profiles/profile.yaml';
+      (await import('../../.data/resourcepacks/vscode/profiles/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/color.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/video.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/color.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/video.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/color.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/video.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/color.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/video.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/color.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/video.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/color.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/video.yaml')).default,
+  'git.blameEditorDecorationEnabled',
+  // editor/workbench canonical VS Code keys (settings batches 3/4)
+  // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
+  // `.theme` INI, iTerm2 `.itermcolors` plist.

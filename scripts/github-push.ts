@@ -98,12 +98,3 @@ try {
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
-  const listed = await run(
-    ['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'],
-    { capture: true },
-  );
-console.log(`github-push: pushing ${branches.length} branch(es): ${branches.slice(0, 5).join(', ')}${branches.length > 5 ? ', …' : ''}`);
-  const existing = await run(
-    ['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'],
-    { capture: true },
-  );
