@@ -405,6 +405,10 @@ export default {
       readyOnly: 'Ready only',
       filter: 'Filter',
       clear: 'Clear',
+      saved: 'Saved filters',
+      saveFilter: 'Save filter',
+      filterName: 'Filter name',
+      deleteSaved: 'Delete saved…',
       select: 'Select…',
     },
     orgsPage: {

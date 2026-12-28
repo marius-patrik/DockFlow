@@ -4,9 +4,15 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import {
+  parseSavedThreadFilters,
+  type SavedThreadFilter,
+} from '../../src/lib/panel-ux/parse-saved-thread-filters';
+import { removeSavedThreadFilter } from '../../src/lib/panel-ux/remove-saved-thread-filter';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
+import { upsertSavedThreadFilter } from '../../src/lib/panel-ux/upsert-saved-thread-filter';
 
 describe('panel UX helpers (§20)', () => {
   test('tab hover preview carries title, path and dirty state', () => {
@@ -76,5 +82,48 @@ describe('panel UX helpers (§20)', () => {
     expect(nextDiagramSelection(['a', 'b', 'c'], 'a', -1)).toBe('c');
     expect(nextDiagramSelection(['a', 'b'], null, 1)).toBe('a');
     expect(nextDiagramSelection([], null, 1)).toBeNull();
+  });
+});
+
+describe('saved thread filters (TODO row 59)', () => {
+  const entry = (name: string, kind: 'issue' | 'pull', label: string): SavedThreadFilter => ({
+    name,
+    kind,
+    value: {
+      query: '',
+      label,
+      author: '',
+      assignee: '',
+      mentioned: '',
+      milestone: '',
+      reviewer: '',
+      draft: '',
+    },
+  });
+
+  test('parse returns only the requested kind with fields intact', () => {
+    const raw = JSON.stringify([entry('Bugs', 'issue', 'bug'), entry('Mine', 'pull', 'x')]);
+    const parsed = parseSavedThreadFilters(raw, 'issue');
+    expect(parsed.map((filter) => filter.name)).toEqual(['Bugs']);
+    expect(parsed[0]?.value.label).toBe('bug');
+    expect(parseSavedThreadFilters('not json', 'issue')).toEqual([]);
+  });
+
+  test('upsert replaces same name case-insensitively, newest first', () => {
+    const next = upsertSavedThreadFilter(
+      [entry('Bugs', 'issue', 'bug'), entry('Old', 'issue', 'old')],
+      entry('bugs', 'issue', 'regression'),
+    );
+    expect(next.map((filter) => filter.name)).toEqual(['bugs', 'Old']);
+    expect(next[0]?.value.label).toBe('regression');
+  });
+
+  test('remove deletes only the named filter of that kind', () => {
+    const next = removeSavedThreadFilter(
+      [entry('Bugs', 'issue', 'bug'), entry('Bugs', 'pull', 'bug')],
+      'issue',
+      'bugs',
+    );
+    expect(next.map((filter) => filter.kind)).toEqual(['pull']);
   });
 });

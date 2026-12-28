@@ -405,6 +405,10 @@ export default {
       readyOnly: 'Len pripravené',
       filter: 'Filtrovať',
       clear: 'Vymazať',
+      saved: 'Uložené filtre',
+      saveFilter: 'Uložiť filter',
+      filterName: 'Názov filtra',
+      deleteSaved: 'Zmazať uložený…',
       select: 'Vybrať…',
     },
     orgsPage: {
