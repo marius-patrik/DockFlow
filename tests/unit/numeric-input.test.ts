@@ -222,4 +222,12 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('0,53', { step: 0.05 })).toBe(0.55);
     expect(commitNumericInput('', { min: 0, max: 50, unit: 'mm' })).toBeNull();
   });
+
+  // Music fields ported from duplicate PR #823: speech speed snaps to
+  // twentieths, residency cap clamps, clearing commits nothing.
+  test('music fields snap, clamp and keep value on clear', () => {
+    expect(commitNumericInput('1,53', { min: 0.5, max: 3, step: 0.05 })).toBe(1.55);
+    expect(commitNumericInput('10', { min: 50, max: 20000, step: 1 })).toBe(50);
+    expect(commitNumericInput('', { min: 0.5, max: 3, step: 0.05 })).toBeNull();
+  });
 });

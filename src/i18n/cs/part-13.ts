@@ -143,8 +143,7 @@ export default {
     contextButton: 'Nápověda pro tento panel',
     searchGroup: 'Nápověda',
     contextOpen: 'Otevřít {{surface}}',
-    contextEmpty:
-      'Otevřete Klíčenku, Databázi, Diagram nebo Nastavení a zvolte Nápověda pro tento panel.',
+    contextEmpty: 'Otevřete panel a zvolte Nápověda pro tento panel — vysvětlení se zobrazí zde.',
     context: {
       keychain: {
         title: 'Trezor Klíčenky',
@@ -188,6 +187,96 @@ export default {
           'Skládejte vrstvy barev, ikon, rozložení a kontextových nabídek a výsledek exportujte jako sdílitelný profil.',
         point3:
           'Klikněte pravým tlačítkem na prvek prostředí a odeberte ho nebo nastavte na místě; Úprava rozložení přeskládá vše tažením.',
+      },
+      files: {
+        title: 'Soubory',
+        summary:
+          'Procházejte, otevírejte a organizujte pracovní prostor — každý soubor se otevře v panelu, který ho upravuje.',
+        point1: 'Kliknutím soubor zobrazíte; dvojklik nebo Enter ho nechá otevřený jako kartu.',
+        point2:
+          'Pravé tlačítko nabídne přejmenování, přesun, smazání a kopírování cesty přesně pro daný soubor či složku.',
+        point3:
+          'Hledání filtruje názvy při psaní; omnibar hledá i v obsahu souborů v celém prostoru.',
+      },
+      git: {
+        title: 'Správa verzí',
+        summary:
+          'Připravujte změny, commitujte a přepínejte větve bez opuštění pracovního prostoru.',
+        point1:
+          'Připravte soubor nebo jednotlivý hunk, napište zprávu commitu a commitněte — připravené a nepřipravené změny zůstanou oddělené.',
+        point2:
+          'Zahození se nejdřív zeptá a pojmenuje soubor, takže necommitovaná práce nikdy nezmizí potichu.',
+        point3:
+          'Větve přepínejte nebo vytvářejte z nabídky větví; špinavý strom se vysvětlí, než se cokoli pohne.',
+      },
+      github: {
+        title: 'GitHub',
+        summary: 'Issues, pull requesty a Actions připojeného účtu vedle vašeho kódu.',
+        point1:
+          'Připojte se jednou přes device flow — žádná OAuth aplikace k vytváření — a vyberte repozitář.',
+        point2:
+          'Filtrujte issues a pull requesty, ukládejte často používané filtry a tříďte z klávesnice.',
+        point3:
+          'Otevřete vlákno, komentujte, kontrolujte checks nebo přejděte na stejnou stránku na github.com.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Chatujte s modelem nebo kódovacím agentem, který s vaším svolením čte a mění pracovní prostor.',
+        point1: 'Přiložte soubory nebo @-zmíněte kontext, aby agent viděl přesně to, co myslíte.',
+        point2:
+          'Žádosti o oprávnění pojmenují přesnou akci a rozsah, než cokoli poběží; volbu si můžete zapamatovat.',
+        point3:
+          'Konverzaci přejmenujte, archivujte, exportujte nebo z ní vytvořte větev z její nabídky — originál zůstane nedotčený.',
+      },
+      browser: {
+        title: 'Prohlížeč',
+        summary: 'Prohlížejte web v kartě, s historií, záložkami a stahováním vázaným na váš účet.',
+        point1: 'Do adresního řádku pište URL nebo hledané výrazy; zámek ukazuje identitu webu.',
+        point2: 'Soukromé karty neukládají historii; přiblížení se pamatuje pro každý web.',
+        point3:
+          'Uložená přihlášení z Klíčenky se vyplní jen na webu, ke kterému patří, a po vašem potvrzení.',
+      },
+      terminal: {
+        title: 'Terminál',
+        summary:
+          'Skutečný shell v pracovním prostoru, s rozdělením, profily a historií, která přežije obnovení.',
+        point1:
+          'Otevřete další terminál nebo rozdělte současný; každý si drží vlastní shell a složku.',
+        point2:
+          'Hledejte v historii výstupu, klikejte na rozpoznané odkazy a kopírujte obvyklými klávesami.',
+        point3:
+          'Zvonek může oznamovat v živé oblasti a režim čtečky obrazovky je zapnutý ve výchozím stavu.',
+      },
+      document: {
+        title: 'Dokument',
+        summary: 'Pište dokumenty vizuálně nebo jako zdroj a exportujte ve zvoleném formátu.',
+        point1:
+          'Styly, osnova a počet slov zůstávají při psaní synchronizované; hledání a nahrazování funguje v celém dokumentu.',
+        point2: 'Komentáře a sledované změny ukážou, kdo co navrhl, než cokoli přijmete.',
+        point3:
+          'Export varuje před ztrátovou konverzí, takže překvapení s věrností přijdou před zápisem souboru.',
+      },
+      sheet: {
+        title: 'Tabulka',
+        summary:
+          'Tabulky se vzorci, formátováním a nastavením tisku, uložené s pracovním prostorem.',
+        point1:
+          'Vzorec začněte znakem = a použijte nápovědu funkcí; nastavení výpočtu je v nabídce panelu.',
+        point2: 'Formátujte buňky, ukotvujte příčky a filtrujte rozsahy bez změny hodnot pod nimi.',
+        point3:
+          'Nastavení stránky ukáže náhled přizpůsobení, měřítka a okrajů před tiskem nebo exportem.',
+      },
+      appearance: {
+        title: 'Vzhled',
+        summary:
+          'Motiv, hustota, písma a rozložení prostředí — každá vizuální volba na jednom místě.',
+        point1:
+          'Profily sdružují celý vzhled; přepnutí nikdy neztratí úpravy, které si každý profil pamatuje.',
+        point2:
+          'Vrstvy barev, ikon a rozložení se skládají, takže malá úprava neznamená kopírovat celý motiv.',
+        point3:
+          'Změny se živě náhledují na skutečném prostředí a varování kontrastu pojmenují nečitelné kombinace.',
       },
     },
   },

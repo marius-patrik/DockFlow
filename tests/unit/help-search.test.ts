@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { CONTEXTUAL_HELP_TOPICS } from '../../src/lib/help/contextual-help';
 import { buildHelpSearchIndex } from '../../src/lib/help-search/build-help-search-index';
 import { parsePrdHelpCorpus } from '../../src/lib/help-search/parse-prd-help-corpus';
 import { PRD_HELP_CORPUS } from '../../src/lib/help-search/prd-help-corpus';
@@ -54,7 +55,7 @@ describe('help search index', () => {
     expect(sections).toEqual(
       new Set(['context', 'tour', 'setup', 'whats-new', 'docs', 'about', 'report', 'shortcuts']),
     );
-    expect(index.filter((entry) => entry.panelId)).toHaveLength(4);
+    expect(index.filter((entry) => entry.panelId)).toHaveLength(CONTEXTUAL_HELP_TOPICS.length);
     expect(index.length).toBeGreaterThan(20);
   });
 
@@ -69,6 +70,9 @@ describe('help search index', () => {
     const keychain = index.find((entry) => entry.id === 'help-topic-keychain');
     expect(keychain?.section).toBe('context');
     expect(keychain?.panelId).toBe('keychain');
+    const terminal = index.find((entry) => entry.id === 'help-topic-terminal');
+    expect(terminal?.section).toBe('context');
+    expect(terminal?.panelId).toBe('terminal');
   });
 });
 

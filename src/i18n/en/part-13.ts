@@ -128,8 +128,7 @@ export default {
     contextButton: 'Help for this panel',
     searchGroup: 'Help',
     contextOpen: 'Open {{surface}}',
-    contextEmpty:
-      'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
+    contextEmpty: 'Open a panel, then choose Help for this panel to see its explanation here.',
     whatsNewOpen: 'Open',
     filterPlaceholder: 'Filter by keyword, surface or date',
     filterEmpty: 'Nothing matches that filter. Try fewer words.',
@@ -187,6 +186,93 @@ export default {
           'Stack colour, icon, layout and context-menu layers, then export the result as a profile you can share or re-import.',
         point3:
           'Right-click any shell element to remove it or configure it in place; Edit shell layout rearranges everything by dragging.',
+      },
+      files: {
+        title: 'Files',
+        summary:
+          'Browse, open and organise the workspace — every file opens in the panel that edits it.',
+        point1: 'Click a file to preview it; double-click or press Enter to keep it open as a tab.',
+        point2:
+          'Right-click for rename, move, delete and copy-path actions on exactly that file or folder.',
+        point3:
+          'Search filters names as you type; the omnibar searches file contents across the workspace.',
+      },
+      git: {
+        title: 'Source Control',
+        summary: 'Stage, commit and switch branches without leaving the workspace.',
+        point1:
+          'Stage a file or a single hunk, write a commit message, then commit — staged and unstaged changes stay separate.',
+        point2:
+          'Discard asks first and names the file, so uncommitted work is never lost silently.',
+        point3:
+          'Switch or create branches from the branch menu; a dirty tree is explained before anything moves.',
+      },
+      github: {
+        title: 'GitHub',
+        summary: 'Issues, pull requests and Actions for the connected account, beside your code.',
+        point1:
+          'Connect once with the device flow — no OAuth app to create — then pick a repository.',
+        point2:
+          'Filter issues and pull requests, save the filters you reuse, and triage from the keyboard.',
+        point3: 'Open a thread to comment, review checks, or jump to the same page on github.com.',
+      },
+      chat: {
+        title: 'Agent',
+        summary:
+          'Chat with a model or a coding agent that can read and change the workspace with your permission.',
+        point1: 'Attach files or @-mention context so the agent sees exactly what you mean.',
+        point2:
+          'Permission requests name the exact action and scope before anything runs; you can remember a choice.',
+        point3:
+          'Rename, archive, export or branch a conversation from its menu — the original stays untouched.',
+      },
+      browser: {
+        title: 'Browser',
+        summary:
+          'Browse the web in a tab, with history, bookmarks and downloads tied to your account.',
+        point1: 'Type a URL or search terms in the address bar; the lock shows the site identity.',
+        point2: 'Private tabs keep no history; zoom is remembered per site.',
+        point3:
+          'Saved logins from Keychain fill only on the site they belong to, after you confirm.',
+      },
+      terminal: {
+        title: 'Terminal',
+        summary:
+          'A real shell in the workspace, with splits, profiles and scrollback that survives reload.',
+        point1:
+          'Open another terminal or split the current one; each keeps its own shell and folder.',
+        point2:
+          'Find in scrollback, click a detected link, and copy with the usual selection keys.',
+        point3: 'The bell can announce in a live region, and screen-reader mode is on by default.',
+      },
+      document: {
+        title: 'Document',
+        summary: 'Write documents visually or as source, then export with the format you choose.',
+        point1:
+          'Styles, outline and word count stay in sync while you type; find and replace works across the document.',
+        point2: 'Comments and track changes show who suggested what before you accept anything.',
+        point3:
+          'Export warns before a lossy conversion, so fidelity surprises happen before the file is written.',
+      },
+      sheet: {
+        title: 'Sheet',
+        summary:
+          'Spreadsheets with formulas, formatting and print setup, saved with the workspace.',
+        point1:
+          'Type a formula starting with = and use the function hints; calculation settings live in the panel menu.',
+        point2:
+          'Format cells, freeze panes and filter ranges without changing the underlying values.',
+        point3: 'Page setup previews fit, scale and margins before you print or export.',
+      },
+      appearance: {
+        title: 'Appearance',
+        summary: 'Theme, density, fonts and shell layout — every visual choice in one place.',
+        point1:
+          'Profiles bundle a whole look; switching never loses the tweaks each profile remembers.',
+        point2:
+          'Colour, icon and layout layers stack, so a small override never means forking a whole theme.',
+        point3:
+          'Changes preview live on the real shell, and contrast warnings name unreadable combinations.',
       },
     },
   },
