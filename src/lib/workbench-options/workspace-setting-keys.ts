@@ -65,7 +65,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.confirmSync',
   'git.autofetch',
   'git.autofetchPeriod',
-  'git.blameEditorDecorationEnabled',
+  'git.blame.editorDecoration.enabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
@@ -82,4 +82,3 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
 ];
-  'git.blame.editorDecoration.enabled',

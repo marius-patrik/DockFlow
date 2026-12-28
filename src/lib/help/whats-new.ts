@@ -26,11 +26,19 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
     surface: 'Vector → Prepress',
   },
-  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
+  {
+    date: '2026-12-28',
+    title:
+      'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle',
+    surface: 'Sheet → Formula Auditing',
+    target: { kind: 'panel', panelId: 'sheet' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Git blame annotation now uses the exact VS Code setting git.blame.editorDecoration.enabled and speaks your language: relative age and the uncommitted label in English, Czech and Slovak',
     surface: 'Editor / Source Control',
   },
-  { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
     title:
@@ -148,12 +156,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
-    surface: 'Repository',
-  },
-  {
-    date: '2026-12-28',
-    title:
       'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
     surface: 'CAD',
   },
@@ -175,6 +177,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
     surface: 'Document → Insert',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
   },
@@ -213,8 +219,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles',
-    surface: 'Styling',
-    surface: 'Settings → Appearance',
   },
   {
     date: '2026-12-27',
@@ -369,6 +373,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
     surface: 'Slide',
   },
@@ -449,18 +459,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
-    surface: 'Shell',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
-    surface: 'Repository',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
   },
@@ -469,7 +467,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'The location selector now shows the actual selection icon (current panel, file or workspace) on the right of its label; Settings → Layout → Location selector icon position moves it back to the left',
     surface: 'Location selector',
-    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.locationSwitcherIconPosition', },
+    target: {
+      kind: 'settings',
+      sectionId: 'layout',
+      fieldKey: 'general.locationSwitcherIconPosition',
+    },
   },
   {
     date: '2026-12-27',
@@ -569,8 +571,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      '3D Animation: timeline, keyframes, actions, NLA, drivers, shape keys and bake',
+    title: '3D Animation: timeline, keyframes, actions, NLA, drivers, shape keys and bake',
     surface: '3D Model panel',
   },
   {
@@ -701,8 +702,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Repository: create a Dependabot fix PR from an open alert',
+    title: 'Repository: create a Dependabot fix PR from an open alert',
     surface: 'Repository panel',
   },
   {
@@ -872,7 +872,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Density can now differ per region: make the sidebar compact while the main area stays comfortable, or set titlebar and status bar independently — each region inherits the global density until you choose otherwise',
     surface: 'Settings → Appearance',
-    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar', },
     target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar' },
   },
   {
@@ -916,7 +915,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
-    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.windowMinimizeEffect', },
+    target: {
+      kind: 'settings',
+      sectionId: 'appearance',
+      fieldKey: 'appearance.windowMinimizeEffect',
+    },
   },
   {
     date: '2026-12-27',
@@ -1163,12 +1166,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Git stash and merge: stash changes (with optional message and untracked files), pop the latest stash, and merge another branch into the current one from Source Control — also in the command palette as git.stash and git.merge',
     surface: 'Source Control / Command palette',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
-    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -1670,8 +1667,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Cast to DLNA TVs and share your library over DLNA, with Chromecast/AirPlay pickers',
+    title: 'Cast to DLNA TVs and share your library over DLNA, with Chromecast/AirPlay pickers',
     surface: 'Video panel → Cast & DLNA',
   },
   {
@@ -1880,8 +1876,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Send key setting: make Enter add a line and Cmd/Ctrl+Enter send in chat',
+    title: 'Send key setting: make Enter add a line and Cmd/Ctrl+Enter send in chat',
     surface: 'Settings → Chat',
   },
   {
@@ -1892,20 +1887,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Chat drafts survive switching, closing and reloading — restored with a note',
+    title: 'Chat drafts survive switching, closing and reloading — restored with a note',
     surface: 'Chat',
   },
   {
     date: '2026-12-27',
-    title:
-      'Notification badge tells the truth: outcomes recorded once, no loading entries',
+    title: 'Notification badge tells the truth: outcomes recorded once, no loading entries',
     surface: 'Status bar → Notifications',
   },
   {
     date: '2026-12-27',
-    title:
-      'Optional OS notifications: long tasks banner you when Dockflow is in the background',
+    title: 'Optional OS notifications: long tasks banner you when Dockflow is in the background',
     surface: 'Settings → General',
   },
   {
@@ -1946,26 +1938,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'A did-you-know tip on the empty workspace, one a day, dismissible forever',
+    title: 'A did-you-know tip on the empty workspace, one a day, dismissible forever',
     surface: 'Empty workspace',
   },
   {
     date: '2026-12-27',
-    title:
-      'Help is searchable: Cmd+K finds vault, SSH host and report-a-problem answers',
+    title: 'Help is searchable: Cmd+K finds vault, SSH host and report-a-problem answers',
     surface: 'Command palette',
   },
   {
     date: '2026-12-27',
-    title:
-      'Counts and percents follow your language too — grouping, decimals and all',
+    title: 'Counts and percents follow your language too — grouping, decimals and all',
     surface: 'Chat, Repository, Database',
   },
   {
     date: '2026-12-27',
-    title:
-      'Times and file sizes speak your language; hover a relative time for the exact moment',
+    title: 'Times and file sizes speak your language; hover a relative time for the exact moment',
     surface: 'Repository',
   },
   {
@@ -1976,8 +1964,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Repository PRs: split diffs, viewed files, Copilot assignee, project picker',
+    title: 'Repository PRs: split diffs, viewed files, Copilot assignee, project picker',
     surface: 'Repository panel',
   },
   {
@@ -1988,14 +1975,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Profiles can extend another profile and ship their own keyboard shortcuts',
+    title: 'Profiles can extend another profile and ship their own keyboard shortcuts',
     surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',
-    title:
-      'See exactly what a profile changes versus the defaults, layer by layer',
+    title: 'See exactly what a profile changes versus the defaults, layer by layer',
     surface: 'Settings → Profiles',
   },
   {
@@ -2006,8 +1991,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Settings search speaks your words: try "dark", "taskbar" or "tmavý"',
+    title: 'Settings search speaks your words: try "dark", "taskbar" or "tmavý"',
     surface: 'Settings search',
   },
   {
@@ -2018,21 +2002,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
+    title: 'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
     surface: 'Shell',
   },
   {
     date: '2026-12-27',
-    title:
-      "What's new entries now open the changed surface directly",
+    title: "What's new entries now open the changed surface directly",
     surface: "Help → What's new",
     target: { kind: 'help', section: 'whats-new' },
   },
   {
     date: '2026-12-27',
-    title:
-      'Colour-blind-safe accent presets and a minimum UI font size in Settings',
+    title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
     target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.accentPreset' },
   },
@@ -2044,8 +2025,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Czech and Slovak are complete again — every string checked in all three languages',
+    title: 'Czech and Slovak are complete again — every string checked in all three languages',
     surface: 'Language',
     target: { kind: 'settings', sectionId: 'general', fieldKey: 'general.language' },
   },
@@ -2057,14 +2037,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Workspace settings: file auto-save, Explorer sort/reveal, window title, git sync',
+    title: 'Workspace settings: file auto-save, Explorer sort/reveal, window title, git sync',
     surface: 'Settings → Workspace',
   },
   {
     date: '2026-12-27',
-    title:
-      'Editor settings: font, guides, folding, minimap, hints and more in Settings → Editor',
+    title: 'Editor settings: font, guides, folding, minimap, hints and more in Settings → Editor',
     surface: 'Settings → Editor',
   },
   {
@@ -2075,54 +2053,46 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Video preferences: every VLC preference area, searchable advanced tree, import/export',
+    title: 'Video preferences: every VLC preference area, searchable advanced tree, import/export',
     surface: 'Video panel / Settings → Video',
   },
   {
     date: '2026-12-27',
-    title:
-      'Empty workspace is a launchpad: recent files, conversations and pinned apps',
+    title: 'Empty workspace is a launchpad: recent files, conversations and pinned apps',
     surface: 'Empty workspace',
   },
   {
     date: '2026-12-27',
-    title:
-      'UI zoom 80-150% in Settings, on its own shortcuts',
+    title: 'UI zoom 80-150% in Settings, on its own shortcuts',
     surface: 'Settings → Appearance',
     target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.uiScale' },
   },
   {
     date: '2026-12-27',
-    title:
-      'Contextual help: a ? on Keychain, Database, Diagram and Settings explains the surface',
+    title: 'Contextual help: a ? on Keychain, Database, Diagram and Settings explains the surface',
     surface: 'Toolbar',
     target: { kind: 'help', section: 'context' },
   },
   {
     date: '2026-12-27',
-    title:
-      'Help centre: guided tour, setup checklist, diagnostics report',
+    title: 'Help centre: guided tour, setup checklist, diagnostics report',
     surface: 'Help menu',
     target: { kind: 'help', section: 'tour' },
   },
   {
     date: '2026-12-27',
-    title:
-      'SSH hosts: switch the whole workspace to another machine',
+    title: 'SSH hosts: switch the whole workspace to another machine',
     surface: 'Status bar host switcher',
   },
   {
     date: '2026-12-27',
-    title:
-      'Language servers in the editor and for agents',
+    title: 'Language servers in the editor and for agents',
     surface: 'Document app (code mode)',
     target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',
-    title:
-      'Profiles keep their own settings; VS Code, macOS, Windows, ChatGPT looks',
+    title: 'Profiles keep their own settings; VS Code, macOS, Windows, ChatGPT looks',
     surface: 'Settings → Profiles',
     target: { kind: 'panel', panelId: 'settings' },
   },
@@ -2134,14 +2104,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'CAD sketch geometry: builders, patterns, offset, fillet, health checks and snaps',
+    title: 'CAD sketch geometry: builders, patterns, offset, fillet, health checks and snaps',
     surface: 'CAD panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Keyboard shortcut cheat sheet and offline banner',
+    title: 'Keyboard shortcut cheat sheet and offline banner',
     surface: 'Help menu',
     target: { kind: 'help', section: 'tour' },
   },
@@ -2153,44 +2121,32 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Repository fully localised EN/CS/SK, including repo home, profile and create dialogs',
+    title: 'Repository fully localised EN/CS/SK, including repo home, profile and create dialogs',
     surface: 'Repository panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Canonical TODO list: active work, backlog, decisions, done',
+    title: 'Canonical TODO list: active work, backlog, decisions, done',
     surface: 'TODO.md',
   },
   {
     date: '2026-12-27',
-    title:
-      'TODO list lettered sections with stable item IDs (A1, B3…)',
+    title: 'TODO list lettered sections with stable item IDs (A1, B3…)',
     surface: 'TODO.md',
   },
   {
     date: '2026-12-27',
-    title:
-      'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
+    title: 'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
     surface: 'PCB / 3D Model',
   },
   {
     date: '2026-12-27',
-    title:
-      'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
+    title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
     surface: 'Slide panel',
   },
   {
@@ -2220,31 +2176,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
     surface: 'Vector panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Music playback: normalisation, tone/balance/night DSP, buffered seek, resume',
+    title: 'Music playback: normalisation, tone/balance/night DSP, buffered seek, resume',
     surface: 'Music panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Music Free sources: Internet Archive, Audius, Jamendo, licence badges + download',
+    title: 'Music Free sources: Internet Archive, Audius, Jamendo, licence badges + download',
     surface: 'Music panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
+    title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
     surface: 'Video panel',
   },
   {
@@ -2262,32 +2209,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
     surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',
@@ -2304,20 +2227,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-    surface: 'Repository',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Sheet gains Cells & sheets: insert/delete cells, rows, columns and sheets with reference rewriting, clear, AutoFit, hide, rename, move/copy and tab colours',
     surface: 'Sheet panel',
   },
   {
     date: '2026-12-27',
-    title:
-      'Sheet Format: font, borders, alignment, merge and number formats with preview',
+    title: 'Sheet Format: font, borders, alignment, merge and number formats with preview',
     surface: 'Sheet panel',
   },
   {
@@ -2331,12 +2246,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
     surface: 'Sheet panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
-    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -2382,8 +2291,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title:
-      'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
   },
