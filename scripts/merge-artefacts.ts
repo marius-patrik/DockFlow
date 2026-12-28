@@ -193,6 +193,13 @@ export function topLevelObjects(
  * optional, at most one). A fused merge shows up as a duplicate key —
  * the second entry's date/title silently overwrites the first — or a
  * missing key where the split dropped it. */
+/** Blank string-literal contents so key counting sees structure only
+ * (single-line entries count the same as multi-line ones, and a title
+ * containing `surface:` is not a key). */
+function stripStringLiterals(text: string): string {
+  return text.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
+}
+
 export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] {
   const arrayAt = text.indexOf('WHATS_NEW');
   if (arrayAt < 0) return [];
@@ -200,9 +207,28 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
   const bracketAt = text.indexOf('= [', arrayAt) + 2;
   if (bracketAt < 2) return [];
   const findings: ArtefactFinding[] = [];
+  // Bare title lines: a fused entry keeps the next entry's title as a
+  // bare string after `surface:`/`target:` (invalid syntax, and the
+  // key counts can still look right). Title continuations follow a
+  // lone `title:` line and are legal.
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s{6}['"]/.test(lines[i])) continue;
+    const prev = lines[i - 1]?.trim() ?? '';
+    if (prev === 'title:' || prev.startsWith('title:')) continue;
+    if (/^(surface|target):/.test(prev) || /^\s{6}['"]/.test(lines[i - 1] ?? '')) {
+      findings.push({
+        rule: 'whats-new-fused',
+        path: filePath,
+        line: i + 1,
+        detail: 'bare title string inside entry — fused merge entry, split it into its own entry',
+      });
+    }
+  }
   for (const entry of topLevelObjects(text, bracketAt)) {
+    const structure = stripStringLiterals(entry.body);
     for (const key of ['date', 'title', 'surface'] as const) {
-      const count = entry.body.match(new RegExp(`^\\s{4}${key}:`, 'gm'))?.length ?? 0;
+      const count = structure.match(new RegExp(`\\b${key}:`, 'g'))?.length ?? 0;
       if (count !== 1) {
         findings.push({
           rule: 'whats-new-fused',
@@ -212,7 +238,7 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
         });
       }
     }
-    const targets = entry.body.match(/^\s{4}target:/gm)?.length ?? 0;
+    const targets = structure.match(/\btarget:/g)?.length ?? 0;
     if (targets > 1) {
       findings.push({
         rule: 'whats-new-fused',
@@ -690,7 +716,9 @@ if (import.meta.main) {
   for (const file of files) {
     if (BINARY_EXT.has(path.extname(file).toLowerCase())) continue;
     if (file === 'bun.lock') continue;
-    if (!existsSync(file) || statSync(file).size > MAX_BYTES) continue;
+    // Tracked symlinks can point at directories (docs -> .agents/notes);
+    // stat follows them, so require a regular file before reading.
+    if (!existsSync(file) || !statSync(file).isFile() || statSync(file).size > MAX_BYTES) continue;
     const text = readFileSync(file, 'utf8');
     if (text.includes('\0')) continue;
     scanned++;
