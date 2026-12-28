@@ -234,7 +234,7 @@ export function AccountMenu({
       }
       align="end"
       sideOffset={4}
-      className="w-60"
+      className="w-(--account-menu-width)"
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
