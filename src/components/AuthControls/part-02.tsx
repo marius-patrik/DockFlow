@@ -70,16 +70,36 @@ export function AuthDialog() {
   const confirmError = confirmMessage(confirmErrorCode);
   // Summary mirrors the inline errors once a submit has failed
   // (UX phase 30); it clears itself as fields are fixed.
+  const twoFactorLabel = twoFactorStep === 'backup' ? 'Backup code' : 'Authenticator code';
+  const twoFactorError = twoFactorStep
+    ? twoFactorStep === 'totp'
+      ? twoFactorCode.length === 6
+        ? null
+        : 'Enter the 6-digit code from your authenticator app.'
+      : twoFactorCode.trim()
+        ? null
+        : 'Enter one of your backup codes.'
+    : null;
   const formErrors = submitAttempted
-    ? collectFormErrors([
-        { fieldId: 'auth-email', label: 'Email', message: emailError },
-        { fieldId: 'auth-password', label: 'Password', message: passwordError },
-        {
-          fieldId: 'auth-confirm-password',
-          label: t('authForm.confirmPassword'),
-          message: confirmError,
-        },
-      ])
+    ? collectFormErrors(
+        twoFactorStep
+          ? [
+              {
+                fieldId: 'auth-two-factor-code',
+                label: twoFactorLabel,
+                message: twoFactorError,
+              },
+            ]
+          : [
+              { fieldId: 'auth-email', label: 'Email', message: emailError },
+              { fieldId: 'auth-password', label: 'Password', message: passwordError },
+              {
+                fieldId: 'auth-confirm-password',
+                label: t('authForm.confirmPassword'),
+                message: confirmError,
+              },
+            ],
+      )
     : [];
 
   const close = (next: boolean) => {
@@ -126,6 +146,16 @@ export function AuthDialog() {
 
   const submit = async () => {
     if (twoFactorStep) {
+      const errors = collectFormErrors([
+        { fieldId: 'auth-two-factor-code', label: twoFactorLabel, message: twoFactorError },
+      ]);
+      if (errors.length > 0) {
+        setSubmitAttempted(true);
+        const firstFieldId = firstFormErrorFieldId(errors);
+        if (firstFieldId) focusFormField(firstFieldId);
+        return;
+      }
+      setSubmitAttempted(false);
       setBusy(true);
       setError(null);
       const result =
@@ -192,6 +222,7 @@ export function AuthDialog() {
     ) {
       setPassword('');
       setTwoFactorCode('');
+      setSubmitAttempted(false);
       setTwoFactorStep('totp');
       return;
     }
@@ -248,12 +279,18 @@ export function AuthDialog() {
         >
           {twoFactorStep ? (
             <div className="grid gap-1.5">
+              <FormErrorSummary errors={formErrors} />
               <Label htmlFor="auth-two-factor-code">
-                {twoFactorStep === 'totp' ? 'Authenticator code' : 'Backup code'}
+                {twoFactorLabel}
                 <RequiredMark />
               </Label>
               <Input
                 id="auth-two-factor-code"
+                aria-required
+                aria-invalid={submitAttempted && twoFactorError ? true : undefined}
+                aria-describedby={
+                  submitAttempted && twoFactorError ? 'auth-two-factor-code-error' : undefined
+                }
                 inputMode={twoFactorStep === 'totp' ? 'numeric' : 'text'}
                 autoComplete="one-time-code"
                 autoFocus
@@ -267,6 +304,11 @@ export function AuthDialog() {
                 }
                 placeholder={twoFactorStep === 'totp' ? '123456' : 'xxxx-xxxx'}
               />
+              {submitAttempted && twoFactorError ? (
+                <p id="auth-two-factor-code-error" className="text-xs text-destructive">
+                  {twoFactorError}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {!twoFactorStep && mode === 'sign-up' ? (
@@ -419,14 +461,7 @@ export function AuthDialog() {
             </p>
           ) : null}
           <DialogFooter className="flex-col gap-2 sm:flex-col">
-            <Button
-              type="submit"
-              disabled={
-                busy ||
-                (twoFactorStep === 'totp' && twoFactorCode.length !== 6) ||
-                (twoFactorStep === 'backup' && !twoFactorCode.trim())
-              }
-            >
+            <Button type="submit" disabled={busy}>
               {busy
                 ? 'Working…'
                 : twoFactorStep
@@ -452,6 +487,7 @@ export function AuthDialog() {
                 onClick={() => {
                   setTwoFactorStep(twoFactorStep === 'totp' ? 'backup' : 'totp');
                   setTwoFactorCode('');
+                  setSubmitAttempted(false);
                   setError(null);
                 }}
               >
