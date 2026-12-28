@@ -230,7 +230,7 @@ function Inspector() {
           <div className="grid grid-cols-[72px_1fr] items-center gap-2">
             <Label className="text-xs">Action</Label>
             <Select
-              value={instance.props?.action ?? 'toggle-sidebar'}
+              value={instance.props?.action ?? 'none'}
               onValueChange={(value) =>
                 updateShellInstance(instance.instanceId, {
                   props: { ...instance.props, action: value ?? undefined },

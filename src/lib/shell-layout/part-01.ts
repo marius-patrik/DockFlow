@@ -449,7 +449,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
     id: `chevron-${direction}`,
     label: `Chevron ${direction}`,
-    description: `Placeable chevron pointing ${direction}; action editable in the inspector (toggle sidebar / secondary areas, or decorative).`,
+    description: `Decorative chevron pointing ${direction}; inspector can assign an action (toggle sidebar / secondary areas).`,
     allowedRegions: ALL,
     multi: true,
   })),
