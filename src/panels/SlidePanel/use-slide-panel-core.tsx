@@ -27,6 +27,7 @@ import { createSlideFromLayout } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import { deleteSlides } from '@/lib/slide-operations';
 import {
+  captionText,
   keepShowInk,
   normalizeShowSettings,
   rehearseKeep,
@@ -83,13 +84,13 @@ export function useSlidePanelCore() {
   } | null>(null);
   const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
   const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
-  const [_clipboardOpen, _setClipboardOpen] = useState(false);
-  const [defaultPasteMode, _setDefaultPasteMode] = useState<PasteMode>(() => {
+  const [clipboardOpen, setClipboardOpen] = useState(false);
+  const [defaultPasteMode, setDefaultPasteModeState] = useState<PasteMode>(() => {
     const stored = localStorage.getItem(PASTE_MODE_KEY);
     return PASTE_MODES.includes(stored as PasteMode) ? (stored as PasteMode) : 'keep-source';
   });
   const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
-  const [_pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
+  const [pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
   const [zoom, setZoom] = useState(1);
   const [editingPrefs, setEditingPrefs] = useState<SlideEditingPrefs>(loadEditingPrefs);
   const [findQuery, setFindQuery] = useState('');
@@ -284,6 +285,30 @@ export function useSlidePanelCore() {
     else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
   }, [clipboardHistory, doPaste]);
 
+  const clipboard = {
+    copySelection,
+    cutSelection,
+    pasteFromHistory,
+    copyPayload,
+    doPaste,
+    pasteAll: () => {
+      for (const payload of [...clipboardHistory].reverse()) doPaste(payload);
+    },
+    clipboardHistory,
+    setClipboardHistory,
+    clipboardOpen,
+    setClipboardOpen,
+    defaultPasteMode,
+    setDefaultPasteMode: (mode: PasteMode) => {
+      setDefaultPasteModeState(mode);
+      localStorage.setItem(PASTE_MODE_KEY, mode);
+    },
+    painter,
+    setPainter,
+    pasteOptions,
+    setPasteOptions,
+  };
+
   const save = useCallback(async () => {
     if (!session) return;
     try {
@@ -322,6 +347,19 @@ export function useSlidePanelCore() {
 
   const visibleIndexes = useMemo(() => showSequence(deck), [deck]);
   const showSettings = normalizeShowSettings(deck.showSettings);
+  const presenterPosition = visibleIndexes.indexOf(slideIndex);
+  const presenter = {
+    position: presenterPosition >= 0 ? presenterPosition + 1 : slideIndex + 1,
+    total: visibleIndexes.length || deck.slides.length,
+    title: slide.shapes.find((s) => s.role === 'title')?.text ?? deck.title,
+    notes: slide.notes,
+    nextIndex:
+      presenterPosition >= 0 && presenterPosition + 1 < visibleIndexes.length
+        ? (visibleIndexes[presenterPosition + 1] ?? null)
+        : null,
+    sequence: visibleIndexes,
+  };
+  const captions = captionText(deck, slideIndex);
   const clickSteps = useMemo(() => clickStepCount(slide), [slide]);
   const endShow = useCallback(() => {
     if (rehearsing) {
@@ -466,7 +504,6 @@ export function useSlidePanelCore() {
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + snd.seconds);
         osc.connect(gain).connect(ctx.destination);
-        osc.loop = slide.transition.soundLoop;
         osc.start();
         if (!slide.transition.soundLoop) osc.stop(ctx.currentTime + snd.seconds);
       }
@@ -590,6 +627,9 @@ export function useSlidePanelCore() {
     addSlide,
     visibleIndexes,
     showSettings,
+    clipboard,
+    presenter,
+    captions,
     endShow,
     presentAdvance,
     startPresent,

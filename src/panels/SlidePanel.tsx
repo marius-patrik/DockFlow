@@ -7,7 +7,13 @@ import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { toast } from '@/components/ui/toast';
-import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
+import {
+  captureFormat,
+  moveSlides,
+  PASTE_MODES,
+  type PasteMode,
+  type SlideClipboardPayload,
+} from '@/lib/slide-clipboard';
 import {
   autoCorrectText,
   autoFormatLine,
@@ -17,7 +23,7 @@ import {
 } from '@/lib/slide-editing';
 import { drawnTableShape } from '@/lib/slide-insert';
 import { applyLayoutToSlide } from '@/lib/slide-layouts';
-import { makeSlideShape, type Slide, type SlideShape } from '@/lib/slide-model';
+import { makeSlideShape, type Slide, type SlideDeck, type SlideShape } from '@/lib/slide-model';
 import {
   type AlignMode,
   type ArrangeMode,
@@ -113,6 +119,10 @@ export function SlidePanel() {
     doImport,
     openDeck,
     onPointerDown,
+    clipboard,
+    presenter,
+    captions,
+    scale,
   } = core;
   if (isPending) return <PanelLoading label="Loading Slide…" />;
   if (!session) return <SignInRequired />;
@@ -216,6 +226,15 @@ export function SlidePanel() {
     />
   );
 
+  const toolButton = (tool: typeof showTool, label: string) => (
+    <button
+      type="button"
+      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-white text-black' : ''}`}
+      onClick={() => setShowTool(tool)}
+    >
+      {label}
+    </button>
+  );
   if (presenting) {
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
@@ -624,22 +643,6 @@ export function SlidePanel() {
           setTransitionPainter((prev) => (prev && !locked ? null : { from: slideIndex, locked }))
         }
         transitionPainterArmed={transitionPainter !== null}
-        onApplyTheme={(name) => {
-          const theme = SLIDE_THEMES.find((th) => th.name === name);
-          if (theme) mutate(applyThemeToDeck(deck, theme));
-        }}
-        onBackgroundToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
-          })
-        }
-        onTransitionToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
-          })
-        }
         onArrange={(mode: ArrangeMode) => {
           if (selected)
             mutateSlide((s) => ({ ...s, shapes: arrangeShape(s.shapes, selected.id, mode) }));
@@ -704,5 +707,74 @@ export function SlidePanel() {
         onJumpToSlide={(index) => setSlideIndex(index)}
       />
     </div>
+  );
+}
+
+function SlidePanelBanners({
+  recovery,
+  onRestoreRecovery,
+  onDiscardRecovery,
+  pasteOptions,
+  onPasteOption,
+  onDismissPasteOptions,
+  final,
+}: {
+  recovery: SlideDeck | null;
+  onRestoreRecovery: () => void;
+  onDiscardRecovery: () => void;
+  pasteOptions: SlideClipboardPayload | null;
+  onPasteOption: (mode: PasteMode) => void;
+  onDismissPasteOptions: () => void;
+  final: boolean | undefined;
+}) {
+  return (
+    <>
+      {recovery && (
+        <div className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
+          <span className="flex-1">A newer recovered copy of this presentation is available.</span>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={onRestoreRecovery}
+          >
+            Restore
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={onDiscardRecovery}
+          >
+            Discard
+          </button>
+        </div>
+      )}
+      {pasteOptions && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
+          <span>Paste options:</span>
+          {PASTE_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className="rounded border px-2 py-1 text-xs"
+              onClick={() => onPasteOption(mode)}
+            >
+              {mode}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="ml-auto rounded border px-2 py-1 text-xs"
+            onClick={onDismissPasteOptions}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {final && (
+        <div className="rounded-md border px-3 py-2 text-sm">
+          This presentation is marked final.
+        </div>
+      )}
+    </>
   );
 }

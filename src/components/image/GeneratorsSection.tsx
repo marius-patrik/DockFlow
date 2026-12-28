@@ -68,7 +68,7 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
       setNote(describe(result));
       void plan.refetch();
     },
-    onError: (error: Error) => setNote(error.message),
+    onError: (error: { message: string }) => setNote(error.message),
   };
   const setEnabled = useMutation(trpc.image.setGeneratorsEnabled.mutationOptions(onDone));
   const run = useMutation(trpc.image.runGenerators.mutationOptions(onDone));
@@ -88,7 +88,7 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
         URL.revokeObjectURL(url);
         setNote(`${result.name}: ${result.width}x${result.height}, ${result.bytes} bytes`);
       },
-      onError: (error: Error) => setNote(error.message),
+      onError: (error: { message: string }) => setNote(error.message),
     }),
   );
   const enabled = plan.data?.state.enabled ?? false;

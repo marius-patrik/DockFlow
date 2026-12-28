@@ -721,7 +721,7 @@ export const sheetCellStyleSchema = z.object({
   category: z.string().max(128).optional(),
   format: sheetFormatPatchSchema.default({}),
   /** Slice-12 shape: SheetFormatPatch kept as a record; mirrored with `format`. */
-  patch: z.record(z.string(), z.unknown()).default({}),
+  patch: z.record(z.string(), z.unknown()).optional(),
   /** Stored on the definition; enforcement is the Protection section. */
   protection: z
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
