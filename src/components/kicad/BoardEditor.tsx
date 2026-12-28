@@ -19,7 +19,7 @@ import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { GraphicsSection } from '@/components/kicad/GraphicsSection';
 import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
-import { RoutingSection } from '@/components/kicad/RoutingSection';
+import { type DiffPairSize, RoutingSection } from '@/components/kicad/RoutingSection';
 import { ZonesSection } from '@/components/kicad/ZonesSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
@@ -96,12 +96,18 @@ import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kic
 import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
 import {
   type CornerMode,
+  midRouteVia,
+  netHighlightView,
+  nextViaType,
+  optimizeRoutePoints,
   placeVia,
   type RouterMode,
   routePath,
   routingCollisions,
   shoveTracks,
+  snapRoutePoint,
   tracksFromPath,
+  type ViaSize,
   type ViaType,
   walkAroundPath,
 } from '@/lib/kicad/routing';
@@ -168,6 +174,13 @@ export function BoardEditor({
   const [routerMode, setRouterMode] = useState<RouterMode>('highlight');
   const [viaType, setViaType] = useState<ViaType>('through');
   const [routeWidth, setRouteWidth] = useState(0.25);
+  const [viaSize, setViaSize] = useState<ViaSize>({ diameter: 0.6, drill: 0.3 });
+  const [diffPairSize, setDiffPairSize] = useState<DiffPairSize>({ width: 0.2, gap: 0.2 });
+  const [snapToPads, setSnapToPads] = useState(true);
+  const [optimizeRoute, setOptimizeRoute] = useState(true);
+  const [removeRedundant, setRemoveRedundant] = useState(true);
+  const [netColours, setNetColours] = useState<Record<number, string>>({});
+  const [isolatedNet, setIsolatedNet] = useState(false);
   const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
   const trpc = useTRPC();
   const refillZonesMutation = useMutation(trpc.kicad.zones.refill.mutationOptions());
@@ -575,9 +588,18 @@ export function BoardEditor({
     ctx.fillStyle = boardTheme.grid;
     for (let gx = 0; gx <= 160; gx += grid * 10)
       for (let gy = 0; gy <= 120; gy += grid * 10) ctx.fillRect(pxX(gx), pxY(gy), 1, 1);
-    const dim = (netId: number) => highlightNet !== null && highlightNet !== netId;
+    const highlightView = new Map(
+      netHighlightView(board, highlightNet, netColours, isolatedNet).map((entry) => [
+        entry.netId,
+        entry,
+      ]),
+    );
+    const dim = (netId: number) => (highlightView.get(netId)?.alpha ?? 1) < 1;
+    const netVisible = (netId: number) => highlightView.get(netId)?.visible !== false;
+    const netColour = (netId: number) => highlightView.get(netId)?.colour ?? null;
     // Zones: computed fill rings (even-odd), hatched lines, keepout hatch
     for (const zone of board.zones) {
+      if (!netVisible(zone.netId)) continue;
       const settings = normalizeZoneSettings(zone);
       for (const layer of zoneLayers(zone)) {
         if (!visible(layer) || zone.polygon.length < 3) continue;
@@ -776,10 +798,12 @@ export function BoardEditor({
     // Tracks
     ctx.lineCap = 'round';
     for (const track of board.tracks) {
-      if (!visible(track.layer)) continue;
+      if (!visible(track.layer) || !netVisible(track.netId)) continue;
       ctx.globalAlpha = dim(track.netId) ? 0.2 : 1;
       ctx.strokeStyle =
-        track.uuid === selected ? boardTheme.selection : (displayColours[track.layer] ?? '#c83434');
+        track.uuid === selected
+          ? boardTheme.selection
+          : (netColour(track.netId) ?? displayColours[track.layer] ?? '#c83434');
       ctx.lineWidth = Math.max(1.5, track.width * view.scale);
       ctx.beginPath();
       ctx.moveTo(pxX(track.start[0]), pxY(track.start[1]));
@@ -839,8 +863,9 @@ export function BoardEditor({
         fp.courtyardHeight * view.scale,
       );
       for (const pad of fp.pads) {
+        if (!netVisible(pad.netId)) continue;
         ctx.globalAlpha = dim(pad.netId) ? 0.25 : 1;
-        ctx.fillStyle = displayColours[padLayer(fp, pad)] ?? '#c83434';
+        ctx.fillStyle = netColour(pad.netId) ?? displayColours[padLayer(fp, pad)] ?? '#c83434';
         const w = pad.width * view.scale;
         const h = pad.height * view.scale;
         if (pad.shape === 'circle' || pad.shape === 'oval') {
@@ -874,8 +899,9 @@ export function BoardEditor({
     }
     // Vias
     for (const via of board.vias) {
+      if (!netVisible(via.netId)) continue;
       ctx.globalAlpha = dim(via.netId) ? 0.25 : 1;
-      ctx.fillStyle = '#d8b13a';
+      ctx.fillStyle = netColour(via.netId) ?? '#d8b13a';
       ctx.beginPath();
       ctx.arc(pxX(via.x), pxY(via.y), Math.max(2, (via.size / 2) * view.scale), 0, Math.PI * 2);
       ctx.fill();
@@ -951,6 +977,8 @@ export function BoardEditor({
     preferences.selectionWidth,
     preferences.textFont,
     cornerMode,
+    netColours,
+    isolatedNet,
     imageTick,
     setup,
     showHalos,
@@ -1084,6 +1112,28 @@ export function BoardEditor({
           onViaType={setViaType}
           routeWidth={routeWidth}
           onRouteWidth={setRouteWidth}
+          viaSize={viaSize}
+          onViaSize={setViaSize}
+          diffPairSize={diffPairSize}
+          onDiffPairSize={setDiffPairSize}
+          snapToPads={snapToPads}
+          onSnapToPads={setSnapToPads}
+          optimize={optimizeRoute}
+          onOptimize={setOptimizeRoute}
+          removeRedundant={removeRedundant}
+          onRemoveRedundant={setRemoveRedundant}
+          netColour={highlightNet !== null ? (netColours[highlightNet] ?? null) : null}
+          onNetColour={(colour) => {
+            if (highlightNet === null) return;
+            setNetColours((cur) => {
+              const next = { ...cur };
+              if (colour) next[highlightNet] = colour;
+              else delete next[highlightNet];
+              return next;
+            });
+          }}
+          isolatedNet={isolatedNet}
+          onIsolatedNet={setIsolatedNet}
           onChange={onChange}
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />
@@ -1193,6 +1243,35 @@ export function BoardEditor({
               setAnnouncement(
                 flipped ? 'Board view unflipped' : 'Board view flipped (bottom side)',
               );
+            } else if (event.key === 'V') {
+              const next = nextViaType(viaType);
+              setViaType(next);
+              setAnnouncement(`Via type ${next}`);
+            } else if (event.key === 'v' && tool === 'route' && routeStart) {
+              const placed = midRouteVia(
+                board,
+                cursor,
+                highlightNet ?? 0,
+                viaType,
+                activeLayer,
+                setup,
+                viaSize,
+              if (placed.valid) {
+                const points = optimizeRoutePoints(
+                  routePath(routeStart, cursor, cornerMode, false),
+                  { optimize: optimizeRoute, removeRedundant },
+                );
+                onChange({
+                  ...placed.board,
+                  tracks: [
+                    ...placed.board.tracks,
+                    ...tracksFromPath(points, routeWidth, activeLayer, highlightNet ?? 0),
+                  ],
+                });
+                setActiveLayer(placed.continueLayer);
+                setRouteStart(cursor);
+                setAnnouncement(`${viaType} via placed, routing on ${placed.continueLayer}`);
+              } else setAnnouncement(placed.reason ?? 'Via refused');
             }
           }}
           onWheel={(event) => {
@@ -1265,7 +1344,9 @@ export function BoardEditor({
             }
             if (tool === 'route') {
               const hit = padAt(point[0], point[1]);
-              const at: [number, number] = hit ? [hit.x, hit.y] : point;
+              const at: [number, number] = hit
+                ? [hit.x, hit.y]
+                : (snapRoutePoint(board, point, snapToPads).point as [number, number]);
               if (!routeStart) {
                 setRouteStart(at);
                 if (hit) {
@@ -1274,7 +1355,7 @@ export function BoardEditor({
                 }
               } else {
                 const netId = hit?.pad.netId ?? highlightNet ?? 0;
-                const points =
+                const rawPoints =
                   routerMode === 'walk-around'
                     ? walkAroundPath(
                         board,
@@ -1286,6 +1367,10 @@ export function BoardEditor({
                         board.setup.clearance,
                       )
                     : routePath(routeStart, at, cornerMode, false);
+                const points = optimizeRoutePoints(rawPoints, {
+                  optimize: optimizeRoute,
+                  removeRedundant,
+                });
                 const collisions = routingCollisions(
                   board,
                   points,
@@ -1331,6 +1416,7 @@ export function BoardEditor({
                 activeLayer,
                 otherLayer,
                 setup,
+                viaSize,
               );
               if (placed.valid) onChange(placed.board);
               setAnnouncement(
