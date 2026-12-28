@@ -2,10 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { asc } from 'drizzle-orm';
 import { z } from 'zod';
-import { user } from '../db/auth-schema';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { isMachineOwner } from './machine-owner';
+import { protectedProcedure, t } from './procedure';
 
 /**
  * Assistant bridge: a file-based mailbox between Dockflow's Chat panel and
@@ -60,33 +59,8 @@ export interface BridgeUser {
   name: string;
 }
 
-/** Is this user the bridge owner? See module docstring for the rule. */
-export async function isAssistantOwner(candidate: { id: string; email: string }): Promise<boolean> {
-  const configured = (
-    process.env.DOCKFLOW_OWNER_EMAIL ??
-    process.env.ASSISTANT_BRIDGE_EMAIL ??
-    process.env.PERCY_BRIDGE_EMAIL
-  )
-    ?.trim()
-    .toLowerCase();
-  if (configured) {
-    return candidate.email.trim().toLowerCase() === configured;
-  }
-  try {
-    const db = requireDb();
-    const [first] = await db
-      .select({ id: user.id })
-      .from(user)
-      .orderBy(asc(user.createdAt), asc(user.email))
-      .limit(1);
-    return first?.id === candidate.id;
-  } catch {
-    return false;
-  }
-}
-
-/** General machine-owner rule (admin/host gates share it). */
-export const isMachineOwner = isAssistantOwner;
+export const isAssistantOwner = isMachineOwner;
+export { isMachineOwner };
 
 async function requireOwner(candidate: BridgeUser): Promise<void> {
   if (!(await isAssistantOwner(candidate))) {
