@@ -41,7 +41,6 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
-import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetFormatProcedures } from './sheet-format-procedures';
 import { sheetLinksProcedures } from './sheet-links-procedures';
@@ -614,7 +613,6 @@ export const sheetRouter = t.router({
   ...sheetLinksProcedures,
   ...sheetPageSetupProcedures,
   ...sheetThemesProcedures,
-  ...sheetCellStyleProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
@@ -706,3 +704,11 @@ export const sheetRouter = t.router({
       return { path: rel, bytes: bytes.length };
     }),
 });
+ *
+ * Migration barrel: the implementation lives one function per file in
+ * ./sheet/ (inputs, workbook serialiser/ownership/resolution renamed
+ * descriptively, workbook/conversion/template/file procedure groups in
+ * original order composed by sheet-router.ts).
+export { sheetRouter } from './sheet/sheet-router';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
+  ...sheetCellStyleProcedures,

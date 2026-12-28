@@ -103,6 +103,7 @@ Last reorganised: 2026-12-27 22:09 CET.
 | 26 | Styling engine — rail overflow, zoom, region density, remaining customisation depth | 📦 Backlog | P1 | no | — | `docs/STYLING-ENGINE.md` | 238 checked / 37 open |
 | 23 | VS Code next17 | ✨ Active | P2 | yes | VS Code slice agent | `docs/parity/vscode.md`, `docs/plans/vscode-profile.md`, `agent/vscode-next10` | 345 checked / 306 open built; next7–16 merge-pending, next17 running |
 | 24 | Sheet 14 | ✨ Active | P2 | yes | Sheet slice agent | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 126 checked / 728 open built; 12–13 merge-pending, 14 running; cell-styles branch `agent/annie-sheet-cell-styles` +4 Home Styles boxes (130/724 built, 116/738 on dev) |
+| 24 | Sheet 14 | ✨ Active | P2 | yes | Sheet slice agent | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 130 checked / 724 open built; 12–13 merge-pending, 14 running, 15 cell styles (agent/annie-sheet-cell-styles) |
 | 25 | Slide 12 | ✨ Active | P2 | yes | Slide slice agent | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 110 checked / 487 open built; 4–11 need port onto split SlidePanel, 12 running |
 | 26 | Styling engine — rail overflow, zoom, region density, remaining customisation depth | 📦 Backlog | P1 | no | — | `docs/STYLING-ENGINE.md` | ~239 checked / 36 open |
 | 27 | Repository remainder — 5 boxes with no GitHub API (PATs, sessions, pin/unpin, social-preview upload, native convert-to-discussion) | 📦 Backlog | P3 | no | — | `docs/parity/github.md` | 171 checked / 5 open |
@@ -110,6 +111,7 @@ Last reorganised: 2026-12-27 22:09 CET.
 | 29 | Autonomy remainder — Stryker/fast-check/type-aware lint (Patrik dependency picks), Renovate/CI activation on first GitHub push | 📦 Backlog | P2 | no | — | `docs/plans/autonomy.md` | Blocked on picks (#54) and push (#2) |
 | 30 | Strict-plus — exact-optional mass → adopt flag; then `noUncheckedIndexedAccess` | 📦 Backlog | P2 | no | — | `docs/plans/autonomy.md` | exact-optional baseline 347 diagnostics; noUncheckedIndexedAccess baseline 13,286 |
 | 31 | Sheet backlog — Sort & Filter / Data Tools, Charts (largest backlog) | 📦 Backlog | P2 | no | — | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 126 checked / 728 open built; +4 cell-styles branch (130/724 built) |
+| 31 | Sheet backlog — Sort & Filter / Data Tools, Charts (largest backlog) | 📦 Backlog | P2 | no | — | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 130 checked / 724 open built |
 | 32 | Slide backlog — Paragraph and remaining sections | 📦 Backlog | P2 | no | — | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 110 checked / 487 open built; port needed |
 | 33 | Image backlog — deepen partials (canvas surfaces, co-edit), flip compound clauses | 📦 Backlog | P3 | no | — | `docs/parity/photoshop.md` | 0 checked / 688 open compound; slices 1–33 built |
 | 34 | 3D Model backlog — curve/volume nodes, simulation/repeat zones, image scopes | 📦 Backlog | P3 | no | — | `docs/parity/blender.md` | 0 checked / 715 open, same convention; slices 1–28 merged |

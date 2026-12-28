@@ -163,6 +163,13 @@
 - [x] Apply/modify/duplicate/delete cell styles (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
 - [x] New cell style from selection (font, fill, border, number format, alignment, protection) (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
 - [x] Merge styles from another workbook (cell styles slice, docs/plans/sheet-cell-styles.md: built-in catalogue + gallery, server engine/procedures auto-MCP, xlsx named-style definitions + assignment round-trip via styles.xml; table/pivot/slicer/chart styles stay open below — no such models yet; protection stored on definition, enforcement in Protection section)
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 15: built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles)
+- [x] Apply/modify/duplicate/delete cell styles (slice 15: sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof)
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 15: sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section)
+- [x] Merge styles from another workbook (slice 15: sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report)
+- [ ] Conditional Formatting entry point (see dedicated section)
+- [ ] Format as Table gallery (light/medium/dark table styles)
+- [ ] Custom table styles (create/modify/delete, banded row/col definitions)
 - [ ] PivotTable styles gallery + custom pivot styles
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections)
 

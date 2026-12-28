@@ -50,6 +50,7 @@ import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
 import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
@@ -1085,6 +1086,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'window-title': WindowTitleElement,
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
+  'remote-server-switcher': () => <RemoteServerSwitcher />,
   'repo-selector': ({ region }) => <RepoSelector region={region} />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
