@@ -53,6 +53,7 @@ import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
 import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
+import { DocumentBackstageBar } from '@/components/document/DocumentBackstageBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentCollaborationBar } from '@/components/document/DocumentCollaborationBar';
 import { DocumentCoreEditingBar } from '@/components/document/DocumentCoreEditingBar';
@@ -974,6 +975,7 @@ export function WysiwygEditor({
   const [formatsOpen, setFormatsOpen] = useState(false);
   const [coreEditingOpen, setCoreEditingOpen] = useState(false);
   const [verificationOpen, setVerificationOpen] = useState(false);
+  const [backstageOpen, setBackstageOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -4029,6 +4031,12 @@ export function WysiwygEditor({
                 onSelect: () => setCoreEditingOpen((open) => !open),
               },
               {
+                id: 'document.view.backstage',
+                label: t('document.backstage', 'File'),
+                checked: backstageOpen,
+                onSelect: () => setBackstageOpen((open) => !open),
+              },
+              {
                 id: 'document.view.verification',
                 label: t('document.verification', 'Verification'),
                 checked: verificationOpen,
@@ -4185,6 +4193,22 @@ export function WysiwygEditor({
       ) : null}
       {verificationOpen ? (
         <DocumentVerificationBar onClose={() => setVerificationOpen(false)} />
+      ) : null}
+      {backstageOpen && editor ? (
+        <DocumentBackstageBar
+          editor={editor}
+          onClose={() => setBackstageOpen(false)}
+          onOpenBar={(id) => {
+            if (id === 'formats') setFormatsOpen(true);
+            else if (id === 'accessibility') setAccessibilityOpen(true);
+            else if (id === 'print') setPrintOpen(true);
+            else if (id === 'collaboration') setCollaborationOpen(true);
+            else if (id === 'macros') setMacrosOpen(true);
+            else if (id === 'shortcuts') setShortcutsOpen(true);
+            else if (id === 'verification') setVerificationOpen(true);
+            else if (id === 'coreEditing') setCoreEditingOpen(true);
+          }}
+        />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
