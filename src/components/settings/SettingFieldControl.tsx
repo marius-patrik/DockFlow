@@ -125,6 +125,16 @@ export const SettingFieldControl = memo(function SettingFieldControl({
         {field.description ? (
           <FieldDescription id={descriptionId}>{field.description}</FieldDescription>
         ) : null}
+        {field.feedbackUrl ? (
+          <a
+            href={field.feedbackUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-primary underline-offset-4 hover:underline"
+          >
+            {t('settings.feedback', { defaultValue: 'Give feedback on this feature' })}
+          </a>
+        ) : null}
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch
           stays fully inside the column's right padding. */}

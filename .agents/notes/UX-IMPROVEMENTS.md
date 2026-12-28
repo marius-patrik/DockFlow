@@ -898,11 +898,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   signed install, restart restores layout/open work (TODO row 69,
   stacked on Tauri updater); rollback = previous signed release
   manifest stays installable from GitHub releases.
-- [ ] **P1** Beta/stable channel setting; feature flags surfaced as
-  "Labs" with per-feature toggles + feedback link. Channel half done:
-  `update.channel` none/stable/insider in Preferences, native launch
-  check honours none and the offer names its channel (TODO row 69);
-  Labs toggles + feedback link remain, box stays open.
+- [x] **P1** Beta/stable channel setting; feature flags surfaced as
+  "Labs" with per-feature toggles + feedback link. `update.channel`
+  none/stable/insider in Preferences, native launch check honours
+  none and the offer names its channel; Labs registry
+  (`src/lib/labs/`) mirrors the Preferences → Labs section field for
+  field, each flag a boolean toggle with its own feedback link
+  rendered under its description, first flags palette frecency
+  (gates ranking live), inline chat and simple file dialog
+  (TODO row 69, unit tests 3/3).
 - [ ] **P2** Staged rollout messaging; migration notices with undo.
 
 ## 23. Measurement & verification (how we know)

@@ -47,6 +47,7 @@ import {
   runCommandById,
   useKeybindingsVersion,
 } from '@/lib/keybindings';
+import { labsFlagEnabled } from '@/lib/labs/labs-flag-enabled';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -163,9 +164,11 @@ export function CommandPalette({
   // Fuzzy subsequence matching + frecency (UX phase 2): exact/prefix first,
   // word-boundary next; recent/frequent entries rise within their group.
   // Commands and panels still outrank file results (files render last).
+  // Labs flag (§22): frecency ranking is experimental; off = pure fuzzy.
+  const frecencyOn = labsFlagEnabled(getSettingsValues(), 'palette-frecency');
   const scoreOf = (id: string, label: string) => {
     const fuzzy = fuzzyScore(query, label);
-    return fuzzy === null ? null : fuzzy + frecencyBoost(usage[id]);
+    return fuzzy === null ? null : fuzzy + (frecencyOn ? frecencyBoost(usage[id]) : 0);
   };
   const matches = (label: string) => fuzzyScore(query, label) !== null;
   const byScore = <T,>(items: T[], idOf: (item: T) => string, labelOf: (item: T) => string) =>
