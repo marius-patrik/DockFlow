@@ -1,14 +1,18 @@
 /**
- * One shell sidebar (docs/plans/one-shell-sidebar.md): the activity
- * rail, the shell-layout sidebar region and the secondary tab sidebar
- * are sections/states of a single sidebar slot with one position, one
+ * Primary shell sidebar: the activity rail and the shell-layout
+ * sidebar region are sections of one sidebar with one position, one
  * content width and one visibility — all layer-adjustable through the
- * canonical `appearance.sidebar*` settings. Legacy secondary-sidebar
- * side/width values are migration fallbacks only.
+ * canonical `appearance.sidebar*` settings.
+ *
+ * The secondary sidebar tab area is NOT part of this slot (Patrik
+ * 2026-12-28): it has its own side/width/visibility
+ * (`general.secondarySidebarSide/Width`, Dockview edge group in
+ * lib/layout), so primary right + secondary left both stay open.
+ * Opening the secondary never swaps out or closes the primary.
  */
 
 export type ShellSidebarSide = 'left' | 'right';
-export type ShellSidebarContent = 'shell' | 'tabs' | 'hidden';
+export type ShellSidebarContent = 'shell' | 'hidden';
 
 export interface ShellSidebarInput {
   sidebarPosition?: unknown;
@@ -18,10 +22,6 @@ export interface ShellSidebarInput {
   sidebarRegionHidden?: boolean | undefined;
   pinnedPlacement?: unknown;
   activityBarSide?: unknown;
-  secondarySidebarOpen?: boolean | undefined;
-  secondarySidebarEnabled?: unknown;
-  legacySecondarySide?: unknown;
-  legacySecondaryWidth?: unknown;
 }
 
 export interface ShellSidebar {
@@ -47,23 +47,18 @@ const width = (value: unknown): number | null =>
     : null;
 
 export function resolveShellSidebar(input: ShellSidebarInput): ShellSidebar {
-  const resolvedSide = side(input.sidebarPosition) ?? side(input.legacySecondarySide) ?? 'right';
-  const contentWidth = width(input.sidebarWidth) ?? width(input.legacySecondaryWidth) ?? 256;
+  const resolvedSide = side(input.sidebarPosition) ?? 'right';
+  const contentWidth = width(input.sidebarWidth) ?? 256;
   const rail = input.pinnedPlacement === 'activity-bar';
   const activitySide = side(input.activityBarSide);
-  const tabsOpen = input.secondarySidebarOpen === true && input.secondarySidebarEnabled !== false;
-  const content: ShellSidebarContent = tabsOpen
-    ? 'tabs'
-    : input.sidebarRegionHidden
-      ? 'hidden'
-      : 'shell';
+  const content: ShellSidebarContent = input.sidebarRegionHidden ? 'hidden' : 'shell';
   return {
     side: resolvedSide,
     contentWidth,
     rail,
     railOnWindowEdge: activitySide === null || activitySide === resolvedSide,
     content,
-    // Collapsed keeps the shell icon column / rail; tabs expand.
-    expanded: content === 'tabs' || (content === 'shell' && input.sidebarCollapsed !== true),
+    // Collapsed keeps the shell icon column / rail.
+    expanded: content === 'shell' && input.sidebarCollapsed !== true,
   };
 }

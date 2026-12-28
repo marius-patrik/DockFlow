@@ -8,10 +8,11 @@ import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The one shell sidebar (docs/plans/one-shell-sidebar.md): pinned rail
- * section (activity-bar placement) + shell-layout content column, or
- * the secondary tab area swapped into the same slot. One position,
- * width and visibility, all layer-adjustable via appearance.sidebar*.
+ * The primary shell sidebar: pinned rail section (activity-bar
+ * placement) + shell-layout content column. One position, width and
+ * visibility, all layer-adjustable via appearance.sidebar*. The
+ * secondary sidebar tab area is independent (own side/width, Dockview
+ * edge group) and never swaps this content out.
  */
 export function AppSidebar() {
   const { toggleSidebar, state: sidebarState, setOpen } = useSidebar();
@@ -21,7 +22,6 @@ export function AppSidebar() {
   const compactRail = useSetting<boolean>('workbench.activityBarCompact') === true;
   const sidebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'sidebar'));
   const shellEditMode = useAppStore((state) => state.shellEditMode);
-  const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const hasAccountElement = useAppStore((state) =>
     state.shellLayout.regions.sidebar.some((instance) => instance.elementId === 'account-menu'),
   );
@@ -34,10 +34,6 @@ export function AppSidebar() {
     sidebarRegionHidden: sidebarHidden && !shellEditMode,
     pinnedPlacement,
     activityBarSide: useSetting<string>('general.activityBarSide'),
-    secondarySidebarOpen: secondarySidebarOpen && !shellEditMode,
-    secondarySidebarEnabled: useSetting<boolean>('general.secondarySidebarEnabled'),
-    legacySecondarySide: useSetting<string>('general.secondarySidebarSide'),
-    legacySecondaryWidth: useSetting<number>('general.secondarySidebarWidth'),
   });
   const titlebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const statusbarHidden = useAppStore((state) =>
@@ -76,8 +72,7 @@ export function AppSidebar() {
     setOpen(true);
   };
 
-  // Nothing to show: content hidden/tabs-swapped and no rail section.
-  // (Tabs render in the Dockview edge group at this same side/width.)
+  // Nothing to show: content hidden and no rail section.
   if (!sidebar.rail && sidebar.content !== 'shell') return null;
 
   const railWidth = compactRail

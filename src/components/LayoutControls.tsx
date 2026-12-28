@@ -38,8 +38,9 @@ import { useAppStore } from '@/store/app-store';
  * Layout controls (shell element `layout-controls`): the Customize
  * Layout menu — one general menu, usable by every profile, that
  * shows/hides and positions every workbench region through the same
- * customisation settings the Settings panel edits (one sidebar:
- * position/visibility/tab content, pinned placement, hidden
+ * customisation settings the Settings panel edits (primary sidebar
+ * position/visibility, secondary sidebar side/visibility, pinned
+ * placement, hidden
  * title/status bars). The VS Code profile places it in the title bar;
  * the default layout places it in the status bar.
  */
@@ -51,6 +52,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondaryPanelLocation = useSetting<string>('general.secondaryPanelLocation');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
+  const secondarySidebarSide = useSetting<string>('general.secondarySidebarSide');
   const secondaryOpen = useAppStore((state) => state.secondaryOpen);
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const shellLayout = useAppStore((state) => state.shellLayout);
@@ -94,7 +96,11 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
             >
               {sideItems}
             </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>{t('layoutControls.secondarySidebar')}</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
             <DropdownMenuCheckboxItem
               checked={secondarySidebarOpen}
               disabled={secondarySidebarEnabled === false}
@@ -102,6 +108,13 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
             >
               {t('layoutControls.secondarySidebar')}
             </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioGroup
+              value={secondarySidebarSide === 'right' ? 'right' : 'left'}
+              onValueChange={(value) => setSetting('general.secondarySidebarSide', value)}
+            >
+              {sideItems}
+            </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSub>

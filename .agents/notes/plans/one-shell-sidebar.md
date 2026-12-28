@@ -1,5 +1,12 @@
 # One shell sidebar
 
+> **Superseded in part (Patrik 2026-12-28):** the secondary sidebar is
+> independent of the primary — own side/width/visibility
+> (`general.secondarySidebarSide/Width`); primary right + secondary
+> left both stay open, opening the secondary never closes/swaps the
+> primary. The rail-as-section contract below still stands.
+
+
 ## Why there were two
 
 The shell grew three independently positioned/visible sidebar surfaces:

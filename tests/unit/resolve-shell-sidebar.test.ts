@@ -38,40 +38,27 @@ describe('resolveShellSidebar', () => {
     ).toBe(false);
   });
 
-  test('secondary tabs swap into the same slot at the canonical side/width', () => {
-    const resolved = resolveShellSidebar({
-      sidebarPosition: 'right',
-      sidebarWidth: 320,
-      sidebarCollapsed: true,
-      secondarySidebarOpen: true,
-      legacySecondarySide: 'left',
-      legacySecondaryWidth: 280,
-    });
-    expect(resolved).toMatchObject({
+  test('primary side/width come only from appearance.sidebar*', () => {
+    // Secondary sidebar side/width are independent settings and never
+    // feed the primary resolver (Patrik 2026-12-28: primary right +
+    // secondary left, both open).
+    expect(resolveShellSidebar({ sidebarPosition: 'right', sidebarWidth: 320 })).toMatchObject({
       side: 'right',
       contentWidth: 320,
-      content: 'tabs',
+      content: 'shell',
       expanded: true,
     });
+    expect(resolveShellSidebar({ sidebarWidth: 'wide' }).contentWidth).toBe(256);
   });
 
-  test('legacy secondary side/width are fallbacks only', () => {
-    expect(
-      resolveShellSidebar({ legacySecondarySide: 'left', legacySecondaryWidth: 280 }),
-    ).toMatchObject({ side: 'left', contentWidth: 280 });
-    expect(
-      resolveShellSidebar({ sidebarWidth: 'wide', legacySecondaryWidth: -1 }).contentWidth,
-    ).toBe(256);
-  });
-
-  test('collapsed keeps icon column; region-hidden hides content; disabled tabs never win', () => {
+  test('collapsed keeps icon column; region-hidden hides content', () => {
     expect(resolveShellSidebar({ sidebarCollapsed: true })).toMatchObject({
       content: 'shell',
       expanded: false,
     });
     expect(resolveShellSidebar({ sidebarRegionHidden: true }).content).toBe('hidden');
     expect(
-      resolveShellSidebar({ secondarySidebarOpen: true, secondarySidebarEnabled: false }).content,
-    ).toBe('shell');
+      resolveShellSidebar({ sidebarRegionHidden: true, sidebarCollapsed: true }),
+    ).toMatchObject({ content: 'hidden', expanded: false });
   });
 });
