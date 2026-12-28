@@ -346,8 +346,15 @@ function RealFileEditor({ path }: { path: string }) {
     staleTime: 30_000,
   });
   const lspServer = file.data ? lspServerForLanguage(editorLanguage) : null;
-  const workspaceRoot = lspServers.data?.servers[0]?.workspaceRoot;
-  const lspActive = Boolean(lspServer && workspaceRoot && lspEnabled !== false);
+  const lspServerStatus = lspServers.data?.servers.find((server) => server.id === lspServer);
+  const workspaceRoot = lspServerStatus?.workspaceRoot;
+  // Unavailable servers (e.g. YAML not installed) must never reach
+  // Monaco's LSP client: its initialize rejection is uncaught inside
+  // Monaco. Built-in workers / plain editing remain the fallback;
+  // Settings -> Language servers offers the managed install.
+  const lspActive = Boolean(
+    lspServer && workspaceRoot && lspEnabled !== false && lspServerStatus?.state !== 'unavailable',
+  );
   useEffect(() => {
     if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
   }, [lspActive, lspServer, workspaceRoot]);
