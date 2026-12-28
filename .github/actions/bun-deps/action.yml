@@ -42,9 +42,16 @@ runs:
         restore-keys: |
           ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-
 
+    # `shell: bash` on Windows resolves to the WSL stub (no distro
+    # on the desktop runner) and fails; PowerShell runs bun fine.
     - name: Install dependencies
-      if: steps.node-modules.outputs.cache-hit != 'true'
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows'
       shell: bash
+      run: bun install --frozen-lockfile
+
+    - name: Install dependencies (Windows)
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os == 'Windows'
+      shell: powershell
       run: bun install --frozen-lockfile
 
     - name: Save node_modules cache

@@ -481,21 +481,24 @@ jobs:
         uses: ./.github/actions/bun-deps
         with:
           bun-version: ${{ env.BUN_VERSION }}
+      # PowerShell, not bash: `shell: bash` on Windows is the WSL
+      # stub (no distro on the desktop runner). Native exit codes
+      # do not stop PowerShell 5.1, so check each one.
       - name: Validate bun, tsc, biome, line endings
-        shell: bash
+        shell: powershell
         run: |
-          set -euo pipefail
-          bun --version
-          bun run typecheck
-          bunx biome --version
+          bun --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bunx biome --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # .gitattributes forces eol=lf; any CRLF in the working
           # tree means the checkout did not honour it.
-          if git ls-files --eol | grep -q 'w/crlf'; then
-            echo "::error::CRLF files in working tree:"
-            git ls-files --eol | grep 'w/crlf' | head -n 20
+          $crlf = git ls-files --eol | Select-String 'w/crlf' | Select-Object -First 20
+          if ($crlf) {
+            Write-Output "::error::CRLF files in working tree:"
+            $crlf | ForEach-Object { Write-Output $_.Line }
             exit 1
-          fi
-          echo "desktop trial: bun + tsc + biome + LF endings OK"
+          }
+          Write-Output "desktop trial: bun + tsc + biome + LF endings OK"
 
   # Required status check. Green only when every shard + named job
   # succeeded — or, for docs-only changes, when the docs shard
