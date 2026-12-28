@@ -62,6 +62,13 @@ describe('auth form validation', () => {
     );
     expect(authErrorMessage({ message: 'Something odd' }, 'sign-in')).toBe('Something odd');
     expect(authErrorMessage(null, 'sign-in')).toContain('Try again');
+    expect(
+      authErrorMessage(
+        { code: 'FAILED_TO_CREATE_USER', message: 'Failed to create user' },
+        'sign-up',
+      ),
+    ).toContain('Sign-up is closed on this server');
+    expect(authErrorMessage({ code: 'SIGNUP_CLOSED' }, 'sign-up')).toContain('Sign in instead');
   });
 });
 

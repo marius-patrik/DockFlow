@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { Board } from '@/lib/kicad/board';
 import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
 import {
@@ -75,6 +78,7 @@ export function CustomRulesSection({
   const [bType, setBType] = useState<RuleItemType>('track');
   const [bNet, setBNet] = useState('');
   const [bClass, setBClass] = useState('Default');
+  const [exportSubmitted, setExportSubmitted] = useState(false);
   const resolution = useMemo(
     () =>
       resolveCustomConstraints(
@@ -86,6 +90,27 @@ export function CustomRulesSection({
     [parsed.rules, aType, aNet, aClass, bType, bNet, bClass, board],
   );
   const setText = (customRules: string) => onSetup({ ...setup, customRules });
+  const exportErrors = exportSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'kicad-custom-rules', label: t('kicadRules.title'), value: text }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const exportError = exportErrors[0]?.message;
+  const submitExport = () => {
+    setExportSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'kicad-custom-rules', label: t('kicadRules.title'), value: text }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setExportSubmitted(false);
+    downloadBoardFiles([{ filename: 'board.kicad_dru', content: text }]);
+  };
 
   const testerFields = (
     label: string,
@@ -133,15 +158,29 @@ export function CustomRulesSection({
 
   return (
     <div className="mt-2 border-t pt-2">
-      <p className="text-xs font-medium text-muted-foreground">{t('kicadRules.title')}</p>
+      <label htmlFor="kicad-custom-rules" className="text-xs font-medium text-muted-foreground">
+        {t('kicadRules.title')}
+        <RequiredMark />
+      </label>
+      <div className="mt-1">
+        <FormErrorSummary errors={exportErrors} />
+      </div>
       <textarea
-        aria-label={t('kicadRules.title')}
+        id="kicad-custom-rules"
+        aria-required
+        aria-invalid={exportError ? true : undefined}
+        aria-describedby={exportError ? 'kicad-custom-rules-error' : undefined}
         className="mt-1 h-36 w-full rounded-md border bg-transparent p-2 font-mono text-xs"
         spellCheck={false}
         placeholder={CUSTOM_RULES_EXAMPLE}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
+      {exportError ? (
+        <p id="kicad-custom-rules-error" className="mt-1 text-xs text-destructive">
+          {exportError}
+        </p>
+      ) : null}
       {text.trim() && (
         <pre
           aria-hidden
@@ -187,13 +226,7 @@ export function CustomRulesSection({
         >
           {t('kicadRules.format')}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={!text.trim()}
-          onClick={() => downloadBoardFiles([{ filename: 'board.kicad_dru', content: text }])}
-        >
+        <Button type="button" size="sm" variant="ghost" onClick={submitExport}>
           {t('kicadRules.export')}
         </Button>
         <label className="inline-flex h-7 cursor-pointer items-center rounded-md px-2 text-xs hover:bg-accent">

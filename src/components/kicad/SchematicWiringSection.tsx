@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { compileNets, type LabelShape, type Schematic } from '@/lib/kicad/schematic';
 import {
   addBusEntry,
@@ -50,14 +54,25 @@ const TOOLS: Array<{ tool: WiringTool; label: string }> = [
  */
 export function SchematicWiringSection(props: Props) {
   const { schematic } = props;
+  const { t } = useTranslation();
   const [aliasName, setAliasName] = useState('');
   const [aliasMembers, setAliasMembers] = useState('');
+  const [aliasSubmitted, setAliasSubmitted] = useState(false);
   const [busCheck, setBusCheck] = useState('');
   const [message, setMessage] = useState('');
   const nets = useMemo(() => compileNets(schematic), [schematic]);
   const selectedWire = schematic.wires.find((wire) => wire.uuid === props.selectedWireId);
   const check = busCheck.trim() ? busNameInfo(schematic, busCheck) : null;
 
+  const aliasEntries = [
+    { fieldId: 'kicad-alias-name', label: 'Bus alias name', value: aliasName },
+    { fieldId: 'kicad-alias-members', label: 'Bus alias members', value: aliasMembers },
+  ];
+  const aliasErrors = aliasSubmitted
+    ? validateRequiredText(aliasEntries, t('formFieldRequired'))
+    : [];
+  const aliasNameError = aliasErrors.find((e) => e.fieldId === 'kicad-alias-name')?.message;
+  const aliasMembersError = aliasErrors.find((e) => e.fieldId === 'kicad-alias-members')?.message;
   const run = (label: string, action: () => Schematic) => {
     try {
       props.onCommit(label, action());
@@ -65,6 +80,19 @@ export function SchematicWiringSection(props: Props) {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     }
+  };
+  const submitSaveAlias = () => {
+    setAliasSubmitted(true);
+    const errors = validateRequiredText(aliasEntries, t('formFieldRequired'));
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setAliasSubmitted(false);
+    run(`Set bus alias ${aliasName.trim()}`, () =>
+      setBusAlias(schematic, aliasName, aliasMembers.trim().split(/\s+/)),
+    );
   };
 
   return (
@@ -167,30 +195,48 @@ export function SchematicWiringSection(props: Props) {
           </Button>
         </div>
       ))}
+      <FormErrorSummary errors={aliasErrors} />
+      <label htmlFor="kicad-alias-name">
+        Bus alias name
+        <RequiredMark />
+      </label>
       <Input
+        id="kicad-alias-name"
         value={aliasName}
         onChange={(event) => setAliasName(event.target.value)}
+        onKeyDown={(event) => event.key === 'Enter' && submitSaveAlias()}
         placeholder="Alias name, e.g. CTRL"
-        aria-label="Bus alias name"
+        aria-required
+        aria-invalid={aliasNameError ? true : undefined}
+        aria-describedby={aliasNameError ? 'kicad-alias-name-error' : undefined}
         className="h-7"
       />
+      {aliasNameError ? (
+        <p id="kicad-alias-name-error" className="text-destructive">
+          {aliasNameError}
+        </p>
+      ) : null}
+      <label htmlFor="kicad-alias-members">
+        Bus alias members
+        <RequiredMark />
+      </label>
       <Input
+        id="kicad-alias-members"
         value={aliasMembers}
         onChange={(event) => setAliasMembers(event.target.value)}
+        onKeyDown={(event) => event.key === 'Enter' && submitSaveAlias()}
         placeholder="Members, e.g. CS CLK MOSI"
-        aria-label="Bus alias members"
+        aria-required
+        aria-invalid={aliasMembersError ? true : undefined}
+        aria-describedby={aliasMembersError ? 'kicad-alias-members-error' : undefined}
         className="h-7"
       />
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={!aliasName.trim() || !aliasMembers.trim()}
-        onClick={() =>
-          run(`Set bus alias ${aliasName.trim()}`, () =>
-            setBusAlias(schematic, aliasName, aliasMembers.trim().split(/\s+/)),
-          )
-        }
-      >
+      {aliasMembersError ? (
+        <p id="kicad-alias-members-error" className="text-destructive">
+          {aliasMembersError}
+        </p>
+      ) : null}
+      <Button size="sm" variant="outline" onClick={submitSaveAlias}>
         Save bus alias
       </Button>
       <Input

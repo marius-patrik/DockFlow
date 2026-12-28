@@ -52,7 +52,7 @@ function walkGrid(
     const total = sizes.reduce((sum, size) => sum + size, 0);
     let offset = 0;
     visible.forEach((child, index) => {
-      const share = sizes[index] / total;
+      const share = (sizes[index] ?? 1) / total;
       const childRect = horizontal
         ? {
             x: rect.x + offset * rect.width,

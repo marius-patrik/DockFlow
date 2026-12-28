@@ -1,10 +1,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Blocks, Play, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 import {
   activeExtensions,
@@ -43,10 +47,12 @@ export function VideoExtensionsSection({
   onApplyFilter: (chain: string) => void;
   onRemoteCommand: (command: RemoteCommand) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [state, setState] = useState<ExtensionState>(() => loadState());
   const [manifestText, setManifestText] = useState('');
   const [resolveUrl, setResolveUrl] = useState('');
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
   const [remote, setRemote] = useState<{ code: string; path: string } | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [lastRemote, setLastRemote] = useState<string | null>(null);
@@ -120,7 +126,46 @@ export function VideoExtensionsSection({
   }, [paired]);
 
   const extensions = activeExtensions(state);
+  const manifestErrors = submitted.manifest
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'video-extension-manifest',
+            label: 'Extension manifest JSON',
+            value: manifestText,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const resolveErrors = submitted.resolve
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'video-extension-resolve-url',
+            label: 'Feed / playlist URL',
+            value: resolveUrl,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const requireField = (key: string, fieldId: string, label: string, value: string): boolean => {
+    setSubmitted((prev) => ({ ...prev, [key]: true }));
+    const first = firstFormErrorFieldId(
+      validateRequiredText([{ fieldId, label, value }], t('formFieldRequired')),
+    );
+    if (first) {
+      focusFormField(first);
+      return false;
+    }
+    return true;
+  };
   const importManifest = () => {
+    if (
+      !requireField('manifest', 'video-extension-manifest', 'Extension manifest JSON', manifestText)
+    )
+      return;
     let parsed: unknown;
     try {
       parsed = JSON.parse(manifestText);
@@ -143,6 +188,7 @@ export function VideoExtensionsSection({
       }),
     );
     setManifestText('');
+    setSubmitted((prev) => ({ ...prev, manifest: false }));
     toast.add({ title: `Extension "${checked.extension.name}" added` });
   };
 
@@ -229,31 +275,84 @@ export function VideoExtensionsSection({
           {metadata.data.posters[0] ? ` · ${metadata.data.posters[0]}` : ''}
         </p>
       ) : null}
+      <FormErrorSummary errors={manifestErrors} />
+      <label htmlFor="video-extension-manifest" className="text-xs text-muted-foreground">
+        Extension manifest JSON
+        <RequiredMark />
+      </label>
       <textarea
+        id="video-extension-manifest"
+        aria-required
+        aria-invalid={manifestErrors[0] ? true : undefined}
+        aria-describedby={manifestErrors[0] ? 'video-extension-manifest-error' : undefined}
         value={manifestText}
         onChange={(event) => setManifestText(event.target.value)}
+        onKeyDown={(event) => {
+          if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') importManifest();
+        }}
         aria-label="Extension manifest JSON"
         placeholder='{"id":"my-feed","name":"My feed","version":"1.0.0","kind":"playlist-parser","match":{"hosts":["example.com"]},"playlist":{"format":"json"}}'
         className="min-h-16 rounded-md border bg-transparent p-2 text-xs"
       />
-      <Button size="sm" variant="outline" onClick={importManifest} disabled={!manifestText.trim()}>
+      {manifestErrors[0] ? (
+        <p id="video-extension-manifest-error" className="text-xs text-destructive">
+          {manifestErrors[0].message}
+        </p>
+      ) : null}
+      <Button size="sm" variant="outline" onClick={importManifest}>
         <Plus /> Import extension
       </Button>
+      <FormErrorSummary errors={resolveErrors} />
+      <label htmlFor="video-extension-resolve-url" className="text-xs text-muted-foreground">
+        Feed / playlist URL
+        <RequiredMark />
+      </label>
       <div className="flex gap-2">
         <Input
+          id="video-extension-resolve-url"
+          aria-required
+          aria-invalid={resolveErrors[0] ? true : undefined}
+          aria-describedby={resolveErrors[0] ? 'video-extension-resolve-url-error' : undefined}
           value={resolveUrl}
           onChange={(event) => setResolveUrl(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Enter' &&
+              requireField(
+                'resolve',
+                'video-extension-resolve-url',
+                'Feed / playlist URL',
+                resolveUrl,
+              )
+            )
+              resolve.mutate({ url: resolveUrl.trim(), state });
+          }}
           aria-label="URL to resolve with extensions"
           placeholder="Feed / playlist URL"
         />
         <Button
           size="sm"
-          disabled={!resolveUrl.trim() || resolve.isPending}
-          onClick={() => resolve.mutate({ url: resolveUrl.trim(), state })}
+          disabled={resolve.isPending}
+          onClick={() => {
+            if (
+              requireField(
+                'resolve',
+                'video-extension-resolve-url',
+                'Feed / playlist URL',
+                resolveUrl,
+              )
+            )
+              resolve.mutate({ url: resolveUrl.trim(), state });
+          }}
         >
           Resolve
         </Button>
       </div>
+      {resolveErrors[0] ? (
+        <p id="video-extension-resolve-url-error" className="text-xs text-destructive">
+          {resolveErrors[0].message}
+        </p>
+      ) : null}
       {resolve.data ? (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">{resolve.data.note}</p>
