@@ -327,6 +327,36 @@ export const PCB_COMMANDS: PcbCommand[] = [
     ['copy'],
   ),
   cmd(
+    'kicad.schematic.copy',
+    'Copy selection',
+    'schematic',
+    'Edit',
+    'mod+c',
+    'mod+c',
+    'Copy the selection to the clipboard (paste works across sheets and projects)',
+    ['clipboard'],
+  ),
+  cmd(
+    'kicad.schematic.cut',
+    'Cut selection',
+    'schematic',
+    'Edit',
+    'mod+x',
+    'mod+x',
+    'Cut the selection to the clipboard',
+    ['clipboard'],
+  ),
+  cmd(
+    'kicad.schematic.paste',
+    'Paste',
+    'schematic',
+    'Edit',
+    'mod+v',
+    'mod+v',
+    'Paste the clipboard at the cursor (paste special: keep or re-annotate)',
+    ['clipboard'],
+  ),
+  cmd(
     'kicad.schematic.delete',
     'Delete selection',
     'schematic',
@@ -1102,6 +1132,7 @@ export function themeContrastReport(theme: PcbTheme): ThemeContrastEntry[] {
 export type MeasurementUnit = 'mm' | 'mil' | 'inch';
 export type CursorStyle = 'crosshair' | 'full-crosshair' | 'arrow' | 'dot';
 export type WheelAction = 'zoom' | 'pan';
+export type GridStyle = 'dots' | 'lines';
 
 export interface PcbPreferences {
   keymapPreset: KeymapPreset;
@@ -1111,6 +1142,10 @@ export interface PcbPreferences {
   gridMm: Record<string, number>;
   snapToGrid: boolean;
   snapToPins: boolean;
+  /** Grid rendering: dots or lines (slice 42). */
+  gridStyle: GridStyle;
+  showGrid: boolean;
+  showRulers: boolean;
   cursor: CursorStyle;
   /** Selection highlight width multiplier. */
   selectionWidth: number;
@@ -1138,6 +1173,9 @@ export const DEFAULT_PCB_PREFERENCES: PcbPreferences = {
   gridMm: { schematic: 1.27, pcb: 0.5, symbol: 1.27, footprint: 0.5 },
   snapToGrid: true,
   snapToPins: true,
+  gridStyle: 'dots',
+  showGrid: true,
+  showRulers: true,
   cursor: 'crosshair',
   selectionWidth: 1,
   textFont: 'sans-serif',
@@ -1182,6 +1220,9 @@ export function normalizePcbPreferences(input: unknown): PcbPreferences {
     gridMm,
     snapToGrid: typeof raw.snapToGrid === 'boolean' ? raw.snapToGrid : true,
     snapToPins: typeof raw.snapToPins === 'boolean' ? raw.snapToPins : true,
+    gridStyle: pick(raw.gridStyle, ['dots', 'lines'], 'dots'),
+    showGrid: typeof raw.showGrid === 'boolean' ? raw.showGrid : true,
+    showRulers: typeof raw.showRulers === 'boolean' ? raw.showRulers : true,
     cursor: pick(raw.cursor, ['crosshair', 'full-crosshair', 'arrow', 'dot'], 'crosshair'),
     selectionWidth: clamp(raw.selectionWidth, 0.5, 4, 1),
     textFont:
@@ -1447,11 +1488,13 @@ export function contextCommandIdsFor(target: string): string[] {
         'kicad.schematic.mirrorX',
         'kicad.schematic.mirrorY',
         'kicad.schematic.duplicate',
+        'kicad.schematic.copy',
+        'kicad.schematic.cut',
         'kicad.schematic.delete',
       ];
     case 'kicad-wire':
     case 'kicad-label':
-      return ['kicad.schematic.delete'];
+      return ['kicad.schematic.copy', 'kicad.schematic.cut', 'kicad.schematic.delete'];
     case 'kicad-footprint':
       return ['kicad.pcb.rotate', 'kicad.pcb.flip', 'kicad.pcb.delete'];
     case 'kicad-pad':
@@ -1465,6 +1508,7 @@ export function contextCommandIdsFor(target: string): string[] {
       return ['kicad.editor.schematic', 'kicad.annotate'];
     case 'kicad-canvas':
       return [
+        'kicad.schematic.paste',
         'kicad.schematic.addSymbol',
         'kicad.schematic.wire',
         'kicad.schematic.label',

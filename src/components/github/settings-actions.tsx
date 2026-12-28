@@ -25,7 +25,7 @@ import {
 
 type Scope = 'repo' | 'org' | 'environment';
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = (key: string) => string;
 
 /** Secret/variable visibility label localised; unknown values pass through. */
 function visibilityLabel(t: Translate, visibility: string): string {

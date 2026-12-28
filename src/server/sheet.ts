@@ -40,16 +40,20 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetFormatProcedures } from './sheet-format-procedures';
 import { sheetLinksProcedures } from './sheet-links-procedures';
 import { sheetOutlineProcedures } from './sheet-outline-procedures';
+import { sheetPageSetupProcedures } from './sheet-page-setup-procedures';
 import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { sheetTablesProcedures } from './sheet-tables-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
+import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -609,6 +613,10 @@ export const sheetRouter = t.router({
   ...sheetTablesProcedures,
   ...sheetOutlineProcedures,
   ...sheetLinksProcedures,
+  ...sheetPageSetupProcedures,
+  ...sheetThemesProcedures,
+  ...sheetCellStyleProcedures,
+  ...sheetAuditProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
@@ -705,4 +713,9 @@ export const sheetRouter = t.router({
  * ./sheet/ (inputs, workbook serialiser/ownership/resolution renamed
  * descriptively, workbook/conversion/template/file procedure groups in
  * original order composed by sheet-router.ts).
+
 export { sheetRouter } from './sheet/sheet-router';
+
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
+
+  ...sheetCellStyleProcedures,

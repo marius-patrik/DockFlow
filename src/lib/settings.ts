@@ -15,6 +15,7 @@ import {
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
@@ -147,40 +148,10 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
     // Non-schema extras that ride along in the same record (account-synced):
     // pinned panels + keybinding overrides.
     if (Array.isArray(values['general.pinnedPanels'])) {
-      merged['general.pinnedPanels'] = values['general.pinnedPanels'];
+      // Document + Code merge: legacy 'editor' pin becomes 'document'.
+      merged['general.pinnedPanels'] = migratePinnedPanels(values['general.pinnedPanels']);
     }
-    // One-time migration (audit UX 1): Document joins the pinned defaults.
-    // Accounts still on the exact old default list gain it; a customised
-    // list is untouched, and the marker makes a later unpin stick.
-    if (values['general.pinnedPanelsDocumentMigrated'] !== true) {
-      merged['general.pinnedPanelsDocumentMigrated'] = true;
-      const pinned = merged['general.pinnedPanels'];
-      const oldDefault = [
-        'files',
-        'git',
-        'github',
-        'editor',
-        'flow',
-        'data',
-        'chat',
-        'browser',
-        'keychain',
-        'terminal',
-      ];
-      if (
-        Array.isArray(pinned) &&
-        pinned.length === oldDefault.length &&
-        pinned.every((entry, index) => entry === oldDefault[index])
-      ) {
-        merged['general.pinnedPanels'] = [
-          ...oldDefault.slice(0, 6),
-          'document',
-          ...oldDefault.slice(6),
-        ];
-      }
-    } else {
-      merged['general.pinnedPanelsDocumentMigrated'] = true;
-    }
+    merged['general.pinnedPanelsDocumentMigrated'] = true;
     if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
       merged['keybindings.overrides'] = values['keybindings.overrides'];
     }
@@ -712,7 +683,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   }
   const pinned = values['general.pinnedPanels'];
   if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
-    store.setPinnedPanels(pinned as string[]);
+    store.setPinnedPanels(migratePinnedPanels(pinned));
   }
   // Omnibar/command-palette backdrop (default: none = blur disabled).
   const backdropStyle = values['general.omnibarBackdropStyle'];

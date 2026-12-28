@@ -13,12 +13,25 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'PCB schematic clipboard: copy, cut and paste selections at the cursor across sheets and projects, paste special keeps or re-annotates references, and dragging a selection stretches its wires instead of breaking them',
+    surface: 'PCB',
+      '3D Model Input: Blender and industry-compatible keymap presets, searchable/rebindable bindings with conflict warnings, input preferences, numeric expressions with units, and colour palette fields',
+    surface: '3D Model sidebar → Keyboard & input',
+      'CAD history depth: drag timeline features with dependency checks, edit feature inputs, preview delete healing, re-pick lost references, per-component timelines, capture positions, direct-to-parametric conversion and linked spreadsheet parameters',
+    surface: 'CAD',
+      'Document printing: print preview with page navigation, zoom and margins ruler, printer picker with properties, copies and collate, page ranges including section ranges (p1s2), print-what listings (properties, tracked changes, styles, AutoText, key assignments), duplex, orientation and paper overrides, pages per sheet, scale to paper, markup/hidden/background options, field and linked-data update, paper sources, booklet imposition',
+    surface: 'Document → Print',
+      'Sheet gains workbook Themes: a 24-theme gallery with swatch previews that recolours and refonts the whole workbook, custom theme colours (all 12 slots), heading/body theme fonts, Office/Subtle/Moderate/Intense theme effects, saved custom themes, and saving or browsing .thmx theme files — round-tripping through xlsx',
+    surface: 'Sheet sidebar → Themes',
+      'Image gains History, undo & snapshots verification: labelled state list with click-to-revert jump, undo/redo toggle versus step backward/forward, states cap, non-linear history branch, visibility-undoable toggle, snapshot kinds with restore, history and art-history brush sources, purge and edit log — with a server-rendered state-timeline preview',
+    surface: 'Image',
       'Slide Show: Set Up Slide Show (speaker/individual/kiosk, loop, range or custom show, manual or timings advance, presenter view, captions), custom shows create/copy/remove/show, hide slide, rehearse timings with keep/discard, presenter view with next slide, notes and timer, pen/highlighter/laser/eraser with ink keep-or-discard, black/white screen, pause, type-a-number jump, wheel and swipe navigation',
     surface: 'Slide',
   },
@@ -27,6 +40,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
+      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
+    surface: 'CAD',
       'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
     surface: 'Slide',
   },
@@ -55,6 +70,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
     surface: 'Video sidebar → Containers & formats',
+      'Image gains Retouching & repair verification: spot healing proximity/texture/content-aware scoring, healing diffusion, patch adaptation, content-aware move and fill candidates, clone stamp transforms and sample modes, red eye, blur/sharpen/smudge, dodge/burn with protect tones, sponge, dust and despeckle — with a server-rendered synthetic-scene preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-28',
@@ -65,8 +82,27 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
+    surface: 'Vector → Prepress',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
+      'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
+    surface: 'CAD',
+      'CAD surface modelling completed: sweep a profile along a path with guide rails, patch through guide points, ruled surfaces, trim, extend and split sheets, fillet or chamfer between sheets, and read G0/G1/G2 continuity with zebra analysis',
+    surface: 'CAD',
+      'Document and Code are one app: the Document panel now switches between rich document and code buffer from the titlebar, code files still open as their own tabs, and saved Code tabs/pins migrate to Document automatically',
+    surface: 'Document app',
+    target: { kind: 'panel', panelId: 'document' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
   },
   {
     date: '2026-12-27',
@@ -100,6 +136,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'Database hardening: every per-account table is indexed for owner lookups and recent-first lists, the connection pool is bounded with query timeouts, and a database audit gate keeps new tables owner-scoped and indexed',
+    surface: 'Database',
+      'CAD draft and modify completed: draft about a parting plane with pull direction and split-face both-ways draft, boolean combine with keep-tool, point-to-point move/copy, and face/centre alignment',
+    surface: 'CAD',
+      'Profiles are now resource packs in .data/resourcepacks: each pack holds languages, layouts, profiles, file and UI icons, and themes, with files named per pack and room for multiple options in each; your own profile files mirror to .data/user-profiles',
+    surface: 'Settings → Profiles',
+      'Layout edit mode redesigned: the sidebar always shows for editing (even when hidden, collapsed or in zen mode), every region lists its elements for selection and dragging, the tab bar can be clicked and dragged to any edge, chevrons are placeable elements, and generated forms expose every setting and theme variable',
+    surface: 'Edit layout',
+      'Right-click menus: Cut, Copy, Paste, Select all and Clipboard history now sit at the root of every menu in every profile, never in a Clipboard submenu; the Windows, macOS and VS Code looks replicate their native context menus (Explorer/Finder/VS Code file, tab and text menus) with Dockflow shell submenus out of the way',
+    surface: 'Shell',
+      'Right-click menus now match what you clicked: sidebar, shell chrome and layout editing no longer show the active panel’s tools (e.g. Diagram export)',
+    surface: 'Context menu',
       'Explorer sidebar: the stacked tree section now shows the workspace name instead of a second Explorer header, symlinked files and folders (PLAN.md, docs) carry a link marker, and the account stack is separated from the tree',
     surface: 'Explorer',
   },
@@ -107,6 +155,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Window controls and tooltips polished: traffic-light discs get an inset border, press feedback and a focus ring, and tooltips gain a proper shadow, border and shortcut chip — every colour and dimension is adjustable in the theme editor',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Layout sync recovers silently when the stored layout changed elsewhere (another tab or device): the save re-reads the current revision and retries instead of reporting a conflict, and the static icon pack no longer leaks animation props into the page',
     surface: 'Shell',
   },
   {
@@ -154,6 +208,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Lists: multilevel gallery (legal 01.01.01, headings-linked, outline, bullets), promote/demote level and resume numbering in the numbered-list menu',
+    surface: 'Document → Numbered list',
+      'Login polish: sign-up asks you to confirm your password and rates it with zxcvbn as you type; two-factor authentication with an authenticator app and backup codes is in the account menu',
+    surface: 'Sign in',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Tables: style gallery with header/total/banded/first/last-column options, alignment and repeat-header controls, merge and split cells, multi-key sort, distribute columns, and Word table formulas (SUM(ABOVE), ranges, IF, bookmarks, number formats) in the table bar',
+    surface: 'Document → Table',
+      'The canonical todo list moved to .agents/TODO.md, with plan.md at the repo root symlinking to it',
+    surface: 'Repository',
+      'Shortcuts are proper key chips everywhere — menus, the account/Settings menu, command palette, tooltips and the shortcut sheet render each key as its own chip, restylable through the Kbd theme variables',
+    surface: 'Menus',
       "The Dockflow look now uses the same floating-window setup as the macOS and Windows looks: rounded floating windows, window controls and title in the titlebar, minimise into the dock icon, and a translucent material — with Dockflow's own custom controls and liquid-glass finish",
     surface: 'Profiles',
   },
@@ -269,6 +337,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
     surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
+      'Sheet gains Page Setup & Scale to Fit: orientation, paper size, margin presets and custom margins, fit-to-pages or scale %, print area and repeating print titles, manual row/column page breaks, headers and footers with page/date/file codes and different first or odd/even pages, print gridlines/headings, black-and-white and draft options, and copying the setup to every sheet — all round-tripping through xlsx',
+    surface: 'Sheet sidebar → Page setup',
   },
   {
     date: '2026-12-27',
@@ -281,6 +351,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains Data Outline & Subtotals: group and ungroup rows or columns into outline levels, collapse detail or show to a level, auto-outline from summary formulas, and insert subtotal rows at each change in a column with a grand total — SUBTOTAL now ignores hidden and nested subtotal rows like Excel',
     surface: 'Sheet sidebar → Outline & subtotals',
+      '3D Model Workspaces: switch between 15 Blender workspaces, split/join/swap editor areas, set preferences and themes, use quick favourites, pie menus and fuzzy operator search',
+    surface: '3D Model sidebar → Workspaces',
   },
   {
     date: '2026-12-27',
@@ -364,6 +436,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
     surface: 'Repository',
+      'PCB schematic canvas: space/middle-drag pan, wheel and pinch zoom to cursor, dot/line grid with mil/mm spacing, Alt snap override, drawn crosshair cursor, rulers with absolute and relative coordinate readout',
+    surface: 'PCB',
   },
   {
     date: '2026-12-27',
@@ -394,6 +468,30 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Podcasts: chapter lists and transcript search with click-to-seek, retention and auto-download plans, episode queue with remaining time, and speech speed, silence-trim and voice-boost controls',
+    surface: 'Music → Podcasts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Lyrics: word-by-word karaoke highlighting from enhanced LRC, embedded-tag and sidecar .lrc lyrics, side-by-side translation, romanisation toggle, lyric snippet sharing and checked tag/sidecar save planning',
+    surface: 'Music → Lyrics',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
+    surface: 'Music → Sources',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Mixes: daily and weekly mixes from your listening, On Repeat, Repeat Rewind, Discover Weekly, Release Radar, Blend with a second taste, decade Time Capsule, focus/workout/chill mood mixes and seed-based Smart Shuffle — play any mix or save it as a playlist',
+    surface: 'Music → Mixes',
   },
   {
     date: '2026-12-27',
@@ -495,6 +593,42 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'The todo list is now one table with a shared P0–P3 priority rating, Active yes/no, the branch carrying each item, and its plan/parity artefacts',
     surface: 'TODO',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Three new tiling layouts: BSP (balanced splits), Centre main (main window centred with side stacks) and Main + bottom stack — pick them in the window overview or cycle layouts as usual',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Floating window stacking: raise/lower a window (mod+alt+PageUp/PageDown) or bring it to front / send it to back (add Shift) — stacking order now persists, and always-on-top windows stay in their own band above the rest',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Move/resize window modes: mod+alt+shift+m / +r, then arrows or hjkl nudge the window (Shift for coarse steps, Tab switches move/resize, Enter exits) — tiled windows swap, floating windows move',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Window focus modes: pick click-to-focus, focus-follows-mouse or strict focus in the window overview (hover-focused floating windows autoraise after a short delay), and walk back/forward through your focus history with mod+alt+, / .',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Display zones: split the viewport into virtual monitors (halves, thirds, quadrants, main + side) from the window overview, snap windows to a zone, and move them between zones with mod+alt+shift+[ / ] keeping their relative position and size',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Layout presets: save the current window arrangement from the window overview (or the command palette), then re-apply, rename or delete it any time — each preset card shows a mini-map of the saved layout',
+    surface: 'Window manager',
   },
   {
     date: '2026-12-27',
@@ -677,6 +811,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Blank forms explain themselves in more places: Code Save as, Diagram rename and Image preset groups now show a required marker, inline + summary errors and focus the field instead of a silently disabled button',
+    surface: 'Forms',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic graphics: add text, text boxes, shapes, images and tables to a schematic, set paper size, orientation, margins and title block, follow hyperlinks into the Browser panel, and plot the schematic to PDF, SVG, DXF, HPGL or PostScript in colour or black-and-white',
     surface: 'PCB',
   },
@@ -691,6 +831,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Desktop windows, round two: each workspace remembers its own tiling layout and shows a live mini-map in the overview, drag a tiled window header onto another window to swap them (or to an edge to snap), move/resize floating windows from the keyboard, and set window rules so a panel always opens floating, tiled, snapped or on a chosen workspace',
     surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'More small forms explain themselves: creating a branch with no name, renaming a database table to nothing, and adding a video playlist with no name now show a named error and focus the field instead of a greyed-out button',
+    surface: 'Source Control / Database / Video',
   },
   {
     date: '2026-12-27',
@@ -743,6 +889,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Document / Repository / CAD',
       'More VS Code theme colours resolve exactly in the editor: inactive selection, word highlight, whitespace, active indent guide, bracket match, error/warning/info squiggles, gutter change bars, minimap and its slider, hover and suggest widgets — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
     surface: 'Settings / Themes / Editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document References: table of contents from headings, footnotes and endnotes, captions with chapter numbering, citations and bibliography in APA/MLA/Chicago/Harvard/IEEE/Turabian, index marks with concordance, and table of authorities — all derived from the document and exported to PDF',
+    surface: 'Document → References',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Small forms explain themselves: saving a 3D brush asset with no name, adding a point-cloud attribute with a blank or duplicate name, and registering a CAD add-in with an empty or invalid manifest now show a named error and focus the field instead of a silently disabled button',
+    surface: '3D Model / CAD',
   },
   {
     date: '2026-12-27',
@@ -815,6 +973,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'More small forms explain themselves: adding or renaming a Database column and saving a Music smart playlist with an empty name now show a named error and focus the field instead of a silently disabled button',
+    surface: 'Database / Music',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Small forms explain themselves: an invalid OTP URI in Keychain, creating a Document style with no name or no selection, and posting an empty Document comment now show a named error and focus the field instead of silently doing nothing',
     surface: 'Keychain / Document',
       'VS Code commands batch 3: Go to Line, Go to Symbol, Find/Replace in Files, new terminal, focus first editor group, navigate back/forward through panel history, Open Recent, new/close window, move panel to secondary sidebar, and Git create-branch/checkout — in the palette under their VS Code ids with VS Code keybindings in the VS Code profile',
@@ -865,6 +1029,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'New Remote tab: connect Dockflow to your Tailscale tailnet (managed client, login or auth key), share it over HTTPS to open on any tailnet device by link or QR, manage peers/exit node/Funnel, and manage SSH hosts in the same place — peers become SSH hosts in one click',
     surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Design tab: theme, colour, font, effects, style-set and spacing galleries with live previews, custom theme colours/fonts, save and browse .thmx themes, watermark gallery and custom text/picture watermarks, page colour (fill/gradient/texture/pattern/picture) and page borders, set-as-default for new documents and reset',
+    surface: 'Document → Design',
   },
   {
     date: '2026-12-27',
@@ -1690,8 +1860,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Language servers in the editor and for agents',
-    surface: 'Code panel',
-    target: { kind: 'panel', panelId: 'editor' },
+    surface: 'Document app (code mode)',
+    target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',
@@ -1833,8 +2003,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {
@@ -1867,6 +2035,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
@@ -1888,6 +2059,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+      'Document Styles: full Word catalogue, style-set gallery (Default to Word 2013), latent/linked styles, clear-direct vs clear-style, style separator',
+    surface: 'Document panel',
+      'Document gains Sections: next/continuous/even/odd section breaks with per-section page setup, header/footer link-to-previous, page-number restart and master-document subdocuments',
+    surface: 'Document panel',
+    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    surface: 'Music panel',
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
     surface: 'Slide panel',
   },

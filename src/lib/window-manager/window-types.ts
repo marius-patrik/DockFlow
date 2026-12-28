@@ -10,13 +10,25 @@ export interface WindowRect {
 
 export type WindowMode = 'tiled' | 'floating' | 'edge' | 'minimized';
 
-export type TilingLayoutId = 'columns' | 'rows' | 'grid' | 'main-stack' | 'monocle' | 'spiral';
+export type TilingLayoutId =
+  | 'columns'
+  | 'rows'
+  | 'grid'
+  | 'main-stack'
+  | 'main-bottom'
+  | 'center-main'
+  | 'bsp'
+  | 'monocle'
+  | 'spiral';
 
 export const TILING_LAYOUTS: Array<{ id: TilingLayoutId; label: string }> = [
   { id: 'columns', label: 'Columns' },
   { id: 'rows', label: 'Rows' },
   { id: 'grid', label: 'Grid' },
   { id: 'main-stack', label: 'Main + stack' },
+  { id: 'main-bottom', label: 'Main + bottom stack' },
+  { id: 'center-main', label: 'Centre main' },
+  { id: 'bsp', label: 'BSP' },
   { id: 'spiral', label: 'Spiral' },
   { id: 'monocle', label: 'Monocle' },
 ];

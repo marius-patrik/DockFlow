@@ -22,6 +22,7 @@ import { RowsTab } from '@/components/database/rows-tab';
 import { SqlTab } from '@/components/database/sql-tab';
 import { StructureTab } from '@/components/database/structure-tab';
 import { useInvalidateDb } from '@/components/database/use-invalidate-db';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import {
   isUnauthorized,
   PanelEmpty,
@@ -46,6 +47,7 @@ import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
@@ -76,6 +78,16 @@ export function DatabasePanel() {
   const [createOpen, setCreateOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [renameSubmitted, setRenameSubmitted] = useState(false);
+  const renameErrors = renameSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'database-rename-table',
+          label: 'Table name',
+          message: renameValue.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const [tab, setTab] = useState('rows');
   const [tableSearch, setTableSearch] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -149,6 +161,7 @@ export function DatabasePanel() {
       ...mutationToast('Table renamed', invalidate),
       onSuccess: async (data, variables) => {
         setTable(variables.newName);
+        setRenameSubmitted(false);
         setRenameTarget(null);
         toast.add({ title: 'Table renamed' });
         await invalidate();
@@ -156,6 +169,22 @@ export function DatabasePanel() {
       },
     }),
   );
+
+  const submitRenameTable = () => {
+    setRenameSubmitted(true);
+    if (!renameValue.trim()) {
+      focusFormField('database-rename-table');
+      return;
+    }
+    if (renameTarget) {
+      renameTable.mutate({
+        connectionId,
+        schema,
+        table: renameTarget,
+        newName: renameValue.trim(),
+      });
+    }
+  };
 
   const tableEntries = tables.data?.tables ?? [];
   const dbTableRequest = useAppStore((state) => state.dbTableRequest);
@@ -244,6 +273,7 @@ export function DatabasePanel() {
         onSelect: () => {
           setRenameTarget(name);
           setRenameValue(name);
+          setRenameSubmitted(false);
         },
       },
       {
@@ -390,6 +420,7 @@ export function DatabasePanel() {
                         onSelect: () => {
                           setRenameTarget(entry.name);
                           setRenameValue(entry.name);
+                          setRenameSubmitted(false);
                         },
                       },
                       {
@@ -616,7 +647,15 @@ export function DatabasePanel() {
         onCreated={(name) => setTable(name)}
       />
 
-      <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
+      <Dialog
+        open={renameTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRenameTarget(null);
+            setRenameSubmitted(false);
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Rename table</DialogTitle>
@@ -624,23 +663,34 @@ export function DatabasePanel() {
               Rename {renameTarget} in schema {schema}.
             </DialogDescription>
           </DialogHeader>
-          <Input value={renameValue} onChange={(event) => setRenameValue(event.target.value)} />
+          <div className="grid gap-1.5">
+            <FormErrorSummary errors={renameErrors} />
+            <label htmlFor="database-rename-table" className="text-sm font-medium">
+              Table name
+              <RequiredMark />
+            </label>
+            <Input
+              id="database-rename-table"
+              value={renameValue}
+              onChange={(event) => setRenameValue(event.target.value)}
+              aria-required
+              aria-invalid={renameErrors.length > 0 || undefined}
+              aria-describedby={renameErrors.length > 0 ? 'database-rename-table-error' : undefined}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submitRenameTable();
+              }}
+            />
+            {renameErrors[0] ? (
+              <p id="database-rename-table-error" className="text-xs text-destructive">
+                {renameErrors[0].message}
+              </p>
+            ) : null}
+          </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRenameTarget(null)}>
               Cancel
             </Button>
-            <Button
-              disabled={!renameValue.trim() || renameTable.isPending}
-              onClick={() =>
-                renameTarget &&
-                renameTable.mutate({
-                  connectionId,
-                  schema,
-                  table: renameTarget,
-                  newName: renameValue.trim(),
-                })
-              }
-            >
+            <Button disabled={renameTable.isPending} onClick={submitRenameTable}>
               Rename
             </Button>
           </DialogFooter>

@@ -87,7 +87,7 @@ describe('loudness + dialogue', () => {
     );
     expect(loudness?.integratedLufs).toBe(-27.5);
     // streaming wants +13.5dB but peak headroom is only -0.6dB
-    expect(loudnessGainDb(loudness!, 'streaming')).toBe(-0.6);
+    expect(loudness && loudnessGainDb(loudness, 'streaming')).toBe(-0.6);
     expect(parseLoudnorm('no json')).toBeNull();
   });
 

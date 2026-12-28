@@ -26,6 +26,16 @@ export interface ShellElementStyle {
   opacity?: number | undefined;
   /** Push to the end of the region (margin-top/left: auto). */
   marginAuto?: boolean | undefined;
+  /** Margin in px. */
+  margin?: number | undefined;
+  /** Border width in px (solid, borderColor). */
+  borderWidth?: number | undefined;
+  borderColor?: string | undefined;
+  /** Gap between the element's own children, px. */
+  gap?: number | undefined;
+  /** Font size in px. */
+  fontSize?: number | undefined;
+  fontWeight?: number | undefined;
 }
 
 export interface ShellElementInstance {
@@ -37,7 +47,14 @@ export interface ShellElementInstance {
   flexBasis?: string | undefined;
   align?: 'auto' | 'start' | 'center' | 'end' | 'stretch' | undefined;
   style?: ShellElementStyle | undefined;
-  props?: { text?: string | undefined } | undefined;
+  props?:
+    | {
+        text?: string | undefined;
+        /** Chevron action: toggle-sidebar | toggle-secondary-sidebar |
+         *  toggle-secondary-panel | none. */
+        action?: string | undefined;
+      }
+    | undefined;
 }
 
 export interface ShellLayoutConfig {
@@ -167,6 +184,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Host switcher',
     description:
       'Select the SSH host every host-bound feature follows (Local is the built-in default). Manage hosts from its dialog.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'remote-server-switcher',
+    label: 'Remote server switcher',
+    description:
+      'Pick the Dockflow server to log in to (system login or SSH key, wherever it runs). No server is built in; add/manage from its dialog or Settings.',
     allowedRegions: ALL,
   },
   {
@@ -407,6 +431,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     defaultFlexGrow: 1,
     defaultFlexShrink: 1,
   },
+  ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
+    id: `chevron-${direction}`,
+    label: `Chevron ${direction}`,
+    description: `Placeable chevron pointing ${direction}; action editable in the inspector (toggle sidebar / secondary areas, or decorative).`,
+    allowedRegions: ALL,
+    multi: true,
+  })),
   {
     id: 'label',
     label: 'Label',
@@ -515,6 +546,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : []),
       ],
       statusbar: [
+        inst('remote-server-switcher', 'statusbar'),
         inst('host-switcher', 'statusbar'),
         inst('repo-selector', 'statusbar'),
         inst('location-switcher', 'statusbar'),
@@ -594,8 +626,23 @@ function parseInstance(
       ...(typeof style.radius === 'number' ? { radius: style.radius } : {}),
       ...(typeof style.opacity === 'number' ? { opacity: style.opacity } : {}),
       ...(style.marginAuto === true ? { marginAuto: true } : {}),
+      ...(typeof style.margin === 'number' ? { margin: style.margin } : {}),
+      ...(typeof style.borderWidth === 'number' ? { borderWidth: style.borderWidth } : {}),
+      ...(typeof style.borderColor === 'string' && style.borderColor
+        ? { borderColor: style.borderColor }
+        : {}),
+      ...(typeof style.gap === 'number' ? { gap: style.gap } : {}),
+      ...(typeof style.fontSize === 'number' ? { fontSize: style.fontSize } : {}),
+      ...(typeof style.fontWeight === 'number' ? { fontWeight: style.fontWeight } : {}),
     },
-    ...(typeof props.text === 'string' ? { props: { text: props.text } } : {}),
+    ...(typeof props.text === 'string' || typeof props.action === 'string'
+      ? {
+          props: {
+            ...(typeof props.text === 'string' ? { text: props.text } : {}),
+            ...(typeof props.action === 'string' ? { action: props.action } : {}),
+          },
+        }
+      : {}),
   };
 }
 

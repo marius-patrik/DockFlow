@@ -19,6 +19,10 @@ import {
 } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   Clock,
   Database,
   FolderOpen,
@@ -46,6 +50,7 @@ import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
 import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
@@ -1037,6 +1042,42 @@ function WindowControlsElement() {
   );
 }
 
+const CHEVRON_ICONS = {
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
+  'chevron-up': ChevronUp,
+  'chevron-down': ChevronDown,
+} as const;
+
+/** Placeable chevron: direction from the element id, action from props
+ *  (inspector-editable); decorative when action is none. */
+function ChevronElement({ instance, region }: ShellElementProps) {
+  const { toggleSidebar } = useSidebar();
+  const Icon = CHEVRON_ICONS[instance.elementId as keyof typeof CHEVRON_ICONS] ?? ChevronRight;
+  const action = instance.props?.action ?? 'toggle-sidebar';
+  const label = instance.props?.text;
+  const onClick =
+    action === 'toggle-sidebar'
+      ? toggleSidebar
+      : action === 'toggle-secondary-sidebar'
+        ? toggleSecondarySidebar
+        : action === 'toggle-secondary-panel'
+          ? toggleSecondaryPanel
+          : undefined;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className={`h-7 gap-1 px-1.5 text-xs ${region === 'sidebar' ? 'w-full justify-start' : ''}`}
+      aria-label={label ?? `Chevron ${instance.elementId.replace('chevron-', '')}`}
+      onClick={onClick}
+    >
+      <Icon className="size-4 shrink-0" />
+      {label ? <span>{label}</span> : null}
+    </Button>
+  );
+}
+
 export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementProps>> = {
   'sidebar-toggle': SidebarToggleElement,
   'secondary-panel-toggle': SecondaryPanelToggleElement,
@@ -1045,6 +1086,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'window-title': WindowTitleElement,
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
+  'remote-server-switcher': () => <RemoteServerSwitcher />,
   'repo-selector': ({ region }) => <RepoSelector region={region} />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
@@ -1085,6 +1127,10 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
       />
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,
+  'chevron-left': ChevronElement,
+  'chevron-right': ChevronElement,
+  'chevron-up': ChevronElement,
+  'chevron-down': ChevronElement,
   label: ({ instance, region }) => (
     <span
       className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''}`}

@@ -59,7 +59,7 @@ check(
 );
 check(
   'pagination contract: repos procedure paginates',
-  await Bun.file(new URL('../src/server/github.ts', import.meta.url))
+  await Bun.file(new URL('../src/server/github/repo-procedures.ts', import.meta.url))
     .text()
     .then((source) =>
       source.includes('octokit.paginate(octokit.rest.repos.listForAuthenticatedUser'),
@@ -95,8 +95,16 @@ check(
 );
 check(
   'slice2 procedures present',
-  await Bun.file(new URL('../src/server/github.ts', import.meta.url))
-    .text()
+  await Promise.all(
+    [
+      '../src/server/github/review-procedures.ts',
+      '../src/server/github/gist-procedures.ts',
+      '../src/server/github/org-procedures.ts',
+      '../src/server/github/discussion-procedures.ts',
+      '../src/server/github/security-procedures.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  )
+    .then((parts) => parts.join('\n'))
     .then((src) =>
       [
         'githubSubmitReview',
@@ -747,18 +755,21 @@ check(
     [
       '../src/lib/github-wiki.ts',
       '../src/server/github-wiki.ts',
+      '../src/server/github-wiki/wiki-read-procedures.ts',
+      '../src/server/github-wiki/wiki-write-procedures.ts',
+      '../src/server/github-wiki/run-wiki-git.ts',
       '../src/server/trpc.ts',
       '../src/components/github/wiki.tsx',
       '../src/components/github/repo-detail.tsx',
       '../src/lib/github-route.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
-    ([lib, server, trpc, ui, detail, route]) =>
+    ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
       lib.includes('rewriteWikiLinks') &&
       lib.includes('parseWikiHistory') &&
-      server.includes('githubWikiSavePage') &&
+      (wikiRead + wikiWrite).includes('githubWikiSavePage') &&
       server.includes('.wiki.git') &&
-      server.includes('GIT_ASKPASS') &&
+      wikiGit.includes('GIT_ASKPASS') &&
       trpc.includes('...githubWikiProcedures') &&
       ui.includes('repository.wiki.newPage') &&
       ui.includes('repository.history') &&
@@ -825,7 +836,7 @@ check(
     [
       '../src/lib/github-enterprise.ts',
       '../src/server/github-auth.ts',
-      '../src/server/github.ts',
+      '../src/server/github/github-client.ts',
       '../src/components/GitHubConnectDialog.tsx',
       '../src/db/github-auth-schema.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
