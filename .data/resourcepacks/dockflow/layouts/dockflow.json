@@ -13,7 +13,6 @@
     "appearance.statusbarPlacement": "inset",
     "appearance.mainCorners": "rounded",
     "appearance.floatingCorners": "rounded",
-    "appearance.windowControls": "custom",
     "appearance.windowMinimizeEffect": "scale",
     "general.pinnedDockMinimizeIntoIcon": true,
     "appearance.material": "liquid-glass",

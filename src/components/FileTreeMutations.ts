@@ -9,6 +9,8 @@ import { toast } from '@/components/ui/toast';
 import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
 import { requestMusicPlayback } from '@/lib/music-shell';
+import { reportBatchOutcome } from '@/lib/panel-states/report-batch-outcome';
+import { runBatch } from '@/lib/panel-states/run-batch';
 import { useTRPC } from '@/lib/trpc';
 import { type DialogState, type FileEntry, joinPath } from './FileTreeShared';
 
@@ -93,7 +95,10 @@ export function useFileTreeMutations(deps: {
     }),
   );
 
-  const copyFile = useMutation(trpc.files.copy.mutationOptions({ onError: onMutationError }));
+  // Paste mutations report through the batch outcome (per-item +
+  // retry-failed), so they carry no per-mutation error toast.
+  const copyFile = useMutation(trpc.files.copy.mutationOptions());
+  const moveFile = useMutation(trpc.files.rename.mutationOptions());
   // Slice 22: Explorer open-with / send-to Music. importFromHost is
   // host-access gated server-side; playback requests queue until the
   // Music panel mounts.
@@ -115,13 +120,18 @@ export function useFileTreeMutations(deps: {
       });
     }
   };
-  const uploadFile = useMutation(trpc.files.upload.mutationOptions({ onError: onMutationError }));
+  const uploadFile = useMutation(trpc.files.upload.mutationOptions());
 
   /** Paste internal file clipboard into a directory (unique-ified names). */
-  const pasteFilesInto = async (targetDir: string) => {
+  const pasteFilesInto = async (
+    targetDir: string,
+    onlyPaths?: readonly string[],
+  ): Promise<void> => {
     const clipboard = getFileClipboard();
-    if (!clipboard) return;
-    for (const source of clipboard.paths) {
+    if (!clipboard && !onlyPaths) return;
+    const mode = clipboard?.mode ?? 'copy';
+    const sources = onlyPaths ?? clipboard?.paths ?? [];
+    const results = await runBatch(sources, async (source) => {
       const name = source.split('/').pop() ?? source;
       const dot = name.lastIndexOf('.');
       const stem = dot > 0 ? name.slice(0, dot) : name;
@@ -129,49 +139,62 @@ export function useFileTreeMutations(deps: {
       let destination = joinPath(targetDir, name);
       if (destination === source) destination = joinPath(targetDir, `${stem} copy${ext}`);
       try {
-        if (clipboard.mode === 'cut') {
-          await rename.mutateAsync({ from: source, to: destination });
+        if (mode === 'cut') {
+          await moveFile.mutateAsync({ from: source, to: destination });
         } else {
           await copyFile.mutateAsync({ from: source, to: destination });
         }
       } catch {
-        // Conflict etc. already toasted; try a numbered copy name once.
-        try {
-          const retry = joinPath(targetDir, `${stem} copy${ext}`);
-          if (clipboard.mode === 'cut') {
-            await rename.mutateAsync({ from: source, to: retry });
-          } else {
-            await copyFile.mutateAsync({ from: source, to: retry });
-          }
-        } catch {
-          // Give up on this entry.
+        // Name conflict: try a numbered copy name once, then report.
+        const retry = joinPath(targetDir, `${stem} copy${ext}`);
+        if (mode === 'cut') {
+          await moveFile.mutateAsync({ from: source, to: retry });
+        } else {
+          await copyFile.mutateAsync({ from: source, to: retry });
         }
       }
-    }
-    if (clipboard.mode === 'cut') setFileClipboard(null);
+    });
+    reportBatchOutcome({
+      results,
+      labelOf: (source) => source.split('/').pop() ?? source,
+      successTitle: (count) =>
+        t(mode === 'cut' ? 'panelStates.movedFiles' : 'panelStates.copiedFiles', { count }),
+      partialTitle: (succeeded, failed) =>
+        t(mode === 'cut' ? 'panelStates.movePartial' : 'panelStates.copyPartial', {
+          succeeded,
+          failed,
+          total: succeeded + failed,
+        }),
+      retryFailedLabel: t('panelStates.retryFailed'),
+      onRetryFailed: (failed) => void pasteFilesInto(targetDir, failed),
+    });
+    if (mode === 'cut' && results.every((r) => r.ok)) setFileClipboard(null);
     await invalidate();
   };
 
   /** Paste OS files/images into the project root (or selected folder). */
-  const pasteOsFiles = async (files: File[]) => {
-    for (const file of files) {
+  const pasteOsFiles = async (files: File[]): Promise<void> => {
+    const results = await runBatch(files, async (file) => {
       if (file.size > 10 * 1024 * 1024) {
-        toast.add({ title: `${file.name} is too large`, description: 'Paste is capped at 10 MB.' });
-        continue;
+        throw new Error('Paste is capped at 10 MB.');
       }
       const dataUrl = await blobToDataUrl(file).catch(() => null);
-      if (!dataUrl) continue;
+      if (!dataUrl) throw new Error('Could not read the pasted file.');
       const name = file.name || `pasted-${Date.now()}.png`;
-      try {
-        await uploadFile.mutateAsync({
-          path: name,
-          dataBase64: dataUrl.split(',')[1] ?? '',
-        });
-        toast.add({ title: `Pasted ${name}` });
-      } catch {
-        // Already toasted.
-      }
-    }
+      await uploadFile.mutateAsync({
+        path: name,
+        dataBase64: dataUrl.split(',')[1] ?? '',
+      });
+    });
+    reportBatchOutcome({
+      results,
+      labelOf: (file) => file.name,
+      successTitle: (count) => t('panelStates.pastedFiles', { count }),
+      partialTitle: (succeeded, failed) =>
+        t('panelStates.pastePartial', { succeeded, failed, total: succeeded + failed }),
+      retryFailedLabel: t('panelStates.retryFailed'),
+      onRetryFailed: (failed) => void pasteOsFiles(failed),
+    });
     await invalidate();
   };
 

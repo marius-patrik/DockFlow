@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
 import type { BrowserTabState } from '@/lib/browser-engine';
 import { displayUrl, hostnameOf } from '@/lib/browser-url';
+import { personalityDay } from '@/lib/microcopy/personality-day';
+import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
 import { focusOmnibar } from '@/lib/omnibar';
 
 /** New-tab page: omnibar focus prompt, bookmarks, recent history, session restore. */
@@ -57,8 +59,11 @@ export function NewTabPage(props: NewTabPageProps) {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 text-center">
             <Compass className="size-5" animateOnHover />
+            <p className="max-w-md text-sm text-muted-foreground">
+              {t(personalityLineKey('newTab', personalityDay()))}
+            </p>
           </div>
         )}
 
@@ -67,7 +72,7 @@ export function NewTabPage(props: NewTabPageProps) {
         <button
           type="button"
           onClick={() => focusOmnibar()}
-          className="flex h-11 w-full items-center gap-3 rounded-full border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="flex h-11 w-full items-center gap-3 rounded-(--input-radius) border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
           <BrowserIcons.search className="size-4 shrink-0 opacity-50" />
           <span className="min-w-0 flex-1 truncate">{t('browser.searchOrUrl')}</span>

@@ -20,7 +20,6 @@ settings:
   appearance.floatingCorners: rounded
   general.omnibarLocation: statusbar
   general.pinnedPlacement: sidebar
-  appearance.windowControls: custom
   appearance.windowMinimizeEffect: scale
   general.pinnedDockMinimizeIntoIcon: true
   appearance.material: liquid-glass

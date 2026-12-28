@@ -2,6 +2,11 @@
 export default {
   video: {
     title: 'Video',
+    watch: {
+      roomCode: 'Kód místnosti',
+      roomCodeTooShort: 'Zadejte alespoň 4 znaky.',
+      chatMessage: 'Zpráva',
+    },
     interface: {
       title: 'Rozhraní',
       viewMode: 'Režim zobrazení',
@@ -45,6 +50,7 @@ export default {
       pinNotSet: 'PIN není nastaven.',
       pinVerified: 'PIN ověřen pro tuto relaci.',
       pinWrong: 'PIN neodpovídá.',
+      pinTooShort: 'Zadejte PIN o 4 až 8 číslicích.',
       clearHistory: 'Vymazat historii sledování',
       historyCleared: 'Historie sledování vymazána ({{count}} položek).',
       redactPreview: 'Vložte URL streamu pro náhled redakce…',
@@ -85,7 +91,7 @@ export default {
       chainEmpty: 'Řetězec je prázdný — přidejte efekty výše nebo načtěte předvolbu.',
       bypass: 'Obcházet',
       enable: 'Zapnout',
-      remove: 'Odebrat',
+      remove: 'Odebrat efekt',
       cost: 'Náklady CPU (relativní, 1080p30)',
       preset: 'Předvolba',
       presetName: 'Název předvolby',

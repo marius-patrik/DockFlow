@@ -3,9 +3,6 @@ import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setCurrentAccount } from '../../src/lib/account-epoch';
-import { parseLayoutHistory } from '../../src/lib/layout-history/parse-layout-history';
-import { pushLayoutHistory } from '../../src/lib/layout-history/push-layout-history';
-import { stepLayoutHistory } from '../../src/lib/layout-history/step-layout-history';
 import { capScrollbackLines } from '../../src/lib/terminal-scrollback/cap-scrollback-lines';
 import { parseScrollback } from '../../src/lib/terminal-scrollback/parse-scrollback';
 import { serializeScrollback } from '../../src/lib/terminal-scrollback/serialize-scrollback';
@@ -77,28 +74,6 @@ describe('file trash (UX §12)', () => {
       await rm(repo, { recursive: true, force: true });
       await rm(trashRootForUser(userId), { recursive: true, force: true });
     }
-  });
-});
-
-describe('layout history (UX §12)', () => {
-  test('push dedupes, coalesces bursts, caps and steps both ways', () => {
-    let history = pushLayoutHistory({ entries: [], index: -1 }, '{"a":1}', 0);
-    history = pushLayoutHistory(history, '{"a":1}', 100);
-    expect(history.entries).toHaveLength(1);
-    history = pushLayoutHistory(history, '{"a":2}', 10_000);
-    history = pushLayoutHistory(history, '{"a":3}', 10_500);
-    expect(history.entries.map((entry) => entry.blobJson)).toEqual(['{"a":1}', '{"a":3}']);
-    const back = stepLayoutHistory(history, -1);
-    expect(back?.blobJson).toBe('{"a":1}');
-    const forward = back && stepLayoutHistory(back.history, 1);
-    expect(forward?.blobJson).toBe('{"a":3}');
-    expect(stepLayoutHistory(history, 1)).toBeNull();
-    for (let i = 0; i < 30; i += 1) {
-      history = pushLayoutHistory(history, `{"n":${i}}`, 100_000 + i * 10_000);
-    }
-    expect(history.entries.length).toBeLessThanOrEqual(20);
-    expect(parseLayoutHistory(JSON.stringify(history)).index).toBe(history.index);
-    expect(parseLayoutHistory('junk')).toEqual({ entries: [], index: -1 });
   });
 });
 

@@ -5,7 +5,7 @@ import {
   type LegacyColumnDef,
   useLegacyTable,
 } from '@tanstack/react-table/legacy';
-import { ArrowUpDown, KeyRound, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Download, KeyRound, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -42,6 +42,13 @@ import { useContextActions } from '@/lib/context-target';
 import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
 import { rowsToCsv } from '@/lib/database/rows-to-csv';
 import { formatCount } from '@/lib/number-format/format-count';
+import {
+  formatRowCopy,
+  ROW_COPY_FORMATS,
+  type RowCopyFormat,
+} from '@/lib/panel-ux/format-row-copy';
+import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
+import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -54,6 +61,55 @@ import { mutationToast } from './mutation-toast';
 import { parseValue } from './parse-value';
 import { RowFormDialog } from './row-form-dialog';
 import { useInvalidateDb } from './use-invalidate-db';
+
+// Row copy in every format (TSV/CSV/JSON/Markdown), shared by the
+// clipboard menu, context menu and focused-cell toolbar actions.
+function copyRowLabel(format: RowCopyFormat): string {
+  return i18n.t(
+    {
+      tsv: 'panelUx.copyRowTsv',
+      csv: 'panelUx.copyRowCsv',
+      json: 'panelUx.copyRowJson',
+      markdown: 'panelUx.copyRowMarkdown',
+    }[format],
+  );
+}
+
+function copyRow(row: Row, format: RowCopyFormat, columns: readonly string[], table: string) {
+  void writeClipboardText(formatRowCopy(columns, row, format), {
+    source: `Database ${table} row`,
+  });
+}
+
+function copyRowActions(row: Row, columns: readonly string[], table: string) {
+  return ROW_COPY_FORMATS.map((format) => ({
+    id: `db.row.copy-${format}`,
+    label: copyRowLabel(format),
+    onSelect: () => copyRow(row, format, columns, table),
+  }));
+}
+
+// Download the visible page as CSV/JSON (grid export, §20 Database).
+function exportPage(
+  format: RowsExportFormat,
+  columns: readonly string[],
+  rows: readonly Row[],
+  table: string,
+  page: number,
+) {
+  const file = rowsExportFileName(table, page, format);
+  const url = URL.createObjectURL(
+    new Blob([formatRowsExport(columns, rows, format)], {
+      type: format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8',
+    }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file;
+  link.click();
+  URL.revokeObjectURL(url);
+  toast.success(i18n.t('panelUx.exportPageDone', { count: rows.length, file }));
+}
 
 export function RowsTab({
   connectionId,
@@ -305,8 +361,10 @@ export function RowsTab({
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
 
+  const columnNames = useMemo(() => columnsMeta.map((column) => column.name), [columnsMeta]);
+
   // Clipboard context for grid cells: copy cell value, paste into cell
-  // (opens inline edit with the pasted draft), copy row as TSV.
+  // (opens inline edit with the pasted draft), copy row in any format.
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = gridRef.current;
@@ -336,25 +394,18 @@ export function RowsTab({
           setEditing({ row, column: cell.dataset.dbCellColumn ?? '', draft: text });
         }
       },
-      extraItems: [
-        {
-          id: 'db.copy-row',
-          label: 'Copy row (TSV)',
-          onSelect: () => {
-            const active = document.activeElement as HTMLElement | null;
-            const cell = cellOf(active);
-            const row = rows[Number(cell?.dataset.dbCellRow ?? 0)];
-            if (row) {
-              void writeClipboardText(
-                columnsMeta.map((column) => formatValue(row[column.name])).join('\t'),
-                { source: `Database ${table} row` },
-              );
-            }
-          },
+      extraItems: ROW_COPY_FORMATS.map((format) => ({
+        id: `db.copy-row-${format}`,
+        label: copyRowLabel(format),
+        onSelect: () => {
+          const active = document.activeElement as HTMLElement | null;
+          const cell = cellOf(active);
+          const row = rows[Number(cell?.dataset.dbCellRow ?? 0)];
+          if (row) copyRow(row, format, columnNames, table);
         },
-      ],
+      })),
     });
-  }, [rows, columnsMeta, hasPk, table]);
+  }, [rows, columnNames, hasPk, table]);
 
   useContextActions(['db-cell', 'db-row'], (target) => {
     const row = rows[Number(target.payload.row ?? -1)];
@@ -369,22 +420,7 @@ export function RowsTab({
             source: `Database ${table}.${column}`,
           }),
       },
-      {
-        id: 'db.row.copy-tsv',
-        label: 'Copy row (TSV)',
-        onSelect: () =>
-          void writeClipboardText(columnsMeta.map((col) => formatValue(row[col.name])).join('\t'), {
-            source: `Database ${table} row`,
-          }),
-      },
-      {
-        id: 'db.row.copy-json',
-        label: 'Copy row (JSON)',
-        onSelect: () =>
-          void writeClipboardText(JSON.stringify(row, null, 2), {
-            source: `Database ${table} row`,
-          }),
-      },
+      ...copyRowActions(row, columnNames, table),
       ...(hasPk && column
         ? [
             {
@@ -417,23 +453,7 @@ export function RowsTab({
                   source: `Database ${table}.${focusedCell.column}`,
                 }),
             },
-            {
-              id: 'db.row.copy-tsv',
-              label: 'Copy row (TSV)',
-              onSelect: () =>
-                void writeClipboardText(
-                  columnsMeta.map((col) => formatValue(focusedCell.row[col.name])).join('\t'),
-                  { source: `Database ${table} row` },
-                ),
-            },
-            {
-              id: 'db.row.copy-json',
-              label: 'Copy row (JSON)',
-              onSelect: () =>
-                void writeClipboardText(JSON.stringify(focusedCell.row, null, 2), {
-                  source: `Database ${table} row`,
-                }),
-            },
+            ...copyRowActions(focusedCell.row, columnNames, table),
             ...(hasPk
               ? [
                   {
@@ -523,6 +543,32 @@ export function RowsTab({
             icon: Plus,
             separatorBefore: true,
             onSelect: () => setRowForm({ mode: 'insert' }),
+          },
+          {
+            id: 'db.export-page-csv',
+            label: i18n.t('panelUx.exportPageCsv'),
+            icon: Download,
+            onSelect: () =>
+              exportPage(
+                'csv',
+                columnsMeta.map((c) => c.name),
+                rows,
+                table,
+                page,
+              ),
+          },
+          {
+            id: 'db.export-page-json',
+            label: i18n.t('panelUx.exportPageJson'),
+            icon: Download,
+            onSelect: () =>
+              exportPage(
+                'json',
+                columnsMeta.map((c) => c.name),
+                rows,
+                table,
+                page,
+              ),
           },
         ],
       },

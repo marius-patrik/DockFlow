@@ -1,6 +1,6 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
-import { Columns2, PictureInPicture2, Rows2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -26,6 +26,7 @@ import {
   panelTitle,
   pathFromPanelId,
 } from '@/lib/layout';
+import { filterTabsByQuery } from '@/lib/panel-ux/filter-tabs-by-query';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
@@ -100,6 +101,65 @@ function NewTabMenu({
               </DropdownMenuItem>
             );
           })}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Tab overflow menu: every tab in the group, searchable (§20 shell). */
+function TabOverflowMenu({ panels }: { panels: IDockviewHeaderActionsProps['panels'] }) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const tabs = panels.map((panel) => ({
+    id: panel.id,
+    title: panel.title ?? panel.id,
+    panel,
+  }));
+  const visible = filterTabsByQuery(tabs, query);
+  return (
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (!open) setQuery('');
+      }}
+    >
+      <Tip content={t('panelUx.allTabs')}>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              aria-label={t('panelUx.allTabs')}
+              className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 data-popup-open:bg-(--group-control-active-background)"
+              onPointerDown={(event) => event.stopPropagation()}
+            >
+              <List className="size-4" />
+            </button>
+          }
+        />
+      </Tip>
+      <DropdownMenuContent align="end" className="w-64">
+        <div className="p-1">
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => event.stopPropagation()}
+            placeholder={t('panelUx.searchTabs')}
+            aria-label={t('panelUx.searchTabs')}
+            className="h-7 w-full rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
+          />
+        </div>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{t('panelUx.allTabs')}</DropdownMenuLabel>
+          {visible.length === 0 ? (
+            <DropdownMenuItem disabled>{t('panelUx.noTabsMatch')}</DropdownMenuItem>
+          ) : (
+            visible.map(({ id, title, panel }) => (
+              <DropdownMenuItem key={id} onClick={() => panel.api.setActive()}>
+                <span className="min-w-0 flex-1 truncate">{title}</span>
+                {panel.api.isActive ? <span aria-hidden="true">●</span> : null}
+              </DropdownMenuItem>
+            ))
+          )}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -228,6 +288,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       data-group-id={group.id}
     >
       {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}
+      <TabOverflowMenu panels={panels} />
       {button('Split right', <Columns2 className="size-4" />, () => split('right'), {
         disabled: !canSplit,
       })}

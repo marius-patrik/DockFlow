@@ -12,9 +12,9 @@ import {
   Settings,
   UserRound,
 } from 'lucide-react';
-import { Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { StaleDataBadge } from '@/components/panel-states/StaleDataBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -86,6 +86,8 @@ export function GitHubBrowser({
     linked,
     unread,
     unreadCount,
+    connectionState,
+    quotaNotice,
     navigate,
     goHistory,
     interceptLinks,
@@ -124,7 +126,7 @@ export function GitHubBrowser({
           </div>
         ) : (
           <PanelEmpty
-            icon={<BrandIcon icon={siGithub} className="size-6" />}
+            kind="offline"
             title={t('repository.notConnected')}
             description={t('repository.notConnectedDescription')}
           >
@@ -157,6 +159,7 @@ export function GitHubBrowser({
             </AvatarFallback>
           </Avatar>
           <span className="min-w-0 truncate font-medium">@{githubAuth.data?.login}</span>
+          <StaleDataBadge updatedAt={status.dataUpdatedAt} />
           {!compact ? (
             <span className="text-muted-foreground">{t('repository.viaCli')}</span>
           ) : null}
@@ -272,6 +275,27 @@ export function GitHubBrowser({
     </div>
   );
 
+  const connectionBanner =
+    connectionState === 'ok' ? null : (
+      <div
+        role="status"
+        className="shrink-0 border-b border-border bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground"
+      >
+        {connectionState === 'offline'
+          ? t('panelUx.githubOffline')
+          : connectionState === 'rate-limited'
+            ? quotaNotice.resetsAt
+              ? t('panelUx.githubRateLimitedUntil', {
+                  quotas: quotaNotice.exhausted
+                    .map((name) => t(`panelUx.githubQuota.${name}`))
+                    .join(', '),
+                  time: new Date(quotaNotice.resetsAt).toLocaleTimeString(),
+                })
+              : t('panelUx.githubRateLimited')
+            : t('panelUx.githubError')}
+      </div>
+    );
+
   const detail =
     route.kind === 'notifications' ? (
       <Notifications navigate={navigate} />
@@ -322,6 +346,8 @@ export function GitHubBrowser({
         onPasteCapture={interceptPaste}
       >
         {identity}
+        {connectionBanner}
+        {connectionBanner}
         {route.kind === 'home' ? (
           <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
         ) : (
@@ -339,6 +365,7 @@ export function GitHubBrowser({
       onPasteCapture={interceptPaste}
     >
       {identity}
+      {connectionBanner}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">
           <RepoList compact={false} selectedRepo={selectedRepo} navigate={navigate} />
@@ -346,7 +373,7 @@ export function GitHubBrowser({
         <div className="flex min-w-0 flex-1 flex-col">
           {detail ?? (
             <PanelEmpty
-              icon={<Github className="size-6" />}
+              kind="no-results"
               title={t('repository.selectRepository')}
               description={t('repository.selectRepositoryDescription')}
             />

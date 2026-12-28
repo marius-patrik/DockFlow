@@ -99,6 +99,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { freezeAllowsBranch, loadClientFreeze } from './client-freeze';
 import {
   batchBranchName,
   batchCountDecision,
@@ -1104,7 +1105,7 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
  * batch CI starts, so constituents neither burn duplicate CI
  * nor merge out from under the batch. No PR / not armed is fine.
  */
-async function disarmConstituents(tips: string[]): Promise<number> {
+async function disarmTipAutoMerge(tips: string[]): Promise<number> {
   let disarmed = 0;
   await pool(tips, 8, async (tip) => {
     const r = await gh(['pr', 'merge', tip, '--repo', repoSlug, '--disable-auto']);
@@ -1190,7 +1191,7 @@ async function landBatches(
       `${speculative ? ' (speculative graph-coloured mega-batches, CI in parallel, no integrator order)' : ''}: ` +
       groups.map((g) => g.length).join('/'),
   );
-  if (speculative) await disarmConstituents(clean.map((t) => t.branch));
+  if (speculative) await disarmTipAutoMerge(clean.map((t) => t.branch));
   const built = await Promise.all(
     groups.map((g, i) =>
       buildBatch(
@@ -1385,7 +1386,17 @@ async function main() {
     );
   const roots = graph.roots.map((pr) => pr.headRefName).filter((h) => unmerged.includes(h));
   const candidates = [...new Set([...tips.filter((t) => !held.includes(t)), ...roots])];
-  const selected = candidates.filter((t) => only.length === 0 || only.includes(t)).slice(0, limit);
+  const requested = candidates.filter((t) => only.length === 0 || only.includes(t));
+  // Client-working freeze: land only batch/fix/process/client
+  // tips; feature tips stay held (explicit --only does not
+  // override; DOCKFLOW_FREEZE=0 lifts for one run).
+  const freeze = loadClientFreeze(root);
+  const heldTips = freeze.active ? requested.filter((t) => !freezeAllowsBranch(t, freeze)) : [];
+  if (heldTips.length)
+    console.log(
+      `client-working freeze ACTIVE: holding ${heldTips.length} feature tip(s): ${heldTips.join(', ')}`,
+    );
+  const selected = requested.filter((t) => freezeAllowsBranch(t, freeze)).slice(0, limit);
   console.log(
     `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
       `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,

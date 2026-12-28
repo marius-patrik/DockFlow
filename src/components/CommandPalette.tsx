@@ -257,7 +257,7 @@ export function CommandPalette({
       icon: Save,
       action: () => {
         saveLayout();
-        toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
+        toast.successCopy({ done: 'Layout saved', detail: 'Synced to your account' });
       },
     },
     {

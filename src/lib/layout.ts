@@ -21,7 +21,13 @@ export { WINDOW_FOCUS_MODES } from '@/lib/window-manager/focus-policy';
 export { windowIndexAtPoint } from '@/lib/window-manager/resize-window-rect';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export { initLayout, loadLayout, resetLayout, retitlePanels } from './layout/blob';
+export {
+  initLayout,
+  loadLayout,
+  resetLayout,
+  retitlePanels,
+  stepLayoutArrangement,
+} from './layout/blob';
 export {
   getWindowsMeta,
   setLayoutSyncHandler,

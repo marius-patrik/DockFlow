@@ -20,7 +20,9 @@ import {
   panelTitle,
   useDockAreaState,
 } from '@/lib/layout';
+import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
+import { isShellRegionHidden } from '@/lib/shell-layout';
 import { useTRPC } from '@/lib/trpc';
 import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
@@ -73,6 +75,12 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const terminalBinding = useBindingLabel('view.toggle-secondary-panel');
   const zenBinding = useBindingLabel('view.toggle-zen');
   const location = useAppStore((state) => state.secondaryLocation);
+  const sidebarVisible = useAppStore((state) => !isShellRegionHidden(state.shellLayout, 'sidebar'));
+  const hintVariant = emptyHintVariant({
+    surface: 'workspace',
+    sidebarVisible,
+    areaWidthPx: Number.POSITIVE_INFINITY,
+  });
   const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const recentFiles = useAppStore((state) => state.recentFiles);
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
@@ -149,6 +157,9 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             {t('launchpad.search')} <ShortcutChips label={paletteBinding} className="ml-1" />
           </Button>
         </div>
+        <p className="text-xs text-muted-foreground" data-empty-hint={hintVariant}>
+          {t(hintVariant === 'sidebar' ? 'launchpad.hintSidebar' : 'launchpad.hintPalette')}
+        </p>
         {launchpad.returning ? (
           <>
             <FeatureTipLine onOpenPalette={onOpenPalette} />

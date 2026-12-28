@@ -1527,20 +1527,6 @@ sections:
             value: rounded
           - label: Straight
             value: straight
-      - key: appearance.windowControls
-        label: Window controls
-        description: "Functional window controls in the titlebar: close panel, toggle sidebar, maximise/restore panel. macOS and Windows are parameter presets over one --window-control-* theme-variable set (button box, disc, glyph, order, hover/disabled); Custom uses the variable defaults so every value is yours. Place the Window controls element in shell layout edit mode."
-        type: select
-        default: custom
-        options:
-          - label: None
-            value: none
-          - label: macOS traffic lights
-            value: macos
-          - label: Windows buttons
-            value: windows
-          - label: Custom (theme variables)
-            value: custom
       - key: appearance.motion
         label: Motion
         description: "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Durations/easings are --motion-* theme variables; reduced/off and OS reduced-motion always win over them. Applies immediately."
@@ -1915,6 +1901,11 @@ sections:
         description: Animate editor scrolling. Reduced motion always turns this off.
         type: boolean
         default: true
+      - key: editor.splitSyncScroll
+        label: Sync scroll in split editors
+        description: Scrolling one split editor of a file scrolls the other split editors of the same file to the same position.
+        type: boolean
+        default: false
       - key: editor.scrollBeyondLastLine
         label: Scroll beyond last line
         description: Allow scrolling past the end of the file so the last line can sit at the top.
@@ -2640,6 +2631,11 @@ sections:
         description: Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.
         type: boolean
         default: false
+      - key: terminal.screenReaderMode
+        label: Terminal screen reader mode
+        description: Expose terminal rows as text and announce new output to screen readers. On by default because the browser cannot detect a running screen reader; turn off only if terminal output feels slow.
+        type: boolean
+        default: true
       - key: terminal.integrated.tabs.enabled
         label: Terminal tabs
         description: Show the Terminal panel tab in tab strips.

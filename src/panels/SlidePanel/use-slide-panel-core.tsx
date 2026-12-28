@@ -9,6 +9,7 @@ import { loadEditingPrefs, type SlideEditingPrefs } from '@/components/slide/Sli
 import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { clickStepCount } from '@/lib/slide-animations';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
@@ -271,25 +272,38 @@ export function useSlidePanelCore() {
   };
   const captions = captionText(deck, slideIndex);
   const clickSteps = useMemo(() => clickStepCount(slide), [slide]);
-  const endShow = useCallback(() => {
+  const endShow = useCallback(async () => {
     if (rehearsing) {
       const timings = {
         ...rehearseRef.current.timings,
         [slideIndex]: Date.now() - rehearseRef.current.slideStarted,
       };
-      if (window.confirm('Keep rehearsed timings?')) {
+      if (
+        await requestConfirm({
+          title: t('confirmDialog.keepTimingsTitle'),
+          actionLabel: t('confirmDialog.keepTimings'),
+          cancelLabel: t('confirmDialog.discardTimings'),
+        })
+      ) {
         mutate(
           rehearseKeep(deckRef.current, { timings, totalMs: Date.now() - showStartedRef.current }),
         );
       }
       setRehearsing(false);
-    } else if (showInk.length && window.confirm('Keep ink annotations?')) {
+    } else if (
+      showInk.length &&
+      (await requestConfirm({
+        title: t('confirmDialog.keepInkTitle'),
+        actionLabel: t('confirmDialog.keepInk'),
+        cancelLabel: t('confirmDialog.discardInk'),
+      }))
+    ) {
       mutate(keepShowInk(deckRef.current, showInk));
     }
     setShowInk([]);
     setPresenting(false);
     setBlankScreen(null);
-  }, [rehearsing, showInk, slideIndex, mutate]);
+  }, [rehearsing, showInk, slideIndex, mutate, t]);
 
   const presentAdvance = useCallback(
     (direction: 1 | -1) => {

@@ -450,7 +450,7 @@ export default {
       notConnectedYet:
         'Not connected yet. Choose the host, then start the device flow to get a one-time code.',
       cancel: 'Cancel',
-      disconnect: 'Disconnect',
+      disconnect: 'Disconnect account',
       done: 'Done',
       close: 'Close',
       tryAgain: 'Try again',
@@ -480,7 +480,7 @@ export default {
       title: 'Relationships',
       progress: '{{closed}}/{{total}} sub-issues done ({{percent}}%)',
       parent: 'Parent',
-      remove: 'Remove',
+      remove: 'Remove sub-issue',
       existingIssue: 'Existing issue',
       addExistingPlaceholder: 'Add existing: #12 or owner/repo#12',
       addSubIssue: 'Add sub-issue',

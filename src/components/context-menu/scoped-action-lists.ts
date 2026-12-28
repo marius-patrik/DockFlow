@@ -4,40 +4,27 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { bindingLabel } from '@/lib/keybindings';
 import {
-  loadLayout,
   openPanel,
   PANEL_IDS,
   panelTitle,
   resetLayout,
   saveLayout,
+  stepLayoutArrangement,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
-import { loadLayoutHistory } from '@/lib/layout-history/load-layout-history';
-import { saveLayoutHistory } from '@/lib/layout-history/save-layout-history';
-import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
 import type { ToolbarAction } from '@/lib/toolbar';
 
 const shortcutLabel = (commandId: string) => bindingLabel(commandId) || undefined;
 
 /** Step through layout history (UX §12 time machine) and apply it. */
 function stepLayout(direction: -1 | 1) {
-  const stepped = stepLayoutHistory(loadLayoutHistory(), direction);
-  if (!stepped) {
-    toast.add({
-      title: i18n.t(direction < 0 ? 'dataLoss.layoutNoEarlier' : 'dataLoss.layoutNoLater'),
-    });
-    return;
-  }
-  saveLayoutHistory(stepped.history);
-  try {
-    loadLayout(JSON.parse(stepped.blobJson) as unknown);
-    toast.add({ title: i18n.t('dataLoss.layoutRestored') });
-  } catch {
-    toast.add({
-      title: i18n.t(direction < 0 ? 'dataLoss.layoutNoEarlier' : 'dataLoss.layoutNoLater'),
-    });
-  }
+  const position = stepLayoutArrangement(direction);
+  toast.add({
+    title: position
+      ? i18n.t('dataLoss.layoutRestored')
+      : i18n.t(direction < 0 ? 'dataLoss.layoutNoEarlier' : 'dataLoss.layoutNoLater'),
+  });
 }
 
 /** Layout submenu actions (save / history / reset / edit shell layout). */

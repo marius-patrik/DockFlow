@@ -2,6 +2,11 @@
 export default {
   video: {
     title: 'Video',
+    watch: {
+      roomCode: 'Room code',
+      roomCodeTooShort: 'Enter at least 4 characters.',
+      chatMessage: 'Message',
+    },
     interface: {
       title: 'Interface',
       viewMode: 'View mode',
@@ -65,7 +70,7 @@ export default {
       chainEmpty: 'Chain is empty — add effects above or load a preset.',
       bypass: 'Bypass',
       enable: 'Enable',
-      remove: 'Remove',
+      remove: 'Remove effect',
       cost: 'CPU cost (relative, 1080p30)',
       preset: 'Preset',
       presetName: 'Preset name',
@@ -223,6 +228,7 @@ export default {
       pinNotSet: 'No PIN set.',
       pinVerified: 'PIN verified for this session.',
       pinWrong: 'PIN does not match.',
+      pinTooShort: 'Enter a PIN of 4 to 8 digits.',
       clearHistory: 'Clear watch history',
       historyCleared: 'Watch history cleared ({{count}} items).',
       redactPreview: 'Paste a stream URL to preview redaction…',

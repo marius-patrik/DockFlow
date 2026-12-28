@@ -330,7 +330,7 @@ export default {
     nextMatch: 'Next match',
     nextPage: 'Next page',
     noAnnotations: 'No annotations yet. Select text and highlight it, or add a note.',
-    noOutline: 'This document has no outline.',
+    noOutline: 'This PDF has no outline — use page thumbnails to navigate.',
     noResults: 'No results',
     note: 'Note',
     notePlaceholder: 'Write a note…',
@@ -369,6 +369,11 @@ export default {
   },
   keychain: {
     autofill: {
+      confirmAction: 'Fill login',
+      confirmDescription: 'Fill {{title}} ({{username}}) on {{host}}?',
+      confirmDescriptionMore:
+        'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
+      confirmTitle: 'Fill login?',
       notNow: 'Not now',
       save: 'Save login',
       saveDescription: 'Save the login for {{username}} on {{host}} to your vault?',
@@ -482,12 +487,62 @@ export default {
       use: 'Use password',
       words: 'Words',
     },
+    guidance: {
+      card: {
+        details: 'Add the number, expiry and CVC exactly as printed so autofill works.',
+        pin: 'The PIN is optional — add it only if you use this card at cash machines.',
+        purpose: 'Store a payment card for checkout autofill.',
+      },
+      identity: {
+        autofill: 'Name, email, phone and address fill checkout and signup forms.',
+        onlyNeeded: 'Add only what forms actually ask for; every field stays encrypted.',
+        purpose: 'Store personal details for form autofill.',
+      },
+      key: {
+        purpose: 'Store an API token or SSH key with its scope noted.',
+        rotate: 'Note where the key is used so rotating it later is one search.',
+        scope: 'Record the service and permissions this key carries.',
+      },
+      login: {
+        generate: 'Generate a unique password instead of reusing one.',
+        purpose: 'Store a username and password for one site or app.',
+        totp: 'Add the one-time password secret if the site offers two-factor codes.',
+        website: 'Add the website so autofill offers this login on the right page.',
+      },
+      note: {
+        purpose: 'Store free-form secrets that fit no other item type.',
+        recovery: 'Recovery codes and answers to security questions belong here.',
+        title: 'Give it a title you will search for later.',
+      },
+      otp: {
+        backupCodes: 'Keep the service backup codes in a secure note too.',
+        purpose: 'Store a standalone one-time code secret.',
+        secret: 'Paste the otpauth:// URI or scan the QR code from the service.',
+        verify: 'Check the live code below matches before you finish enrolment.',
+      },
+      passkey: {
+        account: 'Name the account so the confirmation prompt is recognisable.',
+        backup: 'Keep a password or recovery method until the passkey is proven.',
+        purpose: 'Store a passkey credential for one site.',
+        site: 'The relying party domain must match the site exactly.',
+      },
+    },
+    health: {
+      allGood: 'All logins strong and unique',
+      breached: '{{count}} breached',
+      reused: '{{count}} reused',
+      score: 'Health {{score}}',
+      weak: '{{count}} weak',
+      withoutTotp: '{{count}} without one-time code',
+    },
     hibp: {
       badge: 'Breached',
       breached: '{{count}} passwords found in breaches',
       breachedCount: 'Seen in breaches {{count}}×',
       check: 'Check breach',
       checkAll: 'Check passwords for breaches',
+      checking: 'Checking breaches…',
+      warning: 'This password appears in breaches {{count}}× — generate a unique one instead.',
       clean: 'No breached passwords found',
       notBreached: 'Not in breaches',
     },
@@ -501,6 +556,12 @@ export default {
       failed: 'Import failed',
       title: 'Import',
       wrongPassword: 'Wrong export password or corrupt file',
+      report: '{{fresh}} new · {{duplicates}} duplicates · {{conflicts}} conflicts',
+      reportHint:
+        'Duplicates match a vault item exactly. Conflicts share the account but differ — importing everything keeps both copies.',
+      importNewOnly: 'Import new only',
+      importEverything: 'Import everything',
+      doneSkipped: 'Imported {{count}} items, skipped {{skipped}}',
     },
     importExport: {
       description:
@@ -546,6 +607,13 @@ export default {
       settings: 'One-time password (TOTP/HOTP)',
       showQr: 'Show QR',
       stopCamera: 'Stop camera',
+      testCode: 'Test code from your authenticator',
+      testCodeCheck: 'Check code',
+      testCodeHint:
+        'Type the code your authenticator shows to prove enrolment works before saving.',
+      testCodeMatch: 'Code matches — enrolment works.',
+      testCodeMismatch:
+        'That code does not match. Check the secret, digits and period, then try the current code.',
     },
     passkey: {
       create: 'Create passkey',

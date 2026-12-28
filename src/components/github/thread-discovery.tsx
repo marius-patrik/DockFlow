@@ -4,6 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { GitHubTemplate, TemplateField } from '@/lib/github-thread-discovery';
+import {
+  parseSavedThreadFilters,
+  SAVED_THREAD_FILTERS_KEY,
+  type SavedThreadFilter,
+  type ThreadFilterFields,
+} from '@/lib/panel-ux/parse-saved-thread-filters';
+import { removeSavedThreadFilter } from '@/lib/panel-ux/remove-saved-thread-filter';
+import { upsertSavedThreadFilter } from '@/lib/panel-ux/upsert-saved-thread-filter';
 import { selectClassName } from './shared';
 
 /**
@@ -12,16 +20,7 @@ import { selectClassName } from './shared';
  * search box itself accepts raw qualifiers (label:, author:, …).
  */
 
-export interface ThreadFilterValue {
-  query: string;
-  label: string;
-  author: string;
-  assignee: string;
-  mentioned: string;
-  milestone: string;
-  reviewer: string;
-  draft: '' | 'true' | 'false';
-}
+export type ThreadFilterValue = ThreadFilterFields;
 
 export const EMPTY_THREAD_FILTERS: ThreadFilterValue = {
   query: '',
@@ -45,6 +44,26 @@ export function ThreadFilterBar({
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(value);
+  const [saved, setSaved] = useState<SavedThreadFilter[]>(() =>
+    parseSavedThreadFilters(localStorage.getItem(SAVED_THREAD_FILTERS_KEY), kind),
+  );
+  const [savedName, setSavedName] = useState('');
+  const persist = (next: SavedThreadFilter[]) => {
+    setSaved(next);
+    const other = parseSavedThreadFilters(
+      localStorage.getItem(SAVED_THREAD_FILTERS_KEY),
+      kind === 'issue' ? 'pull' : 'issue',
+    );
+    localStorage.setItem(SAVED_THREAD_FILTERS_KEY, JSON.stringify([...next, ...other]));
+  };
+  const saveCurrent = () => {
+    const derived =
+      draft.query.trim() || draft.label.trim() || draft.author.trim() || draft.assignee.trim();
+    const name =
+      savedName.trim() || derived || `${t('repository.filterBar.saved')} ${saved.length + 1}`;
+    persist(upsertSavedThreadFilter(saved, { name, kind, value: draft }));
+    setSavedName('');
+  };
   const field = (key: keyof ThreadFilterValue, placeholder: string, label: string) => (
     <Input
       aria-label={label}
@@ -120,6 +139,57 @@ export function ThreadFilterBar({
       >
         {t('repository.filterBar.clear')}
       </Button>
+      {saved.length > 0 ? (
+        <select
+          aria-label={t('repository.filterBar.saved')}
+          className={selectClassName}
+          value=""
+          onChange={(event) => {
+            const entry = saved.find((filter) => filter.name === event.target.value);
+            if (entry) {
+              setDraft(entry.value);
+              onApply(entry.value);
+            }
+          }}
+        >
+          <option value="">{t('repository.filterBar.saved')}</option>
+          {saved.map((filter) => (
+            <option key={filter.name} value={filter.name}>
+              {filter.name}
+            </option>
+          ))}
+        </select>
+      ) : null}
+      <Input
+        aria-label={t('repository.filterBar.filterName')}
+        className="h-7 w-32 text-xs"
+        placeholder={t('repository.filterBar.filterName')}
+        value={savedName}
+        onChange={(event) => setSavedName(event.target.value)}
+        onKeyDown={(event) => event.key === 'Enter' && saveCurrent()}
+      />
+      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={saveCurrent}>
+        {t('repository.filterBar.saveFilter')}
+      </Button>
+      {saved.length > 0 ? (
+        <select
+          aria-label={t('repository.filterBar.deleteSaved')}
+          className={selectClassName}
+          value=""
+          onChange={(event) => {
+            if (event.target.value) {
+              persist(removeSavedThreadFilter(saved, kind, event.target.value));
+            }
+          }}
+        >
+          <option value="">{t('repository.filterBar.deleteSaved')}</option>
+          {saved.map((filter) => (
+            <option key={filter.name} value={filter.name}>
+              {filter.name}
+            </option>
+          ))}
+        </select>
+      ) : null}
     </div>
   );
 }

@@ -262,7 +262,7 @@ export default {
     reviewResolved: 'Vyriešené',
     reviewReopen: 'Znova otvoriť',
     reviewResolve: 'Vyriešiť',
-    reviewDelete: 'Zmazať',
+    reviewDelete: 'Zmazať komentár',
     reviewReply: 'Odpovedať',
     reviewMarkupMode: 'Zobrazenie revízií',
     reviewFormatting: 'Formátovanie',
@@ -562,7 +562,7 @@ export default {
     drawRotation: 'Otočenie°',
     drawAnnotation: 'Atrament nad textem',
     drawAltText: 'Alternatívny text',
-    drawClear: 'Vymazať',
+    drawClear: 'Vymazať kresbu',
     drawInsert: 'Vložiť kresbu',
     drawUpdate: 'Aktualizovať kresbu',
     drawOption: {

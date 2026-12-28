@@ -18,6 +18,7 @@ import { useSetting } from '@/lib/settings';
 import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
+import { VoiceDictation } from './voice-dictation';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -145,7 +146,11 @@ export function AttachmentChips({
 export function ContextChips() {
   const chips = useContextBus((state) => state.chips);
   const removeChip = useContextBus((state) => state.removeChip);
+  const hydrateChips = useContextBus((state) => state.hydrateChips);
   const [expanded, setExpanded] = useState<string | null>(null);
+  // Chips persist per account like the draft text: restore on mount
+  // so panel close / reload never silently drops attached context.
+  useEffect(() => hydrateChips(), [hydrateChips]);
   if (chips.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5 pb-1.5">
@@ -381,7 +386,16 @@ export function ChatComposer({
               />
             ) : undefined
           }
-          toolbar={toolbar}
+          toolbar={
+            <span className="flex min-w-0 items-center gap-1.5">
+              {toolbar}
+              <VoiceDictation
+                value={value}
+                onValueChange={onValueChange}
+                {...(disabled ? { disabled } : {})}
+              />
+            </span>
+          }
           allowEmpty={
             (attachments?.attachments.length ?? 0) > 0 || useContextBus.getState().chips.length > 0
           }

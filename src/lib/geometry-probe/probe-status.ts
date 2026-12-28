@@ -20,6 +20,18 @@ export function targetStatus(value: number, expected: number): ProbeStatus {
   return value >= expected - TOLERANCE ? 'pass' : 'fail';
 }
 
+/**
+ * Rail pitch: centre-to-centre equals mean button size + surface gap.
+ * Wider is a separator / flex cluster between the pair (info, same as
+ * sibling gaps); tighter than the token fails.
+ */
+export function pitchStatus(value: number, expected: number): ProbeStatus {
+  const diff = value - expected;
+  if (Math.abs(diff) <= TOLERANCE) return 'pass';
+  if (diff > TOLERANCE) return 'info';
+  return diff >= -1.5 ? 'warn' : 'fail';
+}
+
 export function exactStatus(value: number, expected: number): ProbeStatus {
   if (Math.abs(value - expected) <= TOLERANCE) return 'pass';
   return Math.abs(value - expected) <= 1.5 ? 'warn' : 'fail';

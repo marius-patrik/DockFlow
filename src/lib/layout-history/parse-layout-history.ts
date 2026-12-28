@@ -1,25 +1,26 @@
-import { LAYOUT_HISTORY_MAX, type LayoutHistory } from './layout-history-types';
+import {
+  EMPTY_LAYOUT_HISTORY,
+  LAYOUT_HISTORY_CAP,
+  type LayoutHistory,
+} from './record-layout-snapshot';
 
-/** Fail-closed parse of the persisted ring; corrupt reads as empty. */
-export function parseLayoutHistory(raw: unknown): LayoutHistory {
-  const empty: LayoutHistory = { entries: [], index: -1 };
-  if (typeof raw !== 'string' || raw.length > 2_000_000) return empty;
+/** Junk-tolerant parse of the persisted history; anything malformed
+ *  reads as an empty history rather than breaking layout restore. */
+export function parseLayoutHistory(raw: string | null): LayoutHistory {
+  if (!raw) return EMPTY_LAYOUT_HISTORY;
   try {
-    const parsed = JSON.parse(raw) as Partial<LayoutHistory>;
-    if (!Array.isArray(parsed.entries)) return empty;
-    const entries = parsed.entries
-      .filter(
-        (entry): entry is { blobJson: string; at: number } =>
-          typeof entry?.blobJson === 'string' && typeof entry?.at === 'number',
-      )
-      .slice(-LAYOUT_HISTORY_MAX);
-    if (entries.length === 0) return empty;
+    const value = JSON.parse(raw) as Partial<LayoutHistory>;
+    if (!Array.isArray(value.entries)) return EMPTY_LAYOUT_HISTORY;
+    const entries = value.entries
+      .filter((entry): entry is string => typeof entry === 'string' && entry.length > 0)
+      .slice(-LAYOUT_HISTORY_CAP);
+    if (entries.length === 0) return EMPTY_LAYOUT_HISTORY;
     const index =
-      typeof parsed.index === 'number'
-        ? Math.min(Math.max(Math.trunc(parsed.index), 0), entries.length - 1)
+      typeof value.index === 'number' && Number.isFinite(value.index)
+        ? Math.min(Math.max(Math.trunc(value.index), 0), entries.length - 1)
         : entries.length - 1;
     return { entries, index };
   } catch {
-    return empty;
+    return EMPTY_LAYOUT_HISTORY;
   }
 }

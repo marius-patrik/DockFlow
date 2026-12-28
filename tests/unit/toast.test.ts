@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { applyToastRules } from '@/lib/toast/apply-toast-rules';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { resolveToastPosition, TOAST_POSITIONS } from '@/lib/toast/resolve-toast-position';
 
@@ -32,5 +33,87 @@ describe('resolveToastDurationMs', () => {
     expect(resolveToastDurationMs(undefined)).toBe(6000);
     expect(resolveToastDurationMs('6')).toBe(6000);
     expect(resolveToastDurationMs(Number.NaN)).toBe(6000);
+  });
+});
+
+describe('applyToastRules', () => {
+  test('errors and warnings announce urgently, the rest politely', () => {
+    expect(applyToastRules({ type: 'error' }).priority).toBe('high');
+    expect(applyToastRules({ type: 'warning' }).priority).toBe('high');
+    expect(applyToastRules({ type: 'success' }).priority).toBe('low');
+    expect(applyToastRules({}).priority).toBe('low');
+  });
+
+  test('an action toast stays until acted on or closed', () => {
+    const ruled = applyToastRules({
+      type: 'success',
+      actionProps: { children: 'Undo' },
+    });
+    expect(ruled.timeout).toBe(0);
+  });
+
+  test('explicit caller priority and timeout win', () => {
+    const ruled = applyToastRules({
+      type: 'error',
+      priority: 'low',
+      timeout: 3000,
+      actionProps: { children: 'Retry' },
+    });
+    expect(ruled.priority).toBe('low');
+    expect(ruled.timeout).toBe(3000);
+  });
+
+  test('plain toasts keep the provider timeout and input is untouched', () => {
+    const input = { type: 'info', title: 'Saved' };
+    const ruled = applyToastRules(input);
+    expect(ruled.timeout).toBeUndefined();
+    expect(ruled.title).toBe('Saved');
+    expect(input).toEqual({ type: 'info', title: 'Saved' });
+  });
+});
+
+describe('decision toasts route to the inbox (§13)', () => {
+  test('error/warning with an action is a decision; the rest is not', async () => {
+    const { isDecisionToast } = await import('@/lib/toast/is-decision-toast');
+    expect(isDecisionToast({ type: 'error', actionProps: { children: 'Retry' } })).toBe(true);
+    expect(isDecisionToast({ type: 'warning', actionProps: { children: 'Open' } })).toBe(true);
+    expect(isDecisionToast({ type: 'success', actionProps: { children: 'Undo' } })).toBe(false);
+    expect(isDecisionToast({ type: 'error' })).toBe(false);
+  });
+
+  test('a decision survives read-all, clear-all and the cap until its action runs', async () => {
+    const {
+      appendNotification,
+      clearNotifications,
+      getNotifications,
+      markAllNotificationsRead,
+      markNotificationsRead,
+      recordNotification,
+      runNotificationAction,
+    } = await import('@/lib/notifications');
+    let ran = 0;
+    recordNotification({
+      toastId: 'decision-test-1',
+      title: 'Agent is waiting for permission',
+      type: 'warning',
+      decision: true,
+      action: { label: 'Open conversation', onClick: () => ran++ },
+    });
+    recordNotification({ toastId: 'history-test-1', title: 'Saved', type: 'success' });
+    markNotificationsRead();
+    clearNotifications();
+    const kept = getNotifications().filter((entry) => entry.toastId?.includes('-test-1'));
+    expect(kept.map((entry) => entry.title)).toEqual(['Agent is waiting for permission']);
+    expect(kept[0]?.read).toBe(false);
+    expect(kept[0]?.actionLabel).toBe('Open conversation');
+    // Cap trims history, never the pending decision.
+    const capped = appendNotification(kept, { id: 999, title: 'Newer', at: 1, read: false }, 0);
+    expect(capped.map((entry) => entry.title)).toEqual(['Agent is waiting for permission']);
+    expect(markAllNotificationsRead(kept)[0]?.read).toBe(false);
+    // Running the action from the inbox resolves the entry.
+    const id = kept[0]?.id ?? -1;
+    expect(runNotificationAction(id)).toBe(true);
+    expect(ran).toBe(1);
+    expect(getNotifications().some((entry) => entry.toastId === 'decision-test-1')).toBe(false);
   });
 });

@@ -49,7 +49,6 @@ describe('settings search synonyms (UX phase 16)', () => {
     expect(keysFor('taskbar')).toContain('general.pinnedDockPosition');
     expect(keysFor('taskbar')).toContain('general.activityBarSide');
     expect(keysFor('text size')).toContain('appearance.fontSize');
-    expect(keysFor('traffic lights')).toContain('appearance.windowControls');
     expect(keysFor('passwords')).toContain('browser.keychainAutofill');
     expect(keysFor('adblock')).toContain('browser.adBlock');
   });

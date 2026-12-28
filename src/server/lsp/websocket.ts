@@ -1,5 +1,6 @@
 import type { JsonRpcMessage } from './connection';
 import { sessionById } from './host';
+import { normalizeDiagnosticResult } from './normalize-diagnostic-result';
 import { languageServerById } from './registry';
 import type { LspSession } from './session';
 
@@ -147,13 +148,24 @@ export const lspWebSocketHandlers = {
       if (message.id !== undefined && message.method) {
         // Requests for documents this server does not own (Monaco
         // providers fire for every model) answer empty, not error.
-        const params = message.params as { textDocument?: { uri?: string } } | undefined;
+        // Diagnostic pulls answer an unchanged report, never null:
+        // Monaco dereferences report.kind unguarded and logs
+        // "Error requesting diagnostics" per model on null.
+        const params = message.params as
+          | { textDocument?: { uri?: string }; previousResultId?: unknown }
+          | undefined;
         const uri = params?.textDocument?.uri;
         if (uri && !session.documentFor(uri)) {
-          reply(null);
+          reply(normalizeDiagnosticResult(message.method, null, params?.previousResultId));
           return;
         }
-        reply(await session.request(message.method, message.params));
+        reply(
+          normalizeDiagnosticResult(
+            message.method,
+            await session.request(message.method, message.params),
+            params?.previousResultId,
+          ),
+        );
         return;
       }
       if (message.method) {
@@ -162,8 +174,18 @@ export const lspWebSocketHandlers = {
       }
     } catch (error) {
       if (message.id !== undefined) {
-        if (isUnavailable(error)) reply(null);
-        else replyError(error);
+        // Diagnostic pulls degrade to an unchanged report on any
+        // failure (unavailable server, capability mismatch): an
+        // error or null answer is a console error in Monaco, and
+        // push diagnostics remain the fallback.
+        if (
+          isUnavailable(error) ||
+          message.method === 'textDocument/diagnostic' ||
+          message.method === 'workspace/diagnostic'
+        ) {
+          const params = message.params as { previousResultId?: unknown } | undefined;
+          reply(normalizeDiagnosticResult(message.method ?? '', null, params?.previousResultId));
+        } else replyError(error);
       }
     }
   },

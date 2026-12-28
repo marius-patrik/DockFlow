@@ -64,6 +64,8 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
+  'terminal.bellAnnounce',
+  'terminal.screenReaderMode',
   'workbench.panel.alignment',
   'workbench.editor.editorActionsLocation',
   'terminal.integrated.tabs.enabled',

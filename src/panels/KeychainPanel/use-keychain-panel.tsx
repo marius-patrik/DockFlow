@@ -27,6 +27,7 @@ import {
   type VaultItemRecord,
 } from '@/lib/keychain-types';
 import { type ImportedItem, useKeychainSearch, useVaultStore } from '@/lib/keychain-vault';
+import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
 
@@ -58,6 +59,7 @@ export function useKeychainPanel() {
   const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [rotatedRecoveryKey, setRotatedRecoveryKey] = useState<string | null>(null);
   const [breachCounts, setBreachCounts] = useState<Record<string, number>>({});
+  const [autoLockDeadline, setAutoLockDeadline] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => localStorage.getItem('dockflow-keychain-sidebar') !== 'closed',
   );
@@ -146,7 +148,7 @@ export function useKeychainPanel() {
   // Auto-lock on idle while unlocked.
   useEffect(() => {
     if (!unlocked) return;
-    return startAutoLock(autoLockMinutes, lock);
+    return startAutoLock(autoLockMinutes, lock, setAutoLockDeadline);
   }, [unlocked, autoLockMinutes, lock]);
 
   // Lock when the account signs out / switches.
@@ -173,6 +175,11 @@ export function useKeychainPanel() {
       store.setRecords([]);
       finishUnlock(created.vaultKey);
       setRecoveryKeyToSave(created.recoveryKeyDisplay);
+      celebrateMilestone({
+        id: 'vault-created',
+        title: t('panelStates.vaultCreatedTitle'),
+        description: t('panelStates.vaultCreatedBody'),
+      });
     } catch (error) {
       setLockError(error instanceof Error ? error.message : 'Could not create vault');
     } finally {
@@ -435,6 +442,15 @@ export function useKeychainPanel() {
     [client, t],
   );
 
+  const checkPasswordBreach = useCallback(
+    async (password: string): Promise<number> => {
+      const { prefix, suffix } = await hibpRangeForPassword(password);
+      const { body } = await client.keychain.hibp.range.query({ prefix });
+      return hibpCountInRange(body, suffix);
+    },
+    [client],
+  );
+
   useKeychainContributions({
     unlocked,
     records,
@@ -469,6 +485,7 @@ export function useKeychainPanel() {
     records,
     items,
     clipboardClearSeconds,
+    autoLockDeadline,
     loading,
     loadError,
     busy,
@@ -514,5 +531,6 @@ export function useKeychainPanel() {
     deleteForever,
     importItems,
     checkBreaches,
+    checkPasswordBreach,
   };
 }

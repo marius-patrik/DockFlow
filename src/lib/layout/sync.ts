@@ -4,7 +4,11 @@
 
 import { useSyncExternalStore } from 'react';
 import { pathFromPanelId } from '@/lib/layout/panel-registry';
-import { recordLayoutHistory } from '@/lib/layout-history/record-layout-history';
+import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
+import {
+  LAYOUT_HISTORY_KEY,
+  recordLayoutSnapshot,
+} from '@/lib/layout-history/record-layout-snapshot';
 import { recordFocus } from '@/lib/window-manager/focus-policy';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
 import {
@@ -235,12 +239,25 @@ export function applyTabBarPosition(position: TabBarPosition) {
 }
 
 /** Persist to localStorage (via the Zustand store) and sync to the account. */
-export function saveLayout() {
+export function saveLayout(options?: { recordHistory?: boolean }) {
   const blob = currentBlob();
   if (!blob) return;
   useAppStore.getState().setLayoutBlob(blob);
-  recordLayoutHistory(blob);
   syncHandler?.(blob);
+  // Time-machine history (§12): every distinct arrangement is a step
+  // the user can walk back through. Stepping itself suppresses this
+  // via `applying`, so a restored arrangement is not re-recorded.
+  if (!applying && options?.recordHistory !== false) {
+    try {
+      const history = recordLayoutSnapshot(
+        parseLayoutHistory(localStorage.getItem(LAYOUT_HISTORY_KEY)),
+        JSON.stringify(blob),
+      );
+      localStorage.setItem(LAYOUT_HISTORY_KEY, JSON.stringify(history));
+    } catch {
+      // History is a convenience; a full/blocked store never breaks save.
+    }
+  }
 }
 
 export function schedulePersist() {

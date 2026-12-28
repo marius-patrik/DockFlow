@@ -1,5 +1,11 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CodeBlock } from '@/components/hairline/code-block';
+import { toast } from '@/components/ui/toast';
+import { openFileInEditor } from '@/lib/layout';
+import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
+import { codeBlockScratchPaths } from '@/lib/panel-ux/code-block-scratch-paths';
+import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
@@ -205,13 +211,41 @@ const HEADING_CLASSES = [
   'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
 ];
 
-export function Markdown({
+function MarkdownBlock({
   text,
   streaming = false,
 }: {
   text: string;
   streaming?: boolean | undefined;
 }) {
+  const { t } = useTranslation();
+  const client = useTRPCClient();
+  // Open a code block in the editor as a scratch snippet: first free
+  // candidate path wins, an identical existing snippet is reused, and
+  // an earlier snippet is never overwritten (UX §20 Agent, row 63).
+  const openCodeInEditor = async (code: string, language: string | undefined) => {
+    try {
+      for (const path of codeBlockScratchPaths(language)) {
+        try {
+          const existing = await client.files.read.query({ path });
+          if (existing.content === code) {
+            openFileInEditor(path, { permanent: true });
+            return;
+          }
+        } catch {
+          await client.files.write.mutate({ path, content: code });
+          openFileInEditor(path, { permanent: true });
+          return;
+        }
+      }
+      throw new Error('no free snippet path');
+    } catch (error) {
+      toast.add({
+        title: t('panelUx.openCodeFailed'),
+        description: error instanceof Error ? error.message : String(error),
+      });
+    }
+  };
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const blocks: ReactNode[] = [];
   let index = 0;
@@ -245,6 +279,8 @@ export function Markdown({
           collapseAfter={24}
           className="my-1"
           data-chat-code-block=""
+          openLabel={t('panelUx.openCodeInEditor')}
+          onOpenInEditor={() => openCodeInEditor(codeLines.join('\n'), fence[1] || undefined)}
         />,
       );
       continue;
@@ -392,6 +428,37 @@ export function Markdown({
   return (
     <div data-prose className="flex min-w-0 flex-col gap-2.5 break-words">
       {blocks}
+    </div>
+  );
+}
+
+/**
+ * Memoised per block: while streaming, appended tokens change only
+ * the tail block, so earlier blocks keep their rendered output
+ * instead of re-parsing the whole message per token (UX §10).
+ * Only the tail block carries the streaming flag (unclosed fence,
+ * code-block streaming chrome).
+ */
+const MemoMarkdownBlock = memo(MarkdownBlock);
+
+export function Markdown({
+  text,
+  streaming = false,
+}: {
+  text: string;
+  streaming?: boolean | undefined;
+}) {
+  const blocks = splitMarkdownBlocks(text);
+  return (
+    <div className="flex min-w-0 flex-col gap-2.5 break-words">
+      {blocks.map((block, index) => (
+        <MemoMarkdownBlock
+          // biome-ignore lint/suspicious/noArrayIndexKey: blocks only append while streaming, position keeps the tail mounted across tokens
+          key={`md-block-${index}`}
+          text={block}
+          streaming={streaming && index === blocks.length - 1}
+        />
+      ))}
     </div>
   );
 }

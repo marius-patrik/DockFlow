@@ -9,7 +9,7 @@ export default {
     unsaved: 'neuloženo',
     add: 'Přidat pracovní prostor',
     duplicate: 'Duplikovat',
-    delete: 'Smazat',
+    delete: 'Smazat pracovní plochu',
     pinScene: 'Připnout scénu',
     undo: 'Zpět rozvržení',
     redo: 'Znovu rozvržení',
@@ -70,6 +70,6 @@ export default {
     previousMonth: 'Předchozí měsíc',
     nextMonth: 'Další měsíc',
     today: 'Dnes',
-    clear: 'Vymazat',
+    clear: 'Vymazat datum',
   },
 };

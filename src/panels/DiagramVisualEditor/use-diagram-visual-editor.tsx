@@ -41,6 +41,7 @@ import {
   type VisualModel,
 } from '@/lib/diagram-model';
 import { omitUndefined } from '@/lib/omit-undefined';
+import { type DiagramSnapGuide, diagramSnapGuides } from '@/lib/panel-ux/diagram-snap-guides';
 
 export interface DiagramVisualEditorProps {
   model: VisualModel;
@@ -65,6 +66,9 @@ export function useDiagramVisualEditor({
   const [editingNodeId, setEditingNodeId] = useState<string | null>(null);
   const [editingEdgeId, setEditingEdgeId] = useState<string | null>(null);
   const [warningsDismissed, setWarningsDismissed] = useState(false);
+  const [connectSourceId, setConnectSourceId] = useState<string | null>(null);
+  const [snapGuides, setSnapGuides] = useState<DiagramSnapGuide[]>([]);
+  const [statusKey, setStatusKey] = useState<string | null>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
   const reactFlow = useReactFlow<DNode, DEdge>();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -510,6 +514,11 @@ export function useDiagramVisualEditor({
         };
       });
       mutate(nextNodes, edgesRef.current);
+      setStatusKey(
+        mode === 'distributeX' || mode === 'distributeY'
+          ? 'panelUx.diagramDistributed'
+          : 'panelUx.diagramAligned',
+      );
     },
     [mutate, selectedNodes],
   );
@@ -607,6 +616,57 @@ export function useDiagramVisualEditor({
     if (isTypingTarget()) return;
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
+    // Keyboard model (§20 Diagram): Tab selects, Enter labels (or
+    // completes an armed connection), C arms connect, Esc cancels.
+    if (key === 'tab') {
+      event.preventDefault();
+      const nextId = nextDiagramSelection(
+        nodesRef.current.map((node) => node.id),
+        selectedNodes[0]?.id ?? null,
+        event.shiftKey ? -1 : 1,
+      );
+      if (nextId) {
+        setNodes((current) => current.map((node) => ({ ...node, selected: node.id === nextId })));
+        setEdges((current) => current.map((edge) => ({ ...edge, selected: false })));
+      }
+      return;
+    }
+    if (key === 'escape' && connectSourceId) {
+      event.preventDefault();
+      setConnectSourceId(null);
+      setStatusKey(null);
+      return;
+    }
+    if (!mod && key === 'c' && selectedNodes.length === 1) {
+      event.preventDefault();
+      setConnectSourceId(selectedNodes[0].id);
+      setStatusKey('panelUx.diagramConnectArmed');
+      return;
+    }
+    if (key === 'enter' || key === 'f2') {
+      const target = selectedNodes[0];
+      if (!target) return;
+      event.preventDefault();
+      if (connectSourceId && connectSourceId !== target.id) {
+        const edge: DEdge = {
+          id: `e-${connectSourceId}-${target.id}-${Math.random().toString(36).slice(2, 7)}`,
+          type: 'diagram',
+          source: connectSourceId,
+          target: target.id,
+          reconnectable: true,
+          interactionWidth: 24,
+          markerEnd: marker('arrow'),
+          style: { stroke: 'var(--muted-foreground)', strokeWidth: 1.5 },
+          data: { line: 'solid', arrow: 'arrow', routing: 'bezier' },
+        };
+        mutate(nodesRef.current, [...edgesRef.current, edge]);
+        setConnectSourceId(null);
+        setStatusKey('panelUx.diagramConnected');
+      } else if (key === 'enter' || key === 'f2') {
+        setEditingNodeId(target.id);
+      }
+      return;
+    }
     if (mod && key === 'd') {
       event.preventDefault();
       duplicateSelection();
@@ -666,6 +726,23 @@ export function useDiagramVisualEditor({
     addNode(shape, { x: point.x - size.width / 2, y: point.y - size.height / 2 });
   };
 
+  const onNodeDrag = (_event: unknown, dragged: DNode) => {
+    const all = nodesRef.current;
+    const box = (node: DNode) => {
+      const absolute = absolutePosition(node, all);
+      return {
+        x: absolute.x,
+        y: absolute.y,
+        width: node.width ?? 140,
+        height: node.height ?? 52,
+      };
+    };
+    setSnapGuides(
+      diagramSnapGuides(box(dragged), all.filter((node) => node.id !== dragged.id).map(box)),
+    );
+  };
+  const clearSnapGuides = () => setSnapGuides([]);
+
   const singleNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
   const singleEdge =
     selectedEdges.length === 1 && selectedNodes.length === 0 ? selectedEdges[0] : null;
@@ -705,6 +782,10 @@ export function useDiagramVisualEditor({
     editorContext,
     onKeyDown,
     onDrop,
+    onNodeDrag,
+    clearSnapGuides,
+    snapGuides,
+    statusKey,
     singleNode,
     singleEdge,
     warnings,

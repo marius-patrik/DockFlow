@@ -11,6 +11,7 @@ import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
+import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
@@ -71,8 +72,49 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     .filter((path): path is string => path !== null);
   const label = filePath ? disambiguatedTabLabel(filePath, openPaths, labelFormat) : title;
 
+  const closeTab = async () => {
+    if (
+      dirty &&
+      getSettingsValues()['general.confirmCloseDirty'] !== false &&
+      !(await requestConfirm({
+        title: t('confirmDialog.closeDirtyTitle', { label }),
+        description: t('confirmDialog.closeDirtyBody', { label }),
+        actionLabel: t('confirmDialog.closeAnyway'),
+        destructive: true,
+      }))
+    ) {
+      return;
+    }
+    // Terminal sessions do not survive panel close: warn first (§20).
+    if (
+      props.api.id === 'terminal' &&
+      !(await requestConfirm({
+        title: t('panelUx.terminalCloseTitle'),
+        description: t('panelUx.terminalCloseBody'),
+        actionLabel: t('panelUx.terminalCloseAction'),
+        destructive: true,
+      }))
+    ) {
+      return;
+    }
+    closePanelById(props.api.id);
+  };
+
   return (
-    <Tip content={filePath ?? label}>
+    <Tip
+      content={tabHoverPreview({
+        label,
+        path: filePath,
+        dirty,
+        unsavedLabel: t('panelUx.unsavedChanges'),
+        pinned,
+        pinnedLabel: t('panelUx.pinnedTab'),
+        readonly,
+        readonlyLabel: t('panelUx.readonlyTab'),
+        preview,
+        previewLabel: t('panelUx.previewTab'),
+      })}
+    >
       {/* gap-1.5 (6px) is set on the flex container itself: Dockview-
           React wraps this in .dv-react-part, so index.css must target
           .dockflow-tab-content (not .dv-tab > div, which is the
@@ -99,21 +141,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           if (!shouldCloseOnMiddleClick(event.button, pinned)) return;
           event.preventDefault();
           event.stopPropagation();
-          void (async () => {
-            if (
-              dirty &&
-              getSettingsValues()['general.confirmCloseDirty'] !== false &&
-              !(await requestConfirm({
-                title: t('confirmDialog.closeDirtyTitle', { label }),
-                description: t('confirmDialog.closeDirtyBody', { label }),
-                actionLabel: t('confirmDialog.closeAnyway'),
-                destructive: true,
-              }))
-            ) {
-              return;
-            }
-            closePanelById(props.api.id);
-          })();
+          void closeTab();
         }}
       >
         {showIcon ? (
@@ -134,7 +162,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           <span
             className="flex size-3 shrink-0 items-center justify-center"
             role="img"
-            aria-label="Readonly"
+            aria-label={t('panelUx.readonlyTab')}
           >
             <Lock className="size-3" />
           </span>
@@ -143,7 +171,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             measure the same --tab-spacing as edge→icon / icon→text. */}
         <span className="relative flex size-3 shrink-0 items-center justify-center">
           {pinned && !dirty ? (
-            <Pin className="size-3" aria-label="Pinned" />
+            <Pin className="size-3" aria-label={t('panelUx.pinnedTab')} />
           ) : dirty ? (
             <span
               data-dirty-dot
@@ -156,7 +184,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           {pinned && !dirty ? null : (
             <button
               type="button"
-              aria-label={`Close ${label}`}
+              aria-label={t('panelUx.closeTab', { label })}
               /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
                unlayered .dv-tab button display beats Tailwind's
                layered `hidden`, which left dot+button both rendered. */
@@ -164,21 +192,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
-                void (async () => {
-                  if (
-                    dirty &&
-                    getSettingsValues()['general.confirmCloseDirty'] !== false &&
-                    !(await requestConfirm({
-                      title: t('confirmDialog.closeDirtyTitle', { label }),
-                      description: t('confirmDialog.closeDirtyBody', { label }),
-                      actionLabel: t('confirmDialog.closeAnyway'),
-                      destructive: true,
-                    }))
-                  ) {
-                    return;
-                  }
-                  closePanelById(props.api.id);
-                })();
+                void closeTab();
               }}
             >
               <X className="size-3" />

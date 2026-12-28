@@ -8,7 +8,8 @@ import {
 } from '@tanstack/react-table/legacy';
 import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Database, Play } from '@/components/AnimatedIcon';
+import { useTranslation } from 'react-i18next';
+import { Play } from '@/components/AnimatedIcon';
 import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
@@ -24,9 +25,21 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
+import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
+import { explainPlanSql } from '@/lib/panel-ux/explain-plan-sql';
+import { type ExplainPlanNode, parseExplainPlan } from '@/lib/panel-ux/parse-explain-plan';
+import { loadQueryHistoryStore, saveQueryHistoryStore } from '@/lib/panel-ux/query-history-storage';
+import type { QueryHistoryStore } from '@/lib/panel-ux/query-history-types';
+import { recordQueryRun } from '@/lib/panel-ux/record-query-run';
+import { removeSavedQuery } from '@/lib/panel-ux/remove-saved-query';
+import { savedQueryName } from '@/lib/panel-ux/saved-query-name';
+import { sqlRowCountPreview } from '@/lib/panel-ux/sql-row-count-preview';
+import { upsertSavedQuery } from '@/lib/panel-ux/upsert-saved-query';
+import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import type { Engine, Row } from './database-types';
+import { ExplainPlanView } from './explain-plan-view';
 import { formatValue } from './format-value';
 import { useInvalidateDb } from './use-invalidate-db';
 
@@ -39,6 +52,7 @@ interface QueryResult {
 }
 
 export function SqlTab({ connectionId, engine }: { connectionId: number | null; engine: Engine }) {
+  const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const monacoOptions = useMonacoOptions();
   const trpc = useTRPC();
@@ -51,36 +65,113 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
   const [readOnly, setReadOnly] = useState(true);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [plan, setPlan] = useState<ExplainPlanNode[] | null>(null);
+  const [store, setStore] = useState<QueryHistoryStore>(() => loadQueryHistoryStore());
+
+  const updateStore = (next: QueryHistoryStore) => {
+    setStore(next);
+    saveQueryHistoryStore(next);
+  };
+  const recordRun = (runSql: string, ok: boolean) => {
+    const current = loadQueryHistoryStore();
+    updateStore({
+      ...current,
+      history: recordQueryRun(current.history, {
+        sql: runSql,
+        connectionId,
+        ranAt: Date.now(),
+        ok,
+      }),
+    });
+  };
 
   const runQuery = useMutation(
     trpc.db.query.mutationOptions({
-      onSuccess: async (data) => {
+      onSuccess: async (data, variables) => {
+        recordRun(variables.sql, true);
+        setPlan(null);
         setResult(data as QueryResult);
         setError(null);
         await invalidate();
       },
-      onError: (mutationError) => {
+      onError: (mutationError, variables) => {
+        recordRun(variables.sql, false);
         setError(mutationError.message);
         setResult(null);
       },
     }),
   );
 
-  const run = () => {
+  const previewQuery = useMutation(trpc.db.query.mutationOptions());
+
+  const run = async () => {
     if (!sql.trim()) return;
-    const verdict = readOnly ? null : classifyDestructiveSql(sql);
-    if (verdict?.destructive) {
-      void requestConfirm({
-        title: `Run destructive SQL?`,
-        description: `${verdict.summary} — this cannot be undone. Read-only mode is off.`,
-        actionLabel: 'Run anyway',
+    // Destructive SQL with writes enabled asks first (UX §20 Database):
+    // DROP/TRUNCATE, or DELETE/UPDATE without WHERE. Read-only mode is
+    // already rejected server-side, so it never prompts.
+    const risk = classifySqlRisk(sql);
+    // Checklist E classifier adds ALTER … DROP COLUMN, which the
+    // risk levels treat as a plain write.
+    const verdict = classifyDestructiveSql(sql);
+    const destructive = risk.level === 'destructive' || verdict.destructive;
+    const reasons = [...risk.reasons, ...(verdict.destructive ? [verdict.summary] : [])];
+    if (!readOnly && destructive && confirmDestructiveEnabled()) {
+      // Row-count preview (§20 Database): count each named table
+      // read-only first, so the confirm names the rows at stake. A
+      // failed count says so instead of blocking the decision.
+      const previewLines: string[] = [];
+      for (const preview of sqlRowCountPreview(sql, engine)) {
+        try {
+          const counted = (await previewQuery.mutateAsync({
+            connectionId,
+            sql: preview.countSql,
+            readOnly: true,
+          })) as QueryResult;
+          const total = Number(counted.rows[0]?.total ?? counted.rows[0]?.count ?? NaN);
+          previewLines.push(
+            t('panelUx.sqlRowCountPreview', {
+              table: preview.table,
+              count: formatCount(total, i18n.language),
+            }),
+          );
+        } catch {
+          previewLines.push(t('panelUx.sqlRowCountUnknown', { table: preview.table }));
+        }
+      }
+      const confirmed = await requestConfirm({
+        title: t('panelUx.sqlConfirmTitle'),
+        description: [
+          t('panelUx.sqlConfirmBody', { reasons: [...new Set(reasons)].join('; ') }),
+          ...previewLines,
+        ].join('\n'),
+        actionLabel: t('panelUx.sqlConfirmAction'),
         destructive: true,
-      }).then((confirmed) => {
-        if (confirmed) runQuery.mutate({ connectionId, sql, readOnly });
       });
-      return;
+      if (!confirmed) return;
     }
     runQuery.mutate({ connectionId, sql, readOnly });
+  };
+
+  const explainQuery = useMutation(
+    trpc.db.query.mutationOptions({
+      onSuccess: (data) => {
+        const explained = data as QueryResult;
+        setPlan(parseExplainPlan(explained.columns, explained.rows));
+        setResult(null);
+        setError(null);
+      },
+      onError: (mutationError) => {
+        setError(mutationError.message);
+        setPlan(null);
+      },
+    }),
+  );
+
+  // Explain never executes the statement (no ANALYZE) and always
+  // runs read-only, so a write can be planned safely (UX §20).
+  const explainSql = explainPlanSql(sql, engine);
+  const explain = () => {
+    if (explainSql) explainQuery.mutate({ connectionId, sql: explainSql, readOnly: true });
   };
 
   useToolbarContributions('data', {
@@ -98,10 +189,65 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
             onSelect: run,
           },
           {
+            id: 'db.explain-plan',
+            label: t('panelUx.explainPlanAction'),
+            disabled: explainQuery.isPending || !explainSql,
+            onSelect: explain,
+          },
+          {
             id: 'db.read-only',
             label: 'Read-only',
             checked: readOnly,
             onSelect: () => setReadOnly((value) => !value),
+          },
+          {
+            id: 'db.save-query',
+            label: t('panelUx.sqlSaveQuery'),
+            disabled: !sql.trim(),
+            separatorBefore: true,
+            onSelect: () =>
+              updateStore({
+                ...store,
+                saved: upsertSavedQuery(store.saved, sql, connectionId, Date.now()),
+              }),
+          },
+          {
+            id: 'db.saved-queries',
+            label: t('panelUx.sqlSavedQueries'),
+            disabled: store.saved.length === 0,
+            submenu: store.saved.map((entry) => ({
+              id: `db.saved-query.${entry.name}`,
+              label: entry.name,
+              onSelect: () => setSql(entry.sql),
+            })),
+          },
+          {
+            id: 'db.remove-saved-query',
+            label: t('panelUx.sqlRemoveSavedQuery'),
+            disabled: store.saved.length === 0,
+            submenu: store.saved.map((entry) => ({
+              id: `db.remove-saved-query.${entry.name}`,
+              label: entry.name,
+              destructive: true,
+              onSelect: () =>
+                updateStore({ ...store, saved: removeSavedQuery(store.saved, entry.name) }),
+            })),
+          },
+          {
+            id: 'db.query-history',
+            label: t('panelUx.sqlQueryHistory'),
+            disabled: store.history.length === 0,
+            submenu: store.history.slice(0, 20).map((entry, index) => ({
+              id: `db.query-history.${index}`,
+              label: `${entry.ok ? '' : '✗ '}${savedQueryName(entry.sql)}`,
+              onSelect: () => setSql(entry.sql),
+            })),
+          },
+          {
+            id: 'db.clear-query-history',
+            label: t('panelUx.sqlClearHistory'),
+            disabled: store.history.length === 0,
+            onSelect: () => updateStore({ ...store, history: [] }),
           },
         ],
       },
@@ -115,12 +261,33 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
         disabled: runQuery.isPending || !sql.trim(),
         onSelect: run,
       },
+      {
+        id: 'db.explain-plan',
+        label: t('panelUx.explainPlanAction'),
+        disabled: explainQuery.isPending || !explainSql,
+        onSelect: explain,
+      },
     ],
     status: [
       {
         id: 'db.sql-mode',
-        label: readOnly ? 'SQL read-only' : 'SQL writes enabled',
+        label: i18n.t(readOnly ? 'panelUx.sqlModeReadOnly' : 'panelUx.sqlModeWrites'),
         icon: readOnly ? undefined : TriangleAlert,
+        detail: {
+          description: i18n.t('panelUx.sqlModeHint'),
+          rows: [
+            {
+              label: i18n.t('panelUx.sqlModeRow'),
+              value: i18n.t(readOnly ? 'panelUx.sqlModeReadOnly' : 'panelUx.sqlModeWrites'),
+            },
+            {
+              label: i18n.t('panelUx.sqlModeEffectRow'),
+              value: i18n.t(
+                readOnly ? 'panelUx.sqlModeReadOnlyEffect' : 'panelUx.sqlModeWritesEffect',
+              ),
+            },
+          ],
+        },
       },
     ],
   });
@@ -171,6 +338,8 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
           <div className="p-3">
             <PanelError title="Query failed" error={new Error(error)} />
           </div>
+        ) : plan ? (
+          <ExplainPlanView nodes={plan} />
         ) : result ? (
           <>
             <p className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
@@ -210,7 +379,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
           </>
         ) : (
           <PanelEmpty
-            icon={<Database className="size-6" />}
+            kind="no-data"
             title="No results yet"
             description="Write SQL above and run it. Read-only mode rejects writes at the Postgres level."
           />

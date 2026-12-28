@@ -169,6 +169,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--window-resize-zone': [
+    {
+      area: 'components',
+      count: 20,
+    },
+  ],
   '--window-snap-background': [
     {
       area: 'components',

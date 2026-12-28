@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { downloadBackupExport } from '@/lib/backup/download-backup-export';
@@ -18,6 +19,7 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
+import { filterHelpList } from '@/lib/help/filter-help-list';
 import { PANEL_TUTORIALS, type TutorialProgress } from '@/lib/help/panel-tutorials';
 import { parseTutorialProgress } from '@/lib/help/parse-tutorial-progress';
 import { resolveWhatsNewTarget } from '@/lib/help/resolve-whats-new-target';
@@ -65,6 +67,7 @@ export function HelpCenterDialog({
   const openPanelCount = useAppStore((state) => state.panelIds.length);
   const [note, setNote] = useState('');
   const restoreInputRef = useRef<HTMLInputElement>(null);
+  const [listQuery, setListQuery] = useState('');
   const [tutorials, setTutorials] = useState<TutorialProgress>(() =>
     parseTutorialProgress(localStorage.getItem('dockflow-panel-tutorials-v1')),
   );
@@ -87,6 +90,35 @@ export function HelpCenterDialog({
     [activePanelId, i18n.language, note, openPanelCount],
   );
   const bundleText = JSON.stringify(bundle, null, 2);
+  const whatsNewEntries = filterHelpList(
+    WHATS_NEW,
+    listQuery,
+    (entry) => `${entry.title} ${entry.surface} ${entry.date}`,
+  );
+  const docsEntries = filterHelpList(
+    PRD_HELP_CORPUS,
+    listQuery,
+    (entry) => `${entry.title} ${entry.body}`,
+  );
+  const listFilter = (
+    <div className="grid gap-2">
+      <Input
+        value={listQuery}
+        onChange={(event) => setListQuery(event.target.value)}
+        placeholder={t('help.filterPlaceholder')}
+        aria-label={t('help.filterPlaceholder')}
+        type="search"
+      />
+    </div>
+  );
+  const listEmpty = (
+    <div className="grid justify-items-start gap-2">
+      <p className="text-sm text-muted-foreground">{t('help.filterEmpty')}</p>
+      <Button size="sm" variant="outline" onClick={() => setListQuery('')}>
+        {t('help.clearFilter')}
+      </Button>
+    </div>
+  );
   const topic = contextualHelpTopic(contextPanelId ?? activePanelId);
   const latestEntryDate = WHATS_NEW[0]?.date;
   const updatedLabel = latestEntryDate
@@ -319,45 +351,53 @@ export function HelpCenterDialog({
           ) : null}
           {section === 'setup' ? <SetupChecklist dismissible={false} /> : null}
           {section === 'whats-new' ? (
-            <ul className="grid gap-3">
-              {WHATS_NEW.map((entry) => {
-                const target = resolveWhatsNewTarget(entry);
-                return (
-                  <li
-                    key={`${entry.date}-${entry.title}`}
-                    className="flex items-start justify-between gap-4"
-                  >
-                    <div className="grid gap-0.5">
-                      <p className="text-sm font-medium">{entry.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {entry.date} · {entry.surface}
-                      </p>
-                    </div>
-                    {target ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openWhatsNewTarget(target)}
-                      >
-                        {t('help.whatsNewOpen')}
-                      </Button>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="grid gap-3">
+              {listFilter}
+              {whatsNewEntries.length === 0 ? listEmpty : null}
+              <ul className="grid gap-3">
+                {whatsNewEntries.map((entry) => {
+                  const target = resolveWhatsNewTarget(entry);
+                  return (
+                    <li
+                      key={`${entry.date}-${entry.title}`}
+                      className="flex items-start justify-between gap-4"
+                    >
+                      <div className="grid gap-0.5">
+                        <p className="text-sm font-medium">{entry.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {entry.date} · {entry.surface}
+                        </p>
+                      </div>
+                      {target ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openWhatsNewTarget(target)}
+                        >
+                          {t('help.whatsNewOpen')}
+                        </Button>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           ) : null}
           {section === 'docs' ? (
-            <ul className="grid gap-3">
-              {PRD_HELP_CORPUS.map((entry) => (
-                <li key={entry.title} className="grid gap-0.5">
-                  <p className="text-sm font-medium">{entry.title}</p>
-                  {entry.body ? (
-                    <p className="text-xs text-muted-foreground">{entry.body}</p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <div className="grid gap-3">
+              {listFilter}
+              {docsEntries.length === 0 ? listEmpty : null}
+              <ul className="grid gap-3">
+                {docsEntries.map((entry) => (
+                  <li key={entry.title} className="grid gap-0.5">
+                    <p className="text-sm font-medium">{entry.title}</p>
+                    {entry.body ? (
+                      <p className="text-xs text-muted-foreground">{entry.body}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
           {section === 'about' ? (
             <div className="grid gap-2 text-sm">

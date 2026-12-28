@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Copy, CornerDownLeft, WrapText } from 'lucide-react';
+import { ChevronDown, Copy, CornerDownLeft, FileCode2, WrapText } from 'lucide-react';
 import * as React from 'react';
 import { type ActionStatus, StatusButton } from './status-button';
 import { TextMorph } from './text-morph';
@@ -36,6 +36,9 @@ export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Shows Apply; return a promise to show progress. */
   onApply?: (() => void | Promise<void>) | undefined;
   applyLabel?: string | undefined;
+  /** Shows Open in editor; the caller writes/opens the snippet. */
+  onOpenInEditor?: (() => void | Promise<void>) | undefined;
+  openLabel?: string | undefined;
   /** Turn the built-in highlighting off, e.g. for plain output. */
   highlight?: boolean | undefined;
 }
@@ -118,6 +121,8 @@ export function CodeBlock({
   collapseAfter = 18,
   onApply,
   applyLabel = 'Apply',
+  onOpenInEditor,
+  openLabel = 'Open in editor',
   highlight = true,
   className = '',
   ...props
@@ -242,6 +247,17 @@ export function CodeBlock({
           onReset={() => setCopy('idle')}
           resetAfter={1600}
         />
+        {onOpenInEditor && (
+          <button
+            type="button"
+            aria-label={openLabel}
+            disabled={streaming}
+            onClick={() => void onOpenInEditor()}
+            className={`${ACTION} disabled:opacity-40`}
+          >
+            <FileCode2 /> {openLabel}
+          </button>
+        )}
         {onApply && (
           // Waits, faded, until the code has finished arriving.
           <span

@@ -361,7 +361,7 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           {t('slide.transitionApplySection', { defaultValue: 'Apply to section' })}
         </button>
         <button type="button" className={buttonClass} onClick={() => set(blankTransition())}>
-          {t('slide.transitionRemove', { defaultValue: 'Remove' })}
+          {t('slide.transitionRemove', { defaultValue: 'Remove transition' })}
         </button>
       </div>
     </section>
