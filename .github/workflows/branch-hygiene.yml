@@ -2,8 +2,8 @@
 # "we dont want to do this again"). Remote half of
 # scripts/branch-hygiene.ts; the VM timer runs the local half.
 # Every 30 min + on dev/main push + PR close: delete merged /
-# ancestor / duplicate branches, draft-PR orphan tips, enable
-# auto-merge on ready PRs into dev. See script header for contract.
+# ancestor / duplicate branches, draft-PR orphan tips, arm
+# auto-merge (capped: batch PRs + oldest ready PR). See script header.
 name: Branch hygiene
 
 "on":
@@ -45,7 +45,7 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      - name: Clean up, draft-PR orphans, auto-merge ready PRs
+      - name: Clean up, draft-PR orphans, arm capped auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
           APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}

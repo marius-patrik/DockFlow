@@ -31,10 +31,11 @@
  *      no open PR gets a DRAFT PR into dev (or onto its stacked
  *      parent PR) — orphan branches cannot be forgotten, and
  *      draft means unfinished work never lands itself;
- *   5. non-draft PRs into dev get auto-merge enabled (merge
- *      commit, never squash) unless labelled hold/no-auto-merge,
- *      so ready work lands as soon as required checks pass.
- *      update-branches.yml keeps heads up to date with dev.
+ *   5. auto-merge arming is capped (landing efficiency): every
+ *      eligible land-all batch PR plus at most the oldest ready
+ *      PR into dev (merge commit, never squash; hold/no-auto-merge
+ *      opts out) — arming the whole pile under strict protection
+ *      only churns, land-all batches drain the rest.
  *
  * Ready signal = PR marked ready-for-review. That is the one
  * human/agent action left; everything else is automatic.
@@ -432,7 +433,7 @@ async function ensureDraftPrs(
 async function enableAutoMerge(prs: Pr[]) {
   const numbers = selectAutoMerge({ prs });
   console.log(
-    `ready PRs to auto-merge: ${numbers.length}${numbers.length ? ` (${numbers.map((n) => `#${n}`).join(', ')})` : ''}`,
+    `PRs to arm auto-merge (batch PRs + oldest ready, capped): ${numbers.length}${numbers.length ? ` (${numbers.map((n) => `#${n}`).join(', ')})` : ''}`,
   );
   if (!apply) return;
   for (const n of numbers) {

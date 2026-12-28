@@ -102,25 +102,46 @@ export function classifyBranches(input: {
   };
 }
 
-/** Ready PRs that should land themselves once checks pass. */
+/** land-all batch PRs: arming them is land-all's own safety net. */
+export const isBatchPr = (headRefName: string | undefined): boolean =>
+  (headRefName ?? '').startsWith('agent/land-batch-');
+
+/**
+ * Ready PRs hygiene should arm auto-merge on. Landing-efficiency
+ * cap (2026-12-28: 87 armed PRs under strict protection — only the
+ * PR containing the dev tip can ever merge, the rest just churn
+ * merge attempts and queue noise): every eligible land-all batch
+ * PR (batch landing is the mechanism that drains the pile, and an
+ * armed batch PR still lands if the land-all process dies), plus
+ * at most ONE regular PR — the oldest eligible (lowest number).
+ * Hygiene runs every 30 min and on dev push, so the single armed
+ * slot refills as PRs land; everything else lands via land-all
+ * batches, which pre-merge many tips into one PR.
+ */
 export function selectAutoMerge(input: {
   prs: {
     number: number;
+    headRefName?: string;
     baseRefName: string;
     isDraft: boolean;
     labels: { name: string }[];
     autoMergeRequest: unknown;
   }[];
 }): number[] {
-  return input.prs
-    .filter(
-      (pr) =>
-        pr.baseRefName === 'dev' &&
-        !pr.isDraft &&
-        !pr.autoMergeRequest &&
-        !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge'),
-    )
+  const eligible = input.prs.filter(
+    (pr) =>
+      pr.baseRefName === 'dev' &&
+      !pr.isDraft &&
+      !pr.autoMergeRequest &&
+      !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge'),
+  );
+  const batches = eligible.filter((pr) => isBatchPr(pr.headRefName)).map((pr) => pr.number);
+  const oldestRegular = eligible
+    .filter((pr) => !isBatchPr(pr.headRefName))
+    .sort((a, b) => a.number - b.number)
+    .slice(0, 1)
     .map((pr) => pr.number);
+  return [...batches, ...oldestRegular].sort((a, b) => a - b);
 }
 
 /** WIP limit: new dispatch is refused while unlanded tips pile up. */
