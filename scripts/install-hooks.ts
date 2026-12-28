@@ -35,6 +35,10 @@ for (const name of readdirSync(path.join(root, '.githooks'))) {
   installed.push(name);
 }
 console.log(`install-hooks: installed ${installed.join(', ')} into ${hooksDir}`);
+// TODO merge driver (.gitattributes merge=todo): rows merge by item,
+// never line-union duplicates. Best effort like hooksPath below.
+await git(['config', 'merge.todo.name', 'Dockflow TODO table merge by item']);
+await git(['config', 'merge.todo.driver', 'bun scripts/todo-merge-driver.ts %O %A %B']);
 
 // Best effort: also point core.hooksPath at .githooks for clones
 // where config persists (Mac/desktop). Refuse to override a real
