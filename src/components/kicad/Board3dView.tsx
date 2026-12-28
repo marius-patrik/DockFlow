@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { ModelMesh, Vec3 } from '@/lib/kicad/model-mesh';
-import { useTRPCClient } from '@/lib/trpc';
 import {
   buildBoardScene,
   componentCollisions,
@@ -20,6 +19,7 @@ import {
   type SceneBox,
   type View3dPresentation,
 } from '@/lib/kicad/view3d';
+import { useTRPCClient } from '@/lib/trpc';
 
 const shade = (hex: string, factor: number, alpha = 1) => {
   const n = Number.parseInt(hex.replace('#', ''), 16);

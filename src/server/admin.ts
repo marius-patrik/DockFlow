@@ -2,8 +2,8 @@ import { TRPCError } from '@trpc/server';
 import { asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
-import { hasHostAccess } from './host-access';
 import { isMachineOwner } from './assistant';
+import { hasHostAccess } from './host-access';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**

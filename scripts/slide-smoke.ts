@@ -54,13 +54,6 @@ import {
   replaceSlideMatches,
 } from '../src/lib/slide-editing';
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
-import {
-  applyMaster,
-  createSlideFromLayoutDef,
-  ensureMasters,
-  insertLayout,
-  mastersSummary,
-} from '../src/lib/slide-masters';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
   chartToGrid,
@@ -102,6 +95,13 @@ import {
   resetSlideToLayout,
   SLIDE_THEMES,
 } from '../src/lib/slide-layouts';
+import {
+  applyMaster,
+  createSlideFromLayoutDef,
+  ensureMasters,
+  insertLayout,
+  mastersSummary,
+} from '../src/lib/slide-masters';
 import {
   classifyMediaSource,
   makeMediaShape,
