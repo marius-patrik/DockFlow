@@ -1134,3 +1134,84 @@ function NestedFileNode({
     </div>
   );
 }
+  nestExplorerEntries,
+} from '@/lib/workbench-options/nest-explorer-entries';
+/** Git decoration letter → dedicated theme var (§29 batch 3). */
+const GIT_DECORATION_COLORS: Record<string, string> = {
+  M: 'var(--git-decoration-modified-foreground)',
+  R: 'var(--git-decoration-modified-foreground)',
+  T: 'var(--git-decoration-modified-foreground)',
+  A: 'var(--git-decoration-added-foreground)',
+  D: 'var(--git-decoration-deleted-foreground)',
+  U: 'var(--git-decoration-untracked-foreground)',
+  C: 'var(--git-decoration-conflicting-foreground)',
+  '!': 'var(--git-decoration-ignored-foreground)',
+};
+  const fileNestingPatternsSetting = useSetting('explorer.fileNesting.patterns');
+  const fileNestingPatterns = fileNestingEnabled
+    ? parseFileNestingPatterns(fileNestingPatternsSetting)
+    : [];
+  const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
+  const [nestingToggles, setNestingToggles] = useState<ReadonlyMap<string, boolean>>(new Map());
+    if (!autoReveal || !selectedFile) return;
+    const timer = setTimeout(() => {
+      document
+        .querySelector(`[data-explorer-path="${CSS.escape(selectedFile)}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
+    }, 150);
+  }, [autoReveal, selectedFile]);
+    nestedChildren: FileEntry[] = [],
+      const nestingOpen = nestingToggles.get(entry.path) ?? fileNestingExpand;
+      const row = (
+          data-highlight-active={selectedFile === entry.path || undefined}
+            'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+            compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+            selectedFile === entry.path && 'bg-accent text-accent-foreground',
+            paddingLeft: `${depth * workbench.treeIndent + (nestedChildren.length > 0 ? 8 : 22)}px`,
+            ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
+              ? {
+                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent}px)`,
+                  backgroundSize: `${depth * workbench.treeIndent}px 100%`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: '8px 0',
+                }
+              : {}),
+          {nestedChildren.length > 0 ? (
+            <span
+              aria-hidden
+              onClick={(event) => {
+                setNestingToggles((prev) => new Map(prev).set(entry.path, !nestingOpen));
+              }}
+              className="shrink-0"
+              <ChevronRight
+                className={cn('size-3.5 shrink-0 transition-transform', nestingOpen && 'rotate-90')}
+              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
+            style={
+              decorationsColors && decorationFor(entry.path)
+                ? { color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }
+                : undefined
+            }
+            <span
+              className="ml-auto shrink-0 font-mono text-[10px]"
+              style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
+      if (nestedChildren.length === 0) return row;
+        <div key={entry.path} className="min-w-0">
+          {row}
+          {nestingOpen ? nestedChildren.map((child) => renderEntry(child, depth + 1)) : null}
+        autoRevealPath={autoReveal ? selectedFile : null}
+        fileNestingPatterns={fileNestingPatterns}
+            nestExplorerEntries(
+              fileNestingPatterns,
+            ).map((row) => renderEntry(row.entry, 0, row.children))
+  fileNestingPatterns,
+  renderEntry: (entry: FileEntry, depth: number, nestedChildren?: FileEntry[]) => React.ReactNode;
+  fileNestingPatterns: ReturnType<typeof parseFileNestingPatterns>;
+          fileNestingPatterns={fileNestingPatterns}
+        'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+        compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+      style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
+        <span
+          className="ml-auto shrink-0 font-mono text-[10px]"
+          style={{ color: GIT_DECORATION_COLORS[decoration] }}
+    nestExplorerEntries(sortExplorerEntries(visibleChildren, sortOrder), fileNestingPatterns).map(
+      (row) => renderEntry(row.entry, depth + 1, row.children),
