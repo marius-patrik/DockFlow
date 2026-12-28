@@ -354,7 +354,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   cancels, each key loads once, failure retries next dwell; unit
   tests `intent-prefetch.test.ts`.)
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
-  find-in-page/search highlights without jank.
+  find-in-page/search highlights without jank. (TODO row 45: one
+  shared fixed-pitch engine `src/lib/perf/virtual-window.ts` +
+  `scroll-top-for-index.ts` behind Music tracks and the Video
+  playlist, duplicates deleted; variable-height search matches
+  mount in 60-row chunks on scroll
+  `src/lib/perf/next-render-count.ts`, append-only so the scroll
+  anchor never moves. Remaining: Explorer tree and Database grid
+  adoption + screenshot evidence.)
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
   otherwise, time-remaining only when reliable. (TODO row 45:
   `src/lib/perf/resolve-progress.ts` — unknown total is indeterminate

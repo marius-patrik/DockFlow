@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
+import { useEffect, useRef, useState } from 'react';
 import { Copy } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -8,6 +9,7 @@ import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { requestLineReveal } from '@/lib/outline';
+import { nextRenderCount, RENDER_CHUNK } from '@/lib/perf/next-render-count';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { applyReplacement } from '@/lib/workspace-search/apply-replacement';
@@ -82,6 +84,36 @@ export function WorkspaceSearchResults({
     (result) =>
       !dismissed?.has(result.path) && !dismissed?.has(`${result.path}:${result.line ?? ''}`),
   );
+
+  // Chunked mounting (UX §10, TODO row 45): variable-height match
+  // rows mount RENDER_CHUNK at a time as the reader scrolls, so a
+  // 20k-result search never mounts (or highlights) in one burst and
+  // appending below the viewport keeps the scroll anchor stable.
+  const cappedTotal = Math.min(visible.length, maxResults);
+  const [renderCount, setRenderCount] = useState(RENDER_CHUNK);
+  const [chunkQuery, setChunkQuery] = useState(query);
+  if (chunkQuery !== query) {
+    setChunkQuery(query);
+    setRenderCount(RENDER_CHUNK);
+  }
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const shownCount = Math.min(renderCount, cappedTotal);
+  const hasMore = shownCount < cappedTotal;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: shownCount re-observes the moved sentinel after each chunk mounts
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRenderCount((current) => nextRenderCount(current, cappedTotal));
+        }
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, cappedTotal, shownCount]);
 
   useContextActions(['search-result'], (target) => {
     const path = target.payload.path;
@@ -263,12 +295,29 @@ export function WorkspaceSearchResults({
     );
   };
 
+  const footer = hasMore ? (
+    <div ref={sentinelRef} className="flex justify-center p-2">
+      <button
+        type="button"
+        onClick={() => setRenderCount((current) => nextRenderCount(current, cappedTotal))}
+        className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+      >
+        Show more results ({shownCount} of {cappedTotal})
+      </button>
+    </div>
+  ) : null;
+
   if (!grouped) {
-    return <>{visible.slice(0, maxResults).map(renderMatch)}</>;
+    return (
+      <>
+        {visible.slice(0, shownCount).map(renderMatch)}
+        {footer}
+      </>
+    );
   }
   return (
     <>
-      {groupSearchResults(visible.slice(0, maxResults)).map((group) => {
+      {groupSearchResults(visible.slice(0, shownCount)).map((group) => {
         const name = group.path.split('/').pop() ?? group.path;
         const dir = group.path.slice(0, group.path.length - name.length).replace(/\/$/, '');
         return (
@@ -316,6 +365,7 @@ export function WorkspaceSearchResults({
           </div>
         );
       })}
+      {footer}
     </>
   );
 }

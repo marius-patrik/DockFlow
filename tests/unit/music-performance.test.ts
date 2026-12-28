@@ -8,10 +8,10 @@ import {
   playbackStartStats,
   preloadDecision,
   scanProgress,
-  scrollTopForIndex,
   searchMusicIndex,
-  virtualWindow,
 } from '../../src/lib/music-performance';
+import { scrollTopForIndex } from '../../src/lib/perf/scroll-top-for-index';
+import { virtualWindow } from '../../src/lib/perf/virtual-window';
 
 describe('virtualWindow', () => {
   test('100k rows render only the visible window plus overscan', () => {

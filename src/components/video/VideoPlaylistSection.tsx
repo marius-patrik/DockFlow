@@ -20,6 +20,7 @@ import { toast } from '@/components/ui/toast';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { virtualWindow } from '@/lib/perf/virtual-window';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
 import type { QueueItem } from '@/lib/video-open';
@@ -34,7 +35,6 @@ import {
   playlistTotals,
   type RepeatMode,
   sortPlaylistRows,
-  virtualWindow,
 } from '@/lib/video-playlist';
 
 /** Video slice 13 (parity §11 + §14): playlist table (virtualised,
@@ -161,10 +161,11 @@ export function VideoPlaylistSection(props: {
 
   const rows = sortPlaylistRows(filterPlaylistRows(table.data?.rows ?? [], query), sort, direction);
   const win = virtualWindow({
-    total: rows.length,
+    count: rows.length,
     scrollTop,
     rowHeight: ROW_HEIGHT,
     viewportHeight: 224,
+    overscan: 8,
   });
   const queueRows: PlaylistRow[] = props.queue.map((item, index) => ({
     id: index,
