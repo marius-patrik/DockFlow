@@ -238,6 +238,16 @@ export default {
           'Format cells, freeze panes and filter ranges without changing the underlying values.',
         point3: 'Page setup previews fit, scale and margins before you print or export.',
       },
+      appearance: {
+        title: 'Appearance',
+        summary: 'Theme, density, fonts and shell layout — every visual choice in one place.',
+        point1:
+          'Profiles bundle a whole look; switching never loses the tweaks each profile remembers.',
+        point2:
+          'Colour, icon and layout layers stack, so a small override never means forking a whole theme.',
+        point3:
+          'Changes preview live on the real shell, and contrast warnings name unreadable combinations.',
+      },
     },
   },
   keyboardShortcutsHint:

@@ -243,6 +243,17 @@ export default {
         point3:
           'Nastavenie stránky ukáže náhľad prispôsobenia, mierky a okrajov pred tlačou alebo exportom.',
       },
+      appearance: {
+        title: 'Vzhľad',
+        summary:
+          'Téma, hustota, písma a rozloženie prostredia — každá vizuálna voľba na jednom mieste.',
+        point1:
+          'Profily združujú celý vzhľad; prepnutie nikdy nestratí úpravy, ktoré si každý profil pamätá.',
+        point2:
+          'Vrstvy farieb, ikon a rozloženia sa skladajú, takže malá úprava neznamená kopírovať celú tému.',
+        point3:
+          'Zmeny sa živo náhľadujú na skutočnom prostredí a varovania kontrastu pomenujú nečitateľné kombinácie.',
+      },
     },
   },
   keyboardShortcutsHint:
