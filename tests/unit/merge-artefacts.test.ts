@@ -241,6 +241,17 @@ describe('checkWhatsNewText', () => {
     const text = readFileSync(path.join(import.meta.dir, '..', '..', WHATS_NEW_PATH), 'utf8');
     expect(checkWhatsNewText(WHATS_NEW_PATH, text)).toEqual([]);
   });
+
+  test('split part files: spread aggregator passes, part entries checked', () => {
+    const aggregator = 'export const WHATS_NEW: WhatsNewEntry[] = [...part01, ...part02];\n';
+    expect(checkWhatsNewText(WHATS_NEW_PATH, aggregator)).toEqual([]);
+    const part = `export const WHATS_NEW_PART: WhatsNewEntry[] = [\n${entry()}];\n`;
+    expect(checkWhatsNewText('src/lib/help/whats-new/part-01.ts', part)).toEqual([]);
+    const fusedPart = part.replace("surface: 'Image',", "surface: 'Image',\n    surface: 'Video',");
+    expect(
+      checkWhatsNewText('src/lib/help/whats-new/part-01.ts', fusedPart).length,
+    ).toBeGreaterThan(0);
+  });
 });
 
 describe('scanMergeArtefacts', () => {
