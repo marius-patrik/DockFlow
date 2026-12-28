@@ -127,8 +127,8 @@ export function VoiceDictation({
   return (
     <VoiceInput
       status={status}
-      transcript={interim || undefined}
-      startedAt={startedAt}
+      {...(interim ? { transcript: interim } : {})}
+      {...(startedAt !== undefined ? { startedAt } : {})}
       onStart={start}
       onStop={stop}
       onCancel={cancel}

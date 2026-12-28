@@ -58,6 +58,7 @@ describe('chat helpers', () => {
         agentId: null,
         lastSeq: 9,
         lastReadSeq: 4,
+        archivedAt: null,
         createdAt,
         updatedAt,
       }),
@@ -70,6 +71,7 @@ describe('chat helpers', () => {
       lastSeq: 9,
       lastReadSeq: 4,
       unreadCount: 5,
+      archivedAt: null,
       createdAt: '2026-12-27T10:00:00.000Z',
       updatedAt: '2026-12-27T11:00:00.000Z',
     });

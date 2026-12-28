@@ -389,7 +389,11 @@ export function ChatComposer({
           toolbar={
             <span className="flex min-w-0 items-center gap-1.5">
               {toolbar}
-              <VoiceDictation value={value} onValueChange={onValueChange} disabled={disabled} />
+              <VoiceDictation
+                value={value}
+                onValueChange={onValueChange}
+                {...(disabled ? { disabled } : {})}
+              />
             </span>
           }
           allowEmpty={

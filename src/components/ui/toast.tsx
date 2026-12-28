@@ -47,7 +47,7 @@ const suppressedToasts = new Map<
     type?: string | undefined;
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
-    actionProps?: unknown;
+    actionProps?: Parameters<typeof toastManager.add>[0]['actionProps'];
     data?: unknown;
   }
 >();

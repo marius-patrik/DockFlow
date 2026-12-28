@@ -30,8 +30,8 @@ export interface Conversation {
   lastSeq: number;
   lastReadSeq: number;
   unreadCount: number;
-  /** Archive timestamp; null/absent = active (mirror rows predate it). */
-  archivedAt?: string | null;
+  /** Archive timestamp; null = active. Mirror rows predating it normalise to null on load. */
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -119,6 +119,7 @@ export function loadMirror(): ChatMirror {
             lastSeq: conversation.lastSeq ?? 0,
             lastReadSeq: conversation.lastReadSeq ?? 0,
             unreadCount: conversation.unreadCount ?? 0,
+            archivedAt: conversation.archivedAt ?? null,
           }))
         : [],
       selectedId: typeof parsed.selectedId === 'number' ? parsed.selectedId : null,

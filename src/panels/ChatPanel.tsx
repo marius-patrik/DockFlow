@@ -264,7 +264,10 @@ export function ChatPanel() {
         conversationId: conversation.id,
       });
       downloadText(
-        conversationMarkdown(title, messages),
+        conversationMarkdown(
+          title,
+          messages.map((message) => ({ ...message, parts: message.parts ?? null })),
+        ),
         conversationExportFilename(title),
         'text/markdown',
       );
