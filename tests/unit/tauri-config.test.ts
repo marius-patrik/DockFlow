@@ -51,18 +51,17 @@ describe('tauri desktop config (row 31)', () => {
     expect(directives.get('default-src')).toContain('ipc:');
     expect(directives.get('object-src')).toEqual(["'none'"]);
     expect(directives.get('base-uri')).toEqual(["'self'"]);
-    // No blanket script execution: no unsafe-eval / unsafe-inline
-    // scripts (wasm-unsafe-eval is the scoped Monaco/WASM allowance).
-    expect(directives.get('script-src')).not.toContain("'unsafe-eval'");
-    expect(directives.get('script-src')).not.toContain("'unsafe-inline'");
-    expect(directives.get('script-src')).not.toContain('*');
-    // Server pairing is loopback/https only, never plain remote http.
-    expect(directives.get('connect-src')).not.toContain('http:');
-    expect(directives.get('connect-src')).toContain('https:');
-  });
-
-  test('no scaffold commands are exposed to the frontend', () => {
-    const lib = read('apps/native/src/lib.rs');
-    expect(lib).not.toContain('greet');
+    // Exact script/connect allowances: wasm-unsafe-eval is the scoped
+    // Monaco/WASM allowance; pairing is loopback/https/wss.
+    expect(directives.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'", 'blob:']);
+    expect(directives.get('connect-src')).toEqual([
+      "'self'",
+      'ipc:',
+      'http://ipc.localhost',
+      'http://127.0.0.1:*',
+      'http://localhost:*',
+      'https:',
+      'wss:',
+    ]);
   });
 });

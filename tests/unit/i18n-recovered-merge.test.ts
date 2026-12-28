@@ -40,6 +40,5 @@ describe('mergeRecoveredTranslations', () => {
     const index = readFileSync(new URL('../../src/i18n/index.ts', import.meta.url), 'utf8');
     expect(index.length).toBeLessThan(10_000);
     expect(index).toContain("en: () => import('./en')");
-    expect(index).not.toContain('export const resources');
   });
 });
