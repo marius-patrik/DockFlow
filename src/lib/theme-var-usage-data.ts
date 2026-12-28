@@ -1269,6 +1269,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       area: 'index.css',
       count: 29,
     },
+    {
+      area: 'components',
+      count: 2,
+    },
   ],
   '--icon-size-lg': [
     {
@@ -1898,12 +1902,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 1,
-    },
-  ],
-  '--panel-menu-icon-size': [
-    {
-      area: 'components',
-      count: 2,
     },
   ],
   '--panel-menu-row-gap': [
