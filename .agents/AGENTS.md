@@ -121,6 +121,13 @@ Binaries in `~/workspace/tools/`.
   contributions remain the source; customization only transforms them.
   Built-in sections are ToolbarAction lists with stable ids
   (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
+  Per-scope `sections`/`hiddenSections`/`rootSections` order, hide and
+  flatten menu sections (`resolveContextMenuSections`); clipboard always
+  renders at root in every profile and cannot be hidden or demoted to a
+  submenu (Patrik 2026-12-28) — a target's own cut/copy/paste replace the
+  generic duplicates. Windows/macOS/VS Code `context-menu.json` layers
+  replicate their native menus as data (contract
+  `.agents/notes/plans/context-menu-profiles.md`).
 - Apps may have their own sidebars, consistent with the main sidebar.
 - Everything persists localStorage + Postgres per account ("data everywhere").
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
