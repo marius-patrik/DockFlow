@@ -60,7 +60,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Video sidebar → Subtitles',
     target: { kind: 'panel', panelId: 'video' },
   },
-  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   {
     date: '2026-12-28',
     title:
@@ -226,12 +225,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Slide panel',
   },
   {
-    date: '2026-12-28',
-    title:
-      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
-    surface: 'Document → Insert',
-  },
-  {
     date: '2026-12-27',
     title:
       'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
@@ -266,7 +259,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles',
-    surface: 'Styling',
   },
   {
     date: '2026-12-27',
@@ -503,12 +495,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-artefact gate: verification now catches unresolved conflict markers, fused whats-new entries and duplicate or invalid JSON left behind by parallel merges — and repaired the macOS profile colour file it caught',
     surface: 'Verification',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
-    surface: 'Repository',
   },
   {
     date: '2026-12-27',
