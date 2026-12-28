@@ -4551,11 +4551,11 @@ export function WysiwygEditor({
   );
 }
             author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
       <section
             <section
             </section>

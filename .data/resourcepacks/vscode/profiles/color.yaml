@@ -76,7 +76,7 @@ settings:
       --activitybar-border-width: 1px
       --activitybar-width: 48px
       --activitybar-button-size: 47px
-      --activitybar-icon-size: 24px
+      --icon-size-lg: 24px
       --min-target-size: 22px
       --tree-row-height: 22px
       --tree-row-height-compact: 22px
@@ -99,7 +99,6 @@ settings:
       --tab-preview-font-style: italic
       --tabbar-height: 35px
       --tabbar-control-size: 28px
-      --tabbar-control-icon-size: 16px
       --tabbar-control-gap: 0px
       --tabbar-control-radius: 4px
       --group-control-foreground: "#cccccc"
@@ -202,7 +201,6 @@ settings:
       --text-sm: 13px
       --sidebar-header-icon-display: none
       --activitybar-horizontal-height: 35px
-      --activitybar-horizontal-icon-size: 20px
       --tab-radius: 6px
       --tab-pill-background: transparent
       --tab-pill-foreground: "#9d9d9d"
@@ -282,7 +280,7 @@ settings:
       --activitybar-border-width: 1px
       --activitybar-width: 48px
       --activitybar-button-size: 47px
-      --activitybar-icon-size: 24px
+      --icon-size-lg: 24px
       --min-target-size: 22px
       --tree-row-height: 22px
       --tree-row-height-compact: 22px
@@ -305,7 +303,6 @@ settings:
       --tab-preview-font-style: italic
       --tabbar-height: 35px
       --tabbar-control-size: 28px
-      --tabbar-control-icon-size: 16px
       --tabbar-control-gap: 0px
       --tabbar-control-radius: 4px
       --group-control-foreground: "#3b3b3b"
@@ -408,7 +405,6 @@ settings:
       --text-sm: 13px
       --sidebar-header-icon-display: none
       --activitybar-horizontal-height: 35px
-      --activitybar-horizontal-icon-size: 20px
       --tab-radius: 6px
       --tab-pill-background: transparent
       --tab-pill-foreground: "#6e6e6e"

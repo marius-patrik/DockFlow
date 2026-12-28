@@ -20,7 +20,9 @@ const FORBIDDEN = [
 ];
 
 function sourceFiles(): string[] {
-  return globSync('{src,profiles}/**/*.{ts,tsx,css,json}', { cwd: root }).filter(
+  return globSync('{src,profiles,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}', {
+    cwd: root,
+  }).filter(
     (file) => !file.includes('components/hairline/') && !file.includes('components/react-bits/'),
   );
 }
