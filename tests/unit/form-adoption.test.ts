@@ -373,3 +373,55 @@ describe('UX phase 56 form-error adoption wave 14 wiring', () => {
     expect(source).not.toContain('disabled={!renameDraft.trim()');
   });
 });
+
+describe('UX phase 54 form-error adoption wave 12 wiring', () => {
+  test('thread new label/milestone explain blank, Enter submits', () => {
+    const source = readSource('src/components/github/thread-meta/part-01.tsx');
+    expect(source).toContain('htmlFor="github-new-label-name"');
+    expect(source).toContain('htmlFor="github-new-milestone-title"');
+    expect(source).toContain('<FormErrorSummary errors={labelErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={milestoneErrors} />');
+    expect(source).toContain("focusFormField('github-new-label-name')");
+    expect(source).toContain("focusFormField('github-new-milestone-title')");
+    expect(source).not.toContain('disabled={!newLabel.trim()');
+    expect(source).not.toContain('disabled={!newMilestone.trim()');
+  });
+  test('sheet custom theme name explains blank, Enter submits', () => {
+    const source = readSource('src/components/sheet/sheet-themes-section.tsx');
+    expect(source).toContain('htmlFor="sheet-custom-theme-name"');
+    expect(source).toContain('<FormErrorSummary errors={customErrors} />');
+    expect(source).toContain("focusFormField('sheet-custom-theme-name')");
+    expect(source).not.toContain('disabled={!customName.trim()}');
+  });
+  test('music artwork URL and genre rename explain blank fields', () => {
+    const source = readSource('src/components/music/music-metadata-view.tsx');
+    expect(source).toContain('htmlFor="music-artwork-url"');
+    expect(source).toContain('htmlFor="music-genre-from"');
+    expect(source).toContain('htmlFor="music-genre-to"');
+    expect(source).toContain('<FormErrorSummary errors={artworkErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={genreErrors} />');
+    expect(source).not.toContain('disabled={!artworkUrl.trim()');
+    expect(source).not.toContain('disabled={!genreFrom.trim()');
+  });
+});
+
+describe('UX phase 55 form-error adoption wave 13 wiring', () => {
+  test('document open path/URL explain blank, Enter submits', () => {
+    const source = readSource('src/panels/DocumentEmptyState.tsx');
+    expect(source).toContain('htmlFor="document-open-path"');
+    expect(source).toContain('htmlFor="document-open-url"');
+    expect(source).toContain('<FormErrorSummary errors={pathErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={urlErrors} />');
+    expect(source).toContain("focusFormField('document-open-path')");
+    expect(source).toContain("focusFormField('document-open-url')");
+    expect(source).not.toContain('disabled={!path.trim()}');
+    expect(source).not.toContain('disabled={!url.trim()}');
+  });
+  test('document style-set name explains blank, Enter submits', () => {
+    const source = readSource('src/components/document/DocumentStylesPane.tsx');
+    expect(source).toContain('htmlFor="document-new-style-set-name"');
+    expect(source).toContain('<FormErrorSummary errors={setErrors} />');
+    expect(source).toContain("focusFormField('document-new-style-set-name')");
+    expect(source).not.toContain('disabled={!newSetName.trim()}');
+  });
+});
