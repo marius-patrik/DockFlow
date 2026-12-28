@@ -1484,7 +1484,7 @@ applyRenderOperator(materialDoc, 'togglePass', { pass: 'z' });
 check('render pass toggle', renderPlan(materialDoc).passCount === 2);
 check(
   'compositor evaluates default graph',
-  evaluateCompositor(materialDoc, { width: 4, height: 2 }).meanColor[0] === 0.5,
+  Math.abs(evaluateCompositor(materialDoc, { width: 4, height: 2 }).meanColor[0] - 0.5) < 1e-6,
 );
 applyRenderOperator(materialDoc, 'queueJob');
 check('render job queues', (materialDoc.render?.jobs.length ?? 0) === 1);
