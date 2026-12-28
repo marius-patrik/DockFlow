@@ -283,17 +283,147 @@ export const sheetPageSetupSchema = z.object({
 export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
 export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
 
-/** Chart object bound to cell ranges (slice 21, Forecast first). */
+/** Chart types (slice 18, docs/plans/sheet-charts.md). */
+export const sheetChartTypeSchema = z.enum([
+  'column',
+  'columnStacked',
+  'columnPercentStacked',
+  'bar',
+  'barStacked',
+  'barPercentStacked',
+  'line',
+  'lineMarkers',
+  'lineStacked',
+  'linePercentStacked',
+  'area',
+  'areaStacked',
+  'areaPercentStacked',
+  'pie',
+  'doughnut',
+  'scatter',
+  'scatterLines',
+  'scatterSmooth',
+]);
+export type SheetChartType = z.infer<typeof sheetChartTypeSchema>;
+
+export const sheetChartSeriesSchema = z.object({
+  /** Literal series name; nameRef (A1 cell) wins when set. */
+  name: z.string().max(255).optional(),
+  nameRef: z.string().max(64).optional(),
+  /** A1 range of values on the chart's sheet. */
+  valuesRef: z.string().min(1).max(64),
+  /** A1 range of category labels (defaults to the chart's). */
+  categoriesRef: z.string().max(64).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
+  hidden: z.boolean().default(false),
+});
+export type SheetChartSeries = z.infer<typeof sheetChartSeriesSchema>;
+
+/** Embedded chart object (slice 18). Computation is server-side. */
 export const sheetChartSchema = z.object({
   id: z.string().min(1).max(128),
-  kind: z.enum(['line', 'column']),
-  title: z.string().max(255).default(''),
-  categoryRange: z.string().max(512).optional(),
+  name: z.string().min(1).max(255),
+  type: sheetChartTypeSchema.default('column'),
+  title: z.string().max(512).optional(),
+  /** Accessibility alt text (slice 22 review). */
   altText: z.string().max(1024).optional(),
-  series: z
-    .array(z.object({ name: z.string().max(255), range: z.string().min(1).max(512) }))
-    .max(255)
-    .default([]),
+  /** A1 cell the title is linked to (Excel linked chart title). */
+  titleRef: z.string().max(64).optional(),
+  categoryAxisTitle: z.string().max(512).optional(),
+  valueAxisTitle: z.string().max(512).optional(),
+  /** Source range the chart was created from (switch row/column). */
+  dataRange: sheetRangeSchema.optional(),
+  seriesIn: z.enum(['columns', 'rows']).default('columns'),
+  categoriesRef: z.string().max(64).optional(),
+  series: z.array(sheetChartSeriesSchema).min(1).max(255),
+  legend: z.enum(['none', 'right', 'bottom', 'top', 'left']).default('bottom'),
+  dataLabels: z
+    .object({
+      showValue: z.boolean().default(false),
+      showCategory: z.boolean().default(false),
+      showSeries: z.boolean().default(false),
+      showPercent: z.boolean().default(false),
+      showLeaderLines: z.boolean().default(false),
+      position: z
+        .enum(['outsideEnd', 'insideEnd', 'insideBase', 'center', 'bestFit'])
+        .default('outsideEnd'),
+    })
+    .default({
+      showValue: false,
+      showCategory: false,
+      showSeries: false,
+      showPercent: false,
+      showLeaderLines: false,
+      position: 'outsideEnd',
+    }),
+  /** Excel gap width: 0-500 (% of bar width). */
+  gapWidth: z.number().int().min(0).max(500).default(150),
+  /** Excel series overlap: -100..100. */
+  overlap: z.number().int().min(-100).max(100).default(-27),
+  doughnutHoleSize: z.number().int().min(0).max(90).default(50),
+  firstSliceAngle: z.number().int().min(0).max(360).default(0),
+  palette: z.enum(['colorful', 'monochromatic']).default('colorful'),
+  majorGridlines: z.boolean().default(true),
+  showHiddenData: z.boolean().default(false),
+  emptyCells: z.enum(['gap', 'zero', 'span']).default('gap'),
+  valueAxis: z
+    .object({
+      min: z.number().optional(),
+      max: z.number().optional(),
+      majorUnit: z.number().positive().optional(),
+      logScale: z.boolean().default(false),
+      reverse: z.boolean().default(false),
+    })
+    .default({ logScale: false, reverse: false }),
+  trendline: z
+    .object({
+      type: z
+        .enum([
+          'none',
+          'linear',
+          'exponential',
+          'logarithmic',
+          'power',
+          'polynomial',
+          'movingAverage',
+        ])
+        .default('none'),
+      order: z.number().int().min(2).max(6).default(2),
+      period: z.number().int().min(2).max(100).default(2),
+      forecastForward: z.number().min(0).max(1000).default(0),
+      forecastBackward: z.number().min(0).max(1000).default(0),
+      displayEquation: z.boolean().default(false),
+      displayRSquared: z.boolean().default(false),
+    })
+    .default({
+      type: 'none',
+      order: 2,
+      period: 2,
+      forecastForward: 0,
+      forecastBackward: 0,
+      displayEquation: false,
+      displayRSquared: false,
+    }),
+  errorBars: z
+    .object({
+      kind: z
+        .enum(['none', 'fixed', 'percentage', 'standardDeviation', 'standardError'])
+        .default('none'),
+      value: z.number().min(0).max(1_000_000).default(0),
+    })
+    .default({ kind: 'none', value: 0 }),
+  /** Anchor cell + size in px; fully adjustable. */
+  anchor: z
+    .object({
+      row: z.number().int().min(0).default(0),
+      column: z.number().int().min(0).default(0),
+      width: z.number().int().min(80).max(4000).default(480),
+      height: z.number().int().min(60).max(4000).default(288),
+    })
+    .default({ row: 0, column: 0, width: 480, height: 288 }),
 });
 export type SheetChart = z.infer<typeof sheetChartSchema>;
 
@@ -332,7 +462,7 @@ export const sheetWorksheetSchema = z.object({
   pageSetup: sheetPageSetupSchema.default(blankPageSetup),
   /** Formulas > Show Formulas toggle (slice 18). */
   showFormulas: z.boolean().default(false),
-  /** Chart objects on this sheet (slice 21). */
+  /** Embedded chart objects (slice 18; forecast charts slice 21). */
   charts: z.array(sheetChartSchema).max(1024).default([]),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
