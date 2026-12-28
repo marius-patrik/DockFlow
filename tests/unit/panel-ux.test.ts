@@ -33,6 +33,7 @@ import { removeSavedThreadFilter } from '../../src/lib/panel-ux/remove-saved-thr
 import { rowsExportFileName } from '../../src/lib/panel-ux/rows-export-file-name';
 import { savedQueryName } from '../../src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
+import { permissionOptionScope } from '../../src/lib/panel-ux/permission-option-scope';
 import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
@@ -455,5 +456,25 @@ describe('branchTitle (TODO row 63 message branch)', () => {
     expect(dictationLocale('sk')).toBe('sk-SK');
     expect(dictationLocale('en')).toBe('en-GB');
     expect(dictationLocale('en-US')).toBe('en-US');
+  });
+  test('permission options state their scope and remembered choices', () => {
+    expect(permissionOptionScope('allow_once')).toEqual({
+      scope: 'allow-once',
+      remembered: false,
+      labelKey: 'permissionScopeAllowOnce',
+    });
+    expect(permissionOptionScope('allow_always').remembered).toBe(true);
+    expect(permissionOptionScope('reject_always').scope).toBe('reject-always');
+    expect(permissionOptionScope('reject-once').scope).toBe('reject-once');
+  });
+
+  test('permission scope falls back to the option label, then unknown', () => {
+    expect(permissionOptionScope(undefined, 'Always allow').scope).toBe('allow-always');
+    expect(permissionOptionScope(undefined, 'Deny this time').scope).toBe('reject-once');
+    expect(permissionOptionScope('custom', 'Proceed')).toEqual({
+      scope: 'unknown',
+      remembered: false,
+      labelKey: 'permissionScopeUnknown',
+    });
   });
 });

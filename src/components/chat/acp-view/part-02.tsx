@@ -24,6 +24,7 @@ import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { formatCount } from '@/lib/number-format/format-count';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
+import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -537,12 +538,12 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
           return (
             <Alert key={requestId}>
               <ShieldAlert />
-              <AlertTitle>Permission requested</AlertTitle>
+              <AlertTitle>{t('panelUx.permissionTitle')}</AlertTitle>
               <AlertDescription className="flex flex-col gap-2">
                 <span>
                   {typeof toolCall.title === 'string'
                     ? toolCall.title
-                    : `${agentLabel} wants to run a tool.`}
+                    : t('panelUx.permissionWants', { agent: agentLabel })}
                 </span>
                 {toolCall.rawInput !== undefined ? (
                   <pre className="max-h-40 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] whitespace-pre-wrap">
@@ -550,28 +551,43 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
                   </pre>
                 ) : null}
                 <span className="flex flex-wrap gap-1.5">
-                  {options.map((option) => (
-                    <Button
-                      key={String(option.optionId)}
-                      size="sm"
-                      variant={
-                        typeof option.kind === 'string' && option.kind.startsWith('reject')
-                          ? 'destructive'
-                          : 'default'
-                      }
-                      onClick={() => void answerPermission(requestId, String(option.optionId))}
-                    >
-                      {typeof option.name === 'string' ? option.name : String(option.optionId)}
-                    </Button>
-                  ))}
+                  {options.map((option) => {
+                    const scope = permissionOptionScope(option.kind, option.name);
+                    return (
+                      <Button
+                        key={String(option.optionId)}
+                        size="sm"
+                        variant={scope.scope.startsWith('reject') ? 'destructive' : 'default'}
+                        onClick={() => void answerPermission(requestId, String(option.optionId))}
+                      >
+                        <span className="flex flex-col items-start leading-tight">
+                          <span>
+                            {typeof option.name === 'string'
+                              ? option.name
+                              : String(option.optionId)}
+                          </span>
+                          <span className="text-[10px] font-normal opacity-80">
+                            {t(`panelUx.${scope.labelKey}`)}
+                          </span>
+                        </span>
+                      </Button>
+                    );
+                  })}
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => void answerPermission(requestId, null)}
                   >
-                    Cancel
+                    {t('panelUx.permissionCancel')}
                   </Button>
                 </span>
+                {options.some(
+                  (option) => permissionOptionScope(option.kind, option.name).remembered,
+                ) ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t('panelUx.permissionRememberNote')}
+                  </span>
+                ) : null}
               </AlertDescription>
             </Alert>
           );

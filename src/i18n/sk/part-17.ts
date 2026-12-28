@@ -678,6 +678,16 @@ export default {
     exportConversationFailed: 'Konverzáciu sa nepodarilo exportovať',
     voiceBlocked: 'Povoľte mikrofón v nastaveniach webu v prehliadači a skúste to znova.',
     voiceNotHeard: 'Hovorte o niečo bližšie k mikrofónu a skúste to znova.',
+    permissionTitle: 'Vyžadované povolenie',
+    permissionWants: '{{agent}} chce spustiť nástroj.',
+    permissionCancel: 'Zrušiť',
+    permissionScopeAllowOnce: 'Len tentoraz',
+    permissionScopeAllowAlways: 'Zapamätané: vždy povoliť',
+    permissionScopeRejectOnce: 'Tentoraz odmietnuť',
+    permissionScopeRejectAlways: 'Zapamätané: vždy odmietnuť',
+    permissionScopeUnknown: 'Rozsah určuje agent',
+    permissionRememberNote:
+      'Zapamätané voľby platia pre ďalšie požiadavky tohto agenta, kým ich v agentovi nezmeníte.',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',
