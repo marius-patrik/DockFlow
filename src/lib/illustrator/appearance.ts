@@ -101,6 +101,32 @@ export function addAppearanceItem(appearance: Appearance, kind: 'fill' | 'stroke
   return { ...appearance, items: [item, ...appearance.items] };
 }
 
+export function duplicateAppearanceItem(appearance: Appearance, itemId: string): Appearance {
+  const index = appearance.items.findIndex((i) => i.id === itemId);
+  if (index < 0) return appearance;
+  const copy = structuredClone(appearance.items[index]) as AppearanceItem;
+  copy.id = newId(copy.kind);
+  const items = [...appearance.items];
+  items.splice(index, 0, copy);
+  return { ...appearance, items };
+}
+export function removeAppearanceItem(appearance: Appearance, itemId: string): Appearance {
+  return { ...appearance, items: appearance.items.filter((i) => i.id !== itemId) };
+}
+/** Move an item one step toward the top (-1) or bottom (+1) of the stack. */
+export function moveAppearanceItem(
+  appearance: Appearance,
+  itemId: string,
+  delta: -1 | 1,
+): Appearance {
+  const index = appearance.items.findIndex((i) => i.id === itemId);
+  const target = index + delta;
+  if (index < 0 || target < 0 || target >= appearance.items.length) return appearance;
+  const items = [...appearance.items];
+  const [moved] = items.splice(index, 1);
+  items.splice(target, 0, moved as AppearanceItem);
+  return { ...appearance, items };
+}
 export function updateAppearanceItem(
   appearance: Appearance,
   itemId: string,

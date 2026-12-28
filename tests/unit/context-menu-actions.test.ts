@@ -30,6 +30,7 @@ mock.module('@/lib/layout', () => ({
   sendPanelToScratchpad: () => {},
   setWindowRule: () => {},
   snapPanelById: () => {},
+  stackWindowById: () => true,
   toggleAlwaysOnTopById: () => {},
   toggleFloatPanelById: () => {},
 }));
@@ -114,6 +115,10 @@ describe('context-menu action builders', () => {
       'window.scratchpad-send',
       'window.scratchpad-remove',
       'window.always-on-top',
+      'window.raise',
+      'window.lower',
+      'window.bring-to-front',
+      'window.send-to-back',
       'window.picture-in-picture',
       'window.snap-left-half',
       'window.snap-right-half',

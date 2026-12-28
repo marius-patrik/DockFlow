@@ -54,6 +54,15 @@ import {
   resolveUpdateChannel,
   resolveWalkthroughsOpenOnInstall,
 } from '@/lib/workbench-options/resolve-settings-batch4';
+import {
+  resolveAutoForwardPorts,
+  resolveDebugOpenDebug,
+  resolveDebugToolBarLocation,
+  resolveInlineChatEnabled,
+  resolveOpenRepositoryInParentFolders,
+  resolveSimpleDialogEnable,
+  resolveWorkspaceTrustEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch5';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
@@ -746,6 +755,36 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   );
   document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
     merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
+  // Canonical VS Code keys (settings batch 5): resolved data-*
+  // contract for surfaces that do not exist yet.
+  document.documentElement.dataset.openRepositoryInParentFolders =
+    resolveOpenRepositoryInParentFolders(merged['git.openRepositoryInParentFolders']);
+  document.documentElement.dataset.debugToolBarLocation = resolveDebugToolBarLocation(
+    merged['debug.toolBarLocation'],
+  );
+  document.documentElement.dataset.debugOpenDebug = resolveDebugOpenDebug(
+    merged['debug.openDebug'],
+  );
+  document.documentElement.dataset.workspaceTrustEnabled = resolveWorkspaceTrustEnabled(
+    merged['security.workspace.trust.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.autoForwardPorts = resolveAutoForwardPorts(
+    merged['remote.autoForwardPorts'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.inlineChatEnabled = resolveInlineChatEnabled(
+    merged['inlineChat.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.simpleDialogEnable = resolveSimpleDialogEnable(
+    merged['files.simpleDialog.enable'],
   )
     ? 'on'
     : 'off';

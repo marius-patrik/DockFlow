@@ -332,5 +332,3 @@ describe('interchange', () => {
     expect(() => importImageGraphic(new Uint8Array([1, 2, 3]))).toThrow();
   });
 });
-expect(board.footprints[0]?.pads[1]?.netId).toBe(mid?.id ?? -1);
-expect(board.footprints[0]?.pads[0]?.netId).toBe(vcc?.id ?? -1);

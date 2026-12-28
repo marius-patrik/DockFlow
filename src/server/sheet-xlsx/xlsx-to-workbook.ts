@@ -3,6 +3,9 @@ import JSZip from 'jszip';
 import {
   blankPageSetup,
   columnLetters,
+  defaultCalculation,
+  defaultReviewSettings,
+  defaultViewSettings,
   officeTheme,
   type SheetHyperlink,
   type SheetPageSetup,
@@ -31,6 +34,8 @@ interface SheetXmlExtras {
   hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
   /** Workbook theme from xl/theme/theme1.xml (slice 17). */
   theme?: SheetWorkbook['theme'];
+  /** calcPr + workbookPr date1904 (slice 19). */
+  calculation?: SheetWorkbook['calculation'];
 }
 
 async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
@@ -81,12 +86,31 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       /<definedName[^>]*name="_xlnm\.Print_Area"[^>]*localSheetId="(\d+)"[^>]*>([^<]*)<\/definedName>/g,
     ))
       printAreas.set(Number(match[1]), match[2] as string);
+    const calcPr = workbookXml.match(/<calcPr\b([^>]*)\/>/)?.[1] ?? '';
+    const calcAttr = (attrName: string) =>
+      new RegExp(`\\b${attrName}="([^"]*)"`).exec(calcPr)?.[1];
+    const calcMode = calcAttr('calcMode');
+    const calculation: SheetWorkbook['calculation'] = {
+      ...defaultCalculation(),
+      mode:
+        calcMode === 'manual'
+          ? 'manual'
+          : calcMode === 'autoNoTable'
+            ? 'autoExceptDataTables'
+            : 'auto',
+      iterate: calcAttr('iterate') === '1' || calcAttr('iterate') === 'true',
+      maxIterations: Math.min(32767, Math.max(1, Number(calcAttr('iterateCount')) || 100)),
+      maxChange: Number(calcAttr('iterateDelta')) > 0 ? Number(calcAttr('iterateDelta')) : 0.001,
+      fullCalcOnLoad: calcAttr('fullCalcOnLoad') === '1' || calcAttr('fullCalcOnLoad') === 'true',
+      date1904: /<workbookPr\b[^>]*\bdate1904="(1|true)"/.test(workbookXml),
+    };
     return {
       rowBreaks: breaks,
       colBreaks,
       printAreas,
       hyperlinkAttrs,
       theme: themeXml ? themeFromXml(themeXml) : undefined,
+      calculation,
     };
   } catch {
     return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
@@ -361,6 +385,8 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
           style: {},
         })),
       ),
+      showFormulas: false,
+      charts: [],
       dataValidations: Object.entries(
         (ws as unknown as { dataValidations?: { model?: Record<string, Record<string, unknown>> } })
           .dataValidations?.model ?? {},
@@ -466,6 +492,35 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),
     customThemes: [],
+    watches: [],
+    calculation: xmlExtras.calculation ?? defaultCalculation(),
+    scenarios: [],
+    comments: [],
+    notes: [],
+    review: defaultReviewSettings(),
+    view: {
+      ...defaultViewSettings(),
+      activeSheetId: sheetOrder[0],
+      activeWindowId: 'window-1',
+    },
+    customViews: [],
+    sheetViews: [],
+    windows: [
+      {
+        id: 'window-1',
+        title: `${name}:1`,
+        sheetId: sheetOrder[0] as string,
+        mode: 'normal',
+        zoom: 100,
+        hidden: false,
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+        sideBySide: false,
+        synchronousScrolling: false,
+      },
+    ],
     final: false,
   };
 }

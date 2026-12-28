@@ -106,7 +106,7 @@ describe('sheet forecast (slice 21)', () => {
     expect(sheet?.cellData['28']['2']?.f).toContain('FORECAST.ETS($A29');
     expect(sheet?.cellData['28']['3']?.f).toContain('FORECAST.ETS.CONFINT');
     expect(sheet?.cellData['28']['1']).toBeUndefined();
-    expect(sheet?.charts[0]?.kind).toBe('column');
+    expect(sheet?.charts[0]?.type).toBe('column');
     expect(sheet?.charts[0]?.series.map((s) => s.name)).toContain('Upper Confidence Bound');
     // Computed values land in the returned workbook.
     expect(typeof sheet?.cellData['28']['2']?.v).toBe('number');

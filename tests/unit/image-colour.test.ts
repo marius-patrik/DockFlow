@@ -148,4 +148,3 @@ describe('image colour (§44)', () => {
     expect(resolveMismatch(withException, 'rgb', 'Adobe RGB (1998)', 'sRGB').action).toBe('ask');
   });
 });
-expect([...new Uint8Array(inflateSync(found!.compressed))]).toEqual([...profile]);
