@@ -571,10 +571,10 @@ export function DocumentBackstageBar({
               const starter = templateStarterContent(item);
               const thumb =
                 previewSize === 'small'
-                  ? 'h-14 w-11 text-[4px]'
+                  ? 'h-14 w-11'
                   : previewSize === 'large'
-                    ? 'h-28 w-20 text-[7px]'
-                    : 'h-20 w-14 text-[5px]';
+                    ? 'h-28 w-20'
+                    : 'h-20 w-14';
               return (
                 <button
                   key={item.id}
@@ -585,7 +585,10 @@ export function DocumentBackstageBar({
                 >
                   <span
                     aria-hidden
-                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-left leading-tight text-muted-foreground ${thumb}`}
+                    style={{
+                      fontSize: previewSize === 'small' ? 4 : previewSize === 'large' ? 7 : 5,
+                    }}
+                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-left leading-none text-muted-foreground ${thumb}`}
                   >
                     <span className="block whitespace-pre-line">
                       {templatePreviewLines(item).join('\n')}
