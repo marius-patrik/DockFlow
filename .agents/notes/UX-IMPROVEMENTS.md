@@ -307,7 +307,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   drop indicators. (Tab move left/right buttons in the group header;
   split/float buttons, pinned move earlier/later context actions,
   diagram arrow-nudge, file cut/paste and shell-layout KeyboardSensor
-  already existed. Visible drop-indicator evidence remains.)
+  already existed. Drop indicators now render through the shell
+  `data-drop-indicator` system (profile outline/fill/dashed styles):
+  file-tree folder targets and pinned-app reorder targets carry it via
+  `dropIndicatorAttrs`, unit-tested. Screenshot evidence remains.)
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
   sub-24 px shell targets fixed or padded.
 - [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
