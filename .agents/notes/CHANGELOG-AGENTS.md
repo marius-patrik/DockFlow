@@ -6495,3 +6495,11 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.
 
 - 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.
+- 2026-12-27: Repository parity slice 47 comment minimize/hide
+  (`docs/plans/github-comment-minimize.md`): pure classifier/state
+  engine (`src/lib/github-comment-minimize.ts`), GraphQL
+  minimizeComment/unminimizeComment procedures (auto-MCP), minimized
+  state in issue/PR/review detail via batched `nodes(ids:)`
+  Minimizable fetch and discussion detail directly, shared
+  `CommentMinimize` collapsed rendering with peek + reason picker,
+  EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
