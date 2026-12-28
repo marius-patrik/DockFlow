@@ -7,7 +7,7 @@ import { parseKeybindingsJson } from '../../src/lib/keybindings-json/parse-keybi
 import { serializeKeybindingsJson } from '../../src/lib/keybindings-json/serialize-keybindings-json';
 import { stripJsonc } from '../../src/lib/keybindings-json/strip-jsonc';
 
-const known = new Set(['palette.open', 'sidebar.toggle', 'chat.send']);
+const known = new Set(['palette.open', 'sidebar.toggle', 'agent.send']);
 
 describe('normalizeVscodeKey', () => {
   test('modifiers, chords and key names', () => {
@@ -74,7 +74,7 @@ describe('parseKeybindingsJson', () => {
       `[
         { "key": "ctrl+shift+p", "command": "palette.open" },
         { "key": "ctrl+b", "command": "-sidebar.toggle" },
-        { "key": "ctrl+enter", "command": "chat.send", "when": "inputFocus" }
+        { "key": "ctrl+enter", "command": "agent.send", "when": "inputFocus" }
       ]`,
       known,
     );
@@ -96,7 +96,7 @@ describe('parseKeybindingsJson', () => {
       },
       {
         binding: 'mod+enter',
-        commandId: 'chat.send',
+        commandId: 'agent.send',
         remove: false,
         whenClause: 'inputFocus',
         hasWhenClause: true,
@@ -156,15 +156,15 @@ describe('parseKeybindingsJson', () => {
 describe('apply + serialize round-trip', () => {
   const base = {
     stack: { 'sidebar.toggle': 'mod+b' },
-    defaults: { 'palette.open': 'mod+k', 'chat.send': 'mod+enter' },
+    defaults: { 'palette.open': 'mod+k', 'agent.send': 'mod+enter' },
   };
   test('apply folds over stack, removal unbinds, mismatch noted', () => {
     const { entries } = parseKeybindingsJson(
       `[
         { "key": "ctrl+shift+p", "command": "palette.open" },
         { "key": "ctrl+b", "command": "-sidebar.toggle" },
-        { "key": "ctrl+x", "command": "-chat.send" },
-        { "key": "ctrl+enter", "command": "chat.send", "when": "inputFocus" }
+        { "key": "ctrl+x", "command": "-agent.send" },
+        { "key": "ctrl+enter", "command": "agent.send", "when": "inputFocus" }
       ]`,
       known,
     );
@@ -172,21 +172,21 @@ describe('apply + serialize round-trip', () => {
     expect(layer.overrides).toEqual({
       'palette.open': 'mod+shift+p',
       'sidebar.toggle': '',
-      'chat.send': 'mod+enter',
+      'agent.send': 'mod+enter',
     });
     // No `when` on a bind entry is unconditional: the explicit ''
     // stops a stack/default clause resurrecting for palette.open.
-    expect(layer.whenClauses).toEqual({ 'palette.open': '', 'chat.send': 'inputFocus' });
+    expect(layer.whenClauses).toEqual({ 'palette.open': '', 'agent.send': 'inputFocus' });
     expect(layer.notes).toHaveLength(1);
   });
   test('export -> parse -> apply reproduces the layer', () => {
     const layer = {
       overrides: { 'palette.open': 'mod+shift+p', 'sidebar.toggle': '' },
-      whenClauses: { 'chat.send': 'inputFocus' },
+      whenClauses: { 'agent.send': 'inputFocus' },
     };
     const text = serializeKeybindingsJson(
       layer,
-      { ...base, effectiveWhenClauses: { 'chat.send': 'inputFocus' } },
+      { ...base, effectiveWhenClauses: { 'agent.send': 'inputFocus' } },
       false,
     );
     expect(text).toContain('"-sidebar.toggle"');
@@ -195,7 +195,7 @@ describe('apply + serialize round-trip', () => {
     const applied = applyKeybindingsEntries(entries, base);
     // The when-only override exports its effective binding explicitly,
     // and palette.open's unconditional entry records an explicit ''.
-    expect(applied.overrides).toEqual({ ...layer.overrides, 'chat.send': 'mod+enter' });
+    expect(applied.overrides).toEqual({ ...layer.overrides, 'agent.send': 'mod+enter' });
     expect(applied.whenClauses).toEqual({ ...layer.whenClauses, 'palette.open': '' });
   });
   test('cleared clause and unbound clause override round-trip exactly', () => {

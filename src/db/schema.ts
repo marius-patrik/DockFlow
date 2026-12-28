@@ -218,10 +218,10 @@ export const dbConnections = pgTable(
 export type DbConnection = typeof dbConnections.$inferSelect;
 
 /**
- * Chat conversations for the Chat panel. `kind` is 'chat' (LiteLLM gateway),
+ * Agent conversations for the Agent panel. `kind` is 'agent' (LiteLLM gateway),
  * 'acp' (coding agent over the Agent Client Protocol, `agentId` = preset id)
  * or 'assistant' (file bridge to Assistant). `model` is the LiteLLM model name for
- * kind 'chat'. Title starts empty and is auto-filled from the first user
+ * kind 'agent'. Title starts empty and is auto-filled from the first user
  * message when the client does not set one.
  */
 export const conversations = pgTable(
@@ -259,16 +259,16 @@ export const conversations = pgTable(
 export type Conversation = typeof conversations.$inferSelect;
 
 /**
- * Chat messages. `parts` is the AI SDK UIMessage parts array stored as
+ * Agent messages. `parts` is the AI SDK UIMessage parts array stored as
  * opaque jsonb so text/tool/reasoning parts round-trip without migrations.
  * `seq` is the per-conversation sequence (DB slice 4, #297): gapless from
  * the `conversations.last_seq` counter, allocated in the insert
  * transaction. Nullable only for rows predating the column — they are
- * backfilled in id order on first access (see server/chat/chat-seq.ts),
+ * backfilled in id order on first access (see server/agent/agent-seq.ts),
  * after which every row carries a seq. History pages by keyset cursor on
  * (conversation_id, seq), never OFFSET.
  */
-export const chatMessages = pgTable(
+export const agentMessages = pgTable(
   'chat_messages',
   {
     id: serial('id').primaryKey(),
@@ -286,7 +286,7 @@ export const chatMessages = pgTable(
   ],
 );
 
-export type ChatMessage = typeof chatMessages.$inferSelect;
+export type AgentMessage = typeof agentMessages.$inferSelect;
 
 /** Music library tracks (docs/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
@@ -801,7 +801,7 @@ export const sshHosts = pgTable(
     proxyJump: text('proxy_jump'),
     defaultPath: text('default_path'),
     sshAlias: text('ssh_alias'),
-    authMethod: text('auth_method').notNull().default('agent'),
+    authMethod: text('auth_method').notNull().default('chat'),
     credentialItemId: text('credential_item_id'),
     source: text('source').notNull().default('manual'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

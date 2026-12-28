@@ -10,8 +10,8 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Chat drafts survive switching, closing and reloading — restored with a note',
-    surface: 'Chat',
+    title: 'Agent drafts survive switching, closing and reloading — restored with a note',
+    surface: 'Agent',
   },
   {
     date: '2026-12-27',
@@ -72,7 +72,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Counts and percents follow your language too — grouping, decimals and all',
-    surface: 'Chat, Repository, Database',
+    surface: 'Agent, Repository, Database',
   },
   {
     date: '2026-12-27',
@@ -120,7 +120,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Density per surface (chrome, lists, forms, chat) and a touch mode with 44px targets in Settings',
+      'Density per surface (chrome, lists, forms, agent) and a touch mode with 44px targets in Settings',
     surface: 'Settings → Appearance',
   },
   {

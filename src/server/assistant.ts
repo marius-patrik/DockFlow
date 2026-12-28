@@ -10,7 +10,7 @@ import { isMachineOwner } from './machine-owner';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
- * Assistant bridge: a file-based mailbox between Dockflow's Chat panel and
+ * Assistant bridge: a file-based mailbox between Dockflow's Agent panel and
  * the user's own assistant agent (any agent that watches the mailbox). Dockflow writes inbox/<id>.json, Assistant
  * answers in outbox/<id>.json, finished exchanges move to processed/.
  * Full protocol: ops/assistant-bridge.md.
@@ -219,8 +219,8 @@ export const assistantRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       await requireOwner(ctx.session.user);
-      // The conversation id ties the exchange to the Chat panel thread;
-      // message persistence itself goes through chat.messages.
+      // The conversation id ties the exchange to the Agent panel thread;
+      // message persistence itself goes through agent.messages.
       void input.conversationId;
       return sendAssistantMessage(ctx.session.user, input.text);
     }),

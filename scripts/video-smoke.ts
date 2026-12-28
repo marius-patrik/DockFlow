@@ -1614,7 +1614,7 @@ check(
     'watchRoomJoin' in videoRouter._def.procedures &&
     'watchRoomState' in videoRouter._def.procedures &&
     'watchRoomCommand' in videoRouter._def.procedures &&
-    'watchRoomChat' in videoRouter._def.procedures &&
+    'watchRoomAgent' in videoRouter._def.procedures &&
     'watchRoomLeave' in videoRouter._def.procedures,
 );
 

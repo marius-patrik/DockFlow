@@ -20,7 +20,7 @@ import {
  */
 
 // The jsonb document tables: whole-payload blobs whose shape evolves.
-// (Auxiliary jsonb columns on entity tables — music tags, chat parts,
+// (Auxiliary jsonb columns on entity tables — music tags, agent parts,
 // keychain urls — are not document payloads and are out of this slice.)
 const documentTables = [
   layouts,

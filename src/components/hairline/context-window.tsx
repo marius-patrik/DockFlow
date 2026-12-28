@@ -43,7 +43,7 @@ export interface ContextItem {
   id: string;
   label: string;
   tokens: number;
-  /** Optional category tag (e.g. "system", "file", "tool", "chat"). */
+  /** Optional category tag (e.g. "system", "file", "tool", "agent"). */
   kind?: string | undefined;
   /** Pinned items stay through compaction and cannot be removed. */
   pinned?: boolean | undefined;

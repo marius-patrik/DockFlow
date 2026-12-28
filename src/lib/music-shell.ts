@@ -3,7 +3,7 @@
  * now-playing snapshot the shell reads (status-bar element, toolbar),
  * the transport command catalogue registered in the central keybinding
  * registry (rebindable, palette-visible), omnibar library suggestions,
- * and the context-bus item for sending a track/queue to Chat/Assistant/ACP.
+ * and the context-bus item for sending a track/queue to Agent/Assistant/ACP.
  * Pure logic + a tiny external store; the Music panel owns playback and
  * publishes snapshots + a command handler while mounted.
  */
@@ -367,11 +367,11 @@ export function musicTargetActionIds(target: MusicFocusTarget): string[] {
       ...base,
       'music.target.favourite',
       'music.target.edit-metadata',
-      'music.target.send-to-chat',
+      'music.target.send-to-agent',
       'music.target.remove',
     ];
   }
-  return [...base, 'music.target.send-to-chat'];
+  return [...base, 'music.target.send-to-agent'];
 }
 
 /** Parse a ctxAttrs payload (track ids travel comma-joined). */

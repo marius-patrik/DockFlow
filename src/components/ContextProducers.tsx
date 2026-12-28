@@ -6,7 +6,7 @@ import { useTRPCClient } from '@/lib/trpc';
  * Always-mounted context producers (docs/plans/context-bus.md §2).
  * Server-owned capture (diff/file/folder) goes through context.capture;
  * client-owned state (editor/terminal selection, page, DB cell, diagram,
- * document, chat message) is captured from the resolved target/DOM.
+ * document, agent message) is captured from the resolved target/DOM.
  */
 export function ContextProducers() {
   const client = useTRPCClient();
@@ -121,7 +121,7 @@ export function ContextProducers() {
   });
 
   useContextProducer({
-    targetTypes: ['chat-message'],
+    targetTypes: ['agent-message'],
     capture: async (target) => {
       const text = target.payload.text ?? target.element?.textContent?.trim() ?? target.label ?? '';
       if (!text) return null;
@@ -129,7 +129,7 @@ export function ContextProducers() {
         makeContextItem({
           kind: 'text',
           label: target.label ?? target.type,
-          source: { panelId: target.panelId ?? 'chat', targetType: target.type },
+          source: { panelId: target.panelId ?? 'agent', targetType: target.type },
           ref: target.payload.url ? { url: target.payload.url } : undefined,
           body: text,
         }),
@@ -138,7 +138,7 @@ export function ContextProducers() {
   });
 
   // GitHub targets capture the full thread/repo from the server (body,
-  // comments, README), not the row's DOM text — "Send to Chat/Assistant/ACP"
+  // comments, README), not the row's DOM text — "Send to Agent/Assistant/ACP"
   // on any repo/issue/PR row carries the real content.
   useContextProducer({
     targetTypes: ['github-issue', 'github-pull', 'github-repo'],

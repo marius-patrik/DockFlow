@@ -123,7 +123,7 @@ describe('music shell integration', () => {
       'music.target.play',
       'music.target.play-next',
       'music.target.add-to-queue',
-      'music.target.send-to-chat',
+      'music.target.send-to-agent',
     ]);
     expect(musicTargetActionIds({ ...album, trackIds: [] })).toEqual([]);
     expect(musicTargetKey(track)).toBe('music-track:7');

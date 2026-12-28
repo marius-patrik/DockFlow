@@ -113,7 +113,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   github: 'github',
   flow: 'workflow',
   data: 'database',
-  chat: 'message-square',
+  agent: 'message-square',
   browser: 'compass',
   keychain: 'key',
   document: 'file-text',

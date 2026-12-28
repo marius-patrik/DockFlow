@@ -9,7 +9,7 @@ export const PANEL_CATALOGUE = [
   { id: 'github', title: 'Repository' },
   { id: 'flow', title: 'Diagram' },
   { id: 'data', title: 'Database' },
-  { id: 'chat', title: 'Agent' },
+  { id: 'agent', title: 'Agent' },
   { id: 'browser', title: 'Browser' },
   { id: 'keychain', title: 'Keychain' },
   { id: 'document', title: 'Document' },

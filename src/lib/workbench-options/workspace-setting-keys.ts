@@ -84,6 +84,6 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'debug.openDebug',
   'security.workspace.trust.enabled',
   'remote.autoForwardPorts',
-  'inlineChat.enabled',
+  'inlineAgent.enabled',
   'files.simpleDialog.enable',
 ];

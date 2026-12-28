@@ -47,7 +47,7 @@ describe('per-region density (§B)', () => {
       statusbar: '[data-shell-region-container="statusbar"]',
       main: '.dockflow-main-card',
     };
-    const surfaceAt = css.indexOf('html[data-density-chat="spacious"]');
+    const surfaceAt = css.indexOf('html[data-density-agent="spacious"]');
     for (const region of DENSITY_REGIONS) {
       for (const preset of ['compact', 'comfortable', 'spacious']) {
         const selector = `html[data-density-region-${region}="${preset}"] ${selectors[region]} {`;

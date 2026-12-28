@@ -340,8 +340,8 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
         onSelect: () => runShellCommand('lyrics'),
       },
       {
-        id: 'music.send-to-chat',
-        label: t('music.shellSendToChat'),
+        id: 'music.send-to-agent',
+        label: t('music.shellSendToAgent'),
         icon: Send,
         disabled: !nowPlaying,
         onSelect: () => {
@@ -429,8 +429,8 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
         group: t('music.title'),
         onSelect: () => first && setMetadataTracks([first]),
       },
-      'music.target.send-to-chat': {
-        label: t('music.shellSendToChat'),
+      'music.target.send-to-agent': {
+        label: t('music.shellSendToAgent'),
         icon: Send,
         group: t('music.title'),
         separatorBefore: true,

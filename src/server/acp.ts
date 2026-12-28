@@ -1,7 +1,7 @@
 /**
  * ACP (Agent Client Protocol) client: spawns coding agents (Claude Code,
  * Codex, Gemini CLI, or the bundled mock) as stdio subprocesses and bridges
- * them to the Chat panel.
+ * them to the Agent panel.
  *
  * Flow: acp.start spawns + initialize + session/new (cwd = project root).
  * acp.prompt fires session/prompt; everything the agent streams back is

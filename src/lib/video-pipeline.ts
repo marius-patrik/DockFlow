@@ -100,7 +100,7 @@ export const VIDEO_PIPELINE_CATALOGUE: PipelineCatalogueEntry[] = [
   {
     id: 'context-bus',
     title: 'Context-bus producer',
-    mechanism: 'Current media/position/selection payload sendable to Chat',
+    mechanism: 'Current media/position/selection payload sendable to Agent',
     status: 'live',
   },
 ];

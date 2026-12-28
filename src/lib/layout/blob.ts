@@ -84,6 +84,24 @@ export function pruneSerializedLayout(layout: unknown): SerializedDockview | nul
   };
   if (!source.panels || typeof source.panels !== 'object') return null;
 
+  // Persisted layouts used panel id 'chat' before the Agent rename.
+  if (source.panels.chat && !source.panels.agent) {
+    source.panels.agent = source.panels.chat;
+    delete source.panels.chat;
+  }
+  for (const panel of Object.values(source.panels)) {
+    if (panel?.contentComponent === 'chat') panel.contentComponent = 'agent';
+  }
+  const migrateViews = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    const record = node as Record<string, unknown>;
+    if (Array.isArray(record.views)) {
+      record.views = record.views.map((id) => (id === 'chat' ? 'agent' : id));
+    }
+    if (record.activeView === 'chat') record.activeView = 'agent';
+    for (const value of Object.values(record)) migrateViews(value);
+  };
+  migrateViews(source);
   const kept = new Set<string>();
   for (const [id, panel] of Object.entries(source.panels)) {
     if (panel?.contentComponent && KNOWN_COMPONENTS.has(panel.contentComponent)) {

@@ -141,7 +141,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     return () => clearTimeout(timer);
   }, [focused, mode, hasSuggestions, value, debounceMs, registrationKey]);
 
-  // Multiline auto-grow (chat), capped so the bar overlays rather than pushes.
+  // Multiline auto-grow (agent), capped so the bar overlays rather than pushes.
   const multiline = Boolean(contribution?.multiline);
   useEffect(() => {
     void [value]; // trigger only: value is the auto-grow signal
@@ -168,7 +168,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       setValue('');
       suppressSuggestionsRef.current = true;
     }
-    // Chat/terminal-style bars (clearOnSubmit) keep focus for the next line;
+    // Agent/terminal-style bars (clearOnSubmit) keep focus for the next line;
     // search/navigation bars hand focus back to the panel they acted on.
     if (!clear) inputRef.current?.blur();
   };
@@ -604,14 +604,14 @@ export function ShellOmnibar({ region }: { region: ShellRegionId }) {
 /**
  * Command centre (general shell element, any profile): centred search box
  * showing the workspace name; click opens quick open / the command
- * palette, sparkle opens Chat. Styled from the omnibar theme vars.
+ * palette, sparkle opens Agent. Styled from the omnibar theme vars.
  */
 export function CommandCentre() {
   const { t } = useTranslation();
   // window.commandCenter: master switch over the placed element.
   const commandCenter = useSetting<boolean>('window.commandCenter') !== false;
-  // chat.commandCenterEnabled: governs only the chat sparkle.
-  const chatEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
+  // agent.commandCenterEnabled: governs only the agent sparkle.
+  const agentEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
   const workspace = activeRepo.fullName ?? activeRepo.label;
@@ -632,12 +632,12 @@ export function CommandCentre() {
           <span className="min-w-0 truncate">{workspace}</span>
         </button>
       </Tip>
-      {chatEnabled ? (
-        <Tip content={t('chat', { defaultValue: 'Agent' })}>
+      {agentEnabled ? (
+        <Tip content={t('agent', { defaultValue: 'Agent' })}>
           <button
             type="button"
-            onClick={() => openPanel('chat')}
-            aria-label={t('chat', { defaultValue: 'Agent' })}
+            onClick={() => openPanel('agent')}
+            aria-label={t('agent', { defaultValue: 'Agent' })}
             className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />

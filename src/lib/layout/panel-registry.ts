@@ -62,7 +62,7 @@ export const PANEL_IDS = [
   'github',
   'flow',
   'data',
-  'chat',
+  'agent',
   'browser',
   'keychain',
   'document',
@@ -137,11 +137,11 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading database…',
     ),
   },
-  chat: {
-    id: 'chat',
-    titleKey: 'chat',
+  agent: {
+    id: 'agent',
+    titleKey: 'agent',
     component: lazyPanel(
-      () => import('@/panels/ChatPanel').then((module) => ({ default: module.ChatPanel })),
+      () => import('@/panels/AgentPanel').then((module) => ({ default: module.AgentPanel })),
       'Loading agent…',
     ),
   },
@@ -390,7 +390,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   problems: () => import('@/panels/ProblemsPanel'),
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
-  chat: () => import('@/panels/ChatPanel'),
+  agent: () => import('@/panels/AgentPanel'),
   flow: () => import('@/panels/FlowPanel'),
   document: () => import('@/panels/DocumentPanel'),
   browser: () => import('@/panels/BrowserPanel'),

@@ -18,7 +18,7 @@ const PANEL_IDS = [
   'github',
   'flow',
   'data',
-  'chat',
+  'agent',
   'browser',
   'keychain',
   'document',

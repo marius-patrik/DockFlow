@@ -33,7 +33,7 @@ const many = capContextItems(
     makeContextItem({
       kind: 'text',
       label: `t${i}`,
-      source: { panelId: 'chat', targetType: 'chat-message' },
+      source: { panelId: 'agent', targetType: 'agent-message' },
       body: 'y'.repeat(60_000),
     }),
   ),

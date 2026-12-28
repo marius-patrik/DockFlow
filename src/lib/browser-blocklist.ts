@@ -103,7 +103,7 @@ export const BROWSER_BLOCKED_HOSTNAMES: readonly string[] = [
   'ads.tiktok.com',
   'business-api.tiktok.com',
   'pixel.facebook.com',
-  'tr.snapchat.com',
+  'tr.snapagent.com',
   'ct.pinterest.com',
   'analytics.pinterest.com',
   'ads.pinterest.com',

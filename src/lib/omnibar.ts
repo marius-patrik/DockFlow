@@ -30,7 +30,7 @@ import { useAppStore } from '@/store/app-store';
  * closures never go stale. Registrations are keyed by hook instance and
  * cleaned up on unmount; passing `null` withdraws a contribution.
  *
- * Matchers: an exact Dockview panel id ('git', 'chat', 'editor:src/App.tsx',
+ * Matchers: an exact Dockview panel id ('git', 'agent', 'editor:src/App.tsx',
  * 'browser:<id>', 'pdf:<id>') or a prefix ending in ':' ('editor:',
  * 'browser:', 'pdf:') matching every instance of that kind. Resolution:
  * exact beats prefix, longer prefix beats shorter, later registration wins
@@ -70,11 +70,11 @@ export interface OmnibarSuggestion {
 
 export interface OmnibarContribution {
   placeholder: string;
-  /** Context label, e.g. 'Browser', 'Files', 'Chat' (palette header, aria). */
+  /** Context label, e.g. 'Browser', 'Files', 'Agent' (palette header, aria). */
   modeLabel: string;
   /** Leading icon (lucide-animated preferred). */
   icon?: OmnibarIcon | undefined;
-  /** Controlled value (browser URL, settings search, chat draft…). */
+  /** Controlled value (browser URL, settings search, agent draft…). */
   value?: string | undefined;
   /** Seed for the uncontrolled input when this panel becomes active. */
   defaultValue?: string | undefined;
@@ -94,11 +94,11 @@ export interface OmnibarContribution {
       | ((event: ReactKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => boolean)
       | undefined;
   };
-  /** Textarea with auto-grow (chat); Enter sends, Shift+Enter newline. */
+  /** Textarea with auto-grow (agent); Enter sends, Shift+Enter newline. */
   multiline?: boolean | undefined;
   /** Submit-button aria-label/tooltip; the button shows iff onSubmit is set. */
   submitLabel?: string | undefined;
-  /** Clear the input after submit/select (chat, terminal). Default false. */
+  /** Clear the input after submit/select (agent, terminal). Default false. */
   clearOnSubmit?: boolean | undefined;
   /** Select all text on focus (URL bar). */
   selectOnFocus?: boolean | undefined;
@@ -384,7 +384,7 @@ registerCommand({
 });
 
 /* ------------------------------------------------------------------ */
-/* Submit bridge (send path lives in a child view, e.g. Chat)          */
+/* Submit bridge (send path lives in a child view, e.g. Agent)          */
 /* ------------------------------------------------------------------ */
 
 const submitBridges = new Map<string, (value: string) => void>();

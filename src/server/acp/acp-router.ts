@@ -10,7 +10,7 @@ import { stopAcpSession } from './stop-acp-session';
 
 // ---------------------------------------------------------------------------
 // tRPC `acp` router (auth + ownership; conversation ownership is enforced by
-// chat.conversations when the UI creates the conversation — here we only
+// agent.conversations when the UI creates the conversation — here we only
 // bind the session to the signed-in user)
 // ---------------------------------------------------------------------------
 

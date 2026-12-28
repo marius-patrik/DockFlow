@@ -123,14 +123,14 @@ describe('settings search tokenisation and section identity', () => {
 
   test('section match is identity, not incidental description words', () => {
     const workspace = sections.find((section) => section.id === 'workspace');
-    const chat = sections.find((section) => section.id === 'chat');
+    const agent = sections.find((section) => section.id === 'agent');
     // "git"/"gateway" appear in section descriptions; matching the whole
     // section would surface every field instead of narrowing.
     expect(workspace && matchesSectionQuery(workspace, 'git')).toBe(false);
-    expect(chat && matchesSectionQuery(chat, 'gateway')).toBe(false);
+    expect(agent && matchesSectionQuery(agent, 'gateway')).toBe(false);
     // The concepts still find their fields.
     expect(keysFor('git')).toContain('git.autofetch');
-    expect(keysFor('gateway')).toContain('chat.defaultModel');
+    expect(keysFor('gateway')).toContain('agent.defaultModel');
   });
 
   test('workspace/music/video sections have identity synonyms (CS/SK)', () => {

@@ -8,7 +8,7 @@ export default {
     shellPlay: 'Prehrať',
     shellPause: 'Pozastaviť',
     shellOmnibarPlaceholder: 'Hľadať v knižnici, alebo napíšte pauza / ďalšia / náhodne…',
-    shellSendToChat: 'Poslať skladbu do chatu',
+    shellSendToAgent: 'Poslať skladbu do chatu',
     shellOpenInMusic: 'Otvoriť v Hudbe',
     shellAddToMusicLibrary: 'Pridať do knižnice Hudby',
     shellAddedToLibrary: 'Pridané do knižnice Hudby',

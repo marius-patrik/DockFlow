@@ -39,7 +39,7 @@ export type FloatCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-rig
 export type FloatEdge = 'left' | 'right';
 
 export interface FloatProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Floating card content (call widget, mini player, timer, agent status, support chat). */
+  /** Floating card content (call widget, mini player, timer, agent status, support agent). */
   children: React.ReactNode;
   /** Live content shown inside the slim edge tab while tucked against the left or right wall. */
   edgePeek?: React.ReactNode;
