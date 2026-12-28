@@ -2264,9 +2264,9 @@ export { documentPathFromPanelId };
               <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} className="animate-spin" />
       className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
               : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
-            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
-                <HoverAnimatedIcon icon={LinkIcon} size={15} />
+            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
+                <HoverAnimatedIcon icon={LinkIcon} size={16} />
             // Design > Set as default: new documents seed from the
             // stored template design (docs/plans/document-design.md).
             const defaultDesign = loadDefaultDesign();
