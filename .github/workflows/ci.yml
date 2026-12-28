@@ -48,9 +48,15 @@ name: CI
   push:
     branches: [dev, main]
   pull_request:
-    # Default types + ready_for_review: drafts skip every job, so
-    # marking ready must trigger the first full run.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Base dev/main only: stack children (base = parent branch)
+    # queueing full CI saturated the queue (measured 2026-12-28
+    # 22:25 CET: 93/100 queued runs were stack children, roots
+    # starved). A child cannot merge to dev until retargeted;
+    # retarget fires `edited`, which runs full CI on the exact
+    # tree that would land. Drafts skip every job, so
+    # ready_for_review triggers the first full run.
+    branches: [dev, main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
     inputs:
       desktop_trial:
@@ -88,6 +94,7 @@ jobs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       behind: ${{ steps.classify.outputs.behind }}
       typecheck_runner: ${{ steps.classify.outputs.typecheck_runner }}
+      desktop_runner: ${{ steps.classify.outputs.desktop_runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -403,7 +410,10 @@ jobs:
     # fall back to ubuntu. (2026-12-28: runs-on pinned at run
     # creation queued 12 Typechecks on an offline desktop for
     # hours and flipping the variable did not reroute them.)
-    # Typecheck only: heaviest named job, one runner serialises.
+    # Named jobs (Typecheck/Lint/Format/Dead code) route to the
+    # desktop runner pool (3 instances) when online; heavy shards
+    # stay ubuntu (postgres services, linux tools). Queue measured
+    # 2026-12-28 22:25: 100 runs queued / 5 in progress hosted.
     runs-on: ${{ fromJSON(needs.changes.outputs.typecheck_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
@@ -423,7 +433,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -442,7 +452,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -461,7 +471,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository

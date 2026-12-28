@@ -27,7 +27,7 @@
  *
  * Env in: EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY,
  * GH_TOKEN, DESKTOP_RUNNER_VAR, HEAD_REPO. Out:
- * docs_only/behind=true|false and typecheck_runner (JSON label
+ * docs_only/behind=true|false and desktop_runner/typecheck_runner (JSON label
  * array) appended to $GITHUB_OUTPUT.
  *
  * Typecheck routing (2026-12-28 incident: desktop runner went
@@ -114,10 +114,10 @@ export const UBUNTU_RUNNER = ['ubuntu-24.04'];
 export const DESKTOP_RUNNER = ['self-hosted', 'Windows', 'X64', 'dockflow-desktop'];
 
 /**
- * Pure Typecheck route: desktop only when opted in, runner online,
+ * Pure desktop-pool route (Typecheck/Lint/Format/Dead code): desktop only when opted in, runner online,
  * and head non-fork; ubuntu otherwise (fail-safe fallback).
  */
-export function typecheckRunner(input: {
+export function desktopRunner(input: {
   variable: string | undefined;
   eventName: string | undefined;
   headRepo: string | undefined;
@@ -211,7 +211,7 @@ if (import.meta.main) {
     DESKTOP_RUNNER_VAR === 'true' && GITHUB_REPOSITORY
       ? await desktopRunnerOnline(GITHUB_REPOSITORY).catch(() => false)
       : false;
-  const route = typecheckRunner({
+  const route = desktopRunner({
     variable: DESKTOP_RUNNER_VAR,
     eventName: EVENT_NAME,
     headRepo: HEAD_REPO || GITHUB_REPOSITORY,
@@ -219,10 +219,13 @@ if (import.meta.main) {
     runnerOnline,
   });
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
-  console.log(`typecheck_runner=${JSON.stringify(route.labels)} — ${route.reason}`);
+  console.log(`desktop_runner=${JSON.stringify(route.labels)} — ${route.reason}`);
   if (GITHUB_OUTPUT)
     appendFileSync(
       GITHUB_OUTPUT,
-      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\n`,
+      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\ndesktop_runner=${JSON.stringify(route.labels)}\n`,
     );
 }
+
+/** Back-compat alias: routing now covers all named jobs. */
+export const typecheckRunner = desktopRunner;

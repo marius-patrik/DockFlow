@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
@@ -417,25 +418,16 @@ function CustomZoomInput({
   label: string;
   onZoom: (zoom: number) => void;
 }) {
-  const [customZoom, setCustomZoom] = useState('');
-  const commit = () => {
-    const next = Number(customZoom);
-    if (customZoom.trim() && Number.isFinite(next)) onZoom(next);
-    setCustomZoom('');
-  };
   return (
-    <input
-      type="number"
+    <NumericInput
       min={10}
       max={400}
       step={1}
-      value={customZoom}
-      placeholder={String(zoom)}
+      unit="%"
+      value={zoom}
       aria-label={label}
-      className="w-16 rounded-md border bg-transparent px-1 py-1 text-xs"
-      onChange={(e) => setCustomZoom(e.target.value)}
-      onKeyDown={(e) => e.key === 'Enter' && commit()}
-      onBlur={commit}
+      className="h-7 w-16 px-1 text-xs"
+      onChange={onZoom}
     />
   );
 }

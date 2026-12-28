@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -93,18 +94,17 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
               <option value="icc">.icc</option>
             </select>
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             {t('imageExportExtras.lutSize')}
-            <input
+            <NumericInput
               aria-label={t('imageExportExtras.lutSize')}
               className={`${inputCls} w-16`}
-              type="number"
               min={2}
               max={64}
               value={lutSize}
-              onChange={(event) => setLutSize(Number(event.target.value))}
+              onChange={setLutSize}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             onClick={() => exportLut.mutate({ id: doc.id, format: lutFormat, size: lutSize })}

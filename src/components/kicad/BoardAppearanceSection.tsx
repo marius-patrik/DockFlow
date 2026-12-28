@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -380,30 +381,23 @@ export function BoardAppearanceSection({
               onSetup(updateStackupEntry(setup, index, { material: event.target.value }))
             }
           />
-          <Input
+          <NumericInput
             className="h-7 w-16"
             aria-label={`${entry.name} thickness mm`}
-            type="number"
-            step="0.005"
-            min="0.001"
-            defaultValue={entry.thicknessMm}
-            key={`t-${entry.name}-${entry.thicknessMm}`}
-            onBlur={(event) =>
-              onSetup(updateStackupEntry(setup, index, { thicknessMm: Number(event.target.value) }))
-            }
+            step={0.005}
+            min={0.001}
+            unit="mm"
+            value={entry.thicknessMm}
+            onChange={(value) => onSetup(updateStackupEntry(setup, index, { thicknessMm: value }))}
           />
           {entry.kind === 'dielectric' && (
-            <Input
+            <NumericInput
               className="h-7 w-14"
               aria-label={`${entry.name} epsilon r`}
-              type="number"
-              step="0.1"
-              min="1"
-              defaultValue={entry.epsilonR ?? 4.5}
-              key={`e-${entry.name}-${entry.epsilonR ?? ''}`}
-              onBlur={(event) =>
-                onSetup(updateStackupEntry(setup, index, { epsilonR: Number(event.target.value) }))
-              }
+              step={0.1}
+              min={1}
+              value={entry.epsilonR ?? 4.5}
+              onChange={(value) => onSetup(updateStackupEntry(setup, index, { epsilonR: value }))}
             />
           )}
           {entry.kind !== 'copper' && (
@@ -465,17 +459,16 @@ export function BoardAppearanceSection({
         <div key={key} className="flex items-center gap-1 text-xs">
           <span className="w-24">{label}</span>
           {([0, 1] as const).map((axis) => (
-            <Input
+            <NumericInput
               key={axis}
               className="h-7 w-20"
-              type="number"
-              step="0.5"
+              step={0.5}
               aria-label={`${label} ${axis === 0 ? 'x' : 'y'}`}
-              defaultValue={setup[key][axis]}
+              value={setup[key][axis]}
               id={`kicad-${key}-${axis}`}
-              onBlur={(event) => {
+              onChange={(value) => {
                 const next: [number, number] = [...setup[key]];
-                next[axis] = Number(event.target.value) || 0;
+                next[axis] = value;
                 onSetup({ ...setup, [key]: next });
               }}
             />

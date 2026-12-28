@@ -74,6 +74,13 @@ export default {
   keyboardShortcuts: 'Klávesové zkratky',
   help: {
     whatsNewOpen: 'Otevřít',
+    tutorialTitle: 'Tutoriály panelů',
+    tutorialHint:
+      'Otevřete panel, vyzkoušejte každý krok přímo v něm a odškrtněte ho. Postup se ukládá v tomto zařízení.',
+    tutorialProgress: 'Hotovo {{done}} z {{total}} kroků',
+    tutorialComplete: 'Tutoriál dokončen',
+    tutorialReset: 'Začít znovu',
+    tutorialStepDone: 'Označit krok jako hotový',
     whatsNewPromptTitle: 'Novinky: {{count}} změn od vaší poslední návštěvy',
     whatsNewPromptAction: 'Zobrazit novinky',
     aboutVersionUpdated: 'Verze {{version}} · Aktualizováno {{date}}',
@@ -84,6 +91,7 @@ export default {
       tour: 'Prohlídka',
       setup: 'Kontrolní seznam nastavení',
       'whats-new': 'Novinky',
+      docs: 'Dokumentace',
       about: 'O aplikaci',
       report: 'Nahlásit problém',
     },

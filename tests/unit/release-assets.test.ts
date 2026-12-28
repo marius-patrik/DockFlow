@@ -93,7 +93,7 @@ describe('client asset names', () => {
     expect(clientAssetName('dockflow_0.0.2348_amd64.deb', prefix)).toBe(`${prefix}.deb`);
     expect(clientAssetName('Dockflow-0.0.2348-1.x86_64.rpm', prefix)).toBe(`${prefix}.rpm`);
     expect(clientAssetName('Dockflow_0.0.2348_aarch64.dmg', prefix)).toBe(`${prefix}.dmg`);
-    expect(clientAssetName('Dockflow.app.tar.gz.sig', prefix)).toBeNull();
+    expect(clientAssetName('Dockflow.app.tar.gz.sig', prefix)).toBe(`${prefix}.app.tar.gz.sig`);
   });
 });
 
