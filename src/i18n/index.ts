@@ -7826,6 +7826,7 @@ export const resources = {
     },
   },
 };
+import { resolvePreferredLanguage } from '../lib/resolve-preferred-language';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:
@@ -7833,6 +7834,12 @@ export const resources = {
  * `i18nReady` before first render, so strings are present exactly as
  * before; language switches go through `ensureLanguage` so the bundle is
  * registered before i18next changes language.
+ *
+ * Recovered 2026-12-28 (PR #145): this file previously carried the whole
+ * English tree inline plus orphan section tails fused after the export
+ * by land-batch union merges, and did not parse. The English tree now
+ * lives in ./en (recovered, parity with cs/sk); never union-merge the
+ * locale files.
  */
 const lazyLocales: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
   en: () => import('./en'),
@@ -7856,22 +7863,25 @@ export async function ensureLanguage(code: string): Promise<void> {
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
-const detectedLanguage =
-  typeof navigator !== 'undefined'
-    ? navigator.languages
-        ?.map((language) => language.slice(0, 2).toLowerCase())
-        .find((language) => ['en', 'cs', 'sk'].includes(language))
-    : undefined;
+// First run (no explicit `general.language` setting yet) follows the
+// browser's language preferences; applySettings overrides this the
+// moment a stored/explicit choice exists.
+const preferredLanguage = resolvePreferredLanguage(
+  typeof navigator !== 'undefined' ? navigator.languages : undefined,
+);
 
 void i18n.use(initReactI18next).init({
   resources: {},
   lng: detectedLanguage ?? 'en',
+  lng: preferredLanguage,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });
 
 /** Resolves once the detected locale + English fallback are registered. */
 export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');
+/** Resolves once the preferred locale + English fallback are registered. */
+export const i18nReady: Promise<void> = ensureLanguage(preferredLanguage);
 
 // html lang always follows the active locale (UX P0 §8).
 const syncHtmlLang = (language: string) => {

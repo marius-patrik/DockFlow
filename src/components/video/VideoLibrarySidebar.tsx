@@ -32,8 +32,8 @@ import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepth
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
-import { useSetting } from '@/lib/settings';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
 import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
@@ -266,10 +266,11 @@ export function VideoLibrarySidebar({
             id="video-playlist-name"
             value={playlistName}
             onChange={(e) => setPlaylistName(e.target.value)}
-            placeholder="New playlist"
+            aria-label="Playlist name"
             aria-required
             aria-invalid={playlistErrors.length > 0 || undefined}
             aria-describedby={playlistErrors.length > 0 ? 'video-playlist-name-error' : undefined}
+            placeholder="New playlist"
           />
           <Button
             size="sm"
@@ -280,6 +281,7 @@ export function VideoLibrarySidebar({
                 focusFormField('video-playlist-name');
                 return;
               }
+              setPlaylistSubmitted(false);
               createPlaylist.mutate({ name: playlistName.trim(), smartRules: null });
               setPlaylistName('');
               setPlaylistSubmitted(false);
@@ -394,4 +396,3 @@ export function VideoLibrarySidebar({
     </PanelSidebar>
   );
 }
-            aria-label="Playlist name"

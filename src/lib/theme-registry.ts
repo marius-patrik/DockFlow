@@ -1111,6 +1111,13 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Setup', 'setup-gap', 'Card section gap', '1.25rem', 0, 2, 0.125, 'rem'),
   color('Setup', 'setup-background', 'Card background', 'transparent', 'transparent'),
   color('Setup', 'setup-border', 'Card border', 'transparent', 'transparent'),
+  // Setup checklist (flat list) + dialog (docs/plans/setup-panel-redesign.md).
+  length('Setup', 'setup-width', 'List width', '30rem', 16, 48, 1, 'rem'),
+  length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-padding', 'Surface padding', '0px', 0, 3, 0.125, 'rem'),
+  length('Setup', 'setup-gap', 'Section gap', '1.25rem', 0, 2, 0.125, 'rem'),
+  color('Setup', 'setup-background', 'Surface background', 'transparent', 'transparent'),
+  color('Setup', 'setup-border', 'Surface border', 'transparent', 'transparent'),
   {
     group: 'Setup',
     name: '--setup-shadow',
@@ -1126,9 +1133,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'color-mix(in oklch, var(--foreground) 80%, transparent)',
     'color-mix(in oklch, var(--foreground) 80%, transparent)',
   ),
-  length('Setup', 'setup-title-size', 'Title font size', '1.375rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Setup', 'setup-label-size', 'Step label font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Setup', 'setup-hint-size', 'Step hint font size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
   length(
     'Setup',
     'setup-progress-height',
@@ -1143,12 +1147,11 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Setup', 'setup-progress-fill', 'Progress fill', 'var(--primary)', 'var(--primary)'),
   length('Setup', 'setup-row-radius', 'Step row radius', 'var(--radius-lg)', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-row-gap', 'Step row gap', '0.875rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.875rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '1rem', 0, 2, 0.125, 'rem'),
   color('Setup', 'setup-row-hover-background', 'Step row hover', 'var(--accent)', 'var(--accent)'),
   color('Setup', 'setup-row-next-background', 'Next step background', 'transparent', 'transparent'),
   color('Setup', 'setup-row-next-border', 'Next step border', 'transparent', 'transparent'),
   length('Setup', 'setup-chip-size', 'Step icon chip size', '2.25rem', 1, 3, 0.125, 'rem'),
+  length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
   length('Setup', 'setup-chip-radius', 'Step icon chip radius', '999px', 0, 999, 1),
   color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),
   color(

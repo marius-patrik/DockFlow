@@ -533,6 +533,7 @@ export function cadNewDesignDefaults(prefs: CadPreferences): {
 export function cadThreadStandard(
   prefs: CadPreferences,
 ): 'iso-metric' | 'unc' | 'bsp' {
+export function cadThreadStandard(prefs: CadPreferences): 'iso-metric' | 'unc' | 'bsp' {
   if (prefs.threadStandard === 'ansi-unified') return 'unc';
   if (prefs.threadStandard === 'bspt') return 'bsp';
   return 'iso-metric';

@@ -135,6 +135,9 @@ describe('settings dead keys group B batch 2', () => {
     const prefs = blenderDefaults();
     expect(blenderPixelRatio(prefs, 3)).toBe(2);
     expect(blenderPixelRatio({ ...prefs, viewport: { ...prefs.viewport, quality: 'low' } }, 3)).toBe(1);
+    expect(
+      blenderPixelRatio({ ...prefs, viewport: { ...prefs.viewport, quality: 'low' } }, 3),
+    ).toBe(1);
     expect(blenderLineWidth(prefs)).toBe(1);
     expect(blenderLineWidth({ ...prefs, lineWidth: 99 })).toBe(4);
     expect(blenderFontSize(prefs)).toBe(11);
@@ -161,6 +164,10 @@ describe('settings dead keys group B batch 2', () => {
     expect(blenderStudioLightIntensity(prefs)).toBe(1.2);
     expect(
       blenderStudioLightIntensity({ ...prefs, lights: { ...prefs.lights, studioLight: 'studio-sunset' } }),
+      blenderStudioLightIntensity({
+        ...prefs,
+        lights: { ...prefs.lights, studioLight: 'studio-sunset' },
+      }),
     ).toBe(1.45);
   });
 });
