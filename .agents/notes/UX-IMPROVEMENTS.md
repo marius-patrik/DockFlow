@@ -339,7 +339,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel skeleton <100 ms, shell interactive <2 s — measured headlessly
   in verify, regressions fail.
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
-  send; rollback with explanation on failure.
+  send; rollback with explanation on failure. (Clipboard pin/delete/
+  clear reconcile via `reconcileClipboardSync`: local change applies
+  instantly, failed server sync rolls it back in place and toasts why;
+  a superseding toggle wins silently — unit tests 4/4. Remaining:
+  save/stage/reorder/send surfaces adopt the same pattern.)
 - [ ] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (CLS now measured
   in verify's latency sequence, shell load through panel opens:
