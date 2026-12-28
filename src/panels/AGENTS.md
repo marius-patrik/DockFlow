@@ -3,6 +3,8 @@
 Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only panel-local gotchas; keep it short.
 
+Form follows function.
+
 - Panels are content-focused: no secondary headers/toolbars inside
   panels by default; actions register with the global toolbar /
   context-menu / omnibar / keybinding hook systems. Sidebars,

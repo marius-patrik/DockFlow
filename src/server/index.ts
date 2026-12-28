@@ -464,3 +464,21 @@ const server = Bun.serve<SocketData>({
 console.log(
   `Dockflow listening on http://${serverConfig.host}:${server.port} (public ${serverConfig.publicUrl}, sign-up ${serverConfig.signupMode})`,
 );
+import { getAuth } from './auth';
+const port = Number(process.env.API_PORT ?? 3001);
+// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
+// lazy so importing the router (CI smokes, no .env) never throws.
+getAuth();
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
+  hostname: process.env.HOST ?? '127.0.0.1',
+  port,
+      return capped instanceof Response ? capped : getAuth().handler(capped);
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+          session: await getAuth().api.getSession({ headers: req.headers }),
+    const webClient = serveWebClient(request, ROOT);
+console.log(`Dockflow API (tRPC + terminal/watch WS) listening on http://127.0.0.1:${server.port}`);
