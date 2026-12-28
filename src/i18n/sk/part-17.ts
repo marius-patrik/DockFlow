@@ -758,5 +758,9 @@ export default {
     dbConnected: 'Pripojené',
     dbConnectedBuiltin: 'Pripojené · vstavaná',
     dbSsl: 'SSL',
+    explainPlanAction: 'Vysvetliť plán',
+    explainPlanTitle: 'Plán dotazu — príkaz nebol spustený',
+    explainCost: 'cena {{cost}}',
+    explainRows: '~{{count}} riadkov',
   },
 };

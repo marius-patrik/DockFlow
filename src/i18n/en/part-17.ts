@@ -585,5 +585,9 @@ export default {
     dbConnected: 'Connected',
     dbConnectedBuiltin: 'Connected · built-in',
     dbSsl: 'SSL',
+    explainPlanAction: 'Explain plan',
+    explainPlanTitle: 'Query plan — statement was not executed',
+    explainCost: 'cost {{cost}}',
+    explainRows: '~{{count}} rows',
   },
 };

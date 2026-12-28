@@ -1360,8 +1360,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (TODO row 61: schema search is
   tokenised, diacritics-folded, `_`/`-`/space-equivalent and matches
-  entry type, EN/CS/SK copy, empty state only when tables loaded;
-  ER diagram, query history/saved queries and explain-plan remain.)
+  entry type, EN/CS/SK copy, empty state only when tables loaded.
+  Explain-plan viewer: Explain plan action in Database menu/toolbar,
+  plain EXPLAIN per engine — Postgres FORMAT JSON tree with
+  cost/rows, SQLite QUERY PLAN nesting, statement never executed,
+  always read-only; `src/lib/panel-ux/explain-plan-sql.ts` +
+  `parse-explain-plan.ts`, unit tests. Remaining: ER diagram,
+  query history/saved queries.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram

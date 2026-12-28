@@ -753,5 +753,9 @@ export default {
     dbConnected: 'Připojeno',
     dbConnectedBuiltin: 'Připojeno · vestavěná',
     dbSsl: 'SSL',
+    explainPlanAction: 'Vysvětlit plán',
+    explainPlanTitle: 'Plán dotazu — příkaz nebyl spuštěn',
+    explainCost: 'cena {{cost}}',
+    explainRows: '~{{count}} řádků',
   },
 };
