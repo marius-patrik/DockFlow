@@ -73,7 +73,15 @@ const disabled = stackPatch(
   parseProfileState(mixedValues['appearance.profileState']),
   [{ profileId: 'vscode', kind: 'layout', enabled: false }],
 );
-check('disabled layer skipped', disabled['appearance.tabStyle'] === undefined);
+check(
+  'disabled layer skipped',
+  // Patch reverts stack keys to schema defaults (tabStyle default is
+  // also 'pill'); the resolved base must not carry the disabled layer.
+  disabled['appearance.tabStyle'] === 'pill' &&
+    (disabled['appearance.profileState'] as { base: Record<string, unknown> }).base[
+      'appearance.tabStyle'
+    ] === undefined,
+);
 
 // Zip round-trip + folder parse.
 const macos = BUILTIN_PROFILES.find((p) => p.manifest.id === 'macos');

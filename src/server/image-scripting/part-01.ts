@@ -130,12 +130,12 @@ export async function scriptDocumentSummary(doc: ImageDocument) {
 }
 
 export const BOOTSTRAP = `
-export const __ops = [];
-export const __log = [];
-export const console = { log: (...a) => __log.push(a.map(String).join(' ')) };
-export const __doc = __summary;
-export const __op = (kind, fields) => __ops.push({ kind, ...(fields || {}) });
-export function __layerObject(data) {
+const __ops = [];
+const __log = [];
+const console = { log: (...a) => __log.push(a.map(String).join(' ')) };
+const __doc = __summary;
+const __op = (kind, fields) => __ops.push({ kind, ...(fields || {}) });
+function __layerObject(data) {
   if (!data) return null;
   return {
     ...data,
@@ -151,7 +151,7 @@ export function __layerObject(data) {
     applyFilter(filter, params) { __op('layerFilter', { layerName: data.name, filter, params: params || {} }); },
   };
 }
-export function __selectionObject() {
+function __selectionObject() {
   const sel = __doc.selection;
   return {
     bounds: sel ? sel.bounds : null,
@@ -176,7 +176,7 @@ export function __selectionObject() {
     loadChannel(name) { __op('loadChannel', { name }); },
   };
 }
-export const __document = {
+const __document = {
   ...__doc,
   layers: __doc.layers.map(__layerObject),
   get activeLayer() { return this.layers[this.layers.length - 1] || null; },
@@ -217,7 +217,7 @@ export const __document = {
   setMetadata(fields) { __op('setMetadata', { fields: fields || {} }); },
   menuItem(command) { __op('menuItem', { command }); },
 };
-export const app = {
+const app = {
   version: __extras.version,
   apiVersion: __extras.apiVersion,
   documents: __extras.documents,
