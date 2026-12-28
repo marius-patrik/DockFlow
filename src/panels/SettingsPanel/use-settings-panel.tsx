@@ -40,6 +40,7 @@ import {
   firstSectionIdForSurface,
   initialSettingsTab,
   type SettingsSurface,
+  sectionBelongsToSurface,
   surfaceTitle,
   viewBelongsToSurface,
 } from '@/lib/settings-surface';
@@ -58,15 +59,16 @@ export {
   ContextMenuEditor,
   LanguageServersSettings,
   ProfileStackEditor,
+  ThemeEditor,
+} from './lazy-editors';
+
+import {
   prefetchContextMenuEditor,
   prefetchJsonView,
   prefetchLanguageServers,
   prefetchProfileEditor,
   prefetchThemeEditor,
-  ThemeEditor,
 } from './lazy-editors';
-
-import { prefetchJsonView } from './lazy-editors';
 
 export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const title = surfaceTitle(surface);
