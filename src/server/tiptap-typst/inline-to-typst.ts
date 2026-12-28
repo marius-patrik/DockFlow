@@ -30,6 +30,11 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
       ? `#metadata("dockflow-equation:${marker}") $ ${math} $`
       : `#metadata("dockflow-equation:${marker}") $${math}$`;
   }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
+  }
   if (node.type === 'footnoteReference') {
     const text = String(node.attrs?.text ?? '');
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));

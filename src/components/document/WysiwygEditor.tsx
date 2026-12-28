@@ -114,6 +114,7 @@ import {
 import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import {
   DocumentReferencesBar,
   type DocumentReferencesTab,
@@ -155,9 +156,9 @@ import { runDocumentShortcut } from '@/components/document/document-shortcut-act
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { EquationNode } from '@/components/document/equation-extension';
 import { FieldNode } from '@/components/document/field-extension';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
-import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -1050,6 +1051,8 @@ export function WysiwygEditor({
   const userAutoTextRef = useRef(userAutoText);
   userAutoTextRef.current = userAutoText;
   const extendRef = useRef<{ level: number; anchor: number }>({ level: -1, anchor: 0 });
+  const lastEditPositionsRef = useRef<number[]>([]);
+  const lastEditCycleRef = useRef(0);
   const rectRangesRef = useRef<EditingRange[]>([]);
   const lastEditRef = useRef<
     | { kind: 'text'; text: string; marks: never[] }
@@ -1149,10 +1152,9 @@ export function WysiwygEditor({
       BookmarkNode,
       EquationNode,
       FieldNode,
-      ...REFERENCE_NODES,
-      SectionBreakNode,
       ContentControlNode,
       ContentControlProtectionExtension,
+      SectionBreakNode,
       CommentMark,
       RevisionMark,
       ...REFERENCE_NODES,
@@ -1178,7 +1180,6 @@ export function WysiwygEditor({
       DocumentSmartArtNode,
       DocumentChartNode,
       DocumentTextBoxNode,
-      ...REFERENCE_NODES,
       ArrangeTable.configure({ resizable: true }),
       TableRow,
       TableHeader,
@@ -1911,6 +1912,128 @@ export function WysiwygEditor({
             event.preventDefault();
             return;
           }
+      // styles, insert fields, navigation, view, symbols.
+        const mod = event.ctrlKey || event.metaKey;
+        const paraType = editor.isActive('heading') ? 'heading' : 'paragraph';
+        const paraAttrs = () => normalizeParagraphFormat(editor.getAttributes(paraType));
+        const setPara = (attrs: Record<string, unknown>) =>
+          editor.chain().focus().updateAttributes(paraType, attrs).run();
+        const insertField = (instruction: string, result: string) =>
+          editor
+            .chain()
+            .focus()
+            .insertContent({ type: 'field', attrs: { instruction, result, locked: false } })
+            .run();
+        const insertText = (text: string) => editor.chain().focus().insertContent(text).run();
+        let handled = true;
+        if (mod && event.shiftKey && event.code === 'KeyW') {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            .setUnderline()
+            .setMark('characterFormat', { ...current, underlineStyle: 'single' })
+        } else if (mod && event.shiftKey && event.code === 'KeyD') {
+            .setMark('characterFormat', { ...current, underlineStyle: 'double' })
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Space') {
+          editor.chain().focus().unsetAllMarks().run();
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'KeyQ') {
+          setPara(Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null])));
+        } else if (mod && event.shiftKey && (event.code === 'Period' || event.code === 'Comma')) {
+          const size = growFontSize(current.fontSizePt ?? 11, event.code === 'Period' ? 1 : -1);
+            .setMark('characterFormat', { ...current, fontSizePt: size })
+        } else if (
+          mod &&
+          ['KeyL', 'KeyE', 'KeyR', 'KeyJ'].includes(event.code)
+        ) {
+          const align = { KeyL: 'left', KeyE: 'center', KeyR: 'right', KeyJ: 'justify' }[
+            event.code
+          ] as 'left' | 'center' | 'right' | 'justify';
+          editor.chain().focus().setTextAlign(align).run();
+        } else if (mod && event.code === 'KeyT') {
+          setPara({ firstLineIndentCm: event.shiftKey ? null : -1.27 });
+        } else if (mod && !event.shiftKey && ['Digit1', 'Digit2', 'Digit5'].includes(event.code)) {
+          const multiple = event.code === 'Digit1' ? 1 : event.code === 'Digit2' ? 2 : 1.5;
+          setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: multiple });
+        } else if (mod && !event.shiftKey && event.code === 'Digit0') {
+          setPara({ spaceBeforePt: paraAttrs().spaceBeforePt ? null : 12 });
+        } else if (mod && event.shiftKey && event.code === 'KeyN') {
+            .setParagraph()
+            .updateAttributes('paragraph', { styleId: 'normal' })
+        } else if (mod && event.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+          const level = Number(event.code.slice(5)) as 1 | 2 | 3;
+            .setHeading({ level })
+            .updateAttributes('heading', { styleId: `heading-${level}` })
+        } else if (mod && event.shiftKey && event.code === 'KeyL') {
+          editor.chain().focus().toggleBulletList().run();
+        } else if (event.code === 'F5' && !mod && !event.shiftKey) {
+          setFindMode('goto');
+        } else if (event.code === 'F5' && event.shiftKey) {
+          const positions = lastEditPositionsRef.current;
+          if (positions.length > 0) {
+            const index = lastEditCycleRef.current % positions.length;
+            lastEditCycleRef.current += 1;
+            const pos = Math.min(positions[index] ?? 1, editor.state.doc.content.size);
+            editor.chain().focus().setTextSelection(pos).run();
+        } else if (event.code === 'F4' && event.shiftKey) {
+          setFindMode('find');
+        } else if (mod && event.shiftKey && event.code === 'Enter') {
+          setPara({ columnBreakBefore: true });
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyD') {
+          insertField('DATE', new Date().toLocaleDateString());
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyT') {
+          insertField('TIME', new Date().toLocaleTimeString());
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyP') {
+          insertField('PAGE', '1');
+        } else if (mod && event.altKey && event.code === 'KeyF') {
+          insertField('FOOTNOTE', '');
+        } else if (mod && event.altKey && event.code === 'KeyD') {
+          insertField('ENDNOTE', '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyX') {
+          const selected = editor.state.doc.textBetween(
+            editor.state.selection.from,
+            editor.state.selection.to,
+            ' ',
+          );
+          insertField(`XE "${selected || 'entry'}"`, '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyI') {
+          insertField('TA', '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyO') {
+          insertField('TC', '');
+        } else if (event.altKey && !mod && event.code === 'Home' && editor.isActive('table')) {
+          editor.chain().focus().goToPreviousCell().run();
+        } else if (event.altKey && !mod && event.code === 'End' && editor.isActive('table')) {
+          editor.chain().focus().goToNextCell().run();
+          event.altKey &&
+          event.shiftKey &&
+          (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+          const current = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
+          if (current) {
+            const next = Math.min(
+              6,
+              Math.max(1, current + (event.code === 'ArrowRight' ? 1 : -1)),
+            ) as 1 | 2 | 3 | 4 | 5 | 6;
+              .setHeading({ level: next })
+              .updateAttributes('heading', { styleId: `heading-${next}` })
+        } else if (mod && event.altKey && event.code === 'KeyP') {
+          setViewSettings((v) => ({ ...v, mode: 'print' }));
+        } else if (mod && event.altKey && event.code === 'KeyO') {
+          setViewSettings((v) => ({ ...v, mode: 'outline' }));
+        } else if (mod && event.altKey && event.code === 'KeyN') {
+          setViewSettings((v) => ({ ...v, mode: 'draft' }));
+        } else if (mod && event.altKey && event.code === 'KeyR') {
+          setViewSettings((v) => ({ ...v, rulers: !v.rulers }));
+        } else if (mod && event.shiftKey && event.code === 'Space') {
+          insertText('\u00A0');
+        } else if (mod && event.shiftKey && event.code === 'Minus') {
+          insertText('\u2011');
+        } else if (mod && event.altKey && event.code === 'Minus') {
+          insertText('\u2014');
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Minus') {
+          insertText('\u00AD');
+        } else {
+          handled = false;
+        }
+        if (handled) {
+          event.preventDefault();
+          return;
         }
       }
       // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
@@ -3897,75 +4020,6 @@ export function WysiwygEditor({
             })),
           },
           {
-            id: 'document.design',
-            label: t('document.design', 'Design'),
-            icon: FilePlus2,
-            submenu: (
-              [
-                'themes',
-                'colours',
-                'fonts',
-                'effects',
-                'styles',
-                'spacing',
-                'watermark',
-                'background',
-                'borders',
-              ] as DesignTab[]
-            ).map((designTabId) => ({
-              id: `document.design.${designTabId}`,
-              label: t(`document.designTab.${designTabId}`, designTabId),
-              checked: designTab === designTabId,
-              onSelect: () => setDesignTab(designTabId),
-            })),
-          },
-          {
-            id: 'document.references',
-            label: t('document.references', 'References'),
-            icon: FilePlus2,
-            submenu: [
-              {
-                id: 'document.references.contents',
-                label: t('document.refContents', 'Contents'),
-                checked: referencesTab === 'contents',
-                onSelect: () => setReferencesTab('contents'),
-              },
-              {
-                id: 'document.references.footnote',
-                label: t('document.refFootnote', 'Footnote'),
-                shortcut: 'Ctrl+Alt+F',
-                checked: referencesTab === 'footnotes',
-                onSelect: () => setReferencesTab('footnotes'),
-              },
-              {
-                id: 'document.references.citations',
-                label: t('document.refCitations', 'Citations'),
-                checked: referencesTab === 'citations',
-                onSelect: () => setReferencesTab('citations'),
-              },
-              {
-                id: 'document.references.caption',
-                label: t('document.refCaptions', 'Captions'),
-                checked: referencesTab === 'captions',
-                onSelect: () => setReferencesTab('captions'),
-              },
-              {
-                id: 'document.references.index',
-                label: t('document.refIndex', 'Index'),
-                shortcut: 'Alt+Shift+X',
-                checked: referencesTab === 'index',
-                onSelect: () => setReferencesTab('index'),
-              },
-              {
-                id: 'document.references.authorities',
-                label: t('document.refAuthorities', 'Authorities'),
-                shortcut: 'Alt+Shift+I',
-                checked: referencesTab === 'authorities',
-                onSelect: () => setReferencesTab('authorities'),
-              },
-            ],
-          },
-          {
             id: 'document.print',
             label: t('document.printTitle', 'Print'),
             icon: FilePlus2,
@@ -4577,14 +4631,6 @@ export function WysiwygEditor({
           onClose={() => setReviewTab(null)}
         />
       ) : null}
-      {referencesTab && editor ? (
-        <DocumentReferencesBar
-          key={referencesTab}
-          editor={editor}
-          initialTab={referencesTab}
-          onClose={() => setReferencesTab(null)}
-        />
-      ) : null}
       {viewOpen && editor ? (
         <DocumentViewBar
           editor={editor}
@@ -4923,19 +4969,6 @@ export function WysiwygEditor({
           initialTab={layoutTab}
           onPageSetup={onPageSetup}
           onClose={() => setLayoutTab(null)}
-        />
-      ) : null}
-      {designTab && onPageSetup ? (
-        <DocumentDesignBar
-          key={designTab}
-          pageSetup={pageSetup}
-          initialTab={designTab}
-          onOpenHeaderFooter={() => {
-            setDesignTab(null);
-            setHeaderFooterTab('header');
-          }}
-          onPageSetup={onPageSetup}
-          onClose={() => setDesignTab(null)}
         />
       ) : null}
       {smartArtOpen && editor ? (
