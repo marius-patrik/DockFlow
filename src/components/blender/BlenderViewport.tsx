@@ -727,7 +727,7 @@ export function BlenderViewport(props: BlenderViewportProps) {
       isGizmoDragging: () => gizmo?.dragging ?? false,
     });
 
-    (async () => {
+    void (async () => {
       try {
         const webgpu = new WebGPURenderer({ antialias: true });
         await webgpu.init();

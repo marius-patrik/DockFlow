@@ -404,12 +404,14 @@ export function useIllustratorState() {
   useEffect(() => {
     let cancelled = false;
     if (canvasRef.current) {
-      IllustratorRenderer.create(canvasRef.current).then((renderer) => {
-        if (cancelled) return;
-        rendererRef.current = renderer;
-        setBackend(renderer.backend);
-        renderer.draw(docRef.current, viewRef.current, selectedRef.current);
-      });
+      IllustratorRenderer.create(canvasRef.current)
+        .then((renderer) => {
+          if (cancelled) return;
+          rendererRef.current = renderer;
+          setBackend(renderer.backend);
+          renderer.draw(docRef.current, viewRef.current, selectedRef.current);
+        })
+        .catch((error: unknown) => console.error('Illustrator renderer failed', error));
     }
     return () => {
       cancelled = true;

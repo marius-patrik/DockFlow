@@ -438,18 +438,6 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   );
 }
 
-export function HeaderOmnibar() {
-  const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'header') return <div className="flex-1" />;
-  return <OmnibarBar variant="header" />;
-}
-
-export function StatusBarOmnibar() {
-  const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'statusbar') return null;
-  return <OmnibarBar variant="statusbar" />;
-}
-
 function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean }) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
