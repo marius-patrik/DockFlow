@@ -533,7 +533,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Theme/icon editors: live preview on real shell, contrast
   warnings, undo, duplicate-before-edit for built-ins.
 - [ ] **P2** Settings history/audit: what changed, when, by which layer;
-  one-click revert.
+  one-click revert. (History view in Preferences records every change
+  at both save choke points — form persist + `updateSettingsValues` —
+  with key, before → after, time and source; consecutive edits of one
+  key coalesce, secret-looking keys never record, cap 100, Revert
+  writes the previous value back through the form; EN/CS/SK, unit
+  tests `tests/unit/settings-history.test.ts`. Layer attribution
+  beyond source and screenshot evidence remain, box stays open.)
 
 ## 16. Help, docs & support in-app
 

@@ -18,6 +18,7 @@ export const PREFERENCES_VIEW_IDS = [
   'remote-servers',
   'language-servers',
   'json',
+  'history',
 ] as const;
 
 export function isAppearanceSection(sectionId: string): boolean {

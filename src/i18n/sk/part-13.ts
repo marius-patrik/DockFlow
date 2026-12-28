@@ -232,4 +232,10 @@ export default {
     zoomOut: 'Oddialiť',
     zoomReset: 'Resetovať priblíženie',
   },
+  settingsHistory: {
+    empty:
+      'Zatiaľ nie sú zaznamenané žiadne zmeny nastavení. Zmeny, ktoré vykonáte, sa objavia tu.',
+    revert: 'Vrátiť',
+    source: { preferences: 'Predvoľby', app: 'V aplikácii' },
+  },
 };
