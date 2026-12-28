@@ -16,6 +16,7 @@ import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-r
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
 import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
 import { githubQuotaNotice } from '../../src/lib/panel-ux/github-quota-notice';
+import { groupConversations } from '../../src/lib/panel-ux/group-conversations';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
 import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
@@ -476,5 +477,28 @@ describe('branchTitle (TODO row 63 message branch)', () => {
       remembered: false,
       labelKey: 'permissionScopeUnknown',
     });
+  });
+
+  test('archived conversations collect under Archived, active groups stay clean', () => {
+    const grouped = groupConversations([
+      { id: 1, kind: 'chat', archivedAt: null },
+      { id: 2, kind: 'acp', archivedAt: '2026-12-28T21:00:00.000Z' },
+      { id: 3, kind: 'acp' },
+      { id: 4, kind: 'chat', archivedAt: '2026-12-28T20:00:00.000Z' },
+      { id: 5, kind: 'assistant', archivedAt: null },
+    ]);
+    expect(grouped.chats.map((entry) => entry.id)).toEqual([1]);
+    expect(grouped.agents.map((entry) => entry.id)).toEqual([3]);
+    expect(grouped.archived.map((entry) => entry.id)).toEqual([2, 4]);
+  });
+
+  test('unarchiving returns a conversation to its active group', () => {
+    const archived = groupConversations([
+      { id: 7, kind: 'chat', archivedAt: '2026-12-28T21:00:00.000Z' },
+    ]);
+    expect(archived.archived).toHaveLength(1);
+    const restored = groupConversations([{ id: 7, kind: 'chat', archivedAt: null }]);
+    expect(restored.chats.map((entry) => entry.id)).toEqual([7]);
+    expect(restored.archived).toEqual([]);
   });
 });

@@ -29,6 +29,9 @@ export const conversations = pgTable(
     // Owner read cursor: highest seq the owner has read. Unread =
     // lastSeq - lastReadSeq. Monotonic; clamped to lastSeq on write.
     lastReadSeq: bigint('last_read_seq', { mode: 'number' }).notNull().default(0),
+    // Archived conversations leave the active sidebar groups and collect
+    // under Archived; null = active. The pinned Assistant never archives.
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

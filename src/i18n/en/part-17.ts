@@ -516,6 +516,12 @@ export default {
     permissionScopeUnknown: 'Scope set by the agent',
     permissionRememberNote:
       'Choices marked remembered apply to later requests from this agent until you change them in the agent.',
+    archiveConversation: 'Archive conversation',
+    unarchiveConversation: 'Unarchive conversation',
+    archivedConversations: 'Archived',
+    conversationArchived: 'Conversation archived',
+    conversationUnarchived: 'Conversation restored from archive',
+    archiveFailed: 'Archive failed',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',

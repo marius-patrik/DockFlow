@@ -1017,24 +1017,23 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `tests/unit/context-chip-persist.test.ts`. Attachments remain
   session-only.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
+  (copy, branch, quote); code blocks with copy/run/open-in-editor.
   (Search + rename in sidebar; Export as Markdown from panel menu and
   conversation context menu, server transcript, attachments named.
-  Archive remains.)
-  (copy, branch, quote); code blocks with copy/run/open-in-editor.
-  (Code blocks: Copy + Open in editor — writes a uniquified scratch
-  snippet under `.dockflow/snippets/` with the fence language's
-  extension, reuses an identical snippet, never overwrites; EN/CS/SK;
-  unit tests 3/3. Remaining: run, conversation search/archive/export.)
-  (Message copy + quote-in-reply shipped: hover action and context menu
-  on user/assistant messages in chat/assistant/ACP, quote appends a
-  blockquote to the live draft without destroying it —
-  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Message branch
-  shipped: hover + context-menu "Branch from here" on any chat message
-  copies persisted history up to that message into a new same-model
-  conversation (seq renumbered, read cursor at tip, localised "(branch)"
-  title EN/CS/SK) and selects it; Assistant/ACP do not branch.
-  Search/rename/archive/export and code-block run/open remain in their
-  stacks.)
+  Archive: `archived_at` + `chat.conversations.setArchived`, Archived
+  sidebar group, toolbar/context Archive/Unarchive, EN/CS/SK,
+  grouping unit tests; pinned Assistant never archives. Message copy
+  + quote-in-reply: hover action and context menu on user/assistant
+  messages in chat/assistant/ACP, quote appends a blockquote to the
+  live draft without destroying it — `src/lib/panel-ux/quote-message.ts`,
+  unit tests 4/4. Message branch: hover + context-menu "Branch from
+  here" copies persisted history up to that message into a new
+  same-model conversation (seq renumbered, read cursor at tip,
+  localised "(branch)" title EN/CS/SK) and selects it; Assistant/ACP
+  do not branch. Code blocks: Copy + Open in editor — writes a
+  uniquified scratch snippet under `.dockflow/snippets/` with the
+  fence language's extension, reuses an identical snippet, never
+  overwrites; EN/CS/SK; unit tests 3/3. Remaining: code-block run.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail. (TODO row 63: ACP requests show the exact tool
   title + raw input, every option carries its scope — this once vs

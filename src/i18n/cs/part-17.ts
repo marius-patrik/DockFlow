@@ -684,6 +684,12 @@ export default {
     permissionScopeUnknown: 'Rozsah určuje agent',
     permissionRememberNote:
       'Zapamatované volby platí pro další požadavky tohoto agenta, dokud je v agentovi nezměníte.',
+    archiveConversation: 'Archivovat konverzaci',
+    unarchiveConversation: 'Obnovit z archivu',
+    archivedConversations: 'Archivované',
+    conversationArchived: 'Konverzace archivována',
+    conversationUnarchived: 'Konverzace obnovena z archivu',
+    archiveFailed: 'Archivace se nezdařila',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvětli přiložený kontext',
