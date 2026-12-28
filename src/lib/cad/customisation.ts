@@ -489,3 +489,51 @@ export function snapSketchPoint(
 export function cadRecoveryIntervalMs(prefs: CadPreferences): number | null {
   return prefs.autosaveIntervalSec > 0 ? prefs.autosaveIntervalSec * 1000 : null;
 }
+
+/* settings-dead-b2: remaining CAD preferences wired. */
+
+/** Length in the preference unit at preference precision (stock mm/2). */
+export function formatCadLength(prefs: CadPreferences, mm: number): string {
+  const factors: Record<string, number> = { mm: 1, cm: 0.1, m: 0.001, in: 1 / 25.4, ft: 1 / 304.8 };
+  const unit = prefs.units in factors ? prefs.units : 'mm';
+  const precision = Math.min(6, Math.max(0, Math.round(prefs.precision || 0)));
+  return `${(mm * factors[unit]).toFixed(precision)} ${unit}`;
+}
+
+/** Viewport pixel-ratio cap from graphics quality (stock high = 2). */
+export function cadPixelRatio(prefs: CadPreferences, devicePixelRatio: number): number {
+  const cap = prefs.graphicsQuality === 'low' ? 1 : prefs.graphicsQuality === 'medium' ? 1.5 : 2;
+  return Math.min(devicePixelRatio || 1, cap);
+}
+
+/** Viewport background override; blank/invalid keeps the design/theme value. */
+export function cadViewportBackground(prefs: CadPreferences, fallback: string): string {
+  return /^#[0-9a-f]{6}$/i.test(prefs.viewportBackground) ? prefs.viewportBackground : fallback;
+}
+
+/** Edge colour override; blank/invalid keeps stock #27272a. */
+export function cadViewportEdgeColour(prefs: CadPreferences): string {
+  return /^#[0-9a-f]{6}$/i.test(prefs.viewportEdgeColour) ? prefs.viewportEdgeColour : '#27272a';
+}
+
+/** Material/appearance a new design starts with (stock aluminium-6061 / none). */
+export function cadNewDesignDefaults(prefs: CadPreferences): {
+  bodyMaterialId: string;
+  bodyAppearanceId?: string;
+} {
+  return {
+    bodyMaterialId: prefs.defaultMaterialId.trim() || 'aluminium-6061',
+    ...(prefs.defaultAppearanceId.trim()
+      ? { bodyAppearanceId: prefs.defaultAppearanceId.trim() }
+      : {}),
+  };
+}
+
+/** Thread-standard preference mapped to the hole/thread spec standard. */
+export function cadThreadStandard(
+  prefs: CadPreferences,
+): 'iso-metric' | 'unc' | 'bsp' {
+  if (prefs.threadStandard === 'ansi-unified') return 'unc';
+  if (prefs.threadStandard === 'bspt') return 'bsp';
+  return 'iso-metric';
+}
