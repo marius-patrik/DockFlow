@@ -3358,3 +3358,160 @@ sections:
             label: Play / pause
           - value: none
             label: Nothing
+        description: "Desktop tiling layout applied to tiled windows (floating windows are peers and stay floating). Apply from the command palette: Tiling layout / Tile all panels / Cycle tiling layout."
+        label: Window focus mode
+        description: Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below.
+        default: click
+          - value: click
+            label: Click to focus
+          - value: sloppy
+            label: Focus follows mouse
+          - value: strict
+            label: Strict focus follows mouse
+        label: Autoraise delay (ms)
+        description: How long a hover-focused floating window waits before raising above its peers. 0 raises immediately.
+      - key: workbench.editor.showTabs
+        description: Show all editor tabs, only the active tab of each group, or no tab bars.
+      - key: workbench.panel.alignment
+        description: "Alignment of the bottom panel tab strip: left, centre, right, or justify (stretch evenly)."
+            label: Justify
+      - key: workbench.editor.editorActionsLocation
+        description: "Where editor group actions live: in the tab bar (default), title bar only, or hidden."
+            label: Tab bar
+      - key: workbench.welcomePage.walkthroughs.openOnInstall
+        label: Welcome walkthroughs on install
+        description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
+      - key: telemetry.telemetryLevel
+        label: Telemetry level
+        description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
+          - value: error
+            label: Error
+          - value: crash
+            label: Crash
+      - key: update.channel
+        label: Update channel
+        description: "Release channel for app updates: none, stable, or insider."
+        default: stable
+          - value: stable
+            label: Stable
+          - value: insider
+            label: Insider
+      - key: extensions.autoUpdate
+        label: Extensions auto update
+        description: "Automatically update extensions: all, only enabled extensions, or never."
+        default: "true"
+          - value: "true"
+            label: All extensions
+          - value: onlyEnabledExtensions
+            label: Only enabled extensions
+          - value: "false"
+      - key: extensions.ignoreRecommendations
+        label: Ignore extension recommendations
+        description: Do not show recommended-extension notifications.
+        default: liquid-glass
+        default: "#a3a3a3"
+        default: "#a3a3a3"
+        label: Tab bar position
+        description: Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately.
+        default: top
+        description: "Wrap long lines: off, on, at the wrap column, or bounded by the smaller of viewport and column."
+          - value: wordWrapColumn
+            label: At wrap column
+          - value: bounded
+            label: Bounded
+        label: Word wrap column
+        description: Column used by wordWrapColumn and bounded wrapping.
+        label: Wrapping indent
+        description: Indentation of wrapped lines.
+        default: same
+            label: none
+          - value: same
+            label: same
+          - value: indent
+            label: indent
+          - value: deepIndent
+            label: deepIndent
+        label: Line numbers
+            label: on
+            label: off
+          - value: relative
+            label: relative
+          - value: interval
+            label: interval
+        label: Glyph margin
+        description: Show the glyph margin (breakpoints and decorations) left of line numbers.
+        label: Overview ruler
+        description: Show error, warning, find and cursor markers on the right edge.
+        label: Render line highlight
+        description: Highlight the current line in the gutter, the line, both, or neither.
+        default: gutter
+            label: none
+          - value: gutter
+            label: gutter
+            label: line
+            label: all
+        label: Cursor width
+        description: Cursor width in pixels; 0 follows the theme variable.
+        label: Minimap side
+        description: Side of the editor the minimap renders on.
+            label: right
+            label: left
+        label: Minimap scale
+        description: Minimap scale factor; 0 follows the theme variable.
+        label: Minimap slider
+        description: When the minimap slider is visible.
+            label: mouseover
+            label: always
+        label: Highlight invisible unicode
+        description: Highlight invisible unicode characters.
+        label: Horizontal bracket pair guides
+        description: Show horizontal bracket pair guides.
+        label: Scroll beyond last column
+        description: Extra columns to scroll past the longest line.
+        label: Editor drag and drop
+        description: Drag selected text within the editor to move it.
+        default: onExit
+        description: "Semicolon-separated parent: child patterns (parent = child also accepted); ${capture} is the text the parent * matched (e.g. *.ts: ${capture}.js)."
+        default: "*.ts: ${capture}.js, ${capture}.d.ts; *.js: ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx: ${capture}.js; *.tsx: ${capture}.ts; tsconfig.json: tsconfig.*.json; package.json: package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; .env: .env.*; *.md: ${capture}.html"
+      - key: git.blame.editorDecoration.enabled
+      - key: explorer.fileNesting.expand
+        label: Explorer file nesting expanded
+        description: Nested files start expanded under their parent file.
+        label: Terminal tabs
+        description: Show the Terminal panel tab in tab strips.
+    description: Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music → Settings and stored here.
+      - key: music.scrobbleServices
+        label: Scrobble services (JSON)
+        description: Last.fm / ListenBrainz / Libre.fm connection state, edited in Music → Settings. Tokens are never stored here.
+      - key: video.clockSync
+        label: Clock synchronisation
+        description: Reference clock for A/V sync.
+        default: audio
+          - value: audio
+            label: Audio clock
+            label: Video clock
+          - value: system
+            label: System clock
+      - key: video.hardwareAcceleration
+        label: Hardware acceleration
+        description: Server decode/encode acceleration (status in Capabilities).
+            label: Off (software)
+          - value: vaapi
+            label: VAAPI
+          - value: nvenc
+            label: NVENC
+          - value: qsv
+            label: QuickSync
+          - value: videotoolbox
+            label: VideoToolbox
+      - key: video.streamChain
+        label: Default stream chain
+        description: Sout chain applied to new stream outputs. Empty = direct.
+      - key: video.hotkeyProfile
+        label: Hotkey profile
+        description: Keybinding set for the player (rebindable in Settings → Keybindings).
+        default: dockflow
+          - value: dockflow
+            label: Dockflow
+          - value: vlc
+            label: VLC defaults

@@ -207,6 +207,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
   },
@@ -251,6 +257,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Styling',
+    surface: 'Settings → Profiles / Styling / Settings → Appearance',
   },
   {
     date: '2026-12-27',
@@ -2237,6 +2244,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+    surface: 'Autonomy scripts / Repository',
   },
   {
     date: '2026-12-27',

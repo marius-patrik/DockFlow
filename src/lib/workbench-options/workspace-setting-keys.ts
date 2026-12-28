@@ -5,6 +5,10 @@
  * over these keys, exactly like the `editor.*` keys in
  * `lib/editor-options`. Consumers resolve junk/missing values to the
  * stock Dockflow defaults, which are also the schema defaults.
+ * `workbench.preferredDark/LightColorTheme` are deliberately absent:
+ * they name the profile to activate, so they are account-level meta
+ * keys outside every profile bucket, never layer-set (panel-preferred
+ * contract).
  */
 export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'workbench.treeIndent',
@@ -65,18 +69,13 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.confirmSync',
   'git.autofetch',
   'git.autofetchPeriod',
-  'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
-  'workbench.editor.showTabs',
-  'explorer.fileNesting.expand',
   'workbench.panel.alignment',
   'workbench.editor.editorActionsLocation',
-  'workbench.preferredDarkColorTheme',
-  'workbench.preferredLightColorTheme',
   'terminal.integrated.tabs.enabled',
   'workbench.welcomePage.walkthroughs.openOnInstall',
   'telemetry.telemetryLevel',
