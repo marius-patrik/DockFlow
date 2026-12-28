@@ -2,11 +2,12 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { checkDatabase } from '../db';
 import { layouts } from '../db/schema';
+import { canonicalJson } from '../lib/save-queue/canonical-json';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assistantRouter } from './assistant';
-import { configuredProviders, getAuth, passkeyConfigured } from './auth';
+import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -74,7 +75,15 @@ export const appRouter = t.router({
     time: new Date().toISOString(),
   })),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
-  authProviders: t.procedure.query(() => ({ ...configuredProviders, passkey: passkeyConfigured })),
+  authProviders: t.procedure.query(() => {
+    const passkey = getPasskeyConfig();
+    return {
+      ...configuredProviders,
+      passkey: Boolean(passkey),
+      // Client shows passkey UI only on an origin the ceremony accepts.
+      passkeyOrigins: passkey?.origins ?? [],
+    };
+  }),
   admin: adminRouter,
   db: databaseRouter,
   settings: settingsRouter,
@@ -129,12 +138,20 @@ export const appRouter = t.router({
       )
       .mutation(async ({ ctx, input }) => {
         const db = requireDb();
+        const [row] = await db
+          .select({ data: layouts.data, updatedAt: layouts.updatedAt })
+          .from(layouts)
+          .where(eq(layouts.userId, ctx.session.user.id))
+          .limit(1);
+        // Idempotent re-save: the stored layout already is this exact
+        // blob (echo save, another tab/device saved it first). Return
+        // the existing version without writing — no 409 for a stale
+        // base, and no `updatedAt` bump staling every other client's
+        // base into its own 409/retry cycle.
+        if (row && canonicalJson(row.data) === canonicalJson(input.data)) {
+          return { updatedAt: row.updatedAt.toISOString() };
+        }
         if (input.baseUpdatedAt) {
-          const [row] = await db
-            .select({ updatedAt: layouts.updatedAt })
-            .from(layouts)
-            .where(eq(layouts.userId, ctx.session.user.id))
-            .limit(1);
           assertWriteBaseCurrent(input.baseUpdatedAt, row?.updatedAt);
         }
         const updatedAt = new Date();

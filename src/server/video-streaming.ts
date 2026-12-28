@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { mapNetworkError } from '../lib/video-network';
@@ -27,6 +26,7 @@ import {
   timestampRecoveryArgs,
 } from '../lib/video-streaming';
 import { hostProcedure, protectedProcedure } from './procedure';
+import { resolveTool } from './tool-path';
 import { assertStreamUrlAllowed, fetchGuardedText, sanitizeHeaders } from './video-network';
 import { resolveWorkspacePath } from './workspace-path';
 
@@ -51,15 +51,8 @@ const headersInput = z
   .default({});
 
 function ytDlpPath(): string | null {
-  const candidates = [
-    process.env.DOCKFLOW_YT_DLP,
-    path.join(process.env.HOME ?? '/home/hatch', 'workspace/tools/music/yt-dlp'),
-    'yt-dlp',
-  ].filter(Boolean) as string[];
-  for (const candidate of candidates) {
-    if (candidate === 'yt-dlp' || existsSync(candidate)) return candidate;
-  }
-  return null;
+  const managed = resolveTool(['music', 'yt-dlp'], process.env.DOCKFLOW_YT_DLP);
+  return existsSync(managed) || managed === process.env.DOCKFLOW_YT_DLP ? managed : 'yt-dlp';
 }
 
 async function run(

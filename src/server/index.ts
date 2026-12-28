@@ -5,7 +5,7 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
-import { getAuth, serverConfig } from './auth';
+import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
@@ -29,8 +29,10 @@ import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
 const _port = Number(process.env.API_PORT ?? 3001);
-// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
-// lazy so importing the router (CI smokes, no .env) never throws.
+// Fail fast at startup when DATABASE_URL/env is unconfigured; auth and
+// server config are lazy so importing the router (CI smokes, no .env)
+// never throws (#351).
+const serverConfig = getServerConfig();
 getAuth();
 for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
 const ROOT = process.cwd();

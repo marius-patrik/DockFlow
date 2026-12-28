@@ -16,6 +16,7 @@ import {
   parseTailscaleStatus,
   tailscaleShareUrl,
 } from '../lib/tailscale/parse-tailscale-status';
+import { parseTailscaleUpdateCheck } from '../lib/tailscale/parse-update-check';
 import { parseTaildropWaiting, parseWhois } from '../lib/tailscale/parse-whois';
 import { parseCidrRouteList } from '../lib/tailscale/validate-cidr-route';
 import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '../lib/tailscale-types';
@@ -490,6 +491,17 @@ export const remoteRouter = t.router({
     return {
       ...parseBugReport(result.stdout || result.stderr),
       output: result.stdout.trim().slice(0, 2000),
+    };
+  }),
+  tailscaleUpdateCheck: hostProcedure.mutation(async ({ ctx }) => {
+    // Dry-run only: reporting an available update must never install
+    // one behind the user's back (managed installs update via
+    // tailscaleInstall; system installs via the OS package manager).
+    const result = await runTailscaleCli(ctx.session.user.id, ['update', '--dry-run'], 60_000);
+    const text = `${result.stdout}\n${result.stderr}`;
+    return {
+      ...parseTailscaleUpdateCheck(text),
+      output: text.trim().slice(0, 2000),
     };
   }),
   peerToSshHost: hostProcedure

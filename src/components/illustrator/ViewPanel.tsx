@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import type { Vec, VectorDocument } from '@/lib/illustrator/model';
 import { allArtboardsBounds } from '@/lib/illustrator/structure';
@@ -231,14 +232,14 @@ export function ViewPanel({
           max={50}
           onCommit={(v) => setPrefs({ gridSubdivisions: v })}
         />
-        <label className="flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">Grid colour</span>
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={prefs.gridColor}
-            onChange={(e) => setPrefs({ gridColor: e.target.value })}
+            onChange={(value) => setPrefs({ gridColor: value })}
           />
-        </label>
+        </div>
         <Toggle
           label="Grid in front"
           checked={prefs.gridInFront}
@@ -258,14 +259,14 @@ export function ViewPanel({
           ]}
           onCommit={(v) => setPrefs({ guideStyle: v })}
         />
-        <label className="flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">Guide colour</span>
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={prefs.guideColor}
-            onChange={(e) => setPrefs({ guideColor: e.target.value })}
+            onChange={(value) => setPrefs({ guideColor: value })}
           />
-        </label>
+        </div>
         <Toggle
           label="Lock guides"
           checked={prefs.guidesLocked}
@@ -450,19 +451,19 @@ export function ViewPanel({
             onDoc({ ...doc, perspective: definePerspectiveGrid(doc.perspective, { spacing: v }) })
           }
         />
-        <label className="flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">Grid colour</span>
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={doc.perspective.color}
-            onChange={(e) =>
+            onChange={(value) =>
               onDoc({
                 ...doc,
-                perspective: definePerspectiveGrid(doc.perspective, { color: e.target.value }),
+                perspective: definePerspectiveGrid(doc.perspective, { color: value }),
               })
             }
           />
-        </label>
+        </div>
         <Num
           label="Grid opacity"
           value={doc.perspective.opacity}

@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -365,12 +366,12 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
           className="flex items-center gap-1 text-xs text-muted-foreground"
         >
           {t('document.drawColour', 'Colour')}
-          <input
+          <ColorPicker
+            compact
             id="draw-colour"
-            type="color"
-            className="h-7 w-10 cursor-pointer rounded border border-border bg-transparent"
+            label={t('document.drawColour', 'Colour')}
             value={activePen?.colour ?? '#1a1a2e'}
-            onChange={(event) => patchPen({ colour: event.target.value })}
+            onChange={(colour) => patchPen({ colour })}
           />
         </label>
         {activePen

@@ -101,8 +101,9 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           onClick={async () => {
             const next = !workbook?.view.fullScreen;
             if (next) await document.documentElement.requestFullscreen().catch(() => undefined);
-            else if (document.fullscreenElement) await document.exitFullscreen();
-            act('setViewToggles', { fullScreen: next });
+            else if (document.fullscreenElement)
+              await document.exitFullscreen().catch(() => undefined);
+            void act('setViewToggles', { fullScreen: next });
           }}
         >
           {t('sheet.view.fullScreen')}
@@ -146,6 +147,11 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           onChange={(e) => act('setZoom', { sheetId, zoom: Number(e.target.value) })}
         />
         <span className="text-xs">{zoom}%</span>
+        <CustomZoomInput
+          zoom={zoom}
+          label={t('sheet.view.zoom')}
+          onZoom={(next) => act('setZoom', { sheetId, zoom: next })}
+        />
         <button
           type="button"
           className={btnCls}
@@ -154,18 +160,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           100%
         </button>
       </div>
-      <div className="flex flex-wrap gap-1 px-1 pt-1">
-        {[50, 75, 100, 150, 200].map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            className={btnCls}
-            onClick={() => act('setZoom', { sheetId, zoom: preset })}
-          >
-            {preset}%
-          </button>
-        ))}
-      </div>
+      <ZoomPresets onZoom={(next) => act('setZoom', { sheetId, zoom: next })} />
       <div className="px-1 pt-1">
         <input
           className={inputCls}
@@ -397,6 +392,51 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
         ))}
       </ul>
     </section>
+  );
+}
+
+function ZoomPresets({ onZoom }: { onZoom: (zoom: number) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1 px-1 pt-1">
+      {[50, 75, 100, 150, 200].map((preset) => (
+        <button key={preset} type="button" className={btnCls} onClick={() => onZoom(preset)}>
+          {preset}%
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Custom zoom percent (10–400, server-clamped); Enter or blur applies. */
+function CustomZoomInput({
+  zoom,
+  label,
+  onZoom,
+}: {
+  zoom: number;
+  label: string;
+  onZoom: (zoom: number) => void;
+}) {
+  const [customZoom, setCustomZoom] = useState('');
+  const commit = () => {
+    const next = Number(customZoom);
+    if (customZoom.trim() && Number.isFinite(next)) onZoom(next);
+    setCustomZoom('');
+  };
+  return (
+    <input
+      type="number"
+      min={10}
+      max={400}
+      step={1}
+      value={customZoom}
+      placeholder={String(zoom)}
+      aria-label={label}
+      className="w-16 rounded-md border bg-transparent px-1 py-1 text-xs"
+      onChange={(e) => setCustomZoom(e.target.value)}
+      onKeyDown={(e) => e.key === 'Enter' && commit()}
+      onBlur={commit}
+    />
   );
 }
 

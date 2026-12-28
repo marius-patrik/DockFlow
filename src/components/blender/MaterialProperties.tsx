@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BakeSettings, BakeType } from '@/lib/blender/baking';
@@ -117,11 +118,11 @@ function ColorField(props: { label: string; value: Vec3; onChange: (value: Vec3)
   return (
     <label htmlFor={id} className="flex items-center justify-between text-xs text-muted-foreground">
       {props.label}
-      <input
+      <ColorPicker
+        compact
         id={id}
-        type="color"
         value={linearToHex(props.value)}
-        onChange={(e) => props.onChange(hexToLinear(e.target.value))}
+        onChange={(value) => props.onChange(hexToLinear(value))}
       />
     </label>
   );
@@ -580,11 +581,11 @@ export function MaterialProperties({
             htmlFor="material-viewport-color"
           >
             Viewport colour
-            <input
+            <ColorPicker
+              compact
               id="material-viewport-color"
-              type="color"
               value={material.viewportColor}
-              onChange={(e) => setMaterial({ viewportColor: e.target.value })}
+              onChange={(value) => setMaterial({ viewportColor: value })}
             />
           </label>
           <ShaderNodeProperties
