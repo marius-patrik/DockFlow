@@ -72,13 +72,19 @@ export function treeGuideStyle(
   treeIndent: number,
   guides: 'none' | 'always' | 'onHover',
 ): React.CSSProperties {
-  if (guides === 'none' || depth === 0) return {};
+  // --tree-depth sizes the [data-tree-row]::before guide layer in
+  // index.css; set it even when guides are off so the layer geometry
+  // stays truthful for profile guide colours.
+  if (guides === 'none' || depth === 0) {
+    return { '--tree-depth': depth } as React.CSSProperties;
+  }
   return {
+    '--tree-depth': depth,
     backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent calc(${treeIndent}px - var(--tree-guide-width)), var(--tree-guide-color) calc(${treeIndent}px - var(--tree-guide-width)), var(--tree-guide-color) ${treeIndent}px)`,
     backgroundSize: `${depth * treeIndent}px 100%`,
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'var(--tree-guide-offset) 0',
-  };
+  } as React.CSSProperties;
 }
 
 /** Group sorted siblings under nesting parents when file nesting is on. */
