@@ -432,7 +432,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   with restore; trash with retention setting for files/keychain/chats.
   (File trash: delete/discard payloads kept 30 days with list/restore
   procedures and opportunistic purge; keychain trash exists.
-  Remaining: retention setting, chat trash, version history for
+  Retention is the `general.trashRetentionDays` setting (1–365,
+  default 30, server purge honours it per account).
+  Remaining: chat trash, version history for
   documents/diagrams/profiles; settings history in flight in group D.)
 - [ ] **P1** Backup/export: one-click export of workspace data, settings,
   profiles, keychain (encrypted) with restore verification.

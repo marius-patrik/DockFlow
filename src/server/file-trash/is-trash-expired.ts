@@ -1,7 +1,11 @@
-/** Trash retention: entries older than this are purged on list/delete. */
-export const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+import { DEFAULT_TRASH_RETENTION_DAYS } from '../../lib/trash-retention/resolve-trash-retention-days';
 
-export function isTrashExpired(deletedAt: string, now: number): boolean {
+/** Trash retention: entries older than the account's retention are purged. */
+export function isTrashExpired(
+  deletedAt: string,
+  now: number,
+  retentionDays: number = DEFAULT_TRASH_RETENTION_DAYS,
+): boolean {
   const deleted = new Date(deletedAt).getTime();
-  return Number.isNaN(deleted) || now - deleted > TRASH_RETENTION_MS;
+  return Number.isNaN(deleted) || now - deleted > retentionDays * 24 * 60 * 60 * 1000;
 }
