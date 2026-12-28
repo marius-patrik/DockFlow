@@ -29,7 +29,7 @@ import { runCommand } from './run-command';
 type TrackRow = typeof musicTracks.$inferSelect;
 
 const MB_UA: [string, string][] = [
-  ['user-agent', 'Dockflow/0.1 (https://github.com/marius-patrik)'],
+  ['user-agent', 'Dockflow/0.1 (music metadata; https://musicbrainz.org)'],
   ['accept', 'application/json'],
 ];
 
