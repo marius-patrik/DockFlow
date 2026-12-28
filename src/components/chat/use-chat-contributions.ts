@@ -261,7 +261,7 @@ export function useChatContributions(params: ChatContributionsParams) {
               ? `${agents.find((agent) => agent.id === selected.agentId)?.label ?? selected.agentId ?? 'Agent'} · ACP`
               : gateway
                 ? `Gateway ${gateway.gateway} · ${model || 'server default model'}`
-                : 'Chat',
+                : 'Agent',
         icon:
           selected?.kind === 'assistant'
             ? Sparkles

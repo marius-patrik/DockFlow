@@ -7,6 +7,7 @@
 export function formatAbsoluteDateTime(
   value: string | number | Date | null | undefined,
   locale: string,
+  timeZone?: string,
 ): string {
   if (value === null || value === undefined || value === '') return '';
   const date = value instanceof Date ? value : new Date(value);
@@ -20,5 +21,6 @@ export function formatAbsoluteDateTime(
     hour: 'numeric',
     minute: '2-digit',
     timeZoneName: 'short',
+    ...(timeZone ? { timeZone } : {}),
   }).format(date);
 }
