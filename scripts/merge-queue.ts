@@ -17,6 +17,9 @@
  *
  * Usage:
  *   bun scripts/merge-queue.ts <branch> [--dry-run] [--skip-gates]
+ * Landing policy (lever C, ADR-0036, scripts/landing-policy.ts):
+ * serial only at <=4 ready PRs; 5-12 warns to batch, >=13 refuses
+ * serial and names the mega-batch command. No coordinator call.
  * Gates: ratchets + docs-drift + autonomy-smoke (fast, deterministic).
  * Full verify stays on the quiet tree / CI; typecheck via heavy-gate
  * is the caller's call when the slice touched types broadly.
@@ -24,6 +27,7 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { landingDecision } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const branch = process.argv[2];
@@ -72,6 +76,42 @@ try {
   if (exists.code !== 0) {
     console.error(`merge-queue: branch ${branch} not found`);
     process.exit(1);
+  }
+  // Policy gate: pile size decides serial vs batch vs mega.
+  if (!process.argv.includes('--force-serial')) {
+    const ghList = Bun.spawnSync(
+      [
+        'gh',
+        'pr',
+        'list',
+        '--base',
+        'dev',
+        '--state',
+        'open',
+        '--json',
+        'isDraft',
+        '--limit',
+        '200',
+      ],
+      { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (ghList.exitCode === 0) {
+      const ready = (JSON.parse(ghList.stdout.toString()) as { isDraft: boolean }[]).filter(
+        (pr) => !pr.isDraft,
+      ).length;
+      const policy = landingDecision(ready);
+      console.log(`merge-queue: landing policy ${policy.mode} — ${policy.reason}`);
+      if (policy.mode === 'mega') {
+        console.error(`merge-queue: refusing serial merge; run: ${policy.command}`);
+        console.error('merge-queue: --force-serial overrides (record why in TODO)');
+        process.exit(1);
+      }
+      if (policy.mode === 'batch') {
+        console.log(`merge-queue: batch train preferred (${policy.command}); continuing serial`);
+      }
+    } else {
+      console.log('merge-queue: WARNING ready-PR count unavailable (gh), policy gate skipped');
+    }
   }
   const ahead = (await git(['rev-list', '--count', `dev..${branch}`], true)).out.trim();
   console.log(`merge-queue: ${branch} is ${ahead} commit(s) ahead of dev`);
@@ -122,25 +162,41 @@ try {
     );
     process.exit(1);
   }
-  const sshConfig = `${process.env.HOME}/.ssh/config`;
-  const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
-  const prScript = [
-    'export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH',
-    `gh pr create --repo marius-patrik/DockFlow --base dev --head ${branch} --title "merge: ${branch} into dev" --body "Integrated via merge-queue: local merged-tree gates green." 2>/dev/null || true`,
-    `gh pr merge --repo marius-patrik/DockFlow ${branch} --merge`,
-  ].join(' && ');
-  const pr = Bun.spawn(['ssh', '-F', sshConfig, macHost, prScript], {
+  // Local gh (VM gh authenticated as marius-patrik 2026-12-28);
+  // auto-merge armed, required checks decide — never merge red.
+  const prCreate = Bun.spawn(
+    [
+      'gh',
+      'pr',
+      'create',
+      '--base',
+      'dev',
+      '--head',
+      branch,
+      '--title',
+      `merge: ${branch} into dev`,
+      '--body',
+      'Integrated via merge-queue: local merged-tree gates green.',
+    ],
+    { cwd: root, stdout: 'inherit', stderr: 'inherit' },
+  );
+  await prCreate.exited; // non-zero when the PR already exists
+  const prMerge = Bun.spawn(['gh', 'pr', 'merge', branch, '--auto', '--merge'], {
     cwd: root,
     stdout: 'inherit',
     stderr: 'inherit',
   });
-  if ((await pr.exited) !== 0) {
-    console.error('merge-queue: PR create/merge FAILED — branch is pushed, merge the PR manually');
+  if ((await prMerge.exited) !== 0) {
+    console.error(
+      'merge-queue: PR auto-merge arm FAILED — branch is pushed, arm/merge the PR manually',
+    );
     process.exit(1);
   }
   await git(['fetch', 'origin', 'dev']);
   await git(['reset', '--hard', 'origin/dev']);
-  console.log(`merge-queue: ${branch} merged into dev via PR, gates green, local dev synced`);
+  console.log(
+    `merge-queue: ${branch} PR auto-merge armed (gates green); local dev syncs after CI merges it`,
+  );
   console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );
