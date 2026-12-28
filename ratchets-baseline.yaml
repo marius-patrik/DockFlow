@@ -15,3 +15,5 @@ filesOver1200Lines: 0
 shellHardcodedColours: 0
 shellArbitraryPx: 0
 agentsMdLines: 408
+silentDisabledSubmits: 93
+filesOver800Lines: 4
