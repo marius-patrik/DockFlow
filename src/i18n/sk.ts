@@ -256,6 +256,18 @@ export default {
     pinnedSymbolLibs: 'Pripnuté knižnice symbolov (jedna na riadok)',
     pinnedFootprintLibs: 'Pripnuté knižnice puzdier (jedna na riadok)',
     spiceCommand: 'Externý príkaz simulácie',
+  vectorPrint: {
+    title: 'Tlač a predtlačová príprava',
+    summary: 'Súhrn',
+    presets: 'Predvoľby tlače',
+    flattenerPreview: 'Náhľad sploštenia',
+    attributes: 'Atribúty',
+    placement: 'Umiestnenie',
+    tileMode: 'Režim dlaždíc',
+    screening: 'Rastrovanie',
+    overprintBlack: 'Pretlač čiernej',
+    savePreset: 'Uložiť predvoľbu',
+    noSelection: 'Vyberte objekt na úpravu atribútov',
   },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a upratovanie',

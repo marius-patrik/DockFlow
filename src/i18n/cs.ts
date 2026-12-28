@@ -255,6 +255,18 @@ export default {
     pinnedSymbolLibs: 'Připnuté knihovny symbolů (jedna na řádek)',
     pinnedFootprintLibs: 'Připnuté knihovny pouzder (jedna na řádek)',
     spiceCommand: 'Externí příkaz simulace',
+  vectorPrint: {
+    title: 'Tisk a předtisková příprava',
+    summary: 'Souhrn',
+    presets: 'Předvolby tisku',
+    flattenerPreview: 'Náhled zploštění',
+    attributes: 'Atributy',
+    placement: 'Umístění',
+    tileMode: 'Režim dlaždic',
+    screening: 'Rastrování',
+    overprintBlack: 'Přetisk černé',
+    savePreset: 'Uložit předvolbu',
+    noSelection: 'Vyberte objekt pro úpravu atributů',
   },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a úklid',
