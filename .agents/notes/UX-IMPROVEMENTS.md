@@ -534,7 +534,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Remaining: PRD corpus itself is a repo document, not shipped UI
   copy, so it is not indexed; headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
-  completion state).
+  completion state). (TODO row 51: Help centre tour section carries a
+  tutorial per contextual-help surface — Keychain, Database, Diagram,
+  Settings — derived from the topic registry; open-the-panel action,
+  tick-off steps reusing topic copy, progress + complete state,
+  reset, persisted on device, EN/CS/SK, unit tests 3/3. Remaining:
+  tutorials for panels without a contextual topic yet; screenshot.)
 
 ## 17. Auth & account UX
 
