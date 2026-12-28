@@ -340,6 +340,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'terminal.integrated.tabs.enabled': true,
   'files.watcherExclude': '',
   'workbench.welcomePage.walkthroughs.openOnInstall': true,
+  'workbench.personalisedStart.enabled': true,
   'telemetry.telemetryLevel': 'off',
   'update.channel': 'stable',
   'extensions.autoUpdate': 'true',

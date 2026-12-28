@@ -16,7 +16,10 @@ import {
   documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
+import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
+
+export { PANEL_IDS, type PanelId };
 
 function lazyPanel(loader: () => Promise<{ default: unknown }>, label: string): ComponentType {
   const Lazy = lazy(loader as () => Promise<{ default: ComponentType<Record<string, unknown>> }>);
@@ -57,39 +60,11 @@ export function pathFromPanelId(id: string | null | undefined): string | null {
   return id?.startsWith(EDITOR_FILE_PREFIX) ? id.slice(EDITOR_FILE_PREFIX.length) : null;
 }
 
-export const PANEL_IDS = [
-  'files',
-  'git',
-  'github',
-  'flow',
-  'data',
-  'chat',
-  'browser',
-  'keychain',
-  'document',
-  'image',
-  'slide',
-  'sheet',
-  'illustrator',
-  'terminal',
-  'problems',
-  'remote',
-  'blender',
-  'kicad',
-  'cad',
-  'music',
-  'video',
-  'settings',
-  'layout',
-  'appearance',
-] as const;
-
 export const BROWSER_PAGE_PREFIX = 'browser:';
 export const BROWSER_PAGE_COMPONENT = 'browser-page';
 /** Search editors are dynamic tabs: id `search:<id>`, spec in params. */
 export const SEARCH_EDITOR_PREFIX = 'search:';
 export const SEARCH_EDITOR_COMPONENT = 'search-editor';
-export type PanelId = (typeof PANEL_IDS)[number];
 
 export interface PanelDefinition {
   id: PanelId;

@@ -610,6 +610,15 @@ export default {
     profileHint: 'Platí okamžite — kedykoľvek zmeňte v Nastaveniach → Profily.',
     profileActive: 'Aktívny',
     percyChat: 'Assistant',
+    sampleTitle: 'Vyskúšajte ukážkový pracovný priestor',
+    sampleHint:
+      'Vytvorí jasne označený priečinok „Sample workspace“ s ukážkovým dokumentom, diagramom a tabuľkou. Keď budete hotoví, zmažete ho jedným kliknutím.',
+    sampleCreate: 'Vytvoriť ukážkový pracovný priestor',
+    sampleDelete: 'Zmazať ukážkový pracovný priestor',
+    sampleCreated: 'Ukážkový pracovný priestor vytvorený',
+    sampleCreatedHint: 'Otvorte Welcome.md, Flow.mmd a Tasks.csv a vyskúšajte každý panel.',
+    sampleDeleted: 'Ukážkový pracovný priestor zmazaný',
+    sampleFailed: 'Ukážkový pracovný priestor sa nepodaril',
   },
   featureTip: {
     heading: 'Vedeli ste, že…?',

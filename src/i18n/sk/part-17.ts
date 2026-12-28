@@ -567,6 +567,35 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Aspoň {{count}} znakov',
   },
+  panelState: {
+    signInBenefit:
+      'Prihláste sa, aby sa tento panel načítal a synchronizoval váš pracovný priestor, nastavenia a kľúčenku. Miestne panely fungujú aj bez prihlásenia.',
+    errorTitle: 'Tento panel sa nepodarilo načítať',
+    errorFallback: 'Panel sa nedokončil načítavať.',
+    errorWhat: 'Načítavanie sa zastavilo skôr, než bol panel pripravený.',
+    errorActionRetry: 'Skúste panel znova, alebo skopírujte správu.',
+    errorActionCopy: 'Skopírujte správu.',
+    errorPreserved: 'Vaša práca inde v Dockflow zostáva nedotknutá.',
+    slowLoading:
+      'Trvá to dlhšie než zvyčajne. Vaša práca inde v Dockflow zostáva dostupná, kým sa to nedokončí.',
+    cancelLoading: 'Zrušiť načítavanie',
+  },
+  menuDisabled: {
+    save: 'V tomto paneli nie je čo uložiť',
+    helpPanel: 'Pre tento panel zatiaľ nie je téma pomoci',
+  },
+  personalisedStart: {
+    morning: 'Dobré ráno',
+    morningNamed: 'Dobré ráno, {{name}}',
+    afternoon: 'Dobré popoludnie',
+    afternoonNamed: 'Dobré popoludnie, {{name}}',
+    evening: 'Dobrý večer',
+    eveningNamed: 'Dobrý večer, {{name}}',
+    discovery: 'Použili ste {{used}} z {{total}} aplikácií.',
+    tryApp: 'Vyskúšať {{app}}',
+    shortcutOfDay: 'Skratka dňa: {{label}}',
+    hide: 'Skryť',
+  },
   multiStepFlow: {
     stepOf: 'Krok {{current}} z {{total}}',
     back: 'Späť',

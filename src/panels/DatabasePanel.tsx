@@ -222,6 +222,14 @@ export function DatabasePanel() {
     }
   };
 
+  // Mirror the selection for the location breadcrumbs (UX §2): the
+  // command centre trail reads workspace › Database › schema.table.
+  const setActiveDatabaseTable = useAppStore((state) => state.setActiveDatabaseTable);
+  useEffect(() => {
+    setActiveDatabaseTable(table ? { schema, table } : null);
+    return () => setActiveDatabaseTable(null);
+  }, [schema, table, setActiveDatabaseTable]);
+
   const tableEntries = tables.data?.tables ?? [];
   const dbTableRequest = useAppStore((state) => state.dbTableRequest);
   // biome-ignore lint/correctness/useExhaustiveDependencies: react to request nonce only

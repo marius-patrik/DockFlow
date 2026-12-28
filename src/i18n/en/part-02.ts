@@ -600,6 +600,15 @@ export default {
     profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
     profileActive: 'Active',
     percyChat: 'Assistant',
+    sampleTitle: 'Try a sample workspace',
+    sampleHint:
+      'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table. Delete it in one click when you are done.',
+    sampleCreate: 'Create sample workspace',
+    sampleDelete: 'Delete sample workspace',
+    sampleCreated: 'Sample workspace created',
+    sampleCreatedHint: 'Open Welcome.md, Flow.mmd and Tasks.csv to try each panel.',
+    sampleDeleted: 'Sample workspace deleted',
+    sampleFailed: 'Sample workspace failed',
   },
   featureTip: {
     heading: 'Did you know?',
