@@ -518,8 +518,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   docs/plans/ux-phase18.md: typed deep-link target per entry —
   panel / settings field / help section — resolved and validated
   before an Open button renders; About shows version + latest
-  what's-new date localised. Remaining: on-update prompt/badge
-  and headless screenshot.)
+  what's-new date localised. On-update prompt landed (TODO row 51):
+  unseen entries since the last visit toast once with the count and
+  an action opening Help → What's new; first run seeds silently,
+  pruned keys reseed (`unseenWhatsNew`, unit tests 4/4). Remaining:
+  headless screenshot.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
