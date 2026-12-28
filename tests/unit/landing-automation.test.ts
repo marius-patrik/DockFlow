@@ -140,6 +140,7 @@ describe('constituent disarm + duplicate CI cancel plan', () => {
       labels: [{ name: 'hold' }],
       autoMergeRequest: { enabled_by: {} },
       mergeStateStatus: 'BEHIND',
+      isExternal: false,
     });
   });
 });
