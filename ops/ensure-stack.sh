@@ -27,6 +27,16 @@ fi
 systemctl enable --now dockflow-db.service dockflow-api.service dockflow-dev.service dockflow-tunnel.service dockflow-litellm.service >/dev/null 2>&1 || \
   systemctl start dockflow-db.service dockflow-api.service dockflow-dev.service dockflow-tunnel.service dockflow-litellm.service
 
+# Local=remote enforcement (Patrik 2026-12-28): the VM git wrapper
+# disables hooks, so a 5-minute sync timer is the enforcement here;
+# it exits 1 on any remaining branch mismatch.
+for unit in dockflow-branch-sync.service dockflow-branch-sync.timer; do
+  if ! cmp -s "$PROJECT/ops/systemd/$unit" "/etc/systemd/system/$unit"; then
+    cp "$PROJECT/ops/systemd/$unit" "/etc/systemd/system/$unit"
+    systemctl daemon-reload
+  fi
+done
+systemctl enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
 # Automatic branch hygiene (Patrik 2026-12-28): 30-min timer running
 # scripts/branch-hygiene.ts from a dedicated runner worktree pinned to
 # origin/dev (ops/branch-hygiene.sh self-updates it). Bootstrap the
