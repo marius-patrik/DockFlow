@@ -177,3 +177,7 @@ describe('window minimize effect (§H/§N)', () => {
     }
   });
 });
+    const schema = JSON.parse(read('settings.json')) as {
+    const macos = JSON.parse(read('.data/resourcepacks/macos/layouts/macos.json'));
+    const windows = JSON.parse(read('.data/resourcepacks/windows/layouts/windows.json'));
+    const vscode = JSON.parse(read('.data/resourcepacks/vscode/layouts/vscode.json'));

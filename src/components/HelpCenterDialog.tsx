@@ -216,7 +216,7 @@ export function HelpCenterDialog({
               ))}
             </ol>
           ) : null}
-          {section === 'setup' ? <SetupChecklist /> : null}
+          {section === 'setup' ? <SetupChecklist dismissible={false} /> : null}
           {section === 'whats-new' ? (
             <ul className="grid gap-3">
               {WHATS_NEW.map((entry) => {
