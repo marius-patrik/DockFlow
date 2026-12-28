@@ -56,7 +56,14 @@ function collectProbeInput(dockOffset: number): ProbeInput {
       id: def.id,
       label: def.label,
       axis: def.id === 'sidebar' ? 'y' : 'x',
-      rect: toRect(def.id, def.label, container),
+      // Region padding lives on the chrome wrapper (header/footer/
+      // sidebar column), not the inner region container; measuring the
+      // container reports every inset as 0.
+      rect: toRect(
+        def.id,
+        def.label,
+        document.querySelector(`[data-shell-region-chrome="${def.id}"]`) ?? container,
+      ),
       elements,
     });
   }
