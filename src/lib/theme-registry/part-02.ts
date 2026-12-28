@@ -55,7 +55,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     1,
     'rem',
   ),
-  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.25rem', 0, 2, 0.125, 'rem'),
   length(
     'Shell',
     'setup-checklist-row-padding-block',

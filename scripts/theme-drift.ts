@@ -11,7 +11,13 @@
  *    registry default (normalised whitespace/case; semantic equivalents
  *    like calc(40px + var(--shell-spacing)) vs 44px are baseline entries),
  *  - a registered var with no CSS default at all,
- *  - a profile layer setting a `--*` var absent from the registry.
+ *  - a profile layer setting a `--*` var absent from the registry,
+ *  - a registered var nothing consumes (dead editor knob): consumption
+ *    is `var(--x)`, Tailwind `-(--x)` / `-(length:--x)`, or a quoted
+ *    '--x' read in src/ (registry + generated usage index excluded).
+ *    Tailwind @theme namespaces (--text-, --font-weight-, --tracking-,
+ *    --leading- prefixes) are consumed by generated utilities; the explicit
+ *    allowlist below is the remaining known debt, each with its reason.
  * Known pre-existing drift is pinned in theme-drift-baseline.yaml and may
  * only shrink: fixing an entry warns until the baseline is regenerated
  * (`bun scripts/theme-drift.ts --write-baseline`).
@@ -79,6 +85,42 @@ export function measureThemeDrift(): string[] {
         `light-mismatch ${variable.name}: css=${cssLight} registry=${normalize(variable.light)}`,
       );
     }
+  }
+
+  // Registered-but-unconsumed vars: an editor knob that changes nothing.
+  const unconsumedAllowlist = new Set([
+    // Density bundle values; tab geometry is owned by --shell-spacing
+    // (junction rule), so these await a density-owned tab surface.
+    '--density-tab-pad-x',
+    '--density-tab-gap',
+    '--density-tab-inset',
+    '--density-tab-close-pad',
+    // Material preset bundle value; noise layer not yet painted.
+    '--material-noise-opacity',
+    // VS Code diff colour import surface; Monaco has no matching slot.
+    '--diff-text-color',
+    '--diff-selection-background-color',
+    // Density bundle scalar; per-surface pad vars carry the geometry.
+    '--density-pad',
+    // Retained for the theme editor list; bar heights derive from
+    // --chrome-*-height (see index.css chrome geometry comment).
+    '--titlebar-height',
+    '--statusbar-height',
+  ]);
+  const tailwindThemeNamespace = /^--(text|font|tracking|leading)-/;
+  let consumedText = '';
+  for (const file of globSync('src/**/*.{ts,tsx,css}', { cwd: root })) {
+    if (file.includes('theme-registry') || file.includes('theme-var-usage-data')) continue;
+    consumedText += readFileSync(path.join(root, file), 'utf8');
+  }
+  const consumed = new Set(
+    [...consumedText.matchAll(/(?:var\(|\(|:|'|"|\x60)(--[\w-]+)/g)].map((m) => m[1]),
+  );
+  for (const variable of THEME_VARIABLES) {
+    if (consumed.has(variable.name)) continue;
+    if (tailwindThemeNamespace.test(variable.name)) continue;
+    if (unconsumedAllowlist.has(variable.name)) continue;
+    drift.push(`unconsumed-registered-var ${variable.name}`);
   }
 
   const registered = new Set(THEME_VARIABLES.map((v) => v.name));

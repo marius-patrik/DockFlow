@@ -255,7 +255,13 @@ parameter values. Every row must be a Dockflow parameter:
   `theme-drift-baseline.json`, may only shrink
 - [ ] CSS defaults generated from the registry (gate above is the
   check; generation removes the duplicate), no unregistered `--*`
-  consumed in shell CSS, no registered var unconsumed
+  consumed in shell CSS, no registered var unconsumed — unconsumed
+  half gated 2026-12-28 (`theme-drift.ts`: registered var with no
+  `var()`/Tailwind/quoted consumption in src/ fails, reasoned
+  allowlist for density-tab/material-noise/diff-import/titlebar+
+  statusbar-height/density-pad; dead account-menu-width,
+  setup-checklist-gap, window-control cluster padding and diff
+  gutter vars wired); generation + unregistered-consumed remain
 - [x] Token aliases/deprecation path for renamed vars in saved
   profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
   `migrateThemeVars` on read (saved overrides in
