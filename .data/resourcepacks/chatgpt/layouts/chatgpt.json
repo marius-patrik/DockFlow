@@ -107,6 +107,9 @@
       }
     },
     "chat.composerLayout": "stacked",
-    "general.activityBarSide": "left"
+    "general.activityBarSide": "left",
+    "appearance.titlebarVisible": true,
+    "appearance.statusbarVisible": false,
+    "appearance.sidebarVisible": false
   }
 }
