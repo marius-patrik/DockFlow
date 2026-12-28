@@ -1374,7 +1374,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Load progress, failure page with cause + retry + open
   externally; download shelf with progress/open/reveal.
 - [ ] **P1** Bookmarks bar/folders, reading list, find-in-page, zoom per
-  site, private-mode unmistakable chrome.
+  site, private-mode unmistakable chrome. (Zoom per site live: remembered
+  per origin, applied on navigation, forgotten at the default, never
+  recorded in private tabs — `src/lib/browser-zoom/`, unit tests 4/4.
+  Bookmarks bar/reading list/private chrome remain.)
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
 
 ### Keychain
