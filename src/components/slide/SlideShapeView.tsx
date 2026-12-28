@@ -964,3 +964,4 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       >
         {content}
       </a>
+                  className="border border-gray-300 px-2 py-1 text-left align-middle"
