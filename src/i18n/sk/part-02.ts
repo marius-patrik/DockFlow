@@ -162,6 +162,9 @@ export default {
     selected: 'vybrané {{items}}',
     mentions: 'Zmienky o vás',
     emailPlaceholder: 'Pozvať e-mailom',
+    emailInvalid: 'Zadajte platnú e-mailovú adresu.',
+    queueNeedsSavedVersion:
+      'Najprv návrh uložte, aby mal zaradený komentár verziu, s ktorou sa synchronizuje.',
     role: 'Rola',
     roles: {
       view: 'Zobrazenie',
