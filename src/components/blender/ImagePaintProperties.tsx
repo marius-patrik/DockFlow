@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -417,11 +418,11 @@ export function ImagePaintProperties({
           />
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <label htmlFor={colorId}>Brush</label>
-            <input
+            <ColorPicker
+              compact
               id={colorId}
-              type="color"
               value={brushColor}
-              onChange={(e) => setBrushColor(e.target.value)}
+              onChange={(value) => setBrushColor(value)}
             />
             <select
               className={selectClass}

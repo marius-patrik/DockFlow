@@ -26,6 +26,7 @@ export function ColorPicker({
   className,
   inputClassName,
   compact,
+  disabled,
 }: {
   id?: string | undefined;
   value: string;
@@ -36,6 +37,7 @@ export function ColorPicker({
   /** Swatch-only popover emitting #rrggbb — drop-in for native colour
    * inputs in dense bars/sections (styling rule: no native pickers). */
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const hex = cssColorToHex(value) ?? themeColorHex('--foreground', 'black');
@@ -45,6 +47,7 @@ export function ColorPicker({
         <PopoverTrigger
           render={
             <button
+              disabled={disabled}
               id={compact ? id : undefined}
               type="button"
               aria-label={label ? `${label} colour picker` : 'Colour picker'}
