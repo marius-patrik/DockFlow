@@ -296,7 +296,7 @@ export function TwoFactorDialog({
               <img
                 src={qrDataUrl}
                 alt="Two-factor setup QR code"
-                className="mx-auto size-48 rounded-md border"
+                className="mx-auto size-44 rounded-md border"
               />
             ) : null}
             {secret ? (

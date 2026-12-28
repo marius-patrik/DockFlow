@@ -7,7 +7,7 @@ import {
   smartPasteSpacing,
   wordRangeAt,
 } from '@/lib/slide-editing';
-import { characterCss } from '@/lib/slide-font';
+import { characterCss, SLIDE_FONT_SIZE } from '@/lib/slide-font';
 import {
   autoFitHeightIn,
   lineSpacingCss,
@@ -35,7 +35,9 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     <>
       {shape.kind === 'image' && shape.picturePlaceholder && !shape.imageDataUrl && (
         <div className="flex h-full w-full items-center justify-center border-2 border-dashed border-border bg-muted text-muted-foreground">
-          <span style={{ fontSize: 16 * fontScale }}>▦ {shape.text || 'Click to add picture'}</span>
+          <span style={{ fontSize: SLIDE_FONT_SIZE.small * fontScale }}>
+            ▦ {shape.text || 'Click to add picture'}
+          </span>
         </div>
       )}
       {shape.kind === 'image' && shape.imageDataUrl && (
@@ -84,9 +86,11 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           }}
         >
           {shape.kind === 'cameo' ? (
-            <span style={{ fontSize: 16 * fontScale }}>◉ {shape.text || 'Camera'}</span>
+            <span style={{ fontSize: SLIDE_FONT_SIZE.small * fontScale }}>
+              ◉ {shape.text || 'Camera'}
+            </span>
           ) : !shape.mediaSource ? (
-            <span style={{ fontSize: 16 * fontScale }}>
+            <span style={{ fontSize: SLIDE_FONT_SIZE.small * fontScale }}>
               {shape.kind === 'audio' ? '♪' : '▶'} {shape.name || shape.kind}
             </span>
           ) : /youtube-nocookie\.com\/embed|player\.vimeo\.com/.test(shape.mediaSource) ? (

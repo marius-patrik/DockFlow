@@ -107,7 +107,7 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
         '--git-decoration-modified-foreground',
         '#e2c08d',
       ],
-      'gitDecoration.deletedResourceForeground': ['--git-decoration-deleted-foreground', '#c74e39'],
+      'gitDecoration.deletedResourceForeground': ['--git-decoration-deleted-foreground', '#e07a5f'], // lightened from Dark Modern #c74e39 for WCAG 4.5:1 (ADR-0034)
       'gitDecoration.untrackedResourceForeground': [
         '--git-decoration-untracked-foreground',
         '#73c991',
@@ -142,7 +142,7 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     const batch4: Record<string, [string, string]> = {
       'editor.inactiveSelectionBackground': ['--editor-inactive-selection-background', '#3a3d41'],
       'editor.wordHighlightBackground': ['--editor-word-highlight-background', '#575757b8'],
-      'editorWhitespace.foreground': ['--editor-whitespace-foreground', '#e3e4e229'],
+      'editorWhitespace.foreground': ['--editor-whitespace-foreground', '#9d9d9d'], // Dark Modern alpha value fails WCAG; muted-foreground instead (ADR-0034)
       'editorIndentGuide.activeBackground1': ['--editor-indent-guide-active', '#707070'],
       'editorBracketMatch.background': ['--editor-bracket-match-background', '#0064001a'],
       'editorBracketMatch.border': ['--editor-bracket-match-border', '#888888'],

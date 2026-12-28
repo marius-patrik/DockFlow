@@ -35,7 +35,7 @@ function Favicon({ url, faviconUrl }: { url: string; faviconUrl?: string | null 
   const src = faviconUrl ?? `https://${hostnameOf(url)}/favicon.ico`;
   if (failed || !hostnameOf(url).includes('.')) {
     const Icon = BrowserIcons.earth;
-    return <Icon size={14} className="shrink-0 opacity-60" />;
+    return <Icon className="size-3.5 shrink-0 opacity-60" />;
   }
   return (
     <img
@@ -132,10 +132,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           />
         </div>
         <div className="relative">
-          <BrowserIcons.search
-            size={14}
-            className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 opacity-50"
-          />
+          <BrowserIcons.search className="size-3.5 pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 opacity-50" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}

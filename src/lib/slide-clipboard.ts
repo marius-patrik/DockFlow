@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   makeSlideShape,
   newSlideId,
@@ -241,7 +242,7 @@ export function pastePayload(
                       .filter(Boolean)
                       .join('\n'),
             fontFamily: deck.theme.bodyFont,
-            fontSize: 24,
+            fontSize: SLIDE_FONT_SIZE.heading,
             color: deck.theme.text,
           }),
         ]

@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -36,8 +37,8 @@ function check(name: string, ok: boolean, detail = '') {
   if (!ok) failures++;
 }
 
-const EMAIL = 'e2e-test@example.com';
-const PASSWORD = 'E2eTest!2026-dockflow';
+const EMAIL = E2E_EMAIL;
+const PASSWORD = E2E_PASSWORD;
 const markerFile = path.join(tmpdir(), `dockflow-e2e-${process.pid}.txt`);
 rmSync(markerFile, { force: true });
 

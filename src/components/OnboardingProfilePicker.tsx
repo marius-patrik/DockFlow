@@ -76,7 +76,7 @@ export function OnboardingProfilePicker() {
               ) : null}
             </span>
             {entry.description ? (
-              <span className="line-clamp-2 w-full text-xs leading-snug text-muted-foreground">
+              <span className="line-clamp-2 w-full text-xs leading-ui text-muted-foreground">
                 {entry.description}
               </span>
             ) : null}

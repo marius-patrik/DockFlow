@@ -1,6 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, type RefObject, useRef } from 'react';
 import type { DrawTableState } from '@/components/slide/SlideInsertSection';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
+import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
 import { eraseNearestDivider } from '@/lib/slide-insert';
 import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 
@@ -60,7 +61,7 @@ function SlideFooter({
       {deck.showFooter && deck.footerText && (
         <div
           className="absolute bottom-[2%] left-[4%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+          style={{ color: deck.theme.text, fontSize: SLIDE_FONT_SIZE.footnote * fontScale }}
         >
           {deck.footerText}
         </div>
@@ -68,7 +69,7 @@ function SlideFooter({
       {deck.showDate && (
         <div
           className="absolute right-[8%] bottom-[2%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+          style={{ color: deck.theme.text, fontSize: SLIDE_FONT_SIZE.footnote * fontScale }}
         >
           {new Date().toLocaleDateString('en-GB')}
         </div>
@@ -76,7 +77,7 @@ function SlideFooter({
       {deck.showSlideNumber && (
         <div
           className="absolute right-[3%] bottom-[2%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+          style={{ color: deck.theme.text, fontSize: SLIDE_FONT_SIZE.footnote * fontScale }}
         >
           {index + 1}
         </div>

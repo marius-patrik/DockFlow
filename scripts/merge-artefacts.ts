@@ -44,6 +44,12 @@ export interface ArtefactFinding {
 export type MergeArtefactFinding = ArtefactFinding;
 
 export const WHATS_NEW_PATH = 'src/lib/help/whats-new.ts';
+/** Entries live in part files under whats-new/ since the god-file split;
+ * whats-new.ts only spreads them. Both are checked. */
+export const isWhatsNewPath = (relPath: string) =>
+  relPath === WHATS_NEW_PATH ||
+  relPath.endsWith(`/${WHATS_NEW_PATH}`) ||
+  /(^|\/)src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(relPath);
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const BINARY_EXTENSIONS = new Set([
@@ -544,10 +550,11 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
       i++;
       continue;
     }
-    // Barrel spread of split parts (`[...part01, ...part02]`): entries
-    // live in whats-new/part-*.ts and are checked there.
-    if (tokens[i].value === '.' || /^part\d+$/.test(tokens[i].value)) {
-      i++;
+    if (tokens[i].value === '.') {
+      // Spread of a part file (`...part01`): its entries are checked in
+      // that file, plus cross-part duplicates in scanMergeArtefacts.
+      while (tokens[i]?.value === '.') i++;
+      if (tokens[i]?.kind === 'ident') i++;
       continue;
     }
     if (tokens[i].value !== '{') {
@@ -585,6 +592,39 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
     entryIndex++;
   }
   return findings;
+}
+
+/** date/title/surface signature per entry, for cross-part duplicate
+ * detection (a union merge can duplicate an entry into another part). */
+export function whatsNewEntrySignatures(text: string): { signature: string; line: number }[] {
+  const tokens = tokenizeWhatsNew(text);
+  let i = tokens.findIndex(
+    (t) => t.kind === 'ident' && (t.value === 'WHATS_NEW' || t.value === 'WHATS_NEW_PART'),
+  );
+  while (i >= 0 && i < tokens.length && !(tokens[i].value === '=' && tokens[i + 1]?.value === '['))
+    i++;
+  if (i < 0 || i >= tokens.length) return [];
+  i += 2;
+  const out: { signature: string; line: number }[] = [];
+  let entryIndex = 0;
+  while (i < tokens.length && tokens[i].value !== ']') {
+    if (tokens[i].value === ',') {
+      i++;
+      continue;
+    }
+    if (tokens[i].value !== '{') {
+      i++;
+      continue;
+    }
+    const entry = parseWhatsNewEntry(tokens, i, entryIndex++, () => {});
+    i = entry.next;
+    if (WHATS_NEW_REQUIRED.every((required) => entry.seen.has(required)))
+      out.push({
+        signature: WHATS_NEW_REQUIRED.map((required) => entry.seen.get(required)?.value).join('\n'),
+        line: entry.entryLine,
+      });
+  }
+  return out;
 }
 
 // --- Canonical TODO table: duplicate rows ----------------------------------
@@ -631,7 +671,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
 // --- Scan ------------------------------------------------------------------
 export function scanText(filePath: string, text: string): ArtefactFinding[] {
   const findings = scanConflictMarkers(filePath, text);
-  if (filePath.endsWith('whats-new.ts')) findings.push(...scanWhatsNew(filePath, text));
+  if (isWhatsNewPath(filePath)) findings.push(...scanWhatsNew(filePath, text));
   if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
   if (isTodoPath(filePath)) findings.push(...scanTodoTable(filePath, text));
   return findings;
@@ -655,12 +695,25 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     findings.push(...findConflictMarkers(relPath, text));
     if (relPath.toLowerCase().endsWith('.json')) findings.push(...checkJsonText(relPath, text));
     if (isTodoPath(relPath)) findings.push(...scanTodoTable(relPath, text));
-    if (
-      relPath === WHATS_NEW_PATH ||
-      relPath.endsWith(`/${WHATS_NEW_PATH}`) ||
-      /src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(relPath)
-    )
-      findings.push(...checkWhatsNewText(relPath, text));
+    if (isWhatsNewPath(relPath)) findings.push(...checkWhatsNewText(relPath, text));
+  }
+  // Cross-part verbatim duplicates: per-file checks cannot see an entry
+  // union-merged into a second part file.
+  const seenSignatures = new Map<string, string>();
+  for (const relPath of relPaths.filter(isWhatsNewPath)) {
+    const absPath = path.join(root, relPath);
+    if (!existsSync(absPath)) continue;
+    for (const { signature, line } of whatsNewEntrySignatures(readFileSync(absPath, 'utf8'))) {
+      const firstAt = seenSignatures.get(signature);
+      if (firstAt && !firstAt.startsWith(`${relPath}:`))
+        findings.push({
+          rule: 'whats-new-duplicate-entry',
+          path: relPath,
+          line,
+          detail: `identical date/title/surface to entry at ${firstAt} (union merge kept both copies?)`,
+        });
+      else if (!firstAt) seenSignatures.set(signature, `${relPath}:${line}`);
+    }
   }
   return findings;
 }

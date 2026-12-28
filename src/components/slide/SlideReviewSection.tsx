@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
 import {
   makeSlideShape,
   type Slide,
@@ -139,7 +140,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           y: 5.8,
           w: 10,
           h: 1,
-          fontSize: 20,
+          fontSize: SLIDE_FONT_SIZE.lead,
         }),
       ],
     });
