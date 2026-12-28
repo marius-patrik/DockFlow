@@ -1362,6 +1362,18 @@ export default {
   diagram: 'Diagram',
   illustrator: 'Vektor',
   blender: '3D model',
+  greasePencil: {
+    title: 'Grease Pencil',
+    add_blank: 'Pridať prázdny',
+    add_stroke: 'Pridať tah',
+    add_monkey: 'Pridať opicu',
+    empty: 'Zatiaľ žiadny objekt Grease Pencil.',
+    canvas: 'Kresliace plátno Grease Pencil',
+    brush: 'Štetec',
+    frame: 'Snímka',
+    layers: 'Vrstvy',
+    materials: 'Materiály',
+  },
   kicad: 'PCB',
   cad: 'CAD',
   blenderScripting: {

@@ -19,6 +19,7 @@ import { defaultSurface, evaluateSurfaceMesh } from '../lib/blender/evaluate-sur
 import { defaultText } from '../lib/blender/evaluate-text';
 import { defaultVolume, evaluateVolumeMesh } from '../lib/blender/evaluate-volume';
 import { exportGltf } from '../lib/blender/export-gltf';
+import { defaultGreasePencil, greasePencilMesh } from '../lib/blender/grease-pencil';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
   applyMeshOperator,
@@ -241,6 +242,7 @@ const objectInput = z.object({
     'speaker',
     'volume',
     'pointCloud',
+    'greasePencil',
   ]),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
@@ -255,6 +257,7 @@ const objectInput = z.object({
   speaker: speakerInput.optional(),
   volume: volumeInput.optional(),
   pointCloud: pointCloudInput.optional(),
+  greasePencil: greasePencilInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -321,6 +324,8 @@ function baseMeshOf(object: BlenderObject, document?: BlenderSceneDocument) {
   if (object.kind === 'volume' && object.volume) return evaluateVolumeMesh(object.volume);
   if (object.kind === 'pointCloud' && object.pointCloud)
     return evaluatePointCloudMesh(object.pointCloud);
+  if (object.kind === 'greasePencil' && object.greasePencil)
+    return greasePencilMesh(object.greasePencil, 1);
   return null;
 }
 
@@ -410,6 +415,7 @@ export const blenderRouter = t.router({
           'speaker',
           'volume',
           'pointCloud',
+          'greasePencil',
         ]),
         metaballPreset: metaballElementTypeInput.optional(),
         curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
@@ -418,6 +424,7 @@ export const blenderRouter = t.router({
         emptyPreset: emptyDisplayTypeInput.optional(),
         volumePreset: volumePresetInput.optional(),
         pointCloudPreset: pointCloudPresetInput.optional(),
+        greasePencilPreset: z.enum(['blank', 'stroke', 'monkey']).optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
         name: z.string().trim().min(1).max(200).optional(),
         transform: transformInput.optional(),
@@ -452,7 +459,9 @@ export const blenderRouter = t.router({
                           ? 'Volume'
                           : input.kind === 'pointCloud'
                             ? 'Point Cloud'
-                            : input.kind.replace(/^./, (c) => c.toUpperCase()));
+                            : input.kind === 'greasePencil'
+                              ? 'Grease Pencil'
+                              : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
@@ -474,6 +483,9 @@ export const blenderRouter = t.router({
         ...(input.kind === 'volume' ? { volume: defaultVolume(input.volumePreset) } : {}),
         ...(input.kind === 'pointCloud'
           ? { pointCloud: defaultPointCloud(input.pointCloudPreset) }
+          : {}),
+        ...(input.kind === 'greasePencil'
+          ? { greasePencil: defaultGreasePencil(input.greasePencilPreset ?? 'blank') }
           : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
