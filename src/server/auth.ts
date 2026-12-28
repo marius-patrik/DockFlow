@@ -3,8 +3,19 @@ import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { twoFactor } from 'better-auth/plugins';
+import { count } from 'drizzle-orm';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
+import { decideSignupAllowed } from './decide-signup-allowed';
+import { resolveServerConfig } from './resolve-server-config';
+
+const db = getDb();
+if (!db) {
+  throw new Error('DATABASE_URL is required for Better Auth');
+}
+
+/** Resolved once at startup; invalid/unsafe env fails fast here. */
+export const serverConfig = resolveServerConfig(process.env);
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString('base64url');
@@ -44,14 +55,8 @@ function appleClientSecret(): string | undefined {
 
 const githubConfigured = Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-// Presence only: signing the Apple secret happens in createAuth(), so
-// importing this module never throws (CI smokes import the tRPC router
-// with no DATABASE_URL/.env; auth is constructed on first real use).
-const appleConfigured = Boolean(
-  process.env.APPLE_CLIENT_ID &&
-    (process.env.APPLE_CLIENT_SECRET ||
-      (process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY)),
-);
+const appleSecret = appleClientSecret();
+const appleConfigured = Boolean(process.env.APPLE_CLIENT_ID && appleSecret);
 
 // Passkeys bind to one RP ID (registrable domain); env-configured and
 // off until both are set, never hardcoded (docs/plans/passkeys.md D2).
@@ -67,6 +72,133 @@ export const configuredProviders = {
   apple: appleConfigured,
 } as const;
 
+export const auth = betterAuth({
+  appName: 'Dockflow',
+  baseURL: serverConfig.publicUrl,
+  secret: serverConfig.authSecret,
+  trustedOrigins: serverConfig.trustedOrigins,
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema: authSchema,
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+  // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
+  // off: no mail sender is configured, so it would fake a channel.
+  plugins: [
+    twoFactor({ issuer: 'Dockflow' }),
+    ...(passkeyConfigured
+      ? [
+          passkey({
+            rpID: passkeyRpId as string,
+            rpName: 'Dockflow',
+            origin: passkeyOrigins as string[],
+            registration: { requireSession: true },
+          }),
+        ]
+      : []),
+  ],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      '/sign-in/email': { window: 60, max: 10 },
+      '/sign-up/email': { window: 60, max: 10 },
+      '/two-factor/verify-totp': { window: 60, max: 10 },
+      '/two-factor/verify-backup-code': { window: 60, max: 10 },
+      '/passkey/verify-authentication': { window: 60, max: 10 },
+      '/passkey/verify-registration': { window: 60, max: 10 },
+      '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Sign-up guard (slice 2B): covers email and social sign-up.
+        // Returning false refuses the new account; the first account
+        // is the machine owner, so bootstrap closes after it exists.
+        before: async (newUser) => {
+          const [row] = await db.select({ value: count() }).from(authSchema.user);
+          const allowed = decideSignupAllowed({
+            mode: serverConfig.signupMode,
+            existingUserCount: row?.value ?? 0,
+            email: newUser.email,
+            ownerEmail: serverConfig.ownerEmail,
+          });
+          return allowed ? undefined : false;
+        },
+      },
+    },
+  },
+  user: {
+    additionalFields: {
+      // Read-only on the session user; clients cannot set it at
+      // sign-up or profile update (docs/plans/host-access.md).
+      hostAccess: {
+        type: 'boolean',
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ['github', 'google', 'apple'],
+    },
+  },
+  socialProviders: {
+    ...(githubConfigured
+      ? {
+          github: {
+            clientId: process.env.GITHUB_CLIENT_ID as string,
+            clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+            // repo/workflow let Dockflow actually use the GitHub API with
+            // the stored token, not just sign the user in.
+            scope: ['read:user', 'user:email', 'repo', 'read:org', 'workflow'],
+          },
+        }
+      : {}),
+    ...(googleConfigured
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+            accessType: 'offline' as const,
+            prompt: 'consent',
+            scope: [
+              'https://www.googleapis.com/auth/drive.readonly',
+              'https://www.googleapis.com/auth/calendar.readonly',
+              'https://www.googleapis.com/auth/gmail.readonly',
+            ],
+          },
+        }
+      : {}),
+    ...(appleConfigured
+      ? {
+          apple: {
+            clientId: process.env.APPLE_CLIENT_ID as string,
+            clientSecret: appleSecret as string,
+            appBundleIdentifier: process.env.APPLE_APP_BUNDLE_ID,
+          },
+        }
+      : {}),
+  },
+});
+
+export type Session = typeof auth.$Infer.Session;
+// Presence only: signing the Apple secret happens in createAuth(), so
+// importing this module never throws (CI smokes import the tRPC router
+// with no DATABASE_URL/.env; auth is constructed on first real use).
+const appleConfigured = Boolean(
+  process.env.APPLE_CLIENT_ID &&
+    (process.env.APPLE_CLIENT_SECRET ||
+      (process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY)),
+);
 function createAuth() {
   const db = getDb();
   if (!db) {
@@ -88,11 +220,8 @@ function createAuth() {
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: authSchema,
-    }),
     emailAndPassword: {
-      enabled: true,
       minPasswordLength: 8,
-    },
     // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
     // off: no mail sender is configured, so it would fake a channel.
     plugins: [
@@ -109,7 +238,6 @@ function createAuth() {
         : []),
     ],
     rateLimit: {
-      enabled: true,
       window: 60,
       max: 30,
       customRules: {
@@ -120,9 +248,6 @@ function createAuth() {
         '/passkey/verify-authentication': { window: 60, max: 10 },
         '/passkey/verify-registration': { window: 60, max: 10 },
         '/passkey/generate-authenticate-options': { window: 60, max: 20 },
-      },
-    },
-    user: {
       additionalFields: {
         // Read-only on the session user; clients cannot set it at
         // sign-up or profile update (docs/plans/host-access.md).
@@ -131,15 +256,10 @@ function createAuth() {
           required: false,
           defaultValue: false,
           input: false,
-        },
-      },
-    },
     account: {
       accountLinking: {
         enabled: true,
         trustedProviders: ['github', 'google', 'apple'],
-      },
-    },
     socialProviders: {
       ...(githubConfigured
         ? {
@@ -176,22 +296,13 @@ function createAuth() {
             },
           }
         : {}),
-    },
-  });
-}
-
 let auth: ReturnType<typeof createAuth> | undefined;
-
-/**
  * Lazy Better Auth singleton. Importing this module (directly or via the
  * tRPC router) must not require DATABASE_URL: CI smokes enumerate tRPC
  * procedures in CI with no .env. Construction — and the DATABASE_URL
  * requirement — happens on first use; the API server calls getAuth() at
  * startup so production still fails fast when unconfigured.
- */
 export function getAuth(): ReturnType<typeof createAuth> {
   auth ??= createAuth();
   return auth;
-}
-
 export type Session = ReturnType<typeof createAuth>['$Infer']['Session'];
