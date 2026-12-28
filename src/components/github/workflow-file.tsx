@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileCode2, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { summariseWorkflowYaml, validateWorkflowYaml } from '@/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, splitRepo, useInvalidateGitHub } from './shared';
@@ -52,6 +54,7 @@ export function WorkflowFileDialog({
   const [yaml, setYaml] = useState('');
   const [message, setMessage] = useState('');
   const [seededFor, setSeededFor] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const existing = useQuery({
     ...trpc.integrations.githubWorkflowFile.queryOptions({
@@ -64,6 +67,7 @@ export function WorkflowFileDialog({
 
   const seedKey = draft ? `${draft.path}:${draft.isNew}` : null;
   if (draft && seedKey !== seededFor && (draft.isNew || existing.data)) {
+    setSubmitted(false);
     setSeededFor(seedKey);
     setPath(draft.path);
     setYaml(draft.isNew ? draft.yaml : (existing.data?.yaml ?? ''));
@@ -89,6 +93,52 @@ export function WorkflowFileDialog({
   const summary = summariseWorkflowYaml(yaml);
   const problems = yaml ? validateWorkflowYaml(yaml) : [];
   const pathValid = /^\.github\/workflows\/[A-Za-z0-9_.-]+\.ya?ml$/.test(path.trim());
+  const validate = () =>
+    collectFormErrors([
+      {
+        fieldId: 'github-workflow-path',
+        label: t('repository.actions.path'),
+        message: pathValid
+          ? null
+          : path.trim()
+            ? t('repository.actions.pathMustBe')
+            : t('formFieldRequired'),
+      },
+      {
+        fieldId: 'github-workflow-yaml',
+        label: t('repository.actions.workflowYaml'),
+        message: !yaml.trim()
+          ? t('formFieldRequired')
+          : problems.length > 0
+            ? problems.join(' ')
+            : null,
+      },
+      {
+        fieldId: 'github-workflow-message',
+        label: t('repository.actions.commitMessage'),
+        message: message.trim() ? null : t('formFieldRequired'),
+      },
+    ]);
+  const formErrors = submitted ? validate() : [];
+  const pathError = formErrors.find((e) => e.fieldId === 'github-workflow-path');
+  const yamlError = formErrors.find((e) => e.fieldId === 'github-workflow-yaml');
+  const messageError = formErrors.find((e) => e.fieldId === 'github-workflow-message');
+  const submitSave = () => {
+    setSubmitted(true);
+    const first = validate()[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    save.mutate({
+      ...base,
+      path: path.trim(),
+      yaml,
+      message: message.trim(),
+      branch: defaultBranch,
+      sha: draft?.isNew ? undefined : existing.data?.sha,
+    });
+  };
 
   return (
     <Dialog open={draft !== null} onOpenChange={(open) => !open && onClose()}>
@@ -111,16 +161,32 @@ export function WorkflowFileDialog({
           />
         ) : (
           <div className="grid gap-2">
+            <FormErrorSummary errors={formErrors} />
             <div className="grid gap-1 text-xs">
-              {t('repository.actions.path')}
+              <label htmlFor="github-workflow-path">
+                {t('repository.actions.path')}
+                <RequiredMark />
+              </label>
               <Input
+                id="github-workflow-path"
                 value={path}
                 onChange={(event) => setPath(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submitSave();
+                  }
+                }}
                 disabled={!draft?.isNew}
                 className="font-mono"
+                aria-required="true"
+                aria-invalid={!!pathError}
+                aria-describedby={pathError ? 'github-workflow-path-error' : undefined}
               />
-              {!pathValid ? (
-                <span className="text-destructive">{t('repository.actions.pathMustBe')}</span>
+              {pathError ? (
+                <span id="github-workflow-path-error" className="text-destructive">
+                  {pathError.message}
+                </span>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -138,22 +204,58 @@ export function WorkflowFileDialog({
                 </Badge>
               ))}
             </div>
-            <Textarea
-              value={yaml}
-              onChange={(event) => setYaml(event.target.value)}
-              rows={18}
-              spellCheck={false}
-              className="font-mono text-xs"
-              aria-label={t('repository.actions.workflowYaml')}
-            />
-            {problems.map((problem) => (
-              <p key={problem} className="text-xs text-destructive">
-                {problem}
-              </p>
-            ))}
             <div className="grid gap-1 text-xs">
-              {t('repository.actions.commitMessage')}
-              <Input value={message} onChange={(event) => setMessage(event.target.value)} />
+              <label htmlFor="github-workflow-yaml">
+                {t('repository.actions.workflowYaml')}
+                <RequiredMark />
+              </label>
+              <Textarea
+                id="github-workflow-yaml"
+                value={yaml}
+                onChange={(event) => setYaml(event.target.value)}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    submitSave();
+                  }
+                }}
+                rows={18}
+                spellCheck={false}
+                className="font-mono text-xs"
+                aria-required="true"
+                aria-invalid={!!yamlError}
+                aria-describedby={yamlError ? 'github-workflow-yaml-error' : undefined}
+              />
+              {yamlError ? (
+                <span id="github-workflow-yaml-error" className="text-destructive">
+                  {yamlError.message}
+                </span>
+              ) : null}
+            </div>
+            <div className="grid gap-1 text-xs">
+              <label htmlFor="github-workflow-message">
+                {t('repository.actions.commitMessage')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-workflow-message"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submitSave();
+                  }
+                }}
+                aria-required="true"
+                aria-invalid={!!messageError}
+                aria-describedby={messageError ? 'github-workflow-message-error' : undefined}
+              />
+              {messageError ? (
+                <span id="github-workflow-message-error" className="text-destructive">
+                  {messageError.message}
+                </span>
+              ) : null}
             </div>
             <p className="text-xs text-muted-foreground">
               {t('repository.actions.commitsTo', { branch: defaultBranch })}
@@ -164,21 +266,7 @@ export function WorkflowFileDialog({
           <Button variant="outline" onClick={onClose}>
             {t('repository.actions.cancel')}
           </Button>
-          <Button
-            disabled={
-              save.isPending || !pathValid || problems.length > 0 || !message.trim() || !yaml.trim()
-            }
-            onClick={() =>
-              save.mutate({
-                ...base,
-                path: path.trim(),
-                yaml,
-                message: message.trim(),
-                branch: defaultBranch,
-                sha: draft?.isNew ? undefined : existing.data?.sha,
-              })
-            }
-          >
+          <Button disabled={save.isPending} onClick={submitSave}>
             {save.isPending
               ? t('repository.saving')
               : draft?.isNew

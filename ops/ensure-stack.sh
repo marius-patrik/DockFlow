@@ -6,6 +6,11 @@
 # Safe to run repeatedly; used by the watchdog cron and by hand.
 #
 #   ops/ensure-stack.sh                    install + start the stack
+#   ops/ensure-stack.sh --hygiene-only     install + enable only the
+#                                          branch sync/hygiene timers
+#                                          (merged-branch cleanup runs
+#                                          even when the stack is off,
+#                                          e.g. served from elsewhere)
 #   ops/ensure-stack.sh --render-only DIR  render units into DIR, exit
 #                                          (no systemctl, no downloads)
 #
@@ -64,6 +69,52 @@ render_unit() {
     "$1"
 }
 
+
+# Install/refresh + enable the branch sync (5 min) and branch hygiene
+# (30 min) timers. Independent of the serving stack: merged-branch
+# cleanup and local=remote enforcement must run on any checkout host,
+# including when the app stack itself is stopped/served elsewhere.
+install_branch_timers() {
+  for unit in dockflow-branch-sync.service dockflow-branch-sync.timer; do
+    tmp=$(mktemp)
+    render_unit "$OPS_DIR/systemd/$unit" > "$tmp"
+    if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
+      cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
+      "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload
+    fi
+    rm -f "$tmp"
+  done
+  "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
+  # Runner worktree pinned to origin/dev (ops/branch-hygiene.sh
+  # self-updates it); bootstrap once.
+  RUNNER=$DOCKFLOW_BRANCH_HYGIENE_RUNNER
+  if [ ! -e "$RUNNER/.git" ]; then
+    git -C "$PROJECT" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' || true
+    mkdir -p "$(dirname "$RUNNER")"
+    git -C "$PROJECT" worktree add --detach "$RUNNER" origin/dev || true
+  fi
+  hygiene_changed=0
+  for unit in dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
+    if [ -f "$RUNNER/ops/systemd/$unit" ]; then
+      tmp=$(mktemp)
+      render_unit "$RUNNER/ops/systemd/$unit" > "$tmp"
+      if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
+        cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
+        hygiene_changed=1
+      fi
+      rm -f "$tmp"
+    fi
+  done
+  if [ "$hygiene_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
+  "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-hygiene.timer >/dev/null 2>&1 || true
+}
+
+if [ "${1:-}" = "--hygiene-only" ]; then
+  install_branch_timers
+  echo "branch sync/hygiene timers installed + enabled (stack untouched)"
+  exit 0
+fi
+
 if [ "${1:-}" = "--render-only" ]; then
   out=${2:?usage: ensure-stack.sh --render-only DIR}
   mkdir -p "$out"
@@ -114,44 +165,9 @@ fi
 "$DOCKFLOW_SYSTEMCTL_BIN" enable --now $unit_files >/dev/null 2>&1 || \
   "$DOCKFLOW_SYSTEMCTL_BIN" start $unit_files
 
-# Local=remote enforcement (Patrik 2026-12-28): the VM git wrapper
-# disables hooks, so a 5-minute sync timer is the enforcement here;
-# it exits 1 on any remaining branch mismatch. Units render from the
-# same templates/vars as the stack units above.
-for unit in dockflow-branch-sync.service dockflow-branch-sync.timer; do
-  tmp=$(mktemp)
-  render_unit "$OPS_DIR/systemd/$unit" > "$tmp"
-  if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
-    cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
-    "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload
-  fi
-  rm -f "$tmp"
-done
-"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
-# Automatic branch hygiene (Patrik 2026-12-28): 30-min timer running
-# scripts/branch-hygiene.ts from a dedicated runner worktree pinned to
-# origin/dev (ops/branch-hygiene.sh self-updates it). Bootstrap the
-# runner once; install/refresh units without restarting the stack.
-RUNNER=$DOCKFLOW_BRANCH_HYGIENE_RUNNER
-if [ ! -e "$RUNNER/.git" ]; then
-  git -C "$PROJECT" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' || true
-  mkdir -p "$(dirname "$RUNNER")"
-  git -C "$PROJECT" worktree add --detach "$RUNNER" origin/dev || true
-fi
-hygiene_changed=0
-for unit in dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
-  if [ -f "$RUNNER/ops/systemd/$unit" ]; then
-    tmp=$(mktemp)
-    render_unit "$RUNNER/ops/systemd/$unit" > "$tmp"
-    if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
-      cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
-      hygiene_changed=1
-    fi
-    rm -f "$tmp"
-  fi
-done
-if [ "$hygiene_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
-"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-hygiene.timer >/dev/null 2>&1 || true
+# Local=remote enforcement + automatic branch hygiene timers
+# (Patrik 2026-12-28); see install_branch_timers above.
+install_branch_timers
 
 # Daily PostgreSQL backup (TODO row 65, #341): render/install the
 # backup service+timer from ops/backup/ like the sync/hygiene timers,
