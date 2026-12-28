@@ -273,6 +273,7 @@ export default {
       panels: 'Panely',
       files: 'Súbory',
       conversations: 'Konverzácie',
+      tables: 'Tabuľky',
       settings: 'Nastavenia',
       help: 'Pomocník',
     },

@@ -3,6 +3,7 @@ import {
   CircleHelp,
   ClipboardList,
   Columns2,
+  Database,
   Keyboard,
   MessageSquare,
   PanelBottom,
@@ -100,6 +101,7 @@ export function CommandPalette({
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
+  const requestDbTable = useAppStore((state) => state.requestDbTable);
   const activePanelId = useAppStore((state) => state.activePanelId);
   const contributions = useActiveToolbarContributions();
   const { t } = useTranslation();
@@ -167,6 +169,14 @@ export function CommandPalette({
   // from the same omnibar; selecting one opens it in the Agent panel.
   const conversationSearch = useQuery({
     ...trpc.chat.conversations.list.queryOptions(),
+    enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
+  });
+
+  // Tables scope (UX §2): search public-schema database tables from
+  // the same omnibar; selecting one opens it in the Database panel.
+  // Internal tables stay hidden server-side unless revealed.
+  const tableSearch = useQuery({
+    ...trpc.db.tables.queryOptions({ schema: 'public' }),
     enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
   });
 
@@ -287,6 +297,14 @@ export function CommandPalette({
           (conversation) => conversation.title.trim() || 'Untitled conversation',
         ).slice(0, 8)
       : [];
+  const tableItems =
+    query && !argumentStep
+      ? byScore(
+          tableSearch.data?.tables ?? [],
+          (table) => `table-public.${table.name}`,
+          (table) => `public.${table.name}`,
+        ).slice(0, 8)
+      : [];
   const panelActions = byScore(
     flattenToolbarActions(contributions).filter(({ action }) => !action.disabled),
     ({ action }) => `action-${action.id}`,
@@ -325,6 +343,7 @@ export function CommandPalette({
     help: helpItems.length,
     files: fileResults.length,
     conversations: conversationItems.length,
+    tables: tableItems.length,
   });
   const shows = (group: Parameters<typeof scopeShowsGroup>[1]) => scopeShowsGroup(scope, group);
 
@@ -338,6 +357,7 @@ export function CommandPalette({
     helpItems.length === 0 &&
     fileResults.length === 0 &&
     conversationItems.length === 0 &&
+    tableItems.length === 0 &&
     profileItems.length === 0 &&
     !signOutVisible;
 
@@ -691,6 +711,28 @@ export function CommandPalette({
                           day: 'numeric',
                           month: 'short',
                         }).format(new Date(conversation.updatedAt))}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+          {shows('tables') && tableItems.length > 0 ? (
+            <CommandGroup heading={t('omnibar.scope.tables')}>
+              {tableItems.map((table) => (
+                <CommandItem
+                  key={table.name}
+                  value={`table-public.${table.name}`}
+                  onSelect={() =>
+                    run(`table-public.${table.name}`, () => {
+                      requestDbTable('public', table.name);
+                      openPanel('data');
+                    })
+                  }
+                >
+                  <Database />
+                  <span className="min-w-0 flex-1 truncate">public.{table.name}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    ~{table.rowEstimate.toLocaleString()}
                   </span>
                 </CommandItem>
               ))}

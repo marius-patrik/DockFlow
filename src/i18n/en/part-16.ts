@@ -273,6 +273,7 @@ export default {
       panels: 'Panels',
       files: 'Files',
       conversations: 'Conversations',
+      tables: 'Tables',
       settings: 'Settings',
       help: 'Help',
     },
