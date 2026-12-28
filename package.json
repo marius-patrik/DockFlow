@@ -34,6 +34,7 @@
     "version:print": "bun scripts/app-version.ts",
     "version:stamp": "bun scripts/app-version.ts --write",
     "github:sync": "bun run scripts/github-sync-branches.ts",
+    "github:protection": "bun run scripts/branch-protection.ts",
     "prepare": "bun scripts/install-hooks.ts"
   },
   "type": "module",
