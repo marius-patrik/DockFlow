@@ -1,6 +1,6 @@
 import { XIcon } from 'lucide-animated';
 import { Keyboard, Play, Printer, RotateCcw, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,6 @@ import {
   assignShortcutBinding,
   DEFAULT_TEMPLATE,
   DOCUMENT_SHORTCUTS,
-  deserializeAssignments,
   effectiveBinding,
   findShortcutConflicts,
   formatShortcutBinding,
@@ -20,45 +19,19 @@ import {
   macBinding,
   mergedShortcutOverrides,
   normalizeBinding,
-  printKeyAssignments,
   removeShortcutBinding,
   resetAllShortcutBindings,
   resetShortcutBinding,
   SHORTCUT_CATEGORIES,
-  type ShortcutAssignments,
   type ShortcutCategory,
   type ShortcutOverrides,
   type ShortcutPlatform,
   type ShortcutTemplateStore,
   saveShortcutTemplateStore,
-  serializeAssignments,
   shortcutLabel,
 } from '@/lib/document/keyboard-shortcuts';
 import { bindingFromEvent, getBindingOverrides, setKeybindingCapture } from '@/lib/keybindings';
 import { updateSettingsValues } from '@/lib/settings';
-
-/**
- * Legacy per-template assignment record (display bindings), kept for
- * readers of the original §19 bar storage. The bar itself now edits
- * the shell keybindings record plus the template store below.
- */
-export const SHORTCUTS_SETTINGS_KEY = 'dockflow-document-shortcuts';
-
-export function loadShortcutAssignments(): ShortcutAssignments {
-  try {
-    return deserializeAssignments(localStorage.getItem(SHORTCUTS_SETTINGS_KEY) ?? '{}');
-  } catch {
-    return {};
-  }
-}
-
-export function saveShortcutAssignments(assignments: ShortcutAssignments): void {
-  try {
-    localStorage.setItem(SHORTCUTS_SETTINGS_KEY, serializeAssignments(assignments));
-  } catch {
-    // Storage full/blocked: assignments stay in memory for the session.
-  }
-}
 
 /** Every icon in this bar renders at this one size (icon max-3 rule). */
 const ICON_SIZE = 14;
@@ -100,9 +73,11 @@ export function DocumentShortcutsBar({
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [status, setStatus] = useState('');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: status bump re-reads settings overrides
   const overrides = useMemo(
-    () => mergedShortcutOverrides(getBindingOverrides()),
+    () => {
+      void [store, status]; // trigger only: status bump re-reads settings overrides
+      return mergedShortcutOverrides(getBindingOverrides());
+    },
     // Recompute whenever the template layer changes; settings edits in
     // this bar bump `status`, which re-renders with fresh overrides.
     [store, status],
@@ -112,14 +87,15 @@ export function DocumentShortcutsBar({
     () => new Set(conflicts.flatMap((conflict) => conflict.commandIds)),
     [conflicts],
   );
-  const categoryLabel = (value: ShortcutCategory) => t(`document.shortcutCategory.${value}`, value);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: category labels follow locale
+  const categoryLabel = useCallback(
+    (value: ShortcutCategory) => t(`document.shortcutCategory.${value}`, value),
+    [t],
+  );
   const keytips = useMemo(
     () => keytipsFor(SHORTCUT_CATEGORIES.map((value) => categoryLabel(value))),
-    [i18n.language],
+    [categoryLabel],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: categoryLabel follows locale
   const rows = useMemo(() => {
     const query = search.trim().toLowerCase();
     return DOCUMENT_SHORTCUTS.filter((shortcut) => {
@@ -137,7 +113,7 @@ export function DocumentShortcutsBar({
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [search, category, overrides, platform, i18n.language]);
+  }, [search, category, overrides, platform, i18n.language, categoryLabel]);
 
   /** Persist a full override record into the active layer. */
   const persist = (next: ShortcutOverrides) => {
@@ -345,9 +321,7 @@ export function DocumentShortcutsBar({
 
       {showPrintPreview ? (
         <pre className="max-h-40 overflow-auto rounded border border-border p-2 text-xs">
-          {printKeyAssignments(overrides, platform)
-            .map((entry) => `${entry.keys}\t${entry.command}`)
-            .join('\n')}
+          {keyAssignmentsText(overrides, platform, i18n.language, categoryLabel)}
         </pre>
       ) : null}
 

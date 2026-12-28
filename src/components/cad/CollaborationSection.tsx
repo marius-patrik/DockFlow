@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CadDesign } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 interface OpenedDesign {
   id: number;
@@ -442,16 +443,17 @@ export function CollaborationSection({
               drawing.current = null;
             }}
           >
-            {strokes.map((stroke, i) => (
-              <polyline
-                // biome-ignore lint/suspicious/noArrayIndexKey: strokes are append-only
-                key={i}
-                fill="none"
-                stroke="#e11d48"
-                strokeWidth="1.5"
-                points={stroke.map((p) => `${p.x * 100},${p.y * 40}`).join(' ')}
-              />
-            ))}
+            {withContentKeys(strokes, (stroke) => stroke.map((p) => `${p.x},${p.y}`).join(' ')).map(
+              ({ key, item: stroke }) => (
+                <polyline
+                  key={key}
+                  fill="none"
+                  stroke="#e11d48"
+                  strokeWidth="1.5"
+                  points={stroke.map((p) => `${p.x * 100},${p.y * 40}`).join(' ')}
+                />
+              ),
+            )}
           </svg>
           <div className="flex gap-1.5">
             <Button

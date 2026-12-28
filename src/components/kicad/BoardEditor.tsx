@@ -511,8 +511,8 @@ export function BoardEditor({
     ],
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: imageTick redraws when a reference image finishes loading
   useEffect(() => {
+    void [nest, imageTick]; // trigger only: imageTick redraws when a reference image finishes loading
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
     if (!canvas || !parent) return;

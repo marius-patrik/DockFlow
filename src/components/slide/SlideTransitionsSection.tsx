@@ -265,12 +265,12 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
       <h4 className="text-xs font-medium text-muted-foreground">
         {t('slide.transitionTiming', { defaultValue: 'Timing' })}
       </h4>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: NumericInput carries aria-label */}
-      <label className="flex flex-col gap-1">
+      <label htmlFor="slide-transition-duration" className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">
           {t('slide.transitionDuration', { defaultValue: 'Duration' })}
         </span>
         <NumericInput
+          id="slide-transition-duration"
           aria-label="Transition duration"
           value={Math.round((tr.durationMs / 1000) * 100) / 100}
           step={0.1}
@@ -331,12 +331,12 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
         />
         {t('slide.transitionAdvanceClick', { defaultValue: 'Advance on mouse click' })}
       </label>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: NumericInput carries aria-label */}
-      <label className="flex flex-col gap-1">
+      <label htmlFor="slide-transition-advance-after" className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">
           {t('slide.transitionAdvanceAfter', { defaultValue: 'Advance after (0 = manual)' })}
         </span>
         <NumericInput
+          id="slide-transition-advance-after"
           aria-label="Advance after"
           value={Math.round((tr.advanceAfterMs / 1000) * 100) / 100}
           step={0.5}

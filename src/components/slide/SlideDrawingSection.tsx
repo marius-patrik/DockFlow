@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import {
@@ -27,11 +27,15 @@ const activeBtn = 'rounded-md border px-2 py-1 text-xs bg-accent font-medium';
 const RECENT_KEY = 'dockflow-slide-recent-shapes';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  const control =
+    isValidElement(children) && !(children.props as { id?: string }).id
+      ? cloneElement(children as ReactElement<{ id?: string }>, { id })
+      : children;
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: control is passed as children
-    <label className="flex flex-col gap-1">
+    <label htmlFor={id} className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      {children}
+      {control}
     </label>
   );
 }

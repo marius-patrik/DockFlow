@@ -612,7 +612,7 @@ export function GitHubBrowser({
             {githubAuth.data?.avatarUrl ? (
               <AvatarImage src={githubAuth.data.avatarUrl} alt="" />
             ) : null}
-            <AvatarFallback className="rounded-md text-[9px]">
+            <AvatarFallback className="rounded-md text-micro">
               {githubAuth.data?.login?.slice(0, 2).toUpperCase() ?? 'GH'}
             </AvatarFallback>
           </Avatar>
@@ -661,7 +661,7 @@ export function GitHubBrowser({
         >
           <Bell className="size-3.5" /> {t('repository.notifications')}
           {unreadCount ? (
-            <span className="rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground">
+            <span className="rounded-full bg-primary px-1 text-micro leading-3.5 text-primary-foreground">
               {unreadCount}
               {unread.data?.capped ? '+' : ''}
             </span>

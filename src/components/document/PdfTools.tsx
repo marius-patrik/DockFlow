@@ -23,6 +23,7 @@ import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { base64ToBytes, bytesToBase64 } from '@/lib/pdf';
 import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import { useTRPCClient } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * PDF tools drawer for the Document panel: page management
@@ -80,21 +81,21 @@ export function RedactOverlay({
         setDraft(null);
       }}
     >
-      {[...rects.filter((rect) => rect.page === page), ...(draft ? [draft] : [])].map(
-        (rect, index) => (
-          <div
-            // biome-ignore lint/suspicious/noArrayIndexKey: rects are positional
-            key={index}
-            className="absolute bg-black/85 outline outline-1 outline-destructive"
-            style={{
-              left: `${rect.x * 100}%`,
-              top: `${rect.y * 100}%`,
-              width: `${rect.w * 100}%`,
-              height: `${rect.h * 100}%`,
-            }}
-          />
-        ),
-      )}
+      {withContentKeys(
+        [...rects.filter((rect) => rect.page === page), ...(draft ? [draft] : [])],
+        (rect) => `${rect.x}:${rect.y}:${rect.w}:${rect.h}`,
+      ).map(({ key, item: rect }) => (
+        <div
+          key={key}
+          className="absolute bg-black/85 outline outline-1 outline-destructive"
+          style={{
+            left: `${rect.x * 100}%`,
+            top: `${rect.y * 100}%`,
+            width: `${rect.w * 100}%`,
+            height: `${rect.h * 100}%`,
+          }}
+        />
+      ))}
     </div>
   );
 }

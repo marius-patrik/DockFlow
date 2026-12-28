@@ -120,6 +120,7 @@ import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-sa
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 import { useAppStore } from '@/store/app-store';
 import { PdfViewer } from './PdfPanel';
 
@@ -716,8 +717,17 @@ function DocumentWorkspace({
     setSaveStatus('unsaved');
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: content deps are the autosave trigger
   useEffect(() => {
+    void [
+      docJson,
+      sources,
+      pageSetup,
+      comments,
+      customStyles,
+      savedStyleSets,
+      activeStyleSetId,
+      mode,
+    ]; // trigger only: content deps are the autosave trigger
     if (!loadedRef.current || autosaveSetting === false) return;
     if (saveStatus !== 'unsaved') return;
     const timer = setTimeout(() => void saveRef.current(false), autosaveIntervalSeconds * 1000);
@@ -1831,10 +1841,9 @@ function TemplatePreview({ doc }: { doc: unknown }) {
       aria-hidden="true"
       className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-black/10 bg-white px-2.5 py-2 text-left text-black/80 shadow-sm"
     >
-      {blocks.map((block, index) => (
+      {withContentKeys(blocks, (block) => JSON.stringify(block)).map(({ key, item: block }) => (
         <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: static preview lines
-          key={index}
+          key={key}
           className={
             block.kind === 'heading'
               ? `block truncate font-semibold ${block.level === 1 ? 'mb-1 text-[9px]' : 'mt-1 text-[7.5px]'}`

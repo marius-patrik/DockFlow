@@ -32,7 +32,12 @@ describe('standards audit', () => {
 
   test('dark default is neutral OLED; no purple chart/mermaid defaults', () => {
     const css = read('src/index.css');
-    const registry = read('src/lib/theme-registry.ts');
+    // Registry is declaration-split: entry re-exports parts under
+    // src/lib/theme-registry/, so audit entry + parts together.
+    const registry = [
+      read('src/lib/theme-registry.ts'),
+      ...globSync('src/lib/theme-registry/*.ts', { cwd: root }).sort().map(read),
+    ].join('\n');
     expect(css).toContain('--background: oklch(0 0 0);');
     expect(css).toContain('--sidebar: oklch(0.06 0 0);');
     expect(registry).toContain("'background', 'Background', 'oklch(0 0 0)'");

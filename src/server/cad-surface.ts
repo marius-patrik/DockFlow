@@ -10,6 +10,7 @@ import {
   zebraPlan,
 } from '../lib/cad/surface';
 import { num } from './cad-input';
+import { cadSurfaceCreationProcedures } from './cad-surfaces';
 import { protectedProcedure, t } from './procedure';
 
 /**
@@ -71,4 +72,5 @@ export const cadSurfaceRouter = t.router({
   browser: protectedProcedure
     .input(z.object({ features: z.array(z.record(z.string(), z.unknown())).max(4096) }))
     .query(({ input }) => surfaceBrowser(input.features)),
+  ...cadSurfaceCreationProcedures,
 });
