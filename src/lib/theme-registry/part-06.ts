@@ -76,8 +76,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'States',
     'status-error-foreground',
     'Error surface foreground',
-    'color-mix(in oklch, var(--destructive) 60%, var(--foreground))',
-    'color-mix(in oklch, var(--destructive) 60%, var(--foreground))',
+    'color-mix(in oklch, var(--destructive) 45%, var(--foreground))',
+    'color-mix(in oklch, var(--destructive) 45%, var(--foreground))',
   ),
   color(
     'States',
