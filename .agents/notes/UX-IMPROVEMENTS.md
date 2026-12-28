@@ -567,13 +567,7 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   add field column (visible labels; blank and duplicate explained,
   no silent duplicate variant) and 3D node-group JSON import
   (blank/invalid JSON land on the field with summary + focus);
-  wiring pins in form-adoption tests, fused test file split.
-  Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
-  create/edit team (visible label, blank explained, Enter submits)
-  and Actions secret/variable forms (visible labels, blank name/
-  value explained in field order, variable value stays optional);
-  also unfused a leftover pre-NumericInput tag in settings-actions
-  that broke parsing on main; wiring pins in form-adoption tests.)
+  wiring pins in form-adoption tests, fused test file split.)
   Phase 45, docs/plans/ux-phase45.md: adoption wave 3 — general
   `validateRequiredText` engine; rename-conversation,
   branch-from-issue and create-pull-request dialogs gain visible
@@ -914,6 +908,34 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 Boxes flip only with verification evidence named in the same change.
   Remaining: the long tail of smaller forms. Phase 46,
+  pins in form-adoption tests. Phase 50,
+  docs/plans/ux-phase50.md: adoption wave 8 — Source Control
+  new branch (blank Enter/click explained, one submit path),
+  Database rename table (visible label, blank explained) and
+  Video new playlist (visible label, blank explained); wiring
+  pins in form-adoption tests.)
+  pins in form-adoption tests. Phase 49,
+  docs/plans/ux-phase49.md: adoption wave 7 — 3D brush-asset
+  save name (visible label, blank explained), point-cloud new
+  attribute (blank + duplicate name explained) and CAD add-in
+  manifest (visible label, blank + server parse errors on the
+  field); wiring pins in form-adoption tests.)
+- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
+  reduced motion.
+- [ ] **P1** Settings discoverability: every setting searchable by synonym
+  surfaces; version + build visible in About/status.
+  pins in form-adoption tests. Phase 47,
+  docs/plans/ux-phase47.md: adoption wave 5 — Database add column
+  and rename column (visible labels, blank explained) and Music
+  smart playlist (visible label, blank explained); wiring pins.)
+- [ ] **P2** Window title/favicon reflect active panel + dirty state.
+  wiring pins in form-adoption tests, fused test file split.
+  Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
+  create/edit team (visible label, blank explained, Enter submits)
+  and Actions secret/variable forms (visible labels, blank name/
+  value explained in field order, variable value stays optional);
+  also unfused a leftover pre-NumericInput tag in settings-actions
+  that broke parsing on main; wiring pins in form-adoption tests.)
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;

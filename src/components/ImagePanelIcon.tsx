@@ -16,8 +16,15 @@ const TRIGGER_SELECTOR =
   'button, a, [role="button"], [role="menuitem"], [role="option"], [role="tab"], .group, [data-icon-hover]';
 const SIZE_CLASS = /(?:^|[\s:])(?:size-|[hw]-)/;
 
-export function ImagePanelIcon({ size, className, strokeWidth, style, ...rest }: IconProps) {
-  const enabled = useIconAnimationEnabled();
+export function ImagePanelIcon({
+  size,
+  className,
+  strokeWidth,
+  style,
+  animateOnHover = true,
+  ...rest
+}: IconProps) {
+  const enabled = useIconAnimationEnabled() && animateOnHover;
   const [active, setActive] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
 

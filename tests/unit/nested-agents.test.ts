@@ -10,7 +10,7 @@ const NESTED = [
   'src/panels/AGENTS.md',
   'scripts/AGENTS.md',
   'tests/AGENTS.md',
-  'profiles/AGENTS.md',
+  '.data/resourcepacks/AGENTS.md',
 ];
 
 /** Autonomy plan item 10: nested per-area AGENTS.md, minimal + pointers. */

@@ -103,7 +103,7 @@ export async function handleChatRequest(request: Request, ctx: Context): Promise
       tools: dockflowChatTools(ctx),
       stopWhen: stepCountIs(8),
       abortSignal: request.signal,
-      onError: ({ error }) => {
+      onError: ({ error }: { error: unknown }) => {
         console.error('Chat stream error:', error);
       },
     }),

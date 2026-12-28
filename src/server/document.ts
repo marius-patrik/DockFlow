@@ -101,6 +101,38 @@ import {
   textToTableRows,
 } from '../lib/document/insert-tables';
 import {
+  autoFitColumnWidths,
+  deleteCells,
+  deleteColumns,
+  deleteRows,
+  distributeColumnWidths,
+  evaluateTableFormula,
+  insertCells,
+  insertColumns,
+  insertRows,
+  mergeCells,
+  normalizeGrid,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  splitCell,
+  splitTableAtRow,
+  TABLE_STYLES,
+} from '../lib/document/tables';
+import {
+  BUILTIN_LIST_STYLES,
+  MULTILEVEL_GALLERY,
+  abstractNumXml,
+  applyNumberingValue,
+  levelMarker,
+  normalizeMultilevel,
+  outlineNumber,
+  parseAbstractNumXml,
+  promoteDemote,
+  removeListStyle,
+  upsertListStyle,
+} from '../lib/document/lists';
+import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -185,7 +217,21 @@ import {
   smartArtToShapes,
   smartArtToText,
 } from '../lib/document/smartart';
-import { normalizeCustomStyles } from '../lib/document/styles';
+import { applyStyleSet } from '../lib/document/style-sets/apply-style-set';
+import { BUILTIN_STYLE_SETS } from '../lib/document/style-sets/builtin-style-sets';
+import { clearDirectFormatting } from '../lib/document/style-sets/clear-direct-formatting';
+import { clearStyleKeepingDirect } from '../lib/document/style-sets/clear-style-keeping-direct';
+import { nextStyleId } from '../lib/document/style-sets/next-style-id';
+import { normalizeStyleSets } from '../lib/document/style-sets/normalize-style-sets';
+import { parseStylesXml } from '../lib/document/style-sets/parse-styles-xml';
+import { resetToStyleSet } from '../lib/document/style-sets/reset-to-style-set';
+import { resolveWithDirect } from '../lib/document/style-sets/resolve-with-direct';
+import { saveAsStyleSet } from '../lib/document/style-sets/save-as-style-set';
+import type { DocumentStyleSet } from '../lib/document/style-sets/style-set-types';
+import { stylesXml } from '../lib/document/style-sets/styles-xml';
+import { visibleStyles } from '../lib/document/style-sets/visible-styles';
+import { withStyleSeparator } from '../lib/document/style-sets/with-style-separator';
+import { DOCUMENT_STYLES, normalizeCustomStyles, styleCatalogue } from '../lib/document/styles';
 import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
@@ -377,6 +423,8 @@ const stateInput = z.object({
   pageSetup: pageSetupInput,
   comments: z.array(commentInput).max(1000),
   styles: z.array(z.unknown()).max(200).optional().default([]),
+  styleSets: z.array(z.unknown()).max(50).optional().default([]),
+  activeStyleSetId: z.string().max(80).nullable().optional().default(null),
   title: z.string().max(500),
   updatedAt: z.string().max(64),
 });
@@ -386,6 +434,8 @@ function rowToState(row: typeof documentStates.$inferSelect) {
     pageSetup?: z.infer<typeof pageSetupInput> | undefined;
     comments?: z.infer<typeof commentInput>[] | undefined;
     styles?: unknown | undefined;
+    styleSets?: unknown | undefined;
+    activeStyleSetId?: unknown | undefined;
   };
   return {
     mode: row.mode as z.infer<typeof stateInput>['mode'],
@@ -402,6 +452,9 @@ function rowToState(row: typeof documentStates.$inferSelect) {
     },
     comments: settings.comments ?? [],
     styles: normalizeCustomStyles(settings.styles),
+    styleSets: normalizeStyleSets(settings.styleSets),
+    activeStyleSetId:
+      typeof settings.activeStyleSetId === 'string' ? settings.activeStyleSetId : null,
     title: row.title,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -600,9 +653,130 @@ const typstProcedures = t.router({
     .mutation(({ input }) => ({ source: withTypstPreamble(input.body, input.pageSetup) })),
 });
 
+const customStylesInput = z.array(z.unknown()).max(200).optional().default([]);
+
+function resolveStyleSetInput(input: {
+  setId?: string | undefined;
+  set?: unknown;
+}): DocumentStyleSet {
+  const builtin = BUILTIN_STYLE_SETS.find((set) => set.id === input.setId);
+  if (builtin) return builtin;
+  const saved = normalizeStyleSets(input.set ? [input.set] : [])[0];
+  if (saved) return saved;
+  throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown style set' });
+}
+
+/** Styles & style sets (§13, docs/plans/document-style-sets.md). */
+const stylesProcedures = t.router({
+  catalogue: protectedProcedure.query(() => ({
+    styles: DOCUMENT_STYLES,
+    sets: BUILTIN_STYLE_SETS,
+  })),
+  applySet: protectedProcedure
+    .input(
+      z.object({
+        custom: customStylesInput,
+        setId: z.string().max(80).optional(),
+        set: z.unknown().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const set = resolveStyleSetInput(input);
+      return {
+        styles: applyStyleSet(normalizeCustomStyles(input.custom), set),
+        activeStyleSetId: set.id,
+      };
+    }),
+  resetToSet: protectedProcedure
+    .input(z.object({ setId: z.string().max(80).optional(), set: z.unknown().optional() }))
+    .mutation(({ input }) => {
+      const set = resolveStyleSetInput(input);
+      return { styles: resetToStyleSet(set), activeStyleSetId: set.id };
+    }),
+  saveAsSet: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        custom: customStylesInput,
+        suffix: z.string().max(16).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      set: saveAsStyleSet(
+        input.name,
+        normalizeCustomStyles(input.custom),
+        input.suffix ?? Math.random().toString(36).slice(2, 8),
+      ),
+    })),
+  visible: protectedProcedure
+    .input(
+      z.object({
+        custom: customStylesInput,
+        filter: z.enum(['recommended', 'gallery', 'all', 'in-use']).default('recommended'),
+        inUse: z.array(z.string().max(80)).max(500).optional().default([]),
+      }),
+    )
+    .mutation(({ input }) => ({
+      styles: visibleStyles(
+        styleCatalogue(normalizeCustomStyles(input.custom)),
+        input.filter,
+        new Set(input.inUse),
+      ),
+    })),
+  resolve: protectedProcedure
+    .input(
+      z.object({
+        custom: customStylesInput,
+        paragraphStyleId: z.string().max(80).default('normal'),
+        characterStyleId: z.string().max(80).nullable().optional().default(null),
+        direct: z.record(z.string(), z.unknown()).optional().default({}),
+      }),
+    )
+    .mutation(({ input }) =>
+      resolveWithDirect(
+        styleCatalogue(normalizeCustomStyles(input.custom)),
+        input.paragraphStyleId,
+        input.characterStyleId,
+        input.direct as never,
+      ),
+    ),
+  nextStyle: protectedProcedure
+    .input(z.object({ custom: customStylesInput, styleId: z.string().max(80) }))
+    .mutation(({ input }) => ({
+      nextStyleId: nextStyleId(input.styleId, styleCatalogue(normalizeCustomStyles(input.custom))),
+    })),
+  clearDirect: protectedProcedure
+    .input(z.object({ doc: jsonValueWithinBytes(MAX_STATE_BYTES) }))
+    .mutation(({ input }) => ({ doc: clearDirectFormatting(input.doc) })),
+  clearStyle: protectedProcedure
+    .input(z.object({ doc: jsonValueWithinBytes(MAX_STATE_BYTES) }))
+    .mutation(({ input }) => ({ doc: clearStyleKeepingDirect(input.doc) })),
+  styleSeparator: protectedProcedure
+    .input(
+      z.object({
+        doc: jsonValueWithinBytes(MAX_STATE_BYTES),
+        blockIndex: z.number().int().min(0).max(100_000),
+        offset: z.number().int().min(0).max(1_000_000),
+        followingStyleId: z.string().max(80).default('normal'),
+      }),
+    )
+    .mutation(({ input }) => ({
+      doc: withStyleSeparator(input.doc, input.blockIndex, input.offset, input.followingStyleId),
+    })),
+  stylesXml: protectedProcedure
+    .input(z.object({ custom: customStylesInput }))
+    .mutation(({ input }) => ({
+      xml: stylesXml(styleCatalogue(normalizeCustomStyles(input.custom))),
+    })),
+  parseStylesXml: protectedProcedure
+    .input(z.object({ xml: z.string().max(2_000_000) }))
+    .mutation(({ input }) => parseStylesXml(input.xml)),
+});
+
 export const documentRouter = t.router({
   pdf: pdfProcedures,
   typst: typstProcedures,
+  styles: stylesProcedures,
   /** Editor proofing (docs/plans/document-dictate-editor.md), server-side. */
   proofing: t.router({
     analyze: protectedProcedure
@@ -1605,6 +1779,190 @@ export const documentRouter = t.router({
         ),
       })),
   }),
+  /** Tables full feature set (docs/plans/document-tables.md). */
+  tables: t.router({
+    styles: protectedProcedure.query(() => TABLE_STYLES),
+    properties: protectedProcedure
+      .input(
+        z.object({
+          properties: z.record(z.string(), z.unknown()).optional(),
+          rows: z.number().int().min(0).max(200).optional(),
+          cols: z.number().int().min(0).max(63).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const properties = normalizeTableProperties(input.properties as never);
+        return {
+          properties,
+          resolved: resolveTableStyle(properties, input.rows ?? 0, input.cols ?? 0),
+        };
+      }),
+    operate: protectedProcedure
+      .input(
+        z.object({
+          grid: z.array(z.array(z.unknown()).max(63)).max(200),
+          op: z.enum([
+            'insertRows',
+            'insertColumns',
+            'deleteRows',
+            'deleteColumns',
+            'insertCellsRight',
+            'insertCellsDown',
+            'deleteCellsLeft',
+            'deleteCellsUp',
+            'mergeCells',
+            'splitCell',
+            'splitTable',
+            'sort',
+            'distributeWidths',
+            'autoFitWidths',
+          ]),
+          row: z.number().int().min(0).max(200).optional(),
+          col: z.number().int().min(0).max(63).optional(),
+          rowTo: z.number().int().min(0).max(200).optional(),
+          colTo: z.number().int().min(0).max(63).optional(),
+          count: z.number().int().min(1).max(100).optional(),
+          sortKeys: z
+            .array(
+              z.object({
+                column: z.number().int().min(0).max(62),
+                direction: z.enum(['ascending', 'descending']),
+                type: z.enum(['text', 'number', 'date']),
+              }),
+            )
+            .max(3)
+            .optional(),
+          hasHeader: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const grid = normalizeGrid(input.grid);
+        const row = input.row ?? 0;
+        const col = input.col ?? 0;
+        switch (input.op) {
+          case 'insertRows':
+            return { grid: insertRows(grid, row, input.count) };
+          case 'insertColumns':
+            return { grid: insertColumns(grid, col, input.count) };
+          case 'deleteRows':
+            return { grid: deleteRows(grid, row, input.count) };
+          case 'deleteColumns':
+            return { grid: deleteColumns(grid, col, input.count) };
+          case 'insertCellsRight':
+            return { grid: insertCells(grid, row, col, 'right', input.count) };
+          case 'insertCellsDown':
+            return { grid: insertCells(grid, row, col, 'down', input.count) };
+          case 'deleteCellsLeft':
+            return { grid: deleteCells(grid, row, col, 'left') };
+          case 'deleteCellsUp':
+            return { grid: deleteCells(grid, row, col, 'up') };
+          case 'mergeCells':
+            return { grid: mergeCells(grid, row, col, input.rowTo ?? row, input.colTo ?? col) };
+          case 'splitCell':
+            return { grid: splitCell(grid, row, col) };
+          case 'splitTable': {
+            const [head, tail] = splitTableAtRow(grid, row);
+            return { grid: head, tail };
+          }
+          case 'sort':
+            return { grid: sortTable(grid, input.sortKeys ?? [], input.hasHeader !== false) };
+          case 'distributeWidths':
+            return { grid, widthsCm: distributeColumnWidths(grid[0]?.length ?? 1) };
+          case 'autoFitWidths':
+            return { grid, widthsCm: autoFitColumnWidths(grid) };
+        }
+      }),
+    formula: protectedProcedure
+      .input(
+        z.object({
+          formula: z.string().max(500),
+          grid: z.array(z.array(z.string().max(1000)).max(63)).max(200),
+          row: z.number().int().min(0).max(200).optional(),
+          col: z.number().int().min(0).max(63).optional(),
+          bookmarks: z.record(z.string().max(64), z.number().finite()).optional(),
+          format: z.string().max(64).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        evaluateTableFormula(
+          input.formula,
+          input.grid,
+          { row: input.row ?? 0, col: input.col ?? 0 },
+          input.bookmarks ?? {},
+          input.format,
+        ),
+      ),
+  }),
+  /** Lists & multilevel (docs/plans/document-lists.md). */
+  lists: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      gallery: MULTILEVEL_GALLERY,
+      styles: BUILTIN_LIST_STYLES,
+    })),
+    marker: protectedProcedure
+      .input(z.object({
+        def: z.record(z.string(), z.unknown()).optional(),
+        galleryId: z.string().max(64).optional(),
+        path: z.array(z.number().int().min(0).max(9999)).min(1).max(9),
+      }))
+      .mutation(({ input }) => {
+        const def = normalizeMultilevel(
+          input.def ?? MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ?? MULTILEVEL_GALLERY[0],
+        );
+        return { def, marker: levelMarker(def, input.path) };
+      }),
+    numberingValue: protectedProcedure
+      .input(z.object({
+        previous: z.number().int().min(0).max(9999),
+        mode: z.enum(['new', 'continue', 'set']).optional(),
+        value: z.number().int().min(0).max(9999).optional(),
+      }))
+      .mutation(({ input }) => applyNumberingValue(input.previous, input)),
+    promoteDemote: protectedProcedure
+      .input(z.object({
+        items: z.array(z.object({ text: z.string().max(1000), level: z.number().int().min(0).max(8) })).max(500),
+        index: z.number().int().min(0).max(499),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }))
+      .mutation(({ input }) => ({ items: promoteDemote(input.items, input.index, input.direction) })),
+    styleOp: protectedProcedure
+      .input(z.object({
+        op: z.enum(['upsert', 'remove']),
+        styles: z.array(z.record(z.string(), z.unknown())).max(50).optional(),
+        style: z.record(z.string(), z.unknown()).optional(),
+        id: z.string().max(64).optional(),
+      }))
+      .mutation(({ input }) => {
+        const styles = (input.styles as never[]) ?? BUILTIN_LIST_STYLES;
+        return {
+          styles: input.op === 'remove'
+            ? removeListStyle(styles as never, input.id ?? '')
+            : upsertListStyle(styles as never, input.style as never),
+        };
+      }),
+    outline: protectedProcedure
+      .input(z.object({
+        headings: z.array(z.object({ level: z.number().int().min(0).max(8) })).max(500),
+        legal: z.boolean().optional(),
+      }))
+      .mutation(({ input }) => ({ numbers: outlineNumber(input.headings, input.legal) })),
+    abstractNum: protectedProcedure
+      .input(z.object({
+        def: z.record(z.string(), z.unknown()).optional(),
+        galleryId: z.string().max(64).optional(),
+        overrides: z.record(z.string(), z.number().int().min(0).max(9999)).optional(),
+      }))
+      .mutation(({ input }) => ({
+        xml: abstractNumXml(
+          normalizeMultilevel(input.def ?? MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ?? MULTILEVEL_GALLERY[0]),
+          0,
+          Object.fromEntries(Object.entries(input.overrides ?? {}).map(([k, v]) => [Number(k), v])),
+        ),
+      })),
+    parseAbstractNum: protectedProcedure
+      .input(z.object({ xml: z.string().max(200000) }))
+      .mutation(({ input }) => parseAbstractNumXml(input.xml)),
+  }),
   tools: protectedProcedure.query(() => toolVersions()),
 
   state: t.router({
@@ -1662,6 +2020,8 @@ export const documentRouter = t.router({
             pageSetup: input.state.pageSetup,
             comments: input.state.comments,
             styles: normalizeCustomStyles(input.state.styles),
+            styleSets: normalizeStyleSets(input.state.styleSets),
+            activeStyleSetId: input.state.activeStyleSetId ?? null,
           },
           updatedAt,
         };
@@ -1907,3 +2267,282 @@ export const documentRouter = t.router({
       throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
     }),
 });
+  applySubdocumentOp,
+  collectSections,
+  deleteSectionBreak,
+  insertSectionBreak,
+  normalizeSectionProperties,
+  normalizeSubdocuments,
+  parseSectPrXml,
+  patchSectionProperties,
+  resolvePageNumbering,
+  SECTION_CATALOGUE,
+  sectionTypstClause,
+  sectPrXml,
+  setLinkToPrevious,
+  setSectionStartType,
+} from '../lib/document/sections';
+import { DEFAULT_PAGE_SETUP } from '../lib/document-types';
+  /** Sections, Headers & Footers (docs/plans/document-sections.md); pure. */
+  sections: t.router({
+    catalogue: protectedProcedure.query(() => SECTION_CATALOGUE),
+    collect: protectedProcedure
+      .input(z.object({ doc: z.unknown(), pageSetup: z.unknown().optional() }))
+        const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
+        const sections = collectSections(input.doc, setup);
+          sections,
+          typst: sections.map((section) => sectionTypstClause(section)),
+          sectPr: sections.map((section) => sectPrXml(section)),
+    apply: protectedProcedure
+          pageSetup: z.unknown().optional(),
+          op: z.enum(['insert', 'delete', 'start-type', 'link', 'patch']),
+          breakIndex: z.number().int().min(0).max(1000).optional(),
+          atBlock: z.number().int().min(0).max(100000).optional(),
+          startType: z.enum(['next-page', 'continuous', 'even-page', 'odd-page']).optional(),
+          linked: z.boolean().optional(),
+          properties: z.unknown().optional(),
+        const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
+        const breakIndex = input.breakIndex ?? 0;
+        const doc =
+          input.op === 'insert'
+            ? insertSectionBreak(
+                input.doc,
+                input.atBlock ?? 0,
+                input.startType ?? 'next-page',
+                normalizeSectionProperties(input.properties),
+              )
+            : input.op === 'delete'
+              ? deleteSectionBreak(input.doc, breakIndex)
+              : input.op === 'start-type'
+                ? setSectionStartType(input.doc, breakIndex, input.startType ?? 'next-page')
+                : input.op === 'link'
+                  ? setLinkToPrevious(input.doc, setup, breakIndex, input.linked ?? true)
+                  : patchSectionProperties(
+                      input.doc,
+                      breakIndex,
+                      normalizeSectionProperties(input.properties),
+                    );
+        return { doc, sections: collectSections(doc, setup) };
+    numbering: protectedProcedure
+          pageSetup: z.unknown().optional(),
+          pagesPerSection: z.array(z.number().int().min(0).max(100000)).max(1000),
+        const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
+        return resolvePageNumbering(collectSections(input.doc, setup), input.pagesPerSection);
+    sectPr: protectedProcedure
+      .input(z.object({ xml: z.string().max(20000) }))
+      .query(({ input }) => parseSectPrXml(input.xml)),
+    subdocuments: protectedProcedure
+          list: z.unknown(),
+          op: z.object({
+            kind: z.enum([
+              'insert',
+              'expand',
+              'collapse',
+              'lock',
+              'unlock',
+              'remove',
+              'merge',
+              'split',
+              'relink',
+            ]),
+            id: z.string().max(64).optional(),
+            ids: z.array(z.string().max(64)).max(200).optional(),
+            path: z.string().max(500).optional(),
+            paths: z.array(z.string().max(500)).max(50).optional(),
+            title: z.string().max(200).optional(),
+            at: z.number().int().min(0).max(1000).optional(),
+        subdocuments: applySubdocumentOp(normalizeSubdocuments(input.list), input.op as never),
+  extractPrintStyles,
+  normalizePrintSettings,
+  parsePageRange,
+  planPrintJob,
+  prepareDocForPrint,
+  previewModel,
+  printingCatalogue,
+  printRenderManifest,
+  printToPdfOptions,
+  printWhatContent,
+} from '../lib/document/printing';
+  /** Printing §18 (docs/plans/document-printing.md); auto-MCP. */
+  printing: t.router({
+    catalogue: protectedProcedure.query(() => printingCatalogue()),
+    plan: protectedProcedure
+          pageCount: z.number().int().min(1).max(100000),
+          currentPage: z.number().int().min(1).max(100000).optional(),
+          sections: z
+                startPage: z.number().int().min(1).max(100000),
+                pageCount: z.number().int().min(1).max(100000),
+          zoomPercent: z.number().min(10).max(400).optional(),
+        const info = {
+          pageCount: input.pageCount,
+          currentPage: input.currentPage,
+          sections: input.sections,
+        const plan = planPrintJob(input.settings, info);
+          plan,
+          preview: previewModel(plan, input.zoomPercent ?? 100),
+          manifest: printRenderManifest(plan),
+          pdfOptions: printToPdfOptions(input.settings, info),
+          settings: normalizePrintSettings(input.settings),
+    parseRange: protectedProcedure
+          spec: z.string().max(500),
+          pageCount: z.number().int().min(1).max(100000),
+          sections: z
+                startPage: z.number().int().min(1).max(100000),
+                pageCount: z.number().int().min(1).max(100000),
+      .query(({ input }) => parsePageRange(input.spec, input.pageCount, input.sections ?? [])),
+    prepare: protectedProcedure
+      .input(z.object({ doc: z.unknown(), settings: z.unknown().optional() }))
+      .mutation(({ input }) => prepareDocForPrint(input.doc, input.settings)),
+    printWhat: protectedProcedure
+          what: z.enum([
+            'document',
+            'properties',
+            'tracked-changes',
+            'styles',
+            'autotext',
+            'key-assignments',
+          doc: z.unknown().optional(),
+          data: z.unknown().optional(),
+        const data = (input.data ?? {}) as Parameters<typeof printWhatContent>[1];
+        if (input.what === 'styles' && input.doc !== undefined && !data.styles) {
+          data.styles = extractPrintStyles(input.doc);
+        return printWhatContent(input.what, data);
+  analyseReferences,
+  AUTHORITY_CATEGORIES,
+  bibliographyEntries,
+  CAPTION_LABELS,
+  CITATION_STYLES,
+  concordanceMarks,
+  convertNotes,
+  formatCitation,
+  normalizeNoteOptions,
+  normalizeSource,
+  normalizeTocOptions,
+  SOURCE_TYPES,
+  TOC_GALLERY,
+  TOC_STYLES,
+} from '../lib/document/references';
+  /** References §7 (docs/plans/document-references.md). */
+  references: t.router({
+      tocStyles: TOC_STYLES,
+      tocGallery: TOC_GALLERY,
+      citationStyles: CITATION_STYLES,
+      sourceTypes: SOURCE_TYPES,
+      captionLabels: CAPTION_LABELS,
+      authorityCategories: AUTHORITY_CATEGORIES,
+    analyse: protectedProcedure
+      .input(z.object({ doc: z.unknown(), tocOptions: z.unknown().optional(), noteOptions: z.unknown().optional() }))
+        analyseReferences(
+          input.doc as never,
+          normalizeTocOptions(input.tocOptions),
+          normalizeNoteOptions(input.noteOptions),
+    formatCitation: protectedProcedure
+      .input(z.object({ source: z.unknown(), style: z.enum(CITATION_STYLES), pages: z.string().max(100).optional() }))
+        citation: formatCitation(normalizeSource(input.source), input.style, { pages: input.pages }),
+    bibliography: protectedProcedure
+      .input(z.object({ doc: z.unknown(), style: z.enum(CITATION_STYLES) }))
+      .mutation(({ input }) => ({ entries: bibliographyEntries(input.doc as never, input.style) })),
+    convertNotes: protectedProcedure
+      .input(z.object({ doc: z.unknown(), to: z.enum(['footnote', 'endnote']), ids: z.array(z.string().max(100)).max(1000).optional() }))
+      .mutation(({ input }) => convertNotes(input.doc as never, input.to, input.ids)),
+    concordance: protectedProcedure
+      .input(z.object({ doc: z.unknown(), concordance: z.string().max(100000) }))
+      .mutation(({ input }) => ({ marks: concordanceMarks(input.doc as never, input.concordance) })),
+  BACKGROUND_PATTERNS,
+  BACKGROUND_TEXTURES,
+  BORDER_ART,
+  COLOUR_SETS,
+  DOCUMENT_THEMES,
+  designCssVariables,
+  designStyleOverrides,
+  designTypst,
+  EFFECTS_SETS,
+  FONT_PAIRS,
+  normalizeDocumentDesign,
+  parseThmxXml,
+  SPACING_SETS,
+  STYLE_SETS,
+  themeToThmxXml,
+  WATERMARK_GALLERY,
+} from '../lib/document/design';
+const themeColourInput = z.string().regex(/^#[0-9a-f]{6}$/i);
+const designInput = z.object({
+  themeId: z.string().max(80),
+  themeName: z.string().max(80),
+  colours: z.object({
+    text: themeColourInput,
+    background: themeColourInput,
+    accent1: themeColourInput,
+    accent2: themeColourInput,
+    accent3: themeColourInput,
+    accent4: themeColourInput,
+    accent5: themeColourInput,
+    accent6: themeColourInput,
+    hyperlink: themeColourInput,
+    followedHyperlink: themeColourInput,
+  fonts: z.object({ heading: z.string().max(100), body: z.string().max(100) }),
+  effects: z.enum(['none', 'subtle', 'moderate', 'intense']),
+  styleSet: z.string().max(40),
+  spacing: z.string().max(40),
+  defaults: z.object({
+    fontFamily: z.string().max(100),
+    fontSizePt: z.number().min(6).max(36),
+    spaceAfterPt: z.number().min(0).max(72),
+    lineSpacing: z.number().min(0.5).max(4),
+  watermark: z.object({
+    kind: z.enum(['none', 'text', 'picture']),
+    text: z.string().max(100),
+    fontFamily: z.string().max(100),
+    sizePt: z.number().min(8).max(288),
+    colour: themeColourInput,
+    opacity: z.number().min(0.05).max(1),
+    layout: z.enum(['diagonal', 'horizontal']),
+    picture: z.string().max(2_000_000),
+    scale: z.number().min(0.1).max(1),
+    washout: z.boolean(),
+  pageBackground: z.object({
+    kind: z.enum(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture']),
+    colour: themeColourInput,
+    colour2: themeColourInput,
+    angle: z.number().min(0).max(360),
+    pattern: z.string().max(40),
+    picture: z.string().max(2_000_000),
+  pageBorder: z.object({
+    style: z.enum(['none', 'solid', 'double', 'dashed', 'dotted', 'art']),
+    colour: themeColourInput,
+    widthPt: z.number().min(0.25).max(12),
+    art: z.enum(BORDER_ART),
+    offsetPt: z.number().min(0).max(144),
+    applyTo: z.enum(['all', 'first', 'section']),
+  printBackground: z.boolean(),
+  design: designInput.optional(),
+  /** Design tab themes/background (docs/plans/document-design.md). */
+  design: t.router({
+      themes: DOCUMENT_THEMES,
+      colourSets: COLOUR_SETS,
+      fontPairs: FONT_PAIRS,
+      effects: EFFECTS_SETS,
+      styleSets: STYLE_SETS,
+      spacingSets: SPACING_SETS,
+      watermarks: WATERMARK_GALLERY,
+      borderArt: BORDER_ART,
+      patterns: BACKGROUND_PATTERNS,
+      textures: BACKGROUND_TEXTURES,
+    design: protectedProcedure.input(z.object({ design: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.design ?? null).length > 4_500_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is too large.' });
+      const design = normalizeDocumentDesign(input.design);
+        design,
+        styleOverrides: designStyleOverrides(design),
+        cssVariables: designCssVariables(design),
+        typst: designTypst(design, (text) => text),
+    themeFile: protectedProcedure
+          xml: z.string().max(500_000).optional(),
+          design: z.unknown().optional(),
+        if (input.xml) {
+          const design = parseThmxXml(input.xml);
+          if (!design) {
+              message: 'No OOXML theme scheme found in that file.',
+          return { design, xml: themeToThmxXml(design) };
+        const design = normalizeDocumentDesign(input.design);
+        return { design, xml: themeToThmxXml(design) };

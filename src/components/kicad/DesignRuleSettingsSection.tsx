@@ -56,6 +56,7 @@ export function DesignRuleSettingsSection({
     <div className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
       <NumericInput
+        id={`design-rule-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
         aria-label={label}
         className="h-7 w-24"
         min={min}
@@ -178,6 +179,8 @@ export function DesignRuleSettingsSection({
             onChange={(event) => setProfileLayer(event.target.value)}
           />
           <NumericInput
+            id="design-rule-profile-layer-delay"
+            aria-label={t('kicadDesignRules.layer')}
             className="h-7 w-24"
             min={0.1}
             max={100}
