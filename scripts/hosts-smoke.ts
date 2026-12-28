@@ -52,9 +52,11 @@ check('local exec', local.exitCode === 0 && local.stdout.includes('dockflow-host
 
 const layout = defaultShellLayout({});
 check(
-  'remote-server + host switchers default first in statusbar',
-  layout.regions.statusbar[0]!.elementId === 'remote-server-switcher' &&
-    layout.regions.statusbar[1]!.elementId === 'host-switcher',
+  'host > repo > location default first in statusbar (screenshot layout)',
+  layout.regions.statusbar[0]!.elementId === 'host-switcher' &&
+    layout.regions.statusbar[1]!.elementId === 'chevron-right' &&
+    layout.regions.statusbar[2]!.elementId === 'repo-selector' &&
+    layout.regions.statusbar[4]!.elementId === 'location-switcher',
 );
 const migrated = parseShellLayout({
   version: 6,

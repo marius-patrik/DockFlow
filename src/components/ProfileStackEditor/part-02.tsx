@@ -610,6 +610,7 @@ export function ProfileStackEditor() {
                   />
                   <Button
                     size="icon"
+                    aria-label="Move layer up"
                     variant="ghost"
                     className="size-7"
                     disabled={index === 0}
@@ -619,6 +620,7 @@ export function ProfileStackEditor() {
                   </Button>
                   <Button
                     size="icon"
+                    aria-label="Move layer down"
                     variant="ghost"
                     className="size-7"
                     disabled={index === state.stack.length - 1}
@@ -628,6 +630,7 @@ export function ProfileStackEditor() {
                   </Button>
                   <Button
                     size="icon"
+                    aria-label="Remove layer"
                     variant="ghost"
                     className="size-7"
                     onClick={() => applyStack(state.stack.filter((_, i) => i !== index))}

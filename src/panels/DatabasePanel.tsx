@@ -586,7 +586,12 @@ export function DatabasePanel() {
       ) : (
         <div className="flex shrink-0 flex-col bg-(--shell-background) p-1">
           <Tip content="Show tables sidebar">
-            <Button size="icon-sm" variant="ghost" onClick={toggleDbSidebar}>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={toggleDbSidebar}
+              aria-label="Show tables sidebar"
+            >
               <PanelLeftOpen />
             </Button>
           </Tip>

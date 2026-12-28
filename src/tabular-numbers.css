@@ -1,0 +1,14 @@
+/* Tabular numbers wherever digits align or tick (UX checklist §5):
+   tables, clocks/timestamps, status readouts, numeric inputs.
+   One base rule instead of per-component tabular-nums classes.
+   Separate file: index.css is a god-file that trips the line-limit
+   lint on any touch (row 28). */
+@layer base {
+  table,
+  time,
+  [data-shell-region="statusbar"],
+  [data-status-segment],
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+}

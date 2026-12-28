@@ -303,6 +303,7 @@ export function ContextMenuEditor() {
                   <Tip content="Move up">
                     <Button
                       size="icon"
+                      aria-label="Move up"
                       variant="ghost"
                       className="size-7"
                       disabled={index === 0}
@@ -314,6 +315,7 @@ export function ContextMenuEditor() {
                   <Tip content="Move down">
                     <Button
                       size="icon"
+                      aria-label="Move down"
                       variant="ghost"
                       className="size-7"
                       disabled={index === rows.length - 1}
@@ -393,6 +395,7 @@ export function ContextMenuEditor() {
               <Tip content="Delete custom action">
                 <Button
                   size="icon"
+                  aria-label="Delete custom action"
                   variant="ghost"
                   className="size-7"
                   onClick={() =>

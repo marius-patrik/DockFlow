@@ -70,7 +70,7 @@ Binaries in `~/workspace/tools/`.
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-- **Design principle** (Patrik 2026-12-28): Form follows function.
+- **Design principle** (Patrik 2026-12-28): Form follows function. **Appearance vs Preferences** (15:31): Appearance tab owns all appearance settings (Layout+Appearance, Profiles & themes, Theme, Pinned, Window rules, shell-layout editing); Settings is **Preferences** (everything else); partition `src/lib/settings-surface.ts` total + disjoint, gate-tested, never duplicated across both. Shared dialogs: in-app prompt/confirm + DatePicker, never native prompt/confirm/date/title.
 - **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
@@ -123,7 +123,7 @@ Binaries in `~/workspace/tools/`.
   inside that panel's content (`data-panel-id` ancestry, stamped by
   panel-registry) or its tab, never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; 33 legacy serial PKs are a db-audit allowlist ratchet that only shrinks, issue #305), jsonb payloads + promoted columns).
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; 33 legacy serial PKs are a db-audit allowlist ratchet that only shrinks, issue #305), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`, migration `drizzle/0003_workspace_invites.sql`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders

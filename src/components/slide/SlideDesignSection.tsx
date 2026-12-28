@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { Tip } from '@/components/Tip';
 import {
   applyBackgroundFill,
   applyColorVariant,
@@ -115,29 +116,29 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       </select>
       <div className="grid grid-cols-3 gap-1">
         {[...DESIGN_THEMES, ...deck.customThemes].map((theme) => (
-          <button
-            key={theme.name}
-            type="button"
-            className="overflow-hidden rounded border text-left"
-            title={theme.name}
-            onClick={() => props.onReplaceDeck(applyThemeScope(deck, theme, scopeIds))}
-          >
-            <span
-              className="block px-1.5 py-1"
-              style={{ background: theme.background, color: theme.text }}
+          <Tip key={theme.name} content={theme.name}>
+            <button
+              type="button"
+              className="overflow-hidden rounded border text-left"
+              onClick={() => props.onReplaceDeck(applyThemeScope(deck, theme, scopeIds))}
             >
               <span
-                className="block truncate text-[11px] font-bold"
-                style={{ fontFamily: theme.headingFont }}
+                className="block px-1.5 py-1"
+                style={{ background: theme.background, color: theme.text }}
               >
-                {theme.name}
+                <span
+                  className="block truncate text-[11px] font-bold"
+                  style={{ fontFamily: theme.headingFont }}
+                >
+                  {theme.name}
+                </span>
+                <span className="block truncate text-[10px]" style={{ fontFamily: theme.bodyFont }}>
+                  Aa
+                </span>
+                <span className="mt-0.5 block h-1 rounded" style={{ background: theme.accent }} />
               </span>
-              <span className="block truncate text-[10px]" style={{ fontFamily: theme.bodyFont }}>
-                Aa
-              </span>
-              <span className="mt-0.5 block h-1 rounded" style={{ background: theme.accent }} />
-            </span>
-          </button>
+            </button>
+          </Tip>
         ))}
       </div>
       <div className="flex gap-1">

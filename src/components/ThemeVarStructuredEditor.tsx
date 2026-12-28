@@ -196,6 +196,7 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Remove layer"
               className="size-7"
               onClick={() => update(layers.filter((_, i) => i !== index))}
             >

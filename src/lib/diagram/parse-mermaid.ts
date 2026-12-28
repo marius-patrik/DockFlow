@@ -114,7 +114,7 @@ function parseEdgeOperator(text: string, pos: number): EdgeOperator | null {
   }
   const plain = PLAIN_EDGE.exec(rest);
   if (!plain) return null;
-  const [whole, tailMark, body = ''] = plain;
+  const [whole = '', tailMark, body = ''] = plain;
   let cursor = pos + whole.length;
   let label: string | undefined;
   const pipe = /^\|"([^"]*)"\|/.exec(text.slice(cursor)) ?? /^\|([^|]*)\|/.exec(text.slice(cursor));
@@ -272,7 +272,7 @@ export function parseMermaid(code: string): ParseResult {
           label = decodeLabel(rest);
           id = `group${model.nodes.filter((n) => n.shape === 'group').length + 1}`;
         } else {
-          id = rest.split(/\s+/)[0] ?? '';
+          id = rest.split(/\s+/)[0] ?? rest;
           label = rest;
         }
         let group = nodesById.get(id);
@@ -306,14 +306,14 @@ export function parseMermaid(code: string): ParseResult {
       }
       const classDef = /^classDef\s+([A-Za-z0-9_-]+)\s+(.+)$/.exec(statement);
       if (classDef) {
-        classDefs.set(classDef[1] ?? '', parseStyleProps(classDef[2] ?? ''));
+        if (classDef[1] && classDef[2]) classDefs.set(classDef[1], parseStyleProps(classDef[2]));
         continue;
       }
       const classAssign = /^class\s+([\w,-]+)\s+([A-Za-z0-9_-]+)$/.exec(statement);
       if (classAssign) {
         for (const id of (classAssign[1] ?? '').split(',')) {
           const list = nodeClasses.get(id) ?? [];
-          list.push(classAssign[2] ?? '');
+          if (classAssign[2]) list.push(classAssign[2]);
           nodeClasses.set(id, list);
         }
         continue;

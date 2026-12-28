@@ -345,6 +345,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label="Unbind"
                             className="size-7"
                             onClick={() => unbind(command.id)}
                           >
@@ -357,6 +358,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label="Reset to default"
                             className="size-7"
                             onClick={() => resetBinding(command.id)}
                           >

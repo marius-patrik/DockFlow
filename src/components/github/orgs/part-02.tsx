@@ -7,7 +7,6 @@ import {
   ChevronDown,
   ChevronRight,
   Lock,
-  MapPin,
   Plus,
   Star,
   Trash2,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';

@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TruncatedText } from '@/components/TruncatedText';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
 import { activatePanelById, panelTitle, pathFromPanelId } from '@/lib/layout';
@@ -137,11 +138,12 @@ export function MruSwitcher() {
                 onMouseEnter={() => setIndex(i)}
                 onClick={commit}
               >
-                <span className="min-w-0 flex-1 truncate">{panelTitle(id)}</span>
+                <TruncatedText text={panelTitle(id)} className="flex-1" />
                 {path ? (
-                  <span className="min-w-0 max-w-[55%] truncate text-xs text-muted-foreground">
-                    {path}
-                  </span>
+                  <TruncatedText
+                    text={path}
+                    className="max-w-[55%] text-xs text-muted-foreground"
+                  />
                 ) : null}
                 {dirty ? (
                   <span className="size-2 shrink-0 rounded-full bg-current">

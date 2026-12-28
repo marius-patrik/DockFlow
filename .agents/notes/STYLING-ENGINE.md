@@ -255,7 +255,16 @@ parameter values. Every row must be a Dockflow parameter:
   `theme-drift-baseline.yaml`, may only shrink
 - [ ] CSS defaults generated from the registry (gate above is the
   check; generation removes the duplicate), no unregistered `--*`
-  consumed in shell CSS, no registered var unconsumed
+  consumed in shell CSS, no registered var unconsumed — both halves
+  gated 2026-12-28 (`theme-drift.ts`: consumed-but-unregistered-and-
+  undefined vars fail, runtime/vendor `--available-*`/`--toast-*` exempt,
+  `--omnibar-backdrop(-filter)` + `--window-overview-minimap-*` registered
+  with CSS defaults, `--tree-depth` set per tree row; registered var with
+  no `var()`/Tailwind/quoted consumption in src/ fails, reasoned allowlist
+  for density-tab/material-noise/diff-import/titlebar+statusbar-height/
+  density-pad; dead account-menu-width, setup-checklist-gap,
+  window-control cluster padding and diff gutter vars wired);
+  generation remains
 - [x] Token aliases/deprecation path for renamed vars in saved
   profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
   `migrateThemeVars` on read (saved overrides in
@@ -904,8 +913,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Parity counter covers every `docs/parity/*.md` + this file
   (`scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
-- [ ] Headless screenshot diff per profile vs reference set
-  (VS Code exact-match test is the template)
+- [x] Headless screenshot diff per profile vs reference set
+  (`scripts/visual-regression.ts`: signed-out shell + every built-in
+  profile seeded via profileState, reviewed baselines in
+  `tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
+  pinned to resourcepack manifests by unit test)
 - [ ] Geometry assertions: junction spacing equal, dock offset =
   setting, rail pitch = button + spacing, all profiles (assertions
   in the §X probe engine + unit tests; headless probe wired into

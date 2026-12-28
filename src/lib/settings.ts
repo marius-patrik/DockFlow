@@ -357,6 +357,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? values['appearance.increaseContrast']
       : previousValues['appearance.increaseContrast'];
   document.documentElement.dataset.increaseContrast = increaseContrastRaw === true ? 'on' : 'off';
+  const colourVisionRaw =
+    'appearance.colourVisionSafe' in values
+      ? values['appearance.colourVisionSafe']
+      : previousValues['appearance.colourVisionSafe'];
+  document.documentElement.dataset.colourVision = colourVisionRaw === true ? 'on' : 'off';
 
   const tabStyleRaw =
     'appearance.tabStyle' in values

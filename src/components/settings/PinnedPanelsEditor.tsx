@@ -81,6 +81,7 @@ export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Move up"
                       className="size-7"
                       disabled={index === 0}
                       onClick={() => move(id, -1)}
@@ -92,6 +93,7 @@ export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Move down"
                       className="size-7"
                       disabled={index === pinnedPanels.length - 1}
                       onClick={() => move(id, 1)}

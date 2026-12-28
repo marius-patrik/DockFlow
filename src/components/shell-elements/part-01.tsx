@@ -333,7 +333,7 @@ export function MenubarElement() {
     ...mergeMenuItems(fileGlobals, contributions.menus.file),
     {
       id: 'file.settings',
-      label: 'Settings',
+      label: 'Preferences',
       icon: Settings,
       separatorBefore: true,
       onSelect: () => openPanel('settings'),
