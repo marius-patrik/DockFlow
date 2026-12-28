@@ -482,7 +482,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   shipped; shell-element context menus now carry "Edit in Preferences"
   per owned setting key, key-only deep link resolving its section in
   the panel — `resolve-settings-field-section.ts`, unit tests
-  settings-deep-link. Remaining: grouped-by-intent IA audit + section
+  settings-deep-link. Search also tolerates one typo per 5+ letter
+  token — `src/lib/settings-search/token-matches-haystack.ts`, exact
+  matches rank above typo matches, unit tests settings-search.
+  Remaining: grouped-by-intent IA audit + section
   open latency evidence.)
 - [x] **P0** Every setting: label, one-line consequence description,
   live preview/apply, changed-from-default dot, per-setting reset,
