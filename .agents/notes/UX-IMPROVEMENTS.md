@@ -811,7 +811,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   errors; signed-out/connect flow already shipped.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context.
-- [ ] **P2** Actions runs viewer with log search.
+- [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
+  viewer with per-job logs, annotations and download; search filters
+  case-insensitively keeping two context lines and the log's own line
+  numbers, with a matching-line count and clear action —
+  `src/lib/panel-ux/filter-log-lines.ts`, unit tests
+  filter-log-lines; EN/CS/SK copy.)
 
 ### Terminal
 - [x] **P0** Copy/paste/selection/clear/find; link detection; bell

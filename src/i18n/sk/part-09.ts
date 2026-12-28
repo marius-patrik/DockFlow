@@ -527,6 +527,8 @@ export default {
       couldNotLoadLogs: 'Nepodarilo sa načítať protokoly',
       logTruncated: 'Protokol je v zobrazení skrátený (celkom {{count}} znakov).',
       noMatchingLogLines: 'Žiadne zodpovedajúce riadky protokolu.',
+      logMatchCount: '{{count}} zodpovedajúcich riadkov z {{total}}',
+      clearLogSearch: 'Vymazať hľadanie',
       couldNotLoadInputs: 'Nepodarilo sa načítať vstupy pracovného postupu',
       notDispatchable:
         'Tento pracovný postup nemá spúšťač workflow_dispatch, takže ho nemožno spustiť ručne.',
