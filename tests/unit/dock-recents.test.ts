@@ -103,5 +103,3 @@ describe('settings and profile data', () => {
     expect(windows.settings['general.activityBarLabels']).toBe('when-full');
   });
 });
-    const macos = JSON.parse(readFileSync('.data/resourcepacks/macos/layouts/macos.json', 'utf8'));
-    const windows = JSON.parse(readFileSync('.data/resourcepacks/windows/layouts/windows.json', 'utf8'));

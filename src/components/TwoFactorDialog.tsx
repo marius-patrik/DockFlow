@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -55,14 +55,13 @@ export function TwoFactorDialog({
   const [passkeys, setPasskeys] = useState<Array<{ id: string; name?: string | undefined }>>([]);
   const [passkeyName, setPasskeyName] = useState('');
 
-  const refreshPasskeys = async () => {
+  const refreshPasskeys = useCallback(async () => {
     const result = await passkey.listUserPasskeys();
     if (!result.error && result.data) setPasskeys(result.data);
-  };
+  }, []);
   useEffect(() => {
     if (open && passkeyUi) void refreshPasskeys();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, passkeyUi]);
+  }, [open, passkeyUi, refreshPasskeys]);
 
   const addPasskey = async () => {
     setBusy(true);
