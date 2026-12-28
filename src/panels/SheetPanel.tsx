@@ -106,6 +106,8 @@ export function SheetPanel() {
       customLists: workbook.customLists,
       final: workbook.final,
       cellStyles: workbook.cellStyles,
+      cellStyleAssignments: workbook.cellStyleAssignments,
+      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
       tableStyles: workbook.tableStyles,
       recentSymbols: workbook.recentSymbols,
       theme: workbook.theme,
@@ -176,6 +178,8 @@ export function SheetPanel() {
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
+  const upsertNamedCellStyleMut = useMutation(trpc.sheet.upsertNamedCellStyle.mutationOptions());
+  const mergeNamedCellStylesMut = useMutation(trpc.sheet.mergeNamedCellStyles.mutationOptions());
   const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
   const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
   const duplicateCellStyleMut = useMutation(trpc.sheet.duplicateCellStyle.mutationOptions());
@@ -264,6 +268,7 @@ export function SheetPanel() {
     }
     setName(initial.name);
     rememberExtras(initial);
+    extrasRef.current = workbookExtras(initial);
     const handle = mountUniver(containerRef.current, initial);
     univerRef.current = handle;
     const timer = window.setInterval(() => {
@@ -284,6 +289,7 @@ export function SheetPanel() {
     try {
       const saved = univerRef.current?.save();
       return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
+      return saved ? { ...saved, ...extrasRef.current } : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
@@ -310,6 +316,14 @@ export function SheetPanel() {
     },
     [rememberExtras],
   );
+  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
+    extrasRef.current = workbookExtras(workbook);
+    univerRef.current?.load(workbook);
+    setWorkbookId(id);
+    setName(workbook.name);
+    setDirty(false);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+  }, []);
 
   const save = useCallback(async () => {
     const workbook = snapshot();
@@ -686,6 +700,28 @@ export function SheetPanel() {
           deleteTableStyle={async (workbook, styleName) =>
             deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
           }
+          modifyCellStyle={async (workbook, styleName, patch) => {
+            const catalogue = await queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
+            );
+            const existing = catalogue.styles.find((style) => style.name === styleName);
+            return upsertNamedCellStyleMut.mutateAsync({
+              workbook,
+              name: styleName,
+              format: { ...(existing?.format ?? existing?.patch), ...patch },
+            });
+          }}
+          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          mergeFromWorkbook={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            return mergeNamedCellStylesMut.mutateAsync({
+              workbook,
+              source: source.workbook,
+              onConflict,
+            });
+          }}
         />
         <SheetTablesSection
           snapshot={snapshot}
@@ -850,6 +886,34 @@ export function SheetPanel() {
             importThemeMut.mutateAsync({ workbook, dataBase64 })
           }
         />
+          catalogue={async (workbook) =>
+            queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
+            )
+          }
+          applyStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
+          upsert={async (workbook, options) =>
+            upsertCellStyleMut.mutateAsync({ workbook, ...options })
+          }
+          deleteStyle={async (workbook, styleName) =>
+            deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
+          }
+          fromSelection={async (workbook, range, styleName) =>
+            cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
+          }
+          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          mergeFrom={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            return mergeCellStylesMut.mutateAsync({
+              workbook,
+              source: source.workbook,
+              onConflict,
+            });
+          }}
         <SheetAuditSection
           snapshot={snapshot}
           apply={(workbook) => {
