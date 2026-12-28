@@ -27,7 +27,7 @@ beforeAll(async () => {
 });
 
 describe('builtin profiles', () => {
-  test('seven profiles, each a folder with every layer kind', () => {
+  test('eight profiles, each a folder with every layer kind', () => {
     expect(BUILTIN_PROFILES.map((p) => p.manifest.id).sort()).toEqual([
       'chatgpt',
       'claude',
@@ -36,6 +36,7 @@ describe('builtin profiles', () => {
       'vscode',
       'windows',
       'windows-xp',
+      'zed',
     ]);
     for (const profile of BUILTIN_PROFILES) {
       for (const kind of THEME_LAYER_KINDS) {
@@ -454,11 +455,12 @@ describe('stack edits do not leak removed layers', () => {
       },
     });
     expect(imported?.layers.color?.settings['appearance.theme']).toBe('light');
-    const vars = (
-      imported?.layers.color?.settings['appearance.themeVars'] as {
-        light: Record<string, string>;
-      }
-    ).light;
+    const vars =
+      (
+        imported?.layers.color?.settings['appearance.themeVars'] as
+          | { light: Record<string, string> }
+          | undefined
+      )?.light ?? {};
     expect(vars['--background']).toBe('#ffffff');
     expect(vars['--editor-foreground']).toBeUndefined();
   });
@@ -471,4 +473,3 @@ describe('stack edits do not leak removed layers', () => {
     expect(imported?.layers.color?.settings['appearance.theme']).toBe('dark');
   });
 });
-      'zed',
