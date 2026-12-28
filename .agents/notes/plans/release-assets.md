@@ -120,27 +120,37 @@ in the release notes, not hidden.
   anywhere in this pipeline (Tauri CLI and Bun are already in the
   tree; Rust comes from the runner's rustup).
 
-## Signing — honest gaps
+## Signing and auto-update
 
-Nothing is signed yet; the workflow passes the standard secrets
-through when they exist and builds unsigned until then:
-
-- **macOS**: no Apple Developer ID certificate or notarisation
-  (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
+- **Tauri updater (signed, live mechanism)**: `tauri-plugin-updater`
+  in the native shell, pubkey + endpoint in
+  `apps/native/tauri.conf.json` (`plugins.updater`). The private key
+  lives only in the `TAURI_SIGNING_PRIVATE_KEY` repo secret.
+  Release builds pass `bundle.createUpdaterArtifacts` via
+  `scripts/tauri-release-config.ts` when the secret exists, collect
+  the `.sig` updater bundles, and `scripts/updater-manifest.ts`
+  writes `latest.json` (platform entries -> versioned release asset
+  URLs). The manifest publishes on the release and mirrors to the
+  rolling `updater` prerelease, which is the endpoint installed
+  clients read (`releases/download/updater/latest.json`), so
+  prerelease builds still update. The app checks once per launch
+  and offers Install, then Restart; signatures verify natively
+  against the pubkey before install.
+- **macOS**: hardened runtime + `minimumSystemVersion` 11.0 in the
+  bundle config. Developer ID signing + notarisation activate when
+  `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
   `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`,
-  `APPLE_TEAM_ID` unset) — Gatekeeper will block first launch;
-  users must right-click → Open. Paid Apple Developer account
-  required (same blocker as Apple sign-in).
-- **Windows**: no Authenticode certificate
-  (`WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` unset) —
-  SmartScreen warns on install.
-- **Linux**: `.deb`/`.rpm` unsigned; AppImage unsigned. No repo
-  (apt/dnf) publishing.
-- **Tauri updater**: not configured (`TAURI_SIGNING_PRIVATE_KEY`
-  unset, no updater plugin/endpoint) — no auto-update; users
-  download the next `v<count>` manually.
+  `APPLE_TEAM_ID` secrets exist (paid Apple Developer account, same
+  blocker as Apple sign-in); until then Gatekeeper warns on first
+  launch (right-click -> Open).
+- **Windows**: Authenticode activates when `WINDOWS_CERTIFICATE` +
+  `WINDOWS_CERTIFICATE_PASSWORD` exist; the workflow imports the
+  cert and `scripts/tauri-release-config.ts` composes thumbprint +
+  sha256 + RFC 3161 timestamp URL. Until then SmartScreen warns.
+- **Linux**: `.deb`/`.rpm` unsigned; AppImage updates through the
+  signed updater. No repo (apt/dnf) publishing.
 - **Server binaries**: unsigned on every platform; verify with
-  `SHA256SUMS` + provenance attestation instead.
+  `SHA256SUMS` + provenance attestation.
 
 ## Follow-ups (queued in PLAN.md)
 
@@ -150,8 +160,8 @@ through when they exist and builds unsigned until then:
    `process.execPath`, empty signing env unset so unsigned macOS
    builds do not attempt codesign with identity "".
 2. Desktop client ↔ server pairing (configurable API base).
-3. Signing: Apple Developer ID + notarisation, Windows
-   Authenticode, Tauri updater keys/endpoint.
+3. Signing certs: Apple Developer ID + notarisation, Windows
+   Authenticode (secrets drop in; updater already signed).
 4. Server runtime data layout for anyone (per-user workspace/data
    dirs — anyone-audit programme) and production serving/backup
    (PLAN row 14).

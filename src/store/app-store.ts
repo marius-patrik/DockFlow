@@ -146,6 +146,9 @@ interface AppState {
   explorerRevealRequest: { path: string; nonce: number } | null;
   diagramRequest: { key: string | null; name: string; nonce: number } | null;
   dbTableRequest: { schema: string; table: string; nonce: number } | null;
+  /** Table selected in the Database panel, mirrored for the location
+   * breadcrumbs (UX §2); transient, never persisted. */
+  activeDatabaseTable: { schema: string; table: string } | null;
   setActivePanelId: (id: string | null) => void;
   setPanelIds: (ids: string[]) => void;
   setSelectedFile: (path: string | null) => void;
@@ -188,6 +191,7 @@ interface AppState {
   requestExplorerReveal: (path: string) => void;
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
+  setActiveDatabaseTable: (table: { schema: string; table: string } | null) => void;
 }
 
 /**
@@ -241,6 +245,7 @@ export const useAppStore = create<AppState>()(
       explorerRevealRequest: null,
       diagramRequest: null,
       dbTableRequest: null,
+      activeDatabaseTable: null,
       setActivePanelId: (id) =>
         set((state) => {
           // A reveal request lives until a different file's editor
@@ -346,6 +351,7 @@ export const useAppStore = create<AppState>()(
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
+      setActiveDatabaseTable: (table) => set({ activeDatabaseTable: table }),
     }),
     {
       name: 'dockflow-store',
@@ -356,6 +362,7 @@ export const useAppStore = create<AppState>()(
         omnibarLocation: state.omnibarLocation,
         tabDisplay: state.tabDisplay,
         pinnedPanels: state.pinnedPanels,
+        panelMru: state.panelMru,
         recentFiles: state.recentFiles,
         closedFiles: state.closedFiles,
         readonlyFiles: state.readonlyFiles,

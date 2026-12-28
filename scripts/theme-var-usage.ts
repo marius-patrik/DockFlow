@@ -3,9 +3,9 @@
  * docs/plans/styling-structured-editors.md): scans src/ for
  * `var(--name)` consumptions of registered theme variables and writes
  * the generated index the theme editor reads
- * (`src/lib/theme-var-usage-data.ts`). Vendor dirs, the registry
- * itself (defaults are chaining, shown separately) and the generated
- * file are excluded. A unit test re-scans and fails when the index is
+ * (`src/lib/theme-var-usage-data.ts`). Vendor dirs, the registry and
+ * its generated CSS defaults (defaults are chaining, shown separately)
+ * and the generated index itself are excluded. A unit test re-scans and fails when the index is
  * stale; regenerate with `bun scripts/theme-var-usage.ts`.
  */
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ const EXCLUDED = [
   'src/lib/theme-registry/',
   'src/lib/theme-var-usage-data.ts',
   'src/lib/theme-var-usage-data/',
+  'src/theme-defaults.generated.css',
 ];
 
 function areaOf(relativePath: string): string {

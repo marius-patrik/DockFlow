@@ -29,7 +29,7 @@ import {
   type RevealLineRequest,
   scanSymbols,
 } from '@/lib/outline';
-import { getSettingsValues, useSetting } from '@/lib/settings';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
 import {
   registerSnippetCompletions,
@@ -274,6 +274,9 @@ export function RealFileEditor({ path }: { path: string }) {
   ];
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
+  const minimapEnabled = useSetting<boolean>('editor.minimap') === true;
+  const wordWrapValue = useSetting<string>('editor.wordWrap');
+  const wordWrapEnabled = wordWrapValue !== 'off';
   const autoSave = useSetting<string>('files.autoSave');
   const autoSaveDelay = useSetting<number>('files.autoSaveDelay');
   // Encoding picker state: reopenEncoding re-reads the file decoded as
@@ -546,6 +549,44 @@ export function RealFileEditor({ path }: { path: string }) {
         shortcut: '⌘S',
         disabled: readonly || !dirty || save.isPending,
         onSelect: () => saveRef.current(),
+      },
+      {
+        id: 'editor.find',
+        label: 'Find',
+        shortcut: '⌘F',
+        onSelect: () => editorRef.current?.trigger('toolbar', 'actions.find', null),
+      },
+      {
+        id: 'editor.find-replace',
+        label: 'Find and replace',
+        shortcut: '⌥⌘F',
+        onSelect: () =>
+          editorRef.current?.trigger('toolbar', 'editor.action.startFindReplaceAction', null),
+      },
+      {
+        id: 'editor.goto-line',
+        label: 'Go to line',
+        shortcut: '⌃G',
+        onSelect: () => editorRef.current?.trigger('toolbar', 'editor.action.gotoLine', null),
+      },
+      {
+        id: 'editor.goto-symbol',
+        label: 'Go to symbol',
+        shortcut: '⇧⌘O',
+        onSelect: () => editorRef.current?.trigger('toolbar', 'editor.action.quickOutline', null),
+      },
+      {
+        id: 'editor.toggle-minimap',
+        label: 'Minimap',
+        checked: minimapEnabled,
+        onSelect: () => updateSettingsValues({ 'editor.minimap': !minimapEnabled }),
+      },
+      {
+        id: 'editor.toggle-word-wrap',
+        label: 'Word wrap',
+        shortcut: '⌥Z',
+        checked: wordWrapEnabled,
+        onSelect: () => updateSettingsValues({ 'editor.wordWrap': wordWrapEnabled ? 'off' : 'on' }),
       },
     ],
     context: [

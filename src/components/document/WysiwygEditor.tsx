@@ -1,64 +1,26 @@
-import { CharacterCount } from '@tiptap/extension-character-count';
-import { Highlight } from '@tiptap/extension-highlight';
-import { TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
-import { TaskItem } from '@tiptap/extension-task-item';
-import { TaskList } from '@tiptap/extension-task-list';
-import { TextAlign } from '@tiptap/extension-text-align';
-import { Typography } from '@tiptap/extension-typography';
-import { TextSelection } from '@tiptap/pm/state';
-import { type Editor, useEditor } from '@tiptap/react';
-import { StarterKit } from '@tiptap/starter-kit';
+import type { Editor } from '@tiptap/react';
 import { BoldIcon, ItalicIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookmarkNode } from '@/components/document/bookmark-extension';
-import { DocumentChartNode } from '@/components/document/chart-extension';
-import {
-  ContentControlNode,
-  ContentControlProtectionExtension,
-} from '@/components/document/content-control-extension';
 import type { DesignTab } from '@/components/document/DocumentDesignBar';
 import { type FieldsSettings, loadFieldsSettings } from '@/components/document/DocumentFieldsBar';
-import {
-  type DocumentFindMode,
-  FindHighlightExtension,
-} from '@/components/document/DocumentFindBar';
+import type { DocumentFindMode } from '@/components/document/DocumentFindBar';
 import type { HeaderFooterTab } from '@/components/document/DocumentHeaderFooterBar';
 import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
-import { type DocumentLinksTab, followDocumentLink } from '@/components/document/DocumentLinksBar';
-import { preparePictureNode } from '@/components/document/DocumentPictureBar';
+import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
 import type { DocumentReferencesTab } from '@/components/document/DocumentReferencesBar';
-import { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
+import { TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
 import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
 import type { DocumentTextTab } from '@/components/document/DocumentTextBar';
 import { VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
 import {
-  EditingHighlightExtension,
   type EditingRange,
   loadAutoCorrectOptions,
   loadUserAutoText,
 } from '@/components/document/document-editing';
-import { DocumentDrawingNode } from '@/components/document/drawing-extension';
-import { EquationNode } from '@/components/document/equation-extension';
-import { FieldNode } from '@/components/document/field-extension';
-import { DocumentLink } from '@/components/document/link-extension';
-import { PictureImage } from '@/components/document/picture-extension';
-import { REFERENCE_NODES } from '@/components/document/references-extension';
-import { CommentMark, RevisionMark } from '@/components/document/review-extension';
-import { SectionBreakNode } from '@/components/document/section-break-extension';
-import { DocumentShapeNode } from '@/components/document/shape-extension';
-import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
-import { ArrangeTable } from '@/components/document/table-extension';
-import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
 import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PageSetup } from '@/lib/document';
-import {
-  type AutoCorrectOptions,
-  autoCorrectBeforeCursor,
-  paragraphRangeAt,
-  sentenceRangeAt,
-  wordRangeAt,
-} from '@/lib/document/autocorrect';
+import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import {
   FONT_FAMILIES,
   FONT_SIZES_PT,
@@ -67,11 +29,9 @@ import {
   normalizeCharacterFormat,
 } from '@/lib/document/character-format';
 import { designStyleOverrides, normalizeDocumentDesign } from '@/lib/document/design';
-import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
 import {
   type CapturedFormatting,
   type DocumentStyle,
-  documentStyle,
   normalizeStyleId,
   styleCatalogue,
   stylesInUse,
@@ -89,26 +49,12 @@ import { useTRPCClient } from '@/lib/trpc';
 import { WysiwygEditorBars } from './WysiwygEditorBars';
 import { WysiwygEditorPage } from './WysiwygEditorPage';
 import { useWysiwygEditorEffects } from './wysiwyg-editor-effects';
-import {
-  AllCaps,
-  CharacterFormatMark,
-  CharacterStyleMark,
-  clampZoom,
-  DoubleStrike,
-  FormattingMarksExtension,
-  HiddenText,
-  ListFormatExtension,
-  ParagraphFormatExtension,
-  SmallCaps,
-  StyleInstancesExtension,
-  SubscriptMark,
-  SuperscriptMark,
-  TextColour,
-  ZOOM_STORAGE_KEY,
-} from './wysiwyg-extensions';
+import { useWysiwygEditorInstance } from './wysiwyg-editor-instance';
+import { clampZoom, ZOOM_STORAGE_KEY } from './wysiwyg-extensions';
 import { buildWysiwygFocusActionsFormatting } from './wysiwyg-focus-actions-formatting';
 import { buildWysiwygFocusActionsInsertView } from './wysiwyg-focus-actions-insert-view';
 import { buildWysiwygFocusActionsStructure } from './wysiwyg-focus-actions-structure';
+import { buildWysiwygStyleAction } from './wysiwyg-focus-actions-style';
 import { useWysiwygStyleActions } from './wysiwyg-style-actions';
 import './document.css';
 
@@ -337,266 +283,19 @@ export function WysiwygEditor({
   // Editor instance for editorProps handlers (Ctrl+click link follow).
   const editorInstanceRef = useRef<Editor | null>(null);
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3, 4, 5, 6] },
-        // DocumentLink below adds the ScreenTip title attribute.
-        link: false,
-      }),
-      DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
-      BookmarkNode,
-      EquationNode,
-      FieldNode,
-      ContentControlNode,
-      ContentControlProtectionExtension,
-      SectionBreakNode,
-      CommentMark,
-      RevisionMark,
-      ...REFERENCE_NODES,
-      Highlight.configure({ multicolor: true }),
-      DoubleStrike,
-      SubscriptMark,
-      SuperscriptMark,
-      TextColour,
-      CharacterStyleMark,
-      CharacterFormatMark,
-      AllCaps,
-      SmallCaps,
-      HiddenText,
-      ParagraphFormatExtension,
-      FormattingMarksExtension,
-      StyleInstancesExtension,
-      FindHighlightExtension,
-      EditingHighlightExtension,
-      ListFormatExtension,
-      PictureImage.configure({ allowBase64: true }),
-      DocumentShapeNode,
-      DocumentDrawingNode,
-      DocumentSmartArtNode,
-      DocumentChartNode,
-      DocumentTextBoxNode,
-      ArrangeTable.configure({ resizable: true }),
-      TableRow,
-      TableHeader,
-      TableCell,
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Typography,
-      CharacterCount,
-    ],
-    content: (initialDoc as never) ?? { type: 'doc', content: [{ type: 'paragraph' }] },
-    editorProps: {
-      // AutoCorrect as you type: on a word-boundary trigger, correct
-      // the completed word (capitalisation, replacements, math).
-      handleTextInput: (view, from, to, text) => {
-        // Track changes (§9): inserted text carries a revision mark.
-        if (localStorage.getItem(TRACK_CHANGES_KEY) === '1' && from === to) {
-          const mark = view.state.schema.marks.revision?.create({
-            id: `rev-${Date.now().toString(36)}`,
-            kind: 'insert',
-            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '',
-            createdAt: Date.now(),
-            detail: '',
-          });
-          if (mark) {
-            const tr = view.state.tr.replaceWith(
-              from,
-              to,
-              view.state.schema.text(text, [...view.state.doc.resolve(from).marks(), mark]),
-            );
-            tr.setSelection(TextSelection.create(tr.doc, from + text.length));
-            view.dispatch(tr);
-            return true;
-          }
-        }
-        if (from !== to || !/^[\s.,;:!?)]$/.test(text)) return false;
-        const $from = view.state.doc.resolve(from);
-        if (!$from.parent.isTextblock) return false;
-        const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
-        const edit = autoCorrectBeforeCursor(before, autoCorrectRef.current);
-        if (!edit) return false;
-        const start = from - edit.fromEnd;
-        const marks = view.state.doc.resolve(start).marks();
-        const tr = view.state.tr
-          .replaceWith(start, from, view.state.schema.text(edit.text, marks))
-          .setMeta('dockflow-autocorrect', true);
-        tr.setSelection(TextSelection.create(tr.doc, start + edit.text.length));
-        view.dispatch(tr);
-        return false;
-      },
-      handleDOMEvents: {
-        // Word click-count selection: double word, triple sentence,
-        // quadruple paragraph.
-        click: (view, event) => {
-          // Ctrl+click follows a hyperlink (Word behaviour).
-          if ((event.ctrlKey || event.metaKey) && event.detail === 1) {
-            const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
-            const linkMark = at
-              ? view.state.doc
-                  .resolve(at.pos)
-                  .marks()
-                  .find((mark) => mark.type.name === 'link')
-              : undefined;
-            if (linkMark && editorInstanceRef.current) {
-              event.preventDefault();
-              followDocumentLink(
-                editorInstanceRef.current,
-                String(linkMark.attrs.href ?? ''),
-                typeof linkMark.attrs.target === 'string' ? linkMark.attrs.target : null,
-              );
-              return true;
-            }
-            return false;
-          }
-          if (event.detail < 2 || event.altKey) return false;
-          const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
-          if (!at) return false;
-          const $pos = view.state.doc.resolve(at.pos);
-          if (!$pos.parent.isTextblock) return false;
-          const blockText = $pos.parent.textBetween(0, $pos.parent.content.size, undefined, '￼');
-          const range =
-            event.detail === 2
-              ? wordRangeAt(blockText, $pos.parentOffset)
-              : event.detail === 3
-                ? sentenceRangeAt(blockText, $pos.parentOffset)
-                : paragraphRangeAt(blockText, $pos.parentOffset);
-          const start = $pos.start();
-          event.preventDefault();
-          view.dispatch(
-            view.state.tr.setSelection(
-              TextSelection.create(view.state.doc, start + range.from, start + range.to),
-            ),
-          );
-          view.focus();
-          return true;
-        },
-        // Rectangular selection: Alt+drag highlights one range per
-        // visual line; Delete removes them, Ctrl+C copies joined.
-        mousedown: (view, event) => {
-          if (!event.altKey) return false;
-          event.preventDefault();
-          const startX = event.clientX;
-          const startY = event.clientY;
-          const lineHeight = Number.parseFloat(getComputedStyle(view.dom).lineHeight) || 20;
-          const onMove = (move: MouseEvent) => {
-            const left = Math.min(startX, move.clientX);
-            const right = Math.max(startX, move.clientX);
-            const top = Math.min(startY, move.clientY);
-            const bottom = Math.max(startY, move.clientY);
-            const ranges: EditingRange[] = [];
-            for (let y = top; y <= bottom; y += lineHeight) {
-              const a = view.posAtCoords({ left, top: y });
-              const b = view.posAtCoords({ left: right, top: y });
-              if (a && b && a.pos !== b.pos) {
-                ranges.push({ from: Math.min(a.pos, b.pos), to: Math.max(a.pos, b.pos) });
-              }
-            }
-            rectRangesRef.current = ranges;
-            view.dispatch(view.state.tr.setMeta('documentEditingHighlight', ranges));
-          };
-          const onUp = () => {
-            window.removeEventListener('mousemove', onMove);
-            window.removeEventListener('mouseup', onUp);
-            view.focus();
-          };
-          window.addEventListener('mousemove', onMove);
-          window.addEventListener('mouseup', onUp);
-          return true;
-        },
-      },
-      // Paste/drop pictures straight into the document; bytes go
-      // through the server prepare path (TIFF converts, size caps).
-      handlePaste: (view, event) => {
-        const files = [...(event.clipboardData?.files ?? [])].filter((file) =>
-          file.type.startsWith('image/'),
-        );
-        if (files.length === 0) return false;
-        event.preventDefault();
-        void (async () => {
-          for (const file of files) {
-            const node = await preparePictureNode(trpcClientRef.current, file).catch(() => null);
-            if (!node) continue;
-            view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.nodeFromJSON(node)));
-            view.focus();
-          }
-        })();
-        return true;
-      },
-      handleDrop: (view, event) => {
-        const files = [...(event.dataTransfer?.files ?? [])].filter((file) =>
-          file.type.startsWith('image/'),
-        );
-        if (files.length === 0) return false;
-        event.preventDefault();
-        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
-        void (async () => {
-          for (const file of files) {
-            const node = await preparePictureNode(trpcClientRef.current, file).catch(() => null);
-            if (!node) continue;
-            const pos = at?.pos ?? view.state.selection.from;
-            view.dispatch(view.state.tr.insert(pos, view.state.schema.nodeFromJSON(node)));
-            view.focus();
-          }
-        })();
-        return true;
-      },
-    },
-    onUpdate: ({ editor: current }) => {
-      callbacks.current.onChange(current.getJSON(), current.getHTML());
-      const storage = current.storage.characterCount as
-        | { words: () => number; characters: () => number }
-        | undefined;
-      if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
-    },
-    onSelectionUpdate: () => selectionChangeRef.current(),
-    onTransaction: ({ transaction: tr }) => {
-      if (!tr.docChanged || tr.getMeta('history$')) return;
-      // Shift+F5 last-edit cycle (Word: last three edit locations).
-      const editPos = tr.selection.from;
-      const positions = lastEditPositionsRef.current.filter((pos) => Math.abs(pos - editPos) > 1);
-      lastEditPositionsRef.current = [editPos, ...positions].slice(0, 3);
-      lastEditCycleRef.current = 0;
-      // Undo-dropdown labels + F4 repeat source, from the steps.
-      let label = 'Edit';
-      for (const step of tr.steps) {
-        const record = step as unknown as Record<string, unknown>;
-        const slice = record.slice as
-          | {
-              content: {
-                textBetween: (f: number, t: number) => string;
-                size: number;
-                firstChild: { marks: never[] } | null;
-              };
-            }
-          | undefined;
-        const mark = record.mark as
-          | { type: { name: string }; attrs: Record<string, unknown> }
-          | undefined;
-        if (mark) {
-          label = 'Formatting';
-          lastEditRef.current = { kind: 'mark', name: mark.type.name, attrs: mark.attrs };
-        } else if (slice && slice.content.size > 0) {
-          const inserted = slice.content.textBetween(0, slice.content.size);
-          label = inserted && inserted.length <= 2 ? 'Typing' : 'Insert';
-          if (inserted && !tr.getMeta('dockflow-autocorrect')) {
-            lastEditRef.current = {
-              kind: 'text',
-              text: inserted,
-              marks: slice.content.firstChild?.marks ?? [],
-            };
-          }
-        } else {
-          label = 'Delete';
-        }
-      }
-      if (tr.getMeta('dockflow-autocorrect')) label = 'AutoCorrect';
-      const now = Date.now();
-      const grouped = undoGroupRef.current.label === label && now - undoGroupRef.current.at < 1000;
-      undoGroupRef.current = { label, at: now };
-      if (!grouped) setUndoLabels((labels) => [...labels.slice(-49), label]);
-    },
+  const editor = useWysiwygEditorInstance({
+    initialDoc,
+    autoCorrectRef,
+    editorInstanceRef,
+    trpcClientRef,
+    callbacks,
+    selectionChangeRef,
+    lastEditPositionsRef,
+    lastEditCycleRef,
+    rectRangesRef,
+    lastEditRef,
+    undoGroupRef,
+    setUndoLabels,
   });
   editorInstanceRef.current = editor;
 
@@ -673,92 +372,22 @@ export function WysiwygEditor({
           'character',
           catalogue,
         );
-        const styleLabel = editor.isActive('codeBlock')
-          ? t('document.codeBlock', 'Code block')
-          : (documentStyle(currentStyleId, catalogue)?.name ??
-            t('document.paragraph', 'Paragraph'));
-        const styleShortcuts: Record<string, string> = {
-          'heading-1': '⌃⌥1',
-          'heading-2': '⌃⌥2',
-          'heading-3': '⌃⌥3',
-          normal: '⌃⇧N',
-        };
         return [
-          {
-            id: 'document.style',
-            label: `${t('document.style', 'Style')}: ${styleLabel}`,
-            submenu: [
-              // Quick Styles gallery: paragraph styles first, then
-              // character styles, then style commands.
-              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
-                .filter((style) => style.kind === 'paragraph')
-                .map((style) => ({
-                  id: `document.style.${style.id}`,
-                  label: style.name,
-                  shortcut: style.shortcut ?? styleShortcuts[style.id],
-                  checked:
-                    currentStyleId === style.id &&
-                    !editor.isActive('blockquote') &&
-                    !editor.isActive('codeBlock'),
-                  onSelect: () => applyParagraphStyle(style.id),
-                })),
-              {
-                id: 'document.style.blockquote',
-                label: t('document.blockQuote', 'Block quote'),
-                separatorBefore: true,
-                checked: editor.isActive('blockquote'),
-                onSelect: () => chain().toggleBlockquote().run(),
-              },
-              {
-                id: 'document.style.code',
-                label: t('document.codeBlock', 'Code block'),
-                checked: editor.isActive('codeBlock'),
-                onSelect: () => chain().toggleCodeBlock().run(),
-              },
-              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
-                .filter((style) => style.kind === 'character')
-                .map((style, index) => ({
-                  id: `document.character-style.${style.id}`,
-                  label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
-                  separatorBefore: index === 0,
-                  checked: currentCharacterStyleId === style.id,
-                  onSelect: () => applyCharacterStyle(style.id),
-                })),
-              {
-                id: 'document.character-style.none',
-                label: t('document.noCharacterStyle', 'No character style'),
-                checked: currentCharacterStyleId === null,
-                onSelect: () => applyCharacterStyle(null),
-              },
-              {
-                id: 'document.style.clear',
-                label: t('document.clearStyle', 'Clear style (Normal reset)'),
-                separatorBefore: true,
-                onSelect: () => clearStyle(),
-              },
-              {
-                id: 'document.style.clear-direct',
-                label: t('document.clearDirectFormatting', 'Clear direct formatting (keep style)'),
-                onSelect: () => clearDirectFormatting(),
-              },
-              {
-                id: 'document.style.clear-keep-direct',
-                label: t('document.clearStyleKeepDirect', 'Clear style (keep direct formatting)'),
-                onSelect: () => clearStyleKeepingDirect(),
-              },
-              {
-                id: 'document.style.separator',
-                label: t('document.styleSeparator', 'Style separator'),
-                shortcut: '⌃⌥⏎',
-                onSelect: () => insertStyleSeparator(),
-              },
-              {
-                id: 'document.style.select-instances',
-                label: t('document.selectStyleInstances', 'Select all instances of this style'),
-                onSelect: () => selectStyleInstances(),
-              },
-            ],
-          },
+          buildWysiwygStyleAction({
+            editor,
+            t,
+            catalogue,
+            currentStyleId,
+            stylesInUseSet,
+            currentCharacterStyleId,
+            applyParagraphStyle,
+            applyCharacterStyle,
+            clearStyle,
+            clearDirectFormatting,
+            clearStyleKeepingDirect,
+            insertStyleSeparator,
+            selectStyleInstances,
+          }),
           (() => {
             const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
             const apply = (patch: Partial<typeof format>) => {

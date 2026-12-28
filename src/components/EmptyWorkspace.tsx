@@ -5,6 +5,7 @@ import { type Conversation, loadMirror, saveMirror } from '@/components/chat/api
 import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { SampleWorkspaceCard } from '@/components/SampleWorkspaceCard';
 import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
@@ -230,6 +231,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         ) : welcomeExtrasVisible(walkthroughsOpenOnInstall, launchpad.returning) ? (
           <>
             <OnboardingProfilePicker />
+            <SampleWorkspaceCard />
             <SetupChecklist />
           </>
         ) : null}

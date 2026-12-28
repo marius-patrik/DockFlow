@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { buildHelpSearchIndex } from '../../src/lib/help-search/build-help-search-index';
+import { parsePrdHelpCorpus } from '../../src/lib/help-search/parse-prd-help-corpus';
+import { PRD_HELP_CORPUS } from '../../src/lib/help-search/prd-help-corpus';
 import { searchHelpEntries } from '../../src/lib/help-search/search-help-entries';
 
 const STRINGS: Record<string, string> = {
@@ -11,6 +13,7 @@ const STRINGS: Record<string, string> = {
   'help.section.whats-new': "What's new",
   'help.section.about': 'About',
   'help.section.report': 'Report a problem',
+  'help.section.docs': 'Docs',
   'help.context.keychain.title': 'Keychain vault',
   'help.context.keychain.summary': 'Passwords encrypted on this device.',
   'help.context.keychain.point1': 'Unlock with your vault password.',
@@ -49,10 +52,17 @@ describe('help search index', () => {
   test('covers sections, topics, tour, whats-new and shortcuts', () => {
     const sections = new Set(index.map((entry) => entry.section));
     expect(sections).toEqual(
-      new Set(['context', 'tour', 'setup', 'whats-new', 'about', 'report', 'shortcuts']),
+      new Set(['context', 'tour', 'setup', 'whats-new', 'docs', 'about', 'report', 'shortcuts']),
     );
     expect(index.filter((entry) => entry.panelId)).toHaveLength(4);
     expect(index.length).toBeGreaterThan(20);
+  });
+
+  test('PRD corpus entries land in the docs section', () => {
+    const docs = index.filter((entry) => entry.section === 'docs');
+    expect(docs.length).toBe(PRD_HELP_CORPUS.length + 1);
+    expect(searchHelpEntries(index, 'non-goals')[0]?.section).toBe('docs');
+    expect(searchHelpEntries(index, 'documentation')[0]?.section).toBe('docs');
   });
 
   test('contextual topics carry their panel destination', () => {
@@ -89,5 +99,17 @@ describe('searchHelpEntries', () => {
     expect(searchHelpEntries(index, '   ')).toEqual([]);
     expect(searchHelpEntries(index, 'e', 3).length).toBeLessThanOrEqual(3);
     expect(searchHelpEntries(index, 'zzzzqqqq')).toEqual([]);
+  });
+});
+
+describe('parsePrdHelpCorpus', () => {
+  test('headings become entries with lead paragraphs, duplicates merged', () => {
+    const entries = parsePrdHelpCorpus(
+      '# Title\n\n## 1. Vision\n\nOne **workspace** for anyone.\n\n### 5.1 Files — done\n\nFile tree.\n\n### 5.1 Files — partial\n\nDuplicate fragment.\n\n## 2. Users\n\nOperator context.\n',
+    );
+    expect(entries).toEqual([
+      { title: '1. Vision', body: 'One workspace for anyone.' },
+      { title: '5.1 Files', body: 'File tree.' },
+    ]);
   });
 });

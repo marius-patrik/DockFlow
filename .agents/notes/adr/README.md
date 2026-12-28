@@ -38,3 +38,4 @@
 - [ADR-0032: Managed tailscaled per account, Remote tab](0032-managed-tailscaled-remote-tab.md) — Accepted 2026-12-27
 - [ADR-0034: Text-safe foreground vars and shared type/icon scales](0034-verify-gate-text-safe-foregrounds.md) — Accepted 2026-12-28
 - [ADR-0035: CI Verify environment parity and icon resolution](0035-ci-verify-environment-and-icon-resolution.md) — Accepted 2026-12-28
+- [ADR-0036: CI desktop runner pool and stack-child queue guard](0036-ci-desktop-pool-stack-child-queue.md) — Accepted 2026-12-28

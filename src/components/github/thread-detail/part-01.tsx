@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { isOwnReviewComment, suggestionBlock } from '@/lib/github-review-threads';
@@ -633,8 +634,12 @@ export function ReviewComments({
               className="h-6 px-1.5 text-xs"
               disabled={deleteComment.isPending}
               onClick={() => {
-                if (window.confirm(t('repository.thread.deleteReviewCommentQuestion')))
-                  deleteComment.mutate({ owner, repo, commentId: item.id });
+                void requestConfirm({
+                  title: t('repository.thread.deleteReviewCommentQuestion'),
+                  destructive: true,
+                }).then((ok) => {
+                  if (ok) deleteComment.mutate({ owner, repo, commentId: item.id });
+                });
               }}
             >
               <Trash2 className="size-3" /> {t('repository.thread.deleteReviewComment')}

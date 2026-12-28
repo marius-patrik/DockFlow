@@ -121,6 +121,45 @@ describe('validateHostDraft', () => {
       [],
     );
   });
+
+  test('remote form prefix and keychain credential requirement (TODO row 53)', () => {
+    const remote = {
+      ...messages,
+      labels: { ...messages.labels, credentialItem: 'Keychain item' },
+    };
+    expect(
+      validateHostDraft(
+        {
+          name: 'mac',
+          hostname: 'mac.local',
+          port: 'abc',
+          prefix: 'remote-host',
+          authMethod: 'keychain-key',
+          credentialItemId: '',
+        },
+        remote,
+      ).map((e) => e.fieldId),
+    ).toEqual(['remote-host-port', 'remote-host-credential']);
+    expect(
+      validateHostDraft(
+        {
+          name: 'mac',
+          hostname: 'mac.local',
+          port: '22',
+          prefix: 'remote-host',
+          authMethod: 'keychain-password',
+          credentialItemId: 'item-1',
+        },
+        remote,
+      ),
+    ).toEqual([]);
+    expect(
+      validateHostDraft(
+        { name: 'mac', hostname: 'mac.local', port: '22', authMethod: 'agent' },
+        remote,
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe('validateRequiredText (phase 45)', () => {
