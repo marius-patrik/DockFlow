@@ -70,7 +70,7 @@ settings:
       --activitybar-border-width: 1px
       --activitybar-horizontal-height: 34px
       --activitybar-button-size: 30px
-      --activitybar-icon-size: 18px
+      --icon-size-lg: 18px
       --activitybar-gap: 3px
       --activitybar-button-radius: 3px
       --activitybar-hover-background: "#3c81f0"
@@ -191,7 +191,7 @@ settings:
       --activitybar-border-width: 1px
       --activitybar-horizontal-height: 34px
       --activitybar-button-size: 30px
-      --activitybar-icon-size: 18px
+      --icon-size-lg: 18px
       --activitybar-gap: 3px
       --activitybar-button-radius: 3px
       --activitybar-hover-background: "#3c81f0"
