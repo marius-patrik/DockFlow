@@ -142,6 +142,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     settingsKeys: [
       'appearance.sidebarPosition',
       'appearance.sidebarCollapsed',
+      'appearance.sidebarCollapseMode',
       'appearance.sidebarWidth',
     ],
   },
@@ -154,7 +155,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondaryPanelEnabled',
       'general.secondaryPanelLocation',
       'general.secondaryPanelToggleLocation',
-      'workbench.panelAlignment',
+      'workbench.panel.alignment',
     ],
   },
   {
@@ -241,7 +242,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'The one toolbar for every tab: focused-target actions first, then the active panel’s tools. Lives in the titlebar by default; movable.',
     allowedRegions: ALL,
-    settingsKeys: ['general.toolbarLabels', 'workbench.editorActionsLocation'],
+    settingsKeys: ['general.toolbarLabels', 'workbench.editor.editorActionsLocation'],
   },
   {
     id: 'settings-button',
@@ -290,12 +291,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondarySidebarSide',
       'general.pinnedPlacement',
       'general.activityBarSide',
-      'workbench.statusBarVisible',
+      'appearance.statusbarVisible',
       'workbench.secondarySideBarDefaultVisibility',
       'window.customTitleBarVisibility',
       'window.titleBarStyle',
-      'workbench.editorShowTabs',
-      'workbench.panelAlignment',
+      'workbench.editor.showTabs',
+      'workbench.panel.alignment',
     ],
   },
   {
@@ -442,7 +443,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
     id: `chevron-${direction}`,
     label: `Chevron ${direction}`,
-    description: `Placeable chevron pointing ${direction}; action editable in the inspector (toggle sidebar / secondary areas, or decorative).`,
+    description: `Placeable chevron pointing ${direction}; decorative by default (never collapses anything), inspector can assign an action (toggle sidebar / secondary areas).`,
     allowedRegions: ALL,
     multi: true,
   })),
@@ -531,15 +532,17 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         inst('window-title', 'titlebar'),
         inst('menubar', 'titlebar'),
         inst('window-title', 'titlebar'),
-        inst('app-version', 'titlebar'),
-        inst('window-title', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
         // the header omnibar (when seeded there) takes the flex space,
         // otherwise a spacer pushes the toolbar right.
         omnibar === 'header'
           ? inst('omnibar', 'titlebar', { flexGrow: 1 })
           : inst('spacer', 'titlebar', { flexGrow: 1 }),
+        inst('app-version', 'titlebar'),
         inst('toolbar-actions', 'titlebar'),
+        // Account at the right of the titlebar (screenshot default);
+        // movable/removable like every shell element.
+        inst('account-menu', 'titlebar'),
         ...(language === 'header' ? [inst('language-menu', 'titlebar')] : []),
         ...(settingsButton === 'header' ? [inst('settings-button', 'titlebar')] : []),
         ...(secondaryToggle === 'header' ? [inst('secondary-panel-toggle', 'titlebar')] : []),
@@ -548,9 +551,11 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : []),
       ],
       statusbar: [
-        inst('remote-server-switcher', 'statusbar'),
         inst('host-switcher', 'statusbar'),
+        // Decorative chevron separators (never collapse anything).
+        inst('chevron-right', 'statusbar', { props: { action: 'none' } }),
         inst('repo-selector', 'statusbar'),
+        inst('chevron-right', 'statusbar', { props: { action: 'none' } }),
         inst('location-switcher', 'statusbar'),
         omnibar === 'statusbar'
           ? inst('omnibar', 'statusbar', { flexGrow: 1 })
@@ -578,7 +583,6 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         ...(secondarySidebarToggle === 'sidebar'
           ? [inst('secondary-sidebar-toggle', 'sidebar')]
           : []),
-        inst('account-menu', 'sidebar', { style: { marginAuto: true } }),
       ],
     },
   };

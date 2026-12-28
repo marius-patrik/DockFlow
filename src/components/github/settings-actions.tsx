@@ -465,10 +465,12 @@ function Environments({ fullName }: { fullName: string }) {
   const [waitTimer, setWaitTimer] = useState(0);
   const [reviewerIds, setReviewerIds] = useState('');
   const [branchPolicy, setBranchPolicy] = useState<'none' | 'protected' | 'custom'>('none');
+  const [submitted, setSubmitted] = useState(false);
   const upsert = useMutation(
     trpc.integrations.githubUpsertEnvironment.mutationOptions({
       onSuccess: () => {
         setName('');
+        setSubmitted(false);
         invalidate();
         toast.add({ title: t('repository.settingsPage.environmentSaved') });
       },
@@ -486,6 +488,45 @@ function Environments({ fullName }: { fullName: string }) {
       .split(/[\s,]+/)
       .map((part) => Number(part))
       .filter((id) => Number.isInteger(id) && id > 0);
+  const formErrors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-environment-name',
+            label: t('repository.settingsPage.envName'),
+            value: name,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const nameError = formErrors[0];
+  const submitEnvironment = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-environment-name',
+          label: t('repository.settingsPage.envName'),
+          value: name,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    upsert.mutate({
+      ...base,
+      name: name.trim(),
+      waitTimer: Math.round(waitTimer),
+      reviewerUserIds: parseIds(reviewerIds),
+      protectedBranches: branchPolicy === 'protected' ? true : undefined,
+      customBranchPolicies: branchPolicy === 'custom' ? true : undefined,
+    });
+  };
 
   return (
     <SettingsSection
@@ -540,15 +581,34 @@ function Environments({ fullName }: { fullName: string }) {
           </Button>
         </div>
       ))}
+      <FormErrorSummary errors={formErrors} />
       <div className="flex flex-wrap items-end gap-2">
         <div className="grid gap-1 text-xs text-muted-foreground">
-          {t('repository.settingsPage.envName')}
+          <label htmlFor="github-environment-name">
+            {t('repository.settingsPage.envName')}
+            <RequiredMark />
+          </label>
           <Input
+            id="github-environment-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                submitEnvironment();
+              }
+            }}
             placeholder="production"
             className="h-7 w-40"
+            aria-required="true"
+            aria-invalid={!!nameError}
+            aria-describedby={nameError ? 'github-environment-name-error' : undefined}
           />
+          {nameError ? (
+            <span id="github-environment-name-error" className="text-destructive">
+              {nameError.message}
+            </span>
+          ) : null}
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.waitTimer')}
@@ -584,20 +644,7 @@ function Environments({ fullName }: { fullName: string }) {
             <option value="custom">{t('repository.settingsPage.policyCustom')}</option>
           </select>
         </div>
-        <Button
-          size="sm"
-          disabled={!name.trim() || upsert.isPending}
-          onClick={() =>
-            upsert.mutate({
-              ...base,
-              name: name.trim(),
-              waitTimer: Math.round(waitTimer),
-              reviewerUserIds: parseIds(reviewerIds),
-              protectedBranches: branchPolicy === 'protected' ? true : undefined,
-              customBranchPolicies: branchPolicy === 'custom' ? true : undefined,
-            })
-          }
-        >
+        <Button size="sm" disabled={upsert.isPending} onClick={submitEnvironment}>
           <Plus className="size-4" /> {t('repository.settingsPage.saveEnvironment')}
         </Button>
       </div>

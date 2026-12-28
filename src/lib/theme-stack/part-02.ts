@@ -34,6 +34,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.fontSize',
   'appearance.uiScale',
   'appearance.sidebarCollapsed',
+  'appearance.sidebarCollapseMode',
   'appearance.sidebarPosition',
   'appearance.sidebarWidth',
   'appearance.tabDisplay',
@@ -190,10 +191,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'workbench.fontAliasing',
   'workbench.editorLabelFormat',
   'window.title',
-  'window.autoDetectColorScheme',
   'window.menuBarVisibility',
   'window.commandCenter',
-  'workbench.statusBarVisible',
   'workbench.treeExpandMode',
   'workbench.listHorizontalScrolling',
   'workbench.activityBarCompact',
@@ -203,11 +202,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'chat.commandCenterEnabled',
   'window.customTitleBarVisibility',
   'window.titleBarStyle',
-  'workbench.editorShowTabs',
-  'workbench.editorActionsLocation',
-  'workbench.productIconTheme',
-  'workbench.walkthroughsOpenOnInstall',
-  'workbench.panelAlignment',
   'files.autoSave',
   'files.autoSaveDelay',
   'files.trimTrailingWhitespace',
@@ -261,6 +255,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.material',
   'appearance.reduceTransparency',
   'appearance.increaseContrast',
+  'appearance.colourVisionSafe',
   'appearance.uiIconPack',
   'appearance.fileIconPack',
   'appearance.uiIconColorMode',
@@ -627,11 +622,10 @@ export function settingsBucketId(activeProfileId: string | null): string {
 export const PROFILE_META_KEYS = new Set([
   'appearance.profileState',
   'general.pinnedPanelsDocumentMigrated',
-  // Colour-scheme auto-detect + preferred themes describe which
-  // profile to be in, so they live outside every bucket: capturing
-  // them per profile would lose them on the switch they trigger
+  // Preferred themes describe which profile to be in when Theme is
+  // System, so they live outside every bucket: capturing them per
+  // profile would lose them on the switch they trigger
   // (docs/plans/vscode-panel-preferred-themes.md).
-  'window.autoDetectColorScheme',
   'workbench.preferredDarkColorTheme',
   'workbench.preferredLightColorTheme',
 ]);

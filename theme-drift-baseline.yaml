@@ -20,7 +20,6 @@
 - "dark-mismatch --motion-duration-sidebar: css=var(--motion-duration-base) registry=180ms"
 - "dark-mismatch --statusbar-element-height: css=var(--chrome-element-height) registry=24px"
 - "dark-mismatch --titlebar-element-height: css=var(--chrome-element-height) registry=24px"
-- "dark-mismatch --window-control-gap: css=calc(var(--shell-spacing) * 2) registry=8px"
 - "light-mismatch --activitybar-gap: css=var(--shell-spacing) registry=4px"
 - "light-mismatch --activitybar-width: css=calc(40px + var(--shell-spacing)) registry=44px"
 - "light-mismatch --chrome-statusbar-height: css=var(--chrome-bar-height) registry=28px"
@@ -43,7 +42,6 @@
 - "light-mismatch --motion-duration-sidebar: css=var(--motion-duration-base) registry=180ms"
 - "light-mismatch --statusbar-element-height: css=var(--chrome-element-height) registry=24px"
 - "light-mismatch --titlebar-element-height: css=var(--chrome-element-height) registry=24px"
-- "light-mismatch --window-control-gap: css=calc(var(--shell-spacing) * 2) registry=8px"
 - missing-css-default --activitybar-horizontal-height
 - missing-css-default --activitybar-padding-bottom
 - missing-css-default --activitybar-padding-top

@@ -2,6 +2,9 @@ kind: layout
 label: Dockflow layout
 settings:
   appearance.sidebarPosition: right
+  appearance.sidebarCollapsed: true
+  appearance.sidebarCollapseMode: hidden
+  general.locationSwitcherIconPosition: left
   appearance.density: comfortable
   appearance.tabStyle: pill
   appearance.highlightStyle: fill
@@ -30,20 +33,26 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: app-version@titlebar
-          elementId: app-version
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: spacer@titlebar
           elementId: spacer
           flexGrow: 1
           flexShrink: 1
           flexBasis: auto
           align: auto
+        - instanceId: app-version@titlebar
+          elementId: app-version
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
         - instanceId: toolbar-actions@titlebar
           elementId: toolbar-actions
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+        - instanceId: account-menu@titlebar
+          elementId: account-menu
           flexGrow: 0
           flexShrink: 1
           flexBasis: auto
@@ -55,12 +64,28 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
+        - instanceId: chevron-right@statusbar
+          elementId: chevron-right
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+          props:
+            action: none
         - instanceId: repo-selector@statusbar
           elementId: repo-selector
           flexGrow: 0
           flexShrink: 1
           flexBasis: auto
           align: auto
+        - instanceId: chevron-right@statusbar-1
+          elementId: chevron-right
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+          props:
+            action: none
         - instanceId: location-switcher@statusbar
           elementId: location-switcher
           flexGrow: 0
@@ -134,11 +159,3 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: account-menu@sidebar
-          elementId: account-menu
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
-          style:
-            marginAuto: true

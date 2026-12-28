@@ -35,6 +35,7 @@ const PANEL_IDS = [
   'music',
   'video',
   'settings',
+  'appearance',
 ];
 
 describe('resolveWhatsNewTarget', () => {

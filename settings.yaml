@@ -246,9 +246,19 @@ sections:
             value: right
       - key: appearance.sidebarCollapsed
         label: Collapse sidebar by default
-        description: Start with the sidebar collapsed to its rail.
+        description: Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).
         type: boolean
-        default: false
+        default: true
+      - key: appearance.sidebarCollapseMode
+        label: Sidebar collapse mode
+        description: What a collapsed sidebar shows — nothing at all (no leftover icons), or the icon column. Applies immediately.
+        type: select
+        default: hidden
+        options:
+          - label: Hidden completely
+            value: hidden
+          - label: Icon column
+            value: icons
       - key: appearance.sidebarWidth
         label: Sidebar width (px)
         description: Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset.
@@ -663,9 +673,9 @@ sections:
             value: hidden
       - key: general.locationSwitcherIconPosition
         label: Location selector icon position
-        description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately."
+        description: "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately."
         type: select
-        default: right
+        default: left
         options:
           - label: Right of the label
             value: right
@@ -824,11 +834,6 @@ sections:
         description: Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.
         type: text
         default: ""
-      - key: window.autoDetectColorScheme
-        label: Auto-detect colour scheme
-        description: Follow the operating system light/dark preference, overriding the Theme setting.
-        type: boolean
-        default: false
       - key: window.menuBarVisibility
         label: Menu bar visibility
         description: "How the placed menu bar element shows: classic row of menus, one compact menu, toggle with the Alt key, or hidden."
@@ -846,11 +851,6 @@ sections:
       - key: window.commandCenter
         label: Command centre
         description: Show the command centre search box where the shell layout places it.
-        type: boolean
-        default: true
-      - key: workbench.statusBarVisible
-        label: Status bar visible
-        description: Show the status bar. Shell layout edit mode still shows it for editing.
         type: boolean
         default: true
       - key: workbench.treeExpandMode
@@ -905,28 +905,14 @@ sections:
         description: Show the chat button beside the command centre search box.
         type: boolean
         default: true
-      - key: workbench.panelAlignment
-        label: Panel alignment
-        description: "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly."
-        type: select
-        default: justify
-        options:
-          - value: justify
-            label: Justify (full width)
-          - value: center
-            label: Center
-          - value: left
-            label: Left
-          - value: right
-            label: Right
       - key: workbench.preferredDarkColorTheme
         label: Preferred dark colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves dark. Empty keeps the active profile.
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile.
         type: text
         default: ""
       - key: workbench.preferredLightColorTheme
         label: Preferred light colour theme
-        description: Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves light. Empty keeps the active profile.
+        description: Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile.
         type: text
         default: ""
       - key: window.customTitleBarVisibility
@@ -951,47 +937,6 @@ sections:
             label: Custom
           - value: native
             label: Native
-      - key: workbench.editorShowTabs
-        label: Editor tabs
-        description: Show all tabs, only the active tab (pinned tabs stay), or no tab strip.
-        type: select
-        default: multiple
-        options:
-          - value: multiple
-            label: Multiple
-          - value: single
-            label: Single (active only)
-          - value: none
-            label: None
-      - key: workbench.editorActionsLocation
-        label: Editor actions location
-        description: "Where panel actions live: default (global toolbar with per-panel fallback), title bar only, or hidden."
-        type: select
-        default: default
-        options:
-          - value: default
-            label: Default
-          - value: titleBar
-            label: Title bar
-          - value: hidden
-            label: Hidden
-      - key: workbench.productIconTheme
-        label: Product icon theme
-        description: Product (UI) icon pack. Default follows the appearance UI icon pack; animated/static override it.
-        type: select
-        default: default
-        options:
-          - value: default
-            label: Default (follow UI icon pack)
-          - value: animated
-            label: Animated
-          - value: static
-            label: Static
-      - key: workbench.walkthroughsOpenOnInstall
-        label: Walkthroughs on first run
-        description: Show the onboarding profile picker and setup checklist in a fresh empty workspace.
-        type: boolean
-        default: true
       - key: general.windowFocusMode
         label: Window focus mode
         description: Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below.
@@ -1026,7 +971,7 @@ sections:
             label: None
       - key: workbench.panel.alignment
         label: Panel alignment
-        description: "Alignment of the bottom panel tab strip: left, centre, right, or justify (stretch evenly)."
+        description: "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly."
         type: select
         default: justify
         options:
@@ -1537,20 +1482,6 @@ sections:
             value: rounded
           - label: Straight
             value: straight
-      - key: appearance.windowControls
-        label: Window controls
-        description: "Functional window controls in the titlebar: close panel, toggle sidebar, maximise/restore panel. macOS and Windows are parameter presets over one --window-control-* theme-variable set (button box, disc, glyph, order, hover/disabled); Custom uses the variable defaults so every value is yours. Place the Window controls element in shell layout edit mode."
-        type: select
-        default: custom
-        options:
-          - label: None
-            value: none
-          - label: macOS traffic lights
-            value: macos
-          - label: Windows buttons
-            value: windows
-          - label: Custom (theme variables)
-            value: custom
       - key: appearance.motion
         label: Motion
         description: "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Durations/easings are --motion-* theme variables; reduced/off and OS reduced-motion always win over them. Applies immediately."
@@ -1589,6 +1520,11 @@ sections:
       - key: appearance.increaseContrast
         label: Increase contrast
         description: Raise border and muted-text contrast. Your system increased-contrast setting is also honoured. Applies immediately.
+        type: boolean
+        default: false
+      - key: appearance.colourVisionSafe
+        label: Colour-vision-safe palette
+        description: "Diff and status colours switch from red/green to blue/orange (Okabe-Ito), distinguishable with red-green colour-vision deficiency. Applies immediately and wins over profile theme colours while on."
         type: boolean
         default: false
       - key: appearance.animateIcons
@@ -1649,7 +1585,7 @@ sections:
         step: 1
       - key: appearance.uiIconPack
         label: UI icon pack
-        description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.
+        description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code product icons.
         type: select
         default: animated
         options:
@@ -1657,6 +1593,8 @@ sections:
             value: animated
           - label: Lucide static
             value: static
+          - label: Codicons
+            value: codicons
       - key: appearance.fileIconPack
         label: File icon pack
         description: Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.
