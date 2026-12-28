@@ -64,7 +64,7 @@ updated: 2026-12-29
 | 28. Close UX checklist section: notifications feedback | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
 | 29. Close UX checklist section: delight craft details | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
 | 30. Close UX checklist section: settings UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
-| 31. Close UX checklist section: help docs in-app | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 2 open boxes, screenshot evidence per flip · Issue #206 |
+| 31. Close UX checklist section: help docs in-app | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
 | 32. Close UX checklist section: auth account UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 3 open boxes, screenshot evidence per flip · Issue #206 |
 | 33. Close UX checklist section: forms input craft | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
 | 34. Close UX checklist section: i18n localisation polish | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |

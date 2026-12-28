@@ -219,6 +219,19 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'rem',
   ),
   length('Transient', 'menu-separator-height', 'Menu separator height', '1px', 0, 999, 0.5, 'px'),
+  // Cross-axis inset of a bar separator: its length is the element
+  // height minus twice this, centred, so top/bottom margins are equal
+  // at any value (0 = full height). Defaults to the shell spacing.
+  length(
+    'Transient',
+    'separator-inset',
+    'Separator inset (bar length)',
+    'var(--shell-spacing)',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
   color(
     'Transient',
     'menu-separator-color',

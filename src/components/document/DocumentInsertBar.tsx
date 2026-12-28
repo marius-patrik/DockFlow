@@ -192,7 +192,10 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
             </Button>
           </>
         ) : null}
-        <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+        <span
+          className="mx-1 h-4 w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
+          aria-hidden
+        />
         <Button
           size="sm"
           variant="ghost"
