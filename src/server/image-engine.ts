@@ -242,3 +242,62 @@ async function drainQueue(
     job.finishedAt = new Date().toISOString();
   }
 }
+
+/** Queue a generic background task (slice 35 generator/export jobs)
+ * on the same serial queue as background exports, so progress,
+ * cancel and per-document isolation behave identically. The task
+ * receives a cancellation probe and a progress reporter; its JSON
+ * result is stored as the job result payload. */
+export function queueBackgroundTask(
+  doc: ImageDocument,
+  label: string,
+  run: (control: {
+    cancelled: () => boolean;
+    progress: (value: number) => void;
+  }) => Promise<unknown>,
+): EngineJob {
+  jobSeq += 1;
+  const job: EngineJob = {
+    id: `job-${jobSeq}`,
+    kind: 'export',
+    documentId: doc.id,
+    label,
+    status: 'queued',
+    progress: 0,
+    createdAt: new Date().toISOString(),
+  };
+  jobs.push(job);
+  void (async () => {
+    for (;;) {
+      if (job.status === 'cancelled') return;
+      const next = nextRunnableJob(jobs);
+      if (next?.id === job.id) break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    job.status = 'running';
+    try {
+      const result = await run({
+        cancelled: () => job.status === 'cancelled',
+        progress: (value) => {
+          job.progress = Math.min(1, Math.max(0, value));
+        },
+      });
+      if (job.status === 'cancelled') return;
+      const payload = JSON.stringify(result ?? null);
+      jobResults.set(job.id, {
+        name: `${label}.json`,
+        dataBase64: Buffer.from(payload).toString('base64'),
+      });
+      job.resultBytes = payload.length;
+      job.progress = 1;
+      job.status = 'done';
+      job.finishedAt = new Date().toISOString();
+    } catch (error) {
+      if (job.status === 'cancelled') return;
+      job.status = 'failed';
+      job.error = error instanceof Error ? error.message : String(error);
+      job.finishedAt = new Date().toISOString();
+    }
+  })();
+  return job;
+}
