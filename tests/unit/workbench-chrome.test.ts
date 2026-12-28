@@ -95,7 +95,7 @@ describe('workbench chrome settings contract', () => {
   });
 
   test('consumers read the settings (no profile branches)', () => {
-    const read = (path: string) => readFileSync(path, 'utf8');
+    const read = readSourceWithParts;
     expect(read('src/components/shell-elements.tsx')).toContain('window.menuBarVisibility');
     expect(read('src/components/Omnibar.tsx')).toContain('window.commandCenter');
     expect(read('src/components/AppFooter.tsx')).toContain('workbench.statusBarVisible');
