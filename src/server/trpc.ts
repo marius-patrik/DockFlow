@@ -65,6 +65,7 @@ import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
 import { videoRouter } from './video';
+import { workspacesRouter } from './workspaces';
 
 const MAX_LAYOUT_BYTES = 512 * 1024;
 
@@ -85,6 +86,7 @@ export const appRouter = t.router({
     };
   }),
   admin: adminRouter,
+  workspaces: workspacesRouter,
   db: databaseRouter,
   settings: settingsRouter,
   setup: setupRouter,

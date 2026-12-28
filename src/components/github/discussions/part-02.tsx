@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { ArrowLeft, ArrowUp, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { normalizeReactionGroups, pollPercent } from '@/lib/github-discussion';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
@@ -48,6 +51,8 @@ export function DiscussionDetail({
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
   const [labelDraft, setLabelDraft] = useState<string[] | null>(null);
+  const [commentSubmitted, setCommentSubmitted] = useState(false);
+  const [editSubmitted, setEditSubmitted] = useState(false);
   const discussion = useQuery(
     trpc.integrations.githubDiscussion.queryOptions({ owner, repo, number }),
   );
@@ -155,6 +160,65 @@ export function DiscussionDetail({
       />
     );
   const data = discussion.data;
+  const commentFieldId = `github-discussion-comment-${editingCommentId ?? 'edit'}`;
+  const commentErrors = commentSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: commentFieldId,
+            label: t('repository.discussion.body'),
+            value: commentDraft,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const commentError = commentErrors[0];
+  const submitCommentEdit = (commentId: string) => {
+    setCommentSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: commentFieldId, label: t('repository.discussion.body'), value: commentDraft }],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    updateComment.mutate({ commentId, body: commentDraft.trim() });
+  };
+  const editErrors = editSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-discussion-edit-title',
+            label: t('repository.discussion.discussionTitle'),
+            value: draftTitle,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const editTitleError = editErrors[0];
+  const submitEdit = () => {
+    setEditSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-discussion-edit-title',
+          label: t('repository.discussion.discussionTitle'),
+          value: draftTitle,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    update.mutate({ discussionId: data.id, title: draftTitle.trim(), body: draftBody });
+  };
 
   const answerButton = (commentId: string, isAnswer: boolean) => (
     <Button
@@ -244,6 +308,7 @@ export function DiscussionDetail({
             variant="ghost"
             className="h-7 px-1.5"
             onClick={() => {
+              setCommentSubmitted(false);
               setEditingCommentId(editingCommentId === item.id ? null : item.id);
               setCommentDraft(item.body);
             }}
@@ -258,8 +323,12 @@ export function DiscussionDetail({
             className="h-7 px-1.5"
             disabled={deleteComment.isPending}
             onClick={() => {
-              if (window.confirm(t('repository.discussion.deleteCommentQuestion')))
-                deleteComment.mutate({ commentId: item.id });
+              void requestConfirm({
+                title: t('repository.discussion.deleteCommentQuestion'),
+                destructive: true,
+              }).then((ok) => {
+                if (ok) deleteComment.mutate({ commentId: item.id });
+              });
             }}
           >
             {t('repository.discussion.deleteComment')}
@@ -269,19 +338,39 @@ export function DiscussionDetail({
       {reactionBar(item.id, item.reactions)}
       {editingCommentId === item.id ? (
         <span className="grid gap-1.5">
-          <Textarea
-            value={commentDraft}
-            onChange={(event) => setCommentDraft(event.target.value)}
-            rows={4}
-            className="min-w-0"
-          />
+          <FormErrorSummary errors={commentErrors} />
+          <span className="grid gap-1">
+            <label htmlFor={commentFieldId} className="text-xs text-muted-foreground">
+              {t('repository.discussion.body')}
+              <RequiredMark />
+            </label>
+            <Textarea
+              id={commentFieldId}
+              value={commentDraft}
+              onChange={(event) => setCommentDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                  event.preventDefault();
+                  submitCommentEdit(item.id);
+                }
+              }}
+              rows={4}
+              className="min-w-0"
+              aria-required="true"
+              aria-invalid={!!commentError}
+              aria-describedby={commentError ? `${commentFieldId}-error` : undefined}
+            />
+            {commentError ? (
+              <span id={`${commentFieldId}-error`} className="text-xs text-destructive">
+                {commentError.message}
+              </span>
+            ) : null}
+          </span>
           <span className="flex gap-1.5">
             <Button
               size="sm"
-              disabled={updateComment.isPending || !commentDraft.trim()}
-              onClick={() =>
-                updateComment.mutate({ commentId: item.id, body: commentDraft.trim() })
-              }
+              disabled={updateComment.isPending}
+              onClick={() => submitCommentEdit(item.id)}
             >
               {t('repository.discussion.saveComment')}
             </Button>
@@ -333,8 +422,12 @@ export function DiscussionDetail({
             className="h-7 px-1.5 text-destructive"
             disabled={setState.isPending}
             onClick={() => {
-              if (window.confirm(t('repository.discussion.deleteDiscussionQuestion')))
-                setState.mutate({ discussionId: data.id, action: 'delete' });
+              void requestConfirm({
+                title: t('repository.discussion.deleteDiscussionQuestion'),
+                destructive: true,
+              }).then((ok) => {
+                if (ok) setState.mutate({ discussionId: data.id, action: 'delete' });
+              });
             }}
           >
             {t('repository.discussion.deleteDiscussion')}
@@ -346,6 +439,7 @@ export function DiscussionDetail({
             variant="outline"
             className="ml-auto h-7"
             onClick={() => {
+              setEditSubmitted(false);
               setDraftTitle(data.title);
               setDraftBody(data.body);
               setEditing(true);
@@ -359,11 +453,40 @@ export function DiscussionDetail({
         <div className="grid gap-3 px-3 py-3">
           {editing ? (
             <div className="grid gap-2 rounded-md border border-border p-3">
-              <Input
-                value={draftTitle}
-                onChange={(event) => setDraftTitle(event.target.value)}
-                aria-label={t('repository.discussion.discussionTitle')}
-              />
+              <FormErrorSummary errors={editErrors} />
+              <span className="grid gap-1">
+                <label
+                  htmlFor="github-discussion-edit-title"
+                  className="text-xs text-muted-foreground"
+                >
+                  {t('repository.discussion.discussionTitle')}
+                  <RequiredMark />
+                </label>
+                <Input
+                  id="github-discussion-edit-title"
+                  value={draftTitle}
+                  onChange={(event) => setDraftTitle(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      submitEdit();
+                    }
+                  }}
+                  aria-required="true"
+                  aria-invalid={!!editTitleError}
+                  aria-describedby={
+                    editTitleError ? 'github-discussion-edit-title-error' : undefined
+                  }
+                />
+                {editTitleError ? (
+                  <span
+                    id="github-discussion-edit-title-error"
+                    className="text-xs text-destructive"
+                  >
+                    {editTitleError.message}
+                  </span>
+                ) : null}
+              </span>
               <Textarea
                 value={draftBody}
                 onChange={(event) => setDraftBody(event.target.value)}
@@ -374,17 +497,7 @@ export function DiscussionDetail({
                 <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
                   {t('repository.cancel')}
                 </Button>
-                <Button
-                  size="sm"
-                  disabled={!draftTitle.trim() || update.isPending}
-                  onClick={() =>
-                    update.mutate({
-                      discussionId: data.id,
-                      title: draftTitle.trim(),
-                      body: draftBody,
-                    })
-                  }
-                >
+                <Button size="sm" disabled={update.isPending} onClick={submitEdit}>
                   {update.isPending ? t('repository.saving') : t('repository.saveChanges')}
                 </Button>
               </span>

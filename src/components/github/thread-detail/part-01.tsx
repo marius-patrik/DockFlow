@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { isOwnReviewComment, suggestionBlock } from '@/lib/github-review-threads';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
@@ -231,11 +235,58 @@ export function InlineCommentForm({
   const [line, setLine] = useState('');
   const [side, setSide] = useState<DiffSide>('RIGHT');
   const [body, setBody] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const lineNumber = Number(line);
+  const lineFieldId = `github-inline-line-${path}`;
+  const bodyFieldId = `github-inline-body-${path}`;
+  const validate = () =>
+    collectFormErrors([
+      {
+        fieldId: lineFieldId,
+        label: t('repository.thread.lineNumberIn', { path }),
+        message:
+          Number.isInteger(lineNumber) && lineNumber > 0
+            ? null
+            : line.trim()
+              ? t('repository.thread.lineNumberPositive')
+              : t('formFieldRequired'),
+      },
+      {
+        fieldId: bodyFieldId,
+        label: t('repository.thread.inlineCommentOn', { path }),
+        message: body.trim() ? null : t('formFieldRequired'),
+      },
+    ]);
+  const formErrors = submitted ? validate() : [];
+  const lineError = formErrors.find((e) => e.fieldId === lineFieldId);
+  const bodyError = formErrors.find((e) => e.fieldId === bodyFieldId);
+  const submitQueue = () => {
+    setSubmitted(true);
+    const first = validate()[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    queuedKey += 1;
+    onQueue({ key: `queued-${queuedKey}`, path, line: lineNumber, side, body: body.trim() });
+    setBody('');
+    setLine('');
+    setSubmitted(false);
+    setOpen(false);
+    toast.add({ title: t('repository.thread.inlineQueued') });
+  };
   if (!open) {
     return (
       <div className="border-t border-border px-3 py-1.5">
-        <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={() => setOpen(true)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => {
+            setSubmitted(false);
+            setOpen(true);
+          }}
+        >
           <Plus className="size-3.5" /> {t('repository.thread.addInlineComment')}
         </Button>
       </div>
@@ -243,17 +294,35 @@ export function InlineCommentForm({
   }
   return (
     <div className="grid gap-1.5 border-t border-border px-3 py-2">
-      <span className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="flex items-center gap-1 text-muted-foreground">
-          {t('repository.thread.line')}
+      <FormErrorSummary errors={formErrors} />
+      <span className="flex flex-wrap items-end gap-1.5 text-xs">
+        <span className="grid gap-1 text-muted-foreground">
+          <label htmlFor={lineFieldId}>
+            {t('repository.thread.line')}
+            <RequiredMark />
+          </label>
           <Input
+            id={lineFieldId}
             value={line}
             onChange={(event) => setLine(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                submitQueue();
+              }
+            }}
             inputMode="numeric"
             placeholder="42"
-            aria-label={t('repository.thread.lineNumberIn', { path })}
             className="h-7 w-20 text-xs"
+            aria-required="true"
+            aria-invalid={!!lineError}
+            aria-describedby={lineError ? `${lineFieldId}-error` : undefined}
           />
+          {lineError ? (
+            <span id={`${lineFieldId}-error`} className="text-destructive">
+              {lineError.message}
+            </span>
+          ) : null}
         </span>
         <select
           aria-label={t('repository.thread.diffSide')}
@@ -266,14 +335,34 @@ export function InlineCommentForm({
         </select>
         <span className="text-muted-foreground">{t('repository.thread.queuedTogether')}</span>
       </span>
-      <Textarea
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-        placeholder={t('repository.thread.inlineCommentPlaceholder')}
-        aria-label={t('repository.thread.inlineCommentOn', { path })}
-        rows={3}
-        className="min-w-0"
-      />
+      <span className="grid gap-1">
+        <label htmlFor={bodyFieldId} className="text-xs text-muted-foreground">
+          {t('repository.thread.inlineCommentOn', { path })}
+          <RequiredMark />
+        </label>
+        <Textarea
+          id={bodyFieldId}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+              event.preventDefault();
+              submitQueue();
+            }
+          }}
+          placeholder={t('repository.thread.inlineCommentPlaceholder')}
+          rows={3}
+          className="min-w-0"
+          aria-required="true"
+          aria-invalid={!!bodyError}
+          aria-describedby={bodyError ? `${bodyFieldId}-error` : undefined}
+        />
+        {bodyError ? (
+          <span id={`${bodyFieldId}-error`} className="text-xs text-destructive">
+            {bodyError.message}
+          </span>
+        ) : null}
+      </span>
       <span className="flex justify-end gap-1.5">
         <Button
           size="sm"
@@ -292,25 +381,7 @@ export function InlineCommentForm({
         <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(false)}>
           {t('repository.cancel')}
         </Button>
-        <Button
-          size="sm"
-          className="h-7"
-          disabled={!Number.isInteger(lineNumber) || lineNumber <= 0 || !body.trim()}
-          onClick={() => {
-            queuedKey += 1;
-            onQueue({
-              key: `queued-${queuedKey}`,
-              path,
-              line: lineNumber,
-              side,
-              body: body.trim(),
-            });
-            setBody('');
-            setLine('');
-            setOpen(false);
-            toast.add({ title: t('repository.thread.inlineQueued') });
-          }}
-        >
+        <Button size="sm" className="h-7" onClick={submitQueue}>
           {t('repository.thread.addToPendingReview')}
         </Button>
       </span>
@@ -335,6 +406,7 @@ export function ReviewComments({
   const [editBody, setEditBody] = useState('');
   // REST reaction summaries carry no viewer state; track toggles locally.
   const [reacted, setReacted] = useState<ReadonlySet<string>>(new Set());
+  const [editSubmitted, setEditSubmitted] = useState(false);
   const comments = useQuery(
     trpc.integrations.githubReviewComments.queryOptions({ owner, repo, number }),
   );
@@ -413,6 +485,27 @@ export function ReviewComments({
       />
     );
   const items = comments.data.items;
+  const editFieldId = `github-review-comment-${editingId ?? 'edit'}`;
+  const editErrors = editSubmitted
+    ? validateRequiredText(
+        [{ fieldId: editFieldId, label: t('repository.thread.editComment'), value: editBody }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const editError = editErrors[0];
+  const submitEdit = (commentId: number) => {
+    setEditSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: editFieldId, label: t('repository.thread.editComment'), value: editBody }],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    updateComment.mutate({ owner, repo, commentId, body: editBody.trim() });
+  };
   if (items.length === 0)
     return (
       <p className="text-sm text-muted-foreground">
@@ -447,20 +540,40 @@ export function ReviewComments({
       </span>
       {editingId === item.id ? (
         <div className="grid gap-1.5">
-          <Textarea
-            value={editBody}
-            onChange={(event) => setEditBody(event.target.value)}
-            rows={4}
-            className="min-w-0"
-          />
+          <FormErrorSummary errors={editErrors} />
+          <span className="grid gap-1">
+            <label htmlFor={editFieldId} className="text-xs text-muted-foreground">
+              {t('repository.thread.editComment')}
+              <RequiredMark />
+            </label>
+            <Textarea
+              id={editFieldId}
+              value={editBody}
+              onChange={(event) => setEditBody(event.target.value)}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                  event.preventDefault();
+                  submitEdit(item.id);
+                }
+              }}
+              rows={4}
+              className="min-w-0"
+              aria-required="true"
+              aria-invalid={!!editError}
+              aria-describedby={editError ? `${editFieldId}-error` : undefined}
+            />
+            {editError ? (
+              <span id={`${editFieldId}-error`} className="text-xs text-destructive">
+                {editError.message}
+              </span>
+            ) : null}
+          </span>
           <span className="flex flex-wrap gap-1.5">
             <Button
               size="sm"
               className="h-7"
-              disabled={updateComment.isPending || !editBody.trim()}
-              onClick={() =>
-                updateComment.mutate({ owner, repo, commentId: item.id, body: editBody.trim() })
-              }
+              disabled={updateComment.isPending}
+              onClick={() => submitEdit(item.id)}
             >
               {t('repository.save')}
             </Button>
@@ -508,6 +621,7 @@ export function ReviewComments({
               variant="ghost"
               className="h-6 px-1.5 text-xs"
               onClick={() => {
+                setEditSubmitted(false);
                 setEditingId(item.id);
                 setEditBody(item.body);
               }}
@@ -520,8 +634,12 @@ export function ReviewComments({
               className="h-6 px-1.5 text-xs"
               disabled={deleteComment.isPending}
               onClick={() => {
-                if (window.confirm(t('repository.thread.deleteReviewCommentQuestion')))
-                  deleteComment.mutate({ owner, repo, commentId: item.id });
+                void requestConfirm({
+                  title: t('repository.thread.deleteReviewCommentQuestion'),
+                  destructive: true,
+                }).then((ok) => {
+                  if (ok) deleteComment.mutate({ owner, repo, commentId: item.id });
+                });
               }}
             >
               <Trash2 className="size-3" /> {t('repository.thread.deleteReviewComment')}

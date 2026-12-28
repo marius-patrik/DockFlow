@@ -16,10 +16,11 @@
  * Each run, in order:
  *   1. fetch --prune; inventory local/remote branches, open PRs,
  *      worktrees (dirty = active agent, never touched);
- *   2. sync local <-> remote: push local-only/ahead branches,
- *      create local branches for remote-only ones, fast-forward
- *      clean locals that are behind. Never force; diverged
- *      branches are reported and left alone;
+ *   2. classify, then sync local <-> remote (push local-only/
+ *      ahead, create local for remote-only, fast-forward clean
+ *      locals behind; never force, diverged left alone) —
+ *      deletable branches are excluded from sync so a merged
+ *      local-only branch is never pushed back to GitHub;
  *   3. delete branches whose commits all survive elsewhere:
  *      merged into dev/main, ancestor of a descendant tip, or
  *      duplicate tip — local (clean worktree removed first) and
@@ -31,11 +32,15 @@
  *      no open PR gets a DRAFT PR into dev (or onto its stacked
  *      parent PR) — orphan branches cannot be forgotten, and
  *      draft means unfinished work never lands itself;
- *   5. auto-merge arming is capped (landing efficiency): every
- *      eligible land-all batch PR plus at most the oldest ready
- *      PR into dev (merge commit, never squash; hold/no-auto-merge
- *      opts out) — arming the whole pile under strict protection
- *      only churns, land-all batches drain the rest.
+ *   5. PR stacks (scripts/pr-stack.ts): orphan stack children whose
+ *      parent merged away are retargeted to dev, becoming roots;
+ *   6. auto-merge arming is capped (landing efficiency): every
+ *      eligible land-all batch PR, the bottom PR of every stack
+ *      (independent streams drain bottom-up; children never armed),
+ *      plus at most the oldest ready PR into dev (merge commit,
+ *      never squash; hold/no-auto-merge opts out) — arming the
+ *      whole pile under strict protection only churns, land-all
+ *      batches drain the rest.
  *
  * Ready signal = PR marked ready-for-review. That is the one
  * human/agent action left; everything else is automatic.
@@ -49,8 +54,11 @@ import {
   PROTECTED_BRANCHES,
   planAutoMerge,
   staleTips,
+  syncExclusions,
   wipDecision,
 } from './branch-hygiene-classify';
+import { restPrToPr, withRateLimitBackoff } from './landing-automation';
+import { buildStackGraph, retargetPlan } from './pr-stack';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -91,6 +99,9 @@ async function run(
   return { code, out: out + err };
 }
 
+const ghRun = (ghArgs: string[]) =>
+  withRateLimitBackoff(() => run(['gh', ...ghArgs]), { log: (m) => console.log(m) });
+
 async function gitLines(gitArgs: string[]): Promise<string[]> {
   const r = await run(['git', ...gitArgs]);
   if (r.code !== 0) throw new Error(`git ${gitArgs.join(' ')}: ${r.out.trim()}`);
@@ -126,22 +137,21 @@ interface Pr {
 }
 
 async function openPrs(): Promise<Pr[]> {
-  const r = await run([
-    'gh',
-    'pr',
-    'list',
-    '--repo',
-    repoSlug,
-    '--state',
-    'open',
-    '--limit',
-    '500',
-    '--json',
-    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
-  ]);
-  if (r.code !== 0)
-    throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
-  return JSON.parse(r.out) as Pr[];
+  // REST preferred over GraphQL (gh pr list): cheaper rate budget,
+  // paginated explicitly. Rate-limit backoff retries in place.
+  const prs: Pr[] = [];
+  for (let page = 1; page <= 5; page++) {
+    const r = await withRateLimitBackoff(
+      () => run(['gh', 'api', `repos/${repoSlug}/pulls?state=open&per_page=100&page=${page}`]),
+      { log: (m) => console.log(m) },
+    );
+    if (r.code !== 0)
+      throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
+    const batch = (JSON.parse(r.out) as Record<string, unknown>[]).map(restPrToPr);
+    prs.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return prs;
 }
 
 interface Ref {
@@ -219,16 +229,33 @@ async function batchedRefs(
   }
 }
 
+/** Local/remote pairs where neither tip contains the other. */
+async function divergedBranches(
+  local: Map<string, Ref>,
+  remote: Map<string, Ref>,
+): Promise<Set<string>> {
+  const diverged = new Set<string>();
+  for (const [name, ref] of local) {
+    const r = remote.get(name);
+    if (!r || r.sha === ref.sha) continue;
+    if (!(await isAncestor(r.sha, ref.sha)) && !(await isAncestor(ref.sha, r.sha))) {
+      diverged.add(name);
+    }
+  }
+  return diverged;
+}
+
 /** Push local-only/ahead, create/ff clean locals. Returns diverged names. */
 async function sync(
   local: Map<string, Ref>,
   remote: Map<string, Ref>,
   dirty: Set<string>,
+  exclude: Set<string> = new Set(),
 ): Promise<string[]> {
   const diverged: string[] = [];
   const push: string[] = [];
   for (const [name, ref] of local) {
-    if (PROTECTED_BRANCHES.has(name)) continue;
+    if (PROTECTED_BRANCHES.has(name) || exclude.has(name)) continue;
     const r = remote.get(name);
     if (!r) push.push(name);
     else if (r.sha !== ref.sha) {
@@ -239,6 +266,7 @@ async function sync(
   const create: string[] = [];
   const fastForward: string[] = [];
   for (const [name, ref] of remote) {
+    if (exclude.has(name)) continue;
     const l = local.get(name);
     if (!l) create.push(name);
     else if (l.sha !== ref.sha && !dirty.has(name) && (await isAncestor(l.sha, ref.sha))) {
@@ -382,6 +410,12 @@ async function deleteBranches(
   }
 }
 
+/** A draft PR that already exists (created since the open-PR list
+ * was fetched) is the desired end state, not a failure. */
+export function draftPrAlreadyExists(out: string): boolean {
+  return out.includes('a pull request for branch') && out.includes('already exists');
+}
+
 async function ensureDraftPrs(
   tips: string[],
   branches: BranchInfo[],
@@ -423,8 +457,7 @@ async function ensureDraftPrs(
     }
     const subject =
       (await gitLines(['log', '-1', '--format=%s', `origin/${name}`]).catch(() => []))[0] ?? name;
-    const r = await run([
-      'gh',
+    const r = await ghRun([
       'pr',
       'create',
       '--repo',
@@ -441,8 +474,35 @@ async function ensureDraftPrs(
         'Mark ready for review to land it (auto-merge then applies); ' +
         'label `hold` to keep it out of auto-merge.',
     ]);
-    if (r.code !== 0) errors.push(`draft PR ${name}: ${r.out.trim().slice(0, 200)}`);
-    else console.log(`draft PR created: ${name} -> ${base}`);
+    if (r.code !== 0 && !draftPrAlreadyExists(r.out)) {
+      errors.push(`draft PR ${name}: ${r.out.trim().slice(0, 200)}`);
+    } else console.log(`draft PR present: ${name} -> ${base}`);
+  }
+}
+
+/** Stack children whose parent merged away become dev roots. */
+async function retargetOrphans(prs: Pr[]) {
+  const graph = buildStackGraph(prs);
+  const plan = retargetPlan(prs, new Set(graph.orphans.map((o) => o.baseRefName)));
+  for (const step of plan)
+    console.log(`stack retarget: #${step.number} ${step.headRefName} ${step.from} -> ${step.to}`);
+  if (!apply) return;
+  for (const step of plan) {
+    const r = await run([
+      'gh',
+      'pr',
+      'edit',
+      String(step.number),
+      '--repo',
+      repoSlug,
+      '--base',
+      step.to,
+    ]);
+    if (r.code !== 0) errors.push(`stack retarget #${step.number}: ${r.out.trim().slice(0, 200)}`);
+    else {
+      const pr = prs.find((p) => p.number === step.number);
+      if (pr) pr.baseRefName = step.to;
+    }
   }
 }
 
@@ -464,12 +524,12 @@ async function enableAutoMerge(prs: Pr[]) {
   // Pooled: disarming the pre-cap pile (87 armed) serially would
   // take minutes of gh round-trips every hygiene run.
   await pool(disarm, 8, async (n) => {
-    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
+    const r = await ghRun(['pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
     // A PR that merged/closed mid-run is the goal state, not an error.
     if (r.code !== 0) warnings.push(`disarm auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
   });
   await pool(arm, 8, async (n) => {
-    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
+    const r = await ghRun(['pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
     if (r.code !== 0) errors.push(`auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
   });
 }
@@ -531,13 +591,10 @@ async function main() {
     let diverged = new Set<string>();
     if (!remoteOnly) {
       const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
-      diverged = new Set(await sync(local, remote, dirty));
-      if (apply && !args.includes('--no-fetch')) {
-        await run(['git', 'fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
-      }
+      diverged = await divergedBranches(local, remote);
     }
 
-    const { local, remote, branches } = await inventory(diverged);
+    let { local, remote, branches } = await inventory(diverged);
     const result = classifyBranches({
       branches,
       openPrHeads: new Set(prs.map((p) => p.headRefName)),
@@ -552,6 +609,14 @@ async function main() {
         `ancestor-deletable=${result.deletableAncestor.length} tips=${result.tips.length} kept=${result.kept.length}`,
     );
     reportWip(result.tips, branches, dirty);
+    if (!remoteOnly) {
+      await sync(local, remote, dirty, syncExclusions(result));
+      if (apply) {
+        // Refresh refs so delete/draft-PR steps see what sync pushed.
+        await run(['git', 'fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
+        [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
+      }
+    }
     await deleteBranches(
       [...result.deletableMerged, ...result.deletableAncestor],
       local,
@@ -560,6 +625,7 @@ async function main() {
     );
     if (!noPrs && !localOnly) {
       await ensureDraftPrs(result.tips, branches, prs, remote);
+      await retargetOrphans(prs);
       await enableAutoMerge(prs);
     }
     if (apply) {

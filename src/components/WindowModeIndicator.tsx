@@ -12,7 +12,7 @@ export function WindowModeIndicator() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed bottom-10 left-1/2 z-50 -translate-x-1/2 rounded-full border px-3 py-1 text-xs shadow-lg"
+      className="pointer-events-none fixed bottom-10 left-1/2 z-50 -translate-x-1/2 rounded-full border px-3 py-1 text-xs shadow-(--toast-shadow)"
       style={{
         background: 'var(--window-overview-background, var(--popover))',
         borderColor: 'var(--window-snap-border, var(--border))',

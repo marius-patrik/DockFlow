@@ -303,6 +303,7 @@ export default {
       addInlineComment: 'Add inline comment to review',
       line: 'Line',
       lineNumberIn: 'Line number in {{path}}',
+      lineNumberPositive: 'Enter a positive line number.',
       diffSide: 'Diff side',
       newRight: 'New (right)',
       oldLeft: 'Old (left)',

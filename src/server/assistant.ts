@@ -6,6 +6,7 @@ import { asc } from 'drizzle-orm';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
 import { effectiveAccountRole } from './account-role';
+import { assistantBridgeDir } from './assistant-bridge-dir';
 import { isMachineOwner } from './machine-owner';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -22,21 +23,12 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * are honoured as fallbacks so existing installs keep working.
  */
 
-const ROOT = process.cwd();
-
 /** Display name for the bridged assistant, per-install configurable. */
 export function assistantName(): string {
   return process.env.DOCKFLOW_ASSISTANT_NAME?.trim() || 'Assistant';
 }
 
-export function assistantBridgeDir(): string {
-  // Default: ~/workspace/assistant-bridge (project lives in ~/workspace/projects/dockflow).
-  return (
-    process.env.ASSISTANT_BRIDGE_DIR ??
-    process.env.PERCY_BRIDGE_DIR ??
-    path.resolve(ROOT, '..', '..', 'assistant-bridge')
-  );
-}
+export { assistantBridgeDir };
 
 function bridgePaths() {
   const base = assistantBridgeDir();

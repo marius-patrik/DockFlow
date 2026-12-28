@@ -122,9 +122,11 @@ function ratio(fg: Rgba, bg: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Base CSS vars from index.css :root + .dark/.light blocks. */
+/** Base CSS vars: generated theme defaults + index.css blocks. */
 function baseVars(mode: 'dark' | 'light'): Map<string, string> {
-  const css = readFileSync(path.join(root, 'src/index.css'), 'utf8');
+  const css =
+    readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8') +
+    readFileSync(path.join(root, 'src/index.css'), 'utf8');
   const vars = new Map<string, string>();
   for (const selector of [':root', mode === 'dark' ? '.dark' : '.light']) {
     const re = new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'g');

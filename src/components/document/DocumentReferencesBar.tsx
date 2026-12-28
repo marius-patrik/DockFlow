@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -117,14 +118,14 @@ export function DocumentReferencesBar({
           </label>
           <label htmlFor="document-ref-levels" className={LABEL_CLASS}>
             {t('document.refLevels', 'Levels')}
-            <Input
+            <NumericInput
               id="document-ref-levels"
-              type="number"
               min={1}
               max={9}
+              step={1}
               className="h-7 w-16"
               value={toc.levels}
-              onChange={(e) => setToc({ ...toc, levels: Number(e.target.value) || 3 })}
+              onChange={(levels) => setToc({ ...toc, levels })}
             />
           </label>
           <label className={LABEL_CLASS}>

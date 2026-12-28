@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -125,19 +126,18 @@ export function TypeShapeVerifySection({ doc }: { doc: Doc }) {
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Bend
-            <input
+            <NumericInput
               aria-label="Preview warp bend"
               className={inputCls}
-              type="number"
               min={-100}
               max={100}
               step={10}
               value={bend}
-              onChange={(e) => setBend(Number(e.target.value))}
+              onChange={setBend}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             variant="outline"

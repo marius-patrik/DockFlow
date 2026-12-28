@@ -1,8 +1,8 @@
 import { History } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   type AudioFocusPolicy,
   exportVideoState,
@@ -82,14 +82,15 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
         className="flex items-center justify-between gap-2 text-sm"
       >
         {t('video.session.duckLevel')}
-        <Input
+        <NumericInput
           id={`${fieldId}-duck-level`}
           className="w-20"
-          type="number"
           min={0}
           max={100}
+          step={1}
+          unit="%"
           value={Math.round(prefs.duckLevel * 100)}
-          onChange={(e) => update({ duckLevel: Number(e.target.value) / 100 })}
+          onChange={(percent) => update({ duckLevel: percent / 100 })}
         />
       </label>
       <label className="flex items-center justify-between gap-2 text-sm">
@@ -110,14 +111,15 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
           className="flex items-center justify-between gap-2 text-sm"
         >
           {t('video.session.minutes')}
-          <Input
+          <NumericInput
             id={`${fieldId}-sleep-minutes`}
             className="w-20"
-            type="number"
             min={1}
             max={1440}
+            step={1}
+            unit="min"
             value={prefs.sleepMinutes}
-            onChange={(e) => update({ sleepMinutes: Number(e.target.value) })}
+            onChange={(sleepMinutes) => update({ sleepMinutes })}
           />
         </label>
       ) : null}

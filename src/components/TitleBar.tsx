@@ -67,6 +67,7 @@ export function TitleBar() {
   return (
     <header
       data-shell-titlebar
+      data-shell-region-chrome="titlebar"
       className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
     >
       <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />

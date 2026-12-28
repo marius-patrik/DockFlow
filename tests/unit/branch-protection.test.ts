@@ -1,12 +1,49 @@
 import { describe, expect, test } from 'bun:test';
-import { missingChecks, REQUIRED_CHECKS } from '../../scripts/branch-protection';
+import {
+  BRANCH_POLICIES,
+  missingChecks,
+  policyDrift,
+  REQUIRED_CHECKS,
+} from '../../scripts/branch-protection';
 
-describe('branch protection required checks', () => {
-  test('full gate set has no missing checks', () => {
-    expect(missingChecks([...REQUIRED_CHECKS])).toEqual([]);
+const clean = {
+  enforce_admins: { enabled: true },
+  allow_force_pushes: { enabled: false },
+  allow_deletions: { enabled: false },
+};
+
+describe('branch protection policy', () => {
+  test('dev allows direct integrator push with CI on push', () => {
+    const dev = BRANCH_POLICIES.find((p) => p.branch === 'dev');
+    expect(dev).toBeDefined();
+    expect(
+      policyDrift(dev!, {
+        ...clean,
+        required_status_checks: null,
+        required_pull_request_reviews: null,
+      }),
+    ).toEqual([]);
   });
 
-  test('up-to-date-only dev reports the five gates missing', () => {
+  test('dev with PR requirement and strict checks drifts', () => {
+    const dev = BRANCH_POLICIES.find((p) => p.branch === 'dev')!;
+    const drift = policyDrift(dev, {
+      ...clean,
+      required_status_checks: { strict: true, contexts: [...REQUIRED_CHECKS] },
+      required_pull_request_reviews: { required_approving_review_count: 0 },
+    });
+    expect(drift.length).toBeGreaterThan(0);
+  });
+
+  test('main requires the full strict gate set via PR', () => {
+    const main = BRANCH_POLICIES.find((p) => p.branch === 'main')!;
+    expect(
+      policyDrift(main, {
+        ...clean,
+        required_status_checks: { strict: true, contexts: [...REQUIRED_CHECKS] },
+        required_pull_request_reviews: { required_approving_review_count: 0 },
+      }),
+    ).toEqual([]);
     expect(missingChecks(['Up to date with base'])).toEqual([
       'Verify',
       'Typecheck',

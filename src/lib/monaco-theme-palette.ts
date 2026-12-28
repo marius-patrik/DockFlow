@@ -104,6 +104,8 @@ export function monacoThemePalette(dark: boolean) {
     '--diff-code-insert-edit-background-color',
     dark ? '#2a5a3a' : '#acf2bd',
   );
+  const diffGutterInsert = hexVar('--diff-gutter-insert-background-color', diffInsert);
+  const diffGutterDelete = hexVar('--diff-gutter-delete-background-color', diffDelete);
   const diffDeleteWord = hexVar(
     '--diff-code-delete-edit-background-color',
     dark ? '#6e2a2a' : '#fdb8c0',
@@ -133,6 +135,8 @@ export function monacoThemePalette(dark: boolean) {
     diffDelete,
     diffInsertWord,
     diffDeleteWord,
+    diffGutterInsert,
+    diffGutterDelete,
     findMatch,
     findMatchBorder,
     findMatchHighlight,

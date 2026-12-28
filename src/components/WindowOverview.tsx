@@ -581,7 +581,7 @@ export function WindowOverview() {
                     key={entry.groupId}
                     type="button"
                     data-overview-window={entry.activePanelId ?? entry.panelIds[0]}
-                    className="flex min-w-0 flex-col gap-1 rounded-[var(--radius)] border border-border bg-popover p-3 text-left shadow-[var(--shadow-lg)]"
+                    className="flex min-w-0 flex-col gap-1 rounded-[var(--radius)] border border-border bg-popover p-3 text-left shadow-(--dialog-shadow)"
                     onClick={() => activate(entry)}
                   >
                     <span className="min-w-0 truncate text-sm font-medium">

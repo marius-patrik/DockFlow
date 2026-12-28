@@ -313,6 +313,7 @@ export function KeychainPanel() {
                   variant="ghost"
                   className="size-7"
                   onClick={() => void toggleFavourite(selectedRecord)}
+                  aria-label="Toggle favourite"
                 >
                   <Star className={cn('size-4', selectedRecord.favourite && 'fill-current')} />
                 </Button>
@@ -362,6 +363,7 @@ export function KeychainPanel() {
                       variant="ghost"
                       className="size-7"
                       onClick={() => void trashOrRestore(selectedRecord)}
+                      aria-label={t('keychain.moveToTrash', { defaultValue: 'Move to trash' })}
                     >
                       <Trash2 className="size-4" />
                     </Button>

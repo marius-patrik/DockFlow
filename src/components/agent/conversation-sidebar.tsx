@@ -147,6 +147,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
                 variant="ghost"
                 className="size-6"
                 onClick={() => void createConversation('agent')}
+                aria-label={t('newChat')}
               >
                 <SquarePen className="size-3.5" />
               </Button>
@@ -187,7 +188,13 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
               </DropdownMenuContent>
             </DropdownMenu>
             <Tip content="Hide conversations sidebar">
-              <Button size="icon-sm" variant="ghost" className="size-6" onClick={toggleSidebar}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={toggleSidebar}
+                aria-label="Hide conversations sidebar"
+              >
                 <PanelLeftClose className="size-3.5" />
               </Button>
             </Tip>
@@ -278,7 +285,13 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
                 : t('gatewayDown')}
           </span>
           <Tip content="Refresh">
-            <Button size="icon-sm" variant="ghost" className="size-6" onClick={refreshAll}>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="size-6"
+              onClick={refreshAll}
+              aria-label="Refresh"
+            >
               <RefreshCw className="size-3.5" />
             </Button>
           </Tip>

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { Board } from '@/lib/kicad/board';
 import type { BoardDesignSetup, DesignRuleSettings } from '@/lib/kicad/board-setup';
 import {
@@ -27,12 +30,62 @@ export function DesignRuleSettingsSection({
 }) {
   const { t } = useTranslation();
   const [profileName, setProfileName] = useState('');
+  const [profileSubmitted, setProfileSubmitted] = useState(false);
   const [profileDelay, setProfileDelay] = useState(6);
   const [profileLayer, setProfileLayer] = useState('F.Cu');
   const [profileLayerDelay, setProfileLayerDelay] = useState(5.5);
+  const profileErrors = profileSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'kicad-profile-name',
+            label: t('kicadDesignRules.profileName'),
+            value: profileName,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const profileNameError = profileErrors[0]?.message;
   const settings = normalizeDesignRuleSettings(setup.designRules);
   const report = designRuleSettingsReport(board, setup);
   const update = (next: DesignRuleSettings) => onSetup({ ...setup, designRules: next });
+  const submitAddProfile = () => {
+    setProfileSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'kicad-profile-name',
+          label: t('kicadDesignRules.profileName'),
+          value: profileName,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    update({
+      ...settings,
+      tuningProfiles: [
+        ...settings.tuningProfiles.filter((entry) => entry.name !== profileName.trim()),
+        {
+          name: profileName.trim(),
+          netClasses: setup.netClasses
+            .filter((netClass) => netClass.name !== 'Default')
+            .map((netClass) => netClass.name),
+          defaultDelayPsPerMm: profileDelay,
+          layerDelayPsPerMm: profileLayer.trim()
+            ? { [profileLayer.trim()]: profileLayerDelay }
+            : {},
+        },
+      ],
+    });
+    setProfileName('');
+    setProfileSubmitted(false);
+  };
   const teardrops = settings.teardrops;
 
   const toggle = (label: string, checked: boolean, onChange: (checked: boolean) => void) => (
@@ -164,12 +217,27 @@ export function DesignRuleSettingsSection({
         </div>
       ))}
       <div className="mt-1 flex flex-col gap-1">
+        <FormErrorSummary errors={profileErrors} />
+        <label htmlFor="kicad-profile-name" className="text-xs">
+          {t('kicadDesignRules.profileName')}
+          <RequiredMark />
+        </label>
         <Input
+          id="kicad-profile-name"
           className="h-7"
           placeholder={t('kicadDesignRules.profileName')}
+          aria-required
+          aria-invalid={profileNameError ? true : undefined}
+          aria-describedby={profileNameError ? 'kicad-profile-name-error' : undefined}
           value={profileName}
           onChange={(event) => setProfileName(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && submitAddProfile()}
         />
+        {profileNameError ? (
+          <p id="kicad-profile-name-error" className="text-xs text-destructive">
+            {profileNameError}
+          </p>
+        ) : null}
         {numberField(t('kicadDesignRules.defaultDelay'), profileDelay, 0.1, 100, setProfileDelay)}
         <div className="flex gap-1">
           <Input
@@ -189,30 +257,7 @@ export function DesignRuleSettingsSection({
             onChange={setProfileLayerDelay}
           />
         </div>
-        <Button
-          type="button"
-          size="sm"
-          disabled={!profileName.trim()}
-          onClick={() => {
-            update({
-              ...settings,
-              tuningProfiles: [
-                ...settings.tuningProfiles.filter((entry) => entry.name !== profileName.trim()),
-                {
-                  name: profileName.trim(),
-                  netClasses: setup.netClasses
-                    .filter((netClass) => netClass.name !== 'Default')
-                    .map((netClass) => netClass.name),
-                  defaultDelayPsPerMm: profileDelay,
-                  layerDelayPsPerMm: profileLayer.trim()
-                    ? { [profileLayer.trim()]: profileLayerDelay }
-                    : {},
-                },
-              ],
-            });
-            setProfileName('');
-          }}
-        >
+        <Button type="button" size="sm" onClick={submitAddProfile}>
           {t('kicadDesignRules.addProfile')}
         </Button>
       </div>

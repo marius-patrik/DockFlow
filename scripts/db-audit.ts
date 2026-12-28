@@ -1,6 +1,7 @@
 /**
  * Static database-design audit (docs/plans/database-design.md).
- * Checks every Drizzle table in src/db/*-schema.ts + schema.ts for:
+ * Checks every Drizzle table in src/db/*-schema.ts + schema.ts +
+ * src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
  *  - an index whose first column covers each FK / owner column
  *  - timestamptz (withTimezone) on app tables
@@ -171,9 +172,17 @@ export function auditDbSources(
 
 if (import.meta.main) {
   const dir = join(import.meta.dir, '..', 'src', 'db');
-  const sources = readdirSync(dir)
-    .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
-    .map((file) => ({ file, src: readFileSync(join(dir, file), 'utf8') }));
+  const sources = [
+    ...readdirSync(dir)
+      .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
+      .map((file) => ({ file, src: readFileSync(join(dir, file), 'utf8') })),
+    ...readdirSync(join(dir, 'tables'))
+      .filter((f) => f.endsWith('.ts'))
+      .map((file) => ({
+        file: `tables/${file}`,
+        src: readFileSync(join(dir, 'tables', file), 'utf8'),
+      })),
+  ];
   const { tableCount, serialCount, errors } = auditDbSources(sources);
   for (const error of errors) console.error(`ERROR ${error}`);
   console.log(

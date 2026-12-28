@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Minus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -11,6 +12,7 @@ import {
   Plus,
   RefreshCw,
 } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { GitHubSection } from '@/components/source-control/GitHubSection';
 import { Tip } from '@/components/Tip';
@@ -24,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,7 +35,12 @@ import { toast } from '@/components/ui/toast';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 
 export {
@@ -82,12 +90,14 @@ export function SourceControl({
   onCommitMessageChange?: (message: string) => void;
   onCommitted?: () => void;
 }) {
+  const { t } = useTranslation();
   const compact = density === 'compact';
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
   const [internalMessage, setInternalMessage] = useState('');
+  const [commitSubmitted, setCommitSubmitted] = useState(false);
   const message = commitMessage ?? internalMessage;
   const setMessage = onCommitMessageChange ?? setInternalMessage;
   const [discardTarget, setDiscardTarget] = useState<{
@@ -130,6 +140,7 @@ export function SourceControl({
     trpc.git.commit.mutationOptions({
       onSuccess: async () => {
         setMessage('');
+        setCommitSubmitted(false);
         onCommitted?.();
         toast.add({ title: 'Committed' });
         await invalidateGit();
@@ -138,16 +149,43 @@ export function SourceControl({
     }),
   );
 
+  const commitMessageId = `source-control-${density}-commit-message`;
+  const commitButtonId = `source-control-${density}-commit`;
+  const commitErrorsFor = (stagedCount: number, changedTotal: number) =>
+    collectFormErrors([
+      ...validateRequiredText(
+        [{ fieldId: commitMessageId, label: 'Commit message', value: message }],
+        t('formFieldRequired'),
+      ),
+      {
+        fieldId: commitButtonId,
+        label: 'Staged changes',
+        message:
+          stagedCount === 0 && !(smartCommit && changedTotal > 0)
+            ? 'Stage at least one file to commit.'
+            : null,
+      },
+    ]);
   const runCommit = async (stagedPaths: string[], allPaths: string[]) => {
+    setCommitSubmitted(true);
+    const first = firstFormErrorFieldId(commitErrorsFor(stagedPaths.length, allPaths.length));
+    if (first) return focusFormField(first);
     const text = message.trim();
-    if (!text) return;
     if (stagedPaths.length === 0 && smartCommit && allPaths.length > 0) {
       await stage.mutateAsync({ paths: allPaths });
     }
     commit.mutate({ message: text });
   };
   const runSync = async () => {
-    if (confirmSync && !window.confirm('Sync changes (pull, then push)?')) return;
+    if (
+      confirmSync &&
+      !(await requestConfirm({
+        title: t('confirmDialog.syncTitle'),
+        description: t('confirmDialog.syncBody'),
+        actionLabel: t('confirmDialog.sync'),
+      }))
+    )
+      return;
     try {
       await pull.mutateAsync();
       await push.mutateAsync();
@@ -268,6 +306,8 @@ export function SourceControl({
   const { branch, upstream, ahead, behind, staged, unstaged, untracked } = status.data;
   const changedCount = staged.length + unstaged.length + untracked.length;
   const busy = stage.isPending || unstage.isPending || discard.isPending;
+  const commitErrors = commitSubmitted ? commitErrorsFor(staged.length, changedCount) : [];
+  const messageError = commitErrors.find((error) => error.fieldId === commitMessageId);
 
   const changeRow = (path: string, statusLabel: string, kind: ChangeKind) => {
     const active = selected?.path === path && selected.staged === (kind === 'staged');
@@ -457,31 +497,65 @@ export function SourceControl({
 
           <Separator className="my-2" />
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 px-1 pb-1">
-            <Textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              placeholder="Commit message…"
-              rows={compact ? 2 : 3}
-              className={compact ? 'text-sm' : undefined}
-              onKeyDown={(event) => {
-                if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-                  if (message.trim() && (staged.length > 0 || smartCommit)) {
+            <FormErrorSummary errors={commitErrors} />
+            <div className="grid gap-1">
+              <Label htmlFor={commitMessageId} className="text-xs">
+                Commit message
+                <RequiredMark />
+              </Label>
+              <Textarea
+                id={commitMessageId}
+                aria-required
+                aria-invalid={messageError ? true : undefined}
+                aria-describedby={messageError ? `${commitMessageId}-error` : undefined}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Commit message…"
+                rows={compact ? 2 : 3}
+                className={compact ? 'text-sm' : undefined}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
                     void runCommit(
                       staged.map((entry) => entry.path),
                       [...unstaged.map((entry) => entry.path), ...untracked],
                     );
                   }
-                }
-              }}
-            />
+                }}
+              />
+              {messageError ? (
+                <p id={`${commitMessageId}-error`} className="text-xs text-destructive">
+                  {messageError.message}
+                </p>
+              ) : null}
+              {validateCommitMessage(message).warnings.map((warning) => (
+                <p key={warning} className="text-xs text-warning">
+                  {warning}
+                </p>
+              ))}
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  className="rounded px-1 py-0.5 text-caption text-muted-foreground hover:bg-accent"
+                  onClick={() =>
+                    setMessage(
+                      message.trim()
+                        ? message
+                        : 'type(scope): subject\n\nWhat changed and why.\n\nRefs: ',
+                    )
+                  }
+                >
+                  Insert template
+                </button>
+                <span className="font-mono text-caption text-muted-foreground">
+                  {(message.split('\n')[0] ?? '').length}/72
+                </span>
+              </div>
+            </div>
             <Button
+              id={commitButtonId}
               size="sm"
               className="h-7"
-              disabled={
-                !message.trim() ||
-                (staged.length === 0 && !(smartCommit && changedCount > 0)) ||
-                commit.isPending
-              }
+              disabled={commit.isPending}
               onClick={() =>
                 void runCommit(
                   staged.map((entry) => entry.path),

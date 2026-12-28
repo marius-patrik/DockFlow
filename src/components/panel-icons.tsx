@@ -12,6 +12,7 @@ import {
   GitBranch,
   Image,
   KeyRound,
+  LayoutDashboard,
   MessageSquare,
   Music2,
   PenTool,
@@ -69,6 +70,7 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   key: lazyAnimatedIcon('Key', KeyRound, 'Key'),
   'message-square': lazyAnimatedIcon('MessageSquare', MessageSquare, 'MessageSquare'),
   settings: lazyAnimatedIcon('Settings', Settings, 'Settings'),
+  'layout-dashboard': lazyAnimatedIcon('LayoutDashboard', LayoutDashboard, 'LayoutDashboard'),
   terminal: lazyAnimatedIcon('Terminal', Terminal, 'Terminal'),
   workflow: lazyAnimatedIcon('Workflow', Workflow, 'Workflow'),
   presentation: lazyAnimatedIcon('Workflow', Presentation, 'Presentation'),
@@ -93,6 +95,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   key: KeyRound,
   'message-square': MessageSquare,
   settings: Settings,
+  'layout-dashboard': LayoutDashboard,
   terminal: Terminal,
   workflow: Workflow,
   presentation: Presentation,
@@ -130,6 +133,8 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   music: 'music',
   video: 'clapperboard',
   settings: 'settings',
+  layout: 'layout-dashboard',
+  appearance: 'pen-tool',
 };
 
 function panelIconComponent(panelId: PanelId): AnimatedIcon {

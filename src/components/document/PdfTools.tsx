@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -479,9 +480,9 @@ export function PdfTools({
         <div className="mt-1 grid gap-2">
           {fields.map((field) => (
             <div key={field.name} className="grid gap-1 px-1">
-              <Label className="truncate text-[11px]" title={field.name}>
-                {field.name}
-              </Label>
+              <Tip content={field.name}>
+                <Label className="truncate text-[11px]">{field.name}</Label>
+              </Tip>
               {field.type === 'checkbox' ? (
                 <label className="flex items-center gap-2 text-xs">
                   <input

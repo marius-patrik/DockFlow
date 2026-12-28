@@ -38,6 +38,7 @@ import {
 import i18n from '@/i18n';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
+import { rowsToCsv } from '@/lib/database/rows-to-csv';
 import { formatCount } from '@/lib/number-format/format-count';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -213,6 +214,7 @@ export function RowsTab({
             <Tip content={hasPk ? 'Edit row' : 'No primary key — edit via SQL'}>
               <Button
                 size="icon"
+                aria-label="Edit row"
                 variant="ghost"
                 className="size-7"
                 disabled={!hasPk}
@@ -224,6 +226,7 @@ export function RowsTab({
             <Tip content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}>
               <Button
                 size="icon"
+                aria-label="Delete row"
                 variant="ghost"
                 className="size-7"
                 disabled={!hasPk}
@@ -425,11 +428,50 @@ export function RowsTab({
       : null,
   );
 
+  const downloadPage = (format: 'csv' | 'json') => {
+    const columns = columnsMeta.map((column) => column.name);
+    const body = format === 'csv' ? rowsToCsv(columns, rows) : JSON.stringify(rows, null, 2);
+    const url = URL.createObjectURL(
+      new Blob([body], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
+    );
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${table}-page-${page + 1}.${format}`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   useToolbarContributions('data', {
     menus: {
       panel: {
         label: 'Database',
         items: [
+          {
+            id: 'db.export-csv',
+            label: `Export page as CSV (${rows.length} rows)`,
+            separatorBefore: true,
+            disabled: rows.length === 0,
+            onSelect: () => downloadPage('csv'),
+          },
+          {
+            id: 'db.export-json',
+            label: `Export page as JSON (${rows.length} rows)`,
+            disabled: rows.length === 0,
+            onSelect: () => downloadPage('json'),
+          },
+          {
+            id: 'db.copy-csv',
+            label: 'Copy page as CSV',
+            disabled: rows.length === 0,
+            onSelect: () =>
+              void writeClipboardText(
+                rowsToCsv(
+                  columnsMeta.map((column) => column.name),
+                  rows,
+                ),
+                { source: `Database ${table} page` },
+              ),
+          },
           {
             id: 'db.insert-row',
             label: 'Insert row…',
@@ -583,6 +625,7 @@ export function RowsTab({
         <span className="ml-auto flex gap-1">
           <Button
             size="icon"
+            aria-label="Previous page"
             variant="ghost"
             className="size-8"
             disabled={page === 0}
@@ -592,6 +635,7 @@ export function RowsTab({
           </Button>
           <Button
             size="icon"
+            aria-label="Next page"
             variant="ghost"
             className="size-8"
             disabled={page + 1 >= pageCount}

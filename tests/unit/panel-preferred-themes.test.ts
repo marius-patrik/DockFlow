@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { parseProfileState, stackPatch, THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
-import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
+import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-settings-batch3';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import type { SettingField } from '../../src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 const KEYS = [
-  'workbench.panelAlignment',
+  'workbench.panel.alignment',
   'workbench.preferredDarkColorTheme',
   'workbench.preferredLightColorTheme',
 ] as const;
@@ -24,18 +24,16 @@ describe('panel alignment + preferred theme resolvers', () => {
     expect(resolvePanelAlignment('middle')).toBe('justify');
   });
 
-  test('preferred profile: scheme picks its theme only while auto-detect is on', () => {
+  test('preferred profile: scheme picks its theme only while Theme is System', () => {
     const base = {
-      autoDetectColorScheme: true,
+      theme: 'system',
       preferredDarkColorTheme: 'vscode',
       preferredLightColorTheme: 'dockflow',
       activeProfileId: 'macos',
     };
     expect(preferredProfileForScheme({ ...base, scheme: 'dark' })).toBe('vscode');
     expect(preferredProfileForScheme({ ...base, scheme: 'light' })).toBe('dockflow');
-    expect(
-      preferredProfileForScheme({ ...base, scheme: 'dark', autoDetectColorScheme: false }),
-    ).toBeNull();
+    expect(preferredProfileForScheme({ ...base, scheme: 'dark', theme: 'dark' })).toBeNull();
     expect(
       preferredProfileForScheme({ ...base, scheme: 'dark', activeProfileId: 'vscode' }),
     ).toBeNull();
@@ -54,7 +52,6 @@ describe('panel alignment + preferred theme resolvers', () => {
     const state = parseProfileState(null);
     const patch = stackPatch(
       {
-        'window.autoDetectColorScheme': true,
         'workbench.preferredDarkColorTheme': 'vscode',
         'workbench.preferredLightColorTheme': 'dockflow',
         'appearance.theme': 'light',
@@ -63,7 +60,6 @@ describe('panel alignment + preferred theme resolvers', () => {
       [],
       'vscode',
     );
-    expect(patch['window.autoDetectColorScheme']).toBe(true);
     expect(patch['workbench.preferredDarkColorTheme']).toBe('vscode');
     expect(patch['workbench.preferredLightColorTheme']).toBe('dockflow');
     // Ordinary schema keys still reset to defaults on switch.
@@ -79,7 +75,7 @@ describe('panel alignment + preferred themes settings contract', () => {
       ),
     );
     const defaults: Record<string, string> = {
-      'workbench.panelAlignment': 'justify',
+      'workbench.panel.alignment': 'justify',
       'workbench.preferredDarkColorTheme': '',
       'workbench.preferredLightColorTheme': '',
     };
@@ -87,14 +83,14 @@ describe('panel alignment + preferred themes settings contract', () => {
       expect(fields.get(key)?.default).toBe(defaults[key]);
       expect(SETTING_DEFAULTS[key]).toBe(defaults[key]);
     }
-    expect(fields.get('workbench.panelAlignment')?.options?.map((o) => o.value)).toEqual([
-      'justify',
-      'center',
+    expect(fields.get('workbench.panel.alignment')?.options?.map((o) => o.value)).toEqual([
       'left',
+      'center',
       'right',
+      'justify',
     ]);
-    expect(THEME_MANAGED_KEYS).toContain('workbench.panelAlignment');
-    expect(WORKSPACE_SETTING_KEYS).toContain('workbench.panelAlignment');
+    expect(THEME_MANAGED_KEYS).toContain('workbench.panel.alignment');
+    expect(WORKSPACE_SETTING_KEYS).toContain('workbench.panel.alignment');
     // Preferred themes describe which profile to be in: account
     // preferences outside profile buckets, never layer-set.
     expect(THEME_MANAGED_KEYS).not.toContain('workbench.preferredDarkColorTheme');
@@ -103,7 +99,7 @@ describe('panel alignment + preferred themes settings contract', () => {
 
   test('consumers read the settings, no profile branches', () => {
     const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-    expect(read('src/lib/settings.ts')).toContain('workbench.panelAlignment');
+    expect(read('src/lib/settings.ts')).toContain('workbench.panel.alignment');
     expect(read('src/App.tsx')).toContain('workbench.preferredDarkColorTheme');
     expect(read('src/App.tsx')).toContain('workbench.preferredLightColorTheme');
     expect(read('src/components/GroupHeaderActions.tsx')).toContain('dockflowEdgeArea');

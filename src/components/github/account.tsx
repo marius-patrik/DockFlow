@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Heart, KeyRound, Mail, Plus, ShieldBan, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   isArmoredGpgPublicKey,
   isValidEmail,
@@ -45,12 +47,14 @@ function SshKeysSection() {
   const [title, setTitle] = useState('');
   const [key, setKey] = useState('');
   const [kind, setKind] = useState<'authentication' | 'signing'>('authentication');
+  const [submitted, setSubmitted] = useState(false);
   const add = useMutation(
     trpc.integrations.githubAddSshKey.mutationOptions({
       onSuccess: () => {
         invalidate();
         setTitle('');
         setKey('');
+        setSubmitted(false);
         toast.add({ title: t('repository.accountPage.sshAdded') });
       },
       onError: githubErrorToast(t('repository.accountPage.sshAddFailed')),
@@ -63,6 +67,35 @@ function SshKeysSection() {
     }),
   );
   const parsed = key.trim() ? parseSshPublicKey(key) : null;
+  const validate = () =>
+    collectFormErrors([
+      {
+        fieldId: 'github-ssh-title',
+        label: t('repository.accountPage.sshTitleAria'),
+        message: title.trim() ? null : t('formFieldRequired'),
+      },
+      {
+        fieldId: 'github-ssh-key',
+        label: t('repository.accountPage.sshKeyAria'),
+        message: parsed
+          ? null
+          : key.trim()
+            ? t('repository.accountPage.sshInvalid')
+            : t('formFieldRequired'),
+      },
+    ]);
+  const formErrors = submitted ? validate() : [];
+  const titleError = formErrors.find((e) => e.fieldId === 'github-ssh-title');
+  const keyError = formErrors.find((e) => e.fieldId === 'github-ssh-key');
+  const submitAdd = () => {
+    setSubmitted(true);
+    const first = validate()[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    add.mutate({ title: title.trim(), key: key.trim(), kind });
+  };
   return (
     <SettingsSection
       title={t('repository.accountPage.sshTitle')}
@@ -112,14 +145,35 @@ function SshKeysSection() {
       ) : (
         <p className="text-sm text-muted-foreground">{t('repository.accountPage.noSshKeys')}</p>
       )}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder={t('repository.accountPage.sshTitlePlaceholder')}
-          className="h-7 w-44 text-xs"
-          aria-label={t('repository.accountPage.sshTitleAria')}
-        />
+      <FormErrorSummary errors={formErrors} />
+      <div className="flex flex-wrap items-end gap-1.5">
+        <span className="grid gap-1">
+          <label htmlFor="github-ssh-title" className="text-xs text-muted-foreground">
+            {t('repository.accountPage.sshTitleAria')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="github-ssh-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                submitAdd();
+              }
+            }}
+            placeholder={t('repository.accountPage.sshTitlePlaceholder')}
+            className="h-7 w-44 text-xs"
+            aria-required="true"
+            aria-invalid={!!titleError}
+            aria-describedby={titleError ? 'github-ssh-title-error' : undefined}
+          />
+          {titleError ? (
+            <span id="github-ssh-title-error" className="text-xs text-destructive">
+              {titleError.message}
+            </span>
+          ) : null}
+        </span>
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value as typeof kind)}
@@ -130,22 +184,34 @@ function SshKeysSection() {
           <option value="signing">{t('repository.accountPage.sshSigning')}</option>
         </select>
       </div>
-      <Textarea
-        value={key}
-        onChange={(event) => setKey(event.target.value)}
-        placeholder="ssh-ed25519 AAAA… comment"
-        className="min-h-16 font-mono text-xs"
-        aria-label={t('repository.accountPage.sshKeyAria')}
-      />
-      {key.trim() && !parsed ? (
-        <p className="text-xs text-destructive">{t('repository.accountPage.sshInvalid')}</p>
-      ) : null}
-      <Button
-        size="sm"
-        className="justify-self-start"
-        disabled={!title.trim() || !parsed || add.isPending}
-        onClick={() => add.mutate({ title: title.trim(), key: key.trim(), kind })}
-      >
+      <span className="grid gap-1">
+        <label htmlFor="github-ssh-key" className="text-xs text-muted-foreground">
+          {t('repository.accountPage.sshKeyAria')}
+          <RequiredMark />
+        </label>
+        <Textarea
+          id="github-ssh-key"
+          value={key}
+          onChange={(event) => setKey(event.target.value)}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+              event.preventDefault();
+              submitAdd();
+            }
+          }}
+          placeholder="ssh-ed25519 AAAA… comment"
+          className="min-h-16 font-mono text-xs"
+          aria-required="true"
+          aria-invalid={!!keyError}
+          aria-describedby={keyError ? 'github-ssh-key-error' : undefined}
+        />
+        {keyError ? (
+          <span id="github-ssh-key-error" className="text-xs text-destructive">
+            {keyError.message}
+          </span>
+        ) : null}
+      </span>
+      <Button size="sm" className="justify-self-start" disabled={add.isPending} onClick={submitAdd}>
         <Plus className="size-3.5" /> {t('repository.accountPage.addSshKey')}
       </Button>
     </SettingsSection>
