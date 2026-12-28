@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   real,
   serial,
   text,
@@ -729,9 +730,57 @@ export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';
 export * from './github-auth-schema';
+/**
+ * Playlist membership as real join rows (DB slice 6, issue #298,
+ * TODO row 119): replaces the JSONB `track_ids`/`item_ids` arrays as
+ * the integrity-bearing copy — a deleted track/item cascades out of
+ * every playlist instead of leaving a dangling id in JSON. Position
+ * is explicit and unique per playlist; the JSONB arrays stay as the
+ * read cache until writers switch over in a follow-up slice.
+ */
+export const musicPlaylistItems = pgTable(
+  'music_playlist_items',
+  {
+    playlistId: integer('playlist_id')
+      .notNull()
+      .references(() => musicPlaylists.id, { onDelete: 'cascade' }),
+    trackId: integer('track_id')
+      .notNull()
+      .references(() => musicTracks.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playlistId, table.position] }),
+    uniqueIndex('music_playlist_items_playlist_track_idx').on(table.playlistId, table.trackId),
+    index('music_playlist_items_track_idx').on(table.trackId),
+    check('music_playlist_items_position_nonneg', sql`${table.position} >= 0`),
+  ],
+);
+export const videoPlaylistItems = pgTable(
+  'video_playlist_items',
+  {
+    playlistId: integer('playlist_id')
+      .notNull()
+      .references(() => videoPlaylists.id, { onDelete: 'cascade' }),
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => videoLibraryItems.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playlistId, table.position] }),
+    uniqueIndex('video_playlist_items_playlist_item_idx').on(table.playlistId, table.itemId),
+    index('video_playlist_items_item_idx').on(table.itemId),
+    check('video_playlist_items_position_nonneg', sql`${table.position} >= 0`),
+  ],
+);
+
 export * from './idempotency-schema';
 export * from './keychain-schema';
 export * from './mcp-token-schema';
+export * from './nodes-schema';
 export * from './pdf-schema';
 export * from './workspace-schema';
 
