@@ -327,16 +327,27 @@ async function deleteBranches(
   }
   if (!remoteOnly) {
     const wtByBranch = new Map(wts.filter((w) => w.branch).map((w) => [w.branch as string, w]));
+    const keptForWorktree = new Set<string>();
     await pool(names, 16, async (name) => {
       const wt = wtByBranch.get(name);
-      if (wt && wt.path !== root && !wt.dirty && !wt.locked) {
-        const r = await run(['git', 'worktree', 'remove', wt.path]);
-        if (r.code !== 0) errors.push(`remove worktree ${wt.path}: ${r.out.trim().slice(0, 200)}`);
+      if (!wt || wt.path === root) return;
+      // Recheck: an agent may have started new work in this
+      // worktree since inventory. Dirty/locked = kept, silently.
+      const status = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
+      if (wt.dirty || wt.locked || status.code !== 0 || status.out.trim().length > 0) {
+        keptForWorktree.add(name);
+        return;
+      }
+      const r = await run(['git', 'worktree', 'remove', wt.path]);
+      if (r.code !== 0) {
+        keptForWorktree.add(name);
+        if (!r.out.includes('modified or untracked') && !r.out.includes('Directory not empty'))
+          errors.push(`remove worktree ${wt.path}: ${r.out.trim().slice(0, 200)}`);
       }
     });
     await run(['git', 'worktree', 'prune']);
     await batchedRefs(
-      names.filter((n) => local.has(n)),
+      names.filter((n) => local.has(n) && !keptForWorktree.has(n)),
       (g) => ['git', 'branch', '-D', ...g],
       'delete local',
     );
