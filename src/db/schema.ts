@@ -692,6 +692,7 @@ export const videoBookmarks = pgTable(
   (table) => [index('video_bookmarks_user_path_idx').on(table.userId, table.path)],
 );
 
+export * from './audit-schema';
 export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';
