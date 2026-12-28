@@ -234,6 +234,18 @@ export const resources = {
         pinnedSymbolLibs: 'Pinned symbol libraries (one per line)',
         pinnedFootprintLibs: 'Pinned footprint libraries (one per line)',
         spiceCommand: 'Simulation external command',
+      vectorPrint: {
+        title: 'Print & prepress',
+        summary: 'Summary',
+        presets: 'Print presets',
+        flattenerPreview: 'Flattener preview',
+        attributes: 'Attributes',
+        placement: 'Placement',
+        tileMode: 'Tile mode',
+        screening: 'Screening',
+        overprintBlack: 'Overprint black',
+        savePreset: 'Save preset',
+        noSelection: 'Select an object to edit its attributes',
       },
       kicadDesignBlocks: {
         title: 'Design blocks & cleanup',
