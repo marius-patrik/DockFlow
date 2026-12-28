@@ -41,9 +41,10 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
-import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetFormatProcedures } from './sheet-format-procedures';
+import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
@@ -601,6 +602,7 @@ export const sheetRouter = t.router({
     .mutation(({ input }) => autoSum(input.workbook, input)),
   ...sheetStructureProcedures,
   ...sheetFormatProcedures,
+  ...sheetCellStyleProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

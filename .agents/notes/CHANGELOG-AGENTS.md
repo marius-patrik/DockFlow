@@ -5297,3 +5297,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
 - 2026-12-27 one shell sidebar: activity rail is a section of AppSidebar, secondary tab area swaps into the same slot at canonical appearance.sidebarPosition/Width (legacy secondary keys fallback only), one account control; plan docs/plans/one-shell-sidebar.md, resolver unit tests 6/6.
+
+- 2026-12-28: Sheet slice 15 Home Styles cell styles core
+  (`docs/plans/sheet-cell-styles.md`): built-in gallery catalogue
+  (Good/Bad/Neutral, Data and Model, Headings/Title/Total,
+  Currency/Percent/Comma, Accent1-6 + tints), apply/modify/
+  duplicate/delete, new style from selection, merge styles from
+  another workbook (skip/overwrite/rename), sidebar gallery
+  section, `sheet.cellStyle*`/`applyCellStyle`/`mergeCellStyles`
+  auto-MCP, named-style definitions + assignments round-trip via
+  OOXML styles.xml. Workbook-level assignments survive Univer via
+  panel sidecar. 4 parity boxes flipped (116/738 in tree,
+  130/724 built incl. slices 12-14).

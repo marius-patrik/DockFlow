@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
+import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 
@@ -116,6 +117,12 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
+  const namedStyles = await readCellStylesFromXlsx(bytes);
+  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
+  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+    const sheetId = sheetOrder[Number(index)];
+    if (sheetId) cellStyleAssignments[sheetId] = assignments;
+  }
   return {
     definedNames,
     id: `workbook-${Date.now().toString(36)}`,
@@ -140,5 +147,9 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     },
     customProperties: [],
     final: false,
+    customLists: [],
+    cellStyles: namedStyles.cellStyles,
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments,
   };
 }
