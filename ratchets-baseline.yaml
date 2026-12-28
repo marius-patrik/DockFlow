@@ -3,7 +3,11 @@ anyAnnotation: 0
 anyGeneric: 0
 tsExpectError: 0
 tsIgnore: 0
+<<<<<<< HEAD
 silentDisabledSubmits: 32
+=======
+silentDisabledSubmits: 33
+>>>>>>> origin/agent/fix-ux-wave26-video-watch
 rawNumberInputs: 90
 biomeIgnore: 86
 eslintDisable: 0
