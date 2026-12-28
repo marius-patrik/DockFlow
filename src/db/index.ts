@@ -25,6 +25,9 @@ export function getDb(): NodePgDatabase<typeof schema> | null {
       max: envInt('DATABASE_POOL_MAX', 10),
       idleTimeoutMillis: envInt('DATABASE_POOL_IDLE_MS', 30_000),
       connectionTimeoutMillis: envInt('DATABASE_POOL_CONNECT_MS', 5_000),
+      // Identifies app connections in pg_stat_activity (parity §21);
+      // migrator/panel connections set their own names.
+      application_name: process.env.DATABASE_APPLICATION_NAME?.trim() || 'dockflow-app',
       statement_timeout: envInt('DATABASE_STATEMENT_TIMEOUT_MS', 30_000),
       idle_in_transaction_session_timeout: envInt('DATABASE_IDLE_TX_TIMEOUT_MS', 60_000),
     });
