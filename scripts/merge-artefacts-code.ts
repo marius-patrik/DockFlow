@@ -409,10 +409,12 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
     indent: number,
     isExported: boolean,
   ) => {
-    const registry =
+    const registry: Map<string, Decl[]> =
       indent === 0
         ? topDecls
-        : (scopedDecls.get(indent) ?? scopedDecls.set(indent, new Map()).get(indent) ?? new Map());
+        : (scopedDecls.get(indent) ??
+          scopedDecls.set(indent, new Map<string, Decl[]>()).get(indent) ??
+          new Map<string, Decl[]>());
     const previous = registry.get(name) ?? [];
     const clash = previous.find((decl) => !legalPair(decl.kind, kind));
     if (clash)
@@ -446,8 +448,10 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
   };
 
   const registerKey = (key: string, line: number, indent: number, what: string) => {
-    const registry =
-      scopedKeys.get(indent) ?? scopedKeys.set(indent, new Map()).get(indent) ?? new Map();
+    const registry: Map<string, number> =
+      scopedKeys.get(indent) ??
+      scopedKeys.set(indent, new Map<string, number>()).get(indent) ??
+      new Map<string, number>();
     const first = registry.get(key);
     if (first !== undefined)
       add(
