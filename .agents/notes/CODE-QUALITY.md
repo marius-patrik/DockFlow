@@ -426,3 +426,8 @@ consider raising to error.
   original order composed by `github-wiki-procedures.ts`); original
   tests 4/4).
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `github-wiki.ts` done; next
+- [x] `src/App.tsx` split (1046 → 776): layout persistence hook extracted
+  verbatim to `src/hooks/use-layout-sync.ts`, edge-area empty hints to
+  `src/components/EdgeAreaEmptyHint.tsx` + `SecondaryEmptyHints.tsx`
+  (one component per file). Behaviour identical (mechanical extraction,
+  bodies byte-identical); `filesOver800Lines` ratchet 5 → 4.
