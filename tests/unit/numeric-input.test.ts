@@ -181,4 +181,17 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('99', { min: 1, max: 9, step: 1 })).toBe(9);
     expect(commitNumericInput('', { min: 0, max: 100, step: 1 })).toBeNull();
   });
+
+  // Field configs the Image sections render (TODO row 53): amount
+  // and bend clamp to their preview bounds, opacity/contrast snap
+  // to twentieths, LUT size and quality clamp, clearing commits
+  // nothing instead of the old 0/fallback mid-edit.
+  test('image fields clamp, snap and keep value on clear', () => {
+    expect(commitNumericInput('150', { min: -100, max: 100, step: 5 })).toBe(100);
+    expect(commitNumericInput('0,53', { min: 0, max: 1, step: 0.05 })).toBe(0.55);
+    expect(commitNumericInput('1', { min: 2, max: 64, step: 1 })).toBe(2);
+    expect(commitNumericInput('0', { min: 1, max: 100, step: 1 })).toBe(1);
+    expect(commitNumericInput('0,1', { min: 0.1, max: 8, step: 0.25 })).toBe(0.1);
+    expect(commitNumericInput('', { min: 0, max: 250, step: 1 })).toBeNull();
+  });
 });

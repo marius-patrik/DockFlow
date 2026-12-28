@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -102,18 +103,17 @@ export function SelectionSection({ doc }: { doc: Doc }) {
           </ul>
         )}
         <div className={rowCls}>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Radius
-            <input
+            <NumericInput
               aria-label="Refine radius"
               className={inputCls}
-              type="number"
               min={0}
               max={250}
               value={radius}
-              onChange={(e) => setRadius(Number(e.target.value))}
+              onChange={setRadius}
             />
-          </label>
+          </div>
           <label className="flex items-center gap-1">
             <input
               aria-label="Smart radius"
@@ -123,43 +123,40 @@ export function SelectionSection({ doc }: { doc: Doc }) {
             />
             Smart radius
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Contrast
-            <input
+            <NumericInput
               aria-label="Refine contrast"
               className={inputCls}
-              type="number"
               min={0}
               max={1}
               step={0.05}
               value={contrast}
-              onChange={(e) => setContrast(Number(e.target.value))}
+              onChange={setContrast}
             />
-          </label>
-          <label className="flex items-center gap-1">
+          </div>
+          <div className="flex items-center gap-1">
             Shift edge
-            <input
+            <NumericInput
               aria-label="Shift edge"
               className={inputCls}
-              type="number"
               min={-100}
               max={100}
               value={shiftEdge}
-              onChange={(e) => setShiftEdge(Number(e.target.value))}
+              onChange={setShiftEdge}
             />
-          </label>
-          <label className="flex items-center gap-1">
+          </div>
+          <div className="flex items-center gap-1">
             Feather
-            <input
+            <NumericInput
               aria-label="Refine feather"
               className={inputCls}
-              type="number"
               min={0}
               max={250}
               value={feather}
-              onChange={(e) => setFeather(Number(e.target.value))}
+              onChange={setFeather}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             variant="outline"

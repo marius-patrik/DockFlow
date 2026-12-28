@@ -802,6 +802,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   size no longer commits mid-edit. Remaining: 33 raw number
   fields in Image/KiCad/VS Code/Music/CAD and the theme-var
   editor.
+  Adoption wave 18 (TODO row 53): every Image numeric field
+  (adjustment/filter/retouch amount, LUT size, generator scale
+  and quality, history steps, layer opacity, brush hardness and
+  size, halftone frequency/angle and trap width, selection
+  radius/contrast/shift/feather, warp bend) renders the shared
+  control with its existing bounds; clearing no longer commits
+  0 or a fallback mid-edit. Remaining: 14 raw number fields in
+  KiCad/VS Code/Music/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
