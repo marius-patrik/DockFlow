@@ -219,8 +219,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   prose, ≥1.25 for UI rows; user font-size setting scales the scale.
 - [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
   mono) with metric-compatible fallbacks; no FOUT layout shift.
-- [ ] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
-  hyphenation and truncation with full-text tooltip.
+- [ ] **P1** Tabular numbers in tables/status/clocks (done 2026-12-28:
+  one base CSS rule + `tests/unit/tabular-numbers.test.ts`); proper
+  ellipsis, hyphenation and truncation with full-text tooltip remain.
 - [ ] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
