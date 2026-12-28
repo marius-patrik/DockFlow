@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { imageChecker } from '@/lib/image-workspace';
@@ -510,9 +510,15 @@ export function useImagePanel() {
     });
     ctx.stroke();
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw overlay when doc/view change
-  useEffect(() => {
+  // An Effect Event: redraw the overlay when the doc/view/collab
+  // state changes, reading the latest tool/colour/stroke values
+  // without those identities re-triggering the redraw.
+  const redrawPreview = useEffectEvent(() => {
     drawPreview();
+  });
+  useEffect(() => {
+    void [doc, view, collab.data]; // trigger only: event reads latest values
+    redrawPreview();
   }, [doc, view, collab.data]);
   return {
     trpc,

@@ -1,10 +1,10 @@
 /** Video panel hotkeys, omnibar, window and ambient effects (split from ../VideoPanel.tsx). */
 import { Clapperboard } from 'lucide-react';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useVideoWindow } from '@/components/video/use-video-window';
-import { useKeyCommand } from '@/lib/keybindings';
+import { registerCommand } from '@/lib/keybindings';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues, useSetting } from '@/lib/settings';
@@ -276,17 +276,26 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
       videoRef.current?.currentTime,
     ],
   );
-  for (const hotkey of VIDEO_HOTKEYS) {
-    // biome-ignore lint/correctness/useHookAtTopLevel: fixed catalogue, hook order is stable
-    useKeyCommand({
-      id: hotkey.commandId,
-      label: `Video: ${hotkey.label}`,
-      category: 'Video',
-      defaultBinding: hotkey.defaultBinding,
-      whenClause: VIDEO_HOTKEY_WHEN,
-      handler: () => runHotkeyAction(hotkey.action),
-    });
-  }
+  // Register the whole fixed catalogue in one effect (the CAD panel
+  // pattern): hooks cannot run in a loop, and the handler ref keeps
+  // the dispatcher closure fresh without re-registering.
+  const runHotkeyActionRef = useRef(runHotkeyAction);
+  runHotkeyActionRef.current = runHotkeyAction;
+  useEffect(() => {
+    const disposers = VIDEO_HOTKEYS.map((hotkey) =>
+      registerCommand({
+        id: hotkey.commandId,
+        label: `Video: ${hotkey.label}`,
+        category: 'Video',
+        defaultBinding: hotkey.defaultBinding,
+        whenClause: VIDEO_HOTKEY_WHEN,
+        handler: () => runHotkeyActionRef.current(hotkey.action),
+      }),
+    );
+    return () => {
+      for (const dispose of disposers) dispose();
+    };
+  }, []);
   useOmnibarContribution('video', {
     placeholder: 'Video command (play, seek +30, volume 50, rate 1.5) or stream URL',
     modeLabel: 'Video',

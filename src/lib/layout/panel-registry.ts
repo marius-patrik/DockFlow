@@ -21,30 +21,26 @@ import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/
 
 export { PANEL_IDS, type PanelId };
 
-function lazyPanel(loader: () => Promise<{ default: unknown }>, label: string): ComponentType {
-  const Lazy = lazy(loader as () => Promise<{ default: ComponentType<Record<string, unknown>> }>);
-  // biome-ignore lint/correctness/noComponentHookFactories: registry is built once at module level
-  return function LazyPanel(props: Record<string, unknown>) {
-    return createElement(
-      PanelErrorBoundary,
-      { label: label.replace(/^Loading |…$/g, '') },
-      createElement(
-        Suspense,
-        {
-          // Instant skeleton (not a blank/text-only wait) while the panel
-          // chunk loads; the label stays for screen readers.
-          fallback: createElement(
-            'div',
-            { className: 'flex h-full flex-col gap-3 p-4', role: 'status', 'aria-label': label },
-            createElement('div', { className: 'h-4 w-40 animate-pulse rounded-md bg-muted' }),
-            createElement('div', { className: 'min-h-0 flex-1 animate-pulse rounded-md bg-muted' }),
-            createElement('p', { className: 'shrink-0 text-sm text-muted-foreground' }, label),
-          ),
-        },
-        createElement(Lazy as ComponentType<Record<string, unknown>>, props),
-      ),
-    );
-  };
+/** Loads a panel chunk; resolves to the panel component as `default`. */
+export type PanelLoader = () => Promise<{ default: unknown }>;
+
+/** A lazy panel source: chunk loader plus its loading-skeleton label. */
+export interface PanelSource {
+  loader: PanelLoader;
+  loadingLabel: string;
+}
+
+const lazyComponentCache = new Map<PanelLoader, ComponentType<Record<string, unknown>>>();
+
+/** The React.lazy component for a loader, created once per loader so its
+ * identity (and loaded chunk) is stable across renders and panels. */
+function lazyComponent(loader: PanelLoader): ComponentType<Record<string, unknown>> {
+  let component = lazyComponentCache.get(loader);
+  if (!component) {
+    component = lazy(loader as () => Promise<{ default: ComponentType<Record<string, unknown>> }>);
+    lazyComponentCache.set(loader, component);
+  }
+  return component;
 }
 
 /** Editor files are real Dockview tabs: one panel per file, id `editor:<path>`. */
@@ -66,305 +62,307 @@ export const BROWSER_PAGE_COMPONENT = 'browser-page';
 export const SEARCH_EDITOR_PREFIX = 'search:';
 export const SEARCH_EDITOR_COMPONENT = 'search-editor';
 
-export interface PanelDefinition {
+export interface PanelDefinition extends PanelSource {
   id: PanelId;
   titleKey: string;
-  component: ComponentType;
 }
 
 export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   files: {
     id: 'files',
     titleKey: 'files',
-    component: lazyPanel(
-      () => import('@/panels/FileExplorerPanel').then((m) => ({ default: m.FileExplorerPanel })),
-      'Loading Explorer…',
-    ),
+    loader: () =>
+      import('@/panels/FileExplorerPanel').then((m) => ({ default: m.FileExplorerPanel })),
+    loadingLabel: 'Loading Explorer…',
   },
   git: {
     id: 'git',
     titleKey: 'git',
-    component: lazyPanel(
-      () => import('@/panels/GitPanel').then((module) => ({ default: module.GitPanel })),
-      'Loading Source Control…',
-    ),
+    loader: () => import('@/panels/GitPanel').then((module) => ({ default: module.GitPanel })),
+    loadingLabel: 'Loading Source Control…',
   },
   github: {
     id: 'github',
     titleKey: 'github',
-    component: lazyPanel(
-      () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
-      'Loading Repository…',
-    ),
+    loader: () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
+    loadingLabel: 'Loading Repository…',
   },
   flow: {
     id: 'flow',
     // Panel id stays 'flow' for saved-layout / pinned / start-panel compat;
     // only the user-visible title is Diagram.
     titleKey: 'diagram',
-    component: lazyPanel(
-      () => import('@/panels/FlowPanel').then((module) => ({ default: module.FlowPanel })),
-      'Loading Diagram…',
-    ),
+    loader: () => import('@/panels/FlowPanel').then((module) => ({ default: module.FlowPanel })),
+    loadingLabel: 'Loading Diagram…',
   },
   data: {
     id: 'data',
     titleKey: 'database',
-    component: lazyPanel(
-      () => import('@/panels/DatabasePanel').then((module) => ({ default: module.DatabasePanel })),
-      'Loading database…',
-    ),
+    loader: () =>
+      import('@/panels/DatabasePanel').then((module) => ({ default: module.DatabasePanel })),
+    loadingLabel: 'Loading database…',
   },
   agent: {
     id: 'agent',
     titleKey: 'agent',
-    component: lazyPanel(
-      () => import('@/panels/AgentPanel').then((module) => ({ default: module.AgentPanel })),
-      'Loading agent…',
-    ),
+    loader: () => import('@/panels/AgentPanel').then((module) => ({ default: module.AgentPanel })),
+    loadingLabel: 'Loading agent…',
   },
   browser: {
     id: 'browser',
     titleKey: 'browser.title',
-    component: lazyPanel(
-      () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
-      'Loading browser…',
-    ),
+    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
+    loadingLabel: 'Loading browser…',
   },
   keychain: {
     id: 'keychain',
     titleKey: 'keychain.title',
-    component: lazyPanel(
-      () => import('@/panels/KeychainPanel').then((m) => ({ default: m.KeychainPanel })),
-      'Loading keychain…',
-    ),
+    loader: () => import('@/panels/KeychainPanel').then((m) => ({ default: m.KeychainPanel })),
+    loadingLabel: 'Loading keychain…',
   },
   document: {
     id: 'document',
     titleKey: 'document.title',
-    component: lazyPanel(
-      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
-      'Loading document…',
-    ),
+    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+    loadingLabel: 'Loading document…',
   },
   image: {
     id: 'image',
     titleKey: 'image.title',
-    component: lazyPanel(
-      () => import('@/panels/ImagePanel').then((m) => ({ default: m.ImagePanel })),
-      'Loading Image…',
-    ),
+    loader: () => import('@/panels/ImagePanel').then((m) => ({ default: m.ImagePanel })),
+    loadingLabel: 'Loading Image…',
   },
   slide: {
     id: 'slide',
     titleKey: 'slide.title',
-    component: lazyPanel(
-      () => import('@/panels/SlidePanel').then((m) => ({ default: m.SlidePanel })),
-      'Loading Slide…',
-    ),
+    loader: () => import('@/panels/SlidePanel').then((m) => ({ default: m.SlidePanel })),
+    loadingLabel: 'Loading Slide…',
   },
   sheet: {
     id: 'sheet',
     titleKey: 'sheet.title',
-    component: lazyPanel(
-      () => import('@/panels/SheetPanel').then((m) => ({ default: m.SheetPanel })),
-      'Loading Sheet…',
-    ),
+    loader: () => import('@/panels/SheetPanel').then((m) => ({ default: m.SheetPanel })),
+    loadingLabel: 'Loading Sheet…',
   },
   illustrator: {
     id: 'illustrator',
     titleKey: 'illustrator',
-    component: lazyPanel(
-      () => import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
-      'Loading Vector…',
-    ),
+    loader: () =>
+      import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
+    loadingLabel: 'Loading Vector…',
   },
   terminal: {
     id: 'terminal',
     titleKey: 'terminal',
-    component: lazyPanel(
-      () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
-      'Loading terminal…',
-    ),
+    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loadingLabel: 'Loading terminal…',
   },
   problems: {
     id: 'problems',
     titleKey: 'problems.title',
-    component: lazyPanel(
-      () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
-      'Loading Problems…',
-    ),
+    loader: () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
+    loadingLabel: 'Loading Problems…',
   },
   remote: {
     id: 'remote',
     titleKey: 'remote.title',
-    component: lazyPanel(
-      () => import('@/panels/RemotePanel').then((m) => ({ default: m.RemotePanel })),
-      'Loading Remote…',
-    ),
+    loader: () => import('@/panels/RemotePanel').then((m) => ({ default: m.RemotePanel })),
+    loadingLabel: 'Loading Remote…',
   },
   blender: {
     id: 'blender',
     titleKey: 'blender',
-    component: lazyPanel(
-      () => import('@/panels/BlenderPanel').then((m) => ({ default: m.BlenderPanel })),
-      'Loading 3D Model…',
-    ),
+    loader: () => import('@/panels/BlenderPanel').then((m) => ({ default: m.BlenderPanel })),
+    loadingLabel: 'Loading 3D Model…',
   },
   kicad: {
     id: 'kicad',
     titleKey: 'kicad',
-    component: lazyPanel(
-      () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
-      'Loading PCB…',
-    ),
+    loader: () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+    loadingLabel: 'Loading PCB…',
   },
   cad: {
     id: 'cad',
     titleKey: 'cad',
-    component: lazyPanel(
-      () => import('@/panels/CadPanel').then((m) => ({ default: m.CadPanel })),
-      'Loading CAD…',
-    ),
+    loader: () => import('@/panels/CadPanel').then((m) => ({ default: m.CadPanel })),
+    loadingLabel: 'Loading CAD…',
   },
   music: {
     id: 'music',
     titleKey: 'music.title',
-    component: lazyPanel(
-      () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
-      'Loading Music…',
-    ),
+    loader: () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+    loadingLabel: 'Loading Music…',
   },
   video: {
     id: 'video',
     titleKey: 'video.title',
-    component: lazyPanel(
-      () => import('@/panels/VideoPanel').then((m) => ({ default: m.VideoPanel })),
-      'Loading Video…',
-    ),
+    loader: () => import('@/panels/VideoPanel').then((m) => ({ default: m.VideoPanel })),
+    loadingLabel: 'Loading Video…',
   },
   settings: {
     id: 'settings',
     titleKey: 'settings',
-    component: lazyPanel(
-      () => import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
-      'Loading preferences…',
-    ),
+    loader: () =>
+      import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
+    loadingLabel: 'Loading preferences…',
   },
   appearance: {
     id: 'appearance',
     titleKey: 'appearance',
-    component: lazyPanel(
-      () =>
-        import('@/panels/AppearancePanel').then((module) => ({
-          default: module.AppearancePanel,
-        })),
-      'Loading appearance…',
-    ),
+    loader: () =>
+      import('@/panels/AppearancePanel').then((module) => ({
+        default: module.AppearancePanel,
+      })),
+    loadingLabel: 'Loading appearance…',
   },
   layout: {
     id: 'layout',
     titleKey: 'layoutEditor.title',
-    component: lazyPanel(
-      () =>
-        import('@/panels/LayoutEditorPanel').then((module) => ({
-          default: module.LayoutEditorPanel,
-        })),
-      'Loading layout editor…',
-    ),
+    loader: () =>
+      import('@/panels/LayoutEditorPanel').then((module) => ({
+        default: module.LayoutEditorPanel,
+      })),
+    loadingLabel: 'Loading layout editor…',
   },
 };
 
-/** Component map for DockviewReact (component name === panel id, plus the
- * dynamic per-file editor component; saved layouts restore editor:<path>
- * panels through it, with the path in params). */
-function withErrorBoundary(
-  component: ComponentType,
-  label: string,
-): FunctionComponent<IDockviewPanelProps> {
-  // biome-ignore lint/correctness/noComponentHookFactories: registry built once at module level
-  return function BoundedPanel(props: IDockviewPanelProps) {
-    // Every panel carries its own toolbar slot: PanelToolbar renders
-    // only when the global toolbar is not visible (or always, per
-    // general.panelToolbar), otherwise it is null and content fills.
-    return createElement(
-      'div',
-      { className: 'flex h-full min-h-0 flex-col', 'data-panel-id': props.api.id },
-      createElement(PanelToolbar, { panelId: props.api.id }),
-      createElement(
-        'div',
-        { className: 'relative min-h-0 flex-1 [&>*]:h-full' },
-        createElement(
-          PanelErrorBoundary,
-          { label },
-          createElement(component as ComponentType<Record<string, unknown>>, {
-            ...(props as unknown as Record<string, unknown>),
-          }),
-        ),
-      ),
-    );
-  };
+/** Dynamic panel sources, keyed by the id pattern that selects them.
+ * Legacy Code/PDF panels (saved layouts) restore as the unified Document
+ * app in code mode (see document-code-merge plan). */
+const DYNAMIC_PANEL_SOURCES = {
+  browserPage: {
+    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+    loadingLabel: 'Loading browser…',
+  },
+  documentFile: {
+    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
+    loadingLabel: 'Loading document…',
+  },
+  legacyDocument: {
+    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+    loadingLabel: 'Loading document…',
+  },
+  searchEditor: {
+    loader: () =>
+      import('@/panels/SearchEditorPanel').then((m) => ({ default: m.SearchEditorPanel })),
+    loadingLabel: 'Loading search editor…',
+  },
+  editorFile: {
+    loader: () =>
+      import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
+    loadingLabel: 'Loading Monaco…',
+  },
+} satisfies Record<string, PanelSource>;
+
+/**
+ * Resolve a panel instance id to its source. Dockview panel props carry
+ * the instance id but not the component name it was created with, so
+ * resolution follows the same id conventions as panelTitle and the
+ * panel-creation paths: registry ids are exact, dynamic panels carry a
+ * typed prefix (editor:<path>, search:<id>, browser:<id>,
+ * document:<path>, pdf:<path>), and legacy editor/pdf ids are exact.
+ */
+function panelSourceForId(id: string): { source: PanelSource; boundaryLabel: string } | null {
+  const definition = PANEL_REGISTRY[id as PanelId];
+  if (definition) return { source: definition, boundaryLabel: panelTitle(id) };
+  if (id.startsWith(EDITOR_FILE_PREFIX))
+    return { source: DYNAMIC_PANEL_SOURCES.editorFile, boundaryLabel: 'Panel' };
+  if (id.startsWith(SEARCH_EDITOR_PREFIX))
+    return { source: DYNAMIC_PANEL_SOURCES.searchEditor, boundaryLabel: 'Panel' };
+  if (id.startsWith(BROWSER_PAGE_PREFIX))
+    return { source: DYNAMIC_PANEL_SOURCES.browserPage, boundaryLabel: 'Panel' };
+  if (documentPathFromPanelId(id))
+    return { source: DYNAMIC_PANEL_SOURCES.documentFile, boundaryLabel: 'Panel' };
+  if (id === 'editor' || id === 'pdf')
+    return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
+  return null;
 }
 
-export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanelProps>> = {
-  ...Object.fromEntries(
-    PANEL_IDS.map((id) => [id, withErrorBoundary(PANEL_REGISTRY[id].component, panelTitle(id))]),
-  ),
-  [BROWSER_PAGE_COMPONENT]: withErrorBoundary(
-    lazyPanel(
-      () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
-      'Loading browser…',
+/** Lazy panel content: error boundary plus instant skeleton (not a
+ * blank/text-only wait) while the panel chunk loads; the label stays
+ * for screen readers. */
+function LazyPanelContent({
+  source,
+  panelProps,
+}: {
+  source: PanelSource;
+  panelProps: Record<string, unknown>;
+}) {
+  const label = source.loadingLabel;
+  return createElement(
+    PanelErrorBoundary,
+    { label: label.replace(/^Loading |…$/g, '') },
+    createElement(
+      Suspense,
+      {
+        fallback: createElement(
+          'div',
+          { className: 'flex h-full flex-col gap-3 p-4', role: 'status', 'aria-label': label },
+          createElement('div', { className: 'h-4 w-40 animate-pulse rounded-md bg-muted' }),
+          createElement('div', {
+            className: 'min-h-0 flex-1 animate-pulse rounded-md bg-muted',
+          }),
+          createElement('p', { className: 'shrink-0 text-sm text-muted-foreground' }, label),
+        ),
+      },
+      createElement(lazyComponent(source.loader), panelProps),
     ),
-    'Panel',
-  ),
-  [DOCUMENT_FILE_COMPONENT]: withErrorBoundary(
-    lazyPanel(
-      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
-      'Loading document…',
+  );
+}
+
+/**
+ * The one Dockview panel renderer: registry data decides which chunk
+ * loads for a panel id. Every panel carries its own toolbar slot:
+ * PanelToolbar renders only when the global toolbar is not visible (or
+ * always, per general.panelToolbar), otherwise it is null and content
+ * fills.
+ */
+function RegistryPanel(props: IDockviewPanelProps) {
+  const resolved = panelSourceForId(props.api.id);
+  return createElement(
+    'div',
+    { className: 'flex h-full min-h-0 flex-col', 'data-panel-id': props.api.id },
+    createElement(PanelToolbar, { panelId: props.api.id }),
+    createElement(
+      'div',
+      { className: 'relative min-h-0 flex-1 [&>*]:h-full' },
+      createElement(
+        PanelErrorBoundary,
+        { label: resolved?.boundaryLabel ?? 'Panel' },
+        resolved
+          ? createElement(LazyPanelContent, {
+              source: resolved.source,
+              panelProps: { ...(props as unknown as Record<string, unknown>) },
+            })
+          : createElement(
+              'div',
+              { role: 'alert', className: 'p-4 text-sm text-muted-foreground' },
+              `Unknown panel: ${props.api.id}`,
+            ),
+      ),
     ),
-    'Panel',
-  ),
-  [LEGACY_PDF_FILE_COMPONENT]: withErrorBoundary(
-    lazyPanel(
-      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
-      'Loading document…',
-    ),
-    'Panel',
-  ),
-  // Legacy Code panel (saved layouts): restores as the unified
-  // Document app in code mode (see document-code-merge plan).
-  editor: withErrorBoundary(
-    lazyPanel(
-      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
-      'Loading document…',
-    ),
-    'Panel',
-  ),
-  pdf: withErrorBoundary(
-    lazyPanel(
-      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
-      'Loading document…',
-    ),
-    'Panel',
-  ),
-  [SEARCH_EDITOR_COMPONENT]: withErrorBoundary(
-    lazyPanel(
-      () => import('@/panels/SearchEditorPanel').then((m) => ({ default: m.SearchEditorPanel })),
-      'Loading search editor…',
-    ),
-    'Panel',
-  ),
-  [EDITOR_FILE_COMPONENT]: withErrorBoundary(
-    lazyPanel(
-      () =>
-        import('@/panels/EditorPanel').then((module) => ({
-          default: module.EditorFilePanel,
-        })),
-      'Loading Monaco…',
-    ),
-    'Panel',
-  ),
-};
+  );
+}
+
+/** Component map for DockviewReact (component name === panel id, plus the
+ * dynamic per-file editor component; saved layouts restore editor:<path>
+ * panels through it, with the path in params). Every key renders through
+ * RegistryPanel, which resolves the panel source from the instance id. */
+export const dockviewComponents: Record<
+  string,
+  FunctionComponent<IDockviewPanelProps>
+> = Object.fromEntries(
+  [
+    ...PANEL_IDS,
+    BROWSER_PAGE_COMPONENT,
+    DOCUMENT_FILE_COMPONENT,
+    LEGACY_PDF_FILE_COMPONENT,
+    'editor',
+    'pdf',
+    SEARCH_EDITOR_COMPONENT,
+    EDITOR_FILE_COMPONENT,
+  ].map((key) => [key, RegistryPanel]),
+);
 
 export const dockviewTabComponents = {
   [EDITOR_FILE_TAB]: DockviewTab,

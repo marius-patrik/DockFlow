@@ -227,14 +227,20 @@ export function DatabasePanel() {
 
   const tableEntries = tables.data?.tables ?? [];
   const dbTableRequest = useAppStore((state) => state.dbTableRequest);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: react to request nonce only
+  // React to each new request nonce only; the request payload and the
+  // inline switchConnection are read latest via ref.
+  const dbTableNonce = dbTableRequest?.nonce;
+  const dbTableRequestRef = useRef({ dbTableRequest, switchConnection });
+  dbTableRequestRef.current = { dbTableRequest, switchConnection };
   useEffect(() => {
-    if (!dbTableRequest) return;
-    switchConnection(null);
-    setSchema(dbTableRequest.schema);
-    setTable(dbTableRequest.table);
+    void dbTableNonce;
+    const { dbTableRequest: request, switchConnection: switchLatest } = dbTableRequestRef.current;
+    if (!request) return;
+    switchLatest(null);
+    setSchema(request.schema);
+    setTable(request.table);
     setTab('rows');
-  }, [dbTableRequest?.nonce]);
+  }, [dbTableNonce]);
   // Omnibar: table/schema search, controlled by the sidebar table filter.
   // Submit opens the first matching table; SQL-looking input jumps to the
   // SQL tab (its editor state is local to SqlTab, query is not injected).

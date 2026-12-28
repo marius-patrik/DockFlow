@@ -23,6 +23,26 @@ import {
 import type { Slide, SlideAnimationEntry, SlideDeck, SlideShape } from '@/lib/slide-model';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+/**
+ * Stable React keys for editable rows whose model items carry no id and
+ * are edited by position (a content key would remount the focused input
+ * mid-edit). Ids belong to row slots of one owner list: they survive
+ * value edits and appends, and regenerate when the owner changes.
+ */
+function usePositionalRowIds(ownerId: string | null, count: number): string[] {
+  const [state, setState] = useState<{ ownerId: string | null; ids: string[] }>({
+    ownerId,
+    ids: [],
+  });
+  if (state.ownerId !== ownerId || state.ids.length !== count) {
+    const ids = state.ownerId === ownerId ? state.ids.slice(0, count) : [];
+    while (ids.length < count) ids.push(crypto.randomUUID());
+    setState({ ownerId, ids });
+    return ids;
+  }
+  return state.ids;
+}
+
 const buttonClass = 'rounded-md border px-2 py-1 text-left text-sm hover:bg-accent';
 
 export interface SlideAnimationsSectionProps {
@@ -60,25 +80,36 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
       slides: deck.slides.map((sl) => (sl.id === slide.id ? next : sl)),
     });
 
-  // Animation Painter: next different selection receives the copy.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: painter fires only on selection change; slide/replaceSlide are read at that moment, adding them would re-apply on every deck edit
+  // Animation Painter: next different selection receives the copy. It
+  // fires only on selection change; slide/replaceSlide/selected are read
+  // latest via ref so deck edits do not re-apply the paint.
+  const selectedId = selected?.id;
+  const painterSourceRef = useRef({ slide, replaceSlide, selected });
+  painterSourceRef.current = { slide, replaceSlide, selected };
   useEffect(() => {
+    void selectedId;
     const painter = painterRef.current;
-    if (!painter || !selected || selected.id === painter.fromId) return;
-    replaceSlide(paintAnimations(slide, painter.fromId, selected.id));
+    const {
+      slide: latestSlide,
+      replaceSlide: latestReplaceSlide,
+      selected: latestSelected,
+    } = painterSourceRef.current;
+    if (!painter || !latestSelected || latestSelected.id === painter.fromId) return;
+    latestReplaceSlide(paintAnimations(latestSlide, painter.fromId, latestSelected.id));
     if (!painter.locked) {
       painterRef.current = null;
       setPainterArmed(false);
     } else {
       painterRef.current = { fromId: painter.fromId, locked: true };
     }
-  }, [selected?.id]);
+  }, [selectedId]);
 
   const pane = animationPane(slide);
   const timing = animationTimingSummary(slide);
   const entries = selected ? effectiveAnimations(selected) : [];
   const entry: SlideAnimationEntry | undefined =
     entries.find((e) => e.id === entryId) ?? entries[0];
+  const pathPointIds = usePositionalRowIds(entry?.id ?? null, entry?.pathPoints.length ?? 0);
   const gallery = ANIMATION_CATALOGUE.filter(
     (e) =>
       e.category === category &&
@@ -636,8 +667,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 </button>
               </div>
               {entry.pathPoints.map((point, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: path points are edited by position, coordinates may repeat
-                <div key={i} className="flex items-center gap-1 text-xs">
+                <div key={pathPointIds[i]} className="flex items-center gap-1 text-xs">
                   <span className="w-6">{i + 1}</span>
                   <NumericInput
                     id={`slide-anim-point-${i}-x`}

@@ -389,29 +389,31 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
 
   // Omnibar: controlled by the panel search state (typing filters the form
   // live); selecting a field/section jumps to it and highlights the field.
-  const jumpToField = (requestedSectionId: string | undefined, fieldKey: string) => {
-    const sectionId =
-      requestedSectionId ?? resolveSettingsFieldSection(SETTINGS_SCHEMA.sections, fieldKey);
-    if (!sectionId || !sectionBelongsToSurface(sectionId, surface)) {
-      // Key lives on the other surface (or is unknown): searching for it
-      // shows the match/no-match state instead of a dead jump.
-      setSearch(fieldKey);
+  const jumpToField = useCallback(
+    (requestedSectionId: string | undefined, fieldKey: string) => {
+      const sectionId =
+        requestedSectionId ?? resolveSettingsFieldSection(SETTINGS_SCHEMA.sections, fieldKey);
+      if (!sectionId || !sectionBelongsToSurface(sectionId, surface)) {
+        // Key lives on the other surface (or is unknown): searching for it
+        // shows the match/no-match state instead of a dead jump.
+        setSearch(fieldKey);
+        setTab('form');
+        return;
+      }
+      setSearch('');
+      setSectionId(sectionId);
       setTab('form');
-      return;
-    }
-    setSearch('');
-    setSectionId(sectionId);
-    setTab('form');
-    requestAnimationFrame(() => {
-      const element = document.querySelector(`[data-setting-key="${fieldKey}"]`);
-      element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      element?.classList.add('rounded-md', 'ring-2', 'ring-ring/60');
-      setTimeout(() => element?.classList.remove('ring-2', 'ring-ring/60'), 1600);
-    });
-  };
+      requestAnimationFrame(() => {
+        const element = document.querySelector(`[data-setting-key="${fieldKey}"]`);
+        element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        element?.classList.add('rounded-md', 'ring-2', 'ring-ring/60');
+        setTimeout(() => element?.classList.remove('ring-2', 'ring-ring/60'), 1600);
+      });
+    },
+    [surface],
+  );
   // Deep-link from the command palette: jump to the exact field, whether
   // this panel was already open (event) or mounts after the request.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: jumpToField only sets state + queries the DOM
   useEffect(() => {
     const pending = consumePendingSettingsField();
     if (pending) jumpToField(pending.sectionId, pending.fieldKey);
@@ -421,7 +423,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     };
     window.addEventListener(SETTINGS_FIELD_EVENT, onRequest);
     return () => window.removeEventListener(SETTINGS_FIELD_EVENT, onRequest);
-  }, []);
+  }, [jumpToField]);
 
   useOmnibarContribution(surface === 'appearance' ? 'appearance' : 'settings', {
     placeholder: `Search ${title.toLowerCase()}…`,

@@ -431,11 +431,13 @@ export function BlenderPanel() {
   if (!document) return <PanelLoading label="Opening scene…" />;
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: panel-scoped Blender keymap
-    <div
+    // Panel-scoped Blender keymap: the section takes click/programmatic
+    // focus (tabIndex -1) and keys bubble from any focused control inside;
+    // tab order enters through the panel's own controls.
+    <section
+      aria-label="3D Model"
       className="relative flex h-full min-h-0 outline-none"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard target for edit-mode keys
-      tabIndex={0}
+      tabIndex={-1}
       onMouseMove={(event) => {
         if (!brushModal) return;
         const dx = event.clientX - brushModal.startX;
@@ -793,6 +795,6 @@ export function BlenderPanel() {
           </Button>
         </div>
       </PanelSidebar>
-    </div>
+    </section>
   );
 }

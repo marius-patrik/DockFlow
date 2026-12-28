@@ -1,6 +1,14 @@
 /** Part 1 of 1 — split from ../FlowPanel.tsx; entry re-exports all parts. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ComponentType,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { DiagramLoading } from '@/components/flow/DiagramLoading';
@@ -102,6 +110,7 @@ export function FlowPanel() {
   const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
   const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
   const renderSeq = useRef(0);
+  const svgHostRef = useRef<HTMLDivElement | null>(null);
   const mergedFor = useRef<string | null>(null);
   // Per-diagram save ownership (docs/plans/async-ownership.md): one
   // revisioned queue + debounce timer per diagram key, so editing A
@@ -122,9 +131,12 @@ export function FlowPanel() {
   const currentKeyRef = useRef(currentKey);
   currentKeyRef.current = currentKey;
 
+  const persistLocal = useCallback((next: DiagramItem[], key: string | null) => {
+    saveLocalDiagrams(next, key);
+  }, []);
+
   const current = diagrams.find((diagram) => diagram.key === currentKey) ?? diagrams[0] ?? null;
   const diagramRequest = useAppStore((state) => state.diagramRequest);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: react to request nonce only
   useEffect(() => {
     if (!diagramRequest) return;
     const target =
@@ -134,7 +146,7 @@ export function FlowPanel() {
       setCurrentKey(target.key);
       persistLocal(diagramsRef.current, target.key);
     }
-  }, [diagramRequest?.nonce]);
+  }, [diagramRequest, persistLocal]);
 
   // Load Monaco off the open path: after first paint, on idle. If the user
   // is already typing in the fallback textarea, hold the swap until blur so
@@ -184,13 +196,11 @@ export function FlowPanel() {
   const updateMutation = useMutation(trpc.diagrams.update.mutationOptions());
   const deleteMutation = useMutation(trpc.diagrams.delete.mutationOptions());
 
-  const persistLocal = useCallback((next: DiagramItem[], key: string | null) => {
-    saveLocalDiagrams(next, key);
-  }, []);
-
   // On sign-in: import local-only diagrams, then mirror the server list.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: run once per signed-in user; refs hold latest diagrams/current
-  useEffect(() => {
+  // An Effect Event: the merge reads the latest diagrams/mutations via
+  // refs and closures, but only session/server-list changes trigger it
+  // (and the mergedFor guard makes it once per signed-in user).
+  const mergeServerDiagrams = useEffectEvent(() => {
     if (!session || !serverList.data) return;
     if (mergedFor.current === session.user.id) return;
     mergedFor.current = session.user.id;
@@ -259,6 +269,10 @@ export function FlowPanel() {
       }
       await queryClient.invalidateQueries({ queryKey: trpc.diagrams.list.queryKey() });
     })();
+  });
+  useEffect(() => {
+    void [session, serverList.data]; // trigger only: merge reads latest values
+    mergeServerDiagrams();
   }, [session, serverList.data]);
 
   const syncToServer = useCallback(
@@ -560,6 +574,34 @@ export function FlowPanel() {
     current !== null &&
     noticeDismissedKey !== current.key;
 
+  // Mermaid renders with securityLevel 'strict' (labels sanitised);
+  // parse its SVG as XML and insert the node with any active content
+  // stripped, rather than injecting the markup string as HTML.
+  useEffect(() => {
+    void effectiveMode; // trigger only: preview host mounts on entering code mode
+    const host = svgHostRef.current;
+    if (!host || !svg) return;
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    if (root.tagName.toLowerCase() !== 'svg') {
+      host.replaceChildren();
+      return;
+    }
+    for (const element of [root, ...root.querySelectorAll('*')]) {
+      if (element.tagName.toLowerCase() === 'script') element.remove();
+      for (const attribute of [...element.attributes]) {
+        const name = attribute.name.toLowerCase();
+        if (
+          name.startsWith('on') ||
+          ((name === 'href' || name === 'xlink:href') &&
+            attribute.value.trim().toLowerCase().startsWith('javascript:'))
+        ) {
+          element.removeAttribute(attribute.name);
+        }
+      }
+    }
+    host.replaceChildren(document.importNode(root, true));
+  }, [svg, effectiveMode]);
+
   return (
     <div className="relative flex h-full min-h-0 flex-col">
       {effectiveMode === 'visual' ? (
@@ -679,11 +721,10 @@ export function FlowPanel() {
                 >
                   {svg ? (
                     <div
+                      ref={svgHostRef}
                       style={{
                         transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
                       }}
-                      // biome-ignore lint/security/noDangerouslySetInnerHtml: mermaid SVG output, securityLevel 'strict' sanitises labels
-                      dangerouslySetInnerHTML={{ __html: svg }}
                     />
                   ) : rendering || !renderError ? (
                     <DiagramLoading

@@ -9,6 +9,9 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+
+import { parseYaml } from '../src/lib/parse-yaml';
 
 const root = path.join(import.meta.dir, '..');
 type Rgba = [number, number, number, number];
@@ -214,17 +217,20 @@ function auditProfile(
 
 const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
-const profilesDir = path.join(root, 'profiles');
+// Profile colour layers the app actually loads (theme-stack imports
+// profiles/color.yaml) plus the selectable themes/<pack>.json copies:
+// both audited so the copies cannot diverge into a contrast failure.
+const profilesDir = path.join(root, '.data', 'resourcepacks');
 if (existsSync(profilesDir)) {
   for (const name of readdirSync(profilesDir).sort()) {
-    const file = path.join(profilesDir, name, 'color.yaml');
+    const file = path.join(profilesDir, name, 'profiles', 'color.yaml');
     if (!existsSync(file)) continue;
     const doc = parseYaml<{ settings?: Record<string, Record<string, Record<string, string>>> }>(
       readFileSync(file, 'utf8'),
     );
     const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
     for (const mode of ['dark', 'light'] as const) {
-      if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
+      if (themeVars[mode]) all.push(...auditProfile(`${name}-profile`, mode, themeVars[mode]));
     }
   }
 }

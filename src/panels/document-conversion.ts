@@ -104,8 +104,15 @@ export function useDocumentConversion({
     return wysiwygRef.current?.editor.getJSON() ?? stateRef.current.docJson;
   }, [stateRef, wysiwygRef]);
 
+  const extractToDoc = useCallback(async (): Promise<unknown> => {
+    if (!pdfBytes) throw new Error(t('document.pdfNotLoaded', 'PDF is not loaded yet'));
+    const result = await client.document.pdf.extractText.mutate({
+      dataBase64: bytesToBase64(pdfBytes),
+    });
+    return result.doc;
+  }, [client, pdfBytes, t]);
+
   /** Typst body (no preamble) for the current content, any mode. */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: extractToDoc is stable via pdfDoc/t; declared below
   const toTypstBody = useCallback(async (): Promise<string> => {
     const current = stateRef.current;
     switch (current.mode) {
@@ -135,15 +142,7 @@ export function useDocumentConversion({
           .source;
       }
     }
-  }, [client, currentDoc, pandoc, t]);
-
-  const extractToDoc = useCallback(async (): Promise<unknown> => {
-    if (!pdfBytes) throw new Error(t('document.pdfNotLoaded', 'PDF is not loaded yet'));
-    const result = await client.document.pdf.extractText.mutate({
-      dataBase64: bytesToBase64(pdfBytes),
-    });
-    return result.doc;
-  }, [client, pdfBytes, t]);
+  }, [client, currentDoc, extractToDoc, pandoc, stateRef, t]);
 
   /**
    * Typst source with the page-setup preamble applied. The server

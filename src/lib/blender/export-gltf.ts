@@ -21,6 +21,13 @@ import { normalizeUvData } from './uv-unwrap';
  * cameras/lights/empties become nodes, imported mesh assets are inlined
  * as their original glTF scene under a wrapper node when they are JSON. */
 
+/** glTF 2.0 attribute and extension names are spec-fixed strings. */
+const GLTF_POSITION = 'POSITION';
+const GLTF_NORMAL = 'NORMAL';
+const GLTF_TEXCOORD_0 = 'TEXCOORD_0';
+const GLTF_COLOR_0 = 'COLOR_0';
+const GLTF_KHR_LIGHTS_PUNCTUAL = 'KHR_lights_punctual';
+
 type Geometry = {
   positions: number[];
   normals: number[];
@@ -485,14 +492,9 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
         });
         return {
           attributes: {
-            // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
-            POSITION: posAccessor,
-            // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
-            NORMAL: posAccessor + 1,
-            ...(uvAccessor !== null
-              ? // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
-                { TEXCOORD_0: uvAccessor }
-              : {}),
+            [GLTF_POSITION]: posAccessor,
+            [GLTF_NORMAL]: posAccessor + 1,
+            ...(uvAccessor !== null ? { [GLTF_TEXCOORD_0]: uvAccessor } : {}),
           },
           indices: idxAccessor,
           material: slotMaterialIndex(slot),
@@ -550,8 +552,7 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       name: object.name,
       primitives: [
         {
-          // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
-          attributes: { POSITION: posAccessor, COLOR_0: posAccessor + 1 },
+          attributes: { [GLTF_POSITION]: posAccessor, [GLTF_COLOR_0]: posAccessor + 1 },
           material: materials.length - 1,
           mode: 0,
         },
@@ -610,8 +611,7 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       name: greasePencil.name,
       primitives: [
         {
-          // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
-          attributes: { POSITION: posAccessor, NORMAL: posAccessor + 1 },
+          attributes: { [GLTF_POSITION]: posAccessor, [GLTF_NORMAL]: posAccessor + 1 },
           indices: posAccessor + 2,
           material: materials.length - 1,
         },
@@ -688,7 +688,11 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       ...(meshIndexByObject.has(object.id) ? { mesh: meshIndexByObject.get(object.id) } : {}),
       ...(cameraIndexByObject.has(object.id) ? { camera: cameraIndexByObject.get(object.id) } : {}),
       ...(lightIndexByObject.has(object.id)
-        ? { extensions: { KHR_lights_punctual: { light: lightIndexByObject.get(object.id) } } }
+        ? {
+            extensions: {
+              [GLTF_KHR_LIGHTS_PUNCTUAL]: { light: lightIndexByObject.get(object.id) },
+            },
+          }
         : {}),
       children: document.objects
         .filter((child) => child.parentId === object.id)
@@ -758,8 +762,8 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     cameras,
     ...(lights.length > 0
       ? {
-          extensionsUsed: ['KHR_lights_punctual'],
-          extensions: { KHR_lights_punctual: { lights } },
+          extensionsUsed: [GLTF_KHR_LIGHTS_PUNCTUAL],
+          extensions: { [GLTF_KHR_LIGHTS_PUNCTUAL]: { lights } },
         }
       : {}),
     materials,

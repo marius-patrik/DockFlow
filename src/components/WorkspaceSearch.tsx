@@ -99,8 +99,11 @@ export function WorkspaceSearchResults({
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const shownCount = Math.min(renderCount, cappedTotal);
   const hasMore = shownCount < cappedTotal;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: shownCount re-observes the moved sentinel after each chunk mounts
   useEffect(() => {
+    // shownCount is a trigger only: after each chunk mounts the sentinel
+    // moves, and re-observing it forces an initial intersection callback
+    // (a still-visible sentinel would otherwise never refire).
+    void [shownCount];
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
     const observer = new IntersectionObserver(

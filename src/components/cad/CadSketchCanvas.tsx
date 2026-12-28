@@ -1,5 +1,5 @@
 import { Circle, Square, Trash2 } from 'lucide-react';
-import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { snapSketchPoint } from '@/lib/cad/customisation';
@@ -50,6 +50,18 @@ export function CadSketchCanvas({
   ) => Promise<void>;
   entityPoint: (entity: CadSketchEntity, point: CadPointRef['point']) => [number, number];
 }) {
+  // Set when a handle drag starts so the click that follows pointer-up
+  // does not also add a draft point at the release position.
+  const suppressClickRef = useRef(false);
+
+  const toSketchCoords = (event: React.MouseEvent<SVGSVGElement>): [number, number] => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return [
+      ((event.clientX - rect.left) / rect.width) * 120 - 60,
+      -(((event.clientY - rect.top) / rect.height) * 90 - 45),
+    ];
+  };
+
   return (
     <div>
       <div className="mb-1 text-xs font-medium text-muted-foreground">
@@ -58,51 +70,114 @@ export function CadSketchCanvas({
       <svg
         viewBox="-60 -45 120 90"
         className="w-full cursor-crosshair rounded-md border border-border bg-muted/30"
-        role="img"
         aria-label="Sketch canvas"
         onKeyDown={(event) => {
           if (event.key === 'Enter') closeDraft();
         }}
         onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
-          const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+          }
+          const [x, y] = toSketchCoords(event);
           setDraftPoints((points) => [
             ...points,
             snapSketchPoint(cadPrefs, [x, y], points[points.length - 1]),
           ]);
         }}
+        onPointerDown={(event) => {
+          // Drag handles are visual only; hit-test their points here so
+          // the shapes themselves carry no pointer handlers.
+          if (sketch?.kind !== 'sketch') return;
+          const [x, y] = toSketchCoords(event);
+          for (const [index, entity] of sketch.entities.entries()) {
+            for (const point of ['start', 'end'] as const) {
+              const [px, py] = entityPoint(entity, point);
+              if (Math.hypot(px - x, py - y) <= 3) {
+                dragRef.current = { entity: index, point };
+                suppressClickRef.current = true;
+                return;
+              }
+            }
+          }
+        }}
         onPointerUp={(event) => {
           const drag = dragRef.current;
           dragRef.current = null;
           if (!drag || sketch?.kind !== 'sketch') return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
-          const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
+          const [x, y] = toSketchCoords(event);
+          // The click after pointer-up consumes the suppression; clear
+          // it on a timeout too in case no click reaches the canvas.
+          setTimeout(() => {
+            suppressClickRef.current = false;
+          }, 0);
           void applySketch(sketch.entities, sketchConstraints, { point: drag, x, y });
         }}
       >
+        <title>Sketch canvas</title>
         {sketch?.kind === 'sketch' &&
           sketch.entities.map((entity, index) => {
-            const stroke = selectedEntities.includes(index)
+            const selected = selectedEntities.includes(index);
+            const stroke = selected
               ? 'var(--info)'
               : solveResult?.unconstrainedEntities.includes(index)
                 ? 'var(--warning)'
                 : solveResult?.status === 'fully-constrained'
                   ? 'var(--success)'
                   : 'currentColor';
-            const select = (event: React.MouseEvent) => {
-              event.stopPropagation();
+            const toggleSelected = () =>
               setSelectedEntities((current) =>
                 current.includes(index)
                   ? current.filter((i) => i !== index)
                   : [...current.slice(-1), index],
               );
+            // Entities are toggle switches: click or Enter/Space selects,
+            // arrow keys move the start point (Shift+arrows the end
+            // point) by 1 mm — the keyboard path for handle dragging.
+            const entityProps = {
+              role: 'switch' as const,
+              'aria-checked': selected,
+              'aria-label':
+                `Sketch entity ${index + 1}. Enter selects, arrow keys move ` +
+                'the start point, Shift and arrow keys move the end point.',
+              tabIndex: 0,
+              className: 'cursor-pointer outline-none focus-visible:stroke-(--ring)',
+              onClick: (event: React.MouseEvent) => {
+                event.stopPropagation();
+                toggleSelected();
+              },
+              onKeyDown: (event: React.KeyboardEvent) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  toggleSelected();
+                  return;
+                }
+                const delta: [number, number] | undefined =
+                  event.key === 'ArrowLeft'
+                    ? [-1, 0]
+                    : event.key === 'ArrowRight'
+                      ? [1, 0]
+                      : event.key === 'ArrowUp'
+                        ? [0, 1]
+                        : event.key === 'ArrowDown'
+                          ? [0, -1]
+                          : undefined;
+                if (!delta || sketch?.kind !== 'sketch') return;
+                event.preventDefault();
+                event.stopPropagation();
+                const point = event.shiftKey ? 'end' : 'start';
+                const [px, py] = entityPoint(entity, point);
+                void applySketch(sketch.entities, sketchConstraints, {
+                  point: { entity: index, point },
+                  x: px + delta[0],
+                  y: py + delta[1],
+                });
+              },
             };
             return (
               <g key={JSON.stringify(entity)}>
                 {entity.type === 'circle' ? (
-                  // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
                   <circle
                     cx={entity.cx}
                     cy={-entity.cy}
@@ -110,13 +185,9 @@ export function CadSketchCanvas({
                     fill="none"
                     stroke={stroke}
                     strokeWidth={1.4}
-                    role="img"
-                    tabIndex={-1}
-                    aria-label={`Sketch entity ${index + 1}`}
-                    onClick={select}
+                    {...entityProps}
                   />
                 ) : entity.type === 'line' ? (
-                  // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
                   <line
                     x1={entity.x1}
                     y1={-entity.y1}
@@ -124,43 +195,27 @@ export function CadSketchCanvas({
                     y2={-entity.y2}
                     stroke={stroke}
                     strokeWidth={1.4}
-                    role="img"
-                    tabIndex={-1}
-                    aria-label={`Sketch entity ${index + 1}`}
-                    onClick={select}
+                    {...entityProps}
                   />
                 ) : (
-                  // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
                   <path
                     d={`M ${entity.x1} ${-entity.y1} Q ${entity.xm} ${-entity.ym} ${entity.x2} ${-entity.y2}`}
                     fill="none"
                     stroke={stroke}
                     strokeWidth={1.4}
-                    role="img"
-                    tabIndex={-1}
-                    aria-label={`Sketch entity ${index + 1}`}
-                    onClick={select}
+                    {...entityProps}
                   />
                 )}
                 {(['start', 'end'] as const).map((point) => {
                   const [px, py] = entityPoint(entity, point);
                   return (
-                    // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
                     <circle
                       key={point}
                       cx={px}
                       cy={-py}
                       r={1.6}
                       fill={stroke}
-                      role="img"
-                      tabIndex={-1}
-                      aria-label={`Drag entity ${index + 1} ${point}`}
                       className="cursor-move"
-                      onPointerDown={(event) => {
-                        event.stopPropagation();
-                        dragRef.current = { entity: index, point };
-                      }}
-                      onClick={(event) => event.stopPropagation()}
                     />
                   );
                 })}
