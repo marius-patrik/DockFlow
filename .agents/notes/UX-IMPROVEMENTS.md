@@ -784,6 +784,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   longer commits 0 or a fallback mid-edit.
   Remaining: 44 raw number fields in Image/Slide/KiCad/
   Illustrator/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 16 (TODO row 53): every Slide numeric field
+  (custom deck width/height in inches, background fill scale and
+  offsets %, insert-table columns/rows, master placeholder x/y/w/h
+  in inches, media shape numbers, grid spacing and guide position
+  in inches) renders the shared control with its existing bounds;
+  typed cm converts to inches, clearing no longer commits 0 or a
+  fallback mid-edit. Remaining: 35 raw number fields in
+  Image/KiCad/Illustrator/VS Code/Music/CAD and the theme-var
+  editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

@@ -154,4 +154,18 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('500%', { min: 10, max: 400, step: 1, unit: '%' })).toBe(400);
     expect(commitNumericInput('', { min: 0, step: 1 })).toBeNull();
   });
+
+  // Field configs the Slide sections render (TODO row 53): deck size
+  // and grid spacing clamp in inches with typed cm converting, table
+  // columns/rows clamp to their dialog bounds, fill scale/offset
+  // percent parses, clearing commits nothing instead of the old 0.
+  test('slide fields clamp, convert lengths and keep value on clear', () => {
+    expect(commitNumericInput('0', { min: 1, max: 30, step: 0.1, unit: 'in' })).toBe(1);
+    expect(commitNumericInput('25.4cm', { min: 1, max: 30, step: 0.1, unit: 'in' })).toBe(10);
+    expect(commitNumericInput('0', { min: 0.01, max: 5, step: 0.01, unit: 'in' })).toBe(0.01);
+    expect(commitNumericInput('99', { min: 1, max: 20, step: 1 })).toBe(20);
+    expect(commitNumericInput('99', { min: 1, max: 50, step: 1 })).toBe(50);
+    expect(commitNumericInput('150%', { step: 1, unit: '%' })).toBe(150);
+    expect(commitNumericInput('', { min: 1, max: 30, step: 0.1, unit: 'in' })).toBeNull();
+  });
 });
