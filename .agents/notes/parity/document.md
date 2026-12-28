@@ -527,22 +527,22 @@
 
 ### Proofing
 
-- [ ] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — partial 2026-12-27: F7 Editor pane with ignore + change (apply fix) per issue; ignore-all, add-to-dictionary and change-all remain
-- [ ] Check document / selection; recheck document
+- [x] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — slice 26 Review Proofing tab actions + `applyProofingAction` change-all spans, unit-tested 2026-12-28
+- [x] Check document / selection; recheck document — slice 26 `runProofingCheck` scopes, recheck resurfaces ignore-all, unit-tested
 - [ ] Grammar/style suggestions with explanations (Editor) — partial 2026-12-27: deterministic rule engine `src/lib/document/proofing.ts` (repeated word, sentence capitalisation, long sentences, filler phrases, contractions/informal words, over-used vocabulary, punctuation conventions) with per-issue message + mechanical fix, run server-side via `document.proofing.analyze` (auto-MCP); ML grammar suggestions remain
 - [x] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions — 0–100 score (weighted issues per 100 words) + all seven category counts in the Editor pane, unit-tested 2026-12-27 (spelling is a common-misspelling table; full dictionary proofing above remains)
-- [ ] Proofing options (partial 2026-12-27: options model + dictionary/ignore-all filtering in review engine; settings UI remains): check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
-- [ ] Grammar settings per language (rule toggles)
+- [x] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words — slice 26 Proofing tab toggles persisted + confused-word rules
+- [ ] Grammar settings per language (rule toggles) — partial slice 26: `disabledRules` per-language engine + tests; settings UI remains
 - [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Exclude dictionary (words always flagged)
-- [ ] Set proofing language per selection; detect language automatically
-- [ ] Do not check spelling/grammar marking per run
+- [x] Exclude dictionary (words always flagged) — slice 26 exclude list UI + always-flagged spelling issues, unit-tested
+- [x] Set proofing language per selection; detect language automatically — slice 26 `detectProofingLanguage` en/cs/sk/de/fr/es + selection language picker, unit-tested
+- [ ] Do not check spelling/grammar marking per run — partial slice 26: `noProofRuns` engine + tests; editor marking UI remains
 - [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Status-bar word count live + click opens dialog
-- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence
+- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence — partial slice 26: sentence segmentation + speechSynthesis play/stop in Review bar; speed/voice/highlight settings engine only
 - [ ] Accessibility checker (§17) from Review
-- [ ] Translate: selection / document, language pair, insert translation
+- [x] Translate: selection / document, language pair, insert translation — slice 26 deterministic glossary en/cs/sk/de/fr/es, unknown words pass through marked; full MT service remains a dependency decision
 - [ ] Translate mini-translator on hover/selection
 - [ ] Language preferences integration (§1)
 
@@ -561,26 +561,26 @@
 ### Tracking
 
 - [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline
+- [x] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline — slice 26 `TrackChangesDisplay` model + balloons toggle + deterministic author colours in reviewing pane
 - [x] Simple markup / all markup / no markup / original display modes — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Reviewing pane (vertical/horizontal): summary + detailed list — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Accept change / accept all / accept all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Reject change / reject all / reject all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Previous/next change navigation
+- [x] Previous/next change navigation — slice 26 `adjacentRevisionIndex` wrapping + Review bar buttons, unit-tested
 - [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking)
 - [ ] Revision author/date metadata; revisions round-trip in docx
 - [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Combine revisions from multiple documents — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Accept/reject in compared/combined result
-- [ ] Show source documents panes in compare
+- [x] Accept/reject in compared/combined result — slice 26 `settleComparedRevision` + per-result buttons, unit-tested
+- [x] Show source documents panes in compare — slice 26 original → revised source pane in Review bar
 
 ### Protect
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [ ] Editable ranges with per-user/group exceptions
-- [ ] Start enforcing protection (password); stop protection
+- [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
 - [ ] Block authors (range locking for co-authoring)
 - [ ] Protect form / legacy form fields (§11)
 
