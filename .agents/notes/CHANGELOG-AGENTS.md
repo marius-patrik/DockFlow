@@ -5849,3 +5849,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (336 checked / 453 open on branch); 5 honest partials annotated
   (OS printer enumeration, per-section sources, booklet page-setup
   integration, imposed-PDF binary, Print-to-PDF binary parity).
+
+- 2026-12-27: Language-pack format plan (`docs/plans/language-pack-format.md`,
+  TODO 113): Dockflow language packs are VS Code language-pack extensions
+  (`contributes.localizations`, `translations/*.i18n.json`) extended under a
+  `dockflow.localization` manifest block; `package.nls`/`bundle.l10n`
+  import/export, per-key layering, live switching, code-free validator,
+  EN/CS/SK migration. Planning only.
