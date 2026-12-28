@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -175,14 +176,11 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
           {(['x', 'y', 'blur', 'spread'] as const).map((field) => (
             <div key={field} className="flex items-center gap-1 text-xs text-muted-foreground">
               {field}
-              <Input
-                type="number"
+              <NumericInput
                 value={layer[field]}
                 className="w-16 font-mono text-xs"
                 aria-label={`Shadow ${field}`}
-                onChange={(event) =>
-                  patch(index, { [field]: Number.parseFloat(event.target.value) || 0 })
-                }
+                onChange={(value) => patch(index, { [field]: value })}
               />
             </div>
           ))}
@@ -356,17 +354,16 @@ function EasingEditor({ value, onChange }: { value: string; onChange: (value: st
         ? (['x1', 'y1', 'x2', 'y2'] as const).map((field) => (
             <div key={field} className="flex items-center gap-1 text-xs text-muted-foreground">
               {field}
-              <Input
-                type="number"
+              <NumericInput
                 step={0.05}
                 value={curve[field]}
                 className="w-20 font-mono text-xs"
                 aria-label={`Easing ${field}`}
-                onChange={(event) =>
+                onChange={(value) =>
                   onChange(
                     serializeEasing({
                       ...curve,
-                      [field]: Number.parseFloat(event.target.value) || 0,
+                      [field]: value,
                     }),
                   )
                 }
@@ -511,17 +508,15 @@ function LengthExpressionEditor({
       </Select>
       {expression.kind === 'number-unit' ? (
         <>
-          <Input
-            type="number"
-            step="any"
+          <NumericInput
             value={expression.amount}
             className="w-24 font-mono text-xs"
             aria-label="Amount"
-            onChange={(event) =>
+            onChange={(value) =>
               onChange(
                 serializeLengthExpression({
                   ...expression,
-                  amount: Number.parseFloat(event.target.value) || 0,
+                  amount: value,
                 }),
               )
             }
@@ -567,17 +562,15 @@ function LengthExpressionEditor({
           {expression.kind === 'calc-var-multiplier' ? (
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               ×
-              <Input
-                type="number"
-                step="any"
+              <NumericInput
                 value={expression.multiplier}
                 className="w-20 font-mono text-xs"
                 aria-label="Multiplier"
-                onChange={(event) =>
+                onChange={(value) =>
                   onChange(
                     serializeLengthExpression({
                       ...expression,
-                      multiplier: Number.parseFloat(event.target.value) || 0,
+                      multiplier: value,
                     }),
                   )
                 }

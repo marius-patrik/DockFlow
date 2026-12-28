@@ -41,6 +41,7 @@ const suppressedToasts = new Map<
     type?: string | undefined;
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
+    data?: unknown;
   }
 >();
 /** Live toast id → last type, so a cue sounds on type change only. */
@@ -59,14 +60,23 @@ function recordToast(
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
     type?: string | undefined;
+    data?: unknown;
   },
 ): void {
   if (typeof options.title !== 'string') return;
+  // Deep link (UX §13): toast.add({ data: { panelId } }) makes the
+  // bell record open that panel — agent/background completions land
+  // the user back on the surface that finished.
+  const panelId =
+    options.data && typeof options.data === 'object' && 'panelId' in options.data
+      ? (options.data as { panelId?: unknown }).panelId
+      : undefined;
   recordNotification({
     toastId: id,
     title: options.title,
     ...(typeof options.description === 'string' ? { description: options.description } : {}),
     ...(options.type ? { type: options.type } : {}),
+    ...(typeof panelId === 'string' && panelId ? { panelId } : {}),
   });
 }
 

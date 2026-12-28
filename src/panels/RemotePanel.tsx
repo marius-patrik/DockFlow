@@ -4,7 +4,7 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import type { HostAuthMethod } from '@/lib/host-types';
+import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 
 /**
@@ -29,20 +29,6 @@ export function RemotePanel() {
     hostname,
     setHostname,
     qr,
-    hostName,
-    setHostName,
-    hostAddress,
-    setHostAddress,
-    hostUser,
-    setHostUser,
-    hostPort,
-    setHostPort,
-    hostAuth,
-    setHostAuth,
-    hostCredentialItem,
-    setHostCredentialItem,
-    vaultItems,
-    vaultStatus,
     netcheck,
     taildropTarget,
     setTaildropTarget,
@@ -83,9 +69,7 @@ export function RemotePanel() {
     updateCheck,
     whois,
     setActive,
-    createHost,
     deleteHost,
-    importConfig,
     testHost,
     connectShell,
     shareUrl,
@@ -693,87 +677,7 @@ export function RemotePanel() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap gap-2">
-            <Input
-              value={hostName}
-              onChange={(e) => setHostName(e.target.value)}
-              placeholder={t('hosts.name')}
-              aria-label={t('hosts.name')}
-              className="w-36"
-            />
-            <Input
-              value={hostAddress}
-              onChange={(e) => setHostAddress(e.target.value)}
-              placeholder={t('hosts.hostname')}
-              aria-label={t('hosts.hostname')}
-              className="w-52"
-            />
-            <Input
-              value={hostUser}
-              onChange={(e) => setHostUser(e.target.value)}
-              placeholder={t('hosts.username')}
-              aria-label={t('hosts.username')}
-              className="w-32"
-            />
-            <Input
-              value={hostPort}
-              onChange={(e) => setHostPort(e.target.value)}
-              placeholder={t('hosts.port')}
-              aria-label={t('hosts.port')}
-              className="w-20"
-              inputMode="numeric"
-            />
-            <select
-              value={hostAuth}
-              onChange={(e) => setHostAuth(e.target.value as HostAuthMethod)}
-              aria-label={t('hosts.authMethod')}
-              className="h-9 rounded-md border bg-transparent px-2 text-sm"
-            >
-              <option value="agent">{t('hosts.authAgent')}</option>
-              <option value="identity-file">{t('hosts.authIdentityFile')}</option>
-              <option value="keychain-key">{t('hosts.authKeychainKey')}</option>
-              <option value="keychain-password">{t('hosts.authKeychainPassword')}</option>
-            </select>
-            {hostAuth.startsWith('keychain') ? (
-              <select
-                value={hostCredentialItem}
-                onChange={(e) => setHostCredentialItem(e.target.value)}
-                aria-label={t('hosts.credentialItem')}
-                className="h-9 rounded-md border bg-transparent px-2 text-sm"
-              >
-                <option value="">
-                  {vaultStatus === 'unlocked'
-                    ? t('hosts.credentialItem')
-                    : t('hosts.unlockKeychain')}
-                </option>
-                {vaultItems
-                  .filter((i) => i.record.type === (hostAuth === 'keychain-key' ? 'key' : 'login'))
-                  .map((i) => (
-                    <option key={i.record.id} value={i.record.id}>
-                      {i.record.title}
-                    </option>
-                  ))}
-              </select>
-            ) : null}
-            <Button
-              disabled={!hostName || !hostAddress || createHost.isPending}
-              onClick={() =>
-                createHost.mutate({
-                  name: hostName,
-                  hostname: hostAddress,
-                  username: hostUser || null,
-                  port: Number(hostPort) || 22,
-                  authMethod: hostAuth,
-                  credentialItemId: hostCredentialItem || null,
-                })
-              }
-            >
-              <Plus className="size-4" /> {t('hosts.add')}
-            </Button>
-            <Button variant="outline" onClick={() => importConfig.mutate()}>
-              {t('hosts.importConfig')}
-            </Button>
-          </div>
+          <RemoteHostForm core={core} />
         </section>
       </div>
     </div>

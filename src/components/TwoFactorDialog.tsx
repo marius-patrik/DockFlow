@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { MultiStepProgress } from '@/components/MultiStepProgress';
+import { MultiStepSummary } from '@/components/MultiStepSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,6 +18,8 @@ import { passkey, twoFactor, useSession } from '@/lib/auth-client';
 import { passkeyCeremonyOutcome } from '@/lib/auth-form/passkey-ceremony-outcome';
 import { passkeyDeleteWarning } from '@/lib/auth-form/passkey-delete-warning';
 import { passkeySupport } from '@/lib/auth-form/passkey-support';
+import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
+import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';
 
 type Step = 'status' | 'enroll' | 'backup-codes';
@@ -32,6 +37,7 @@ export function TwoFactorDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const { data: session, refetch } = useSession();
   const enabled = Boolean(
     (session?.user as { twoFactorEnabled?: boolean } | undefined)?.twoFactorEnabled,
@@ -45,6 +51,7 @@ export function TwoFactorDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [flowOrigin, setFlowOrigin] = useState<'enroll' | 'regenerate' | null>(null);
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
   const passkeyUi =
@@ -119,6 +126,7 @@ export function TwoFactorDialog({
       setBackupCodes([]);
       setError(null);
       setCopied(false);
+      setFlowOrigin(null);
     }
     onOpenChange(next);
   };
@@ -145,6 +153,7 @@ export function TwoFactorDialog({
       setQrDataUrl('');
     }
     setBusy(false);
+    setFlowOrigin('enroll');
     setStep('enroll');
   };
 
@@ -158,6 +167,8 @@ export function TwoFactorDialog({
     }
     setBusy(false);
     setCode('');
+    setTotpUri('');
+    setQrDataUrl('');
     await refetch();
     setStep('backup-codes');
   };
@@ -172,6 +183,7 @@ export function TwoFactorDialog({
     }
     setBackupCodes(result.data.backupCodes);
     setBusy(false);
+    setFlowOrigin('regenerate');
     setStep('backup-codes');
   };
 
@@ -186,6 +198,32 @@ export function TwoFactorDialog({
     setBusy(false);
     setPassword('');
     await refetch();
+  };
+
+  const flowSteps =
+    flowOrigin === 'regenerate'
+      ? [
+          { id: 'status', label: t('multiStepFlow.passwordStep') },
+          { id: 'backup-codes', label: t('multiStepFlow.backupCodesStep') },
+        ]
+      : [
+          { id: 'status', label: t('multiStepFlow.passwordStep') },
+          { id: 'enroll', label: t('multiStepFlow.authenticatorStep') },
+          { id: 'backup-codes', label: t('multiStepFlow.backupCodesStep') },
+        ];
+  const progress = flowProgress(flowSteps, step);
+  const showProgress = step !== 'status' || !enabled || Boolean(totpUri);
+  // Back keeps every entered value (password, code, QR secret and
+  // backup codes stay in state), so returning loses nothing.
+  const goBack = () => {
+    // Backup codes are the committed result: Back lands on status,
+    // and View backup codes returns to the preserved codes.
+    if (step === 'backup-codes') {
+      setStep('status');
+      return;
+    }
+    const previous = previousStepId(flowSteps, step);
+    if (previous) setStep(previous as Step);
   };
 
   const passwordField = (
@@ -212,6 +250,17 @@ export function TwoFactorDialog({
               : 'Add a second step to email sign-in: a code from an authenticator app, with backup codes if you lose it.'}
           </DialogDescription>
         </DialogHeader>
+
+        {showProgress ? (
+          <MultiStepProgress
+            steps={flowSteps}
+            currentId={step}
+            stepOfLabel={t('multiStepFlow.stepOf', {
+              current: progress.current,
+              total: progress.total,
+            })}
+          />
+        ) : null}
 
         {step === 'status' ? (
           <div className="grid gap-3">
@@ -296,6 +345,17 @@ export function TwoFactorDialog({
               </div>
             ) : null}
             {passwordField}
+            {enabled ? (
+              <MultiStepSummary
+                title={t('multiStepFlow.summaryTitle')}
+                rows={[
+                  {
+                    label: t('multiStepFlow.summaryRegenerate'),
+                    value: t('multiStepFlow.summaryRegenerateValue'),
+                  },
+                ]}
+              />
+            ) : null}
             {error ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
@@ -321,6 +381,10 @@ export function TwoFactorDialog({
                     Turn off two-factor
                   </Button>
                 </>
+              ) : totpUri ? (
+                <Button type="button" disabled={busy} onClick={() => setStep('enroll')}>
+                  {t('multiStepFlow.continueSetup')}
+                </Button>
               ) : (
                 <Button
                   type="button"
@@ -330,6 +394,16 @@ export function TwoFactorDialog({
                   {busy ? 'Working…' : 'Set up authenticator app'}
                 </Button>
               )}
+              {backupCodes.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setStep('backup-codes')}
+                >
+                  {t('multiStepFlow.viewBackupCodes')}
+                </Button>
+              ) : null}
             </DialogFooter>
           </div>
         ) : null}
@@ -362,12 +436,30 @@ export function TwoFactorDialog({
                 placeholder="123456"
               />
             </div>
+            <MultiStepSummary
+              title={t('multiStepFlow.summaryTitle')}
+              rows={[
+                {
+                  label: t('multiStepFlow.summarySignIn'),
+                  value: t('multiStepFlow.summarySignInValue'),
+                },
+                {
+                  label: t('multiStepFlow.summaryBackupCodes'),
+                  value: t('multiStepFlow.summaryBackupCodesValue', {
+                    count: backupCodes.length,
+                  }),
+                },
+              ]}
+            />
             {error ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
             ) : null}
             <DialogFooter>
+              <Button type="button" variant="outline" disabled={busy} onClick={goBack}>
+                {t('multiStepFlow.back')}
+              </Button>
               <Button
                 type="button"
                 disabled={busy || code.length !== 6}
@@ -399,6 +491,9 @@ export function TwoFactorDialog({
                 }}
               >
                 {copied ? 'Copied' : 'Copy backup codes'}
+              </Button>
+              <Button type="button" variant="outline" onClick={goBack}>
+                {t('multiStepFlow.back')}
               </Button>
               <Button type="button" onClick={() => close(false)}>
                 Done
