@@ -98,7 +98,7 @@ describe('kicad/illustrator/slide required-text forms', () => {
         form.entries.map((entry) => entry.fieldId),
       );
       expect(errors.every((error) => error.message === 'Enter a value.')).toBe(true);
-      expect(firstFormErrorFieldId(errors)).toBe(form.entries[0]?.fieldId);
+      expect(firstFormErrorFieldId(errors)).toBe(form.entries[0]?.fieldId ?? null);
     });
 
     test(`${form.name}: valid submit passes and fires`, () => {
