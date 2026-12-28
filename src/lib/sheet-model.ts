@@ -664,3 +664,11 @@ export type SheetWatch = z.infer<typeof sheetWatchSchema>;
   /** Watch Window cells (slice 18). */
   watches: z.array(sheetWatchSchema).max(256).default([]),
     watches: [],
+ * Named cell style: custom styles and built-in overrides. Two engines
+ * share this definition: slice 12 (sheet-styles) writes `patch` (a
+ * SheetFormatPatch, kept as a record to avoid a model/format import
+ * cycle) and the named-style engine (sheet-cell-styles) writes
+ * `format`; writers mirror both fields and readers fall back to the
+ * other, so either engine sees the other's styles.
+  format: sheetCellStyleFormatSchema.optional(),
+  patch: z.record(z.string(), z.unknown()).optional(),

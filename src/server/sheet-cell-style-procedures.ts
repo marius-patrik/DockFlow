@@ -93,3 +93,13 @@ const protectionSchema = z
     .mutation(({ input }) => duplicateCellStyle(input.workbook, input)),
         protection: protectionSchema,
         sourceWorkbook: sheetWorkbookSchema,
+ * Home Styles named cell-style procedures (docs/plans/sheet-cell-styles.md),
+ * spread into the sheet router; auto-project as MCP tools. Slice 12
+ * (sheet-styles-procedures) owns the plain apply/upsert/delete/merge
+ * names; these named-style variants additionally record cell->style
+ * assignments, re-apply on modify, track deleted built-ins and merge
+ * with skip/overwrite/rename conflict modes.
+  applyNamedCellStyle: protectedProcedure
+  upsertNamedCellStyle: protectedProcedure
+  deleteNamedCellStyle: protectedProcedure
+  mergeNamedCellStyles: protectedProcedure

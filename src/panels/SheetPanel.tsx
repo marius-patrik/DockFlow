@@ -1014,3 +1014,16 @@ function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
               }),
             merge: async (workbook, sourceWorkbook, onConflict) =>
               mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+      cellStyleAssignments: workbook.cellStyleAssignments,
+      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+  const upsertNamedCellStyleMut = useMutation(trpc.sheet.upsertNamedCellStyle.mutationOptions());
+  const mergeNamedCellStylesMut = useMutation(trpc.sheet.mergeNamedCellStyles.mutationOptions());
+          modifyCellStyle={async (workbook, styleName, patch) => {
+            const catalogue = await queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
+            const existing = catalogue.styles.find((style) => style.name === styleName);
+            return upsertNamedCellStyleMut.mutateAsync({
+              name: styleName,
+              format: { ...(existing?.format ?? existing?.patch), ...patch },
+          mergeFromWorkbook={async (workbook, sourceId, onConflict) => {
+            return mergeNamedCellStylesMut.mutateAsync({

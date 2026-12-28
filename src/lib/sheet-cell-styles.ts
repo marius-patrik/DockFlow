@@ -866,3 +866,23 @@ function applyAlignmentPatch(style: Record<string, unknown>, patch: SheetFormatP
   const border = borderPatchFromStyleObject(style);
   if (border) patch.border = border;
   applyAlignmentPatch(style, patch);
+  copy.patch = structuredClone(copy.format ?? {});
+      format: (style.format ?? style.patch ?? {}) as SheetFormatPatch,
+    format: (style.format ?? style.patch ?? {}) as SheetFormatPatch,
+      format: structuredClone(options.format ?? source.format ?? source.patch ?? {}),
+    copy.patch = structuredClone(copy.format ?? {});
+    created.patch = structuredClone(created.format ?? {});
+  if (options.format) {
+    style.format = structuredClone(options.format);
+    style.patch = structuredClone(options.format);
+    const edgeNames = new Map<
+      string,
+      'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'
+    >([
+  style.patch = structuredClone(style.format ?? {});
+        existing.format = structuredClone(style.format ?? style.patch ?? {});
+        existing.patch = structuredClone(existing.format);
+        const copy = structuredClone(style);
+        copy.format ??= structuredClone(copy.patch ?? {});
+        copy.patch ??= structuredClone(copy.format);
+        next.cellStyles.push(copy);
