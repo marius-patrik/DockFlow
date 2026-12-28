@@ -6,6 +6,7 @@ import {
   type SlideDeck,
   type SlideShape,
 } from './slide-model';
+import { blankTransition } from './slide-transitions';
 
 /** Insert §3.1 engine (slice 10): tables (grid/dialog/drawn/embedded
  * sheet), pictures (device/stock/online/icons/screenshot), photo
@@ -495,7 +496,13 @@ export function buildPhotoAlbumDeck(
     notes: '',
     layout: 'title',
     hidden: false,
-    transition: { kind: 'fade', durationMs: 700, advanceOnClick: true, advanceAfterMs: 0 },
+    transition: {
+      ...blankTransition(),
+      kind: 'fade',
+      durationMs: 700,
+      advanceOnClick: true,
+      advanceAfterMs: 0,
+    },
     shapes: [
       makeSlideShape({
         kind: 'text',
@@ -564,7 +571,13 @@ export function buildPhotoAlbumDeck(
       notes: '',
       layout: 'blank',
       hidden: false,
-      transition: { kind: 'fade', durationMs: 700, advanceOnClick: true, advanceAfterMs: 0 },
+      transition: {
+        ...blankTransition(),
+        kind: 'fade',
+        durationMs: 700,
+        advanceOnClick: true,
+        advanceAfterMs: 0,
+      },
       shapes,
     });
   }

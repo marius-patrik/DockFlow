@@ -316,7 +316,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
       setError,
       subtitleFontsRef,
       audioPrefsRef.current,
-      videoRef.current.pause,
+      videoRef.current?.pause,
       setOptions,
       subtitlePrefsRef.current.languages,
       setSubtitleIndex,

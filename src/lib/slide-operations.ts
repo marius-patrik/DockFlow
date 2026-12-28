@@ -110,6 +110,10 @@ export function makeTableShape(rows = 3, cols = 3): SlideShape {
     table: {
       headerRow: true,
       bandedRows: true,
+      colWidthsIn: [],
+      rowHeightsIn: [],
+      embeddedSheet: false,
+      sheetName: 'Sheet1',
       rows: Array.from({ length: rows }, (_, r) =>
         Array.from({ length: cols }, (_, c) => (r === 0 ? `Header ${c + 1}` : '')),
       ),
