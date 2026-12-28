@@ -149,6 +149,9 @@ interface AppState {
   /** Pending one-shot "open this conversation" request (agent
    * completion/permission notification deep link). Transient. */
   conversationRequest: { id: number; nonce: number } | null;
+  /** Table selected in the Database panel, mirrored for the location
+   * breadcrumbs (UX §2); transient, never persisted. */
+  activeDatabaseTable: { schema: string; table: string } | null;
   setActivePanelId: (id: string | null) => void;
   setPanelIds: (ids: string[]) => void;
   setSelectedFile: (path: string | null) => void;
@@ -192,6 +195,7 @@ interface AppState {
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
   requestConversation: (id: number) => void;
+  setActiveDatabaseTable: (table: { schema: string; table: string } | null) => void;
 }
 
 /**
@@ -246,6 +250,7 @@ export const useAppStore = create<AppState>()(
       diagramRequest: null,
       dbTableRequest: null,
       conversationRequest: null,
+      activeDatabaseTable: null,
       setActivePanelId: (id) =>
         set((state) => {
           // A reveal request lives until a different file's editor
@@ -352,6 +357,7 @@ export const useAppStore = create<AppState>()(
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
       requestConversation: (id) => set({ conversationRequest: { id, nonce: Date.now() } }),
+      setActiveDatabaseTable: (table) => set({ activeDatabaseTable: table }),
     }),
     {
       name: 'dockflow-store',
@@ -362,6 +368,7 @@ export const useAppStore = create<AppState>()(
         omnibarLocation: state.omnibarLocation,
         tabDisplay: state.tabDisplay,
         pinnedPanels: state.pinnedPanels,
+        panelMru: state.panelMru,
         recentFiles: state.recentFiles,
         closedFiles: state.closedFiles,
         readonlyFiles: state.readonlyFiles,

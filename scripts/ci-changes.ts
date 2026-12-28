@@ -27,7 +27,7 @@
  *
  * Env in: EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY,
  * GH_TOKEN, DESKTOP_RUNNER_VAR, HEAD_REPO. Out:
- * docs_only/behind=true|false and typecheck_runner (JSON label
+ * docs_only/behind=true|false and desktop_runner/typecheck_runner (JSON label
  * array) appended to $GITHUB_OUTPUT.
  *
  * Typecheck routing (2026-12-28 incident: desktop runner went
@@ -114,10 +114,10 @@ export const UBUNTU_RUNNER = ['ubuntu-24.04'];
 export const DESKTOP_RUNNER = ['self-hosted', 'Windows', 'X64', 'dockflow-desktop'];
 
 /**
- * Pure Typecheck route: desktop only when opted in, runner online,
+ * Pure desktop-pool route (Typecheck/Lint/Format/Dead code): desktop only when opted in, runner online,
  * and head non-fork; ubuntu otherwise (fail-safe fallback).
  */
-export function typecheckRunner(input: {
+export function desktopRunner(input: {
   variable: string | undefined;
   eventName: string | undefined;
   headRepo: string | undefined;
@@ -133,19 +133,28 @@ export function typecheckRunner(input: {
   return { labels: DESKTOP_RUNNER, reason: 'desktop runner online and opted in' };
 }
 
-async function desktopRunnerOnline(repo: string): Promise<boolean> {
+/** Pure count: online instances in the desktop runner pool. */
+export function countOnlineRunners(statuses: string[]): number {
+  return statuses.filter((status) => status === 'online').length;
+}
+
+async function desktopRunnersOnline(repo: string): Promise<number> {
+  // Count every pool instance, not just the first: one instance
+  // restarting must not route named jobs back to the saturated
+  // ubuntu queue while its siblings sit idle (measured 2026-12-28:
+  // Changes reported "desktop offline" with 3 runners online).
   const proc = Bun.spawn(
     [
       'gh',
       'api',
       `repos/${repo}/actions/runners`,
       '--jq',
-      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | first // "missing"',
+      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | @tsv',
     ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
   const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return code === 0 && out.trim() === 'online';
+  return code === 0 ? countOnlineRunners(out.trim().split(/\s+/).filter(Boolean)) : 0;
 }
 
 async function compareFiles(
@@ -207,11 +216,12 @@ if (import.meta.main) {
     verdict = { docsOnly: false, behind: false, reason: `classifier error (${String(e)})` };
   }
   // Probe only when opted in: variable false needs no API call.
-  const runnerOnline =
+  const runnersOnline =
     DESKTOP_RUNNER_VAR === 'true' && GITHUB_REPOSITORY
-      ? await desktopRunnerOnline(GITHUB_REPOSITORY).catch(() => false)
-      : false;
-  const route = typecheckRunner({
+      ? await desktopRunnersOnline(GITHUB_REPOSITORY).catch(() => 0)
+      : 0;
+  const runnerOnline = runnersOnline > 0;
+  const route = desktopRunner({
     variable: DESKTOP_RUNNER_VAR,
     eventName: EVENT_NAME,
     headRepo: HEAD_REPO || GITHUB_REPOSITORY,
@@ -219,10 +229,15 @@ if (import.meta.main) {
     runnerOnline,
   });
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
-  console.log(`typecheck_runner=${JSON.stringify(route.labels)} — ${route.reason}`);
+  console.log(
+    `desktop_runner=${JSON.stringify(route.labels)} — ${route.reason} (${runnersOnline} online)`,
+  );
   if (GITHUB_OUTPUT)
     appendFileSync(
       GITHUB_OUTPUT,
-      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\n`,
+      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\ndesktop_runner=${JSON.stringify(route.labels)}\n`,
     );
 }
+
+/** Back-compat alias: routing now covers all named jobs. */
+export const typecheckRunner = desktopRunner;

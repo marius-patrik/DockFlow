@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table';
 import i18n from '@/i18n';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
@@ -109,7 +110,12 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     // DROP/TRUNCATE, or DELETE/UPDATE without WHERE. Read-only mode is
     // already rejected server-side, so it never prompts.
     const risk = classifySqlRisk(sql);
-    if (!readOnly && risk.level === 'destructive' && confirmDestructiveEnabled()) {
+    // Checklist E classifier adds ALTER … DROP COLUMN, which the
+    // risk levels treat as a plain write.
+    const verdict = classifyDestructiveSql(sql);
+    const destructive = risk.level === 'destructive' || verdict.destructive;
+    const reasons = [...risk.reasons, ...(verdict.destructive ? [verdict.summary] : [])];
+    if (!readOnly && destructive && confirmDestructiveEnabled()) {
       // Row-count preview (§20 Database): count each named table
       // read-only first, so the confirm names the rows at stake. A
       // failed count says so instead of blocking the decision.
@@ -135,7 +141,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
       const confirmed = await requestConfirm({
         title: t('panelUx.sqlConfirmTitle'),
         description: [
-          t('panelUx.sqlConfirmBody', { reasons: risk.reasons.join('; ') }),
+          t('panelUx.sqlConfirmBody', { reasons: [...new Set(reasons)].join('; ') }),
           ...previewLines,
         ].join('\n'),
         actionLabel: t('panelUx.sqlConfirmAction'),

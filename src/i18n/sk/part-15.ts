@@ -305,6 +305,7 @@ export default {
     autoFormatDocument: 'Automaticky formátovať dokument',
     autoText: 'Automatický text / Stavebné bloky',
     autoTextName: 'Názov položky…',
+    autoTextSelectFirst: 'Najprv vyberte text v dokumente.',
     autoTextSaveSelection: 'Uložiť výber',
     exceptions: 'Výnimky',
     replacements: 'Nahrádzať pri písaní',

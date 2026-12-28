@@ -118,14 +118,15 @@ for (const profile of ['vscode', 'claude', 'chatgpt', 'macos', 'windows']) {
   );
 }
 
-// theme.ts registry and index.css carry the same --editor-* set.
-const css = readFileSync('src/index.css', 'utf8');
+// Registry and generated CSS defaults carry the same --editor-* set.
+const css =
+  readFileSync('src/theme-defaults.generated.css', 'utf8') + readFileSync('src/index.css', 'utf8');
 const registryEditorVars = THEME_VARIABLES.filter((v) => v.name.startsWith('--editor-')).map(
   (v) => v.name,
 );
 const missingEditorVars = registryEditorVars.filter((name) => css.split(`${name}:`).length < 2);
 check(
-  'index.css defines every registry editor var',
+  'generated CSS defines every registry editor var',
   missingEditorVars.length === 0,
   missingEditorVars.join(','),
 );

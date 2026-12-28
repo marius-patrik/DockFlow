@@ -392,7 +392,13 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
               <DropdownMenuItem
                 key={entry.id}
                 className="items-start whitespace-normal"
-                onClick={entry.decision ? () => runNotificationAction(entry.id) : undefined}
+                onClick={
+                  entry.decision
+                    ? () => runNotificationAction(entry.id)
+                    : entry.panelId
+                      ? () => openPanel(entry.panelId as Parameters<typeof openPanel>[0])
+                      : undefined
+                }
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{entry.title}</span>

@@ -19,6 +19,8 @@ export interface NotificationRecord {
   title: string;
   description?: string | undefined;
   type?: string | undefined;
+  /** Deep link: panel to open from the bell (UX §13). */
+  panelId?: string | undefined;
   /** Epoch milliseconds when the toast was raised. */
   at: number;
   read: boolean;
@@ -35,6 +37,7 @@ export interface NotificationInput {
   type?: string | undefined;
   decision?: boolean | undefined;
   action?: { label?: string | undefined; onClick: () => void } | undefined;
+  panelId?: string | undefined;
 }
 
 export const NOTIFICATION_CAP = 50;
@@ -73,7 +76,8 @@ export function upsertNotification(
         existing.description === record.description &&
         existing.type === record.type &&
         existing.decision === record.decision &&
-        existing.actionLabel === record.actionLabel
+        existing.actionLabel === record.actionLabel &&
+        existing.panelId === record.panelId
       ) {
         return list as NotificationRecord[];
       }
@@ -123,6 +127,7 @@ export function recordNotification(input: NotificationInput): void {
     ...(input.type ? { type: input.type } : {}),
     ...(input.decision ? { decision: true } : {}),
     ...(input.action?.label ? { actionLabel: input.action.label } : {}),
+    ...(input.panelId ? { panelId: input.panelId } : {}),
     at: Date.now(),
     read: false,
   });

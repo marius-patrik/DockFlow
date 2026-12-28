@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import {
@@ -32,6 +33,8 @@ export function WorkspacesProperties({ document, onOperator }: Props) {
   const [query, setQuery] = useState('');
   const [pie, setPie] = useState('shading');
   const panelId = useRef(`panel-${Math.random().toString(36).slice(2, 10)}`);
+  const resolutionScaleId = useId();
+  const fontSizeId = useId();
   const status = statusBar(document, state);
   const tabs = propertiesTabsFor(document.objects[0]?.kind);
   const results = searchMenus(query).slice(0, 5);
@@ -201,38 +204,32 @@ export function WorkspacesProperties({ document, onOperator }: Props) {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={resolutionScaleId} className="text-xs text-muted-foreground">
           {t('blenderWorkspaces.resolutionScale')}
-          <input
+          <NumericInput
+            id={resolutionScaleId}
             className={inputClass}
-            type="number"
-            step="0.25"
-            min="0.5"
-            max="4"
+            step={0.25}
+            min={0.5}
+            max={4}
             value={state.preferences.resolutionScale}
-            onChange={(event) =>
-              onOperator({
-                operator: 'updatePreference',
-                key: 'resolutionScale',
-                value: Number(event.target.value),
-              })
+            onChange={(value) =>
+              onOperator({ operator: 'updatePreference', key: 'resolutionScale', value })
             }
           />
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={fontSizeId} className="text-xs text-muted-foreground">
           {t('blenderWorkspaces.fontSize')}
-          <input
+          <NumericInput
+            id={fontSizeId}
             className={inputClass}
-            type="number"
-            min="8"
-            max="32"
+            step={1}
+            min={8}
+            max={32}
+            unit="px"
             value={state.preferences.fontSize}
-            onChange={(event) =>
-              onOperator({
-                operator: 'updatePreference',
-                key: 'fontSize',
-                value: Number(event.target.value),
-              })
+            onChange={(value) =>
+              onOperator({ operator: 'updatePreference', key: 'fontSize', value })
             }
           />
         </label>

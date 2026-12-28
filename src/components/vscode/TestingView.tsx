@@ -11,6 +11,7 @@ import {
   RefreshCw,
   X,
 } from '@/components/AnimatedIcon';
+import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -314,19 +315,20 @@ export function TestingView() {
               className="h-7 w-36 text-xs"
             />
           </label>
-          <label htmlFor="testing-debounce" className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             {t('testingView.debounceMs')}
-            <Input
-              type="number"
+            <NumericInput
               min={100}
               max={10000}
               step={100}
+              unit="ms"
               id="testing-debounce"
+              aria-label={t('testingView.debounceMs')}
               value={prefs.debounceMs}
-              onChange={(event) => updatePrefs({ debounceMs: Number(event.target.value) })}
+              onChange={(debounceMs) => updatePrefs({ debounceMs })}
               className="h-7 w-24 text-xs"
             />
-          </label>
+          </div>
           <label htmlFor="testing-sort" className="flex items-center justify-between gap-2">
             {t('testingView.sortBy')}
             <select
@@ -341,18 +343,20 @@ export function TestingView() {
               <option value="status">{t('testingView.sortStatus')}</option>
             </select>
           </label>
-          <label htmlFor="testing-indent" className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             {t('testingView.indentPx')}
-            <Input
-              type="number"
+            <NumericInput
               min={8}
               max={32}
+              step={1}
+              unit="px"
               id="testing-indent"
+              aria-label={t('testingView.indentPx')}
               value={prefs.indentPx}
-              onChange={(event) => updatePrefs({ indentPx: Number(event.target.value) })}
+              onChange={(indentPx) => updatePrefs({ indentPx })}
               className="h-7 w-24 text-xs"
             />
-          </label>
+          </div>
           <label htmlFor="testing-durations" className="flex items-center justify-between gap-2">
             {t('testingView.showDurations')}
             <input

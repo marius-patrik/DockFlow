@@ -46,7 +46,7 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =
-  'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null;
+  'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;
 
 export function registerShellViewCommands(deps: {
   client: AppClient;
@@ -473,6 +473,24 @@ export function registerShellViewCommands(deps: {
             }),
           );
       },
+    }),
+    registerCommand({
+      id: 'file.open-by-path',
+      label: 'Open file by path',
+      category: 'File',
+      defaultBinding: '',
+      argument: { prompt: 'File path', placeholder: 'src/App.tsx' },
+      handler: (path) => {
+        if (path) useAppStore.getState().openFile(path);
+      },
+    }),
+    registerCommand({
+      id: 'search.find-in-files',
+      label: 'Find in files',
+      category: 'Search',
+      defaultBinding: '',
+      argument: { prompt: 'Search text', placeholder: 'text to find across the workspace' },
+      handler: (query) => openSearchEditor(query ? { query } : {}),
     }),
     registerCommand({
       id: 'editor.configure-snippets',

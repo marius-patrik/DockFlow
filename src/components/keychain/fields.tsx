@@ -157,6 +157,11 @@ export function SecretField({
               }}
             >
               {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              {revealed && hideIn > 0 ? (
+                <span aria-live="polite" className="font-mono text-mini">
+                  {formatCountdown(hideIn)}
+                </span>
+              ) : null}
             </Button>
           </Tip>
         ) : null}

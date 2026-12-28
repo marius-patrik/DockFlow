@@ -1,5 +1,5 @@
 import { CircleAlert, LogIn } from 'lucide-react';
-import { Component, type ReactNode, useState } from 'react';
+import { Component, type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/empty';
 import { Kbd } from '@/components/ui/kbd';
 import { Skeleton } from '@/components/ui/skeleton';
+import { composeErrorCopy } from '@/lib/microcopy/compose-error-copy';
 import { useAppStore } from '@/store/app-store';
 
 /** True when a tRPC error is an auth failure (signed out / session expired). */
@@ -38,8 +39,9 @@ export function SignInRequired({ description }: { description?: string | undefin
         <EmptyTitle>{t('signInRequired')}</EmptyTitle>
         <EmptyDescription>
           {description ??
-            t('signInRequiredDescription', {
-              defaultValue: 'Sign in and this panel will load.',
+            t('panelState.signInBenefit', {
+              defaultValue:
+                'Sign in to load this panel and sync your workspace, settings and keychain. Local panels keep working signed out.',
             })}
         </EmptyDescription>
       </EmptyHeader>
@@ -95,22 +97,33 @@ export function PanelError({
   onRetry?: () => void;
 }) {
   const { t } = useTranslation();
-  const title = titleProp ?? t('panelErrorTitle', { defaultValue: 'Something went wrong' });
+  const title =
+    titleProp ?? t('panelState.errorTitle', { defaultValue: 'This panel could not load' });
   const message =
     error instanceof Error
       ? error.message
       : typeof error === 'string' && error.trim()
         ? error
-        : t('panelErrorFallback', { defaultValue: 'Something went wrong loading this panel.' });
+        : t('panelState.errorFallback', { defaultValue: 'The panel did not finish loading.' });
   return (
     <div data-panel-state className="flex h-full items-start justify-center p-4">
       <Alert variant="destructive" className="w-full max-w-xl">
         <CircleAlert />
         <AlertTitle>{title}</AlertTitle>
         <AlertDescription className="break-words">
-          {t('panelErrorHint', {
-            defaultValue: 'Your work elsewhere in Dockflow is unaffected.',
-          })}
+          {composeErrorCopy({
+            what: t('panelState.errorWhat', {
+              defaultValue: 'Loading stopped before this panel was ready.',
+            }),
+            action: onRetry
+              ? t('panelState.errorActionRetry', {
+                  defaultValue: 'Retry this panel, or copy the report.',
+                })
+              : t('panelState.errorActionCopy', { defaultValue: 'Copy the report.' }),
+            preserved: t('panelState.errorPreserved', {
+              defaultValue: 'Your work elsewhere in Dockflow is unaffected.',
+            }),
+          }).join(' ')}
         </AlertDescription>
         <ErrorDetails title={title} message={message} />
         {onRetry ? (
@@ -124,9 +137,23 @@ export function PanelError({
 }
 
 /** Shared panel loading state: labelled skeleton rows, never a bare block. */
-export function PanelLoading({ label }: { label?: string | undefined }) {
+export function PanelLoading({
+  label,
+  stage,
+  onCancel,
+}: {
+  label?: string | undefined;
+  /** Current stage of long work, e.g. "Converting pages 3 of 12". */
+  stage?: string | undefined;
+  onCancel?: (() => void) | undefined;
+}) {
   const { t } = useTranslation();
   const text = label ?? t('loadingPanel', { defaultValue: 'Loading…' });
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 10_000);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <div
       role="status"
@@ -136,7 +163,20 @@ export function PanelLoading({ label }: { label?: string | undefined }) {
     >
       <Skeleton className="h-8 w-56 max-w-full" />
       <Skeleton className="min-h-24 min-w-0 flex-1" />
-      <p className="shrink-0 text-sm text-muted-foreground">{text}</p>
+      <p className="shrink-0 text-sm text-muted-foreground">{stage ?? text}</p>
+      {slow ? (
+        <p className="shrink-0 text-sm text-muted-foreground">
+          {t('panelState.slowLoading', {
+            defaultValue:
+              'This is taking longer than usual. Your work elsewhere in Dockflow stays available while it finishes.',
+          })}
+        </p>
+      ) : null}
+      {onCancel ? (
+        <Button size="sm" variant="outline" className="shrink-0 self-start" onClick={onCancel}>
+          {t('panelState.cancelLoading', { defaultValue: 'Cancel loading' })}
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -158,7 +198,26 @@ export function PanelEmpty({
   return (
     <Empty className="h-full">
       <EmptyHeader>
-        <EmptyMedia variant="icon">{icon}</EmptyMedia>
+        {/* Empty-state illustration (UX §14): concentric theme-token
+            rings behind the panel icon — profile colours and radius
+            drive it, one stroke system everywhere. */}
+        <span className="relative grid place-items-center" aria-hidden="true">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 96 96"
+            className="size-24 text-muted-foreground/40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <circle cx="48" cy="48" r="44" strokeDasharray="3 5" />
+            <circle cx="48" cy="48" r="32" className="text-primary/40" />
+            <rect x="30" y="30" width="36" height="36" rx="10" className="text-border" />
+          </svg>
+          <span className="absolute">
+            <EmptyMedia variant="icon">{icon}</EmptyMedia>
+          </span>
+        </span>
         <EmptyTitle>{title}</EmptyTitle>
         {description ? <EmptyDescription>{description}</EmptyDescription> : null}
       </EmptyHeader>

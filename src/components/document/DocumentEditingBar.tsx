@@ -11,10 +11,12 @@ import {
   selectSimilarFormatting,
   toggleDocumentObjectHidden,
 } from '@/components/document/document-editing';
+import { EditingRequiredField } from '@/components/document/editing-required-field';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { type AutoCorrectOptions, BUILTIN_AUTOTEXT } from '@/lib/document/autocorrect';
+import { documentEditingFormErrors } from '@/lib/document/document-editing-form-errors';
 
 /**
  * Transient Editing bar (find-bar pattern, no in-panel toolbar):
@@ -79,6 +81,9 @@ export function DocumentEditingBar({
   const [replaceFrom, setReplaceFrom] = useState('');
   const [replaceTo, setReplaceTo] = useState('');
   const [autoTextName, setAutoTextName] = useState('');
+  const [exceptionSubmitted, setExceptionSubmitted] = useState(false);
+  const [replacementSubmitted, setReplacementSubmitted] = useState(false);
+  const [autoTextSubmitted, setAutoTextSubmitted] = useState(false);
 
   useEffect(() => {
     const rerender = () => setTick((tick) => tick + 1);
@@ -90,6 +95,74 @@ export function DocumentEditingBar({
 
   const objects = collectDocumentObjects(editor);
   const autoTextEntries = { ...BUILTIN_AUTOTEXT, ...userAutoText };
+
+  const formValues = {
+    exceptionDraft,
+    replaceFrom,
+    replaceTo,
+    autoTextName,
+    selectionEmpty: editor.state.selection.empty,
+  };
+  const formMessages = {
+    required: t('formFieldRequired'),
+    exceptions: t('document.exceptions', 'Exceptions'),
+    replaceFrom: t('document.replaceFrom', 'Replace'),
+    replaceWith: t('document.replaceWith', 'With'),
+    autoTextName: t('document.autoTextName', 'Entry name…'),
+    autoText: t('document.autoText', 'AutoText / Building Blocks'),
+    selectFirst: t('document.autoTextSelectFirst', 'Select text in the document first.'),
+  };
+  const exceptionErrors = exceptionSubmitted
+    ? documentEditingFormErrors('exception', formValues, formMessages)
+    : [];
+  const replacementErrors = replacementSubmitted
+    ? documentEditingFormErrors('replacement', formValues, formMessages)
+    : [];
+  const autoTextErrors = autoTextSubmitted
+    ? documentEditingFormErrors('autoText', formValues, formMessages)
+    : [];
+
+  const addException = () => {
+    setExceptionSubmitted(true);
+    if (!exceptionDraft.trim()) {
+      focusFormField('document-exception');
+      return;
+    }
+    onOptions({
+      ...options,
+      exceptions: [...new Set([...options.exceptions, exceptionDraft.trim()])],
+    });
+    setExceptionDraft('');
+    setExceptionSubmitted(false);
+  };
+
+  const addReplacement = () => {
+    setReplacementSubmitted(true);
+    if (!replaceFrom.trim() || !replaceTo) {
+      focusFormField(replaceFrom.trim() ? 'document-replace-with' : 'document-replace-from');
+      return;
+    }
+    onOptions({
+      ...options,
+      replacements: { ...options.replacements, [replaceFrom.trim()]: replaceTo },
+    });
+    setReplaceFrom('');
+    setReplaceTo('');
+    setReplacementSubmitted(false);
+  };
+
+  const saveAutoText = () => {
+    setAutoTextSubmitted(true);
+    if (!autoTextName.trim() || editor.state.selection.empty) {
+      focusFormField('document-autotext-name');
+      return;
+    }
+    const { from, to } = editor.state.selection;
+    const text = editor.state.doc.textBetween(from, to, '\n');
+    if (text) onUserAutoText({ ...userAutoText, [autoTextName.trim()]: text });
+    setAutoTextName('');
+    setAutoTextSubmitted(false);
+  };
 
   const insertAutoText = (text: string) => {
     editor.chain().focus().insertContent(text).run();
@@ -171,30 +244,22 @@ export function DocumentEditingBar({
               </button>
             ))}
           </div>
-          <div className="flex gap-1">
-            <Input
+          <div className="flex items-end gap-1">
+            <EditingRequiredField
+              id="document-exception"
+              label={t('document.exceptions', 'Exceptions')}
               value={exceptionDraft}
-              className="h-6 w-28 text-xs"
               placeholder="Dr."
-              aria-label={t('document.exceptions', 'Exceptions')}
-              onChange={(event) => setExceptionDraft(event.target.value)}
+              errors={exceptionErrors}
+              className="h-6 w-28 text-xs"
+              onChange={setExceptionDraft}
+              onEnter={addException}
             />
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1 text-xs"
-              disabled={!exceptionDraft.trim()}
-              onClick={() => {
-                onOptions({
-                  ...options,
-                  exceptions: [...new Set([...options.exceptions, exceptionDraft.trim()])],
-                });
-                setExceptionDraft('');
-              }}
-            >
+            <Button size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={addException}>
               {t('document.add', 'Add')}
             </Button>
           </div>
+          <FormErrorSummary errors={exceptionErrors} />
           <span className="font-medium">{t('document.replacements', 'Replace as you type')}</span>
           <div className="flex flex-wrap gap-1">
             {Object.entries(options.replacements).map(([from, to]) => (
@@ -213,36 +278,30 @@ export function DocumentEditingBar({
               </button>
             ))}
           </div>
-          <div className="flex gap-1">
-            <Input
+          <div className="flex items-end gap-1">
+            <EditingRequiredField
+              id="document-replace-from"
+              label={t('document.replaceFrom', 'Replace')}
               value={replaceFrom}
+              errors={replacementErrors}
               className="h-6 w-20 text-xs"
-              aria-label={t('document.replaceFrom', 'Replace')}
-              onChange={(event) => setReplaceFrom(event.target.value)}
+              onChange={setReplaceFrom}
+              onEnter={addReplacement}
             />
-            <Input
+            <EditingRequiredField
+              id="document-replace-with"
+              label={t('document.replaceWith', 'With')}
               value={replaceTo}
+              errors={replacementErrors}
               className="h-6 w-28 text-xs"
-              aria-label={t('document.replaceWith', 'With')}
-              onChange={(event) => setReplaceTo(event.target.value)}
+              onChange={setReplaceTo}
+              onEnter={addReplacement}
             />
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1 text-xs"
-              disabled={!replaceFrom.trim() || !replaceTo}
-              onClick={() => {
-                onOptions({
-                  ...options,
-                  replacements: { ...options.replacements, [replaceFrom.trim()]: replaceTo },
-                });
-                setReplaceFrom('');
-                setReplaceTo('');
-              }}
-            >
+            <Button size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={addReplacement}>
               {t('document.add', 'Add')}
             </Button>
           </div>
+          <FormErrorSummary errors={replacementErrors} />
         </div>
 
         <div className="flex min-w-52 flex-col gap-1">
@@ -277,29 +336,22 @@ export function DocumentEditingBar({
               </span>
             ))}
           </div>
-          <div className="flex gap-1">
-            <Input
+          <div className="flex items-end gap-1">
+            <EditingRequiredField
+              id="document-autotext-name"
+              label={t('document.autoTextName', 'Entry name…')}
               value={autoTextName}
-              className="h-6 w-32 text-xs"
               placeholder={t('document.autoTextName', 'Entry name…')}
-              aria-label={t('document.autoTextName', 'Entry name…')}
-              onChange={(event) => setAutoTextName(event.target.value)}
+              errors={autoTextErrors}
+              className="h-6 w-32 text-xs"
+              onChange={setAutoTextName}
+              onEnter={saveAutoText}
             />
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1 text-xs"
-              disabled={!autoTextName.trim() || editor.state.selection.empty}
-              onClick={() => {
-                const { from, to } = editor.state.selection;
-                const text = editor.state.doc.textBetween(from, to, '\n');
-                if (text) onUserAutoText({ ...userAutoText, [autoTextName.trim()]: text });
-                setAutoTextName('');
-              }}
-            >
+            <Button size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={saveAutoText}>
               {t('document.autoTextSaveSelection', 'Save selection')}
             </Button>
           </div>
+          <FormErrorSummary errors={autoTextErrors} />
         </div>
 
         <div className="flex min-w-52 flex-col gap-1">
