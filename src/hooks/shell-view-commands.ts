@@ -27,6 +27,7 @@ import {
 import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
@@ -276,13 +277,8 @@ export function registerShellViewCommands(deps: {
         category: 'General',
         defaultBinding: '',
         handler: () => {
-          try {
-            sessionStorage.setItem('dockflow.pendingSettingsTab', tab);
-          } catch {
-            // Event below still covers the already-open case.
-          }
+          requestSettingsTab(tab);
           openPanel('settings');
-          window.dispatchEvent(new CustomEvent('dockflow:settings-tab', { detail: tab }));
         },
       }),
     ),

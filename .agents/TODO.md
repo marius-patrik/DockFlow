@@ -8,7 +8,7 @@ Patrik's rules (2026-12-27 21:46; table format 22:07–22:09; split 2026-12-28):
 
 **Priority rule (Patrik 2026-12-28 14:16 CET, supersedes 04:25): infra, styling/UX, DB, anyone, planning, audits and fixes are P0 and live in this TODO file. No app parity work until all of that is done — parity rows stay frozen (Active: no) in `BACKLOG.md`. As P0 categories clear, move the next backlog rows into TODO in the same change. Planning implementation still needs Patrik approval (`needs-patrik-approval`) where marked; planning itself is P0 work.
 
-GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + `priority/*`; issue number linked in each row Status/counts. Reconciled 2026-12-28 batch land (#453/#456/#457/#458/#459/#460/#461/#465): audits supersede #461 row set, #461 rule stands. Split counts: 62 open rows = 43 TODO (all P0) + 13 BACKLOG (frozen parity) + 6 DECISIONS.
+GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + `priority/*`; issue number linked in each row Status/counts. Reconciled 2026-12-28 batch land (#453/#456/#457/#458/#459/#460/#461/#465): audits supersede #461 row set, #461 rule stands. Split counts: 63 open rows = 44 TODO (all P0) + 13 BACKLOG (frozen parity) + 6 DECISIONS.
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
@@ -55,3 +55,4 @@ GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + 
 | 58. CAD import: open formats STEP/IGES/STL + LibreDWG, proprietary status-only | P0 | no | — | `docs/parity/fusion360.md`, `docs/plans/cad-import.md` | Decided by Patrik 2026-12-28 14:05: open formats STEP/IGES/STL + LibreDWG, proprietary native formats status-only · Status-only until picks · Issue #331 |
 | 192. Licensed colour books (Pantone etc.): import-only, never bundled | P0 | no | — | `docs/parity/illustrator.md` | Decided by Patrik 2026-12-28 14:04 (option 1 import-only); split from row 57 · Issue #330 |
 | 193. Rename chat plugin/package/editor/tab to agent | P0 | no | — | ChatPanel, chat plugin/package, editor/tab labels | Requested by Patrik 2026-12-28 14:04; rename everywhere (plugin/package/editor/tab), persisted ids migration care · Issue #455 |
+| 194. Custom links for every API action — deep-link projection of tRPC + UI intents (`dockflow://action/<path>`, `/link/<path>`), read run / write confirm / gated two-step | P0 | yes | `agent/deep-links-plan` | `.agents/notes/plans/custom-links.md`, `src/lib/palette/settings-tab-request.ts` | Plan written 2026-12-28; setup pick-a-look now deep-links to Settings → Profiles & themes; implementation slices 1-4 + decisions D1-D3 (native scheme dep, write confirm, signed share links) pending Patrik · Issue #507 |
