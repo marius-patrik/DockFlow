@@ -187,6 +187,10 @@ await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
 });
 await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
+// DB design audit: owner scoping, FK indexes, timestamptz, and the
+// UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
+// new user-visible tables must use uuidv7PrimaryKey() (issue #305).
+await run('db audit (UUIDv7 ratchet)', ['bun', 'scripts/db-audit.ts']);
 await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.
