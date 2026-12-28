@@ -93,12 +93,12 @@
         // wasm + synchronous setWasm) must not be masked by a stale
         // plain-build copy — page-side JS rewriting needs the wasm.
         getInjectScripts: (_meta, _handler, _htmlcontext, script) => [
-          script('/scramjet/transport.js?v=2'),
+          script('/scramjet/transport.js?v=3'),
           script('/api/browser/assets/scramjet.js?v=bundled-1'),
           script('/scramjet/inject.js?v=2'),
         ],
         getWorkerInjectScripts: () =>
-          'importScripts("/scramjet/transport.js?v=2",' +
+          'importScripts("/scramjet/transport.js?v=3",' +
           '"/api/browser/assets/scramjet.js?v=bundled-1",' +
           '"/scramjet/inject.js?v=2&worker=' +
           init.profile +

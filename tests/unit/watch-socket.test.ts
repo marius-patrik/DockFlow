@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { type ClosableWatchSocket, closeWatchSocket } from '@/lib/close-watch-socket';
+import { type ClosableSocket, closeSocketQuietly } from '@/lib/close-socket-quietly';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
 
 function fakeSocket(readyState: number) {
-  const socket: ClosableWatchSocket & { closes: number } = {
+  const socket: ClosableSocket & { closes: number } = {
     readyState,
     onopen: () => {},
     onmessage: () => {},
     onclose: () => {},
+    onerror: () => {},
     closes: 0,
     close() {
       this.closes += 1;
@@ -41,13 +42,14 @@ describe('watch reconnect backoff', () => {
   });
 });
 
-describe('closeWatchSocket', () => {
+describe('closeSocketQuietly', () => {
   test('CONNECTING socket is not closed immediately (no console spam)', () => {
     const socket = fakeSocket(0);
-    closeWatchSocket(socket);
+    closeSocketQuietly(socket);
     expect(socket.closes).toBe(0);
     expect(socket.onmessage).toBeNull();
     expect(socket.onclose).toBeNull();
+    expect(socket.onerror).toBeNull();
     // Closes as soon as the handshake completes.
     socket.onopen?.(new Event('open'));
     expect(socket.closes).toBe(1);
@@ -56,10 +58,10 @@ describe('closeWatchSocket', () => {
   test('OPEN/CLOSING sockets close immediately, null is a no-op', () => {
     for (const readyState of [1, 2, 3]) {
       const socket = fakeSocket(readyState);
-      closeWatchSocket(socket);
+      closeSocketQuietly(socket);
       expect(socket.closes).toBe(1);
     }
-    expect(() => closeWatchSocket(null)).not.toThrow();
+    expect(() => closeSocketQuietly(null)).not.toThrow();
   });
 });
 
@@ -71,9 +73,9 @@ describe('useFileWatch wiring', () => {
     expect(source).toContain('[signedIn, queryClient, endpointEpoch]');
   });
 
-  test('no onerror double-close; cleanup goes through closeWatchSocket', () => {
+  test('no onerror double-close; cleanup goes through closeSocketQuietly', () => {
     expect(source).not.toContain('.onerror');
-    expect(source).toContain('closeWatchSocket(socket)');
+    expect(source).toContain('closeSocketQuietly(socket)');
   });
 
   test('backoff resets only after a stable open, via watchReconnectDelay', () => {
@@ -87,5 +89,22 @@ describe('dock error boundary', () => {
     const app = readFileSync(new URL('../../src/App.tsx', import.meta.url), 'utf8');
     const wraps = app.match(/<PanelErrorBoundary compact label="Dock">/g) ?? [];
     expect(wraps).toHaveLength(2);
+  });
+});
+
+describe('TerminalPanel socket wiring', () => {
+  const source = readFileSync(
+    new URL('../../src/panels/TerminalPanel.tsx', import.meta.url),
+    'utf8',
+  );
+
+  test('connect is deferred a tick and cleanup closes quietly', () => {
+    // StrictMode mount-unmount-remount must cancel before a socket
+    // exists; a mid-handshake unmount must not log "closed before
+    // the connection is established".
+    expect(source).toContain('const connectTimer = setTimeout(() => {');
+    expect(source).toContain('clearTimeout(connectTimer)');
+    expect(source).toContain('closeSocketQuietly(socket)');
+    expect(source).not.toContain('socket.close()');
   });
 });
