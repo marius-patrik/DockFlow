@@ -12,6 +12,10 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 
 ## Done
 
+- [x] `src/lib/blender/geometry-nodes/part-03.ts` 813 → 760: primitive
+  node cases (cube/grid/sphere/cylinder/cone/circle/points) extracted
+  verbatim to `evaluate-primitive-node.ts` (null fall-through for
+  non-primitives), unit-tested; `filesOver800Lines` baseline 5 → 4.
 - [x] `src/lib/utils.ts` deleted — it only wrapped `cn`; all 15 importers now
   import `cn` from the `cn` package, same as shadcn ui components.
   `components.json` utils alias points at `cn`. No generic utils file remains
