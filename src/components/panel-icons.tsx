@@ -1,20 +1,3 @@
-import { cn } from 'cn';
-import {
-  BoxIcon,
-  CompassIcon,
-  DatabaseIcon,
-  FilePenLineIcon,
-  FileTextIcon,
-  FolderTreeIcon,
-  GitBranchIcon,
-  GithubIcon,
-  KeyIcon,
-  MessageSquareIcon,
-  PenToolIcon,
-  SettingsIcon,
-  TerminalIcon,
-  WorkflowIcon,
-} from 'lucide-animated';
 import {
   Box,
   CircleAlert,
@@ -38,7 +21,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
+import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
@@ -54,39 +37,9 @@ import type { PanelId } from '@/lib/layout';
  */
 export type AnimatedIcon = ComponentType<IconProps>;
 
-const ANIMATED: Record<string, AnimatedIcon> = {
-  box: animatedIcon(BoxIcon, 'Box'),
-  compass: animatedIcon(CompassIcon, 'Compass'),
-  database: animatedIcon(DatabaseIcon, 'Database'),
-  'file-pen-line': animatedIcon(FilePenLineIcon, 'FilePenLine'),
-  'file-text': animatedIcon(FileTextIcon, 'FileText'),
-  'folder-tree': animatedIcon(FolderTreeIcon, 'FolderTree'),
-  'git-branch': animatedIcon(GitBranchIcon, 'GitBranch'),
-  github: animatedIcon(GithubIcon, 'Github'),
-  key: animatedIcon(KeyIcon, 'Key'),
-  'message-square': animatedIcon(MessageSquareIcon, 'MessageSquare'),
-  settings: animatedIcon(SettingsIcon, 'Settings'),
-  terminal: animatedIcon(TerminalIcon, 'Terminal'),
-  workflow: animatedIcon(WorkflowIcon, 'Workflow'),
-  presentation: animatedIcon(WorkflowIcon, 'Presentation'),
-  table: animatedIcon(WorkflowIcon, 'Table'),
-  image: ImagePanelIcon,
-  'pen-tool': animatedIcon(PenToolIcon, 'PenTool'),
-  'circuit-board': animatedIcon(WorkflowIcon, 'CircuitBoard'),
-  music: animatedIcon(WorkflowIcon, 'Music'),
-  clapperboard: animatedIcon(WorkflowIcon, 'Clapperboard'),
-};
-
-const STATIC: Record<string, ComponentType<IconProps>> = {
-  box: Box,
-  compass: Compass,
-  database: Database,
-  'file-pen-line': FilePenLine,
-  'file-text': FileText,
-  'folder-tree': FolderTree,
-  'git-branch': GitBranch,
-  // lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
-  github: ({ size, className, style }: IconProps) => (
+// lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
+function GithubStatic({ size, className, style }: IconProps) {
+  return (
     <svg
       viewBox="0 0 24 24"
       data-icon=""
@@ -99,7 +52,41 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
     >
       <path d={siGithub.path} />
     </svg>
-  ),
+  );
+}
+
+const ANIMATED: Record<string, AnimatedIcon> = {
+  box: lazyAnimatedIcon('Box', Box, 'Box'),
+  compass: lazyAnimatedIcon('Compass', Compass, 'Compass'),
+  database: lazyAnimatedIcon('Database', Database, 'Database'),
+  'file-pen-line': lazyAnimatedIcon('FilePenLine', FilePenLine, 'FilePenLine'),
+  'file-text': lazyAnimatedIcon('FileText', FileText, 'FileText'),
+  'folder-tree': lazyAnimatedIcon('FolderTree', FolderTree, 'FolderTree'),
+  'git-branch': lazyAnimatedIcon('GitBranch', GitBranch, 'GitBranch'),
+  github: lazyAnimatedIcon('Github', GithubStatic, 'Github'),
+  key: lazyAnimatedIcon('Key', KeyRound, 'Key'),
+  'message-square': lazyAnimatedIcon('MessageSquare', MessageSquare, 'MessageSquare'),
+  settings: lazyAnimatedIcon('Settings', Settings, 'Settings'),
+  terminal: lazyAnimatedIcon('Terminal', Terminal, 'Terminal'),
+  workflow: lazyAnimatedIcon('Workflow', Workflow, 'Workflow'),
+  presentation: lazyAnimatedIcon('Workflow', Presentation, 'Presentation'),
+  table: lazyAnimatedIcon('Workflow', Table2, 'Table'),
+  image: ImagePanelIcon,
+  'pen-tool': lazyAnimatedIcon('PenTool', PenTool, 'PenTool'),
+  'circuit-board': lazyAnimatedIcon('Workflow', CircuitBoard, 'CircuitBoard'),
+  music: lazyAnimatedIcon('Workflow', Music2, 'Music'),
+  clapperboard: lazyAnimatedIcon('Workflow', Clapperboard, 'Clapperboard'),
+};
+
+const STATIC: Record<string, ComponentType<IconProps>> = {
+  box: Box,
+  compass: Compass,
+  database: Database,
+  'file-pen-line': FilePenLine,
+  'file-text': FileText,
+  'folder-tree': FolderTree,
+  'git-branch': GitBranch,
+  github: GithubStatic,
   key: KeyRound,
   'message-square': MessageSquare,
   settings: Settings,
