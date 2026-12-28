@@ -18,6 +18,11 @@ import { useChatContributions } from '@/components/chat/use-chat-contributions';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { downloadText } from '@/lib/document';
+import {
+  conversationExportFilename,
+  conversationMarkdown,
+} from '@/lib/panel-ux/conversation-markdown';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -248,6 +253,29 @@ export function ChatPanel() {
     }
   };
 
+  const exportConversation = async (conversation: Conversation) => {
+    const title = conversationTitle(
+      conversation,
+      conversation.kind === 'assistant' ? 'Assistant' : t('newChat'),
+    );
+    try {
+      const messages = await client.chat.messages.list.query({
+        conversationId: conversation.id,
+      });
+      downloadText(
+        conversationMarkdown(title, messages),
+        conversationExportFilename(title),
+        'text/markdown',
+      );
+      toast.add({ title: t('panelUx.exportedConversation', { title }) });
+    } catch (error) {
+      toast.add({
+        title: t('panelUx.exportConversationFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
+
   const requestDelete = (conversation: Conversation) => {
     if (confirmDestructiveEnabled()) setDeleteTarget(conversation);
     else void remove(conversation);
@@ -286,6 +314,7 @@ export function ChatPanel() {
     createConversation,
     select,
     requestRename,
+    exportConversation,
     requestDelete,
     refreshAll,
   });

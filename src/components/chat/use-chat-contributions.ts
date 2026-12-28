@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Download, Trash2 } from 'lucide-react';
 import type { MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -38,6 +38,7 @@ export interface ChatContributionsParams {
   ) => Promise<Conversation | null>;
   select: (conversation: Conversation | null) => void;
   requestRename: (conversation: Conversation) => void;
+  exportConversation: (conversation: Conversation) => Promise<void>;
   requestDelete: (conversation: Conversation) => void;
   refreshAll: () => void;
 }
@@ -64,6 +65,7 @@ export function useChatContributions(params: ChatContributionsParams) {
     createConversation,
     select,
     requestRename,
+    exportConversation,
     requestDelete,
     refreshAll,
   } = params;
@@ -193,6 +195,13 @@ export function useChatContributions(params: ChatContributionsParams) {
             onSelect: () => selected && requestRename(selected),
           },
           {
+            id: 'chat.export',
+            label: t('panelUx.exportConversation'),
+            icon: Download,
+            disabled: !selected,
+            onSelect: () => selected && void exportConversation(selected),
+          },
+          {
             id: 'chat.delete',
             label: t('delete'),
             icon: Trash2,
@@ -277,6 +286,12 @@ export function useChatContributions(params: ChatContributionsParams) {
     if (!conversation) return null;
     return [
       { id: 'chat.open', label: 'Open', onSelect: () => select(conversation) },
+      {
+        id: 'chat.export',
+        label: t('panelUx.exportConversation'),
+        icon: Download,
+        onSelect: () => void exportConversation(conversation),
+      },
       ...(conversation.kind !== 'assistant'
         ? [
             {

@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -25,6 +26,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useContextBus } from '@/lib/context-bus';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
@@ -39,6 +41,7 @@ import {
 import { ChatComposer, ContextDestinationPicker, MessageScroll, useAttachments } from './composer';
 import { DraftRestoredNotice } from './draft-restored-notice';
 import { MessageView, TypingIndicator } from './message-view';
+import { SuggestedPrompts } from './suggested-prompts';
 import { useChatDraft } from './use-chat-draft';
 
 export interface GatewayModels {
@@ -179,12 +182,14 @@ function ChatConversation({
   onPersisted,
   draft,
   setDraft,
+  appendDraft,
   draftRestored,
   attachments,
 }: ChatViewProps & {
   initialMessages: StoredMessage[];
   draft: string;
   setDraft: (value: string) => void;
+  appendDraft: (transform: (draft: string) => string) => void;
   draftRestored: boolean;
   attachments: ReturnType<typeof useAttachments>;
 }) {
@@ -394,6 +399,11 @@ function ChatConversation({
                   : 'Ask anything — the server default model will answer, or pick a model below.'}
               </EmptyDescription>
             </EmptyHeader>
+            {!draft ? (
+              <EmptyContent>
+                <SuggestedPrompts onPick={setDraft} />
+              </EmptyContent>
+            ) : null}
           </Empty>
         ) : (
           chat.messages.map((message, index) => (
@@ -409,6 +419,7 @@ function ChatConversation({
               streaming={busy && index === chat.messages.length - 1 && message.role === 'assistant'}
               onEdit={!busy && index === lastUserIndex ? () => startEdit(message) : undefined}
               onRegenerate={!busy && index === lastAssistantIndex ? regenerate : undefined}
+              onQuote={(text) => appendDraft((current) => quoteMessage(current, text))}
             />
           ))
         )}
@@ -479,7 +490,7 @@ function ChatConversation({
 
 export function ChatView(props: ChatViewProps) {
   const trpc = useTRPC();
-  const { draft, setDraft, restored } = useChatDraft(`chat:${props.conversation.id}`);
+  const { draft, setDraft, appendDraft, restored } = useChatDraft(`chat:${props.conversation.id}`);
   const attachments = useAttachments();
   const history = useQuery(
     trpc.chat.messages.list.queryOptions({ conversationId: props.conversation.id }),
@@ -548,6 +559,7 @@ export function ChatView(props: ChatViewProps) {
         initialMessages={initial}
         draft={draft}
         setDraft={setDraft}
+        appendDraft={appendDraft}
         draftRestored={restored}
         attachments={attachments}
       />

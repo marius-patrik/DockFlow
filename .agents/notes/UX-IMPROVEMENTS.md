@@ -1001,10 +1001,28 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   never send, not theme-managed — unit tests 7/7.
   Attachments/chips are not persisted.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
+  (Search + rename in sidebar; Export as Markdown from panel menu and
+  conversation context menu, server transcript, attachments named.
+  Archive remains.)
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
+  (Code blocks: Copy + Open in editor — writes a uniquified scratch
+  snippet under `.dockflow/snippets/` with the fence language's
+  extension, reuses an identical snippet, never overwrites; EN/CS/SK;
+  unit tests 3/3. Remaining: run, conversation search/archive/export.)
+  (Message copy + quote-in-reply shipped: hover action and context menu
+  on user/assistant messages in chat/assistant/ACP, quote appends a
+  blockquote to the live draft without destroying it —
+  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Search/rename/
+  archive/export, branch, and code-block run/open remain.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail.
-- [ ] **P2** Suggested prompts per context; voice input.
+- [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:
+  empty chat/assistant/ACP conversations offer prompts matched to the
+  attached context-chip kinds — diff/terminal/db/page/issue/image/text
+  — generic starters with no context, deduped and capped, EN/CS/SK,
+  picking fills the composer draft for review and never sends;
+  `src/lib/panel-ux/suggested-prompts.ts`, unit tests in
+  `tests/unit/panel-ux.test.ts`. Remaining: voice input.)
 
 ### Browser
 - [ ] **P0** Address bar: lock/identity, search vs URL clarity, history
