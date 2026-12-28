@@ -1069,8 +1069,11 @@ Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revo
   apply → restart-preserves-work flow; rollback path. Native offer
   shows current → new version with manifest changelog excerpt,
   signed install, restart restores layout/open work (TODO row 69,
-  stacked on Tauri updater); rollback = previous signed release
-  manifest stays installable from GitHub releases.
+  stacked on Tauri updater); rollback: installing records the
+  version being left, post-restart launches offer a bounded
+  (14 days, 3 launches) route back to that exact previous signed
+  release, EN/CS/SK — `src/lib/native-update/*rollback*`, unit
+  tests 4/4.
 - [x] **P1** Beta/stable channel setting; feature flags surfaced as
   "Labs" with per-feature toggles + feedback link. `update.channel`
   none/stable/insider in Preferences, native launch check honours

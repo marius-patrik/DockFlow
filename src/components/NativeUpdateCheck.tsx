@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { APP_VERSION } from '@/lib/help/app-version';
 import { captureMigrationSnapshot } from '@/lib/native-update/capture-migration-snapshot';
 import { checkNativeUpdate } from '@/lib/native-update/check-native-update';
+import { clearUpdateRollback } from '@/lib/native-update/clear-update-rollback';
 import { formatNativeUpdateNotes } from '@/lib/native-update/format-native-update-notes';
 import { installSeed } from '@/lib/native-update/install-seed';
+import { markRollbackOffered } from '@/lib/native-update/mark-rollback-offered';
 import { parseRolloutDirectives } from '@/lib/native-update/parse-rollout-directives';
+import { readUpdateRollback } from '@/lib/native-update/read-update-rollback';
+import { recordUpdateRollback } from '@/lib/native-update/record-update-rollback';
 import { restoreMigrationSnapshot } from '@/lib/native-update/restore-migration-snapshot';
+import { rollbackOffer } from '@/lib/native-update/rollback-offer';
 import { rolloutVerdict } from '@/lib/native-update/rollout-verdict';
 import { useSetting } from '@/lib/settings';
 import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
@@ -20,11 +26,37 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
  * `none` never checks, stable/insider check once per channel value
  * (switching from none to a channel in-session checks then). A failed
  * check (offline, no manifest yet) stays silent; next launch retries.
+ * Installing records the version being left; launches after the
+ * restart offer a bounded rollback route to that exact previous
+ * signed release (row 69).
  */
 export function NativeUpdateCheck() {
   const { t } = useTranslation();
   const channel = resolveUpdateChannel(useSetting('update.channel'));
   const checkedChannel = useRef<string | null>(null);
+  const rollbackOffered = useRef(false);
+
+  // Rollback offer (row 69): once per launch, only when a recorded
+  // update really landed and the bounded window is still open.
+  useEffect(() => {
+    if (rollbackOffered.current) return;
+    rollbackOffered.current = true;
+    const record = readUpdateRollback();
+    const offer = rollbackOffer(record, APP_VERSION);
+    if (!record || !offer) return;
+    markRollbackOffered(record);
+    toast.add({
+      title: t('nativeUpdate.rollbackTitle', { version: offer.toVersion }),
+      description: t('nativeUpdate.rollbackBody', { previous: offer.fromVersion }),
+      actionProps: {
+        children: t('nativeUpdate.rollbackAction', { previous: offer.fromVersion }),
+        onClick: () => {
+          clearUpdateRollback();
+          window.open(offer.releaseUrl, '_blank', 'noopener');
+        },
+      },
+    });
+  }, [t]);
 
   useEffect(() => {
     if (checkedChannel.current === channel) return;
@@ -39,6 +71,9 @@ export function NativeUpdateCheck() {
           // Migration notices present: snapshot settings first so the
           // installed toast can offer a one-click Undo (row 69).
           const snapshot = migrations.length > 0 ? captureMigrationSnapshot() : null;
+          // Record the version being left before installing, so the
+          // post-restart launches can offer the rollback (row 69).
+          recordUpdateRollback(update.currentVersion || APP_VERSION, update.version);
           try {
             await update.downloadAndInstall();
             toast.add({
@@ -63,6 +98,7 @@ export function NativeUpdateCheck() {
                   },
             });
           } catch {
+            clearUpdateRollback();
             toast.add({ title: t('nativeUpdate.failed'), type: 'error' });
           }
         })();
