@@ -5632,3 +5632,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   `docs/plans/multipackage-workspace.md` (Bun workspaces/catalogs,
   coarse apps+engines, source-first packages, strangler migration
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
+
+- 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
