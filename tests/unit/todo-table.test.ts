@@ -5,9 +5,11 @@ import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
   mergeTodoTables,
   NEEDS_PATRIK_APPROVAL_MARKER,
+  NEW_IMPLEMENTATION_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
+  todoRowIsNewImplementation,
   todoRowNeedsPatrikApproval,
   todoRowNumber,
   todoSectionForRow,
@@ -20,7 +22,7 @@ const header = [
   '|---|---|---|---|---|---|',
 ].join('\n');
 const row = (n: number, item: string, status: string) =>
-  `| ${n}. ${item} | P1 | yes | — | — | ${status} |`;
+  `| ${n}. ${item} | P1 | yes | \`agent/test\` | — | ${status} |`;
 
 describe('todo-table merge', () => {
   test('duplicate items merge, issue links and statuses preserved', () => {
@@ -112,6 +114,51 @@ describe('todo-table merge', () => {
     expect(merged[0].section).toBe('DECISIONS');
     expect(merged[0].cells[2]).toBe('no');
     expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
+  });
+
+  test('new-implementation marker rows live in BACKLOG, inactive, whatever the priority', () => {
+    const row = ['1. Build', 'P0', 'yes', '—', '—', `planned · ${NEW_IMPLEMENTATION_MARKER}`];
+    expect(todoRowIsNewImplementation(row)).toBe(true);
+    expect(todoSectionForRow(row, 'TODO')).toBe('BACKLOG');
+    expect(todoSectionForRow(row, 'DECISIONS')).toBe('BACKLOG');
+    const plan = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      `| 1. Build | P0 | yes | — | — | planned · ${NEW_IMPLEMENTATION_MARKER} · Issue #1 |`,
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
+      'todo-new-implementation-not-in-backlog',
+    );
+    const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
+    expect(merged[0].section).toBe('BACKLOG');
+    expect(merged[0].cells[2]).toBe('no');
+    expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
+  });
+
+  test('Active: yes needs a branch or PR link as live evidence', () => {
+    const stale = `${header}\n| 1. Remote | P0 | yes | — | — | open · Issue #212 |\n`;
+    expect(scanTodoTable('.agents/TODO.md', stale).map((f) => f.rule)).toContain(
+      'todo-active-without-branch',
+    );
+    const branched = `${header}\n| 1. Remote | P0 | yes | \`agent/remote\` | — | open · Issue #212 |\n`;
+    expect(scanTodoTable('.agents/TODO.md', branched)).toEqual([]);
+    const prLinked = `${header}\n| 1. Remote | P0 | yes | — | — | slice in PR #402 · Issue #212 |\n`;
+    expect(scanTodoTable('.agents/TODO.md', prLinked)).toEqual([]);
+    const inactive = `${header}\n| 1. Remote | P0 | no | — | — | open · Issue #212 |\n`;
+    expect(scanTodoTable('.agents/TODO.md', inactive)).toEqual([]);
   });
 
   test('PLAN merge keeps sections, frontmatter first, sections tables only', () => {
