@@ -131,7 +131,10 @@
         "--secondary-foreground": "#000000",
         "--terminal-foreground": "#c0c0c0",
         "--group-control-hover-foreground": "#ffffff",
-        "--destructive": "#c0392b"
+        "--destructive": "#c0392b",
+        "--destructive-foreground": "#ffffff",
+        "--dock-foreground": "#000000",
+        "--tab-pill-foreground": "#000000"
       },
       "dark": {
         "--background": "#ece9d8",
@@ -259,7 +262,10 @@
         "--secondary-foreground": "#000000",
         "--terminal-foreground": "#c0c0c0",
         "--group-control-hover-foreground": "#ffffff",
-        "--destructive": "#c0392b"
+        "--destructive": "#c0392b",
+        "--destructive-foreground": "#ffffff",
+        "--dock-foreground": "#000000",
+        "--tab-pill-foreground": "#000000"
       }
     }
   }
