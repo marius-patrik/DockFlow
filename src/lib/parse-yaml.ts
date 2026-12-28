@@ -4,5 +4,7 @@ import { parse } from 'yaml';
  * .agents/notes/plans/yaml-swap.md). Bundlers hand over raw text; Bun
  * imports .yaml pre-parsed, which passes through unchanged. */
 export function parseYaml<T>(text: string | T): T {
-  return (typeof text === 'string' ? parse(text) : text) as T;
+  // uniqueKeys is the yaml default; state it explicitly — a duplicate
+  // map key is a fused-merge artefact and must throw, never last-wins.
+  return (typeof text === 'string' ? parse(text, { uniqueKeys: true }) : text) as T;
 }

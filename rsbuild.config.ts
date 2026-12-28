@@ -74,6 +74,14 @@ export default defineConfig({
             sideEffects: false,
           },
           {
+            // jassub's worker loads its WASM glue via a runtime URL
+            // (import(data.wasmWorkerUrl), already webpackIgnore'd);
+            // rspack cannot bundle an unknown path and warns on every
+            // compile. Leave dynamic import() native in this package.
+            test: /node_modules[\\/]jassub[\\/]/,
+            parser: { importDynamic: false },
+          },
+          {
             // Dockflow config/data documents are YAML, imported as raw
             // text and parsed by src/lib/parse-yaml.ts.
             test: /\.ya?ml$/,
