@@ -31,10 +31,11 @@
  *      no open PR gets a DRAFT PR into dev (or onto its stacked
  *      parent PR) — orphan branches cannot be forgotten, and
  *      draft means unfinished work never lands itself;
- *   5. non-draft PRs into dev get auto-merge enabled (merge
- *      commit, never squash) unless labelled hold/no-auto-merge,
- *      so ready work lands as soon as required checks pass.
- *      update-branches.yml keeps heads up to date with dev.
+ *   5. auto-merge arming is capped (landing efficiency): every
+ *      eligible land-all batch PR plus at most the oldest ready
+ *      PR into dev (merge commit, never squash; hold/no-auto-merge
+ *      opts out) — arming the whole pile under strict protection
+ *      only churns, land-all batches drain the rest.
  *
  * Ready signal = PR marked ready-for-review. That is the one
  * human/agent action left; everything else is automatic.
@@ -46,7 +47,7 @@ import {
   type BranchInfo,
   classifyBranches,
   PROTECTED_BRANCHES,
-  selectAutoMerge,
+  planAutoMerge,
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
@@ -121,6 +122,7 @@ interface Pr {
   isDraft: boolean;
   labels: { name: string }[];
   autoMergeRequest: unknown;
+  mergeStateStatus?: string;
 }
 
 async function openPrs(): Promise<Pr[]> {
@@ -135,7 +137,7 @@ async function openPrs(): Promise<Pr[]> {
     '--limit',
     '500',
     '--json',
-    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest',
+    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
   ]);
   if (r.code !== 0)
     throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
@@ -318,6 +320,25 @@ async function inventory(diverged: Set<string>) {
   return { local, remote, branches };
 }
 
+/**
+ * Remote-delete push args, lease-guarded per branch: the delete
+ * only lands if the remote branch still points at the exact sha
+ * classification saw. This is what makes --no-fetch (CI, refs from
+ * checkout) safe — a branch that moved or was recreated since the
+ * snapshot is refused by the lease, never deleted blind.
+ */
+export function deleteRemoteArgs(names: string[], remote: Map<string, { sha: string }>): string[] {
+  return [
+    'git',
+    'push',
+    'origin',
+    ...names.flatMap((b) => {
+      const sha = remote.get(b)?.sha;
+      return [...(sha ? [`--force-with-lease=refs/heads/${b}:${sha}`] : []), `:refs/heads/${b}`];
+    }),
+  ];
+}
+
 async function deleteBranches(
   names: string[],
   local: Map<string, Ref>,
@@ -329,11 +350,7 @@ async function deleteBranches(
   if (!apply) return;
   const remoteNames = names.filter((n) => remote.has(n));
   if (!localOnly) {
-    await batchedRefs(
-      remoteNames,
-      (g) => ['git', 'push', 'origin', ...g.map((b) => `:refs/heads/${b}`)],
-      'delete remote',
-    );
+    await batchedRefs(remoteNames, (g) => deleteRemoteArgs(g, remote), 'delete remote');
   }
   if (!remoteOnly) {
     const wtByBranch = new Map(wts.filter((w) => w.branch).map((w) => [w.branch as string, w]));
@@ -430,15 +447,31 @@ async function ensureDraftPrs(
 }
 
 async function enableAutoMerge(prs: Pr[]) {
-  const numbers = selectAutoMerge({ prs });
+  const { arm, disarm } = planAutoMerge({ prs });
   console.log(
-    `ready PRs to auto-merge: ${numbers.length}${numbers.length ? ` (${numbers.map((n) => `#${n}`).join(', ')})` : ''}`,
+    `auto-merge: arm ${arm.length}${arm.length ? ` (${arm.map((n) => `#${n}`).join(', ')})` : ''}` +
+      ` (batch PRs + oldest landable), disarm excess ${disarm.length}` +
+      `${
+        disarm.length
+          ? ` (${disarm
+              .slice(0, 20)
+              .map((n) => `#${n}`)
+              .join(', ')}${disarm.length > 20 ? ', …' : ''})`
+          : ''
+      }`,
   );
   if (!apply) return;
-  for (const n of numbers) {
+  // Pooled: disarming the pre-cap pile (87 armed) serially would
+  // take minutes of gh round-trips every hygiene run.
+  await pool(disarm, 8, async (n) => {
+    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
+    // A PR that merged/closed mid-run is the goal state, not an error.
+    if (r.code !== 0) warnings.push(`disarm auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
+  });
+  await pool(arm, 8, async (n) => {
     const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
     if (r.code !== 0) errors.push(`auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
-  }
+  });
 }
 
 function reportWip(tips: string[], branches: BranchInfo[], dirty: Set<string>) {

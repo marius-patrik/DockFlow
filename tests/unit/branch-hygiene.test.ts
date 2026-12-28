@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   type BranchInfo,
   classifyBranches,
+  mergeableTier,
+  planAutoMerge,
   selectAutoMerge,
 } from '../../scripts/branch-hygiene-classify';
 
@@ -91,26 +93,97 @@ describe('branch-hygiene classify', () => {
     expect(r.kept).toEqual(['agent/base', 'agent/div']);
   });
 
-  test('auto-merge only ready dev PRs without hold', () => {
+  test('auto-merge capped: batch PRs + oldest ready dev PR only', () => {
     const pr = (partial: object) => ({
       number: 1,
+      headRefName: 'agent/slice',
       baseRefName: 'dev',
       isDraft: false,
       labels: [],
       autoMergeRequest: null,
       ...partial,
     });
+    // Eligibility: draft/main/hold/already-armed never selected;
+    // of the eligible regular PRs only the oldest is armed.
     expect(
       selectAutoMerge({
         prs: [
+          pr({ number: 9 }),
           pr({ number: 1 }),
           pr({ number: 2, isDraft: true }),
           pr({ number: 3, baseRefName: 'main' }),
           pr({ number: 4, labels: [{ name: 'hold' }] }),
           pr({ number: 5, autoMergeRequest: { enabledAt: 'x' } }),
+          pr({ number: 6, labels: [{ name: 'no-auto-merge' }] }),
         ],
       }),
     ).toEqual([1]);
+    // land-all batch PRs are always armed (its safety net), on top
+    // of the single oldest regular PR; ineligible batches are not.
+    expect(
+      selectAutoMerge({
+        prs: [
+          pr({ number: 20 }),
+          pr({ number: 21 }),
+          pr({ number: 30, headRefName: 'agent/land-batch-202612281600-1' }),
+          pr({ number: 31, headRefName: 'agent/land-batch-202612281600-2' }),
+          pr({ number: 32, headRefName: 'agent/land-batch-x', isDraft: true }),
+          pr({ number: 33, headRefName: 'agent/land-batch-y', labels: [{ name: 'hold' }] }),
+        ],
+      }),
+    ).toEqual([20, 30, 31]);
+    expect(selectAutoMerge({ prs: [] })).toEqual([]);
+  });
+  test('keeper is oldest landable, excess armed PRs are disarmed', () => {
+    const pr = (partial: object) => ({
+      number: 1,
+      headRefName: 'agent/slice',
+      baseRefName: 'dev',
+      isDraft: false,
+      labels: [],
+      autoMergeRequest: null,
+      ...partial,
+    });
+    const armed = { autoMergeRequest: { enabledAt: 'x' } };
+    // Oldest PRs are BEHIND/DIRTY (unlandable as-is): the keeper is
+    // the oldest CLEAN one; every other armed regular PR disarms,
+    // armed batch PRs and non-dev PRs are left alone.
+    expect(
+      planAutoMerge({
+        prs: [
+          pr({ number: 1, mergeStateStatus: 'BEHIND', ...armed }),
+          pr({ number: 2, mergeStateStatus: 'DIRTY', ...armed }),
+          pr({ number: 3, mergeStateStatus: 'BLOCKED', ...armed }),
+          pr({ number: 4, mergeStateStatus: 'CLEAN' }),
+          pr({ number: 5, mergeStateStatus: 'CLEAN', ...armed }),
+          pr({
+            number: 6,
+            headRefName: 'agent/land-batch-x',
+            mergeStateStatus: 'BEHIND',
+            ...armed,
+          }),
+          pr({ number: 7, baseRefName: 'main', mergeStateStatus: 'CLEAN', ...armed }),
+          pr({ number: 8, mergeStateStatus: 'CLEAN', labels: [{ name: 'hold' }], ...armed }),
+        ],
+      }),
+    ).toEqual({ arm: [4], disarm: [1, 2, 3, 5, 8] });
+    // Nothing landable: arm nothing, disarm the whole excess pile.
+    expect(
+      planAutoMerge({
+        prs: [
+          pr({ number: 1, mergeStateStatus: 'BEHIND', ...armed }),
+          pr({ number: 2, mergeStateStatus: 'DIRTY' }),
+        ],
+      }),
+    ).toEqual({ arm: [], disarm: [1] });
+    // Already-armed keeper stays armed (no arm, no disarm).
+    expect(
+      planAutoMerge({ prs: [pr({ number: 1, mergeStateStatus: 'CLEAN', ...armed })] }),
+    ).toEqual({ arm: [], disarm: [] });
+    expect(mergeableTier('CLEAN')).toBeLessThan(mergeableTier('BLOCKED'));
+    expect(mergeableTier('BLOCKED')).toBeLessThan(mergeableTier('UNKNOWN'));
+    expect(mergeableTier('BEHIND')).toBe(3);
+    expect(mergeableTier('DIRTY')).toBe(3);
   });
 });
 
@@ -132,4 +205,21 @@ describe('branch-hygiene prevention', () => {
 
 test('branch-hygiene script parses (import has no side effects)', async () => {
   await import('../../scripts/branch-hygiene');
+});
+
+test('remote deletes are lease-guarded to the classified sha', async () => {
+  const { deleteRemoteArgs } = await import('../../scripts/branch-hygiene');
+  const remote = new Map([
+    ['agent/a', { sha: 'aaa111' }],
+    ['agent/b', { sha: 'bbb222' }],
+  ]);
+  expect(deleteRemoteArgs(['agent/a', 'agent/b'], remote)).toEqual([
+    'git',
+    'push',
+    'origin',
+    '--force-with-lease=refs/heads/agent/a:aaa111',
+    ':refs/heads/agent/a',
+    '--force-with-lease=refs/heads/agent/b:bbb222',
+    ':refs/heads/agent/b',
+  ]);
 });
