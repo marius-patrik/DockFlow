@@ -55,8 +55,8 @@ import { useAppStore } from '@/store/app-store';
 /**
  * Pinned apps surfaces (general.pinnedPlacement):
  * - sidebar: the pinned-list shell element (shell-elements.tsx)
- * - activity-bar: VS Code-style vertical icon bar on either edge,
- *   independent of the main sidebar's side
+ * - activity-bar: VS Code-style vertical icon rail as a section of
+ *   the one shell sidebar (docs/plans/one-shell-sidebar.md)
  * - activity-bar-top/bottom: horizontal activity bar; bottom +
  *   centred alignment + omnibar in the bar is the Windows taskbar
  *   look — general customisation, no taskbar component
@@ -423,7 +423,7 @@ function PinnedAppButton({
                 color: 'var(--pinned-hover-thumbnail-foreground)',
               }}
             >
-              <Icon size={40} />
+              <Icon size={20} />
             </div>
             <div className="flex min-w-0 items-baseline justify-between gap-2">
               <span className="truncate font-medium">{panelTitle(id)}</span>
@@ -491,19 +491,6 @@ function ExtraButton({
   );
 }
 
-/**
- * Vertical surfaces span the shell row; with inset titlebar/statusbar
- * the bars live inside the inset column, so pad by their heights to
- * keep icons out of the menu/status rows (full-width bars already
- * bound the row, giving a zero difference).
- */
-const verticalSurfacePadding: CSSProperties = {
-  paddingTop:
-    'var(--activitybar-padding-top, calc(var(--titlebar-height-px) - var(--shell-sidebar-top, 0px) + var(--shell-spacing)))',
-  paddingBottom:
-    'var(--activitybar-padding-bottom, calc(var(--statusbar-height-px) - var(--shell-sidebar-bottom, 0px) + var(--shell-spacing)))',
-};
-
 function useEditOutline() {
   const editMode = useAppStore((state) => state.shellEditMode);
   return editMode ? 'outline-1 outline-dashed outline-offset-1 outline-muted-foreground/40' : '';
@@ -521,12 +508,20 @@ function DockSeparator({ horizontal }: { horizontal: boolean }) {
   );
 }
 
-/** VS Code-style activity bar. Rendered in the shell row at its edge.
- * Geometry/colours come from --activitybar-* theme vars (defaults:
- * 44px bar, 40px buttons, 20px icons; VS Code profile pins 48/48/24,
- * zero gap, dimmed inactive icons, white active edge border). Account
- * and settings sit at the bottom, like VS Code. */
-export function PinnedActivityBar() {
+/** VS Code-style activity rail: a section of the one shell sidebar,
+ * rendered inside AppSidebar (never a separate surface). Geometry/
+ * colours come from --activitybar-* theme vars (defaults: 44px bar,
+ * 40px buttons, 20px icons; VS Code profile pins 48/48/24, zero gap,
+ * dimmed inactive icons, white active edge border). Account and
+ * settings sit at the bottom unless the sidebar content column
+ * already carries the account element (one account control). */
+export function PinnedActivityBar({
+  side: sideProp,
+  showAccountFoot = true,
+}: {
+  side?: 'left' | 'right' | undefined;
+  showAccountFoot?: boolean | undefined;
+} = {}) {
   // workbench.activityBarCompact: 0.75x themed geometry.
   const compact = useSetting<boolean>('workbench.activityBarCompact') === true;
   const barWidth = compact ? 'calc(var(--activitybar-width) * 0.75)' : 'var(--activitybar-width)';
@@ -535,7 +530,7 @@ export function PinnedActivityBar() {
     : 'var(--activitybar-button-size)';
   const railOverflow = resolveRailOverflow(useSetting<string>('general.railOverflow'));
   const sideSetting = useSetting<string>('general.activityBarSide');
-  const side = isPinnedActivityBarSide(sideSetting) ? sideSetting : 'left';
+  const side = sideProp ?? (isPinnedActivityBarSide(sideSetting) ? sideSetting : 'left');
   const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
     usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
@@ -545,12 +540,15 @@ export function PinnedActivityBar() {
     <nav
       aria-label="Pinned apps"
       data-pinned-surface="activity-bar"
+      data-shell-sidebar-rail=""
+      data-compact={compact || undefined}
       data-rail-overflow={railOverflow}
       data-side={side}
       data-shell-element="pinned-list"
       className={`flex shrink-0 flex-col items-center bg-(--activitybar-background) text-(--activitybar-foreground) ${outline}`}
       style={{
-        ...verticalSurfacePadding,
+        paddingTop: 'var(--activitybar-padding-top, var(--shell-spacing))',
+        paddingBottom: 'var(--activitybar-padding-bottom, var(--shell-spacing))',
         width: barWidth,
         gap: 'var(--activitybar-gap)',
         paddingLeft: side === 'left' ? `calc((${barWidth} - ${buttonSize}) / 2)` : 0,
@@ -565,7 +563,7 @@ export function PinnedActivityBar() {
           active={activePanelId === id}
           open={panelIds.includes(id)}
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={compact ? 18 : 24}
+          iconSize={compact ? 16 : 20}
           buttonSize={buttonSize}
           tooltipSide={side === 'left' ? 'right' : 'left'}
           dragging={drag.dragId === id}
@@ -573,19 +571,23 @@ export function PinnedActivityBar() {
         />
       ))}
       <div className="flex-1" />
-      <div
-        className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-[calc(var(--activitybar-icon-size)*0.75)]' : '[&_svg]:size-(--activitybar-icon-size)'}`}
-      >
-        <AccountMenu variant="activity" />
-      </div>
-      <ExtraButton
-        label="Settings"
-        tooltipSide={side === 'left' ? 'right' : 'left'}
-        buttonSize={buttonSize}
-        onClick={() => openPanel('settings')}
-      >
-        <SettingsIcon size={compact ? 18 : 24} />
-      </ExtraButton>
+      {showAccountFoot ? (
+        <>
+          <div
+            className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-4' : '[&_svg]:size-5'}`}
+          >
+            <AccountMenu variant="activity" />
+          </div>
+          <ExtraButton
+            label="Settings"
+            tooltipSide={side === 'left' ? 'right' : 'left'}
+            buttonSize={buttonSize}
+            onClick={() => openPanel('settings')}
+          >
+            <SettingsIcon size={compact ? 16 : 20} />
+          </ExtraButton>
+        </>
+      ) : null}
     </nav>
   );
 }
@@ -798,7 +800,7 @@ export function PinnedFloatingDock() {
           active={activePanelId === id}
           open={panelIds.includes(id)}
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={Math.round(size * 0.55)}
+          iconSize={size < 36 ? 16 : 20}
           buttonSize={size}
           tooltipSide={geo.tooltipSide}
           label={dock.dockLabels}
@@ -820,7 +822,7 @@ export function PinnedFloatingDock() {
           active={activePanelId === id}
           open
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={Math.round(size * 0.55)}
+          iconSize={size < 36 ? 16 : 20}
           buttonSize={size}
           tooltipSide={geo.tooltipSide}
           label={dock.dockLabels}
@@ -840,7 +842,7 @@ export function PinnedFloatingDock() {
             buttonSize={size}
             onClick={() => openPanel('settings')}
           >
-            <Settings size={Math.round(size * 0.55)} animateOnHover />
+            <Settings size={size < 36 ? 16 : 20} animateOnHover />
           </ExtraButton>
         </>
       ) : null}
@@ -915,6 +917,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
       ref={barRef}
       aria-label="Pinned apps"
       data-pinned-surface="activity-bar-horizontal"
+      data-compact={compact || undefined}
       data-rail-overflow={railOverflow}
       data-side={position}
       data-shell-element="pinned-list"
@@ -954,7 +957,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           active={activePanelId === id}
           open={panelIds.includes(id)}
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={compact ? 15 : 20}
+          iconSize={compact ? 16 : 20}
           buttonSize={buttonSize}
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
           label={labels}
@@ -970,7 +973,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           active={activePanelId === id}
           open
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={compact ? 15 : 20}
+          iconSize={compact ? 16 : 20}
           buttonSize={buttonSize}
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
           label={labels}
@@ -988,7 +991,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
         buttonSize={buttonSize}
         onClick={() => openPanel('settings')}
       >
-        <SettingsIcon size={compact ? 15 : 20} />
+        <SettingsIcon size={compact ? 16 : 20} />
       </ExtraButton>
     </nav>
   );

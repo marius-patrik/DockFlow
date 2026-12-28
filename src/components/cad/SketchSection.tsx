@@ -3,6 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  inferConstraints,
+  measureDimensions,
+  toggleRadiusDiameter,
+} from '@/lib/cad/sketch-dimensions';
+import {
   buildCircle,
   buildEllipse,
   buildPolygon,
@@ -16,7 +24,20 @@ import {
   scaleEntities,
   sketchHealth,
 } from '@/lib/cad/sketch-geometry';
-import type { CadDesign, CadSketchEntity } from '@/lib/cad-types';
+import {
+  explodeSketchText,
+  importCurvesIntoSketch,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+  sketchLifecycle,
+} from '@/lib/cad/sketch-planes';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadSketchEntity,
+  CadSketchEntityRole,
+} from '@/lib/cad-types';
 
 /**
  * Sketch sidebar section (Fusion parity §3): geometry builders
@@ -34,7 +55,15 @@ export function SketchSection({
   const { t } = useTranslation();
   const [sides, setSides] = useState(6);
   const [width, setWidth] = useState(10);
-  const sketch = design.features.find((f) => f.kind === 'sketch');
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [hostOffset, setHostOffset] = useState(10);
+  const [textValue, setTextValue] = useState('TEXT');
+  const [textHeight, setTextHeight] = useState(6);
+  const [dimPrecision, setDimPrecision] = useState(2);
+  const [dimExpression, setDimExpression] = useState('');
+  const [dimError, setDimError] = useState('');
+  const sketches = design.features.filter((f) => f.kind === 'sketch');
+  const sketch = sketches.find((f) => f.id === activeId) ?? sketches[0];
   const entities: CadSketchEntity[] = sketch?.kind === 'sketch' ? sketch.entities : [];
   const health = sketchHealth(entities);
 
@@ -48,6 +77,19 @@ export function SketchSection({
     });
   };
   const append = (built: CadSketchEntity[]) => setEntities([...entities, ...built]);
+  const constraints: CadConstraint[] = sketch?.kind === 'sketch' ? (sketch.constraints ?? []) : [];
+  const showDimensions = sketch?.kind === 'sketch' ? sketch.showDimensions !== false : true;
+  const dimensions = measureDimensions(entities, constraints, { precision: dimPrecision });
+  const glyphs = constraintGlyphs(entities, constraints);
+  const setSketchFields = (fields: { constraints?: CadConstraint[]; showDimensions?: boolean }) => {
+    if (!sketch) return;
+    onChange({
+      ...design,
+      features: design.features.map((f) =>
+        f.id === sketch.id && f.kind === 'sketch' ? { ...f, ...fields } : f,
+      ),
+    });
+  };
 
   const builders: Array<{ key: string; build: () => CadSketchEntity[] }> = [
     { key: 'rectangleCorner', build: () => buildRectangle('corner', [-20, -10], [20, 10]) },
@@ -124,6 +166,370 @@ export function SketchSection({
         <NumericInput id="cad-sketch-width" value={width} min={0.1} onChange={(v) => setWidth(v)} />
       </div>
       <div className="mb-2 flex flex-wrap gap-1">
+        {sketches.map((entry) => (
+          <Button
+            key={entry.id}
+            type="button"
+            size="sm"
+            variant={sketch?.id === entry.id ? 'default' : 'outline'}
+            onClick={() => setActiveId(entry.id)}
+          >
+            {entry.name}
+            {entry.visible === false ? ` (${t('cadSketch.hidden')})` : ''}
+          </Button>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            const id = `sketch-${Date.now()}`;
+            onChange(
+              sketchLifecycle(design, {
+                op: 'create',
+                id,
+                name: `Sketch${sketches.length + 1}`,
+                host: { kind: 'origin', plane: 'XY' },
+              }),
+            );
+            setActiveId(id);
+          }}
+        >
+          {t('cadSketch.newSketch')}
+        </Button>
+      </div>
+      <div className="mb-1 text-xs font-medium text-muted-foreground">
+        {t('cadSketch.host')}
+        {sketch?.kind === 'sketch'
+          ? `: ${sketch.host?.kind ?? (sketch.planeId ? 'construction' : sketch.plane)}`
+          : ''}
+      </div>
+      <div className="mb-2 flex flex-wrap items-center gap-1">
+        {(['XY', 'XZ', 'YZ'] as const).map((plane) => (
+          <Button
+            key={plane}
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!sketch}
+            onClick={() =>
+              sketch &&
+              onChange(
+                sketchLifecycle(design, {
+                  op: 'redefine-host',
+                  sketchId: sketch.id,
+                  host: { kind: 'origin', plane },
+                }),
+              )
+            }
+          >
+            {plane}
+          </Button>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!sketch || !design.features.some((f) => f.kind === 'constructionPlane')}
+          onClick={() => {
+            const plane = design.features.find((f) => f.kind === 'constructionPlane');
+            if (sketch && plane)
+              onChange(
+                sketchLifecycle(design, {
+                  op: 'redefine-host',
+                  sketchId: sketch.id,
+                  host: { kind: 'construction', planeId: plane.id },
+                }),
+              );
+          }}
+        >
+          {t('cadSketch.hostConstruction')}
+        </Button>
+        {(['top', 'bottom'] as const).map((face) => (
+          <Button
+            key={face}
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!sketch}
+            onClick={() =>
+              sketch &&
+              onChange(
+                sketchLifecycle(design, {
+                  op: 'redefine-host',
+                  sketchId: sketch.id,
+                  host: { kind: 'planar-face', face, offset: hostOffset },
+                }),
+              )
+            }
+          >
+            {t(face === 'top' ? 'cadSketch.hostTopFace' : 'cadSketch.hostBottomFace')}
+          </Button>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!sketch}
+          onClick={() =>
+            sketch &&
+            onChange(
+              sketchLifecycle(design, {
+                op: 'redefine-host',
+                sketchId: sketch.id,
+                host: {
+                  kind: 'tangent-cylinder',
+                  centre: [0, 0],
+                  radius: Math.max(1, hostOffset),
+                  angleDeg: 0,
+                },
+              }),
+            )
+          }
+        >
+          {t('cadSketch.hostTangent')}
+        </Button>
+        <label className="text-xs text-muted-foreground" htmlFor="cad-sketch-host-offset">
+          {t('cadSketch.hostOffset')}
+        </label>
+        <NumericInput
+          id="cad-sketch-host-offset"
+          value={hostOffset}
+          onChange={(v) => setHostOffset(v)}
+        />
+      </div>
+      <div className="mb-2 flex flex-wrap gap-1">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={!sketch}
+          onClick={() =>
+            sketch?.kind === 'sketch' &&
+            onChange(
+              sketchLifecycle(design, {
+                op: 'orientation',
+                sketchId: sketch.id,
+                flipNormal: !(sketch.orientation?.flipNormal ?? false),
+                swapAxes: sketch.orientation?.swapAxes ?? false,
+              }),
+            )
+          }
+        >
+          {t('cadSketch.flipNormal')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={!sketch}
+          onClick={() =>
+            sketch?.kind === 'sketch' &&
+            onChange(
+              sketchLifecycle(design, {
+                op: 'orientation',
+                sketchId: sketch.id,
+                flipNormal: sketch.orientation?.flipNormal ?? false,
+                swapAxes: !(sketch.orientation?.swapAxes ?? false),
+              }),
+            )
+          }
+        >
+          {t('cadSketch.swapAxes')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={!sketch}
+          onClick={() =>
+            sketch?.kind === 'sketch' &&
+            onChange(
+              sketchLifecycle(design, {
+                op: 'visibility',
+                sketchId: sketch.id,
+                visible: sketch.visible === false,
+              }),
+            )
+          }
+        >
+          {t('cadSketch.toggleVisibility')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => onChange(sketchLifecycle(design, { op: 'auto-hide-consumed' }))}
+        >
+          {t('cadSketch.autoHide')}
+        </Button>
+      </div>
+      <div className="mb-2 flex flex-wrap gap-1">
+        {(['construction', 'centreline', 'reference', 'normal'] as CadSketchEntityRole[]).map(
+          (role) => (
+            <Button
+              key={role}
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={!sketch || entities.length === 0}
+              onClick={() => setEntities(setEntityRole(entities, role))}
+            >
+              {t(`cadSketch.role.${role}`)}
+            </Button>
+          ),
+        )}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={!sketch}
+          onClick={() =>
+            sketch?.kind === 'sketch' &&
+            onChange({
+              ...design,
+              features: design.features.map((f) =>
+                f.id === sketch.id && f.kind === 'sketch'
+                  ? {
+                      ...f,
+                      points: [
+                        ...(f.points ?? []),
+                        {
+                          id: `point-${Date.now()}`,
+                          x: 0,
+                          y: 0,
+                          role: 'construction' as const,
+                        },
+                      ],
+                    }
+                  : f,
+              ),
+            })
+          }
+        >
+          {t('cadSketch.addPoint')}
+          {sketch?.kind === 'sketch' && sketch.points?.length ? ` (${sketch.points.length})` : ''}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={!sketch}
+          onClick={() => {
+            if (sketch?.kind !== 'sketch') return;
+            const reference3d = [
+              {
+                id: `axes-${Date.now()}`,
+                kind: 'polyline' as const,
+                points: [
+                  [-30, 0, 0],
+                  [30, 0, 0],
+                ] as Array<[number, number, number]>,
+              },
+              {
+                id: `axes-y-${Date.now()}`,
+                kind: 'polyline' as const,
+                points: [
+                  [0, -30, 0],
+                  [0, 30, 0],
+                ] as Array<[number, number, number]>,
+              },
+            ];
+            const projected = projectToSketch(resolveSketchFrame(sketch), reference3d);
+            onChange({
+              ...design,
+              features: design.features.map((f) =>
+                f.id === sketch.id && f.kind === 'sketch'
+                  ? {
+                      ...f,
+                      entities: [...f.entities, ...projected.entities],
+                      reference3d: [...(f.reference3d ?? []), ...reference3d],
+                    }
+                  : f,
+              ),
+            });
+          }}
+        >
+          {t('cadSketch.projectAxes')}
+        </Button>
+      </div>
+      <div className="mb-2 flex flex-wrap items-center gap-1">
+        <input
+          aria-label={t('cadSketch.text')}
+          className="h-8 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-xs"
+          value={textValue}
+          maxLength={200}
+          onChange={(event) => setTextValue(event.target.value)}
+        />
+        <NumericInput
+          id="cad-sketch-text-height"
+          value={textHeight}
+          min={0.1}
+          onChange={(v) => setTextHeight(v)}
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!sketch || !textValue}
+          onClick={() =>
+            append(
+              explodeSketchText({
+                id: `text-${Date.now()}`,
+                text: textValue,
+                x: -20,
+                y: -25,
+                height: textHeight,
+                font: 'stroke',
+                align: 'left',
+              }),
+            )
+          }
+        >
+          {t('cadSketch.explodeText')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!sketch || !textValue || entities.length === 0}
+          onClick={() =>
+            append(
+              explodeSketchText(
+                {
+                  id: `text-path-${Date.now()}`,
+                  text: textValue,
+                  x: 0,
+                  y: 0,
+                  height: textHeight,
+                  font: 'stroke',
+                  align: 'centre',
+                },
+                entities[0],
+              ),
+            )
+          }
+        >
+          {t('cadSketch.textOnPath')}
+        </Button>
+        <label className="text-xs text-muted-foreground">
+          {t('cadSketch.importCurves')}
+          <input
+            type="file"
+            accept=".dxf,.svg"
+            className="ml-1 max-w-36 text-xs"
+            disabled={!sketch}
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              const format = file.name.toLowerCase().endsWith('.svg') ? 'svg' : 'dxf';
+              append(importCurvesIntoSketch(format, await file.text()).entities);
+              event.target.value = '';
+            }}
+          />
+        </label>
+      </div>
+      <div className="mb-2 flex flex-wrap gap-1">
         {builders.map((builder) => (
           <Button
             key={builder.key}
@@ -150,6 +556,122 @@ export function SketchSection({
             {t(`cadSketch.transform.${transform.key}`)}
           </Button>
         ))}
+      </div>
+      <div className="mb-2">
+        <div className="mb-1 flex flex-wrap items-center gap-1">
+          <span className="text-xs font-medium">{t('cadSketch.dim.title')}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={!sketch}
+            onClick={() => setSketchFields({ showDimensions: !showDimensions })}
+          >
+            {showDimensions ? t('cadSketch.dim.hide') : t('cadSketch.dim.show')}
+          </Button>
+          <NumericInput
+            id="cad-sketch-dim-precision"
+            value={dimPrecision}
+            min={0}
+            max={6}
+            onChange={(v) => setDimPrecision(Math.round(v))}
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!sketch || entities.length === 0}
+            onClick={() =>
+              setSketchFields({
+                constraints: [...constraints, ...autoDimension(entities, constraints)],
+              })
+            }
+          >
+            {t('cadSketch.dim.auto')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!sketch || entities.length === 0}
+            onClick={() =>
+              setSketchFields({
+                constraints: [
+                  ...constraints,
+                  ...inferConstraints(entities, { existing: constraints }).map((i) => i.constraint),
+                ],
+              })
+            }
+          >
+            {t('cadSketch.dim.infer')}
+          </Button>
+        </div>
+        {showDimensions && dimensions.length > 0 && (
+          <ul className="mb-1 space-y-0.5 text-xs">
+            {dimensions.map((dim) => (
+              <li key={dim.id} className="flex items-center gap-1">
+                <span className="min-w-24">
+                  {dim.kind} {dim.formatted}
+                  {dim.satisfied ? '' : ` ≠ ${dim.measured.toFixed(dimPrecision)}`}
+                </span>
+                {(dim.kind === 'radius' || dim.kind === 'diameter') && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      setSketchFields({
+                        constraints: constraints.map((c) =>
+                          c.id === dim.id ? toggleRadiusDiameter(c) : c,
+                        ),
+                      })
+                    }
+                  >
+                    {dim.kind === 'radius' ? '⌀' : 'R'}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={!dimExpression}
+                  onClick={() => {
+                    try {
+                      const parameters = Object.fromEntries(
+                        (design.parameters ?? []).map((param) => [param.name, param.value]),
+                      );
+                      const { value } = dimensionFromExpression(dimExpression, parameters);
+                      setDimError('');
+                      setSketchFields({
+                        constraints: constraints.map((c) =>
+                          c.id === dim.id && 'value' in c ? { ...c, value } : c,
+                        ),
+                      });
+                    } catch (error) {
+                      setDimError(error instanceof Error ? error.message : String(error));
+                    }
+                  }}
+                >
+                  {t('cadSketch.dim.applyExpression')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <input
+          aria-label={t('cadSketch.dim.expression')}
+          className="h-8 w-full rounded-md border bg-transparent px-2 text-xs"
+          value={dimExpression}
+          maxLength={500}
+          placeholder={t('cadSketch.dim.expressionHint')}
+          onChange={(event) => setDimExpression(event.target.value)}
+        />
+        {dimError && <p className="text-xs text-destructive">{dimError}</p>}
+        {glyphs.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {t('cadSketch.dim.glyphs')}: {glyphs.map((g) => g.glyph).join(' ')}
+          </p>
+        )}
       </div>
       <p className="text-xs text-muted-foreground">
         {t('cadSketch.health', {

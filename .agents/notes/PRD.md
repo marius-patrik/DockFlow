@@ -253,9 +253,9 @@ WYSIWYG↔Typst serializer (server `document.typst.*`); DOCX/MD/LaTeX/HTML/ODT v
 `--sandbox`; PDF export via Typst. PDF mode: pdf.js render/annotations/
 search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact and server pdf.js text extraction (`document.pdf.*`, docs/plans/server-processing-phase-1.md). Templates,
 page setup + header/footer, autosave workspace + account. Word parity
-tracked in `docs/parity/document.md` (789 items, 304 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields landed). ADR-0016.
+tracked in `docs/parity/document.md` (789 items, 327 checked on agent/document-parity-slice17; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields landed, §16 Equations + §17 Accessibility merge-pending). ADR-0016.
 
-### 5.12 Sheet (Excel parity) — slices 1-11
+### 5.12 Sheet (Excel parity) — slices 1-13
 Univer grid panel, server formula engine (core + criteria/lookup/text/
 date/statistical functions slice 2, defined names + conditional
 formatting + data validation slice 3, Name Manager/rules editors
@@ -266,10 +266,14 @@ Find & Replace/Go To/Go To Special slice 7,
 Sort & Filter/Advanced Filter/Remove Duplicates/Text to Columns slice 8,
 Clipboard/Paste Special/Fill/Series/AutoSum slice 9,
 Cells structural operations + reference rewriting slice 10,
-Home Font/Alignment/Number formatting + merge slice 11), xlsx/CSV/TSV
+Home Font/Alignment/Number formatting + merge slice 11,
+Home Styles cell/table styles slice 12,
+Insert Tables bound objects + structured references slice 13,
+Data Outline groups/subtotals + SUBTOTAL hidden-row semantics slice 14,
+Insert Links & Symbols hyperlinks/symbol-emoji catalogue slice 15), xlsx/CSV/TSV
 round-trip, templates, Postgres persistence,
 `sheet.*` auto-MCP. 854-item checklist in `docs/parity/sheet.md`
-(112 checked / 742 open). Contract `docs/plans/sheet-app.md`.
+(144 checked / 710 open). Contract `docs/plans/sheet-app.md`.
 
 ### 5.13 Slide (PowerPoint parity) — slices 1-2
 Custom canvas editor panel (`slide`): slide list + sorter, drag/resize
@@ -283,8 +287,8 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–30 built
-652-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+### 5.13b Image (Photoshop parity) — slices 1–35 built
+712-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
 Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
@@ -349,12 +353,38 @@ policy, proof presets, gamut statistics, probes 12/12),
 30 selection & masking verification (selection algebra, feather/
 expand/contract/smooth, refine edge + decontaminate, colour/focus
 range, channel calculations, alpha channels, marching ants,
-mask density + quick mask, probes 12/12; 368 image tools).
+mask density + quick mask, probes 12/12),
+31 layers & compositing verification (27 blend modes, Porter-Duff,
+opacity/fill, clipping chains, groups pass-through vs isolated,
+adjustment scoping, merge equivalence, blend-if, channel
+restrictions, knockout, probes 12/12),
+32 transform & warp verification (affine compose/invert, reference
+point, numeric fields, nearest/bilinear/bicubic resampling, flips,
+perspective homography, 10 warp presets, puppet pins, seam-carving
+content-aware scale, repeat transform, probes 12/12),
+33 type & shape verification (point/paragraph wrap + overflow,
+character metrics, paragraph justify/indents, hyphenation,
+type on a path, warp text, live shape outlines, path-operation
+coverage, frame fit, copy SVG/CSS, probes 12/12),
+34 painting & brush verification (tip profile, dab spacing, seeded
+shape/colour dynamics, scattering, texture + dual brush, transfer
+build-up, pulled-string smoothing, symmetry transforms, mixer
+reservoir, eraser/bucket tolerance, gradient/pattern, probes
+12/12),
+35 adjustments & tone verification (brightness/contrast modern +
+legacy, levels/curves LUTs + auto/eyedroppers, exposure HDR float,
+hue/saturation ranges + colourize + vibrance, colour balance,
+black & white/photo filter, channel mixer/selective colour/LUT,
+invert/posterize/threshold/gradient map, shadows/highlights +
+HDR toning, match/replace/equalize/auto/variations, apply image/
+calculations, probes 12/12; 393 image tools).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
 ### 5.13c Vector (Illustrator parity) — slices 1–33 built
 714-item checklist in `docs/parity/illustrator.md` (468 checked / 246 open); core engine (§27 scene-graph audit, spatial index, hit test, undo coalescing, conflict/virtualisation/deterministic/performance models, `docs/plans/vector-core-engine.md`); preferences depth (§23 full catalogue/search/reset/export-import, `docs/plans/vector-preferences.md`), view system (§18 rulers/grid/guides/zoom/navigator/info/perspective define+presets, `docs/plans/vector-view-system.md`), plan +
+### 5.13c Vector (Illustrator parity) — slices 1–29 built
+714-item checklist in `docs/parity/illustrator.md` (469 checked / 245 open); preferences depth (§23 full catalogue/search/reset/export-import, `docs/plans/vector-preferences.md`), view system (§18 rulers/grid/guides/zoom/navigator/info/perspective define+presets, `docs/plans/vector-view-system.md`), plan +
 contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
 fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
 brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress, type depth (area-in-path, wrap, type-area rows/columns, paragraph composer, hyphenation/justification/keep/tabs, Touch Type, spellcheck, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables; `docs/plans/vector-type.md`),
@@ -530,8 +560,41 @@ board teardrop plan, tuning profiles with per-layer delay and
 per-net delay maths, via protection front/back + per-class
 overrides; Design rule settings section EN/CS/SK, 398 kicad MCP
 tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (400 checked /
-131 open).
+Slice 37: placement depth §5 (footprint properties/fields/DNP/
+exclude flags with .kicad_pcb round-trip, change footprint keeping
+position/nets, update from library per footprint/all with locked
+skip report, edit in footprint editor from board, lock tracks/vias/
+graphics, groups move/rotate/copy, footprint-local ratsnest with
+net-class colour/visibility, courtyard clearance halos; Placement
+depth section EN/CS/SK, 405 kicad MCP tools).
+Slice 38: schematic directives §2 (pin swapping within a placed
+unit with electrical-type eligibility + composed remap in net
+compilation, auto-placement of remaining package units in an
+occupancy-skipping grid, net-class directive labels
+(`netclass_flag` round-trip) with custom rule parameters, priority
+resolution and stated conflicts, SPICE-vs-net directive inventory;
+Pins & directives section EN/CS/SK, 415 kicad MCP tools).
+Slice 39: project settings §1 (project net classes with patterns/
+assignments, board constraints, schematic+board text/graphics
+defaults, field name templates, global+project library-table view
+with pinned libraries, simulation model paths, 3D model search
+paths — all persisted in the real `.kicad_pro` document with
+unknown-key preservation; Project settings section EN/CS/SK,
+420 kicad MCP tools).
+Slice 40: board navigation §5 (item catalogue with rotation-aware
+bounds, selection filter by kind/layer, smallest-first click
+cycling, intersect/contain box select, diacritics-folded ranked
+find with jump/highlight, measure with feature/grid snap,
+net/length/clearance inspectors, zoom-to-fit, visibility toggles;
+Navigate & inspect section EN/CS/SK, 430 kicad MCP tools).
+Slice 41: project home §1 remainder (recent projects UI with
+pin/remove/clear/search/missing, grouped project tree, templates
+gallery with outline previews, user-templates directory scan,
+title-block/page-settings editor applied to sheet + board with
+`.kicad_pcb` paper/title_block round-trip; Project home section
+EN/CS/SK, 435 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (430 checked /
+101 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
@@ -631,9 +694,65 @@ select-by, measure/inspect COM/bbox/draft/thickness/interference,
 circle/arc/ellipse/polygon/slot/spline/conic builders, mirror/
 pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
-auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+auto-MCP), sketch hosts/roles/text/projection (§3: origin
+XY/XZ/YZ, planar-face, construction-plane and tangent-cylinder
+hosts with orientation, lifecycle/visibility/auto-hide, entity
+roles excluded from profiles, sketch points, stroke-font text
+straight/on-path/exploded, project + mesh-section intersect,
+DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) — 528/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–31 built
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–34 built
+Slice 34 (§16 video sequencer core, stacked on 33):
+timeline/fps/preview-range/markers/snap settings, all strip types
+(movie/image/sequence/sound/scene/mask/meta/adjustment/text/
+colour/effect) with blend/alpha/fades/crop/transform/proxy/cache/
+colour-space, retiming keys/freeze/speed/reverse, transitions +
+effect strips, strip modifiers evaluated, sound volume/pan
+keyframes + pitch + audio mix, text/scene/mask/meta strips,
+scopes (histogram/waveform/vectorscope/luma), channel-overlap
+conflicts, magnetic snapping, multicam select, copy/paste,
+render/mixdown plan tied to §15, Video Sequencer sidebar section;
+`blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
+Slice 36 (§18 scripting & add-ons, stacked on 35):
+text data-blocks + highlight/find-replace/templates, sandboxed
+Python-subset interpreter server-side (import allowlist bpy/math,
+step/output/time limits) against a bpy facade
+(data/context/ops/types/props/utils/path/app), script operators/
+panels/menus/property groups/gizmo groups registered and callable
+via bpy.ops, app handlers + timers + keymaps, console with
+persistent namespace + autocomplete, add-on manager (27 bundled,
+manifest install/update/enable/remove/search) + extension manifest
+validation/repositories, Node Wrangler core, driver custom
+functions, auto-run trust gate, headless jobs, Scripting sidebar
+section (EN/CS/SK); `blender.scripting/scriptingEvaluate/
+scriptingOperator` auto-MCP.
+Slice 35 (§17 motion tracking & masking, stacked on 34):
+clip/tracks/markers model, SAD+NCC pattern matching + search,
+motion-model fits (translation/similarity/affine/perspective),
+Brown distortion distort/undistort, camera-solve readout +
+scene setup, 2D stabilization transform, spline masks with
+feather/parent-track/layers/blends + raster coverage, JSON/USD
+export + JSON import, Motion Tracking sidebar section;
+`blender.tracking/trackingEvaluate/trackingOperator` auto-MCP.
+Slice 33 (§15 rendering & compositor core, stacked on 32):
+Eevee/Cycles/Workbench settings, output/colour-management/film/
+performance/freestyle/light-linking/stereoscopy/camera settings,
+view layers + full pass catalogue + AOVs, render plan (tiles/
+frames/#### outputs/sample+memory estimates/warnings), AgX/Filmic/
+PBR-Neutral/Raw/False-Colour transforms, compositor catalogue
+(70+ nodes) with topological RGBA-buffer evaluation (colour/filter/
+vector/converter/output subset live, rest catalogue + warnings),
+job queue state machine, render slots + metadata stamp, freestyle
+SVG, Rendering & Compositor sidebar section;
+`blender.renderSettings/renderPlan/renderOperator` auto-MCP.
+Slice 32 (§14 grease pencil core): blank/stroke/monkey/line-art
+presets, 10 brushes + draw capture (stabilizer/jitter/pressure),
+eraser point/stroke/soft, sculpt/vertex/weight paint strokes,
+layers/materials, keyframes + interpolation + onion skinning,
+24 modifiers + 8 shader effects evaluated, convert curve/mesh,
+SVG import/export, Grease Pencil sidebar section with draw pad;
+`blender.greasePencils/greasePencilEvaluate/greasePencilOperator`
+auto-MCP.
 Slice 31 (§13 animation core, stacked on 30): actions/F-curves
 (constant/linear/Bézier + easings, modifiers, extrapolation),
 keying sets + auto-key, NLA tracks/strips blending, drivers
@@ -811,8 +930,8 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (306 checked); smoke
-`scripts/video-smoke.ts`. Slices 20–26 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly), interface customisation (§26 view modes, toolbar/column/docked-section editors, status readout, reduced-motion/high-contrast/colour-blind-safe, EN/CS/SK interface strings), VLC hotkeys (§27 full rebindable catalogue scoped to the Video panel, conflict readout, medium jump tier), and privacy & safety (§28 network-metadata opt-in default off, redacted stream credentials in recents, clearable per-account watch history, parental rating cap + salted-hash PIN, SSRF/host-gating/isolation catalogue, malformed-media containment), and performance & reliability (§29 startup/seek budgets with p95 sample assessment, realtime-factor 4K ladder fallback, cache caps + LRU eviction, fair per-account transcode queue, crash recovery at position, heap-slope session health, transcode CPU/Wh cost estimate), hard limits stated in-app (§30 DRM/EME, Dolby/DTS:X, BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents, capture/disc access — each with live client probe verdict + workaround), and server pipeline (§31 probe cache with hash+size+mtime invalidation, decision matrix, remux/ladder/audio-transcode, segment-cache LRU quota, prioritised fair job queue, worker caps, conditional Range serving, HMAC signed expiring URLs, revisioned watch merge, context-bus payload), and home/storage (§32 continue-watching row with progress/remaining/next-up/remove, storage prune policies by age/budget, cache-only), menus (§33 VLC menu tree as data with live disabled reasons), and effects & filters (§34 named catalogue, chain editor with bypass/presets/CPU cost, luma threshold, 2×8 channel remapping matrix, live adjustment preview). Remaining: AI subs/transcript,
+474-item checklist in `docs/parity/video.md` (367 checked); smoke
+`scripts/video-smoke.ts`. Slices 20–26 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly), interface customisation (§26 view modes, toolbar/column/docked-section editors, status readout, reduced-motion/high-contrast/colour-blind-safe, EN/CS/SK interface strings), VLC hotkeys (§27 full rebindable catalogue scoped to the Video panel, conflict readout, medium jump tier), and privacy & safety (§28 network-metadata opt-in default off, redacted stream credentials in recents, clearable per-account watch history, parental rating cap + salted-hash PIN, SSRF/host-gating/isolation catalogue, malformed-media containment), and performance & reliability (§29 startup/seek budgets with p95 sample assessment, realtime-factor 4K ladder fallback, cache caps + LRU eviction, fair per-account transcode queue, crash recovery at position, heap-slope session health, transcode CPU/Wh cost estimate), hard limits stated in-app (§30 DRM/EME, Dolby/DTS:X, BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents, capture/disc access — each with live client probe verdict + workaround), and server pipeline (§31 probe cache with hash+size+mtime invalidation, decision matrix, remux/ladder/audio-transcode, segment-cache LRU quota, prioritised fair job queue, worker caps, conditional Range serving, HMAC signed expiring URLs, revisioned watch merge, context-bus payload), and home/storage (§32 continue-watching row with progress/remaining/next-up/remove, storage prune policies by age/budget, cache-only), menus (§33 VLC menu tree as data with live disabled reasons), and effects & filters (§34 named catalogue, chain editor with bypass/presets/CPU cost, luma threshold, 2×8 channel remapping matrix, live adjustment preview), and encoding matrix (§35 muxer/encoder catalogue, CBR/maxrate/bufsize, GOP/B-frames/tune/profile/level, fragmented MP4, raw elementary, failed-job log + retry), access modules (§36 catalogue/classifier/error actions), and session & state (§37 snapshot/recovery, per-file state, audio-focus/ducking, sleep timer, wake status, state export/import), and-more depth (§32 multi-view grid + audio focus, theatre queue rail, per-profile defaults, release calendar, HDR MaxCLL/FALL readout, smart-download + phone-remote pairing plans), and playback/timeline depth (§5/§6 stop behaviour, seeded shuffle + loop modes, master volume, OSD style, renderer status, live-DVR window, timeshift buffer plan, timeline bookmarks, seek-strategy decision), and containers & formats (§2 23-family catalogue, ffprobe-sniffing-wins classification with documented probe ambiguities, playback plan with moov-at-end/AVI-index repairs, animated-image loop + image-sequence planners, SWF/Smooth-Streaming/torrent status stated in-app), and video codecs (§3 22-family catalogue, Hi10P/10-12-bit/chroma/alpha classification from pix_fmt, direct-vs-transparent-transcode plan, HDR10/HDR10+/HLG/Dolby-Vision handling, BT.601/709/2020 primaries, 4K/8K/HFR ladder caps, anamorphic SAR/DAR + rotation + 3D per-eye geometry). Remaining: AI subs/transcript,
 menu program execution, fetched poster art, MKV editions.
 
 ### 5.17 Settings — done (see §4)

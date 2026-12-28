@@ -2,6 +2,7 @@
  * Server executes; this module only decides (typed parameters only,
  * never shell strings — plan §7). */
 
+import { buildEncodingArgs, type EncodingOptions } from './video-encoding';
 import { buildOverlayFilterComplex, type LogoPosition } from './video-recording';
 
 export interface ConvertProfile {
@@ -188,13 +189,27 @@ export const CONVERT_PROFILES: ConvertProfile[] = [
     preset: 'veryfast',
     faststart: false,
   },
+  {
+    id: 'raw-h264',
+    label: 'Raw H.264 elementary stream',
+    container: 'h264',
+    videoCodec: 'libx264',
+    audioCodec: null,
+    crf: 20,
+    videoBitrateKbps: null,
+    audioBitrateKbps: null,
+    maxHeight: null,
+    fps: null,
+    preset: 'medium',
+    faststart: false,
+  },
 ];
 
 export function profileById(id: string): ConvertProfile | null {
   return CONVERT_PROFILES.find((p) => p.id === id) ?? null;
 }
 
-export interface ConvertOptions {
+export interface ConvertOptions extends EncodingOptions {
   startSec?: number | null;
   endSec?: number | null;
   audioStream?: number | null;
@@ -289,6 +304,14 @@ export function buildConvertArgs(input: {
         if (p.videoBitrateKbps !== null) args.push('-b:v', `${p.videoBitrateKbps}k`);
       } else if (p.videoBitrateKbps) args.push('-b:v', `${p.videoBitrateKbps}k`);
       if (p.preset) args.push('-preset', p.preset);
+      args.push(
+        ...buildEncodingArgs({
+          videoCodec: p.videoCodec,
+          crf: p.crf,
+          videoBitrateKbps: p.videoBitrateKbps,
+          options: o,
+        }),
+      );
       if (p.videoCodec === 'libx265') args.push('-tag:v', 'hvc1');
     }
     if (p.videoCodec === 'gif') args.push('-loop', '0');
@@ -296,7 +319,7 @@ export function buildConvertArgs(input: {
     args.push('-vn');
   }
 
-  if (p.audioCodec) {
+  if (p.audioCodec && p.container !== 'h264') {
     args.push('-map', o.audioStream != null ? `0:${o.audioStream}` : '0:a:0?');
     args.push('-c:a', p.audioCodec);
     if (p.audioCodec !== 'copy' && p.audioCodec !== 'flac' && p.audioBitrateKbps)
@@ -307,16 +330,19 @@ export function buildConvertArgs(input: {
     args.push('-an');
   }
 
-  if (o.subtitleStream != null && burn === null && p.videoCodec) {
+  if (o.subtitleStream != null && burn === null && p.videoCodec && p.container !== 'h264') {
     args.push('-map', `0:${o.subtitleStream}`);
     args.push(
       '-c:s',
       p.container === 'mp4' ? 'mov_text' : p.container === 'webm' ? 'webvtt' : 'copy',
     );
   }
-  if (o.keepMetadata === false) args.push('-map_metadata', '-1');
+  if (p.container === 'h264') args.push('-f', 'h264');
+  else if (o.keepMetadata === false) args.push('-map_metadata', '-1');
   else args.push('-map_metadata', '0', '-map_chapters', '0');
-  if (p.faststart && input.pass !== 1) args.push('-movflags', '+faststart');
+  if (o.fragmentedMp4 && input.pass !== 1)
+    args.push('-movflags', '+frag_keyframe+empty_moov+default_base_moof');
+  else if (p.faststart && input.pass !== 1) args.push('-movflags', '+faststart');
   if (losslessTrim) args.push('-avoid_negative_ts', 'make_zero');
   if (input.pass === 1) args.push('-f', 'null', '/dev/null');
   else args.push(input.outputPath);

@@ -101,6 +101,7 @@ import {
   parametersToCsv,
   snapshotConfiguration,
 } from '../lib/cad/history';
+import { resolveHolePlan, resolveThread } from '../lib/cad/hole-thread';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -170,7 +171,9 @@ import {
   resolveCadDesignAccess,
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
+import { cadDressUpRouter } from './cad-dress-up';
 import { createCadExportRouter } from './cad-export';
+import { cadHoleThreadRouter } from './cad-hole-thread';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -191,6 +194,7 @@ import {
   storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadPatternRouter } from './cad-pattern';
 import {
   cadRenderJobs,
   instanceCentres,
@@ -274,6 +278,26 @@ function prepareDesignWithReport(document: CadDesign): PreparedDesign {
   const warningFeatureIds: PreparedDesign['warningFeatureIds'] = [];
   const solveFeatures = (features: CadDesign['features']) =>
     features.map((feature) => {
+      // Hole/thread catalogue resolution stamps (§4): the kernel
+      // stays table-free and cuts resolved centres/diameters.
+      if (feature.kind === 'hole') {
+        const plan = resolveHolePlan(feature);
+        return {
+          ...feature,
+          resolvedDiameter: plan.diameter,
+          resolvedCentres: plan.centres,
+          resolvedDepthType: plan.depthType,
+        };
+      }
+      if (feature.kind === 'thread') {
+        const resolved = resolveThread(feature.thread);
+        return {
+          ...feature,
+          resolvedNominal: resolved.nominal,
+          resolvedPitch: resolved.pitch,
+          resolvedMinor: resolved.minor,
+        };
+      }
       if (feature.kind !== 'sketch' || !feature.constraints?.length) return feature;
       const result = solveSketch(feature.entities, feature.constraints as CadConstraint[]);
       if (!result.solved) {
@@ -2555,6 +2579,12 @@ export const cadRouter = t.router({
   viewport: cadViewportRouter,
   /** Sketch geometry (§3): builders, transforms, health, snaps. */
   sketch: cadSketchRouter,
+  /** Hole + thread depth (§4): catalogue, resolution, hole plans. */
+  holeThread: cadHoleThreadRouter,
+  /** Fillet + chamfer dress-up depth (§4): catalogue, resolution. */
+  dressUp: cadDressUpRouter,
+  /** Patterns & mirror depth (§4): catalogue, resolution. */
+  pattern: cadPatternRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({

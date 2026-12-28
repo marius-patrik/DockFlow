@@ -13,6 +13,7 @@ mock.module('@/lib/layout', () => ({
   activatePanelById: () => {},
   closeOtherPanels: () => {},
   closePanelsToRight: () => {},
+  closeSavedPanels: () => {},
   keepEditorTabOpen: () => {},
   reopenClosedEditor: () => {},
   togglePinPanelById: () => {},
@@ -21,7 +22,7 @@ mock.module('@/lib/layout', () => ({
   toggleSecondaryPanel: () => {},
   toggleSecondarySidebar: () => {},
   clearWindowRule: () => {},
-  getWindowsMeta: () => ({ workspaces: [], activeWorkspaceId: null }),
+  getWindowsMeta: () => ({ workspaces: [], activeWorkspaceId: 'main' }),
   minimizePanelById: () => {},
   movePanelToWorkspace: () => {},
   pictureInPicturePanelById: () => {},
@@ -42,6 +43,7 @@ mock.module('@/store/app-store', () => ({
       activePanelId: null,
       shellLayout: { regions: { statusbar: [] } },
       setSelectedShellInstance: () => {},
+      requestExplorerReveal: () => {},
       toggleReadonlyFile: () => 'ok',
     }),
   }),
@@ -61,6 +63,9 @@ mock.module('@/lib/settings', () => ({
 }));
 mock.module('@/components/ui/toast', () => ({ toast: { add: () => {} } }));
 
+const { buildBuiltinTargetActions } = await import(
+  '@/components/context-menu/builtin-target-actions'
+);
 const { buildClipboardActions } = await import('@/components/context-menu/clipboard-actions');
 const { buildCustomActions } = await import('@/components/context-menu/custom-actions');
 const { buildAppActions, buildFindInFilesActions, buildLayoutActions, buildViewActions } =
@@ -74,6 +79,29 @@ const { EMPTY_CONTEXT_MENU_CONFIG } = await import('@/lib/context-menu-config');
 import type { ContextTarget } from '@/lib/context-target';
 
 describe('context-menu action builders', () => {
+  test('editor tab menu carries close-saved, copy path/relative and reveal', () => {
+    const target: ContextTarget = {
+      type: 'tab',
+      panelId: 'editor:src/app.ts',
+      payload: {},
+      element: null,
+    };
+    const ids = buildBuiltinTargetActions(target, () => {}).map((action) => action.id);
+    expect(ids).toContain('tab.close-saved');
+    expect(ids).toContain('tab.copy-path');
+    expect(ids).toContain('tab.copy-relative-path');
+    expect(ids).toContain('tab.reveal-in-explorer');
+  });
+
+  test('non-editor tab menu keeps close-saved but no copy/reveal', () => {
+    const target: ContextTarget = { type: 'tab', panelId: 'files', payload: {}, element: null };
+    const ids = buildBuiltinTargetActions(target, () => {}).map((action) => action.id);
+    expect(ids).toContain('tab.close-saved');
+    expect(ids).not.toContain('tab.copy-path');
+    expect(ids).not.toContain('tab.copy-relative-path');
+    expect(ids).not.toContain('tab.reveal-in-explorer');
+  });
+
   test('window actions split via the injected splitter', () => {
     const splits: string[] = [];
     const actions = buildWindowActions('files', (direction) => splits.push(direction));

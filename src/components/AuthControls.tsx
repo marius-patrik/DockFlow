@@ -138,7 +138,7 @@ export function AccountMenu({
           aria-label="Sign in"
           onClick={() => setAuthDialogOpen(true)}
         >
-          <CircleUserRound className="size-(--activitybar-icon-size)" />
+          <CircleUserRound className="size-5" />
         </Button>
       );
     }
@@ -154,7 +154,7 @@ export function AccountMenu({
             aria-label="Edit shell layout"
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid className="size-4" /> Edit layout
+            <LayoutGrid size={16} className="size-4" /> Edit layout
           </Button>
           <Button
             variant="ghost"
@@ -162,7 +162,7 @@ export function AccountMenu({
             className="h-7 gap-1.5"
             onClick={() => setAuthDialogOpen(true)}
           >
-            <LogIn className="size-4" /> Sign in
+            <LogIn size={16} className="size-4" /> Sign in
           </Button>
         </span>
       );
@@ -181,13 +181,13 @@ export function AccountMenu({
             tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid className="text-muted-foreground" />
+            <LayoutGrid size={16} className="text-muted-foreground" />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton size="sm" tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
-            <LogIn className="text-muted-foreground" />
+            <LogIn size={16} className="text-muted-foreground" />
             <span>Sign in</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -247,7 +247,7 @@ export function AccountMenu({
           <AccountSettingsItem />
           <AccountLanguageMenu />
           <DropdownMenuItem onClick={() => setShellEditMode(true)}>
-            <LayoutGrid />
+            <LayoutGrid size={16} />
             Edit shell layout
             {editLayoutShortcut ? (
               <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
@@ -257,7 +257,7 @@ export function AccountMenu({
       ) : null}
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <LayoutGrid />
+          <LayoutGrid size={16} />
           Profile
           {profileState.activeProfileId ? (
             <span className="ml-auto text-xs text-muted-foreground">
@@ -366,7 +366,7 @@ export function AccountMenu({
             tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid className="text-muted-foreground" />
+            <LayoutGrid size={16} className="text-muted-foreground" />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -393,7 +393,7 @@ export function AccountMenu({
                   {session.user.email}
                 </span>
               </span>
-              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
+              <ChevronsUpDown className="ml-auto size-4" />
             </DropdownMenuTrigger>
             {menuContent}
           </DropdownMenu>
