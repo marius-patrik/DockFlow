@@ -1,6 +1,6 @@
 # UX phase 21 — in-app help search from the omnibar
 
-Contract for the §16 P1 box in `docs/UX-IMPROVEMENTS.md`: "In-app
+Contract for the §16 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "In-app
 docs search over PRD/help content from omnibar; offline-available."
 It stacks on `agent/ux-phase20` (merging it lands phases 19–21).
 Phases 1–20 covered launchpad, palette/states, cheat-sheet/offline/

@@ -1,6 +1,6 @@
 # VS Code theme colour keys (§29 batch 2)
 
-Contract: the §29 keys that batch 1 (`docs/plans/vscode-color-keys.md`)
+Contract: the §29 keys that batch 1 (`.agents/notes/plans/vscode-color-keys.md`)
 left open because they only resolved through a shared var whose value is
 not the exact Dark Modern hex get dedicated general theme vars, real CSS
 consumers, a `VSCODE_COLOR_MAP` entry pointing at the dedicated var, and

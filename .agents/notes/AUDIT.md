@@ -3,7 +3,7 @@
 - When: 2026-12-27 ~14:26–14:40 CET. Report only; no fixes applied.
 - Method: `bun run verify`, headless browser audit (1600×1000, test accounts
   only, all 12 panels screenshotted + measured), code audit vs `AGENTS.md`.
-- Raw evidence: `docs/audit-browser-raw.md`, `docs/audit-code-raw.md`,
+- Raw evidence: `.agents/notes/audit-browser-raw.md`, `.agents/notes/audit-code-raw.md`,
   screenshots `~/workspace/tools/pwtest/audit/*.png` (47 files).
 - Caveat: tree was edited live during the audit (parallel agents); mid-run
   HMR churn black-screened the shell once and the dev build was briefly

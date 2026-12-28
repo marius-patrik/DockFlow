@@ -9,6 +9,7 @@ import {
   checkYamlText,
   findConflictMarkers,
   scanAdjacentDuplicateBlock,
+  scanArtefactCurrency,
   scanDuplicateDeclarations,
   scanJson,
   scanMergeArtefacts,
@@ -550,5 +551,28 @@ describe('scanTodoTable new format', () => {
   test('clean new-format table passes', () => {
     const text = [header, row(1, 'Alpha'), row(2, 'Beta', 'P1')].join('\n');
     expect(scanTodoTable('.agents/TODO.md', text)).toEqual([]);
+  });
+});
+
+describe('scanArtefactCurrency (positive-only audit gate)', () => {
+  const rule = ['positive', 'only'].join('-');
+  test('restating the rule outside AGENTS is a finding; AGENTS and requests pass', () => {
+    expect(
+      scanArtefactCurrency('.agents/PLAN.md', `Artefacts are ${rule}.\n`).map((f) => f.rule),
+    ).toEqual(['positive-only-restatement']);
+    expect(scanArtefactCurrency('.agents/AGENTS.md', `Docs ${rule} and current.\n`)).toEqual([]);
+    expect(scanArtefactCurrency('.agents/requests/2026-12-28.md', `> ${rule}\n`)).toEqual([]);
+  });
+
+  test('stale docs shorthand and split files are findings; real paths pass', () => {
+    const stale = 'See `docs/plans/x.md`, `docs/UX-IMPROVEMENTS.md` and `.agents/TODO.md`.\n';
+    expect(scanArtefactCurrency('.agents/notes/plans/y.md', stale).map((f) => f.rule)).toEqual([
+      'stale-docs-path',
+      'stale-split-file',
+    ]);
+    const current =
+      'See `.agents/notes/plans/x.md` and `.agents/PLAN.md`; `docs/CODEOWNERS` is a GitHub path.\n';
+    expect(scanArtefactCurrency('.agents/notes/plans/y.md', current)).toEqual([]);
+    expect(scanArtefactCurrency('src/x.md', stale)).toEqual([]);
   });
 });

@@ -3,9 +3,9 @@
 - When: 2026-12-27. Review only; no code changes.
 - Scope: architecture risks, product gaps, tech-debt priorities, roadmap
   sequencing, kill/merge candidates. Separate from the code review and
-  from `docs/AUDIT.md` (requirements audit).
-- Sources: `.agents/PRD.md`, `docs/adr/` (22), `AGENTS.md`, `docs/parity/`
-  (2,239 boxes, 0 checked), `docs/AUDIT.md`, `docs/CODE-QUALITY.md`,
+  from `.agents/notes/AUDIT.md` (requirements audit).
+- Sources: `.agents/PRD.md`, `.agents/notes/adr/` (22), `AGENTS.md`, `.agents/notes/parity/`
+  (2,239 boxes, 0 checked), `.agents/notes/AUDIT.md`, `.agents/notes/CODE-QUALITY.md`,
   `src/server|lib|store|panels`, `ops/`, `apps/native/`, git history.
 - Caveat: tree was moving under parallel agents during the review
   (~125 dirty files, no remote/tags at check time); some audit items
@@ -45,7 +45,7 @@ Sheet/Slide/parity will lock in.
 
 ### 1. Commit + off-VM backup of repo *and* data — Effort S–M · Impact critical
 
-All of `docs/`, CI, `verify.ts` untracked at review time; no git remote,
+All of `.agents/notes/`, CI, `verify.ts` untracked at review time; no git remote,
 no tags; `.postgres-data/` (accounts, keychain ciphertext, clipboard,
 chat, browser history, settings, layouts, encrypted credentials) is a
 single gitignored copy run by a **beta** `embedded-postgres`, hardcoded

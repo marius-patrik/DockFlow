@@ -1,6 +1,6 @@
 # Image slice 36 — Retouching & Repair Verification (§51)
 
-Contract for parity §51 in `docs/parity/photoshop.md`, verifying the
+Contract for parity §51 in `.agents/notes/parity/photoshop.md`, verifying the
 §9 Retouching & Repair surface. Follows the slice 30–35 pattern:
 catalogue as data, pure engine, server probes, panel section,
 auto-MCP procedures. No new dependencies, no profile special cases.

@@ -1,6 +1,6 @@
 # Music slice 31 — Queue context & timing
 
-Contract for `docs/parity/music.md` § Queue remaining boxes except
+Contract for `.agents/notes/parity/music.md` § Queue remaining boxes except
 shell-level playback (separate engine slice).
 
 ## Model

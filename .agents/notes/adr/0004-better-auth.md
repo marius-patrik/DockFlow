@@ -13,4 +13,4 @@ Better Auth with Drizzle adapter on Postgres. Email/password live; GitHub/Google
 
 ## Consequences
 
-Auth + token storage/refresh handled; providers stay dark until Patrik creates OAuth apps (TODO.md). Apple cannot go live on 127.0.0.1 (paid account + verified HTTPS domain).
+Auth + token storage/refresh handled; providers stay dark until Patrik creates OAuth apps (PLAN.md). Apple cannot go live on 127.0.0.1 (paid account + verified HTTPS domain).

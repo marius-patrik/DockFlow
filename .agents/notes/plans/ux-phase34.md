@@ -1,6 +1,6 @@
 # UX phase 34 — numeric-input adoption beyond Settings
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("numeric-input adoption beyond Settings"), after phase 32 built the
 engine + Settings control and phase 33 covered smart defaults.
 

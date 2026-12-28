@@ -1,6 +1,6 @@
 # UX phase 23 — notification preferences and quiet hours
 
-Contract for the §13 P1 box in `docs/UX-IMPROVEMENTS.md`: "Notification
+Contract for the §13 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Notification
 preferences per category; quiet hours; badge counts accurate and
 clearable." It stacks on `agent/ux-phase22` (merging it lands phases
 19–23). Phases 1–22 covered launchpad, palette/states,

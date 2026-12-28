@@ -1,6 +1,6 @@
 # UX programme phase 8 — window title, favicon, unsaved-work guard
 
-Contract for the phase-8 slice of `docs/UX-IMPROVEMENTS.md` (§20 Shell
+Contract for the phase-8 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§20 Shell
 window title/favicon, §12 P0 no silent data loss, §2 P1 "where am I").
 Positive statements of what the system does. No new dependencies, no
 profile special cases: the title is built from the same active-panel,

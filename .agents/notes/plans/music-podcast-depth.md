@@ -1,7 +1,7 @@
 # Music podcast & audiobook depth (slice 41)
 
 Contract for the Podcasts & audiobooks section of
-`docs/parity/music.md`. Existing foundations stay: subscribe by
+`.agents/notes/parity/music.md`. Existing foundations stay: subscribe by
 RSS/Atom or Apple directory, episode sync, resume/played state,
 bookmarks, OPML, captions fetch (slice 9 + accessibility).
 

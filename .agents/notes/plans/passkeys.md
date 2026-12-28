@@ -8,7 +8,7 @@ set). Slices 1-3 built in this branch; merge needs `db:push`
 Headless virtual-authenticator ceremony not yet run (load/ENOSPC
 /tmp); verify after merge on the ts.net origin.
 2FA (TOTP + backup codes) is implemented on `agent/login-polish`
-(`docs/plans/login-2fa.md`); this plan stacks on that branch
+(`.agents/notes/plans/login-2fa.md`); this plan stacks on that branch
 (`agent/passkey-plan`) and covers passkeys only.
 
 ## Feasibility verdict

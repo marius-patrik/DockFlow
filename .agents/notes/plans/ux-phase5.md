@@ -1,6 +1,6 @@
 # UX programme phase 5 — motion honoured everywhere
 
-Contract for the phase-5 slice of `docs/UX-IMPROVEMENTS.md` (§9 P0:
+Contract for the phase-5 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§9 P0:
 "`prefers-reduced-motion` + in-app toggle honoured everywhere (icons,
 dock magnification, panel transitions, chat streaming)"). Positive
 statements of what the system does. Styling/UX is the priority

@@ -1,6 +1,6 @@
 # Sheet slice 7 — Find & Replace, Go To, Go To Special
 
-Status: implemented 2026-12-27. Parity: `docs/parity/sheet.md` Home >
+Status: implemented 2026-12-27. Parity: `.agents/notes/parity/sheet.md` Home >
 Editing. Stacked on slice 6 (`agent/sheet-parity-slice6`). No new
 dependencies, no profile special cases.
 

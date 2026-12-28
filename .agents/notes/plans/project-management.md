@@ -1,7 +1,7 @@
 # Project Management app — plan + contracts
 
 Status: plan only (2026-12-28). Parity checklist:
-`docs/parity/project-management.md` (175 items, 0 checked).
+`.agents/notes/parity/project-management.md` (175 items, 0 checked).
 Reference union Jira/Linear/Asana/ClickUp/MS Project/Monday/Notion.
 Dependency choices to discuss with Patrik before adding any (standing rule);
 default plan adds **zero new deps** (dnd-kit, TanStack Table/Virtual,

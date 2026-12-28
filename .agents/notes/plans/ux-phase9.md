@@ -1,6 +1,6 @@
 # UX phase 9 — dangerous settings confirm on enable
 
-Contract for the §15 P0 box in `docs/UX-IMPROVEMENTS.md`: "Dangerous
+Contract for the §15 P0 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Dangerous
 settings (read-only SQL off, show internal tables, clipboard persist)
 carry consequence copy + confirm on enable."
 

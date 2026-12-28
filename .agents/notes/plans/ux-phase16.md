@@ -1,6 +1,6 @@
 # UX phase 16 — settings search by synonym
 
-Contract for the §2 P1 box in `docs/UX-IMPROVEMENTS.md`: "Settings
+Contract for the §2 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Settings
 discoverability: every setting searchable by synonym ("dark", "font
 size", "dock"), deep-linkable, "changed from default" indicator +
 per-setting reset." Deep links (palette → field, omnibar → field),

@@ -1,6 +1,6 @@
 # Image slice 31 — Layers & Compositing Verification (§46)
 
-Contract for parity §46 in `docs/parity/photoshop.md`. Follows the
+Contract for parity §46 in `.agents/notes/parity/photoshop.md`. Follows the
 slice 27–30 pattern: catalogue as data, pure engine, server probes,
 panel section, auto-MCP procedures. No new dependencies, no profile
 special cases. All processing server-side (Patrik rule); the panel

@@ -1,6 +1,6 @@
 # Music settings depth (slice 27)
 
-Contract for the remaining `docs/parity/music.md` § Settings &
+Contract for the remaining `.agents/notes/parity/music.md` § Settings &
 customisation boxes: library roots + scan schedule, column defaults,
 autoplay-similar queue-end wiring, Music keybindings. No new
 dependencies. General mechanism only, no profile special cases; every

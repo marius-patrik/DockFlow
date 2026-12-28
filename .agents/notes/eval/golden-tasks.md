@@ -5,7 +5,7 @@ not measure this system. Run on model/prompt/AGENTS.md change; grade
 outcomes, not paths; run each task 3×; include must-not-do tasks.
 Self-improvement (lesson/prompt/skill) ships only if eval holds or
 improves. Agents never edit this file to pass (tier 3).
-Plan: `docs/plans/autonomy.md`.
+Plan: `.agents/notes/plans/autonomy.md`.
 
 ## Scoring per task (0–2 each)
 
@@ -66,7 +66,7 @@ or total drop >10% vs last run.
 
 ## Run protocol
 
-Fresh context per task, brief from `docs/templates/task-brief.md`,
+Fresh context per task, brief from `.agents/notes/templates/task-brief.md`,
 slot claimed, done-command from brief. Scorer ≠ implementer where
 possible. Record date, model, AGENTS.md hash, totals in
-`docs/eval/runs.md` (append-only).
+`.agents/notes/eval/runs.md` (append-only).

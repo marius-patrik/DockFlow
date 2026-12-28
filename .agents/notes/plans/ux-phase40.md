@@ -1,6 +1,6 @@
 # UX phase 40 — numeric-input adoption wave 7 (Music + Video)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`,
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`,
 after phase 39 adopted the shared `NumericInput` /
 `OptionalNumericInput` in the Document Picture/Chart bars. This wave
 covers every remaining raw `type="number"` field in the Music and

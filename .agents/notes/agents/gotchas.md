@@ -147,7 +147,7 @@ Keep current same-change.
   separate readonly connection (ATTACH/load_extension refused).
   Regression checks: `scripts/security-smoke.ts`.
 - **Caps before buffering, one upstream fetch** (2026-12-27, plan
-  `docs/plans/streaming-caps.md`): every server body read goes through
+  `.agents/notes/plans/streaming-caps.md`): every server body read goes through
   `readBodyWithCap` (streaming counter, cancels producer at cap);
   `fetchUpstream` (`src/server/fetch-upstream.ts`) is the one upstream
   fetch — manual redirects, per-hop SSRF guard, `Authorization`/`Cookie`/

@@ -1,6 +1,6 @@
 # UX phase 52 — form-error adoption wave 10 (PCB variant/field, 3D group import)
 
-Contract for the §18 Forms P0 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P0 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("Remaining: the long tail of smaller forms"), after phases 30/31
 built/adopted the shared engine and waves 45–51 covered
 chat/GitHub, Keychain/Document, Database/Music, CAD/PDF/releases,

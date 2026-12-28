@@ -1,6 +1,6 @@
 # Image slice 33 — Type & Shape Verification (§48)
 
-Contract for parity §48 in `docs/parity/photoshop.md`. Follows the
+Contract for parity §48 in `.agents/notes/parity/photoshop.md`. Follows the
 slice 27–32 pattern: catalogue as data, pure engine, server probes,
 panel section, auto-MCP procedures. No new dependencies, no profile
 special cases. All processing server-side; the panel only renders

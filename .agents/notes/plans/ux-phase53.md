@@ -1,6 +1,6 @@
 # UX phase 53 — form-error adoption wave 11 (GitHub team, Actions secret/variable)
 
-Contract for the §18 Forms P0 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P0 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("Remaining: the long tail of smaller forms"), after waves 45–52.
 This wave touches files no unmerged branch touches (verified against
 every unmerged branch's diff).

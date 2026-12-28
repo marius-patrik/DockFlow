@@ -3,7 +3,7 @@
 Status: landed slice 32 (371 checked / 160 open).
 
 Contract for §2 "Graphics and text" + "Schematic outputs" in
-`docs/parity/kicad.md`. Stacks on slice 31 (board synchronisation).
+`.agents/notes/parity/kicad.md`. Stacks on slice 31 (board synchronisation).
 
 ## Model (`src/lib/kicad/schematic.ts`)
 

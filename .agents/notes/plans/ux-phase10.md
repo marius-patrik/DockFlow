@@ -1,6 +1,6 @@
 # UX phase 10 — contextual help on complex surfaces
 
-Contract for the §16 P0 box in `docs/UX-IMPROVEMENTS.md`: "Contextual
+Contract for the §16 P0 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Contextual
 help: `?` affordance on complex surfaces (keychain, database, diagram,
 profiles) opening anchored explanations."
 

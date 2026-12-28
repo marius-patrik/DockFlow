@@ -1,7 +1,7 @@
 # Vector slice 20 — Appearance panel & Graphic Styles (§7 completion)
 
 Status: built 2026-12-27 (parity 334 → 347/714, 13 boxes flipped;
-knockout interplay and the eyedropper tool stay annotated open). Parity: `docs/parity/illustrator.md` §7
+knockout interplay and the eyedropper tool stay annotated open). Parity: `.agents/notes/parity/illustrator.md` §7
 (15 open boxes at slice start; add fill/stroke, delete/clear/basic,
 per-row paint/opacity/blend, eye toggles, style apply/Alt-add and
 thumbnails already landed in slice 2).

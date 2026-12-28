@@ -1,6 +1,6 @@
 # Vector slice 22 — Gradients depth (§8)
 
-Status: built 2026-12-27 (parity 361 → 372/714, 11 boxes flipped; §8 Gradients complete). Parity: `docs/parity/illustrator.md` §8
+Status: built 2026-12-27 (parity 361 → 372/714, 11 boxes flipped; §8 Gradients complete). Parity: `.agents/notes/parity/illustrator.md` §8
 Gradients (stops/midpoints, annotator, Gradient tool, freeform
 points/lines, gradient mesh + Mesh tool, expand/release, stroke
 gradient modes, dither, global/spot stops). Patterns and colour

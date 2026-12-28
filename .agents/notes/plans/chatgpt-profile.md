@@ -2,7 +2,7 @@
 
 Goal (Patrik 2026-12-27): the ChatGPT profile looks like ChatGPT —
 sidebar, composer, colours, typography, spacing — the same exact-match
-test as the VS Code profile (`docs/plans/vscode-profile.md`). Hard rule:
+test as the VS Code profile (`.agents/notes/plans/vscode-profile.md`). Hard rule:
 everything through the customisation system, no profile special-case
 components or `if (profile === …)` branches. Anything the system cannot
 express becomes a general customisation capability usable by all profiles.
