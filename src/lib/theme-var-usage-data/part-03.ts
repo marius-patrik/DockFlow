@@ -84,10 +84,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'components',
       count: 4,
     },
-    {
-      area: 'scrollbars.css',
-      count: 2,
-    },
   ],
   '--form-content-gap': [
     {
