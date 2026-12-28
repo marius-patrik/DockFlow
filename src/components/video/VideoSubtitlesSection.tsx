@@ -16,16 +16,6 @@ import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
 import { useTRPC } from '@/lib/trpc';
 import { metadataFetchAllowed } from '@/lib/video-privacy';
 import {
-  downloadTextFile,
-  type PanelSubtitleTrack,
-  subtitleProviderStatusText,
-  subtitleTrackLabel,
-  type VideoSubtitlesSectionProps,
-} from './video-subtitles-helpers';
-
-export type { PanelSubtitleTrack };
-
-import {
   type Cue,
   editCue,
   mergeCues,
@@ -35,6 +25,12 @@ import {
   splitCue,
   validateCues,
 } from '@/lib/video-subtitles';
+import {
+  downloadTextFile,
+  subtitleProviderStatusText,
+  subtitleTrackLabel,
+  type VideoSubtitlesSectionProps,
+} from './video-subtitles-helpers';
 
 /** Video subtitles sidebar section (parity §7); playback state stays panel-owned. */
 export function VideoSubtitlesSection({

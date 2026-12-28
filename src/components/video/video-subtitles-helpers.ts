@@ -28,9 +28,7 @@ export function subtitleTrackLabel(track: PanelSubtitleTrack): string {
 
 export function subtitleProviderStatusText(
   t: (key: string, options?: Record<string, unknown>) => string,
-  provider:
-    | { downloadConfigured: boolean; searchConfigured: boolean; apiKeySource: string }
-    | undefined,
+  provider: ProviderConfigStatus | undefined,
 ): string {
   if (!provider) return t('video.privacy.providerChecking');
   const source = t(
