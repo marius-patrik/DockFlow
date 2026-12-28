@@ -5627,3 +5627,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   context-bus destination Chat not Percy, review author empty not
   Patrik, SSH username placeholder generic, music user-agent
   de-personalised, i18n first-run browser-language detection.
+- 2026-12-27: Multipackage workspace plan prep (Patrik 22:44,
+  plan only): audit + decision-ready contract in
+  `docs/plans/multipackage-workspace.md` (Bun workspaces/catalogs,
+  coarse apps+engines, source-first packages, strangler migration
+  on dev, D1-D8 decisions pending); TODO 88. No migration yet.
