@@ -102,13 +102,15 @@ import {
   TOOL_GROUPS,
   validateShortcutSet,
 } from '../lib/image-engine';
+import { exportExtrasSummary, searchExportExtrasCases } from '../lib/image-export-extras';
 import { searchFilters } from '../lib/image-filter-catalogue';
-import { historySummary, searchHistoryCases } from '../lib/image-history';
+import { filtersSummary, searchFiltersCases } from '../lib/image-filters/catalogue';
 import {
   generatorSummary,
   normalizeGeneratorHook,
   searchGeneratorCases,
 } from '../lib/image-generators';
+import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
@@ -352,6 +354,11 @@ import {
   renderMip,
   renderTile,
 } from './image-engine';
+import {
+  exportColourLookup as exportColourLookupFile,
+  exportPaths as exportPathsFile,
+  packageDocument as packageDocumentFile,
+} from './image-export-extras';
 import { filterCatalogueSummary, verifyFilter, verifyFilters } from './image-filter-verification';
 import {
   applyFilterToLayer,
@@ -361,6 +368,12 @@ import {
   patchLayer,
 } from './image-filters';
 import {
+  filtersPreview,
+  filtersProbe,
+  filtersReport,
+  verifyFilters as verifyFiltersCases,
+} from './image-filters-verify';
+import {
   EXPORT_FORMATS,
   exportDocumentFormat,
   importDocumentFormat,
@@ -368,7 +381,6 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
-import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   documentGeneratorState,
   exportArtboards,
@@ -381,6 +393,7 @@ import {
   runGenerators,
   saveGeneratorState,
 } from './image-generators';
+import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   importFromUrl,
   importProbe,
@@ -7232,6 +7245,80 @@ export const imageRouter = t.router({
         .optional(),
     )
     .query(({ input }) => verifyMatrices(input?.section)),
+  // --- Slice 38: export extras (§1) + filters verification (§53) ---
+  exportExtrasCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      summary: exportExtrasSummary(),
+      cases: searchExportExtrasCases(input?.query ?? ''),
+    })),
+  exportColourLookup: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().max(64),
+        format: z.enum(['cube', '3dl', 'look', 'icc']).optional(),
+        size: z.number().int().min(2).max(64).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      exportColourLookupFile(await load(ctx.session.user.id, input.id), input),
+    ),
+  packageDocument: protectedProcedure
+    .input(z.object({ id: z.string().max(64), folder: z.string().max(1024).optional() }))
+    .mutation(async ({ ctx, input }) =>
+      packageDocumentFile(dirFor(ctx.session.user.id), await load(ctx.session.user.id, input.id), {
+        folder: input.folder,
+      }),
+    ),
+  exportPaths: protectedProcedure
+    .input(z.object({ id: z.string().max(64), format: z.enum(['ai', 'eps']).optional() }))
+    .mutation(async ({ ctx, input }) =>
+      exportPathsFile(await load(ctx.session.user.id, input.id), input),
+    ),
+  filtersCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      summary: filtersSummary(),
+      cases: searchFiltersCases(input?.query ?? ''),
+    })),
+  filtersReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => filtersReport(await load(ctx.session.user.id, input.id))),
+  filtersPreview: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().max(64),
+        filter: z.enum([
+          'gaussian-blur',
+          'motion-blur',
+          'sharpen',
+          'emboss',
+          'find-edges',
+          'mosaic',
+          'add-noise',
+          'clouds',
+          'solarize',
+          'twirl',
+        ]),
+        amount: z.number().min(0).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      filtersPreview(await load(ctx.session.user.id, input.id), input),
+    ),
+  filtersProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return filtersProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  verifyFiltersCases: protectedProcedure.query(() => {
+    const { total, passed, probes } = verifyFiltersCases();
+    return { total, passed, results: probes };
+  }),
   openSample: protectedProcedure
     .input(z.object({ sampleId: z.string().max(100) }))
     .mutation(async ({ ctx, input }) => {

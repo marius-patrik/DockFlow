@@ -94,7 +94,6 @@ import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatFidelityProcedures } from './illustrator-format-fidelity';
-import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorI18nProcedures } from './illustrator-i18n';
@@ -111,8 +110,10 @@ import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
+import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
+import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -996,6 +997,7 @@ export const illustratorRouter = t.router({
   ...illustratorFormatsProcedures,
   ...illustratorAutomationProcedures,
   ...illustratorWebProcedures,
+  ...illustratorWebDepthProcedures,
   ...illustratorStructureProcedures,
   ...illustratorSelectionProcedures,
   ...illustratorLifecycleProcedures,
