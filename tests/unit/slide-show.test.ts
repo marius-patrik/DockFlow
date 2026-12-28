@@ -19,7 +19,7 @@ import {
 function deck3() {
   const deck = blankDeck();
   deck.slides = [blankSlide('A'), blankSlide('B'), blankSlide('C')];
-  deck.slides[1].hidden = true;
+  deck.slides[1]!.hidden = true;
   return deck;
 }
 
@@ -29,7 +29,7 @@ describe('slide show engine', () => {
     expect(showSequence(deck)).toEqual([0, 2]);
     deck.showSettings = normalizeShowSettings({ slidesMode: 'range', rangeFrom: 3, rangeTo: 3 });
     expect(showSequence(deck)).toEqual([2]);
-    const custom = createCustomShow(deck, 'Short', [deck.slides[2].id, deck.slides[0].id]);
+    const custom = createCustomShow(deck, 'Short', [deck.slides[2]!.id, deck.slides[0]!.id]);
     custom.showSettings = normalizeShowSettings({ slidesMode: 'custom', customShowName: 'Short' });
     expect(showSequence(custom)).toEqual([2, 0]);
   });
@@ -55,13 +55,13 @@ describe('slide show engine', () => {
 
   test('rehearse keep writes timings, clear removes', () => {
     const kept = rehearseKeep(deck3(), { timings: { 0: 5000, 2: 3000 }, totalMs: 8000 });
-    expect(kept.slides[0].transition.advanceAfterMs).toBe(5000);
-    expect(clearTimings(kept).slides[0].transition.advanceAfterMs).toBe(0);
+    expect(kept.slides[0]!.transition.advanceAfterMs).toBe(5000);
+    expect(clearTimings(kept).slides[0]!.transition.advanceAfterMs).toBe(0);
   });
 
   test('presenter model, captions, ink keep, summary', () => {
     const deck = deck3();
-    deck.slides[0].notes = 'Hello audience\nmore';
+    deck.slides[0]!.notes = 'Hello audience\nmore';
     deck.showSettings = normalizeShowSettings({ captions: true, presenterView: true });
     const model = presenterModel(deck, 0);
     expect(model.nextIndex).toBe(2);
@@ -78,7 +78,7 @@ describe('slide show engine', () => {
         ],
       },
     ]);
-    expect(inked.slides[0].shapes.at(-1)?.kind).toBe('ink');
+    expect(inked.slides[0]!.shapes.at(-1)?.kind).toBe('ink');
     expect(showSummary(deck)).toContain('presenter view');
   });
 });

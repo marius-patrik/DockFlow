@@ -105,12 +105,12 @@ describe('patterns §8', () => {
       made.document.swatches.some((s) => s.id === made.swatch.id && s.kind === 'pattern'),
     ).toBe(true);
     const applied = applyPatternToSelection(made.document, ['a'], made.paint);
-    expect(applied.nodes[0].appearance.items[0].paint.type).toBe('pattern');
+    expect(applied.nodes[0]!.appearance.items[0]!.paint.type).toBe('pattern');
     const updated = updatePatternSwatch(applied, made.swatch.id, {
       ...made.paint,
       motif: 'checker',
     });
-    const paint = updated.nodes[0].appearance.items[0].paint;
+    const paint = updated.nodes[0]!.appearance.items[0]!.paint;
     expect(paint.type === 'pattern' && paint.motif).toBe('checker');
     expect(() => patternFromSelection(doc, [])).toThrow();
   });

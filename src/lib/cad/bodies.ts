@@ -16,7 +16,7 @@ import type {
   CadRigidGroup,
   CadTransform,
 } from '../cad-types';
-import { applyMatrix, multiplyMatrix, transformMatrix } from './assembly';
+import { applyMatrix, type CadMatrix, multiplyMatrix, transformMatrix } from './assembly';
 import { componentMaterial, findMaterial, massGrams } from './materials';
 
 export const ROOT_COMPONENT_ID = 'root';
@@ -448,7 +448,7 @@ export function deleteRigidGroup(design: CadDesign, groupId: string): CadDesign 
 }
 
 /** Matrix → transform (Euler ZYX, matching CadTransform rotation). */
-export function matrixToTransform(matrix: number[]): CadTransform {
+export function matrixToTransform(matrix: CadMatrix): CadTransform {
   const clamp = (value: number) => Math.min(1, Math.max(-1, value));
   const ry = Math.asin(clamp(-matrix[8]));
   const rx = Math.atan2(matrix[9], matrix[10]);
@@ -540,7 +540,11 @@ export function componentOriginPlanes(
     matrix = multiplyMatrix(transformMatrix(instance.transform), matrix);
   }
   const axis = (index: number): [number, number, number] => {
-    const vector: [number, number, number] = [matrix[index], matrix[4 + index], matrix[8 + index]];
+    const vector: [number, number, number] = [
+      matrix[index] ?? 0,
+      matrix[4 + index] ?? 0,
+      matrix[8 + index] ?? 0,
+    ];
     const length = Math.hypot(...vector) || 1;
     return [vector[0] / length, vector[1] / length, vector[2] / length];
   };

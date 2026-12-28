@@ -83,7 +83,7 @@ describe('probe engines', () => {
 
   test('brush falloff vs pencil hard edge', () => {
     const soft = brushDab(img, 3, 3, 4, [255, 255, 255, 255], 0);
-    expect(soft.data[(3 * 16 + 3) * 4 + 1]).toBeGreaterThan(soft.data[(6 * 16 + 3) * 4 + 1]);
+    expect(soft.data[(3 * 16 + 3) * 4 + 1]).toBeGreaterThan(soft.data[(6 * 16 + 3) * 4 + 1]!);
     const hard = brushDab(img, 3, 3, 3, [255, 255, 255, 255], 100);
     expect(hard.data[(5 * 16 + 3) * 4 + 1]).toBe(255);
     expect(hard.data[(7 * 16 + 3) * 4 + 1]).toBe(0);

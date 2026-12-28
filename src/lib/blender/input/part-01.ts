@@ -245,7 +245,7 @@ export function normalizeChord(raw: unknown): string {
     else if (/^f\d{1,2}$/i.test(part)) key = part.toUpperCase();
     else if (part.length === 1) key = part.toUpperCase();
     else if (/^[a-z][a-z0-9]*$/i.test(part) && part.length <= 12)
-      key = part[0].toUpperCase() + part.slice(1);
+      key = (part[0] ?? '').toUpperCase() + part.slice(1);
     else return '';
   }
   if (!key) return '';
@@ -342,7 +342,7 @@ export const asBool = (value: unknown, fallback: boolean): boolean =>
 export const normalizeHex = (value: unknown): string => {
   if (typeof value !== 'string') return '';
   const match = /^#?([0-9a-f]{6})$/i.exec(value.trim());
-  return match ? `#${match[1].toLowerCase()}` : '';
+  return match ? `#${(match[1] ?? '').toLowerCase()}` : '';
 };
 
 /** Junk-tolerant, identity-stable repair of document.input. */
@@ -507,9 +507,9 @@ export function inputConflicts(state: BlenderInput): InputConflict[] {
   for (const [slot, group] of bySlot) {
     if (group.length > 1) {
       conflicts.push({
-        chord: slot.split('|')[1],
+        chord: slot.split('|')[1] ?? '',
         kind: 'duplicate',
-        detail: `${group.map((binding) => binding.operator).join(', ')} in ${group[0].context}`,
+        detail: `${group.map((binding) => binding.operator).join(', ')} in ${group[0]?.context ?? ''}`,
       });
     }
   }

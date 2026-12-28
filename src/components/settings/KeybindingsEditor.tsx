@@ -144,7 +144,8 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
   const resetWhenClause = (commandId: string) => {
     const next = { ...getWhenClauseOverrides() };
     const stack = stackWhenClauses();
-    if (commandId in stack) next[commandId] = stack[commandId];
+    const stacked = stack[commandId];
+    if (stacked !== undefined) next[commandId] = stacked;
     else delete next[commandId];
     updateSettingsValues({ 'keybindings.whenClauses': next });
   };
@@ -248,7 +249,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
             </Button>
             {pendingConflict.conflicts.length === 1 && pendingConflict.previousBinding ? (
               <Button size="sm" variant="outline" onClick={() => resolveConflict('swap')}>
-                Swap with {pendingConflict.conflicts[0].label}
+                Swap with {pendingConflict.conflicts[0]?.label}
               </Button>
             ) : null}
             <Button

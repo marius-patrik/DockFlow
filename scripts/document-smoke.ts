@@ -312,8 +312,8 @@ const extractedPages = await extractPdfText(await extractSource.save());
 check(
   'extraction: lines recovered',
   extractedPages.length === 1 &&
-    extractedPages[0].text.includes('Extraction heading') &&
-    extractedPages[0].text.includes('Body text for extraction.'),
+    extractedPages[0]!.text.includes('Extraction heading') &&
+    extractedPages[0]!.text.includes('Body text for extraction.'),
   extractedPages[0]?.text.replace(/\n/g, ' | '),
 );
 const extractedDoc = extractedTextToTiptap(extractedPages) as {
@@ -354,7 +354,7 @@ check(
 check(
   'accessibility: alt targets + structure manifest',
   collectAltTextTargets(a11yDoc).length === 1 &&
-    structureTree(a11yDoc, { title: 'Report', language: 'en' }).children?.[0].tag === 'H1',
+    structureTree(a11yDoc, { title: 'Report', language: 'en' }).children?.[0]?.tag === 'H1',
 );
 check(
   'accessibility: WebVTT captions validate',
@@ -371,7 +371,7 @@ check(
 );
 check(
   'printing: booklet imposition + collated plan',
-  bookletSides([1, 2, 3, 4])[0].join(',') === '4,1' &&
+  bookletSides([1, 2, 3, 4])[0]!.join(',') === '4,1' &&
     planPrintJob({ copies: 2, collate: true }, { pageCount: 2 }).summary.sheets === 4,
 );
 check(
@@ -398,15 +398,15 @@ check(
   ]);
   check(
     'tables: style resolves header shading',
-    resolveTableStyle(normalizeTableProperties({ styleId: 'light-shading' } as never), 4, 2)[0][0]
+    resolveTableStyle(normalizeTableProperties({ styleId: 'light-shading' } as never), 4, 2)[0]![0]!
       .shading === '#4472c4',
   );
   check(
     'tables: sort keeps header',
-    sortTable(tableGrid.slice(0, 3), [{ column: 0, direction: 'ascending', type: 'text' }])[1][0]
+    sortTable(tableGrid.slice(0, 3), [{ column: 0, direction: 'ascending', type: 'text' }])[1]![0]!
       .text === 'Apples',
   );
-  check('tables: merge cells spans', mergeCells(tableGrid, 1, 0, 1, 1)[1][0].colspan === 2);
+  check('tables: merge cells spans', mergeCells(tableGrid, 1, 0, 1, 1)[1]![0]!.colspan === 2);
   check(
     'tables: SUM(ABOVE) formula',
     evaluateTableFormula(

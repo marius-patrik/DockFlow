@@ -208,7 +208,7 @@ export function resolveTableStyle(
   rows: number,
   cols: number,
 ): ResolvedCellStyle[][] {
-  const style = TABLE_STYLES.find((entry) => entry.id === properties.styleId) ?? TABLE_STYLES[0];
+  const style = TABLE_STYLES.find((entry) => entry.id === properties.styleId) ?? TABLE_STYLES[0]!;
   const options = properties.styleOptions;
   return Array.from({ length: Math.max(0, rows) }, (_, row) =>
     Array.from({ length: Math.max(0, cols) }, (_, col) => {
@@ -331,7 +331,7 @@ export function insertCells(
   const next = cloneGrid(grid);
   const n = Math.min(63, Math.max(1, count));
   if (shift === 'right') {
-    const target = next[Math.min(next.length - 1, Math.max(0, row))];
+    const target = next[Math.min(next.length - 1, Math.max(0, row))]!;
     for (let i = 0; i < n; i += 1) target.splice(Math.max(0, col), 0, emptyCell());
     const width = Math.max(...next.map((entry) => entry.length));
     for (const entry of next) while (entry.length < width) entry.push(emptyCell());
@@ -339,8 +339,9 @@ export function insertCells(
     const width = next[0]?.length ?? 1;
     for (let i = 0; i < n; i += 1) {
       const fresh = Array.from({ length: width }, () => emptyCell());
-      const source = next[Math.min(next.length - 1, Math.max(0, row))];
-      for (let c = 0; c < width; c += 1) if (c !== col) fresh[c] = { ...source[c] };
+      const source = next[Math.min(next.length - 1, Math.max(0, row))]!;
+      for (let c = 0; c < width; c += 1)
+        if (c !== col) fresh[c] = { ...(source[c] ?? emptyCell()) };
       next.splice(Math.max(0, row), 0, fresh);
     }
   }
@@ -356,14 +357,14 @@ export function deleteCells(
 ): TableCellModel[][] {
   const next = cloneGrid(grid);
   if (shift === 'left') {
-    const target = next[Math.min(next.length - 1, Math.max(0, row))];
+    const target = next[Math.min(next.length - 1, Math.max(0, row))]!;
     target.splice(Math.max(0, col), 1);
     target.push(emptyCell());
   } else {
     for (let r = Math.max(0, row); r < next.length - 1; r += 1) {
-      next[r][col] = { ...next[r + 1][col] };
+      next[r]![col] = { ...(next[r + 1]![col] ?? emptyCell()) };
     }
-    next[next.length - 1][col] = emptyCell();
+    next[next.length - 1]![col] = emptyCell();
   }
   return next;
 }
@@ -383,17 +384,17 @@ export function mergeCells(
   const c1 = Math.min((next[0]?.length ?? 1) - 1, Math.max(colFrom, colTo));
   const texts: string[] = [];
   for (let r = r0; r <= r1; r += 1) {
-    for (let c = c0; c <= c1; c += 1) if (next[r][c].text) texts.push(next[r][c].text);
+    for (let c = c0; c <= c1; c += 1) if (next[r]![c]!.text) texts.push(next[r]![c]!.text);
   }
-  next[r0][c0] = {
-    ...next[r0][c0],
+  next[r0]![c0] = {
+    ...(next[r0]![c0] ?? emptyCell()),
     text: texts.join(' '),
     colspan: c1 - c0 + 1,
     rowspan: r1 - r0 + 1,
   };
   for (let r = r0; r <= r1; r += 1) {
     for (let c = c0; c <= c1; c += 1) {
-      if (r !== r0 || c !== c0) next[r][c] = { ...emptyCell(), colspan: 0, rowspan: 0 };
+      if (r !== r0 || c !== c0) next[r]![c] = { ...emptyCell(), colspan: 0, rowspan: 0 };
     }
   }
   return next;
@@ -405,8 +406,8 @@ export function splitCell(grid: TableCellModel[][], row: number, col: number): T
   const cell = next[row]?.[col];
   if (!cell) return next;
   for (let r = row; r < Math.min(next.length, row + cell.rowspan); r += 1) {
-    for (let c = col; c < Math.min(next[r].length, col + cell.colspan); c += 1) {
-      if (r !== row || c !== col) next[r][c] = emptyCell();
+    for (let c = col; c < Math.min(next[r]!.length, col + cell.colspan); c += 1) {
+      if (r !== row || c !== col) next[r]![c] = emptyCell();
     }
   }
   cell.colspan = 1;
@@ -488,7 +489,7 @@ export function parseCellReference(reference: string): { row: number; col: numbe
   const match = /^([A-Z]+)([0-9]+)$/i.exec(reference.trim());
   if (!match) return null;
   let col = 0;
-  for (const char of match[1].toUpperCase()) col = col * 26 + (char.charCodeAt(0) - 64);
+  for (const char of match[1]!.toUpperCase()) col = col * 26 + (char.charCodeAt(0) - 64);
   return { row: Number(match[2]) - 1, col: col - 1 };
 }
 
@@ -559,14 +560,14 @@ export function evaluateTableFormula(
           : direction === 'LEFT'
             ? [0, -1]
             : [0, 1];
-    let row = at.row + step[0];
-    let col = at.col + step[1];
+    let row = at.row + (step[0] ?? 0);
+    let col = at.col + (step[1] ?? 0);
     while (row >= 0 && col >= 0 && row < grid.length && col < (grid[row]?.length ?? 0)) {
       const value = numeric(row, col);
       if (value === null) break;
       values.push(value);
-      row += step[0];
-      col += step[1];
+      row += step[0] ?? 0;
+      col += step[1] ?? 0;
     }
     return values;
   };
@@ -666,10 +667,10 @@ export function evaluateTableFormula(
       const rangeMatch = /^([A-Z]+[0-9]+)\s*:\s*([A-Z]+[0-9]+)/i.exec(rest);
       if (positionalMatch) {
         pos += positionalMatch[0].length;
-        args.push(positional(positionalMatch[1].toUpperCase()));
+        args.push(positional(positionalMatch[1]!.toUpperCase()));
       } else if (rangeMatch) {
         pos += rangeMatch[0].length;
-        args.push(rangeValues(rangeMatch[1], rangeMatch[2]));
+        args.push(rangeValues(rangeMatch[1] ?? '', rangeMatch[2] ?? ''));
       } else {
         args.push([parseExpression()]);
       }
@@ -742,7 +743,7 @@ export function evaluateTableFormula(
         case 'SIGN':
           return Math.sign(first);
         case 'DEFINED':
-          return args.length > 0 && args[0].length > 0 ? 1 : 0;
+          return args.length > 0 && args[0]!.length > 0 ? 1 : 0;
         case 'AND':
           return flat.every((value) => value !== 0) ? 1 : 0;
         case 'OR':

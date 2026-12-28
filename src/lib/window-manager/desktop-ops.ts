@@ -74,7 +74,7 @@ export function duplicateWorkspaceSlot(
 ): WorkspaceSlot[] | null {
   const index = workspaces.findIndex((slot) => slot.id === sourceId);
   if (index < 0 || workspaces.some((slot) => slot.id === newId)) return null;
-  const source = workspaces[index];
+  const source = workspaces[index]!;
   const copy: WorkspaceSlot = {
     id: newId,
     name: duplicateWorkspaceName(workspaces, source),

@@ -251,7 +251,8 @@ export function parseSmartPlaylistRequest(text: string): SmartPlaylistRequest {
   }
   const decade = folded.match(/\b((?:19|20)\d)0s\b/) ?? folded.match(/\b([5-9]0)s\b/);
   if (decade) {
-    const start = decade[1].length === 3 ? Number(`${decade[1]}0`) : 1900 + Number(decade[1]);
+    const start =
+      (decade[1] ?? '').length === 3 ? Number(`${decade[1]}0`) : 1900 + Number(decade[1]);
     add({ field: 'year', operator: 'atLeast', value: start }, `Released in ${start} or later`);
     add(
       { field: 'year', operator: 'atMost', value: start + 9 },

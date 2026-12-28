@@ -18,7 +18,7 @@ describe('withContentKeys', () => {
   test('identity follows content across reorder', () => {
     const before = withContentKeys([{ id: 'a' }, { id: 'b' }], (item) => item.id);
     const after = withContentKeys([{ id: 'b' }, { id: 'a' }], (item) => item.id);
-    expect(after.map(({ key }) => key)).toEqual([before[1]?.key, before[0]?.key]);
+    expect(after.map(({ key }) => key)).toEqual([before[1]!.key, before[0]!.key]);
   });
 
   test('empty list stays empty', () => {

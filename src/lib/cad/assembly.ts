@@ -8,15 +8,35 @@
  */
 import type { CadComponentInstance, CadDesign, CadJoint, CadTransform } from '../cad-types';
 
-export type CadMatrix = number[];
+/** Row-major 4×4 matrix: exactly 16 elements. */
+export type CadMatrix = [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
 
 export const identityMatrix = (): CadMatrix => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 export function multiplyMatrix(a: CadMatrix, b: CadMatrix): CadMatrix {
-  const out = new Array<number>(16).fill(0);
+  const out = new Array<number>(16).fill(0) as CadMatrix;
   for (let row = 0; row < 4; row++)
     for (let col = 0; col < 4; col++)
-      for (let k = 0; k < 4; k++) out[row * 4 + col] += a[row * 4 + k] * b[k * 4 + col];
+      for (let k = 0; k < 4; k++)
+        out[row * 4 + col] =
+          (out[row * 4 + col] ?? 0) + (a[row * 4 + k] ?? 0) * (b[k * 4 + col] ?? 0);
   return out;
 }
 
@@ -346,13 +366,14 @@ export function explodeAssembly(
 ): Record<string, CadMatrix> {
   const origins = evaluation.instances.map((entry) => applyMatrix(entry.matrix, [0, 0, 0]));
   const centre = [0, 1, 2].map(
-    (axis) => origins.reduce((sum, origin) => sum + origin[axis], 0) / Math.max(1, origins.length),
+    (axis) =>
+      origins.reduce((sum, origin) => sum + (origin[axis] ?? 0), 0) / Math.max(1, origins.length),
   );
   const out: Record<string, CadMatrix> = {};
   evaluation.instances.forEach((entry, index) => {
-    const origin = origins[index];
+    const origin = origins[index]!;
     const delta = origin.map(
-      (value, axis) => (value - centre[axis]) * factor * (1 + entry.depth * 0.5),
+      (value, axis) => (value - (centre[axis] ?? 0)) * factor * (1 + entry.depth * 0.5),
     ) as [number, number, number];
     out[entry.instance.id] = multiplyMatrix(translationMatrix(delta), entry.matrix);
   });

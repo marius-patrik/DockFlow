@@ -190,12 +190,12 @@ export function smoothStrokePoints(
 ): { x: number; y: number }[] {
   const k = Math.max(0, Math.min(100, smoothingPercent)) / 100;
   if (k === 0 || points.length < 2) return points.map((p) => ({ ...p }));
-  const out = [{ ...points[0] }];
+  const out: { x: number; y: number }[] = [{ ...points[0]! }];
   for (let i = 1; i < points.length; i++) {
-    const prev = out[i - 1];
+    const prev = out[i - 1]!;
     out.push({
-      x: prev.x + (points[i].x - prev.x) * (1 - k),
-      y: prev.y + (points[i].y - prev.y) * (1 - k),
+      x: prev.x + ((points[i]?.x ?? 0) - prev.x) * (1 - k),
+      y: prev.y + ((points[i]?.y ?? 0) - prev.y) * (1 - k),
     });
   }
   return out;
@@ -242,14 +242,14 @@ export function distributeRects(rects: Rect[], distribute: string): Rect[] {
   const horizontal = ['left', 'centre', 'right'].includes(distribute);
   const centre = (r: Rect) => (horizontal ? r.x + r.width / 2 : r.y + r.height / 2);
   const order = rects.map((r, i) => ({ r, i })).sort((a, b) => centre(a.r) - centre(b.r));
-  const first = centre(order[0].r);
-  const last = centre(order[order.length - 1].r);
+  const first = centre(order[0]!.r);
+  const last = centre(order[order.length - 1]!.r);
   const step = (last - first) / (order.length - 1);
   const out = rects.map((r) => ({ ...r }));
   order.forEach(({ r, i }, rank) => {
     const target = first + step * rank;
-    if (horizontal) out[i].x = Math.round(target - r.width / 2);
-    else out[i].y = Math.round(target - r.height / 2);
+    if (horizontal) out[i]!.x = Math.round(target - r.width / 2);
+    else out[i]!.y = Math.round(target - r.height / 2);
   });
   return out;
 }

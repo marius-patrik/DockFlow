@@ -102,7 +102,7 @@ describe('music playback engine (slice 32)', () => {
     map = recordResume(map, 'track:1', { positionSec: 3595, durationSec: 3600, updatedAtMs: 2 });
     expect(map['track:1']).toBeUndefined();
     expect(parseResumeMap('junk')).toEqual({});
-    expect(parseResumeMap('{"a":{"positionSec":5,"durationSec":100}}').a.positionSec).toBe(5);
+    expect(parseResumeMap('{"a":{"positionSec":5,"durationSec":100}}').a!.positionSec).toBe(5);
   });
 
   test('sleep context, intro skip, recovery plan', () => {

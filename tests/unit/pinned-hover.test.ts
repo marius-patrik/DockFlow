@@ -50,14 +50,14 @@ describe('resolvePinnedHoverCard', () => {
     expect(card.stateLabel).toBe('Not open');
     expect(card.badgeLabel).toBeNull();
     expect(card.actions.map((a) => a.id)).toEqual(['open', 'unpin']);
-    expect(card.actions[0].label).toBe('Open');
+    expect(card.actions[0]!.label).toBe('Open');
   });
   test('open unpinned app: Focus + Close + Pin', () => {
     const card = resolvePinnedHoverCard({ open: true, active: false, pinned: false, badge: 3 });
     expect(card.state).toBe('open');
     expect(card.badgeLabel).toBe('3 unread or changed');
     expect(card.actions.map((a) => a.id)).toEqual(['open', 'close', 'pin']);
-    expect(card.actions[0].label).toBe('Focus');
+    expect(card.actions[0]!.label).toBe('Focus');
   });
   test('active wins over open; junk badge hidden', () => {
     const card = resolvePinnedHoverCard({

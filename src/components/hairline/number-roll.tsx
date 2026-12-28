@@ -67,6 +67,7 @@ function columns(text: string): Column[] {
   const out: Column[] = [];
   for (let i = chars.length - 1; i >= 0; i--) {
     const char = chars[i];
+    if (char === undefined) continue;
     if (/\d/.test(char)) out.push({ key: `d${place++}`, char, digit: Number(char) });
     else {
       // Symbols are keyed by how many of the same symbol sit to their right, so a comma that shifts is the same comma.

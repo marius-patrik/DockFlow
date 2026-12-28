@@ -168,7 +168,7 @@ describe('bookmarks', () => {
   test('collect + sort by name and location', () => {
     const bookmarks = collectBookmarks(doc);
     expect(bookmarks.map((b) => b.name)).toEqual(['intro', '_hidden1']);
-    expect(bookmarks[1].hidden).toBe(true);
+    expect(bookmarks[1]!.hidden).toBe(true);
     expect(sortBookmarks(bookmarks, 'name').map((b) => b.name)).toEqual(['_hidden1', 'intro']);
     expect(sortBookmarks(bookmarks, 'location').map((b) => b.name)).toEqual(['intro', '_hidden1']);
   });
@@ -185,9 +185,9 @@ describe('cross-reference targets', () => {
     const byType = (type: string) => targets.filter((t) => t.type === type);
     expect(byType('heading')).toHaveLength(2);
     expect(byType('bookmark').map((t) => t.id)).toEqual(['intro', '_hidden1']);
-    expect(byType('figure')[0].label).toBe('Figure 1');
-    expect(byType('figure')[0].text).toBe('Diagram');
-    expect(byType('table')[0].label).toBe('Table 1');
+    expect(byType('figure')[0]!.label).toBe('Figure 1');
+    expect(byType('figure')[0]!.text).toBe('Diagram');
+    expect(byType('table')[0]!.label).toBe('Table 1');
     expect(byType('numbered-item').map((t) => t.number)).toEqual([3, 4]);
     const orders = targets.map((t) => t.order);
     expect(orders).toEqual([...orders].sort((a, b) => a - b));
@@ -206,9 +206,9 @@ describe('cross-reference targets', () => {
   test('hyperlinks extracted with tooltip and target', () => {
     const links = collectHyperlinks(doc);
     expect(links).toHaveLength(1);
-    expect(links[0].kind).toBe('web');
-    expect(links[0].tooltip).toBe('Example');
-    expect(links[0].target).toBe('_blank');
+    expect(links[0]!.kind).toBe('web');
+    expect(links[0]!.tooltip).toBe('Example');
+    expect(links[0]!.target).toBe('_blank');
   });
 });
 
@@ -224,8 +224,8 @@ describe('typst round-trip', () => {
     expect(collectBookmarks(back).map((b) => b.name)).toContain('intro');
     expect(collectHeadings(back).map((h) => h.slug)).toEqual(['uvod-do-temy', 'uvod-do-temy-2']);
     const links = collectHyperlinks(back);
-    expect(links[0].href).toBe('https://example.com');
-    expect(links[0].tooltip).toBe('Example');
+    expect(links[0]!.href).toBe('https://example.com');
+    expect(links[0]!.tooltip).toBe('Example');
   });
 
   test('place hyperlink serialises to a label link and back', async () => {
@@ -248,7 +248,7 @@ describe('typst round-trip', () => {
     const { source } = tiptapToTypst(placeDoc);
     expect(source).toContain('#link(<intro>)[jump]');
     const back = typstToTiptap(source).doc;
-    expect(collectHyperlinks(back)[0].href).toBe('#intro');
-    expect(collectHyperlinks(back)[0].kind).toBe('place');
+    expect(collectHyperlinks(back)[0]!.href).toBe('#intro');
+    expect(collectHyperlinks(back)[0]!.kind).toBe('place');
   });
 });

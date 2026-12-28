@@ -12,7 +12,7 @@ export function matchesCriteria(value: CellValue, criteria: CellValue): boolean 
   const text = String(criteria ?? '');
   const m = /^(<>|<=|>=|=|<|>)(.*)$/.exec(text);
   if (m) {
-    const rhsRaw = m[2];
+    const rhsRaw = m[2] ?? '';
     const rhsNum = Number(rhsRaw);
     const cmp =
       typeof value === 'number' && rhsRaw !== '' && !Number.isNaN(rhsNum)

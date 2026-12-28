@@ -19,7 +19,7 @@ const v = [
   [100, 10, 10],
   [0, 10, 10],
 ];
-const quads = [
+const quads: [number, number, number, number][] = [
   [0, 1, 2, 3],
   [4, 7, 6, 5],
   [0, 4, 5, 1],
@@ -82,7 +82,7 @@ describe('cad generative (§12)', () => {
     expect(outcomes.length).toBe(4);
     expect(new Set(outcomes.map((o) => `${o.materialId}:${o.method}`)).size).toBe(4);
     // Minimise-mass ranking: lightest first (aluminium before steel).
-    expect(outcomes[0].massGrams).toBeLessThanOrEqual(outcomes[3].massGrams);
+    expect(outcomes[0]!.massGrams).toBeLessThanOrEqual(outcomes[3]!.massGrams);
     for (const outcome of outcomes) {
       expect(outcome.massFraction).toBeGreaterThan(0.2);
       expect(outcome.massFraction).toBeLessThan(0.85);
@@ -103,23 +103,23 @@ describe('cad generative (§12)', () => {
   });
 
   test('preserve stays solid, obstacle stays void', () => {
-    const [outcome] = solveGenerative({
+    const outcome = solveGenerative({
       mesh,
       design: defaultCadDesign(),
       study: study({
         manufacturing: [{ id: 'm', method: 'unrestricted' }],
         materialCandidates: [{ materialId: 'aluminium-6061', costPerKg: 12 }],
       }),
-    });
+    })[0]!;
     let preserved = 0;
     let obstacles = 0;
     for (let e = 0; e < outcome.densities.length; e++) {
       const [x, y, z] = outcome.elementCentres.slice(e * 3, e * 3 + 3);
-      if (x < outcome.elementSizeMm[0]) {
+      if (x! < outcome.elementSizeMm[0]) {
         expect(outcome.densities[e]).toBe(1);
         preserved++;
       }
-      if (Math.hypot(x - 50, y - 5, z - 5) <= 9 && x >= outcome.elementSizeMm[0]) {
+      if (Math.hypot(x! - 50, y! - 5, z! - 5) <= 9 && x! >= outcome.elementSizeMm[0]) {
         expect(outcome.densities[e]).toBeLessThan(0.01);
         obstacles++;
       }
@@ -167,10 +167,10 @@ describe('cad generative (§12)', () => {
     expect(filterOutcomes(outcomes, { maxMassGrams: 0 }).length).toBe(0);
     const scatter = outcomeScatter(outcomes);
     expect(scatter.length).toBe(4);
-    expect(scatter[0].massGrams).toBeGreaterThan(0);
-    const features = outcomeToFeatures(outcomes[0]);
+    expect(scatter[0]!.massGrams).toBeGreaterThan(0);
+    const features = outcomeToFeatures(outcomes[0]!);
     expect(features.length).toBeGreaterThan(0);
-    expect(features[0].operation).toBe('new');
+    expect(features[0]!.operation).toBe('new');
     expect(features.slice(1).every((f) => f.operation === 'join')).toBe(true);
     expect(features.every((f) => f.shape === 'box' && f.size.every((s) => s > 0))).toBe(true);
     // Kept volume from boxes approximates thresholded voxel volume.

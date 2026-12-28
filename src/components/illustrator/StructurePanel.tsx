@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { defaultLayer, type VectorDocument, type VectorNode } from '@/lib/illustrator/model';
 import {
   activeArtboard,
   allArtboardPresets,
@@ -68,7 +68,8 @@ export function StructurePanel({
   const rows = layerTree(doc, selectedIds).filter(
     (row) => !query || row.layer.name.toLowerCase().includes(query.toLowerCase()),
   );
-  const activeLayer = doc.layers.find((l) => l.id === doc.activeLayerId) ?? doc.layers[0];
+  const activeLayer =
+    doc.layers.find((l) => l.id === doc.activeLayerId) ?? doc.layers[0] ?? defaultLayer();
   const small = 'h-6 px-1.5 text-[11px]';
   return (
     <div>

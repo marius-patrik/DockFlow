@@ -114,7 +114,8 @@ export function useRemotePanel() {
               .join(' · '),
           ]
             .filter(Boolean)
-            .join(' — ') || d.report.raw.split('\n')[0],
+            .join(' — ') ||
+            (d.report.raw.split('\n')[0] ?? ''),
         ),
       onError,
     }),
@@ -152,7 +153,8 @@ export function useRemotePanel() {
             ...d.dns.splitDns.map((r) => `${r.domain} -> ${r.resolvers.join(', ')}`),
           ]
             .filter(Boolean)
-            .join(' · ') || d.dns.raw.split('\n')[0],
+            .join(' · ') ||
+            (d.dns.raw.split('\n')[0] ?? ''),
         ),
       onError,
     }),

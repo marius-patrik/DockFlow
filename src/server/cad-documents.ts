@@ -90,7 +90,7 @@ async function writeMeta(row: Row, meta: CadDocumentMeta, name?: string): Promis
     .set({ document: design, updatedAt: new Date(), ...(name ? { name } : {}) })
     .where(eq(cadDesigns.id, row.id))
     .returning();
-  return updated;
+  return updated!;
 }
 
 function assertWritable(meta: CadDocumentMeta) {
@@ -129,10 +129,10 @@ export const cadDocumentsRouter = t.router({
         .values({ userId: ctx.session.user.id, name: input.name, document: design })
         .returning();
       return {
-        id: row.id,
-        name: row.name,
+        id: row!.id,
+        name: row!.name,
         document: design,
-        updatedAt: row.updatedAt.toISOString(),
+        updatedAt: row!.updatedAt.toISOString(),
       };
     }),
 
@@ -190,7 +190,7 @@ export const cadDocumentsRouter = t.router({
       if (errors.length > 0) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: `Custom property "${errors[0].name}" ${errors[0].error}`,
+          message: `Custom property "${errors[0]!.name}" ${errors[0]!.error}`,
         });
       }
       const updated = await writeMeta(row, meta);
@@ -279,10 +279,10 @@ export const cadDocumentsRouter = t.router({
         })
         .returning();
       return {
-        id: copy.id,
-        name: copy.name,
+        id: copy!.id,
+        name: copy!.name,
         document: design,
-        updatedAt: copy.updatedAt.toISOString(),
+        updatedAt: copy!.updatedAt.toISOString(),
       };
     }),
 
@@ -331,7 +331,7 @@ export const cadDocumentsRouter = t.router({
           .insert(cadDesigns)
           .values({ userId: ctx.session.user.id, name: 'Untitled design', document: design })
           .returning();
-        return { affected: 1, createdDesignId: row.id };
+        return { affected: 1, createdDesignId: row!.id };
       }
       if (rows.length === 0) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Project not found' });
@@ -430,13 +430,13 @@ export const cadDocumentsRouter = t.router({
           .set({ document: input.document, updatedAt: new Date() })
           .where(eq(cadDesigns.id, existing.id))
           .returning();
-        return { savedAt: updated.updatedAt.toISOString() };
+        return { savedAt: updated!.updatedAt.toISOString() };
       }
       const [row] = await db
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name, document: input.document })
         .returning();
-      return { savedAt: row.updatedAt.toISOString() };
+      return { savedAt: row!.updatedAt.toISOString() };
     }),
 
   recoveryStatus: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
@@ -483,10 +483,10 @@ export const cadDocumentsRouter = t.router({
       .returning();
     await db.delete(cadDesigns).where(eq(cadDesigns.id, snapshot.id));
     return {
-      id: updated.id,
-      name: updated.name,
-      document: updated.document as CadDesign,
-      updatedAt: updated.updatedAt.toISOString(),
+      id: updated!.id,
+      name: updated!.name,
+      document: updated!.document as CadDesign,
+      updatedAt: updated!.updatedAt.toISOString(),
     };
   }),
 

@@ -37,7 +37,7 @@ export const databaseConnectionProcedures = t.router({
         filePath: input.filePath ?? null,
       })
       .returning();
-    return { connection: publicConnection(row) };
+    return { connection: publicConnection(row!) };
   }),
 
   update: hostProcedure
@@ -62,7 +62,7 @@ export const databaseConnectionProcedures = t.router({
         .where(and(eq(dbConnections.id, input.id), eq(dbConnections.userId, ctx.session.user.id)))
         .returning();
       await evictDriver(`${input.id}:`);
-      return { connection: publicConnection(row) };
+      return { connection: publicConnection(row!) };
     }),
 
   delete: hostProcedure

@@ -78,7 +78,7 @@ describe('world + light shader nodes', () => {
     expect(worlds[1]?.name).toBe('World.001');
     expect(worlds[1]?.strength).toBe(0);
     expect(worlds[1]?.color[1]).toBe(0);
-    expect(document.activeWorldId).toBe(worlds[0]?.id);
+    expect(document.activeWorldId).toBe(worlds[0]!.id);
   });
 
   test('background node + sky compose; volume reaches evaluation', () => {

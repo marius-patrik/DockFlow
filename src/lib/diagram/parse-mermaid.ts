@@ -103,7 +103,7 @@ function parseEdgeOperator(text: string, pos: number): EdgeOperator | null {
   const rest = text.slice(pos);
   const labelled = LABELLED_EDGE.exec(rest);
   if (labelled) {
-    const [, , rawLabel, tail] = labelled;
+    const [, , rawLabel = '', tail = ''] = labelled;
     return {
       line: tail.includes('.') ? 'dashed' : 'solid',
       arrow: tail.endsWith('>') ? 'arrow' : 'none',
@@ -114,12 +114,12 @@ function parseEdgeOperator(text: string, pos: number): EdgeOperator | null {
   }
   const plain = PLAIN_EDGE.exec(rest);
   if (!plain) return null;
-  const [whole, tailMark, body] = plain;
+  const [whole, tailMark, body = ''] = plain;
   let cursor = pos + whole.length;
   let label: string | undefined;
   const pipe = /^\|"([^"]*)"\|/.exec(text.slice(cursor)) ?? /^\|([^|]*)\|/.exec(text.slice(cursor));
   if (pipe) {
-    label = decodeLabel(pipe[1]);
+    label = decodeLabel(pipe[1] ?? '');
     cursor += pipe[0].length;
   }
   return {
@@ -261,7 +261,7 @@ export function parseMermaid(code: string): ParseResult {
 
       const subgraph = /^subgraph\s+(.+)$/.exec(statement);
       if (subgraph) {
-        const rest = subgraph[1].trim();
+        const rest = (subgraph[1] ?? '').trim();
         const ref = parseNodeRef(rest, 0);
         let id: string;
         let label: string;
@@ -272,7 +272,7 @@ export function parseMermaid(code: string): ParseResult {
           label = decodeLabel(rest);
           id = `group${model.nodes.filter((n) => n.shape === 'group').length + 1}`;
         } else {
-          id = rest.split(/\s+/)[0];
+          id = rest.split(/\s+/)[0] ?? '';
           label = rest;
         }
         let group = nodesById.get(id);
@@ -306,30 +306,30 @@ export function parseMermaid(code: string): ParseResult {
       }
       const classDef = /^classDef\s+([A-Za-z0-9_-]+)\s+(.+)$/.exec(statement);
       if (classDef) {
-        classDefs.set(classDef[1], parseStyleProps(classDef[2]));
+        classDefs.set(classDef[1] ?? '', parseStyleProps(classDef[2] ?? ''));
         continue;
       }
       const classAssign = /^class\s+([\w,-]+)\s+([A-Za-z0-9_-]+)$/.exec(statement);
       if (classAssign) {
-        for (const id of classAssign[1].split(',')) {
+        for (const id of (classAssign[1] ?? '').split(',')) {
           const list = nodeClasses.get(id) ?? [];
-          list.push(classAssign[2]);
+          list.push(classAssign[2] ?? '');
           nodeClasses.set(id, list);
         }
         continue;
       }
       const styleLine = /^style\s+([A-Za-z0-9_-]+)\s+(.+)$/.exec(statement);
       if (styleLine) {
-        const node = ensureNode({ id: styleLine[1], end: 0 });
-        applyNodeStyle(node, parseStyleProps(styleLine[2]));
+        const node = ensureNode({ id: styleLine[1] ?? '', end: 0 });
+        applyNodeStyle(node, parseStyleProps(styleLine[2] ?? ''));
         continue;
       }
       const linkStyle = /^linkStyle\s+(default|[\d,]+)\s+(.+)$/.exec(statement);
       if (linkStyle) {
-        const props = parseStyleProps(linkStyle[2]);
+        const props = parseStyleProps(linkStyle[2] ?? '');
         if (linkStyle[1] === 'default') linkStyles.set('default', props);
         else {
-          for (const index of linkStyle[1].split(',')) {
+          for (const index of (linkStyle[1] ?? '').split(',')) {
             linkStyles.set(Number(index), props);
           }
         }

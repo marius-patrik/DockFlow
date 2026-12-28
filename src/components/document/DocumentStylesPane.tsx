@@ -61,7 +61,10 @@ function cssTextToStyleObject(css: string): Record<string, string> {
     css
       .split(';')
       .map((part) => part.split(':').map((piece) => piece.trim()))
-      .filter(([name, value]) => name && value && !value.includes('!important'))
+      .filter((pair): pair is [string, string] => {
+        const [name, value] = pair;
+        return Boolean(name && value && !value.includes('!important'));
+      })
       .map(([name, value]) => [
         name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()),
         value,

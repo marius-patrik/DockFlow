@@ -62,7 +62,7 @@ export function drawnTableShape(
   const rows = [...new Set(rowDividers.filter((d) => d > 0.02 && d < 0.98))].sort((a, b) => a - b);
   const spans = (dividers: number[], total: number) => {
     const edges = [0, ...dividers, 1];
-    return edges.slice(1).map((edge, i) => Math.max(0.05, (edge - edges[i]) * total));
+    return edges.slice(1).map((edge, i) => Math.max(0.05, (edge - (edges[i] ?? 0)) * total));
   };
   const colWidthsIn = spans(cols, rect.w);
   const rowHeightsIn = spans(rows, rect.h);
@@ -91,7 +91,7 @@ export function eraseNearestDivider(dividers: number[], at: number): number[] {
   if (!dividers.length) return dividers;
   let nearest = 0;
   for (let i = 1; i < dividers.length; i++) {
-    if (Math.abs(dividers[i] - at) < Math.abs(dividers[nearest] - at)) nearest = i;
+    if (Math.abs((dividers[i] ?? 0) - at) < Math.abs((dividers[nearest] ?? 0) - at)) nearest = i;
   }
   return dividers.filter((_, i) => i !== nearest);
 }
@@ -103,7 +103,7 @@ export function evaluateSheetCells(rows: string[][]): string[][] {
     const m = /^([A-Z]+)(\d+)$/.exec(ref.toUpperCase());
     if (!m || depth > 8) return 0;
     let col = 0;
-    for (const ch of m[1]) col = col * 26 + (ch.charCodeAt(0) - 64);
+    for (const ch of m[1] ?? '') col = col * 26 + (ch.charCodeAt(0) - 64);
     const raw = rows[Number(m[2]) - 1]?.[col - 1] ?? '';
     const n = Number(raw);
     if (raw.trim() !== '' && Number.isFinite(n)) return n;
@@ -111,9 +111,9 @@ export function evaluateSheetCells(rows: string[][]): string[][] {
     return 0;
   };
   const rangeValues = (range: string, depth: number): number[] => {
-    const [a, b] = range.split(':');
+    const [a = '', b] = range.split(':');
     const pa = /^([A-Z]+)(\d+)$/.exec(a.toUpperCase());
-    const pb = /^([A-Z]+)(\d+)$/.exec((b ?? a).toUpperCase());
+    const pb = /^([A-Z]+)(\d+)$/.exec((b ?? a ?? '').toUpperCase());
     if (!pa || !pb) return [];
     const colOf = (letters: string) => {
       let c = 0;
@@ -121,10 +121,14 @@ export function evaluateSheetCells(rows: string[][]): string[][] {
       return c;
     };
     const values: number[] = [];
-    for (let r = Math.min(+pa[2], +pb[2]); r <= Math.max(+pa[2], +pb[2]); r++) {
+    for (
+      let r = Math.min(+(pa[2] ?? 0), +(pb[2] ?? 0));
+      r <= Math.max(+(pa[2] ?? 0), +(pb[2] ?? 0));
+      r++
+    ) {
       for (
-        let c = Math.min(colOf(pa[1]), colOf(pb[1]));
-        c <= Math.max(colOf(pa[1]), colOf(pb[1]));
+        let c = Math.min(colOf(pa[1] ?? ''), colOf(pb[1] ?? ''));
+        c <= Math.max(colOf(pa[1] ?? ''), colOf(pb[1] ?? ''));
         c++
       ) {
         let letters = '';
@@ -328,7 +332,7 @@ export const STOCK_IMAGES: StockImage[] = STOCK_DEFS.map(
     title,
     category,
     keywords,
-    dataUrl: stockSvg(from, to, STOCK_MOTIFS[i % STOCK_MOTIFS.length]),
+    dataUrl: stockSvg(from, to, STOCK_MOTIFS[i % STOCK_MOTIFS.length] ?? ''),
   }),
 );
 
@@ -389,7 +393,11 @@ export const ICON_PICTURES: IconPicture[] = [
     '#7c3aed',
   ],
   ['shield', 'Shield', '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>', '#0f766e'],
-].map(([id, title, path, color]) => ({ id, title, dataUrl: iconSvg(path, color) }));
+].map(([id = '', title = '', path = '', color = '']) => ({
+  id,
+  title,
+  dataUrl: iconSvg(path, color),
+}));
 
 export function makeIconPicture(
   id: string,

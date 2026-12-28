@@ -60,8 +60,8 @@ export function clipPolygonToPlane(
   const out: Vec3[] = [];
   const distance = (p: Vec3) => dot(p, normal) - offset;
   for (let i = 0; i < points.length; i++) {
-    const current = points[i];
-    const next = points[(i + 1) % points.length];
+    const current = points[i]!;
+    const next = points[(i + 1) % points.length]!;
     const dc = distance(current);
     const dn = distance(next);
     const inside = (d: number) => (keepBelow ? d <= 1e-9 : d >= -1e-9);

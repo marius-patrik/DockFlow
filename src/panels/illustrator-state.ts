@@ -157,7 +157,7 @@ function loadLocal(): VectorDocument {
 export function hitNode(doc: VectorDocument, point: Vec): VectorNode | null {
   for (let i = doc.nodes.length - 1; i >= 0; i--) {
     const node = doc.nodes[i];
-    if (!node.visible || node.locked) continue;
+    if (!node || !node.visible || node.locked) continue;
     const layerState = effectiveLayerState(doc, node.layerId);
     if (!layerState.visible || layerState.locked) continue;
     const b = nodeBounds(node);

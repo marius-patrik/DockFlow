@@ -36,7 +36,7 @@ export function moveWorkspaceSlot(
   const target = index + delta;
   if (index < 0 || target < 0 || target >= workspaces.length) return null;
   const next = [...workspaces];
-  [next[index], next[target]] = [next[target], next[index]];
+  [next[index], next[target]] = [next[target]!, next[index]!];
   return next;
 }
 
@@ -48,8 +48,8 @@ export function adjacentWorkspaceId(
 ): string | null {
   if (workspaces.length < 2) return null;
   const index = workspaces.findIndex((slot) => slot.id === activeId);
-  if (index < 0) return workspaces[0].id;
-  return workspaces[(index + delta + workspaces.length) % workspaces.length].id;
+  if (index < 0) return workspaces[0]?.id ?? '';
+  return workspaces[(index + delta + workspaces.length) % workspaces.length]?.id ?? '';
 }
 
 /**

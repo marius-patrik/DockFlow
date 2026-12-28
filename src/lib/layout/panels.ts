@@ -346,8 +346,8 @@ export function applyEditorGroupLayout(id: EditorGroupLayoutId): boolean {
   distribution.forEach((panelIds, slotIndex) => {
     for (const panelId of panelIds) {
       const panel = api?.getPanel(panelId);
-      if (panel && panel.group.id !== slots[slotIndex].id) {
-        panel.api.moveTo({ group: slots[slotIndex] });
+      if (panel && panel.group.id !== (slots[slotIndex]?.id ?? '')) {
+        panel.api.moveTo({ group: slots[slotIndex]! });
       }
     }
   });

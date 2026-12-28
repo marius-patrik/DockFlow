@@ -197,7 +197,7 @@ export function CommentComposer({
           className="h-7"
           disabled={!body.trim()}
           onClick={() => {
-            const name = body.trim().split('\n')[0].slice(0, 60);
+            const name = (body.trim().split('\n')[0] ?? '').slice(0, 60);
             persistReplies(
               upsertSavedReply(savedReplies, {
                 id: crypto.randomUUID(),

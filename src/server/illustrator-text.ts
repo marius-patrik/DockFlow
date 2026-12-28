@@ -100,7 +100,13 @@ function fontPath(family: string, bold = false, italic = false): string {
       message: 'No server font available for shaping',
     });
   const want = bold && italic ? 'Bold Italic' : bold ? 'Bold' : italic ? 'Italic' : 'Regular';
-  return (found.styles.find((s) => s.style === want) ?? found.styles[0]).path;
+  const style = found.styles.find((s) => s.style === want) ?? found.styles[0];
+  if (!style)
+    throw new TRPCError({
+      code: 'PRECONDITION_FAILED',
+      message: 'No server font available for shaping',
+    });
+  return style.path;
 }
 
 type Hb = typeof import('harfbuzzjs');
@@ -157,7 +163,7 @@ export async function shapeRun(
   const glyphs: ShapedGlyph[] = [];
   let cursor = 0;
   infos.forEach((info, i) => {
-    const pos = positions[i];
+    const pos = positions[i]!;
     const pathData = font.glyphToPath(info.codepoint);
     const subpaths: Subpath[] = pathData
       ? parsePathData(pathData).map((sp) => ({

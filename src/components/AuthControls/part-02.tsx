@@ -176,7 +176,7 @@ export function AuthDialog() {
     const result =
       mode === 'sign-up'
         ? await signUp.email({
-            name: name || email.trim().split('@')[0],
+            name: name || email.trim().split('@')[0] || email.trim(),
             email: email.trim(),
             password,
           })

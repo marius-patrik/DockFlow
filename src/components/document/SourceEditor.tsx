@@ -159,6 +159,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
                         (match.range.startLineNumber === position.lineNumber &&
                           match.range.startColumn > position.column)),
                   ) ?? matches[0];
+                if (!next) return false;
                 editor.setSelection(next.range);
                 editor.revealRangeInCenter(next.range);
                 editor.focus();

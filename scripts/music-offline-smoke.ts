@@ -73,7 +73,7 @@ check('portable path', paths[0]?.path === 'Yzomandias/Album A/01 - One.flac');
 check(
   'portable playlist',
   buildPortablePlaylist('Album A', [
-    { path: paths[0].path, title: 'One', artist: 'Yzomandias', durationMs: 180_000 },
+    { path: paths[0]!.path, title: 'One', artist: 'Yzomandias', durationMs: 180_000 },
   ]).includes('#EXTM3U'),
 );
 

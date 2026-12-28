@@ -351,7 +351,7 @@ export function useDiagramVisualEditor({
 
   const groupSelection = useCallback(() => {
     if (selectedNodes.length < 2) return;
-    const parentId = selectedNodes[0].parentId;
+    const parentId = selectedNodes[0]?.parentId;
     if (!selectedNodes.every((node) => node.parentId === parentId)) {
       toast.add({
         title: 'Cannot group',
@@ -465,6 +465,7 @@ export function useDiagramVisualEditor({
         );
         const first = sorted[0];
         const last = sorted[sorted.length - 1];
+        if (!first || !last) return;
         const start = mode === 'distributeX' ? first.x + first.w / 2 : first.y + first.h / 2;
         const end = mode === 'distributeX' ? last.x + last.w / 2 : last.y + last.h / 2;
         sorted.forEach((item, index) => {
@@ -650,9 +651,9 @@ export function useDiagramVisualEditor({
     addNode(shape, { x: point.x - size.width / 2, y: point.y - size.height / 2 });
   };
 
-  const singleNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
+  const singleNode = selectedNodes.length === 1 ? (selectedNodes[0] ?? null) : null;
   const singleEdge =
-    selectedEdges.length === 1 && selectedNodes.length === 0 ? selectedEdges[0] : null;
+    selectedEdges.length === 1 && selectedNodes.length === 0 ? (selectedEdges[0] ?? null) : null;
   return {
     nodes,
     setNodes,

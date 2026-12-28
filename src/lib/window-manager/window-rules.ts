@@ -137,6 +137,6 @@ export function moveWindowRule(rules: WindowRule[], match: string, delta: -1 | 1
   const target = index + delta;
   if (index < 0 || target < 0 || target >= rules.length) return rules;
   const next = [...rules];
-  [next[index], next[target]] = [next[target], next[index]];
+  [next[index], next[target]] = [next[target]!, next[index]!];
   return next;
 }

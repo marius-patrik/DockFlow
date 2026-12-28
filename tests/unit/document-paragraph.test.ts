@@ -88,7 +88,7 @@ describe('paragraph format', () => {
       spaceAfterPt: 6,
       indentLevel: 2,
     });
-    expect(back.content?.[1].attrs).toMatchObject({
+    expect(back.content![1]!.attrs).toMatchObject({
       level: 2,
       lineSpacingMode: 'exact',
       lineSpacingPt: 18,
@@ -133,7 +133,7 @@ describe('paragraph format', () => {
       expect(unsupported).toEqual([]);
       expect(source).toContain('fill: rgb("#ddebf7")');
       const back = typstToTiptap(source).doc;
-      expect(back.content?.[0].attrs).toMatchObject({
+      expect(back.content![0]!.attrs).toMatchObject({
         shadingColor: '#ddebf7',
         borderPreset: preset,
         borderColor: '#c00000',
@@ -212,8 +212,8 @@ describe('paragraph format', () => {
     expect(source).toContain('first-line-indent: -1.27cm');
     expect(source).toContain('#text(hyphenate: false)');
     const back = typstToTiptap(source).doc;
-    expect(back.content?.[0].attrs).toMatchObject(attrs);
-    expect(back.content?.[1].attrs).toMatchObject({
+    expect(back.content![0]!.attrs).toMatchObject(attrs);
+    expect(back.content![1]!.attrs).toMatchObject({
       firstLineIndentCm: 1.27,
       pageBreakBefore: true,
     });
@@ -256,13 +256,13 @@ describe('distributed alignment and Asian typography', () => {
     expect(source).toContain('#par(justify: true)[/* distributed-align */');
     expect(source).toContain('line-break=strict');
     const back = typstToTiptap(source).doc;
-    expect(back.content?.[0].attrs).toMatchObject({
+    expect(back.content![0]!.attrs).toMatchObject({
       distributedAlign: true,
       lineBreakRules: 'strict',
       hangingPunctuation: true,
       allowLatinWrap: true,
     });
-    expect(back.content?.[0].content?.[0].text).toBe('均等割り付け distributed text');
+    expect(back.content![0]!.content![0]!.text).toBe('均等割り付け distributed text');
   });
 });
 
@@ -314,8 +314,8 @@ describe('tab stops', () => {
     expect(source).toContain('tab-stops=2.54:left:none,12.70:right:dots');
     expect(source).toContain('#h(1.27cm)');
     const back = typstToTiptap(source).doc;
-    expect(back.content?.[0].attrs?.tabStops).toEqual(doc.content[0].attrs.tabStops);
-    const text = (back.content?.[0].content ?? []).map((node) => node.text ?? '').join('');
+    expect(back.content![0]!.attrs?.tabStops).toEqual(doc.content[0]!.attrs.tabStops);
+    const text = (back.content![0]!.content ?? []).map((node) => node.text ?? '').join('');
     expect(text).toBe('Name\tPage 3');
   });
 });

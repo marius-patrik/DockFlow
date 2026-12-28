@@ -515,7 +515,8 @@ export function usePdfViewerCore({
       setSearchMatches(matches);
       setActiveMatch(0);
       setSearching(false);
-      if (matches.length > 0) jumpToPage(matches[0].page);
+      const firstMatch = matches[0];
+      if (firstMatch) jumpToPage(firstMatch.page);
     },
     [doc, jumpToPage, rotation],
   );
@@ -531,7 +532,8 @@ export function usePdfViewerCore({
       if (searchMatches.length === 0) return;
       const next = (activeMatch + direction + searchMatches.length) % searchMatches.length;
       setActiveMatch(next);
-      jumpToPage(searchMatches[next].page);
+      const match = searchMatches[next];
+      if (match) jumpToPage(match.page);
     },
     [activeMatch, jumpToPage, searchMatches],
   );

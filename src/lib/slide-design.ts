@@ -30,7 +30,7 @@ export const THEME_COLOR_SLOTS = [
 function hexRgb(hex: string): [number, number, number] {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return [0, 0, 0];
-  const n = Number.parseInt(m[1], 16);
+  const n = Number.parseInt(m[1] ?? '', 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
@@ -73,7 +73,7 @@ export function rotateHue(hex: string, degrees: number): string {
     [x, 0, c],
     [c, 0, x],
   ];
-  const [rr, gg, bb] = seg[Math.floor(h / 60) % 6];
+  const [rr, gg, bb] = seg[Math.floor(h / 60) % 6] ?? [0, 0, 0];
   return rgbHex((rr + m) * 255, (gg + m) * 255, (bb + m) * 255);
 }
 
@@ -97,13 +97,19 @@ export function deriveThemeColors(theme: SlideTheme): string[] {
 
 export function themeColors(theme: SlideTheme): string[] {
   const derived = deriveThemeColors(theme);
-  return THEME_COLOR_SLOTS.map((_, i) => theme.colors[i] ?? derived[i]);
+  return THEME_COLOR_SLOTS.map((_, i) => theme.colors[i] ?? derived[i] ?? '');
 }
 
 /** Set the 12 slots; text/background/accent mirror dk1/lt1/accent1. */
 export function withThemeColors(theme: SlideTheme, colors: string[]): SlideTheme {
-  const slots = THEME_COLOR_SLOTS.map((_, i) => colors[i] ?? themeColors(theme)[i]);
-  return { ...theme, colors: slots, text: slots[0], background: slots[1], accent: slots[4] };
+  const slots = THEME_COLOR_SLOTS.map((_, i) => colors[i] ?? themeColors(theme)[i] ?? '');
+  return {
+    ...theme,
+    colors: slots,
+    text: slots[0] ?? '',
+    background: slots[1] ?? '',
+    accent: slots[4] ?? '',
+  };
 }
 
 function makeTheme(partial: Partial<SlideTheme> & Pick<SlideTheme, 'name'>): SlideTheme {
@@ -283,21 +289,21 @@ export function backgroundStyleFill(theme: SlideTheme, styleId: string): SlideBa
   const base = slideBackgroundFillSchema.parse({});
   switch (styleId) {
     case 'light-2':
-      return { ...base, kind: 'solid', color: colors[3] };
+      return { ...base, kind: 'solid', color: colors[3] ?? '' };
     case 'dark-1':
-      return { ...base, kind: 'solid', color: colors[0] };
+      return { ...base, kind: 'solid', color: colors[0] ?? '' };
     case 'dark-2':
-      return { ...base, kind: 'solid', color: colors[2] };
+      return { ...base, kind: 'solid', color: colors[2] ?? '' };
     case 'accent-1':
-      return { ...base, kind: 'solid', color: colors[4] };
+      return { ...base, kind: 'solid', color: colors[4] ?? '' };
     case 'accent-gradient':
       return {
         ...base,
         kind: 'gradient',
-        color: colors[4],
+        color: colors[4] ?? '',
         gradientStops: [
-          { color: colors[4], position: 0 },
-          { color: colors[1], position: 1 },
+          { color: colors[4] ?? '', position: 0 },
+          { color: colors[1] ?? '', position: 1 },
         ],
         gradientAngle: 135,
       };
@@ -305,13 +311,13 @@ export function backgroundStyleFill(theme: SlideTheme, styleId: string): SlideBa
       return {
         ...base,
         kind: 'pattern',
-        color: colors[1],
+        color: colors[1] ?? '',
         pattern: 'dots',
-        patternForeground: colors[4],
-        patternBackground: colors[1],
+        patternForeground: colors[4] ?? '',
+        patternBackground: colors[1] ?? '',
       };
     default:
-      return { ...base, kind: 'solid', color: colors[1] };
+      return { ...base, kind: 'solid', color: colors[1] ?? '' };
   }
 }
 
@@ -322,7 +328,7 @@ export function applyColorVariant(theme: SlideTheme, variantId: string): SlideTh
   variant.accents.forEach((accent, i) => {
     colors[4 + i] = accent;
   });
-  colors[10] = variant.accents[0];
+  colors[10] = variant.accents[0] ?? colors[10] ?? '';
   return { ...withThemeColors(theme, colors), variant: variantId };
 }
 
@@ -595,7 +601,7 @@ export function parseThemeXml(xml: string, fallbackName = 'Imported theme'): Sli
     return new RegExp(`<a:${script}[^>]*\\btypeface="([^"]+)"`).exec(block)?.[1] ?? '';
   };
   const base = makeTheme({ name });
-  const filled = colors.map((c, i) => c ?? themeColors(base)[i]);
+  const filled = colors.map((c, i) => c ?? themeColors(base)[i] ?? '');
   return {
     ...withThemeColors(base, filled),
     headingFont: font('majorFont') || base.headingFont,
@@ -616,7 +622,7 @@ export function themeToXml(theme: SlideTheme): string {
   const colors = themeColors(theme);
   const scheme = THEME_COLOR_SLOTS.map(
     (slot, i) =>
-      `    <a:${slot}><a:srgbClr val="${colors[i].replace('#', '').toUpperCase()}"/></a:${slot}>`,
+      `    <a:${slot}><a:srgbClr val="${(colors[i] ?? '').replace('#', '').toUpperCase()}"/></a:${slot}>`,
   ).join('\n');
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="${xmlEscape(theme.name)}">
@@ -655,7 +661,7 @@ export interface DesignIdea {
 
 /** Deterministic content-aware Design Ideas (rule-based, no fake AI). */
 export function designIdeas(deck: SlideDeck, slideIndex: number, seed = 0): DesignIdea[] {
-  const slide = deck.slides[slideIndex] ?? deck.slides[0];
+  const slide = (deck.slides[slideIndex] ?? deck.slides[0])!;
   const ideas: DesignIdea[] = [];
   const title = slide.shapes.find((s) => s.role === 'title')?.text.trim() ?? '';
   const bodyLines = slide.shapes

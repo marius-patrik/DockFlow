@@ -30,7 +30,7 @@ export function computeTilingRects(
       const rowRects = splitEvenly(rows, area, gap, 'y');
       for (let row = 0; row < rows; row++) {
         const inRow = Math.min(cols, count - row * cols);
-        rects.push(...splitEvenly(inRow, rowRects[row], gap, 'x'));
+        rects.push(...splitEvenly(inRow, rowRects[row]!, gap, 'x'));
       }
       return rects;
     }
@@ -83,8 +83,8 @@ export function computeTilingRects(
       const rightRects = splitEvenly(rightCount, right, gap, 'y');
       const rects: WindowRect[] = [main];
       for (let index = 0; index < leftCount; index++) {
-        rects.push(leftRects[index]);
-        if (index < rightCount) rects.push(rightRects[index]);
+        rects.push(leftRects[index]!);
+        if (index < rightCount) rects.push(rightRects[index]!);
       }
       return rects;
     }
@@ -102,8 +102,8 @@ export function computeTilingRects(
         }
         const axis = index % 2 === 0 ? 'x' : 'y';
         const [first, second] = splitEvenly(2, rest, gap, axis);
-        rects.push(first);
-        rest = second;
+        rects.push(first!);
+        rest = second!;
       }
       return rects;
     }
@@ -122,8 +122,8 @@ function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y')
   const [first, second] = splitEvenly(2, area, gap, axis);
   const next = axis === 'x' ? 'y' : 'x';
   return [
-    ...bspRects(firstCount, first, gap, next),
-    ...bspRects(count - firstCount, second, gap, next),
+    ...bspRects(firstCount, first!, gap, next),
+    ...bspRects(count - firstCount, second!, gap, next),
   ];
 }
 

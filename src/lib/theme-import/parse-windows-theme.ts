@@ -33,7 +33,7 @@ function parseIni(text: string): Map<string, Map<string, string>> {
     if (!line || line.startsWith(';')) continue;
     const section = /^\[(.+)]$/.exec(line);
     if (section) {
-      const name = section[1].trim().toLowerCase();
+      const name = (section[1] ?? '').trim().toLowerCase();
       current = sections.get(name) ?? new Map();
       sections.set(name, current);
       continue;
@@ -53,7 +53,7 @@ function parseTriple(value: string | undefined): string | null {
     .filter(Boolean)
     .map(Number);
   if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) return null;
-  return rgbToHex(parts[0], parts[1], parts[2]);
+  return rgbToHex(parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0);
 }
 
 /**
@@ -74,7 +74,7 @@ export function parseWindowsTheme(text: string): ImportedTheme | null {
   const colorization = sections.get('visualstyles')?.get('colorizationcolor');
   const argb = colorization ? /^0x([0-9a-f]{8})$/i.exec(colorization.trim()) : null;
   if (argb) {
-    const value = Number.parseInt(argb[1], 16);
+    const value = Number.parseInt(argb[1] ?? '', 16);
     const accent = rgbToHex((value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff);
     vars['--primary'] = accent;
     vars['--sidebar-primary'] = accent;

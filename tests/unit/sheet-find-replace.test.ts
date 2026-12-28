@@ -9,7 +9,7 @@ import { blankWorkbook, type SheetWorkbook } from '../../src/lib/sheet-model';
 
 function fixture(): SheetWorkbook {
   const wb = blankWorkbook('Find');
-  const sheet = wb.sheets[wb.sheetOrder[0]];
+  const sheet = wb.sheets[wb.sheetOrder[0]!]!;
   sheet.name = 'Data';
   sheet.cellData = {
     '0': { '0': { v: 'Apple' }, '1': { v: 10 }, '2': { f: 'SUM(B1:B2)', v: 30 } },
@@ -53,9 +53,9 @@ describe('sheet find', () => {
     expect(findInWorkbook(fixture(), { query: 'a~*e' })).toHaveLength(0);
   });
   test('look in formulas vs values', () => {
-    expect(findInWorkbook(fixture(), { query: 'SUM', lookIn: 'formulas' })[0].ref).toBe('C1');
+    expect(findInWorkbook(fixture(), { query: 'SUM', lookIn: 'formulas' })[0]!.ref).toBe('C1');
     expect(findInWorkbook(fixture(), { query: 'SUM' })).toHaveLength(0);
-    expect(findInWorkbook(fixture(), { query: '30' })[0].formula).toBe(true);
+    expect(findInWorkbook(fixture(), { query: '30' })[0]!.formula).toBe(true);
   });
   test('search by columns ordering', () => {
     const hits = findInWorkbook(fixture(), { query: '*', searchBy: 'columns' });
@@ -70,7 +70,7 @@ describe('sheet replace', () => {
       replacement: '9',
     });
     expect(replaced).toBe(1);
-    expect(workbook.sheets[workbook.sheetOrder[0]].cellData['0']['1'].v).toBe(90);
+    expect(workbook.sheets[workbook.sheetOrder[0]!]!.cellData['0']!['1']!.v).toBe(90);
   });
   test('replace in formulas and single cell', () => {
     const { workbook, replaced } = replaceInWorkbook(fixture(), {
@@ -79,14 +79,14 @@ describe('sheet replace', () => {
       lookIn: 'formulas',
     });
     expect(replaced).toBe(1);
-    expect(workbook.sheets[workbook.sheetOrder[0]].cellData['0']['2'].f).toBe('SUM(B2:B2)');
+    expect(workbook.sheets[workbook.sheetOrder[0]!]!.cellData['0']!['2']!.f).toBe('SUM(B2:B2)');
     const single = replaceInWorkbook(fixture(), {
       query: 'apple',
       replacement: 'pear',
       onlyRef: 'Data!A2',
     });
     expect(single.replaced).toBe(1);
-    expect(single.workbook.sheets[single.workbook.sheetOrder[0]].cellData['1']['0'].v).toBe(
+    expect(single.workbook.sheets[single.workbook.sheetOrder[0]!]!.cellData['1']!['0']!.v).toBe(
       'pear pie',
     );
   });

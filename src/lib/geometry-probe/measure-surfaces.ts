@@ -86,7 +86,7 @@ export function measurePinned(input: ProbeInput): ProbeMeasurement[] {
         { id: 'right', value: viewport.width - rect.right },
         { id: 'bottom', value: viewport.height - rect.bottom },
       ].sort((a, b) => a.value - b.value);
-      const nearest = distances[0];
+      const nearest = distances[0]!;
       out.push({
         id: 'dock:offset',
         kind: 'dock-offset',
@@ -127,8 +127,8 @@ export function measurePinned(input: ProbeInput): ProbeMeasurement[] {
     // Rail pitch = button + 1x spacing, same as bar icon pitch.
     const sorted = [...buttons].sort((a, b) => a.left + a.top - (b.left + b.top));
     for (let i = 0; i + 1 < sorted.length; i++) {
-      const a = sorted[i];
-      const b = sorted[i + 1];
+      const a = sorted[i]!;
+      const b = sorted[i + 1]!;
       const horizontal = Math.abs(mid(a.top, a.bottom) - mid(b.top, b.bottom)) < 2;
       const size = horizontal ? a.right - a.left : a.bottom - a.top;
       const pitch = horizontal

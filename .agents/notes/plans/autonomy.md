@@ -268,6 +268,15 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    deleted. strict-plus.ts measures single-threaded (parallel checkers
    OOM-killed tsc on the shared VM). Remaining baseline:
    noUncheckedIndexedAccess 13,286.
+   Slice 11 2026-12-28: measured 19,486 tree-wide, 12,412 vendored
+   (hairline 3,457 + react-bits 8,955). Adoption path: flag on in
+   tsconfig.app.json (src/scripts/tests, vendor excluded; imported
+   vendor subset still checked, 23), tsconfig.vendor.json checks
+   vendor without the flag, strict-plus measures the app config.
+   Non-vendor mass 7,074 by area: tests 1,481, cad 1,281,
+   illustrator 1,335, scripts 930, rest ~2,047. Baseline shrinks
+   from 13,286 to the app-config count; at zero the flag moves to
+   tsconfig.json and typecheck runs app + vendor configs.
 4. **Type-aware lint + import boundaries** — boundaries DONE
    2026-12-27 without a dependency: `scripts/import-boundaries.ts`
    zones src/ into client/server/db/lib and fails verify on runtime

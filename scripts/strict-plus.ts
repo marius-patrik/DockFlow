@@ -41,7 +41,15 @@ async function measure(flag: string): Promise<number> {
   const tsc = path.join(root, 'node_modules/.bin/tsc');
   // Single-threaded: parallel checkers OOM-kill tsc on the shared VM
   // (measured 2026-12-28, exit 137); one checker completes the tree.
-  const proc = Bun.spawn([tsc, '--noEmit', `--${flag}`, '--singleThreaded', '--checkers', '1'], {
+  // noUncheckedIndexedAccess is measured on tsconfig.app.json: flag on
+  // for src/scripts/tests, vendored hairline/react-bits excluded
+  // (12,412 of 19,486 diagnostics; tsconfig.vendor.json checks them
+  // without the flag). Other flags measure on the root config.
+  const args =
+    flag === 'noUncheckedIndexedAccess'
+      ? [tsc, '-p', 'tsconfig.app.json', '--singleThreaded', '--checkers', '1']
+      : [tsc, '--noEmit', `--${flag}`, '--singleThreaded', '--checkers', '1'];
+  const proc = Bun.spawn(args, {
     cwd: root,
     stdout: 'pipe',
     stderr: 'pipe',

@@ -25,12 +25,12 @@ describe('sheet review (slice 22)', () => {
       text: 'Check this @annie@example.com and @pmarius',
     });
     expect(comment.ref).toBe('B2');
-    expect(comment.messages[0].mentions).toEqual(['annie@example.com', 'pmarius']);
+    expect(comment.messages[0]!.mentions).toEqual(['annie@example.com', 'pmarius']);
     setCommentResolved(wb, { id: comment.id, resolved: true });
-    expect(wb.comments[0].resolved).toBe(true);
+    expect(wb.comments[0]!.resolved).toBe(true);
     replyComment(wb, { id: comment.id, author: 'Annie', text: 'Fixed' });
-    expect(wb.comments[0].resolved).toBe(false);
-    expect(wb.comments[0].messages).toHaveLength(2);
+    expect(wb.comments[0]!.resolved).toBe(false);
+    expect(wb.comments[0]!.messages).toHaveLength(2);
     expect(parseMentions('no mentions')).toEqual([]);
   });
 
@@ -60,7 +60,7 @@ describe('sheet review (slice 22)', () => {
     addNote(wb, { sheetId: 'sheet-1', ref: 'D4', author: 'P', text: 'other' });
     expect(convertNotesToComments(wb, { id: note.id }).converted).toBe(1);
     expect(wb.notes).toHaveLength(1);
-    expect(wb.comments[0].messages[0].text).toBe('legacy');
+    expect(wb.comments[0]!.messages[0]!.text).toBe('legacy');
     expect(convertNotesToComments(wb, {}).converted).toBe(1);
     expect(wb.notes).toHaveLength(0);
   });
@@ -85,7 +85,7 @@ describe('sheet review (slice 22)', () => {
 
   test('workbook statistics count cells, formulas, objects', () => {
     const wb = blankWorkbook('Review');
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': { '0': { v: 'hello world' }, '1': { v: 42 }, '2': { v: '#DIV/0!' } },
       '1': { '0': { f: '=SUM(B1:B2)', v: 42 }, '1': { v: true } },
     };
@@ -103,7 +103,7 @@ describe('sheet review (slice 22)', () => {
 
   test('accessibility flags chart without alt text until set', () => {
     const wb = blankWorkbook('Review');
-    wb.sheets['sheet-1'].charts = [
+    wb.sheets['sheet-1']!.charts = [
       sheetChartSchema.parse({
         id: 'c1',
         name: 'Sales chart',
@@ -116,12 +116,12 @@ describe('sheet review (slice 22)', () => {
     expect(before.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(true);
     expect(before.readingOrder).toEqual(['Sheet1']);
     setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '   ' });
-    expect(wb.sheets['sheet-1'].charts[0].altText).toBeUndefined();
+    expect(wb.sheets['sheet-1']!.charts[0]!.altText).toBeUndefined();
     expect(reviewAccessibility(wb).findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(
       true,
     );
     setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '  Sales rising  ' });
-    expect(wb.sheets['sheet-1'].charts[0].altText).toBe('Sales rising');
+    expect(wb.sheets['sheet-1']!.charts[0]!.altText).toBe('Sales rising');
     const after = reviewAccessibility(wb);
     expect(after.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(false);
   });
@@ -137,7 +137,7 @@ describe('sheet review (slice 22)', () => {
 
   test('whitespace-only chart alt text still flags, and is stored trimmed', () => {
     const wb = blankWorkbook('Review');
-    wb.sheets['sheet-1'].charts = [
+    wb.sheets['sheet-1']!.charts = [
       sheetChartSchema.parse({
         id: 'c1',
         name: 'Sales chart',
@@ -151,14 +151,14 @@ describe('sheet review (slice 22)', () => {
       true,
     );
     setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '  Sales rising  ' });
-    expect(wb.sheets['sheet-1'].charts[0].altText).toBe('Sales rising');
+    expect(wb.sheets['sheet-1']!.charts[0]!.altText).toBe('Sales rising');
     setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '   ' });
-    expect(wb.sheets['sheet-1'].charts[0].altText).toBeUndefined();
+    expect(wb.sheets['sheet-1']!.charts[0]!.altText).toBeUndefined();
   });
 
   test('statistics ignore cleared empty-string cells but count formulas', () => {
     const wb = blankWorkbook('Review');
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': { '0': { v: '' }, '1': { v: 'kept' } },
       '1': { '0': { f: '=""', v: '' } },
     };
@@ -174,11 +174,11 @@ describe('sheet review (slice 22)', () => {
     expect(note.ref).toBe('C3');
     expect(note.author).toBe('P');
     editNote(wb, { id: note.id, width: 1, height: 99999 });
-    expect(wb.notes[0].width).toBe(40);
-    expect(wb.notes[0].height).toBe(2000);
+    expect(wb.notes[0]!.width).toBe(40);
+    expect(wb.notes[0]!.height).toBe(2000);
     editNote(wb, { id: note.id, width: Number.NaN, height: Number.POSITIVE_INFINITY });
-    expect(wb.notes[0].width).toBe(40);
-    expect(wb.notes[0].height).toBe(2000);
+    expect(wb.notes[0]!.width).toBe(40);
+    expect(wb.notes[0]!.height).toBe(2000);
   });
 
   test('comments on unknown sheets sort after known sheets, same cell stable', () => {

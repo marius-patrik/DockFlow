@@ -26,8 +26,8 @@ export function evaluateNumericExpression(source: string): NumericExpressionResu
   let trailingFactor = 1;
   const unitMatch = /\s(mm|cm|km|in|ft|deg|rad|m)\s*$/.exec(text);
   if (unitMatch && /[)\d]$/.test(text.slice(0, unitMatch.index).trimEnd())) {
-    unit = unitMatch[1];
-    trailingFactor = UNIT_FACTORS[unit];
+    unit = unitMatch[1] ?? '';
+    trailingFactor = UNIT_FACTORS[unit] ?? 1;
     text = text.slice(0, unitMatch.index).trim();
   }
   let pos = 0;
@@ -103,8 +103,8 @@ export function evaluateNumericExpression(source: string): NumericExpressionResu
       const inlineUnit = /^(mm|cm|km|in|ft|deg|rad|m)\b/.exec(text.slice(pos));
       if (inlineUnit) {
         pos += inlineUnit[0].length;
-        if (!unit) unit = inlineUnit[1];
-        return Number(numberMatch[0]) * UNIT_FACTORS[inlineUnit[1]];
+        if (!unit) unit = inlineUnit[1] ?? '';
+        return Number(numberMatch[0]) * (UNIT_FACTORS[inlineUnit[1] ?? ''] ?? 1);
       }
       return Number(numberMatch[0]);
     }

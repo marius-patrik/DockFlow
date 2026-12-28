@@ -301,7 +301,7 @@ export function exportBodyAppearance(
 export function hexToRgb01(hex: string): [number, number, number] {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!match) return [0.8, 0.8, 0.8];
-  const value = Number.parseInt(match[1], 16);
+  const value = Number.parseInt(match[1] ?? '', 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
@@ -312,7 +312,7 @@ export function srgbToLinear(channel: number): number {
 export type Vec3 = [number, number, number];
 
 export function vertexAt(positions: number[], index: number): Vec3 {
-  return [positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]];
+  return [positions[index * 3] ?? 0, positions[index * 3 + 1] ?? 0, positions[index * 3 + 2] ?? 0];
 }
 
 export function triangleNormal(a: Vec3, b: Vec3, c: Vec3): Vec3 {
@@ -351,7 +351,11 @@ export function subdivideMeshToMaxEdge(
     };
     let needsSplit = false;
     for (let i = 0; i < currentIndices.length; i += 3) {
-      const [a, b, c] = [currentIndices[i], currentIndices[i + 1], currentIndices[i + 2]];
+      const [a, b, c] = [
+        currentIndices[i] ?? 0,
+        currentIndices[i + 1] ?? 0,
+        currentIndices[i + 2] ?? 0,
+      ];
       if (
         edgeLength(a, b) > maxEdgeMm ||
         edgeLength(b, c) > maxEdgeMm ||
@@ -380,7 +384,11 @@ export function subdivideMeshToMaxEdge(
     };
     const nextIndices: number[] = [];
     for (let i = 0; i < currentIndices.length; i += 3) {
-      const [a, b, c] = [currentIndices[i], currentIndices[i + 1], currentIndices[i + 2]];
+      const [a, b, c] = [
+        currentIndices[i] ?? 0,
+        currentIndices[i + 1] ?? 0,
+        currentIndices[i + 2] ?? 0,
+      ];
       const long =
         edgeLength(a, b) > maxEdgeMm ||
         edgeLength(b, c) > maxEdgeMm ||
@@ -409,9 +417,9 @@ export function transformedPositions(
   const scale = exportUnitScale(unit);
   const out = new Array<number>(body.positions.length);
   for (let i = 0; i < body.positions.length; i += 3) {
-    const x = body.positions[i] * scale;
-    const y = body.positions[i + 1] * scale;
-    const z = body.positions[i + 2] * scale;
+    const x = (body.positions[i] ?? 0) * scale;
+    const y = (body.positions[i + 1] ?? 0) * scale;
+    const z = (body.positions[i + 2] ?? 0) * scale;
     if (yUp) {
       out[i] = x;
       out[i + 1] = z;
@@ -431,9 +439,9 @@ export function allTriangles(bodies: CadExportBody[], unit: CadExportUnit) {
     const positions = transformedPositions(body, unit);
     for (let i = 0; i < body.indices.length; i += 3) {
       const vertices: [Vec3, Vec3, Vec3] = [
-        vertexAt(positions, body.indices[i]),
-        vertexAt(positions, body.indices[i + 1]),
-        vertexAt(positions, body.indices[i + 2]),
+        vertexAt(positions, body.indices[i] ?? 0),
+        vertexAt(positions, body.indices[i + 1] ?? 0),
+        vertexAt(positions, body.indices[i + 2] ?? 0),
       ];
       triangles.push({ normal: triangleNormal(...vertices), vertices });
     }
@@ -481,23 +489,23 @@ export function bodiesToStlAscii(
 export function vertexNormals(positions: number[], indices: number[]): number[] {
   const normals = new Array<number>(positions.length).fill(0);
   for (let i = 0; i < indices.length; i += 3) {
-    const [a, b, c] = [indices[i], indices[i + 1], indices[i + 2]];
+    const [a, b, c] = [indices[i] ?? 0, indices[i + 1] ?? 0, indices[i + 2] ?? 0];
     const normal = triangleNormal(
       vertexAt(positions, a),
       vertexAt(positions, b),
       vertexAt(positions, c),
     );
     for (const index of [a, b, c]) {
-      normals[index * 3] += normal[0];
-      normals[index * 3 + 1] += normal[1];
-      normals[index * 3 + 2] += normal[2];
+      normals[index * 3] = (normals[index * 3] ?? 0) + normal[0];
+      normals[index * 3 + 1] = (normals[index * 3 + 1] ?? 0) + normal[1];
+      normals[index * 3 + 2] = (normals[index * 3 + 2] ?? 0) + normal[2];
     }
   }
   for (let i = 0; i < normals.length; i += 3) {
-    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
-    normals[i] /= length;
-    normals[i + 1] /= length;
-    normals[i + 2] /= length;
+    const length = Math.hypot(normals[i] ?? 0, normals[i + 1] ?? 0, normals[i + 2] ?? 0) || 1;
+    normals[i] = (normals[i] ?? 0) / length;
+    normals[i + 1] = (normals[i + 1] ?? 0) / length;
+    normals[i + 2] = (normals[i + 2] ?? 0) / length;
   }
   return normals;
 }
@@ -528,7 +536,7 @@ export function bodiesToObj(
       objLines.push(`vn ${normals[i]} ${normals[i + 1]} ${normals[i + 2]}`);
     }
     for (let i = 0; i < body.indices.length; i += 3) {
-      const face = [body.indices[i], body.indices[i + 1], body.indices[i + 2]]
+      const face = [body.indices[i] ?? 0, body.indices[i + 1] ?? 0, body.indices[i + 2] ?? 0]
         .map((index) => `${index + 1 + vertexOffset}//${index + 1 + vertexOffset}`)
         .join(' ');
       objLines.push(`f ${face}`);

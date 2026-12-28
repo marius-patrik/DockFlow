@@ -73,12 +73,12 @@ describe('hotspot-rank', () => {
       },
     ]);
     expect(ranked.map((h) => h.path)).toEqual(['src/hot.ts', 'src/hot-tested.ts', 'src/calm.ts']);
-    expect(ranked[0].coverageGap).toBe(1);
-    expect(ranked[1].coverageGap).toBe(0.35);
+    expect(ranked[0]!.coverageGap).toBe(1);
+    expect(ranked[1]!.coverageGap).toBe(0.35);
   });
 
   test('formatHotspots names the gap plainly', () => {
-    const [hot] = scoreHotspots([
+    const hot = scoreHotspots([
       {
         path: 'src/hot.ts',
         lines: 100,
@@ -86,7 +86,7 @@ describe('hotspot-rank', () => {
         churn: { commits: 5, changedLines: 100 },
         testReferenced: false,
       },
-    ]);
+    ])[0]!;
     const text = formatHotspots([hot], 30);
     expect(text).toContain('NO test reference');
     expect(text).toContain('src/hot.ts');

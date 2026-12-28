@@ -102,7 +102,7 @@ describe('cad viewport camera', () => {
     const recalled = applyNamedViewOp(moved, { op: 'recall', id: 'v1' });
     expect(recalled.recalled?.direction).toEqual(state.pose.direction);
     state = applyNamedViewOp(moved, { op: 'update', id: 'v1' }).state;
-    expect(state.namedViews[0].pose.direction).toEqual([-1, 0, 0]);
+    expect(state.namedViews[0]!.pose.direction).toEqual([-1, 0, 0]);
     state = applyNamedViewOp(state, { op: 'set-home' }).state;
     expect(state.homePose.direction).toEqual([-1, 0, 0]);
     state = applyNamedViewOp(state, { op: 'delete', id: 'v1' }).state;
@@ -120,8 +120,8 @@ describe('cad viewport camera', () => {
     expect(state.focalLength).toBe(300);
     expect(state.background).toBe('#18181b');
     expect(state.displayStyle).toBe('shaded-edges');
-    expect(state.namedViews[0].workspace).toBe('design');
-    expect(state.namedViews[0].pose.direction).toEqual([0, 0, 1]);
+    expect(state.namedViews[0]!.workspace).toBe('design');
+    expect(state.namedViews[0]!.pose.direction).toEqual([0, 0, 1]);
     expect(state.hiddenIds).toEqual(['a']);
     expect(normalizeCadViewport(null).cameraMode).toBe('perspective');
   });
@@ -157,9 +157,9 @@ describe('cad viewport visibility + selection', () => {
     let state = defaultCadViewport();
     state = applySelectionSetOp(state, { op: 'save', id: 's1', name: 'Holes', memberIds: ['a'] });
     state = applySelectionSetOp(state, { op: 'add', id: 's1', memberIds: ['b', 'a'] });
-    expect(state.selectionSets[0].memberIds).toEqual(['a', 'b']);
+    expect(state.selectionSets[0]!.memberIds).toEqual(['a', 'b']);
     state = applySelectionSetOp(state, { op: 'remove', id: 's1', memberIds: ['a'] });
-    expect(state.selectionSets[0].memberIds).toEqual(['b']);
+    expect(state.selectionSets[0]!.memberIds).toEqual(['b']);
     expect(cycleColour(0)).not.toBe(cycleColour(1));
     expect(filterTreeNames([{ name: 'Příruba' }, { name: 'Base' }], 'prir')).toHaveLength(1);
   });

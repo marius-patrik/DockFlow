@@ -110,7 +110,7 @@ describe('item payloads', () => {
     expect(() => decryptItemPayload(vaultKey, 'item-2', 'login', ciphertext)).toThrow();
     expect(() => decryptItemPayload(vaultKey, 'item-1', 'note', ciphertext)).toThrow();
     const bytes = base64ToBytes(ciphertext);
-    bytes[bytes.length - 1] ^= 1;
+    bytes[bytes.length - 1]! ^= 1;
     expect(() => decryptItemPayload(vaultKey, 'item-1', 'login', bytesToBase64(bytes))).toThrow();
   });
 });

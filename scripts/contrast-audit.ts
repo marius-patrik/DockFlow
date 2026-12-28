@@ -31,7 +31,7 @@ function oklchToRgb(l: number, c: number, hDeg: number): Rgba {
     const x = Math.min(1, Math.max(0, v));
     return (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255;
   });
-  return [enc[0], enc[1], enc[2], 1];
+  return [enc[0]!, enc[1]!, enc[2]!, 1];
 }
 
 function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | null {
@@ -39,7 +39,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
   const s = raw.trim();
   const varMatch = s.match(/^var\((--[a-z0-9-]+)(?:,\s*(.+))?\)$/i);
   if (varMatch) {
-    const v = vars.get(varMatch[1]);
+    const v = vars.get(varMatch[1]!);
     return v
       ? parseColor(v, vars, depth + 1)
       : varMatch[2]
@@ -49,21 +49,23 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
   if (s === 'transparent') return [0, 0, 0, 0];
   const hex = s.match(/^#([0-9a-f]{3,8})$/i);
   if (hex) {
-    let h = hex[1];
+    let h = hex[1]!;
     if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
     if (h.length === 6) h += 'ff';
     if (h.length !== 8) return null;
-    const [r, g, b, a] = [0, 2, 4, 6].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+    const [r = 0, g = 0, b = 0, a = 255] = [0, 2, 4, 6].map((i) =>
+      Number.parseInt(h.slice(i, i + 2), 16),
+    );
     return [r, g, b, a / 255] as Rgba;
   }
   const oklch = s.match(
     /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i,
   );
   if (oklch) {
-    const l = oklch[1].endsWith('%')
-      ? Number.parseFloat(oklch[1]) / 100
-      : Number.parseFloat(oklch[1]);
-    const rgb = oklchToRgb(l, Number.parseFloat(oklch[2]), Number.parseFloat(oklch[3]));
+    const l = oklch[1]!.endsWith('%')
+      ? Number.parseFloat(oklch[1]!) / 100
+      : Number.parseFloat(oklch[1]!);
+    const rgb = oklchToRgb(l, Number.parseFloat(oklch[2]!), Number.parseFloat(oklch[3]!));
     if (oklch[4])
       rgb[3] = oklch[4].endsWith('%')
         ? Number.parseFloat(oklch[4]) / 100
@@ -83,12 +85,12 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
   }
   const mix = s.match(/^color-mix\(in oklch,\s*(.+?)\s+([\d.]+)%,\s*(.+?)(?:\s+([\d.]+)%)?\)$/i);
   if (mix) {
-    const first = parseColor(mix[1], vars, depth + 1);
-    const second = parseColor(mix[3], vars, depth + 1);
+    const first = parseColor(mix[1]!, vars, depth + 1);
+    const second = parseColor(mix[3]!, vars, depth + 1);
     if (!first || !second) return null;
     // Premultiplied sRGB blend, mirroring src/lib/contrast/resolve-var-color
     // (approximation of the oklch mix, close enough for the audit).
-    const firstPct = Number.parseFloat(mix[2]);
+    const firstPct = Number.parseFloat(mix[2]!);
     const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;
     const total = firstPct + secondPct;
     if (total <= 0) return null;
@@ -117,9 +119,9 @@ function luminance([r, g, b]: Rgba): number {
 
 function ratio(fg: Rgba, bg: Rgba): number {
   const a =
-    fg[3] >= 1 ? fg : (fg.map((v, i) => (i < 3 ? v * fg[3] + bg[i] * (1 - fg[3]) : 1)) as Rgba);
+    fg[3] >= 1 ? fg : (fg.map((v, i) => (i < 3 ? v * fg[3] + bg[i]! * (1 - fg[3]) : 1)) as Rgba);
   const [hi, lo] = [luminance(a), luminance(bg)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  return (hi! + 0.05) / (lo! + 0.05);
 }
 
 /** Base CSS vars from index.css :root + .dark/.light blocks. */
@@ -129,8 +131,8 @@ function baseVars(mode: 'dark' | 'light'): Map<string, string> {
   for (const selector of [':root', mode === 'dark' ? '.dark' : '.light']) {
     const re = new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'g');
     for (const block of css.matchAll(re)) {
-      for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi))
-        vars.set(decl[1], decl[2].trim());
+      for (const decl of block[1]!.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi))
+        vars.set(decl[1]!, decl[2]!.trim());
     }
   }
   return vars;

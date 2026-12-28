@@ -131,33 +131,37 @@ export async function importPdf(
       case 'm': {
         const [x, y] = pop(2);
         if (open) current.push(open);
-        open = { closed: false, anchors: [{ point: pt(x, y) }] };
+        open = { closed: false, anchors: [{ point: pt(x ?? 0, y ?? 0) }] };
         break;
       }
       case 'l': {
         const [x, y] = pop(2);
-        open?.anchors.push({ point: pt(x, y) });
+        open?.anchors.push({ point: pt(x ?? 0, y ?? 0) });
         break;
       }
       case 'c': {
         const [x1, y1, x2, y2, x3, y3] = pop(6);
         if (open?.anchors.length) {
-          open.anchors[open.anchors.length - 1].outHandle = pt(x1, y1);
-          open.anchors.push({ point: pt(x3, y3), inHandle: pt(x2, y2), smooth: true });
+          open.anchors[open.anchors.length - 1]!.outHandle = pt(x1 ?? 0, y1 ?? 0);
+          open.anchors.push({
+            point: pt(x3 ?? 0, y3 ?? 0),
+            inHandle: pt(x2 ?? 0, y2 ?? 0),
+            smooth: true,
+          });
         }
         break;
       }
       case 're': {
         const [x, y, w, h] = pop(4);
         if (open) current.push(open);
-        const a = pt(x, y + h);
+        const a = pt(x ?? 0, y! + h!);
         open = {
           closed: true,
           anchors: [
             { point: a },
-            { point: { x: a.x + w, y: a.y } },
-            { point: { x: a.x + w, y: a.y + h } },
-            { point: { x: a.x, y: a.y + h } },
+            { point: { x: a.x + w!, y: a.y } },
+            { point: { x: a.x + w!, y: a.y + h! } },
+            { point: { x: a.x, y: a.y + h! } },
           ],
         };
         break;
@@ -182,7 +186,7 @@ export async function importPdf(
         const [r, g, b] = pop(3);
         fill = `#${[r, g, b]
           .map((v) =>
-            Math.round(v * 255)
+            Math.round(v! * 255)
               .toString(16)
               .padStart(2, '0'),
           )
@@ -193,7 +197,7 @@ export async function importPdf(
         const [r, g, b] = pop(3);
         stroke = `#${[r, g, b]
           .map((v) =>
-            Math.round(v * 255)
+            Math.round(v! * 255)
               .toString(16)
               .padStart(2, '0'),
           )
@@ -203,26 +207,26 @@ export async function importPdf(
       case 'k': {
         const [c, m, y, k] = pop(4);
         const ch = (v: number) =>
-          Math.round(255 * (1 - v) * (1 - k))
+          Math.round(255 * (1 - v) * (1 - k!))
             .toString(16)
             .padStart(2, '0');
-        fill = `#${ch(c)}${ch(m)}${ch(y)}`;
+        fill = `#${ch(c ?? 0)}${ch(m ?? 0)}${ch(y ?? 0)}`;
         doc.colorMode = 'cmyk';
         break;
       }
       case 'K': {
         const [c, m, y, k] = pop(4);
         const ch = (v: number) =>
-          Math.round(255 * (1 - v) * (1 - k))
+          Math.round(255 * (1 - v) * (1 - k!))
             .toString(16)
             .padStart(2, '0');
-        stroke = `#${ch(c)}${ch(m)}${ch(y)}`;
+        stroke = `#${ch(c ?? 0)}${ch(m ?? 0)}${ch(y ?? 0)}`;
         break;
       }
       case 'g':
       case 'G': {
         const [gray] = pop(1);
-        const hex = Math.round(gray * 255)
+        const hex = Math.round(gray! * 255)
           .toString(16)
           .padStart(2, '0');
         if (token === 'g') fill = `#${hex}${hex}${hex}`;
@@ -238,7 +242,7 @@ export async function importPdf(
       case 'Td':
       case 'TD': {
         const [x, y] = pop(2);
-        textPos = { x: textPos.x + x, y: textPos.y + y };
+        textPos = { x: textPos.x + x!, y: textPos.y + y! };
         break;
       }
       case 'Tm': {

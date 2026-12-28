@@ -92,13 +92,13 @@ describe('apply operations', () => {
     expect(themed.colours.accent1).toBe('#00b0b9');
     expect(themed.defaults.fontFamily).toBe(facet.fonts.body);
 
-    const recoloured = applyColourSet(themed, COLOUR_SETS[COLOUR_SETS.length - 1]);
+    const recoloured = applyColourSet(themed, COLOUR_SETS[COLOUR_SETS.length - 1]!);
     expect(recoloured.themeId).toBe('custom');
     expect(recoloured.fonts).toEqual(themed.fonts);
 
-    const refonted = applyFontPair(recoloured, FONT_PAIRS[3]);
-    expect(refonted.fonts.heading).toBe(FONT_PAIRS[3].heading);
-    expect(refonted.defaults.fontFamily).toBe(FONT_PAIRS[3].body);
+    const refonted = applyFontPair(recoloured, FONT_PAIRS[3]!);
+    expect(refonted.fonts.heading).toBe(FONT_PAIRS[3]!.heading);
+    expect(refonted.defaults.fontFamily).toBe(FONT_PAIRS[3]!.body);
 
     const compact = SPACING_SETS.find((set) => set.id === 'compact');
     if (!compact) throw new Error('compact spacing missing');
@@ -166,7 +166,7 @@ describe('page background and borders', () => {
 
 describe('.thmx theme files', () => {
   test('xml round-trips colours, fonts, name and effects', () => {
-    const design = designFromTheme(DOCUMENT_THEMES[7], DEFAULT_DOCUMENT_DESIGN);
+    const design = designFromTheme(DOCUMENT_THEMES[7]!, DEFAULT_DOCUMENT_DESIGN);
     const xml = themeToThmxXml(design);
     expect(xml).toContain('<a:clrScheme');
     const parsed = parseThmxXml(xml);
@@ -192,7 +192,7 @@ describe('.thmx theme files', () => {
       effects: 'intense',
     });
     expect(again).toHaveLength(1);
-    expect(again[0].design.effects).toBe('intense');
+    expect(again[0]!.design.effects).toBe('intense');
     expect(normalizeSavedThemes([{ name: '' }, 'junk', ...again])).toHaveLength(1);
     expect(normalizeSavedThemes('junk')).toEqual([]);
   });

@@ -105,8 +105,8 @@ describe('pencil stylus width + preview', () => {
   test('pressure maps to width profile, mouse pressure = base', () => {
     const profile = pencilWidthPoints(pts, [0, 0.5, 1], 4, 100);
     expect(profile[0]).toEqual({ position: 0, width: 0.1 });
-    expect(profile[1].width).toBeCloseTo(4, 5);
-    expect(profile[2].width).toBeCloseTo(8, 5);
+    expect(profile[1]!.width).toBeCloseTo(4, 5);
+    expect(profile[2]!.width).toBeCloseTo(8, 5);
     expect(widthProfileAt(profile, 0.75, 4)).toBeCloseTo(6, 5);
     const mouse = pencilWidthPoints(pts, [0.5, 0.5, 0.5], 4, 100);
     expect(mouse.every((p) => Math.abs(p.width - 4) < 1e-9)).toBe(true);
@@ -128,7 +128,7 @@ describe('pencil stylus width + preview', () => {
     expect(preview.centreline).not.toBeNull();
     expect(preview.widthPoints.length).toBeGreaterThan(1);
     const blob = strokePreview('blob', pts, { brushSize: 20 }, [{ pressure: 0.5 }]);
-    expect(blob.outlines[0].anchors.length).toBeGreaterThanOrEqual(4);
+    expect(blob.outlines[0]!.anchors.length).toBeGreaterThanOrEqual(4);
     expect(strokePreview('pencil', [{ x: 0, y: 0 }]).outlines).toEqual([]);
   });
 });
@@ -168,8 +168,8 @@ describe('free transform', () => {
     const node = rect('A', 0, 0, 100, 50);
     const doc = docWith(node);
     const result = freeTransformNodes(doc, [node.id], 'se', { x: 200, y: 100 });
-    const moved = result.document.nodes[0];
-    const xs = moved.kind === 'path' ? moved.subpaths[0].anchors.map((a) => a.point.x) : [];
+    const moved = result.document.nodes[0]!;
+    const xs = moved.kind === 'path' ? moved.subpaths[0]!.anchors.map((a) => a.point.x) : [];
     expect(Math.max(...xs)).toBeCloseTo(200, 4);
     expect(freeTransformNodes(doc, [], 'se', { x: 0, y: 0 }).document).toBe(doc);
   });

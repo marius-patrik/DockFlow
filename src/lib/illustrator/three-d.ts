@@ -210,7 +210,13 @@ function faceFrom3d(
   centre: Vec,
   role: ThreeDFace['role'],
 ): ThreeDFace {
-  const normal = norm3(cross3(sub3(points[1], points[0]), sub3(points[2], points[0])));
+  const origin: Vec3 = { x: 0, y: 0, z: 0 };
+  const normal = norm3(
+    cross3(
+      sub3(points[1] ?? origin, points[0] ?? origin),
+      sub3(points[2] ?? origin, points[0] ?? origin),
+    ),
+  );
   return {
     points: points.map((p) => project(p, params, centre)),
     shade: shadeForNormal(normal, params),
@@ -244,9 +250,10 @@ function extrudeFaces(polygons: Vec[][], params: ThreeDParams, centre: Vec): Thr
     for (let i = 0; i < polygon.length; i++) {
       const a = polygon[i];
       const b = polygon[(i + 1) % polygon.length];
+      if (a === undefined || b === undefined) continue;
       if (bevel > 0) {
-        const sa = shrunk[i];
-        const sb = shrunk[(i + 1) % polygon.length];
+        const sa = shrunk[i] ?? a;
+        const sb = shrunk[(i + 1) % polygon.length] ?? b;
         const steps = params.bevelShape === 'round' ? 3 : 1;
         let prevA = { x: a.x, y: a.y, z: ringZ };
         let prevB = { x: b.x, y: b.y, z: ringZ };
@@ -309,6 +316,7 @@ function revolveFaces(polygons: Vec[][], params: ThreeDParams, centre: Vec): Thr
     for (let i = 0; i < profile.length; i++) {
       const a = profile[i];
       const b = profile[(i + 1) % profile.length];
+      if (a === undefined || b === undefined) continue;
       for (let s = 0; s < segments; s++) {
         const t0 = (s / segments) * sweep;
         const t1 = ((s + 1) / segments) * sweep;
@@ -363,6 +371,7 @@ function inflateFaces(polygons: Vec[][], params: ThreeDParams, centre: Vec): Thr
         const b = prev[(i + 1) % polygon.length];
         const na = next[i];
         const nb = next[(i + 1) % polygon.length];
+        if (a === undefined || b === undefined || na === undefined || nb === undefined) continue;
         faces.push(
           faceFrom3d(
             [

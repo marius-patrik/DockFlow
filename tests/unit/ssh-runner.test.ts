@@ -145,7 +145,7 @@ describe('ssh runner helpers', () => {
       'ssh_tunnel_start',
       'ssh_tunnel_stop',
     ]);
-    expect(calls[1][1]).toEqual({
+    expect(calls[1]![1]).toEqual({
       serverId: 'box',
       argv: ['ssh', '-N', 'u@box'],
       localForwardPort: 15173,

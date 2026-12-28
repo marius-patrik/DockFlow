@@ -278,7 +278,7 @@ const SVG_UNSUPPORTED = [
 export function auditSvg(svg: string): SvgAudit {
   const count = (tag: string) => (svg.match(new RegExp(`<${tag}[\\s>/]`, 'gi')) ?? []).length;
   const blends = new Set<string>();
-  for (const m of svg.matchAll(/mix-blend-mode\s*:\s*([a-z-]+)/gi)) blends.add(m[1]);
+  for (const m of svg.matchAll(/mix-blend-mode\s*:\s*([a-z-]+)/gi)) blends.add(m[1] ?? '');
   return {
     paths:
       count('path') +
@@ -477,7 +477,13 @@ export interface ClipboardFormat {
   notes: string;
 }
 
-export const CLIPBOARD_FORMATS: ClipboardFormat[] = [
+export const CLIPBOARD_FORMATS: [
+  ClipboardFormat,
+  ClipboardFormat,
+  ClipboardFormat,
+  ClipboardFormat,
+  ...ClipboardFormat[],
+] = [
   {
     id: 'native-json',
     mime: 'application/vnd.dockflow-vector+json',

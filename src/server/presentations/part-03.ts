@@ -210,7 +210,7 @@ export const presentationsProceduresPart03 = {
     )
     .mutation(({ input }) => {
       const deck = input.deck;
-      const slide = deck.slides[input.slideIndex] ?? deck.slides[0];
+      const slide = deck.slides[input.slideIndex] ?? deck.slides[0]!;
       const ideas = designIdeas(deck, input.slideIndex, input.seed);
       let next = deck;
       if (input.op === 'applyTheme') {
@@ -498,7 +498,7 @@ export const presentationsProceduresPart03 = {
           deck,
           i,
           input.captions ??
-            captionsFromTranscript(input.transcript, deck.slides[i].recording.narrationDurationMs),
+            captionsFromTranscript(input.transcript, deck.slides[i]!.recording.narrationDurationMs),
         );
       else if (input.op === 'editCaption')
         deck = editCaption(deck, i, input.cueIndex, input.cueText);

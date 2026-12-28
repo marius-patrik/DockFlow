@@ -11,9 +11,9 @@ import { blankDeck, makeSlideShape, slideDeckSchema } from '../../src/lib/slide-
 function deckWithFindings() {
   const deck = blankDeck();
   deck.properties = { ...deck.properties, author: 'Ada', keywords: 'a;b' };
-  deck.slides[0].notes = 'secret notes';
+  deck.slides[0]!.notes = 'secret notes';
   deck.slides.push({
-    ...deck.slides[0],
+    ...deck.slides[0]!,
     id: 'hidden1',
     hidden: true,
     notes: '',
@@ -52,11 +52,11 @@ describe('slide file/backstage', () => {
     expect(findings.hyperlink).toBe(1);
     expect(findings['missing-alt-text']).toBe(1);
     expect(findings.property).toBe(2);
-    expect(cleanSlideDeck(deck, 'notes').slides[0].notes).toBe('');
+    expect(cleanSlideDeck(deck, 'notes').slides[0]!.notes).toBe('');
     expect(cleanSlideDeck(deck, 'hidden-slide').slides).toHaveLength(1);
     expect(cleanSlideDeck(deck, 'property').properties.author).toBe('');
     const cleaned = cleanSlideDeck(deck, 'off-slide');
-    expect(cleaned.slides[1].shapes).toHaveLength(2);
+    expect(cleaned.slides[1]!.shapes).toHaveLength(2);
     // cleaning every slide never empties the deck
     const allHidden = { ...deck, slides: deck.slides.map((s) => ({ ...s, hidden: true })) };
     expect(cleanSlideDeck(allHidden, 'hidden-slide').slides.length).toBeGreaterThan(0);

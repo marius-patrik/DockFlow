@@ -35,8 +35,8 @@ const clamp = (value: number, min: number, max: number) =>
 export function polygonArea(polygon: Point[]): number {
   let area = 0;
   for (let i = 0; i < polygon.length; i++) {
-    const [x1, y1] = polygon[i];
-    const [x2, y2] = polygon[(i + 1) % polygon.length];
+    const [x1, y1] = polygon[i]!;
+    const [x2, y2] = polygon[(i + 1) % polygon.length]!;
     area += x1 * y2 - x2 * y1;
   }
   return area / 2;
@@ -54,8 +54,8 @@ export function polygonBounds(polygon: Point[]) {
 export function pointInPolygon(point: Point, polygon: Point[]): boolean {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i];
-    const [xj, yj] = polygon[j];
+    const [xi, yi] = polygon[i]!;
+    const [xj, yj] = polygon[j]!;
     if (
       yi > point[1] !== yj > point[1] &&
       point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi
@@ -78,7 +78,7 @@ function segmentDistance(point: Point, a: Point, b: Point): number {
 export function outlineClearance(point: Point, polygon: Point[]): number {
   let min = Number.POSITIVE_INFINITY;
   for (let i = 0; i < polygon.length; i++)
-    min = Math.min(min, segmentDistance(point, polygon[i], polygon[(i + 1) % polygon.length]));
+    min = Math.min(min, segmentDistance(point, polygon[i]!, polygon[(i + 1) % polygon.length]!));
   return pointInPolygon(point, polygon) ? min : -min;
 }
 
@@ -118,8 +118,8 @@ export function outlineFromSketch(entities: CadSketchEntity[]): Point[] {
 
 /** Board outline from a body face: the face's XY extent (bbox face). */
 export function outlineFromBodyFace(bbox: { min: number[]; max: number[] }, insetMm = 0): Point[] {
-  const [minX, minY] = [bbox.min[0] + insetMm, bbox.min[1] + insetMm];
-  const [maxX, maxY] = [bbox.max[0] - insetMm, bbox.max[1] - insetMm];
+  const [minX, minY] = [(bbox.min[0] ?? 0) + insetMm, (bbox.min[1] ?? 0) + insetMm];
+  const [maxX, maxY] = [(bbox.max[0] ?? 0) - insetMm, (bbox.max[1] ?? 0) - insetMm];
   return [
     [minX, minY],
     [maxX, minY],
@@ -235,12 +235,12 @@ export function enclosureFit(
     const box = componentBox(link, component);
     if (enclosure) {
       const clearances: Array<[string, number]> = [
-        ['-x wall', box.min[0] - enclosure.min[0]],
-        ['+x wall', enclosure.max[0] - box.max[0]],
-        ['-y wall', box.min[1] - enclosure.min[1]],
-        ['+y wall', enclosure.max[1] - box.max[1]],
-        ['floor', box.min[2] - enclosure.min[2]],
-        ['lid', enclosure.max[2] - box.max[2]],
+        ['-x wall', box.min[0] - (enclosure.min[0] ?? 0)],
+        ['+x wall', (enclosure.max[0] ?? 0) - box.max[0]],
+        ['-y wall', box.min[1] - (enclosure.min[1] ?? 0)],
+        ['+y wall', (enclosure.max[1] ?? 0) - box.max[1]],
+        ['floor', box.min[2] - (enclosure.min[2] ?? 0)],
+        ['lid', (enclosure.max[2] ?? 0) - box.max[2]],
       ];
       for (const [axis, clearance] of clearances) {
         minWall = minWall === null ? clearance : Math.min(minWall, clearance);
@@ -295,7 +295,7 @@ export function enclosureFit(
  */
 export function pullOutlineToBoard(link: CadElectronicsLink, previousOutline: Point[]) {
   const graphics = link.outline.map(([x, y], i) => {
-    const [nx, ny] = link.outline[(i + 1) % link.outline.length];
+    const [nx, ny] = link.outline[(i + 1) % link.outline.length]!;
     return {
       uuid: `edge-${i}`,
       kind: 'line' as const,

@@ -116,9 +116,9 @@ export function paragraphLines(shape: SlideShape): ParagraphLine[] {
     if (text.trim() && shape.listType === 'bullet') {
       marker = shape.bulletChar || '•';
     } else if (text.trim() && shape.listType === 'number') {
-      counters[level] += 1;
+      counters[level] = (counters[level] ?? 0) + 1;
       for (let deeper = level + 1; deeper < counters.length; deeper++) counters[deeper] = 0;
-      const n = shape.numberStart + counters[level] - 1;
+      const n = shape.numberStart + (counters[level] ?? 0) - 1;
       marker = formatListNumber(n, shape.numberStyle, shape.numberFormat);
     }
     return { index, text, level, marker };
@@ -130,7 +130,7 @@ export function shiftListLevels(shape: SlideShape, lineIndexes: number[], delta:
   const count = shape.text.split('\n').length;
   const levels = Array.from({ length: count }, (_, i) => lineLevel(shape, i));
   for (const i of lineIndexes) {
-    if (i >= 0 && i < count) levels[i] = Math.min(8, Math.max(0, levels[i] + delta));
+    if (i >= 0 && i < count) levels[i] = Math.min(8, Math.max(0, (levels[i] ?? 0) + delta));
   }
   return levels;
 }
@@ -257,9 +257,9 @@ export function expandTabStops(
     .split('\n')
     .map((line) => {
       const segments = line.split('\t');
-      let out = segments[0];
+      let out = segments[0] ?? [];
       for (let s = 1; s < segments.length; s++) {
-        const segment = segments[s];
+        const segment = segments[s] ?? '';
         const currentIn = out.length * charWidthIn;
         const stop = sorted.find((t) => t.posIn > currentIn + 0.01) ?? {
           posIn: Math.ceil((currentIn + 0.01) / 0.5) * 0.5,

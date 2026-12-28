@@ -51,7 +51,7 @@ export function ProblemsPanel() {
         label: t('problems.filter'),
         submenu: (['all', 'error', 'warning'] as SeverityFilter[]).map((value) => ({
           id: `problems.filter.${value}`,
-          label: t(`problems.filter${value[0].toUpperCase()}${value.slice(1)}`),
+          label: t(`problems.filter${value.charAt(0).toUpperCase()}${value.slice(1)}`),
           checked: filter === value,
           onSelect: () => setFilter(value),
         })),

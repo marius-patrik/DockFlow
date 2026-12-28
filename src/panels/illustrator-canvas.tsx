@@ -271,7 +271,10 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                 );
               })}
               {doc.perspective.visible &&
-                perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line) => (
+                perspectiveGridLines(
+                  doc.perspective,
+                  doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600 },
+                ).map((line) => (
                   <line
                     key={`${line.plane}-${line.from.x},${line.from.y}-${line.to.x},${line.to.y}`}
                     x1={line.from.x * view.scale + view.offsetX}

@@ -111,7 +111,9 @@ export function useSlidePanelCore() {
   const duplicateDeck = useMutation(trpc.presentations.duplicate.mutationOptions());
 
   void historyVersion;
-  const slide = deck.slides[Math.min(slideIndex, deck.slides.length - 1)];
+  const slide =
+    deck.slides[Math.min(slideIndex, deck.slides.length - 1)] ??
+    createSlideFromLayout('title-content', deck);
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
   const fontScale = canvasWidth / deck.widthIn / 72;
 
@@ -308,7 +310,7 @@ export function useSlidePanelCore() {
         setZoomReturn(null);
         setPresentStep(99);
       } else if (direction === 1 && (showSettings.loop || showSettings.type === 'kiosk')) {
-        setSlideIndex(visibleIndexes[0]);
+        setSlideIndex(visibleIndexes[0] ?? slideIndex);
         setPresentStep(0);
       } else if (direction === 1) {
         endShow();
@@ -328,9 +330,7 @@ export function useSlidePanelCore() {
 
   const startPresent = useCallback(
     (fromBeginning: boolean) => {
-      setSlideIndex(
-        fromBeginning ? visibleIndexes[0] : slide.hidden ? visibleIndexes[0] : slideIndex,
-      );
+      setSlideIndex(fromBeginning || slide.hidden ? (visibleIndexes[0] ?? slideIndex) : slideIndex);
       setPresentStep(showSettings.withoutAnimation ? 99 : 0);
       setBlankScreen(null);
       setShowPaused(false);
@@ -356,7 +356,7 @@ export function useSlidePanelCore() {
         setSlideIndex(resolved.slideIndex);
         setPresentStep(0);
       } else if (resolved.action === 'customShow') {
-        setSlideIndex(resolved.slideIndexes[0]);
+        setSlideIndex(resolved.slideIndexes[0] ?? slideIndex);
         setPresentStep(0);
         toast.add({ title: `${resolved.name}: ${resolved.slideIndexes.length} slides` });
       } else if (resolved.action === 'file') {

@@ -67,6 +67,7 @@ function documentSegments(doc: VectorDocument): Segment[] {
       for (let i = 0; i < count; i++) {
         const a = pts[i];
         const b = pts[(i + 1) % pts.length];
+        if (a === undefined || b === undefined) continue;
         if (dist(a, b) > 1e-9)
           segments.push({ a, b, nodeName: node.name, chain, index: i, chainLength: count });
       }
@@ -110,6 +111,7 @@ export function pathIntersections(
     for (let j = i + 1; j < segments.length; j++) {
       const s = segments[i];
       const t = segments[j];
+      if (s === undefined || t === undefined) continue;
       // Same-chain segments meeting at a vertex are not a crossing.
       if (
         s.chain === t.chain &&
@@ -155,6 +157,7 @@ export function tangentHints(doc: VectorDocument): TangentHint[] {
       const n = sp.anchors.length;
       for (let i = 0; i < n; i++) {
         const anchor = sp.anchors[i];
+        if (anchor === undefined) continue;
         // Handle direction is the curve tangent; a corner anchor has
         // two tangents, one per incident segment.
         const directions: Vec[] = [];
@@ -162,8 +165,8 @@ export function tangentHints(doc: VectorDocument): TangentHint[] {
         if (handle && dist(handle, anchor.point) > 1e-9)
           directions.push({ x: handle.x - anchor.point.x, y: handle.y - anchor.point.y });
         if (n > 1) {
-          const prev = sp.anchors[(i - 1 + n) % n].point;
-          const next = sp.anchors[(i + 1) % n].point;
+          const prev = sp.anchors[(i - 1 + n) % n]?.point ?? anchor.point;
+          const next = sp.anchors[(i + 1) % n]?.point ?? anchor.point;
           if (sp.closed || i > 0)
             directions.push({ x: anchor.point.x - prev.x, y: anchor.point.y - prev.y });
           if (sp.closed || i < n - 1)
@@ -315,8 +318,11 @@ export function pencilWidthPoints(
 ): WidthPoint[] {
   if (points.length < 2) return [];
   const lengths = [0];
-  for (let i = 1; i < points.length; i++)
-    lengths.push(lengths[i - 1] + dist(points[i - 1], points[i]));
+  for (let i = 1; i < points.length; i++) {
+    const prevPoint = points[i - 1] ?? { x: 0, y: 0 };
+    const curPoint = points[i] ?? prevPoint;
+    lengths.push((lengths[i - 1] ?? 0) + dist(prevPoint, curPoint));
+  }
   const total = lengths[lengths.length - 1] || 1;
   const amount = clamp(variation, 0, 100) / 100;
   const out: WidthPoint[] = [];
@@ -324,7 +330,7 @@ export function pencilWidthPoints(
     const pressure = clamp(pressures[i] ?? pressures[pressures.length - 1] ?? 0.5, 0, 1);
     const factor = 1 + amount * (pressure * 2 - 1);
     const width = Math.max(0.1, baseWidth * factor);
-    const position = lengths[i] / total;
+    const position = (lengths[i] ?? 0) / total;
     const last = out[out.length - 1];
     if (last && position - last.position < 0.02 && i < points.length - 1) {
       last.width = (last.width + width) / 2;
@@ -332,10 +338,10 @@ export function pencilWidthPoints(
     }
     out.push({ position, width });
   }
-  if (out.length > 0) {
-    out[0].position = 0;
-    out[out.length - 1].position = 1;
-  }
+  const firstOut = out[0];
+  const lastOut = out[out.length - 1];
+  if (firstOut) firstOut.position = 0;
+  if (lastOut) lastOut.position = 1;
   return out;
 }
 
@@ -343,15 +349,21 @@ export function pencilWidthPoints(
 export function widthProfileAt(profile: WidthPoint[], t: number, baseWidth: number): number {
   if (profile.length === 0) return baseWidth;
   const sorted = [...profile].sort((a, b) => a.position - b.position);
-  if (t <= sorted[0].position) return sorted[0].width;
+  const firstStop = sorted[0];
+  const lastStop = sorted[sorted.length - 1];
+  if (!firstStop || !lastStop) return baseWidth;
+  if (t <= firstStop.position) return firstStop.width;
   for (let i = 1; i < sorted.length; i++) {
-    if (t <= sorted[i].position) {
-      const span = sorted[i].position - sorted[i - 1].position || 1;
-      const f = (t - sorted[i - 1].position) / span;
-      return sorted[i - 1].width + (sorted[i].width - sorted[i - 1].width) * f;
+    const stop = sorted[i];
+    const prevStop = sorted[i - 1];
+    if (!stop || !prevStop) continue;
+    if (t <= stop.position) {
+      const span = stop.position - prevStop.position || 1;
+      const f = (t - prevStop.position) / span;
+      return prevStop.width + (stop.width - prevStop.width) * f;
     }
   }
-  return sorted[sorted.length - 1].width;
+  return lastStop.width;
 }
 
 /**
@@ -367,20 +379,25 @@ export function variableWidthOutline(
 ): Subpath {
   if (points.length < 2) return { closed: true, anchors: points.map((point) => ({ point })) };
   const lengths = [0];
-  for (let i = 1; i < points.length; i++)
-    lengths.push(lengths[i - 1] + dist(points[i - 1], points[i]));
+  for (let i = 1; i < points.length; i++) {
+    const prevPoint = points[i - 1] ?? { x: 0, y: 0 };
+    const curPoint = points[i] ?? prevPoint;
+    lengths.push((lengths[i - 1] ?? 0) + dist(prevPoint, curPoint));
+  }
   const total = lengths[lengths.length - 1] || 1;
   const left: Vec[] = [];
   const right: Vec[] = [];
   for (let i = 0; i < points.length; i++) {
+    const cur = points[i];
     const prev = points[Math.max(0, i - 1)];
     const next = points[Math.min(points.length - 1, i + 1)];
+    if (cur === undefined || prev === undefined || next === undefined) continue;
     const dir = { x: next.x - prev.x, y: next.y - prev.y };
     const len = Math.hypot(dir.x, dir.y) || 1;
     const normal = { x: -dir.y / len, y: dir.x / len };
-    const half = widthProfileAt(profile, lengths[i] / total, baseWidth) / 2;
-    left.push({ x: points[i].x + normal.x * half, y: points[i].y + normal.y * half });
-    right.push({ x: points[i].x - normal.x * half, y: points[i].y - normal.y * half });
+    const half = widthProfileAt(profile, (lengths[i] ?? 0) / total, baseWidth) / 2;
+    left.push({ x: cur.x + normal.x * half, y: cur.y + normal.y * half });
+    right.push({ x: cur.x - normal.x * half, y: cur.y - normal.y * half });
   }
   const outline = [...left, ...right.reverse()];
   return { closed: true, anchors: outline.map((point) => ({ point })) };

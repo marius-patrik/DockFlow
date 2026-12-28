@@ -520,7 +520,7 @@ export function SourceControl({
                       <p className="truncate text-sm">{item.message}</p>
                       <p className="text-xs text-muted-foreground">
                         <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                        {new Date(item.date).toLocaleDateString()}
+                        {new Date(item.date ?? '').toLocaleDateString()}
                       </p>
                     </div>
                   ))

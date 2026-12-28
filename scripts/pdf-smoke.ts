@@ -18,10 +18,10 @@ function buildPdf(pages: string[]): Uint8Array {
   pages.forEach((text, index) => {
     const escaped = text.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     const stream = `BT /F1 24 Tf 72 720 Td (${escaped}) Tj ET`;
-    objects[pageIds[index]] =
+    objects[pageIds[index]!] =
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ` +
       `/Resources << /Font << /F1 3 0 R >> >> /Contents ${contentIds[index]} 0 R >>`;
-    objects[contentIds[index]] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+    objects[contentIds[index]!] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   });
 
   let pdf = '%PDF-1.4\n';

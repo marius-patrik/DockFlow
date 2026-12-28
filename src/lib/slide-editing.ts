@@ -336,7 +336,7 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
 function preserveCase(source: string, replacement: string): string {
   if (source.length > 1 && source === source.toUpperCase()) return replacement.toUpperCase();
   if (source[0] === source[0]?.toUpperCase()) {
-    return replacement[0].toUpperCase() + replacement.slice(1);
+    return (replacement[0] ?? '').toUpperCase() + replacement.slice(1);
   }
   return replacement;
 }
@@ -396,7 +396,7 @@ export function autoCorrectText(
   if (options.capitaliseDays) {
     next = next.replace(
       new RegExp(`\\b(${DAYS.join('|')})\\b`, 'gi'),
-      (word) => word[0].toUpperCase() + word.slice(1).toLowerCase(),
+      (word) => (word[0] ?? '').toUpperCase() + word.slice(1).toLowerCase(),
     );
   }
   if (options.capitaliseSentences) {
@@ -422,7 +422,7 @@ export interface AutoFormatLine {
 export function autoFormatLine(line: string): AutoFormatLine {
   const bullet = line.match(/^\s*([-*•·])\s+(.*)$/);
   if (bullet) {
-    return { listType: 'bullet', bulletChar: '•', numberStart: 1, text: bullet[2] };
+    return { listType: 'bullet', bulletChar: '•', numberStart: 1, text: bullet[2] ?? '' };
   }
   const numbered = line.match(/^\s*(\d{1,3})[.)]\s+(.*)$/);
   if (numbered) {
@@ -430,7 +430,7 @@ export function autoFormatLine(line: string): AutoFormatLine {
       listType: 'number',
       bulletChar: '•',
       numberStart: Number(numbered[1]),
-      text: numbered[2],
+      text: numbered[2] ?? '',
     };
   }
   return { listType: 'none', bulletChar: '•', numberStart: 1, text: line };
@@ -513,8 +513,8 @@ export function smartCutSpacing(before: string, after: string): string {
 export function wordRangeAt(text: string, caret: number): { start: number; end: number } {
   let start = Math.min(caret, text.length);
   let end = start;
-  while (start > 0 && WORD_CHAR.test(text[start - 1])) start--;
-  while (end < text.length && WORD_CHAR.test(text[end])) end++;
+  while (start > 0 && WORD_CHAR.test(text[start - 1] ?? '')) start--;
+  while (end < text.length && WORD_CHAR.test(text[end] ?? '')) end++;
   return { start, end };
 }
 

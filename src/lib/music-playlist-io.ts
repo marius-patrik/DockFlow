@@ -118,9 +118,9 @@ export function resolvePlaylistLocation(location: string, basePath?: string | nu
 function splitArtistTitle(text: string): { artist: string; title: string } {
   const cleaned = text.replace(/^\s*\d{1,3}[.)]\s+/, '').trim();
   const dash = cleaned.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-  if (dash) return { artist: dash[1].trim(), title: dash[2].trim() };
+  if (dash) return { artist: (dash[1] ?? '').trim(), title: (dash[2] ?? '').trim() };
   const by = cleaned.match(/^(.+?)\s+by\s+(.+)$/i);
-  if (by) return { artist: by[2].trim(), title: by[1].trim() };
+  if (by) return { artist: (by[2] ?? '').trim(), title: (by[1] ?? '').trim() };
   return { artist: '', title: cleaned };
 }
 
@@ -152,7 +152,7 @@ function parseM3u(content: string, basePath?: string | null): ParsedPlaylistFile
     }
     if (line.startsWith('#EXTINF:')) {
       const match = line.match(/^#EXTINF:\s*(-?\d+(?:\.\d+)?)[^,]*,\s*(.*)$/);
-      const seconds = match ? Number.parseFloat(match[1]) : -1;
+      const seconds = match ? Number.parseFloat(match[1] ?? '') : -1;
       const label = match?.[2]?.trim() ?? '';
       const { artist, title } = label ? splitArtistTitle(label) : { artist: '', title: '' };
       pending = {
@@ -184,15 +184,15 @@ function parsePls(content: string, basePath?: string | null): ParsedPlaylistFile
   for (const rawLine of content.split(/\r?\n/)) {
     const match = rawLine.trim().match(/^(file|title|length)(\d+)\s*=\s*(.*)$/i);
     if (!match) continue;
-    const index = Number.parseInt(match[2], 10);
+    const index = Number.parseInt(match[2] ?? '', 10);
     const current = files.get(index) ?? {};
-    if (match[1].toLowerCase() === 'file') current.location = match[3].trim();
-    else if (match[1].toLowerCase() === 'title') {
-      const { artist, title } = splitArtistTitle(match[3].trim());
+    if ((match[1] ?? '').toLowerCase() === 'file') current.location = (match[3] ?? '').trim();
+    else if ((match[1] ?? '').toLowerCase() === 'title') {
+      const { artist, title } = splitArtistTitle((match[3] ?? '').trim());
       current.artist = artist;
       current.title = title;
     } else {
-      const seconds = Number.parseFloat(match[3]);
+      const seconds = Number.parseFloat(match[3] ?? '');
       current.durationMs = seconds > 0 ? seconds * 1000 : null;
     }
     files.set(index, current);
@@ -215,7 +215,7 @@ function parsePls(content: string, basePath?: string | null): ParsedPlaylistFile
 
 function xmlTag(block: string, tag: string): string | null {
   const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i'));
-  return match ? decodeXml(match[1]) : null;
+  return match ? decodeXml(match[1] ?? '') : null;
 }
 
 function parseXspf(content: string, basePath?: string | null): ParsedPlaylistFile {
@@ -223,7 +223,7 @@ function parseXspf(content: string, basePath?: string | null): ParsedPlaylistFil
   const name = xmlTag(head, 'title');
   const entries: PlaylistEntry[] = [];
   for (const match of content.matchAll(/<track(?:\s[^>]*)?>([\s\S]*?)<\/track>/gi)) {
-    const block = match[1];
+    const block = match[1] ?? '';
     const duration = Number.parseFloat(xmlTag(block, 'duration') ?? '');
     const identifier = xmlTag(block, 'identifier');
     const location = xmlTag(block, 'location');
@@ -248,7 +248,7 @@ function plistDictValues(block: string): Map<string, string> {
   for (const match of block.matchAll(
     /<key>([^<]+)<\/key>\s*<(string|integer|real|date)>([^<]*)<\/\2>/g,
   )) {
-    values.set(decodeXml(match[1]), decodeXml(match[3]));
+    values.set(decodeXml(match[1] ?? ''), decodeXml(match[3] ?? ''));
   }
   return values;
 }
@@ -269,11 +269,11 @@ function itunesTracks(content: string): Map<string, PlaylistEntry> {
   for (const match of (section?.[1] ?? content).matchAll(
     /<key>(\d+)<\/key>\s*<dict>([\s\S]*?)<\/dict>/g,
   )) {
-    const values = plistDictValues(match[2]);
+    const values = plistDictValues(match[2] ?? '');
     if (!values.get('Name') && !values.get('Location')) continue;
     const totalTime = Number.parseFloat(values.get('Total Time') ?? '');
     tracks.set(
-      match[1],
+      match[1] ?? '',
       entry({
         title: values.get('Name') ?? '',
         artist: values.get('Artist') ?? values.get('Album Artist') ?? '',
@@ -295,11 +295,11 @@ function itunesPlaylists(content: string, tracks: Map<string, PlaylistEntry>): P
   for (const chunk of content.slice(at).split(/(?=<dict>\s*<key>Name<\/key>)/)) {
     const name = chunk.match(/<key>Name<\/key>\s*<string>([^<]*)<\/string>/);
     if (!name) continue;
-    const playlistName = decodeXml(name[1]);
+    const playlistName = decodeXml(name[1] ?? '');
     if (/^(Library|Music|Downloaded|Purchased)$/i.test(playlistName)) continue;
     const entries: PlaylistEntry[] = [];
     for (const item of chunk.matchAll(/<key>Track ID<\/key>\s*<integer>(\d+)<\/integer>/g)) {
-      const found = tracks.get(item[1]);
+      const found = tracks.get(item[1] ?? '');
       if (found) entries.push(found);
       if (entries.length >= MAX_ENTRIES) break;
     }
@@ -359,12 +359,11 @@ const CSV_COLUMNS: Array<[keyof PlaylistEntry, RegExp]> = [
 
 function parseCsv(content: string): ParsedPlaylistFile {
   const firstLine = content.split(/\r?\n/, 1)[0] ?? '';
-  const delimiter = ['\t', ';', ','].sort(
-    (a, b) => firstLine.split(b).length - firstLine.split(a).length,
-  )[0];
+  const delimiter =
+    ['\t', ';', ','].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0] ?? '';
   const rows = parseCsvRows(content, delimiter);
   if (rows.length === 0) return { format: 'csv', playlists: [{ name: null, entries: [] }] };
-  const header = rows[0].map((cell) => cell.trim());
+  const header = (rows[0] ?? []).map((cell) => cell.trim());
   const columnFor = new Map<keyof PlaylistEntry, number>();
   let durationColumn = -1;
   let durationIsMs = true;
@@ -388,7 +387,7 @@ function parseCsv(content: string): ParsedPlaylistFile {
     let artist = get('artist');
     if (!hasHeader) {
       // Headerless exports are "Artist, Title" or a single label column.
-      if (row.length >= 2) [artist, title] = [row[0].trim(), row[1].trim()];
+      if (row.length >= 2) [artist, title] = [(row[0] ?? '').trim(), (row[1] ?? '').trim()];
       else ({ artist, title } = splitArtistTitle(row[0] ?? ''));
     }
     const rawDuration =
@@ -489,11 +488,11 @@ function parseText(content: string): ParsedPlaylistFile {
     if (!line || line.startsWith('#')) continue;
     if (line.includes('\t')) {
       const [artist, title, album] = line.split('\t').map((part) => part.trim());
-      if (title) entries.push(entry({ artist, title, album: album ?? '' }));
+      if (title) entries.push(entry({ artist: artist ?? '', title, album: album ?? '' }));
       continue;
     }
     const { artist, title } = splitArtistTitle(line);
-    if (title) entries.push(entry({ artist, title }));
+    if (title) entries.push(entry({ artist: artist ?? '', title }));
     if (entries.length >= MAX_ENTRIES) break;
   }
   return { format: 'text', playlists: [{ name: null, entries }] };
@@ -616,7 +615,7 @@ export function matchPlaylistEntries<T extends MatchableTrack>(
   }
   const pickBest = (candidates: T[] | undefined, item: PlaylistEntry): T | null => {
     if (!candidates || candidates.length === 0) return null;
-    if (candidates.length === 1) return candidates[0];
+    if (candidates.length === 1) return candidates[0]!;
     let best: T | null = null;
     let bestScore = -1;
     for (const candidate of candidates) {
@@ -670,7 +669,7 @@ export function matchPlaylistEntries<T extends MatchableTrack>(
     }
     const titleOnly = byTitle.get(normalizeForMatch(item.title));
     if (titleOnly && titleOnly.length === 1) {
-      return { entry: item, trackId: titleOnly[0].id, confidence: 70, method: 'title' };
+      return { entry: item, trackId: titleOnly[0]?.id ?? null, confidence: 70, method: 'title' };
     }
     return { entry: item, trackId: null, confidence: 0, method: null };
   });

@@ -51,7 +51,7 @@ export function clampAxisValues(
 export function variationSettings(values: Record<string, number>): string {
   return Object.keys(values)
     .sort()
-    .map((tag) => `"${tag}" ${Math.round(values[tag] * 100) / 100}`)
+    .map((tag) => `"${tag}" ${Math.round((values[tag] ?? 0) * 100) / 100}`)
     .join(', ');
 }
 
@@ -65,7 +65,7 @@ export function interpolateInstance(
   const a = clampAxisValues(axes, from);
   const b = clampAxisValues(axes, to);
   const out: Record<string, number> = {};
-  for (const axis of axes) out[axis.tag] = lerp(a[axis.tag], b[axis.tag], clamp01(t));
+  for (const axis of axes) out[axis.tag] = lerp(a[axis.tag] ?? 0, b[axis.tag] ?? 0, clamp01(t));
   return out;
 }
 
@@ -107,7 +107,7 @@ export function resolveColourGlyph(
     const usesForeground = layer.paletteIndex === 0xffff || !palette[layer.paletteIndex];
     return {
       glyphId: layer.glyphId,
-      colour: usesForeground ? foreground : palette[layer.paletteIndex],
+      colour: usesForeground ? foreground : palette[layer.paletteIndex]!,
       usesForeground,
     };
   });

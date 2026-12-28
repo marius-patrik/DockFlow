@@ -23,7 +23,7 @@ describe('github i18n (Repository slices 27-40)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(1500);
+    expect(keys.en!.length).toBeGreaterThan(1500);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -179,7 +179,7 @@ describe('github i18n (Repository slices 27-40)', () => {
       );
       expect(placeholders[1]).toEqual(placeholders[0]);
       expect(placeholders[2]).toEqual(placeholders[0]);
-      expect(placeholders[0].length).toBeGreaterThan(0);
+      expect(placeholders[0]!.length).toBeGreaterThan(0);
     }
   });
 

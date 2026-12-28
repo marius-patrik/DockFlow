@@ -13,7 +13,7 @@ export async function readNotes(
   const xml = await zip.file(path)?.async('string');
   if (!xml) return '';
   for (const m of xml.matchAll(/<p:sp>([\s\S]*?)<\/p:sp>/g)) {
-    if (/<p:ph type="body"/.test(m[1])) return textRuns(m[1]).trim();
+    if (/<p:ph type="body"/.test(m[1] ?? '')) return textRuns(m[1] ?? '').trim();
   }
   void slidePath;
   return '';

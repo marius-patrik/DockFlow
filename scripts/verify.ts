@@ -250,7 +250,7 @@ if (inSection('build') && quick) {
     ? readFileSync(path.join(root, 'dist/index.html'), 'utf8')
     : '';
   const initialFiles = [...indexHtml.matchAll(/(?:src|href)="\/(static\/[^"]+\.(?:js|css))"/g)].map(
-    (match) => match[1],
+    (match) => match[1]!,
   );
   const measure = (ext: string) => {
     const files = initialFiles.filter((f) => f.endsWith(ext));

@@ -167,7 +167,7 @@ export function pageDimensions(setup: PageSetup): {
   height: number;
   printable: { x: number; y: number; width: number; height: number };
 } {
-  const [w, h] = PAPER_SIZES_MM[setup.paper] ?? PAPER_SIZES_MM.A4;
+  const [w, h] = PAPER_SIZES_MM[setup.paper] ?? PAPER_SIZES_MM.A4 ?? [0, 0];
   const width = setup.portrait ? h : w;
   const height = setup.portrait ? w : h;
   const m = setup.marginsMm;

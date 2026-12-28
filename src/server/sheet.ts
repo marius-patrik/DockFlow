@@ -129,7 +129,7 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   update: protectedProcedure
     .input(
@@ -164,7 +164,7 @@ export const sheetRouter = t.router({
         })
         .where(eq(sheetWorkbooks.id, input.id))
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -201,7 +201,7 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   exportXlsx: protectedProcedure
     .input(
@@ -237,7 +237,7 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name, workbook: { ...workbook, name } })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   templates: protectedProcedure.query(() => SHEET_TEMPLATES),
   createFromTemplate: protectedProcedure
@@ -258,7 +258,7 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name, workbook: { ...workbook, name } })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   statistics: protectedProcedure
     .input(z.object({ id: z.number().int().optional(), workbook: sheetWorkbookSchema.optional() }))
@@ -289,7 +289,7 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   exportDelimited: protectedProcedure
     .input(
@@ -668,7 +668,7 @@ export const sheetRouter = t.router({
         .set({ workbook, updatedAt: new Date() })
         .where(eq(sheetWorkbooks.id, input.id))
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   /** Save As: new saved workbook under a new name; original untouched. */
   saveAs: protectedProcedure
@@ -700,7 +700,7 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   /** Open a workspace .xlsx file (host access). */
   openFile: hostProcedure

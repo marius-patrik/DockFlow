@@ -102,7 +102,7 @@ check('home made for you', home.madeForYou[0]?.track.id === 4);
 check('because you listened', home.becauseYouListened[0]?.artist === 'Yzomandias');
 check(
   'recommendations reasons',
-  recommendTracks(library, plays, { nowMs: NOW })[0]?.reasons.length > 0,
+  (recommendTracks(library, plays, { nowMs: NOW })[0]?.reasons.length ?? 0) > 0,
 );
 check('similar artists', similarArtists(library, 'Yzomandias')[0]?.artist === 'Nik Tendo');
 check('artist top tracks', artistTopTracks(library, plays, 'Yzomandias')[0]?.plays === 2);

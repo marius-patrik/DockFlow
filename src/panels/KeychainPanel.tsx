@@ -288,7 +288,7 @@ export function KeychainPanel() {
                 {selectedRecord.title}
               </h2>
               {breachCounts[selectedRecord.id] !== undefined ? (
-                breachCounts[selectedRecord.id] > 0 ? (
+                (breachCounts[selectedRecord.id] ?? 0) > 0 ? (
                   <Badge variant="destructive">
                     {t('keychain.hibp.breachedCount', {
                       defaultValue: 'Seen in breaches {{count}}×',

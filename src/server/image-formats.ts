@@ -139,7 +139,7 @@ export async function exportDocumentFormat(
   const ext = format === 'jpeg' ? 'jpg' : format;
   return {
     name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
-    mimeType: MIME[format],
+    mimeType: MIME[format] ?? '',
     dataBase64: buffer.toString('base64'),
     bytes: buffer.length,
   };

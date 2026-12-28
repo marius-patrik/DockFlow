@@ -58,7 +58,7 @@ export function tool(
   };
 }
 
-export const CAM_MACHINES: CadCamMachine[] = [
+export const CAM_MACHINES: [CadCamMachine, ...CadCamMachine[]] = [
   machine('mill-3axis', 'Generic 3-axis mill', 'mill', 3, [600, 400, 400], 12000, 8000, 'fanuc'),
   machine('haas-vf2', 'Haas VF-2 class mill', 'mill', 3, [762, 406, 508], 8100, 12700, 'haas'),
   machine('grbl-router', 'GRBL CNC router', 'mill', 3, [800, 800, 120], 24000, 5000, 'grbl'),
@@ -90,8 +90,10 @@ export function machine(
 }
 
 /** Cutting-data presets: surface speed + chip load per workpiece group. */
+export type CamMaterialGroup =
+  'aluminium' | 'brass' | 'steel' | 'stainless' | 'titanium' | 'plastic' | 'wood';
 export const CAM_CUTTING_PRESETS: Record<
-  string,
+  CamMaterialGroup,
   { surfaceSpeedMMin: number; chipLoadMm: number; drillFeedPerRevMm: number }
 > = {
   aluminium: { surfaceSpeedMMin: 300, chipLoadMm: 0.05, drillFeedPerRevMm: 0.15 },
@@ -103,7 +105,7 @@ export const CAM_CUTTING_PRESETS: Record<
   wood: { surfaceSpeedMMin: 400, chipLoadMm: 0.1, drillFeedPerRevMm: 0.3 },
 };
 
-export function camMaterialGroup(materialId: string): string {
+export function camMaterialGroup(materialId: string): CamMaterialGroup {
   const id = materialId.toLowerCase();
   if (id.includes('aluminium') || id.includes('aluminum')) return 'aluminium';
   if (id.includes('stainless')) return 'stainless';
@@ -242,8 +244,8 @@ export function camSetupStale(
 export function signedArea(points: Pt[]): number {
   let area = 0;
   for (let i = 0; i < points.length; i++) {
-    const [x1, y1] = points[i];
-    const [x2, y2] = points[(i + 1) % points.length];
+    const [x1, y1] = points[i]!;
+    const [x2, y2] = points[(i + 1) % points.length]!;
     area += x1 * y2 - x2 * y1;
   }
   return area / 2;
@@ -286,8 +288,8 @@ export function offsetPolygon(pointsIn: Pt[], distance: number): Pt[] | null {
   if (n < 3) return null;
   const lines: Array<{ nx: number; ny: number; c: number }> = [];
   for (let i = 0; i < n; i++) {
-    const [x1, y1] = points[i];
-    const [x2, y2] = points[(i + 1) % n];
+    const [x1, y1] = points[i]!;
+    const [x2, y2] = points[(i + 1) % n]!;
     const dx = x2 - x1;
     const dy = y2 - y1;
     const len = Math.hypot(dx, dy) || 1;
@@ -298,11 +300,11 @@ export function offsetPolygon(pointsIn: Pt[], distance: number): Pt[] | null {
   }
   const out: Pt[] = [];
   for (let i = 0; i < n; i++) {
-    const a = lines[(i + n - 1) % n];
-    const b = lines[i];
+    const a = lines[(i + n - 1) % n]!;
+    const b = lines[i]!;
     const det = a.nx * b.ny - b.nx * a.ny;
     if (Math.abs(det) < 1e-9) {
-      out.push([points[i][0] + b.nx * distance, points[i][1] + b.ny * distance]);
+      out.push([(points[i]?.[0] ?? 0) + b.nx * distance, (points[i]?.[1] ?? 0) + b.ny * distance]);
       continue;
     }
     out.push([(a.c * b.ny - b.c * a.ny) / det, (a.nx * b.c - b.nx * a.c) / det]);
@@ -323,8 +325,8 @@ export function pathLength(points: Pt[], closed: boolean): number {
   let total = 0;
   const count = closed ? points.length : points.length - 1;
   for (let i = 0; i < count; i++) {
-    const a = points[i];
-    const b = points[(i + 1) % points.length];
+    const a = points[i]!;
+    const b = points[(i + 1) % points.length]!;
     total += Math.hypot(b[0] - a[0], b[1] - a[1]);
   }
   return total;
@@ -342,8 +344,8 @@ export function samplePath(
   let travelled = 0;
   let nextAt = 0;
   for (let i = 0; i < count; i++) {
-    const a = points[i];
-    const b = points[(i + 1) % points.length];
+    const a = points[i]!;
+    const b = points[(i + 1) % points.length]!;
     const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (seg < 1e-9) continue;
     const dir: Pt = [(b[0] - a[0]) / seg, (b[1] - a[1]) / seg];
@@ -355,7 +357,7 @@ export function samplePath(
     travelled += seg;
   }
   if (!closed && points.length > 0) {
-    const last = points[points.length - 1];
+    const last = points[points.length - 1]!;
     const prev = points[points.length - 2] ?? last;
     const seg = Math.hypot(last[0] - prev[0], last[1] - prev[1]) || 1;
     samples.push({
@@ -429,9 +431,9 @@ export class MoveBuilder {
     const closed = options.closed ?? false;
     const needsSampling = Boolean(options.tabs?.count) || Boolean(options.trochoidMm);
     if (!needsSampling) {
-      this.enter(points[0][0], points[0][1], z, options.enterRampMm);
+      this.enter(points[0]?.[0] ?? 0, points[0]?.[1] ?? 0, z, options.enterRampMm);
       for (const [x, y] of points.slice(1)) this.feedTo(x, y, z);
-      if (closed) this.feedTo(points[0][0], points[0][1], z);
+      if (closed) this.feedTo(points[0]?.[0] ?? 0, points[0]?.[1] ?? 0, z);
       this.retract();
       return;
     }
@@ -467,7 +469,7 @@ export class MoveBuilder {
         first = false;
       } else this.feedTo(x, y, zz);
     }
-    if (closed && samples.length > 0) this.feedTo(samples[0].p[0], samples[0].p[1], z);
+    if (closed && samples.length > 0) this.feedTo(samples[0]!.p[0], samples[0]!.p[1], z);
     this.retract();
   }
 }

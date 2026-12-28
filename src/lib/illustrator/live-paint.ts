@@ -1,6 +1,7 @@
 import { cloneAppearance, proxyPaint, setProxyPaint } from './appearance';
 import { blobOutline } from './drawing';
 import {
+  defaultAppearance,
   fillItem,
   flattenSubpath,
   type LivePaintEdge,
@@ -58,6 +59,7 @@ export function pointInRing(point: Vec, ring: Vec[]): boolean {
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[i];
     const b = ring[j];
+    if (a === undefined || b === undefined) continue;
     if (
       a.y > point.y !== b.y > point.y &&
       point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x
@@ -99,17 +101,23 @@ export function closeGaps(subpaths: Subpath[], gap: number): Subpath[] {
   const lines = subpaths.map((sp) => ({ closed: sp.closed, pts: flattenSubpath(sp) }));
   const segments: { a: Vec; b: Vec; owner: number }[] = [];
   lines.forEach((line, owner) => {
-    for (let i = 0; i + 1 < line.pts.length; i++)
-      segments.push({ a: line.pts[i], b: line.pts[i + 1], owner });
+    for (let i = 0; i + 1 < line.pts.length; i++) {
+      const a = line.pts[i];
+      const b = line.pts[i + 1];
+      if (a && b) segments.push({ a, b, owner });
+    }
   });
   return lines.map((line, owner) => {
     const pts = [...line.pts];
     if (line.closed || pts.length < 2)
       return { closed: line.closed, anchors: pts.map((point) => ({ point })) };
-    if (dist(pts[0], pts[pts.length - 1]) <= gap)
+    const firstPt = pts[0];
+    const lastPt = pts[pts.length - 1];
+    if (firstPt && lastPt && dist(firstPt, lastPt) <= gap)
       return { closed: true, anchors: pts.map((point) => ({ point })) };
     for (const end of [0, pts.length - 1]) {
       const p = pts[end];
+      if (p === undefined) continue;
       let best: { d: number; at: Vec } | null = null;
       for (const { a, b, owner: segmentOwner } of segments) {
         if (segmentOwner === owner) continue;
@@ -122,7 +130,12 @@ export function closeGaps(subpaths: Subpath[], gap: number): Subpath[] {
         else pts.push(best.at);
       }
     }
-    const closed = dist(pts[0], pts[pts.length - 1]) <= 0.001;
+    const closedFirst = pts[0];
+    const closedLast = pts[pts.length - 1];
+    const closed =
+      closedFirst !== undefined &&
+      closedLast !== undefined &&
+      dist(closedFirst, closedLast) <= 0.001;
     return { closed, anchors: pts.map((point) => ({ point })) };
   });
 }
@@ -145,10 +158,11 @@ export interface ComputedFace {
 export function computeFaces(c: ClipperLike, nodes: VectorNode[], gap = 0): ComputedFace[] {
   const operands = nodes.map((node) => nodeFaceRings(node, gap));
   const usable = operands.filter((rings) => rings.length > 0);
-  if (!usable.length) return [];
+  const firstUsable = usable[0];
+  if (!firstUsable) return [];
   const pieces =
     usable.length === 1
-      ? usable[0].map((ring) => ({ rings: [ring], operand: 0 }))
+      ? firstUsable.map((ring) => ({ rings: [ring], operand: 0 }))
       : pathfinder(c, 'divide', usable);
   // Divide emits one piece per ring; hole rings wind opposite to outer
   // rings, so reattach each hole to the smallest outer face containing it.
@@ -159,13 +173,19 @@ export function computeFaces(c: ClipperLike, nodes: VectorNode[], gap = 0): Comp
       return Math.abs(area) < 0.01 ? [] : [{ pts, area, operand: piece.operand }];
     }),
   );
-  const outerSign = rings.length && rings[0].area < 0 ? -1 : 1;
+  const outerSign = rings.length && (rings[0]?.area ?? 0) < 0 ? -1 : 1;
   const faces: ComputedFace[] = rings
     .filter((r) => Math.sign(r.area) === outerSign)
     .map((r) => ({ rings: [r.pts], operand: r.operand, area: Math.abs(r.area) }));
   for (const hole of rings.filter((r) => Math.sign(r.area) !== outerSign)) {
+    const holeFirst = hole.pts[0];
     const host = faces
-      .filter((f) => pointInRing(hole.pts[0], f.rings[0]))
+      .filter((f) => {
+        const faceOuter = f.rings[0];
+        return (
+          holeFirst !== undefined && faceOuter !== undefined && pointInRing(holeFirst, faceOuter)
+        );
+      })
       .sort((a, b) => a.area - b.area)[0];
     if (host) {
       host.rings.push(hole.pts);
@@ -200,11 +220,15 @@ export function computeEdges(nodes: VectorNode[], gap = 0): LivePaintEdge[] {
     for (let i = 0; i < segCount; i++) {
       const a = line.pts[i];
       const b = line.pts[(i + 1) % line.pts.length];
+      if (a === undefined || b === undefined) continue;
       lines.forEach((other, oi) => {
         if (oi === li) return;
         const otherSegs = other.closed ? other.pts.length : other.pts.length - 1;
         for (let j = 0; j < otherSegs; j++) {
-          const hit = segmentsCross(a, b, other.pts[j], other.pts[(j + 1) % other.pts.length]);
+          const otherA = other.pts[j];
+          const otherB = other.pts[(j + 1) % other.pts.length];
+          if (!otherA || !otherB) continue;
+          const hit = segmentsCross(a, b, otherA, otherB);
           if (hit) {
             const len = dist(a, b) || 1;
             addSplit(i, dist(a, hit) / len, hit);
@@ -213,7 +237,8 @@ export function computeEdges(nodes: VectorNode[], gap = 0): LivePaintEdge[] {
       });
     }
     // Walk the polyline, cutting at split points.
-    let current: Vec[] = [line.pts[0]];
+    const lineFirst = line.pts[0];
+    let current: Vec[] = lineFirst ? [lineFirst] : [];
     const strokePaint = proxyPaint(line.node.appearance, 'stroke');
     const strokeItemFound = line.node.appearance.items.find(
       (i) => i.kind === 'stroke' && i.visible,
@@ -235,6 +260,7 @@ export function computeEdges(nodes: VectorNode[], gap = 0): LivePaintEdge[] {
     const isCut = (p: Vec) => cutKeys.has(`${Math.round(p.x * 100)},${Math.round(p.y * 100)}`);
     for (let i = 0; i < segCount; i++) {
       const b = line.pts[(i + 1) % line.pts.length];
+      if (b === undefined) continue;
       const cuts = (splits.get(i) ?? [])
         .filter((s) => s.t > 0.001 && s.t < 0.999)
         .sort((x, y) => x.t - y.t);
@@ -295,7 +321,7 @@ export function makeLivePaint(
   const gapSize = options.gapSize ?? 'small';
   const gap = resolveGap(gapSize, options.gap);
   const faces: LivePaintFace[] = computeFaces(c, nodes, gap).map((face) => {
-    const fill = proxyPaint(nodes[face.operand].appearance, 'fill');
+    const fill = proxyPaint(nodes[face.operand]?.appearance ?? defaultAppearance(), 'fill');
     return {
       id: newId('face'),
       rings: face.rings,
@@ -311,7 +337,7 @@ export function makeLivePaint(
     appearance: { items: [], opacity: 1 },
     visible: true,
     locked: false,
-    layerId: nodes[0].layerId,
+    layerId: nodes[0]?.layerId,
   };
   return { document: replaceNodes(doc, ids, [group]), groupId: group.id };
 }
@@ -330,7 +356,10 @@ export function livePaintHit(
   let best = tolerance;
   for (const edge of spec.edges)
     for (let i = 0; i + 1 < edge.points.length; i++) {
-      const { d } = pointSegmentDistance(point, edge.points[i], edge.points[i + 1]);
+      const edgeA = edge.points[i];
+      const edgeB = edge.points[i + 1];
+      if (!edgeA || !edgeB) continue;
+      const { d } = pointSegmentDistance(point, edgeA, edgeB);
       if (d < best) {
         best = d;
         edgeId = edge.id;
@@ -410,17 +439,18 @@ export function setLivePaintGap(
   const gap = resolveGap(gapSize, customGap);
   const old = group.livePaint;
   const faces: LivePaintFace[] = computeFaces(c, group.children, gap).map((face) => {
-    const centre = face.rings[0].reduce(
+    const outerRing = face.rings[0] ?? [];
+    const centre = outerRing.reduce(
       (acc, p) => ({
-        x: acc.x + p.x / face.rings[0].length,
-        y: acc.y + p.y / face.rings[0].length,
+        x: acc.x + p.x / (outerRing.length || 1),
+        y: acc.y + p.y / (outerRing.length || 1),
       }),
       { x: 0, y: 0 },
     );
     const previous = old.faces.find((f) => pointInFace(centre, f.rings));
     const fill = previous
       ? previous.fill
-      : proxyPaint(group.children[face.operand].appearance, 'fill');
+      : proxyPaint(group.children[face.operand]?.appearance ?? defaultAppearance(), 'fill');
     return {
       id: newId('face'),
       rings: face.rings,
@@ -464,13 +494,15 @@ export function expandLivePaint(
       f.rings.map((ring) => ring.map((p) => [p.x, p.y] as [number, number])),
     );
     if (mergeSameFill && groupFaces.length > 1) rings = boolRings(c, 'union', rings, []);
+    const firstFace = groupFaces[0];
+    if (!firstFace?.fill) continue;
     nodes.push({
       kind: 'path',
       id: newId(),
       name: 'Live Paint face',
       subpaths: ringsToSubpaths(rings.map((ring) => ring.map(([x, y]) => ({ x, y })))),
       fillRule: 'evenodd',
-      appearance: { items: [fillItem(structuredClone(groupFaces[0].fill as Paint))], opacity: 1 },
+      appearance: { items: [fillItem(structuredClone(firstFace.fill))], opacity: 1 },
       visible: true,
       locked: false,
       layerId: group.layerId,
@@ -512,18 +544,27 @@ export function releaseLivePaint(
 
 function faceTouchedByGesture(face: ComputedFace, gesture: Vec[]): boolean {
   if (gesture.some((p) => pointInFace(p, face.rings))) return true;
-  for (let i = 0; i + 1 < gesture.length; i++)
+  for (let i = 0; i + 1 < gesture.length; i++) {
+    const gestureA = gesture[i];
+    const gestureB = gesture[i + 1];
+    if (!gestureA || !gestureB) continue;
     for (const ring of face.rings)
-      for (let j = 0; j < ring.length; j++)
-        if (segmentsCross(gesture[i], gesture[i + 1], ring[j], ring[(j + 1) % ring.length]))
-          return true;
+      for (let j = 0; j < ring.length; j++) {
+        const ringA = ring[j];
+        const ringB = ring[(j + 1) % ring.length];
+        if (ringA && ringB && segmentsCross(gestureA, gestureB, ringA, ringB)) return true;
+      }
+  }
   return false;
 }
 function ringDistance(a: Vec[], b: Vec[]): number {
   let best = Number.POSITIVE_INFINITY;
   for (const p of a)
-    for (let i = 0; i < b.length; i++)
-      best = Math.min(best, pointSegmentDistance(p, b[i], b[(i + 1) % b.length]).d);
+    for (let i = 0; i < b.length; i++) {
+      const segA = b[i];
+      const segB = b[(i + 1) % b.length];
+      if (segA && segB) best = Math.min(best, pointSegmentDistance(p, segA, segB).d);
+    }
   return best;
 }
 
@@ -561,7 +602,7 @@ export function shapeBuilder(
       faces.forEach((face, i) => {
         if (touched.has(i)) return;
         for (const t of touched)
-          if (ringDistance(face.rings[0], faces[t].rings[0]) <= (options.gap ?? 0)) {
+          if (ringDistance(face.rings[0] ?? [], faces[t]?.rings[0] ?? []) <= (options.gap ?? 0)) {
             touched.add(i);
             grew = true;
             break;
@@ -576,17 +617,19 @@ export function shapeBuilder(
     result.push({
       kind: 'path',
       id: newId(),
-      name: `${nodes[face.operand].name} face`,
+      name: `${nodes[face.operand]?.name ?? 'Face'} face`,
       subpaths: ringsToSubpaths(face.rings),
       fillRule: 'evenodd',
-      appearance: cloneAppearance(nodes[face.operand].appearance),
+      appearance: cloneAppearance(nodes[face.operand]?.appearance ?? defaultAppearance()),
       visible: true,
       locked: false,
-      layerId: nodes[face.operand].layerId,
+      layerId: nodes[face.operand]?.layerId,
     });
   });
   if ((options.mode ?? 'merge') === 'merge') {
-    const touchedFaces = [...touched].map((i) => faces[i]);
+    const touchedFaces = [...touched]
+      .map((i) => faces[i])
+      .filter((f): f is ComputedFace => f !== undefined);
     const rings = boolRings(
       c,
       'union',
@@ -596,9 +639,10 @@ export function shapeBuilder(
       [],
     );
     const topmost = touchedFaces.reduce((a, b) => (b.operand > a.operand ? b : a));
+    const topmostAppearance = nodes[topmost.operand]?.appearance ?? defaultAppearance();
     const appearance = options.fill
-      ? setProxyPaint(cloneAppearance(nodes[topmost.operand].appearance), 'fill', options.fill)
-      : cloneAppearance(nodes[topmost.operand].appearance);
+      ? setProxyPaint(cloneAppearance(topmostAppearance), 'fill', options.fill)
+      : cloneAppearance(topmostAppearance);
     result.push({
       kind: 'path',
       id: newId(),
@@ -608,7 +652,7 @@ export function shapeBuilder(
       appearance,
       visible: true,
       locked: false,
-      layerId: nodes[topmost.operand].layerId,
+      layerId: nodes[topmost.operand]?.layerId,
     });
   }
   return {
@@ -622,6 +666,7 @@ export function shapeBuilder(
 export function pickPaintAt(doc: VectorDocument, point: Vec): Paint | null {
   for (let i = doc.nodes.length - 1; i >= 0; i--) {
     const node = doc.nodes[i];
+    if (node === undefined) continue;
     if (!node.visible) continue;
     const rings = nodeFaceRings(node);
     if (
@@ -656,7 +701,7 @@ export function makeShaperGroup(
     appearance: { items: [], opacity: 1 },
     visible: true,
     locked: false,
-    layerId: nodes[0].layerId,
+    layerId: nodes[0]?.layerId,
   };
   return { document: replaceNodes(doc, ids, [group]), groupId: group.id };
 }
@@ -690,6 +735,7 @@ export function shaperScribble(
       [],
     );
     const topmost = touched[touched.length - 1];
+    if (!topmost) return { document: doc, action: 'none', childIds: [] };
     const combined: VectorNode = {
       kind: 'path',
       id: newId(),
@@ -708,6 +754,7 @@ export function shaperScribble(
     };
   }
   const child = touched[0];
+  if (!child) return { document: doc, action: 'none', childIds: [] };
   const rings = boolRings(c, 'difference', nodeFaceRings(child), [ribbonRing]);
   const pieces: VectorNode[] = rings
     .filter((ring) => Math.abs(ringArea(ring)) > 0.01)

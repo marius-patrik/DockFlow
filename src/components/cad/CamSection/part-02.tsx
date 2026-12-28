@@ -77,7 +77,7 @@ export function CamSection({
     const min = Math.min(...heightsMm);
     const image = ctx.createImageData(gridX, gridY);
     for (let i = 0; i < heightsMm.length; i++) {
-      const t = max > min ? (heightsMm[i] - min) / (max - min) : 1;
+      const t = max > min ? ((heightsMm[i] ?? min) - min) / (max - min) : 1;
       image.data[i * 4] = Math.round(40 + t * 180);
       image.data[i * 4 + 1] = Math.round(60 + t * 140);
       image.data[i * 4 + 2] = Math.round(90 + t * 90);
@@ -613,7 +613,7 @@ export function CamSection({
               >
                 {previewPaths.map((points, i) => (
                   <polyline
-                    key={result.operations[i].operationId}
+                    key={result.operations[i]?.operationId ?? i}
                     points={points}
                     fill="none"
                     stroke="currentColor"
@@ -651,6 +651,7 @@ export function CamSection({
               variant="ghost"
               onClick={() => {
                 const base = tools[0];
+                if (!base) return;
                 onChange({
                   ...design,
                   camTools: [

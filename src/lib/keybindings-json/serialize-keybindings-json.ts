@@ -31,7 +31,7 @@ export function serializeKeybindingsJson(
         };
         // Retain a clause override (including a cleared '') while
         // unbound, so export -> parse -> apply reproduces the layer.
-        if (commandId in layer.whenClauses) removal.when = layer.whenClauses[commandId];
+        if (commandId in layer.whenClauses) removal.when = layer.whenClauses[commandId] ?? '';
         entries.push(removal);
       }
       continue;

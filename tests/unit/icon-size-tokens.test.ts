@@ -63,7 +63,7 @@ describe('icon size tokens', () => {
       if (file.endsWith('.tsx') && text.includes('size={')) {
         for (const match of text.matchAll(/size=\{(\d+)\}/g)) {
           // size={1} is the diagram background dot, not an icon.
-          if (!['1', '14', '16', '20'].includes(match[1])) {
+          if (!['1', '14', '16', '20'].includes(match[1]!)) {
             offenders.push(`${file}: size={${match[1]}}`);
           }
         }

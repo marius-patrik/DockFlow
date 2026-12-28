@@ -161,7 +161,9 @@ export function setProxyPaint(
     const item = kind === 'fill' ? fillItem(paint) : strokeItem(paint);
     return { ...appearance, items: [item, ...appearance.items] };
   }
-  return updateAppearanceItem(appearance, appearance.items[index].id, { paint });
+  const existing = appearance.items[index];
+  if (!existing) return appearance;
+  return updateAppearanceItem(appearance, existing.id, { paint });
 }
 
 // --- Document colour operations ------------------------------------------

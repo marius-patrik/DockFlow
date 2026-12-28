@@ -96,7 +96,7 @@ describe('vector core engine §27', () => {
     ];
     const history = coalesceHistory(entries);
     expect(history.stepCount).toBe(2);
-    expect(history.steps[0].count).toBe(3);
+    expect(history.steps[0]!.count).toBe(3);
     expect(undoableFor(entries, 'patrik').steps.length).toBe(1);
   });
 

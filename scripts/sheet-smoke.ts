@@ -9,7 +9,7 @@ function assert(condition: unknown, label: string) {
 }
 
 const workbook = blankWorkbook('Smoke');
-const sheet = workbook.sheets['sheet-1'];
+const sheet = workbook.sheets['sheet-1']!;
 sheet.cellData = {
   '0': {
     '0': { v: 10, t: 2 },
@@ -34,7 +34,7 @@ assert(byRef.get('B2')?.value === 'HELLO!', 'text functions calculate');
 const bytes = await workbookToXlsx(workbook);
 assert(bytes.subarray(0, 2).toString() === 'PK', 'xlsx export is a zip');
 const roundTrip = await xlsxToWorkbook(bytes, 'Smoke');
-const rtSheet = roundTrip.sheets[roundTrip.sheetOrder[0]];
+const rtSheet = roundTrip.sheets[roundTrip.sheetOrder[0]!]!;
 assert(rtSheet.cellData['0']?.['0']?.v === 10, 'xlsx value round-trips');
 assert(rtSheet.cellData['0']?.['2']?.f === '=SUM(A1:B1)', 'xlsx formula round-trips');
 assert(rtSheet.cellData['0']?.['2']?.v === 42, 'xlsx cached result is server-computed');
@@ -51,7 +51,7 @@ import { delimitedToWorkbook, workbookToDelimited } from '../src/server/sheet-cs
 import { workbookFromTemplate, workbookStatistics } from '../src/server/sheet-templates';
 
 const wb2 = blankWorkbook('Slice2');
-wb2.sheets['sheet-1'].cellData = {
+wb2.sheets['sheet-1']!.cellData = {
   '0': {
     '0': { v: 'apple', t: 1 },
     '1': { v: 10, t: 2 },
@@ -97,7 +97,7 @@ const csvWb = delimitedToWorkbook(
   'Csv',
   ',',
 );
-const csvSheet = csvWb.sheets['sheet-1'];
+const csvSheet = csvWb.sheets['sheet-1']!;
 assert(csvSheet.cellData['1']?.['0']?.v === 'a,b', 'csv quoted comma');
 assert(csvSheet.cellData['1']?.['2']?.v === 'say "hi"', 'csv escaped quote');
 assert(csvSheet.cellData['2']?.['1']?.v === 42, 'csv formula calculated');
@@ -105,7 +105,7 @@ const csvOut = workbookToDelimited(csvWb, ',');
 assert(csvOut.includes('"a,b",42'), 'csv export quoting');
 assert(workbookToDelimited(csvWb, '\t').includes('name\tamount'), 'tsv export');
 const budget = workbookFromTemplate('budget');
-assert(budget.sheets['sheet-1'].cellData['7']?.['2']?.v === 1056, 'budget template calculates');
+assert(budget.sheets['sheet-1']!.cellData['7']?.['2']?.v === 1056, 'budget template calculates');
 assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
 console.log('sheet slice2 smoke: all ok');
 
@@ -114,7 +114,7 @@ import { isValidDefinedName } from '../src/lib/sheet-model';
 import { evaluateConditionalFormats, evaluateDataValidations } from '../src/server/sheet-rules';
 
 const wb3 = blankWorkbook('Slice3');
-const s3 = wb3.sheets['sheet-1'];
+const s3 = wb3.sheets['sheet-1']!;
 s3.cellData = {
   '0': {
     '0': { v: 10, t: 2 },
@@ -184,28 +184,28 @@ s3.dataValidations = [
   },
 ];
 const invalid = evaluateDataValidations(wb3);
-assert(invalid.length === 1 && invalid[0].ref === 'B2', 'validation whole+list');
+assert(invalid.length === 1 && invalid[0]!.ref === 'B2', 'validation whole+list');
 const bytes3 = await workbookToXlsx(wb3);
 const rt3 = await xlsxToWorkbook(bytes3, 'Slice3');
 assert(
   rt3.definedNames.some((d) => d.name === 'Prices'),
   'xlsx defined name round-trips',
 );
-assert(rt3.sheets[rt3.sheetOrder[0]].dataValidations.length >= 1, 'xlsx validation round-trips');
-assert(rt3.sheets[rt3.sheetOrder[0]].conditionalFormats.length >= 1, 'xlsx CF round-trips');
+assert(rt3.sheets[rt3.sheetOrder[0]!]!.dataValidations.length >= 1, 'xlsx validation round-trips');
+assert(rt3.sheets[rt3.sheetOrder[0]!]!.conditionalFormats.length >= 1, 'xlsx CF round-trips');
 console.log('sheet slice3 smoke: all ok');
 
 // Slice 5: extended function library + catalogue.
 const wb5 = blankWorkbook('Slice5');
-wb5.sheets[wb5.sheetOrder[0]].cellData = {
+wb5.sheets[wb5.sheetOrder[0]!]!.cellData = {
   '0': { '0': { f: '=NPV(0.1,110)+SUMSQ(3,4)' }, '1': { v: 1 } },
   '1': { '0': { f: '=PERCENTILE.INC(B1:B4,0.5)' }, '1': { v: 2 } },
   '2': { '1': { v: 3 } },
   '3': { '1': { v: 4 } },
 };
 const calc5 = calculateWorkbook(wb5);
-assert(Math.abs((calc5[0].value as number) - 125) < 1e-9, 'slice5 NPV+SUMSQ');
-assert(calc5[1].value === 2.5, 'slice5 PERCENTILE.INC');
+assert(Math.abs((calc5[0]!.value as number) - 125) < 1e-9, 'slice5 NPV+SUMSQ');
+assert(calc5[1]!.value === 2.5, 'slice5 PERCENTILE.INC');
 assert(searchSheetFunctions('irr')[0]?.name === 'IRR', 'slice5 catalogue search');
 console.log('sheet slice5 smoke: all ok');
 
@@ -220,7 +220,7 @@ import {
 const wb6 = blankWorkbook('Slice6');
 wb6.properties = { title: 'Budget 2027', author: 'Ada', tags: 'finance', category: 'Reports' };
 wb6.customProperties = [{ name: 'Department', type: 'text', value: 'Finance' }];
-wb6.sheets[wb6.sheetOrder[0]].cellData = { '0': { '0': { f: '=XLOOKUP(1,A:A,B:B)' } } };
+wb6.sheets[wb6.sheetOrder[0]!]!.cellData = { '0': { '0': { f: '=XLOOKUP(1,A:A,B:B)' } } };
 const bytes6 = await workbookToXlsx(wb6);
 const rt6 = await xlsxToWorkbook(bytes6, 'Slice6');
 assert(rt6.properties.title === 'Budget 2027', 'slice6 xlsx title round-trips');
@@ -250,14 +250,14 @@ import {
 } from '../src/lib/sheet-find-replace';
 
 const wb7 = blankWorkbook('Slice7');
-const sheet7 = wb7.sheets[wb7.sheetOrder[0]];
+const sheet7 = wb7.sheets[wb7.sheetOrder[0]!]!;
 sheet7.cellData = {
   '0': { '0': { v: 'Apple' }, '1': { v: 10 }, '2': { f: 'SUM(B1:B2)', v: 30 } },
   '1': { '0': { v: 'apple pie' }, '1': { v: 20 } },
 };
 assert(findInWorkbook(wb7, { query: 'apple' }).length === 2, 'slice7 find all');
 assert(
-  findInWorkbook(wb7, { query: 'SUM', lookIn: 'formulas' })[0].ref === 'C1',
+  findInWorkbook(wb7, { query: 'SUM', lookIn: 'formulas' })[0]!.ref === 'C1',
   'slice7 find formulas',
 );
 assert(
@@ -281,7 +281,7 @@ import {
 } from '../src/lib/sheet-sort-filter';
 
 const wb8 = blankWorkbook('Slice8');
-const sheet8 = wb8.sheets[wb8.sheetOrder[0]];
+const sheet8 = wb8.sheets[wb8.sheetOrder[0]!]!;
 sheet8.cellData = {
   '0': { '0': { v: 'Name' }, '1': { v: 'Score' } },
   '1': { '0': { v: 'banana' }, '1': { v: 20 } },
@@ -290,7 +290,7 @@ sheet8.cellData = {
 };
 const sorted8 = sortRange(wb8, { range: 'A1:B4', hasHeaders: true, levels: [{ index: 0 }] });
 assert(
-  sorted8.workbook.sheets[sorted8.workbook.sheetOrder[0]].cellData['1']?.['0']?.v === 'Apple',
+  sorted8.workbook.sheets[sorted8.workbook.sheetOrder[0]!]!.cellData['1']?.['0']?.v === 'Apple',
   'slice8 sort A to Z',
 );
 const filtered8 = applyFilter(setAutoFilter(wb8, { range: 'A1:B4' }).workbook, {
@@ -302,9 +302,9 @@ assert(
   'slice8 remove duplicates',
 );
 const wb8b = blankWorkbook('Slice8b');
-wb8b.sheets[wb8b.sheetOrder[0]].cellData = { '0': { '0': { v: 'a,42' } } };
+wb8b.sheets[wb8b.sheetOrder[0]!]!.cellData = { '0': { '0': { v: 'a,42' } } };
 assert(
-  textToColumns(wb8b, { range: 'A1', delimiters: [','] }).workbook.sheets[wb8b.sheetOrder[0]]
+  textToColumns(wb8b, { range: 'A1', delimiters: [','] }).workbook.sheets[wb8b.sheetOrder[0]!]!
     .cellData['0']?.['1']?.v === 42,
   'slice8 text to columns',
 );
@@ -321,7 +321,7 @@ import {
 } from '../src/lib/sheet-clipboard';
 
 const wb9 = blankWorkbook('Slice9');
-const sheet9 = wb9.sheets[wb9.sheetOrder[0]];
+const sheet9 = wb9.sheets[wb9.sheetOrder[0]!]!;
 sheet9.cellData = {
   '0': { '0': { v: 10, t: 2 }, '1': { v: 20, t: 2 } },
   '1': { '0': { v: 30, t: 2, f: '=A1+B1' }, '1': { v: 'text', t: 1 } },
@@ -330,19 +330,19 @@ const payload9 = copyCells(wb9, { range: 'A1:B2' }).payload;
 const pasted9 = pasteCells(wb9, { payload: payload9, destination: 'D4' });
 assert(pasted9.pasted === 4, 'slice9 paste all');
 assert(
-  pasted9.workbook.sheets[pasted9.workbook.sheetOrder[0]].cellData['4']?.['3']?.f === '=D4+E4',
+  pasted9.workbook.sheets[pasted9.workbook.sheetOrder[0]!]!.cellData['4']?.['3']?.f === '=D4+E4',
   'slice9 paste shifts formulas',
 );
 assert(
   pasteCells(wb9, { payload: payload9, destination: 'D1', mode: 'link' }).workbook.sheets[
-    wb9.sheetOrder[0]
-  ].cellData['0']?.['3']?.f === '=Sheet1!$A$1',
+    wb9.sheetOrder[0]!
+  ]!.cellData['0']?.['3']?.f === '=Sheet1!$A$1',
   'slice9 paste link',
 );
 assert(cutCells(wb9, { range: 'A1:B2', destination: 'D1' }).moved === 4, 'slice9 cut');
 assert(fillRange(wb9, { range: 'A1:B3', direction: 'down' }).filled === 4, 'slice9 fill down');
 assert(
-  seriesFill(wb9, { range: 'A1:A4', type: 'linear', step: 5 }).workbook.sheets[wb9.sheetOrder[0]]
+  seriesFill(wb9, { range: 'A1:A4', type: 'linear', step: 5 }).workbook.sheets[wb9.sheetOrder[0]!]!
     .cellData['3']?.['0']?.v === 25,
   'slice9 series',
 );
@@ -362,7 +362,7 @@ import {
 } from '../src/lib/sheet-structure';
 
 const wb10 = blankWorkbook('Slice10');
-const sheet10 = wb10.sheets[wb10.sheetOrder[0]];
+const sheet10 = wb10.sheets[wb10.sheetOrder[0]!]!;
 sheet10.cellData = {
   '0': { '0': { v: 10, t: 2 } },
   '1': { '0': { v: 30, t: 2 } },
@@ -370,12 +370,12 @@ sheet10.cellData = {
 };
 const inserted10 = insertRows(wb10, { range: '2:2' });
 assert(
-  inserted10.workbook.sheets[wb10.sheetOrder[0]].cellData['3']?.['0']?.f === '=SUM(A1:A3)',
+  inserted10.workbook.sheets[wb10.sheetOrder[0]!]!.cellData['3']?.['0']?.f === '=SUM(A1:A3)',
   'slice10 insert rows expands range',
 );
 assert(
-  deleteRows(wb10, { range: '1:2' }).workbook.sheets[wb10.sheetOrder[0]].cellData['0']?.['0']?.f ===
-    '=SUM(#REF!)',
+  deleteRows(wb10, { range: '1:2' }).workbook.sheets[wb10.sheetOrder[0]!]!.cellData['0']?.['0']
+    ?.f === '=SUM(#REF!)',
   'slice10 delete rows #REF!',
 );
 assert(
@@ -383,9 +383,8 @@ assert(
   'slice10 clear contents',
 );
 assert(
-  setColumnWidth(wb10, { range: 'A:A', width: 20 }).workbook.sheets[wb10.sheetOrder[0]].columnData[
-    '0'
-  ]?.w === 140,
+  setColumnWidth(wb10, { range: 'A:A', width: 20 }).workbook.sheets[wb10.sheetOrder[0]!]!
+    .columnData['0']?.w === 140,
   'slice10 column width',
 );
 const renamed10 = renameSheet(wb10, { sheetName: 'Sheet1', newName: 'Data' }).workbook;
@@ -395,7 +394,7 @@ const tabbed10 = setSheetTabColor(renamed10, { sheetName: 'Data', color: '#ff000
 const tabBytes = await workbookToXlsx(tabbed10);
 const tabRoundTrip = await xlsxToWorkbook(tabBytes, 'Slice10');
 assert(
-  tabRoundTrip.sheets[tabRoundTrip.sheetOrder[0]]?.tabColor?.toLowerCase() === '#ff0000',
+  tabRoundTrip.sheets[tabRoundTrip.sheetOrder[0]!]?.tabColor?.toLowerCase() === '#ff0000',
   'slice10 tab colour xlsx round-trips',
 );
 console.log('sheet slice10 smoke: all ok');
@@ -409,7 +408,7 @@ import {
 } from '../src/lib/sheet-format';
 
 const wb11 = blankWorkbook('Slice11');
-const sheet11 = wb11.sheets[wb11.sheetOrder[0]];
+const sheet11 = wb11.sheets[wb11.sheetOrder[0]!]!;
 sheet11.cellData = {
   '0': { '0': { v: 'Head', t: 1 }, '1': { v: 1234.567, t: 2 } },
   '1': { '0': { v: 'x', t: 1 }, '1': { v: -42.5, t: 2 } },
@@ -428,7 +427,7 @@ const formatted11 = applyCellFormat(wb11, {
     numberFormat: 'accounting',
   },
 }).workbook;
-const style11 = formatted11.sheets[wb11.sheetOrder[0]].cellData['0']?.['1']?.s as Record<
+const style11 = formatted11.sheets[wb11.sheetOrder[0]!]!.cellData['0']?.['1']?.s as Record<
   string,
   unknown
 >;
@@ -438,9 +437,8 @@ assert(formatCatalogue().numberFormats.length > 15, 'slice11 catalogue');
 assert(mergeCells(wb11, { range: 'A1:B1', mode: 'center' }).merged === 1, 'slice11 merge');
 const formatBytes = await workbookToXlsx(formatted11);
 const formatRoundTrip = await xlsxToWorkbook(formatBytes, 'Slice11');
-const roundStyle = formatRoundTrip.sheets[formatRoundTrip.sheetOrder[0]]?.cellData['0']?.['1']?.s as
-  | Record<string, unknown>
-  | undefined;
+const roundStyle = formatRoundTrip.sheets[formatRoundTrip.sheetOrder[0]!]?.cellData['0']?.['1']
+  ?.s as Record<string, unknown> | undefined;
 assert(roundStyle?.bl === 1 && roundStyle?.ht === 2, 'slice11 style xlsx round-trips');
 assert(
   Boolean((roundStyle?.bd as Record<string, unknown> | undefined)?.t),
@@ -460,7 +458,7 @@ import {
 } from '../src/lib/sheet-styles';
 
 const wb12 = blankWorkbook('Slice12');
-const sheet12 = wb12.sheets[wb12.sheetOrder[0]];
+const sheet12 = wb12.sheets[wb12.sheetOrder[0]!]!;
 sheet12.cellData = {
   '0': { '0': { v: 'Item', t: 1 }, '1': { v: 'Qty', t: 1 } },
   '1': { '0': { v: 'a', t: 1 }, '1': { v: 2, t: 2 } },
@@ -469,7 +467,7 @@ sheet12.cellData = {
 assert(cellStyleCatalogue().styles.length >= 40, 'slice12 cell style catalogue');
 assert(tableStyleCatalogue().styles.length === 60, 'slice12 table style gallery');
 const good12 = applyCellStyle(wb12, { range: 'A2', styleName: 'Good' }).workbook;
-const goodStyle = good12.sheets[wb12.sheetOrder[0]]?.cellData['1']?.['0']?.s as Record<
+const goodStyle = good12.sheets[wb12.sheetOrder[0]!]?.cellData['1']?.['0']?.s as Record<
   string,
   unknown
 >;
@@ -486,12 +484,12 @@ const table12 = applyTableStyle(wb12, {
   styleId: 'medium-2',
   options: { filterButtons: true },
 }).workbook;
-const header12 = table12.sheets[wb12.sheetOrder[0]]?.cellData['0']?.['0']?.s as Record<
+const header12 = table12.sheets[wb12.sheetOrder[0]!]?.cellData['0']?.['0']?.s as Record<
   string,
   unknown
 >;
 assert((header12.bg as { rgb: string }).rgb === '#4472c4', 'slice12 table header');
-assert(Boolean(table12.sheets[wb12.sheetOrder[0]]?.autoFilter), 'slice12 filter buttons');
+assert(Boolean(table12.sheets[wb12.sheetOrder[0]!]?.autoFilter), 'slice12 filter buttons');
 const brand12 = upsertTableStyle(wb12, {
   name: 'Brand',
   headerFill: '#123456',
@@ -501,9 +499,8 @@ const brand12 = upsertTableStyle(wb12, {
 assert(brand12.tableStyles.length === 1, 'slice12 custom table style');
 const styleBytes12 = await workbookToXlsx(table12);
 const styleRoundTrip12 = await xlsxToWorkbook(styleBytes12, 'Slice12');
-const rtHeader = styleRoundTrip12.sheets[styleRoundTrip12.sheetOrder[0]]?.cellData['0']?.['0']?.s as
-  | Record<string, unknown>
-  | undefined;
+const rtHeader = styleRoundTrip12.sheets[styleRoundTrip12.sheetOrder[0]!]?.cellData['0']?.['0']
+  ?.s as Record<string, unknown> | undefined;
 assert(rtHeader?.bl === 1, 'slice12 table formatting xlsx round-trips');
 console.log('sheet slice12 smoke: all ok');
 
@@ -516,7 +513,7 @@ import {
 } from '../src/lib/sheet-tables';
 
 const wb13 = blankWorkbook('Slice13');
-const sheet13 = wb13.sheets[wb13.sheetOrder[0]];
+const sheet13 = wb13.sheets[wb13.sheetOrder[0]!]!;
 sheet13.cellData = {
   '0': { '0': { v: 'Item', t: 1 }, '1': { v: 'Qty', t: 1 }, '2': { v: 'Price', t: 1 } },
   '1': { '0': { v: 'a', t: 1 }, '1': { v: 2, t: 2 }, '2': { v: 10, t: 2 } },
@@ -547,7 +544,7 @@ import {
 } from '../src/lib/sheet-outline';
 
 const wb14 = blankWorkbook('Slice14');
-const sheet14 = wb14.sheets[wb14.sheetOrder[0]];
+const sheet14 = wb14.sheets[wb14.sheetOrder[0]!]!;
 sheet14.cellData = {
   '0': { '0': { v: 'Region', t: 1 }, '1': { v: 'Qty', t: 1 } },
   '1': { '0': { v: 'North', t: 1 }, '1': { v: 10, t: 2 } },
@@ -570,7 +567,7 @@ const collapsed14 = setGroupCollapsed(subtotal14.workbook, {
   collapsed: true,
 }).workbook;
 assert(
-  collapsed14.sheets[collapsed14.sheetOrder[0]]?.rowData['1']?.hd === 1,
+  collapsed14.sheets[collapsed14.sheetOrder[0]!]?.rowData['1']?.hd === 1,
   'slice14 collapse hides detail',
 );
 const outlineBytes = await workbookToXlsx(collapsed14);
@@ -594,7 +591,7 @@ import {
 import { insertSymbol, searchSymbols } from '../src/lib/sheet-symbols';
 
 const wb15 = blankWorkbook('Slice15');
-const sheet15 = wb15.sheets[wb15.sheetOrder[0]];
+const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
 sheet15.cellData = {
   '0': { '0': { v: 'Docs', t: 1 }, '1': { v: 'https://example.com/docs', t: 1 } },
   '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'patrik@example.com', t: 1 } },
@@ -650,7 +647,7 @@ import {
 } from '../src/lib/sheet-page-setup';
 
 const wb16 = blankWorkbook('Slice16');
-const sheet16 = wb16.sheets[wb16.sheetOrder[0]];
+const sheet16 = wb16.sheets[wb16.sheetOrder[0]!]!;
 if (sheet16) sheet16.cellData = { '0': { '0': { v: 'x', t: 1 } } };
 let setup16 = setPageSetup(wb16, {
   patch: {
@@ -696,7 +693,7 @@ import { applyTheme, saveCustomTheme, setThemeColors, themeInfo } from '../src/l
 import { buildThemeFile, parseThemeFile } from '../src/server/sheet-theme-file';
 
 const wb17 = blankWorkbook('Slice17');
-const sheet17 = wb17.sheets[wb17.sheetOrder[0]];
+const sheet17 = wb17.sheets[wb17.sheetOrder[0]!]!;
 if (sheet17) {
   sheet17.tabColor = '#4472c4';
   sheet17.cellData = {
@@ -745,7 +742,7 @@ import {
 
 {
   const wb15 = blankWorkbook('Slice15');
-  const sheet15 = wb15.sheets[wb15.sheetOrder[0]];
+  const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
   sheet15.cellData = {
     '0': { '0': { v: 'Head', t: 1 }, '1': { v: 42, t: 2 } },
     '1': { '0': { v: 'x', t: 1 } },
@@ -783,11 +780,11 @@ import {
     'slice15 named style definition xlsx round-trips',
   );
   assert(
-    styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,1'] === 'Smoke Style',
+    styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]!]?.['0,1'] === 'Smoke Style',
     'slice15 assignment xlsx round-trips',
   );
   assert(
-    styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+    styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]!]?.['0,0'] === 'Good',
     'slice15 built-in assignment xlsx round-trips',
   );
   console.log('sheet slice15 smoke: all ok');
@@ -795,7 +792,7 @@ import {
 
 // Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
 let wbStyles = blankWorkbook('CellStyles');
-wbStyles.sheets[wbStyles.sheetOrder[0]].cellData = {
+wbStyles.sheets[wbStyles.sheetOrder[0]!]!.cellData = {
   '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },
   '1': { '0': { v: 'y', t: 1 } },
 };
@@ -827,9 +824,9 @@ assert(
   'cell style definition xlsx round-trips',
 );
 assert(
-  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,0'] ===
+  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]!]?.['0,0'] ===
     'Captured Good' &&
-    cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,1'] === 'Good',
+    cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]!]?.['0,1'] === 'Good',
   'captured style assignment xlsx round-trips',
 );
 assert(

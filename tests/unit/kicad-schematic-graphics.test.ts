@@ -113,9 +113,9 @@ describe('schematic graphics slice 32', () => {
       href: 'https://example.com',
     });
     expect(parsed.graphics[7]).toMatchObject({ kind: 'image', scale: 0.5, data: 'aGVsbG8=' });
-    const table = parsed.graphics[8];
+    const table = parsed.graphics[8]!;
     expect(table.kind).toBe('table');
-    if (table.kind === 'table') expect(table.cells[1].href).toBe('https://example.org');
+    if (table.kind === 'table') expect(table.cells[1]!.href).toBe('https://example.org');
     expect(parsed.pageSetup.paper).toBe('A3');
     expect(parsed.pageSetup.portrait).toBe(true);
     expect(parsed.pageSetup.marginsMm).toBe(15);
@@ -141,7 +141,7 @@ describe('schematic graphics slice 32', () => {
     if (line?.kind === 'polyline') expect(line.points[0]).toEqual([5, -5]);
     s = applyGraphicOp(s, { type: 'tableCell', uuid: 'g9', index: 3, text: 'GND' });
     const table = s.graphics.find((g) => g.uuid === 'g9');
-    if (table?.kind === 'table') expect(table.cells[3].text).toBe('GND');
+    if (table?.kind === 'table') expect(table.cells[3]!.text).toBe('GND');
     s = applyGraphicOp(s, { type: 'delete', uuid: 'gx' });
     expect(s.graphics).toHaveLength(9);
     s = applyGraphicOp(s, { type: 'pageSetup', setup: { paper: 'Letter', portrait: false } });
@@ -186,16 +186,16 @@ describe('schematic graphics slice 32', () => {
     for (const format of ['svg', 'pdf', 'dxf', 'hpgl', 'ps'] as const) {
       const files = plotSchematic(s, { format, scope: 'all' });
       expect(files).toHaveLength(2);
-      expect(files[0].filename.endsWith(`.${format}`)).toBe(true);
-      expect(files[0].content.length).toBeGreaterThan(100);
+      expect(files[0]!.filename.endsWith(`.${format}`)).toBe(true);
+      expect(files[0]!.content.length).toBeGreaterThan(100);
     }
-    const colour = plotSchematic(s, { format: 'svg', colour: true })[0].content;
-    const bw = plotSchematic(s, { format: 'svg', colour: false })[0].content;
+    const colour = plotSchematic(s, { format: 'svg', colour: true })[0]!.content;
+    const bw = plotSchematic(s, { format: 'svg', colour: false })[0]!.content;
     expect(colour).toContain('#ff0000');
     expect(bw).not.toContain('#ff0000');
-    expect(plotSchematic(s, { format: 'pdf' })[0].content.startsWith('%PDF')).toBe(true);
-    expect(plotSchematic(s, { format: 'dxf' })[0].content).toContain('ENTITIES');
-    expect(plotSchematic(s, { format: 'hpgl' })[0].content).toContain('IN;');
-    expect(plotSchematic(s, { format: 'ps' })[0].content).toContain('%!PS');
+    expect(plotSchematic(s, { format: 'pdf' })[0]!.content.startsWith('%PDF')).toBe(true);
+    expect(plotSchematic(s, { format: 'dxf' })[0]!.content).toContain('ENTITIES');
+    expect(plotSchematic(s, { format: 'hpgl' })[0]!.content).toContain('IN;');
+    expect(plotSchematic(s, { format: 'ps' })[0]!.content).toContain('%!PS');
   });
 });

@@ -37,13 +37,13 @@ const sections: SettingSection[] = [
 describe('layout edit generated forms', () => {
   test('tab fields come from the schema, database tables excluded', () => {
     expect(tabSettingFields(sections).map((f) => f.key)).toEqual(['appearance.tabStyle']);
-    expect(isTabSettingField(sections[0].fields[1])).toBe(false);
+    expect(isTabSettingField(sections[0]!.fields[1]!)).toBe(false);
   });
 
   test('settings search filters sections and fields', () => {
     const filtered = filterSettingSections(sections, 'sidebar');
     expect(filtered).toHaveLength(1);
-    expect(filtered[0].fields.map((f) => f.key)).toEqual(['appearance.sidebarWidth']);
+    expect(filtered[0]!.fields.map((f) => f.key)).toEqual(['appearance.sidebarWidth']);
     expect(filterSettingSections(sections, '')).toBe(sections);
   });
 
@@ -67,7 +67,7 @@ describe('layout edit generated forms', () => {
       },
     ];
     expect(vars.filter(isTabThemeVariable)).toHaveLength(1);
-    expect(groupThemeVariables(vars, 'core')[0].group).toBe('Core');
+    expect(groupThemeVariables(vars, 'core')[0]!.group).toBe('Core');
   });
 
   test('style descriptors cover every style property and round-trip', () => {
@@ -95,6 +95,6 @@ describe('layout edit generated forms', () => {
       hiddenRegions: ['sidebar'],
     });
     expect(parsed?.hiddenRegions).toEqual(['sidebar']);
-    expect(parsed?.regions.sidebar[0].style).toMatchObject({ margin: 4, fontWeight: 600 });
+    expect(parsed!.regions.sidebar[0]!.style).toMatchObject({ margin: 4, fontWeight: 600 });
   });
 });

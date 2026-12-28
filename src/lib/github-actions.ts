@@ -330,7 +330,7 @@ export function summariseWorkflowYaml(yaml: string): WorkflowSummary {
       const match = trimmed.match(/^'?([A-Za-z_-]+)'?:\s*(.*)$/);
       section = null;
       if (!match) continue;
-      const [, key, rest] = match;
+      const [, key, rest = ''] = match;
       if (key === 'name' && rest) name = unquote(rest);
       if (key === 'on') {
         section = 'on';
@@ -346,8 +346,8 @@ export function summariseWorkflowYaml(yaml: string): WorkflowSummary {
     if (indent === 2 && section) {
       const match = trimmed.match(/^'?([A-Za-z0-9_-]+)'?:/);
       if (!match) continue;
-      if (section === 'on' && !triggers.includes(match[1])) triggers.push(match[1]);
-      if (section === 'jobs' && !jobs.includes(match[1])) jobs.push(match[1]);
+      if (section === 'on' && !triggers.includes(match[1] ?? '')) triggers.push(match[1] ?? '');
+      if (section === 'jobs' && !jobs.includes(match[1] ?? '')) jobs.push(match[1] ?? '');
     }
   }
   return { name, triggers, jobs };
@@ -462,10 +462,10 @@ export function defaultCompareTag(
 ): string | null {
   const index = releases.findIndex((release) => release.tag === currentTag);
   if (index === -1) return null;
-  const current = releases[index];
+  const current = releases[index]!;
   for (let i = index + 1; i < releases.length; i++) {
-    if (!current.draft && releases[i].draft) continue;
-    if (releases[i].tag !== currentTag) return releases[i].tag;
+    if (!current.draft && (releases[i]?.draft ?? false)) continue;
+    if ((releases[i]?.tag ?? '') !== currentTag) return releases[i]?.tag ?? '';
   }
   return null;
 }

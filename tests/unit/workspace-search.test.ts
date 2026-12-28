@@ -48,9 +48,9 @@ describe('groupSearchResults', () => {
       { path: 'a.ts', line: 9, preview: 'y' },
     ]);
     expect(groups.map((g) => g.path)).toEqual(['a.ts', 'b.ts']);
-    expect(groups[0].filenameMatch).toBe(true);
-    expect(groups[0].matches).toHaveLength(1);
-    expect(groups[1].filenameMatch).toBe(false);
+    expect(groups[0]!.filenameMatch).toBe(true);
+    expect(groups[0]!.matches).toHaveLength(1);
+    expect(groups[1]!.filenameMatch).toBe(false);
   });
 });
 
@@ -183,17 +183,17 @@ describe('parseRipgrepSearchOutput', () => {
     const { results, truncated } = parseRipgrepSearchOutput(output, 10, 1, (p) => p !== '.env');
     expect(truncated).toBe(false);
     expect(results).toHaveLength(2);
-    expect(results[0].contextBefore).toEqual([{ line: 1, preview: 'before' }]);
-    expect(results[0].contextAfter).toEqual([{ line: 3, preview: 'between' }]);
-    expect(results[1].contextBefore).toEqual([{ line: 3, preview: 'between' }]);
-    expect(results[1].contextAfter).toEqual([{ line: 5, preview: 'after' }]);
+    expect(results[0]!.contextBefore).toEqual([{ line: 1, preview: 'before' }]);
+    expect(results[0]!.contextAfter).toEqual([{ line: 3, preview: 'between' }]);
+    expect(results[1]!.contextBefore).toEqual([{ line: 3, preview: 'between' }]);
+    expect(results[1]!.contextAfter).toEqual([{ line: 5, preview: 'after' }]);
   });
   test('cap truncates, zero context drops context events', () => {
     const output = [event('match', 'a.ts', 1, 'foo'), event('match', 'a.ts', 2, 'foo')].join('\n');
     const parsed = parseRipgrepSearchOutput(output, 1, 0, () => true);
     expect(parsed.results).toHaveLength(1);
     expect(parsed.truncated).toBe(true);
-    expect(parsed.results[0].contextBefore).toBeUndefined();
+    expect(parsed.results[0]!.contextBefore).toBeUndefined();
   });
 });
 
@@ -208,10 +208,10 @@ describe('parseRemoteSearchOutput', () => {
     ].join('\n');
     const results = parseRemoteSearchOutput(output, 10, 1, () => true);
     expect(results).toHaveLength(2);
-    expect(results[0].path).toBe('src/my-file.ts');
-    expect(results[0].contextBefore).toEqual([{ line: 1, preview: 'before' }]);
-    expect(results[0].contextAfter).toEqual([{ line: 3, preview: 'after' }]);
-    expect(results[1].contextBefore).toBeUndefined();
+    expect(results[0]!.path).toBe('src/my-file.ts');
+    expect(results[0]!.contextBefore).toEqual([{ line: 1, preview: 'before' }]);
+    expect(results[0]!.contextAfter).toEqual([{ line: 3, preview: 'after' }]);
+    expect(results[1]!.contextBefore).toBeUndefined();
   });
 });
 

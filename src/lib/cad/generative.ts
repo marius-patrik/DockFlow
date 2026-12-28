@@ -58,8 +58,8 @@ type Vec3 = [number, number, number];
 function dominantAxis(direction: Vec3 | undefined, fallback: Vec3): { axis: number; sign: number } {
   const d = direction ?? fallback;
   let axis = 0;
-  for (let a = 1; a < 3; a++) if (Math.abs(d[a]) > Math.abs(d[axis])) axis = a;
-  return { axis, sign: d[axis] < 0 ? -1 : 1 };
+  for (let a = 1; a < 3; a++) if (Math.abs(d[a] ?? 0) > Math.abs(d[axis] ?? 0)) axis = a;
+  return { axis, sign: (d[axis] ?? 0) < 0 ? -1 : 1 };
 }
 
 interface GridIndex {
@@ -71,17 +71,20 @@ interface GridIndex {
 function gridIndex(centres: number[], size: Vec3): GridIndex {
   const min: Vec3 = [Infinity, Infinity, Infinity];
   for (let i = 0; i < centres.length; i += 3)
-    for (let a = 0; a < 3; a++) min[a] = Math.min(min[a], centres[i + a]);
+    for (let a = 0; a < 3; a++) min[a] = Math.min(min[a] ?? 0, centres[i + a] ?? 0);
   const coords: Array<[number, number, number]> = [];
   const byCoord = new Map<string, number>();
   const counts: [number, number, number] = [0, 0, 0];
   for (let i = 0, e = 0; i < centres.length; i += 3, e++) {
     const coord = [0, 1, 2].map((a) =>
-      Math.max(0, Math.round((centres[i + a] - min[a]) / Math.max(size[a], 1e-9))),
+      Math.max(
+        0,
+        Math.round(((centres[i + a] ?? 0) - (min[a] ?? 0)) / Math.max(size[a] ?? 0, 1e-9)),
+      ),
     ) as [number, number, number];
     coords.push(coord);
     byCoord.set(coord.join(','), e);
-    for (let a = 0; a < 3; a++) counts[a] = Math.max(counts[a], coord[a] + 1);
+    for (let a = 0; a < 3; a++) counts[a] = Math.max(counts[a] ?? 0, (coord[a] ?? 0) + 1);
   }
   return { coords, byCoord, counts };
 }
@@ -100,8 +103,8 @@ function selectorMatches(
     );
   }
   const axis = clamp(selector.axis ?? 0, 0, 2);
-  const target = selector.side === 'max' ? bounds.max[axis] : bounds.min[axis];
-  return Math.abs(centre[axis] - target) <= size[axis] * 0.75;
+  const target = (selector.side === 'max' ? bounds.max[axis] : bounds.min[axis]) ?? 0;
+  return Math.abs((centre[axis] ?? 0) - target) <= (size[axis] ?? 0) * 0.75;
 }
 
 /** Manufacturing sensitivity filter; returns penalised sensitivities. */
@@ -116,11 +119,11 @@ export function manufacturingFilter(
   const out = [...sensitivities];
   const at = (coord: [number, number, number]) => grid.byCoord.get(coord.join(','));
   const shifted = (e: number, axis: number, delta: number, lateral: [number, number] = [0, 0]) => {
-    const coord = [...grid.coords[e]] as [number, number, number];
-    coord[axis] += delta;
-    const others = [0, 1, 2].filter((a) => a !== axis);
-    coord[others[0]] += lateral[0];
-    coord[others[1]] += lateral[1];
+    const coord = [...grid.coords[e]!] as [number, number, number];
+    coord[axis] = (coord[axis] ?? 0) + delta;
+    const [other0 = 0, other1 = 1] = [0, 1, 2].filter((a) => a !== axis);
+    coord[other0] = (coord[other0] ?? 0) + lateral[0];
+    coord[other1] = (coord[other1] ?? 0) + lateral[1];
     return at(coord);
   };
 
@@ -129,22 +132,25 @@ export function manufacturingFilter(
     const overhang = clamp(manufacturing.overhangAngleDeg ?? 45, 0, 90);
     const lateralReach = overhang >= 30 ? 1 : 0;
     for (let e = 0; e < densities.length; e++) {
-      const layer = sign > 0 ? grid.coords[e][axis] : grid.counts[axis] - 1 - grid.coords[e][axis];
+      const layer =
+        sign > 0
+          ? grid.coords[e]![axis]!
+          : (grid.counts[axis] ?? 0) - 1 - (grid.coords[e]?.[axis] ?? 0);
       if (layer === 0) continue;
       let support = 0;
       for (let u = -lateralReach; u <= lateralReach; u++)
         for (let v = -lateralReach; v <= lateralReach; v++) {
           const below = shifted(e, axis, -sign, [u, v]);
-          if (below !== undefined) support = Math.max(support, densities[below]);
+          if (below !== undefined) support = Math.max(support, densities[below] ?? 0);
         }
-      if (support < 0.3) out[e] *= 0.15;
+      if (support < 0.3) out[e] = (out[e] ?? 0) * 0.15;
     }
   } else if (manufacturing.method === 'casting' || manufacturing.method === 'die-casting') {
     const { axis, sign } = dominantAxis(manufacturing.direction, [0, 0, 1]);
     for (let e = 0; e < densities.length; e++) {
       // No undercut: material above a void along draw cannot release.
       const below = shifted(e, axis, -sign);
-      if (below !== undefined && densities[below] < 0.3) out[e] *= 0.1;
+      if (below !== undefined && (densities[below] ?? 0) < 0.3) out[e] = (out[e] ?? 0) * 0.1;
     }
   } else if (manufacturing.method === 'milling-3axis' || manufacturing.method === 'milling-5axis') {
     const accesses = manufacturing.toolAccessDirections?.length
@@ -164,10 +170,10 @@ export function manufacturingFilter(
       for (const access of accesses) {
         const { axis, sign } = dominantAxis(access, [0, 0, 1]);
         let blocked = false;
-        for (let step = 1; step < grid.counts[axis]; step++) {
+        for (let step = 1; step < (grid.counts[axis] ?? 0); step++) {
           const next = shifted(e, axis, sign * step);
           if (next === undefined) break;
-          if (densities[next] > 0.7) {
+          if ((densities[next] ?? 0) > 0.7) {
             blocked = true;
             break;
           }
@@ -177,7 +183,7 @@ export function manufacturingFilter(
           break;
         }
       }
-      if (!reachable) out[e] *= 0.1;
+      if (!reachable) out[e] = (out[e] ?? 0) * 0.1;
     }
     // Minimum tool radius: sensitivity smoothing over that radius.
     const radiusCells = Math.max(
@@ -193,12 +199,12 @@ export function manufacturingFilter(
           for (let dy = -radiusCells; dy <= radiusCells; dy++)
             for (let dz = -radiusCells; dz <= radiusCells; dz++) {
               const n = at([
-                grid.coords[e][0] + dx,
-                grid.coords[e][1] + dy,
-                grid.coords[e][2] + dz,
+                (grid.coords[e]?.[0] ?? 0) + dx,
+                (grid.coords[e]?.[1] ?? 0) + dy,
+                (grid.coords[e]?.[2] ?? 0) + dz,
               ]);
               if (n !== undefined) {
-                sum += out[n];
+                sum += out[n] ?? 0;
                 count++;
               }
             }
@@ -225,7 +231,7 @@ function manufacturability(
   densities.forEach((density, e) => {
     if (density > 0.5) {
       kept++;
-      if (filtered[e] > 0.5) passing++;
+      if ((filtered[e] ?? 0) > 0.5) passing++;
     }
   });
   return kept === 0 ? 1 : passing / kept;
@@ -236,14 +242,14 @@ function thumbnailSvg(densities: number[], centres: number[], size: Vec3): strin
   const [nx, ny] = grid.counts;
   const projected = new Float64Array(nx * ny);
   densities.forEach((density, e) => {
-    const [x, y] = grid.coords[e];
-    projected[y * nx + x] = Math.max(projected[y * nx + x], density);
+    const [x, y] = grid.coords[e]!;
+    projected[y * nx + x] = Math.max(projected[y * nx + x] ?? 0, density);
   });
   const cell = 8;
   const rects: string[] = [];
   for (let y = 0; y < ny; y++)
     for (let x = 0; x < nx; x++) {
-      const value = projected[y * nx + x];
+      const value = projected[y * nx + x] ?? 0;
       if (value > 0.05)
         rects.push(
           `<rect x="${x * cell}" y="${(ny - 1 - y) * cell}" width="${cell}" height="${cell}" fill-opacity="${value.toFixed(2)}"/>`,
@@ -313,7 +319,7 @@ function solveOutcome(
   const probe = solveSimulation({
     mesh: input.mesh,
     material,
-    study: loadCaseStudy(study, loadCases[0], material.id),
+    study: loadCaseStudy(study, loadCases[0]!, material.id),
   });
   const centres = probe.elementCentres;
   const size = probe.mesh.elementSizeMm;
@@ -324,13 +330,13 @@ function solveOutcome(
   };
   for (let i = 0; i < centres.length; i += 3)
     for (let a = 0; a < 3; a++) {
-      bounds.min[a] = Math.min(bounds.min[a], centres[i + a]);
-      bounds.max[a] = Math.max(bounds.max[a], centres[i + a]);
+      bounds.min[a] = Math.min(bounds.min[a] ?? 0, centres[i + a] ?? 0);
+      bounds.max[a] = Math.max(bounds.max[a] ?? 0, centres[i + a] ?? 0);
     }
   const preserve = new Array<boolean>(count).fill(false);
   const obstacle = new Array<boolean>(count).fill(false);
   for (let e = 0; e < count; e++) {
-    const centre: Vec3 = [centres[e * 3], centres[e * 3 + 1], centres[e * 3 + 2]];
+    const centre: Vec3 = [centres[e * 3] ?? 0, centres[e * 3 + 1] ?? 0, centres[e * 3 + 2] ?? 0];
     preserve[e] = (study.preserveSelectors ?? []).some((s) =>
       selectorMatches(s, centre, bounds, size),
     );
@@ -360,7 +366,8 @@ function solveOutcome(
       for (let e = 0; e < count; e++) {
         // Strain-energy density proxy; SIMP sensitivity ∝ p·ρ^(p-1)·u_e.
         const energy = (vm[e] ?? 0) ** 2 / Math.max(material.youngsModulus * 1000, 1);
-        sensitivities[e] += 3 * Math.max(densities[e], 0.001) ** 2 * energy;
+        sensitivities[e] =
+          (sensitivities[e] ?? 0) + 3 * Math.max(densities[e] ?? 0, 0.001) ** 2 * energy;
       }
     }
     const filtered = manufacturingFilter(manufacturing, densities, sensitivities, centres, size);
@@ -370,7 +377,7 @@ function solveOutcome(
     let next = densities.map((density, e) => {
       if (preserve[e]) return 1;
       if (obstacle[e]) return 0.001;
-      const ratio = mean > 0 ? Math.sqrt(Math.max(filtered[e], 0) / mean) : 1;
+      const ratio = mean > 0 ? Math.sqrt(Math.max(filtered[e] ?? 0, 0) / mean) : 1;
       return clamp(
         density * clamp(ratio, 0.5, 2),
         Math.max(0.001, density - 0.2),
@@ -390,7 +397,7 @@ function solveOutcome(
     if (study.objective === 'minimise-mass' && iteration === iterations - 2) {
       const vm = lastResult.vonMisesMpa ?? [];
       const physicalMax = Math.max(
-        ...vm.map((value, e) => value / Math.max(densities[e], 0.2) ** 2),
+        ...vm.map((value, e) => value / Math.max(densities[e] ?? 0, 0.2) ** 2),
         0,
       );
       const safety = physicalMax > 0 ? material.yieldStrength / physicalMax : Infinity;
@@ -403,16 +410,16 @@ function solveOutcome(
   const final = solveSimulation({
     mesh: input.mesh,
     material,
-    study: loadCaseStudy(study, loadCases[0], material.id),
+    study: loadCaseStudy(study, loadCases[0]!, material.id),
     elementScales: densities.map((d) => Math.max(d, 0.001) ** 3),
   });
   const elementVolume = size[0] * size[1] * size[2];
   const volumeMm3 = densities.reduce((sum, d) => sum + d, 0) * elementVolume;
   const massGrams = (volumeMm3 / 1000) * material.density;
   const vm = final.vonMisesMpa ?? [];
-  const physicalVm = vm.map((value, e) => value / Math.max(densities[e], 0.2) ** 2);
+  const physicalVm = vm.map((value, e) => value / Math.max(densities[e] ?? 0, 0.2) ** 2);
   const maxVonMisesMpa = Math.max(...physicalVm, 0);
-  const totalLoad = loadCases[0].loads.reduce(
+  const totalLoad = loadCases[0]!.loads.reduce(
     (sum, load) => sum + (load.vector ? Math.hypot(...load.vector) : (load.magnitude ?? 0)),
     0,
   );
@@ -517,15 +524,15 @@ export function outcomeToFeatures(
   const rows = new Map<string, Array<{ x: number; centre: Vec3 }>>();
   outcome.densities.forEach((density, e) => {
     if (density < threshold) return;
-    const [x, y, z] = grid.coords[e];
+    const [x, y, z] = grid.coords[e]!;
     const key = `${y},${z}`;
     const row = rows.get(key) ?? [];
     row.push({
       x,
       centre: [
-        outcome.elementCentres[e * 3],
-        outcome.elementCentres[e * 3 + 1],
-        outcome.elementCentres[e * 3 + 2],
+        outcome.elementCentres[e * 3] ?? 0,
+        outcome.elementCentres[e * 3 + 1] ?? 0,
+        outcome.elementCentres[e * 3 + 2] ?? 0,
       ],
     });
     rows.set(key, row);
@@ -533,8 +540,8 @@ export function outcomeToFeatures(
   const features: CadPrimitiveFeature[] = [];
   for (const row of rows.values()) {
     row.sort((a, b) => a.x - b.x);
-    let runStart = row[0];
-    let previous = row[0];
+    let runStart = row[0]!;
+    let previous = row[0]!;
     const flush = () => {
       const length = previous.x - runStart.x + 1;
       features.push({

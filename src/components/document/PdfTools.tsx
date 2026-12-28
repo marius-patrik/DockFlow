@@ -195,7 +195,11 @@ export function PdfTools({
     const order = Array.from({ length: pageCount }, (_, index) => index + 1);
     const target = page - 1 + delta;
     if (target < 0 || target >= order.length) return;
-    [order[page - 1], order[target]] = [order[target], order[page - 1]];
+    const currentItem = order[page - 1];
+    const nextItem = order[target];
+    if (currentItem === undefined || nextItem === undefined) return;
+    order[page - 1] = nextItem;
+    order[target] = currentItem;
     void run(t('document.reordered', 'Pages reordered'), () =>
       pdf.reorder.mutate({ dataBase64: bytesToBase64(bytes), order }),
     );

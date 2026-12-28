@@ -290,7 +290,7 @@ export class PostgresDriver implements Driver {
     if (rows.length === 0) {
       throw new TRPCError({ code: 'NOT_FOUND', message: 'Row not found for that primary key' });
     }
-    return { row: jsonSafeRow(rows[0]) };
+    return { row: jsonSafeRow(rows[0] ?? {}) };
   }
 
   async deleteRow(schema: string, table: string, pk: Record<string, unknown>) {

@@ -294,7 +294,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
           ...doc,
           nodes: [...doc.nodes.filter((n) => n.id !== hit.id), ...pieces],
         });
-        selectOnly(pieces[0].id);
+        selectOnly(pieces[0]?.id ?? null);
         setStatus('Cut with scissors');
       }
     } else if (tool === 'add-anchor' || tool === 'delete-anchor' || tool === 'anchor-point') {
@@ -627,8 +627,8 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
         penSession &&
         penSession.anchors.length > 2 &&
         Math.hypot(
-          snapped.x - penSession.anchors[0].point.x,
-          snapped.y - penSession.anchors[0].point.y,
+          snapped.x - (penSession.anchors[0]?.point.x ?? snapped.x),
+          snapped.y - (penSession.anchors[0]?.point.y ?? snapped.y),
         ) <=
           8 / view.scale
       ) {

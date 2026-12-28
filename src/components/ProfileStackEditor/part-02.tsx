@@ -138,7 +138,11 @@ export function ProfileStackEditor() {
     const target = index + delta;
     if (target < 0 || target >= state.stack.length) return;
     const stack = [...state.stack];
-    [stack[index], stack[target]] = [stack[target], stack[index]];
+    const currentItem = stack[index];
+    const nextItem = stack[target];
+    if (currentItem === undefined || nextItem === undefined) return;
+    stack[index] = nextItem;
+    stack[target] = currentItem;
     void applyStack(stack);
   };
 

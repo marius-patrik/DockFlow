@@ -11,7 +11,7 @@ import {
 describe('illustrator workspace engine', () => {
   test('reset returns the named preset, unknown ids fall back to Essentials', () => {
     expect(resetWorkspace('painting').label).toBe('Painting');
-    expect(resetWorkspace('no-such-workspace')).toBe(WORKSPACE_PRESETS[0]);
+    expect(resetWorkspace('no-such-workspace')).toBe(WORKSPACE_PRESETS[0]!);
   });
 
   test('panel dock state cycles docked -> floating -> collapsed-icons -> docked', () => {
@@ -36,8 +36,8 @@ describe('illustrator workspace engine', () => {
   });
 
   test('custom workspaces save by slug and delete by id', () => {
-    const saved = saveCustomWorkspace([], WORKSPACE_PRESETS[0], 'My Layout!', {}, ['pen']);
+    const saved = saveCustomWorkspace([], WORKSPACE_PRESETS[0]!, 'My Layout!', {}, ['pen']);
     expect(saved[0]?.id).toBe('custom-my-layout-');
-    expect(deleteCustomWorkspace(saved, saved[0].id)).toEqual([]);
+    expect(deleteCustomWorkspace(saved, saved[0]!.id)).toEqual([]);
   });
 });

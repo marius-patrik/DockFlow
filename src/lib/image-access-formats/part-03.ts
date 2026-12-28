@@ -2,14 +2,14 @@ import type { RawImage } from './part-02';
 import { detectFormat } from './part-02';
 
 export function decodeTga(bytes: Uint8Array): RawImage {
-  const idLength = bytes[0];
+  const idLength = bytes[0] ?? 0;
   const colourMapType = bytes[1];
-  const imageType = bytes[2];
+  const imageType = bytes[2] ?? 0;
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = v.getUint16(12, true);
   const height = v.getUint16(14, true);
-  const bpp = bytes[16];
-  const descriptor = bytes[17];
+  const bpp = bytes[16] ?? 0;
+  const descriptor = bytes[17] ?? 0;
   if (colourMapType !== 0 || ![2, 3, 10, 11].includes(imageType) || ![8, 24, 32].includes(bpp)) {
     throw new Error(`Unsupported TGA (type ${imageType}, bpp ${bpp}, colour map ${colourMapType})`);
   }
@@ -19,13 +19,13 @@ export function decodeTga(bytes: Uint8Array): RawImage {
   const pixels = new Uint8Array(total * 4);
   const readPx = (at: number, into: number) => {
     if (bpp === 8) {
-      pixels[into] = pixels[into + 1] = pixels[into + 2] = bytes[at];
+      pixels[into] = pixels[into + 1] = pixels[into + 2] = bytes[at] ?? 0;
       pixels[into + 3] = 255;
     } else {
-      pixels[into] = bytes[at + 2];
-      pixels[into + 1] = bytes[at + 1];
-      pixels[into + 2] = bytes[at];
-      pixels[into + 3] = bpp === 32 ? bytes[at + 3] : 255;
+      pixels[into] = bytes[at + 2] ?? 0;
+      pixels[into + 1] = bytes[at + 1] ?? 0;
+      pixels[into + 2] = bytes[at] ?? 0;
+      pixels[into + 3] = bpp === 32 ? (bytes[at + 3] ?? 0) : 255;
     }
   };
   if (imageType === 2 || imageType === 3) {
@@ -33,7 +33,7 @@ export function decodeTga(bytes: Uint8Array): RawImage {
   } else {
     let i = 0;
     while (i < total) {
-      const packet = bytes[pos++];
+      const packet = bytes[pos++] ?? 0;
       const count = (packet & 0x7f) + 1;
       if (packet & 0x80) {
         for (let k = 0; k < count; k++) readPx(pos, (i + k) * 4);
@@ -83,7 +83,9 @@ export function encodePnm(img: RawImage, kind: 'ppm' | 'pgm' | 'pbm' | 'pam'): U
     const body = new Uint8Array(img.width * img.height);
     for (let i = 0; i < body.length; i++) {
       body[i] = Math.round(
-        0.2126 * img.data[i * 4] + 0.7152 * img.data[i * 4 + 1] + 0.0722 * img.data[i * 4 + 2],
+        0.2126 * (img.data[i * 4] ?? 0) +
+          0.7152 * (img.data[i * 4 + 1] ?? 0) +
+          0.0722 * (img.data[i * 4 + 2] ?? 0),
       );
     }
     const out = new Uint8Array(head.length + body.length);
@@ -97,8 +99,12 @@ export function encodePnm(img: RawImage, kind: 'ppm' | 'pgm' | 'pbm' | 'pam'): U
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
       const i = (y * img.width + x) * 4;
-      const lum = 0.2126 * img.data[i] + 0.7152 * img.data[i + 1] + 0.0722 * img.data[i + 2];
-      if (lum < 128) body[y * rowBytes + (x >> 3)] |= 0x80 >> (x & 7); // PBM: 1 = black
+      const lum =
+        0.2126 * (img.data[i] ?? 0) +
+        0.7152 * (img.data[i + 1] ?? 0) +
+        0.0722 * (img.data[i + 2] ?? 0);
+      if (lum < 128)
+        body[y * rowBytes + (x >> 3)] = (body[y * rowBytes + (x >> 3)] ?? 0) | (0x80 >> (x & 7)); // PBM: 1 = black
     }
   }
   const out = new Uint8Array(head.length + body.length);
@@ -125,14 +131,14 @@ export function decodePnm(bytes: Uint8Array): RawImage {
       const s = i * depth;
       const scale = (v: number) => Math.round((v / maxval) * 255);
       if (depth >= 3) {
-        data[i * 4] = scale(body[s]);
-        data[i * 4 + 1] = scale(body[s + 1]);
-        data[i * 4 + 2] = scale(body[s + 2]);
+        data[i * 4] = scale(body[s] ?? 0);
+        data[i * 4 + 1] = scale(body[s + 1] ?? 0);
+        data[i * 4 + 2] = scale(body[s + 2] ?? 0);
       } else {
-        const g = scale(body[s]);
+        const g = scale(body[s] ?? 0);
         data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = g;
       }
-      data[i * 4 + 3] = depth === 4 || depth === 2 ? scale(body[s + depth - 1]) : 255;
+      data[i * 4 + 3] = depth === 4 || depth === 2 ? scale(body[s + depth - 1] ?? 0) : 255;
     }
     return { width, height, data };
   }
@@ -142,13 +148,13 @@ export function decodePnm(bytes: Uint8Array): RawImage {
   const tokens: string[] = [];
   const need = magic === 'P1' || magic === 'P4' ? 2 : 3;
   while (tokens.length < need) {
-    while (pos < bytes.length && /\s/.test(String.fromCharCode(bytes[pos]))) pos++;
+    while (pos < bytes.length && /\s/.test(String.fromCharCode(bytes[pos] ?? 0))) pos++;
     if (bytes[pos] === 0x23) {
       while (pos < bytes.length && bytes[pos] !== 0x0a) pos++;
       continue;
     }
     const start = pos;
-    while (pos < bytes.length && !/\s/.test(String.fromCharCode(bytes[pos]))) pos++;
+    while (pos < bytes.length && !/\s/.test(String.fromCharCode(bytes[pos] ?? 0))) pos++;
     tokens.push(text.slice(start, pos));
   }
   pos++; // single whitespace before raster
@@ -162,11 +168,11 @@ export function decodePnm(bytes: Uint8Array): RawImage {
   const scale = (v: number) => Math.round((v / maxval) * 255);
   for (let i = 0; i < width * height; i++) {
     if (magic === 'P3' || magic === 'P6') {
-      data[i * 4] = scale(sample(i * 3));
-      data[i * 4 + 1] = scale(sample(i * 3 + 1));
-      data[i * 4 + 2] = scale(sample(i * 3 + 2));
+      data[i * 4] = scale(sample(i * 3) ?? 0);
+      data[i * 4 + 1] = scale(sample(i * 3 + 1) ?? 0);
+      data[i * 4 + 2] = scale(sample(i * 3 + 2) ?? 0);
     } else if (magic === 'P2' || magic === 'P5') {
-      const g = scale(sample(i));
+      const g = scale(sample(i) ?? 0);
       data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = g;
     } else if (magic === 'P1') {
       const g = sample(i) === 1 ? 0 : 255;
@@ -174,7 +180,9 @@ export function decodePnm(bytes: Uint8Array): RawImage {
     } else {
       const rowBytes = Math.ceil(width / 8);
       const bit =
-        (bytes[pos + Math.floor(i / width) * rowBytes + ((i % width) >> 3)] >> (7 - (i % 8))) & 1;
+        ((bytes[pos + Math.floor(i / width) * rowBytes + ((i % width) >> 3)] ?? 0) >>
+          (7 - (i % 8))) &
+        1;
       const g = bit === 1 ? 0 : 255;
       data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = g;
     }
@@ -225,8 +233,12 @@ export function encodeWbmp(img: RawImage): Uint8Array {
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
       const i = (y * img.width + x) * 4;
-      const lum = 0.2126 * img.data[i] + 0.7152 * img.data[i + 1] + 0.0722 * img.data[i + 2];
-      if (lum >= 128) body[y * rowBytes + (x >> 3)] |= 0x80 >> (x & 7); // WBMP: 1 = white
+      const lum =
+        0.2126 * (img.data[i] ?? 0) +
+        0.7152 * (img.data[i + 1] ?? 0) +
+        0.0722 * (img.data[i + 2] ?? 0);
+      if (lum >= 128)
+        body[y * rowBytes + (x >> 3)] = (body[y * rowBytes + (x >> 3)] ?? 0) | (0x80 >> (x & 7)); // WBMP: 1 = white
     }
   }
   const out = new Uint8Array(head.length + body.length);
@@ -239,7 +251,7 @@ export function decodeWbmp(bytes: Uint8Array): RawImage {
   const readVarint = () => {
     let value = 0;
     for (;;) {
-      const b = bytes[pos++];
+      const b = bytes[pos++] ?? 0;
       value = (value << 7) | (b & 0x7f);
       if (!(b & 0x80)) return value;
     }
@@ -251,7 +263,7 @@ export function decodeWbmp(bytes: Uint8Array): RawImage {
   const data = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const bit = (bytes[pos + y * rowBytes + (x >> 3)] >> (7 - (x & 7))) & 1;
+      const bit = ((bytes[pos + y * rowBytes + (x >> 3)] ?? 0) >> (7 - (x & 7))) & 1;
       const g = bit === 1 ? 255 : 0;
       const i = (y * width + x) * 4;
       data[i] = data[i + 1] = data[i + 2] = g;
@@ -321,11 +333,17 @@ export function decodeAco(bytes: Uint8Array): Swatch[] {
         }
         if (text) name = text;
       }
-      if (space === 0) out.push({ name, r: c[0] >> 8, g: c[1] >> 8, b: c[2] >> 8 });
+      if (space === 0)
+        out.push({ name, r: (c[0] ?? 0) >> 8, g: (c[1] ?? 0) >> 8, b: (c[2] ?? 0) >> 8 });
       else if (space === 2)
-        out.push({ name, r: 255 - (c[0] >> 8), g: 255 - (c[1] >> 8), b: 255 - (c[2] >> 8) }); // CMYK approx
+        out.push({
+          name,
+          r: 255 - ((c[0] ?? 0) >> 8),
+          g: 255 - ((c[1] ?? 0) >> 8),
+          b: 255 - ((c[2] ?? 0) >> 8),
+        }); // CMYK approx
       else if (space === 8) {
-        const g = Math.round((c[0] / 10000) * 255);
+        const g = Math.round(((c[0] ?? 0) / 10000) * 255);
         out.push({ name, r: g, g, b: g });
       }
     }
@@ -421,7 +439,9 @@ export function decodeAse(bytes: Uint8Array): Swatch[] {
         const b = v.getFloat32(pos + 8, false);
         out.push({ name, r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) });
       } else if (model === 'CMYK') {
-        const [c, m, y, k] = [0, 1, 2, 3].map((i) => v.getFloat32(pos + i * 4, false));
+        const [c = 0, m = 0, y = 0, k = 0] = [0, 1, 2, 3].map((i) =>
+          v.getFloat32(pos + i * 4, false),
+        );
         out.push({
           name,
           r: Math.round(255 * (1 - c) * (1 - k)),
@@ -456,7 +476,7 @@ export function parseCubeLut(text: string): CubeLut {
     if (!line || line.startsWith('#')) continue;
     const titleMatch = /^TITLE\s+"(.*)"$/.exec(line);
     if (titleMatch) {
-      title = titleMatch[1];
+      title = titleMatch[1] ?? '';
       continue;
     }
     if (line.startsWith('LUT_3D_SIZE')) {
@@ -499,7 +519,7 @@ export function serializeCubeLut(lut: CubeLut): string {
   ];
   for (let i = 0; i < lut.table.length; i += 3) {
     lines.push(
-      `${lut.table[i].toFixed(6)} ${lut.table[i + 1].toFixed(6)} ${lut.table[i + 2].toFixed(6)}`,
+      `${(lut.table[i] ?? 0).toFixed(6)} ${(lut.table[i + 1] ?? 0).toFixed(6)} ${(lut.table[i + 2] ?? 0).toFixed(6)}`,
     );
   }
   return `${lines.join('\n')}\n`;
@@ -548,27 +568,29 @@ export function applyCubeLut(img: RawImage, lut: CubeLut): RawImage {
   };
   for (let i = 0; i < data.length; i += 4) {
     const coords = [0, 1, 2].map((c) => {
-      const v = (data[i + c] / 255 - lut.domainMin[c]) / (lut.domainMax[c] - lut.domainMin[c] || 1);
+      const v =
+        ((data[i + c] ?? 0) / 255 - (lut.domainMin[c] ?? 0)) /
+        ((lut.domainMax[c] ?? 0) - (lut.domainMin[c] ?? 0) || 1);
       return Math.min(1, Math.max(0, v)) * (n - 1);
     });
     const lo = coords.map(Math.floor);
     const hi = lo.map((v) => Math.min(n - 1, v + 1));
-    const frac = coords.map((v, c) => v - lo[c]);
+    const frac = coords.map((v, c) => v - (lo[c] ?? 0));
     for (let c = 0; c < 3; c++) {
       let value = 0;
-      for (const [rb, rw] of [
-        [lo[0], 1 - frac[0]],
+      for (const [rb = 0, rw = 0] of [
+        [lo[0], 1 - (frac[0] ?? 0)],
         [hi[0], frac[0]],
       ] as const)
-        for (const [gb, gw] of [
-          [lo[1], 1 - frac[1]],
+        for (const [gb = 0, gw = 0] of [
+          [lo[1], 1 - (frac[1] ?? 0)],
           [hi[1], frac[1]],
         ] as const)
-          for (const [bb, bw] of [
-            [lo[2], 1 - frac[2]],
+          for (const [bb = 0, bw = 0] of [
+            [lo[2], 1 - (frac[2] ?? 0)],
             [hi[2], frac[2]],
           ] as const)
-            value += sample(rb, gb, bb, c) * rw * gw * bw;
+            value += (sample(rb, gb, bb, c) ?? 0) * rw * gw * bw;
       data[i + c] = Math.round(Math.min(1, Math.max(0, value)) * 255);
     }
   }

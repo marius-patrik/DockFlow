@@ -232,7 +232,8 @@ export function ZonesSection({
                     const layers = event.target.checked
                       ? [...zoneLayers(zone), layer]
                       : zoneLayers(zone).filter((candidate) => candidate !== layer);
-                    if (layers.length) patchZone({ layers, layer: layers[0] });
+                    const firstLayer = layers[0];
+                    if (firstLayer) patchZone({ layers, layer: firstLayer });
                   }}
                 />
                 {layer}

@@ -256,10 +256,10 @@ export function slicesFromGuides(doc: VectorDocument): SliceDef[] {
       slices.push({
         id: newId('slice'),
         name: `Slice ${r + 1}-${c + 1}`,
-        x: xs[c],
-        y: ys[r],
-        width: xs[c + 1] - xs[c],
-        height: ys[r + 1] - ys[r],
+        x: xs[c] ?? board.x,
+        y: ys[r] ?? board.y,
+        width: (xs[c + 1] ?? 0) - (xs[c] ?? 0),
+        height: (ys[r + 1] ?? 0) - (ys[r] ?? 0),
         type: 'image',
       });
     }
@@ -290,14 +290,13 @@ export function imageMapHtml(
     for (const node of nodes) {
       if (node.hyperlink) {
         const b = nodeBounds(node);
-        const points = [
+        const corners: [number, number][] = [
           [b.x, b.y],
           [b.x + b.width, b.y],
           [b.x + b.width, b.y + b.height],
           [b.x, b.y + b.height],
-        ]
-          .map(([x, y]) => `${Math.round(x)},${Math.round(y)}`)
-          .join(',');
+        ];
+        const points = corners.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(',');
         areas.push(
           `  <area shape="poly" coords="${points}" href="${escAttr(node.hyperlink)}" alt="${escAttr(node.altText ?? node.name)}">`,
         );
@@ -360,7 +359,7 @@ export function quantizePalette(
   }
   const channel = (color: string, ch: number) => {
     const { r, g, b } = colorToRgba01(color);
-    return [r * 0.9, g * 1.2, b * 0.7][ch];
+    return [r * 0.9, g * 1.2, b * 0.7][ch] ?? 0;
   };
   let boxes: Box[] = [{ colors: unique }];
   while (boxes.length < target) {
@@ -381,6 +380,7 @@ export function quantizePalette(
     });
     if (splitIndex < 0) break;
     const box = boxes[splitIndex];
+    if (box === undefined) break;
     const sorted = [...box.colors].sort(
       (a, b) => channel(a, splitChannel) - channel(b, splitChannel),
     );
@@ -405,7 +405,7 @@ export function quantizePalette(
     );
     const representative =
       method === 'selective' && box.colors.length > 1
-        ? box.colors[0]
+        ? (box.colors[0] ?? '#000000')
         : rgba01ToHex({
             r: avg.r / box.colors.length,
             g: avg.g / box.colors.length,
@@ -506,7 +506,10 @@ export function animatedSvgMarkup(svg: string, mode: 'pulse' | 'fade' | 'spin'):
 
 export type ColourVisionType = 'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia';
 
-export const VISION_MATRICES: Record<ColourVisionType, number[]> = {
+export const VISION_MATRICES: Record<
+  ColourVisionType,
+  [number, number, number, number, number, number, number, number, number]
+> = {
   protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
   deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
   tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],

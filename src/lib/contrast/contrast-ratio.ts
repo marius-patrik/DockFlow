@@ -25,6 +25,6 @@ export function contrastRatio(foreground: Rgba, background: Rgba): number {
           b: foreground.b * foreground.a + background.b * (1 - foreground.a),
           a: 1,
         };
-  const [hi, lo] = [luminance(painted), luminance(background)].sort((x, y) => y - x);
+  const [hi = 0, lo = 0] = [luminance(painted), luminance(background)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }

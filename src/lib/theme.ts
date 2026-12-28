@@ -159,7 +159,7 @@ export function themeColorHex(name: string, fallback: string): string {
   for (let depth = 0; depth < 5; depth++) {
     const ref = value.match(/^var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)$/);
     if (!ref) break;
-    value = computedThemeVar(ref[1]);
+    value = computedThemeVar(ref[1] ?? '');
   }
   return normalizeCssColor(value, fallback);
 }

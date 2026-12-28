@@ -13,13 +13,13 @@ import { xlsxToWorkbook } from '../../src/server/sheet-xlsx/xlsx-to-workbook';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Calc');
-  wb.sheets['sheet-1'].cellData = {
+  wb.sheets['sheet-1']!.cellData = {
     '0': { '0': { v: 2 }, '1': { f: '=A1*3', v: 0 }, '2': { f: '=B1+1', v: 0 } },
   };
   return wb;
 }
 const cell = (wb: SheetWorkbook, row: number, col: number) =>
-  wb.sheets['sheet-1'].cellData[String(row)]?.[String(col)];
+  wb.sheets['sheet-1']!.cellData[String(row)]?.[String(col)];
 
 describe('sheet calculation (slice 19)', () => {
   test('manual mode keeps stored values stale on auto, Calculate Now updates', () => {
@@ -40,13 +40,13 @@ describe('sheet calculation (slice 19)', () => {
     const wb = workbook();
     wb.sheetOrder.push('sheet-2');
     wb.sheets['sheet-2'] = {
-      ...structuredClone(wb.sheets['sheet-1']),
+      ...structuredClone(wb.sheets['sheet-1']!),
       id: 'sheet-2',
       name: 'Sheet2',
       cellData: { '0': { '0': { f: '=Sheet1!C1*10', v: 0 } } },
     };
     const sheetOnly = calculateWorkbookNow(wb, { scope: 'sheet', sheetName: 'Sheet2' });
-    expect(sheetOnly.workbook.sheets['sheet-2'].cellData['0']['0'].v).toBe(70);
+    expect(sheetOnly.workbook.sheets['sheet-2']!.cellData['0']!['0']!.v).toBe(70);
     expect(cell(sheetOnly.workbook, 0, 1)?.v).toBe(0);
     const full = calculateWorkbookNow(wb, { scope: 'full' });
     expect(full.stats.scope).toBe('full');
@@ -55,7 +55,7 @@ describe('sheet calculation (slice 19)', () => {
 
   test('automatic except data tables skips TABLE cells on auto trigger', () => {
     const wb = workbook();
-    wb.sheets['sheet-1'].cellData['1'] = { '0': { f: '=TABLE(A1)', v: 99 } };
+    wb.sheets['sheet-1']!.cellData['1'] = { '0': { f: '=TABLE(A1)', v: 99 } };
     const { workbook: except } = setCalculationSettings(wb, {
       mode: 'autoExceptDataTables',
     });
@@ -70,7 +70,7 @@ describe('sheet calculation (slice 19)', () => {
   test('iterative calculation converges circular formulas to a fixed point', () => {
     const wb = blankWorkbook('Iterate');
     // A1 = B1/2 + 1, B1 = A1  =>  A1 = 2
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': { '0': { f: '=B1/2+1', v: 0 }, '1': { f: '=A1', v: 0 } },
     };
     const off = calculateWorkbookNow(wb);
@@ -97,7 +97,7 @@ describe('sheet calculation (slice 19)', () => {
     expect(isVolatileFormula('="NOW()"')).toBe(false);
     expect(isVolatileFormula('=SUM(A1:A2)')).toBe(false);
     const wb = workbook();
-    wb.sheets['sheet-1'].cellData['1'] = { '0': { f: '=TODAY()', v: 1 } };
+    wb.sheets['sheet-1']!.cellData['1'] = { '0': { f: '=TODAY()', v: 1 } };
     const status = calculationStatus(wb);
     expect(status.volatile).toEqual(['Sheet1!A2']);
     expect(status.dirty.map((d) => d.ref)).toContain('A2');
@@ -109,7 +109,7 @@ describe('sheet calculation (slice 19)', () => {
   test('precision as displayed rounds results to the format decimals', () => {
     const wb = blankWorkbook('Precision');
     wb.styles = { money: { n: { pattern: '0.00' } } };
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': {
         '0': { f: '=1/3', s: 'money' },
         '1': { f: '=A1*3' },
@@ -127,7 +127,7 @@ describe('sheet calculation (slice 19)', () => {
 
   test('1904 date system shifts serials by 1462 days', () => {
     const wb = blankWorkbook('Dates');
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': { '0': { f: '=DATE(2026,1,1)' }, '1': { f: '=YEAR(A1)' } },
     };
     const base = calculateWorkbookNow(wb);
@@ -141,7 +141,7 @@ describe('sheet calculation (slice 19)', () => {
 
   test('external links detected with prompt decision from the setting', () => {
     const wb = workbook();
-    wb.sheets['sheet-1'].cellData['1'] = { '0': { f: "='[Budget.xlsx]Sheet1'!A1" } };
+    wb.sheets['sheet-1']!.cellData['1'] = { '0': { f: "='[Budget.xlsx]Sheet1'!A1" } };
     expect(calculationStatus(wb).externalLinks).toEqual(['Budget.xlsx']);
     expect(calculationStatus(wb).externalLinkPrompt).toBe('update');
     const ask = setCalculationSettings(wb, { externalLinkUpdate: 'manual' }).workbook;

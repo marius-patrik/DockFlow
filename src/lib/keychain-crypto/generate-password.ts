@@ -19,12 +19,12 @@ export function generatePassword(options: GeneratorOptions): string {
   const length = Math.max(options.length, sets.length);
   const chars: string[] = [];
   // Guarantee at least one character from every selected set, then fill.
-  for (const set of sets) chars.push(set[randomIndex(set.length)]);
-  while (chars.length < length) chars.push(alphabet[randomIndex(alphabet.length)]);
+  for (const set of sets) chars.push(set[randomIndex(set.length)] ?? '');
+  while (chars.length < length) chars.push(alphabet[randomIndex(alphabet.length)] ?? '');
   // Fisher–Yates shuffle so guaranteed characters are not at the front.
   for (let i = chars.length - 1; i > 0; i--) {
     const j = randomIndex(i + 1);
-    [chars[i], chars[j]] = [chars[j], chars[i]];
+    [chars[i], chars[j]] = [chars[j]!, chars[i]!];
   }
   return chars.join('');
 }

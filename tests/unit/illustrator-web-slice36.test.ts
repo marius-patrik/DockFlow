@@ -122,14 +122,14 @@ describe('vector slice 36: §22 web/export remainder', () => {
     expect(result.ignored.map((i) => i.reason).sort()).toEqual(['invalid', 'locked', 'unknown']);
     const rows = colourTableRows(palette, mapping, { '#ff0000': '#0000ff' }, ['#00ff00']);
     expect(rows[0]).toMatchObject({ colour: '#ff0000', editedTo: '#0000ff', sources: 1 });
-    expect(rows[1].locked).toBe(true);
+    expect(rows[1]!.locked).toBe(true);
   });
 
   test('hyperlink targets: objects + slices, hidden skipped, board clip', () => {
     const doc = linkedDoc();
     const targets = hyperlinkTargets(doc);
     expect(targets.map((t) => t.id)).toEqual(['n1', 's1']);
-    const clipped = hyperlinkTargetsForBoard(doc, doc.artboards[0]);
+    const clipped = hyperlinkTargetsForBoard(doc, doc.artboards[0]!);
     expect(clipped.find((t) => t.id === 's1')?.width).toBe(100);
     expect(hyperlinkTargetsForBoard(doc, { x: 2000, y: 2000, width: 10, height: 10 })).toHaveLength(
       0,
@@ -139,7 +139,7 @@ describe('vector slice 36: §22 web/export remainder', () => {
   test('PDF link annotations carry URI + alt contents', async () => {
     const doc = linkedDoc();
     const pdf = await PDFDocument.create();
-    const board = doc.artboards[0];
+    const board = doc.artboards[0]!;
     const page = pdf.addPage([board.width, board.height]);
     const count = addPdfLinkAnnotations(
       pdf,

@@ -37,9 +37,9 @@ describe('slide masters §12', () => {
   test('legacy deck parses and synthesises default master with 11 layouts', () => {
     const deck = ensureMasters(blankDeck());
     expect(deck.masters).toHaveLength(1);
-    expect(deck.masters[0].layouts).toHaveLength(11);
+    expect(deck.masters[0]!.layouts).toHaveLength(11);
     expect(SLIDE_LAYOUTS).toHaveLength(11);
-    expect(deck.masters[0].bodyStyles).toHaveLength(9);
+    expect(deck.masters[0]!.bodyStyles).toHaveLength(9);
     expect(slideDeckSchema.parse(JSON.parse(JSON.stringify(deck)))).toBeTruthy();
   });
 
@@ -60,19 +60,19 @@ describe('slide masters §12', () => {
 
   test('master CRUD, preserve, delete-unused, apply to selected', () => {
     let deck = ensureMasters(blankDeck());
-    const first = deck.masters[0].id;
+    const first = deck.masters[0]!.id;
     deck = insertMaster(deck, 'Second');
     expect(deck.masters).toHaveLength(2);
     const second = deck.activeMasterId;
     deck = renameMaster(deck, second, 'Renamed');
-    expect(deck.masters[1].name).toBe('Renamed');
+    expect(deck.masters[1]!.name).toBe('Renamed');
     deck = duplicateMaster(deck, second);
     expect(deck.masters).toHaveLength(3);
     deck = setMasterPreserve(deck, second, true);
     deck = deleteMaster(deck, second);
     expect(deck.masters.some((m) => m.id === second)).toBe(true);
-    deck = applyMaster(deck, first, [deck.slides[0].id]);
-    expect(deck.slides[0].masterId).toBe(first);
+    deck = applyMaster(deck, first, [deck.slides[0]!.id]);
+    expect(deck.slides[0]!.masterId).toBe(first);
     deck = deleteUnusedMasters(deck);
     expect(deck.masters.map((m) => m.id)).toContain(first);
     expect(deck.masters.map((m) => m.id)).toContain(second);
@@ -81,15 +81,15 @@ describe('slide masters §12', () => {
 
   test('layout CRUD, gallery toggle, placeholder editing', () => {
     let deck = ensureMasters(blankDeck());
-    const masterId = deck.masters[0].id;
+    const masterId = deck.masters[0]!.id;
     deck = insertLayout(deck, masterId, 'My layout');
-    const layout = deck.masters[0].layouts.at(-1);
+    const layout = deck.masters[0]!.layouts.at(-1);
     if (!layout) throw new Error('layout missing');
     deck = renameLayout(deck, masterId, layout.id, 'Hero');
     deck = setLayoutGallery(deck, masterId, layout.id, false);
     deck = insertPlaceholder(deck, masterId, layout.id, 'picture');
     deck = insertPlaceholder(deck, masterId, layout.id, 'chart');
-    let current = deck.masters[0].layouts.find((l) => l.id === layout.id);
+    let current = deck.masters[0]!.layouts.find((l) => l.id === layout.id);
     expect(current?.name).toBe('Hero');
     expect(current?.showInGallery).toBe(false);
     expect(current?.placeholders.some((p) => p.type === 'picture')).toBe(true);
@@ -97,21 +97,21 @@ describe('slide masters §12', () => {
     if (!picture) throw new Error('picture placeholder missing');
     deck = setPlaceholderPrompt(deck, masterId, layout.id, picture.id, 'Drop hero image');
     deck = movePlaceholder(deck, masterId, layout.id, picture.id, { x: 1, y: 2, w: 5, h: 3 });
-    current = deck.masters[0].layouts.find((l) => l.id === layout.id);
+    current = deck.masters[0]!.layouts.find((l) => l.id === layout.id);
     expect(current?.placeholders.find((p) => p.id === picture.id)?.prompt).toBe('Drop hero image');
     expect(current?.placeholders.find((p) => p.id === picture.id)?.x).toBe(1);
     deck = removePlaceholder(deck, masterId, layout.id, picture.id);
     deck = duplicateLayout(deck, masterId, layout.id);
-    expect(deck.masters[0].layouts.at(-1)?.name).toBe('Hero copy');
+    expect(deck.masters[0]!.layouts.at(-1)?.name).toBe('Hero copy');
     deck = deleteLayout(deck, masterId, layout.id);
-    expect(deck.masters[0].layouts.some((l) => l.id === layout.id)).toBe(false);
+    expect(deck.masters[0]!.layouts.some((l) => l.id === layout.id)).toBe(false);
   });
 
   test('create from custom layout and reflow without data loss', () => {
     let deck = ensureMasters(blankDeck());
-    const masterId = deck.masters[0].id;
+    const masterId = deck.masters[0]!.id;
     deck = insertLayout(deck, masterId, 'One body');
-    const layoutId = deck.masters[0].layouts.at(-1)?.id ?? '';
+    const layoutId = deck.masters[0]!.layouts.at(-1)?.id ?? '';
     const fresh = createSlideFromLayoutDef(deck, masterId, layoutId);
     expect(fresh.layoutId).toBe(layoutId);
     expect(fresh.shapes.some((s) => s.role === 'title')).toBe(true);
@@ -119,7 +119,7 @@ describe('slide masters §12', () => {
       ...deck,
       slides: [
         {
-          ...deck.slides[0],
+          ...deck.slides[0]!,
           shapes: [
             makeSlideShape({
               kind: 'text',
@@ -162,7 +162,7 @@ describe('slide masters §12', () => {
       ],
     };
     deck = applyLayoutDefToSlide(deck, 0, masterId, layoutId);
-    const texts = deck.slides[0].shapes.map((s) => s.text);
+    const texts = deck.slides[0]!.shapes.map((s) => s.text);
     expect(texts).toContain('Keep title');
     expect(texts).toContain('Body one');
     expect(texts).toContain('Surplus body');
@@ -171,7 +171,7 @@ describe('slide masters §12', () => {
 
   test('propagation, background styles 1-12, defaults, handout/notes', () => {
     let deck = ensureMasters(blankDeck());
-    const masterId = deck.masters[0].id;
+    const masterId = deck.masters[0]!.id;
     deck = applyMaster(deck, masterId, null);
     deck = {
       ...deck,
@@ -192,12 +192,12 @@ describe('slide masters §12', () => {
       })),
     };
     deck = propagateMaster(deck, masterId);
-    expect(deck.slides[0].shapes.some((s) => s.backgroundGraphic)).toBe(true);
-    expect(deck.slides[0].shapes.find((s) => s.role === 'title')?.color).toBe('#123456');
+    expect(deck.slides[0]!.shapes.some((s) => s.backgroundGraphic)).toBe(true);
+    expect(deck.slides[0]!.shapes.find((s) => s.role === 'title')?.color).toBe('#123456');
     for (let style = 1; style <= 12; style++)
       expect(backgroundStyle12(deck.theme, style).kind).toBeTruthy();
     deck = applyMasterBackgroundStyle(deck, masterId, 9);
-    expect(deck.slides[0].backgroundFill.kind).toBe('gradient');
+    expect(deck.slides[0]!.backgroundFill.kind).toBe('gradient');
     const source = makeSlideShape({ kind: 'rect', fill: '#ff0000', lineColor: '#00ff00' });
     deck = setDefaultStyle(deck, masterId, 'shape', source);
     const styled = withDefaultStyle(

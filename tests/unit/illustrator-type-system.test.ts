@@ -83,7 +83,7 @@ describe('vector type system (slice 25)', () => {
     const o = { ...defaultTypeAreaOptions(), rows: 2, columns: 2, flow: 'rows-first' as const };
     const cells = typeAreaCells({ x: 0, y: 0, width: 212, height: 112 }, o);
     expect(cells).toHaveLength(4);
-    expect(cells[1].x).toBeGreaterThan(cells[0].x);
+    expect(cells[1]!.x).toBeGreaterThan(cells[0]!.x);
     expect(firstBaselineOffset(o, 20)).toBe(16);
     expect(fitHeadlineSize('HEAD', 400, () => measure)).toBe(1000);
     expect(opticalMarginOffset('“Quote.”', 100).left).toBeGreaterThan(0);
@@ -105,8 +105,8 @@ describe('vector type system (slice 25)', () => {
   });
   test('tabs expand to stops with leaders', () => {
     const out = expandTabs('Item\t12', [{ position: 100, align: 'right', leader: '.' }], measure);
-    expect(out[1].x).toBe(80);
-    expect(out[1].leader).toBe('.');
+    expect(out[1]!.x).toBe(80);
+    expect(out[1]!.leader).toBe('.');
   });
   test('touch type + selection ranges', () => {
     const node = setTouchTypeChar(textNode(), 2, { rotation: 15, scaleX: 120 });
@@ -120,10 +120,10 @@ describe('vector type system (slice 25)', () => {
     expect(issues.map((i) => i.word)).toContain('quik');
     expect(spellcheck('the quik', 'en', ['quik'])).toHaveLength(0);
     const status = fontStatus(['Missing Font', 'Noto Color Emoji'], ['Noto Sans']);
-    expect(status[0].installed).toBe(false);
-    expect(status[0].substitute).toBe('Noto Sans');
-    expect(status[1].colourFont).toBe(true);
-    expect(status[1].emoji).toBe(true);
+    expect(status[0]!.installed).toBe(false);
+    expect(status[0]!.substitute).toBe('Noto Sans');
+    expect(status[1]!.colourFont).toBe(true);
+    expect(status[1]!.emoji).toBe(true);
   });
   test('find/replace font, redefine style, next style, variables, ports', () => {
     const doc = createDocument();
@@ -145,7 +145,7 @@ describe('vector type system (slice 25)', () => {
       character: { fontFamily: 'New' },
     });
     const redefined = redefineCharacterStyle(doc, 'cs1', 't1');
-    expect(redefined.characterStyles[0].attrs.fontSize).toBe(30);
+    expect(redefined.characterStyles[0]!.attrs.fontSize).toBe(30);
     expect(nextStyleChain(doc, 'p1', 3)).toEqual(['p1', 'p2']);
     expect(bindTextVariables('Hi {{name}} {{missing}}', { name: 'Patrik' })).toEqual({
       text: 'Hi Patrik {{missing}}',
@@ -158,12 +158,12 @@ describe('vector type system (slice 25)', () => {
   });
   test('stylistic sets, named instances, CJK vertical metrics', () => {
     expect(STYLISTIC_SETS).toHaveLength(20);
-    expect(STYLISTIC_SETS[19].tag).toBe('ss20');
+    expect(STYLISTIC_SETS[19]!.tag).toBe('ss20');
     const instances = namedInstances({ wght: { min: 100, default: 400, max: 900 } });
     expect(instances.map((i) => i.name)).toContain('Bold');
     const vm = verticalMetrics('漢a。');
     expect(vm[0]).toMatchObject({ advanceEm: 1, rotated: false });
-    expect(vm[1].rotated).toBe(true);
-    expect(vm[2].kinsoku).toBe('start-prohibited');
+    expect(vm[1]!.rotated).toBe(true);
+    expect(vm[2]!.kinsoku).toBe('start-prohibited');
   });
 });

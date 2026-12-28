@@ -15,7 +15,7 @@ function schemaTables(): string[] {
   for (const file of readdirSync(path.join(root, 'src/db'))) {
     if (!file.endsWith('schema.ts')) continue;
     const src = readFileSync(path.join(root, 'src/db', file), 'utf8');
-    for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]);
+    for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]!);
   }
   return [...names].sort();
 }

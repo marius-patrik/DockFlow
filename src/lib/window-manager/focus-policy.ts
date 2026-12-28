@@ -25,7 +25,7 @@ export function isWindowFocusMode(value: unknown): value is WindowFocusMode {
 
 export function cycleWindowFocusMode(current: WindowFocusMode): WindowFocusMode {
   const index = WINDOW_FOCUS_MODES.findIndex((mode) => mode.id === current);
-  return WINDOW_FOCUS_MODES[(index + 1) % WINDOW_FOCUS_MODES.length].id;
+  return WINDOW_FOCUS_MODES[(index + 1) % WINDOW_FOCUS_MODES.length]?.id ?? current;
 }
 
 /** Autoraise delay bounds (ms); 0 = raise immediately on hover focus. */
@@ -87,7 +87,7 @@ export function stepFocusHistory(
 ): { history: FocusHistory; panelId: string | null } {
   let index = history.index + delta;
   while (index >= 0 && index < history.entries.length) {
-    const panelId = history.entries[index];
+    const panelId = history.entries[index] ?? '';
     if (exists(panelId)) return { history: { ...history, index }, panelId };
     index += delta;
   }

@@ -99,13 +99,13 @@ describe('computeTilingRects', () => {
   });
   test('main-stack ratio and stack split', () => {
     const rects = computeTilingRects('main-stack', 3, area, 0, 0.6);
-    expect(rects[0].width).toBe(600);
+    expect(rects[0]!.width).toBe(600);
     expect(rects[1]).toEqual({ x: 600, y: 0, width: 400, height: 400 });
-    expect(rects[2].y).toBe(400);
+    expect(rects[2]!.y).toBe(400);
   });
   test('spiral halves alternating axes, last takes rest', () => {
     const rects = computeTilingRects('spiral', 3, area);
-    expect(rects[0].width).toBe(500);
+    expect(rects[0]!.width).toBe(500);
     expect(rects[1]).toEqual({ x: 500, y: 0, width: 500, height: 400 });
     expect(rects[2]).toEqual({ x: 500, y: 400, width: 500, height: 400 });
   });
@@ -139,7 +139,7 @@ describe('computeTilingRects', () => {
       { from: 2, direction: 'below' },
     ]);
     // Two windows degrade to main-stack (no empty side column).
-    expect(computeTilingRects('center-main', 2, area, 0, 0.5)[0].width).toBe(500);
+    expect(computeTilingRects('center-main', 2, area, 0, 0.5)[0]!.width).toBe(500);
   });
   test('bsp balances halves and tree mirrors rects', () => {
     const rects = computeTilingRects('bsp', 4, area);
@@ -217,9 +217,9 @@ describe('workspace model', () => {
     meta.floatGeometry = { chat: { x: 1, y: 2, width: 300, height: 200 } };
     meta.minimized = [{ panelId: 'files', mode: 'floating', rect: null }];
     const parsed = parseWindowsMeta({ ...meta, floatGeometry: { ...meta.floatGeometry, bad: 3 } });
-    expect(parsed.floatGeometry.chat.width).toBe(300);
+    expect(parsed.floatGeometry.chat!.width).toBe(300);
     expect(parsed.floatGeometry.bad).toBeUndefined();
-    expect(parsed.minimized[0].panelId).toBe('files');
+    expect(parsed.minimized[0]!.panelId).toBe('files');
   });
   test('next workspace picks free number', () => {
     const meta = defaultWindowsMeta();
@@ -263,15 +263,15 @@ describe('window rules', () => {
   test('meta round-trips rules + per-workspace tiling, legacy seeds slots', () => {
     const meta = defaultWindowsMeta();
     meta.rules = [{ match: 'browser:*', mode: 'floating', workspaceId: 'ws-2' }];
-    meta.workspaces[0].tilingLayout = 'spiral';
+    meta.workspaces[0]!.tilingLayout = 'spiral';
     const parsed = parseWindowsMeta(JSON.parse(JSON.stringify(meta)));
-    expect(parsed.rules[0].workspaceId).toBe('ws-2');
-    expect(parsed.workspaces[0].tilingLayout).toBe('spiral');
+    expect(parsed.rules[0]!.workspaceId).toBe('ws-2');
+    expect(parsed.workspaces[0]!.tilingLayout).toBe('spiral');
     const legacy = parseWindowsMeta({
       tilingLayout: 'columns',
       workspaces: [{ id: 'ws-1', name: '1', blob: null, pendingPanels: [] }],
     });
-    expect(legacy.workspaces[0].tilingLayout).toBe('columns');
+    expect(legacy.workspaces[0]!.tilingLayout).toBe('columns');
     expect(nextWorkspace(parsed).tilingLayout).toBe(parsed.tilingLayout);
   });
 });
@@ -311,9 +311,9 @@ describe('workspace minimap', () => {
       'music',
       'settings',
     ]);
-    expect(windows[0].rect.width).toBeCloseTo(0.3);
-    expect(windows[1].rect).toEqual({ x: 0.3, y: 0, width: 0.7, height: 0.5 });
-    expect(windows[3].rect).toEqual({ x: 0.5, y: 0.5, width: 0.25, height: 0.25 });
+    expect(windows[0]!.rect.width).toBeCloseTo(0.3);
+    expect(windows[1]!.rect).toEqual({ x: 0.3, y: 0, width: 0.7, height: 0.5 });
+    expect(windows[3]!.rect).toEqual({ x: 0.5, y: 0.5, width: 0.25, height: 0.25 });
     expect(workspaceMinimap(null)).toEqual([]);
     expect(workspaceMinimap({ grid: 'no' })).toEqual([]);
   });
@@ -381,7 +381,7 @@ describe('window rules editor helpers', () => {
     expect(matchWindowRule(next, 'browser:1')?.snapZone).toBe('right-half');
   });
   test('move reorders within bounds only', () => {
-    expect(moveWindowRule(rules, 'editor:src/App.tsx', -1)[0].match).toBe('editor:src/App.tsx');
+    expect(moveWindowRule(rules, 'editor:src/App.tsx', -1)[0]!.match).toBe('editor:src/App.tsx');
     expect(moveWindowRule(rules, 'editor:*', -1)).toBe(rules);
     expect(moveWindowRule(rules, 'nope', 1)).toBe(rules);
   });
@@ -414,14 +414,14 @@ describe('workspace ops (slice 4)', () => {
   test('adjacent wraps; single workspace has no neighbour', () => {
     expect(adjacentWorkspaceId(slots, 'ws-3', 1)).toBe('ws-1');
     expect(adjacentWorkspaceId(slots, 'ws-1', -1)).toBe('ws-3');
-    expect(adjacentWorkspaceId([slots[0]], 'ws-1', 1)).toBeNull();
+    expect(adjacentWorkspaceId([slots[0]!], 'ws-1', 1)).toBeNull();
   });
   test('delete guard: not last, not active; empty detection', () => {
     expect(canDeleteWorkspace(slots, 'ws-1', 'ws-2')).toBe(true);
     expect(canDeleteWorkspace(slots, 'ws-1', 'ws-1')).toBe(false);
-    expect(canDeleteWorkspace([slots[0]], 'ws-1', 'ws-1')).toBe(false);
-    expect(isEmptyWorkspace(slots[1])).toBe(true);
-    expect(isEmptyWorkspace(slots[2])).toBe(false);
+    expect(canDeleteWorkspace([slots[0]!], 'ws-1', 'ws-1')).toBe(false);
+    expect(isEmptyWorkspace(slots[1]!)).toBe(true);
+    expect(isEmptyWorkspace(slots[2]!)).toBe(false);
   });
 });
 
@@ -441,7 +441,7 @@ describe('floating arrange (slice 4)', () => {
     expect(new Set(rects.map((r) => r.x)).size).toBeLessThan(30);
   });
   test('cascade caps oversized windows to the area', () => {
-    const [rect] = cascadeRects([{ x: 0, y: 0, width: 5000, height: 5000 }], area);
+    const rect = cascadeRects([{ x: 0, y: 0, width: 5000, height: 5000 }], area)[0]!;
     expect(rect.width).toBeLessThanOrEqual(area.width);
     expect(rect.height).toBeLessThanOrEqual(area.height);
   });
@@ -480,8 +480,8 @@ describe('desktop ops (slice 5)', () => {
     ];
     const next = duplicateWorkspaceSlot(slots, 'ws-1', 'ws-3', { any: true });
     expect(next?.map((slot) => slot.id)).toEqual(['ws-1', 'ws-3', 'ws-2']);
-    expect(next?.[1].name).toBe('1 copy 2');
-    expect(next?.[1].blob).toEqual({ any: true });
+    expect(next![1]!.name).toBe('1 copy 2');
+    expect(next![1]!.blob).toEqual({ any: true });
     expect(duplicateWorkspaceSlot(slots, 'nope', 'ws-9', null)).toBeNull();
     expect(duplicateWorkspaceSlot(slots, 'ws-1', 'ws-2', null)).toBeNull();
   });
@@ -489,9 +489,9 @@ describe('desktop ops (slice 5)', () => {
     expect(floatingGridRects(0, area)).toEqual([]);
     const four = floatingGridRects(4, area, 8);
     expect(four[0]).toEqual({ x: 8, y: 8, width: 488, height: 388 });
-    expect(four[3].x + four[3].width).toBeLessThanOrEqual(area.width);
-    expect(four[3].y + four[3].height).toBeLessThanOrEqual(area.height);
-    expect(floatingGridRects(1, area, 8)[0].width).toBe(984);
+    expect(four[3]!.x + four[3]!.width).toBeLessThanOrEqual(area.width);
+    expect(four[3]!.y + four[3]!.height).toBeLessThanOrEqual(area.height);
+    expect(floatingGridRects(1, area, 8)[0]!.width).toBe(984);
   });
   test('meta parses sticky/showDesktopRestore defensively', () => {
     const meta = parseWindowsMeta({ sticky: ['a', 'a', 3], showDesktopRestore: 'junk' });
@@ -553,7 +553,7 @@ describe('layout presets (slice 7)', () => {
     expect(one).toHaveLength(1);
     const two = upsertLayoutPreset(one ?? [], 'focus', { layout: {} }, 'grid');
     expect(two).toHaveLength(1);
-    expect(two?.[0]).toMatchObject({ id: one?.[0].id, name: 'focus', tilingLayout: 'grid' });
+    expect(two?.[0]).toMatchObject({ id: one![0]!.id, name: 'focus', tilingLayout: 'grid' });
     expect(upsertLayoutPreset([], '  ', blob, 'grid')).toBeNull();
     expect(upsertLayoutPreset([], 'X', null, 'grid')).toBeNull();
   });
@@ -570,11 +570,11 @@ describe('layout presets (slice 7)', () => {
   test('rename refuses empty/clash, remove drops', () => {
     const presets =
       upsertLayoutPreset(upsertLayoutPreset([], 'A', blob, 'grid') ?? [], 'B', blob, 'grid') ?? [];
-    expect(renameLayoutPreset(presets, presets[0].id, 'b')).toBeNull();
-    expect(renameLayoutPreset(presets, presets[0].id, ' ')).toBeNull();
+    expect(renameLayoutPreset(presets, presets[0]!.id, 'b')).toBeNull();
+    expect(renameLayoutPreset(presets, presets[0]!.id, ' ')).toBeNull();
     expect(renameLayoutPreset(presets, 'nope', 'C')).toBeNull();
-    expect(renameLayoutPreset(presets, presets[0].id, 'C')?.[0].name).toBe('C');
-    expect(removeLayoutPreset(presets, presets[0].id)).toHaveLength(1);
+    expect(renameLayoutPreset(presets, presets[0]!.id, 'C')![0]!.name).toBe('C');
+    expect(removeLayoutPreset(presets, presets[0]!.id)).toHaveLength(1);
   });
   test('parse drops junk/dupes/blobless; meta carries presets', () => {
     const parsed = parseLayoutPresets([
@@ -605,9 +605,9 @@ describe('display zones (slice 8)', () => {
     ]);
     expect(displayZoneRects('thirds', area).map((zone) => zone.width)).toEqual([400, 400, 400]);
     expect(displayZoneRects('quadrants', area)).toHaveLength(4);
-    expect(displayZoneRects('main-side', area)[0].width).toBe(744);
+    expect(displayZoneRects('main-side', area)[0]!.width).toBe(744);
     const gapped = displayZoneRects('halves', area, 12);
-    expect(gapped[1].x - (gapped[0].x + gapped[0].width)).toBe(12);
+    expect(gapped[1]!.x - (gapped[0]!.x + gapped[0]!.width)).toBe(12);
   });
   test('zone lookup by point/centre, nearest outside, adjacency wraps', () => {
     const zones = displayZoneRects('quadrants', area);
@@ -622,19 +622,19 @@ describe('display zones (slice 8)', () => {
   });
   test('move preserves relative geometry; full-zone fills next zone', () => {
     const zones = displayZoneRects('halves', area);
-    expect(moveRectToDisplayZone(zones[0], zones[0], zones[1])).toEqual(zones[1]);
+    expect(moveRectToDisplayZone(zones[0]!, zones[0]!, zones[1]!)).toEqual(zones[1]!);
     const half = { x: 300, y: 200, width: 300, height: 400 };
-    expect(moveRectToDisplayZone(half, zones[0], zones[1])).toEqual({
+    expect(moveRectToDisplayZone(half, zones[0]!, zones[1]!)).toEqual({
       x: 900,
       y: 200,
       width: 300,
       height: 400,
     });
     const oversized = { x: -50, y: 700, width: 900, height: 400 };
-    const moved = moveRectToDisplayZone(oversized, zones[0], zones[1]);
-    expect(moved.x).toBeGreaterThanOrEqual(zones[1].x);
-    expect(moved.x + moved.width).toBeLessThanOrEqual(zones[1].x + zones[1].width);
-    expect(moved.y + moved.height).toBeLessThanOrEqual(zones[1].y + zones[1].height);
+    const moved = moveRectToDisplayZone(oversized, zones[0]!, zones[1]!);
+    expect(moved.x).toBeGreaterThanOrEqual(zones[1]!.x);
+    expect(moved.x + moved.width).toBeLessThanOrEqual(zones[1]!.x + zones[1]!.width);
+    expect(moved.y + moved.height).toBeLessThanOrEqual(zones[1]!.y + zones[1]!.height);
   });
   test('cycle + guard + meta parse junk to single', () => {
     expect(cycleDisplayZoneLayout('single')).toBe('halves');

@@ -43,15 +43,17 @@ export async function performanceReadout(
 ) {
   const state = await loadWorkspaceState(userId);
   const prefs = state.preferences;
+  const performance = prefs.performance ?? {};
+  const historyCache = prefs.historyCache ?? {};
   const estimate = performanceEstimate({
     totalMemoryBytes: totalmem(),
-    memoryUsagePercent: Number(prefs.performance.memoryUsagePercent),
+    memoryUsagePercent: Number(performance.memoryUsagePercent ?? 70),
     width: doc?.width ?? 0,
     height: doc?.height ?? 0,
     layerCount: doc?.layerCount ?? 0,
-    historyStates: Number(prefs.historyCache.historyStates),
-    cacheLevels: Number(prefs.historyCache.cacheLevels),
-    graphicsProcessor: prefs.performance.graphicsProcessor === true,
+    historyStates: Number(historyCache.historyStates ?? 50),
+    cacheLevels: Number(historyCache.cacheLevels ?? 4),
+    graphicsProcessor: performance.graphicsProcessor === true,
   });
   let scratchDiskBytes = 0;
   try {
@@ -63,8 +65,8 @@ export async function performanceReadout(
     ...estimate,
     totalMemoryBytes: totalmem(),
     freeMemoryBytes: freemem(),
-    scratchDisk: String(prefs.performance.scratchDisk),
+    scratchDisk: String(performance.scratchDisk ?? 'data'),
     scratchDiskBytes,
-    cacheTileSizeKb: Number(prefs.historyCache.cacheTileSizeKb),
+    cacheTileSizeKb: Number(historyCache.cacheTileSizeKb ?? 1024),
   };
 }

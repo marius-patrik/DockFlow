@@ -311,7 +311,7 @@ check(
 function derToRaw(der: Uint8Array): Uint8Array {
   let offset = 2; // SEQUENCE + length (short form for P-256)
   const readInteger = (): Uint8Array => {
-    const length = der[offset + 1];
+    const length = der[offset + 1]!;
     let value = der.slice(offset + 2, offset + 2 + length);
     offset += 2 + length;
     while (value.length > 32) value = value.slice(1);

@@ -31,7 +31,8 @@ export function presetRate(rate: number, direction: 1 | -1): number {
   }
   return (
     [...RATE_PRESETS].reverse().find((preset) => preset < current - 1e-9) ??
-    RATE_PRESETS[RATE_PRESETS.length - 1]
+    RATE_PRESETS[RATE_PRESETS.length - 1] ??
+    0
   );
 }
 
