@@ -5740,3 +5740,30 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-28: 3D parity slice 37 workspaces/editors/customisation
+  (`docs/plans/blender-workspaces.md`): engine `workspaces.ts` /
+  `workspaces-operators.ts` (15 built-in workspace layouts, 23
+  editor types, area split/join/swap/duplicate + regions,
+  context-sensitive properties tabs, preferences model, theme
+  presets + JSON/XML codec, studio-light library, quick
+  favourites, 7 pie menus, fuzzy search, tooltips, status bar,
+  layout undo/redo + persistence, multi-panel revision sync),
+  `blender.workspaces/workspacesEvaluate/workspacesOperator`
+  auto-MCP, Workspaces sidebar section EN/CS/SK.
+  Unit tests 6/6; blender-smoke workspaces + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §19 annotated.
+  No drag splitters/full editor surfaces yet — model, codec,
+  search and sync are real over scene data.
+- 2026-12-28: 3D parity slice 38 keyboard/mouse/input
+  (`docs/plans/blender-input.md`): engine `input.ts` /
+  `input-operators.ts` (blender + industry-compatible keymap
+  presets, 87-binding catalogue §2–§19, chord algebra, context
+  resolution + panel-focus scoping, duplicate/shell conflict
+  detection, modal keymaps, input preferences, numeric field
+  expressions with units + driver prefix, drag-scrub maths,
+  RGB/HSV/HSL/hex + gamma colour fields, palette/eyedropper),
+  `blender.input/inputEvaluate/inputOperator` auto-MCP, Input
+  sidebar section EN/CS/SK. Unit tests 9/9; blender-smoke input
+  + MCP checks. Compound parity boxes stay unchecked (715 open),
+  §20 annotated. No OS hotkey capture/tablet hardware events yet
+  — model, resolution and field maths are real over scene data.
