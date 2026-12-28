@@ -13,8 +13,10 @@
  *
  * Batch mode is the DEFAULT (Patrik 2026-12-28 efficiency): serial
  * landing under strict dev invalidates every other PR per merge and
- * each re-runs full CI (median 5.7m). Default 4 batches, capped by
- * tip count; --batches N overrides, --serial/--batches 0 opts out.
+ * each re-runs full CI (median 5.7m). Adaptive default: 1 batch per
+ * ~10 tips, capped at 4 (1-2 typical — each batch is a serial CI
+ * wait, so fewer is faster until blast radius matters);
+ * --batches N overrides, --serial/--batches 0 opts out.
  * Clean stack tips are size-balanced into N batches;
  * N batch branches off origin/dev pre-merge their tips in PARALLEL
  * worktrees (same union resolution; a failed tip is aborted and
@@ -46,7 +48,12 @@
  * auto-merge armed, then landBatch polls mergeStateStatus +
  * statusCheckRollup and aborts the batch the moment a required
  * check fails (naming it) instead of blind-polling merge for
- * 10 minutes; only BEHIND/DIRTY re-updates and retries.
+ * 10 minutes; only BEHIND/DIRTY re-updates and retries. Pending
+ * polls never consume a re-update attempt (queue wait is not a
+ * failure — re-updating would restart CI for nothing). A batch
+ * that fails a required check is split in half and each half
+ * re-lands recursively (bisect), so one bad tip cannot block the
+ * whole batch; the failed parent PR is closed first.
  *
  * Safety: integration lock (shared with merge-queue), dirty
  * worktrees are skipped untouched (running agents), a branch whose
@@ -87,7 +94,17 @@ export function defaultBatches(
   serialFlag: boolean,
 ): number {
   if (serialFlag || requested === 0 || tipCount <= 1) return 0;
-  return Math.min(requested ?? 4, tipCount);
+  if (requested !== null) return Math.min(requested, tipCount);
+  // Adaptive: ~10 tips per batch, 1-4 total. Batches land serially
+  // (strict dev), so each extra batch is another full CI wait;
+  // split-on-fail bisect bounds the blast radius of a big batch.
+  return Math.min(4, Math.ceil(tipCount / 10), tipCount);
+}
+
+/** Split a failed batch's tips into two halves for bisect retry. */
+export function splitTips<T>(tips: T[]): [T[], T[]] {
+  const mid = Math.ceil(tips.length / 2);
+  return [tips.slice(0, mid), tips.slice(mid)];
 }
 const batchesArg = opt('--batches') ?? opt('--parallel');
 const batchesRequested = batchesArg === undefined ? null : Number(batchesArg) || 0;
@@ -671,15 +688,38 @@ export function classifyBatchPoll(input: {
   return { kind: 'ready' };
 }
 
-async function landBatch(batch: BatchResult): Promise<boolean> {
+export type LandBatchOutcome = 'landed' | 'check-failed' | 'failed';
+
+/** Close a failed batch PR so its armed auto-merge can never land
+ * the stale union later (bisect children supersede it). */
+async function closeBatchPr(batch: BatchResult, reason: string) {
+  const closed = await gh([
+    'pr',
+    'close',
+    batch.branch,
+    '--repo',
+    repoSlug,
+    '--delete-branch',
+    '--comment',
+    `Closed by land-all: ${reason}. Tips land via split batches or their own PRs.`,
+  ]);
+  if (closed.code !== 0)
+    console.log(`  ${batch.branch}: close failed: ${closed.out.trim().slice(-200)}`);
+}
+
+async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
+  // Attempts are consumed ONLY by BEHIND/DIRTY re-updates. Pending
+  // checks (runner queue) poll until the deadline without burning
+  // an attempt or pushing a re-update that would restart CI.
+  const pendingDeadlineMs = 45 * 60_000;
   for (let attempt = 1; attempt <= 4; attempt++) {
     await git(['fetch', 'origin', base]);
     if (!(await mergeUnion(batch.dir, `origin/${base}`, `${batch.branch} <- ${base}`)))
-      return false;
+      return 'failed';
     const push = await pushBranch(batch.branch);
     if (push.code !== 0) {
       console.log(`  ${batch.branch}: push failed ${push.out.slice(-300)}`);
-      return false;
+      return 'failed';
     }
     await gh([
       'pr',
@@ -703,7 +743,9 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
     // Fail-fast poll (was: blind `pr merge` every 10s for 10 min):
     // abort on required-check failure, re-update only on BEHIND.
     let reupdate = false;
-    for (let wait = 0; wait < 40 && !reupdate; wait++) {
+    let readyMergeFailures = 0;
+    const deadline = Date.now() + pendingDeadlineMs;
+    while (!reupdate) {
       const view = await gh([
         'pr',
         'view',
@@ -717,12 +759,13 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
       try {
         poll = classifyBatchPoll(JSON.parse(view.out));
       } catch {}
-      if (poll.kind === 'merged') return true;
+      if (poll.kind === 'merged') return 'landed';
       if (poll.kind === 'failed') {
         console.log(
           `  ${batch.branch}: required check(s) failed: ${poll.checks.join(', ')} — aborting batch (fail-fast, no blind poll)`,
         );
-        return false;
+        await closeBatchPr(batch, `required check(s) failed: ${poll.checks.join(', ')}`);
+        return 'check-failed';
       }
       if (poll.kind === 'behind') {
         reupdate = true;
@@ -730,12 +773,19 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
       }
       if (poll.kind === 'ready') {
         const merged = await gh(['pr', 'merge', batch.branch, '--repo', repoSlug, '--merge']);
-        if (merged.code === 0) return true;
+        if (merged.code === 0) return 'landed';
         if (/behind|out of date/i.test(merged.out)) {
           reupdate = true;
           break;
         }
         console.log(`  ${batch.branch}: pr merge: ${merged.out.trim().slice(-300)}`);
+        if (++readyMergeFailures >= 4) return 'failed';
+      }
+      if (Date.now() > deadline) {
+        console.log(
+          `  ${batch.branch}: checks still pending after ${pendingDeadlineMs / 60_000}m; leaving PR armed for auto-merge, not re-updating`,
+        );
+        return 'failed';
       }
       // Workflow runs can park in action_required; approve ours.
       const runs = await gh([
@@ -762,9 +812,9 @@ async function landBatch(batch: BatchResult): Promise<boolean> {
       } catch {}
       await Bun.sleep(15_000);
     }
-    console.log(`  ${batch.branch}: ${base} moved or check pending; re-updating (${attempt})`);
+    console.log(`  ${batch.branch}: ${base} moved; re-updating (${attempt})`);
   }
-  return false;
+  return 'failed';
 }
 
 async function landBatches(
@@ -797,17 +847,47 @@ async function landBatches(
   );
   const landed = new Set<string>();
   const failures: string[] = [];
-  for (const batch of built) {
+  let splitCounter = 0;
+  // Land one batch; on required-check failure split its tips in
+  // half and land each half recursively (fresh batch off latest
+  // base), so one bad tip blocks only itself. Depth-capped; a
+  // single-tip check failure names that tip as the failure.
+  const landOrBisect = async (batch: BatchResult, depth: number): Promise<void> => {
     failures.push(...batch.failed.map((t) => `${t}: union merge failed in ${batch.branch}`));
-    if (batch.landed.length === 0) continue;
-    console.log(`land-all: landing ${batch.branch} (${batch.landed.length} stack(s))`);
-    if (await landBatch(batch)) {
+    if (batch.landed.length === 0) return;
+    console.log(
+      `land-all: landing ${batch.branch} (${batch.landed.length} stack(s)${depth ? `, bisect depth ${depth}` : ''})`,
+    );
+    const outcome = await landBatch(batch);
+    if (outcome === 'landed') {
       for (const t of batch.landed) landed.add(t);
       await git(['fetch', 'origin', base]);
-    } else {
-      failures.push(`${batch.branch}: batch PR did not land (${batch.landed.join(', ')})`);
+      return;
     }
-  }
+    if (outcome === 'check-failed' && batch.landed.length > 1 && depth < 6) {
+      const halves = splitTips(batch.landed);
+      console.log(
+        `land-all: ${batch.branch} failed checks; bisecting ${batch.landed.length} tip(s) into ${halves.map((h) => h.length).join('+')}`,
+      );
+      for (const half of halves) {
+        await git(['fetch', 'origin', base]);
+        const child = await buildBatch(
+          splitCounter++,
+          `${stamp}s${depth + 1}`,
+          half,
+          `origin/${base}`,
+        );
+        await landOrBisect(child, depth + 1);
+      }
+      return;
+    }
+    failures.push(
+      outcome === 'check-failed' && batch.landed.length === 1
+        ? `${batch.landed[0]}: batch PR failed required checks (bisect isolated this tip)`
+        : `${batch.branch}: batch PR did not land (${batch.landed.join(', ')})`,
+    );
+  };
+  for (const batch of built) await landOrBisect(batch, 0);
   return { landed, failures };
 }
 

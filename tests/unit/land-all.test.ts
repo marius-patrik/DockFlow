@@ -7,6 +7,7 @@ import {
   partitionBatches,
   REQUIRED_CHECKS,
   resolveConflict,
+  splitTips,
   unionLines,
   unionMarkdown,
 } from '../../scripts/land-all';
@@ -39,13 +40,27 @@ describe('land-all union resolvers', () => {
     expect(out.match(/\| 1 \|/g)).toHaveLength(1);
   });
 
-  test('defaultBatches: batched by default, serial opt-out', () => {
-    expect(defaultBatches(12, null, false)).toBe(4);
-    expect(defaultBatches(2, null, false)).toBe(2);
+  test('defaultBatches: adaptive 1-4, explicit override, serial opt-out', () => {
+    // Adaptive default: ~10 tips/batch (1-2 typical), capped at 4.
+    expect(defaultBatches(2, null, false)).toBe(1);
+    expect(defaultBatches(10, null, false)).toBe(1);
+    expect(defaultBatches(12, null, false)).toBe(2);
+    expect(defaultBatches(25, null, false)).toBe(3);
+    expect(defaultBatches(90, null, false)).toBe(4);
     expect(defaultBatches(1, null, false)).toBe(0);
     expect(defaultBatches(12, 8, false)).toBe(8);
+    expect(defaultBatches(3, 8, false)).toBe(3);
     expect(defaultBatches(12, 0, false)).toBe(0);
     expect(defaultBatches(12, null, true)).toBe(0);
+  });
+
+  test('splitTips halves a failed batch for bisect', () => {
+    expect(splitTips(['a', 'b', 'c', 'd'])).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+    ]);
+    expect(splitTips(['a', 'b', 'c'])).toEqual([['a', 'b'], ['c']]);
+    expect(splitTips(['a', 'b'])).toEqual([['a'], ['b']]);
   });
 
   test('partitionBatches balances total size across batches', () => {

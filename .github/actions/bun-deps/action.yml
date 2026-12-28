@@ -1,8 +1,16 @@
 # Shared CI provisioning: Bun + dependency cache + frozen install.
 # One definition for every job that needs node_modules, so cache keys
 # and the Bun version cannot drift between jobs.
+#
+# node_modules itself is cached keyed by bun.lock (round 2): an
+# exact hit skips `bun install` entirely. The cache is saved only
+# after a successful install (restore/save split, not actions/cache
+# post-step), so a partial install can never poison the key. On a
+# miss the Bun install cache below still makes the install cheap.
+# `prepare` (git hooks) is skipped on a hit — hooks are a local-dev
+# concern, no CI job uses them.
 name: Bun + dependencies
-description: Set up Bun, restore the install cache, install frozen dependencies.
+description: Set up Bun, restore node_modules or install frozen dependencies.
 
 inputs:
   bun-version:
@@ -18,7 +26,15 @@ runs:
       with:
         bun-version: ${{ inputs.bun-version }}
 
+    - name: Restore node_modules cache
+      id: node-modules
+      uses: actions/cache/restore@v4
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+
     - name: Cache Bun dependencies
+      if: steps.node-modules.outputs.cache-hit != 'true'
       uses: actions/cache@v4
       with:
         path: ~/.bun/install/cache
@@ -26,6 +42,21 @@ runs:
         restore-keys: |
           ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-
 
+    # `shell: bash` on Windows resolves to the WSL stub (no distro
+    # on the desktop runner) and fails; PowerShell runs bun fine.
     - name: Install dependencies
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows'
       shell: bash
       run: bun install --frozen-lockfile
+
+    - name: Install dependencies (Windows)
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os == 'Windows'
+      shell: powershell
+      run: bun install --frozen-lockfile
+
+    - name: Save node_modules cache
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
