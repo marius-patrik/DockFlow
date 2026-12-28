@@ -23,6 +23,14 @@ export function authErrorMessage(
     return 'Dockflow could not reach the server. Check your connection and try again.';
   }
   if (mode === 'sign-up') {
+    if (
+      code.includes('SIGNUP_CLOSED') ||
+      code.includes('FAILED_TO_CREATE_USER') ||
+      message.includes('sign-up is closed') ||
+      message.includes('signup is closed')
+    ) {
+      return 'Sign-up is closed on this server — an account already exists. Sign in instead, or ask the server owner for an invite.';
+    }
     if (code.includes('EXIST') || message.includes('already exists')) {
       return 'An account with this email already exists. Sign in instead.';
     }
