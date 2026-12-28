@@ -166,8 +166,10 @@ checked — that is the flip condition for these boxes, TODO row 35).
   label in menubar + dropdown — a disabled item cannot show a tooltip —
   wired for Save and Help-for-this-panel; panel contributions replace
   globals by id so Save enables where saving works; Cut/Copy/Paste/
-  Select-all now read the live binding. Verified by typecheck + unit
-  suite; headless screenshot pending.)
+  Select-all now read the live binding; pure `menuHonestyIssues` audit
+  names disabled-without-reason, enabled-without-action and duplicate
+  ids, unit-tested. Verified by typecheck + unit suite; headless
+  screenshot pending.)
 - [x] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
   previews. (Scope chips All/Commands/Panels/Files/Conversations/Tables/
@@ -196,6 +198,11 @@ checked — that is the flip condition for these boxes, TODO row 35).
   table trail; branch is the status-bar picker. TODO row 37.)
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
+  (MRU hold switcher lists open panels most-recent-first; favourites
+  pin to the top in MRU order, toggled by star button or F while
+  open, persisted — `src/lib/switcher/`, unit-tested. Remaining:
+  closed-entity recents — files/chats/diagrams/tables/sites not
+  currently open as panels.)
 - [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
@@ -433,6 +440,19 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure.
+- [ ] **P0** No layout shift: reserved space for async content, images,
+  badges, scrollbars — CLS measured on panel opens. (CLS now measured
+  in verify's latency sequence, shell load through panel opens:
+  `PERF_BUDGET.cls` 0.1, input-caused shifts excluded, unobserved
+  fails; reserved-space audit per surface remains.)
+- [x] **P1** Prefetch on hover/intent (panel chunks, file contents, table
+  schema); idle prefetch never competes with input. (Panel chunks:
+  pinned-app hover/focus + sequential idle scheduler, one chunk per
+  idle period, heavy chunks deferred. File contents/folder listings/
+  table schema+first rows: dwell intent scheduler
+  `src/lib/perf/create-intent-prefetch.ts` — 80 ms dwell, leave
+  cancels, each key loads once, failure retries next dwell; unit
+  tests `intent-prefetch.test.ts`.)
 - [x] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (Panel/sidebar
   skeletons reserve final-layout space; `scripts/latency-check.ts`
@@ -657,8 +677,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   matching with diacritics folding, Help group in the command
   palette deep-linking via the existing `dockflow:help` event;
   offline and signed-out by construction, unit tests 6/6.
-  Remaining: PRD corpus itself is a repo document, not shipped UI
-  copy, so it is not indexed; headless screenshot.)
+  PRD corpus now indexed too (TODO row 51): generated headings +
+  lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
+  sections excluded) ship offline, palette Help group + Help centre
+  Docs section, unit tests 8/8. Remaining: headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,

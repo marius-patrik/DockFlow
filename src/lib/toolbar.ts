@@ -34,8 +34,9 @@ export interface ToolbarAction {
   icon?: ToolbarIcon | undefined;
   shortcut?: string | undefined;
   disabled?: boolean | undefined;
-  /** Why the item is disabled, shown beside the label in menus (UX §2:
-   * disabled items explain why; a disabled item cannot show a tooltip). */
+  /** Why the item is disabled, shown beside the label in menus (UX §2
+   * honest menus; a disabled item cannot show a tooltip). Required
+   * whenever `disabled` is true — audited by `menuHonestyIssues`. */
   disabledReason?: string | undefined;
   /** Rendered as a checkbox menu item when defined. */
   checked?: boolean;

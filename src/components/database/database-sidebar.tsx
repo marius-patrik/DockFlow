@@ -40,6 +40,8 @@ export function DatabaseSidebar({
   entries,
   selectedTable,
   onSelectTable,
+  onPrefetchTable,
+  onCancelPrefetchTable,
   hiddenInternal,
 }: {
   width: number;
@@ -64,6 +66,9 @@ export function DatabaseSidebar({
   entries: TableEntry[];
   selectedTable: string | null;
   onSelectTable: (table: string) => void;
+  /** §10 intent prefetch: dwelling on a table row warms schema + rows. */
+  onPrefetchTable: (table: string) => void;
+  onCancelPrefetchTable: (table: string) => void;
   hiddenInternal: number;
 }) {
   return (
@@ -199,6 +204,10 @@ export function DatabaseSidebar({
                   key={entry.name}
                   type="button"
                   {...ctxAttrs('db-table', { name: entry.name, label: entry.name })}
+                  onMouseEnter={() => onPrefetchTable(entry.name)}
+                  onMouseLeave={() => onCancelPrefetchTable(entry.name)}
+                  onFocus={() => onPrefetchTable(entry.name)}
+                  onBlur={() => onCancelPrefetchTable(entry.name)}
                   onClick={() => onSelectTable(entry.name)}
                   className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
                     selectedTable === entry.name

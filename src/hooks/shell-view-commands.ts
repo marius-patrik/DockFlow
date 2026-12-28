@@ -45,7 +45,7 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =
-  'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null;
+  'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;
 
 export function registerShellViewCommands(deps: {
   client: AppClient;
