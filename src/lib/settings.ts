@@ -39,6 +39,23 @@ import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
+import {
+  hotExitPromptsOnLeave,
+  preferredThemeMode,
+  resolveEditorActionsLocation,
+  resolveHotExit,
+  resolvePanelAlignment,
+  resolvePreferredThemeName,
+  resolveTerminalTabsEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch3';
+import {
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+} from '@/lib/workbench-options/resolve-settings-batch4';
+import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -56,6 +73,19 @@ import {
  * plus every profile's snapshot inside `appearance.profileState`
  * (docs/plans/settings-per-profile.md).
  */
+
+let hotExitGuardInstalled = false;
+/** files.hotExit=off: prompt before leaving with dirty editors. */
+function ensureHotExitGuard(): void {
+  if (hotExitGuardInstalled || typeof window === 'undefined') return;
+  hotExitGuardInstalled = true;
+  window.addEventListener('beforeunload', (event) => {
+    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
+    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
+      event.preventDefault();
+    }
+  });
+}
 
 export type SettingFieldType =
   | 'text'
@@ -383,14 +413,21 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Theme: dark / light / system (resolved into the store + document class).
   const workbench = resolveWorkbenchOptions(merged);
   const theme = workbench.autoDetectColorScheme ? 'system' : values['appearance.theme'];
-  const resolveTheme = (): 'dark' | 'light' =>
-    theme === 'light'
-      ? 'light'
-      : theme === 'system'
-        ? window.matchMedia('(prefers-color-scheme: light)').matches
-          ? 'light'
-          : 'dark'
-        : 'dark';
+  const systemMode = (): 'dark' | 'light' =>
+    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  const resolveTheme = (): 'dark' | 'light' => {
+    if (theme === 'light') return 'light';
+    if (theme !== 'system') return 'dark';
+    const mode = systemMode();
+    const preferred = resolvePreferredThemeName(
+      merged[
+        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
+      ],
+      mode,
+    );
+    document.documentElement.dataset.preferredColorTheme = preferred;
+    return preferredThemeMode(preferred, mode);
+  };
   const resolved = resolveTheme();
   store.setResolvedTheme(resolved);
   // Mode class on <html> so inline theme-var overrides win over .light rules.
@@ -537,6 +574,41 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const wrapTabsRaw =
     'editor.wrapTabs' in values ? merged['editor.wrapTabs'] : previousValues['editor.wrapTabs'];
   document.documentElement.dataset.wrapTabs = wrapTabsRaw === true ? 'on' : 'off';
+  const showTabsRaw =
+    'workbench.editor.showTabs' in values
+      ? merged['workbench.editor.showTabs']
+      : previousValues['workbench.editor.showTabs'];
+  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
+    merged['workbench.panel.alignment'],
+  );
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  );
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  );
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  );
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
@@ -803,73 +875,3 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
-  hotExitPromptsOnLeave,
-  preferredThemeMode,
-  resolveEditorActionsLocation,
-  resolveHotExit,
-  resolvePanelAlignment,
-  resolvePreferredThemeName,
-  resolveTerminalTabsEnabled,
-} from '@/lib/workbench-options/resolve-settings-batch3';
-  resolveExtensionsAutoUpdate,
-  resolveIgnoreRecommendations,
-  resolveTelemetryLevel,
-  resolveUpdateChannel,
-  resolveWalkthroughsOpenOnInstall,
-} from '@/lib/workbench-options/resolve-settings-batch4';
-import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
- * Dynamic settings: the form schema lives in `settings.json` at the project
-let hotExitGuardInstalled = false;
-/** files.hotExit=off: prompt before leaving with dirty editors. */
-function ensureHotExitGuard(): void {
-  if (hotExitGuardInstalled || typeof window === 'undefined') return;
-  hotExitGuardInstalled = true;
-  window.addEventListener('beforeunload', (event) => {
-    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
-    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
-      event.preventDefault();
-    // settings.json field, so a stored value is never dropped by the
-  const systemMode = (): 'dark' | 'light' =>
-    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  const resolveTheme = (): 'dark' | 'light' => {
-    if (theme === 'light') return 'light';
-    if (theme !== 'system') return 'dark';
-    const mode = systemMode();
-    const preferred = resolvePreferredThemeName(
-      merged[
-        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
-      ],
-      mode,
-    document.documentElement.dataset.preferredColorTheme = preferred;
-    return preferredThemeMode(preferred, mode);
-    'workbench.editor.showTabs' in values
-      ? merged['workbench.editor.showTabs']
-      : previousValues['workbench.editor.showTabs'];
-  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
-    merged['workbench.panel.alignment'],
-  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
-    merged['workbench.editor.editorActionsLocation'],
-  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
-    merged['terminal.integrated.tabs.enabled'],
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
-  ensureHotExitGuard();
-  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
-    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
-    merged['telemetry.telemetryLevel'],
-  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
-  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
-    merged['extensions.autoUpdate'],
-  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
-    merged['extensions.ignoreRecommendations'],
-    ? 'on'
-    : 'off';
-  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
-  // lucide/animated icon follows the setting (index.css icon rules);
-  // a profile/theme --icon-size override still wins (applied last).
-  // the iconSize-derived --icon-size above; restore it unless the theme
-  // itself overrides --icon-size.
