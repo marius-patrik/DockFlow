@@ -474,8 +474,8 @@
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
 - [x] Setting `files.associations` — 2026-12-27 slice 9 long tail 2 as general `files.associations` comma-separated pattern=language pairs (theme-managed); Code panel language resolution, per-file status-bar override wins, pure engines unit-tested
-- [ ] Setting `files.encoding`
-- [ ] Setting `files.associations`
+- [x] Setting `files.encoding` — already implemented (settings batch 2, EditorPanel consumer); duplicate row ticked next21
+- [x] Setting `files.associations` — already implemented (settings batch 2, EditorPanel consumer); duplicate row ticked next21
 - [x] Setting `files.encoding` — 2026-12-27 slice 9 long tail 3 as general `files.encoding` (theme-managed, codec set utf8/utf8bom/utf16le/be/windows1250/1252/iso88591/2); non-UTF-8 default reads/writes with it until the encoding picker overrides
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
@@ -516,7 +516,7 @@
 - [x] Setting `terminal.integrated.scrollback` — 2026-12-27 slice 9 as general `terminal.scrollback` (capped 100-50000); applied live to xterm
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
-- [ ] Setting `terminal.integrated.tabs.enabled`
+- [x] Setting `terminal.integrated.tabs.enabled` — already implemented (settings batch 3); duplicate row ticked next21
 - [x] Setting `git.autofetch` — 2026-12-27 slice 9 long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast
 - [x] Setting `terminal.integrated.tabs.enabled` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [x] Setting `git.autofetch` — 2026-12-27 settings batch 2 as general `git.autofetch` + `git.autofetchPeriod` (theme-managed; VS Code profile ships true/180s); silent interval fetch while Source Control panel mounted, errors silent
@@ -524,9 +524,9 @@
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
 - [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
-- [ ] Setting `git.openRepositoryInParentFolders`
-- [ ] Setting `debug.toolBarLocation`
-- [ ] Setting `debug.openDebug`
+- [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (docs/plans/vscode-settings-batch5.md)
+- [x] Setting `debug.toolBarLocation` — next21 settings batch 5
+- [x] Setting `debug.openDebug` — next21 settings batch 5
 - [x] Setting `extensions.autoUpdate` — 2026-12-27 settings batch 4: true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update`; no extension host yet, so nothing updates from it
 - [x] Setting `extensions.ignoreRecommendations` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships false), published as `data-extensions-ignore-recommendations`; no recommendations surface yet
 - [x] Setting `telemetry.telemetryLevel` — 2026-12-27 settings batch 4: off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level`; Dockflow sends no telemetry at any level yet
@@ -534,10 +534,10 @@
 - [x] Setting `workbench.startupEditor` — 2026-12-27 slice 9 as general `general.startPanel` (panel opened on launch, none = empty workspace)
 - [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 slice 9 long tail 7 as general `workbench.walkthroughsOpenOnInstall` (theme-managed); off skips onboarding picker + setup checklist in a fresh empty workspace
 - [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships true); gates first-run welcome extras (profile picker + setup checklist) on the empty workspace
-- [ ] Setting `security.workspace.trust.enabled`
-- [ ] Setting `remote.autoForwardPorts`
+- [x] Setting `security.workspace.trust.enabled` — next21 settings batch 5; no trust prompt yet, resolved data contract
+- [x] Setting `remote.autoForwardPorts` — next21 settings batch 5; no forwarding yet, resolved data contract
 - [x] Setting `chat.commandCenter.enabled` — 2026-12-27 slice 9 long tail 6 as general `chat.commandCenterEnabled` (theme-managed); governs the chat sparkle beside the command centre
-- [ ] Setting `inlineChat.enabled`
+- [x] Setting `inlineChat.enabled` — next21 settings batch 5; no inline chat yet, resolved data contract
 - [x] Setting `editor.inlineSuggest.enabled` — 2026-12-27 slice 9 as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — 2026-12-27 slice 9 long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now
 - [x] Setting `workbench.editor.editorActionsLocation` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorActionsLocation` default/titleBar/hidden (theme-managed); titleBar suppresses the per-panel toolbar fallback, hidden also hides the global toolbar actions
@@ -545,7 +545,7 @@
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — 2026-12-27 slice 9 long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible
 - [x] Setting `explorer.fileNesting.expand` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode
-- [ ] Setting `files.simpleDialog.enable`
+- [x] Setting `files.simpleDialog.enable` — next21 settings batch 5; no simple dialog yet, resolved data contract
 - [x] Setting `workbench.tree.expandMode` — 2026-12-27 slice 9 long tail 5 as general `workbench.treeExpandMode` singleClick/doubleClick (theme-managed); Explorer folders, twistie always single-click
 - [x] Setting `workbench.list.horizontalScrolling` — 2026-12-27 slice 9 long tail 5 as general `workbench.listHorizontalScrolling` (theme-managed); Explorer list scrolls horizontally, names untruncated
 - [x] Setting `editor.mouseWheelZoom` — 2026-12-27 slice 9 as general `editor.mouseWheelZoom` (theme-managed); wired in `useMonacoOptions`
@@ -622,8 +622,8 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `statusBar.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `statusBar.debuggingBackground`
-- [ ] Colour key `statusBar.noFolderBackground`
+- [x] Colour key `statusBar.debuggingBackground` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `statusBar.noFolderBackground` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `statusBarItem.hoverBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `titleBar.activeBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `titleBar.activeForeground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -693,12 +693,12 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `peekView.border` — 2026-12-27 next18 batch 5 (docs/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `peekViewEditor.background` — 2026-12-27 next18 batch 5 (docs/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `peekViewResult.background` — 2026-12-27 next18 batch 5 (docs/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [ ] Colour key `debugToolBar.background`
-- [ ] Colour key `testing.iconPassed`
-- [ ] Colour key `testing.iconFailed`
-- [ ] Colour key `chart.line`
+- [x] Colour key `debugToolBar.background` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconPassed` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconFailed` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chart.line` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `focusBorder` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `contrastBorder`
+- [x] Colour key `contrastBorder` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `selection.background` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
