@@ -99,12 +99,27 @@ export function RepoDetail({
   const [issueState, setIssueState] = useState<'open' | 'closed' | 'all'>('open');
   const [pullState, setPullState] = useState<'open' | 'closed' | 'all'>('open');
   const [createKind, setCreateKind] = useState<'issue' | 'pull' | null>(null);
+  const [createPrefill, setCreatePrefill] = useState<{ title: string; body: string } | null>(null);
   // Toolbar/keybinding "new issue / new pull request" arrives as an event
   // from the shell integration in GitHubBrowser.
   useEffect(() => {
     const listener = (event: Event) => {
-      const detail = (event as CustomEvent<{ kind: 'issue' | 'pull'; repo: string }>).detail;
-      if (detail?.repo === fullName) setCreateKind(detail.kind);
+      const detail = (
+        event as CustomEvent<{
+          kind: 'issue' | 'pull';
+          repo: string;
+          title?: string;
+          body?: string;
+        }>
+      ).detail;
+      if (detail?.repo === fullName) {
+        setCreatePrefill(
+          detail.title || detail.body
+            ? { title: detail.title ?? '', body: detail.body ?? '' }
+            : null,
+        );
+        setCreateKind(detail.kind);
+      }
     };
     window.addEventListener('dockflow:github-create', listener);
     return () => window.removeEventListener('dockflow:github-create', listener);
@@ -396,7 +411,14 @@ export function RepoDetail({
               <option value="closed">{t('repository.detailPage.stateClosed')}</option>
               <option value="all">{t('repository.detailPage.stateAll')}</option>
             </select>
-            <Button size="sm" className="ml-auto" onClick={() => setCreateKind('issue')}>
+            <Button
+              size="sm"
+              className="ml-auto"
+              onClick={() => {
+                setCreatePrefill(null);
+                setCreateKind('issue');
+              }}
+            >
               <Plus className="size-3.5" /> {t('repository.newIssue')}
             </Button>
           </div>
@@ -486,7 +508,14 @@ export function RepoDetail({
               <option value="closed">{t('repository.detailPage.stateClosed')}</option>
               <option value="all">{t('repository.detailPage.stateAll')}</option>
             </select>
-            <Button size="sm" className="ml-auto" onClick={() => setCreateKind('pull')}>
+            <Button
+              size="sm"
+              className="ml-auto"
+              onClick={() => {
+                setCreatePrefill(null);
+                setCreateKind('pull');
+              }}
+            >
               <Plus className="size-3.5" /> {t('repository.newPullRequest')}
             </Button>
           </div>
@@ -607,14 +636,19 @@ export function RepoDetail({
 
       <BranchFromIssueHost defaultBranch={info.defaultBranch} />
       <CreateDialog
-        key={createKind ?? 'none'}
+        key={`${createKind ?? 'none'}:${createPrefill?.title ?? ''}`}
         kind={createKind}
+        prefill={createPrefill}
         fullName={fullName}
         defaultBranch={info.defaultBranch}
         branches={(branches.data ?? []).map((branch) => branch.name)}
-        onClose={() => setCreateKind(null)}
+        onClose={() => {
+          setCreateKind(null);
+          setCreatePrefill(null);
+        }}
         onCreated={(route) => {
           setCreateKind(null);
+          setCreatePrefill(null);
           invalidateRepo();
           navigate(route);
         }}

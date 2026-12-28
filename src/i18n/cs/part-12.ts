@@ -410,6 +410,9 @@ export default {
       filterName: 'Název filtru',
       deleteSaved: 'Smazat uložený…',
       triageHint: 'Triage: j/k nebo ↑/↓ pohyb, Enter otevře',
+      createFollowUpIssue: 'Nový navazující issue…',
+      followUpTitle: 'Navazuje: {{title}}',
+      followUpBody: 'Navazuje na {{reference}} ({{url}}).',
       select: 'Vybrat…',
     },
     orgsPage: {

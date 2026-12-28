@@ -811,8 +811,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   errors; signed-out/connect flow already shipped.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   (Saved filters + triage keys j/k/arrows/Home/End with roving
-  tabindex and Enter-to-open shipped, TODO row 59; notifications
-  remain, box stays open.)
+  tabindex and Enter-to-open shipped, TODO row 59; create-from-context
+  shipped: issue/PR row context menu opens a follow-up issue prefilled
+  with title + source reference; notifications inbox remains in its
+  own stack, box stays open.)
   inbox, create issue/PR from context. (TODO row 59: named issue/PR
   filters save/apply/delete per kind, persisted locally —
   `src/lib/panel-ux/parse-saved-thread-filters.ts`; keyboard triage,

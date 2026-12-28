@@ -411,6 +411,9 @@ export default {
       deleteSaved: 'Delete saved…',
       select: 'Select…',
       triageHint: 'Triage: j/k or ↑/↓ move, Enter opens',
+      createFollowUpIssue: 'New follow-up issue…',
+      followUpTitle: 'Follow-up: {{title}}',
+      followUpBody: 'Follow-up to {{reference}} ({{url}}).',
     },
     orgsPage: {
       title: 'Organizations',

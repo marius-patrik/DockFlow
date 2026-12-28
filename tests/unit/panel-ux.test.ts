@@ -3,6 +3,7 @@ import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-stat
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
+import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
 import {
@@ -26,6 +27,36 @@ describe('panel UX helpers (§20)', () => {
     expect(nextTriageIndex(9, 5, 'k')).toBe(3);
     expect(nextTriageIndex(0, 0, 'j')).toBeNull();
     expect(nextTriageIndex(0, 5, 'x')).toBeNull();
+  });
+
+  test('create-from-context prefill references the source thread', () => {
+    const labels = {
+      followUpTitle: (title: string) => `Follow-up: ${title}`,
+      referenceBody: (reference: string, url: string) => `Follow-up to ${reference} (${url}).`,
+    };
+    expect(
+      githubCreatePrefill({
+        sourceKind: 'pull',
+        repo: 'octo/widgets',
+        number: 42,
+        title: '  Fix   crash ',
+        ...labels,
+      }),
+    ).toEqual({
+      kind: 'issue',
+      title: 'Follow-up: Fix crash',
+      body: 'Follow-up to #42 (https://github.com/octo/widgets/pull/42).\n\n',
+    });
+    const long = githubCreatePrefill({
+      sourceKind: 'issue',
+      repo: 'octo/widgets',
+      number: 7,
+      title: 'x'.repeat(300),
+      ...labels,
+    });
+    expect(long.title.length).toBe(200);
+    expect(long.title.startsWith('Follow-up: xxx')).toBe(true);
+    expect(long.body).toContain('https://github.com/octo/widgets/issues/7');
   });
 
   test('tab hover preview carries title, path and dirty state', () => {
