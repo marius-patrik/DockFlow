@@ -664,6 +664,7 @@ export default {
     hint: 'Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr se uloží a otestuje se dostupnost; samotné přihlášení přijde s napojením endpointů.',
     switch: 'Přepnout server',
     none: 'Žádný server',
+    thisServer: 'Tento server',
     empty: 'Zatím žádné servery — přidejte jeden pro přihlášení',
     manage: 'Přidat / spravovat servery',
     startupTitle: 'Vyberte server',
