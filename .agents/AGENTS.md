@@ -263,6 +263,11 @@ reference/history load just-in-time). Update it same-change.
 
 ## Gotchas (do not regress)
 
+- `<p>` holds phrasing content only: lucide-animated icons render
+  `<div><svg/></div>`, so AnimatedIcon/HoverAnimatedIcon (and ui/skeleton)
+  inside a `<p>` is a hydration error — icon+text rows are `<div>`.
+  Gate: `tests/unit/p-nesting.test.ts` (also covers p-rendering
+  description primitives).
 - Base UI trigger wrappers overwrite `data-slot` — target
   `[data-sidebar="menu-button"]` etc., not `data-slot`, for sidebar CSS.
 - Floating windows float over the whole UI: Dockview clamps drag/resize
