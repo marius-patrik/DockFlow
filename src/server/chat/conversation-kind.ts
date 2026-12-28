@@ -1,1 +1,1 @@
-export type ConversationKind = 'chat' | 'acp' | 'percy';
+export type ConversationKind = 'chat' | 'acp' | 'assistant';

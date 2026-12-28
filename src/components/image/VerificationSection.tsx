@@ -60,10 +60,10 @@ export function VerificationSection({ doc }: { doc: Doc }) {
                   <span
                     className={
                       result.status === 'status'
-                        ? 'text-amber-600'
+                        ? 'text-warning'
                         : result.pass
-                          ? 'text-green-600'
-                          : 'text-red-600'
+                          ? 'text-success'
+                          : 'text-destructive'
                     }
                   >
                     {result.status === 'status' ? '◐' : result.pass ? '✓' : '✗'}

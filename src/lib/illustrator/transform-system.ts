@@ -17,7 +17,6 @@ import {
   type VectorNode,
 } from './model';
 import {
-  applyMatrix,
   type Matrix,
   multiplyMatrix,
   rotateMatrix,
@@ -687,10 +686,4 @@ export function puppetPinOrder(pins: PuppetPin[]): number[] {
     .map((entry) => entry.index);
 }
 
-function _setPuppetPinDepth(pins: PuppetPin[], index: number, depth: number): PuppetPin[] {
-  return pins.map((pin, i) => (i === index ? { ...pin, depth } : pin));
-}
-
 export type { Matrix };
-
-const _matrixPoint = applyMatrix;

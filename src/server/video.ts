@@ -62,7 +62,9 @@ import { hostProcedure, protectedProcedure, t } from './procedure';
 import { videoAccessProcedures } from './video-access';
 import { videoAndMoreProcedures } from './video-and-more';
 import { videoAudioProcedures } from './video-audio';
+import { videoAudioCodecProcedures } from './video-audio-codecs';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
+import { videoCodecProcedures } from './video-codecs';
 import { videoContainerProcedures } from './video-containers';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
@@ -518,6 +520,16 @@ export function decidePipeline(
         };
   }
   const video = probe.streams.find((s) => s.kind === 'video');
+  if (options.audioStream === -1) {
+    const videoCapDisabled = video ? VIDEO_CODEC_CAP[video.codec] : undefined;
+    const videoOkDisabled = !video || (videoCapDisabled !== undefined && caps[videoCapDisabled]);
+    return videoOkDisabled
+      ? { kind: 'remux', reason: 'Audio disabled; copy video, map no audio stream.' }
+      : {
+          kind: 'transcode',
+          reason: 'Audio disabled + undecodable video; encode H.264 ladder, no audio.',
+        };
+  }
   const audio =
     probe.streams.find((s) => s.kind === 'audio' && s.isDefault) ??
     probe.streams.find((s) => s.kind === 'audio');
@@ -555,6 +567,7 @@ export function decidePipeline(
 }
 
 function selectedAudio(session: VideoSession) {
+  if (session.options.audioStream === -1) return undefined;
   const audios = session.probe.streams.filter((s) => s.kind === 'audio');
   return (
     audios.find((s) => s.index === session.options.audioStream) ??
@@ -1447,6 +1460,8 @@ export const videoRouter = t.router({
   ...videoAndMoreProcedures,
   ...videoPlaybackDepthProcedures,
   ...videoContainerProcedures,
+  ...videoCodecProcedures,
+  ...videoAudioCodecProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
@@ -1497,7 +1512,8 @@ export const videoRouter = t.router({
         capabilities: capabilitiesInput,
         options: z
           .object({
-            audioStream: z.number().int().min(0).nullable().default(null),
+            // -1 disables audio entirely (slice 39, §4 video-only playback).
+            audioStream: z.number().int().min(-1).nullable().default(null),
             burnSubtitle: z.number().int().min(0).nullable().default(null),
             deinterlace: z.enum(DEINTERLACE_MODES).default('off'),
             effects: effectsInput,
@@ -1859,3 +1875,32 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
 
   return Response.json({ error: 'not found' }, { status: 404 });
 }
+ * Video server (docs/plans/video-player.md): ffprobe probing, pipeline
+ * decision, ffmpeg HLS segment cache, snapshots/storyboard, tRPC router
+ * and the plain-HTTP streaming surface. Implementation is split one
+ * function per file under ./video/; this barrel keeps the public API.
+export { audioDelayFilter } from './video/audio-delay-filter';
+export { decidePipeline } from './video/decide-pipeline';
+export { ensureSegments } from './video/ensure-segments';
+export { extractFrames } from './video/extract-frames';
+export { filterChain } from './video/filter-chain';
+export { handleVideoRequest } from './video/handle-video-request';
+export { isBitmapSubtitle } from './video/is-bitmap-subtitle';
+export { ladderFor } from './video/ladder-for';
+export { probeFile } from './video/probe-file';
+export { saveSnapshotToFolder } from './video/save-snapshot-to-folder';
+export { snapshotFrame } from './video/snapshot-frame';
+export type { SnapshotRequest, SnapshotResult } from './video/snapshot-types';
+export { storyboard } from './video/storyboard';
+export { takeSnapshot } from './video/take-snapshot';
+export { videoFilterGraph } from './video/video-filter-graph';
+export { videoRouter } from './video/video-router';
+export {
+  DEFAULT_VIDEO_OPTIONS,
+  type PipelineKind,
+  type Rendition,
+  type VideoAdjustments,
+  type VideoOptions,
+  type VideoProbe,
+  type VideoStreamInfo,
+} from './video/video-types';

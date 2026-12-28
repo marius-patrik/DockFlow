@@ -387,10 +387,7 @@ export function TypePanel({
           value={character.fontStyle ?? 'Regular'}
           options={(
             fonts.find((f) => f.family === character.fontFamily)?.styles ?? ['Regular']
-          ).map((style) => [
-            typeof style === 'string' ? style : style.style,
-            typeof style === 'string' ? style : style.style,
-          ])}
+          ).map((style) => [style, style])}
           onChange={(v) => setChar({ fontStyle: v })}
         />
         <Num
@@ -899,12 +896,30 @@ export function TypePanel({
                   <Num
                     label="Wrap offset"
                     value={node.wrap.offset}
-                    onCommit={(v) => replaceNode({ ...node, wrap: { ...node.wrap, offset: v } })}
+                    onCommit={(v) =>
+                      replaceNode({
+                        ...node,
+                        wrap: {
+                          aroundNodeId: node.wrap?.aroundNodeId,
+                          offset: v,
+                          invert: node.wrap?.invert ?? false,
+                        },
+                      })
+                    }
                   />
                   <Check
                     label="Invert wrap"
                     value={node.wrap.invert}
-                    onChange={(v) => replaceNode({ ...node, wrap: { ...node.wrap, invert: v } })}
+                    onChange={(v) =>
+                      replaceNode({
+                        ...node,
+                        wrap: {
+                          aroundNodeId: node.wrap?.aroundNodeId,
+                          offset: node.wrap?.offset ?? 6,
+                          invert: v,
+                        },
+                      })
+                    }
                   />
                 </>
               )}

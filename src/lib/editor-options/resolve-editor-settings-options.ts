@@ -1,9 +1,9 @@
 /**
- * Editor settings (settings.json `editor.*`) -> Monaco options.
+ * Editor settings (settings.yaml `editor.*`) -> Monaco options.
  *
  * Pure mapping so the settings contract is unit-testable without Monaco:
  * junk/missing values resolve to the stock Dockflow defaults, which are
- * also the schema defaults in settings.json. Profiles ship their own
+ * also the schema defaults in settings.yaml. Profiles ship their own
  * values as layout-layer data (theme-managed keys), so e.g. the VS Code
  * profile carries VS Code's editor defaults with no profile branches.
  *
@@ -23,6 +23,7 @@ export interface EditorSettingsOptions {
   guides: {
     indentation: boolean;
     bracketPairs: boolean;
+    bracketPairsHorizontal: boolean;
     highlightActiveIndentation: boolean | 'always';
   };
   accessibilitySupport: 'auto' | 'on' | 'off';
@@ -54,12 +55,26 @@ export interface EditorSettingsOptions {
   cursorStyle: 'line' | 'block' | 'underline' | 'line-thin' | 'block-outline' | 'underline-thin';
   cursorBlinking: 'blink' | 'smooth' | 'phase' | 'expand' | 'solid';
   cursorSmoothCaretAnimation: 'on' | 'off' | 'explicit';
-  unicodeHighlight: { ambiguousCharacters: boolean };
+  unicodeHighlight: { ambiguousCharacters: boolean; invisibleCharacters: boolean };
   minimap: {
+    enabled: boolean;
     renderCharacters: boolean;
     maxColumn?: number;
     autohide: 'none' | 'mouseover' | 'scroll';
+    side: 'right' | 'left';
+    scale?: number;
+    showSlider: 'mouseover' | 'always';
   };
+  wordWrap: 'off' | 'on' | 'wordWrapColumn' | 'bounded';
+  wordWrapColumn: number;
+  wrappingIndent: 'none' | 'same' | 'indent' | 'deepIndent';
+  lineNumbers: 'on' | 'off' | 'relative' | 'interval';
+  glyphMargin: boolean;
+  overviewRuler: boolean;
+  renderLineHighlight: 'none' | 'gutter' | 'line' | 'all';
+  cursorWidth?: number;
+  scrollBeyondLastColumn: number;
+  dragAndDrop: boolean;
 }
 
 function bool(values: Record<string, unknown>, key: string, fallback: boolean): boolean {
@@ -112,6 +127,7 @@ export function resolveEditorSettingsOptions(
     guides: {
       indentation: bool(values, 'editor.guidesIndentation', true),
       bracketPairs: bool(values, 'editor.guidesBracketPairs', true),
+      bracketPairsHorizontal: bool(values, 'editor.guidesBracketPairsHorizontal', false),
       highlightActiveIndentation: (() => {
         const value = choice(
           values,
@@ -214,17 +230,51 @@ export function resolveEditorSettingsOptions(
     ),
     unicodeHighlight: {
       ambiguousCharacters: bool(values, 'editor.unicodeHighlightAmbiguous', true),
+      invisibleCharacters: bool(values, 'editor.unicodeHighlightInvisible', true),
     },
     minimap: {
+      enabled: bool(values, 'editor.minimap', false),
       renderCharacters: bool(values, 'editor.minimapRenderCharacters', false),
       autohide: choice(values, 'editor.minimapAutohide', ['none', 'mouseover', 'scroll'], 'none'),
+      side: choice(values, 'editor.minimapSide', ['right', 'left'], 'right'),
+      showSlider: choice(values, 'editor.minimapShowSlider', ['mouseover', 'always'], 'mouseover'),
     },
+    wordWrap: (() => {
+      const value = values['editor.wordWrap'];
+      if (value === false) return 'off';
+      if (value === true) return 'on';
+      return choice(values, 'editor.wordWrap', ['off', 'on', 'wordWrapColumn', 'bounded'], 'on');
+    })(),
+    wordWrapColumn: Math.round(positiveNumber(values, 'editor.wordWrapColumn', 1000) ?? 80),
+    wrappingIndent: choice(
+      values,
+      'editor.wrappingIndent',
+      ['none', 'same', 'indent', 'deepIndent'],
+      'same',
+    ),
+    lineNumbers: choice(values, 'editor.lineNumbers', ['on', 'off', 'relative', 'interval'], 'on'),
+    glyphMargin: bool(values, 'editor.glyphMargin', true),
+    overviewRuler: bool(values, 'editor.overviewRuler', true),
+    renderLineHighlight: choice(
+      values,
+      'editor.renderLineHighlight',
+      ['none', 'gutter', 'line', 'all'],
+      'gutter',
+    ),
+    scrollBeyondLastColumn: Math.round(
+      positiveNumber(values, 'editor.scrollBeyondLastColumn', 50) ?? 5,
+    ),
+    dragAndDrop: bool(values, 'editor.dragAndDrop', true),
   };
   if (typeof fontFamily === 'string' && fontFamily.trim()) {
     options.fontFamily = fontFamily.trim();
   }
   const lineHeight = positiveNumber(values, 'editor.lineHeight', 3);
   if (lineHeight !== undefined) options.lineHeight = lineHeight;
+  const cursorWidth = positiveNumber(values, 'editor.cursorWidth', 10);
+  if (cursorWidth !== undefined) options.cursorWidth = Math.round(cursorWidth);
+  const minimapScale = positiveNumber(values, 'editor.minimapScale', 3);
+  if (minimapScale !== undefined) options.minimap.scale = minimapScale;
   const minimapMaxColumn = positiveNumber(values, 'editor.minimapMaxColumn', 400);
   if (minimapMaxColumn !== undefined) {
     options.minimap.maxColumn = Math.round(minimapMaxColumn);

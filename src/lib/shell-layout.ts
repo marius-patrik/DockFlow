@@ -26,6 +26,16 @@ export interface ShellElementStyle {
   opacity?: number | undefined;
   /** Push to the end of the region (margin-top/left: auto). */
   marginAuto?: boolean | undefined;
+  /** Margin in px. */
+  margin?: number | undefined;
+  /** Border width in px (solid, borderColor). */
+  borderWidth?: number | undefined;
+  borderColor?: string | undefined;
+  /** Gap between the element's own children, px. */
+  gap?: number | undefined;
+  /** Font size in px. */
+  fontSize?: number | undefined;
+  fontWeight?: number | undefined;
 }
 
 export interface ShellElementInstance {
@@ -37,7 +47,14 @@ export interface ShellElementInstance {
   flexBasis?: string | undefined;
   align?: 'auto' | 'start' | 'center' | 'end' | 'stretch' | undefined;
   style?: ShellElementStyle | undefined;
-  props?: { text?: string | undefined } | undefined;
+  props?:
+    | {
+        text?: string | undefined;
+        /** Chevron action: toggle-sidebar | toggle-secondary-sidebar |
+         *  toggle-secondary-panel | none. */
+        action?: string | undefined;
+      }
+    | undefined;
 }
 
 export interface ShellLayoutConfig {
@@ -92,7 +109,7 @@ export interface ShellElementDef {
   allowedRegions: ShellRegionId[];
   /** Separator / spacer / label can be placed many times. */
   multi?: boolean;
-  /** Global settings.json keys this element owns; shown by Configure… */
+  /** Global settings.yaml keys this element owns; shown by Configure… */
   settingsKeys?: string[];
   defaultFlexGrow?: number;
   defaultFlexShrink?: number;
@@ -385,6 +402,14 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'app-version',
+    label: 'App version',
+    description:
+      'Dockflow version (from package.json). In the Dockflow title bar and VS Code status bar by default; click opens Settings.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.appVersionFormat'],
+  },
+  {
     id: 'clock',
     label: 'Clock',
     description: 'Current time.',
@@ -406,6 +431,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     defaultFlexGrow: 1,
     defaultFlexShrink: 1,
   },
+  ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
+    id: `chevron-${direction}`,
+    label: `Chevron ${direction}`,
+    description: `Placeable chevron pointing ${direction}; action editable in the inspector (toggle sidebar / secondary areas, or decorative).`,
+    allowedRegions: ALL,
+    multi: true,
+  })),
   {
     id: 'label',
     label: 'Label',
@@ -450,7 +482,8 @@ export interface ShellLayoutSeed {
 
 /**
  * Default shell (fresh users + layout reset, the Dockflow layout): the
- * titlebar region is hidden (menubar + global toolbar stay placed there,
+ * titlebar region is hidden (menubar, app version + global toolbar stay
+ * placed there; the Dockflow profile layout shows the title bar),
  * unhiding restores them; panels render their own toolbars meanwhile —
  * general.panelToolbar), the sidebar toggle sits at the right edge of
  * the status bar, location switcher, flex-growing omnibar and git status
@@ -497,6 +530,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     regions: {
       titlebar: [
         inst('menubar', 'titlebar'),
+        inst('app-version', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
         // the header omnibar (when seeded there) takes the flex space,
         // otherwise a spacer pushes the toolbar right.
@@ -592,8 +626,23 @@ function parseInstance(
       ...(typeof style.radius === 'number' ? { radius: style.radius } : {}),
       ...(typeof style.opacity === 'number' ? { opacity: style.opacity } : {}),
       ...(style.marginAuto === true ? { marginAuto: true } : {}),
+      ...(typeof style.margin === 'number' ? { margin: style.margin } : {}),
+      ...(typeof style.borderWidth === 'number' ? { borderWidth: style.borderWidth } : {}),
+      ...(typeof style.borderColor === 'string' && style.borderColor
+        ? { borderColor: style.borderColor }
+        : {}),
+      ...(typeof style.gap === 'number' ? { gap: style.gap } : {}),
+      ...(typeof style.fontSize === 'number' ? { fontSize: style.fontSize } : {}),
+      ...(typeof style.fontWeight === 'number' ? { fontWeight: style.fontWeight } : {}),
     },
-    ...(typeof props.text === 'string' ? { props: { text: props.text } } : {}),
+    ...(typeof props.text === 'string' || typeof props.action === 'string'
+      ? {
+          props: {
+            ...(typeof props.text === 'string' ? { text: props.text } : {}),
+            ...(typeof props.action === 'string' ? { action: props.action } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -757,3 +806,12 @@ export function findShellElementInstance(
   }
   return null;
 }
+  /** Global settings.json keys this element owns; shown by Configure… */
+ * titlebar region is hidden (menubar + global toolbar stay placed there,
+        // Same floating-window chrome setup every desktop profile uses
+        // (macOS/Windows place these in their layout layers): window
+        // controls + window title. The controls element renders nothing
+        // while appearance.windowControls is 'none', so profiles opt in
+        // purely as data (Dockflow: custom, macOS: macos, Windows: windows).
+        inst('window-controls', 'titlebar'),
+        inst('window-title', 'titlebar'),
