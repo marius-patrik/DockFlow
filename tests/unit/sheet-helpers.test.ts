@@ -228,6 +228,7 @@ describe('sheet helpers', () => {
       userId: 'user-1',
       name: 'Budget',
       workbook,
+      schemaVersion: 1,
       createdAt: new Date('2026-12-27T00:00:00Z'),
       updatedAt: new Date('2026-12-27T01:00:00Z'),
     });
