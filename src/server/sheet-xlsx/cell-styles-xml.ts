@@ -17,7 +17,6 @@ import {
  * exported helpers below are the minimal styles.xml primitives the
  * inject/parse passes share (docs/plans/sheet-cell-styles.md).
  */
-
 export function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')

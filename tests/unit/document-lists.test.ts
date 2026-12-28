@@ -11,7 +11,6 @@ import {
   promoteDemote,
   removeListStyle,
   upsertListStyle,
-  BUILTIN_LIST_STYLES,
 } from '../../src/lib/document/lists';
 
 describe('document lists §15', () => {
