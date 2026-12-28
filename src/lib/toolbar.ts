@@ -47,7 +47,11 @@ export interface ToolbarAction {
    * Clipboard, Panel, Window, Layout, View, App — custom groups follow.
    */
   group?: string | undefined;
-  /** Higher renders first within its group; `>= 100` promotes to top-level. */
+  /**
+   * Higher renders first within its group; `>= 100` promotes to
+   * top-level. In the global toolbar, higher priority survives
+   * narrow-width overflow into the "More" menu (UX §20 Shell).
+   */
   priority?: number;
 }
 
