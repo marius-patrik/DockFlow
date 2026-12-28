@@ -6,6 +6,7 @@ import { Lock, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { TruncatedText } from '@/components/TruncatedText';
+import { Button } from '@/components/ui/button';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -181,7 +182,9 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             />
           ) : null}
           {pinned && !dirty ? null : (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               aria-label={t('panelUx.closeTab', { label })}
               /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
@@ -195,7 +198,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               }}
             >
               <X className="size-3" />
-            </button>
+            </Button>
           )}
         </span>
       </div>

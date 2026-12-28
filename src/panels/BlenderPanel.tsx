@@ -674,15 +674,19 @@ export function BlenderPanel() {
                   : 'hover:bg-accent/50',
               )}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 onClick={() => setSelectedId(object.id)}
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
               >
                 <span className="min-w-0 flex-1 truncate">{object.name}</span>
                 <span className="text-xs text-muted-foreground">{object.kind}</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={object.visible ? 'Hide' : 'Show'}
                 onClick={() => {
@@ -695,7 +699,7 @@ export function BlenderPanel() {
                 }}
               >
                 {object.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-              </button>
+              </Button>
             </div>
           ))}
           {document.objects.length === 0 && (

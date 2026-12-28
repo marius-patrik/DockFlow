@@ -31,6 +31,7 @@ import { MusicSettingsView } from '@/components/music/music-settings-view';
 import { MusicSocialView } from '@/components/music/music-social-view';
 import { MusicSourcesView } from '@/components/music/music-sources-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { abLoopJump, advanceAbLoop } from '@/lib/music-playback';
 import {
@@ -140,7 +141,13 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
       </div>
       {nowPlaying && (
         <div className="mb-4 flex items-center gap-3 rounded-lg border p-3">
-          <button type="button" aria-label={t('music.now')} onClick={() => setView('now')}>
+          <Button
+            variant="ghost"
+            size="default"
+            type="button"
+            aria-label={t('music.now')}
+            onClick={() => setView('now')}
+          >
             {nowPlaying.artworkUrl ? (
               <img
                 src={endpointMediaUrl(nowPlaying.artworkUrl)}
@@ -152,15 +159,17 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 <Music2 className="size-6" />
               </span>
             )}
-          </button>
+          </Button>
           <div className="min-w-0 flex-1">
-            <button
+            <Button
+              variant="row"
+              size="sm"
               type="button"
               className="block max-w-full truncate text-left font-medium hover:underline"
               onClick={() => setView('now')}
             >
               {nowPlaying.title}
-            </button>
+            </Button>
             <p className="truncate text-sm text-muted-foreground">{nowPlaying.artist}</p>
             {/* No caption file exists for music playback; lyrics render
                 as text in the panel, so the track carries no source. */}
@@ -288,7 +297,9 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
               <track kind="captions" />
             </audio>
             <div className="mt-1 flex items-center gap-3">
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={t('music.previous')}
                 className={
@@ -299,8 +310,10 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 onClick={() => stepQueue(-1)}
               >
                 <SkipBack className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={t('music.next')}
                 className={
@@ -311,8 +324,10 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 onClick={() => stepQueue(1)}
               >
                 <SkipForward className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={t('music.shuffle')}
                 aria-pressed={queue.shuffle}
@@ -320,8 +335,10 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 onClick={() => setQueue({ ...queue, shuffle: !queue.shuffle })}
               >
                 <Shuffle className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={t('music.repeat')}
                 aria-pressed={queue.repeat !== 'off'}
@@ -338,7 +355,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 ) : (
                   <Repeat className="size-4" />
                 )}
-              </button>
+              </Button>
               {queue.contextLabel && (
                 <span className="text-xs text-muted-foreground">
                   {queue.contextLabel} · {queue.currentIndex + 1}/{queue.items.length}
@@ -435,7 +452,9 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
         ))}
 
       {metadataUndo.length > 0 && (
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="mb-4 rounded-md border px-3 py-1.5 text-sm font-medium"
           onClick={() =>
@@ -451,7 +470,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
           }
         >
           {t('music.metadataUndo')}
-        </button>
+        </Button>
       )}
       {metadataTracks && (
         <MusicMetadataEditor

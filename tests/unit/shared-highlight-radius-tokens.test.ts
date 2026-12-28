@@ -47,4 +47,17 @@ describe('shared highlight/radius tokens', () => {
     expect(tabs).toContain('rounded-(--segmented-trigger-radius)');
     expect(tabs).not.toContain('data-active:bg-');
   });
+
+  test('omnibar hover paints the rounded bar via its own token', () => {
+    const css = read('src/theme-defaults.generated.css');
+    expect(css).toContain(
+      '--omnibar-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);',
+    );
+    expect(read('src/components/Omnibar.tsx')).toContain('hover:bg-(--omnibar-hover-background)');
+    // Statusbar blanket button paint skips omnibar internals, so the
+    // inner global-mode button cannot paint square inside the pill.
+    expect(read('src/index.css')).toContain(
+      '[data-shell-element]:not([data-shell-element="omnibar"])',
+    );
+  });
 });

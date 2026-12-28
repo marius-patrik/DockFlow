@@ -200,7 +200,9 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
           <div className="space-y-1">
             {gp.layers.map((layer) => (
               <div key={layer.id} className="flex items-center gap-1 text-xs">
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="min-w-0 flex-1 truncate text-left"
                   onClick={() =>
@@ -209,7 +211,7 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
                 >
                   {layer.id === gp.activeLayerId ? '● ' : ''}
                   {layer.name} ({layer.keyframes.length} keys)
-                </button>
+                </Button>
                 <Button
                   size="sm"
                   variant="ghost"

@@ -241,7 +241,9 @@ export function DiscussionDetail({
       {normalizeReactionGroups(reactions)
         .filter((group) => group.count > 0 || group.viewerHasReacted)
         .map((group) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={group.content}
             type="button"
             aria-pressed={group.viewerHasReacted}
@@ -255,12 +257,14 @@ export function DiscussionDetail({
             )}
           >
             {group.emoji} {group.count}
-          </button>
+          </Button>
         ))}
       {normalizeReactionGroups(reactions)
         .filter((group) => group.count === 0 && !group.viewerHasReacted)
         .map((group) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             key={group.content}
             type="button"
             aria-label={group.content}
@@ -269,7 +273,7 @@ export function DiscussionDetail({
             className="rounded-full px-1.5 py-0.5 text-xs opacity-60 hover:bg-accent hover:opacity-100"
           >
             {group.emoji}
-          </button>
+          </Button>
         ))}
     </span>
   );
@@ -285,7 +289,9 @@ export function DiscussionDetail({
   }) => (
     <span className="grid gap-1">
       <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-        <button
+        <Button
+          variant="secondary"
+          size="default"
           type="button"
           aria-pressed={item.viewerHasUpvoted}
           aria-label={t(
@@ -301,7 +307,7 @@ export function DiscussionDetail({
           )}
         >
           <ArrowUp className="size-3" /> {item.upvotes}
-        </button>
+        </Button>
         {item.viewerCanUpdate ? (
           <Button
             size="sm"
@@ -518,7 +524,9 @@ export function DiscussionDetail({
                 {categoryLabel(data.category) ? (
                   <Badge variant="outline">{categoryLabel(data.category)}</Badge>
                 ) : null}
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   type="button"
                   aria-pressed={data.viewerHasUpvoted}
                   aria-label={
@@ -534,7 +542,7 @@ export function DiscussionDetail({
                   )}
                 >
                   <ArrowUp className="size-3" /> {data.upvotes}
-                </button>
+                </Button>
               </span>
             </div>
           )}
@@ -580,7 +588,9 @@ export function DiscussionDetail({
                   {(labelOptions.data?.items ?? []).map((label) => {
                     const selected = (labelDraft ?? []).includes(label.id);
                     return (
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         key={label.id}
                         type="button"
                         aria-pressed={selected}
@@ -598,7 +608,7 @@ export function DiscussionDetail({
                         style={{ borderColor: `#${label.color}` }}
                       >
                         {label.name}
-                      </button>
+                      </Button>
                     );
                   })}
                 </span>

@@ -16,6 +16,7 @@ import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetViewSection } from '@/components/sheet/sheet-view-section';
 import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { blankWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { SheetSidebarSections } from './SheetPanel/sidebar-sections';
@@ -135,7 +136,9 @@ export function SheetPanel() {
         </p>
         {(list.data ?? []).map((row) => (
           <div key={row.id} className="group flex items-center gap-1">
-            <button
+            <Button
+              variant="secondary"
+              size="default"
               type="button"
               className={`flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
                 row.id === workbookId ? 'bg-accent' : ''
@@ -144,8 +147,10 @@ export function SheetPanel() {
             >
               <Table2 className="size-4 shrink-0" />
               <span className="truncate">{row.name}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
               type="button"
               aria-label={`Delete ${row.name}`}
               className="rounded-md p-1 opacity-0 hover:bg-accent group-hover:opacity-100"
@@ -159,13 +164,15 @@ export function SheetPanel() {
               }
             >
               <Trash2 className="size-4" />
-            </button>
+            </Button>
           </div>
         ))}
         <p className="px-1 pt-2 text-xs font-medium text-muted-foreground">Templates</p>
         {(templates.data ?? []).map((tpl) => (
           <Tip key={tpl.id} content={tpl.description}>
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
               onClick={() =>
@@ -179,7 +186,7 @@ export function SheetPanel() {
               }
             >
               {tpl.name}
-            </button>
+            </Button>
           </Tip>
         ))}
         {list.data?.length === 0 && (

@@ -102,7 +102,9 @@ export function AppVersionElement({ region }: ShellElementProps) {
   if (!text) return null;
   return (
     <Tip content={`Dockflow ${APP_VERSION} — open Settings`}>
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         data-app-version=""
         onClick={() => openPanel('settings')}
@@ -111,7 +113,7 @@ export function AppVersionElement({ region }: ShellElementProps) {
         }`}
       >
         {text}
-      </button>
+      </Button>
     </Tip>
   );
 }
@@ -380,7 +382,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
     ) : (
       <Separator
         orientation="vertical"
-        className="h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] self-center"
+        className="h-[calc(var(--chrome-element-height)-2*var(--separator-inset))] self-center"
       />
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,

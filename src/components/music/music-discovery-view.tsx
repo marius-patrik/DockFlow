@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
 import { MUSIC_HOME_SECTIONS, normaliseSections, orderHomeSections } from '@/lib/music-settings';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
@@ -36,7 +37,9 @@ function TrackRow({
   onPlay: (trackIds: number[], label: string) => void;
 }) {
   return (
-    <button
+    <Button
+      variant="row"
+      size="sm"
       type="button"
       className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
       onClick={() => onPlay([track.id], track.title)}
@@ -60,7 +63,7 @@ function TrackRow({
           {detail ? ` · ${detail}` : ''}
         </span>
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -145,13 +148,15 @@ export function MusicDiscoveryView({
             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
           {query && (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('music.discoverClear')}
               onClick={() => setQuery('')}
             >
               <X className="size-4" />
-            </button>
+            </Button>
           )}
         </label>
         <select
@@ -194,16 +199,20 @@ export function MusicDiscoveryView({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-muted-foreground">{t('music.discoverRecent')}</span>
           {recent.map((entry) => (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               key={entry}
               type="button"
               className="rounded-full border px-2 py-0.5 text-xs hover:bg-muted"
               onClick={() => setQuery(entry)}
             >
               {entry}
-            </button>
+            </Button>
           ))}
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="text-xs underline"
             onClick={() => {
@@ -212,7 +221,7 @@ export function MusicDiscoveryView({
             }}
           >
             {t('music.discoverClearRecent')}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -264,7 +273,9 @@ export function MusicDiscoveryView({
                 <section>
                   <h3 className="mb-1 text-sm font-medium">{t('music.discoverPlaylists')}</h3>
                   {search.data.playlists.map((hit) => (
-                    <button
+                    <Button
+                      variant="row"
+                      size="sm"
                       key={hit.playlist.id}
                       type="button"
                       className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
@@ -274,7 +285,7 @@ export function MusicDiscoveryView({
                       <span className="text-muted-foreground">
                         {t('music.discoverTrackCount', { count: hit.playlist.trackIds.length })}
                       </span>
-                    </button>
+                    </Button>
                   ))}
                 </section>
               )}

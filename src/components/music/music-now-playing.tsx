@@ -8,9 +8,9 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-react';
-
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { useReducedMotion } from '@/lib/motion-preference';
 import {
   bestTextOn,
@@ -348,34 +348,42 @@ export function MusicNowPlayingView(props: Props) {
           )}
           <div className="min-w-56 flex-1">
             <p className="text-2xl font-semibold">{props.track.title}</p>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="text-base underline-offset-2 hover:underline"
               onClick={props.onGoArtist}
             >
               {props.track.artist}
-            </button>
+            </Button>
             {props.track.album && (
               <>
                 {' · '}
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-sm text-muted-foreground underline-offset-2 hover:underline"
                   onClick={props.onGoAlbum}
                 >
                   {props.track.album}
-                </button>
+                </Button>
               </>
             )}
             <div className="mt-4 flex items-center gap-3">
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.previous')}
                 onClick={() => props.onStep(-1)}
               >
                 <SkipBack className="size-6" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={props.playing ? t('music.pause') : t('music.play')}
                 onClick={props.onToggle}
@@ -383,11 +391,19 @@ export function MusicNowPlayingView(props: Props) {
                 style={{ borderColor: accent, color: accent }}
               >
                 {props.playing ? <Pause className="size-6" /> : <Play className="size-6" />}
-              </button>
-              <button type="button" aria-label={t('music.next')} onClick={() => props.onStep(1)}>
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
+                type="button"
+                aria-label={t('music.next')}
+                onClick={() => props.onStep(1)}
+              >
                 <SkipForward className="size-6" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={t('music.favourite')}
                 aria-pressed={props.favourite}
@@ -395,17 +411,25 @@ export function MusicNowPlayingView(props: Props) {
                 className={props.favourite ? 'text-primary' : 'text-muted-foreground'}
               >
                 <Heart className="size-5" fill={props.favourite ? 'currentColor' : 'none'} />
-              </button>
-              <button type="button" aria-label={t('music.queue')} onClick={props.onOpenQueue}>
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
+                type="button"
+                aria-label={t('music.queue')}
+                onClick={props.onOpenQueue}
+              >
                 <ListMusic className="size-5" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('music.fullscreen')}
                 onClick={() => void rootRef.current?.requestFullscreen().catch(() => {})}
               >
                 <Maximize className="size-5" />
-              </button>
+              </Button>
               {props.playlists.length > 0 && props.track.trackId != null && (
                 <select
                   aria-label={t('music.addToPlaylist')}
@@ -427,7 +451,9 @@ export function MusicNowPlayingView(props: Props) {
             {!props.track.live && props.durationMs > 0 && (
               <div className="mt-4">
                 {props.waveformPeaks.length > 0 ? (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     aria-label={t('music.seek')}
                     className="flex h-12 w-full items-end gap-px"
@@ -453,7 +479,7 @@ export function MusicNowPlayingView(props: Props) {
                         />
                       ),
                     )}
-                  </button>
+                  </Button>
                 ) : (
                   <input
                     type="range"
@@ -519,7 +545,9 @@ export function MusicNowPlayingView(props: Props) {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">{t('music.visualizer')}</span>
           {VISUALIZER_PRESETS.map((preset) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={preset.id}
               type="button"
               aria-pressed={prefs.mode === preset.mode && prefs.palette === preset.palette}
@@ -536,7 +564,7 @@ export function MusicNowPlayingView(props: Props) {
               }}
             >
               {t(`music.visualizer_${preset.id}`)}
-            </button>
+            </Button>
           ))}
           <select
             aria-label={t('music.visualizerMode')}
@@ -609,7 +637,9 @@ export function MusicNowPlayingView(props: Props) {
               <span className="font-medium">{t('music.lyrics')}</span>
               {syncedLines.length > 0 && (
                 <>
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="rounded-md border px-2 py-0.5"
                     onClick={() =>
@@ -617,12 +647,14 @@ export function MusicNowPlayingView(props: Props) {
                     }
                   >
                     −250 ms
-                  </button>
+                  </Button>
                   <span className="text-muted-foreground">
                     {t('music.lyricsOffset')} {offsetMs > 0 ? '+' : ''}
                     {offsetMs} ms
                   </span>
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="rounded-md border px-2 py-0.5"
                     onClick={() =>
@@ -630,7 +662,7 @@ export function MusicNowPlayingView(props: Props) {
                     }
                   >
                     +250 ms
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -639,7 +671,9 @@ export function MusicNowPlayingView(props: Props) {
             ) : syncedLines.length > 0 ? (
               <div className="flex max-h-64 flex-col gap-1 overflow-y-auto">
                 {syncedLines.map((line, index) => (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     key={`${line.atMs}-${line.text}`}
                     type="button"
                     className={`text-left ${index === activeLine ? 'text-lg font-semibold' : 'text-sm text-muted-foreground'}`}
@@ -647,7 +681,7 @@ export function MusicNowPlayingView(props: Props) {
                     onClick={() => props.onSeek((line.atMs - offsetMs) / 1000)}
                   >
                     {line.text || '♪'}
-                  </button>
+                  </Button>
                 ))}
               </div>
             ) : (

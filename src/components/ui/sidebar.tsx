@@ -291,7 +291,9 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
   const dragRef = React.useRef<{ startX: number; startWidth: number; moved: boolean } | null>(null);
 
   return (
-    <button
+    <Button
+      variant="plain"
+      size="none"
       data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"

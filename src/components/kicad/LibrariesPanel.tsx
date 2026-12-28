@@ -203,7 +203,9 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
               key={item.libId}
               className="flex items-start gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 text-left"
                 onClick={() =>
@@ -216,7 +218,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
                   {item.datasheet ? ' · datasheet' : ''}
                   {item.model3d ? ' · 3D model' : ''}
                 </span>
-              </button>
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"

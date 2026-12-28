@@ -89,7 +89,9 @@ function PaletteItem({ elementId }: { elementId: string }) {
         placed ? 'opacity-40' : ''
       } ${isDragging ? 'opacity-40' : ''}`}
     >
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-label={`Drag ${def.label} into a region`}
         className="cursor-grab text-muted-foreground active:cursor-grabbing disabled:cursor-default"
@@ -98,7 +100,7 @@ function PaletteItem({ elementId }: { elementId: string }) {
         {...listeners}
       >
         <GripVertical className="size-3.5" />
-      </button>
+      </Button>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{def.label}</span>
         <span className="block truncate text-mini text-muted-foreground">
@@ -440,7 +442,9 @@ function RegionElementRow({
         selected ? 'bg-(--highlight-fill)' : 'hover:bg-muted/60'
       }`}
     >
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-label={`Drag ${def?.label ?? instance.elementId}`}
         className="cursor-grab text-muted-foreground active:cursor-grabbing"
@@ -448,8 +452,10 @@ function RegionElementRow({
         {...listeners}
       >
         <GripVertical className="size-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-pressed={selected}
         className={`flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left text-xs ${
@@ -459,7 +465,7 @@ function RegionElementRow({
       >
         <span className="min-w-0 flex-1 truncate">{def?.label ?? instance.elementId}</span>
         <span className="truncate text-mini">{instance.elementId}</span>
-      </button>
+      </Button>
     </div>
   );
 }
@@ -514,7 +520,9 @@ function RegionList() {
           </div>
         </div>
       ))}
-      <button
+      <Button
+        variant="default"
+        size="sm"
         type="button"
         aria-pressed={selectedId === TAB_BAR_SELECTION_ID}
         className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium ${
@@ -528,7 +536,7 @@ function RegionList() {
         <span className="ml-1.5 font-normal text-muted-foreground">
           tab settings + theme variables
         </span>
-      </button>
+      </Button>
     </div>
   );
 }
@@ -678,7 +686,9 @@ export function ShellEditPanel() {
         className="flex gap-1 border-b border-border px-3 py-2"
       >
         {EDIT_TABS.map((entry) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             key={entry.id}
             type="button"
             role="tab"
@@ -697,7 +707,7 @@ export function ShellEditPanel() {
             }}
           >
             {entry.label}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="grid min-h-0 content-start gap-4 overflow-y-auto p-3">

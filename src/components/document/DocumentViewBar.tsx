@@ -424,14 +424,16 @@ export function DocumentViewBar({
                 className="flex items-center gap-1 text-xs"
                 style={{ paddingLeft: `${Math.max(0, entry.level - 1) * 14}px` }}
               >
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="truncate text-left hover:underline"
                   onClick={() => jumpToBlock(editor, entry.index)}
                 >
                   {entry.level ? `H${entry.level} ` : ''}
                   {settings.outlineFirstLineOnly ? entry.firstLine : entry.text || '¶'}
-                </button>
+                </Button>
                 <span className="flex-1" />
                 {(['promote', 'demote', 'up', 'down', 'collapse'] as const).map((op) => (
                   <Button
@@ -498,7 +500,9 @@ export function DocumentViewBar({
           </div>
           <div className="max-h-28 overflow-auto">
             {navList.map((item) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={item.key}
                 type="button"
                 className="block w-full truncate text-left text-xs hover:underline"
@@ -506,7 +510,7 @@ export function DocumentViewBar({
                 onClick={() => jumpToBlock(editor, item.index)}
               >
                 {item.label}
-              </button>
+              </Button>
             ))}
             {!navList.length ? (
               <span className="text-xs text-muted-foreground">

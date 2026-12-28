@@ -97,7 +97,9 @@ export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }
             </p>
           ) : (
             orgs.data.items.map((org) => (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={org.login}
                 type="button"
                 className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-accent"
@@ -118,7 +120,7 @@ export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }
                   ) : null}
                 </span>
                 {org.role ? <Badge variant="outline">{org.role}</Badge> : null}
-              </button>
+              </Button>
             ))
           )}
         </div>

@@ -279,7 +279,9 @@ export function DocumentTextBar({
   );
 
   const thumb = (next: DocumentTextObject, label: string, onClick: () => void) => (
-    <button
+    <Button
+      variant="outline"
+      size="xl"
       key={label}
       type="button"
       aria-label={label}
@@ -291,7 +293,7 @@ export function DocumentTextBar({
         className="max-h-full max-w-full"
         src={`data:image/svg+xml;utf8,${encodeURIComponent(textObjectSvg(next))}`}
       />
-    </button>
+    </Button>
   );
 
   const tabs: Array<[DocumentTextTab, string]> = [

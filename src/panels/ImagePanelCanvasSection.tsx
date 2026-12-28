@@ -128,7 +128,9 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
         ))}
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
         <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs text-muted-foreground"
           aria-label="Swap foreground and background (X)"
@@ -138,7 +140,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
           }}
         >
           ⇄
-        </button>
+        </Button>
         <div className="mt-1 flex flex-wrap justify-center gap-0.5">
           {[
             '#000000',
@@ -150,7 +152,9 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             '#0080ff',
             '#8000ff',
           ].map((c) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={c}
               type="button"
               aria-label={`Swatch ${c}`}

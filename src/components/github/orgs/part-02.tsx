@@ -172,7 +172,9 @@ export function OrgDetail({
               </p>
             ) : (
               data.repos.map((repo) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   key={repo.fullName}
                   type="button"
                   className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
@@ -204,7 +206,7 @@ export function OrgDetail({
                       </span>
                     </span>
                   </span>
-                </button>
+                </Button>
               ))
             )
           ) : tab === 'people' ? (
@@ -268,7 +270,9 @@ export function OrgDetail({
                 data.teams.map((team) => (
                   <div key={team.id} className="min-w-0">
                     <span className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-expanded={expandedTeam === team.slug}
                         className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
@@ -297,7 +301,7 @@ export function OrgDetail({
                             </span>
                           ) : null}
                         </span>
-                      </button>
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"

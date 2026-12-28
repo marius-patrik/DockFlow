@@ -128,7 +128,9 @@ export function DiscussionsTab({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-1 px-3 pt-2">
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           type="button"
           data-highlight-active={!categoryId || undefined}
           aria-pressed={!categoryId}
@@ -139,9 +141,11 @@ export function DiscussionsTab({
           )}
         >
           {t('repository.discussion.allCategories')}
-        </button>
+        </Button>
         {data.categories.map((category) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={category.id}
             type="button"
             data-highlight-active={categoryId === category.id || undefined}
@@ -156,7 +160,7 @@ export function DiscussionsTab({
           >
             {category.emoji ? `${category.emoji} ` : ''}
             {category.name}
-          </button>
+          </Button>
         ))}
         <Button
           size="sm"
@@ -182,7 +186,9 @@ export function DiscussionsTab({
             </p>
           ) : (
             data.items.map((item) => (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={item.id}
                 type="button"
                 className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
@@ -220,7 +226,7 @@ export function DiscussionsTab({
                     </span>
                   </span>
                 </span>
-              </button>
+              </Button>
             ))
           )}
         </div>

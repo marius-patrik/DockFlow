@@ -114,7 +114,9 @@ export function BoardNavigationSection({
           )}
           {hits.map((hit) => (
             <li key={`${hit.kind}-${hit.uuid ?? hit.netId}-${hit.label}`}>
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 className="w-full truncate text-left hover:underline"
                 onClick={() => jumpTo(hit)}
@@ -123,7 +125,7 @@ export function BoardNavigationSection({
                 <span className="text-muted-foreground">
                   {t(`kicadNavigation.kind.${hit.kind}`)} · {hit.detail}
                 </span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

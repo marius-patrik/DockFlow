@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import {
   ANIMATION_CATALOGUE,
   ANIMATION_SOUNDS,
@@ -135,7 +136,9 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
 
       <div className="flex flex-wrap gap-1">
         {CATEGORIES.map((c) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={c.id}
             type="button"
             aria-pressed={category === c.id}
@@ -143,7 +146,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
             onClick={() => setCategory(c.id)}
           >
             {c.label}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex gap-1">
@@ -168,7 +171,9 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
       </div>
       <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto">
         {gallery.map((effect) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={effect.id}
             type="button"
             disabled={!selected}
@@ -180,7 +185,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
           >
             {effect.label}
             <span className="block text-xs text-muted-foreground">{effect.tier}</span>
-          </button>
+          </Button>
         ))}
       </div>
       {!selected && (
@@ -195,7 +200,9 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
       <div className="flex flex-col gap-1">
         {pane.length === 0 && <p className="text-xs text-muted-foreground">No animations yet.</p>}
         {pane.map((row) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={row.entry.id}
             type="button"
             aria-pressed={entry?.id === row.entry.id && selected?.id === row.shapeId}
@@ -216,11 +223,13 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
             <span className="block text-xs text-muted-foreground">
               {row.entry.category} · {animationSummary(row.entry)}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -229,8 +238,10 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
           }}
         >
           ▶ {t('slide.animationPreviewAll', { defaultValue: 'Preview all' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -240,10 +251,16 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
           }}
         >
           ▶ {t('slide.animationPreviewFrom', { defaultValue: 'Play from selected' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={() => setPreviewStep(null)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => setPreviewStep(null)}
+        >
           ■ {t('slide.animationStop', { defaultValue: 'Stop' })}
-        </button>
+        </Button>
       </div>
       {selected && preview && previewStep !== null && (
         <div className="flex h-20 items-center justify-center overflow-hidden rounded-md border">
@@ -265,42 +282,54 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
       {selected && entry && (
         <>
           <div className="flex flex-wrap gap-1">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => replaceSlide(reorderAnimation(slide, selected.id, entry.id, -1))}
             >
               ↑ Earlier
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => replaceSlide(reorderAnimation(slide, selected.id, entry.id, 1))}
             >
               ↓ Later
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => replaceSlide(removeAnimation(slide, selected.id, entry.id))}
             >
               Remove
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => replaceSlide(removeAllAnimations(slide, selected.id))}
             >
               Remove all on object
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => replaceSlide(removeAllAnimations(slide))}
             >
               Remove all on slide
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               aria-pressed={painterArmed}
               className={`${buttonClass} ${painterArmed ? 'bg-accent font-medium' : ''}`}
@@ -310,7 +339,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
               }}
             >
               🖌 Animation Painter
-            </button>
+            </Button>
           </div>
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             Change effect (keeps timing)
@@ -579,7 +608,9 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 {entry.pathOriginLocked ? ' · origin locked' : ''}
               </p>
               <div className="flex flex-wrap gap-1">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() =>
@@ -594,8 +625,10 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   }
                 >
                   Reverse path
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() =>
@@ -610,8 +643,10 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   }
                 >
                   {entry.pathClosed ? 'Open path' : 'Close path'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() =>
@@ -626,8 +661,10 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   }
                 >
                   {entry.pathOriginLocked ? 'Unlock origin' : 'Lock origin'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() => {
@@ -648,8 +685,10 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   }}
                 >
                   Add point
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() =>
@@ -664,7 +703,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   }
                 >
                   Remove point
-                </button>
+                </Button>
               </div>
               {entry.pathPoints.map((point, i) => (
                 <div key={pathPointIds[i]} className="flex items-center gap-1 text-xs">

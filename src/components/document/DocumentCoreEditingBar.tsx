@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
+import { Button } from '@/components/ui/button';
 import {
   autoFormatAsYouType,
   detectSmartTags,
@@ -48,32 +49,40 @@ export function DocumentCoreEditingBar({
         <span className="text-xs text-muted-foreground">
           {t('document.coreEditingWords', 'Words')}: {words}
         </span>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="h-7 cursor-pointer rounded border border-border px-2 text-xs"
           onClick={() => setMarks((value) => !value)}
         >
           {t('document.coreEditingMarks', 'Formatting marks')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="h-7 cursor-pointer rounded border border-border px-2 text-xs"
           onClick={autoFormatLine}
         >
           {t('document.coreEditingAutoFormat', 'AutoFormat line')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={t('document.coreEditingClose', 'Close core editing')}
           className="ml-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />
-        </button>
+        </Button>
       </div>
       <div className="flex flex-wrap gap-1">
         {SPECIAL_CHARACTERS.map((special) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={special.id}
             type="button"
             aria-label={special.id}
@@ -81,7 +90,7 @@ export function DocumentCoreEditingBar({
             onClick={() => editor.chain().focus().insertContent(special.char).run()}
           >
             {t(`document.coreEditingChar.${special.id}`, special.id)}
-          </button>
+          </Button>
         ))}
       </div>
       {marks ? (

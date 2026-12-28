@@ -194,7 +194,9 @@ export function PaintProperties({
               <p className="text-xs text-muted-foreground">{palette.name} palette</p>
               <div className="flex flex-wrap gap-1">
                 {palette.colors.map((color) => (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="icon-xs"
                     key={toHex(color)}
                     type="button"
                     aria-label={`Paint ${toHex(color)}`}
@@ -270,7 +272,9 @@ export function PaintProperties({
           <p className="text-xs font-medium text-muted-foreground">Vertex groups</p>
           {statistics.groups.map((group) => (
             <div key={group.name} className="flex items-center gap-1">
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 type="button"
                 className={
                   group.name === brush.group
@@ -284,7 +288,7 @@ export function PaintProperties({
               >
                 {group.name}
                 {group.locked ? ' (locked)' : ''} · max {group.maxWeight.toFixed(2)}
-              </button>
+              </Button>
               <Button
                 type="button"
                 size="sm"

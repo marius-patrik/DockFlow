@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 import { makeGalleryShape, searchShapeGallery } from '@/lib/slide-drawing';
 import {
   actionVerdict,
@@ -69,14 +70,16 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
         {searchShapeGallery(shapeQuery)
           .slice(0, 24)
           .map((gallery) => (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               key={gallery.preset}
               type="button"
               className={buttonClass}
               onClick={() => props.onInsertShape(makeGalleryShape(gallery.preset, deck.theme))}
             >
               {gallery.label}
-            </button>
+            </Button>
           ))}
       </div>
 
@@ -113,7 +116,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       />
       <div className="flex flex-wrap gap-1">
         {searchIcons(iconQuery, iconCategory).map((icon) => (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             key={icon.id}
             type="button"
             className="rounded-md border p-1.5 hover:bg-accent"
@@ -124,7 +129,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             }}
           >
             <img src={iconSvgDataUrl(icon.id, iconColor)} alt={icon.title} className="h-6 w-6" />
-          </button>
+          </Button>
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
@@ -151,7 +156,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
         {SMARTART_LAYOUTS.filter(
           (layout) => smartArtCategory === 'all' || layout.category === smartArtCategory,
         ).map((layout) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={layout.id}
             type="button"
             className={buttonClass}
@@ -161,7 +168,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             }}
           >
             {layout.title}
-          </button>
+          </Button>
         ))}
       </div>
       {selected?.kind === 'smartart' && (
@@ -191,7 +198,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       <h4 className="mt-1 font-medium">{t('slide.chartGallery', { defaultValue: 'Chart' })}</h4>
       <div className="flex flex-wrap gap-1">
         {CHART_TYPES.map((chart) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={chart.id}
             type="button"
             className={buttonClass}
@@ -199,7 +208,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           >
             {chart.title}
             {chart.renders ? '' : ' *'}
-          </button>
+          </Button>
         ))}
       </div>
       {selected?.kind === 'chart' && selected.chart && (
@@ -226,7 +235,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             />
           </label>
           <div className="flex gap-1">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => {
@@ -237,8 +248,10 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               }}
             >
               {t('slide.addCategory', { defaultValue: 'Add category' })}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => {
@@ -251,7 +264,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               }}
             >
               {t('slide.addSeries', { defaultValue: 'Add series' })}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -433,7 +446,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           {selected.actionKind !== 'none' && (
             <p className="text-xs text-muted-foreground">{actionVerdict(selected).reason}</p>
           )}
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() =>
@@ -449,7 +464,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             }
           >
             {t('slide.removeLink', { defaultValue: 'Remove link' })}
-          </button>
+          </Button>
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
@@ -460,7 +475,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       )}
 
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -470,8 +487,10 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           }}
         >
           {t('slide.insertSlideZoom', { defaultValue: 'Insert Slide Zoom' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -481,8 +500,10 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           }
         >
           {t('slide.insertSectionZoom', { defaultValue: 'Insert Section Zoom' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -490,7 +511,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           }
         >
           {t('slide.insertSummaryZoom', { defaultValue: 'Insert Summary Zoom' })}
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -514,7 +535,9 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           value={showName}
           onChange={(e) => setShowName(e.target.value)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -530,7 +553,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           }}
         >
           {t('slide.addCustomShow', { defaultValue: 'Add show (visible slides)' })}
-        </button>
+        </Button>
       </div>
       {deck.customShows.length > 0 && (
         <p className="text-xs text-muted-foreground">

@@ -581,7 +581,9 @@ export function TerminalPanel() {
         {terminalBellAnnouncement(bellAnnounce, bellCount, t('panelUx.terminalBell'))}
       </span>
       {bell ? (
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           onClick={() => {
             setBell(false);
@@ -591,7 +593,7 @@ export function TerminalPanel() {
           className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
         >
           <Bell className="size-3.5" /> {t('panelUx.terminalBell')}
-        </button>
+        </Button>
       ) : null}
       {findOpen ? (
         <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/95 px-2 py-1.5 shadow-sm backdrop-blur">
@@ -623,23 +625,29 @@ export function TerminalPanel() {
                 : t('panelUx.terminalFindNone')
               : ''}
           </span>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={t('panelUx.terminalFindPrevious')}
             onClick={() => runFind(findQuery, findIndex - 1)}
             className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
           >
             <ChevronUp className="size-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={t('panelUx.terminalFindNext')}
             onClick={() => runFind(findQuery, findIndex + 1)}
             className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
           >
             <ChevronDown className="size-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={t('panelUx.terminalFindClose')}
             onClick={() => {
@@ -649,7 +657,7 @@ export function TerminalPanel() {
             className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
           >
             <X className="size-3.5" />
-          </button>
+          </Button>
         </div>
       ) : null}
       <TerminalConnectionBadge

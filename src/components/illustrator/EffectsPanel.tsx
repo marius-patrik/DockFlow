@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   defaultBlend,
   defaultEnvelope,
@@ -236,36 +237,44 @@ export function EffectsPanel({
                   {effect.kind === 'warp' ? ` (${effect.style})` : ''}
                 </span>
                 <span className="flex gap-1">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Toggle effect visibility"
                     onClick={() => patchEffect(effect, { visible: !effect.visible })}
                   >
                     {effect.visible ? '◉' : '○'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Move effect up"
                     disabled={index === 0}
                     onClick={() => onDoc(moveEffect(doc, selected.id, effect.id, -1))}
                   >
                     ↑
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Move effect down"
                     disabled={index === effects.length - 1}
                     onClick={() => onDoc(moveEffect(doc, selected.id, effect.id, 1))}
                   >
                     ↓
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label="Delete effect"
                     onClick={() => onDoc(removeEffect(doc, selected.id, effect.id))}
                   >
                     ✕
-                  </button>
+                  </Button>
                 </span>
               </div>
               {(SELECT_FIELDS[effect.kind] ?? []).map(([key, label, options]) => (
@@ -310,13 +319,15 @@ export function EffectsPanel({
               {effect.kind === 'puppet-warp' && (
                 <p className="text-xs text-muted-foreground">
                   {effect.pins.length} pin(s) — Puppet tool click adds a pin, drag moves it.
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="ml-2 underline"
                     onClick={() => patchEffect(effect, { pins: [] })}
                   >
                     Clear pins
-                  </button>
+                  </Button>
                 </p>
               )}
               {effect.kind === 'svg-filter' && (
@@ -360,7 +371,9 @@ export function EffectsPanel({
                 </optgroup>
               ))}
             </select>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="rounded border px-2 py-1 text-xs"
               onClick={() => {
@@ -369,12 +382,18 @@ export function EffectsPanel({
               }}
             >
               Apply
-            </button>
+            </Button>
           </div>
           {effects.length > 0 && (
-            <button type="button" className="text-xs underline" onClick={expandSelected}>
+            <Button
+              variant="plain"
+              size="none"
+              type="button"
+              className="text-xs underline"
+              onClick={expandSelected}
+            >
               Expand Appearance (bake effects)
-            </button>
+            </Button>
           )}
         </>
       ) : (
@@ -492,16 +511,24 @@ export function EffectsPanel({
             </>
           )}
           <div className="flex gap-2 text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="underline"
               onClick={() => onDoc(releaseEnvelope(doc, [envelopeGroup.id]))}
             >
               Release
-            </button>
-            <button type="button" className="underline" onClick={expandSelected}>
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
+              type="button"
+              className="underline"
+              onClick={expandSelected}
+            >
               Expand
-            </button>
+            </Button>
           </div>
           <p className="text-xs text-muted-foreground">
             Double-click the envelope to edit contents in isolation.
@@ -510,7 +537,9 @@ export function EffectsPanel({
       ) : (
         <div className="flex flex-wrap gap-2 text-xs">
           {(['warp', 'mesh', 'top-object'] as const).map((mode) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={mode}
               type="button"
               className="rounded border px-2 py-1 disabled:opacity-50"
@@ -518,7 +547,7 @@ export function EffectsPanel({
               onClick={() => onDoc(makeEnvelope(doc, ids, defaultEnvelope(mode)))}
             >
               Make with {mode === 'top-object' ? 'Top Object' : mode === 'warp' ? 'Warp' : 'Mesh'}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -568,34 +597,46 @@ export function EffectsPanel({
             }
           />
           <div className="flex flex-wrap gap-2 text-xs">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="underline"
               onClick={() => onDoc(reverseBlend(doc, blendGroup.id, 'spine'))}
             >
               Reverse Spine
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="underline"
               onClick={() => onDoc(reverseBlend(doc, blendGroup.id, 'front-to-back'))}
             >
               Reverse Front to Back
-            </button>
-            <button type="button" className="underline" onClick={expandSelected}>
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
+              type="button"
+              className="underline"
+              onClick={expandSelected}
+            >
               Expand
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded border px-2 py-1 text-xs disabled:opacity-50"
           disabled={selection.length < 2}
           onClick={() => onDoc(makeBlend(doc, ids, defaultBlend()))}
         >
           Make Blend (2 objects)
-        </button>
+        </Button>
       )}
 
       <h3 className={panelHeading}>Repeat</h3>
@@ -663,9 +704,15 @@ export function EffectsPanel({
             value={repeatGroup.repeat.mirrorOffset}
             onCommit={(mirrorOffset) => onDoc(updateRepeat(doc, repeatGroup.id, { mirrorOffset }))}
           />
-          <button type="button" className="text-xs underline" onClick={expandSelected}>
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            className="text-xs underline"
+            onClick={expandSelected}
+          >
             Expand Repeat
-          </button>
+          </Button>
           <p className="text-xs text-muted-foreground">
             Instances stay live: double-click to edit the source artwork.
           </p>
@@ -673,7 +720,9 @@ export function EffectsPanel({
       ) : (
         <div className="flex flex-wrap gap-2 text-xs">
           {(['radial', 'grid', 'mirror'] as const).map((mode) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={mode}
               type="button"
               className="rounded border px-2 py-1 disabled:opacity-50"
@@ -681,7 +730,7 @@ export function EffectsPanel({
               onClick={() => onDoc(makeRepeat(doc, ids, defaultRepeat(mode)))}
             >
               {mode.charAt(0).toUpperCase() + mode.slice(1)} Repeat
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -719,20 +768,24 @@ export function EffectsPanel({
         }
       />
       <div className="flex flex-wrap gap-2 text-xs">
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded border px-2 py-1"
           onClick={() => onActivateTool('blend')}
         >
           Blend tool (W)
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="rounded border px-2 py-1"
           onClick={() => onActivateTool('puppet')}
         >
           Puppet Warp tool
-        </button>
+        </Button>
       </div>
 
       <h3 className={panelHeading}>Document raster effects</h3>

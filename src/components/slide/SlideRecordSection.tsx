@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import {
   makeSlideShape,
   type Slide,
@@ -404,23 +405,29 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       <p className="text-xs text-muted-foreground">{recordSummary(deck)}</p>
       {error && <p className="text-xs text-destructive">{error}</p>}
       <div className="grid grid-cols-2 gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={session.state !== 'idle'}
           onClick={() => startRecording(true)}
         >
           {t('slide.recordFromBeginning', { defaultValue: 'Record from beginning' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={session.state !== 'idle'}
           onClick={() => startRecording(false)}
         >
           {t('slide.recordFromCurrent', { defaultValue: 'Record from current slide' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={session.state === 'idle'}
@@ -429,26 +436,36 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           {session.state === 'paused'
             ? t('slide.recordResume', { defaultValue: 'Resume' })
             : t('slide.recordPause', { defaultValue: 'Pause' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={session.state === 'idle'}
           onClick={advance}
         >
           {t('slide.recordAdvance', { defaultValue: 'Next slide while recording' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={session.state === 'idle'}
           onClick={stopRecording}
         >
           {t('slide.recordStop', { defaultValue: 'Stop recording' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={screenRecord}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={screenRecord}
+        >
           {t('slide.screenRecording', { defaultValue: 'Screen recording' })}
-        </button>
+        </Button>
       </div>
       <p className="text-xs text-muted-foreground">
         {t('slide.recordSlide', { defaultValue: 'Recording slide' })} {index + 1}/
@@ -517,34 +534,42 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         <p className="max-h-20 overflow-y-auto rounded-md border p-2 text-xs">{slide.notes}</p>
       )}
       <div className="grid grid-cols-2 gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(clearNarration(deck, index))}
         >
           {t('slide.clearNarration', { defaultValue: 'Clear narration on slide' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(clearNarration(deck))}
         >
           {t('slide.clearAllNarration', { defaultValue: 'Clear narration on all slides' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(clearRecordTiming(deck, index))}
         >
           {t('slide.clearTiming', { defaultValue: 'Clear timing on slide' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(clearRecordTiming(deck))}
         >
           {t('slide.clearTimings', { defaultValue: 'Clear timings on all slides' })}
-        </button>
+        </Button>
       </div>
       {slide.recording.narrationDataUrl && (
         <>
@@ -558,7 +583,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
               default={slide.recording.captions.length > 0}
             />
           </audio>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() =>
@@ -582,7 +609,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
             }
           >
             {t('slide.insertRecordedAudio', { defaultValue: 'Insert recording as audio' })}
-          </button>
+          </Button>
         </>
       )}
       <h4 className="text-sm font-medium">
@@ -625,14 +652,16 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           strokeRef.current = [];
         }}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={buttonClass}
         onClick={() => props.onReplaceDeck(clearRecordInk(deck, index))}
       >
         {t('slide.clearRecordInk', { defaultValue: 'Clear recorded ink' })} (
         {slide.recording.strokes.length})
-      </button>
+      </Button>
       <h4 className="text-sm font-medium">
         {t('slide.recordCaptions', { defaultValue: 'Captions from narration' })}
       </h4>
@@ -644,10 +673,12 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         onChange={(e) => setTranscript(e.target.value)}
       />
       <div className="grid grid-cols-2 gap-1">
-        <button type="button" className={buttonClass} onClick={dictate}>
+        <Button variant="outline" size="sm" type="button" className={buttonClass} onClick={dictate}>
           {t('slide.dictate', { defaultValue: 'Dictate transcript' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -661,7 +692,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           }
         >
           {t('slide.generateCaptions', { defaultValue: 'Generate captions' })}
-        </button>
+        </Button>
       </div>
       {slide.recording.captions.map((cue, i) => (
         <input
@@ -743,7 +774,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       {exportProgress >= 0 ? (
         <>
           <progress className="w-full" value={exportProgress} max={100} />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() => {
@@ -751,12 +784,18 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
             }}
           >
             {t('slide.cancelExport', { defaultValue: 'Cancel export' })} ({exportProgress}%)
-          </button>
+          </Button>
         </>
       ) : (
-        <button type="button" className={buttonClass} onClick={exportVideo}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={exportVideo}
+        >
           {t('slide.exportVideo', { defaultValue: 'Export to video' })}
-        </button>
+        </Button>
       )}
       <input
         className={inputClass}

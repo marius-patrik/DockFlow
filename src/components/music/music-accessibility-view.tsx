@@ -1,6 +1,7 @@
 import { Mic, MicOff } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   COLOURBLIND_PALETTES,
@@ -173,7 +174,9 @@ export function MusicAccessibilityView({
         <p className="mb-1 text-sm font-medium">{t('music.a11yVoiceTitle')}</p>
         <p className="mb-3 text-sm text-muted-foreground">{t('music.a11yVoiceHint')}</p>
         {supported ? (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             onClick={toggleListening}
             aria-pressed={listening}
@@ -181,7 +184,7 @@ export function MusicAccessibilityView({
           >
             {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
             {listening ? t('music.a11yVoiceStop') : t('music.a11yVoiceStart')}
-          </button>
+          </Button>
         ) : (
           <p className="mb-3 text-sm text-muted-foreground">{t('music.a11yVoiceUnsupported')}</p>
         )}
@@ -200,9 +203,14 @@ export function MusicAccessibilityView({
             aria-label={t('music.a11yVoiceTitle')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-md border px-3 text-sm">
+          <Button
+            variant="plain"
+            size="none"
+            type="submit"
+            className="rounded-md border px-3 text-sm"
+          >
             {t('music.a11yVoiceRun')}
-          </button>
+          </Button>
         </form>
       </div>
 

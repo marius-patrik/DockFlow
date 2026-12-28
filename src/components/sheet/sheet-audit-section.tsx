@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
@@ -84,7 +85,9 @@ export function SheetAuditSection(props: Props) {
         aria-label={t('sheet.audit.refPlaceholder')}
       />
       <div className="flex flex-wrap gap-1 px-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -92,8 +95,10 @@ export function SheetAuditSection(props: Props) {
           }
         >
           {t('sheet.audit.tracePrecedents')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -101,8 +106,10 @@ export function SheetAuditSection(props: Props) {
           }
         >
           {t('sheet.audit.traceDependents')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => {
@@ -111,22 +118,28 @@ export function SheetAuditSection(props: Props) {
           }}
         >
           {t('sheet.audit.removeArrows')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run(async (wb) => setFindings((await props.errorCheck(wb)).findings))}
         >
           {t('sheet.audit.errorCheck')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run(async (wb) => setSteps((await props.evaluate(wb, ref)).steps))}
         >
           {t('sheet.audit.evaluate')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -139,7 +152,7 @@ export function SheetAuditSection(props: Props) {
           }
         >
           {t('sheet.audit.showFormulas')}
-        </button>
+        </Button>
       </div>
       {rows.length > 0 && (
         <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto px-1 text-xs">
@@ -162,20 +175,24 @@ export function SheetAuditSection(props: Props) {
       {findings.length > 0 && (
         <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto px-1 text-xs">
           {findings.map((finding) => (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               key={`${finding.sheet}!${finding.ref}-${finding.kind}-${finding.detail}`}
               type="button"
               className="truncate text-left hover:bg-accent"
               onClick={() => setRef(`${finding.sheet}!${finding.ref}`)}
             >
               {finding.sheet}!{finding.ref} [{finding.kind}] {finding.detail}
-            </button>
+            </Button>
           ))}
         </div>
       )}
       <p className={headCls}>{t('sheet.audit.watchWindow')}</p>
       <div className="flex flex-wrap gap-1 px-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -187,8 +204,10 @@ export function SheetAuditSection(props: Props) {
           }
         >
           {t('sheet.audit.addWatch')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -200,7 +219,7 @@ export function SheetAuditSection(props: Props) {
           }
         >
           {t('sheet.audit.removeWatch')}
-        </button>
+        </Button>
       </div>
       {watches.length > 0 && (
         <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto px-1 text-xs">

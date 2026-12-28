@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import type { Slide, SlideDeck, SlideShape, SlideViewSettings } from '@/lib/slide-model';
 import {
   addGuide,
@@ -117,20 +118,24 @@ export function SlideViewSection(props: SlideViewSectionProps) {
       <h4 className="mt-1 font-medium">{t('slide.viewOutline')}</h4>
       {check(t('slide.viewShowFormatting'), s.outlineShowFormatting, 'outlineShowFormatting')}
       <div className="flex gap-2">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(collapseAllOutline(deck, true))}
         >
           {t('slide.viewCollapseAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(collapseAllOutline(deck, false))}
         >
           {t('slide.viewExpandAll')}
-        </button>
+        </Button>
       </div>
       <div className="flex max-h-64 flex-col gap-1 overflow-y-auto">
         {outline
@@ -141,7 +146,9 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               className="flex items-center gap-1 text-sm"
               style={{ paddingLeft: `${line.level * 12}px` }}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="flex-1 truncate text-left hover:underline"
                 style={s.outlineShowFormatting && line.isTitle ? { fontWeight: 600 } : undefined}
@@ -149,10 +156,12 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               >
                 {line.text || '—'}
                 {line.hidden ? ` (${t('slide.viewHidden')})` : ''}
-              </button>
+              </Button>
               {!line.isTitle && (
                 <>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className={buttonClass}
                     aria-label={t('slide.viewPromote')}
@@ -163,8 +172,10 @@ export function SlideViewSection(props: SlideViewSectionProps) {
                     }
                   >
                     ←
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className={buttonClass}
                     aria-label={t('slide.viewDemote')}
@@ -175,12 +186,14 @@ export function SlideViewSection(props: SlideViewSectionProps) {
                     }
                   >
                     →
-                  </button>
+                  </Button>
                 </>
               )}
               {line.isTitle && (
                 <>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className={buttonClass}
                     aria-label={t('slide.viewCollapseLevel')}
@@ -191,8 +204,10 @@ export function SlideViewSection(props: SlideViewSectionProps) {
                     }
                   >
                     ±
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className={buttonClass}
                     aria-label={t('slide.viewMoveUp')}
@@ -201,8 +216,10 @@ export function SlideViewSection(props: SlideViewSectionProps) {
                     }
                   >
                     ↑
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className={buttonClass}
                     aria-label={t('slide.viewMoveDown')}
@@ -211,7 +228,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
                     }
                   >
                     ↓
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -233,7 +250,9 @@ export function SlideViewSection(props: SlideViewSectionProps) {
       </label>
       <div className="flex max-h-40 flex-col gap-1 overflow-y-auto text-sm">
         {sorter.map((cell) => (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             key={cell.slideId}
             type="button"
             className="truncate text-left hover:underline"
@@ -245,7 +264,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
             {cell.animationCount ? ` · ✦${cell.animationCount}` : ''}
             {cell.timingMs ? ` · ${(cell.timingMs / 1000).toFixed(1)}s` : ''}
             {cell.hidden ? ` · ${t('slide.viewHidden')}` : ''}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -297,20 +316,24 @@ export function SlideViewSection(props: SlideViewSectionProps) {
         />
       </div>
       <div className="flex gap-2">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(addGuide(deck, 'vertical', deck.widthIn / 2))}
         >
           {t('slide.viewAddVerticalGuide')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(addGuide(deck, 'horizontal', deck.heightIn / 2))}
         >
           {t('slide.viewAddHorizontalGuide')}
-        </button>
+        </Button>
       </div>
       {s.guides.map((guide) => (
         <div key={guide.id} className="flex items-center gap-1 text-sm">
@@ -331,29 +354,35 @@ export function SlideViewSection(props: SlideViewSectionProps) {
             label={t('slide.viewGuideColour')}
             onChange={(color) => props.onReplaceDeck(recolourGuide(deck, guide.id, color))}
           />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() => props.onReplaceDeck(deleteGuide(deck, guide.id))}
           >
             {t('slide.viewDeleteGuide')}
-          </button>
+          </Button>
         </div>
       ))}
 
       <h4 className="mt-1 font-medium">{t('slide.viewZoom')}</h4>
       <div className="flex flex-wrap gap-1">
         {ZOOM_PRESETS.map((preset) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={preset}
             type="button"
             className={buttonClass}
             onClick={() => set({ zoomPercent: preset, fitToWindow: false })}
           >
             {preset}%
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -364,8 +393,10 @@ export function SlideViewSection(props: SlideViewSectionProps) {
           }
         >
           {t('slide.viewFit')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           disabled={!props.selected}
@@ -382,7 +413,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
           }
         >
           {t('slide.viewZoomSelection')}
-        </button>
+        </Button>
       </div>
       <label className="flex flex-col gap-1 text-sm">
         <span className="text-xs text-muted-foreground">
@@ -428,7 +459,9 @@ export function SlideViewSection(props: SlideViewSectionProps) {
           placeholder={t('slide.viewSectionName')}
           onChange={(e) => setSectionName(e.target.value)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -437,28 +470,34 @@ export function SlideViewSection(props: SlideViewSectionProps) {
           }}
         >
           {t('slide.viewAddSection')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-2">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(collapseAllSections(deck, true))}
         >
           {t('slide.viewCollapseAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(collapseAllSections(deck, false))}
         >
           {t('slide.viewExpandAll')}
-        </button>
+        </Button>
       </div>
       {sections.map((section) => (
         <div key={section.name} className="flex flex-col gap-1 text-sm">
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="flex-1 truncate text-left font-medium hover:underline"
               onClick={() =>
@@ -467,24 +506,30 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               }
             >
               {section.collapsed ? '▸' : '▾'} {section.name} ({section.count})
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               aria-label={t('slide.viewMoveUp')}
               onClick={() => props.onReplaceDeck(moveSection(deck, section.name, -1))}
             >
               ↑
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               aria-label={t('slide.viewMoveDown')}
               onClick={() => props.onReplaceDeck(moveSection(deck, section.name, 1))}
             >
               ↓
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() =>
@@ -492,7 +537,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               }
             >
               {section.collapsed ? t('slide.viewExpand') : t('slide.viewCollapse')}
-            </button>
+            </Button>
           </div>
           <div className="flex gap-1">
             <input
@@ -501,7 +546,9 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               aria-label={t('slide.viewRenameSection')}
               onChange={(e) => setRename({ ...rename, [section.name]: e.target.value })}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() =>
@@ -511,21 +558,25 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               }
             >
               {t('slide.viewRenameSection')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => props.onReplaceDeck(removeSection(deck, section.name, false))}
             >
               {t('slide.viewRemoveSection')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => props.onReplaceDeck(removeSection(deck, section.name, true))}
             >
               {t('slide.viewRemoveSectionSlides')}
-            </button>
+            </Button>
           </div>
         </div>
       ))}

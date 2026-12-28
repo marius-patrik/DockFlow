@@ -18,6 +18,9 @@ const buttonVariants = cva(
           'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         link: 'text-primary underline-offset-4 hover:underline',
         row: 'w-full min-w-0 shrink justify-start whitespace-normal text-left text-muted-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground',
+        // Cards, tiles, canvas and row controls whose form is not button
+        // chrome: canonical focus/disabled behaviour, layout from className.
+        plain: 'min-w-0 shrink whitespace-normal',
       },
       shape: {
         default: '',
@@ -34,6 +37,7 @@ const buttonVariants = cva(
         'icon-xs': "size-6 [&_svg:not([class*='size-'])]:size-3",
         'icon-sm': 'size-7',
         'icon-lg': 'size-9',
+        none: '',
       },
     },
     defaultVariants: {

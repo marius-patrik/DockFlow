@@ -266,9 +266,15 @@ export function AuthDialog() {
               </Button>
             ))}
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" />
+              <span
+                className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
               or with email
-              <span className="h-px flex-1 bg-border" />
+              <span
+                className="h-(--menu-separator-height) flex-1 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
             </div>
           </div>
         ) : null}

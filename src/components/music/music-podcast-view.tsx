@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
@@ -136,7 +137,9 @@ export function MusicPodcastView({
           <h2 className="flex flex-1 items-center gap-2 font-medium">
             <Podcast className="size-4" /> {t('music.podcastSubscriptions')}
           </h2>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
             disabled={refreshAll.isPending || !(subscriptions.data ?? []).length}
@@ -154,8 +157,10 @@ export function MusicPodcastView({
             }
           >
             <RefreshCw className="size-4" /> {t('music.podcastRefreshAll')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
             disabled={!(subscriptions.data ?? []).length}
@@ -167,7 +172,7 @@ export function MusicPodcastView({
             }
           >
             <Download className="size-4" /> {t('music.podcastExportOpml')}
-          </button>
+          </Button>
           <input
             ref={opmlRef}
             type="file"
@@ -194,13 +199,15 @@ export function MusicPodcastView({
               );
             }}
           />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => opmlRef.current?.click()}
           >
             <Upload className="size-4" /> {t('music.podcastImportOpml')}
-          </button>
+          </Button>
         </div>
         {(subscriptions.data ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('music.podcastEmpty')}</p>
@@ -222,7 +229,9 @@ export function MusicPodcastView({
                     <Podcast className="size-4" />
                   </span>
                 )}
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="min-w-0 flex-1 text-left"
                   onClick={() => setSelectedId(selectedId === podcast.id ? null : podcast.id)}
@@ -239,13 +248,15 @@ export function MusicPodcastView({
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
-                </button>
+                </Button>
                 {podcast.unplayedCount > 0 && (
                   <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
                     {podcast.unplayedCount}
                   </span>
                 )}
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:opacity-50"
                   aria-label={t('music.podcastRefresh')}
@@ -255,8 +266,10 @@ export function MusicPodcastView({
                   }
                 >
                   <RefreshCw className="size-4" />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={t('music.remove')}
@@ -274,7 +287,7 @@ export function MusicPodcastView({
                   }
                 >
                   <Trash2 className="size-4" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -286,7 +299,9 @@ export function MusicPodcastView({
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <h3 className="min-w-0 flex-1 truncate font-medium">{selected.title}</h3>
             {(['all', 'unplayed', 'in-progress'] as const).map((value) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={value}
                 type="button"
                 aria-pressed={filter === value}
@@ -300,7 +315,7 @@ export function MusicPodcastView({
                       ? 'music.podcastUnplayed'
                       : 'music.podcastInProgress',
                 )}
-              </button>
+              </Button>
             ))}
           </div>
           {selected.description && (
@@ -319,7 +334,9 @@ export function MusicPodcastView({
                   key={episode.id}
                   className="flex items-start gap-3 rounded-md px-2 py-2 hover:bg-muted"
                 >
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className="mt-0.5 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                     aria-label={`${t('music.playAll')}: ${episode.title}`}
@@ -334,7 +351,7 @@ export function MusicPodcastView({
                     }
                   >
                     <Play className="size-4" />
-                  </button>
+                  </Button>
                   <span className="min-w-0 flex-1">
                     <span
                       className={`block truncate text-sm font-medium ${episode.state === 'played' ? 'text-muted-foreground' : ''}`}
@@ -373,7 +390,9 @@ export function MusicPodcastView({
                     ) : null}
                   </span>
                   {captionsEnabled && episode.transcriptUrl ? (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       type="button"
                       className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label={t('music.a11yCaptionsToggle')}
@@ -383,9 +402,11 @@ export function MusicPodcastView({
                       <Captions
                         className={`size-4 ${captionsFor === episode.id ? 'text-primary' : 'text-muted-foreground'}`}
                       />
-                    </button>
+                    </Button>
                   ) : null}
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                     aria-label={
@@ -404,7 +425,7 @@ export function MusicPodcastView({
                     <Check
                       className={`size-4 ${episode.state === 'played' ? 'text-primary' : 'text-muted-foreground'}`}
                     />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -426,7 +447,9 @@ export function MusicPodcastView({
                       index === activeCueIndex(captions.data?.cues ?? [], currentPositionSec);
                     return (
                       <li key={key}>
-                        <button
+                        <Button
+                          variant="row"
+                          size="sm"
                           type="button"
                           aria-current={active || undefined}
                           className={`w-full rounded px-2 py-1 text-left text-sm ${active ? 'bg-(--highlight-fill) font-medium' : 'text-muted-foreground'}`}
@@ -453,7 +476,7 @@ export function MusicPodcastView({
                           </span>
                           {cue.speaker ? `${cue.speaker}: ` : ''}
                           {cue.text}
-                        </button>
+                        </Button>
                       </li>
                     );
                   })}
@@ -496,12 +519,14 @@ export function MusicPodcastView({
                 placeholder={t('music.podcastBookmarkNote')}
                 className={inputClass}
               />
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="submit"
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               >
                 <Bookmark className="size-4" /> {formatClock(currentPositionSec)}
-              </button>
+              </Button>
             </form>
           )}
           <ul className="flex flex-col">
@@ -510,7 +535,9 @@ export function MusicPodcastView({
                 key={bookmark.id}
                 className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
               >
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="min-w-0 flex-1 text-left"
                   onClick={() => {
@@ -538,8 +565,10 @@ export function MusicPodcastView({
                       {bookmark.note}
                     </span>
                   )}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={t('music.remove')}
@@ -551,7 +580,7 @@ export function MusicPodcastView({
                   }
                 >
                   <Trash2 className="size-4" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -574,12 +603,14 @@ export function MusicPodcastView({
             className={inputClass}
             required
           />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="submit"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
             <Search className="size-4" /> {t('music.radioSearch')}
-          </button>
+          </Button>
         </div>
         {submittedSearch && (
           <div className="mt-3">
@@ -621,14 +652,16 @@ export function MusicPodcastView({
                           .join(' · ')}
                       </span>
                     </span>
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       type="button"
                       className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                       disabled={subscribe.isPending || subscribedFeeds.has(result.feedUrl)}
                       onClick={() => doSubscribe(result.feedUrl)}
                     >
                       <Plus className="size-4" /> {t('music.podcastSubscribe')}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -668,13 +701,15 @@ export function MusicPodcastView({
             className={inputClass}
             required
           />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="submit"
             disabled={subscribe.isPending}
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
           >
             <Plus className="size-4" /> {t('music.podcastSubscribe')}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

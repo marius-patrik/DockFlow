@@ -90,7 +90,9 @@ function TreeEditor({
       </div>
       <div className="space-y-1">
         {tree.nodes.map((node) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={node.id}
             type="button"
             className={`block w-full truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left text-xs ${
@@ -104,7 +106,7 @@ function TreeEditor({
               · {shaderNodeDefFor(node, groups)?.category ?? node.type}
               {node.muted ? ' · muted' : ''}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       {selected && selectedDef && (

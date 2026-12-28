@@ -2,6 +2,7 @@ import { Plus, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   SMART_FIELDS,
@@ -182,7 +183,9 @@ export function MusicSmartPlaylistBuilder({
                 className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
               />
             )}
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('music.remove')}
               disabled={rules.length === 1}
@@ -192,12 +195,14 @@ export function MusicSmartPlaylistBuilder({
               }}
             >
               <X className="size-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 text-xs underline"
           onClick={() => {
@@ -206,7 +211,7 @@ export function MusicSmartPlaylistBuilder({
           }}
         >
           <Plus className="size-3" /> {t('music.smartAddRule')}
-        </button>
+        </Button>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('music.smartLimit')}
           <input
@@ -227,23 +232,33 @@ export function MusicSmartPlaylistBuilder({
           <option value="mostPlayed">mostPlayed</option>
           <option value="random">random</option>
         </select>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs underline"
           onClick={() => void onPreview(current()).then(setPreviewCount)}
         >
           {t('music.smartPreview')}
-        </button>
+        </Button>
         {previewCount != null && (
           <span className="text-xs text-muted-foreground">
             {t('music.smartMatches', { count: previewCount })}
           </span>
         )}
         <span className="flex-1" />
-        <button type="button" className="text-xs underline" onClick={onCancel}>
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          className="text-xs underline"
+          onClick={onCancel}
+        >
           {t('music.browse')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           onClick={() => {
@@ -256,7 +271,7 @@ export function MusicSmartPlaylistBuilder({
           }}
         >
           {t('music.smartSave')}
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -272,7 +287,9 @@ export function MusicSmartPlaylistTemplates({
     <div className="flex flex-col gap-1">
       <p className="text-xs font-medium text-muted-foreground">{t('music.smartTemplates')}</p>
       {SMART_PLAYLIST_TEMPLATES.map((template) => (
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           key={template.id}
           type="button"
           onClick={() => onCreate(template.id, template.name)}
@@ -280,7 +297,7 @@ export function MusicSmartPlaylistTemplates({
         >
           <Sparkles className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{template.name}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

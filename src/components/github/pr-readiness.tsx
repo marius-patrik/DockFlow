@@ -354,7 +354,9 @@ export function MergeReadiness({
           <span className="flex flex-wrap items-center gap-1.5">
             <Link2 className="size-3.5" /> {t('repository.readiness.closes')}
             {data.linkedIssues.map((issue) => (
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 key={`${issue.owner}/${issue.repo}#${issue.number}`}
                 type="button"
                 className="rounded bg-muted px-1.5 py-0.5 font-mono text-caption hover:bg-accent"
@@ -369,7 +371,7 @@ export function MergeReadiness({
                 {issue.owner}/{issue.repo}#{issue.number}
                 {issue.title ? ` ${issue.title}` : ''}
                 {issue.state ? ` (${issue.state.toLowerCase()})` : ''}
-              </button>
+              </Button>
             ))}
           </span>
         ) : null}
@@ -433,7 +435,9 @@ export function CheckRow({
         ) : (
           <XCircle className="size-4 shrink-0 text-destructive" />
         )}
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-expanded={expanded}
           className="flex min-w-0 items-center gap-1 text-left hover:underline"
@@ -445,7 +449,7 @@ export function CheckRow({
             <ChevronRight className="size-3.5 shrink-0" />
           )}
           <span className="min-w-0 truncate">{check.name}</span>
-        </button>
+        </Button>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           {check.completedAt ? (
             <span className="text-xs text-muted-foreground">{relativeTime(check.completedAt)}</span>

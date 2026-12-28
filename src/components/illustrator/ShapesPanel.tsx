@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   type CornerType,
   defaultAppearance,
@@ -219,7 +220,9 @@ export function ShapesPanel({
           <Num label="Rays" value={spec.rays ?? 12} onCommit={(rays) => patch({ rays })} />
         </>
       )}
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         onClick={() => {
@@ -233,7 +236,7 @@ export function ShapesPanel({
         }}
       >
         Create shape
-      </button>
+      </Button>
       <p className="text-caption text-muted-foreground">
         Drag on canvas with a shape tool: Alt draws from centre, Shift constrains, arrow keys adjust
         sides/radius, Space moves the shape in progress, ~ duplicates along the drag.
@@ -297,7 +300,9 @@ export function ShapesPanel({
                   replace(updateLiveShape(shape, { pieEnd, pieStart: shape.live?.pieStart ?? 0 }))
                 }
               />
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 className={btn}
                 onClick={() =>
@@ -305,7 +310,7 @@ export function ShapesPanel({
                 }
               >
                 Full ellipse
-              </button>
+              </Button>
             </>
           )}
           {shape.shape === 'rect' && (
@@ -377,9 +382,15 @@ export function ShapesPanel({
             {Math.round(shapeBounds(shape, 'preview', widestStrokeWidth(shape)).height)}
             {shapeSvgElement(shape) ? ` · SVG ${shapeSvgElement(shape)}` : ' · SVG path'}
           </p>
-          <button type="button" className={btn} onClick={() => replace(expandShape(shape))}>
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            className={btn}
+            onClick={() => replace(expandShape(shape))}
+          >
             Expand Shape
-          </button>
+          </Button>
         </>
       )}
     </div>

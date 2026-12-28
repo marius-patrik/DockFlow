@@ -302,7 +302,9 @@ export function GlobalSearch({
         {showHelp ? (
           <div className="grid gap-1 rounded-md border p-2 text-xs sm:grid-cols-2">
             {qualifiersForType(type).map((entry) => (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={entry.qualifier}
                 type="button"
                 className="flex min-w-0 gap-2 rounded px-1 py-0.5 text-left hover:bg-accent"
@@ -316,7 +318,7 @@ export function GlobalSearch({
                     ? t(QUALIFIER_KEYS[entry.qualifier] as string)
                     : entry.description}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -327,21 +329,25 @@ export function GlobalSearch({
                 key={`${entry.type}:${entry.query}`}
                 className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
               >
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="max-w-56 truncate hover:underline"
                   onClick={() => runSearch(entry.query, entry.type)}
                 >
                   {entry.name}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   aria-label={t('repository.globalSearch.removeSaved', { name: entry.name })}
                   className="text-muted-foreground hover:text-foreground"
                   onClick={() => removeSaved(entry)}
                 >
                   ×
-                </button>
+                </Button>
               </span>
             ))}
           </div>
@@ -448,7 +454,9 @@ export function SearchResultRow({
       navigate({ kind: 'repo', repo: item.repoFullName, tab: 'commits' });
   };
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="default"
       type="button"
       className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
       onClick={open}
@@ -493,7 +501,7 @@ export function SearchResultRow({
           <Star className="size-3.5" /> {formatCount(item.stars, i18n.language)}
         </span>
       ) : null}
-    </button>
+    </Button>
   );
 }
 

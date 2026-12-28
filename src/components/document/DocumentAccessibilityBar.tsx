@@ -306,7 +306,9 @@ export function DocumentAccessibilityBar({
             <ul className="flex flex-col gap-1">
               {report.issues.slice(0, 50).map((issue) => (
                 <li key={issue.id} className="text-xs">
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="text-left font-medium underline-offset-2 hover:underline focus-visible:outline-2"
                     onClick={() => {
@@ -320,7 +322,7 @@ export function DocumentAccessibilityBar({
                         ? t('document.a11yWarning', 'Warning')
                         : t('document.a11yTip', 'Tip')}
                     ] {issue.title}
-                  </button>
+                  </Button>
                   <span className="text-muted-foreground">
                     {' '}
                     — {issue.targetLabel}. {issue.guidance}
@@ -419,14 +421,16 @@ export function DocumentAccessibilityBar({
               <ul className="flex flex-col">
                 {headings.map((heading) => (
                   <li key={heading.blockIndex}>
-                    <button
+                    <Button
+                      variant="plain"
+                      size="none"
                       type="button"
                       className="text-left text-xs underline-offset-2 hover:underline focus-visible:outline-2"
                       style={{ paddingLeft: `${heading.depth * 12}px` }}
                       onClick={() => jumpToBlock(editor, heading.blockIndex)}
                     >
                       H{heading.level} {heading.text || t('document.a11yEmptyHeading', '(empty)')}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

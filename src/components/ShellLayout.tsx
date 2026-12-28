@@ -23,6 +23,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { GripVertical } from '@/components/AnimatedIcon';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
+import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { closePanelById, floatPanelById, openPanel } from '@/lib/layout';
@@ -178,7 +179,9 @@ function SortableElement({
       {...(editMode ? listeners : {})}
     >
       {editMode ? (
-        <button
+        <Button
+          variant="default"
+          size="default"
           type="button"
           aria-label={`Drag ${def?.label ?? instance.elementId}`}
           className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow active:cursor-grabbing"
@@ -188,7 +191,7 @@ function SortableElement({
         >
           <GripVertical className="size-3" />
           {def?.label ?? instance.elementId}
-        </button>
+        </Button>
       ) : null}
       {editMode ? (
         // Selection overlay: a real button covering the element (inner
@@ -196,7 +199,9 @@ function SortableElement({
         // element for the inspector works by click and by keyboard.
         // Dragging still starts anywhere via the wrapper's dnd listeners;
         // keyboard dragging stays on the handle button above.
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={`Select ${def?.label ?? instance.elementId}`}
           aria-pressed={selected}

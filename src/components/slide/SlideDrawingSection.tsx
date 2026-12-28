@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 import {
   alignShapes,
   distributeShapes,
@@ -143,14 +144,16 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
       {!query && (
         <div className="flex flex-wrap gap-1">
           {SHAPE_CATEGORIES.map((c) => (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               key={c.id}
               type="button"
               className={category === c.id ? activeBtn : btnClass}
               onClick={() => setCategory(c.id)}
             >
               {c.label}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -159,21 +162,25 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           <span className="text-xs text-muted-foreground">Recently used</span>
           <div className="flex flex-wrap gap-1">
             {recent.map((preset) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={preset}
                 type="button"
                 className={btnClass}
                 onClick={() => insert(preset)}
               >
                 {galleryShape(preset)?.label ?? preset}
-              </button>
+              </Button>
             ))}
           </div>
         </>
       )}
       <div className="grid max-h-44 grid-cols-3 gap-1 overflow-y-auto">
         {gallery.map((entry) => (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             key={entry.preset}
             type="button"
             className="flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact"
@@ -191,7 +198,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
               }}
             />
             {entry.label}
-          </button>
+          </Button>
         ))}
         {gallery.length === 0 && <p className="text-xs text-muted-foreground">No shapes match.</p>}
       </div>
@@ -203,7 +210,9 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             {QUICK_STYLES.map((style) => {
               const patch = quickStylePatch(style.id, deck.theme);
               return (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={style.id}
                   type="button"
                   aria-pressed={selected.quickStyle === style.id}
@@ -228,7 +237,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                     }}
                   />
                   {style.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -252,7 +261,9 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
               <span className="text-xs text-muted-foreground">Theme colours</span>
               <div className="flex flex-wrap gap-1">
                 {themeColors.map((c) => (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     key={c}
                     type="button"
                     aria-label={`Fill ${c}`}
@@ -265,7 +276,9 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
               <span className="text-xs text-muted-foreground">Standard colours</span>
               <div className="flex flex-wrap gap-1">
                 {standardColors.map((c) => (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     key={c}
                     type="button"
                     aria-label={`Fill ${c}`}
@@ -354,22 +367,26 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           </Field>
           <div className="flex flex-wrap gap-1">
             {[0.5, 1, 1.5, 2.25, 3, 4.5, 6].map((w) => (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 key={w}
                 type="button"
                 className={selected.lineWidth === w ? activeBtn : btnClass}
                 onClick={() => shape({ lineWidth: w })}
               >
                 {w} pt
-              </button>
+              </Button>
             ))}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               onClick={() => shape({ lineColor: 'transparent' })}
             >
               No outline
-            </button>
+            </Button>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Dashes">
@@ -515,14 +532,16 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 ['back', 'Send to back'],
               ] as Array<[ArrangeMode, string]>
             ).map(([mode, label]) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={mode}
                 type="button"
                 className={btnClass}
                 onClick={() => props.onArrange(mode)}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
           <Field label="Align relative to">
@@ -546,70 +565,88 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 ['bottom', 'Align bottom'],
               ] as Array<[AlignMode, string]>
             ).map(([mode, label]) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={mode}
                 type="button"
                 className={btnClass}
                 onClick={() => props.onShapes(alignShapes(slide.shapes, ids, mode, alignTo, deck))}
               >
                 {label}
-              </button>
+              </Button>
             ))}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               disabled={ids.length < 3}
               onClick={() => props.onShapes(distributeShapes(slide.shapes, ids, 'horizontal'))}
             >
               Distribute horizontally
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               disabled={ids.length < 3}
               onClick={() => props.onShapes(distributeShapes(slide.shapes, ids, 'vertical'))}
             >
               Distribute vertically
-            </button>
+            </Button>
           </div>
           <div className="grid grid-cols-2 gap-1">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'right90'))}
             >
               Rotate right 90°
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'left90'))}
             >
               Rotate left 90°
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'flipH'))}
             >
               Flip horizontal
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'flipV'))}
             >
               Flip vertical
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               disabled={ids.length < 2}
               onClick={() => props.onShapes(groupShapes(slide.shapes, ids).shapes)}
             >
               Group
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               disabled={!selected.groupId}
@@ -619,15 +656,17 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
               }}
             >
               Ungroup
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={btnClass}
               disabled={lastUngrouped.length < 2}
               onClick={() => props.onShapes(groupShapes(slide.shapes, lastUngrouped).shapes)}
             >
               Regroup
-            </button>
+            </Button>
           </div>
           <p className="text-xs text-muted-foreground">
             Shift-click shapes on the canvas to select several. Drag the round handle above a
@@ -636,14 +675,16 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
         </>
       )}
 
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnClass}
         aria-expanded={paneOpen}
         onClick={() => setPaneOpen(!paneOpen)}
       >
         {t('slide.selectionPane', { defaultValue: 'Selection Pane' })} {paneOpen ? '▾' : '▸'}
-      </button>
+      </Button>
       {paneOpen && (
         <ul className="flex flex-col gap-1">
           {selectionPaneRows(slide.shapes).map((row) => (
@@ -658,7 +699,9 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                   )
                 }
               />
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 type="button"
                 className={`flex-1 truncate rounded border px-2 py-1 text-left ${selected?.id === row.id ? 'bg-accent font-medium' : ''}`}
                 onClick={() => props.onSelectShapes(groupMemberIds(slide.shapes, row.id))}
@@ -667,31 +710,37 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 {row.groupId ? ' (group)' : ''}
                 {row.hidden ? ' — hidden' : ''}
                 {row.locked ? ' — locked' : ''}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnClass}
                 aria-label={`Show or hide ${row.name}`}
                 onClick={() => props.onShape(row.id, { hidden: !row.hidden })}
               >
                 {row.hidden ? 'Show' : 'Hide'}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnClass}
                 aria-label={`Move ${row.name} up`}
                 onClick={() => props.onShapes(moveShapeInZOrder(slide.shapes, row.id, 'up'))}
               >
                 ↑
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnClass}
                 aria-label={`Move ${row.name} down`}
                 onClick={() => props.onShapes(moveShapeInZOrder(slide.shapes, row.id, 'down'))}
               >
                 ↓
-              </button>
+              </Button>
             </li>
           ))}
           {slide.shapes.length === 0 && (

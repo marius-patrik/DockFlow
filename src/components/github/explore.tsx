@@ -55,7 +55,9 @@ function DiscoveryRepoRows({
   return (
     <div className="grid gap-0.5 p-2">
       {items.map((repo) => (
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           key={repo.id}
           type="button"
           onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
@@ -79,7 +81,7 @@ function DiscoveryRepoRows({
               </Badge>
             ))}
           </span>
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -338,7 +340,9 @@ function TrendingTab({ navigate }: { navigate: Navigate }) {
           {explore.data.featuredTopics.length ? (
             <div className="flex flex-wrap gap-1 px-3">
               {explore.data.featuredTopics.map((topic) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   key={topic.name}
                   type="button"
                   onClick={() =>
@@ -352,7 +356,7 @@ function TrendingTab({ navigate }: { navigate: Navigate }) {
                   <Badge variant="secondary" className="px-1.5 text-mini">
                     <Tag className="size-3" /> {topic.displayName ?? topic.name}
                   </Badge>
-                </button>
+                </Button>
               ))}
             </div>
           ) : null}
@@ -396,7 +400,9 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
       ) : (
         <div className="grid gap-0.5 p-2">
           {topics.data.items.map((topic) => (
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               key={topic.name}
               type="button"
               onClick={() =>
@@ -422,7 +428,7 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                   {topic.shortDescription}
                 </span>
               ) : null}
-            </button>
+            </Button>
           ))}
         </div>
       )}

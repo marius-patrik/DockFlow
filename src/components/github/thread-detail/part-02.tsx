@@ -490,7 +490,9 @@ export function PullDetail({
             ],
           ] as const
         ).map(([value, label]) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={value}
             type="button"
             data-highlight-active={section === value || undefined}
@@ -504,7 +506,7 @@ export function PullDetail({
             )}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">

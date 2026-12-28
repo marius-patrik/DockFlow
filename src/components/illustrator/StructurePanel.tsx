@@ -104,13 +104,15 @@ export function StructurePanel({
               key={b.id}
               className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${b.id === board.id ? 'bg-accent' : ''}`}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 onClick={() => onDoc({ ...doc, activeArtboardId: b.id })}
               >
                 {index + 1}. {b.name} · {Math.round(b.width)}×{Math.round(b.height)}
-              </button>
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"
@@ -344,7 +346,9 @@ export function StructurePanel({
               className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${layer.id === doc.activeLayerId ? 'bg-accent' : ''}`}
               style={{ marginLeft: depth * 14 }}
             >
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`${layer.visible ? 'Hide' : 'Show'} ${layer.name} (Alt-click isolates, Ctrl-click outline)`}
                 onClick={(e) => {
@@ -355,8 +359,10 @@ export function StructurePanel({
                 }}
               >
                 {layer.outline ? '◐' : layer.visible ? '👁' : '—'}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`${layer.locked ? 'Unlock' : 'Lock'} ${layer.name} (Alt-click locks others)`}
                 onClick={(e) =>
@@ -368,13 +374,15 @@ export function StructurePanel({
                 }
               >
                 {layer.locked || layer.template ? '🔒' : '🔓'}
-              </button>
+              </Button>
               <span
                 aria-hidden="true"
                 className="size-2.5 shrink-0 rounded-full border"
                 style={{ background: layer.color }}
               />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 aria-pressed={layer.id === doc.activeLayerId}
@@ -382,7 +390,7 @@ export function StructurePanel({
               >
                 {layer.name}
                 {layer.template ? ' (template)' : ''} · {nodeCount}
-              </button>
+              </Button>
               {selectedCount > 0 && (
                 <span
                   className="size-2.5 shrink-0"
@@ -595,14 +603,18 @@ export function StructurePanel({
                   background: doc.layers.find((l) => l.id === node.layerId)?.color ?? '#888',
                 }}
               />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 onClick={(e) => onSelect(node.id, e.shiftKey)}
               >
                 {node.name} · {node.kind}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`${node.visible ? 'Hide' : 'Show'} ${node.name}`}
                 onClick={() =>
@@ -615,8 +627,10 @@ export function StructurePanel({
                 }
               >
                 {node.visible ? '👁' : '—'}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`${node.locked ? 'Unlock' : 'Lock'} ${node.name}`}
                 onClick={() =>
@@ -629,7 +643,7 @@ export function StructurePanel({
                 }
               >
                 {node.locked ? '🔒' : '🔓'}
-              </button>
+              </Button>
             </div>
           ))}
           {doc.nodes.length === 0 && (
