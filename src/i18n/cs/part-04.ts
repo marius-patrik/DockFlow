@@ -490,7 +490,7 @@ export default {
     playlistUntitled: 'Playlist bez názvu',
     playlistMatchSummary: 'spárováno {{matched}} z {{total}} s vaší knihovnou',
     playlistUnmatched: 'Nespárováno',
-    playlistImported: 'Importováno {{count}} skladeb do {{playlists}} playlistu(ů)',
+    playlistImported: 'Importovaných skladeb: {{count}} · playlistů: {{playlists}}',
     playlistExportTools: 'Export a nástroje',
     playlistToolsEmpty:
       'Zatím žádné playlisty — importujte jeden výše nebo vytvořte v postranním panelu.',
@@ -498,7 +498,10 @@ export default {
     playlistStatsSummary:
       '{{count}} skladeb · {{duration}} · {{size}} · {{lossless}} bezztrátových · {{duplicates}} duplicit',
     playlistDedupe: 'Odstranit duplicity',
-    playlistDeduped: 'Odstraněno {{count}} duplicit',
+    playlistDeduped_one: 'Odstraněna {{count}} duplicita',
+    playlistDeduped_few: 'Odstraněny {{count}} duplicity',
+    playlistDeduped_many: 'Odstraněno {{count}} duplicity',
+    playlistDeduped_other: 'Odstraněno {{count}} duplicit',
     playlistSort_title: 'Název',
     playlistSort_artist: 'Umělec',
     playlistSort_album: 'Album',
