@@ -58,9 +58,9 @@ Reconciled 2026-12-28 01:30 CET against origin/dev `34886e30`: union-merge dupli
 | 16 | Vector 35 | ✨ Active | P2 | yes | `agent/annie-vector-print-slice35` | `docs/parity/illustrator.md`, `docs/plans/vector-print.md` | 477 checked / 237 open on slice-35 branch (slice 33 merged, 34 running elsewhere — rebase counts after 34); 35 built merge-pending |
 | 17 | 3D 35 | ✨ Active | P3 | yes | 3D slice agent | `docs/parity/blender.md`, `docs/plans/blender-geometry-nodes.md`, `docs/plans/blender-particles.md` | Compound 0/715; slices 32–34 built merge-pending, 35 running |
 | 17 | 3D 36 | ✨ Active | P3 | yes | `agent/annie-3d-36-grease-pencil` | `docs/parity/blender.md`, `docs/plans/blender-grease-pencil.md` | Compound 0/715; slices 32–35 built merge-pending, 36 Grease Pencil core (§14) built, PR pending |
-| 18 | CAD 31 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 528 checked / 190 open; slice 30 merged, 31 next |
+| 18 | CAD 35 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 619 checked / 130 open; slice 35 viewport interaction in PR |
 | 19 | PCB 41 | ✨ Active | P2 | yes | PCB slice agent | `docs/parity/kicad.md`, `docs/plans/kicad-board-setup.md`, `docs/plans/kicad-annotation-erc.md`, `docs/plans/kicad-view3d-models.md` | 428 checked / 103 open built; 37–40 merge-pending, 41 (§6 3D models) PR into dev |
-| 18 | CAD 31 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 535 checked / 183 open on slice 32 branch (528/190 on dev); slice 30 merged, 31 next, 32 surfaces built merge-pending |
+| 18 | CAD 35 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 619 checked / 130 open; slice 35 viewport interaction in PR |
 | 19 | PCB 40 | ✨ Active | P2 | yes | PCB slice agent | `docs/parity/kicad.md`, `docs/plans/kicad-board-setup.md`, `docs/plans/kicad-annotation-erc.md` | 421 checked / 110 open built; 37–39 merge-pending, 40 running |
 | 20 | Music 42 | ✨ Active | P2 | yes | Music slice agent | `docs/parity/music.md`, `docs/plans/music-app.md`, `docs/plans/music-library-health.md` | 343 checked / 145 open built; 38–41 merge-pending, 42 running |
 | 21 | Video 34 | ✨ Active | P2 | yes | Video slice agent | `docs/parity/video.md`, `docs/plans/video-hotkeys.md`, `docs/plans/video-player.md` | 315 checked / 159 open built; 32–33 merge-pending, 34 running |
@@ -105,7 +105,7 @@ Last reorganised: 2026-12-27 22:09 CET.
 | 15 | Document next | ✨ Active | P2 | yes | Document slice agent | `docs/parity/document.md`, `agent/document-design`, `agent/document-layout`, `agent/document-references`, `agent/document-arrange` | §5 Design, §6 Layout + Arrange, §7 References built merge-pending: 192 checked / 599 open on stack |
 | 16 | Vector 27 | ✨ Active | P2 | yes | Vector slice agent | `docs/parity/illustrator.md`, `docs/plans/vector-patterns.md`, `docs/plans/vector-transforms.md`, `docs/plans/vector-type.md` | 23–26 built stacked: 418 checked / 296 open |
 | 17 | 3D 29 | ✨ Active | P3 | yes | 3D slice agent | `docs/parity/blender.md`, `docs/plans/blender-geometry-nodes.md`, `docs/plans/blender-particles.md` | 25–28 merged (node groups, world/light, geometry nodes, particles); compound boxes 0 checked / 715 open by convention |
-| 18 | CAD 26 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 21–25 merged: 481 checked / 237 open |
+| 18 | CAD 35 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 619 checked / 130 open; slice 35 in PR; slice 35 viewport interaction in PR |
 | 19 | PCB 35 | ✨ Active | P2 | yes | PCB slice agent | `docs/parity/kicad.md`, `docs/plans/kicad-board-setup.md`, `docs/plans/kicad-annotation-erc.md` | 33+34 merged: 388 checked / 143 open, 391 kicad tools |
 | 20 | Music 35 | ✨ Active | P2 | yes | Music slice agent | `docs/parity/music.md`, `docs/plans/music-app.md`, `docs/plans/music-library-health.md` | 31–34 built stacked: 284 checked / 204 open, free sources live-verified |
 | 21 | Video 26 | ✨ Active | P2 | yes | Video slice agent | `docs/parity/video.md`, `docs/plans/video-hotkeys.md`, `docs/plans/video-player.md` | 24 merged, 25 built: 262 checked / 212 open |
@@ -361,7 +361,7 @@ Priority tracks, ahead of Active.
 - [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
 - [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
 - [ ] **2p** PCB 34 built (`agent/pcb-parity-slice34` stacked on 33: 388/143, design blocks + cleanup)
-- [ ] **2o** CAD 31 built (`agent/cad-parity-slice31` off main tip:
+- [ ] **2o** CAD 35 built (`agent/cad-parity-slice31` off main tip:
       draft/combine/move/align depth: 533/185); next §3 solver or
       §4 bodies/components
 - [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
@@ -400,7 +400,7 @@ order.
       built merge-pending: 192/599 on stack)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
-- [ ] **18** CAD 26 (21–25 merged: 481/237)
+- [ ] **18** CAD 35 (21–25 merged: 481/237)
 - [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
 - [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
