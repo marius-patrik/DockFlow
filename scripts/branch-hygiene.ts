@@ -533,15 +533,14 @@ async function enableAutoMerge(prs: Pr[]) {
 }
 
 function reportWip(tips: string[], branches: BranchInfo[], dirty: Set<string>) {
-  const limit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24;
-  const wip = wipDecision({ tips: tips.length, dirty: dirty.size, limit, slug: 'report' });
+  const wip = wipDecision({ tips: tips.length, dirty: dirty.size, limit: 0, slug: 'report' });
   const stale = staleTips(branches, tips, Math.floor(Date.now() / 1000));
   console.log(
-    `wip: ${wip.wip} (tips ${tips.length} + dirty ${dirty.size}) limit ${limit}` +
+    `wip: ${wip.wip} (tips ${tips.length} + dirty ${dirty.size}) pile informational; ` +
+      `admission/refill by load+CI (dispatch --check), production parallel to landing` +
       `${dirty.size ? ` dirty: ${[...dirty].join(', ')}` : ''}` +
       `${stale.length ? ` stale>24h: ${stale.join(', ')}` : ''}`,
   );
-  if (!wip.allowed) errors.push(wip.reason);
 }
 
 async function main() {

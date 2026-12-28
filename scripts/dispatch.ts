@@ -16,7 +16,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { classifyBranches, wipDecision } from './branch-hygiene-classify';
+import { admissionDecision, refillDecision } from './branch-hygiene-classify';
+import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
@@ -24,58 +25,84 @@ const stackAt = process.argv.indexOf('--stack-on');
 const stackOn = stackAt >= 0 ? process.argv[stackAt + 1] : undefined;
 if (!task || task.startsWith('-') || (stackAt >= 0 && !stackOn)) {
   console.error('usage: bun scripts/dispatch.ts <task-slug> [--stack-on <parent-branch>]');
+if (!task || (task.startsWith('-') && task !== '--check')) {
+  console.error('usage: bun scripts/dispatch.ts <task-slug>');
   process.exit(2);
 }
 const prBase = stackOn ?? 'dev';
 
-// WIP limit (Patrik 2026-12-28: prevent recurrence, not periodic
-// cleanup): refuse new work while unlanded tips + dirty worktrees
-// are at the limit. Integration tasks always dispatch. Escape:
-// DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
-if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
+// Admission (Patrik 2026-12-28 16:57): production starts while
+// batches land; waiting for drain is not a mechanism. Pile size is
+// informational. Cap only by load headroom + CI queue depth; every
+// slice is auto-assigned to the next land batch. --check prints the
+// admission/refill decision as JSON (hygiene/cron refill check,
+// exit 0 admit/refill, 75 wait) without claiming a slot.
+const checkOnly = task === '--check';
+const slug = checkOnly ? (process.argv[3] ?? 'refill-check') : task;
+let admission: ReturnType<typeof admissionDecision>;
+{
   const git = (gitArgs: string[]) =>
     Bun.spawnSync(['git', ...gitArgs], { cwd: root, stdout: 'pipe', stderr: 'pipe' })
       .stdout.toString()
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
+  // Pile count is informational only: cheap unmerged-branch count,
+  // no per-branch containment walks (that was dispatch latency).
   const merged = new Set(git(['branch', '--merged', 'origin/dev', '--format=%(refname:short)']));
-  const branches = git([
-    'for-each-ref',
-    'refs/heads',
-    '--format=%(refname:short)%09%(objectname)%09%(committerdate:unix)',
-  ]).map((line) => {
-    const [name, sha, unix] = line.split('\t');
-    return {
-      name: name ?? '',
-      sha: sha ?? '',
-      committerUnix: Number(unix) || 0,
-      merged: merged.has(name ?? ''),
-      containedBy: git(['branch', '--contains', sha ?? '', '--format=%(refname:short)']).filter(
-        (s) => s !== name,
-      ),
-    };
-  });
-  const { tips } = classifyBranches({
-    branches,
-    openPrHeads: new Set(),
-    openPrBases: new Set(),
-    dirty: new Set(),
-    current: '',
-    nowUnix: Math.floor(Date.now() / 1000),
-    minAgeMinutes: 0,
-  });
-  const decision = wipDecision({
+  const tips = git(['for-each-ref', 'refs/heads', '--format=%(refname:short)']).filter(
+    (name) =>
+      !merged.has(name) &&
+      name !== 'dev' &&
+      name !== 'main' &&
+      !name.startsWith('df-') &&
+      !name.startsWith('agent/land-batch-'),
+  );
+  const load = evaluateLoad(readLoadSample(), parseLoadThresholds());
+  // CI queue: one sparing REST call; unknown fails open (recorded).
+  let ciQueued: number | null =
+    process.env.DOCKFLOW_CI_QUEUED === undefined
+      ? null
+      : Number(process.env.DOCKFLOW_CI_QUEUED) || 0;
+  if (ciQueued === null && !process.env.DOCKFLOW_CI_QUEUE_SKIP) {
+    const r = Bun.spawnSync(
+      ['gh', 'run', 'list', '--status', 'queued', '--limit', '100', '--json', 'databaseId'],
+      { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (r.exitCode === 0) {
+      try {
+        ciQueued = (JSON.parse(r.stdout.toString()) as unknown[]).length;
+      } catch {
+        ciQueued = null;
+      }
+    }
+  }
+  const ciQueueLimit = Number(process.env.DOCKFLOW_CI_QUEUE_LIMIT ?? 12) || 12;
+  admission = admissionDecision({
+    slug,
+    loadOk: load.ok,
+    loadReasons: load.reasons,
+    ciQueued,
+    ciQueueLimit,
     tips: tips.length,
     dirty: 0,
-    limit: Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24,
-    slug: task,
   });
-  if (!decision.allowed) {
-    console.error(`dispatch: ${decision.reason} (tips: ${tips.join(', ')})`);
-    console.error('dispatch: run bun run branches:hygiene --apply, land ready PRs, retry');
-    process.exit(1);
+  if (checkOnly) {
+    const refill = refillDecision({
+      freeSlots: Number(process.env.DOCKFLOW_FREE_SLOTS ?? 1) || 0,
+      queuedTasks: Number(process.env.DOCKFLOW_QUEUED_TASKS ?? 1) || 0,
+      loadOk: load.ok,
+      ciQueued,
+      ciQueueLimit,
+    });
+    console.log(JSON.stringify({ ...admission, ciQueued, ciQueueLimit, refill }));
+    process.exit(admission.allowed && refill.refill > 0 ? 0 : 75);
   }
+  if (!admission.allowed && !process.env.DOCKFLOW_ALLOW_OVER_LOAD) {
+    console.error(`dispatch: wait — ${admission.reason} (pile ${admission.wip} informational)`);
+    process.exit(75);
+  }
+  console.log(`dispatch: ${admission.reason}`);
 }
 
 // Slot claim always creates the worktree (agent-slot claim defaults
@@ -135,6 +162,7 @@ writeFileSync(
     `DOCKFLOW_SCRATCH=${slot.scratchDir}`,
     'DOCKFLOW_REQUIRE_WORKTREE=1',
     `DOCKFLOW_PR_BASE=${prBase}`,
+    `DOCKFLOW_BATCH=${admission.batch}`,
     '',
   ].join('\n'),
 );
@@ -148,7 +176,9 @@ console.log(
 console.log(
   '  brief:    docs/templates/task-brief.md (owned/forbidden globs, done-command, risk tier)',
 );
-console.log(`  integrate: bun scripts/merge-queue.ts ${slot.branch}`);
+console.log(
+  `  integrate: auto-assigned ${admission.batch} (bun run land picks up the tip); merge-queue: bun scripts/merge-queue.ts ${slot.branch}`,
+);
 console.log(
   `  pr base:  ${prBase}${stackOn ? ' (stacked: lands after its parent, retargeted to dev on parent merge)' : ''}`,
 );
