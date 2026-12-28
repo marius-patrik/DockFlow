@@ -579,7 +579,7 @@ function MessageViewInner({
   );
 }
 
-/** Three-dot typing indicator (Percy waiting/working, submitted chat). */
+/** Three-dot typing indicator (Assistant waiting/working, submitted chat). */
 export function TypingIndicator({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">

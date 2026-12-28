@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
@@ -7,7 +8,9 @@ import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve
 import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 const KEYS = [
   'workbench.activityBarCompact',
@@ -53,10 +56,17 @@ describe('workbench behaviour resolvers', () => {
 
 describe('workbench behaviour settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
-    const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+    type SchemaField = {
+      key: string;
+      default?: unknown;
+      options?: { label: string; value: string }[];
+    };
+    const fields = new Map<string, SchemaField>(
+      schemaJson.sections.flatMap((section) =>
+        section.fields.map((f) => [f.key, f as SchemaField] as const),
+      ),
     );
-    const defaults: Record<string, unknown> = {
+    const defaults: Record<string, string | boolean> = {
       'workbench.activityBarCompact': false,
       'workbench.listKeyboardNavigation': 'highlight',
       'workbench.secondarySideBarDefaultVisibility': 'hidden',

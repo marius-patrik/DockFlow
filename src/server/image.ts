@@ -31,6 +31,7 @@ import {
   serializeCubeLut,
   toolTooltip,
 } from '../lib/image-access-formats';
+import { adjustmentsSummary, searchAdjustmentsCases } from '../lib/image-adjustments';
 import {
   angleDegrees,
   clampHistoryOptions,
@@ -83,11 +84,8 @@ import {
   upsertInvite,
   upsertPresence,
 } from '../lib/image-collaboration';
-import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
-import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
-import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import { colourSummary, searchColourCases } from '../lib/image-colour';
-import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
+import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
@@ -105,6 +103,7 @@ import {
   validateShortcutSet,
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
+import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
@@ -112,6 +111,9 @@ import {
   scannerStatus,
   searchImportSources,
 } from '../lib/image-import';
+import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
+import { LAYER_BLEND_MODES, layersSummary, searchLayersCases } from '../lib/image-layers';
+import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import {
   alignRects,
   brushDynamics,
@@ -134,6 +136,7 @@ import {
   TOOL_OPTIONS_CATALOGUE,
   zoomScale,
 } from '../lib/image-options';
+import { paintingSummary, type SymmetryMode, searchPaintingCases } from '../lib/image-painting';
 import { prepressSummary, searchPrepressCases } from '../lib/image-prepress';
 import {
   BUILTIN_PRESET_SETS,
@@ -150,12 +153,14 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
+import { retouchSummary, searchRetouchCases } from '../lib/image-retouch';
 import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
   scriptApiSummary,
   searchScriptApi,
 } from '../lib/image-scripting';
+import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
 import {
   adjacentKeyframeTime,
   cinemagraphPlan,
@@ -180,6 +185,13 @@ import {
   verifyToolInventory,
 } from '../lib/image-tools';
 import {
+  searchTransformCases,
+  transformSummary,
+  WARP_PRESETS,
+  type WarpPreset,
+} from '../lib/image-transform';
+import { searchTypeShapeCases, typeShapeSummary } from '../lib/image-typeshape';
+import {
   activeWorkspace,
   allWorkspaces,
   BUILTIN_WORKSPACES,
@@ -203,6 +215,13 @@ import {
   toggleWorkspacePanel,
 } from '../lib/image-workspace';
 import { omitUndefined } from '../lib/omit-undefined';
+import {
+  adjustmentsPreview,
+  adjustmentsProbe,
+  adjustmentsReport,
+  type PreviewAdjustment,
+  verifyAdjustments,
+} from './image-adjustments-verify';
 import {
   AI_MODELS,
   aiGenerativeExpand,
@@ -260,6 +279,13 @@ import {
   separations,
 } from './image-color';
 import {
+  colourProbe,
+  colourReport,
+  exportWithProfile,
+  parseProfileFile,
+  verifyColour,
+} from './image-colour';
+import {
   addLayerMask,
   adjustLayer,
   adjustmentLayer,
@@ -302,33 +328,6 @@ import {
   verifyDetail,
 } from './image-detail';
 import {
-  interactiveProbe,
-  interactiveReport,
-  mixerStroke,
-  verifyInteractive,
-} from './image-interactive';
-import {
-  exportWithMetadata,
-  metadataProbe,
-  metadataReport,
-  parseMetadataFile,
-  verifyMetadata,
-} from './image-metadata';
-import {
-  colourProbe,
-  colourReport,
-  exportWithProfile,
-  parseProfileFile,
-  verifyColour,
-} from './image-colour';
-import {
-  rangeReport,
-  refineSelection,
-  selectionProbe,
-  selectionReport,
-  verifySelection,
-} from './image-selection';
-import {
   conflictPlanForDocs,
   edgeProbe,
   healthReport,
@@ -364,6 +363,7 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
+import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   importFromUrl,
   importProbe,
@@ -375,6 +375,13 @@ import {
   videoFramesToLayers,
 } from './image-import';
 import {
+  interactiveProbe,
+  interactiveReport,
+  mixerStroke,
+  verifyInteractive,
+} from './image-interactive';
+import { blendPreview, layersProbe, layersReport, verifyLayers } from './image-layers';
+import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
@@ -382,11 +389,24 @@ import {
   stackStatisticsLayers,
 } from './image-merge';
 import {
+  exportWithMetadata,
+  metadataProbe,
+  metadataReport,
+  parseMetadataFile,
+  verifyMetadata,
+} from './image-metadata';
+import {
   loadPresetLibrary,
   loadToolOptions,
   savePresetLibrary,
   saveToolOptions,
 } from './image-options';
+import {
+  paintingPreview,
+  paintingProbe,
+  paintingReport,
+  verifyPainting,
+} from './image-painting-verify';
 import {
   exportPdfX,
   halftonePlate,
@@ -410,7 +430,21 @@ import {
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
+import {
+  type PreviewRetouchTool,
+  retouchPreview,
+  retouchProbe,
+  retouchReport,
+  verifyRetouch,
+} from './image-retouch-verify';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
+import {
+  rangeReport,
+  refineSelection,
+  selectionProbe,
+  selectionReport,
+  verifySelection,
+} from './image-selection';
 import {
   applyDataSet,
   docAtFrame,
@@ -422,6 +456,7 @@ import {
   probeVideo,
   renderFramePng,
 } from './image-timeline';
+import { transformProbe, transformReport, verifyTransform, warpPreview } from './image-transform';
 import {
   listFonts,
   listGlyphs,
@@ -431,6 +466,12 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import {
+  typeShapePreview,
+  typeShapeProbe,
+  typeShapeReport,
+  verifyTypeShape,
+} from './image-typeshape-verify';
 import { verificationCatalogue, verifyMatrices } from './image-verification';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
@@ -6700,6 +6741,267 @@ export const imageRouter = t.router({
     )
     .query(async ({ ctx, input }) =>
       refineSelection(await load(ctx.session.user.id, input.id), input),
+    ),
+  // --- Slice 31: layers & compositing verification (§46) ---
+  layersCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchLayersCases(input?.query ?? ''),
+      summary: layersSummary(),
+    })),
+  verifyLayers: protectedProcedure.query(() => verifyLayers()),
+  layersProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return layersProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  layersReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => layersReport(await load(ctx.session.user.id, input.id))),
+  blendPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        mode: z.enum(LAYER_BLEND_MODES as [string, ...string[]]),
+        opacity: z.number().min(0).max(1),
+        color: z.object({
+          r: z.number().min(0).max(255),
+          g: z.number().min(0).max(255),
+          b: z.number().min(0).max(255),
+        }),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      blendPreview(await load(ctx.session.user.id, input.id), {
+        mode: input.mode as (typeof LAYER_BLEND_MODES)[number],
+        opacity: input.opacity,
+        color: input.color,
+      }),
+    ),
+  // --- Slice 32: transform & warp verification (§47) ---
+  transformCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchTransformCases(input?.query ?? ''),
+      summary: transformSummary(),
+    })),
+  verifyTransform: protectedProcedure.query(() => verifyTransform()),
+  transformProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return transformProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  transformReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => transformReport(await load(ctx.session.user.id, input.id))),
+  warpPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        preset: z.enum(WARP_PRESETS as unknown as [string, ...string[]]),
+        bend: z.number().min(-1).max(1),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      warpPreview(await load(ctx.session.user.id, input.id), {
+        preset: input.preset as WarpPreset,
+        bend: input.bend,
+      }),
+    ),
+  // --- Slice 33: type & shape verification (§48) ---
+  typeShapeCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchTypeShapeCases(input?.query ?? ''),
+      summary: typeShapeSummary(),
+    })),
+  verifyTypeShape: protectedProcedure.query(() => verifyTypeShape()),
+  typeShapeProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return typeShapeProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  typeShapeReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => typeShapeReport(await load(ctx.session.user.id, input.id))),
+  typeShapePreview: protectedProcedure
+    .input(
+      idInput.extend({
+        shape: z.enum(['rounded-rect', 'ellipse', 'star', 'polygon']),
+        warp: z.enum(['arc', 'bulge', 'wave', 'twist', 'none']),
+        bend: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      typeShapePreview(await load(ctx.session.user.id, input.id), {
+        shape: input.shape,
+        warp: input.warp,
+        bend: input.bend,
+      }),
+    ),
+  // --- Slice 34: painting & brush verification (§49) ---
+  paintingCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchPaintingCases(input?.query ?? ''),
+      summary: paintingSummary(),
+    })),
+  verifyPainting: protectedProcedure.query(() => verifyPainting()),
+  paintingProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return paintingProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  paintingReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => paintingReport(await load(ctx.session.user.id, input.id))),
+  paintingPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        symmetry: z.enum([
+          'vertical',
+          'horizontal',
+          'dual-axis',
+          'diagonal',
+          'parallel',
+          'radial',
+          'circle',
+          'mandala',
+          'spiral',
+          'wavy',
+        ]),
+        hardness: z.number().min(0).max(1),
+        size: z.number().min(4).max(200),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      paintingPreview(await load(ctx.session.user.id, input.id), {
+        symmetry: input.symmetry as SymmetryMode,
+        hardness: input.hardness,
+        size: input.size,
+      }),
+    ),
+  // --- Slice 35: adjustments & tone verification (§50) ---
+  adjustmentsCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchAdjustmentsCases(input?.query ?? ''),
+      summary: adjustmentsSummary(),
+    })),
+  verifyAdjustments: protectedProcedure.query(() => verifyAdjustments()),
+  adjustmentsProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return adjustmentsProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  adjustmentsReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => adjustmentsReport(await load(ctx.session.user.id, input.id))),
+  adjustmentsPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        adjustment: z.enum([
+          'levels',
+          'curves',
+          'hue-saturation',
+          'vibrance',
+          'black-white',
+          'colour-balance',
+          'invert',
+          'posterize',
+        ]),
+        amount: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      adjustmentsPreview(await load(ctx.session.user.id, input.id), {
+        adjustment: input.adjustment as PreviewAdjustment,
+        amount: input.amount,
+      }),
+    ),
+  // --- Slice 36: retouching & repair verification (§51) ---
+  retouchCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchRetouchCases(input?.query ?? ''),
+      summary: retouchSummary(),
+    })),
+  verifyRetouch: protectedProcedure.query(() => verifyRetouch()),
+  retouchProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return retouchProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  retouchReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => retouchReport(await load(ctx.session.user.id, input.id))),
+  retouchPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        tool: z.enum(['spot-heal', 'clone', 'dodge', 'burn', 'sponge', 'dust']),
+        amount: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      retouchPreview(await load(ctx.session.user.id, input.id), {
+        tool: input.tool as PreviewRetouchTool,
+        amount: input.amount,
+      }),
+    ),
+  // --- Slice 37: history, undo & snapshots verification (§52) ---
+  historyCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchHistoryCases(input?.query ?? ''),
+      summary: historySummary(),
+    })),
+  verifyHistory: protectedProcedure.query(() => verifyHistory()),
+  historyProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return historyProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  historyReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => historyReport(await load(ctx.session.user.id, input.id))),
+  historyPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        steps: z.number().int().min(-10).max(10),
+        nonLinear: z.boolean(),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      historyPreview(await load(ctx.session.user.id, input.id), {
+        steps: input.steps,
+        nonLinear: input.nonLinear,
+      }),
     ),
   verifyMatrices: protectedProcedure
     .input(

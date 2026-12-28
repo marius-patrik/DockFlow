@@ -582,9 +582,9 @@ export function VideoAudioSection({
                 <span className="w-6 shrink-0 text-xs text-muted-foreground">
                   {row === 0 ? 'L' : 'R'}
                 </span>
-                {Array.from({ length: 8 }, (_, col) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((col) => (
                   <input
-                    key={col}
+                    key={`${row}-${col}`}
                     type="number"
                     className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-1 text-xs"
                     min={-2}
@@ -862,3 +862,5 @@ export function VideoAudioVisualisation({
     />
   );
 }
+                {['L', 'R', 'C', 'LFE', 'Ls', 'Rs', 'Lb', 'Rb'].map((channel, col) => (
+                    key={channel}

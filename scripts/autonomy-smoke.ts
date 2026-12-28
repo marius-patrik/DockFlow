@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { computeMetrics, parseGitLog } from './autonomy-metrics';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
-import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
-import { evaluateQuarantine, findSkips } from './flaky-quarantine';
 import { buildBundle, parseNumstat } from './evidence-bundle';
 import { decideRecovery, validateDeadLetter } from './failure-recovery';
+import { evaluateQuarantine, findSkips } from './flaky-quarantine';
+import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
 import { checkFile } from './import-boundaries';
 import { forecastBranch, pairwiseOverlap } from './merge-forecast';
 import { classifyRisk } from './risk-tier';
@@ -414,3 +414,14 @@ if (failures) {
   process.exit(1);
 }
 console.log('autonomy-smoke: all ok');
+import { scanText as scanArtefacts } from './merge-artefacts';
+check('docs-only is tier 0', classifyRisk(['docs/plans/x.md']).tier === 0);
+// Merge-artefact gate (autonomy item 17): markers assembled at runtime
+// so this file passes its own gate.
+  const marker = '<'.repeat(7) + ' HEAD';
+    'merge-artefacts flags conflict marker + duplicate JSON key',
+    scanArtefacts('src/x.ts', `a\n${marker}\nb`).length === 1 &&
+      scanArtefacts('profiles/x/color.json', '{"a":1,"a":2}')[0]?.rule === 'duplicate-json-key',
+    'merge-artefacts passes clean text + nested JSON key reuse',
+    scanArtefacts('docs/x.md', 'Title\n============\n').length === 0 &&
+      scanArtefacts('x.json', '{"a":{"a":1}}').length === 0,

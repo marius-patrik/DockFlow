@@ -64,8 +64,8 @@ import { useTRPC } from '@/lib/trpc';
  * Profiles & themes: profile picker, theme stack editor (ordered layers,
  * later overrides earlier), icon browser/mappings/custom uploads, and
  * folder/zip import-export. A profile is a folder of JSONs; built-ins
- * ship in repo profiles/, user profiles persist in the settings record
- * (localStorage + Postgres) and mirror to data/profiles/<userId>/.
+ * ship in repo .data/resourcepacks/, user profiles persist in the settings record
+ * (localStorage + Postgres) and mirror to .data/user-profiles/<userId>/.
  */
 /**
  * Sync input for one profile folder: only present layers are sent
@@ -312,7 +312,7 @@ export function ProfileStackEditor() {
       toast.add({
         title: 'No profile found',
         description:
-          'Expected profile.json + layer JSONs, a VS Code or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
+          'Expected profile.json + layer JSONs, a VS Code, Zed or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
       });
       return;
     }
@@ -846,3 +846,4 @@ function AddLayerRow({
     </div>
   );
 }
+          'Expected profile.yaml + layer YAMLs, a VS Code or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',

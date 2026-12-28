@@ -143,7 +143,7 @@ function OutlineTree({
               >
                 <HoverAnimatedIcon
                   icon={collapsed.has(index) ? ChevronRightIcon : ChevronDownIcon}
-                  size={13}
+                  size={14}
                 />
               </button>
             ) : (

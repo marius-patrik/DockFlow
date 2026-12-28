@@ -87,9 +87,28 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
   }
   if (slides.length === 0) throw new Error('No slides found in .pptx');
   const core = await read('docProps/core.xml');
-  const title = core?.match(/<dc:title>([\s\S]*?)<\/dc:title>/)?.[1];
+  const app = await read('docProps/app.xml');
+  const coreField = (tag: string) => {
+    const value = core?.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1];
+    return value ? decodeXml(value) : '';
+  };
+  const title = coreField('dc:title');
   return {
-    title: title ? decodeXml(title) : fallbackTitle.replace(/\.pptx$/i, ''),
+    title: title || fallbackTitle.replace(/\.pptx$/i, ''),
+    properties: {
+      author: coreField('dc:creator'),
+      subject: coreField('dc:subject'),
+      keywords: coreField('cp:keywords'),
+      comments: coreField('dc:description'),
+      category: coreField('cp:category'),
+      status: coreField('cp:contentStatus'),
+      company: (() => {
+        const value = app?.match(/<Company>([\s\S]*?)<\/Company>/)?.[1];
+        return value ? decodeXml(value) : '';
+      })(),
+    },
+    final: false,
+    pinned: false,
     widthIn,
     heightIn,
     theme: {

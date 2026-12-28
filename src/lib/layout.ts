@@ -28,8 +28,14 @@ import {
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
+import {
+  closableTabIds,
+  popClosedFile,
+  pushClosedFile,
+  savedClosableTabIds,
+} from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
+import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
@@ -762,6 +768,18 @@ function currentBlob(): LayoutBlob | null {
   };
 }
 
+export type TabBarPosition = 'top' | 'bottom' | 'left' | 'right';
+
+/** Move every grid group's tab bar to one edge (appearance.tabBarPosition;
+ *  edge groups keep their own header). */
+export function applyTabBarPosition(position: TabBarPosition) {
+  if (!api) return;
+  for (const group of api.groups) {
+    if (group.api.location.type !== 'grid') continue;
+    group.api.setHeaderPosition(position);
+  }
+}
+
 /** Persist to localStorage (via the Zustand store) and sync to the account. */
 export function saveLayout() {
   const blob = currentBlob();
@@ -1325,7 +1343,15 @@ export function initLayout(event: DockviewReadyEvent) {
   // unless a start panel is explicitly set in settings).
   if (api.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
-    if (
+    if (startPanel === 'editor') {
+      // Legacy Code start panel: Document app in code mode.
+      try {
+        localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+      } catch {
+        // ignore
+      }
+      openPanel('document');
+    } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&
       (PANEL_IDS as readonly string[]).includes(startPanel)
@@ -1419,6 +1445,26 @@ export function activatePanelById(id: string) {
   syncStore();
 }
 
+/** Focus the first editor group: activate its active panel. Edge
+ * groups (secondary panel/sidebar) are not editor groups. */
+export function focusFirstEditorGroup(): boolean {
+  if (!api) return false;
+  const group = api.groups.find((entry) => !areaOfGroup(entry) && entry.activePanel);
+  if (!group?.activePanel) return false;
+  group.activePanel.api.setActive();
+  syncStore();
+  return true;
+}
+
+/** Move the active panel into the secondary sidebar. Only plain
+ * panel ids move; file/browser/document tabs stay where they are. */
+export function moveActivePanelToSecondarySidebar(): boolean {
+  const activeId = api?.activePanel?.id;
+  if (!activeId || !(PANEL_IDS as readonly string[]).includes(activeId)) return false;
+  openPanelInSecondarySidebar(activeId as PanelId);
+  return true;
+}
+
 export function closeOtherPanels(id: string) {
   const panel = api?.getPanel(id);
   if (!panel) return;
@@ -1454,6 +1500,33 @@ export function closePanelsToRight(id: string) {
     ),
   );
   for (const other of panels.slice(index + 1)) {
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
+  }
+  syncStore();
+}
+
+/** Close every saved (clean, unpinned) editor tab in the group of the
+ * tab `id` was invoked on. Dirty editors, pinned tabs and non-editor
+ * panels stay; each closed editor joins the recently-closed stack. */
+export function closeSavedPanels(id: string) {
+  const panel = api?.getPanel(id);
+  if (!panel) return;
+  const dirtyPaths = new Set(
+    Object.entries(useAppStore.getState().dirtyFiles)
+      .filter(([, dirty]) => dirty)
+      .map(([path]) => path),
+  );
+  const closable = new Set(
+    savedClosableTabIds(
+      panel.group.panels.map((p) => p.id),
+      loadPinnedPanelIds(),
+      dirtyPaths,
+    ),
+  );
+  for (const other of [...panel.group.panels]) {
     if (closable.has(other.id)) {
       recordClosedEditor(other);
       other.api.close();
@@ -2004,7 +2077,7 @@ export function equalizeSplits(): boolean {
 function activeWindowIndex(windows: WindowInfo[]): number {
   const activeId = api?.activePanel?.id;
   const index = windows.findIndex((entry) => entry.panelIds.includes(activeId ?? ''));
-  return index >= 0 ? index : 0;
+  return Math.max(index, 0);
 }
 
 /** Directional focus across tiled, floating and edge windows alike. */
@@ -2113,7 +2186,7 @@ export function swapWindowsByPanelId(sourcePanelId: string, targetPanelId: strin
 
 function rememberFloatGeometry(panelId: string) {
   const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
+  if (panel?.api.location.type !== 'floating') return;
   const rect = groupRect(panel.group);
   if (rect) {
     setWindowsMeta({
@@ -2231,7 +2304,7 @@ let floatingZCounter = 41;
 /** Raise a floating window above its floating peers. */
 export function raiseFloatingWindow(panelId: string) {
   const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
+  if (panel?.api.location.type !== 'floating') return;
   const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
   const index = floating.findIndex((group) => group.id === panel.group.id);
   const element = floatingElements()[index];
@@ -2378,7 +2451,14 @@ export function restoreMinimizedPanel(id: string): boolean {
 function openPanelByWindowId(id: string) {
   const path = pathFromPanelId(id);
   if (path) openFileInEditor(path, { permanent: true });
-  else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
+  else if (id === 'editor') {
+    try {
+      localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+    } catch {
+      // ignore
+    }
+    openPanel('document');
+  } else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
 }
 
 // --- workspaces -------------------------------------------------------------
@@ -2766,10 +2846,6 @@ export function clearWindowRule(match: string): void {
   saveLayout();
 }
 
-export function windowRuleForPanel(id: string): WindowRule | null {
-  return matchWindowRule(windowsMeta.rules, id);
-}
-
 /** Apply the matching rule to a just-opened panel. Returns applied. */
 export function applyWindowRuleForPanel(id: string): boolean {
   const panel = api?.getPanel(id);
@@ -2789,3 +2865,320 @@ export function applyWindowRuleForPanel(id: string): boolean {
   }
   return true;
 }
+import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
+  adjacentDisplayZoneIndex,
+  cycleDisplayZoneLayout,
+  type DisplayZoneLayoutId,
+  displayZoneIndexForRect,
+  displayZoneRects,
+  moveRectToDisplayZone,
+} from '@/lib/window-manager/display-zones';
+  clampAutoRaiseDelayMs,
+  cycleWindowFocusMode,
+  decideHoverFocus,
+  emptyFocusHistory,
+  isWindowFocusMode,
+  pruneFocusHistory,
+  recordFocus,
+  stepFocusHistory,
+  type WindowFocusMode,
+} from '@/lib/window-manager/focus-policy';
+  nextPresetName,
+  removeLayoutPreset,
+  renameLayoutPreset,
+  upsertLayoutPreset,
+} from '@/lib/window-manager/layout-presets';
+  applyStackingOp,
+  normalizeStackingOrder,
+  type StackingOp,
+  stackingPosition,
+  stackingZIndex,
+} from '@/lib/window-manager/stacking-order';
+  interpretWindowModeKey,
+  nextWindowModeState,
+  type WindowModeKind,
+  type WindowModeState,
+} from '@/lib/window-manager/window-mode';
+export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
+export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
+// secondaryPanelLocation`) and the secondary SIDEBAR (left/right only,
+// `general.secondarySidebarSide`, independent of the main sidebar's
+// side). Same Dockview instance as the main grid, so tab drag between
+    const width = loadLocalSettings().values['general.secondarySidebarWidth'];
+  settingLocation: () =>
+    loadLocalSettings().values['general.secondarySidebarSide'] === 'right' ? 'right' : 'left',
+      persistSetting('general.secondarySidebarSide', location);
+    installHoverFocus();
+  const pinnedPanelIds = api.panels.filter((panel) => panel.api.isPinned).map((panel) => panel.id);
+  if (activePanelId && !navigatingFocusHistory) {
+    focusHistory = recordFocus(focusHistory, activePanelId);
+  if (strictFocusCleared && activePanelId === strictClearedPanelId) {
+    if (store.activePanelId !== null) store.setActivePanelId(null);
+  } else if (activePanelId !== store.activePanelId) store.setActivePanelId(activePanelId);
+/** Apply the configured secondary-sidebar width live (setting change):
+/** Pin/unpin a tab (Dockview PinnedTabs: pinned tabs render first in
+ * their group and bulk-close operations spare them). Pinning an editor
+  const next = !panel.api.isPinned;
+  panel.api.setPinned(next);
+  const pinned = new Set(panel.group.panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const pinned = new Set(panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  /** Floating stacking position (1 = bottom); null when not floating. */
+  stacking: { position: number; count: number } | null;
+      stacking:
+        groupMode(group) === 'floating'
+          ? stackingPosition(
+              normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
+              group.panels[0].id,
+            )
+          : null,
+        stacking: null,
+        stacking: null,
+    const tree = tilingSplitTree(layout, windows.length, mainCardRect());
+  return index >= 0 ? index : 0;
+// --- Focus policy + history (slice 9) -----------------------------------
+let focusHistory = emptyFocusHistory();
+let navigatingFocusHistory = false;
+let strictFocusCleared = false;
+let strictClearedPanelId: string | null = null;
+let hoverFocusInstalled = false;
+let autoRaiseTimer: ReturnType<typeof setTimeout> | null = null;
+let lastHoveredPanelId: string | null = null;
+export { WINDOW_FOCUS_MODES } from '@/lib/window-manager/focus-policy';
+export function windowFocusMode(): WindowFocusMode {
+  const value = getSettingsValues()['general.windowFocusMode'];
+  return isWindowFocusMode(value) ? value : 'click';
+export function setWindowFocusMode(mode: WindowFocusMode): WindowFocusMode {
+  updateSettingsValues({ 'general.windowFocusMode': mode });
+  if (mode !== 'strict') strictFocusCleared = false;
+  return mode;
+export function cycleWindowFocusModeSetting(): WindowFocusMode {
+  return setWindowFocusMode(cycleWindowFocusMode(windowFocusMode()));
+/** Back/forward through focus history (skips closed panels). */
+export function navigateFocusHistory(delta: -1 | 1): boolean {
+  focusHistory = pruneFocusHistory(focusHistory, (id) => Boolean(api?.getPanel(id)));
+  const stepped = stepFocusHistory(focusHistory, delta, (id) => Boolean(api?.getPanel(id)));
+  if (!stepped.panelId) return false;
+  focusHistory = stepped.history;
+  strictFocusCleared = false;
+  navigatingFocusHistory = true;
+    activatePanelById(stepped.panelId);
+    raiseFloatingWindow(stepped.panelId);
+    navigatingFocusHistory = false;
+function hoveredWindowPanelId(x: number, y: number): string | null {
+  const candidates = listWindows().filter(
+    (entry) =>
+      entry.mode !== 'minimized' &&
+      entry.rect &&
+      x >= entry.rect.x &&
+      x < entry.rect.x + entry.rect.width &&
+      y >= entry.rect.y &&
+      y < entry.rect.y + entry.rect.height,
+  // Floating peers sit above tiled: prefer floating, then smallest area.
+  candidates.sort((a, b) => {
+    const rank = (entry: (typeof candidates)[number]) => (entry.mode === 'floating' ? 0 : 1);
+    const area = (entry: (typeof candidates)[number]) =>
+      entry.rect ? entry.rect.width * entry.rect.height : Number.MAX_SAFE_INTEGER;
+    return rank(a) - rank(b) || area(a) - area(b);
+  return candidates[0]?.activePanelId ?? null;
+function installHoverFocus() {
+  if (hoverFocusInstalled || typeof document === 'undefined') return;
+  hoverFocusInstalled = true;
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      const mode = windowFocusMode();
+      if (mode === 'click') return;
+      const hovered = hoveredWindowPanelId(event.clientX, event.clientY);
+      if (hovered === lastHoveredPanelId && hovered !== null) return;
+      lastHoveredPanelId = hovered;
+      if (autoRaiseTimer) clearTimeout(autoRaiseTimer);
+      const decision = decideHoverFocus({
+        mode,
+        hoveredPanelId: hovered,
+        activePanelId: strictFocusCleared ? null : (api?.activePanel?.id ?? null),
+        dragging: event.buttons !== 0,
+      if (decision.action === 'focus') {
+        strictFocusCleared = false;
+        activatePanelById(decision.panelId);
+        const delay = clampAutoRaiseDelayMs(getSettingsValues()['general.windowAutoRaiseDelayMs']);
+        autoRaiseTimer = setTimeout(() => {
+          if (lastHoveredPanelId === decision.panelId) raiseFloatingWindow(decision.panelId);
+        }, delay);
+      } else if (decision.action === 'clear') {
+        strictFocusCleared = true;
+        strictClearedPanelId = api?.activePanel?.id ?? null;
+        useAppStore.getState().setActivePanelId(null);
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    { passive: true },
+    applyStackingOrder();
+  applyStackingOrder();
+ * Modal move/resize mode (slice 10): arrows/hjkl nudge repeatedly,
+ * Shift = coarse, Tab switches kind, Enter/Escape exits. Move on a
+ * tiled window swaps with the neighbour; on floating it translates.
+ * The mode owns the keyboard (capture) until it exits; entering the
+ * same kind again toggles off. State is transient, never persisted.
+let windowModeState: WindowModeState | null = null;
+const windowModeListeners = new Set<() => void>();
+function setWindowModeState(next: WindowModeState | null) {
+  if (windowModeState === next) return;
+  windowModeState = next;
+  if (next) window.addEventListener('keydown', onWindowModeKeydown, true);
+  else window.removeEventListener('keydown', onWindowModeKeydown, true);
+  for (const listener of windowModeListeners) listener();
+export function getWindowModeState(): WindowModeState | null {
+  return windowModeState;
+export function useWindowModeState(): WindowModeState | null {
+      windowModeListeners.add(listener);
+      return () => windowModeListeners.delete(listener);
+    getWindowModeState,
+    getWindowModeState,
+export function exitWindowMode() {
+  setWindowModeState(null);
+/** Enter (or toggle/switch) move/resize mode for the active window. */
+export function toggleWindowMode(kind: WindowModeKind): boolean {
+  const panelId = api?.activePanel?.id;
+  setWindowModeState(nextWindowModeState(windowModeState, kind, panelId));
+  return windowModeState !== null;
+function onWindowModeKeydown(event: KeyboardEvent) {
+  const state = windowModeState;
+  if (!state) return;
+  const result = interpretWindowModeKey(state, event.key, event.shiftKey);
+  if (result.action === 'pass') return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (result.action === 'exit') {
+    exitWindowMode();
+  if (result.action === 'switch-kind') {
+    setWindowModeState({ kind: result.kind, panelId: state.panelId });
+  if (result.action !== 'nudge') return;
+  // Mode follows its window even if focus drifted; gone = exit.
+  if (!api?.getPanel(state.panelId)) {
+    exitWindowMode();
+  if (api.activePanel?.id !== state.panelId) activatePanelById(state.panelId);
+  if (state.kind === 'resize') {
+    resizeActiveWindow(result.direction, result.step);
+  } else if (api.activePanel?.api.location.type === 'floating') {
+    moveActiveWindow(result.direction, result.step);
+    swapWindowDirection(result.direction);
+  if (!panel || panel.api.location.type !== 'floating') return;
+    applyStackingOrder();
+  applyStackingOrder();
+  applyStackingOrder();
+/** Stacking key for a floating window: its first panel id (stable across tab switches). */
+function floatingWindowKeys(): string[] {
+  return (api?.groups ?? [])
+    .filter((group) => group.api.location.type === 'floating' && group.panels.length > 0)
+    .map((group) => group.panels[0].id);
+function stackingKeyForPanel(panelId: string): string | null {
+  if (!panel || panel.api.location.type !== 'floating') return null;
+  return panel.group.panels[0]?.id ?? null;
+ * Apply the persisted stacking order (slice 11) to floating window
+ * elements: normal windows bottom -> top, always-on-top band above.
+ * Reconciles stale/new keys into the meta without saving (the next
+ * layout save persists it).
+function applyStackingOrder() {
+  const floating = api.groups.filter(
+  const order = normalizeStackingOrder(
+    windowsMeta.stackingOrder,
+    floating.map((group) => group.panels[0].id),
+  if (order.join('\n') !== windowsMeta.stackingOrder.join('\n')) {
+    setWindowsMeta({ ...windowsMeta, stackingOrder: order });
+  const onTopKeys = new Set(
+    floating
+      .filter((group) => group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)))
+      .map((group) => group.panels[0].id),
+    const key = group.panels[0].id;
+    element.dataset.alwaysOnTop = onTopKeys.has(key) ? 'true' : 'false';
+    element.style.zIndex = String(stackingZIndex(order, key, onTopKeys));
+/** Raise a floating window to the front of its band (activation). */
+  const key = stackingKeyForPanel(panelId);
+  if (!key) return;
+  const order = applyStackingOp(
+    normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
+    key,
+    'front',
+  setWindowsMeta({ ...windowsMeta, stackingOrder: order });
+  applyStackingOrder();
+ * Explicit stacking operation on a floating window (slice 11):
+ * raise/lower swap with the neighbour, front/back move to the ends.
+ * Tiled/edge windows are peers in-flow and report false.
+export function stackWindowById(id: string, op: StackingOp): boolean {
+  const key = stackingKeyForPanel(id);
+  if (!key) return false;
+  const order = applyStackingOp(
+    normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
+    key,
+    op,
+  setWindowsMeta({ ...windowsMeta, stackingOrder: order });
+  applyStackingOrder();
+  applyStackingOrder();
+  applyStackingOrder();
+  applyStackingOrder();
+  applyStackingOrder();
+  groups.forEach((group, index) => placeFloatingGroup(group, rects[index]));
+  applyStackingOrder();
+  applyStackingOrder();
+export function windowRuleForPanel(id: string): WindowRule | null {
+// --- layout presets (slice 7) -----------------------------------------------
+/** Save the current arrangement as a named preset (auto-named if omitted). */
+export function saveLayoutPreset(name?: string): string | null {
+  const blob = strippedBlob();
+  const presetName = name?.trim() ? name : nextPresetName(windowsMeta.presets);
+  const presets = upsertLayoutPreset(
+    windowsMeta.presets,
+    presetName,
+    blob,
+    windowsMeta.tilingLayout,
+  if (!presets) return null;
+  setWindowsMeta({ ...windowsMeta, presets });
+    presets.find((preset) => preset.name.toLowerCase() === presetName.trim().toLowerCase())?.id ??
+    null
+/** Apply a preset to the active workspace (replaces its arrangement). */
+export function applyLayoutPreset(id: string): boolean {
+  const preset = windowsMeta.presets.find((entry) => entry.id === id);
+  if (!api || !preset || !isValidBlob(preset.blob)) return false;
+  setWindowsMeta({ ...windowsMeta, tilingLayout: preset.tilingLayout, minimized: [] });
+    loadLayout(preset.blob);
+  applyStackingOrder();
+export function applyLayoutPresetByIndex(index: number): boolean {
+  const preset = windowsMeta.presets[index];
+  return preset ? applyLayoutPreset(preset.id) : false;
+export function deleteLayoutPreset(id: string): boolean {
+  if (!windowsMeta.presets.some((preset) => preset.id === id)) return false;
+  setWindowsMeta({ ...windowsMeta, presets: removeLayoutPreset(windowsMeta.presets, id) });
+export function renameLayoutPresetById(id: string, name: string): boolean {
+  const presets = renameLayoutPreset(windowsMeta.presets, id, name);
+  if (!presets) return false;
+  setWindowsMeta({ ...windowsMeta, presets });
+// --- display zones (slice 8) ------------------------------------------------
+// Virtual monitors inside the viewport: floating windows snap to a
+// zone and move between zones keeping relative geometry, exactly the
+// multi-monitor move semantic, ahead of native Tauri displays.
+export function setDisplayZoneLayout(layout: DisplayZoneLayoutId): void {
+  setWindowsMeta({ ...windowsMeta, displayZones: layout });
+export function cycleDisplayZones(): DisplayZoneLayoutId {
+  const next = cycleDisplayZoneLayout(windowsMeta.displayZones);
+  setDisplayZoneLayout(next);
+/** Current zone rects in viewport coords. */
+export function currentDisplayZoneRects(): WindowRect[] {
+  return displayZoneRects(windowsMeta.displayZones, viewportRect(), windowGap());
+/** Snap a window to display zone `index`; tiled windows float first. */
+export function snapPanelToDisplayZone(id: string, index: number): boolean {
+  const rect = currentDisplayZoneRects()[index];
+  if (!api || !panel || !rect) return false;
+  applyStackingOrder();
+export function snapActivePanelToDisplayZone(index: number): boolean {
+  return id ? snapPanelToDisplayZone(id, index) : false;
+ * Move the active floating window to the next/previous display zone,
+ * preserving relative position/size. Tiled windows snap-float into
+ * the adjacent zone from the zone their centre sits in.
+export function moveActivePanelToAdjacentDisplayZone(delta: -1 | 1): boolean {
+  const zones = currentDisplayZoneRects();
+  const current = displayZoneIndexForRect(zones, rect);
+  const target = adjacentDisplayZoneIndex(zones.length, current, delta);
+  if (target < 0) return false;
+  if (panel.api.location.type !== 'floating') {
+    return snapPanelToDisplayZone(panel.id, target);
+  const next = moveRectToDisplayZone(rect, zones[current], zones[target]);
+  placeFloatingGroup(panel.group, next);
+  applyStackingOrder();

@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
+
 import { normalizeSearchText } from '../../src/lib/palette/normalize-search-text';
 import { matchesSectionQuery } from '../../src/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '../../src/lib/settings-search/matches-setting-query';
@@ -99,5 +103,62 @@ describe('settings search synonyms (UX phase 16)', () => {
     expect(appearance && matchesSectionQuery(appearance, 'dark')).toBe(true);
     expect(keychain && matchesSectionQuery(keychain, 'passwords')).toBe(true);
     expect(appearance && matchesSectionQuery(appearance, 'database')).toBe(false);
+  });
+});
+
+describe('settings search tokenisation and section identity', () => {
+  test('punctuation and camelCase tokenise like spaced words', () => {
+    expect(keysFor('dark-mode')).toContain('appearance.theme');
+    expect(keysFor('darkMode')).toContain('appearance.theme');
+    expect(keysFor('font-size,')).toContain('appearance.fontSize');
+    expect(keysFor('editor.fontSize')).toContain('editor.fontSize');
+    expect(keysFor('---')).toEqual([]);
+  });
+
+  test('question filler does not block narrowing (EN/CS/SK)', () => {
+    expect(keysFor('how to dark mode')).toContain('appearance.theme');
+    expect(keysFor('jak na tmavý režim')).toContain('appearance.theme');
+    expect(keysFor('ako na veľkosť písma')).toContain('appearance.fontSize');
+  });
+
+  test('section match is identity, not incidental description words', () => {
+    const workspace = sections.find((section) => section.id === 'workspace');
+    const chat = sections.find((section) => section.id === 'chat');
+    // "git"/"gateway" appear in section descriptions; matching the whole
+    // section would surface every field instead of narrowing.
+    expect(workspace && matchesSectionQuery(workspace, 'git')).toBe(false);
+    expect(chat && matchesSectionQuery(chat, 'gateway')).toBe(false);
+    // The concepts still find their fields.
+    expect(keysFor('git')).toContain('git.autofetch');
+    expect(keysFor('gateway')).toContain('chat.defaultModel');
+  });
+
+  test('workspace/music/video sections have identity synonyms (CS/SK)', () => {
+    const music = sections.find((section) => section.id === 'music');
+    const video = sections.find((section) => section.id === 'video');
+    const workspace = sections.find((section) => section.id === 'workspace');
+    expect(music && matchesSectionQuery(music, 'hudba')).toBe(true);
+    expect(video && matchesSectionQuery(video, 'film')).toBe(true);
+    expect(workspace && matchesSectionQuery(workspace, 'pracovný priestor')).toBe(true);
+    expect(keysFor('hudba kvalita')).toContain('music.streamQuality');
+  });
+
+  test('notifications, music and video concepts (EN/CS/SK)', () => {
+    expect(keysFor('dnd')).toContain('general.notificationsDoNotDisturb');
+    expect(keysFor('nerušiť')).toContain('general.notificationsDoNotDisturb');
+    expect(keysFor('tiché hodiny')).toContain('general.quietHours');
+    expect(keysFor('titulky')).toContain('video.subtitleAutoLoad');
+    expect(keysFor('texty písní')).toContain('music.lyricsSources');
+    expect(keysFor('offline')).toContain('music.storageLimitMb');
+    expect(keysFor('screenshot')).toContain('video.snapshotFormat');
+    expect(keysFor('gitignore')).toContain('search.useIgnoreFiles');
+    expect(keysFor('utf8')).toContain('files.encoding');
+  });
+
+  test('letters NFD cannot decompose still fold', () => {
+    const field = { key: 'x.y', label: 'Straße Æther' };
+    expect(matchesSettingQuery(field, undefined, 'strasse')).toBe(true);
+    expect(matchesSettingQuery(field, undefined, 'aether')).toBe(true);
+    expect(scoreSettingMatch(field, undefined, 'strasse')).toBeGreaterThan(0);
   });
 });

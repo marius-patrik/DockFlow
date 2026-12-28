@@ -220,14 +220,6 @@ export function normalizeParticleSystems(document: BlenderSceneDocument): void {
     });
 }
 
-export function particleSystemsForObject(
-  document: BlenderSceneDocument,
-  objectId: string,
-): BlenderParticleSystem[] {
-  normalizeParticleSystems(document);
-  return (document.particleSystems ?? []).filter((system) => system.objectId === objectId);
-}
-
 export const PARTICLE_CATALOGUE = {
   types: ['emitter', 'hair'],
   emitFrom: ['faces', 'verts', 'volume'],

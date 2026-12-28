@@ -1245,10 +1245,10 @@ board24.tracks = [
 const refill24 = zones24.refillZones(clipper24, board24);
 check(
   'zone refill thermals + hatch + keepout violations (slice 24)',
-  refill24.reports[0].thermalPads === 1 &&
-    refill24.reports[0].spokes === 4 &&
-    refill24.reports[0].hatchSegments > 20 &&
-    refill24.board.zones[0].filledPolygons.length >= 2 &&
+  refill24.reports[0]?.thermalPads === 1 &&
+    refill24.reports[0]?.spokes === 4 &&
+    (refill24.reports[0]?.hatchSegments ?? 0) > 20 &&
+    (refill24.board.zones[0]?.filledPolygons?.length ?? 0) >= 2 &&
     zones24.keepoutViolations(board24).some((v) => v.kind === 'track') &&
     zones24.zoneManager(board24).length === 2,
 );
@@ -1695,7 +1695,6 @@ check(
   ),
 );
 
-
 // Slice 36: design-rule settings (teardrops/tuning/via protection) + MCP.
 const designRules36 = await import('../src/lib/kicad/design-rule-settings');
 const setup36 = (await import('../src/lib/kicad/board-setup')).defaultBoardDesignSetup();
@@ -1719,6 +1718,205 @@ check(
   'MCP design-rule settings tools projected (slice 36)',
   ['designRulesCatalogue', 'designRulesResolve', 'designRulesReport'].every((name) =>
     kicadTools.some((tool) => tool.name === `dockflow_kicad_setup_${name}`),
+  ),
+);
+
+// Slice 37: placement depth (properties/swap/locks/groups/ratsnest/halos) + MCP.
+const placement37 = await import('../src/lib/kicad/placement-depth');
+const boardLib37 = await import('../src/lib/kicad/board');
+const fp37 = board.footprints[0];
+const props37 = fp37
+  ? placement37.setFootprintProperties(board, fp37.uuid, {
+      fields: { MPN: 'SMOKE-1' },
+      dnp: true,
+    })
+  : null;
+const group37 = fp37
+  ? placement37.createGroup(props37.board, 'Smoke', [
+      fp37.uuid,
+      ...board.tracks.slice(0, 1).map((t) => t.uuid),
+    ])
+  : null;
+const moved37 = group37 ? placement37.moveGroup(group37.board, group37.group.uuid, 1, 1) : null;
+const roundTrip37 = moved37
+  ? boardLib37.parseBoard(boardLib37.serializeBoard(moved37.board))
+  : null;
+check(
+  'placement depth properties/group/round-trip (slice 37)',
+  Boolean(
+    fp37 &&
+      props37?.footprint.fields?.MPN === 'SMOKE-1' &&
+      roundTrip37?.groups?.[0]?.name === 'Smoke' &&
+      roundTrip37?.footprints.find((fp) => fp.uuid === fp37.uuid)?.dnp === true &&
+      placement37.courtyardHalos(board, 0.25).halos.length === board.footprints.length &&
+      placement37.ratsnestView(board, { mode: 'all' }).every((line) => line.visible),
+  ),
+);
+check(
+  'MCP placement depth tools projected (slice 37)',
+  [
+    'properties',
+    'swapFootprint',
+    'updateFromLibrary',
+    'setItemsLocked',
+    'group',
+    'ratsnestView',
+    'courtyardHalos',
+  ].every((name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_placement_${name}`)),
+);
+
+// Slice 38: schematic directives (pin swap/auto-place/net-class/SPICE) + MCP.
+const directives38 = await import('../src/lib/kicad/schematic-directives');
+const symbols38 = await import('../src/lib/kicad/schematic-symbols');
+const library38 = await import('../src/lib/kicad/symbol-library');
+const gate38 = library38.BUILTIN_SYMBOLS.find((symbol) => symbol.libId === 'Logic:74HC00');
+const placed38 = gate38
+  ? symbols38.placeSymbolUnit(emptySchematic(), gate38, { x: 50.8, y: 50.8 })
+  : null;
+const swapped38 = placed38
+  ? directives38.swapPins(placed38.schematic, placed38.placed.uuid, '1', '2')
+  : null;
+const auto38 = swapped38
+  ? directives38.autoPlaceRemainingUnits(swapped38.schematic, 'U1', { columns: 2 })
+  : null;
+const flag38 = auto38
+  ? directives38.placeNetClassDirective(auto38.schematic, {
+      x: 50.8,
+      y: 46.99,
+      netClass: 'Power',
+      ruleParams: { clearance: 0.3 },
+    })
+  : null;
+check(
+  'schematic directives swap/auto-place/flag/classify (slice 38)',
+  Boolean(
+    swapped38?.pinSwaps['1'] === '2' &&
+      auto38?.placed.length === 4 &&
+      flag38?.directive?.kind === 'netclass_flag' &&
+      directives38.classifySchematicText('.tran 1u 10m') === 'spice' &&
+      directives38.classifySchematicText('netclass: Power') === 'netclass',
+  ),
+);
+check(
+  'MCP schematic directives tools projected (slice 38)',
+  [
+    'pinGroups',
+    'swapPins',
+    'clearPinSwaps',
+    'autoPlaceUnits',
+    'placeDirective',
+    'updateDirective',
+    'removeDirective',
+    'assignments',
+    'inventory',
+    'classify',
+  ].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_schematicDirectives_${name}`),
+  ),
+);
+
+// Slice 39: project settings (.kicad_pro net classes/constraints/paths) + MCP.
+const settings39 = await import('../src/lib/kicad/project-settings');
+const project39 = await import('../src/lib/kicad/project');
+const setup39 = await import('../src/lib/kicad/board-setup');
+let ps39 = settings39.readProjectSettings(project39.defaultProject('smoke'));
+ps39 = settings39.upsertNetClass(ps39, {
+  ...setup39.defaultNetClass('Power'),
+  clearance: 0.4,
+  patterns: ['VBUS*'],
+  members: ['VBUS'],
+}).settings;
+ps39 = { ...ps39, modelSearchPaths: ['${KIPRJMOD}/models'], spiceLibraryPaths: ['${KIPRJMOD}/spice'] };
+const written39 = settings39.writeProjectSettings(project39.defaultProject('smoke'), ps39);
+const reread39 = settings39.readProjectSettings(
+  project39.parseProject(project39.serializeProject(written39)),
+);
+check(
+  'project settings net class/paths round-trip (slice 39)',
+  Boolean(
+    reread39.netClasses[1]?.name === 'Power' &&
+      reread39.netClasses[1]?.members[0] === 'VBUS' &&
+      reread39.modelSearchPaths[0] === '${KIPRJMOD}/models' &&
+      settings39.resolveSearchPaths(reread39.spiceLibraryPaths, {}, '/proj')[0]?.resolved ===
+        '/proj/spice' &&
+      settings39.validateProjectSettings(reread39).length === 0,
+  ),
+);
+check(
+  'MCP project settings tools projected (slice 39)',
+  ['read', 'write', 'validate', 'resolvePaths', 'libraryTables'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_projectSettings_${name}`),
+  ),
+);
+
+
+// Slice 40: board navigation (filter/find/measure/inspect) + MCP.
+const nav40 = await import('../src/lib/kicad/board-navigation');
+const board40 = await import('../src/lib/kicad/board');
+const b40 = {
+  ...board40.emptyBoard(),
+  nets: [{ id: 1, name: 'VBUS' }],
+  footprints: [{
+    uuid: 'fp1', libId: 'R_0603', reference: 'R1', value: '10k', x: 10, y: 10,
+    angle: 0, layer: 'F.Cu', courtyardWidth: 3, courtyardHeight: 2,
+    pads: [{ number: '1', type: 'smd', shape: 'rect', x: -0.8, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 1 }],
+  }],
+  tracks: [{ uuid: 't1', start: [9.2, 10], end: [20, 10], width: 0.5, layer: 'F.Cu', netId: 1 }],
+};
+check(
+  'board navigation find/measure/inspect (slice 40)',
+  Boolean(
+    nav40.findOnBoard(b40, 'R1')[0]?.label === 'R1' &&
+      nav40.findOnBoard(b40, 'vbus')[0]?.kind === 'net' &&
+      nav40.measure(b40, [9.4, 10.1], [20, 10]).distance > 10 &&
+      nav40.inspectNet(b40, 1).trackLengthMm > 10 &&
+      nav40.cycleAtPoint(b40, [9.2, 10], nav40.normalizeSelectionFilter(null))?.kind === 'pad',
+  ),
+);
+check(
+  'MCP navigation tools projected (slice 40)',
+  ['catalogue', 'filter', 'boxSelect', 'cycle', 'find', 'measure', 'inspectNet', 'inspectLength', 'inspectClearance', 'zoomFit'].every(
+    (name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_navigation_${name}`),
+  ),
+);
+
+
+// Slice 41: project home (recent/tree/gallery/scan/title block) + MCP.
+const home41 = await import('../src/lib/kicad/project-home');
+const recent41 = home41.normalizeRecentProjects(
+  [
+    { path: 'projects/alpha', name: 'Alpha', openedAt: 1 },
+    { path: 'projects/beta', name: 'Beta', pinned: true, openedAt: 2 },
+  ],
+  ['projects/alpha'],
+);
+const scan41 = home41.scanUserTemplates([
+  { path: 'tpl/mine/template.json', text: JSON.stringify({ id: 'mine', name: 'Mine' }) },
+  { path: 'tpl/mine/icon.svg', text: '<svg/>' },
+  { path: 'tpl/bad/template.json', text: '{nope' },
+]);
+const board41 = home41.applyTitleBlockToBoard(board40.emptyBoard(), {
+  paper: 'A3',
+  titleBlock: { title: 'Demo', revision: 'B' },
+});
+check(
+  'project home recent/tree/gallery/scan/title block (slice 41)',
+  Boolean(
+    recent41[0]?.name === 'Beta' &&
+      recent41[0]?.missing === true &&
+      home41.projectTreeGroups(['a/a.kicad_sch', 'a/a.kicad_pcb', 'a/out.gbr']).length === 3 &&
+      home41.templateGallery({ query: 'raspberry' }).cards.length === 1 &&
+      scan41.templates.length === 1 &&
+      scan41.templates[0]?.hasIcon === true &&
+      scan41.errors.length === 1 &&
+      board40.serializeBoard(board41).includes('(title "Demo")') &&
+      board40.parseBoard(board40.serializeBoard(board41)).pageSetup?.paper === 'A3',
+  ),
+);
+check(
+  'MCP project home tools projected (slice 41)',
+  ['recent', 'tree', 'gallery', 'scanUserTemplates', 'titleBlock'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_projectHome_${name}`),
   ),
 );
 

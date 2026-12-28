@@ -30,7 +30,7 @@ export type NewLayout = typeof layouts.$inferInsert;
 
 /**
  * Per-user settings values (flat key/value JSON produced by the settings
- * panel from the `settings.json` schema at the project root). Stored as
+ * panel from the `settings.yaml` schema at the project root). Stored as
  * opaque jsonb so the schema can evolve without migrations.
  */
 export const userSettings = pgTable('user_settings', {
@@ -157,7 +157,7 @@ export type DbConnection = typeof dbConnections.$inferSelect;
 /**
  * Chat conversations for the Chat panel. `kind` is 'chat' (LiteLLM gateway),
  * 'acp' (coding agent over the Agent Client Protocol, `agentId` = preset id)
- * or 'percy' (file bridge to Percy). `model` is the LiteLLM model name for
+ * or 'assistant' (file bridge to Assistant). `model` is the LiteLLM model name for
  * kind 'chat'. Title starts empty and is auto-filled from the first user
  * message when the client does not set one.
  */
@@ -563,6 +563,8 @@ export const sshHosts = pgTable('ssh_hosts', {
   proxyJump: text('proxy_jump'),
   defaultPath: text('default_path'),
   sshAlias: text('ssh_alias'),
+  authMethod: text('auth_method').notNull().default('agent'),
+  credentialItemId: text('credential_item_id'),
   source: text('source').notNull().default('manual'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

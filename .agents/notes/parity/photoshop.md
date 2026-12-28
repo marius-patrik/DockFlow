@@ -35,6 +35,8 @@
 
 ## Slice progress
 
+- Slice 31 (2026-12-27): layers & compositing verification §46 — 12-case catalogue as data (`src/lib/image-layers/` catalogue/blend-maths/stack: all 27 blend modes + behind/clear with PDF formulae, Porter-Duff partial alpha, opacity vs fill separation, deterministic dissolve, clipping chains, groups pass-through vs isolated, adjustment scoping, merge/flatten equivalence, blend-if split sliders, channel restrictions, knockout), server engine (`src/server/image-layers.ts`: live document stack report, blend preview over real composite), verification probes per case — **12/12 pass**; panel Layers & compositing section (catalogue search, report, blend preview, verify evidence), 5 new `image.*` auto-MCP (`layersCatalogue/verifyLayers/layersProbe/layersReport/blendPreview`, 373 image tools); verified unit tests 8/8 new. Honest scope: blend-if/knockout/channel restrictions are engine-verified, live layer-model wiring is follow-up; compound boxes stay unchecked (664 open).
+
 - Slice 30 (2026-12-27): selection & masking verification §45 — 12-case catalogue as data (`src/lib/image-selection/` catalogue/mask-maths/refine: add/subtract/intersect/xor algebra over partial alpha, gaussian feather, expand/contract morphology, smooth majority filter, refine edge radius/smart-radius/contrast/shift-edge, decontaminate colours unmultiply, colour range sampled colours + fuzziness + localized clusters + skin-tone preset, focus area gradient-energy mask, channel calculations/Apply Image maths with scale/offset/invert/mask, alpha-channel save/load round-trip + coverage/bounds/centroid/histogram, marching-ants 50% marching-squares contour with dash phase, layer-mask density/feather + quick-mask overlay), server engine (`src/server/image-selection.ts`: live document selection report with contour + skin-tone/focus readouts over the real composite, refine over the document's actual selection with mask PNG preview), verification probes per case — **12/12 pass**; panel Selection & masking section (catalogue search, report, refine controls + preview, verify evidence), 5 new `image.*` auto-MCP (`selectionCatalogue/verifySelection/selectionProbe/selectionReport/refineSelection`, 368 image tools); verified unit tests 7/7 new. Honest scope: refine edge is the classic radius/contrast/shift model, not learned matting; focus area is gradient energy, not depth; compound boxes stay unchecked (652 open).
 - Slice 29 (2026-12-27): colour management & ICC verification §44 — binary ICC v2 matrix profiles, JPEG APP2/PNG iCCP embedding, assign vs convert, mismatch policy, proof presets, gamut statistics, 6 new `image.*` auto-MCP (363 image tools); compound boxes stay unchecked.
 
@@ -883,3 +885,108 @@
 - [ ] Save / load selection as alpha channel; coverage/bounds/centroid/histogram
 - [ ] Marching ants 50% contour with dash phase
 - [ ] Layer-mask density/feather + quick-mask overlay (masked/selected areas)
+
+## 46. Layers & Compositing Verification
+
+- [ ] All 27 layer blend modes with PDF formulae; behind/clear paint modes
+- [ ] Porter-Duff source-over with partial alpha both sides
+- [ ] Opacity vs fill opacity separation (styles keep layer opacity)
+- [ ] Dissolve deterministic dither; Behind/Clear semantics
+- [ ] Clipping masks and consecutive clipping chains share base alpha
+- [ ] Groups pass-through vs isolated blending
+- [ ] Adjustment layer scoping (clipped affects base only)
+- [ ] Flatten / merge visible / merge down equivalence
+- [ ] Blend If split sliders this/underlying, luminance + channels
+- [ ] Channel restrictions blend into R/G/B subsets
+- [ ] Knockout shallow/deep punches to backdrop/background
+- [ ] Live document layer-stack report with composite statistics
+
+## 47. Transform & Warp Verification
+
+- [ ] Affine compose / invert / apply; singular matrices refused
+- [ ] Reference point 9-point anchor + custom; anchor fixed under scale/rotate/skew
+- [ ] Numeric W/H %, angle, skew readout from composed matrix
+- [ ] Nearest / bilinear / bicubic resampling kernels (Preserve Details partial)
+- [ ] Flip horizontal/vertical and 90° rotations lossless
+- [ ] Perspective / distort quad homography, corners land on targets
+- [ ] Warp presets arc/arch/bulge/flag/wave/fish/inflate/squeeze/twist/cylinder with bend %
+- [ ] Puppet warp pins with falloff; fixed pins hold (IDW partial, not ARAP)
+- [ ] Content-aware scale seam carving with protected mask
+- [ ] Repeat transform / step-and-repeat with offset accumulation
+- [ ] Transformed bounds for crop-to-content and reveal-all
+- [ ] Live document warp preview with coverage delta
+
+## 48. Type & Shape Verification
+
+- [ ] Point vs paragraph type wrap from measured widths; overflow split by box height
+- [ ] Tracking, leading, baseline shift, caps, horizontal/vertical scale maths
+- [ ] Alignment anchors, indents, space before/after, justify word-spacing
+- [ ] Hyphenation split points + justification limits (dictionary partial)
+- [ ] Type on a path arc-length placement, flip, start/end, baseline shift
+- [ ] Warp Text arc/arch/bulge/flag/wave/fish/rise/squeeze/twist, bend + distortion
+- [ ] Live shape outlines: per-corner radii, polygon, star, line arrowheads
+- [ ] Live resize radius linking/clamping, pixel snapping, align edges
+- [ ] Stroke dash segmentation with offset; align inside/centre/outside
+- [ ] Path operations combine/subtract/intersect/exclude (grid coverage partial)
+- [ ] Frame fit cover/contain/fill with scale, offset and crop
+- [ ] Copy shape as SVG/CSS; live shape + warped-text preview
+
+## 49. Painting & Brush Verification
+
+- [ ] Tip profile hardness/roundness/angle/flip; pencil hard edge; wet edges
+- [ ] Dab spacing % of diameter along stroke, segment carry
+- [ ] Shape dynamics size/angle/roundness jitter + control + minimums (seeded partial)
+- [ ] Scattering both axes, count + count jitter (seeded partial)
+- [ ] Texture modes/depth/invert + dual brush combine (tip assets partial)
+- [ ] Colour dynamics fg/bg + hue/saturation/brightness/purity jitter
+- [ ] Transfer opacity/flow jitter; airbrush build-up to opacity cap
+- [ ] Smoothing pulled-string, catch-up on end, zoom-adjusted radius
+- [ ] Symmetry vertical/horizontal/dual/diagonal/parallel/radial/mandala/spiral/wavy
+- [ ] Mixer brush wet/load/mix/flow reservoir, clean/load (per-bristle partial)
+- [ ] Eraser brush/pencil/block; bucket/magic tolerance flood (fringe partial)
+- [ ] Gradient types + stops/midpoint/reverse; pattern tile wrap; symmetry stroke preview
+
+## 50. Adjustments & Tone Verification
+
+- [ ] Brightness/Contrast modern + legacy formulas (legacy constants partial)
+- [ ] Levels input/output/gamma per channel, auto clip %, eyedropper solve, histogram
+- [ ] Curves monotone point curve + presets, draw smoothing, pencil-to-points
+- [ ] Exposure/offset/gamma HDR float headroom (32-bit)
+- [ ] Hue/Saturation master + per-range overlap, colourize; vibrance vs saturation
+- [ ] Colour Balance shadows/midtones/highlights, preserve luminosity
+- [ ] Black & White per-colour mix/tint/preset filters; Photo Filter density (mix model partial)
+- [ ] Channel Mixer matrix/constant/monochrome; Selective Colour relative/absolute; Colour Lookup trilinear (LUT parsing partial)
+- [ ] Invert; Posterize; Threshold; Gradient Map stops/reverse
+- [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial)
+- [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
+- [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
+
+## 51. Retouching & Repair Verification
+
+- [ ] Spot Healing proximity match annulus, create-texture mean/std synthesis, content-aware border-continuity scoring (PatchMatch partial)
+- [ ] Healing Brush aligned/fixed source tracking, two-band diffusion texture over destination colour (Poisson partial)
+- [ ] Patch source/destination direction, transparent texture-only, structure/colour adaptation
+- [ ] Content-Aware Move hole fill + placement, Extend keeps original, structure/colour adaptation
+- [ ] Content-Aware Fill sampling modes, colour adaptation, rotation/scale/mirror candidates, output targets
+- [ ] Clone Stamp aligned mapping, sample modes + ignore adjustment layers, clone-source offset/scale/rotation/flip, overlay opacity/blend
+- [ ] Red Eye red-dominance detection, pupil size + darken amount
+- [ ] Blur strength, Sharpen unsharp + protect detail, Smudge carry + finger painting
+- [ ] Dodge/Burn shadows/midtones/highlights weights, exposure, protect tones, airbrush build-up
+- [ ] Sponge saturate/desaturate flow, vibrance weighting toggle
+- [ ] Dust & Scratches radius/threshold median, Despeckle edge-preserving, Reduce Noise strength/detail
+- [ ] Sample-all-layers composite, output current/new/duplicate, remove-after-each-stroke state; synthetic-scene preview (AI remove/generative status-only §17)
+
+## 52. History, Undo & Snapshots Verification
+
+- [ ] State list with labels, current-state indicator, click-to-revert jump clamped to depth
+- [ ] Undo/Redo toggle vs step backward/forward; undo past beginning and empty redo no-op
+- [ ] History states preference cap + oldest-first eviction (200 full-record cap partial vs 1–1000)
+- [ ] Non-linear history keeps redo branch after new edit; linear clears it
+- [ ] Layer visibility changes undoable toggle records/skips state
+- [ ] Snapshots full/merged/current-layer, rename/delete/restore, brush-source flag, cap
+- [ ] Auto-create first snapshot once on first edit; snapshot on save trigger
+- [ ] New document from snapshot/state and duplicate state with seeded edit log
+- [ ] History brush source snapshot/state/purged refusal, opacity/flow blend; art-history style/area/tolerance dab plan
+- [ ] Purge clears past+future, keeps snapshots/present, memory reclaim estimate (allocator partial)
+- [ ] Edit log session/detailed formats, file/metadata targets, entry cap
+- [ ] History persistence round-trip, legacy bare-entry normalisation, corrupt fallback (cross-device sync partial)

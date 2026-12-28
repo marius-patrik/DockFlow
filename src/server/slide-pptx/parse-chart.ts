@@ -8,9 +8,19 @@ export function parseChart(xml: string, chartXml: string | undefined): SlideShap
   if (!off || !ext || !chartXml) return null;
   const chartType = chartXml.includes('<c:lineChart')
     ? 'line'
-    : chartXml.includes('<c:pieChart')
-      ? 'pie'
-      : 'bar';
+    : chartXml.includes('<c:doughnutChart')
+      ? 'doughnut'
+      : chartXml.includes('<c:pieChart')
+        ? 'pie'
+        : chartXml.includes('<c:areaChart')
+          ? 'area'
+          : chartXml.includes('<c:scatterChart')
+            ? 'scatter'
+            : chartXml.includes('<c:radarChart')
+              ? 'radar'
+              : chartXml.includes('<c:barDir val="bar"')
+                ? 'bar'
+                : 'column';
   const series = [...chartXml.matchAll(/<c:ser>([\s\S]*?)<\/c:ser>/g)].map((m, i) => {
     const name = m[1].match(/<c:tx>[\s\S]*?<c:v>([\s\S]*?)<\/c:v>/)?.[1];
     const values = [

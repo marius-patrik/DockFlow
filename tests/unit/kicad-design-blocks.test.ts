@@ -131,7 +131,8 @@ describe('cleanup + grid alignment', () => {
 
   test('grid report + align snaps off-grid items', () => {
     const schematic = fixture();
-    schematic.symbols[0] = { ...(schematic.symbols[0] as never), x: 51.3, y: 50.9 };
+    const first = schematic.symbols[0];
+    if (first) schematic.symbols[0] = { ...first, x: 51.3, y: 50.9 };
     const report = gridAlignmentReport(schematic, 1.27);
     expect(report.some((item) => item.label === 'R1')).toBe(true);
     const { schematic: aligned, moved } = alignSchematicToGrid(schematic, 1.27);

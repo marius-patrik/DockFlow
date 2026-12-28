@@ -10,6 +10,8 @@ import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest 
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
 import { hasHostAccess } from './host-access';
+import { ownedHostById } from './hosts/active-host';
+import { getHostCredential, materialiseCredential } from './hosts/credential-session';
 import { effectiveHost } from './hosts/effective-host';
 import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
@@ -19,6 +21,7 @@ import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handlePdfRequest } from './pdf';
+import { serveWebClient } from './serve-web-client';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
@@ -41,6 +44,8 @@ type SocketData =
       cwd?: string | undefined;
       /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
       sshCommand?: string[] | undefined;
+      sshEnv?: Record<string, string> | undefined;
+      sshCleanup?: (() => Promise<void>) | undefined;
       /** Remote watch polling state (SSH slice 3). */
       watchHost?: HostInfo | undefined;
       watchTimer?: ReturnType<typeof setInterval> | undefined;
@@ -118,7 +123,9 @@ function ensureWatcher(): void {
 }
 
 const server = Bun.serve<SocketData>({
-  hostname: '127.0.0.1',
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
+  hostname: process.env.HOST ?? '127.0.0.1',
   port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
   // timing out mid-request surfaces as proxy 504s in the client.
@@ -168,12 +175,21 @@ const server = Bun.serve<SocketData>({
       const shellIntegration = url.searchParams.get('shellIntegration') === '1';
       const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
       // SSH-first: a remote selected host makes new terminals ssh sessions.
-      const host = await effectiveHost(session.user.id);
+      const requestedHostId = Number(url.searchParams.get('hostId'));
+      const host =
+        kind === 'terminal' && Number.isInteger(requestedHostId) && requestedHostId > 0
+          ? ((await ownedHostById(session.user.id, requestedHostId)) ?? (await effectiveHost(session.user.id)))
+          : await effectiveHost(session.user.id);
+      const credential =
+        host.kind === 'ssh' && typeof host.id === 'number'
+          ? getHostCredential(session.user.id, host.id)
+          : null;
+      const materialised = credential ? await materialiseCredential(credential) : null;
       const sshCommand =
         host && host.kind === 'ssh'
           ? [
               'ssh',
-              ...sshArgs(host, ['-tt']),
+              ...sshArgs(host, [...(materialised?.args ?? []), '-tt']),
               host.defaultPath ? `cd ${shellQuote(host.defaultPath)} && exec $SHELL -i` : '',
             ].filter(Boolean)
           : undefined;
@@ -185,6 +201,8 @@ const server = Bun.serve<SocketData>({
           shellIntegration,
           cwd,
           sshCommand,
+          sshEnv: materialised?.env,
+          sshCleanup: materialised?.cleanup,
           watchHost: host.kind === 'ssh' ? host : undefined,
         },
       });
@@ -285,6 +303,12 @@ const server = Bun.serve<SocketData>({
       });
     }
 
+    // Standalone server release: serve the built web client (dist/)
+    // same-origin so relative /api calls work (release-assets plan).
+    // Absent in dev, where Rsbuild serves the client and proxies /api.
+    const webClient = serveWebClient(request, ROOT);
+    if (webClient) return webClient;
+
     return Response.json({ error: 'not found' }, { status: 404 });
   },
   websocket: {
@@ -380,7 +404,7 @@ const server = Bun.serve<SocketData>({
       const proc = Bun.spawn(command, {
         cwd: ws.data.cwd ?? process.cwd(),
         // allowlist — never server secrets; integration adds its flag
-        env: { ...buildTerminalEnv(), ...(integration?.env ?? {}) },
+        env: { ...buildTerminalEnv(), ...(integration?.env ?? {}), ...(ws.data.sshEnv ?? {}) },
         terminal,
       });
       ws.data.terminal = terminal;
@@ -433,6 +457,7 @@ const server = Bun.serve<SocketData>({
       ws.data.proc?.kill();
       ws.data.terminal?.close();
       ws.data.shellIntegrationCleanup?.();
+      void ws.data.sshCleanup?.();
     },
   },
 });

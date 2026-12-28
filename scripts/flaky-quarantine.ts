@@ -1,7 +1,7 @@
 /**
  * Flaky-test quarantine (docs/plans/autonomy.md item 13): the only
  * legal way to skip a test. A `.skip`/`.todo`/`xit`/`xdescribe` in
- * tests/ must be registered in flaky-quarantine.json with an owner, a
+ * tests/ must be registered in flaky-quarantine.yaml with an owner, a
  * reason and an expiry at most 30 days out; expired entries, stale
  * entries (no matching skip left) and unregistered skips all fail.
  * Quarantine count trends to zero — verify warns while any entry is
@@ -11,6 +11,7 @@
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
 
 export interface QuarantineEntry {
   /** Repo-relative test file, e.g. tests/unit/foo.test.ts */
@@ -116,7 +117,7 @@ export function evaluateQuarantine(
   for (const skip of skips) {
     if (!matchedSkips.has(skip)) {
       violations.push(
-        `unregistered skip at ${skip.file}:${skip.line} — register it in flaky-quarantine.json with owner/reason/expiry or unskip: ${skip.text}`,
+        `unregistered skip at ${skip.file}:${skip.line} — register it in flaky-quarantine.yaml with owner/reason/expiry or unskip: ${skip.text}`,
       );
     }
   }
@@ -129,11 +130,11 @@ export function evaluateQuarantine(
 }
 
 export function loadRegistry(root: string): QuarantineEntry[] {
-  const file = path.join(root, 'flaky-quarantine.json');
+  const file = path.join(root, 'flaky-quarantine.yaml');
   if (!existsSync(file)) return [];
-  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  const parsed: unknown = parseYaml(readFileSync(file, 'utf8'));
   const entries = (parsed as { entries?: unknown }).entries;
-  if (!Array.isArray(entries)) throw new Error('flaky-quarantine.json: entries must be an array');
+  if (!Array.isArray(entries)) throw new Error('flaky-quarantine.yaml: entries must be an array');
   return entries as QuarantineEntry[];
 }
 

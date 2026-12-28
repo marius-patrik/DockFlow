@@ -1,4 +1,4 @@
-import { parseA1Range, type SheetRange } from './sheet-a1-range';
+import { parseA1Range } from './sheet-a1-range';
 import {
   columnIndex,
   type SheetCell,
@@ -687,5 +687,3 @@ export function columnFromInput(input: string): number {
   const n = Number(trimmed);
   return Number.isInteger(n) && n >= 1 ? n - 1 : 0;
 }
-
-export type { SheetRange };

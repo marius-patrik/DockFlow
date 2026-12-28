@@ -19,7 +19,7 @@ server is therefore a **projection of that one API**, not a second API:
   the same registries a click uses;
 - state a human sees becomes MCP resources; recurring workflows become
   MCP prompts;
-- Chat, ACP agents and Percy all consume this same surface, so there is
+- Chat, ACP agents and Assistant all consume this same surface, so there is
   exactly one capability/permission model for humans and agents.
 
 ## Dependency decision (flagged for Patrik)
@@ -43,8 +43,8 @@ and `InMemoryTransport` (smoke tests without HTTP).
 - Authentication is the same Better Auth session as the UI: the request
   must carry a valid session cookie, **or** `Authorization: Bearer
   <DOCKFLOW_MCP_TOKEN>` (env, unset = disabled) which acts as the owner
-  account (same owner rule as the Percy bridge: `PERCY_BRIDGE_EMAIL` or
-  first registered user) for headless agents (Percy, external MCP
+  account (same owner rule as the Assistant bridge: `ASSISTANT_BRIDGE_EMAIL` or
+  first registered user) for headless agents (Assistant, external MCP
   clients). Unauthenticated requests get 401 before any MCP handling.
 - Every tool call runs with a tRPC caller built from that session, so
   owner-scoping, protected procedures and per-account data behave
@@ -147,8 +147,8 @@ Resources read through the same session-scoped caller as tools.
   when `DOCKFLOW_MCP_TOKEN` is set, so spawned agents control the app
   natively. Without a token the list stays empty (agents cannot use
   the browser cookie).
-- **Percy**: bridge inbox payloads gain `mcp: { url, auth: 'bearer
-  DOCKFLOW_MCP_TOKEN' }` so Percy can call the app API directly instead
+- **Assistant**: bridge inbox payloads gain `mcp: { url, auth: 'bearer
+  DOCKFLOW_MCP_TOKEN' }` so Assistant can call the app API directly instead
   of only chatting; the token itself never enters the payload.
 
 ### Verification
@@ -166,5 +166,5 @@ session. Wired into `bun run verify` via the existing smoke glob.
 1. This plan. ✅
 2. Registry + gates + UI-command queue (`src/server/mcp/`).
 3. HTTP endpoint + auth + `mcp` tRPC router + client command host.
-4. Chat meta-tools, ACP `mcpServers`, Percy payload.
+4. Chat meta-tools, ACP `mcpServers`, Assistant payload.
 5. Smoke test + AGENTS.md/PRD/ADR updates.

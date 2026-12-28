@@ -13,7 +13,7 @@ This file adds only test-local gotchas; keep it short.
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`scripts/ci-classify.ts` detects it in diffs). Flaky quarantine
   needs owner + expiry + issue, count trends to zero.
-- Coverage is a ratchet, never a target (`coverage-baseline.json`
+- Coverage is a ratchet, never a target (`coverage-baseline.yaml`
   floor only rises; scope is files unit tests import).
 - Visual baselines (`tests/visual/`) change only via
   `--update --reviewed` after inspecting the frame; blank frames
