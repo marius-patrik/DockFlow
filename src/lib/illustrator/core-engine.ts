@@ -255,6 +255,7 @@ export function hitTest(doc: unknown, x: number, y: number, zoom = 1, toleranceP
   const flat = flattenNodes(doc);
   for (let i = flat.length - 1; i >= 0; i--) {
     const f = flat[i];
+    if (f === undefined) continue;
     if (!f.visible) continue;
     const b = boundsOf(f.node);
     if (x >= b.x - tol && x <= b.x + b.width + tol && y >= b.y - tol && y <= b.y + b.height + tol) {

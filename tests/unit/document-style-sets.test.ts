@@ -95,7 +95,7 @@ describe('built-in catalogue (§13)', () => {
       ]),
     );
     const gallery = visibleStyles(catalogue, 'gallery', new Set());
-    expect(gallery[0].id).toBe('title');
+    expect(gallery[0]!.id).toBe('title');
     expect(gallery.map((s) => s.id)).not.toContain('quote');
     expect(visibleStyles(catalogue, 'all', new Set()).map((s) => s.id)).toContain('quote');
   });
@@ -190,9 +190,9 @@ describe('style sets', () => {
     expect(saved.docDefaults.fontSizePt).toBe(12);
     const roundTripped = normalizeStyleSets(JSON.parse(JSON.stringify([saved, { id: 'x' }, 42])));
     expect(roundTripped).toHaveLength(1);
-    expect(roundTripped[0].overrides.length).toBe(saved.overrides.length);
+    expect(roundTripped[0]!.overrides.length).toBe(saved.overrides.length);
     // Saved set applies like a built-in.
-    const applied = styleCatalogue(applyStyleSet([], roundTripped[0]));
+    const applied = styleCatalogue(applyStyleSet([], roundTripped[0]!));
     expect(paragraphStyleCss('title', applied)).toContain('small-caps');
   });
 });
@@ -244,31 +244,31 @@ describe('precedence and clearing', () => {
 
   test('clear direct keeps style, drops direct formatting', () => {
     const cleared = clearDirectFormatting(structuredClone(doc));
-    expect(cleared.content[0].attrs).toEqual({ styleId: 'heading-1', level: 1 });
-    expect(cleared.content[0].content[0].marks).toEqual([
+    expect(cleared.content[0]!.attrs).toEqual({ styleId: 'heading-1', level: 1 });
+    expect(cleared.content[0]!.content[0]!.marks).toEqual([
       { type: 'characterStyle', attrs: { styleId: 'strong' } },
     ]);
-    expect(cleared.content[1].attrs).toEqual({ styleId: 'quote' });
-    expect(cleared.content[1].content[0].marks).toBeUndefined();
+    expect(cleared.content[1]!.attrs).toEqual({ styleId: 'quote' });
+    expect(cleared.content[1]!.content[0]!.marks).toBeUndefined();
   });
 
   test('clear style keeps direct formatting', () => {
     const cleared = clearStyleKeepingDirect(structuredClone(doc));
-    expect(cleared.content[0].type).toBe('paragraph');
-    expect(cleared.content[0].attrs).toEqual({ styleId: 'normal', spaceBeforePt: 30 });
-    expect(cleared.content[0].content[0].marks).toEqual([{ type: 'bold' }]);
-    expect(cleared.content[1].attrs).toEqual({ styleId: 'normal', indentLeftCm: 2 });
-    expect(cleared.content[1].content[0].marks).toEqual([{ type: 'italic' }]);
+    expect(cleared.content[0]!.type).toBe('paragraph');
+    expect(cleared.content[0]!.attrs).toEqual({ styleId: 'normal', spaceBeforePt: 30 });
+    expect(cleared.content[0]!.content[0]!.marks).toEqual([{ type: 'bold' }]);
+    expect(cleared.content[1]!.attrs).toEqual({ styleId: 'normal', indentLeftCm: 2 });
+    expect(cleared.content[1]!.content[0]!.marks).toEqual([{ type: 'italic' }]);
   });
 
   test('style separator splits with hidden mark, marks preserved', () => {
     const split = withStyleSeparator(structuredClone(doc), 1, 2, 'normal');
     expect(split.content).toHaveLength(3);
-    expect(split.content[1].attrs).toMatchObject({ styleId: 'quote', styleSeparator: true });
-    expect(split.content[1].content[0].text).toBe('Bo');
-    expect(split.content[2].attrs).toEqual({ styleId: 'normal' });
-    expect(split.content[2].content[0].text).toBe('dy');
-    expect(split.content[2].content[0].marks).toEqual([{ type: 'italic' }]);
+    expect(split.content[1]!.attrs).toMatchObject({ styleId: 'quote', styleSeparator: true });
+    expect(split.content[1]!.content[0]!.text).toBe('Bo');
+    expect(split.content[2]!.attrs).toEqual({ styleId: 'normal' });
+    expect(split.content[2]!.content[0]!.text).toBe('dy');
+    expect(split.content[2]!.content[0]!.marks).toEqual([{ type: 'italic' }]);
   });
 });
 
@@ -326,6 +326,6 @@ describe('round-trip', () => {
     expect(back.styles?.some((style) => style.id === 'normal' && style.custom)).toBe(true);
     const blocks = (back.doc as unknown as { content: Array<{ attrs?: Record<string, unknown> }> })
       .content;
-    expect(blocks[0].attrs).toMatchObject({ styleId: 'heading-7' });
+    expect(blocks[0]!.attrs).toMatchObject({ styleId: 'heading-7' });
   });
 });

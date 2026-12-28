@@ -64,11 +64,11 @@ const m3u = parsePlaylistFile(
 );
 check(
   'm3u name + entries',
-  m3u.playlists[0].name === 'Road' && m3u.playlists[0].entries.length === 2,
+  m3u.playlists[0]!.name === 'Road' && m3u.playlists[0]!.entries.length === 2,
 );
 check(
   'm3u relative path resolved',
-  m3u.playlists[0].entries[0].location === '/music/yzomandias/co-ty-oci.flac',
+  m3u.playlists[0]!.entries[0]!.location === '/music/yzomandias/co-ty-oci.flac',
 );
 
 const csv = parsePlaylistFile(
@@ -77,12 +77,12 @@ const csv = parsePlaylistFile(
 );
 check(
   'spotify csv parsed',
-  csv.format === 'csv' && csv.playlists[0].entries[0].isrc === 'CZA123456789',
+  csv.format === 'csv' && csv.playlists[0]!.entries[0]!.isrc === 'CZA123456789',
 );
 
 const matches = matchPlaylistEntries(
   [
-    ...csv.playlists[0].entries,
+    ...csv.playlists[0]!.entries,
     {
       title: 'prilis zlutoucky',
       artist: 'Someone',
@@ -102,9 +102,9 @@ const matches = matchPlaylistEntries(
   ],
   library,
 );
-check('isrc match 100', matches[0].trackId === 1 && matches[0].confidence === 100);
-check('diacritics-insensitive artist-title match', matches[1].trackId === 2);
-check('missing entry unmatched', matches[2].trackId === null);
+check('isrc match 100', matches[0]!.trackId === 1 && matches[0]!.confidence === 100);
+check('diacritics-insensitive artist-title match', matches[1]!.trackId === 2);
+check('missing entry unmatched', matches[2]!.trackId === null);
 
 const itunes = parsePlaylistFile(
   `<?xml version="1.0"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "x"><plist><dict><key>Tracks</key><dict><key>7</key><dict><key>Name</key><string>Co Ty Oči??</string><key>Artist</key><string>Yzomandias</string></dict></dict><key>Playlists</key><array><dict><key>Name</key><string>Favs</string><key>Playlist Items</key><array><dict><key>Track ID</key><integer>7</integer></dict></array></dict></array></dict></plist>`,
@@ -112,22 +112,22 @@ const itunes = parsePlaylistFile(
 );
 check(
   'itunes embedded playlist',
-  itunes.format === 'itunes-xml' && itunes.playlists[0].entries[0].title === 'Co Ty Oči??',
+  itunes.format === 'itunes-xml' && itunes.playlists[0]!.entries[0]!.title === 'Co Ty Oči??',
 );
 
 const xspf = exportPlaylistXspf(library, 'Mix');
 const reparsed = parsePlaylistFile(xspf, { filename: 'mix.xspf' });
 check(
   'xspf round-trip',
-  reparsed.playlists[0].entries.length === 2 &&
-    reparsed.playlists[0].entries[0].isrc === 'CZA123456789',
+  reparsed.playlists[0]!.entries.length === 2 &&
+    reparsed.playlists[0]!.entries[0]!.isrc === 'CZA123456789',
 );
 const pls = parsePlaylistFile(exportPlaylistPls(library, 'Mix'), { filename: 'mix.pls' });
-check('pls round-trip', pls.playlists[0].entries[1].durationMs === 200_000);
+check('pls round-trip', pls.playlists[0]!.entries[1]!.durationMs === 200_000);
 
 check('dedupe', dedupeTrackIds([1, 2, 1]).removedCount === 1);
 check('merge skip duplicates', mergeTrackIds([[1, 2], [2]]).join(',') === '1,2');
-check('sort by bpm desc', sortPlaylistTracks(library, 'bpm', 'desc')[0].id === 1);
+check('sort by bpm desc', sortPlaylistTracks(library, 'bpm', 'desc')[0]!.id === 1);
 check('filter diacritics', filterPlaylistTracks(library, 'zlutoucky')[0]?.id === 2);
 const stats = playlistStats(library);
 check('stats', stats.count === 2 && stats.losslessCount === 1 && stats.totalDurationMs === 380_000);

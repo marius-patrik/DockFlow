@@ -492,15 +492,15 @@ export function createForecastSheet(
     if (actual !== null && actual !== undefined) put(row, 1, { v: actual });
     put(row, 2, {
       f: `FORECAST.ETS($A${row + 1},${valuesRange.a1},${timelineRange.a1},${seasonality},${completion},${aggregation})`,
-      v: preview.forecast[i],
+      v: preview.forecast[i] ?? null,
     });
     put(row, 3, {
       f: `$C${row + 1}-FORECAST.ETS.CONFINT($A${row + 1},${valuesRange.a1},${timelineRange.a1},${confidence},${seasonality},${completion},${aggregation})`,
-      v: preview.lower[i],
+      v: preview.lower[i] ?? null,
     });
     put(row, 4, {
       f: `$C${row + 1}+FORECAST.ETS.CONFINT($A${row + 1},${valuesRange.a1},${timelineRange.a1},${confidence},${seasonality},${completion},${aggregation})`,
-      v: preview.upper[i],
+      v: preview.upper[i] ?? null,
     });
   });
   const lastRow = preview.timeline.length + 1;

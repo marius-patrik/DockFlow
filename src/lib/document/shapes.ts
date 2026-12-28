@@ -183,7 +183,7 @@ export const SHAPE_CATALOGUE: ShapeDefinition[] = [
 ];
 
 export function shapeDefinition(id: string): ShapeDefinition {
-  return SHAPE_CATALOGUE.find((entry) => entry.id === id) ?? SHAPE_CATALOGUE[6];
+  return SHAPE_CATALOGUE.find((entry) => entry.id === id) ?? SHAPE_CATALOGUE[6]!;
 }
 
 export interface IconDefinition {
@@ -314,7 +314,7 @@ export const ICON_CATALOGUE: IconDefinition[] = [
 ];
 
 export function iconDefinition(id: string): IconDefinition {
-  return ICON_CATALOGUE.find((entry) => entry.id === id) ?? ICON_CATALOGUE[0];
+  return ICON_CATALOGUE.find((entry) => entry.id === id) ?? ICON_CATALOGUE[0]!;
 }
 
 function fold(text: string): string {

@@ -30,7 +30,7 @@ function toModel(setup: CadCamSetup, x: number, y: number, z: number): [number, 
   const wcs = [x, y, z];
   const model: [number, number, number] = [0, 0, 0];
   [...axes].forEach((axis, i) => {
-    model['xyz'.indexOf(axis)] = wcs[i];
+    model['xyz'.indexOf(axis)] = wcs[i] ?? 0;
   });
   return [
     model[0] + setup.wcs.originMm[0],
@@ -89,13 +89,13 @@ export function simulateCamToolpaths(input: {
       return { type: m.type, x, y, z };
     });
     for (let i = 1; i < modelMoves.length; i++) {
-      const a = modelMoves[i - 1];
-      const b = modelMoves[i];
+      const a = modelMoves[i - 1]!;
+      const b = modelMoves[i]!;
       const dist = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
       const steps = Math.max(1, Math.ceil(dist / (cell / 2)));
       if (b.type === 'rapid') {
         const idx = cellAt(b.x, b.y);
-        if (idx >= 0 && b.z < heights[idx] - 0.01 && inStock(b.x, b.y)) rapidInStockMoves++;
+        if (idx >= 0 && b.z < (heights[idx] ?? 0) - 0.01 && inStock(b.x, b.y)) rapidInStockMoves++;
         continue;
       }
       for (let s = 0; s <= steps; s++) {
@@ -125,7 +125,7 @@ export function simulateCamToolpaths(input: {
             const cy = stock.min[1] + (gy + 0.5) * cell;
             if (Math.hypot(cx - x, cy - y) <= radius && inStock(cx, cy)) {
               const idx = gy * gridX + gx;
-              if (z < heights[idx]) heights[idx] = Math.max(z, stock.min[2] - 10);
+              if (z < (heights[idx] ?? 0)) heights[idx] = Math.max(z, stock.min[2] - 10);
             }
           }
         // Holder check on a coarser cadence: holder bottom vs stock
@@ -142,7 +142,11 @@ export function simulateCamToolpaths(input: {
               const cx = stock.min[0] + (gx + 0.5) * cell;
               const cy = stock.min[1] + (gy + 0.5) * cell;
               const d = Math.hypot(cx - x, cy - y);
-              if (d > radius && d <= holderRadius && heights[gy * gridX + gx] > holderBottom + 0.01)
+              if (
+                d > radius &&
+                d <= holderRadius &&
+                (heights[gy * gridX + gx] ?? 0) > holderBottom + 0.01
+              )
                 hit = true;
             }
           if (hit) holderCollisions++;
@@ -161,7 +165,7 @@ export function simulateCamToolpaths(input: {
       const x = stock.min[0] + (gx + 0.5) * cell;
       const y = stock.min[1] + (gy + 0.5) * cell;
       if (!inStock(x, y)) continue;
-      const height = heights[gy * gridX + gx];
+      const height = heights[gy * gridX + gx] ?? 0;
       stockVolume += (stock.max[2] - stock.min[2]) * cellArea;
       remaining += Math.max(0, height - stock.min[2]) * cellArea;
       if (
@@ -305,6 +309,7 @@ export function postProcessCam(input: {
                 ? 'G85'
                 : 'G81';
       const first = op.drill.points[0];
+      if (!first) continue;
       const q =
         op.drill.cycle === 'peck' || op.drill.cycle === 'chip-break'
           ? ` Q${fmt(op.drill.peckMm ?? 2)}`
@@ -369,7 +374,9 @@ export function camSetupSheet(input: {
   const tools = camToolsForDesign(input.design);
   const machineDef = CAM_MACHINES.find((m) => m.id === input.setup.machineId) ?? CAM_MACHINES[0];
   const stock = input.result.stockBounds;
-  const size = [0, 1, 2].map((axis) => (stock.max[axis] - stock.min[axis]).toFixed(1)).join(' × ');
+  const size = [0, 1, 2]
+    .map((axis) => ((stock.max[axis] ?? 0) - (stock.min[axis] ?? 0)).toFixed(1))
+    .join(' × ');
   const usedTools = [...new Map(input.result.operations.map((op) => [op.toolId, op])).values()];
   const toolRows = usedTools
     .map((op) => {

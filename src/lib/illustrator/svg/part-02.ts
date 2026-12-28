@@ -159,7 +159,7 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
         const clipNode = children[children.length - 1];
         defCounter += 1;
         const clipId = `clip-${defCounter}`;
-        const clipPaths = nodeSubpaths(clipNode)
+        const clipPaths = (clipNode ? nodeSubpaths(clipNode) : [])
           .map((sp) => `      <path d="${subpathToPathData(sp)}"/>`)
           .join('\n');
         defs.push(`    <clipPath id="${clipId}">\n${clipPaths}\n    </clipPath>`);

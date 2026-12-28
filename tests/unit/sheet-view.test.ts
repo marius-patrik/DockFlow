@@ -63,14 +63,14 @@ describe('sheet view (slice 23)', () => {
   test('show toggles sync gridlines/headings into page setup', () => {
     const wb = blankWorkbook('View');
     setViewToggles(wb, { showGridLines: false, showHeadings: false, focusCell: true });
-    expect(wb.sheets['sheet-1'].pageSetup.showGridLines).toBe(false);
-    expect(wb.sheets['sheet-1'].pageSetup.showHeadings).toBe(false);
+    expect(wb.sheets['sheet-1']!.pageSetup.showGridLines).toBe(false);
+    expect(wb.sheets['sheet-1']!.pageSetup.showHeadings).toBe(false);
     expect(wb.view.focusCell).toBe(true);
   });
 
   test('custom view captures and restores hidden rows, filter, print settings', () => {
     const wb = blankWorkbook('View');
-    const sheet = wb.sheets['sheet-1'];
+    const sheet = wb.sheets['sheet-1']!;
     sheet.rowData['2'] = { hd: 1 };
     sheet.autoFilter = {
       range: { startRow: 0, startColumn: 0, endRow: 9, endColumn: 2 },
@@ -86,9 +86,9 @@ describe('sheet view (slice 23)', () => {
     sheet.autoFilter = undefined;
     sheet.pageSetup.orientation = 'portrait';
     showCustomView(wb, { id: customView.id });
-    expect(sheet.rowData['2'].hd).toBe(1);
-    expect(wb.sheets['sheet-1'].autoFilter?.range.endRow).toBe(9);
-    expect(wb.sheets['sheet-1'].pageSetup.orientation).toBe('landscape');
+    expect(sheet.rowData['2']!.hd).toBe(1);
+    expect(wb.sheets['sheet-1']!.autoFilter?.range.endRow).toBe(9);
+    expect(wb.sheets['sheet-1']!.pageSetup.orientation).toBe('landscape');
     expect(() => addCustomView(wb, { name: 'print' })).toThrow();
   });
 
@@ -101,7 +101,7 @@ describe('sheet view (slice 23)', () => {
     const kept = createSheetView(wb, { name: 'Mine', temporary: true }).sheetView;
     applySheetView(wb, { id: kept.id });
     exitSheetView(wb, { keep: true });
-    expect(wb.sheetViews[0].temporary).toBe(false);
+    expect(wb.sheetViews[0]!.temporary).toBe(false);
   });
 
   test('windows arrange, side-by-side and workspace round-trip', () => {
@@ -123,7 +123,7 @@ describe('sheet view (slice 23)', () => {
 
   test('page break preview pages in both orders', () => {
     const wb = blankWorkbook('View');
-    const sheet = wb.sheets['sheet-1'];
+    const sheet = wb.sheets['sheet-1']!;
     sheet.cellData = { '9': { '3': { v: 1 } } };
     sheet.outline.rowBreaks = [5];
     sheet.pageSetup.columnBreaks = [2];
@@ -140,7 +140,7 @@ describe('sheet view (slice 23)', () => {
 
   test('selection summary counts numbers for the status bar', () => {
     const wb = blankWorkbook('View');
-    wb.sheets['sheet-1'].cellData = {
+    wb.sheets['sheet-1']!.cellData = {
       '0': { '0': { v: 10 }, '1': { v: 20 }, '2': { v: 'x' } },
     };
     const summary = selectionSummary(wb, { selection: 'A1:C1' });
@@ -165,12 +165,12 @@ describe('sheet view (slice 23)', () => {
 
   test('full-grid selection summary and zoom stay fast and correct', () => {
     const wb = blankWorkbook('View');
-    wb.sheets['sheet-1'].cellData = { '0': { '0': { v: 5 } }, '999': { '9': { v: 7 } } };
+    wb.sheets['sheet-1']!.cellData = { '0': { '0': { v: 5 } }, '999': { '9': { v: 7 } } };
     const summary = selectionSummary(wb, { selection: 'A1:XFD1048576' });
     expect(summary).toMatchObject({ count: 2, numbers: 2, sum: 12, min: 5, max: 7 });
     // Hidden columns/rows contribute no size to zoom-to-selection.
-    wb.sheets['sheet-1'].columnData = { '1': { hd: 1 } };
-    wb.sheets['sheet-1'].rowData = { '1': { hd: 1 } };
+    wb.sheets['sheet-1']!.columnData = { '1': { hd: 1 } };
+    wb.sheets['sheet-1']!.rowData = { '1': { hd: 1 } };
     expect(
       zoomToSelection(wb, { selection: 'A1:B2', viewportWidth: 80, viewportHeight: 20 }).zoom,
     ).toBe(100);
@@ -178,7 +178,7 @@ describe('sheet view (slice 23)', () => {
 
   test('zoom/mode sync only the window showing that sheet', () => {
     const wb = blankWorkbook('View');
-    wb.sheets['sheet-2'] = { ...wb.sheets['sheet-1'], id: 'sheet-2', name: 'Sheet2' };
+    wb.sheets['sheet-2'] = { ...wb.sheets['sheet-1']!, id: 'sheet-2', name: 'Sheet2' };
     wb.sheetOrder.push('sheet-2');
     newWindow(wb, { sheetId: 'sheet-1' });
     setZoom(wb, { sheetId: 'sheet-2', zoom: 200 });
@@ -189,7 +189,7 @@ describe('sheet view (slice 23)', () => {
 
   test('duplicate breaks, cascade bounds, rename and title uniqueness', () => {
     const wb = blankWorkbook('View');
-    const sheet = wb.sheets['sheet-1'];
+    const sheet = wb.sheets['sheet-1']!;
     sheet.cellData = { '9': { '3': { v: 1 } } };
     sheet.outline.rowBreaks = [5, 5];
     sheet.pageSetup.columnBreaks = [2, 2];
@@ -221,7 +221,7 @@ describe('sheet view (slice 23)', () => {
     expect(wb.view.activeCustomViewId).toBeUndefined();
     expect(wb.view.activeWindowId).toBe(wb.windows.find((w) => !w.hidden)?.id);
     const bad = exportWorkspace(wb).workspace;
-    bad.windows[0].sheetId = 'nope';
+    bad.windows[0]!.sheetId = 'nope';
     expect(() => importWorkspace(wb, { workspace: bad })).toThrow();
   });
 });

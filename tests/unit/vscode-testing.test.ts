@@ -37,9 +37,9 @@ describe('vscode testing discovery', () => {
   test('tree: file > suite > test, skipped honoured, non-test files dropped', () => {
     const tree = parseTestDeclarations(MATCHES);
     expect(tree.map((n) => n.label)).toEqual(['a.test.ts', 'b.spec.tsx']);
-    const [a] = tree;
+    const a = tree[0]!;
     expect(a.children.map((n) => n.label)).toEqual(['alpha', 'beta']);
-    expect(a.children[0].children.map((n) => [n.label, n.status])).toEqual([
+    expect(a.children[0]!.children.map((n) => [n.label, n.status])).toEqual([
       ['adds', 'unknown'],
       ['later', 'skipped'],
     ]);
@@ -51,17 +51,17 @@ describe('vscode testing discovery', () => {
     const tree = parseTestDeclarations(MATCHES);
     const skipped = filterTestTree(tree, '@skipped');
     expect(skipped).toHaveLength(1);
-    expect(skipped[0].children[0].children.map((n) => n.label)).toEqual(['later']);
-    expect(filterTestTree(tree, 'renders')[0].label).toBe('b.spec.tsx');
+    expect(skipped[0]!.children[0]!.children.map((n) => n.label)).toEqual(['later']);
+    expect(filterTestTree(tree, 'renders')[0]!.label).toBe('b.spec.tsx');
     expect(filterTestTree(tree, '')).toHaveLength(2);
     expect(filterTestTree(tree, '@failed')).toHaveLength(0);
   });
 
   test('sort by status puts failed first', () => {
     const tree = parseTestDeclarations(MATCHES);
-    tree[1].children[0].status = 'failed';
-    expect(sortTestTree(tree, 'status')[0].label).toBe('b.spec.tsx');
-    expect(sortTestTree(tree, 'path')[0].label).toBe('a.test.ts');
+    tree[1]!.children[0]!.status = 'failed';
+    expect(sortTestTree(tree, 'status')[0]!.label).toBe('b.spec.tsx');
+    expect(sortTestTree(tree, 'path')[0]!.label).toBe('a.test.ts');
   });
 });
 

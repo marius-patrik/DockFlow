@@ -77,7 +77,7 @@ export interface IntentPreset {
 }
 const mm = (v: number) => unitToPoints(v, 'mm');
 const inch = (v: number) => v * 72;
-export const INTENT_PRESETS: IntentPreset[] = [
+export const INTENT_PRESETS: [IntentPreset, ...IntentPreset[]] = [
   {
     id: 'print-a4',
     intent: 'print',
@@ -341,7 +341,7 @@ export function createFromSpec(input: PartialUndefined<NewDocumentSpec>): Vector
     width,
     height,
   }));
-  doc.activeArtboardId = doc.artboards[0].id;
+  doc.activeArtboardId = doc.artboards[0]?.id ?? 'artboard-1';
   doc.viewPrefs.outlinePreview = spec.previewMode === 'outline';
   doc.viewPrefs.trimView = spec.previewMode === 'overprint';
   doc.viewPrefs.snapToPixel = spec.previewMode === 'pixel';

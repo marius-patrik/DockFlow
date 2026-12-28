@@ -56,7 +56,7 @@ describe('collectParityCounts', () => {
 });
 
 describe('profile identity gate', () => {
-  const count = (text: string) => text.match(PATTERNS.profileIdentityBranches)?.length ?? 0;
+  const count = (text: string) => text.match(PATTERNS.profileIdentityBranches!)?.length ?? 0;
 
   test('catches every comparison form', () => {
     expect(count("if (profile === 'vscode') {}")).toBe(1);

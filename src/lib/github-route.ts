@@ -206,7 +206,9 @@ export function parseGitHubUrl(raw: string, hostname?: string | null): GitHubRou
   if (parts.length === 1 && parts[0] === 'orgs') return { kind: 'orgs' };
   // A lone segment is a user profile, unless it is a reserved GitHub path.
   if (parts.length === 1)
-    return RESERVED_PROFILE_SEGMENTS.has(parts[0]) ? null : { kind: 'profile', login: parts[0] };
+    return RESERVED_PROFILE_SEGMENTS.has(parts[0] ?? '')
+      ? null
+      : { kind: 'profile', login: parts[0] ?? '' };
   if (parts.length < 2) return null;
   const repo = `${parts[0]}/${parts[1]}`;
   const section = parts[2] ?? '';

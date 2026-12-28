@@ -165,7 +165,7 @@ export const githubInsightsProcedures = {
         : null;
       const frequency = Array.isArray(codeFrequency.data)
         ? summariseCodeFrequency(
-            codeFrequency.data.map(([weekStart, additions, deletions]) => ({
+            codeFrequency.data.map(([weekStart = 0, additions = 0, deletions = 0]) => ({
               weekStart,
               additions,
               deletions,

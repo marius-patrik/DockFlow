@@ -83,7 +83,7 @@ describe('splitFileDiff', () => {
     const { hunks } = splitFileDiff(diff);
     expect(hunks).toHaveLength(2);
     expect(hunks[0]).toMatchObject({ additions: 1, deletions: 1 });
-    expect(hunks[1].additions).toBe(1);
+    expect(hunks[1]!.additions).toBe(1);
   });
   test('single-hunk patch carries preamble + one hunk', () => {
     const patch = singleHunkPatch(splitFileDiff(diff), 1);

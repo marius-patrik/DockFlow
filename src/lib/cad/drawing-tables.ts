@@ -193,7 +193,7 @@ export function fitDeviations(
 ): { hole: [number, number]; shaft: [number, number] } | null {
   const match = fitClass.trim().match(/^([A-Z])(\d+)\/([a-z])(\d+)$/);
   if (!match) return null;
-  const ranges: Array<[number, number, number]> = [
+  const ranges: [[number, number, number], ...Array<[number, number, number]>] = [
     // [max nominal, IT7 µm, g6 upper deviation µm]
     [3, 10, -2],
     [6, 12, -4],
@@ -209,11 +209,11 @@ export function fitDeviations(
     [400, 57, -18],
     [500, 63, -20],
   ];
-  const range = ranges.find(([max]) => nominalMm <= max) ?? ranges[ranges.length - 1];
+  const range = ranges.find(([max]) => nominalMm <= max) ?? ranges[ranges.length - 1]!;
   const it7 = range[1];
   const gradeScale: Record<string, number> = { '5': 0.4, '6': 0.63, '7': 1, '8': 1.6, '9': 2.5 };
-  const holeGrade = gradeScale[match[2]] ?? 1;
-  const shaftGrade = gradeScale[match[4]] ?? 0.63;
+  const holeGrade = gradeScale[match[2] ?? ''] ?? 1;
+  const shaftGrade = gradeScale[match[4] ?? ''] ?? 0.63;
   const holeTolerance = it7 * holeGrade;
   const shaftTolerance = it7 * shaftGrade;
   const hole: [number, number] =
@@ -239,7 +239,7 @@ export function generalToleranceMm(
   toleranceClass: CadDrawing['generalTolerance'],
 ): number {
   // ISO 2768 linear deviations by nominal range.
-  const table: Record<string, Array<[number, number]>> = {
+  const table: Record<NonNullable<CadDrawing['generalTolerance']>, Array<[number, number]>> = {
     fine: [
       [3, 0.05],
       [6, 0.05],
@@ -278,7 +278,7 @@ export function generalToleranceMm(
     ],
   };
   const rows = table[toleranceClass ?? 'medium'];
-  return (rows.find(([max]) => nominalMm <= max) ?? rows[rows.length - 1])[1];
+  return (rows.find(([max]) => nominalMm <= max) ?? rows[rows.length - 1]!)[1];
 }
 
 export function toleranceText(dimension: CadDrawingDimension, valueMm: number): string {

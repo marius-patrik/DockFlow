@@ -154,10 +154,9 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
               size="sm"
               variant="outline"
               onClick={() => {
-                onApplyText(
-                  linkThread(doc, areaSelection[0].id, areaSelection[1].id),
-                  areaSelection[0].id,
-                );
+                const [firstArea, secondArea] = areaSelection;
+                if (!firstArea || !secondArea) return;
+                onApplyText(linkThread(doc, firstArea.id, secondArea.id), firstArea.id);
                 onStatus('Threaded text linked');
               }}
             >

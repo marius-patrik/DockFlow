@@ -48,8 +48,8 @@ export function bodiesToGltf(bodies: CadExportBody[], unit: CadExportUnit = 'mm'
     const max = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < positions.length; i += 3) {
       for (let axis = 0; axis < 3; axis++) {
-        min[axis] = Math.min(min[axis], positions[i + axis]);
-        max[axis] = Math.max(max[axis], positions[i + axis]);
+        min[axis] = Math.min(min[axis] ?? 0, positions[i + axis] ?? 0);
+        max[axis] = Math.max(max[axis] ?? 0, positions[i + axis] ?? 0);
       }
     }
     const positionAccessor = accessors.length;
@@ -186,7 +186,7 @@ export function bodiesToPly(bodies: CadExportBody[], unit: CadExportUnit = 'mm')
     }
     for (let i = 0; i < body.indices.length; i += 3) {
       faceLines.push(
-        `3 ${body.indices[i] + offset} ${body.indices[i + 1] + offset} ${body.indices[i + 2] + offset}`,
+        `3 ${(body.indices[i] ?? 0) + offset} ${(body.indices[i + 1] ?? 0) + offset} ${(body.indices[i + 2] ?? 0) + offset}`,
       );
     }
     offset += positions.length / 3;

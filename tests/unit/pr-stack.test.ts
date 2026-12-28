@@ -79,7 +79,7 @@ describe('pr-stack graph', () => {
     ]);
     expect(graph.orphans.map((p) => p.number)).toEqual([8]);
     expect(graph.cycles).toHaveLength(1);
-    expect(graph.cycles[0].sort()).toEqual(['agent/loop-a', 'agent/loop-b']);
+    expect([...(graph.cycles[0] ?? [])].sort()).toEqual(['agent/loop-a', 'agent/loop-b']);
     expect(graph.order.map((p) => p.number)).toContain(9);
   });
 

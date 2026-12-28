@@ -53,10 +53,10 @@ describe('document review', () => {
     });
     comments = applyCommentOp(comments, { kind: 'resolve', id: 'c1', resolved: true });
     comments = applyCommentOp(comments, { kind: 'like', id: 'c1', author: 'B' });
-    expect(comments[0].replies).toHaveLength(1);
-    expect(comments[0].resolved).toBe(true);
-    expect(comments[0].likedBy).toEqual(['B']);
-    expect(extractMentions(comments[0].body)).toEqual(['patrik']);
+    expect(comments[0]!.replies).toHaveLength(1);
+    expect(comments[0]!.resolved).toBe(true);
+    expect(comments[0]!.likedBy).toEqual(['B']);
+    expect(extractMentions(comments[0]!.body)).toEqual(['patrik']);
     expect(applyCommentOp(comments, { kind: 'delete-resolved' })).toHaveLength(0);
     expect(normalizeComment({}).author).toBe('Anonymous');
     expect(adjacentCommentIndex(comments, -1, 1)).toBe(0);

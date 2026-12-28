@@ -51,7 +51,7 @@ export const SMARTART_LAYOUTS: SmartArtLayout[] = [
 ];
 
 export function smartArtLayout(id: string): SmartArtLayout {
-  return SMARTART_LAYOUTS.find((entry) => entry.id === id) ?? SMARTART_LAYOUTS[0];
+  return SMARTART_LAYOUTS.find((entry) => entry.id === id) ?? SMARTART_LAYOUTS[0]!;
 }
 
 export interface SmartArtColour {
@@ -208,7 +208,7 @@ export function sampleSmartArtItems(layoutId: string): SmartArtItem[] {
     id: `item-${index + 1}`,
     text,
     level,
-    iconId: SAMPLE_ICONS[index % SAMPLE_ICONS.length],
+    iconId: SAMPLE_ICONS[index % SAMPLE_ICONS.length] ?? '',
   }));
 }
 
@@ -235,11 +235,11 @@ export function normalizeSmartArt(input: unknown): DocumentSmartArt {
     };
   });
   if (items.length === 0) items = sampleSmartArtItems(layoutId);
-  items[0] = { ...items[0], level: 0 };
+  items[0] = { ...items[0]!, level: 0 };
   // Levels never jump more than one deeper than the previous item.
   for (let i = 1; i < items.length; i += 1) {
-    if (items[i].level > items[i - 1].level + 1) {
-      items[i] = { ...items[i], level: items[i - 1].level + 1 };
+    if (items[i]!.level > items[i - 1]!.level + 1) {
+      items[i] = { ...items[i]!, level: items[i - 1]!.level + 1 };
     }
   }
   return {
@@ -289,7 +289,7 @@ export function addSmartArtItem(
     id: `item-${Date.now().toString(36)}-${items.length}`,
     text,
     level,
-    iconId: SAMPLE_ICONS[items.length % SAMPLE_ICONS.length],
+    iconId: SAMPLE_ICONS[items.length % SAMPLE_ICONS.length] ?? '',
   });
   return withItems(graphic, items);
 }
@@ -312,7 +312,9 @@ export function moveSmartArtItem(
     return normalizeSmartArt(graphic);
   }
   const items = [...graphic.items];
-  [items[index], items[target]] = [items[target], items[index]];
+  const current = items[index]!;
+  items[index] = items[target]!;
+  items[target] = current;
   return withItems(graphic, items);
 }
 

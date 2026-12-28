@@ -374,7 +374,7 @@ export function DocumentArrangeBar({
             .split(';')
             .map((pair) => pair.split(',').map(Number))
             .filter((pair) => pair.length === 2 && pair.every(Number.isFinite))
-            .map(([x, y]) => ({ x, y }));
+            .flatMap(([x, y]) => (x === undefined || y === undefined ? [] : [{ x, y }]));
           patchCurrent({ wrapPoints: points });
         })}
         {smallButton(t('document.arrangeWrapPointsReset', 'Reset points'), () =>

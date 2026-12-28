@@ -14,13 +14,16 @@ export interface AdditiveMachine {
   buildVolumeMm: Vec3;
   layerHeightMm: [number, number];
   defaultLayerHeightMm: number;
-  materials: Array<{ id: string; name: string; densityGPerCm3: number }>;
+  materials: [
+    { id: string; name: string; densityGPerCm3: number },
+    ...Array<{ id: string; name: string; densityGPerCm3: number }>,
+  ];
   /** Volumetric build rate for time estimates, cm³/h. */
   buildRateCm3PerHour: number;
   supportsRequired: boolean;
 }
 
-export const ADDITIVE_MACHINES: AdditiveMachine[] = [
+export const ADDITIVE_MACHINES: [AdditiveMachine, ...AdditiveMachine[]] = [
   {
     id: 'fff-generic',
     name: 'Generic FFF printer',
@@ -347,10 +350,10 @@ export function shapeMesh(shape: AdditiveShape): {
       for (let i = 0; i < segments; i++) {
         const next = (i + 1) % segments;
         addQuad(
-          ringPoints[j][i],
-          ringPoints[j][next],
-          ringPoints[j + 1][next],
-          ringPoints[j + 1][i],
+          ringPoints[j]![i]!,
+          ringPoints[j]![next]!,
+          ringPoints[j + 1]![next]!,
+          ringPoints[j + 1]![i]!,
         );
       }
     if (shape.kind === 'cylinder') {
@@ -359,7 +362,12 @@ export function shapeMesh(shape: AdditiveShape): {
       for (let i = 0; i < segments; i++) {
         const next = (i + 1) % segments;
         const a = vertices.length;
-        vertices.push(ringPoints[1][i], ringPoints[1][next], ringPoints[0][next], ringPoints[0][i]);
+        vertices.push(
+          ringPoints[1]![i]!,
+          ringPoints[1]![next]!,
+          ringPoints[0]![next]!,
+          ringPoints[0]![i]!,
+        );
         triangles.push([topCentre, a + 1, a], [topCentre + 1, a + 2, a + 3]);
       }
     }
@@ -379,7 +387,7 @@ export function shapeMesh(shape: AdditiveShape): {
   }
   for (let j = 0; j < steps; j++)
     for (let i = 0; i < steps; i++)
-      addQuad(grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]);
+      addQuad(grid[j]![i]!, grid[j]![i + 1]!, grid[j + 1]![i + 1]!, grid[j + 1]![i]!);
   addQuad([0, sy, 0], [sx, sy, 0], [sx, 0, 0], [0, 0, 0]);
   return { vertices, triangles };
 }
@@ -435,7 +443,8 @@ export function additiveBuild(input: {
     shape: input.shape,
     supportAngleDeg: input.supportAngleDeg,
   });
-  const orientation = candidates.find((entry) => entry.id === input.orientationId) ?? candidates[0];
+  const orientation =
+    candidates.find((entry) => entry.id === input.orientationId) ?? candidates[0]!;
   if (!orientation.fitsBuildVolume)
     warnings.push(
       `part does not fit the ${machine.name} build volume in any candidate orientation`,

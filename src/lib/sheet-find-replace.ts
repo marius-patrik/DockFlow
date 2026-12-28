@@ -39,9 +39,9 @@ export function cellRef(row: number, column: number): string {
 export function wildcardSource(query: string): string {
   let out = '';
   for (let i = 0; i < query.length; i++) {
-    const ch = query[i];
-    if (ch === '~' && i + 1 < query.length && '*?~'.includes(query[i + 1])) {
-      out += escapeRegExp(query[i + 1]);
+    const ch = query[i] ?? '';
+    if (ch === '~' && i + 1 < query.length && '*?~'.includes(query[i + 1] ?? '')) {
+      out += escapeRegExp(query[i + 1] ?? '');
       i++;
     } else if (ch === '*') out += '.*';
     else if (ch === '?') out += '.';
@@ -182,7 +182,7 @@ const REF_RE = /^\$?([A-Za-z]{1,3})\$?(\d{1,7})(?::\$?([A-Za-z]{1,3})\$?(\d{1,7}
 function parseRef(text: string): SheetGoToTarget['range'] | null {
   const m = REF_RE.exec(text.trim());
   if (!m) return null;
-  const startColumn = columnIndex(m[1]);
+  const startColumn = columnIndex(m[1] ?? '');
   const startRow = Number(m[2]) - 1;
   const endColumn = m[3] ? columnIndex(m[3]) : startColumn;
   const endRow = m[4] ? Number(m[4]) - 1 : startRow;
@@ -223,7 +223,7 @@ export function resolveGoTo(workbook: SheetWorkbook, target: string): SheetGoToT
   }
   const range = parseRef(text);
   if (range) {
-    const first = workbook.sheets[workbook.sheetOrder[0]];
+    const first = workbook.sheets[workbook.sheetOrder[0] ?? ''];
     if (first) return { sheet: first.name, range, ref: rangeRef(range) };
   }
   const defined = workbook.definedNames.find((d) => d.name.toLowerCase() === text.toLowerCase());
@@ -315,7 +315,7 @@ export function goToSpecial(
 ): SheetGoToSpecialResult {
   const sheet =
     (options.sheetName && sheetByName(workbook, options.sheetName)) ||
-    workbook.sheets[workbook.sheetOrder[0]];
+    workbook.sheets[workbook.sheetOrder[0] ?? ''];
   if (!sheet) return { sheet: '', refs: [] };
   const anchor = options.ref
     ? (parseRef(options.ref) ?? { startRow: 0, startColumn: 0, endRow: 0, endColumn: 0 })
@@ -366,7 +366,12 @@ export function goToSpecial(
         );
       const colHas = (c: number, r0: number, r1: number) =>
         Object.entries(sheet.cellData).some(
-          ([r, cols]) => Number(r) >= r0 && Number(r) <= r1 && cols[String(c)] !== undefined,
+          ([r, cols]) =>
+            Number(r) >= r0 &&
+            Number(r) <= r1 &&
+            typeof cols === 'object' &&
+            cols !== null &&
+            String(c) in cols,
         );
       let grew = true;
       while (grew) {

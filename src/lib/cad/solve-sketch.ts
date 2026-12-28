@@ -47,26 +47,31 @@ function pack(entities: CadSketchEntity[]): number[] {
 function unpack(entities: CadSketchEntity[], params: number[]): CadSketchEntity[] {
   const { offsets } = layoutOf(entities);
   return entities.map((entity, i) => {
-    const o = offsets[i];
+    const o = offsets[i] ?? 0;
     if (entity.type === 'line')
       return {
         type: 'line',
-        x1: params[o],
-        y1: params[o + 1],
-        x2: params[o + 2],
-        y2: params[o + 3],
+        x1: params[o] ?? 0,
+        y1: params[o + 1] ?? 0,
+        x2: params[o + 2] ?? 0,
+        y2: params[o + 3] ?? 0,
       };
     if (entity.type === 'arc')
       return {
         type: 'arc',
-        x1: params[o],
-        y1: params[o + 1],
-        xm: params[o + 2],
-        ym: params[o + 3],
-        x2: params[o + 4],
-        y2: params[o + 5],
+        x1: params[o] ?? 0,
+        y1: params[o + 1] ?? 0,
+        xm: params[o + 2] ?? 0,
+        ym: params[o + 3] ?? 0,
+        x2: params[o + 4] ?? 0,
+        y2: params[o + 5] ?? 0,
       };
-    return { type: 'circle', cx: params[o], cy: params[o + 1], r: Math.abs(params[o + 2]) };
+    return {
+      type: 'circle',
+      cx: params[o] ?? 0,
+      cy: params[o + 1] ?? 0,
+      r: Math.abs(params[o + 2] ?? 0),
+    };
   });
 }
 
@@ -98,12 +103,12 @@ function entityPoints(
   view: SketchView,
   index: number,
 ): { start: Vec; end: Vec; mid: Vec; center: Vec; radius: number } {
-  const entity = view.entities[index];
-  const o = view.layout.offsets[index];
+  const entity = view.entities[index]!;
+  const o = view.layout.offsets[index] ?? 0;
   const p = view.params;
   if (entity.type === 'line') {
-    const start: Vec = [p[o], p[o + 1]];
-    const end: Vec = [p[o + 2], p[o + 3]];
+    const start: Vec = [p[o] ?? 0, p[o + 1] ?? 0];
+    const end: Vec = [p[o + 2] ?? 0, p[o + 3] ?? 0];
     return {
       start,
       end,
@@ -113,14 +118,14 @@ function entityPoints(
     };
   }
   if (entity.type === 'arc') {
-    const start: Vec = [p[o], p[o + 1]];
-    const mid: Vec = [p[o + 2], p[o + 3]];
-    const end: Vec = [p[o + 4], p[o + 5]];
+    const start: Vec = [p[o] ?? 0, p[o + 1] ?? 0];
+    const mid: Vec = [p[o + 2] ?? 0, p[o + 3] ?? 0];
+    const end: Vec = [p[o + 4] ?? 0, p[o + 5] ?? 0];
     const center = arcCenter(start, mid, end);
     return { start, end, mid, center, radius: norm(sub(start, center)) };
   }
-  const center: Vec = [p[o], p[o + 1]];
-  return { start: center, end: center, mid: center, center, radius: Math.abs(p[o + 2]) };
+  const center: Vec = [p[o] ?? 0, p[o + 1] ?? 0];
+  return { start: center, end: center, mid: center, center, radius: Math.abs(p[o + 2] ?? 0) };
 }
 
 function pointOf(view: SketchView, ref: CadPointRef): Vec {
@@ -140,7 +145,7 @@ function signedDistanceToLine(view: SketchView, point: Vec, index: number): numb
 }
 
 function entitySize(view: SketchView, index: number): number {
-  const entity = view.entities[index];
+  const entity = view.entities[index]!;
   const points = entityPoints(view, index);
   return entity.type === 'line' ? norm(sub(points.end, points.start)) : points.radius;
 }
@@ -194,7 +199,7 @@ function residuals(view: SketchView, constraint: CadConstraint): number[] {
     }
     case 'pointOnObject': {
       const point = pointOf(view, constraint.point);
-      const target = view.entities[constraint.entity];
+      const target = view.entities[constraint.entity]!;
       if (target.type === 'line') return [signedDistanceToLine(view, point, constraint.entity)];
       const { center, radius } = entityPoints(view, constraint.entity);
       return [norm(sub(point, center)) - radius];
@@ -220,8 +225,8 @@ function residuals(view: SketchView, constraint: CadConstraint): number[] {
       return [d[0], d[1]];
     }
     case 'tangent': {
-      const a = view.entities[constraint.a];
-      const b = view.entities[constraint.b];
+      const a = view.entities[constraint.a]!;
+      const b = view.entities[constraint.b]!;
       if (a.type === 'line' && b.type === 'line') {
         return [cross(lineDirection(view, constraint.a), lineDirection(view, constraint.b)) * 10];
       }
@@ -290,7 +295,7 @@ function jacobian(
 ): Row[] {
   const rows: Row[] = [];
   active.forEach((_constraint, constraintIndex) => {
-    for (let r = 0; r < baseResiduals[constraintIndex].length; r++) {
+    for (let r = 0; r < (baseResiduals[constraintIndex]?.length ?? 0); r++) {
       rows.push({ constraintIndex, values: new Array(layout.count).fill(0) });
     }
   });
@@ -298,23 +303,23 @@ function jacobian(
   let offset = 0;
   active.forEach((_constraint, i) => {
     rowOffset.push(offset);
-    offset += baseResiduals[i].length;
+    offset += baseResiduals[i]?.length ?? 0;
   });
   for (let param = 0; param < layout.count; param++) {
     const entityIndex = layout.offsets.findIndex(
       (start, i) =>
-        param >= start && (i === layout.offsets.length - 1 || param < layout.offsets[i + 1]),
+        param >= start && (i === layout.offsets.length - 1 || param < (layout.offsets[i + 1] ?? 0)),
     );
-    const step = 1e-6 * Math.max(1, Math.abs(params[param]));
+    const step = 1e-6 * Math.max(1, Math.abs(params[param] ?? 0));
     const perturbed = [...params];
-    perturbed[param] += step;
+    perturbed[param] = (perturbed[param] ?? 0) + step;
     const view: SketchView = { entities, layout, params: perturbed };
     active.forEach((constraint, constraintIndex) => {
       if (!constraintEntityIndexes(constraint).includes(entityIndex)) return;
       const moved = residuals(view, constraint);
       moved.forEach((value, r) => {
-        rows[rowOffset[constraintIndex] + r].values[param] =
-          (value - baseResiduals[constraintIndex][r]) / step;
+        rows[(rowOffset[constraintIndex] ?? 0) + r]!.values[param] =
+          (value - (baseResiduals[constraintIndex]?.[r] ?? 0)) / step;
       });
     });
   }
@@ -328,18 +333,18 @@ function solveLinear(matrix: number[][], rhs: number[]): number[] | null {
   for (let col = 0; col < n; col++) {
     let pivot = col;
     for (let row = col + 1; row < n; row++) {
-      if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
+      if (Math.abs(a[row]?.[col] ?? 0) > Math.abs(a[pivot]?.[col] ?? 0)) pivot = row;
     }
-    if (Math.abs(a[pivot][col]) < 1e-14) continue;
-    [a[col], a[pivot]] = [a[pivot], a[col]];
+    if (Math.abs(a[pivot]?.[col] ?? 0) < 1e-14) continue;
+    [a[col], a[pivot]] = [a[pivot]!, a[col]!];
     for (let row = 0; row < n; row++) {
       if (row === col) continue;
-      const factor = a[row][col] / a[col][col];
+      const factor = (a[row]?.[col] ?? 0) / (a[col]?.[col] ?? 0);
       if (factor === 0) continue;
-      for (let k = col; k <= n; k++) a[row][k] -= factor * a[col][k];
+      for (let k = col; k <= n; k++) a[row]![k] = (a[row]?.[k] ?? 0) - factor * (a[col]?.[k] ?? 0);
     }
   }
-  return a.map((row, i) => (Math.abs(row[i]) < 1e-14 ? 0 : row[n] / row[i]));
+  return a.map((row, i) => (Math.abs(row[i] ?? 0) < 1e-14 ? 0 : (row[n] ?? 0) / (row[i] ?? 0)));
 }
 
 /** Reduced row echelon form + pivot columns of the Jacobian. */
@@ -351,19 +356,20 @@ function reducedRowEchelon(jac: Row[], count: number) {
     let pivot = -1;
     let best = 1e-9;
     for (let r = row; r < matrix.length; r++) {
-      if (Math.abs(matrix[r][col]) > best) {
-        best = Math.abs(matrix[r][col]);
+      if (Math.abs(matrix[r]?.[col] ?? 0) > best) {
+        best = Math.abs(matrix[r]?.[col] ?? 0);
         pivot = r;
       }
     }
     if (pivot === -1) continue;
-    [matrix[row], matrix[pivot]] = [matrix[pivot], matrix[row]];
-    const divisor = matrix[row][col];
-    for (let k = col; k < count; k++) matrix[row][k] /= divisor;
+    [matrix[row], matrix[pivot]] = [matrix[pivot]!, matrix[row]!];
+    const divisor = matrix[row]?.[col] ?? 0;
+    for (let k = col; k < count; k++) matrix[row]![k] = (matrix[row]?.[k] ?? 0) / divisor;
     for (let r = 0; r < matrix.length; r++) {
-      if (r === row || matrix[r][col] === 0) continue;
-      const factor = matrix[r][col];
-      for (let k = col; k < count; k++) matrix[r][k] -= factor * matrix[row][k];
+      if (r === row || matrix[r]?.[col] === 0) continue;
+      const factor = matrix[r]?.[col] ?? 0;
+      for (let k = col; k < count; k++)
+        matrix[r]![k] = (matrix[r]?.[k] ?? 0) - factor * (matrix[row]?.[k] ?? 0);
     }
     pivotColumns.add(col);
     row++;
@@ -391,12 +397,13 @@ function unconstrainedEntityIndexes(
       const pivotCol = rrefRow.findIndex((value) => Math.abs(value - 1) < 1e-9);
       if (pivotCol === -1) return;
       for (const free of freeParams) {
-        if (Math.abs(rrefRow[free]) > 1e-9) freeParams.add(pivotCol);
+        if (Math.abs(rrefRow[free] ?? 0) > 1e-9) freeParams.add(pivotCol);
       }
     });
     entities.forEach((_, i) => {
-      const start = layout.offsets[i];
-      const end = i + 1 < layout.offsets.length ? layout.offsets[i + 1] : layout.count;
+      const start = layout.offsets[i] ?? 0;
+      const end =
+        i + 1 < layout.offsets.length ? (layout.offsets[i + 1] ?? layout.count) : layout.count;
       for (let p = start; p < end; p++) {
         if (freeParams.has(p)) {
           unconstrainedEntities.push(i);
@@ -427,12 +434,13 @@ function diagnoseSketch(
     const originalNorm = Math.hypot(...vector);
     for (const base of basis) {
       const projection =
-        vector.reduce((s, v, i) => s + v * base[i], 0) /
+        vector.reduce((s, v, i) => s + v * (base[i] ?? 0), 0) /
         Math.max(
           1e-30,
           base.reduce((s, v) => s + v * v, 0),
         );
-      for (let i = 0; i < vector.length; i++) vector[i] -= projection * base[i];
+      for (let i = 0; i < vector.length; i++)
+        vector[i] = (vector[i] ?? 0) - projection * (base[i] ?? 0);
     }
     if (Math.hypot(...vector) <= 1e-7 * Math.max(1, originalNorm)) {
       dependentRows.add(rowIndex);
@@ -527,20 +535,21 @@ export function solveSketch(
     jac.forEach((row, r) => {
       for (let i = 0; i < n; i++) {
         if (row.values[i] === 0) continue;
-        gradient[i] += row.values[i] * flat[r];
-        for (let j = i; j < n; j++) normal[i][j] += row.values[i] * row.values[j];
+        gradient[i] += (row.values[i] ?? 0) * (flat[r] ?? 0);
+        for (let j = i; j < n; j++)
+          normal[i]![j] = (normal[i]?.[j] ?? 0) + (row.values[i] ?? 0) * (row.values[j] ?? 0);
       }
     });
     for (let i = 0; i < n; i++) {
-      for (let j = 0; j < i; j++) normal[i][j] = normal[j][i];
-      normal[i][i] += lambda * Math.max(1, normal[i][i]);
+      for (let j = 0; j < i; j++) normal[i]![j] = normal[j]![i]!;
+      normal[i]![i] = (normal[i]?.[i] ?? 0) + lambda * Math.max(1, normal[i]?.[i] ?? 0);
     }
     const step = solveLinear(
       normal,
       gradient.map((g) => -g),
     );
     if (!step) break;
-    const candidate = params.map((value, i) => value + step[i]);
+    const candidate = params.map((value, i) => value + (step[i] ?? 0));
     const candidateResiduals = allResiduals(candidate);
     const candidateCost = cost(candidateResiduals);
     if (candidateCost < currentCost) {
@@ -558,7 +567,7 @@ export function solveSketch(
   const view: SketchView = { entities, layout, params };
   const finalResiduals = active.map((c) => residuals(view, c));
   const conflicting = active
-    .filter((_, i) => Math.hypot(...finalResiduals[i]) > 1e-6)
+    .filter((_, i) => Math.hypot(...finalResiduals[i]!) > 1e-6)
     .map((c) => c.id);
   const solved = conflicting.length === 0;
 

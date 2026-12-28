@@ -10,7 +10,7 @@ export function parseEasing(value: string): EasingCurve | null {
     /^cubic-bezier\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/,
   );
   if (!match) return null;
-  const [x1, y1, x2, y2] = match.slice(1).map(Number.parseFloat);
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = match.slice(1).map(Number.parseFloat);
   if ([x1, y1, x2, y2].some((entry) => Number.isNaN(entry))) return null;
   return { x1, y1, x2, y2 };
 }

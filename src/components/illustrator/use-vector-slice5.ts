@@ -216,9 +216,9 @@ export function useVectorSlice5(ctx: Slice5Context) {
     if (part === 'mask' && group.opacityMask) {
       enterIsolation('Opacity mask', 'group-mask', groupId, group.opacityMask.nodes);
     } else if (part === 'clip') {
-      enterIsolation('Clipping path', 'group-clip', groupId, [
-        group.children[group.children.length - 1],
-      ]);
+      const clipChild = group.children[group.children.length - 1];
+      if (!clipChild) return;
+      enterIsolation('Clipping path', 'group-clip', groupId, [clipChild]);
     } else {
       enterIsolation(
         group.clip ? 'Clipped contents' : group.name,

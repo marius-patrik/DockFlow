@@ -22,7 +22,7 @@ export function withStyleSeparator<T>(
 ): T {
   const root = doc as DocNode;
   if (!root.content || blockIndex < 0 || blockIndex >= root.content.length) return doc;
-  const block = root.content[blockIndex];
+  const block = root.content[blockIndex]!;
   if (block.type !== 'paragraph' && block.type !== 'heading') return doc;
   const before: DocNode[] = [];
   const after: DocNode[] = [];

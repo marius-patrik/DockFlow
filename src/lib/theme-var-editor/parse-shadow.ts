@@ -28,13 +28,16 @@ export function parseShadow(value: string): ShadowLayer[] | null {
       }
       const length = token.match(LENGTH);
       if (length && colorTokens.length === 0) {
-        lengths.push(Number.parseFloat(length[1]));
+        lengths.push(Number.parseFloat(length[1] ?? ''));
         continue;
       }
       colorTokens.push(token);
     }
     if (lengths.length < 2 || lengths.length > 4) return null;
-    [layer.x, layer.y, layer.blur = 0, layer.spread = 0] = lengths;
+    layer.x = lengths[0] ?? 0;
+    layer.y = lengths[1] ?? 0;
+    layer.blur = lengths[2] ?? 0;
+    layer.spread = lengths[3] ?? 0;
     layer.color = colorTokens.join(' ');
     layers.push(layer);
   }

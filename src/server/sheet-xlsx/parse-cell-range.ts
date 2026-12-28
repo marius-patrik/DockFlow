@@ -6,7 +6,7 @@ export function parseCellRange(ref: string) {
     for (const ch of (m?.[1] ?? 'A').toUpperCase()) col = col * 26 + (ch.charCodeAt(0) - 64);
     return { row: Number(m?.[2] ?? 1) - 1, col: col - 1 };
   };
-  const a = parse(start);
-  const b = parse(end ?? start);
+  const a = parse(start ?? '');
+  const b = parse(end ?? start ?? '');
   return { startRow: a.row, startColumn: a.col, endRow: b.row, endColumn: b.col };
 }

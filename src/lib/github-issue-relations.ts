@@ -26,10 +26,10 @@ export function parseIssueReference(
   const url = text.match(
     /^https?:\/\/github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)\/issues\/(\d+)(?:[/?#].*)?$/,
   );
-  if (url) return { owner: url[1], repo: url[2], number: Number(url[3]) };
+  if (url) return { owner: url[1] ?? '', repo: url[2] ?? '', number: Number(url[3]) };
   const qualified = text.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)#(\d+)$/);
   if (qualified) {
-    return { owner: qualified[1], repo: qualified[2], number: Number(qualified[3]) };
+    return { owner: qualified[1] ?? '', repo: qualified[2] ?? '', number: Number(qualified[3]) };
   }
   const bare = text.match(/^#?(\d+)$/);
   if (bare) return { owner: current.owner, repo: current.repo, number: Number(bare[1]) };
@@ -163,7 +163,7 @@ export function upsertSavedReply(replies: SavedReply[], reply: SavedReply): Save
     (item) => item.id === reply.id || item.name.toLowerCase() === name.toLowerCase(),
   );
   const next = [...replies];
-  if (index >= 0) next[index] = { id: replies[index].id, name, body };
+  if (index >= 0) next[index] = { id: replies[index]?.id ?? '', name, body };
   else next.push({ id: reply.id, name, body });
   return next.slice(0, SAVED_REPLIES_LIMIT);
 }

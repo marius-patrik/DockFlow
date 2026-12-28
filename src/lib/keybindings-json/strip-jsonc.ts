@@ -34,7 +34,7 @@ export function stripJsonc(input: string): string {
       // before the closing bracket (`{ "a": 1, /* x */ }`).
       let lookahead = i + 1;
       for (;;) {
-        while (lookahead < source.length && /\s/.test(source[lookahead])) lookahead += 1;
+        while (lookahead < source.length && /\s/.test(source[lookahead] ?? '')) lookahead += 1;
         const commentEnd = jsoncCommentEnd(source, lookahead);
         if (commentEnd < 0) break;
         lookahead = commentEnd;

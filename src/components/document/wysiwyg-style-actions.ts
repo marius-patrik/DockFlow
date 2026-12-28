@@ -507,10 +507,11 @@ export function useWysiwygStyleActions({
         return true;
       });
     }
-    if (!ranges.length) return;
+    const firstRange = ranges[0];
+    if (!firstRange) return;
     const tr = editor.state.tr
       .setMeta(styleInstancesKey, ranges)
-      .setSelection(TextSelection.create(editor.state.doc, ranges[0].from, ranges[0].to));
+      .setSelection(TextSelection.create(editor.state.doc, firstRange.from, firstRange.to));
     editor.view.dispatch(tr);
     editor.commands.focus();
   }, [editor, currentParagraphStyleId, catalogueRef]);
@@ -599,7 +600,10 @@ export function useWysiwygStyleActions({
           const rows = Array.from({ length: node.childCount }, (_, i) => node.child(i));
           if (rows.length < 2) return;
           const keys = rows.map((row) => row.firstChild?.textContent ?? '');
-          const sorted = sortIndices(keys, options).map((index) => rows[index]);
+          const sorted = sortIndices(keys, options).flatMap((index) => {
+            const row = rows[index];
+            return row ? [row] : [];
+          });
           const pos = $from.before(depth);
           editor.view.dispatch(
             editor.state.tr.replaceWith(
@@ -640,8 +644,8 @@ export function useWysiwygStyleActions({
         if (at === -1) return;
         let start = at;
         let end = at;
-        while (start > 0 && blocks[start - 1].node) start--;
-        while (end < blocks.length - 1 && blocks[end + 1].node) end++;
+        while (start > 0 && blocks[start - 1]?.node) start--;
+        while (end < blocks.length - 1 && blocks[end + 1]?.node) end++;
         run = blocks.slice(start, end + 1);
       }
       const runBlocks = run.filter(
@@ -649,9 +653,14 @@ export function useWysiwygStyleActions({
       );
       if (runBlocks.length < 2) return;
       const keys = runBlocks.map((block) => block.node.textContent);
-      const sorted = sortIndices(keys, options).map((index) => runBlocks[index].node);
-      const from = runBlocks[0].pos;
+      const sorted = sortIndices(keys, options).flatMap((index) => {
+        const block = runBlocks[index];
+        return block ? [block.node] : [];
+      });
+      const first = runBlocks[0];
       const last = runBlocks[runBlocks.length - 1];
+      if (!first || !last) return;
+      const from = first.pos;
       editor.view.dispatch(
         editor.state.tr.replaceWith(from, last.pos + last.node.nodeSize, sorted),
       );

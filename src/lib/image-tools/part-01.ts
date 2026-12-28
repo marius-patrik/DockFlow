@@ -222,7 +222,7 @@ export function probeImage(
 
 export const px = (img: ProbeImage, x: number, y: number): [number, number, number, number] => {
   const i = (y * img.width + x) * 4;
-  return [img.data[i], img.data[i + 1], img.data[i + 2], img.data[i + 3]];
+  return [img.data[i] ?? 0, img.data[i + 1] ?? 0, img.data[i + 2] ?? 0, img.data[i + 3] ?? 0];
 };
 export const setPx = (
   img: ProbeImage,
@@ -285,8 +285,8 @@ export function polygonMask(w: number, h: number, points: [number, number][]): M
     for (let x = 0; x < w; x++) {
       let inside = false;
       for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-        const [xi, yi] = points[i];
-        const [xj, yj] = points[j];
+        const [xi, yi] = points[i] ?? [0, 0];
+        const [xj, yj] = points[j] ?? [0, 0];
         if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
       }
       if (inside) mask[y * w + x] = 255;
@@ -295,7 +295,7 @@ export function polygonMask(w: number, h: number, points: [number, number][]): M
 }
 
 export const colourDist = (a: number[], b: number[]) =>
-  Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0), (a[2] ?? 0) - (b[2] ?? 0));
 
 /** Magic wand / bucket / magic eraser flood (contiguous) or global match. */
 export function floodMask(
@@ -477,8 +477,8 @@ export function penOp(
   } else if (op === 'curve') {
     // Catmull-Rom through points → smooth anchors with tangent handles
     return anchors.map((a, i) => {
-      const prev = anchors[Math.max(0, i - 1)];
-      const next = anchors[Math.min(anchors.length - 1, i + 1)];
+      const prev = anchors[Math.max(0, i - 1)]!;
+      const next = anchors[Math.min(anchors.length - 1, i + 1)]!;
       return {
         ...a,
         smooth: true,
@@ -524,7 +524,10 @@ export function toolbarOp(
   if (op === 'default') return { ...state, fg: '#000000', bg: '#ffffff' };
   if (op === 'quick-mask') return { ...state, quickMask: !state.quickMask };
   const order: ToolbarState['screenMode'][] = ['standard', 'full-screen-with-menus', 'full-screen'];
-  return { ...state, screenMode: order[(order.indexOf(state.screenMode) + 1) % order.length] };
+  return {
+    ...state,
+    screenMode: order[(order.indexOf(state.screenMode) + 1) % order.length] ?? 'full-screen',
+  };
 }
 
 // ------------------------------------------------------------- verification

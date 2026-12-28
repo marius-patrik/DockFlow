@@ -201,7 +201,7 @@ export interface CadTemplate {
   kind: 'parametric' | 'direct' | 'sheet-metal' | 'drawing' | 'manufacturing' | 'electronics';
 }
 
-export const CAD_TEMPLATES: CadTemplate[] = [
+export const CAD_TEMPLATES: [CadTemplate, ...CadTemplate[]] = [
   {
     id: 'parametric-metric',
     name: 'Parametric design (metric, ISO)',

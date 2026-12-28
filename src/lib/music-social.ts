@@ -271,7 +271,7 @@ export function wrapCardText(value: string, perLine: number, maxLines: number): 
   if (lines.length === maxLines) {
     const joined = lines.join(' ');
     if (joined.length < value.trim().length) {
-      lines[maxLines - 1] = `${lines[maxLines - 1].replace(/…$/, '')}…`;
+      lines[maxLines - 1] = `${(lines[maxLines - 1] ?? '').replace(/…$/, '')}…`;
     }
   }
   return lines.length > 0 ? lines : [''];
@@ -307,5 +307,5 @@ export function shareCardSvg(input: {
   const artwork = input.artworkDataUri
     ? `<clipPath id="art"><rect x="80" y="115" width="400" height="400" rx="24"/></clipPath><image href="${escapeXml(input.artworkDataUri)}" x="80" y="115" width="400" height="400" preserveAspectRatio="xMidYMid slice" clip-path="url(#art)"/>`
     : `<rect x="80" y="115" width="400" height="400" rx="24" fill="hsla(${hues.to},70%,45%,0.55)"/><text x="280" y="345" text-anchor="middle" font-family="sans-serif" font-size="160" fill="#ffffff">♪</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hues.from},65%,32%)"/><stop offset="1" stop-color="hsl(${hues.to},65%,18%)"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/>${artwork}<text x="520" y="160" font-family="sans-serif" font-size="26" letter-spacing="4" fill="#ffffff" opacity="0.75">${escapeXml(kindLabel.toUpperCase())}${escapeXml(start)}</text>${titleSvg}<text x="520" y="${238 + titleLines.length * 64 + 16}" font-family="sans-serif" font-size="34" fill="#ffffff" opacity="0.9">${escapeXml(wrapCardText(subtitle, 38, 1)[0])}</text><text x="520" y="560" font-family="sans-serif" font-size="26" fill="#ffffff" opacity="0.7">Shared by ${escapeXml(input.ownerName)} · Dockflow Music</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hues.from},65%,32%)"/><stop offset="1" stop-color="hsl(${hues.to},65%,18%)"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/>${artwork}<text x="520" y="160" font-family="sans-serif" font-size="26" letter-spacing="4" fill="#ffffff" opacity="0.75">${escapeXml(kindLabel.toUpperCase())}${escapeXml(start)}</text>${titleSvg}<text x="520" y="${238 + titleLines.length * 64 + 16}" font-family="sans-serif" font-size="34" fill="#ffffff" opacity="0.9">${escapeXml(wrapCardText(subtitle, 38, 1)[0] ?? '')}</text><text x="520" y="560" font-family="sans-serif" font-size="26" fill="#ffffff" opacity="0.7">Shared by ${escapeXml(input.ownerName)} · Dockflow Music</text></svg>`;
 }

@@ -44,7 +44,7 @@ export function labToHex(l: number, a: number, b: number): string {
     x * -0.9689 + y * 1.8758 + z * 0.0415,
     x * 0.0557 + y * -0.204 + z * 1.057,
   ];
-  const [r, g, bl] = linear.map((v) => {
+  const [r = 0, g = 0, bl = 0] = linear.map((v) => {
     const s = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.max(v, 0) ** (1 / 2.4) - 0.055;
     return clamp(s, 0, 1) * 255;
   });
@@ -315,7 +315,7 @@ export const lib = (
 });
 /** Built-in libraries as data. Licensed books (Pantone/HKS/DIC/Toyo/
  * Trumatch/Focoltone/ANPA) are a licensing decision — not shipped. */
-export const SWATCH_LIBRARIES: SwatchLibrary[] = [
+export const SWATCH_LIBRARIES: [SwatchLibrary, ...SwatchLibrary[]] = [
   lib('nature', 'Nature', [
     ['Forest', '#1b4332'],
     ['Moss', '#52796f'],
@@ -576,7 +576,7 @@ export function regenerateHarmonyGroup(doc: VectorDocument, groupId: string): Ve
     .map((id) => doc.swatches.find((s) => s.id === id))
     .filter((s): s is Swatch => Boolean(s));
   if (members.length < 2) return doc;
-  const colors = harmonyColors(members[0].color, group.harmony as HarmonyRule);
+  const colors = harmonyColors(members[0]?.color ?? '#000000', group.harmony as HarmonyRule);
   const recolor = new Map(members.slice(1).map((s, i) => [s.id, colors[(i + 1) % colors.length]]));
   return {
     ...doc,
@@ -621,7 +621,7 @@ export function limitToSwatches(colors: string[], swatches: Swatch[]): string[] 
   const solids = swatches.filter((s) => s.kind === 'process' || s.kind === 'spot');
   if (solids.length === 0) return colors;
   return colors.map((color) => {
-    let best = solids[0].color;
+    let best = solids[0]?.color ?? color;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const swatch of solids) {
       const d = labDistance(color, swatch.color);

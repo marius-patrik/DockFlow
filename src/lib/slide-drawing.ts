@@ -93,7 +93,7 @@ export const QUICK_STYLES: QuickStyle[] = [
 function shade(hex: string, factor: number): string {
   const match = hex.match(/^#([0-9a-f]{6})$/i);
   if (!match) return hex;
-  const value = Number.parseInt(match[1], 16);
+  const value = Number.parseInt(match[1] ?? '', 16);
   const channel = (shift: number) =>
     Math.max(0, Math.min(255, Math.round(((value >> shift) & 0xff) * factor)));
   return `#${[channel(16), channel(8), channel(0)]
@@ -378,8 +378,8 @@ export function distributeShapes(
     .filter((s) => ids.includes(s.id))
     .sort((a, b) => (axis === 'horizontal' ? a.x - b.x : a.y - b.y));
   if (targets.length < 3) return shapes;
-  const start = axis === 'horizontal' ? targets[0].x : targets[0].y;
-  const last = targets[targets.length - 1];
+  const start = axis === 'horizontal' ? (targets[0]?.x ?? 0) : (targets[0]?.y ?? 0);
+  const last = targets[targets.length - 1]!;
   const end = axis === 'horizontal' ? last.x + last.w : last.y + last.h;
   const totalSize = targets.reduce((sum, s) => sum + (axis === 'horizontal' ? s.w : s.h), 0);
   const gap = (end - start - totalSize) / (targets.length - 1);
@@ -476,6 +476,6 @@ export function moveShapeInZOrder(
   const target = direction === 'up' ? index + 1 : index - 1;
   if (index < 0 || target < 0 || target >= shapes.length) return shapes;
   const next = [...shapes];
-  [next[index], next[target]] = [next[target], next[index]];
+  [next[index], next[target]] = [next[target]!, next[index]!];
   return next;
 }

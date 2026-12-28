@@ -101,7 +101,7 @@ describe('dynamic mixes', () => {
     );
     expect(mix.trackIds).not.toContain(played.id);
     expect(mix.trackIds[0]).toBe(unplayedSame.id);
-    expect(mix.external[0].ref).toBe('j1');
+    expect(mix.external[0]!.ref).toBe('j1');
   });
 
   test('release radar: followed only, newest first, external filtered', () => {
@@ -191,6 +191,6 @@ describe('dynamic mixes', () => {
       blendArtists: ['Far 1'],
     });
     expect(all).toHaveLength(10);
-    expect(tasteProfile(tracks, history(seed.id, 1, 3), NOW).artists[0].artist).toBe('Yzomandias');
+    expect(tasteProfile(tracks, history(seed.id, 1, 3), NOW).artists[0]!.artist).toBe('Yzomandias');
   });
 });

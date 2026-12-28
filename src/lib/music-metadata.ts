@@ -281,8 +281,8 @@ export function metadataFromFilename(filename: string): {
   const numbered = stem.match(/^(\d{1,3})[.\s-]+(.+)$/);
   if (parts.length >= 4 && /^\d{1,3}$/.test(parts[2] ?? '')) {
     return {
-      artist: parts[0],
-      album: parts[1],
+      artist: parts[0]!,
+      album: parts[1]!,
       trackNo: Number(parts[2]),
       title: parts.slice(3).join(' - '),
     };
@@ -290,9 +290,9 @@ export function metadataFromFilename(filename: string): {
   if (numbered && parts.length >= 2) {
     const rest = (numbered[2] ?? '').split(/\s+-\s+/);
     if (rest.length >= 2) {
-      return { trackNo: Number(numbered[1]), artist: rest[0], title: rest.slice(1).join(' - ') };
+      return { trackNo: Number(numbered[1]), artist: rest[0]!, title: rest.slice(1).join(' - ') };
     }
   }
-  if (parts.length >= 2) return { artist: parts[0], title: parts.slice(1).join(' - ') };
+  if (parts.length >= 2) return { artist: parts[0]!, title: parts.slice(1).join(' - ') };
   return { title: stem };
 }

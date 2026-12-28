@@ -254,8 +254,8 @@ const moved = applyMeshOperator(cube, {
 check(
   'proportional transform moves neighbours partially',
   (moved.vertices[6] as number[])[2] === 1.5 &&
-    (moved.vertices[7] as number[])[2] > 0.5 &&
-    (moved.vertices[7] as number[])[2] < 1.5,
+    (moved.vertices[7]! as number[])[2]! > 0.5 &&
+    (moved.vertices[7]! as number[])[2]! < 1.5,
 );
 const plane = primitiveMesh('plane');
 const mirrored = applyMeshOperator(
@@ -420,7 +420,7 @@ check(
 const twisted = evaluateModifiers(cube, [defaultModifier('simpleDeform', 't')]);
 check(
   'twist moves top vertices',
-  twisted.vertices.some((v, i) => Math.abs(v[0] - (cube.vertices[i] as number[])[0]) > 0.01),
+  twisted.vertices.some((v, i) => Math.abs(v[0] - (cube.vertices[i]! as number[])[0]!) > 0.01),
 );
 const stackOrder = evaluateModifiers(cube, [
   { ...defaultModifier('array', 'a'), count: 2, offset: [2, 0, 0] } as never,

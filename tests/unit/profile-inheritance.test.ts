@@ -189,8 +189,8 @@ describe('keybindings layer', () => {
       {},
     );
     expect(diff).toHaveLength(1);
-    expect(diff[0].key).toBe('keybindings.overrides.app.palette');
-    expect(diff[0].value).toBe('mod+p');
-    expect(diff[0].contributions.map((entry) => entry.profileId)).toEqual(['parent', 'child']);
+    expect(diff[0]!.key).toBe('keybindings.overrides.app.palette');
+    expect(diff[0]!.value).toBe('mod+p');
+    expect(diff[0]!.contributions.map((entry) => entry.profileId)).toEqual(['parent', 'child']);
   });
 });

@@ -69,10 +69,14 @@ export function scanlineSpans(subpaths: Subpath[], y: number): { x0: number; x1:
   const xs: number[] = [];
   for (const sp of subpaths) {
     const raw = flattenSubpath(sp, 32);
-    const pts = raw.filter((pt, i) => i === 0 || pt.x !== raw[i - 1].x || pt.y !== raw[i - 1].y);
+    const pts = raw.filter((pt, i) => {
+      const prevPt = raw[i - 1];
+      return i === 0 || !prevPt || pt.x !== prevPt.x || pt.y !== prevPt.y;
+    });
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i];
       const b = pts[(i + 1) % pts.length];
+      if (a === undefined || b === undefined) continue;
       if (a.y === b.y) continue;
       if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) {
         xs.push(a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x));
@@ -81,7 +85,10 @@ export function scanlineSpans(subpaths: Subpath[], y: number): { x0: number; x1:
   }
   xs.sort((p, q) => p - q);
   const spans: { x0: number; x1: number }[] = [];
-  for (let i = 0; i + 1 < xs.length; i += 2) spans.push({ x0: xs[i], x1: xs[i + 1] });
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    const x0 = xs[i] ?? 0;
+    spans.push({ x0, x1: xs[i + 1] ?? x0 });
+  }
   return spans;
 }
 export interface AreaLine {
@@ -130,6 +137,7 @@ export function layoutAreaInPath(
       continue;
     }
     const span = spans[0];
+    if (span === undefined) break;
     const wrapped = wrapText(
       remaining,
       opts.measure,
@@ -150,7 +158,7 @@ export function layoutAreaInPath(
     });
     // Consume the placed words (hyphenated fragment stays joined).
     const placed = line.hyphenated ? line.text.replace(/-$/, '') : line.text;
-    const idx = remaining.indexOf(placed.split(' ')[0]);
+    const idx = remaining.indexOf(placed.split(' ')[0] ?? placed);
     remaining = remaining.slice(idx + placed.length).replace(/^\s+/, '');
     y += opts.leading;
     if (opts.maxLines && lines.length >= opts.maxLines) break;
@@ -309,10 +317,12 @@ export function composeParagraph(
   const lineText = (from: number, to: number) => {
     let out = '';
     for (let i = from; i <= to; i++) {
-      if (i > from && tokens[i - 1].hyphenBreak) out += tokens[i].text;
-      else out += (out ? ' ' : '') + tokens[i].text;
+      const token = tokens[i];
+      if (!token) continue;
+      if (i > from && tokens[i - 1]?.hyphenBreak) out += token.text;
+      else out += (out ? ' ' : '') + token.text;
     }
-    return out + (tokens[to].hyphenBreak ? '-' : '');
+    return out + (tokens[to]?.hyphenBreak ? '-' : '');
   };
   const n = tokens.length;
   const cost = new Array<number>(n).fill(Number.POSITIVE_INFINITY);
@@ -325,9 +335,9 @@ export function composeParagraph(
       const slack = Math.max(0, available - w);
       const isLast = j === n - 1;
       const lineCost =
-        (isLast ? slack * 0.01 : slack * slack) + (tokens[j].hyphenBreak ? hyphenPenalty : 0);
-      const total = lineCost + (isLast ? 0 : cost[j + 1]);
-      if (total < cost[i]) {
+        (isLast ? slack * 0.01 : slack * slack) + (tokens[j]?.hyphenBreak ? hyphenPenalty : 0);
+      const total = lineCost + (isLast ? 0 : (cost[j + 1] ?? Number.POSITIVE_INFINITY));
+      if (total < (cost[i] ?? Number.POSITIVE_INFINITY)) {
         cost[i] = total;
         next[i] = j;
       }
@@ -337,10 +347,11 @@ export function composeParagraph(
   const lines: ComposedLine[] = [];
   let i = 0;
   let hyphenRun = 0;
-  while (i < n && next[i] >= 0) {
+  while (i < n && (next[i] ?? -1) >= 0) {
     const j = next[i];
+    if (j === undefined) break;
     const t = lineText(i, j);
-    const hyphenated = tokens[j].hyphenBreak;
+    const hyphenated = tokens[j]?.hyphenBreak ?? false;
     hyphenRun = hyphenated ? hyphenRun + 1 : 0;
     lines.push({
       text: t,
@@ -437,7 +448,8 @@ export function setTouchTypeChar(
   const list = [...(node.touchType ?? [])];
   const at = list.findIndex((c) => c.index === index);
   const base: TouchTypeChar = { index, dx: 0, dy: 0, scaleX: 100, scaleY: 100, rotation: 0 };
-  if (at >= 0) list[at] = { ...list[at], ...patch, index };
+  const existing = list[at];
+  if (at >= 0 && existing) list[at] = { ...existing, ...patch, index };
   else list.push({ ...base, ...patch, index });
   return { ...node, touchType: list, glyphSubpaths: undefined };
 }
@@ -459,8 +471,8 @@ export function selectionRange(
   const isWord = (ch: string) => /[\p{L}\p{N}'’-]/u.test(ch);
   let start = at;
   let end = at;
-  while (start > 0 && isWord(text[start - 1])) start--;
-  while (end < text.length && isWord(text[end])) end++;
+  while (start > 0 && isWord(text.charAt(start - 1))) start--;
+  while (end < text.length && isWord(text.charAt(end))) end++;
   return start === end ? { start: at, end: Math.min(text.length, at + 1) } : { start, end };
 }
 
@@ -488,7 +500,7 @@ export function spellcheck(
   userDictionary: string[] = [],
 ): SpellIssue[] {
   const dict = new Set([
-    ...(DICTIONARIES[language.slice(0, 2)] ?? DICTIONARIES.en),
+    ...(DICTIONARIES[language.slice(0, 2)] ?? DICTIONARIES.en ?? []),
     ...userDictionary.map((w) => w.toLocaleLowerCase()),
   ]);
   const issues: SpellIssue[] = [];
@@ -589,7 +601,7 @@ export function namedInstances(
       ['Black', 900],
     ] as const) {
       if (value >= wght.min && value <= wght.max)
-        out.push({ name, coordinates: { ...out[0].coordinates, wght: value } });
+        out.push({ name, coordinates: { ...out[0]?.coordinates, wght: value } });
     }
   }
   return out;
@@ -684,7 +696,8 @@ export function bindTextVariables(
 ): { text: string; missing: string[] } {
   const missing: string[] = [];
   const bound = text.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, name: string) => {
-    if (name in variables) return variables[name];
+    const value = variables[name];
+    if (value !== undefined) return value;
     missing.push(name);
     return `{{${name}}}`;
   });

@@ -108,7 +108,7 @@ const referenceRect = (doc: VectorDocument, list: Entry[], options: AlignOptions
   }
   if (options.target === 'key-object') {
     const key = list.find((e) => e.node.id === options.keyNodeId) ?? list[0];
-    return key.rect;
+    return key ? key.rect : null;
   }
   return unionRect(list.map((e) => e.rect));
 };
@@ -195,32 +195,39 @@ export function distributeObjects(
       0,
       ordered.findIndex((e) => e.node.id === options.keyNodeId),
     );
-    let cursor = start(ordered[anchorIndex].rect) + size(ordered[anchorIndex].rect);
+    const anchor = ordered[anchorIndex];
+    if (!anchor) return { document: doc, movedIds: [], gap: options.spacing };
+    let cursor = start(anchor.rect) + size(anchor.rect);
     for (let i = anchorIndex + 1; i < ordered.length; i++) {
+      const entry = ordered[i];
+      if (!entry) continue;
       const target = cursor + options.spacing;
-      place(ordered[i], target);
-      cursor = target + size(ordered[i].rect);
+      place(entry, target);
+      cursor = target + size(entry.rect);
     }
-    cursor = start(ordered[anchorIndex].rect);
+    cursor = start(anchor.rect);
     for (let i = anchorIndex - 1; i >= 0; i--) {
-      const target = cursor - options.spacing - size(ordered[i].rect);
-      place(ordered[i], target);
+      const entry = ordered[i];
+      if (!entry) continue;
+      const target = cursor - options.spacing - size(entry.rect);
+      place(entry, target);
       cursor = target;
     }
     return { ...applyMoves(doc, moves), gap: options.spacing };
   }
 
   const reference = options.target === 'artboard' ? referenceRect(doc, list, options) : null;
-  const spanStart = reference ? start(reference) : start(ordered[0].rect);
+  const firstEntry = ordered[0];
+  const lastEntry = ordered[ordered.length - 1];
+  if (!firstEntry || !lastEntry) return { document: doc, movedIds: [], gap: null };
+  const spanStart = reference ? start(reference) : start(firstEntry.rect);
   const spanEnd = reference
     ? start(reference) + size(reference)
-    : start(ordered[ordered.length - 1].rect) + size(ordered[ordered.length - 1].rect);
+    : start(lastEntry.rect) + size(lastEntry.rect);
 
   if ((options.by ?? 'edges') === 'centres') {
-    const first = reference ? spanStart : start(ordered[0].rect) + size(ordered[0].rect) / 2;
-    const last = reference
-      ? spanEnd
-      : start(ordered[ordered.length - 1].rect) + size(ordered[ordered.length - 1].rect) / 2;
+    const first = reference ? spanStart : start(firstEntry.rect) + size(firstEntry.rect) / 2;
+    const last = reference ? spanEnd : start(lastEntry.rect) + size(lastEntry.rect) / 2;
     const step = ordered.length > 1 ? (last - first) / (ordered.length - 1) : 0;
     ordered.forEach((entry, i) => {
       if (!reference && (i === 0 || i === ordered.length - 1)) return;

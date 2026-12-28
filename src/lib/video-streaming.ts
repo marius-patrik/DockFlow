@@ -178,7 +178,7 @@ export function parseDigestChallenge(header: string): DigestChallenge | null {
   if (!/^\s*Digest\s/i.test(header)) return null;
   const params = new Map<string, string>();
   for (const match of header.matchAll(/(\w+)=(?:"([^"]*)"|([^,\s]+))/g)) {
-    params.set(match[1].toLowerCase(), match[2] ?? match[3] ?? '');
+    params.set((match[1] ?? '').toLowerCase(), match[2] ?? match[3] ?? '');
   }
   const realm = params.get('realm');
   const nonce = params.get('nonce');
@@ -275,7 +275,7 @@ export function selectQualityVariant(
   const pool = within.length > 0 ? within : variants;
   const chosen = [...pool].sort(
     (a, b) => (b.height ?? 0) - (a.height ?? 0) || (b.bandwidth ?? 0) - (a.bandwidth ?? 0),
-  )[0];
+  )[0]!;
   return {
     chosen,
     restrictions,
@@ -336,7 +336,7 @@ export function parseSapAnnouncement(text: string): SapSession[] {
     else if (line.startsWith('s=')) name = line.slice(2).trim();
     else if (line.startsWith('c=')) {
       const parts = line.slice(2).split(/\s+/);
-      address = (parts[2] ?? '').split('/')[0];
+      address = (parts[2] ?? '').split('/')[0] ?? '';
     } else if (line.startsWith('m=')) {
       const parts = line.slice(2).split(/\s+/);
       media = {
@@ -347,7 +347,7 @@ export function parseSapAnnouncement(text: string): SapSession[] {
     } else if (line.startsWith('a=rtpmap:')) {
       const match = line.match(/^a=rtpmap:(\d+)\s+([^/\s]+)(?:\/(\d+))?(?:\/(\d+))?/);
       if (match) {
-        codec = match[2];
+        codec = match[2] ?? '';
         clockRate = match[3] ? Number(match[3]) : null;
         channels = match[4] ? Number(match[4]) : null;
       }
@@ -435,7 +435,7 @@ const xmlTag = (xml: string, tag: string): string | null => {
   const match = xml.match(
     new RegExp(`<(?:[\\w-]+:)?${tag}[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${tag}>`),
   );
-  return match ? decodeXml(match[1].trim()) : null;
+  return match ? decodeXml((match[1] ?? '').trim()) : null;
 };
 
 export function decodeXml(value: string): string {
@@ -451,8 +451,8 @@ export function decodeXml(value: string): string {
 export function parseUpnpDeviceDescription(xml: string, baseUrl: string): UpnpDevice {
   const serviceControl = (serviceType: string): string | null => {
     for (const block of xml.matchAll(/<service>([\s\S]*?)<\/service>/g)) {
-      if (xmlTag(block[1], 'serviceType')?.includes(serviceType)) {
-        const control = xmlTag(block[1], 'controlURL');
+      if (xmlTag(block[1] ?? '', 'serviceType')?.includes(serviceType)) {
+        const control = xmlTag(block[1] ?? '', 'controlURL');
         if (control) {
           try {
             return new URL(control, baseUrl).toString();
@@ -494,23 +494,23 @@ export function parseDidlLite(xml: string): UpnpItem[] {
   const attr = (attrs: string, name: string): string | null =>
     attrs.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? null;
   for (const match of xml.matchAll(/<(container|item)\s([^>]*)>([\s\S]*?)<\/\1>/g)) {
-    const [, kind, attrs, body] = match;
+    const [, kind, attrs = '', body = ''] = match;
     const res = body.match(/<res\s([^>]*)>([\s\S]*?)<\/res>/);
-    const protocolInfo = res ? attr(res[1], 'protocolInfo') : null;
-    const duration = res ? attr(res[1], 'duration') : null;
+    const protocolInfo = res ? attr(res[1] ?? '', 'protocolInfo') : null;
+    const duration = res ? attr(res[1] ?? '', 'duration') : null;
     const durationParts = duration?.split(':').map(Number);
     items.push({
       id: attr(attrs, 'id') ?? '',
       parentId: attr(attrs, 'parentID'),
       title: xmlTag(body, 'title') ?? '(untitled)',
       kind: kind as 'container' | 'item',
-      resourceUrl: res ? decodeXml(res[2].trim()) : null,
+      resourceUrl: res ? decodeXml((res[2] ?? '').trim()) : null,
       mimeType: protocolInfo?.split(':')[2] ?? null,
       durationSec:
         durationParts && durationParts.length === 3 && durationParts.every(Number.isFinite)
-          ? durationParts[0] * 3600 + durationParts[1] * 60 + durationParts[2]
+          ? (durationParts[0] ?? 0) * 3600 + (durationParts[1] ?? 0) * 60 + (durationParts[2] ?? 0)
           : null,
-      sizeBytes: res && attr(res[1], 'size') ? Number(attr(res[1], 'size')) : null,
+      sizeBytes: res && attr(res[1] ?? '', 'size') ? Number(attr(res[1] ?? '', 'size')) : null,
       childCount: attr(attrs, 'childCount') ? Number(attr(attrs, 'childCount')) : null,
     });
   }
@@ -525,7 +525,7 @@ export function parseSsdpResponse(text: string): {
   usn: string | null;
 } {
   const header = (name: string): string | null =>
-    text.match(new RegExp(`^${name}:\\s*(.+)$`, 'im'))?.[1].trim() ?? null;
+    text.match(new RegExp(`^${name}:\\s*(.+)$`, 'im'))?.[1]?.trim() ?? null;
   return {
     location: header('location'),
     server: header('server'),

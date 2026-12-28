@@ -80,13 +80,13 @@ describe('image preferences + performance (§23)', () => {
       historyCache: { cacheLevels: 99, historyStates: 0 },
       general: { beepWhenDone: 'yes' },
     });
-    expect(prefs.performance.memoryUsagePercent).toBe(100);
-    expect(prefs.historyCache.cacheLevels).toBe(8);
-    expect(prefs.historyCache.historyStates).toBe(1);
-    expect(prefs.general.beepWhenDone).toBe(false);
-    expect('bogus' in prefs.performance).toBe(false);
+    expect(prefs.performance!.memoryUsagePercent).toBe(100);
+    expect(prefs.historyCache!.cacheLevels).toBe(8);
+    expect(prefs.historyCache!.historyStates).toBe(1);
+    expect(prefs.general!.beepWhenDone).toBe(false);
+    expect('bogus' in prefs.performance!).toBe(false);
     expect(preferenceDiffs(prefs).length).toBe(3);
-    expect(resetPreferences(prefs, 'performance').performance.memoryUsagePercent).toBe(70);
+    expect(resetPreferences(prefs, 'performance').performance!.memoryUsagePercent).toBe(70);
     expect(preferenceDiffs(resetPreferences(prefs)).length).toBe(0);
   });
 
@@ -151,8 +151,8 @@ describe('image preferences + performance (§23)', () => {
       menuCustomisation: { hidden: ['File'], colours: { 'File>Save': '#ff0000', bad: 'red' } },
     });
     expect(state.activeWorkspaceId).toBe('essentials');
-    expect(state.customWorkspaces[0].panels).toEqual(['layers']);
+    expect(state.customWorkspaces[0]!.panels).toEqual(['layers']);
     expect(state.menuCustomisation.colours).toEqual({ 'File>Save': '#ff0000' });
-    expect(normalizeWorkspaceState(null).preferences.performance.memoryUsagePercent).toBe(70);
+    expect(normalizeWorkspaceState(null).preferences.performance?.memoryUsagePercent).toBe(70);
   });
 });

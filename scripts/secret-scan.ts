@@ -101,7 +101,7 @@ const RULES: Rule[] = [
     accept: (m) => {
       const [, user, password, host] = m;
       if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return false;
-      if (password === user) return false;
+      if (!password || password === user) return false;
       return (
         password.length >= 8 &&
         !PLACEHOLDER.test(password) &&
@@ -115,7 +115,7 @@ const RULES: Rule[] = [
     trigger: ['secret', 'password', 'passwd', 'api', 'token'],
     pattern:
       /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|auth[_-]?token|secret|password|passwd)\b\s*[:=]\s*['"`]([^'"`\s]{16,})['"`]/gi,
-    accept: (m) => !isPlaceholderValue(m[1]) && shannonEntropy(m[1]) > 3.5,
+    accept: (m) => !isPlaceholderValue(m[1]!) && shannonEntropy(m[1]!) > 3.5,
   },
 ];
 
@@ -224,7 +224,8 @@ function scanHistory(root: string): { findings: SecretFinding[]; scanned: number
   const blobs: { oid: string; size: number }[] = [];
   for (const line of checks) {
     const [oid, type, size] = line.split(' ');
-    if (type === 'blob' && Number(size) <= MAX_BYTES) blobs.push({ oid, size: Number(size) });
+    if (oid && type === 'blob' && Number(size) <= MAX_BYTES)
+      blobs.push({ oid, size: Number(size) });
   }
   const findings: SecretFinding[] = [];
   const chunk = 2000;

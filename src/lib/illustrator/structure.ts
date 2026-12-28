@@ -27,7 +27,10 @@ export interface Rect {
 export const MAX_ARTBOARDS = 1000;
 
 /** Built-in artboard presets (points; screen presets are px = pt). */
-export const ARTBOARD_PRESETS: { name: string; width: number; height: number }[] = [
+export const ARTBOARD_PRESETS: [
+  { name: string; width: number; height: number },
+  ...{ name: string; width: number; height: number }[],
+] = [
   { name: 'A5', width: 420, height: 595 },
   { name: 'A4', width: 595, height: 842 },
   { name: 'A3', width: 842, height: 1191 },
@@ -86,7 +89,15 @@ export function nodesOnArtboard(doc: VectorDocument, board: Artboard): VectorNod
   });
 }
 export const activeArtboard = (doc: VectorDocument): Artboard =>
-  doc.artboards.find((b) => b.id === doc.activeArtboardId) ?? doc.artboards[0];
+  doc.artboards.find((b) => b.id === doc.activeArtboardId) ??
+  doc.artboards[0] ?? {
+    id: doc.activeArtboardId,
+    name: 'Artboard 1',
+    x: 0,
+    y: 0,
+    width: 800,
+    height: 600,
+  };
 
 /** Create by drag rect or preset click (placed right of existing boards). */
 export function createArtboard(
@@ -106,7 +117,7 @@ export function createArtboard(
       }
     : {
         x: Math.max(...next.artboards.map((b) => b.x + b.width)) + gap,
-        y: next.artboards[0].y,
+        y: next.artboards[0]?.y ?? 0,
         width: preset?.width ?? 800,
         height: preset?.height ?? 600,
       };
@@ -162,7 +173,8 @@ export function deleteArtboard(
     next.nodes = next.nodes.filter((n) => !doomed.has(n.id));
   }
   next.artboards = next.artboards.filter((b) => b.id !== id);
-  if (next.activeArtboardId === id) next.activeArtboardId = next.artboards[0].id;
+  if (next.activeArtboardId === id)
+    next.activeArtboardId = next.artboards[0]?.id ?? next.activeArtboardId;
   return next;
 }
 /** Options-dialog edit: reference point 0..8 (reading order) stays fixed. */
@@ -214,6 +226,7 @@ export function reorderArtboard(doc: VectorDocument, id: string, toIndex: number
   const from = next.artboards.findIndex((b) => b.id === id);
   if (from < 0) return doc;
   const [board] = next.artboards.splice(from, 1);
+  if (!board) return doc;
   next.artboards.splice(Math.max(0, Math.min(next.artboards.length, toIndex)), 0, board);
   return next;
 }
@@ -235,7 +248,7 @@ export function rearrangeArtboards(
   const cellW = Math.max(...doc.artboards.map((b) => b.width)) + spacing;
   const cellH = Math.max(...doc.artboards.map((b) => b.height)) + spacing;
   let next = cloneDoc(doc);
-  const origin = { x: doc.artboards[0].x, y: doc.artboards[0].y };
+  const origin = { x: doc.artboards[0]?.x ?? 0, y: doc.artboards[0]?.y ?? 0 };
   doc.artboards.forEach((board, index) => {
     const target = {
       x: origin.x + (index % columns) * cellW,
@@ -258,7 +271,11 @@ export function fitArtboardToArtwork(
 ): VectorDocument {
   const nodes = selectionIds?.length
     ? doc.nodes.filter((n) => selectionIds.includes(n.id))
-    : nodesOnArtboard(doc, doc.artboards.find((b) => b.id === id) ?? doc.artboards[0]);
+    : nodesOnArtboard(
+        doc,
+        doc.artboards.find((b) => b.id === id) ??
+          doc.artboards[0] ?? { id, name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 },
+      );
   const bounds = boundsOf(nodes);
   if (!bounds) return doc;
   return updateArtboard(doc, id, bounds);
@@ -300,8 +317,9 @@ export function releaseArtboardsToRectangles(doc: VectorDocument): VectorDocumen
     });
   }
   const bounds = boundsOf(next.nodes) ?? { x: 0, y: 0, width: 800, height: 600 };
-  next.artboards = [{ id: newId('artboard'), name: 'Artboard 1', ...bounds }];
-  next.activeArtboardId = next.artboards[0].id;
+  const remainingBoard = { id: newId('artboard'), name: 'Artboard 1', ...bounds };
+  next.artboards = [remainingBoard];
+  next.activeArtboardId = remainingBoard.id;
   return next;
 }
 /** Range syntax: "all", "1", "1-3", "1,3", "1, 3-5" (1-based). */
@@ -378,7 +396,7 @@ export function navigateArtboard(
       : direction === 'last'
         ? doc.artboards.length - 1
         : Math.max(0, Math.min(doc.artboards.length - 1, index + (direction === 'next' ? 1 : -1)));
-  return { ...doc, activeArtboardId: doc.artboards[target].id };
+  return { ...doc, activeArtboardId: doc.artboards[target]?.id ?? doc.activeArtboardId };
 }
 /** View transform fitting a rect (one board / all boards) in a viewport. */
 export function zoomToFit(
@@ -472,7 +490,15 @@ export function effectiveLayerState(doc: VectorDocument, layerId?: string) {
     layer = layer.parentId ? (layerById(doc, layer.parentId) as LayerDef) : (undefined as never);
   }
   const own = layerById(doc, layerId) ?? doc.layers[0];
-  return { visible, locked, template, print, outline, color: own.color, dimImages: own.dimImages };
+  return {
+    visible,
+    locked,
+    template,
+    print,
+    outline,
+    color: own?.color ?? '#4f8ff7',
+    dimImages: own?.dimImages ?? 50,
+  };
 }
 export interface LayerTreeRow {
   layer: LayerDef;
@@ -497,7 +523,15 @@ export function layerTree(doc: VectorDocument, selectedIds: string[] = []): Laye
   walk(undefined, 0);
   return rows;
 }
-const LAYER_COLORS = ['#4f8ff7', '#e03131', '#2f9e44', '#f08c00', '#7048e8', '#e64980', '#0ca678'];
+const LAYER_COLORS: [string, ...string[]] = [
+  '#4f8ff7',
+  '#e03131',
+  '#2f9e44',
+  '#f08c00',
+  '#7048e8',
+  '#e64980',
+  '#0ca678',
+];
 export function createLayer(
   doc: VectorDocument,
   options: {
@@ -512,7 +546,7 @@ export function createLayer(
     options.name ?? `${options.parentId ? 'Sublayer' : 'Layer'} ${next.layers.length + 1}`,
   );
   layer.parentId = options.parentId;
-  layer.color = LAYER_COLORS[next.layers.length % LAYER_COLORS.length];
+  layer.color = LAYER_COLORS[next.layers.length % LAYER_COLORS.length] ?? LAYER_COLORS[0];
   if (options.template) {
     layer.template = true;
     layer.locked = true;
@@ -575,7 +609,7 @@ export function deleteLayer(
   }
   if (next.layers.every((l) => doomed.has(l.id))) return doc;
   next.layers = next.layers.filter((l) => !doomed.has(l.id));
-  const fallback = next.layers[0].id;
+  const fallback = next.layers[0]?.id ?? next.activeLayerId;
   next.nodes = options.deleteArtwork
     ? next.nodes.filter((n) => !doomed.has(n.layerId ?? ''))
     : next.nodes.map((n) => (doomed.has(n.layerId ?? '') ? { ...n, layerId: fallback } : n));
@@ -587,6 +621,7 @@ export function mergeLayers(doc: VectorDocument, ids: string[]): VectorDocument 
   const selected = doc.layers.filter((l) => ids.includes(l.id));
   if (selected.length < 2) return doc;
   const target = selected[0];
+  if (!target) return doc;
   const next = cloneDoc(doc);
   const doomed = new Set(selected.slice(1).map((l) => l.id));
   next.nodes = next.nodes.map((n) =>
@@ -670,6 +705,7 @@ export function arrangeNode(
   const index = next.nodes.findIndex((n) => n.id === nodeId);
   if (index < 0) return doc;
   const [node] = next.nodes.splice(index, 1);
+  if (!node) return doc;
   const target =
     direction === 'front'
       ? next.nodes.length
@@ -692,7 +728,7 @@ export function groupNodes(doc: VectorDocument, nodeIds: string[]): VectorDocume
     appearance: { items: [], opacity: 1 },
     visible: true,
     locked: false,
-    layerId: members[0].layerId ?? next.activeLayerId,
+    layerId: members[0]?.layerId ?? next.activeLayerId,
   });
   return next;
 }
@@ -737,11 +773,14 @@ export function applyLayerComp(doc: VectorDocument, compId: string): VectorDocum
   const comp = doc.layerComps.find((c) => c.id === compId);
   if (!comp) return doc;
   const next = cloneDoc(doc);
-  for (const layer of next.layers)
-    if (layer.id in comp.visibility) layer.visible = comp.visibility[layer.id];
-  next.nodes = next.nodes.map((n) =>
-    n.id in comp.nodeVisibility ? { ...n, visible: comp.nodeVisibility[n.id] } : n,
-  );
+  for (const layer of next.layers) {
+    const visible = comp.visibility[layer.id];
+    if (visible !== undefined) layer.visible = visible;
+  }
+  next.nodes = next.nodes.map((n) => {
+    const visible = comp.nodeVisibility[n.id];
+    return visible === undefined ? n : { ...n, visible };
+  });
   return next;
 }
 /**

@@ -224,7 +224,7 @@ export function GitHubSection({
         defaultBranch={meta.data?.defaultBranch ?? 'main'}
         branchNames={(branches.data?.branches ?? [])
           .filter((item) => !item.remote)
-          .map((item) => item.name)}
+          .flatMap((item) => (item.name ? [item.name] : []))}
         labels={meta.data?.labels ?? []}
         collaborators={meta.data?.collaborators ?? []}
         onCreated={() => {

@@ -222,7 +222,7 @@ export function classifyAccess(raw: string): AccessClassification {
   }
   const schemeMatch =
     /^([a-z][a-z0-9+.-]*):\/\//i.exec(input) ?? /^([a-z][a-z0-9+.-]*):/i.exec(input);
-  let scheme = schemeMatch ? schemeMatch[1].toLowerCase() : 'file';
+  let scheme = schemeMatch ? (schemeMatch[1] ?? '').toLowerCase() : 'file';
   if (scheme === 'http' || scheme === 'https') {
     if (HLS_EXT.test(input)) scheme = 'hls';
     else if (DASH_EXT.test(input)) scheme = 'dash';

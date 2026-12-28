@@ -40,7 +40,7 @@ describe('document smartart', () => {
       }
       const svg = smartArtSvg(graphic);
       expect(svg).toContain('<svg');
-      expect(svg).toContain(graphic.items[0].text);
+      expect(svg).toContain(graphic.items[0]!.text);
     }
   });
 
@@ -69,18 +69,18 @@ describe('document smartart', () => {
   test('text pane operations: add/remove/move/promote/demote/edit', () => {
     let graphic = defaultSmartArt('org-chart');
     graphic = addSmartArtItem(graphic, 0, 'New manager');
-    expect(graphic.items[1].text).toBe('New manager');
+    expect(graphic.items[1]!.text).toBe('New manager');
     graphic = setSmartArtItemText(graphic, 1, 'VP');
-    expect(graphic.items[1].text).toBe('VP');
+    expect(graphic.items[1]!.text).toBe('VP');
     graphic = setSmartArtItemLevel(graphic, 1, 0);
-    expect(graphic.items[1].level).toBe(0);
+    expect(graphic.items[1]!.level).toBe(0);
     graphic = setSmartArtItemLevel(graphic, 0, 2);
-    expect(graphic.items[0].level).toBe(0);
+    expect(graphic.items[0]!.level).toBe(0);
     const before = graphic.items.map((i) => i.text);
     graphic = moveSmartArtItem(graphic, 1, 1);
     expect(graphic.items.map((i) => i.text)).not.toEqual(before);
     graphic = moveSmartArtItem(graphic, 0, -1);
-    expect(graphic.items[0].text).toBe(before[0]);
+    expect(graphic.items[0]!.text).toBe(before[0]!);
     const count = graphic.items.length;
     graphic = removeSmartArtItem(graphic, 0);
     expect(graphic.items).toHaveLength(count - 1);
@@ -91,9 +91,9 @@ describe('document smartart', () => {
   test('change layout keeps items; reset restores samples; colours/styles render', () => {
     const graphic = setSmartArtItemText(defaultSmartArt('basic-process'), 0, 'Alpha <&>');
     const cycled = changeSmartArtLayout(graphic, 'basic-cycle');
-    expect(cycled.items[0].text).toBe('Alpha <&>');
+    expect(cycled.items[0]!.text).toBe('Alpha <&>');
     expect(smartArtSvg(cycled)).toContain('Alpha &lt;&amp;&gt;');
-    expect(resetSmartArt(cycled).items[0].text).toBe('Plan');
+    expect(resetSmartArt(cycled).items[0]!.text).toBe('Plan');
     for (const styleId of ['simple', 'polished', 'intense', 'outline'] as const) {
       expect(smartArtSvg({ ...graphic, styleId })).toContain('<svg');
     }
@@ -107,8 +107,8 @@ describe('document smartart', () => {
     expect(smartArtToText(graphic)).toBe('Director\n\tManager\n\tManager\n\t\tTeam\n\t\tTeam');
     const shapes = smartArtToShapes(graphic);
     expect(shapes).toHaveLength(graphic.items.length);
-    expect(shapes[0].text).toBe('Director');
-    expect(shapes[0].widthCm).toBeGreaterThan(0);
+    expect(shapes[0]!.text).toBe('Director');
+    expect(shapes[0]!.widthCm).toBeGreaterThan(0);
     const picture = smartArtToShapes(defaultSmartArt('picture-list'));
     expect(picture).toHaveLength(3);
   });

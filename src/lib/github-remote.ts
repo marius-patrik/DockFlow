@@ -58,7 +58,8 @@ export interface PullRequestPrefill {
  */
 export function pullRequestPrefill(branch: string, commitSubjects: string[]): PullRequestPrefill {
   const subjects = commitSubjects.map((subject) => subject.trim()).filter(Boolean);
-  const title = subjects.length === 1 ? subjects[0] : pullRequestTitleFromBranch(branch);
+  const title =
+    (subjects.length === 1 ? subjects[0] : (pullRequestTitleFromBranch(branch) ?? '')) ?? '';
   const body =
     subjects.length > 0
       ? `## Changes\n\n${[...subjects]

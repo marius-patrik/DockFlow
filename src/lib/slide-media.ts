@@ -203,7 +203,7 @@ export function parseWebVtt(vtt: string): CaptionCue[] {
     const lines = block.split('\n').filter((l) => l.trim());
     const timing = lines.find((l) => l.includes('-->'));
     if (!timing) continue;
-    const [start, end] = timing.split('-->').map((s) => s.trim().split(' ')[0]);
+    const [start = '', end = ''] = timing.split('-->').map((s) => s.trim().split(' ')[0]);
     const text = lines
       .slice(lines.indexOf(timing) + 1)
       .join(' ')
@@ -308,7 +308,7 @@ export function svgToShapes(svg: string, deck: SlideDeck): SlideShape[] {
   const fill = (attrs: string) => attrs.match(/fill\s*=\s*"([^"]+)"/)?.[1] || '#2563eb';
   const scale = Math.min(deck.widthIn, deck.heightIn) / 400;
   for (const m of svg.matchAll(/<(rect|circle|ellipse|line)\b([^>]*)\/?>/g)) {
-    const [, tag, attrs] = m;
+    const [, tag, attrs = ''] = m;
     if (tag === 'rect') {
       shapes.push(
         makeSlideShape({
@@ -351,13 +351,13 @@ export function svgToShapes(svg: string, deck: SlideDeck): SlideShape[] {
     shapes.push(
       makeSlideShape({
         kind: 'text',
-        x: num(m[1], 'x', 0) * scale + 1,
-        y: num(m[1], 'y', 0) * scale + 1,
+        x: num(m[1] ?? '', 'x', 0) * scale + 1,
+        y: num(m[1] ?? '', 'y', 0) * scale + 1,
         w: 3,
         h: 0.5,
-        text: m[2].trim(),
+        text: (m[2] ?? '').trim(),
         fill: 'transparent',
-        color: fill(m[1]),
+        color: fill(m[1] ?? ''),
       }),
     );
     if (shapes.length >= 200) break;

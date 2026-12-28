@@ -23,5 +23,5 @@ export function parseFilter(value: string): FilterValue | null {
   const match = value.trim().match(/^([\w-]+)\(\s*(-?[\d.]+)(px|deg|%)?\s*\)$/);
   if (!match) return null;
   if (!FILTER_FUNCTIONS.some((entry) => entry.fn === match[1])) return null;
-  return { fn: match[1], amount: Number.parseFloat(match[2]), unit: match[3] ?? '' };
+  return { fn: match[1] ?? '', amount: Number.parseFloat(match[2] ?? ''), unit: match[3] ?? '' };
 }

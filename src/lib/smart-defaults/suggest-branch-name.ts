@@ -20,7 +20,7 @@ function repoPrefixStyle(existingBranches: string[]): string {
   const votes = new Map<string, number>();
   for (const branch of existingBranches) {
     const match = /^([a-z][a-z0-9-]*)\//.exec(branch);
-    if (match) votes.set(match[1], (votes.get(match[1]) ?? 0) + 1);
+    if (match) votes.set(match[1] ?? '', (votes.get(match[1] ?? '') ?? 0) + 1);
   }
   const majority = [...votes.entries()].sort(
     (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
@@ -58,8 +58,11 @@ export function suggestBranchName(context: {
 
   let candidate = '';
   const conventional = /^([a-z]+)(?:\([^)]*\))?!?:\s*(.+)$/.exec(firstLine);
-  if (conventional && (CONVENTIONAL_PREFIXES as readonly string[]).includes(conventional[1])) {
-    const slug = slugifyName(conventional[2]);
+  if (
+    conventional &&
+    (CONVENTIONAL_PREFIXES as readonly string[]).includes(conventional[1] ?? '')
+  ) {
+    const slug = slugifyName(conventional[2] ?? '');
     if (slug) candidate = `${conventional[1]}/${slug}`;
   }
   if (!candidate && firstLine) {

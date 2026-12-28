@@ -58,8 +58,8 @@ describe('units and new document', () => {
   test('intent presets cover all five intents', () => {
     for (const intent of ['print', 'web', 'mobile', 'film-video', 'art-illustration'] as const)
       expect(intentPresets(intent).length).toBeGreaterThan(0);
-    expect(intentPresets('print')[0].colorMode).toBe('cmyk');
-    expect(intentPresets('web')[0].colorMode).toBe('rgb');
+    expect(intentPresets('print')[0]!.colorMode).toBe('cmyk');
+    expect(intentPresets('web')[0]!.colorMode).toBe('rgb');
   });
   test('spec grid, orientation, linked bleed', () => {
     const doc = createFromSpec({
@@ -78,9 +78,9 @@ describe('units and new document', () => {
       bleedLinked: true,
     });
     expect(doc.artboards).toHaveLength(6);
-    expect(doc.artboards[0].width).toBe(200); // landscape swaps
-    expect(doc.artboards[1].x).toBe(210);
-    expect(doc.artboards[3].y).toBe(110);
+    expect(doc.artboards[0]!.width).toBe(200); // landscape swaps
+    expect(doc.artboards[1]!.x).toBe(210);
+    expect(doc.artboards[3]!.y).toBe(110);
     expect(doc.bleed).toEqual({ top: 9, right: 9, bottom: 9, left: 9 });
     expect(doc.colorMode).toBe('cmyk');
     expect(doc.viewPrefs.outlinePreview).toBe(true);
@@ -89,9 +89,9 @@ describe('units and new document', () => {
     const spec = normalizeNewDocumentSpec({ artboardCount: 99999, width: -5 });
     expect(spec.artboardCount).toBe(1000);
     expect(spec.width).toBeGreaterThan(0);
-    const preset = specFromPreset(intentPresets('print')[0]);
+    const preset = specFromPreset(intentPresets('print')[0]!);
     expect(preset.unit).toBe('mm');
-    expect(createFromSpec(preset).artboards[0].width).toBeCloseTo(unitToPoints(210, 'mm'), 1);
+    expect(createFromSpec(preset).artboards[0]!.width).toBeCloseTo(unitToPoints(210, 'mm'), 1);
   });
 });
 
@@ -99,11 +99,11 @@ describe('templates and recents', () => {
   test('builtin gallery categories and instantiate isolation', () => {
     const templates = builtinTemplates();
     expect(templateCategories(templates)).toContain('Print');
-    const doc = instantiateTemplate(templates[0], 'My poster');
+    const doc = instantiateTemplate(templates[0]!, 'My poster');
     expect(doc.name).toBe('My poster');
     expect(doc.nodes.length).toBeGreaterThan(0);
     doc.nodes = [];
-    expect(templates[0].document.nodes.length).toBeGreaterThan(0);
+    expect(templates[0]!.document.nodes.length).toBeGreaterThan(0);
   });
   test('user template round-trip', () => {
     const source = createDocument('Brand sheet');
@@ -117,8 +117,8 @@ describe('templates and recents', () => {
     recents = recordRecent(recents, { documentId: 1, name: 'A' }, 300);
     expect(recents.map((r) => r.name)).toEqual(['A', 'B']);
     recents = toggleRecentPin(recents, 1);
-    expect(recents[0].name).toBe('B');
-    expect(recents[0].pinned).toBe(true);
+    expect(recents[0]!.name).toBe('B');
+    expect(recents[0]!.pinned).toBe(true);
     recents = reconcileRecents(recents, [2]);
     expect(recents.find((r) => r.name === 'A')?.missing).toBe(true);
     expect(clearRecents(recents).map((r) => r.name)).toEqual(['B']);
@@ -170,7 +170,7 @@ describe('save, autosave, recovery, close, versions', () => {
       },
     ];
     const versions = addVersion([], before, 'First', 1000);
-    expect(versions[0].label).toBe('First');
+    expect(versions[0]!.label).toBe('First');
     const diff = compareVersions(before, after);
     expect(diff.addedNames).toEqual(['Box']);
     expect(diff.nameChanged).toBe(true);
@@ -228,6 +228,6 @@ describe('setup, profiles, fonts', () => {
     expect(fonts[0]).toMatchObject({ family: 'Missing Sans', uses: 1, missing: true });
     const replaced = replaceFont(doc, 'Missing Sans', 'Noto Sans');
     expect(replaced.replaced).toBe(1);
-    expect(documentFonts(replaced.document, ['Noto Sans'])[0].missing).toBe(false);
+    expect(documentFonts(replaced.document, ['Noto Sans'])[0]!.missing).toBe(false);
   });
 });

@@ -77,7 +77,7 @@ export const PRINTERS: PrinterProperties[] = [
 ];
 
 export function printerById(id: unknown): PrinterProperties {
-  return PRINTERS.find((printer) => printer.id === id) ?? PRINTERS[0];
+  return PRINTERS.find((printer) => printer.id === id) ?? PRINTERS[0]!;
 }
 
 /* ---------------- Settings ---------------- */
@@ -399,8 +399,8 @@ export function bookletSides(pages: number[]): Array<[number, number]> {
   let low = 0;
   let high = padded.length - 1;
   while (low < high) {
-    sides.push([padded[high], padded[low]]);
-    sides.push([padded[low + 1], padded[high - 1]]);
+    sides.push([padded[high] ?? 0, padded[low] ?? 0]);
+    sides.push([padded[low + 1] ?? 0, padded[high - 1] ?? 0]);
     low += 2;
     high -= 2;
   }
@@ -479,11 +479,11 @@ export function planPrintJob(rawSettings: unknown, info: PrintDocInfo): PrintJob
   const duplex = settings.duplex !== 'one-sided' || settings.booklet;
   const sheetsPerCopy: Array<{ front: PagePlacement[]; back: PagePlacement[] | null }> = [];
   for (let i = 0; i < sides.length; i += duplex ? 2 : 1) {
-    sheetsPerCopy.push({ front: sides[i], back: duplex ? (sides[i + 1] ?? []) : null });
+    sheetsPerCopy.push({ front: sides[i] ?? [], back: duplex ? (sides[i + 1] ?? []) : null });
   }
   const ordered: PrintSheet[] = [];
   const emit = (copy: number, sheetIndex: number) => {
-    const sheet = sheetsPerCopy[sheetIndex];
+    const sheet = sheetsPerCopy[sheetIndex]!;
     const source = sheetIndex === 0 ? settings.sourceFirstPage : settings.sourceRest;
     ordered.push({
       copy,

@@ -498,9 +498,9 @@ export function cycleTool(key: string, currentTool: string, backwards = false): 
   const group = TOOL_GROUPS.find((g) => g.key === key.toUpperCase());
   if (!group) return null;
   const index = group.tools.indexOf(currentTool);
-  if (index === -1) return group.tools[0];
+  if (index === -1) return group.tools[0] ?? '';
   const next = (index + (backwards ? -1 : 1) + group.tools.length) % group.tools.length;
-  return group.tools[next];
+  return group.tools[next] ?? '';
 }
 
 export const SHORTCUT_CATALOGUE: ShortcutBinding[] = [

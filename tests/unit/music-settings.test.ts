@@ -92,8 +92,8 @@ describe('sections', () => {
       'settings',
     ]);
     expect(moveSection(sections, 'stats', -1)).toEqual(sections);
-    expect(toggleSection(sections, 'settings')[1].visible).toBe(true);
-    expect(toggleSection(sections, 'stats')[0].visible).toBe(true);
+    expect(toggleSection(sections, 'settings')[1]!.visible).toBe(true);
+    expect(toggleSection(sections, 'stats')[0]!.visible).toBe(true);
   });
 
   test('source priority dedupes and completes', () => {
@@ -126,8 +126,8 @@ describe('custom EQ presets', () => {
   test('save, replace, clamp, built-in names refused, delete', () => {
     let presets = saveCustomEqPreset([], 'Mine', [99, 1, 2]);
     expect(presets).toHaveLength(1);
-    expect(presets[0].gains[0]).toBe(12);
-    expect(presets[0].gains).toHaveLength(10);
+    expect(presets[0]!.gains[0]).toBe(12);
+    expect(presets[0]!.gains).toHaveLength(10);
     presets = saveCustomEqPreset(presets, 'mine', [0, 0, 0]);
     expect(presets).toHaveLength(1);
     expect(saveCustomEqPreset(presets, 'rock', [1])).toHaveLength(1);

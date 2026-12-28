@@ -362,11 +362,11 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
       const body = items
         .map((item) => {
           if (item.kind === 'text')
-            return `<text x="${f3(item.points[0][0])}" y="${f3(item.points[0][1])}" font-size="${f3(item.size ?? 1.27)}" fill="${item.color}">${esc(item.text ?? '')}</text>`;
+            return `<text x="${f3((item.points[0] ?? [0, 0])[0])}" y="${f3((item.points[0] ?? [0, 0])[1])}" font-size="${f3(item.size ?? 1.27)}" fill="${item.color}">${esc(item.text ?? '')}</text>`;
           if (item.kind === 'circle')
-            return `<circle cx="${f3(item.points[0][0])}" cy="${f3(item.points[0][1])}" r="${f3(item.width)}" fill="${item.filled ? item.color : 'none'}" stroke="${item.color}" stroke-width="0.15"/>`;
+            return `<circle cx="${f3((item.points[0] ?? [0, 0])[0])}" cy="${f3((item.points[0] ?? [0, 0])[1])}" r="${f3(item.width)}" fill="${item.filled ? item.color : 'none'}" stroke="${item.color}" stroke-width="0.15"/>`;
           if (item.kind === 'rect')
-            return `<rect x="${f3(item.points[0][0])}" y="${f3(item.points[0][1])}" width="${f3(item.points[1][0] - item.points[0][0])}" height="${f3(item.points[1][1] - item.points[0][1])}" fill="${item.filled ? item.color : 'none'}" stroke="${item.color}" stroke-width="${f3(item.width)}"/>`;
+            return `<rect x="${f3((item.points[0] ?? [0, 0])[0])}" y="${f3((item.points[0] ?? [0, 0])[1])}" width="${f3((item.points[1] ?? [0, 0])[0] - (item.points[0] ?? [0, 0])[0])}" height="${f3((item.points[1] ?? [0, 0])[1] - (item.points[0] ?? [0, 0])[1])}" fill="${item.filled ? item.color : 'none'}" stroke="${item.color}" stroke-width="${f3(item.width)}"/>`;
           return `<polyline points="${item.points.map(([x, y]) => `${f3(x)},${f3(y)}`).join(' ')}" fill="none" stroke="${item.color}" stroke-width="${f3(item.width)}"/>`;
         })
         .join('\n');
@@ -384,33 +384,33 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
           for (const item of items) {
             if (item.kind === 'text')
               api.text(
-                item.points[0][0] * scale,
-                item.points[0][1] * scale,
+                (item.points[0] ?? [0, 0])[0] * scale,
+                (item.points[0] ?? [0, 0])[1] * scale,
                 (item.size ?? 1.27) * scale,
                 item.text ?? '',
               );
             else if (item.kind === 'circle')
               api.circle(
-                item.points[0][0] * scale,
-                item.points[0][1] * scale,
+                (item.points[0] ?? [0, 0])[0] * scale,
+                (item.points[0] ?? [0, 0])[1] * scale,
                 item.width * scale,
                 item.filled ?? false,
               );
             else if (item.kind === 'rect')
               api.rect(
-                item.points[0][0] * scale,
-                item.points[0][1] * scale,
-                (item.points[1][0] - item.points[0][0]) * scale,
-                (item.points[1][1] - item.points[0][1]) * scale,
+                (item.points[0] ?? [0, 0])[0] * scale,
+                (item.points[0] ?? [0, 0])[1] * scale,
+                ((item.points[1] ?? [0, 0])[0] - (item.points[0] ?? [0, 0])[0]) * scale,
+                ((item.points[1] ?? [0, 0])[1] - (item.points[0] ?? [0, 0])[1]) * scale,
                 item.filled ?? false,
               );
             else
               for (let i = 1; i < item.points.length; i++)
                 api.line(
-                  item.points[i - 1][0] * scale,
-                  item.points[i - 1][1] * scale,
-                  item.points[i][0] * scale,
-                  item.points[i][1] * scale,
+                  (item.points[i - 1] ?? [0, 0])[0] * scale,
+                  (item.points[i - 1] ?? [0, 0])[1] * scale,
+                  (item.points[i] ?? [0, 0])[0] * scale,
+                  (item.points[i] ?? [0, 0])[1] * scale,
                   item.width * scale,
                 );
           }
@@ -428,9 +428,9 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
             '8',
             'SCHEMATIC',
             '10',
-            f3(item.points[0][0] * scale),
+            f3((item.points[0] ?? [0, 0])[0] * scale),
             '20',
-            f3(-item.points[0][1] * scale),
+            f3(-(item.points[0] ?? [0, 0])[1] * scale),
             '40',
             f3((item.size ?? 1.27) * scale),
             '1',
@@ -443,9 +443,9 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
             '8',
             'SCHEMATIC',
             '10',
-            f3(item.points[0][0] * scale),
+            f3((item.points[0] ?? [0, 0])[0] * scale),
             '20',
-            f3(-item.points[0][1] * scale),
+            f3(-(item.points[0] ?? [0, 0])[1] * scale),
             '40',
             f3(item.width * scale),
           );
@@ -454,9 +454,9 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
             item.kind === 'rect'
               ? ([
                   item.points[0],
-                  [item.points[1][0], item.points[0][1]],
+                  [(item.points[1] ?? [0, 0])[0], (item.points[0] ?? [0, 0])[1]],
                   item.points[1],
-                  [item.points[0][0], item.points[1][1]],
+                  [(item.points[0] ?? [0, 0])[0], (item.points[1] ?? [0, 0])[1]],
                   item.points[0],
                 ] as Array<[number, number]>)
               : item.points;
@@ -467,13 +467,13 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
               '8',
               'SCHEMATIC',
               '10',
-              f3(pts[i - 1][0] * scale),
+              f3((pts[i - 1] ?? [0, 0])[0] * scale),
               '20',
-              f3(-pts[i - 1][1] * scale),
+              f3(-(pts[i - 1] ?? [0, 0])[1] * scale),
               '11',
-              f3(pts[i][0] * scale),
+              f3((pts[i] ?? [0, 0])[0] * scale),
               '21',
-              f3(-pts[i][1] * scale),
+              f3(-(pts[i] ?? [0, 0])[1] * scale),
             );
         }
       }
@@ -486,26 +486,26 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
       for (const item of items) {
         if (item.kind === 'text')
           lines.push(
-            `PU${u(item.points[0][0])},${u(height - item.points[0][1])};LB${(item.text ?? '').replaceAll(';', ',')}\x03`,
+            `PU${u((item.points[0] ?? [0, 0])[0])},${u(height - (item.points[0] ?? [0, 0])[1])};LB${(item.text ?? '').replaceAll(';', ',')}\x03`,
           );
         else if (item.kind === 'circle')
           lines.push(
-            `PU${u(item.points[0][0])},${u(height - item.points[0][1])};CI${u(item.width)};`,
+            `PU${u((item.points[0] ?? [0, 0])[0])},${u(height - (item.points[0] ?? [0, 0])[1])};CI${u(item.width)};`,
           );
         else {
           const pts =
             item.kind === 'rect'
               ? ([
                   item.points[0],
-                  [item.points[1][0], item.points[0][1]],
+                  [(item.points[1] ?? [0, 0])[0], (item.points[0] ?? [0, 0])[1]],
                   item.points[1],
-                  [item.points[0][0], item.points[1][1]],
+                  [(item.points[0] ?? [0, 0])[0], (item.points[1] ?? [0, 0])[1]],
                   item.points[0],
                 ] as Array<[number, number]>)
               : item.points;
           if (pts.length)
             lines.push(
-              `PU${u(pts[0][0])},${u(height - pts[0][1])};PD${pts
+              `PU${u((pts[0] ?? [0, 0])[0])},${u(height - (pts[0] ?? [0, 0])[1])};PD${pts
                 .slice(1)
                 .map(([x, y]) => `${u(x)},${u(height - y)}`)
                 .join(',')};PU;`,
@@ -521,12 +521,12 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
       if (item.kind === 'text')
         lines.push(
           `/Helvetica findfont ${f3((item.size ?? 1.27) * scale * pt)} scalefont setfont`,
-          `${f3(item.points[0][0] * scale * pt)} ${f3((height - item.points[0][1]) * scale * pt)} moveto (${(item.text ?? '').replaceAll(/[()\\]/g, '')}) show`,
+          `${f3((item.points[0] ?? [0, 0])[0] * scale * pt)} ${f3((height - (item.points[0] ?? [0, 0])[1]) * scale * pt)} moveto (${(item.text ?? '').replaceAll(/[()\\]/g, '')}) show`,
         );
       else if (item.kind === 'circle')
         lines.push(
           'newpath',
-          `${f3(item.points[0][0] * scale * pt)} ${f3((height - item.points[0][1]) * scale * pt)} ${f3(item.width * scale * pt)} 0 360 arc`,
+          `${f3((item.points[0] ?? [0, 0])[0] * scale * pt)} ${f3((height - (item.points[0] ?? [0, 0])[1]) * scale * pt)} ${f3(item.width * scale * pt)} 0 360 arc`,
           item.filled ? 'fill' : 'stroke',
         );
       else {
@@ -534,9 +534,9 @@ export function plotSchematic(schematic: Schematic, options: PlotSheetOptions): 
           item.kind === 'rect'
             ? ([
                 item.points[0],
-                [item.points[1][0], item.points[0][1]],
+                [(item.points[1] ?? [0, 0])[0], (item.points[0] ?? [0, 0])[1]],
                 item.points[1],
-                [item.points[0][0], item.points[1][1]],
+                [(item.points[0] ?? [0, 0])[0], (item.points[1] ?? [0, 0])[1]],
               ] as Array<[number, number]>)
             : item.points;
         if (pts.length)

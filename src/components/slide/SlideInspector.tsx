@@ -447,7 +447,7 @@ export function SlideInspector(props: SlideInspectorProps) {
                     .join('\n')}
                   onBlur={(e) => {
                     const lines = e.target.value.split('\n').filter((l) => l.trim());
-                    const categories = lines.map((l) => l.split(',')[0].trim());
+                    const categories = lines.map((l) => (l.split(',')[0] ?? '').trim());
                     const values = lines.map((l) => Number(l.split(',')[1]) || 0);
                     shape({
                       chart: {

@@ -45,7 +45,7 @@ const vec = (value: unknown, fallback: Vec3): Vec3 =>
     ? [finite(value[0], fallback[0]), finite(value[1], fallback[1]), finite(value[2], fallback[2])]
     : fallback;
 
-const axisIndex = (axis: CadAxis): number => (axis === 'x' ? 0 : axis === 'y' ? 1 : 2);
+const axisIndex = (axis: CadAxis): 0 | 1 | 2 => (axis === 'x' ? 0 : axis === 'y' ? 1 : 2);
 
 const axisVector = (axis: CadAxis, sign: 1 | -1): Vec3 => {
   const v: Vec3 = [0, 0, 0];

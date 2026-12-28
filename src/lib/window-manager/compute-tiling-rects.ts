@@ -125,8 +125,8 @@ function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y')
   const [first, second] = splitPair(area, gap, axis);
   const next = axis === 'x' ? 'y' : 'x';
   return [
-    ...bspRects(firstCount, first, gap, next),
-    ...bspRects(count - firstCount, second, gap, next),
+    ...bspRects(firstCount, first!, gap, next),
+    ...bspRects(count - firstCount, second!, gap, next),
   ];
 }
 

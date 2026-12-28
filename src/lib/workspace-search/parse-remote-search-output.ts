@@ -20,8 +20,8 @@ export function parseRemoteSearchOutput(
     if (results.length >= cap) break;
     if (!rawLine || rawLine === '--') continue;
     const match = /^\.?\/?(.+?):(\d+):(.*)$/.exec(rawLine);
-    if (match && acceptPath(match[1])) {
-      const path = match[1];
+    if (match && acceptPath(match[1] ?? '')) {
+      const path = match[1] ?? '';
       const line = Number(match[2]);
       const before = (pendingContext.get(path) ?? []).filter(
         (entry) => entry.line < line && entry.line >= line - contextLines,
@@ -30,7 +30,7 @@ export function parseRemoteSearchOutput(
       const result: SearchMatchResult = {
         path,
         line,
-        preview: match[3].trim().slice(0, 200),
+        preview: (match[3] ?? '').trim().slice(0, 200),
         ...(before.length > 0 ? { contextBefore: before } : {}),
       };
       results.push(result);
@@ -39,10 +39,10 @@ export function parseRemoteSearchOutput(
     }
     if (contextLines <= 0) continue;
     const context = /^\.?\/?(.+?)-(\d+)-(.*)$/.exec(rawLine);
-    if (!context || !acceptPath(context[1])) continue;
-    const path = context[1];
+    if (!context || !acceptPath(context[1] ?? '')) continue;
+    const path = context[1] ?? '';
     const line = Number(context[2]);
-    const preview = context[3].trim().slice(0, 200);
+    const preview = (context[3] ?? '').trim().slice(0, 200);
     const pending = pendingContext.get(path) ?? [];
     pending.push({ line, preview });
     pendingContext.set(path, pending.slice(-contextLines));

@@ -200,20 +200,23 @@ function hexColour(value: unknown): string {
 }
 
 export function chartSchemeColours(id: string): string[] {
-  return (CHART_COLOUR_SCHEMES.find((scheme) => scheme.id === id) ?? CHART_COLOUR_SCHEMES[0])
-    .colours;
+  return (
+    CHART_COLOUR_SCHEMES.find((scheme) => scheme.id === id)?.colours ??
+    CHART_COLOUR_SCHEMES[0]?.colours ??
+    []
+  );
 }
 
 export function seriesColour(chart: DocumentChart, seriesIndex: number): string {
   const explicit = chart.series[seriesIndex]?.colour;
   if (explicit) return explicit;
   const colours = chartSchemeColours(chart.colourSchemeId);
-  return colours[seriesIndex % colours.length];
+  return colours[seriesIndex % colours.length] ?? '';
 }
 
 export function categoryColour(chart: DocumentChart, categoryIndex: number): string {
   const colours = chartSchemeColours(chart.colourSchemeId);
-  return colours[categoryIndex % colours.length];
+  return colours[categoryIndex % colours.length] ?? '';
 }
 
 const SAMPLE_CATEGORIES = ['Q1', 'Q2', 'Q3', 'Q4'];
@@ -440,8 +443,8 @@ export function parseChartDataText(source: string): {
       .filter((line) => line.trim().length > 0)
       .map((line) => line.split(separator).map((cell) => cell.trim().replace(/^"|"$/g, '')));
   }
-  if (rows.length < 2 || rows[0].length < 2) return null;
-  const seriesNames = rows[0].slice(1, MAX_SERIES + 1);
+  if (rows.length < 2 || rows[0]!.length < 2) return null;
+  const seriesNames = rows[0]!.slice(1, MAX_SERIES + 1);
   const dataRows = rows.slice(1, MAX_CATEGORIES + 1);
   return {
     categories: dataRows.map((row, index) => row[0] || `Category ${index + 1}`),
@@ -519,9 +522,15 @@ export function boxStats(values: number[]): BoxStats {
     const position = fraction * (sorted.length - 1);
     const low = Math.floor(position);
     const high = Math.ceil(position);
-    return sorted[low] + (sorted[high] - sorted[low]) * (position - low);
+    return (sorted[low] ?? 0) + ((sorted[high] ?? 0) - (sorted[low] ?? 0)) * (position - low);
   };
-  return { min: sorted[0], q1: at(0.25), median: at(0.5), q3: at(0.75), max: sorted.at(-1) ?? 0 };
+  return {
+    min: sorted[0] ?? 0,
+    q1: at(0.25),
+    median: at(0.5),
+    q3: at(0.75),
+    max: sorted.at(-1) ?? 0,
+  };
 }
 
 export function histogramBins(

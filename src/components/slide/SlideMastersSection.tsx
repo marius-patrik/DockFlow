@@ -60,10 +60,12 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
   const [layoutId, setLayoutId] = useState('');
   const [placeholderType, setPlaceholderType] = useState<SlidePlaceholderType>('content');
   const master = deck.masters.find((m) => m.id === masterId) ?? deck.masters[0];
-  const layout =
-    master.layouts.find((l) => l.id === layoutId) ??
-    master.layouts.find((l) => l.id === props.slide.layoutId) ??
-    master.layouts[0];
+  const layout = master
+    ? (master.layouts.find((l) => l.id === layoutId) ??
+      master.layouts.find((l) => l.id === props.slide.layoutId) ??
+      master.layouts[0])
+    : undefined;
+  if (!master || !layout) return null;
   const summary = mastersSummary(deck);
   const apply = (next: SlideDeck) => props.onReplaceDeck(next);
 

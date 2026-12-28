@@ -57,7 +57,7 @@ describe('geometry probe engine', () => {
 
   test('double-spacing junction fails, flex space is info, overlap fails', () => {
     const input = stockInput();
-    input.regions[0].elements = [
+    input.regions[0]!.elements = [
       rect('a', 4, 4, 104, 31),
       rect('b', 112, 4, 212, 31), // 8px = 2x: margin + padding stacked
       rect('c', 900, 4, 1000, 31), // flex space before margin-auto cluster
@@ -75,7 +75,7 @@ describe('geometry probe engine', () => {
 
   test('too-small gap and wrong inset fail; 1px off warns', () => {
     const input = stockInput();
-    input.regions[0].elements = [rect('a', 5, 4, 104, 31), rect('b', 106, 4, 206, 31)];
+    input.regions[0]!.elements = [rect('a', 5, 4, 104, 31), rect('b', 106, 4, 206, 31)];
     const measurements = measureGeometry(input);
     const inset = measurements.find((m) => m.id === 'titlebar:inset-start');
     expect(inset?.status).toBe('warn'); // 5 vs 4
@@ -86,11 +86,11 @@ describe('geometry probe engine', () => {
 
   test('fractional origin warns', () => {
     const input = stockInput();
-    input.regions[0].elements[0] = rect('menubar', 4.5, 4, 104.5, 31);
+    input.regions[0]!.elements[0] = rect('menubar', 4.5, 4, 104.5, 31);
     const fractional = measureGeometry(input).filter((m) => m.kind === 'fractional');
     expect(fractional).toHaveLength(1);
-    expect(fractional[0].status).toBe('warn');
-    expect(fractional[0].value).toBe(0.5);
+    expect(fractional[0]!.status).toBe('warn');
+    expect(fractional[0]!.value).toBe(0.5);
   });
 
   test('dock offset asserts against the setting; rail pitch is button + spacing', () => {
@@ -118,9 +118,9 @@ describe('geometry probe engine', () => {
 
   test('summary orders fails before warns by error size; values format cleanly', () => {
     const input = stockInput();
-    input.regions[0].elements = [rect('a', 6, 4, 104, 31), rect('b', 105, 4, 205, 31)];
+    input.regions[0]!.elements = [rect('a', 6, 4, 104, 31), rect('b', 105, 4, 205, 31)];
     const summary = summariseMeasurements(measureGeometry(input));
-    expect(summary.problems[0].status).toBe('fail');
+    expect(summary.problems[0]!.status).toBe('fail');
     expect(formatProbeValue(4)).toBe('4px');
     expect(formatProbeValue(4.5)).toBe('4.5px');
     expect(formatProbeValue(-0.04)).toBe('0px');

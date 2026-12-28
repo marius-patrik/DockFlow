@@ -98,7 +98,7 @@ describe('customizeContextActions', () => {
       targets: { file: { labels: { 'file.open': 'Open it' } } },
     });
     customizeContextActions(actions, 'file', config);
-    expect(actions[0].label).toBe('Open');
+    expect(actions[0]!.label).toBe('Open');
   });
 });
 
@@ -116,7 +116,7 @@ describe('mergeContextMenuConfigs', () => {
     expect(merged.targets.file?.hidden).toEqual(['a']);
     expect(merged.targets.file?.labels).toEqual({ x: 'X', y: 'Why' });
     expect(merged.customActions).toHaveLength(1);
-    expect(merged.customActions[0].label).toBe('GS');
+    expect(merged.customActions[0]!.label).toBe('GS');
   });
 });
 

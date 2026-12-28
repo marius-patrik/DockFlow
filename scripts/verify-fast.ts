@@ -199,7 +199,7 @@ const checks: [string, () => Promise<{ status: Status; detail: string; failures?
       }
       const html = readFileSync(index, 'utf8');
       const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) =>
-        m[1].replace(/^\//, ''),
+        m[1]!.replace(/^\//, ''),
       );
       let js = 0;
       let jsGz = 0;
@@ -239,7 +239,7 @@ let next = 0;
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     while (next < checks.length) {
-      const [name, fn] = checks[next++];
+      const [name, fn] = checks[next++]!;
       results.push(await check(name, fn));
     }
   }),

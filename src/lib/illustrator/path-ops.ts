@@ -199,6 +199,7 @@ export function alignNodes(nodes: VectorNode[], mode: AlignMode): VectorNode[] {
   const bottom = Math.max(...boxes.map((b) => b.y + b.height));
   return nodes.map((node, i) => {
     const b = boxes[i];
+    if (!b) return node;
     const dx =
       mode === 'left'
         ? left - b.x
@@ -228,18 +229,20 @@ export function distributeNodes(
     const b = nodeBounds(n);
     return axis === 'horizontal' ? b.x + b.width / 2 : b.y + b.height / 2;
   });
-  const order = nodes.map((_, i) => i).sort((a, b) => centres[a] - centres[b]);
-  const first = centres[order[0]];
-  const last = centres[order[order.length - 1]];
+  const order = nodes.map((_, i) => i).sort((a, b) => (centres[a] ?? 0) - (centres[b] ?? 0));
+  const first = centres[order[0] ?? 0] ?? 0;
+  const last = centres[order[order.length - 1] ?? 0] ?? 0;
   const step = (last - first) / (nodes.length - 1);
   const deltas = new Array<number>(nodes.length).fill(0);
   order.forEach((nodeIndex, rank) => {
-    deltas[nodeIndex] = first + step * rank - centres[nodeIndex];
+    deltas[nodeIndex] = first + step * rank - (centres[nodeIndex] ?? 0);
   });
   return nodes.map((node, i) =>
     transformNode(
       node,
-      axis === 'horizontal' ? translateMatrix(deltas[i], 0) : translateMatrix(0, deltas[i]),
+      axis === 'horizontal'
+        ? translateMatrix(deltas[i] ?? 0, 0)
+        : translateMatrix(0, deltas[i] ?? 0),
     ),
   );
 }
@@ -312,11 +315,14 @@ export function addAnchorPoints(subpaths: Subpath[]): Subpath[] {
     for (let i = 0; i < segments; i++) {
       const a = sp.anchors[i];
       const b = sp.anchors[(i + 1) % n];
+      if (a === undefined || b === undefined) continue;
       const split = splitSegment(a, b);
       anchors.push(split.a, split.mid);
       if (i === segments - 1 && !sp.closed) anchors.push(split.b);
-      else if (i === segments - 1 && sp.closed)
-        anchors[0] = { ...anchors[0], inHandle: split.b.inHandle };
+      else if (i === segments - 1 && sp.closed) {
+        const firstAnchor = anchors[0];
+        if (firstAnchor) anchors[0] = { ...firstAnchor, inHandle: split.b.inHandle };
+      }
     }
     return { closed: sp.closed, anchors };
   });
@@ -344,18 +350,25 @@ export function joinNodes(nodes: VectorNode[], average = false): VectorNode | nu
   for (const node of nodes) {
     for (const sp of nodeSubpaths(node)) (sp.closed ? closed : open).push(structuredClone(sp));
   }
-  if (open.length === 0) return null;
-  let current = open.shift() as Subpath;
+  const firstOpen = open.shift();
+  if (!firstOpen) return null;
+  let current = firstOpen;
   while (open.length > 0) {
+    const currentFirst = current.anchors[0];
+    const currentLast = current.anchors[current.anchors.length - 1];
+    if (!currentFirst || !currentLast) break;
     const ends = [
-      { point: current.anchors[0].point, atStart: true },
-      { point: current.anchors[current.anchors.length - 1].point, atStart: false },
+      { point: currentFirst.point, atStart: true },
+      { point: currentLast.point, atStart: false },
     ];
     let best: { index: number; reverse: boolean; atStart: boolean; d: number } | null = null;
     open.forEach((sp, index) => {
+      const spFirst = sp.anchors[0];
+      const spLast = sp.anchors[sp.anchors.length - 1];
+      if (!spFirst || !spLast) return;
       const candidates = [
-        { point: sp.anchors[0].point, reverse: false },
-        { point: sp.anchors[sp.anchors.length - 1].point, reverse: true },
+        { point: spFirst.point, reverse: false },
+        { point: spLast.point, reverse: true },
       ];
       for (const end of ends) {
         for (const cand of candidates) {
@@ -366,16 +379,20 @@ export function joinNodes(nodes: VectorNode[], average = false): VectorNode | nu
     });
     const chosen = best as unknown as { index: number; reverse: boolean; atStart: boolean };
     let next = open.splice(chosen.index, 1)[0];
-    if (chosen.reverse) next = reverseSubpaths([next])[0];
+    if (!next) break;
+    if (chosen.reverse) next = reverseSubpaths([next])[0] ?? next;
     if (chosen.atStart) {
-      next = reverseSubpaths([next])[0];
+      next = reverseSubpaths([next])[0] ?? next;
       current = mergeEnds(next, current, average);
     } else {
       current = mergeEnds(current, next, average);
     }
   }
   const first = nodes[0];
-  const gap = dist(current.anchors[0].point, current.anchors[current.anchors.length - 1].point);
+  if (!first) return null;
+  const currentFirst = current.anchors[0];
+  const currentLast = current.anchors[current.anchors.length - 1];
+  const gap = currentFirst && currentLast ? dist(currentFirst.point, currentLast.point) : 0;
   return {
     kind: 'path',
     id: first.id,
@@ -389,6 +406,7 @@ export function joinNodes(nodes: VectorNode[], average = false): VectorNode | nu
 function mergeEnds(a: Subpath, b: Subpath, average: boolean): Subpath {
   const aEnd = a.anchors[a.anchors.length - 1];
   const bStart = b.anchors[0];
+  if (!aEnd || !bStart) return { closed: false, anchors: [...a.anchors, ...b.anchors] };
   const anchors = [...a.anchors];
   if (average || dist(aEnd.point, bStart.point) < 0.01) {
     const mid = average ? lerp(aEnd.point, bStart.point, 0.5) : aEnd.point;
@@ -437,11 +455,13 @@ export function simplifyPolyline(points: Vec[], tolerance: number): Vec[] {
     const [start, end] = stack.pop() as [number, number];
     const a = points[start];
     const b = points[end];
+    if (a === undefined || b === undefined) break;
     const len = dist(a, b) || 1;
     let maxD = 0;
     let maxI = -1;
     for (let i = start + 1; i < end; i++) {
       const p = points[i];
+      if (p === undefined) continue;
       const d = Math.abs((b.y - a.y) * p.x - (b.x - a.x) * p.y + b.x * a.y - b.y * a.x) / len;
       if (d > maxD) {
         maxD = d;
@@ -467,7 +487,11 @@ export function simplifySubpaths(
   const tolerance = Math.max(0.05, (100 - Math.min(100, Math.max(0, precision))) * 0.08);
   return subpaths.map((sp) => {
     const flat = flattenSubpath(sp, 16);
-    const simplified = simplifyPolyline(sp.closed ? [...flat, flat[0]] : flat, tolerance);
+    const flatFirst = flat[0];
+    const simplified = simplifyPolyline(
+      sp.closed && flatFirst ? [...flat, flatFirst] : flat,
+      tolerance,
+    );
     const pts = sp.closed ? simplified.slice(0, -1) : simplified;
     if (pts.length < 2) return sp;
     return { closed: sp.closed, anchors: fitAnchors(pts, sp.closed, straightLines) };
@@ -478,8 +502,8 @@ export function fitAnchors(points: Vec[], closed: boolean, straight = false): An
   if (straight || points.length < 3) return points.map((point) => ({ point }));
   const n = points.length;
   return points.map((point, i) => {
-    const prev = points[(i - 1 + n) % n];
-    const next = points[(i + 1) % n];
+    const prev = points[(i - 1 + n) % n] ?? point;
+    const next = points[(i + 1) % n] ?? point;
     if (!closed && (i === 0 || i === n - 1)) return { point };
     const dx = ((next.x - prev.x) / 6) * 1.5;
     const dy = ((next.y - prev.y) / 6) * 1.5;
@@ -507,6 +531,7 @@ export function cleanUpNodes(nodes: VectorNode[]): VectorNode[] {
 export function makeCompoundPath(nodes: VectorNode[]): VectorNode | null {
   if (nodes.length < 2) return null;
   const top = nodes[nodes.length - 1];
+  if (!top) return null;
   return {
     kind: 'path',
     id: top.id,
@@ -540,10 +565,10 @@ export function scissorsCut(node: VectorNode, at: Vec): VectorNode[] | null {
     const n = sp.anchors.length;
     const segments = sp.closed ? n : n - 1;
     for (let i = 0; i < segments; i++) {
-      const flat = flattenSubpath(
-        { closed: false, anchors: [sp.anchors[i], sp.anchors[(i + 1) % n]] },
-        20,
-      );
+      const segStart = sp.anchors[i];
+      const segEnd = sp.anchors[(i + 1) % n];
+      if (!segStart || !segEnd) continue;
+      const flat = flattenSubpath({ closed: false, anchors: [segStart, segEnd] }, 20);
       flat.forEach((p, j) => {
         const d = dist(p, at);
         if (!best || d < best.d) best = { sp: spIndex, segment: i, t: j / 20, d };
@@ -553,9 +578,11 @@ export function scissorsCut(node: VectorNode, at: Vec): VectorNode[] | null {
   if (!best) return null;
   const cut = best as unknown as { sp: number; segment: number; t: number };
   const sp = subpaths[cut.sp];
+  if (!sp) return null;
   const n = sp.anchors.length;
   const a = sp.anchors[cut.segment];
   const b = sp.anchors[(cut.segment + 1) % n];
+  if (!a || !b) return null;
   const split = splitSegment(a, b, Math.min(0.98, Math.max(0.02, cut.t)));
   const rest = subpaths.filter((_, i) => i !== cut.sp);
   const mk = (anchors: Anchor[], name: string): Extract<VectorNode, { kind: 'path' }> => ({
@@ -570,7 +597,9 @@ export function scissorsCut(node: VectorNode, at: Vec): VectorNode[] | null {
   if (sp.closed) {
     const rotated = [
       split.mid,
-      ...Array.from({ length: n - 1 }, (_, k) => sp.anchors[(cut.segment + 1 + k) % n]),
+      ...Array.from({ length: n - 1 }, (_, k) => sp.anchors[(cut.segment + 1 + k) % n]).filter(
+        (anchor): anchor is Anchor => anchor !== undefined,
+      ),
       { ...split.mid },
     ];
     // First anchor carries the outgoing handle, last the incoming handle.
@@ -619,6 +648,7 @@ export function recogniseShape(points: Vec[]): {
     const prev = sampled[(i - k + sampled.length) % sampled.length];
     const cur = sampled[i];
     const next = sampled[(i + k) % sampled.length];
+    if (prev === undefined || cur === undefined || next === undefined) continue;
     const v1 = { x: cur.x - prev.x, y: cur.y - prev.y };
     const v2 = { x: next.x - cur.x, y: next.y - cur.y };
     const len1 = Math.hypot(v1.x, v1.y) || 1;
@@ -633,6 +663,7 @@ export function recogniseShape(points: Vec[]): {
   for (let i = 0; i < points.length; i++) {
     const a = points[i];
     const b = points[(i + 1) % points.length];
+    if (a === undefined || b === undefined) continue;
     area += a.x * b.y - b.x * a.y;
   }
   const ratio = Math.abs(area / 2) / (w * h);

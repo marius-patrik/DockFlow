@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false
+  },
+  "extends": "./tsconfig.json",
+  "include": ["src/components/hairline", "src/components/react-bits"]
+}

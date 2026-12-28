@@ -108,8 +108,8 @@ describe('linked text boxes', () => {
     const objects = linkTextBoxes([a, b], 'a', 'b');
     const flow = flowLinkedText(objects, 'a');
     expect(textBoxCapacity(a)).toBeGreaterThan(0);
-    expect(flow.segments.a.length).toBeLessThanOrEqual(flow.capacities.a);
-    expect(flow.segments.b.length).toBeGreaterThan(0);
+    expect(flow.segments.a!.length).toBeLessThanOrEqual(flow.capacities.a!);
+    expect(flow.segments.b!.length).toBeGreaterThan(0);
     expect(flow.overflow.length).toBeGreaterThan(0);
     const joined = `${flow.segments.a} ${flow.segments.b} ${flow.overflow}`;
     expect(joined.split('word').length).toBe(61);

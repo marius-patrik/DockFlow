@@ -109,7 +109,7 @@ export const presentationsProceduresPart04 = {
     .mutation(({ input }) => {
       let deck = ensureMasters(input.deck);
       const masterId = input.masterId || deck.activeMasterId;
-      const master = deck.masters.find((m) => m.id === masterId) ?? deck.masters[0];
+      const master = deck.masters.find((m) => m.id === masterId) ?? deck.masters[0]!;
       const layoutId = input.layoutId || master.layouts[0]?.id || '';
       const i = Math.min(input.slideIndex, deck.slides.length - 1);
       switch (input.op) {
@@ -132,7 +132,7 @@ export const presentationsProceduresPart04 = {
           deck = deleteUnusedMasters(deck);
           break;
         case 'applyMaster':
-          deck = applyMaster(deck, master.id, [deck.slides[i].id]);
+          deck = applyMaster(deck, master.id, [deck.slides[i]!.id]);
           break;
         case 'applyMasterAll':
           deck = applyMaster(deck, master.id, null);

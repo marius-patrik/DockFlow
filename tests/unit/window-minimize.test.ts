@@ -46,11 +46,11 @@ describe('window minimize effect (§H/§N)', () => {
       genieSkewDeg: 12,
     });
     expect(frames).toHaveLength(3);
-    expect(transformOf(frames[0])).toContain('translate(0.00px, 0.00px) scale(1.0000, 1.0000)');
+    expect(transformOf(frames[0]!)).toContain('translate(0.00px, 0.00px) scale(1.0000, 1.0000)');
     // Target centre (584, 924) minus source centre (600, 400).
-    expect(transformOf(frames[2])).toContain('translate(-16.00px, 524.00px)');
-    expect(transformOf(frames[2])).toContain('scale(0.0600, 0.0600)');
-    expect(frames[2].opacity).toBe(0);
+    expect(transformOf(frames[2]!)).toContain('translate(-16.00px, 524.00px)');
+    expect(transformOf(frames[2]!)).toContain('scale(0.0600, 0.0600)');
+    expect(frames[2]!.opacity).toBe(0);
   });
 
   test('in-place fallback shrinks to the final scale without moving', () => {
@@ -62,7 +62,7 @@ describe('window minimize effect (§H/§N)', () => {
       finalScale: 0.08,
       genieSkewDeg: 12,
     });
-    expect(transformOf(frames[2])).toContain('translate(0.00px, 0.00px) scale(0.0800, 0.0800)');
+    expect(transformOf(frames[2]!)).toContain('translate(0.00px, 0.00px) scale(0.0800, 0.0800)');
   });
 
   test('genie squeezes horizontally first and skews toward the target', () => {
@@ -75,7 +75,7 @@ describe('window minimize effect (§H/§N)', () => {
       finalScale: 0.08,
       genieSkewDeg: 12,
     });
-    const mid = transformOf(frames[1]);
+    const mid = transformOf(frames[1]!);
     const scaleMatch = mid.match(/scale\(([\d.]+), ([\d.]+)\) skewX\((-?[\d.]+)deg\)/);
     expect(scaleMatch).not.toBeNull();
     const [, scaleX, scaleY, skew] = scaleMatch as RegExpMatchArray;
@@ -89,7 +89,7 @@ describe('window minimize effect (§H/§N)', () => {
       finalScale: 0.08,
       genieSkewDeg: 12,
     });
-    expect(transformOf(leftFrames[1])).toMatch(/skewX\((?!-)[\d.]+deg\)/);
+    expect(transformOf(leftFrames[1]!)).toMatch(/skewX\((?!-)[\d.]+deg\)/);
   });
 
   test('restore is the exact reverse of minimize', () => {
@@ -104,7 +104,7 @@ describe('window minimize effect (§H/§N)', () => {
     const restore = minimizeKeyframes({ ...options, direction: 'restore' });
     expect(restore.map(transformOf)).toEqual(minimize.map(transformOf).reverse());
     expect(restore.map((frame) => frame.offset)).toEqual([0, 0.55, 1]);
-    expect(restore[2].opacity).toBe(1);
+    expect(restore[2]!.opacity).toBe(1);
   });
 
   test('degenerate rects and junk scales stay finite', () => {

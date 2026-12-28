@@ -551,9 +551,12 @@ export function editBlendSpine(spec: BlendSpec, edit: SpineEdit): BlendSpec {
       let best = anchors.length;
       let bestDist = Number.POSITIVE_INFINITY;
       for (let i = 0; i + 1 < anchors.length; i++) {
+        const anchorA = anchors[i];
+        const anchorB = anchors[i + 1];
+        if (!anchorA || !anchorB) continue;
         const mid = {
-          x: (anchors[i].point.x + anchors[i + 1].point.x) / 2,
-          y: (anchors[i].point.y + anchors[i + 1].point.y) / 2,
+          x: (anchorA.point.x + anchorB.point.x) / 2,
+          y: (anchorA.point.y + anchorB.point.y) / 2,
         };
         const dist = Math.hypot(mid.x - edit.at.x, mid.y - edit.at.y);
         if (dist < bestDist) {

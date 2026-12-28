@@ -56,9 +56,9 @@ describe('slide illustrations + links (slice 12)', () => {
     const shape = makeGalleryChartShape('waterfall', blankDeck());
     if (!shape.chart) throw new Error('chart missing');
     const grid = chartToGrid(shape.chart);
-    grid[1][1] = '9,5';
+    grid[1]![1] = '9,5';
     const chart = gridToChart(grid, shape.chart);
-    expect(chart.series[0].values[0]).toBe(9.5);
+    expect(chart.series[0]!.values[0]).toBe(9.5);
     expect(chart.categories[0]).toBe('Q1');
     expect(histogramBins([1, 2, 3, 4, 10], 2).map((b) => b.count)).toEqual([4, 1]);
     expect(waterfallSteps([10, -3, 5]).map((s) => s.end)).toEqual([10, 7, 12]);
@@ -82,7 +82,7 @@ describe('slide illustrations + links (slice 12)', () => {
         { id: 'c', section: 'Body', shapes: [] },
       ],
     });
-    deck.customShows[0].slideIds = ['b', 'c'];
+    deck.customShows[0]!.slideIds = ['b', 'c'];
     const link = (linkKind: string, linkTarget: string) =>
       makeSlideShape({
         kind: 'rect',
@@ -131,8 +131,8 @@ describe('slide illustrations + links (slice 12)', () => {
       title: 'Old',
       slides: [{ id: 's1', shapes: [{ id: 'x', kind: 'rect', x: 1, y: 1, w: 2, h: 1 }] }],
     });
-    expect(deck.slides[0].shapes[0].linkKind).toBe('none');
+    expect(deck.slides[0]!.shapes[0]!.linkKind).toBe('none');
     expect(deck.customShows).toEqual([]);
-    expect(deck.slides[0].bookmark).toBe('');
+    expect(deck.slides[0]!.bookmark).toBe('');
   });
 });

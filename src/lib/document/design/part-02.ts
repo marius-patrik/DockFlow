@@ -123,7 +123,7 @@ export function designStyleOverrides(design: DocumentDesign): DocumentStyle[] {
 
 /** CSS variables the editor page surface + galleries consume. */
 export function designCssVariables(design: DocumentDesign): Record<string, string> {
-  const effects = EFFECTS_SETS.find((set) => set.id === design.effects) ?? EFFECTS_SETS[1];
+  const effects = EFFECTS_SETS.find((set) => set.id === design.effects) ?? EFFECTS_SETS[1]!;
   return {
     '--doc-text': design.colours.text,
     '--doc-background': design.colours.background,
@@ -156,7 +156,7 @@ export function pageBackgroundCss(background: DocumentPageBackground): string {
         checker: `repeating-conic-gradient(${c} 0% 25%, ${background.colour} 0% 50%) 0 0/32px 32px`,
         waves: `radial-gradient(circle at 50% 120%, transparent 60%, ${c} 61%, transparent 62%) 0 0/36px 18px, ${background.colour}`,
       };
-      return patterns[background.pattern] ?? patterns.dots;
+      return patterns[background.pattern] ?? patterns.dots ?? '';
     }
     case 'texture': {
       const tints: Record<string, string> = {

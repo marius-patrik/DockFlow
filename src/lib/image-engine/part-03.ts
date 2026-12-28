@@ -43,7 +43,9 @@ export const BLEND_MODE_ORDER = [
 export function cycleBlendMode(current: string, direction: 1 | -1): string {
   const index = BLEND_MODE_ORDER.indexOf(current as (typeof BLEND_MODE_ORDER)[number]);
   const from = index === -1 ? 0 : index;
-  return BLEND_MODE_ORDER[(from + direction + BLEND_MODE_ORDER.length) % BLEND_MODE_ORDER.length];
+  return (
+    BLEND_MODE_ORDER[(from + direction + BLEND_MODE_ORDER.length) % BLEND_MODE_ORDER.length] ?? ''
+  );
 }
 
 /** Alt+Shift+letter direct blend modes (Photoshop letters). */

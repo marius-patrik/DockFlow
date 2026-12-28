@@ -207,12 +207,12 @@ export function getWhenClauseOverrides(): Record<string, string> {
  * canonical command's registered default.
  */
 export function whenClauseFor(commandId: string): string {
-  if (commandId in whenClauseOverrides) return whenClauseOverrides[commandId];
+  if (commandId in whenClauseOverrides) return whenClauseOverrides[commandId] ?? '';
   const alias = aliases.get(commandId);
   if (alias?.whenClause) return alias.whenClause;
   const canonical = resolveCommandId(commandId);
   if (canonical !== commandId && canonical in whenClauseOverrides) {
-    return whenClauseOverrides[canonical];
+    return whenClauseOverrides[canonical] ?? '';
   }
   return commands.get(canonical)?.whenClause ?? '';
 }
@@ -274,7 +274,9 @@ function formatStroke(binding: string): string {
       case 'space':
         return 'Space';
       default:
-        return part.length === 1 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1);
+        return part.length === 1
+          ? part.toUpperCase()
+          : (part[0] ?? '').toUpperCase() + part.slice(1);
     }
   });
   return isMac ? parts.join('') : parts.join('+');

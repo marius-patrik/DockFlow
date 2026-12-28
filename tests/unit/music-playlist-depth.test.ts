@@ -149,15 +149,15 @@ describe('playlist edits', () => {
       track({ title: 'Three', artist: 'Other', album: 'Else' }),
     ];
     expect(expandAddSelection(library, { artist: 'yzomandias' })).toHaveLength(2);
-    expect(expandAddSelection(library, { album: 'Else' })).toEqual([library[2]?.id]);
+    expect(expandAddSelection(library, { album: 'Else' })).toEqual([library[2]!.id]);
     expect(expandAddSelection(library, { trackIds: [9999] })).toEqual([]);
   });
 
   test('sort undo snapshot, trash state, version diff', () => {
     const tracks = [track({ title: 'B' }), track({ title: 'A' })];
     const { trackIds, undo } = sortWithUndo(tracks, 'title');
-    expect(trackIds).toEqual([tracks[1]?.id, tracks[0]?.id]);
-    expect(undo.trackIds).toEqual([tracks[0]?.id, tracks[1]?.id]);
+    expect(trackIds).toEqual([tracks[1]!.id, tracks[0]!.id]);
+    expect(undo.trackIds).toEqual([tracks[0]!.id, tracks[1]!.id]);
     const now = new Date('2026-12-27T00:00:00Z');
     expect(trashState(emptyPlaylistDetails, now).trashed).toBe(false);
     const trashed = { ...emptyPlaylistDetails, deletedAt: '2026-12-20T00:00:00Z' };

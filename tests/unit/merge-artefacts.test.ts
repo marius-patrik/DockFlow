@@ -57,7 +57,7 @@ describe('merge-artefacts', () => {
     ].join('\n');
     const findings = scanWhatsNew('src/lib/help/whats-new.ts', text);
     expect(findings).toHaveLength(3);
-    expect(findings[0].line).toBe(2);
+    expect(findings[0]!.line).toBe(2);
   });
 
   test('clean whats-new entries pass, braces in titles included', () => {
@@ -161,22 +161,22 @@ describe('checkJsonText', () => {
       'duplicate-json-key',
       'duplicate-json-key',
     ]);
-    expect(findings[0].detail).toContain('"a" at $');
-    expect(findings[1].detail).toContain('$.b');
-    expect(findings[2].detail).toContain('$.d[0]');
+    expect(findings[0]!.detail).toContain('"a" at $');
+    expect(findings[1]!.detail).toContain('$.b');
+    expect(findings[2]!.detail).toContain('$.d[0]');
   });
 
   test('duplicate detection sees through unicode escapes', () => {
     const findings = checkJsonText('a.json', '{"a":1,"\\u0061":2}');
     expect(findings).toHaveLength(1);
-    expect(findings[0].rule).toBe('duplicate-json-key');
+    expect(findings[0]!.rule).toBe('duplicate-json-key');
   });
 
   test('flags invalid JSON and trailing content', () => {
-    expect(checkJsonText('a.json', '{"a":1,}')[0].rule).toBe('invalid-json');
-    expect(checkJsonText('a.json', '{"a":1} {"b":2}')[0].detail).toContain('trailing');
-    expect(checkJsonText('a.json', '')[0].rule).toBe('invalid-json');
-    expect(checkJsonText('a.json', "{'a':1}")[0].rule).toBe('invalid-json');
+    expect(checkJsonText('a.json', '{"a":1,}')[0]!.rule).toBe('invalid-json');
+    expect(checkJsonText('a.json', '{"a":1} {"b":2}')[0]!.detail).toContain('trailing');
+    expect(checkJsonText('a.json', '')[0]!.rule).toBe('invalid-json');
+    expect(checkJsonText('a.json', "{'a':1}")[0]!.rule).toBe('invalid-json');
   });
 
   test('reports duplicates found before a later syntax error', () => {
@@ -237,7 +237,7 @@ describe('checkWhatsNewText', () => {
   });
 
   test('flags a file with no WHATS_NEW array', () => {
-    expect(checkWhatsNewText(WHATS_NEW_PATH, 'export const X = [];')[0].rule).toBe(
+    expect(checkWhatsNewText(WHATS_NEW_PATH, 'export const X = [];')[0]!.rule).toBe(
       'whats-new-missing',
     );
   });
@@ -474,7 +474,7 @@ describe('scanAdjacentDuplicateBlock', () => {
     const text = [...block, '', ...block].join('\n');
     const findings = scanAdjacentDuplicateBlock('src/x.ts', text);
     expect(findings.map((f) => f.rule)).toEqual(['duplicate-block']);
-    expect(findings[0].line).toBe(8);
+    expect(findings[0]!.line).toBe(8);
   });
 
   test('non-adjacent and short repeats pass', () => {
@@ -513,9 +513,9 @@ describe('scanTodoTable hardening', () => {
 
 describe('scanText dispatch', () => {
   test('every check runs through scanText, whats-new reported once', () => {
-    expect(scanText('settings.yaml', 'a: 1\na: 2\n')[0].rule).toBe('duplicate-yaml-key');
-    expect(scanText('Cargo.toml', '[a]\nx = 1\nx = 2\n')[0].rule).toBe('duplicate-toml-key');
-    expect(scanText('src/x.ts', 'const a = 1;\nconst a = 2;\n')[0].rule).toBe(
+    expect(scanText('settings.yaml', 'a: 1\na: 2\n')[0]!.rule).toBe('duplicate-yaml-key');
+    expect(scanText('Cargo.toml', '[a]\nx = 1\nx = 2\n')[0]!.rule).toBe('duplicate-toml-key');
+    expect(scanText('src/x.ts', 'const a = 1;\nconst a = 2;\n')[0]!.rule).toBe(
       'duplicate-declaration',
     );
     const fusedEntry = whatsNew(

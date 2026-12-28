@@ -12,7 +12,7 @@ export function normalizeOmniboxInput(input: string, engine = 'duckduckgo'): str
   if (!value) return null;
   if (value === 'about:blank' || value === 'about:newtab') return value;
   const schemeMatch = /^([a-z][a-z0-9+.-]*):/i.exec(value);
-  if (schemeMatch && KNOWN_SCHEMES.includes(`${schemeMatch[1].toLowerCase()}:`)) {
+  if (schemeMatch && KNOWN_SCHEMES.includes(`${(schemeMatch[1] ?? '').toLowerCase()}:`)) {
     return value;
   }
   // host[:port][/path] without spaces, with a dot or localhost/IP.

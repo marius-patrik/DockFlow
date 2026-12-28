@@ -58,15 +58,15 @@ export function turningProfile(op: CadCamOperation): Array<[number, number]> {
 }
 
 function profileRadiusAt(profile: Array<[number, number]>, z: number): number {
-  if (z <= profile[0][0]) return profile[0][1];
+  if (z <= (profile[0]?.[0] ?? 0)) return profile[0]?.[1] ?? 0;
   for (let i = 1; i < profile.length; i++) {
-    if (z <= profile[i][0]) {
-      const [z0, r0] = profile[i - 1];
-      const [z1, r1] = profile[i];
+    if (z <= (profile[i]?.[0] ?? 0)) {
+      const [z0, r0] = profile[i - 1]!;
+      const [z1, r1] = profile[i]!;
       return r0 + ((r1 - r0) * (z - z0)) / Math.max(z1 - z0, 1e-9);
     }
   }
-  return profile[profile.length - 1][1];
+  return profile[profile.length - 1]?.[1] ?? 0;
 }
 
 export function generateTurningOperation(
@@ -143,7 +143,7 @@ export function generateTurningOperation(
     case 'turn-finish': {
       const nose = ctx.tool.cornerRadiusMm ?? 0.4;
       rapid(safeX, zMin - 2);
-      rapid((profile[0][1] + ctx.leave + nose * 0.2) * 2, zMin - 2);
+      rapid(((profile[0]?.[1] ?? 0) + ctx.leave + nose * 0.2) * 2, zMin - 2);
       for (const [z, r] of profile) feed((r + ctx.leave + nose * 0.2) * 2, z);
       rapid(safeX, zMax + 2);
       metrics.profilePoints = profile.length;
@@ -260,7 +260,7 @@ export function generateTurningOperation(
             plunge(r * 2, faceZ - ctx.depth, { cDeg });
           } else feed(r * 2, faceZ - ctx.depth, { cDeg });
         });
-        const [fx, fy] = polygon[0];
+        const [fx, fy] = polygon[0] ?? [0, 0];
         feed(Math.hypot(fx, fy) * 2, faceZ - ctx.depth, {
           cDeg: ((Math.atan2(fy, fx) * 180) / Math.PI + 360) % 360,
         });
@@ -400,28 +400,31 @@ export function probeWorkOffsetUpdate(input: {
   if (count === 0) throw new Error('probe offset needs at least one point pair');
   const centroid = (points: Array<[number, number, number]>) =>
     [0, 1, 2].map(
-      (axis) => points.slice(0, count).reduce((sum, p) => sum + p[axis], 0) / count,
+      (axis) => points.slice(0, count).reduce((sum, p) => sum + (p[axis] ?? 0), 0) / count,
     ) as [number, number, number];
   const nominalCentre = centroid(input.nominal);
   const measuredCentre = centroid(input.measured);
   let cross = 0;
   let dot = 0;
   for (let i = 0; i < count; i++) {
-    const nx = input.nominal[i][0] - nominalCentre[0];
-    const ny = input.nominal[i][1] - nominalCentre[1];
-    const mx = input.measured[i][0] - measuredCentre[0];
-    const my = input.measured[i][1] - measuredCentre[1];
+    const nx = (input.nominal[i]?.[0] ?? 0) - nominalCentre[0];
+    const ny = (input.nominal[i]?.[1] ?? 0) - nominalCentre[1];
+    const mx = (input.measured[i]?.[0] ?? 0) - measuredCentre[0];
+    const my = (input.measured[i]?.[1] ?? 0) - measuredCentre[1];
     cross += nx * my - ny * mx;
     dot += nx * mx + ny * my;
   }
   const rotation = count > 1 ? Math.atan2(cross, dot) : 0;
   let residual = 0;
   for (let i = 0; i < count; i++) {
-    const nx = input.nominal[i][0] - nominalCentre[0];
-    const ny = input.nominal[i][1] - nominalCentre[1];
+    const nx = (input.nominal[i]?.[0] ?? 0) - nominalCentre[0];
+    const ny = (input.nominal[i]?.[1] ?? 0) - nominalCentre[1];
     const rx = nx * Math.cos(rotation) - ny * Math.sin(rotation) + measuredCentre[0];
     const ry = nx * Math.sin(rotation) + ny * Math.cos(rotation) + measuredCentre[1];
-    residual = Math.max(residual, Math.hypot(rx - input.measured[i][0], ry - input.measured[i][1]));
+    residual = Math.max(
+      residual,
+      Math.hypot(rx - (input.measured[i]?.[0] ?? 0), ry - (input.measured[i]?.[1] ?? 0)),
+    );
   }
   return {
     offsetDeltaMm: [

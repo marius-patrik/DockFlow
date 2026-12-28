@@ -55,7 +55,7 @@ export async function downloadToWorkspace(
     })
     .returning({ id: browserDownloads.id });
   return {
-    id: row.id,
+    id: row!.id,
     filename: path.basename(target),
     path: relativePath,
     sizeBytes: result.body.byteLength,

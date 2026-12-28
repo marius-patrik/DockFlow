@@ -79,9 +79,17 @@ type Token = { kind: 'word' | 'space'; text: string } | { kind: 'cite'; citation
 
 function toParagraphs(content: AnswerSegment[]): Token[][] {
   const paragraphs: Token[][] = [[]];
+  const current = (): Token[] => {
+    let last = paragraphs[paragraphs.length - 1];
+    if (!last) {
+      last = [];
+      paragraphs.push(last);
+    }
+    return last;
+  };
   for (const segment of content) {
     if (typeof segment !== 'string') {
-      paragraphs[paragraphs.length - 1].push({ kind: 'cite', citation: segment });
+      current().push({ kind: 'cite', citation: segment });
       continue;
     }
     for (const part of segment.split(/(\n{2,})/)) {
@@ -91,7 +99,7 @@ function toParagraphs(content: AnswerSegment[]): Token[][] {
       }
       for (const text of part.split(/(\s+)/)) {
         if (text)
-          paragraphs[paragraphs.length - 1].push({
+          current().push({
             kind: /^\s+$/.test(text) ? 'space' : 'word',
             text,
           });

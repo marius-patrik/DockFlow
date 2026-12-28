@@ -147,7 +147,9 @@ export interface DocumentComment {
 }
 
 export function extractMentions(body: string): string[] {
-  return [...new Set([...body.matchAll(/@([\p{L}\p{N}_.-]+)/gu)].map((m) => m[1]))];
+  return [
+    ...new Set([...body.matchAll(/@([\p{L}\p{N}_.-]+)/gu)].flatMap((m) => (m[1] ? [m[1]] : []))),
+  ];
 }
 
 function normalizeReply(raw: unknown): CommentReply {
@@ -356,7 +358,10 @@ export function compareDocuments(
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
   for (let i = m - 1; i >= 0; i--)
     for (let j = n - 1; j >= 0; j--)
-      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i]![j] =
+        a[i] === b[j]
+          ? (dp[i + 1]![j + 1] ?? 0) + 1
+          : Math.max(dp[i + 1]![j] ?? 0, dp[i]![j + 1] ?? 0);
   const revisions: DocumentRevision[] = [];
   let pending: { kind: RevisionKind; text: string } | null = null;
   const flush = () => {
@@ -384,11 +389,11 @@ export function compareDocuments(
       flush();
       i++;
       j++;
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) push('delete', a[i++]);
-    else push('insert', b[j++]);
+    } else if ((dp[i + 1]![j] ?? 0) >= (dp[i]![j + 1] ?? 0)) push('delete', a[i++] ?? '');
+    else push('insert', b[j++] ?? '');
   }
-  while (i < m) push('delete', a[i++]);
-  while (j < n) push('insert', b[j++]);
+  while (i < m) push('delete', a[i++] ?? '');
+  while (j < n) push('insert', b[j++] ?? '');
   flush();
   return revisions;
 }

@@ -48,7 +48,7 @@ describe('annotation', () => {
   test('keeps existing, fills gaps, skips power', () => {
     const { schematic, changes } = annotateSchematic(divider());
     expect(schematic.symbols.map((s) => s.reference)).toEqual(['#PWR1', 'R1', 'R5', '#PWR2']);
-    expect(changes).toEqual([{ uuid: schematic.symbols[1]?.uuid, from: 'R?', to: 'R1' }]);
+    expect(changes).toEqual([{ uuid: schematic.symbols[1]!.uuid, from: 'R?', to: 'R1' }]);
   });
 
   test('reset renumbers by position without gaps', () => {

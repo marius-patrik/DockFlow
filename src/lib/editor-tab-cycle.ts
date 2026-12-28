@@ -10,7 +10,7 @@ export function editorInTabOrder(
 ): string | null {
   if (openIds.length === 0) return null;
   const current = activeId ? openIds.indexOf(activeId) : -1;
-  if (current === -1) return delta === 1 ? openIds[0] : openIds[openIds.length - 1];
+  if (current === -1) return delta === 1 ? (openIds[0] ?? '') : (openIds[openIds.length - 1] ?? '');
   const next = (((current + delta) % openIds.length) + openIds.length) % openIds.length;
-  return openIds[next];
+  return openIds[next] ?? '';
 }

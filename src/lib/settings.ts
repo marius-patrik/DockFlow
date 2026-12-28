@@ -306,7 +306,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   for (const surface of DENSITY_SURFACES) {
     const key = surfaceDensityKey(surface);
     const raw = key in values ? values[key] : previousValues[key];
-    const attr = `density${surface[0].toUpperCase()}${surface.slice(1)}`;
+    const attr = `density${(surface[0] ?? '').toUpperCase()}${surface.slice(1)}`;
     document.documentElement.dataset[attr] = resolveSurfaceDensity(raw);
   }
   // Per-region density (§B): same shape, scoped in CSS to each shell
@@ -316,7 +316,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   for (const region of DENSITY_REGIONS) {
     const key = regionDensityKey(region);
     const raw = key in values ? values[key] : previousValues[key];
-    const attr = `densityRegion${region[0].toUpperCase()}${region.slice(1)}`;
+    const attr = `densityRegion${(region[0] ?? '').toUpperCase()}${region.slice(1)}`;
     document.documentElement.dataset[attr] = resolveRegionDensity(raw);
   }
   const touchRaw =

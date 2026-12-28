@@ -46,7 +46,7 @@ export function applyMasterBackgroundStyle(
   const next = mapMaster(withMasters, masterId, (m) => ({
     ...m,
     theme: { ...m.theme, backgroundStyle: `style-${style}` },
-    backgroundFill: fill,
+    backgroundFill: fill ?? m.backgroundFill,
   }));
   return propagateMaster(next, masterId);
 }

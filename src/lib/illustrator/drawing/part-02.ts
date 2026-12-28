@@ -39,17 +39,19 @@ export function joinWithBrush(
     if (node.kind !== 'path' || !node.visible || node.locked) continue;
     for (const sp of node.subpaths) {
       if (sp.closed || sp.anchors.length < 2) continue;
-      if (distanceToStroke(sp.anchors[0].point, stroke) <= radius)
+      const firstAnchor = sp.anchors[0];
+      const lastAnchor = sp.anchors[sp.anchors.length - 1];
+      if (firstAnchor && distanceToStroke(firstAnchor.point, stroke) <= radius)
         brushed.push({ node, atStart: true });
-      if (distanceToStroke(sp.anchors[sp.anchors.length - 1].point, stroke) <= radius)
+      if (lastAnchor && distanceToStroke(lastAnchor.point, stroke) <= radius)
         brushed.push({ node, atStart: false });
     }
   }
   const uniqueIds = [...new Set(brushed.map((b) => b.node.id))];
   if (brushed.length < 2) return { document: doc, joinedIds: [] };
   if (uniqueIds.length === 1) {
-    const node = brushed[0].node;
-    if (node.kind !== 'path') return { document: doc, joinedIds: [] };
+    const node = brushed[0]?.node;
+    if (!node || node.kind !== 'path') return { document: doc, joinedIds: [] };
     const closedNode: VectorNode = {
       ...node,
       subpaths: node.subpaths.map((sp) => (sp.closed ? sp : { closed: true, anchors: sp.anchors })),
@@ -69,7 +71,7 @@ export function joinWithBrush(
   if (!joined) return { document: doc, joinedIds: [] };
   const firstIndex = Math.min(...uniqueIds.map((id) => doc.nodes.findIndex((n) => n.id === id)));
   const rest = doc.nodes.filter((n) => !uniqueIds.includes(n.id));
-  rest.splice(firstIndex, 0, { ...joined, id: uniqueIds[0] });
+  rest.splice(firstIndex, 0, { ...joined, id: uniqueIds[0] ?? joined.id });
   return { document: { ...doc, nodes: rest }, joinedIds: uniqueIds };
 }
 
@@ -96,8 +98,12 @@ export function splitPolygon(polygon: Vec[], cut: Vec[]): Vec[][] | null {
   for (let i = 0; i < polygon.length; i++) {
     const a = polygon[i];
     const b = polygon[(i + 1) % polygon.length];
+    if (a === undefined || b === undefined) continue;
     for (let j = 0; j < cut.length - 1; j++) {
-      const hit = segmentIntersection(a, b, cut[j], cut[j + 1]);
+      const cutA = cut[j];
+      const cutB = cut[j + 1];
+      if (!cutA || !cutB) continue;
+      const hit = segmentIntersection(a, b, cutA, cutB);
       if (hit) hits.push({ point: hit.point, edge: i, t: hit.t, cutIndex: j, u: hit.u });
     }
   }
@@ -105,13 +111,15 @@ export function splitPolygon(polygon: Vec[], cut: Vec[]): Vec[][] | null {
   hits.sort((x, y) => x.cutIndex + x.u - (y.cutIndex + y.u));
   const first = hits[0];
   const last = hits[hits.length - 1];
+  if (!first || !last) return null;
   const cutMiddle = [first.point, ...cut.slice(first.cutIndex + 1, last.cutIndex + 1), last.point];
-  const walk = (from: typeof first, to: typeof last): Vec[] => {
+  const walk = (from: NonNullable<typeof first>, to: NonNullable<typeof last>): Vec[] => {
     const out = [from.point];
     let i = (from.edge + 1) % polygon.length;
     let guard = 0;
     while (i !== (to.edge + 1) % polygon.length && guard++ <= polygon.length + 1) {
-      out.push(polygon[i]);
+      const vertex = polygon[i];
+      if (vertex) out.push(vertex);
       i = (i + 1) % polygon.length;
     }
     out.push(to.point);
@@ -132,16 +140,16 @@ export function knifeCut(node: VectorNode, cutPoints: Vec[], straight = false): 
   const cut = straight
     ? [
         (() => {
-          const a = cutPoints[0];
-          const b = cutPoints[cutPoints.length - 1];
+          const a = cutPoints[0] ?? { x: 0, y: 0 };
+          const b = cutPoints[cutPoints.length - 1] ?? a;
           const d = { x: b.x - a.x, y: b.y - a.y };
           const len = Math.hypot(d.x, d.y) || 1;
           const ext = 10000;
           return { x: a.x - (d.x / len) * ext, y: a.y - (d.y / len) * ext };
         })(),
         (() => {
-          const a = cutPoints[0];
-          const b = cutPoints[cutPoints.length - 1];
+          const a = cutPoints[0] ?? { x: 0, y: 0 };
+          const b = cutPoints[cutPoints.length - 1] ?? a;
           const d = { x: b.x - a.x, y: b.y - a.y };
           const len = Math.hypot(d.x, d.y) || 1;
           const ext = 10000;
@@ -164,11 +172,18 @@ export function knifeCut(node: VectorNode, cutPoints: Vec[], straight = false): 
     } else {
       const flat = flattenSubpath(sp, 16);
       const runs: Vec[][] = [];
-      let current: Vec[] = [flat[0]];
+      const flatFirst = flat[0];
+      let current: Vec[] = flatFirst ? [flatFirst] : [];
       for (let i = 0; i < flat.length - 1; i++) {
+        const flatA = flat[i];
+        const flatB = flat[i + 1];
+        if (!flatA || !flatB) continue;
         let crossed: Vec | null = null;
         for (let j = 0; j < cut.length - 1; j++) {
-          const hit = segmentIntersection(flat[i], flat[i + 1], cut[j], cut[j + 1]);
+          const cutA = cut[j];
+          const cutB = cut[j + 1];
+          if (!cutA || !cutB) continue;
+          const hit = segmentIntersection(flatA, flatB, cutA, cutB);
           if (hit) crossed = hit.point;
         }
         if (crossed) {
@@ -177,10 +192,19 @@ export function knifeCut(node: VectorNode, cutPoints: Vec[], straight = false): 
           current = [crossed];
           changed = true;
         }
-        current.push(flat[i + 1]);
+        current.push(flatB);
       }
       runs.push(current);
-      for (const run of runs.filter((r) => r.length >= 2 && dist(r[0], r[r.length - 1]) > 0.01))
+      for (const run of runs.filter((r) => {
+        const runFirst = r[0];
+        const runLast = r[r.length - 1];
+        return (
+          r.length >= 2 &&
+          runFirst !== undefined &&
+          runLast !== undefined &&
+          dist(runFirst, runLast) > 0.01
+        );
+      }))
         pieces.push([{ closed: false, anchors: fitAnchors(simplifyPolyline(run, 0.5), false) }]);
     }
   }
@@ -227,8 +251,8 @@ export function blobOutline(
   const left: Vec[] = [];
   const right: Vec[] = [];
   points.forEach((p, i) => {
-    const prev = points[Math.max(0, i - 1)];
-    const next = points[Math.min(points.length - 1, i + 1)];
+    const prev = points[Math.max(0, i - 1)] ?? p;
+    const next = points[Math.min(points.length - 1, i + 1)] ?? p;
     const dir = Math.atan2(next.y - prev.y, next.x - prev.x);
     const radius = (opts.brushSize / 2) * stylusNibFactor(opts, samples[i]);
     const minor = radius * (opts.brushRoundness / 100);

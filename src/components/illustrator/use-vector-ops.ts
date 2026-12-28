@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { cloneAppearance, paintBaseColor, proxyPaint } from '@/lib/illustrator/appearance';
 import {
+  defaultAppearance,
   fillItem,
   flattenSubpath,
   newId,
@@ -109,7 +110,10 @@ export function useVectorOps(ctx: VectorOpsContext) {
                   strokeItem(
                     solidPaint(
                       paintBaseColor(
-                        proxyPaint(operands[piece.operand].appearance, 'fill'),
+                        proxyPaint(
+                          operands[piece.operand]?.appearance ?? defaultAppearance(),
+                          'fill',
+                        ),
                         doc.swatches,
                       ) ?? '#1c1c1e',
                     ),
@@ -117,7 +121,7 @@ export function useVectorOps(ctx: VectorOpsContext) {
                 ],
                 opacity: 1,
               }
-            : cloneAppearance(operands[piece.operand].appearance),
+            : cloneAppearance(operands[piece.operand]?.appearance ?? defaultAppearance()),
         visible: true,
         locked: false,
       }));

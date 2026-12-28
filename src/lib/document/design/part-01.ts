@@ -386,8 +386,8 @@ export const DEFAULT_PAGE_BORDER: DocumentPageBorder = {
 export const DEFAULT_DOCUMENT_DESIGN: DocumentDesign = {
   themeId: 'office',
   themeName: 'Office',
-  colours: DOCUMENT_THEMES[0].colours,
-  fonts: DOCUMENT_THEMES[0].fonts,
+  colours: DOCUMENT_THEMES[0]!.colours,
+  fonts: DOCUMENT_THEMES[0]!.fonts,
   effects: 'subtle',
   styleSet: 'default',
   spacing: 'open',
@@ -557,9 +557,9 @@ export function applySpacingSet(design: DocumentDesign, set: SpacingSet): Docume
 }
 
 export function styleSetOf(design: DocumentDesign): StyleSet {
-  return STYLE_SETS.find((set) => set.id === design.styleSet) ?? STYLE_SETS[0];
+  return STYLE_SETS.find((set) => set.id === design.styleSet) ?? STYLE_SETS[0]!;
 }
 
 export function spacingSetOf(design: DocumentDesign): SpacingSet {
-  return SPACING_SETS.find((set) => set.id === design.spacing) ?? SPACING_SETS[3];
+  return SPACING_SETS.find((set) => set.id === design.spacing) ?? SPACING_SETS[3]!;
 }

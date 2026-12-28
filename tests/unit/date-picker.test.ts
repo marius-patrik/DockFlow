@@ -34,7 +34,7 @@ describe('date picker calendar', () => {
       const previous = parseIsoDate(grid[index - 1]?.iso ?? '');
       if (!previous) throw new Error('grid day did not parse');
       previous.setDate(previous.getDate() + 1);
-      expect(formatIsoDate(previous)).toBe(grid[index]?.iso);
+      expect(formatIsoDate(previous)).toBe(grid[index]!.iso);
     }
   });
 

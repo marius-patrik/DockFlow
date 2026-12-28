@@ -100,7 +100,7 @@ describe('electronics link + fit', () => {
     const link = linkFromBoard(sampleBoard(), 'Controller');
     expect(link.outline).toHaveLength(4);
     expect(link.components).toHaveLength(2);
-    expect(link.components[0].bodyHeightMm).toBeGreaterThan(0);
+    expect(link.components[0]!.bodyHeightMm).toBeGreaterThan(0);
     expect(link.syncedHash).toBe(electronicsHash(link));
   });
 
@@ -141,18 +141,18 @@ describe('electronics link + fit', () => {
     link.outline = outlineFromBodyFace({ min: [0, 0, 0], max: [110, 80, 5] });
     const pulled = pullOutlineToBoard(link, previous);
     expect(pulled.graphics).toHaveLength(4);
-    expect(pulled.graphics[0].layer).toBe('Edge.Cuts');
+    expect(pulled.graphics[0]!.layer).toBe('Edge.Cuts');
     expect(pulled.report.widthDeltaMm).toBeCloseTo(10, 6);
     expect(pulled.report.newAreaMm2).toBeCloseTo(8800, 6);
   });
 
   test('cooling handoff builds thermal heat sources', () => {
     const link = linkFromBoard(sampleBoard(), 'Controller');
-    link.components[0].powerW = 2.5;
+    link.components[0]!.powerW = 2.5;
     const study = coolingStudy(link);
     expect(study.type).toBe('thermal');
     expect(study.loads).toHaveLength(1);
-    expect(study.loads?.[0].magnitude).toBe(2.5);
+    expect(study.loads![0]!.magnitude).toBe(2.5);
   });
 
   test('ecad exchange STEP + IDF from live board', () => {
@@ -175,7 +175,7 @@ describe('customisation', () => {
     expect(byId.get('cad.solid.pressPull')).toBe('q');
     expect(byId.get('cad.shortcutBar')).toBe('s');
     expect(cadBindingConflicts({})).toEqual([]);
-    expect(cadBindingConflicts({ 'cad.solid.fillet': 'e' })[0].commandIds).toContain(
+    expect(cadBindingConflicts({ 'cad.solid.fillet': 'e' })[0]!.commandIds).toContain(
       'cad.solid.extrude',
     );
   });
@@ -203,7 +203,7 @@ describe('customisation', () => {
       }),
     );
     expect(ok.errors).toEqual([]);
-    expect(ok.addIn?.commands[0].id).toBe('gear.create');
+    expect(ok.addIn!.commands[0]!.id).toBe('gear.create');
     const bad = parseAddInManifest(
       JSON.stringify({ id: 'x', name: 'X', commands: [{ id: 'cad.solid.extrude', label: 'E' }] }),
     );

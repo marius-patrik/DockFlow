@@ -281,7 +281,8 @@ export function analyseMesh(positions: number[], indices: number[]): CadMeshAnal
       6;
     volume += signed;
     for (let axis = 0; axis < 3; axis++) {
-      centroid[axis] = (centroid[axis] ?? 0) + (signed * (a[axis] + b[axis] + c[axis])) / 4;
+      centroid[axis] =
+        (centroid[axis] ?? 0) + (signed * ((a[axis] ?? 0) + (b[axis] ?? 0) + (c[axis] ?? 0))) / 4;
     }
     for (let corner = 0; corner < 3; corner++) {
       const from = indices[triangle * 3 + corner] ?? 0;

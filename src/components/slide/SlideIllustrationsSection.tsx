@@ -455,7 +455,8 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           className={buttonClass}
           onClick={() => {
             const target = deck.slides[deck.slides.length - 1];
-            props.onInsertShape(makeZoomShape('zoomSlide', target.id, 'Slide Zoom', deck));
+            if (target)
+              props.onInsertShape(makeZoomShape('zoomSlide', target.id, 'Slide Zoom', deck));
           }}
         >
           {t('slide.insertSlideZoom', { defaultValue: 'Insert Slide Zoom' })}

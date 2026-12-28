@@ -73,7 +73,7 @@ export function applyActiveConfiguration(document: CadDesign): {
         configuration.parameterValues && parameter.name in configuration.parameterValues
           ? {
               ...parameter,
-              value: configuration.parameterValues[parameter.name],
+              value: configuration.parameterValues[parameter.name] ?? parameter.value,
               expression: undefined,
               unit: 'mm' as const,
             }
@@ -86,7 +86,7 @@ export function applyActiveConfiguration(document: CadDesign): {
       ),
       components: (document.components ?? []).map((instance) =>
         configuration.componentChoices?.[instance.id]
-          ? { ...instance, definitionId: configuration.componentChoices[instance.id] }
+          ? { ...instance, definitionId: configuration.componentChoices[instance.id]! }
           : instance,
       ),
       bodyMaterialId: configuration.materialId ?? document.bodyMaterialId,
@@ -335,7 +335,7 @@ export function parametersToCsv(parameters: CadParameter[]): string {
 export function parametersFromCsv(text: string): CadParameter[] {
   const rows = parseCsvRows(text);
   if (rows.length === 0) throw new Error('parameter CSV is empty');
-  const header = rows[0].map((cell) => cell.trim().toLowerCase());
+  const header = rows[0]!.map((cell) => cell.trim().toLowerCase());
   const column = (name: string) => header.indexOf(name);
   if (column('name') < 0 || column('value') < 0) {
     throw new Error('parameter CSV needs name and value columns');
@@ -394,7 +394,7 @@ export function configurationsToCsv(document: CadDesign): string {
 export function configurationsFromCsv(text: string): CadConfiguration[] {
   const rows = parseCsvRows(text);
   if (rows.length === 0) throw new Error('configuration CSV is empty');
-  const header = rows[0].map((cell) => cell.trim());
+  const header = rows[0]!.map((cell) => cell.trim());
   if (header[0]?.toLowerCase() !== 'name') {
     throw new Error('configuration CSV needs a name column first');
   }

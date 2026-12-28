@@ -232,7 +232,11 @@ export function applyVertexGroupOperator(
     case 'remove':
       if (group) {
         data.vertexGroups = data.vertexGroups.filter((g) => g !== group);
-        if (data.activeGroup === group.name) data.activeGroup = data.vertexGroups[0]?.name;
+        if (data.activeGroup === group.name) {
+          const nextActive = data.vertexGroups[0]?.name;
+          if (nextActive) data.activeGroup = nextActive;
+          else delete data.activeGroup;
+        }
       }
       break;
     case 'rename':

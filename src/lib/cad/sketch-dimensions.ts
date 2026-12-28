@@ -462,7 +462,7 @@ export function autoDimension(
     }
   });
   if (!fixed && entities.length > 0) {
-    const first = entities[0];
+    const first = entities[0]!;
     const point: CadPointRef =
       first.type === 'circle' ? { entity: 0, point: 'center' } : { entity: 0, point: 'start' };
     const p = entityPoint(first, point.point);
@@ -512,7 +512,7 @@ export function constraintGlyphs(
 ): ConstraintGlyph[] {
   return constraints.map((constraint) => {
     const indexes = constraintEntityIndexes(constraint).filter((i) => entities[i]);
-    const anchors = indexes.map((i) => entityPoint(entities[i], 'mid'));
+    const anchors = indexes.map((i) => entityPoint(entities[i]!, 'mid'));
     const position: SketchPoint =
       anchors.length > 0
         ? [
@@ -579,8 +579,8 @@ export function inferConstraints(
 
   for (let i = 0; i < entities.length; i++) {
     for (let j = i + 1; j < entities.length; j++) {
-      const a = entities[i];
-      const b = entities[j];
+      const a = entities[i]!;
+      const b = entities[j]!;
       for (const [pa, va] of endpoints(a)) {
         for (const [pb, vb] of endpoints(b)) {
           if (a.type !== 'circle' && b.type !== 'circle' && dist(va, vb) <= tol)

@@ -150,7 +150,7 @@ export function GitStatusElement({ region }: StatusElementProps) {
               key={`local-${branch.name}`}
               checked={branch.current}
               disabled={branch.current}
-              onClick={() => switchTo(branch.name, false)}
+              onClick={() => branch.name && switchTo(branch.name, false)}
             >
               {branch.name}
             </DropdownMenuCheckboxItem>
@@ -159,7 +159,7 @@ export function GitStatusElement({ region }: StatusElementProps) {
           {remoteBranches.map((branch) => (
             <DropdownMenuItem
               key={`remote-${branch.name}`}
-              onClick={() => switchTo(branch.name, true)}
+              onClick={() => branch.name && switchTo(branch.name, true)}
             >
               {branch.name}
             </DropdownMenuItem>

@@ -37,7 +37,7 @@ export const sel = (
   label,
   kind: 'select',
   options,
-  default: def ?? options[0],
+  default: def ?? options[0] ?? '',
 });
 export const num = (
   key: string,

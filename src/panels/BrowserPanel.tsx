@@ -313,6 +313,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const goBack = useCallback(() => {
     if (stackIndex <= 0) return;
     const target = stack[stackIndex - 1];
+    if (!target) return;
     setStackIndex(stackIndex - 1);
     navigate(target, { fromStack: true });
   }, [stack, stackIndex, navigate]);
@@ -320,6 +321,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const goForward = useCallback(() => {
     if (stackIndex >= stack.length - 1) return;
     const target = stack[stackIndex + 1];
+    if (!target) return;
     setStackIndex(stackIndex + 1);
     navigate(target, { fromStack: true });
   }, [stack, stackIndex, navigate]);
@@ -387,7 +389,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
     (direction: 1 | -1) => {
       const index = ZOOM_STEPS.findIndex((step) => step >= zoom - 0.001);
       const next = ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, index + direction))];
-      applyZoom(next);
+      applyZoom(next ?? zoom);
     },
     [applyZoom, zoom],
   );

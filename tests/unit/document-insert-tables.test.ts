@@ -44,10 +44,10 @@ describe('insert table spec', () => {
   test('empty table has header row and colwidth geometry', () => {
     const table = buildEmptyTable({ columns: 2, rows: 2, autoFit: 'fixed' });
     expect(table.content).toHaveLength(2);
-    expect(table.content[0].content.map((c) => c.type)).toEqual(['tableHeader', 'tableHeader']);
-    expect(table.content[1].content[0].attrs?.colwidth[0]).toBeGreaterThan(0);
+    expect(table.content[0]!.content.map((c) => c.type)).toEqual(['tableHeader', 'tableHeader']);
+    expect(table.content[1]!.content[0]!.attrs?.colwidth[0]).toBeGreaterThan(0);
     const contents = buildEmptyTable({ columns: 2, rows: 1, autoFit: 'contents' });
-    expect(contents.content[0].content[0].attrs).toBeUndefined();
+    expect(contents.content[0]!.content[0]!.attrs).toBeUndefined();
   });
 });
 
@@ -105,7 +105,7 @@ describe('quick tables', () => {
     // 1 Dec 2026 is a Tuesday -> one leading blank, 31 days.
     const rows = calendarRows(2026, 12);
     expect(rows[0]).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-    expect(rows[1].slice(0, 3)).toEqual(['', '1', '2']);
+    expect(rows[1]!.slice(0, 3)).toEqual(['', '1', '2']);
     const days = rows.slice(1).flat().filter(Boolean);
     expect(days).toHaveLength(31);
     expect(days[30]).toBe('31');
@@ -117,9 +117,9 @@ describe('quick tables', () => {
     for (const quick of QUICK_TABLES) {
       const block = buildQuickTable(quick.id, { year: 2026, month: 12 });
       expect(block.type).toBe('table');
-      expect(block.content[0].content[0].type).toBe('tableHeader');
+      expect(block.content[0]!.content[0]!.type).toBe('tableHeader');
     }
-    expect(buildQuickTable('nope').content[0].content).toHaveLength(3);
+    expect(buildQuickTable('nope').content[0]!.content).toHaveLength(3);
     const sk = buildQuickTable('calendar', {
       year: 2026,
       month: 12,

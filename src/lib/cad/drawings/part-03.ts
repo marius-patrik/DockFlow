@@ -133,8 +133,8 @@ export function renderView(
         primitives.push({
           kind: 'line',
           layer: 'VISIBLE',
-          a: transform.projectToSheet(corners[a]),
-          b: transform.projectToSheet(corners[b]),
+          a: transform.projectToSheet(corners[a]!),
+          b: transform.projectToSheet(corners[b]!),
           widthMm: 0.4,
         });
         visible++;
@@ -163,7 +163,7 @@ export function renderView(
       if (section.mode === 'offset' && section.offsetSteps?.length) {
         const x = dot(point, basis.u);
         for (const step of section.offsetSteps) if (x <= step.untilXMm) return step.offsetMm;
-        return section.offsetSteps[section.offsetSteps.length - 1].offsetMm;
+        return section.offsetSteps[section.offsetSteps.length - 1]?.offsetMm ?? 0;
       }
       return section.offsetMm;
     };
@@ -192,7 +192,7 @@ export function renderView(
       }
       for (let i = 1; i + 1 < polygon.length; i++) {
         clipped.push({
-          points: [polygon[0], polygon[i], polygon[i + 1]],
+          points: [polygon[0]!, polygon[i]!, polygon[i + 1]!],
           normal: triangle.normal,
         });
       }
@@ -200,18 +200,18 @@ export function renderView(
       const distances = triangle.points.map((p) => dot(p, normal) - offset);
       const crossings: Vec3[] = [];
       for (let e = 0; e < 3; e++) {
-        const a = triangle.points[e];
-        const b = triangle.points[(e + 1) % 3];
-        const da = distances[e];
-        const db = distances[(e + 1) % 3];
+        const a = triangle.points[e]!;
+        const b = triangle.points[(e + 1) % 3]!;
+        const da = distances[e] ?? 0;
+        const db = distances[(e + 1) % 3] ?? 0;
         if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
           crossings.push(add(a, scale3(sub(b, a), da / (da - db))));
         }
       }
       if (crossings.length >= 2) {
         sectionSegments.push({
-          a: project(crossings[0], basis).xy,
-          b: project(crossings[1], basis).xy,
+          a: project(crossings[0]!, basis).xy,
+          b: project(crossings[1]!, basis).xy,
           cls: 'section',
         });
         hatchPolygons.push(
@@ -338,8 +338,8 @@ export function renderView(
         ) {
           const hits: Vec2[] = [];
           for (let e = 0; e < polygon.length; e++) {
-            const a = polygon[e];
-            const b = polygon[(e + 1) % polygon.length];
+            const a = polygon[e]!;
+            const b = polygon[(e + 1) % polygon.length]!;
             const da = a[0] * nor[0] + a[1] * nor[1] - offset;
             const db = b[0] * nor[0] + b[1] * nor[1] - offset;
             if ((da <= 0 && db > 0) || (da > 0 && db <= 0)) {
@@ -351,8 +351,8 @@ export function renderView(
             primitives.push({
               kind: 'line',
               layer: 'HATCH',
-              a: transform.toSheet(hits[0]),
-              b: transform.toSheet(hits[1]),
+              a: transform.toSheet(hits[0]!),
+              b: transform.toSheet(hits[1]!),
               widthMm: 0.18,
             });
           }
@@ -587,7 +587,7 @@ export function dimensionValue(
       prefix = `R${prefix}`;
       break;
     case 'angle': {
-      const [a, vertex, b] = dimension.points;
+      const [a = [0, 0, 0], vertex = [0, 0, 0], b = [0, 0, 0]] = dimension.points;
       const va = sub(a, vertex);
       const vb = sub(b, vertex);
       value =
@@ -595,7 +595,7 @@ export function dimensionValue(
       break;
     }
     case 'arc-length': {
-      const [centre, start, end] = dimension.points;
+      const [centre = [0, 0, 0], start = [0, 0, 0], end = [0, 0, 0]] = dimension.points;
       const radius = length3(sub(start, centre));
       const angle = Math.acos(
         Math.min(1, Math.max(-1, dot(normalize(sub(start, centre)), normalize(sub(end, centre))))),
@@ -607,7 +607,10 @@ export function dimensionValue(
     default:
       value =
         points.length >= 2
-          ? Math.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1])
+          ? Math.hypot(
+              (points[1]?.[0] ?? 0) - (points[0]?.[0] ?? 0),
+              (points[1]?.[1] ?? 0) - (points[0]?.[1] ?? 0),
+            )
           : 0;
   }
   const suffix = dimension.kind === 'angle' ? '°' : (dimension.suffix ?? '');

@@ -188,7 +188,8 @@ export function collectAudit(options: {
     '--format=%(refname:short)%09%(committerdate:iso-strict)',
   ]).split('\n')) {
     if (!line.trim()) continue;
-    const [name, date] = line.split('\t');
+    const [name, date = ''] = line.split('\t');
+    if (!name) continue;
     branchInfo.set(name, { lastCommitAt: date, ahead: 0, behind: 0 });
   }
   // Ahead/behind only for unmerged branches — merged ones are 0 ahead
