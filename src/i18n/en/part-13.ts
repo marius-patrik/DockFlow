@@ -236,4 +236,11 @@ export default {
     revert: 'Revert',
     source: { preferences: 'Preferences', app: 'In the app' },
   },
+  sessionExpiry: {
+    expiringTitle: 'Your session ends in {{minutes}} min',
+    expiredTitle: 'Your session has ended',
+    description:
+      'Sign in again to keep syncing — your open panels and unsaved work stay as they are.',
+    signInAgain: 'Sign in again',
+  },
 };

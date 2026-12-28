@@ -19,6 +19,7 @@ import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
 import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
+import { SessionExpiryWarning } from '@/components/SessionExpiryWarning';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -623,6 +624,7 @@ function DockflowShell() {
         <RemoteSessionDialogs />
       </Suspense>
       <ClipboardSync />
+      <SessionExpiryWarning />
       <MruSwitcher />
       <WindowOverview />
       <WindowModeIndicator />

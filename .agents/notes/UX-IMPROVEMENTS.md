@@ -587,7 +587,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Social/device flows: clear steps, code copy button, waiting
   state with cancel, success confirmation naming the account connected.
 - [ ] **P0** Session expiry: warn before, preserve work, re-auth in place
-  without losing panel state.
+  without losing panel state. (Evidence: `resolveSessionExpiry` warns
+  15 min before `session.expiresAt` and once on expiry;
+  `SessionExpiryWarning` toast action opens the auth dialog over the
+  live shell, panels/buffers untouched. Box stays open for a live
+  expiry run + screenshot evidence.)
 - [ ] **P1** Account menu: identity, sync status, connected services
   with manage/disconnect, devices/sessions list with revoke.
 - [ ] **P1** Security settings UX: change password, recovery key
