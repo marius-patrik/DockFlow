@@ -693,6 +693,7 @@ export const videoBookmarks = pgTable(
 );
 
 export * from './audit-schema';
+export * from './blob-schema';
 export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';
