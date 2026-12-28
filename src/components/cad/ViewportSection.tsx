@@ -274,13 +274,15 @@ export function ViewportSection({
         <ul className="mb-2 space-y-1">
           {state.namedViews.map((view) => (
             <li key={view.id} className="flex items-center gap-1 text-sm">
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left hover:bg-muted"
                 onClick={() => update(applyNamedViewOp(state, { op: 'recall', id: view.id }).state)}
               >
                 {view.name}
-              </button>
+              </Button>
               <Button
                 type="button"
                 size="sm"

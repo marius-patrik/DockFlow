@@ -214,7 +214,9 @@ export function VideoNetworkSection({
           </p>
           {result.hls?.variants.map((variant) => (
             <Tip key={variant.uri} content="Play this variant only (manual quality override)">
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 className="block w-full text-left tabular-nums hover:bg-accent"
                 onClick={() => onPlayUrl(variant.uri)}
@@ -223,7 +225,7 @@ export function VideoNetworkSection({
                 {variant.bandwidth ? ` · ${Math.round(variant.bandwidth / 1000)} kbps` : ''}
                 {variant.codecs ? ` · ${variant.codecs}` : ''}
                 {quality?.chosen?.uri === variant.uri ? ' · capped pick' : ''}
-              </button>
+              </Button>
             </Tip>
           ))}
           {result.hls && result.hls.variants.length > 1 ? (
@@ -256,20 +258,24 @@ export function VideoNetworkSection({
               <p className="font-medium text-foreground">{result.podcast.title}</p>
               {result.podcast.episodes.slice(0, 20).map((episode) => (
                 <div key={episode.guid ?? episode.url} className="flex items-center gap-1 py-0.5">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     className="flex-1 truncate text-left hover:bg-accent"
                     onClick={() => onPlayUrl(episode.url)}
                   >
                     {episode.title}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label={`Download ${episode.title}`}
                     onClick={() => download.mutate({ url: episode.url, title: episode.title })}
                   >
                     <Download className="size-3.5" />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -290,7 +296,9 @@ export function VideoNetworkSection({
       </div>
       {radio.error ? <p className="mt-1 text-xs text-destructive">{radio.error.message}</p> : null}
       {(radio.data?.stations ?? []).slice(0, 20).map((station) => (
-        <button
+        <Button
+          variant="row"
+          size="sm"
           key={`${station.name}-${station.url}`}
           type="button"
           className="block w-full truncate px-1 py-0.5 text-left text-xs hover:bg-accent"
@@ -299,7 +307,7 @@ export function VideoNetworkSection({
           {station.name}
           {station.genre ? ` · ${station.genre}` : ''}
           {station.bitrateKbps ? ` · ${station.bitrateKbps} kbps` : ''}
-        </button>
+        </Button>
       ))}
 
       {(relays.data ?? []).length > 0 ? (
@@ -310,26 +318,30 @@ export function VideoNetworkSection({
               <span className="flex-1 truncate">
                 {relay.kind} · {relay.url}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label="Stop relay"
                 onClick={() => stopRelay.mutate({ id: relay.id })}
               >
                 <Square className="size-3.5" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
       ) : null}
 
       <div className="mt-2">
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs font-medium text-muted-foreground hover:text-foreground"
           onClick={() => setAdvancedOpen((open) => !open)}
         >
           {advancedOpen ? '▾' : '▸'} Advanced open, cache & frame handling
-        </button>
+        </Button>
         {advancedOpen ? (
           <div className="mt-1 flex flex-col gap-1 text-xs">
             <Input
@@ -412,7 +424,9 @@ export function VideoNetworkSection({
                   .filter((format) => format.height)
                   .slice(-8)
                   .map((format) => (
-                    <button
+                    <Button
+                      variant="row"
+                      size="sm"
                       key={format.formatId + format.url}
                       type="button"
                       className="block w-full truncate text-left hover:bg-accent"
@@ -420,7 +434,7 @@ export function VideoNetworkSection({
                     >
                       {format.height}p {format.ext ?? ''} {format.vcodec ?? ''}
                       {format.acodec && format.acodec !== 'none' ? ' + audio' : ' (video only)'}
-                    </button>
+                    </Button>
                   ))}
               </div>
             ) : null}
@@ -528,7 +542,9 @@ export function VideoNetworkSection({
                 </p>
                 {upnp.data.items.map((item) =>
                   item.kind === 'container' ? (
-                    <button
+                    <Button
+                      variant="row"
+                      size="sm"
                       key={item.id}
                       type="button"
                       className="block w-full truncate text-left hover:bg-accent"
@@ -538,16 +554,18 @@ export function VideoNetworkSection({
                     >
                       📁 {item.title}
                       {item.childCount != null ? ` (${item.childCount})` : ''}
-                    </button>
+                    </Button>
                   ) : item.resourceUrl ? (
-                    <button
+                    <Button
+                      variant="row"
+                      size="sm"
                       key={item.id}
                       type="button"
                       className="block w-full truncate text-left hover:bg-accent"
                       onClick={() => onPlayUrl(item.resourceUrl!)}
                     >
                       {item.title}
-                    </button>
+                    </Button>
                   ) : (
                     <p key={item.id} className="truncate">
                       {item.title}
@@ -597,7 +615,9 @@ export function VideoNetworkSection({
               Parse SAP sessions
             </Button>
             {(sap.data?.sessions ?? []).map((session) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={session.url + session.name}
                 type="button"
                 className="block w-full truncate text-left hover:bg-accent"
@@ -605,7 +625,7 @@ export function VideoNetworkSection({
               >
                 {session.name} · {session.url}
                 {session.codec ? ` · ${session.codec}` : ''}
-              </button>
+              </Button>
             ))}
             <Button
               size="sm"

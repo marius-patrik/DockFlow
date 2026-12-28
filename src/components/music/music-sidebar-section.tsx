@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
@@ -52,7 +53,9 @@ export function MusicSidebarSection() {
         <span className="min-w-0 flex-1 truncate text-sm">
           {snapshot ? formatNowPlaying(snapshot) : t('music.shellNothingPlaying')}
         </span>
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           type="button"
           aria-label={t('music.previous')}
           disabled={!snapshot}
@@ -60,8 +63,10 @@ export function MusicSidebarSection() {
           className="rounded-sm p-1 hover:bg-accent disabled:opacity-40"
         >
           <SkipBack className="size-4" />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
           type="button"
           aria-label={snapshot?.playing ? t('music.shellPause') : t('music.shellPlay')}
           disabled={!snapshot}
@@ -69,8 +74,10 @@ export function MusicSidebarSection() {
           className="rounded-sm p-1 hover:bg-accent disabled:opacity-40"
         >
           {snapshot?.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
           type="button"
           aria-label={t('music.next')}
           disabled={!snapshot}
@@ -78,7 +85,7 @@ export function MusicSidebarSection() {
           className="rounded-sm p-1 hover:bg-accent disabled:opacity-40"
         >
           <SkipForward className="size-4" />
-        </button>
+        </Button>
       </div>
       <div className="shrink-0 px-2 pb-1">
         <input
@@ -96,7 +103,9 @@ export function MusicSidebarSection() {
             <p className="px-1.5 py-1 text-xs text-muted-foreground">{t('music.libraryEmpty')}</p>
           ) : (
             tracks.map((track) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={track.id}
                 type="button"
                 onClick={() => {
@@ -109,7 +118,7 @@ export function MusicSidebarSection() {
                 <span className="min-w-0 truncate text-caption text-muted-foreground">
                   {track.artist}
                 </span>
-              </button>
+              </Button>
             ))
           )}
         </div>

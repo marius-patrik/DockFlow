@@ -158,14 +158,16 @@ export function ZonesSection({
         <ul className="flex flex-col gap-1">
           {manager.map((entry, index) => (
             <li key={entry.uuid} className="flex items-center gap-1 text-xs">
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className={`min-w-0 flex-1 truncate text-left ${zone?.uuid === entry.uuid ? 'font-semibold' : ''}`}
                 onClick={() => setSelectedUuid(entry.uuid)}
               >
                 {entry.name || entry.net || 'Zone'} · {entry.layers.join('+')} · P{entry.priority}
                 {entry.filled ? ` · ${entry.filledAreaMm2.toFixed(0)} mm²` : ' · unfilled'}
-              </button>
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"

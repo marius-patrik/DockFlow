@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 
@@ -28,13 +29,15 @@ export function FormErrorSummary({ errors }: { errors: FormFieldError[] }) {
       <ul className="grid gap-0.5">
         {errors.map((error) => (
           <li key={error.fieldId}>
-            <button
+            <Button
+              variant="destructive"
+              size="default"
               type="button"
               className="text-left text-sm text-destructive underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               onClick={() => focusFormField(error.fieldId)}
             >
               {error.label}: {error.message}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

@@ -172,7 +172,9 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                   key={`${pkg.packageType}:${pkg.name}`}
                   className="rounded-md border border-border"
                 >
-                  <button
+                  <Button
+                    variant="row"
+                    size="sm"
                     type="button"
                     className="flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left hover:bg-accent"
                     onClick={() =>
@@ -201,7 +203,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                         time: relativeTime(pkg.updatedAt),
                       })}
                     </span>
-                  </button>
+                  </Button>
                   {isSelected && selected ? (
                     <div className="grid gap-2 border-t border-border px-3 py-2">
                       <div className="flex flex-wrap items-center gap-2">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetCalculation, SheetWorkbook } from '@/lib/sheet-model';
 
@@ -99,7 +100,9 @@ export function SheetCalculationSection(props: Props) {
       </label>
       <div className="flex flex-wrap gap-1 px-1">
         {(['workbook', 'sheet', 'full'] as const).map((scope) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={scope}
             type="button"
             className={btnCls}
@@ -118,15 +121,17 @@ export function SheetCalculationSection(props: Props) {
                   ? 'sheet.calculation.calculateSheet'
                   : 'sheet.calculation.calculateFull',
             )}
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run(async (wb) => setStatus(await props.status(wb)))}
         >
           {t('sheet.calculation.status')}
-        </button>
+        </Button>
       </div>
       {current &&
         check(t('sheet.calculation.iterate'), current.iterate, (v) => patch({ iterate: v }))}

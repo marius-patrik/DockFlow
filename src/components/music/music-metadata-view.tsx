@@ -3,6 +3,7 @@ import { Disc3, Tags, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { deriveSortName, splitArtists } from '@/lib/music-metadata-depth';
@@ -182,7 +183,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
       </div>
 
       {undo.length > 0 && (
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex w-fit items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium"
           onClick={() =>
@@ -200,7 +203,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
           }
         >
           <Undo2 className="size-4" /> {t('music.metadataUndo')}
-        </button>
+        </Button>
       )}
 
       {props.trackId === null ? (
@@ -298,7 +301,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
             )}
             <div className="mt-3 flex flex-wrap gap-2">
               {(['none', 'fill-missing', 'file-wins'] as const).map((apply) => (
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   key={apply}
                   type="button"
                   disabled={refreshFile.isPending}
@@ -314,9 +319,11 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                   }
                 >
                   {t(`music.metadataRefresh_${apply}`)}
-                </button>
+                </Button>
               ))}
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 disabled={writeTags.isPending}
                 className="rounded-md border px-3 py-1.5 text-sm font-medium disabled:opacity-50"
@@ -336,7 +343,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                 }
               >
                 {t('music.metadataWriteTags')}
-              </button>
+              </Button>
             </div>
           </section>
 
@@ -367,7 +374,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                   </p>
                 ) : null}
               </div>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 disabled={setArtwork.isPending}
                 className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
@@ -390,7 +399,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                 }}
               >
                 {t('music.metadataArtworkFromUrl')}
-              </button>
+              </Button>
               <label className="cursor-pointer rounded-md border px-3 py-1.5 text-sm">
                 {t('music.metadataArtworkUpload')}
                 <input
@@ -404,7 +413,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                   }}
                 />
               </label>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 disabled={setArtwork.isPending}
                 className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
@@ -419,8 +430,10 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                 }
               >
                 {t('music.metadataArtworkArchive')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 disabled={setArtwork.isPending}
                 className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
@@ -435,7 +448,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                 }
               >
                 {t('music.metadataArtworkRemove')}
-              </button>
+              </Button>
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -450,13 +463,15 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
           <section className="rounded-md border p-3">
             <div className="mb-2 flex items-center gap-2">
               <p className="flex-1 text-sm font-medium">{t('music.metadataAutoTag')}</p>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="rounded-md border px-3 py-1.5 text-sm"
                 onClick={() => setShowCandidates(true)}
               >
                 {t('music.metadataFindCandidates')}
-              </button>
+              </Button>
             </div>
             {candidates.isFetching && (
               <p className="text-sm text-muted-foreground">{t('music.loading')}</p>
@@ -471,7 +486,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                   {candidate.title} · {candidate.artist} · {candidate.album}
                   {candidate.year ? ` (${candidate.year})` : ''}
                 </span>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   disabled={applyAutoTag.isPending}
                   className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
@@ -500,7 +517,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                   }
                 >
                   {t('music.metadataApply')}
-                </button>
+                </Button>
               </div>
             ))}
             {candidates.data && (
@@ -594,7 +611,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
               </p>
             ) : null}
           </div>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             disabled={renameGenre.isPending}
             className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
@@ -617,7 +636,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
             }}
           >
             {t('music.metadataGenreRename')}
-          </button>
+          </Button>
         </div>
       </section>
 

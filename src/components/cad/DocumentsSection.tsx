@@ -201,13 +201,15 @@ export function DocumentsSection({
 
       <div className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
         <span>{t('cadDocs.recent')}</span>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="hover:text-foreground"
           onClick={() => act(() => clearRecent.mutateAsync())}
         >
           {t('cadDocs.clearRecent')}
-        </button>
+        </Button>
       </div>
       <ul className="mb-2 space-y-1">
         {(library.data?.recent ?? []).map((entry) => (
@@ -217,7 +219,9 @@ export function DocumentsSection({
               className="h-6 w-8 shrink-0 rounded object-cover"
               src={`data:image/svg+xml;utf8,${encodeURIComponent(entry.thumbnailSvg)}`}
             />
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               className={cn(
                 'min-w-0 flex-1 truncate rounded-md px-1 py-0.5 text-left text-xs hover:bg-muted',
@@ -228,8 +232,10 @@ export function DocumentsSection({
               {entry.name}
               {entry.meta.project ? ` · ${entry.meta.project}` : ''}
               {entry.meta.readOnly ? ` · ${t('cadDocs.readOnly')}` : ''}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={entry.meta.pinned ? t('cadDocs.unpin') : t('cadDocs.pin')}
               onClick={() =>
@@ -237,21 +243,25 @@ export function DocumentsSection({
               }
             >
               {entry.meta.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('cadDocs.removeRecent')}
               onClick={() => act(() => removeRecent.mutateAsync({ id: entry.id }))}
             >
               <RotateCcw className="size-3.5" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('cadDocs.moveTrash')}
               onClick={() => act(() => trash.mutateAsync({ id: entry.id }))}
             >
               <Trash2 className="size-3.5" />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -260,15 +270,19 @@ export function DocumentsSection({
       <ul className="mb-2 space-y-0.5 text-xs">
         {live.map((entry) => (
           <li key={entry.id} className="flex items-center gap-1">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 flex-1 truncate text-left hover:underline"
               onClick={() => openDesign(entry.id)}
             >
               {[entry.meta.project, entry.meta.folder, entry.name].filter(Boolean).join(' / ')}
               {entry.meta.partNumber ? ` (${entry.meta.partNumber})` : ''}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="text-muted-foreground hover:text-foreground"
               onClick={() =>
@@ -278,8 +292,10 @@ export function DocumentsSection({
               }
             >
               {t('cadDocs.copy')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="text-muted-foreground hover:text-foreground"
               onClick={() =>
@@ -289,7 +305,7 @@ export function DocumentsSection({
               }
             >
               {t('cadDocs.readOnlyCopy')}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -301,20 +317,24 @@ export function DocumentsSection({
             {trashed.map((entry) => (
               <li key={entry.id} className="flex items-center gap-1">
                 <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="hover:underline"
                   onClick={() => act(() => restore.mutateAsync({ id: entry.id }))}
                 >
                   {t('cadDocs.restore')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="hover:underline"
                   onClick={() => act(() => purge.mutateAsync({ id: entry.id }))}
                 >
                   {t('cadDocs.purge')}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

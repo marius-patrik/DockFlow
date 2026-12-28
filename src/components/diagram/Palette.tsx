@@ -34,7 +34,9 @@ export function Palette({
     <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 py-2">
       {PALETTE_SHAPES.map((entry) => (
         <Tip key={entry.shape} content={`${entry.label} — click or drag onto canvas`} side="right">
-          <button
+          <Button
+            variant="ghost"
+            size="default"
             type="button"
             aria-label={`Add ${entry.label}`}
             draggable
@@ -47,7 +49,7 @@ export function Palette({
           >
             <PaletteGlyph shape={entry.shape} />
             <span className="max-w-full truncate text-micro leading-flat">{entry.label}</span>
-          </button>
+          </Button>
         </Tip>
       ))}
       <div className="mt-auto flex flex-col items-center gap-1 pt-2">

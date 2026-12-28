@@ -215,7 +215,9 @@ export function GradientEditor({
         }}
       >
         {sorted.map((s, index) => (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             key={stopKeys[index]}
             type="button"
             aria-label={`Gradient stop ${index + 1} at ${Math.round(s.offset * 100)}%`}
@@ -231,7 +233,9 @@ export function GradientEditor({
           const next = sorted[index + 1] ?? s;
           const mid = s.offset + (next.offset - s.offset) * (s.midpoint ?? 0.5);
           return (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={`mid-${stopKeys[index]}-${stopKeys[index + 1] ?? ''}`}
               type="button"
               aria-label={`Midpoint ${index + 1}`}

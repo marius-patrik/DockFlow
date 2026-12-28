@@ -143,7 +143,9 @@ export function ClipboardManagerDialog() {
                     item.pinned && 'border-border bg-accent/30',
                   )}
                 >
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="flex min-w-0 flex-1 items-start gap-2 text-left"
                     onClick={() => void pasteBack(item)}
@@ -166,7 +168,7 @@ export function ClipboardManagerDialog() {
                         {item.kind === 'html' ? ' · rich text' : ''}
                       </span>
                     </span>
-                  </button>
+                  </Button>
                   <span
                     data-view-header-actions=""
                     className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"

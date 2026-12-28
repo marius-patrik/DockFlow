@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, RefreshCw, Trash2 } from 'lucide-react
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import {
@@ -167,23 +168,29 @@ export function MusicSettingsView({
           <span className={`min-w-0 flex-1 truncate ${section.visible ? '' : 'opacity-50'}`}>
             {labelFor(section.id)}
           </span>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={t('music.settingsMoveUp')}
             onClick={() => patch({ [key]: JSON.stringify(moveSection(sections, section.id, -1)) })}
             className="rounded border px-1.5 py-1"
           >
             <ArrowUp className="size-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={t('music.settingsMoveDown')}
             onClick={() => patch({ [key]: JSON.stringify(moveSection(sections, section.id, 1)) })}
             className="rounded border px-1.5 py-1"
           >
             <ArrowDown className="size-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={t('music.settingsToggleSection')}
             disabled={section.id === 'settings'}
@@ -191,7 +198,7 @@ export function MusicSettingsView({
             className="rounded border px-1.5 py-1 disabled:opacity-40"
           >
             {section.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-          </button>
+          </Button>
         </div>
       ))}
     </div>
@@ -205,7 +212,9 @@ export function MusicSettingsView({
           <span className="min-w-0 flex-1 truncate">
             {index + 1}. {source}
           </span>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={t('music.settingsMoveUp')}
             disabled={index === 0}
@@ -221,7 +230,7 @@ export function MusicSettingsView({
             className="rounded border px-1.5 py-1 disabled:opacity-40"
           >
             <ArrowUp className="size-3.5" />
-          </button>
+          </Button>
         </div>
       ))}
     </div>
@@ -362,7 +371,9 @@ export function MusicSettingsView({
                 <span className="text-muted-foreground"> · {rootInfo[root.path]}</span>
               ) : null}
             </span>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.settingsScanRoot')}
               disabled={scanning !== null}
@@ -370,8 +381,10 @@ export function MusicSettingsView({
               className="rounded border px-1.5 py-1 disabled:opacity-40"
             >
               <RefreshCw className="size-3.5" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.remove')}
               onClick={() =>
@@ -380,7 +393,7 @@ export function MusicSettingsView({
               className="rounded border px-1.5 py-1"
             >
               <Trash2 className="size-3.5" />
-            </button>
+            </Button>
           </div>
         ))}
         <form
@@ -404,9 +417,14 @@ export function MusicSettingsView({
             placeholder={t('music.settingsRootPath')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+          <Button
+            variant="plain"
+            size="none"
+            type="submit"
+            className="rounded-md border px-3 py-1.5 text-sm"
+          >
             {t('music.settingsAddRoot')}
-          </button>
+          </Button>
         </form>
       </div>
 
@@ -418,7 +436,9 @@ export function MusicSettingsView({
             <span className={`min-w-0 flex-1 truncate ${column.visible ? '' : 'opacity-50'}`}>
               {t(`music.column_${column.id}`)}
             </span>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.settingsMoveUp')}
               onClick={() =>
@@ -429,8 +449,10 @@ export function MusicSettingsView({
               className="rounded border px-1.5 py-1"
             >
               <ArrowUp className="size-3.5" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.settingsMoveDown')}
               onClick={() =>
@@ -441,8 +463,10 @@ export function MusicSettingsView({
               className="rounded border px-1.5 py-1"
             >
               <ArrowDown className="size-3.5" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.settingsToggleSection')}
               onClick={() =>
@@ -453,7 +477,7 @@ export function MusicSettingsView({
               className="rounded border px-1.5 py-1"
             >
               {column.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-            </button>
+            </Button>
           </div>
         ))}
       </div>
@@ -462,14 +486,18 @@ export function MusicSettingsView({
         <p className="text-sm font-medium">{t('music.settingsEqPresets')}</p>
         {presets.map((preset) => (
           <div key={preset.name} className="flex items-center gap-2 text-sm">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               onClick={() => onApplyEqPreset(preset.gains)}
               className="min-w-0 flex-1 truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left hover:bg-muted"
             >
               {preset.name}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.settingsDeletePreset')}
               onClick={() =>
@@ -482,7 +510,7 @@ export function MusicSettingsView({
               className="rounded border px-1.5 py-1"
             >
               <Trash2 className="size-3.5" />
-            </button>
+            </Button>
           </div>
         ))}
         <form
@@ -504,9 +532,14 @@ export function MusicSettingsView({
             placeholder={t('music.settingsPresetName')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+          <Button
+            variant="plain"
+            size="none"
+            type="submit"
+            className="rounded-md border px-3 py-1.5 text-sm"
+          >
             {t('music.settingsSavePreset')}
-          </button>
+          </Button>
         </form>
       </div>
     </div>

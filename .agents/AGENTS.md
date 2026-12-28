@@ -146,6 +146,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
   no surface-specific active background, bar or solid pill (gate
   `tests/unit/highlight-token.test.ts`).
+- One button system: every app button is the canonical `Button`
+  (`src/components/ui/button.tsx`, variants default/outline/secondary/
+  ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
+  outside vendor dirs is zero (gate `tests/unit/raw-buttons.test.ts`).
+  `plain` + `size="none"` is for cards/tiles/rows/canvas controls whose
+  form is not button chrome; layout stays in className.
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);

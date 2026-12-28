@@ -213,7 +213,9 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
               const isOpen = expanded === alert.number;
               return (
                 <div key={alert.number} className="min-w-0">
-                  <button
+                  <Button
+                    variant="row"
+                    size="sm"
                     type="button"
                     aria-expanded={isOpen}
                     className="flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
@@ -245,7 +247,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                         })}
                       </span>
                     </span>
-                  </button>
+                  </Button>
                   {isOpen ? (
                     <div className="ml-6 grid gap-2 border-l border-border py-2 pl-3">
                       {detail ? (

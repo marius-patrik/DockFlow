@@ -251,7 +251,9 @@ export function ProjectDetail({
             ]}
           />
           {views.map((view) => (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               key={view.id}
               type="button"
               className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
@@ -275,7 +277,7 @@ export function ProjectDetail({
               }}
             >
               {view.name}
-            </button>
+            </Button>
           ))}
           {layout === 'board' ? (
             <select
@@ -621,7 +623,9 @@ export function ProjectDetail({
                 </span>
                 {repositories.map((repo) => (
                   <span key={repo.nameWithOwner} className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="plain"
+                      size="none"
                       type="button"
                       className="hover:underline"
                       onClick={() =>
@@ -629,7 +633,7 @@ export function ProjectDetail({
                       }
                     >
                       {repo.nameWithOwner}
-                    </button>
+                    </Button>
                     <Button
                       size="sm"
                       variant="ghost"

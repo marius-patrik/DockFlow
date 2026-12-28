@@ -188,7 +188,9 @@ export function SchematicGraphicsSection(props: Props) {
               {'x' in g ? ` @ ${g.x},${g.y}` : ''}
             </span>
             {'text' in g && (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="underline"
                 onClick={() =>
@@ -199,9 +201,11 @@ export function SchematicGraphicsSection(props: Props) {
                 }
               >
                 set text
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="underline"
               onClick={() =>
@@ -212,8 +216,10 @@ export function SchematicGraphicsSection(props: Props) {
               }
             >
               →
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
+              size="default"
               type="button"
               className="underline text-destructive"
               onClick={() =>
@@ -224,7 +230,7 @@ export function SchematicGraphicsSection(props: Props) {
               }
             >
               delete
-            </button>
+            </Button>
           </div>
         ))}
       </div>
@@ -232,14 +238,16 @@ export function SchematicGraphicsSection(props: Props) {
         <div className="flex flex-col gap-0.5">
           <p className="font-medium">Hyperlinks</p>
           {links.map((link) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={`${link.uuid}-${link.href}`}
               type="button"
               className="truncate text-left underline"
               onClick={() => openBrowserTab({ url: link.href })}
             >
               {link.text}: {link.href}
-            </button>
+            </Button>
           ))}
         </div>
       )}

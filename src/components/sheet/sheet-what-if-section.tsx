@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetScenario, SheetWorkbook } from '@/lib/sheet-model';
 
@@ -118,7 +119,9 @@ export function SheetWhatIfSection(props: Props) {
         value={changingCell}
         onChange={(e) => setChangingCell(e.target.value)}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -141,7 +144,7 @@ export function SheetWhatIfSection(props: Props) {
         }
       >
         {t('sheet.whatIf.goalSeek', 'Goal Seek')}
-      </button>
+      </Button>
 
       <div className={headCls}>{t('sheet.whatIf.dataTable', 'Data Table')}</div>
       <input
@@ -180,7 +183,9 @@ export function SheetWhatIfSection(props: Props) {
         value={rowValues}
         onChange={(e) => setRowValues(e.target.value)}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -203,7 +208,7 @@ export function SheetWhatIfSection(props: Props) {
         }
       >
         {t('sheet.whatIf.createDataTable', 'Create Data Table')}
-      </button>
+      </Button>
 
       <div className={headCls}>{t('sheet.whatIf.scenarios', 'Scenario Manager')}</div>
       <input
@@ -218,7 +223,9 @@ export function SheetWhatIfSection(props: Props) {
         value={scenarioCells}
         onChange={(e) => setScenarioCells(e.target.value)}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -247,11 +254,13 @@ export function SheetWhatIfSection(props: Props) {
         }
       >
         {t('sheet.whatIf.addScenario', 'Add Scenario')}
-      </button>
+      </Button>
       {scenarios.map((scenario) => (
         <div key={scenario.id} className="flex items-center gap-1 px-1 text-xs">
           <span className="flex-1 truncate">{scenario.name}</span>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() =>
@@ -259,8 +268,10 @@ export function SheetWhatIfSection(props: Props) {
             }
           >
             {t('sheet.whatIf.show', 'Show')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() =>
@@ -268,10 +279,12 @@ export function SheetWhatIfSection(props: Props) {
             }
           >
             {t('sheet.whatIf.delete', 'Delete')}
-          </button>
+          </Button>
         </div>
       ))}
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -283,7 +296,7 @@ export function SheetWhatIfSection(props: Props) {
         }
       >
         {t('sheet.whatIf.summary', 'Scenario Summary')}
-      </button>
+      </Button>
 
       <div className={headCls}>{t('sheet.whatIf.consolidate', 'Consolidate')}</div>
       <input
@@ -298,7 +311,9 @@ export function SheetWhatIfSection(props: Props) {
         value={consolidateDest}
         onChange={(e) => setConsolidateDest(e.target.value)}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -320,7 +335,7 @@ export function SheetWhatIfSection(props: Props) {
         }
       >
         {t('sheet.whatIf.consolidateSum', 'Consolidate (Sum, labels, links)')}
-      </button>
+      </Button>
 
       <div className={headCls}>{t('sheet.whatIf.flashFill', 'Flash Fill')}</div>
       <input
@@ -335,7 +350,9 @@ export function SheetWhatIfSection(props: Props) {
         value={flashSources}
         onChange={(e) => setFlashSources(e.target.value)}
       />
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -353,7 +370,7 @@ export function SheetWhatIfSection(props: Props) {
         }
       >
         {t('sheet.whatIf.flashFill', 'Flash Fill')}
-      </button>
+      </Button>
       {result ? <div className="px-1 text-xs text-muted-foreground">{result}</div> : null}
     </div>
   );

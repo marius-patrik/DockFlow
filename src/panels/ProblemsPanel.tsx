@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
@@ -124,7 +125,9 @@ export function ProblemsPanel() {
               {file.diagnostics.map((item) => {
                 const Icon = SEVERITY_ICON[item.severity as 1 | 2 | 3 | 4] ?? Info;
                 return (
-                  <button
+                  <Button
+                    variant="row"
+                    size="sm"
                     key={`${file.path}:${item.range.start.line}:${item.range.start.character}:${item.code ?? ''}:${item.message}`}
                     type="button"
                     className="flex w-full items-start gap-2 px-3 py-1 text-left text-sm hover:bg-accent"
@@ -148,7 +151,7 @@ export function ProblemsPanel() {
                       {item.code ? `(${item.code}) ` : ''}[{item.range.start.line + 1},{' '}
                       {item.range.start.character + 1}]
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

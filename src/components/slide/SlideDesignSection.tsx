@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   applyBackgroundFill,
   applyColorVariant,
@@ -119,7 +120,9 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       <div className="grid grid-cols-3 gap-1">
         {[...DESIGN_THEMES, ...deck.customThemes].map((theme) => (
           <Tip key={theme.name} content={theme.name}>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="overflow-hidden rounded border text-left"
               onClick={() => props.onReplaceDeck(applyThemeScope(deck, theme, scopeIds))}
@@ -139,17 +142,29 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
                 </span>
                 <span className="mt-0.5 block h-1 rounded" style={{ background: theme.accent }} />
               </span>
-            </button>
+            </Button>
           </Tip>
         ))}
       </div>
       <div className="flex gap-1">
-        <button type="button" className={buttonClass} onClick={() => themeFileRef.current?.click()}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => themeFileRef.current?.click()}
+        >
           {t('slide.designBrowseTheme', { defaultValue: 'Browse themes…' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={downloadTheme}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={downloadTheme}
+        >
           {t('slide.designSaveThemeFile', { defaultValue: 'Save theme file' })}
-        </button>
+        </Button>
       </div>
       <input
         ref={themeFileRef}
@@ -165,13 +180,15 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
           value={customName}
           onChange={(e) => setCustomName(e.target.value)}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(saveCustomTheme(deck, customName))}
         >
           {t('slide.designSaveTheme', { defaultValue: 'Save theme' })}
-        </button>
+        </Button>
       </div>
       {status && <p className="text-xs text-muted-foreground">{status}</p>}
 
@@ -357,14 +374,18 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
           value={customH}
           onChange={setCustomH}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(resizeDeck(deck, customW, customH, resizeMode))}
         >
           {t('slide.designApplySize', { defaultValue: 'Apply' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() =>
@@ -372,7 +393,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
           }
         >
           {t('slide.designOrientation', { defaultValue: 'Swap orientation' })}
-        </button>
+        </Button>
       </div>
 
       <h4 className="mt-1 text-xs font-medium text-muted-foreground">
@@ -462,9 +483,15 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       )}
       {fill.kind === 'picture' && (
         <>
-          <button type="button" className={buttonClass} onClick={() => pictureRef.current?.click()}>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={buttonClass}
+            onClick={() => pictureRef.current?.click()}
+          >
             {t('slide.designBackgroundPicture', { defaultValue: 'Background picture…' })}
-          </button>
+          </Button>
           <input
             ref={pictureRef}
             type="file"
@@ -571,20 +598,24 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         </div>
       )}
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(applyBackgroundFill(deck, fill, null))}
         >
           {t('slide.designApplyBackgroundAll', { defaultValue: 'Apply to all slides' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onReplaceDeck(resetSlideBackground(deck, slide.id))}
         >
           {t('slide.designResetBackground', { defaultValue: 'Reset to theme' })}
-        </button>
+        </Button>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input
@@ -621,14 +652,18 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
           <p className="text-sm font-medium">{idea.title}</p>
           <p className="text-xs text-muted-foreground">{idea.detail}</p>
           <div className="mt-1 flex gap-1">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => props.onReplaceDeck(applyDesignIdea(deck, props.slideIndex, idea))}
             >
               {t('slide.designApplyIdea', { defaultValue: 'Apply' })}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() =>
@@ -639,13 +674,19 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
               }
             >
               {t('slide.designDismissIdea', { defaultValue: 'Dismiss' })}
-            </button>
+            </Button>
           </div>
         </div>
       ))}
-      <button type="button" className={buttonClass} onClick={() => setIdeaSeed((seed) => seed + 1)}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={buttonClass}
+        onClick={() => setIdeaSeed((seed) => seed + 1)}
+      >
         {t('slide.designRefreshIdeas', { defaultValue: 'Refresh ideas' })}
-      </button>
+      </Button>
     </section>
   );
 }

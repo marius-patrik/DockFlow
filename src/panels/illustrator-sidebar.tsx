@@ -22,6 +22,7 @@ import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
 import { ViewPanel } from '@/components/illustrator/ViewPanel';
 import { WorkspacePanel } from '@/components/illustrator/WorkspacePanel';
+import { Button } from '@/components/ui/button';
 import { allArtboardsBounds, zoomToFit } from '@/lib/illustrator/artboard-view';
 import { normalizeDocument, solidPaint, type VectorDocument } from '@/lib/illustrator/model';
 import { zoomToSelection } from '@/lib/illustrator/selection-transform';
@@ -139,7 +140,9 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
             return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
           })
           .map(([id, label]) => (
-            <button
+            <Button
+              variant="secondary"
+              size="default"
               key={id}
               type="button"
               aria-pressed={sidebarTab === id}
@@ -150,7 +153,7 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
               onClick={() => setSidebarTab(id)}
             >
               {label}
-            </button>
+            </Button>
           ))}
       </div>
       {sidebarTab !== 'layers' ? (

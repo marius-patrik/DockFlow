@@ -133,7 +133,9 @@ export function BrushesPanel({
       </div>
       <div className={view === 'grid' ? 'grid grid-cols-3 gap-1' : 'space-y-1'}>
         {brushes.map((brush) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={brush.id}
             type="button"
             aria-pressed={brush.id === currentBrushId}
@@ -156,7 +158,7 @@ export function BrushesPanel({
           >
             <span className="block truncate font-medium">{brush.name}</span>
             <span className="text-muted-foreground">{brush.kind}</span>
-          </button>
+          </Button>
         ))}
         {brushes.length === 0 && <p className="text-xs text-muted-foreground">No brushes match.</p>}
       </div>

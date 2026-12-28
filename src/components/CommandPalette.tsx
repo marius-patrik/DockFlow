@@ -14,6 +14,7 @@ import { saveMirror } from '@/components/agent/api';
 import { paletteLayoutActions } from '@/components/command-palette/layout-actions';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShortcutChips } from '@/components/ShortcutChips';
+import { Button } from '@/components/ui/button';
 import {
   Command,
   CommandDialog,
@@ -402,7 +403,9 @@ export function CommandPalette({
             aria-label={t('omnibar.scopeLabel', { defaultValue: 'Search scope' })}
           >
             {PALETTE_SCOPES.map((chip) => (
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 key={chip}
                 type="button"
                 aria-pressed={scope === chip}
@@ -420,7 +423,7 @@ export function CommandPalette({
                 {query ? (
                   <span className="tabular-nums opacity-70">{scopeCounts[chip]}</span>
                 ) : null}
-              </button>
+              </Button>
             ))}
             <span className="text-caption text-muted-foreground">
               {t('omnibar.scopeTabHint', { defaultValue: 'Tab to switch scope' })}

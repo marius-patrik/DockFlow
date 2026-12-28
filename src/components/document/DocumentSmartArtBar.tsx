@@ -186,7 +186,9 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
 
       <div className="flex flex-wrap gap-1">
         {SMARTART_LAYOUTS.filter((entry) => entry.category === category).map((entry) => (
-          <button
+          <Button
+            variant="outline"
+            size="icon-sm"
             key={entry.id}
             type="button"
             aria-label={entry.id}
@@ -199,7 +201,7 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
               src={`data:image/svg+xml;utf8,${encodeURIComponent(smartArtSvg(defaultSmartArt(entry.id)))}`}
             />
             <span className="text-mini text-muted-foreground">{entry.id}</span>
-          </button>
+          </Button>
         ))}
       </div>
 

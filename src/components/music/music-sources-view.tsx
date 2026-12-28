@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { FolderInput, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   classifyIngestFiles,
   LIBRARY_SOURCE_KINDS,
@@ -82,13 +83,15 @@ export function MusicSourcesView() {
       >
         <Upload className="mx-auto size-5 text-muted-foreground" />
         <p className="mt-1 text-sm">{t('music.sourcesDrop')}</p>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="mt-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm hover:bg-muted"
           onClick={() => fileRef.current?.click()}
         >
           {t('music.sourcesChoose')}
-        </button>
+        </Button>
         <input
           ref={fileRef}
           type="file"
@@ -202,7 +205,9 @@ export function MusicSourcesView() {
               onChange={(event) => setPath(event.target.value)}
             />
           </label>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm hover:bg-muted disabled:opacity-50"
             disabled={validate.isPending}
@@ -219,7 +224,7 @@ export function MusicSourcesView() {
             }
           >
             {t('music.sourcesValidate')}
-          </button>
+          </Button>
         </div>
         {validate.data && (
           <div className="mt-2 text-xs text-muted-foreground">

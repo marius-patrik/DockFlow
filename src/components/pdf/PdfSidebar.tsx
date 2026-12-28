@@ -91,7 +91,9 @@ const Thumbnail = memo(function Thumbnail({
   }, [doc, pageNumber, rotation, near]);
 
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="icon-sm"
       ref={rootRef}
       type="button"
       onClick={onClick}
@@ -107,7 +109,7 @@ const Thumbnail = memo(function Thumbnail({
         <canvas ref={canvasRef} className="h-full w-full" />
       </span>
       <span className="text-caption text-(--shell-foreground)/70">{pageNumber}</span>
-    </button>
+    </Button>
   );
 });
 
@@ -130,7 +132,9 @@ function OutlineTree({
             style={{ paddingLeft: 4 + depth * 14 }}
           >
             {item.items.length > 0 ? (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={collapsed.has(index) ? 'Expand' : 'Collapse'}
                 className="grid size-5 shrink-0 place-items-center rounded"
@@ -147,11 +151,13 @@ function OutlineTree({
                   icon={collapsed.has(index) ? ChevronRightIcon : ChevronDownIcon}
                   className="size-3.5"
                 />
-              </button>
+              </Button>
             ) : (
               <span className="size-5 shrink-0" />
             )}
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               disabled={item.page === null && !item.url}
               className="min-w-0 flex-1 truncate text-left text-sm disabled:opacity-50"
@@ -161,7 +167,7 @@ function OutlineTree({
               }}
             >
               {item.title}
-            </button>
+            </Button>
             {item.page !== null ? (
               <span className="shrink-0 text-caption text-(--shell-foreground)/50">
                 {item.page}
@@ -265,7 +271,9 @@ export function PdfSidebar({
                   className="mt-1 size-2.5 shrink-0 rounded-full ring-1 ring-black/15"
                   style={{ backgroundColor: highlightColorCss(annotation.color) }}
                 />
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="min-w-0 flex-1 text-left"
                   onClick={() => onAnnotationJump(annotation)}
@@ -283,7 +291,7 @@ export function PdfSidebar({
                       ? t('pdf.note', 'Note')
                       : t('pdf.highlight', 'Highlight')}
                   </span>
-                </button>
+                </Button>
                 <Button
                   size="icon-sm"
                   variant="ghost"

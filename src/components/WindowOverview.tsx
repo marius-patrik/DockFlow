@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   activatePanelById,
   applyLayoutPreset,
@@ -290,7 +291,9 @@ export function WindowOverview() {
                   slot.tilingLayout;
                 return (
                   <span key={slot.id} className="flex items-start gap-1">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="default"
                       type="button"
                       aria-current={isActive || undefined}
                       data-workspace-card={slot.id}
@@ -315,9 +318,11 @@ export function WindowOverview() {
                           })}
                         </span>
                       </span>
-                    </button>
+                    </Button>
                     <span className="flex flex-col gap-0.5">
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-label={t('windowManager.renameWorkspace', {
                           defaultValue: 'Rename workspace {{name}}',
@@ -330,8 +335,10 @@ export function WindowOverview() {
                         }}
                       >
                         ✎
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-label={t('windowManager.moveWorkspaceLeft', {
                           defaultValue: 'Move workspace {{name}} left',
@@ -341,8 +348,10 @@ export function WindowOverview() {
                         onClick={() => reorderWorkspace(slot.id, -1)}
                       >
                         ‹
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-label={t('windowManager.moveWorkspaceRight', {
                           defaultValue: 'Move workspace {{name}} right',
@@ -352,10 +361,12 @@ export function WindowOverview() {
                         onClick={() => reorderWorkspace(slot.id, 1)}
                       >
                         ›
-                      </button>
+                      </Button>
                     </span>
                     {!isActive && meta.workspaces.length > 1 ? (
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-label={t('windowManager.deleteWorkspace', {
                           defaultValue: 'Delete workspace {{name}}',
@@ -365,12 +376,14 @@ export function WindowOverview() {
                         onClick={() => deleteWorkspace(slot.id)}
                       >
                         ×
-                      </button>
+                      </Button>
                     ) : null}
                   </span>
                 );
               })}
-              <button
+              <Button
+                variant="outline"
+                size="default"
                 type="button"
                 className="rounded-[var(--menu-item-radius)] border border-dashed border-border px-3 py-1.5 text-sm"
                 onClick={() => {
@@ -379,14 +392,16 @@ export function WindowOverview() {
                 }}
               >
                 + {t('windowManager.newWorkspace', { defaultValue: 'New workspace' })}
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium">
                 {t('windowManager.displayZones', { defaultValue: 'Display zones' })}
               </span>
               {DISPLAY_ZONE_LAYOUTS.map((layout) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={layout.id}
                   type="button"
                   data-display-zone-layout={layout.id}
@@ -399,7 +414,7 @@ export function WindowOverview() {
                   onClick={() => setDisplayZoneLayout(layout.id)}
                 >
                   {layout.label}
-                </button>
+                </Button>
               ))}
               <span className="text-xs text-muted-foreground">
                 {t('windowManager.displayZonesHint', {
@@ -412,7 +427,9 @@ export function WindowOverview() {
                 {t('windowManager.focusMode', { defaultValue: 'Window focus' })}
               </span>
               {WINDOW_FOCUS_MODES.map((mode) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={mode.id}
                   type="button"
                   data-window-focus-mode={mode.id}
@@ -428,7 +445,7 @@ export function WindowOverview() {
                   }}
                 >
                   {t(`windowManager.focusMode_${mode.id}`, { defaultValue: mode.label })}
-                </button>
+                </Button>
               ))}
               <span className="text-xs text-muted-foreground">
                 {t('windowManager.focusHistoryHint', {
@@ -451,7 +468,9 @@ export function WindowOverview() {
                   preset.tilingLayout;
                 return (
                   <span key={preset.id} className="flex items-start gap-1">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="default"
                       type="button"
                       data-layout-preset={preset.id}
                       aria-label={t('windowManager.applyLayoutPreset', {
@@ -475,9 +494,11 @@ export function WindowOverview() {
                           })}
                         </span>
                       </span>
-                    </button>
+                    </Button>
                     <span className="flex flex-col gap-0.5">
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-label={t('windowManager.renameLayoutPreset', {
                           defaultValue: 'Rename layout preset {{name}}',
@@ -490,8 +511,10 @@ export function WindowOverview() {
                         }}
                       >
                         ✎
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         aria-label={t('windowManager.deleteLayoutPreset', {
                           defaultValue: 'Delete layout preset {{name}}',
@@ -501,18 +524,20 @@ export function WindowOverview() {
                         onClick={() => deleteLayoutPreset(preset.id)}
                       >
                         ×
-                      </button>
+                      </Button>
                     </span>
                   </span>
                 );
               })}
-              <button
+              <Button
+                variant="outline"
+                size="default"
                 type="button"
                 className="rounded-[var(--menu-item-radius)] border border-dashed border-border px-3 py-1.5 text-sm"
                 onClick={() => saveLayoutPreset()}
               >
                 + {t('windowManager.saveLayoutPreset', { defaultValue: 'Save current layout' })}
-              </button>
+              </Button>
             </div>
             {renamingPresetId ? (
               <form
@@ -536,12 +561,14 @@ export function WindowOverview() {
                     if (event.key === 'Escape') setRenamingPresetId(null);
                   }}
                 />
-                <button
+                <Button
+                  variant="outline"
+                  size="default"
                   type="submit"
                   className="rounded-[var(--menu-item-radius)] border border-border px-2 py-1 text-sm"
                 >
                   {t('windowManager.renameSave', { defaultValue: 'Rename' })}
-                </button>
+                </Button>
               </form>
             ) : null}
             {renamingId ? (
@@ -564,12 +591,14 @@ export function WindowOverview() {
                     if (event.key === 'Escape') setRenamingId(null);
                   }}
                 />
-                <button
+                <Button
+                  variant="outline"
+                  size="default"
                   type="submit"
                   className="rounded-[var(--menu-item-radius)] border border-border px-2 py-1 text-sm"
                 >
                   {t('windowManager.renameSave', { defaultValue: 'Rename' })}
-                </button>
+                </Button>
               </form>
             ) : null}
             {windows.length === 0 ? (
@@ -579,7 +608,9 @@ export function WindowOverview() {
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-[calc(var(--shell-spacing)*3)]">
                 {windows.map((entry) => (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="default"
                     key={entry.groupId}
                     type="button"
                     data-overview-window={entry.activePanelId ?? entry.panelIds[0]}
@@ -611,7 +642,7 @@ export function WindowOverview() {
                         ? ` · ${Math.round(entry.rect.width)}×${Math.round(entry.rect.height)}`
                         : ''}
                     </span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}

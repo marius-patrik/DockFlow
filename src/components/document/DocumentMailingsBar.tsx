@@ -157,13 +157,15 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
                   )
                 }
               />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className={i === index ? 'font-semibold' : ''}
                 onClick={() => setIndex(i)}
               >
                 {Object.values(r).slice(0, 2).join(' ')}
-              </button>
+              </Button>
             </label>
           ))}
           <div className="flex flex-wrap gap-1">

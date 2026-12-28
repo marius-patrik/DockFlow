@@ -703,7 +703,9 @@ export function CollaborationSection({
             {t('cadCollab.sharedWithMe')}
           </div>
           {shared.data?.map((entry) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={entry.id}
               type="button"
               className="block w-full truncate rounded-md px-2 py-1 text-left text-xs hover:bg-muted"
@@ -717,7 +719,7 @@ export function CollaborationSection({
               }
             >
               {entry.name} · {entry.ownerName} · {t(`cadCollab.roles.${entry.role}`)}
-            </button>
+            </Button>
           ))}
         </div>
       )}

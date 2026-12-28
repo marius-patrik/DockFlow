@@ -463,7 +463,9 @@ export function CadPanel() {
                     state?.status === 'warning' && 'text-warning',
                   )}
                 >
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="flex min-w-0 flex-1 items-center gap-2 text-left"
                     aria-label={`Select ${feature.name}`}
@@ -478,7 +480,7 @@ export function CadPanel() {
                           ? 'rolled back'
                           : feature.kind}
                     </span>
-                  </button>
+                  </Button>
                   {feature.kind !== 'sketch' && (
                     <>
                       <Button
@@ -721,7 +723,9 @@ export function CadPanel() {
             <ul className="space-y-1">
               {list.data?.map((row) => (
                 <li key={row.id}>
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="default"
                     type="button"
                     className={cn(
                       'w-full truncate rounded-md px-2 py-1 text-left text-sm hover:bg-muted',
@@ -739,7 +743,7 @@ export function CadPanel() {
                     }}
                   >
                     {row.name}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

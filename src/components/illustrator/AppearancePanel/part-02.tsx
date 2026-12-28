@@ -215,7 +215,9 @@ export function AppearanceStack({
                 onKeyDown={(event) => rowKeyDown(event, row.id, row.type)}
                 className="flex items-center gap-1 rounded border p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="min-w-0 flex-1 truncate text-left text-sm"
                   aria-label={`Re-edit ${row.label}`}
@@ -223,7 +225,7 @@ export function AppearanceStack({
                 >
                   {row.label}
                   {effect.kind === 'warp' ? ` (${effect.style})` : ''}
-                </button>
+                </Button>
                 <Tip content={effect.visible ? 'Hide effect' : 'Show effect'}>
                   <Button
                     size="sm"
@@ -285,7 +287,9 @@ export function AppearanceStack({
               className="rounded border outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="flex items-center gap-1 p-1">
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm capitalize"
                   aria-expanded={expandedId === item.id}
@@ -298,7 +302,7 @@ export function AppearanceStack({
                     {item.paint.type}
                     {item.brushId ? ' · brush' : ''}
                   </span>
-                </button>
+                </Button>
                 <Tip content={item.visible ? 'Hide item' : 'Show item'}>
                   <Button
                     size="sm"

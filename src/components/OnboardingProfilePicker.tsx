@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { buildProfilePicker } from '@/lib/profile-picker/build-profile-picker';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -57,7 +58,9 @@ export function OnboardingProfilePicker() {
       </div>
       <div className="grid grid-cols-2 gap-2 min-shell:grid-cols-3">
         {entries.map((entry) => (
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             key={entry.id}
             type="button"
             aria-pressed={entry.active}
@@ -80,7 +83,7 @@ export function OnboardingProfilePicker() {
                 {entry.description}
               </span>
             ) : null}
-          </button>
+          </Button>
         ))}
       </div>
     </section>

@@ -13,6 +13,7 @@ import {
 } from '@/components/AnimatedIcon';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSession } from '@/lib/auth-client';
@@ -170,7 +171,9 @@ export function TestingView() {
           style={{ paddingLeft: depth * prefs.indentPx + 4 }}
         >
           {node.children.length > 0 ? (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-expanded={!isCollapsed}
               aria-label={node.label}
@@ -182,7 +185,7 @@ export function TestingView() {
               ) : (
                 <ChevronDown className="size-3.5" />
               )}
-            </button>
+            </Button>
           ) : (
             <span className="size-3.5 shrink-0" />
           )}
@@ -193,7 +196,9 @@ export function TestingView() {
           ) : (
             <Clock className="size-3.5 shrink-0 text-muted-foreground" />
           )}
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className={cn(
               'min-w-0 flex-1 truncate text-left',
@@ -206,21 +211,23 @@ export function TestingView() {
             }}
           >
             {node.label}
-          </button>
+          </Button>
           {prefs.showDurations && node.durationMs !== undefined ? (
             <span className="shrink-0 text-muted-foreground">{node.durationMs}ms</span>
           ) : null}
           <span className="hidden shrink-0 items-center gap-0.5 group-hover:flex">
             {(['run', 'debug', 'profile'] as TestRunMode[]).map((mode) => (
               <Tip key={mode} content={t(`testingView.${mode}`)}>
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={`${t(`testingView.${mode}`)}: ${node.label}`}
                   onClick={() => runNode(node, mode)}
                   className="rounded px-1 text-caption text-muted-foreground hover:bg-background hover:text-foreground"
                 >
                   {mode === 'run' ? <Play className="size-3.5" /> : t(`testingView.${mode}Short`)}
-                </button>
+                </Button>
               </Tip>
             ))}
           </span>
@@ -238,27 +245,33 @@ export function TestingView() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-1 px-2 py-1">
         <Tip content={t('testingView.runAll')}>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             type="button"
             aria-label={t('testingView.runAll')}
             onClick={() => runNode(null, 'run')}
             className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <Play className="size-4" />
-          </button>
+          </Button>
         </Tip>
         <Tip content={t('testingView.refresh')}>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             type="button"
             aria-label={t('testingView.refresh')}
             onClick={() => void discovery.refetch()}
             className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <RefreshCw className="size-4" />
-          </button>
+          </Button>
         </Tip>
         <Tip content={t('testingView.continuousRun')}>
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             type="button"
             aria-pressed={prefs.continuousRun}
             onClick={() => updatePrefs({ continuousRun: !prefs.continuousRun })}
@@ -269,16 +282,18 @@ export function TestingView() {
             )}
           >
             {t('testingView.continuousShort')}
-          </button>
+          </Button>
         </Tip>
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           aria-expanded={showOptions}
           onClick={() => setShowOptions((v) => !v)}
           className="ml-auto rounded px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent"
         >
           {prefs.runner}
-        </button>
+        </Button>
       </div>
       <div className="shrink-0 px-2 pb-1">
         <Input

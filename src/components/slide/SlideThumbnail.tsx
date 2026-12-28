@@ -1,5 +1,6 @@
 import { EyeOff, Star } from 'lucide-react';
 import type { MutableRefObject } from 'react';
+import { Button } from '@/components/ui/button';
 import type { Slide, SlideDeck } from '@/lib/slide-model';
 
 export interface SlideThumbnailProps {
@@ -32,7 +33,9 @@ export function SlideThumbnail(props: SlideThumbnailProps) {
     onDropSlide,
   } = props;
   return (
-    <button
+    <Button
+      variant="secondary"
+      size="icon-sm"
       key={s.id}
       type="button"
       draggable
@@ -79,6 +82,6 @@ export function SlideThumbnail(props: SlideThumbnailProps) {
         {s.transition.kind !== 'none' && <Star className="h-3 w-3" aria-label="Has transition" />}
         {s.hidden && <EyeOff className="h-3 w-3" aria-label="Hidden slide" />}
       </span>
-    </button>
+    </Button>
   );
 }

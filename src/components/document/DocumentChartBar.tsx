@@ -231,7 +231,9 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
 
       <div className="flex flex-wrap gap-1">
         {CHART_TYPES.filter((entry) => entry.category === category).map((entry) => (
-          <button
+          <Button
+            variant="outline"
+            size="icon-sm"
             key={entry.id}
             type="button"
             aria-label={entry.id}
@@ -244,7 +246,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
               src={`data:image/svg+xml;utf8,${encodeURIComponent(chartSvg({ ...defaultChart(entry.id), title: '' }))}`}
             />
             <span className="text-mini text-muted-foreground">{entry.id}</span>
-          </button>
+          </Button>
         ))}
       </div>
 

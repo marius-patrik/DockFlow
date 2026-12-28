@@ -265,7 +265,9 @@ export function ActionsTab({
             runs.data.items.map((item) => (
               <div key={item.id} className="min-w-0">
                 <div className="flex min-w-0 flex-wrap items-start gap-2 rounded-md px-2 py-2 hover:bg-accent">
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="flex min-w-0 flex-1 items-start gap-2 text-left"
                     onClick={() => setRunId(runId === item.id ? null : item.id)}
@@ -288,7 +290,7 @@ export function ActionsTab({
                     <ChevronDown
                       className={`size-4 shrink-0 text-muted-foreground transition-transform ${runId === item.id ? 'rotate-180' : ''}`}
                     />
-                  </button>
+                  </Button>
                   <span className="flex shrink-0 items-center gap-1">
                     {item.status !== 'completed' ? (
                       <Button
@@ -421,7 +423,9 @@ export function ActionsTab({
         </section>
 
         <section className="grid gap-0.5">
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowStarters(!showStarters)}
@@ -430,12 +434,14 @@ export function ActionsTab({
             <ChevronDown
               className={`size-3.5 transition-transform ${showStarters ? 'rotate-180' : ''}`}
             />
-          </button>
+          </Button>
           {showStarters ? <StarterWorkflows fullName={fullName} onPick={setWorkflowDraft} /> : null}
         </section>
 
         <section className="grid gap-0.5">
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowUsage(!showUsage)}
@@ -444,12 +450,14 @@ export function ActionsTab({
             <ChevronDown
               className={`size-3.5 transition-transform ${showUsage ? 'rotate-180' : ''}`}
             />
-          </button>
+          </Button>
           {showUsage ? <ActionsUsage fullName={fullName} /> : null}
         </section>
 
         <section className="grid gap-0.5">
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowCaches(!showCaches)}
@@ -458,7 +466,7 @@ export function ActionsTab({
             <ChevronDown
               className={`size-3.5 transition-transform ${showCaches ? 'rotate-180' : ''}`}
             />
-          </button>
+          </Button>
           {showCaches ? (
             caches.isPending ? (
               <Loading />
@@ -516,7 +524,9 @@ export function ActionsTab({
         </section>
 
         <section className="grid gap-0.5">
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowRunners(!showRunners)}
@@ -525,7 +535,7 @@ export function ActionsTab({
             <ChevronDown
               className={`size-3.5 transition-transform ${showRunners ? 'rotate-180' : ''}`}
             />
-          </button>
+          </Button>
           {showRunners ? (
             runners.isPending ? (
               <Loading />

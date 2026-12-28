@@ -3,6 +3,7 @@ import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { EnergyArc } from '@/lib/music-automix';
 import { useTRPC } from '@/lib/trpc';
@@ -70,16 +71,20 @@ export function MusicAutomixView({
             className="w-20"
           />
         </label>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           onClick={() => setNonce((value) => value + 1)}
         >
           <Shuffle className="size-4" /> {t('music.automixGenerate')}
-        </button>
+        </Button>
         {data && data.tracks.length > 0 && (
           <>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               onClick={() =>
@@ -90,8 +95,10 @@ export function MusicAutomixView({
               }
             >
               <Play className="size-4" /> {t('music.automixPlaySet')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={save.isPending}
@@ -113,7 +120,7 @@ export function MusicAutomixView({
               }
             >
               <Save className="size-4" /> {t('music.automixSavePlaylist')}
-            </button>
+            </Button>
           </>
         )}
       </div>

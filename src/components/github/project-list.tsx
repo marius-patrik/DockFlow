@@ -248,7 +248,9 @@ export function ProjectList({
             </p>
           ) : (
             projects.data.projects.map((project) => (
-              <button
+              <Button
+                variant="outline"
+                size="default"
                 key={project.id}
                 type="button"
                 className="min-w-0 rounded-md border border-border px-3 py-2 text-left hover:bg-accent"
@@ -286,7 +288,7 @@ export function ProjectList({
                   {project.ownerLogin}
                   {project.shortDescription ? ` — ${project.shortDescription}` : ''}
                 </span>
-              </button>
+              </Button>
             ))
           )}
         </div>

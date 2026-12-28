@@ -217,7 +217,9 @@ export function ColourPanel({
               key={swatch.id}
               content={`${swatch.name} (${swatch.kind}${swatch.registration ? ', registration' : ''}${swatch.tintOf ? `, tint ${swatch.tint ?? 100}%` : ''}) — click fill, Alt-click stroke`}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={`Swatch ${swatch.name}`}
                 aria-pressed={selectedSwatchId === swatch.id}
@@ -238,7 +240,7 @@ export function ColourPanel({
                     R
                   </span>
                 )}
-              </button>
+              </Button>
             </Tip>
           ))}
         </div>
@@ -246,7 +248,9 @@ export function ColourPanel({
         <ul className="space-y-0.5">
           {swatches.map((swatch) => (
             <li key={swatch.id}>
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 aria-label={`Swatch ${swatch.name}`}
                 className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs hover:bg-accent"
@@ -258,7 +262,7 @@ export function ColourPanel({
                 />
                 <span className="min-w-0 flex-1 truncate">{swatch.name}</span>
                 <span className="text-muted-foreground">{swatch.kind}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -377,7 +381,9 @@ export function ColourPanel({
           </span>
         </label>
       ))}
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-label="Spectrum bar"
         className="h-4 w-full rounded border"
@@ -639,7 +645,9 @@ export function ColourPanel({
         <div key={row.join('|')} className="flex gap-1">
           {row.map((color) => (
             <Tip key={color} content={color}>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={`Variation colour ${color}`}
                 className="h-6 flex-1 rounded border"

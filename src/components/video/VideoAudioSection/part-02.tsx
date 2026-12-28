@@ -577,22 +577,26 @@ export function VideoAudioSection({
             <span className="min-w-0 flex-1 truncate">
               {index + 1}. {AUDIO_STAGE_LABELS[stage]}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Move ${AUDIO_STAGE_LABELS[stage]} up`}
               disabled={index === 0}
               onClick={() => moveStage(index, -1)}
             >
               ↑
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Move ${AUDIO_STAGE_LABELS[stage]} down`}
               disabled={index === state.order.length - 1}
               onClick={() => moveStage(index, 1)}
             >
               ↓
-            </button>
+            </Button>
           </div>
         ))}
         <p className="mt-1 text-xs text-muted-foreground">Resampling always runs last.</p>
