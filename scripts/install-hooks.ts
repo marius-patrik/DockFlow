@@ -42,7 +42,9 @@ console.log(`install-hooks: installed ${installed.join(', ')} into ${hooksDir}`)
 const current = await git(['config', '--get', 'core.hooksPath']);
 if (current.out && current.out !== '/dev/null' && current.out !== '.githooks') {
   if (!process.argv.includes('--force')) {
-    console.log(`install-hooks: leaving custom core.hooksPath "${current.out}" (copied hooks active)`);
+    console.log(
+      `install-hooks: leaving custom core.hooksPath "${current.out}" (copied hooks active)`,
+    );
     process.exit(0);
   }
 }

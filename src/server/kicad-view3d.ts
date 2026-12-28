@@ -72,8 +72,7 @@ const optionsInput = z
 const MAX_MODEL_BYTES = 64 * 1024 * 1024;
 
 function parseModelText(text: string, format: 'step' | 'vrml' | 'auto') {
-  const resolved =
-    format === 'auto' ? (text.includes('ISO-10303-21') ? 'step' : 'vrml') : format;
+  const resolved = format === 'auto' ? (text.includes('ISO-10303-21') ? 'step' : 'vrml') : format;
   return resolved === 'step' ? parseStepModel(text) : parseVrmlModel(text);
 }
 
@@ -176,7 +175,11 @@ export const kicadView3dRouter = t.router({
           text,
           /\.wrl$/i.test(candidate) ? 'vrml' : /\.step$|\.stp$/i.test(candidate) ? 'step' : 'auto',
         );
-        return { resolvedPath: candidate, ...parsed, diagnostics: [...diagnostics, ...parsed.diagnostics] };
+        return {
+          resolvedPath: candidate,
+          ...parsed,
+          diagnostics: [...diagnostics, ...parsed.diagnostics],
+        };
       }
       return { resolvedPath: null, meshes: [] as ModelMesh[], diagnostics };
     }),
