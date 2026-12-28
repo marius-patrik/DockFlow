@@ -117,7 +117,6 @@ settings:
       --agent-row-height: 2.25rem
       --agent-row-radius: 0.625rem
       --agent-row-font-size: 0.875rem
-      --highlight-solid-foreground: "#ececec"
       --group-control-foreground: "#b4b4b4"
       --group-control-hover-background: "#2f2f2f"
       --group-control-hover-foreground: "#ececec"
@@ -256,7 +255,6 @@ settings:
       --agent-row-height: 2.25rem
       --agent-row-radius: 0.625rem
       --agent-row-font-size: 0.875rem
-      --highlight-solid-foreground: "#0d0d0d"
       --group-control-foreground: "#5d5d5d"
       --group-control-hover-background: "#ececec"
       --group-control-hover-foreground: "#0d0d0d"

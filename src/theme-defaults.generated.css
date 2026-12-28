@@ -411,7 +411,6 @@
   --highlight-color: var(--primary);
   --highlight-fill: color-mix(in oklch, var(--highlight-color) 26%, transparent);
   --highlight-foreground: var(--foreground);
-  --highlight-solid-foreground: oklch(from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0);
   --highlight-width: 2px;
   --highlight-glow-blur: 12px;
   /* Charts */
@@ -718,6 +717,12 @@
   --leading-code: 1.5;
   --leading-list: 1.45;
   --leading-flat: 1;
+  --leading-compact: 1.25;
+  --leading-kbd: 1.2;
+  --leading-badge: 0.875rem;
+  --leading-badge-compact: 0.75rem;
+  --leading-caption: 1rem;
+  --leading-row: 1.25rem;
   --tracking-code: 0.2em;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
