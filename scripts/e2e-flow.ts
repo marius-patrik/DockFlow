@@ -58,18 +58,35 @@ try {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
     .getByRole('button', { name: 'Sign in', exact: true })
-    .last()
-    .waitFor({ timeout: 90_000 })
+    .first()
+    .waitFor({ state: 'attached', timeout: 90_000 })
     .catch(() => undefined);
   check('shell renders', (await bodyText()).includes('Dockflow'));
 
   // --- Sign in (create the fixed test account on first run) --------------
-  const signInButton = page.getByRole('button', { name: 'Sign in', exact: true }).last();
-  if (await signInButton.isVisible().catch(() => false)) {
+  // Several account-control variants mount at once (sidebar/bar/activity)
+  // and the layout hides all but one: .last() can be the hidden variant,
+  // which previously made this whole block skip and the signed-in check
+  // false-pass. Pick the visible Sign in button; DOM-click it (same
+  // handler, immune to overlay/HMR click loss).
+  const signInButtons = page.getByRole('button', { name: 'Sign in', exact: true });
+  let signInButton = signInButtons.first();
+  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+    if (
+      await signInButtons
+        .nth(i)
+        .isVisible()
+        .catch(() => false)
+    ) {
+      signInButton = signInButtons.nth(i);
+      break;
+    }
+  }
+  if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
     // retry until the lazy auth dialog mounts.
     for (let attempt = 0; attempt < 4; attempt++) {
-      await signInButton.click().catch(() => undefined);
+      await domClick(signInButton);
       const opened = await page
         .locator('#auth-email')
         .waitFor({ timeout: 20_000 })
@@ -105,12 +122,19 @@ try {
         .catch(() => undefined);
     }
   }
-  const signedIn = !(await page
-    .getByRole('button', { name: 'Sign in', exact: true })
-    .last()
-    .isVisible()
-    .catch(() => false));
-  check('sign in with test account', signedIn);
+  let visibleSignIn = false;
+  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+    if (
+      await signInButtons
+        .nth(i)
+        .isVisible()
+        .catch(() => false)
+    )
+      visibleSignIn = true;
+  }
+  const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
+  const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
+  check('sign in with test account', signedIn, signedIn ? '' : signedInBody.slice(0, 300));
 
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
