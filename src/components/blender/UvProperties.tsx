@@ -157,10 +157,9 @@ export function UvProperties({
         ref={canvasRef}
         width={256}
         height={256}
-        className="w-full rounded-md border border-input"
+        className="w-full rounded-md border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         role="img"
         aria-label={t('a11y.uvCanvas', { islands: statistics.islandCount })}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: arrow keys select an island (keyboard path for click-pick)
         tabIndex={0}
         onClick={pickIsland}
         onKeyDown={(event) => {

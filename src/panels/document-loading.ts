@@ -4,7 +4,7 @@
  * account state, seeds untitled templates / default design, fetches
  * path/file/url content and converts it into the initial mode.
  */
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
@@ -87,8 +87,10 @@ export function useDocumentLoading({
   setSaveStatus,
 }: UseDocumentLoadingOptions) {
   const ext = documentExtension(title);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: load once per source
-  useEffect(() => {
+  // An Effect Event: load once per source (or explicit retry); the
+  // setters/client/title read at load time are the latest without
+  // their identity re-triggering a load that would clobber edits.
+  const loadDocument = useEffectEvent(() => {
     let cancelled = false;
     loadedRef.current = false;
     setLoading(true);
@@ -244,5 +246,9 @@ export function useDocumentLoading({
     return () => {
       cancelled = true;
     };
+  });
+  useEffect(() => {
+    void [source, loadRetry]; // trigger only: the event reads latest values
+    return loadDocument();
   }, [source, loadRetry]);
 }

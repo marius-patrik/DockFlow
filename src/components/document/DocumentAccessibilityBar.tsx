@@ -95,6 +95,7 @@ export function DocumentAccessibilityBar({
   const [altTitle, setAltTitle] = useState('');
   const [altDescription, setAltDescription] = useState('');
   const [altDecorative, setAltDecorative] = useState(false);
+  const [altSyncKey, setAltSyncKey] = useState<string | null>(null);
 
   const { metadata, settings } = stored;
   const docJson = useMemo(() => (version >= 0 ? editor.getJSON() : {}), [editor, version]);
@@ -123,13 +124,21 @@ export function DocumentAccessibilityBar({
     if (settings.announcements) setAnnouncement(message);
   };
 
-  // Sync the alt editor when the picked object changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on target identity fields
-  useEffect(() => {
+  // Sync the alt editor when the picked object (or its stored alt text)
+  // changes: adjust state during render when the sync key moves.
+  const nextAltSyncKey = [
+    target?.index ?? -1,
+    version,
+    target?.alt.title ?? '',
+    target?.alt.description ?? '',
+    target?.alt.decorative ?? false,
+  ].join('|');
+  if (nextAltSyncKey !== altSyncKey) {
+    setAltSyncKey(nextAltSyncKey);
     setAltTitle(target?.alt.title ?? '');
     setAltDescription(target?.alt.description ?? '');
     setAltDecorative(target?.alt.decorative ?? false);
-  }, [target?.index, version]);
+  }
 
   // High contrast + focus indicators on the editor surface.
   useEffect(() => {

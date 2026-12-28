@@ -112,12 +112,16 @@ export function PdfViewer({
   } = core;
   if (core.gate) return core.gate;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: focusable viewer root handles page-nav keys and file drop
+    // Application region: page-nav keys and file drop live on the
+    // viewer root. tabIndex -1 keeps it click/programmatically
+    // focusable (fullscreen focuses it) without a redundant tab stop —
+    // its toolbar/sidebar controls are the tab stops and keys bubble.
     <div
       ref={rootRef}
       data-context="pdf"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: viewer root takes keyboard focus for page nav / presentation
-      tabIndex={0}
+      role="application"
+      aria-label={t('pdf.viewer', { title, defaultValue: `PDF viewer: ${title}` })}
+      tabIndex={-1}
       className="flex h-full flex-col bg-(--main-background) outline-none"
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;

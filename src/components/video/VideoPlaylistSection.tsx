@@ -348,10 +348,9 @@ export function VideoPlaylistSection(props: {
         </p>
       ) : null}
       {props.queue.length > 0 ? (
-        <div className="max-h-48 overflow-y-auto rounded border">
+        <ul aria-label="Playback queue" className="max-h-48 overflow-y-auto rounded border">
           {props.queue.map((item, index) => (
-            // biome-ignore lint/a11y/noStaticElementInteractions: drag-reorder row, buttons inside are the keyboard path
-            <div
+            <li
               key={`${item.target}#${props.queue.slice(0, index).filter((entry) => entry.target === item.target).length}`}
               data-queue-index={index}
               {...ctxAttrs('video-playlist-item', { index: String(index), label: item.title })}
@@ -412,9 +411,9 @@ export function VideoPlaylistSection(props: {
               >
                 <Trash2 />
               </Button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
           Queue is empty — enqueue files, folders or URLs; the queue is distinct from saved
@@ -470,12 +469,11 @@ export function VideoPlaylistSection(props: {
         style={{ height: 224 }}
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       >
-        <div style={{ height: win.totalHeight, position: 'relative' }}>
+        <ul aria-label="Playlist entries" style={{ height: win.totalHeight, position: 'relative' }}>
           {rows.slice(win.start, win.end).map((row, offset) => {
             const index = win.start + offset;
             return (
-              // biome-ignore lint/a11y/noStaticElementInteractions: drag-reorder row, buttons inside are the keyboard path
-              <div
+              <li
                 key={`${row.id}-${index}`}
                 draggable={!table.data?.smart}
                 onDragStart={() => setDragIndex(index)}
@@ -511,10 +509,10 @@ export function VideoPlaylistSection(props: {
                   {row.rating > 0 ? `${row.rating}★ ` : ''}
                   {formatDuration(row.durationSec)}
                 </span>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
         {rows.length === 0 ? (
           <p className="px-2 py-1 text-sm text-muted-foreground">No playlist entries.</p>
         ) : null}

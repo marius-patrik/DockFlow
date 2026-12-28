@@ -478,8 +478,8 @@ function DocumentWorkspace({
           : { kind: 'file', name: 'document.pdf', data: new ArrayBuffer(0) });
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: drop target for document files
-    <div
+    <section
+      aria-label={t('document.title', 'Document')}
       data-context="document"
       className="flex h-full flex-col bg-(--main-background)"
       onDragOver={(event) => event.preventDefault()}
@@ -590,7 +590,7 @@ function DocumentWorkspace({
           applyPageSetup,
         }}
       />
-    </div>
+    </section>
   );
 }
 

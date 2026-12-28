@@ -27,6 +27,26 @@ import {
 import { withContentKeys } from '@/lib/with-content-keys';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+/**
+ * Stable React keys for editable rows whose model items carry no id and
+ * are edited by position (a content key would remount the focused input
+ * mid-edit). Ids belong to row slots of one owner list: they survive
+ * value edits and appends, and regenerate when the owner changes.
+ */
+function usePositionalRowIds(ownerId: string | null, count: number): string[] {
+  const [state, setState] = useState<{ ownerId: string | null; ids: string[] }>({
+    ownerId,
+    ids: [],
+  });
+  if (state.ownerId !== ownerId || state.ids.length !== count) {
+    const ids = state.ownerId === ownerId ? state.ids.slice(0, count) : [];
+    while (ids.length < count) ids.push(crypto.randomUUID());
+    setState({ ownerId, ids });
+    return ids;
+  }
+  return state.ids;
+}
+
 const buttonClass =
   'rounded-md border px-2 py-1 text-left text-sm hover:bg-accent disabled:opacity-50';
 
@@ -63,6 +83,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
   const s = normalizeRecordSettings(deck.recordSettings);
   const [index, setIndex] = useState(props.slideIndex);
   const slide = deck.slides[Math.min(index, deck.slides.length - 1)] ?? props.slide;
+  const captionIds = usePositionalRowIds(slide.id, slide.recording.captions.length);
   const [session, setSession] = useState<RecordSession>({
     state: 'idle',
     slideIndex: props.slideIndex,
@@ -644,8 +665,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       </div>
       {slide.recording.captions.map((cue, i) => (
         <input
-          // biome-ignore lint/suspicious/noArrayIndexKey: cues are edited by position, timings may repeat
-          key={i}
+          key={captionIds[i]}
           className={inputClass}
           aria-label={`Caption ${i + 1}`}
           value={cue.text}
