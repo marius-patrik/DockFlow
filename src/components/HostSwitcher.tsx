@@ -290,8 +290,3 @@ function ManageHostsDialog({
     </Dialog>
   );
 }
-{
-  field('name', t('hosts.name'), 'my-server');
-}
-  field('hostname', t('hosts.hostname'), 'server.example.com');
-  field('username', t('hosts.username'), 'user');
