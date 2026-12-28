@@ -53,6 +53,7 @@ import { useSetting } from '@/lib/settings';
 import { suggestBranchName } from '@/lib/smart-defaults/suggest-branch-name';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { useAppStore } from '@/store/app-store';
 
 type SelectedDiff = GitDiffSelection;
@@ -90,6 +91,10 @@ export function GitPanel() {
   const [commitMessage, setCommitMessage] = useState('');
   const [newBranch, setNewBranch] = useState('');
   const [showNewBranch, setShowNewBranch] = useState(false);
+  const [showStash, setShowStash] = useState(false);
+  const [stashMessage, setStashMessage] = useState('');
+  const [stashUntracked, setStashUntracked] = useState(false);
+  const [showMerge, setShowMerge] = useState(false);
   const [branchSubmitted, setBranchSubmitted] = useState(false);
   const branchErrors = branchSubmitted
     ? collectFormErrors([
@@ -162,7 +167,7 @@ export function GitPanel() {
   const fetchRemote = useMutation(trpc.git.fetch.mutationOptions(remoteAction('Fetched')));
   // git.autofetch: silent fetch on mount + period while mounted.
   const autofetch = useSetting<boolean>('git.autofetch') === true;
-  const autofetchPeriod = useSetting<number>('git.autofetchPeriod');
+  const autofetchPeriodMs = resolveAutofetchPeriodMs(useSetting<unknown>('git.autofetchPeriod'));
   const silentFetch = useMutation(
     trpc.git.fetch.mutationOptions({
       onSuccess: async () => {
@@ -174,17 +179,35 @@ export function GitPanel() {
   const silentFetchRef = useRef(silentFetch.mutate);
   silentFetchRef.current = silentFetch.mutate;
   useEffect(() => {
-    if (!autofetch) return;
+    if (!autofetch || !enabled) return;
     silentFetchRef.current();
-    const minutes =
-      typeof autofetchPeriod === 'number' && Number.isFinite(autofetchPeriod)
-        ? Math.min(1440, Math.max(1, autofetchPeriod))
-        : 180;
-    const timer = setInterval(() => silentFetchRef.current(), minutes * 60_000);
+    const timer = setInterval(() => silentFetchRef.current(), autofetchPeriodMs);
     return () => clearInterval(timer);
-  }, [autofetch, autofetchPeriod]);
+  }, [autofetch, autofetchPeriodMs, enabled]);
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
+  const stashPush = useMutation(
+    trpc.git.stashPush.mutationOptions({
+      onSuccess: async (data) => {
+        setShowStash(false);
+        setStashMessage('');
+        toast.add({ title: 'Stash', description: data.output });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const stashPop = useMutation(trpc.git.stashPop.mutationOptions(remoteAction('Stash pop')));
+  const mergeBranch = useMutation(
+    trpc.git.merge.mutationOptions({
+      onSuccess: async (data) => {
+        setShowMerge(false);
+        toast.add({ title: `Merged ${data.branch}`, description: data.output });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;
 
   // Sidebar Source Control clicks park a diff selection + open this
@@ -403,6 +426,24 @@ export function GitPanel() {
             onSelect: openNewBranch,
           },
           {
+            id: 'git.stash',
+            label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
+            disabled: !session,
+            onSelect: () => setShowStash(true),
+          },
+          {
+            id: 'git.stash-pop',
+            label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
+            disabled: !session || stashPop.isPending,
+            onSelect: () => stashPop.mutate(undefined),
+          },
+          {
+            id: 'git.merge',
+            label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
+            disabled: !session,
+            onSelect: () => setShowMerge(true),
+          },
+          {
             id: 'git.stage-all',
             label: 'Stage all changes',
             separatorBefore: true,
@@ -457,6 +498,24 @@ export function GitPanel() {
       },
     },
     context: [
+      {
+        id: 'git.stash',
+        label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
+        disabled: !session,
+        onSelect: () => setShowStash(true),
+      },
+      {
+        id: 'git.stash-pop',
+        label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
+        disabled: !session || stashPop.isPending,
+        onSelect: () => stashPop.mutate(undefined),
+      },
+      {
+        id: 'git.merge',
+        label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
+        disabled: !session,
+        onSelect: () => setShowMerge(true),
+      },
       {
         id: 'git.fetch',
         label: 'Fetch',
@@ -632,6 +691,91 @@ export function GitPanel() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Dialog open={showStash} onOpenChange={setShowStash}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t('contextBus.stashChanges', { defaultValue: 'Stash changes…' })}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-1.5">
+            <Label htmlFor="git-stash-message">
+              {t('contextBus.stashMessage', { defaultValue: 'Stash message (optional)' })}
+            </Label>
+            <Input
+              id="git-stash-message"
+              value={stashMessage}
+              onChange={(event) => setStashMessage(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  stashPush.mutate({
+                    message: stashMessage.trim() || undefined,
+                    includeUntracked: stashUntracked,
+                  });
+                }
+              }}
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={stashUntracked}
+                onChange={(event) => setStashUntracked(event.target.checked)}
+              />
+              {t('contextBus.stashIncludeUntracked', {
+                defaultValue: 'Include untracked files',
+              })}
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setShowStash(false)}>
+              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
+            </Button>
+            <Button
+              disabled={stashPush.isPending}
+              onClick={() =>
+                stashPush.mutate({
+                  message: stashMessage.trim() || undefined,
+                  includeUntracked: stashUntracked,
+                })
+              }
+            >
+              {t('contextBus.stash', { defaultValue: 'Stash' })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showMerge} onOpenChange={setShowMerge}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t('contextBus.mergeIntoCurrent', {
+                branch: gitData?.branch ?? '',
+                defaultValue: 'Merge into {{branch}}',
+              })}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-1">
+            {branchList
+              .filter((item) => !item.current)
+              .map((item) => (
+                <Button
+                  key={item.name}
+                  variant="ghost"
+                  className="justify-start"
+                  disabled={mergeBranch.isPending}
+                  onClick={() => mergeBranch.mutate({ branch: item.name })}
+                >
+                  <GitBranch className="size-4" /> {item.name}
+                </Button>
+              ))}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setShowMerge(false)}>
+              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -761,103 +905,3 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
     />
   );
 }
-import { useEffect, useMemo, useState } from 'react';
-import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
-  const [showStash, setShowStash] = useState(false);
-  const [stashMessage, setStashMessage] = useState('');
-  const [stashUntracked, setStashUntracked] = useState(false);
-  const [showMerge, setShowMerge] = useState(false);
-  const stashPush = useMutation(
-    trpc.git.stashPush.mutationOptions({
-      onSuccess: async (data) => {
-        setShowStash(false);
-        setStashMessage('');
-        toast.add({ title: 'Stash', description: data.output });
-  const stashPop = useMutation(trpc.git.stashPop.mutationOptions(remoteAction('Stash pop')));
-  const mergeBranch = useMutation(
-    trpc.git.merge.mutationOptions({
-      onSuccess: async (data) => {
-        setShowMerge(false);
-        toast.add({ title: `Merged ${data.branch}`, description: data.output });
-  // git.autofetch: silent interval fetch while this panel is mounted;
-  // errors stay silent so an offline remote cannot spam toasts.
-  const autofetchPeriodMs = resolveAutofetchPeriodMs(useSetting<unknown>('git.autofetchPeriod'));
-      onError: () => {},
-  const silentFetchRef = silentFetch.mutate;
-    if (!autofetch || !enabled) return;
-    const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
-  }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);
-  const sendDiffTo = async (destination: 'percy' | 'chat') => {
-          id: 'git-action:send-diff-percy',
-          label: 'Send staged diff to Percy',
-          onSelect: () => void sendDiffTo('percy'),
-    id: 'git.send-staged-diff-percy',
-    label: 'Send staged diff to Percy',
-    handler: () => void sendDiffTo('percy'),
-            id: 'git.stash',
-            label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
-            onSelect: () => setShowStash(true),
-            id: 'git.stash-pop',
-            label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
-            disabled: !session || stashPop.isPending,
-            onSelect: () => stashPop.mutate(undefined),
-            id: 'git.merge',
-            label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
-            onSelect: () => setShowMerge(true),
-      <Dialog open={showStash} onOpenChange={setShowStash}>
-            <DialogTitle>
-              {t('contextBus.stashChanges', { defaultValue: 'Stash changes…' })}
-            </DialogTitle>
-            <Label htmlFor="git-stash-message">
-              {t('contextBus.stashMessage', { defaultValue: 'Stash message (optional)' })}
-            </Label>
-              id="git-stash-message"
-              value={stashMessage}
-              onChange={(event) => setStashMessage(event.target.value)}
-                if (event.key === 'Enter') {
-                  stashPush.mutate({
-                    message: stashMessage.trim() || undefined,
-                    includeUntracked: stashUntracked,
-                  });
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={stashUntracked}
-                onChange={(event) => setStashUntracked(event.target.checked)}
-              {t('contextBus.stashIncludeUntracked', {
-                defaultValue: 'Include untracked files',
-              })}
-            </label>
-            <Button variant="ghost" onClick={() => setShowStash(false)}>
-              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
-              disabled={stashPush.isPending}
-              onClick={() =>
-                stashPush.mutate({
-                  message: stashMessage.trim() || undefined,
-                  includeUntracked: stashUntracked,
-                })
-              }
-              {t('contextBus.stash', { defaultValue: 'Stash' })}
-      <Dialog open={showMerge} onOpenChange={setShowMerge}>
-            <DialogTitle>
-              {t('contextBus.mergeIntoCurrent', {
-                branch: gitData?.branch ?? '',
-                defaultValue: 'Merge into {{branch}}',
-              })}
-            </DialogTitle>
-          <div className="grid gap-1">
-            {branchList
-              .filter((item) => !item.current)
-              .map((item) => (
-                <Button
-                  key={item.name}
-                  variant="ghost"
-                  className="justify-start"
-                  disabled={mergeBranch.isPending}
-                  onClick={() => mergeBranch.mutate({ branch: item.name })}
-                >
-                  <GitBranch className="size-4" /> {item.name}
-                </Button>
-              ))}
-            <Button variant="ghost" onClick={() => setShowMerge(false)}>
-              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
