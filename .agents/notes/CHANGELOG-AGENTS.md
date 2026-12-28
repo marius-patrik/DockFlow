@@ -5654,3 +5654,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   `scripts/github-push.ts` pushes branches (direct, else via Mac
   bare mirror + gh credentials); merge-queue pushes main + merged
   branch after gates. AGENTS rule updated.
+- 2026-12-27 autonomy item 17: merge-artefact gate
+  (`scripts/merge-artefacts.ts`, in verify, no baseline) — conflict
+  markers, fused whats-new entries (duplicate/missing
+  date/title/surface), duplicate JSON keys + invalid JSON in tracked
+  files; `--staged`/paths/`--json`. First run caught
+  `profiles/macos/color.json` invalid on main (fused merge, missing
+  comma), repaired same-change. Unit tests
+  `tests/unit/merge-artefacts.test.ts` + autonomy-smoke checks.
+  Tier 3 (verify gate) — flag for Patrik review at merge.
