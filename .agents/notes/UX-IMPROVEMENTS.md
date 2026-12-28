@@ -255,8 +255,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   not just shell; touch density auto on coarse pointers. (Touch half
   done 2026-12-28: coarse pointers adopt ≥40px row/control density at
   the comfortable default, explicit compact/spacious respected —
-  `src/ux-foundations.css`. Per-panel verification remains: density
-  vars are consumed from shell CSS, not yet audited panel by panel.)
+  `src/ux-foundations.css`. Touch mode is now Auto/On/Off
+  (`appearance.touchMode`, default Auto, legacy booleans migrate to
+  the pinned choice): Auto adds the 44px targets + spacing on coarse
+  pointers, Off opts out of both touch blocks. Per-panel
+  verification remains: density vars are consumed from shell CSS,
+  not yet audited panel by panel.)
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;

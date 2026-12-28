@@ -2299,6 +2299,17 @@ html[data-touch-mode="on"] {
   --touch-spacing-multiplier: 1.5;
 }
 
+/* Auto touch density (UX checklist §6, TODO row 41): a coarse
+   primary pointer gets touch targets without a settings visit;
+   plugging in a mouse/trackpad (fine primary pointer) returns to
+   the chosen density live, no reload. */
+@media (pointer: coarse) {
+  html[data-touch-mode="auto"] {
+    --min-target-size: 44px;
+    --touch-spacing-multiplier: 1.5;
+  }
+}
+
 /* --- Buttons / toggles -----------------------------------------------------
    ui/button.tsx does not render a data-size attribute, so sizes are matched
    by their Tailwind height class token. If a caller overrides the height,

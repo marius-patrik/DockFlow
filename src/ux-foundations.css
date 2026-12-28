@@ -68,11 +68,12 @@ html {
 
 /* §6: touch density auto on coarse pointers. The comfortable default
    (or no explicit choice) adopts the spacious metrics; an explicit
-   compact/spacious choice in Preferences is respected. */
+   compact/spacious choice in Preferences is respected, and Touch
+   mode Off (data-touch-mode="off", TODO row 41) opts out entirely. */
 @media (pointer: coarse) {
-  html[data-density="comfortable"],
-  html[data-density="default"],
-  html:not([data-density]) {
+  html[data-density="comfortable"]:not([data-touch-mode="off"]),
+  html[data-density="default"]:not([data-touch-mode="off"]),
+  html:not([data-density]):not([data-touch-mode="off"]) {
     --density-pad: 1.25;
     --density-control-height: 2.5rem;
     --density-control-height-xs: 2rem;
