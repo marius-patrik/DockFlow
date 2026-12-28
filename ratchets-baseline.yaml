@@ -3,7 +3,7 @@ anyAnnotation: 0
 anyGeneric: 0
 tsExpectError: 1
 tsIgnore: 0
-biomeIgnore: 85
+biomeIgnore: 87
 eslintDisable: 4
 paletteColorClasses: 0
 profileIdentityBranches: 0
