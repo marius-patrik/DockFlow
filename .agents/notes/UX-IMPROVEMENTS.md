@@ -272,7 +272,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Visible focus ring on every interactive element, consistent
   style, never clipped by overflow — accept: keyboard walk screenshot
-  set per panel.
+  set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
+  `index.css` and fields — input/select/textarea/contenteditable — in
+  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
