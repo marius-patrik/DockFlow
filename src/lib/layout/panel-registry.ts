@@ -445,7 +445,11 @@ export function prefetchPanelsOnIdle(
   };
   // Latency first: never compete with initial interaction; start late,
   // one chunk per idle period.
-  window.setTimeout(() => { idle(next); idle(next); idle(next); }, 1500);
+  window.setTimeout(() => {
+    idle(next);
+    idle(next);
+    idle(next);
+  }, 1500);
 }
 
 /** Default tab renderer for every panel (icon + title per tabDisplay setting). */

@@ -19,7 +19,11 @@ const TTL_MS = 15 * 60 * 1000;
 const store = new Map<string, { credential: HostCredential; expiresAt: number }>();
 const keyOf = (userId: string, hostId: number) => `${userId}:${hostId}`;
 
-export function setHostCredential(userId: string, hostId: number, credential: HostCredential): void {
+export function setHostCredential(
+  userId: string,
+  hostId: number,
+  credential: HostCredential,
+): void {
   store.set(keyOf(userId, hostId), { credential, expiresAt: Date.now() + TTL_MS });
 }
 export function clearHostCredential(userId: string, hostId: number): void {
@@ -60,13 +64,26 @@ export async function materialiseCredential(
   };
   if (credential.kind === 'password') {
     return {
-      args: ['-o', 'BatchMode=no', '-o', 'PreferredAuthentications=password,keyboard-interactive', '-o', 'PubkeyAuthentication=no', '-o', 'NumberOfPasswordPrompts=1'],
+      args: [
+        '-o',
+        'BatchMode=no',
+        '-o',
+        'PreferredAuthentications=password,keyboard-interactive',
+        '-o',
+        'PubkeyAuthentication=no',
+        '-o',
+        'NumberOfPasswordPrompts=1',
+      ],
       env,
       cleanup,
     };
   }
   const keyPath = path.join(dir, 'id_key');
-  await writeFile(keyPath, credential.secret.endsWith('\n') ? credential.secret : `${credential.secret}\n`, { mode: 0o600 });
+  await writeFile(
+    keyPath,
+    credential.secret.endsWith('\n') ? credential.secret : `${credential.secret}\n`,
+    { mode: 0o600 },
+  );
   return {
     args: ['-i', keyPath, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=no'],
     env,

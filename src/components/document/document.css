@@ -28,8 +28,8 @@
   text-shadow: var(--doc-heading-shadow, none);
 }
 /* Style separator: hidden paragraph mark joins two styles on one line. */
-.dockflow-doc-editor .tiptap > [data-styleSeparator='true'],
-.dockflow-doc-editor .tiptap > [data-styleSeparator='true'] + * {
+.dockflow-doc-editor .tiptap > [data-styleSeparator="true"],
+.dockflow-doc-editor .tiptap > [data-styleSeparator="true"] + * {
   display: inline;
   margin-top: 0;
 }

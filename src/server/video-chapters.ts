@@ -177,12 +177,10 @@ export const videoChapterProcedures = {
             : null,
       };
     }),
-  chaptersExport: protectedProcedure
-    .input(chaptersInput)
-    .query(({ input }) => {
-      const { chapters } = normalizeChapters(input.chapters, input.durationSec ?? 0);
-      return { ffmetadata: chaptersToFfmetadata(chapters), webVtt: chaptersToWebVtt(chapters) };
-    }),
+  chaptersExport: protectedProcedure.input(chaptersInput).query(({ input }) => {
+    const { chapters } = normalizeChapters(input.chapters, input.durationSec ?? 0);
+    return { ffmetadata: chaptersToFfmetadata(chapters), webVtt: chaptersToWebVtt(chapters) };
+  }),
   chaptersImportFfmetadata: protectedProcedure
     .input(z.object({ text: z.string().max(500000) }))
     .query(({ input }) => parseFfmetadataChapters(input.text)),

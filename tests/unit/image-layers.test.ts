@@ -33,9 +33,7 @@ describe('image layers & compositing (§46)', () => {
     blendRgb('difference', dst, src).forEach((v, c) =>
       expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!),
     );
-    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) =>
-      expect(v).toBeCloseTo(src[c]!),
-    );
+    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) => expect(v).toBeCloseTo(src[c]!));
     expect(blendRgb('hard-mix', dst, src).every((v) => v === 0 || v === 1)).toBe(true);
     // Component modes: color takes hue/sat of src, lightness of dst.
     const coloured = blendRgb('color', [0.5, 0.5, 0.5], [1, 0, 0]);

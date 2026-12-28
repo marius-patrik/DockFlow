@@ -189,7 +189,9 @@ export function ContextDestinationPicker() {
       aria-label="Context destination"
       className="h-7 rounded-md border border-border bg-background px-1.5 text-xs"
       value={destination.kind}
-      onChange={(event) => setDestination({ kind: event.target.value as 'chat' | 'assistant' | 'acp' })}
+      onChange={(event) =>
+        setDestination({ kind: event.target.value as 'chat' | 'assistant' | 'acp' })
+      }
     >
       <option value="assistant">Send to Assistant</option>
       <option value="chat">Send to Chat</option>
