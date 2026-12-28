@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { PlaceableItem } from '../../src/lib/kicad/customisation';
 import {
   assignLayerColours,
   COLOURBLIND_PALETTE,
@@ -183,11 +184,10 @@ describe('kicad customisation (slice 19)', () => {
   });
 
   test('keyboard-only selection operations', () => {
-    const items: Array<{ uuid: string; x: number; y: number; angle: number; mirror?: 'x' | 'y' }> =
-      [
-        { uuid: 'b', x: 10, y: 10, angle: 0 },
-        { uuid: 'a', x: 0, y: 0, angle: 270 },
-      ];
+    const items: PlaceableItem[] = [
+      { uuid: 'b', x: 10, y: 10, angle: 0 },
+      { uuid: 'a', x: 0, y: 0, angle: 270 },
+    ];
     expect(nudgeItem(items, 'a', 1.27, 0)[1]?.x).toBeCloseTo(1.27);
     expect(rotateItem(items, 'a')[1]?.angle).toBe(0);
     expect(mirrorItem(items, 'a', 'x')[1]?.mirror).toBe('x');
@@ -199,5 +199,3 @@ describe('kicad customisation (slice 19)', () => {
     expect(cycleSelection([], null)).toBeNull();
   });
 });
-  type PlaceableItem,
-    const items: PlaceableItem[] = [

@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { parseProfileState, stackPatch, THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJsonYaml from '../../settings.yaml';
-
-const schemaJson: any = parseYaml(schemaJsonYaml);
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 const KEYS = [
   'workbench.panelAlignment',
@@ -75,14 +73,9 @@ describe('panel alignment + preferred theme resolvers', () => {
 
 describe('panel alignment + preferred themes settings contract', () => {
   test('schema fields and stock defaults; alignment theme-managed, preferred account-level', () => {
-    type SchemaField = {
-      key: string;
-      default?: unknown;
-      options?: { label: string; value: string }[];
-    };
-    const fields = new Map<string, SchemaField>(
-      schemaJson.sections.flatMap((section) =>
-        section.fields.map((f) => [f.key, f as SchemaField] as const),
+    const fields = new Map(
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
       ),
     );
     const defaults: Record<string, string> = {
@@ -120,9 +113,3 @@ describe('panel alignment + preferred themes settings contract', () => {
     }
   });
 });
-import type { SettingField } from '../../src/lib/settings';
-import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
-    const fields = new Map(
-      SETTINGS_SCHEMA.sections.flatMap((section) =>
-        section.fields.map((f): [string, SettingField] => [f.key, f]),
-    const defaults: Record<string, unknown> = {
