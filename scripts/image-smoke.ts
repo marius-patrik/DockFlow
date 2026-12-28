@@ -2514,14 +2514,3 @@ for (const name of [
     `MCP tool ${name} projected`,
   );
 console.log('image-smoke: all ok');
-    health.layersChecked >= developed.layers.length && Array.isArray(health.findings),
-    'document health report',
-    playAction,
-    imageProcessor,
-    contactSheet,
-    picturePackage,
-    pdfPresentation,
-  } = await import('../src/server/image-automation');
-    developed.layers.length === 2 &&
-      developed.layers[1]!.rawSettings?.crop?.width === 0.5 &&
-      developed.layers[1]!.pngBase64 !== rawDoc.layers[0]!.pngBase64,
