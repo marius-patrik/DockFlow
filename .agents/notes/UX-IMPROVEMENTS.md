@@ -600,9 +600,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   their visible sibling text. Audit mechanism: `a11yAudit` voice-label
   rule (visible text starts the accessible name, diacritics folded) +
   scan-order rule (unique, DOM-monotonic), positive tests
-  `tests/unit/ux43-voice-labels.test.ts`. Remaining: live DOM
-  collection feeding visibleText/scanOrder per panel, then the full
-  voice/switch pass.)
+  `tests/unit/ux43-voice-labels.test.ts`. Live DOM collection:
+  `collectAuditedElements` walks the rendered surface (name from
+  aria-label/labelledby/label/title/text, visible text, target size,
+  scan order from effective tab order so positive tabindex flags as
+  backwards scanning; contrast stays with the theme audit), run from
+  the palette as "Run accessibility audit on this surface" with a
+  findings report copied to the clipboard, EN/CS/SK; positive tests
+  `tests/unit/collect-audited-elements.test.ts`. Remaining: the full
+  voice/switch pass per panel using that report.)
 
 ## 9. Motion & micro-interactions
 

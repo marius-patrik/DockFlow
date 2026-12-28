@@ -5,6 +5,7 @@
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { collectAuditedElements } from '@/lib/accessibility/collect-audited-elements';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { toggleEditorViewSetting } from '@/lib/editor-options/toggle-editor-view-setting';
@@ -25,6 +26,7 @@ import {
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
+import { a11yAudit } from '@/lib/measurement/a11y-audit';
 import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
@@ -174,6 +176,37 @@ export function registerShellViewCommands(deps: {
       category: 'Help',
       defaultBinding: 'shift+/',
       handler: () => setShortcutsOpen((open) => !open),
+    }),
+    registerCommand({
+      id: 'help.accessibility-audit',
+      label: 'Run accessibility audit on this surface',
+      category: 'Help',
+      defaultBinding: '',
+      handler: () => {
+        // Live collection over the rendered surface (UX §8): names,
+        // voice-control label-in-name, target size, switch scan order.
+        const controls = collectAuditedElements(document);
+        const findings = a11yAudit(controls);
+        if (!findings.length) {
+          toast.add({
+            title: i18n.t('workbenchCommands.a11yAuditClean', {
+              count: controls.length,
+            }),
+          });
+          return;
+        }
+        const report = findings
+          .map((finding) => `${finding.rule} ${finding.id}: ${finding.detail}`)
+          .join('\n');
+        void navigator.clipboard?.writeText(report).catch(() => undefined);
+        toast.add({
+          title: i18n.t('workbenchCommands.a11yAuditFindings', {
+            count: findings.length,
+            controls: controls.length,
+          }),
+          description: i18n.t('workbenchCommands.a11yAuditCopied'),
+        });
+      },
     }),
     ...(
       [

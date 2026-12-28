@@ -703,6 +703,9 @@ export default {
     snippetsFailed: 'Používateľské úryvky sa nepodarilo otvoriť',
     uiZoom:
       'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
+    a11yAuditClean: 'Audit prístupnosti bez nálezov — skontrolovaných {{count}} ovládacích prvkov',
+    a11yAuditFindings: 'Audit prístupnosti: {{count}} nálezov v {{controls}} ovládacích prvkoch',
+    a11yAuditCopied: 'Nálezy boli skopírované do schránky ako správa.',
   },
   greasePencil: {
     title: 'Grease Pencil',
