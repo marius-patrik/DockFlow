@@ -474,6 +474,7 @@ const ThemeVarRow = memo(function ThemeVarRow({
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Reset to default"
             className="size-7 shrink-0"
             onClick={() => onReset(variable)}
           >

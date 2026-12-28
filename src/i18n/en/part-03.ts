@@ -65,4 +65,11 @@ export default {
     numericExpression: 'Numeric expression',
     colour: 'Colour',
   },
+  datePicker: {
+    pickDate: 'Pick a date',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    today: 'Today',
+    clear: 'Clear',
+  },
 };

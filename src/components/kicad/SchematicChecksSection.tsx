@@ -1,7 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { ErcMarker, Schematic } from '@/lib/kicad/schematic';
 import {
   annotateProject,
@@ -41,6 +46,7 @@ const selectClass = 'w-full rounded border bg-background px-1 py-0.5';
  * server debounced after edits land.
  */
 export function SchematicChecksSection(props: Props) {
+  const { t } = useTranslation();
   const { schematic, root } = props;
   const settings = useMemo(() => normalizeErcSettings(root.ercSettings), [root.ercSettings]);
   const [scope, setScope] = useState<'all' | 'selected' | 'sheet'>('all');
@@ -50,6 +56,7 @@ export function SchematicChecksSection(props: Props) {
   const [fillGaps, setFillGaps] = useState(true);
   const [severityFilter, setSeverityFilter] = useState<'all' | 'error' | 'warning'>('all');
   const [referenceDraft, setReferenceDraft] = useState('');
+  const [referenceSubmitted, setReferenceSubmitted] = useState(false);
   const [excludeComment, setExcludeComment] = useState('');
   const [matrixA, setMatrixA] = useState('output');
   const [matrixB, setMatrixB] = useState('output');
@@ -106,6 +113,35 @@ export function SchematicChecksSection(props: Props) {
     anchor.download = filename;
     anchor.click();
     URL.revokeObjectURL(url);
+  };
+
+  const referenceErrors = referenceSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'kicad-new-reference', label: 'New reference', value: referenceDraft }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitReference = () => {
+    if (!selectedSymbol) return;
+    setReferenceSubmitted(true);
+    const first = firstFormErrorFieldId(
+      validateRequiredText(
+        [{ fieldId: 'kicad-new-reference', label: 'New reference', value: referenceDraft }],
+        t('formFieldRequired'),
+      ),
+    );
+    if (first) return focusFormField(first);
+    try {
+      props.onCommit(
+        `Rename ${selectedSymbol.reference} to ${referenceDraft.trim()}`,
+        setReference(schematic, selectedSymbol.uuid, referenceDraft),
+      );
+      setReferenceDraft('');
+      setReferenceSubmitted(false);
+      setMessage('');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
   };
 
   return (
@@ -186,33 +222,36 @@ export function SchematicChecksSection(props: Props) {
       </Button>
 
       {selectedSymbol && (
-        <div className="flex items-center gap-1">
-          <span className="shrink-0">Reference {selectedSymbol.reference} →</span>
-          <Input
-            aria-label="New reference"
-            value={referenceDraft}
-            placeholder="R12"
-            onChange={(event) => setReferenceDraft(event.target.value)}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!referenceDraft.trim()}
-            onClick={() => {
-              try {
-                props.onCommit(
-                  `Rename ${selectedSymbol.reference} to ${referenceDraft.trim()}`,
-                  setReference(schematic, selectedSymbol.uuid, referenceDraft),
-                );
-                setReferenceDraft('');
-                setMessage('');
-              } catch (error) {
-                setMessage(error instanceof Error ? error.message : String(error));
-              }
-            }}
-          >
-            Rename
-          </Button>
+        <div className="grid gap-1">
+          <FormErrorSummary errors={referenceErrors} />
+          <div className="flex items-end gap-1">
+            <span className="shrink-0 pb-1.5">Reference {selectedSymbol.reference} →</span>
+            <span className="grid flex-1 gap-1">
+              <label htmlFor="kicad-new-reference">
+                New reference
+                <RequiredMark />
+              </label>
+              <Input
+                id="kicad-new-reference"
+                aria-label="New reference"
+                aria-required
+                aria-invalid={referenceErrors[0] ? true : undefined}
+                aria-describedby={referenceErrors[0] ? 'kicad-new-reference-error' : undefined}
+                value={referenceDraft}
+                placeholder="R12"
+                onChange={(event) => setReferenceDraft(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && submitReference()}
+              />
+              {referenceErrors[0] ? (
+                <p id="kicad-new-reference-error" className="text-destructive">
+                  {referenceErrors[0].message}
+                </p>
+              ) : null}
+            </span>
+            <Button size="sm" variant="outline" onClick={submitReference}>
+              Rename
+            </Button>
+          </div>
         </div>
       )}
       {message && <p className="text-destructive">{message}</p>}
@@ -268,15 +307,16 @@ export function SchematicChecksSection(props: Props) {
             key={`${marker.sheetPath ?? ''}-${marker.rule}-${marker.message}`}
             className="flex items-start gap-1"
           >
-            <button
-              type="button"
-              className={`min-w-0 flex-1 text-left ${marker.severity === 'error' ? 'text-destructive' : ''}`}
-              title="Click to locate"
-              onClick={() => props.onLocate(marker)}
-            >
-              [{marker.rule}] {marker.sheetName ? `${marker.sheetName}: ` : ''}
-              {marker.message}
-            </button>
+            <Tip content="Click to locate">
+              <button
+                type="button"
+                className={`min-w-0 flex-1 text-left ${marker.severity === 'error' ? 'text-destructive' : ''}`}
+                onClick={() => props.onLocate(marker)}
+              >
+                [{marker.rule}] {marker.sheetName ? `${marker.sheetName}: ` : ''}
+                {marker.message}
+              </button>
+            </Tip>
             <Button
               size="sm"
               variant="ghost"

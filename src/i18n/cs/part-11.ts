@@ -51,6 +51,7 @@ export default {
       renameTitle: 'Přejmenovat {{path}}',
       deleteTitle: 'Smazat {{path}}?',
       newPath: 'Nová cesta',
+      newPathDifferent: 'Zadejte jinou cestu.',
       deleteDescription: 'Tímto se commitne smazání {{path}}. Soubor zůstane v historii gitu.',
       deleteDescriptionBranch:
         'Tímto se commitne smazání {{path}} na větvi {{branch}}. Soubor zůstane v historii gitu.',

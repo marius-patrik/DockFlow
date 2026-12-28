@@ -1,0 +1,26 @@
+import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+
+/** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
+ * (docs/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
+export const sheetWorkbooks = pgTable(
+  'sheet_workbooks',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    workbook: jsonb('workbook').notNull(),
+    schemaVersion: schemaVersionColumn(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('sheet_workbooks', table.schemaVersion),
+  ],
+);
+
+export type SheetWorkbookRow = typeof sheetWorkbooks.$inferSelect;
