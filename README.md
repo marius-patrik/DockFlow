@@ -228,7 +228,9 @@ secrets or `.env` values.
 
 ## Licence
 
-No licence file yet — the licence choice is pending an owner
-decision, so do not assume reuse rights beyond what GitHub's terms
-allow for viewing and forking. When a licence is chosen it will land
-as a `LICENSE` file at the repo root and this section will name it.
+Dockflow is free software licensed under the GNU Affero General
+Public License v3.0 only (AGPL-3.0-only). See [`LICENSE`](LICENSE)
+for the full text. In short: you may use, study, modify and share
+Dockflow, but distributed modifications — and modified versions
+offered to users over a network — must make their complete source
+available under the same licence.
