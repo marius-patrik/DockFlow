@@ -37,7 +37,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '..');
 const sshConfig = path.join(homedir(), '.ssh/config');
-const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
 const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
 
