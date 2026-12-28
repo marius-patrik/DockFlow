@@ -3,7 +3,6 @@ import {
   blankOutline,
   columnIndex,
   columnLetters,
-  type SheetOutline,
   type SheetWorkbook,
   type SheetWorksheet,
 } from './sheet-model';
@@ -540,5 +539,3 @@ export function applySubtotals(workbook: SheetWorkbook, options: SubtotalOptions
     info: outlineInfo(next, options),
   };
 }
-
-export type { SheetOutline };

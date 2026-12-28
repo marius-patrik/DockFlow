@@ -23,6 +23,7 @@ import {
   setNarration,
   teleprompterLines,
 } from '@/lib/slide-record';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
@@ -440,7 +441,6 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         'microphone',
       )}
       {s.camera && (
-        // biome-ignore lint/a11y/useMediaCaption: live camera preview
         <video ref={videoRef} autoPlay muted playsInline className="w-full rounded-md border" />
       )}
       {check(
@@ -462,9 +462,8 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
               }}
             >
               {lines.length
-                ? lines.map((line, i) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: note lines are positional, text may repeat
-                    <p key={i}>{line}</p>
+                ? withContentKeys(lines, (line) => line).map(({ key, item: line }) => (
+                    <p key={key}>{line}</p>
                   ))
                 : slide.notes}
             </div>

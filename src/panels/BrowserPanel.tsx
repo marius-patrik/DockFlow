@@ -434,8 +434,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   // Register the iframe for bridge source binding. Page identity reads
   // the iframe's actual proxied location (decoded panel-side), falling
   // back to panel navigation state; page payloads never set identity.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: frameNonce/engineReady remount the iframe
   useEffect(() => {
+    void [frameNonce, engineReady]; // trigger only: frameNonce/engineReady remount the iframe
     const iframe = iframeRef.current;
     if (!iframe) return;
     return registerBrowserFrame(tabId, iframe, () => {
@@ -473,8 +473,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   // Keep the proxied document's forwarded-keybinding set current when
   // commands register/unregister or the user rebinds a shortcut.
   const keybindingsVersion = useKeybindingsVersion();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger
   useEffect(() => {
+    void [keybindingsVersion, frameNonce]; // trigger only: version is the trigger
     void syncBrowserKeybindings(iframeRef.current, listActiveBindings());
   }, [keybindingsVersion, frameNonce]);
 
