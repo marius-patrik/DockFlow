@@ -457,6 +457,8 @@ export default {
   mruSwitcher: {
     label: 'Switch editor',
     unsaved: 'Unsaved changes',
+    favourite: 'Add to favourites',
+    unfavourite: 'Remove from favourites',
   },
   pcbCanvas: {
     title: 'Canvas',

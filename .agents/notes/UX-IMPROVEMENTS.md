@@ -136,6 +136,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
+  (MRU hold switcher lists open panels most-recent-first; favourites
+  pin to the top in MRU order, toggled by star button or F while
+  open, persisted — `src/lib/switcher/`, unit-tested. Remaining:
+  closed-entity recents — files/chats/diagrams/tables/sites not
+  currently open as panels.)
 - [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
