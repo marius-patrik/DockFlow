@@ -113,6 +113,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.settingsButtonLocation': 'account',
   'general.languageMenuLocation': 'account',
   'appearance.theme': 'dark',
+  'appearance.themeScheduleLightAt': '07:00',
+  'appearance.themeScheduleDarkAt': '19:00',
   'appearance.accentColor': '#a3a3a3',
   'appearance.accentPreset': 'custom',
   'appearance.density': 'comfortable',

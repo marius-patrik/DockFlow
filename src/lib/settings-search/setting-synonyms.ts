@@ -52,7 +52,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.zenSilentNotifications': 'zen focus notifications quiet mute ticho',
   'general.settingsButtonLocation': 'gear cog preferences nastavenia nastaveni',
   'appearance.theme':
-    'dark light mode colour scheme color scheme night tmavy svetly rezim vzhled vzhlad',
+    'dark light mode colour scheme color scheme night scheduled schedule sunrise sunset tmavy svetly rezim vzhled vzhlad planovany rozvrh',
   'appearance.accentColor': 'accent color colour highlight farba barva',
   'appearance.accentPreset': 'colour blind colorblind daltonism farboslepost barvoslepost',
   'appearance.density': 'compact comfortable spacious spacing hustota',

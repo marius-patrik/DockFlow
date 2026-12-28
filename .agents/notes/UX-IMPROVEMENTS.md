@@ -320,7 +320,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
   option; Monaco/xterm/diagram/PDF surfaces follow instantly. (OS
   following live via `prefers-color-scheme` listener in settings;
-  Monaco/xterm read the resolved theme. Scheduled switch remains.)
+  Monaco/xterm read the resolved theme. Scheduled switch done
+  2026-12-28 (TODO row 41): Theme = Scheduled with light-from /
+  dark-from times (07:00 / 19:00 defaults, junk keeps defaults,
+  inverted night-shift schedules wrap midnight), one timer armed
+  for the exact next boundary — `src/lib/theme-schedule/`,
+  unit-tested. Per-profile scheduled times + screenshot evidence
+  remain, box stays open.)
 - [x] **P1** Colour-vision-safe diff/status palettes option
   (deuteranopia/protanopia/tritanopia presets).
   `appearance.colourVisionSafe` is a preset select: red-green
