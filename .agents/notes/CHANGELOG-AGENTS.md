@@ -5618,3 +5618,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   captions node, save/export gate wiring).
 
 - 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
+- 2026-12-28 styling: profile-identity ratchet completed (windows-xp/zed ids, startsWith, switch/case, lookup tables; baseline stays 0, tier-3 gate strengthened not weakened) + STYLING-ENGINE stale duplicate open boxes deduped (239 checked / 7 open); unit tests 9/9 in parity-count.
+- Code-quality: `src/server/music-social.ts` (776 → 12) split one function per file into `src/server/music-social/` (helpers + profile/share/interaction procedure groups, original order, 17 procedures); migration barrel, importers untouched. Verified unit 11/11 combined, music-social smoke all ok, Biome clean apart from pre-existing complexity warning.
+- 2026-12-27 anyone audit (`docs/ANYONE-AUDIT.md`, TODO 89):
+  inventoried not-designed-for-anyone surfaces (Percy identity/
+  owner rule, shared workspace/data, operator ops paths, auth
+  origin defaults, locale/timezone). Fixed obvious defaults:
+  context-bus destination Chat not Percy, review author empty not
+  Patrik, SSH username placeholder generic, music user-agent
+  de-personalised, i18n first-run browser-language detection.
+- 2026-12-27: Multipackage workspace plan prep (Patrik 22:44,
+  plan only): audit + decision-ready contract in
+  `docs/plans/multipackage-workspace.md` (Bun workspaces/catalogs,
+  coarse apps+engines, source-first packages, strangler migration
+  on dev, D1-D8 decisions pending); TODO 88. No migration yet.
+
+- 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.

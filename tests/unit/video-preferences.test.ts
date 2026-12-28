@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import settingsSchema from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import settingsSchemaYaml from '../../settings.yaml';
+
+const settingsSchema: any = parseYaml(settingsSchemaYaml);
+
 import {
   defaultVideoPreferences,
   deriveVideoPreferenceEffects,
@@ -38,7 +42,7 @@ describe('video preferences catalogue (§17)', () => {
     }
   });
 
-  test('settings.json video section mirrors the catalogue (drift gate)', () => {
+  test('settings.yaml video section mirrors the catalogue (drift gate)', () => {
     const section = (
       settingsSchema as {
         sections: Array<{
