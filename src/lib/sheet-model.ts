@@ -807,7 +807,6 @@ export const sheetWatchSchema = z.object({
   sheetId: z.string().min(1).max(128),
   ref: z.string().min(1).max(16),
 });
-export type SheetWatch = z.infer<typeof sheetWatchSchema>;
 
 /** AutoFilter state: range plus per-column criteria (slice 8). */
 export const sheetAutoFilterSchema = z.object({
