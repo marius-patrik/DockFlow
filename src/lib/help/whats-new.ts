@@ -655,6 +655,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Rail overflow menu: set Rail overflow to Overflow menu and pinned apps that no longer fit the activity bar, taskbar or dock move behind a more button with a count badge — the active app always stays visible',
+    surface: 'Settings → Layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
   },

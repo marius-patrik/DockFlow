@@ -5636,3 +5636,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   package.json/Tauri version is the no-.git fallback;
   `bun run version:print|version:stamp` (stamp on dev->main
   promotion). Stacked on `agent/app-version-display`.
+- 2026-12-27: Styling §N rail overflow menu
+  (`docs/plans/styling-rail-overflow-menu.md`): `general.railOverflow`
+  gains `menu`; pure partition engine
+  (`src/lib/dock-rail/partition-rail-overflow.ts`, active panel swaps
+  into the visible set, menu slot reserved only on overflow) wired
+  into vertical activity bar, horizontal bar/taskbar and floating
+  dock with a count-badged more button + dropdown (icon/title/badge/
+  open dot), EN/CS/SK label. Also unfused a duplicated
+  PinnedAppButton merge artefact (file did not parse), a fused
+  `chat.sendKey`/`chat.messageAlignment` settings.json entry, and
+  regenerated settings-defaults (9 missing keys). Unit tests 11/11
+  (dock-rail + i18n-parity + settings-defaults); Biome error-level
+  clean on touched code. STYLING-ENGINE §N box flipped (stale
+  duplicate block flipped with it).
