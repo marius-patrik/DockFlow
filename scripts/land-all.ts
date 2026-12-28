@@ -70,7 +70,7 @@ const only = (opt('--only') ?? '').split(',').filter(Boolean);
 const base = opt('--base') ?? 'dev';
 const batches = Number(opt('--batches') ?? opt('--parallel') ?? '0') || 0;
 const sshConfig = path.join(homedir(), '.ssh/config');
-const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
 const repoSlug = 'marius-patrik/DockFlow';
 
 // ---------- pure conflict resolvers (unit-tested) ----------
