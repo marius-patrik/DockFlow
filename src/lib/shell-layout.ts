@@ -22,7 +22,9 @@ export {
   isShellRegionHidden,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
+  SHELL_REGION_VISIBILITY_KEYS,
   SHELL_REGIONS,
+  withShellRegionVisibility,
   withShellRegionVisible,
 } from './shell-layout/part-01';
 export {

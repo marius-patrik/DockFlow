@@ -81,6 +81,31 @@ export function withShellRegionVisible(
   return { ...config, hiddenRegions: next.length ? next : undefined };
 }
 
+/** Settings keys mirroring each region's visibility (Settings → Layout
+ * "Show titlebar / status bar / sidebar"). One general mechanism: the
+ * keys, the Customize Layout menu and shell edit mode all write the
+ * same hiddenRegions state. */
+export const SHELL_REGION_VISIBILITY_KEYS: Record<ShellRegionId, string> = {
+  titlebar: 'appearance.titlebarVisible',
+  statusbar: 'appearance.statusbarVisible',
+  sidebar: 'appearance.sidebarVisible',
+};
+
+/** Apply explicit visibility choices; regions without a boolean choice
+ * keep the config's current hidden state (stored layouts and profiles
+ * that predate the keys keep working). */
+export function withShellRegionVisibility(
+  config: ShellLayoutConfig,
+  visibility: Partial<Record<ShellRegionId, boolean>>,
+): ShellLayoutConfig {
+  let next = config;
+  for (const { id } of SHELL_REGIONS) {
+    const visible = visibility[id];
+    if (typeof visible === 'boolean') next = withShellRegionVisible(next, id, visible);
+  }
+  return next;
+}
+
 /** Placed in a region that actually renders (not hidden). The panel
  * toolbar fallback keys off this for `toolbar-actions`: placed in a
  * hidden titlebar counts as not placed, so panels get their own. */
@@ -472,10 +497,8 @@ export interface ShellLayoutSeed {
 
 /**
  * Default shell (fresh users + layout reset, the Dockflow layout): the
- * titlebar region is hidden (menubar, app version + global toolbar stay
- * placed there; the Dockflow profile layout shows the title bar),
- * unhiding restores them; panels render their own toolbars meanwhile —
- * general.panelToolbar), the sidebar toggle sits at the right edge of
+ * titlebar is shown (menubar, app version + global toolbar), the
+ * sidebar toggle sits at the right edge of
  * the status bar, location switcher, flex-growing omnibar and git status
  * fill the rest of it; pinned panels, file tree and the account menu
  * (pinned to the bottom) in the sidebar. Saved location settings still seed where
@@ -510,13 +533,6 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
   };
   return {
     version: 8,
-    // A seeded header location (omnibar/language/settings/toggles in
-    // the titlebar) is an explicit choice: keep the bar for it.
-    ...([omnibar, language, settingsButton, secondaryToggle, secondarySidebarToggle].includes(
-      'header',
-    )
-      ? {}
-      : { hiddenRegions: ['titlebar'] as ShellRegionId[] }),
     regions: {
       titlebar: [
         // Same floating-window chrome setup every desktop profile uses

@@ -47,6 +47,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
   value,
   error,
   modified,
+  highlighted,
   onChange,
   onReset,
 }: {
@@ -54,6 +55,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
   value: unknown;
   error?: string | undefined;
   modified: boolean;
+  highlighted?: boolean;
   onChange: (key: string, value: unknown) => void;
   onReset: (key: string) => void;
 }) {
@@ -73,7 +75,11 @@ export const SettingFieldControl = memo(function SettingFieldControl({
       orientation={horizontal ? 'horizontal' : 'vertical'}
       data-invalid={Boolean(error)}
       data-setting-key={field.key}
-      className="min-w-0"
+      data-search-active={highlighted || undefined}
+      className={cn(
+        'min-w-0 scroll-mt-4 rounded-md',
+        highlighted && 'bg-accent/40 ring-2 ring-ring/70',
+      )}
     >
       {/* min-w-0 on the label column: FieldContent is flex-1 without
           it, so its min-content (long label/description) forced the

@@ -74,8 +74,7 @@ Binaries in `~/workspace/tools/`.
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-- **Design principle** (Patrik 2026-12-28):
-Form follows function.
+- **Design principle** (Patrik 2026-12-28): Form follows function.
 - **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
@@ -88,10 +87,10 @@ Form follows function.
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
-  icons|icons-labels. Default Dockflow layout hides the titlebar,
-  sidebar toggle at the status bar's right edge; whenever the global
-  toolbar is not visible (hidden region / not placed) every panel
-  renders its own toolbar (`PanelToolbar`, `general.panelToolbar`
+  icons|icons-labels. Default Dockflow layout shows the titlebar (Patrik 2026-12-28;
+  Settings → Layout `appearance.*Visible` switches mirror hiddenRegions, profiles set
+  them as data), sidebar toggle at status bar's right edge; whenever the global toolbar
+  is not visible every panel renders its own toolbar (`PanelToolbar`, `general.panelToolbar`
   auto|always|never, `--panel-toolbar-*` vars). Contents = focused-target
   actions first (`useToolbarFocus({panelId,key,type,label,actions})` in
   `src/lib/toolbar-focus.ts`, registered by the component owning
@@ -307,7 +306,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
   only, no direct/force push/deletion, admins incl.; `main` requires
-  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, CI auto-rebases conflict-free dev/main PRs + bot-pushes Biome formatting, `.agents/notes/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
+  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, manual `/rebase` only since 2026-12-28 efficiency change, `.agents/notes/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
   (`bun scripts/github-push.ts`). Branch hygiene is automatic
   (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts`
   runs every 30 min (GitHub workflow remote half + VM systemd timer
@@ -418,3 +417,4 @@ decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
 - Existing per-user JSONB tables migrate toward this when touched or in a planned expand–contract slice
   (contract § Current state); new tables follow it immediately.
 - **God-file split pattern (2026-12-28):** declaration-chunk parts under a sibling dir (`foo/part-01.ts`…), entry re-exports exactly the original names (type vs value, incl. export-from/alias lines); routers split as procedure-record parts merged in the entry, shared helpers in `shared.ts`. Mutable module `let` state written across parts breaks (read-only import bindings) — those files (layout, settings) need a state-object refactor first. Verify runtime export set identical + no `noImportAssign` before committing a split. Batch-land PR piles (strict dev invalidates serial PRs); cherry-pick pre-rewrite branches.
+- **Efficiency (2026-12-28, measured: median CI 5.7m, 45/100 runs push-duplicates, 22 cancelled, 14 parked bot runs):** `bun run land` batches by default (4, `--serial` opts out); auto-rebase on dev push DISABLED (manual `/rebase` only) — it re-ran full CI on every open PR per merge; CI push trigger is dev/main only (PR branches run via pull_request); run `bun run preflight` (changed-files format/lint gate, seconds) before every push so CI never finds format/lint failures; land batches format locally before push. Fewer, bigger PRs; partition by files.
