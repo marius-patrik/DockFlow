@@ -451,7 +451,14 @@ async function enableAutoMerge(prs: Pr[]) {
   console.log(
     `auto-merge: arm ${arm.length}${arm.length ? ` (${arm.map((n) => `#${n}`).join(', ')})` : ''}` +
       ` (batch PRs + oldest landable), disarm excess ${disarm.length}` +
-      `${disarm.length ? ` (${disarm.slice(0, 20).map((n) => `#${n}`).join(', ')}${disarm.length > 20 ? ', …' : ''})` : ''}`,
+      `${
+        disarm.length
+          ? ` (${disarm
+              .slice(0, 20)
+              .map((n) => `#${n}`)
+              .join(', ')}${disarm.length > 20 ? ', …' : ''})`
+          : ''
+      }`,
   );
   if (!apply) return;
   // Pooled: disarming the pre-cap pile (87 armed) serially would

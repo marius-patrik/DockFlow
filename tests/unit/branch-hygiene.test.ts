@@ -156,7 +156,12 @@ describe('branch-hygiene classify', () => {
           pr({ number: 3, mergeStateStatus: 'BLOCKED', ...armed }),
           pr({ number: 4, mergeStateStatus: 'CLEAN' }),
           pr({ number: 5, mergeStateStatus: 'CLEAN', ...armed }),
-          pr({ number: 6, headRefName: 'agent/land-batch-x', mergeStateStatus: 'BEHIND', ...armed }),
+          pr({
+            number: 6,
+            headRefName: 'agent/land-batch-x',
+            mergeStateStatus: 'BEHIND',
+            ...armed,
+          }),
           pr({ number: 7, baseRefName: 'main', mergeStateStatus: 'CLEAN', ...armed }),
           pr({ number: 8, mergeStateStatus: 'CLEAN', labels: [{ name: 'hold' }], ...armed }),
         ],
