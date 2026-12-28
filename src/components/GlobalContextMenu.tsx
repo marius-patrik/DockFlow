@@ -261,8 +261,7 @@ export function GlobalContextMenu({
           const verb = action.id.replace('clipboard.', '');
           return !['cut', 'copy', 'paste'].some(
             (candidate) =>
-              candidate === verb &&
-              [...targetActionIds].some((id) => id.endsWith(`.${candidate}`)),
+              candidate === verb && [...targetActionIds].some((id) => id.endsWith(`.${candidate}`)),
           );
         }),
         'clipboard',
@@ -320,28 +319,24 @@ export function GlobalContextMenu({
     scope: string,
     root: boolean,
   ) =>
-    groups.length === 0 ? null : root ? (
-      <>
-        {groups.map((group) => (
-          <ToolbarDropdownItems
-            key={group.name}
-            items={group.items.map((item, index) =>
-              index === 0 ? { ...item, separatorBefore: true } : item,
-            )}
-          />
-        ))}
-      </>
-    ) : (
-      <>
-        {groups.map((group) =>
-          submenu(
-            contextGroupLabel(group.name, scope, menuConfig),
-            groupIcons[group.name] ?? <SquareDashed />,
-            <ToolbarDropdownItems items={group.items} />,
-          ),
-        )}
-      </>
-    );
+    groups.length === 0
+      ? null
+      : root
+        ? groups.map((group) => (
+            <ToolbarDropdownItems
+              key={group.name}
+              items={group.items.map((item, index) =>
+                index === 0 ? { ...item, separatorBefore: true } : item,
+              )}
+            />
+          ))
+        : groups.map((group) =>
+            submenu(
+              contextGroupLabel(group.name, scope, menuConfig),
+              groupIcons[group.name] ?? <SquareDashed />,
+              <ToolbarDropdownItems items={group.items} />,
+            ),
+          );
 
   // Panel contributions: primary actions top-level (only when the target
   // has no actions of its own), the rest grouped into submenus.
