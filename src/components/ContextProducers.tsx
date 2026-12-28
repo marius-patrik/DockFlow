@@ -138,7 +138,7 @@ export function ContextProducers() {
   });
 
   // GitHub targets capture the full thread/repo from the server (body,
-  // comments, README), not the row's DOM text — "Send to Chat/Percy/ACP"
+  // comments, README), not the row's DOM text — "Send to Chat/Assistant/ACP"
   // on any repo/issue/PR row carries the real content.
   useContextProducer({
     targetTypes: ['github-issue', 'github-pull', 'github-repo'],

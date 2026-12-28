@@ -22,8 +22,8 @@ import { MessageView, TypingIndicator } from './message-view';
 import { useChatDraft } from './use-chat-draft';
 
 /**
- * Percy conversation: percy.send drops the message in the bridge mailbox,
- * percy.poll is checked every 2s until done/error. Exchanges persist to
+ * Assistant conversation: assistant.send drops the message in the bridge mailbox,
+ * assistant.poll is checked every 2s until done/error. Exchanges persist to
  * the conversation (user on send, assistant on done) like the other modes.
  */
 
@@ -36,17 +36,23 @@ type PollState =
   | { kind: 'timed-out'; id: string }
   | { kind: 'error'; message: string; retryText?: string };
 
-interface PercyViewProps {
+interface AssistantViewProps {
   conversation: Conversation;
   available: boolean;
+  name?: string;
   onPersisted: () => void;
 }
 
-export function PercyView({ conversation, available, onPersisted }: PercyViewProps) {
+export function AssistantView({
+  conversation,
+  available,
+  name = 'Assistant',
+  onPersisted,
+}: AssistantViewProps) {
   const { t } = useTranslation();
   const client = useTRPCClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
-  const { draft, setDraft, restored } = useChatDraft(`percy:${conversation.id}`);
+  const { draft, setDraft, restored } = useChatDraft(`assistant:${conversation.id}`);
   const [poll, setPoll] = useState<PollState>({ kind: 'idle' });
   const pollRef = useRef(poll);
   pollRef.current = poll;
@@ -72,7 +78,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         onPersistedRef.current();
       } catch (persistError) {
         toast.add({
-          title: "Could not save Percy's reply",
+          title: "Could not save Assistant's reply",
           description: persistError instanceof Error ? persistError.message : undefined,
         });
       }
@@ -95,7 +101,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         return;
       }
       try {
-        const result = await client.percy.poll.query({ id });
+        const result = await client.assistant.poll.query({ id });
         if (cancelled || pollRef.current.kind !== 'polling' || pollRef.current.id !== id) {
           return;
         }
@@ -103,9 +109,9 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
           setPoll({ kind: 'idle' });
           await finishWithText(result.text ?? '');
         } else if (result.status === 'error') {
-          const message = result.text ?? 'Percy bridge error';
+          const message = result.text ?? 'Assistant bridge error';
           setPoll({ kind: 'error', message });
-          toast.add({ title: 'Percy error', description: message });
+          toast.add({ title: 'Assistant error', description: message });
         } else if (result.status === 'waiting' || result.status === 'working') {
           const status = result.status;
           setPoll((current) =>
@@ -117,7 +123,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         if (!cancelled && Date.now() > deadline) {
           setPoll({ kind: 'timed-out', id });
           toast.add({
-            title: 'Could not reach the Percy bridge',
+            title: 'Could not reach the Assistant bridge',
             description: pollError instanceof Error ? pollError.message : undefined,
           });
         }
@@ -131,9 +137,9 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
     };
   }, [pollId, pollDeadline, client, finishWithText]);
 
-  const sendToPercy = async (text: string): Promise<boolean> => {
+  const sendToAssistant = async (text: string): Promise<boolean> => {
     try {
-      const { id } = await client.percy.send.mutate({
+      const { id } = await client.assistant.send.mutate({
         conversationId: conversation.id,
         text,
       });
@@ -145,9 +151,9 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
       });
       return true;
     } catch (sendError) {
-      const message = sendError instanceof Error ? sendError.message : 'Could not reach Percy';
+      const message = sendError instanceof Error ? sendError.message : 'Could not reach Assistant';
       setPoll({ kind: 'error', message, retryText: text });
-      toast.add({ title: 'Could not send to Percy', description: message });
+      toast.add({ title: 'Could not send to Assistant', description: message });
       return false;
     }
   };
@@ -160,7 +166,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
       setDraft('');
       try {
         const result = await client.context.send.mutate({
-          destination: { kind: 'percy', conversationId: conversation.id },
+          destination: { kind: 'assistant', conversationId: conversation.id },
           message: trimmed,
           items: chips,
         });
@@ -190,7 +196,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         onPersistedRef.current();
       } catch (sendError) {
         toast.add({
-          title: 'Could not send context to Percy',
+          title: 'Could not send context to Assistant',
           description: sendError instanceof Error ? sendError.message : undefined,
         });
       }
@@ -218,7 +224,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         description: persistError instanceof Error ? persistError.message : undefined,
       });
     }
-    await sendToPercy(trimmed);
+    await sendToAssistant(trimmed);
   };
 
   const busy = poll.kind === 'polling';
@@ -233,11 +239,11 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
               <EmptyMedia variant="icon">
                 <Sparkles />
               </EmptyMedia>
-              <EmptyTitle>Percy</EmptyTitle>
+              <EmptyTitle>{name}</EmptyTitle>
               <EmptyDescription>
                 {available
-                  ? 'Your Muse agent. Messages go through the Percy bridge mailbox; replies can take a while when Percy is busy.'
-                  : t('percyUnavailable')}
+                  ? `Your assistant agent. Messages go through the bridge mailbox; replies can take a while when ${name} is busy.`
+                  : t('assistantUnavailable')}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -246,22 +252,22 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
             <MessageView
               key={String(message.id)}
               message={message}
-              authorLabel={message.role === 'assistant' ? 'Percy' : undefined}
+              authorLabel={message.role === 'assistant' ? name : undefined}
             />
           ))
         )}
         {poll.kind === 'polling' ? (
           <TypingIndicator
-            label={poll.status === 'working' ? 'Percy is working…' : 'Waiting for Percy…'}
+            label={poll.status === 'working' ? `${name} is working…` : `Waiting for ${name}…`}
           />
         ) : null}
         {poll.kind === 'timed-out' ? (
           <Alert className="grid-cols-[auto_1fr] [&>:first-child]:row-span-2 [&>:not(:first-child)]:col-start-2">
             <Clock className="size-4 translate-y-0.5" />
-            <AlertTitle>Still no reply from Percy</AlertTitle>
+            <AlertTitle>Still no reply from {name}</AlertTitle>
             <AlertDescription className="flex flex-col items-start gap-2">
               <span>
-                Ten minutes passed without an answer. Percy may be offline or busy — the message
+                Ten minutes passed without an answer. {name} may be offline or busy — the message
                 stays in the bridge mailbox, so a late reply is not lost.
               </span>
               <Button
@@ -284,7 +290,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         {poll.kind === 'error' ? (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>Percy error</AlertTitle>
+            <AlertTitle>Assistant error</AlertTitle>
             <AlertDescription className="flex flex-col items-start gap-2">
               <span className="break-words">{poll.message}</span>
               {poll.retryText ? (
@@ -293,7 +299,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
                   variant="outline"
                   onClick={() => {
                     const text = poll.retryText;
-                    if (text) void sendToPercy(text);
+                    if (text) void sendToAssistant(text);
                   }}
                 >
                   Retry send
@@ -305,7 +311,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         {!available && messages.length > 0 ? (
           <Alert>
             <CircleAlert />
-            <AlertTitle>{t('percyUnavailable')}</AlertTitle>
+            <AlertTitle>{t('assistantUnavailable')}</AlertTitle>
             <AlertDescription>
               History stays readable; sending is disabled for this account.
             </AlertDescription>
@@ -318,11 +324,11 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         onValueChange={setDraft}
         onSubmit={(text) => void submit(text)}
         status={busy ? 'submitted' : poll.kind === 'error' ? 'error' : 'ready'}
-        placeholder="Message Percy…"
+        placeholder={`Message ${name}…`}
         disabled={!available || query.isPending}
         disabledReason={
           !available
-            ? t('percyUnavailable')
+            ? t('assistantUnavailable')
             : query.isPending
               ? 'Loading conversation history…'
               : undefined
@@ -331,7 +337,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ContextDestinationPicker />
             <Sparkles className="size-3.5" />
-            <span className="font-medium text-foreground">Percy</span>
+            <span className="font-medium text-foreground">{name}</span>
             <Badge variant={available ? 'secondary' : 'destructive'} className="text-[10px]">
               {available ? 'bridge' : 'unavailable'}
             </Badge>

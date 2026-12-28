@@ -372,6 +372,19 @@ consider raising to error.
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
+- [x] `src/server/sheet.ts` (298 → 11) split one function per file
+  into `src/server/sheet/` (input schema + cap, workbook serialiser
+  renamed `workbookToClient`, owned-workbook lookup, xlsx path
+  assertion, and the workbook-or-id resolution deduplicated from
+  three copies into `resolveWorkbookInput`, with
+  workbook/conversion/template/file procedure groups composed in
+  original order by `sheet-router.ts`); original path is a
+  untouched, procedure names/order identical (17). Behaviour
+  identical (mechanical extraction; new helper unit tests 5/5;
+  sheet smoke all ok).
+| `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
+   `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `sheet.ts` done; next
 - [x] `src/server/music-social.ts` (776 → 12) split one function per
   file into `src/server/music-social/` (snapshot/share-tracks/privacy/
   blocked-pair/load-share/access/user-names/public-share helpers,
@@ -379,6 +392,4 @@ consider raising to error.
   composed by `music-social-procedures.ts`); original path is a
   identical (17). Behaviour identical (mechanical extraction; new
   helper unit tests 3/3, music-social smoke all ok).
-| `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
-   `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `music-social.ts` done; next

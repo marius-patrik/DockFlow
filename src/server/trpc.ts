@@ -53,7 +53,7 @@ import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { musicRouter } from './music';
 import { pdfRouter } from './pdf';
-import { percyRouter } from './percy';
+import { assistantRouter } from './assistant';
 import { presentationsRouter } from './presentations';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { profilesRouter } from './profiles';
@@ -97,7 +97,7 @@ export const appRouter = t.router({
   mcp: mcpRouter,
   clipboard: clipboardRouter,
   acp: acpRouter,
-  percy: percyRouter,
+  assistant: assistantRouter,
   browser: browserRouter,
   keychain: keychainRouter,
   kicad: kicadRouter,
