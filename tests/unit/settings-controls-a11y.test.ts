@@ -33,7 +33,7 @@ describe('settings controls a11y/adjustability (track 7/8)', () => {
   test('multiselect label names the group, not a missing control', () => {
     expect(fieldControl).toContain("field.type === 'multiselect'");
     expect(fieldControl).toContain('htmlFor={grouped ? undefined : id}');
-    expect(fieldControl).toContain('role="group"');
+    expect(fieldControl).toContain('<fieldset'); // implicit group role, named by the label
     expect(fieldControl).toContain('aria-labelledby={labelId}');
   });
 
