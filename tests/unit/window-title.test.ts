@@ -58,12 +58,12 @@ describe('window title element (STYLING-ENGINE §L)', () => {
       ['macos', 'center'],
       ['windows', 'left'],
     ] as const) {
-      const layout = yamlDoc(`profiles/${profile}/layout.yaml`);
+      const layout = yamlDoc(`.data/resourcepacks/${profile}/profiles/layout.yaml`);
       const titlebar = layout.settings['general.shellLayout'].regions.titlebar;
       expect(
         titlebar.some((inst: { elementId: string }) => inst.elementId === 'window-title'),
       ).toBe(true);
-      const color = yamlDoc(`profiles/${profile}/color.yaml`);
+      const color = yamlDoc(`.data/resourcepacks/${profile}/profiles/color.yaml`);
       for (const mode of ['dark', 'light']) {
         expect(color.settings['appearance.themeVars'][mode]['--window-title-align']).toBe(align);
       }
@@ -113,6 +113,3 @@ describe('window title', () => {
     expect(buildFaviconSvg(false, '', '')).toContain(encodeURIComponent('#181818'));
   });
 });
-const json = (path: string) => JSON.parse(read(path));
-const layout = json(`.data/resourcepacks/${profile}/layouts/${profile}.json`);
-const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);
