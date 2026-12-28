@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CodeBlock, CodeBlock } from '@/components/hairline/code-block';
+import { CodeBlock } from '@/components/hairline/code-block';
 import { toast } from '@/components/ui/toast';
 import { openFileInEditor } from '@/lib/layout';
 import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
