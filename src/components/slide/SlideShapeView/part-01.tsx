@@ -1,5 +1,5 @@
 /** Part 1 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
-import type { CSSProperties } from 'react';
+import { type CSSProperties, createElement, type ReactElement } from 'react';
 import { highlightSegments } from '@/lib/slide-editing';
 import { characterCss } from '@/lib/slide-font';
 import {
@@ -276,6 +276,32 @@ export function ChartView({ shape }: { shape: SlideShape }) {
   );
 }
 
+const ICON_ELEMENTS = new Set(['path', 'circle', 'ellipse', 'rect']);
+const ICON_ATTRIBUTES = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height']);
+
+/**
+ * Render built-in catalogue icon markup as React elements through an
+ * element/attribute allowlist, instead of injecting it as raw HTML.
+ * Catalogue entries are self-closing shapes with quoted attributes;
+ * anything outside the allowlist is dropped.
+ */
+function iconElements(markup: string): ReactElement[] {
+  const elements: Array<{ tag: string; attrs: Record<string, string> }> = [];
+  for (const match of markup.matchAll(/<([a-z]+)((?:\s+[a-z]+="[^"]*")*)\s*\/>/g)) {
+    const [, tag, attrText] = match;
+    if (!tag || !ICON_ELEMENTS.has(tag)) continue;
+    const attrs: Record<string, string> = {};
+    for (const attr of (attrText ?? '').matchAll(/([a-z]+)="([^"]*)"/g)) {
+      const [, name, value] = attr;
+      if (name && value !== undefined && ICON_ATTRIBUTES.has(name)) attrs[name] = value;
+    }
+    elements.push({ tag, attrs });
+  }
+  return withContentKeys(elements, (element) => JSON.stringify(element)).map(({ key, item }) =>
+    createElement(item.tag, { key, ...item.attrs }),
+  );
+}
+
 export function IconView({ shape }: { shape: SlideShape }) {
   const found = slideIcon(shape.iconId);
   if (!found) return null;
@@ -290,9 +316,9 @@ export function IconView({ shape }: { shape: SlideShape }) {
       strokeLinejoin="round"
       role="img"
       aria-label={shape.altText || found.title}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: built-in catalogue markup only
-      dangerouslySetInnerHTML={{ __html: found.path }}
-    />
+    >
+      {iconElements(found.path)}
+    </svg>
   );
 }
 

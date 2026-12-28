@@ -56,8 +56,11 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
     swapFillStroke,
   } = ctx;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: panel-level tool shortcuts
+    // Application region: panel-level tool shortcuts on the root;
+    // focusable descendants (canvas, palette) are the tab stops.
     <div
+      role="application"
+      aria-label="Illustrator"
       className="flex h-full min-h-0"
       onKeyUp={(event) => {
         if (dragRef.current && (event.key === ' ' || event.key === '~' || event.key === '`')) {

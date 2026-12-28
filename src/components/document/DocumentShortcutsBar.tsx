@@ -116,26 +116,31 @@ export function DocumentShortcutsBar({
   }, [search, category, overrides, platform, i18n.language, categoryLabel]);
 
   /** Persist a full override record into the active layer. */
-  const persist = (next: ShortcutOverrides) => {
-    if (store.active === DEFAULT_TEMPLATE) {
-      updateSettingsValues({ 'keybindings.overrides': next });
-    } else {
-      const updated = {
-        ...store,
-        templates: { ...store.templates, [store.active]: next },
-      };
-      setStore(updated);
-      saveShortcutTemplateStore(updated);
-    }
-    setStatus(t('document.shortcutsSaved', 'Shortcut assignments saved.'));
-  };
+  const persist = useCallback(
+    (next: ShortcutOverrides) => {
+      if (store.active === DEFAULT_TEMPLATE) {
+        updateSettingsValues({ 'keybindings.overrides': next });
+      } else {
+        const updated = {
+          ...store,
+          templates: { ...store.templates, [store.active]: next },
+        };
+        setStore(updated);
+        saveShortcutTemplateStore(updated);
+      }
+      setStatus(t('document.shortcutsSaved', 'Shortcut assignments saved.'));
+    },
+    [store, t],
+  );
 
-  const layerOverrides = (): ShortcutOverrides =>
-    store.active === DEFAULT_TEMPLATE
-      ? { ...getBindingOverrides() }
-      : { ...(store.templates[store.active] ?? {}) };
+  const layerOverrides = useCallback(
+    (): ShortcutOverrides =>
+      store.active === DEFAULT_TEMPLATE
+        ? { ...getBindingOverrides() }
+        : { ...(store.templates[store.active] ?? {}) },
+    [store],
+  );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: capture reads overrides at arm time
   useEffect(() => {
     if (!capturing) return;
     setKeybindingCapture(true);
@@ -167,7 +172,7 @@ export function DocumentShortcutsBar({
       setKeybindingCapture(false);
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [capturing]);
+  }, [capturing, overrides, i18n.language, persist, layerOverrides]);
 
   const printAssignments = () => {
     const text = keyAssignmentsText(overrides, platform, i18n.language, categoryLabel);

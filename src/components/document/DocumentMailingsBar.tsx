@@ -44,6 +44,15 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
   const issues = useMemo(() => validateRecipients(table), [table]);
   const insert = (text: string) => editor.chain().focus().insertContent(text).run();
   const includedCount = table.included.filter(Boolean).length;
+  // Recipient records carry no id: key rows by their field values, with an
+  // occurrence suffix so exact duplicate recipients stay distinct rows.
+  const seenRecipients = new Map<string, number>();
+  const recipientRows = table.records.map((record, i) => {
+    const identity = JSON.stringify(table.fields.map((field) => record[field] ?? ''));
+    const occurrence = seenRecipients.get(identity) ?? 0;
+    seenRecipients.set(identity, occurrence + 1);
+    return { record, index: i, key: `${identity}#${occurrence}` };
+  });
 
   const finish = () => {
     const template = editor.getText({ blockSeparator: '\n' });
@@ -134,9 +143,8 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             {includedCount}/{table.records.length} {t('document.mailIncluded', 'included')} ·{' '}
             {issues.length} {t('document.mailIssues', 'with issues')}
           </span>
-          {table.records.map((r, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: recipient rows are positional, values may repeat
-            <label key={i} className="flex items-center gap-1">
+          {recipientRows.map(({ record: r, index: i, key }) => (
+            <label key={key} className="flex items-center gap-1">
               <input
                 type="checkbox"
                 checked={table.included[i] ?? true}

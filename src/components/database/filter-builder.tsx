@@ -1,4 +1,5 @@
 import { Plus, X } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -26,6 +27,27 @@ const OPERATOR_LABEL_KEYS: Record<RowFilterOperator, string> = {
   'is-not-null': 'panelUx.filterOpIsNotNull',
 };
 
+/**
+ * Stable React identities for editable rows whose data model carries no
+ * id (the value round-trips through a serialized string / parent state).
+ * Ids are kept in step with add/remove/move by the handlers below, and
+ * length-adjusted during render when the list changes externally, so a
+ * row's inputs keep focus and state while its content is edited.
+ */
+function useStableRowIds(count: number) {
+  const [ids, setIds] = useState<string[]>(() =>
+    Array.from({ length: count }, () => crypto.randomUUID()),
+  );
+  if (ids.length !== count) {
+    setIds(
+      ids.length < count
+        ? [...ids, ...Array.from({ length: count - ids.length }, () => crypto.randomUUID())]
+        : ids.slice(0, count),
+    );
+  }
+  return [ids, setIds] as const;
+}
+
 function needsValue(operator: RowFilterOperator): boolean {
   return operator !== 'is-null' && operator !== 'is-not-null';
 }
@@ -52,6 +74,7 @@ export function FilterBuilder({
   onApply: () => void;
   onClearAll: () => void;
 }) {
+  const [conditionIds, setConditionIds] = useStableRowIds(conditions.length);
   const update = (index: number, patch: Partial<RowFilterCondition>) => {
     onConditionsChange(
       conditions.map((condition, at) => (at === index ? { ...condition, ...patch } : condition)),
@@ -61,8 +84,7 @@ export function FilterBuilder({
   return (
     <div className="flex flex-col gap-2 border-b border-border px-2 pb-2">
       {conditions.map((condition, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: condition rows are positional drafts
-        <div key={index} className="flex flex-wrap items-center gap-2">
+        <div key={conditionIds[index]} className="flex flex-wrap items-center gap-2">
           <Select
             value={condition.column}
             onValueChange={(value) => value && update(index, { column: value })}
@@ -110,7 +132,10 @@ export function FilterBuilder({
             variant="ghost"
             className="size-8"
             aria-label={i18n.t('panelUx.filterRemoveCondition')}
-            onClick={() => onConditionsChange(conditions.filter((_, at) => at !== index))}
+            onClick={() => {
+              setConditionIds(conditionIds.filter((_, at) => at !== index));
+              onConditionsChange(conditions.filter((_, at) => at !== index));
+            }}
           >
             <X className="size-4" />
           </Button>
@@ -135,12 +160,13 @@ export function FilterBuilder({
           variant="outline"
           className="h-8"
           disabled={columns.length === 0}
-          onClick={() =>
+          onClick={() => {
+            setConditionIds([...conditionIds, crypto.randomUUID()]);
             onConditionsChange([
               ...conditions,
               { column: columns[0] ?? '', operator: 'contains', value: '' },
-            ])
-          }
+            ]);
+          }}
         >
           <Plus className="size-4" />
           {i18n.t('panelUx.filterAddCondition')}

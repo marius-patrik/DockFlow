@@ -149,8 +149,6 @@ export const PdfPage = memo(function PdfPage({
   const height = Math.round(size.height * scale);
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: page surface; click only places a note in placement mode
-    // biome-ignore lint/a11y/useKeyWithClickEvents: note placement is pointer-only by design (toolbar/keybinding enters the mode)
     <div
       ref={(element) => {
         rootRef.current = element;
@@ -169,17 +167,12 @@ export const PdfPage = memo(function PdfPage({
           '--total-scale-factor': scale,
         } as React.CSSProperties
       }
-      onClick={(event) => {
-        if (!notePlacement) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        onPlaceNote(pageNumber, {
-          x: (event.clientX - bounds.left) / bounds.width,
-          y: (event.clientY - bounds.top) / bounds.height,
-        });
-      }}
     >
-      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: canvas is not focusable; the text layer is the accessible alternative */}
-      <canvas ref={canvasRef} className="absolute inset-0" aria-hidden="true" />
+      {/* Canvas is a visual duplicate of the text layer, which is the
+          accessible alternative; hide the (non-focusable) canvas subtree. */}
+      <div aria-hidden="true" className="absolute inset-0">
+        <canvas ref={canvasRef} className="absolute inset-0" />
+      </div>
       {!rendered ? (
         <div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
           {pageNumber}
@@ -213,6 +206,27 @@ export const PdfPage = memo(function PdfPage({
         ))}
       </div>
       <div ref={textRef} className="textLayer" />
+      {notePlacement ? (
+        <button
+          type="button"
+          aria-label={t('pdf.clickToPlaceNote', 'Click on the page to place a note')}
+          className="absolute inset-0 z-[2] cursor-crosshair"
+          onClick={(event) => {
+            if (event.detail === 0) return; // keyboard handled below
+            const bounds = event.currentTarget.getBoundingClientRect();
+            onPlaceNote(pageNumber, {
+              x: (event.clientX - bounds.left) / bounds.width,
+              y: (event.clientY - bounds.top) / bounds.height,
+            });
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              onPlaceNote(pageNumber, { x: 0.5, y: 0.5 });
+            }
+          }}
+        />
+      ) : null}
       <div className="pointer-events-none absolute inset-0 z-[3]">
         {annotations
           .filter((annotation) => annotation.type === 'note')

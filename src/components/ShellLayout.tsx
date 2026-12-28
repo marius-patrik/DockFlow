@@ -155,8 +155,6 @@ function SortableElement({
   const def = SHELL_ELEMENT_MAP.get(instance.elementId);
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: selection is mouse-driven in edit mode; keyboard drag via handle
-    // biome-ignore lint/a11y/noStaticElementInteractions: edit-mode selection wrapper
     <div
       ref={setNodeRef}
       data-shell-element={instance.elementId}
@@ -177,15 +175,6 @@ function SortableElement({
         transform: CSS.Transform.toString(transform),
         transition,
       }}
-      onClick={
-        editMode
-          ? (event) => {
-              event.stopPropagation();
-              setSelected(instance.instanceId);
-            }
-          : undefined
-      }
-      {...(editMode ? attributes : {})}
       {...(editMode ? listeners : {})}
     >
       {editMode ? (
@@ -200,6 +189,28 @@ function SortableElement({
           <GripVertical className="size-3" />
           {def?.label ?? instance.elementId}
         </button>
+      ) : null}
+      {editMode ? (
+        // Selection overlay: a real button covering the element (inner
+        // content is pointer-events-none in edit mode), so selecting an
+        // element for the inspector works by click and by keyboard.
+        // Dragging still starts anywhere via the wrapper's dnd listeners;
+        // keyboard dragging stays on the handle button above.
+        <button
+          type="button"
+          aria-label={`Select ${def?.label ?? instance.elementId}`}
+          aria-pressed={selected}
+          className="absolute inset-0 z-20 cursor-grab rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing"
+          onClick={(event) => {
+            event.stopPropagation();
+            setSelected(instance.instanceId);
+          }}
+          onKeyDown={(event) => {
+            // Keep Enter/Space for button activation; the wrapper's dnd
+            // keyboard activator would otherwise pick the element up.
+            if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+          }}
+        />
       ) : null}
       {/* flex-1 in every region: the wrapper above carries the instance's
           flexGrow/Shrink/Basis, and this inner box must actually fill it
@@ -248,14 +259,29 @@ export function ShellRegion({
   const label = SHELL_REGIONS.find((entry) => entry.id === region)?.label;
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: region container; click only expands collapsed sidebar
-    // biome-ignore lint/a11y/useKeyWithClickEvents: same as above
-    <div
+    // Labelled region landmark. The optional click handler (expand the
+    // collapsed sidebar from its empty space) gets a keyboard path:
+    // the region is focusable when a handler is present and Enter/Space
+    // on the region itself activates it.
+    <section
       ref={setNodeRef}
+      aria-label={label ? `${label} region` : region}
+      tabIndex={onClick ? 0 : undefined}
       data-shell-region={region}
       data-shell-region-container={region}
       onClick={onClick}
-      className={`relative flex min-w-0 ${
+      onKeyDown={
+        onClick
+          ? (event) => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              // The handler only inspects event.target.
+              onClick(event as unknown as React.MouseEvent);
+            }
+          : undefined
+      }
+      className={`relative flex min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
         region === 'sidebar' ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'
       } ${editMode && isOver ? 'bg-primary/5' : ''} ${className}`}
     >
@@ -279,7 +305,7 @@ export function ShellRegion({
           Drop elements here
         </span>
       ) : null}
-    </div>
+    </section>
   );
 }
 

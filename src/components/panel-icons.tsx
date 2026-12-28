@@ -137,68 +137,161 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   appearance: 'pen-tool',
 };
 
-function panelIconComponent(panelId: PanelId): AnimatedIcon {
-  // biome-ignore lint/correctness/noComponentHookFactories: factory runs once at module load per panel id
-  function PanelIcon(props: IconProps) {
-    const theme: IconTheme = useIconTheme();
-    const mapping = theme.panelMappings[panelId];
-    const iconName = mapping?.icon ?? DEFAULT_PANEL_ICON[panelId];
-    const size = props.size ?? theme.size;
-    const colorStyle = uiIconColorStyle(theme, mapping?.color);
-    if (iconName.startsWith('custom:')) {
-      const custom = theme.customIcons.find((entry) => entry.id === iconName.slice(7));
-      if (custom) {
-        return (
-          <CustomSvgIcon
-            svg={custom.svg}
-            size={size}
-            className={props.className}
-            color={colorStyle.color}
-          />
-        );
-      }
-    }
-    if (theme.uiPack === 'codicons') {
-      loadCodiconsCss();
+function PanelIconWithTheme({ panelId, ...props }: IconProps & { panelId: PanelId }) {
+  const theme: IconTheme = useIconTheme();
+  const mapping = theme.panelMappings[panelId];
+  const iconName = mapping?.icon ?? DEFAULT_PANEL_ICON[panelId];
+  const size = props.size ?? theme.size;
+  const colorStyle = uiIconColorStyle(theme, mapping?.color);
+  if (iconName.startsWith('custom:')) {
+    const custom = theme.customIcons.find((entry) => entry.id === iconName.slice(7));
+    if (custom) {
       return (
-        <i
-          aria-hidden="true"
-          className={cn(`codicon codicon-${codiconName(iconName)}`, props.className)}
-          style={{ fontSize: size, lineHeight: 1, ...colorStyle, ...props.style }}
+        <CustomSvgIcon
+          svg={custom.svg}
+          size={size}
+          className={props.className}
+          color={colorStyle.color}
         />
       );
     }
-    const isStatic = theme.uiPack === 'static';
-    // Never render undefined: an icon name missing from the active pack
-    // (e.g. a mapping override) falls back through the other pack to a
-    // plain glyph instead of crashing the shell render.
-    const Icon =
-      (isStatic
-        ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
-        : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]])) ??
-      STATIC[iconName] ??
-      CircleAlert;
-    // `animateOnHover` is an AnimatedIcon-wrapper prop: the static
-    // lucide-react glyphs spread unknown props onto the <svg>, which
-    // React rejects in the console. Only the animated pack receives it.
-    const { animateOnHover, ...iconProps } = props;
-    const sizedByClass =
-      props.className !== undefined && /(?:^|[\s:])(?:size-|[hw]-)/.test(props.className);
+  }
+  if (theme.uiPack === 'codicons') {
+    loadCodiconsCss();
     return (
-      <Icon
-        {...iconProps}
-        {...(isStatic ? {} : { animateOnHover })}
-        size={size}
-        className={cn(!sizedByClass && iconSizeTokenClass(size), props.className)}
-        strokeWidth={props.strokeWidth ?? theme.strokeWidth}
-        style={{ ...colorStyle, ...props.style }}
+      <i
+        aria-hidden="true"
+        className={cn(`codicon codicon-${codiconName(iconName)}`, props.className)}
+        style={{ fontSize: size, lineHeight: 1, ...colorStyle, ...props.style }}
       />
     );
   }
-  PanelIcon.displayName = `PanelIcon(${panelId})`;
-  return PanelIcon;
+  const isStatic = theme.uiPack === 'static';
+  // Never render undefined: an icon name missing from the active pack
+  // (e.g. a mapping override) falls back through the other pack to a
+  // plain glyph instead of crashing the shell render.
+  const Icon =
+    (isStatic
+      ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
+      : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]])) ??
+    STATIC[iconName] ??
+    CircleAlert;
+  // `animateOnHover` is an AnimatedIcon-wrapper prop: the static
+  // lucide-react glyphs spread unknown props onto the <svg>, which
+  // React rejects in the console. Only the animated pack receives it.
+  const { animateOnHover, ...iconProps } = props;
+  const sizedByClass =
+    props.className !== undefined && /(?:^|[\s:])(?:size-|[hw]-)/.test(props.className);
+  return (
+    <Icon
+      {...iconProps}
+      {...(isStatic ? {} : { animateOnHover })}
+      size={size}
+      className={cn(!sizedByClass && iconSizeTokenClass(size), props.className)}
+      strokeWidth={props.strokeWidth ?? theme.strokeWidth}
+      style={{ ...colorStyle, ...props.style }}
+    />
+  );
 }
 
-export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
-  (Object.keys(DEFAULT_PANEL_ICON) as PanelId[]).map((id) => [id, panelIconComponent(id)]),
-) as Record<PanelId, AnimatedIcon>;
+// One explicit top-level wrapper per panel id; each is a stable
+// component type for the lifetime of the module.
+function FilesPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="files" {...props} />;
+}
+function GitPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="git" {...props} />;
+}
+function GithubPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="github" {...props} />;
+}
+function FlowPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="flow" {...props} />;
+}
+function DataPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="data" {...props} />;
+}
+function AgentPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="agent" {...props} />;
+}
+function BrowserPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="browser" {...props} />;
+}
+function KeychainPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="keychain" {...props} />;
+}
+function DocumentPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="document" {...props} />;
+}
+function IllustratorPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="illustrator" {...props} />;
+}
+function SlidePanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="slide" {...props} />;
+}
+function SheetPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="sheet" {...props} />;
+}
+function ImagePanelIconWrapper(props: IconProps) {
+  return <PanelIconWithTheme panelId="image" {...props} />;
+}
+function TerminalPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="terminal" {...props} />;
+}
+function ProblemsPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="problems" {...props} />;
+}
+function RemotePanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="remote" {...props} />;
+}
+function BlenderPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="blender" {...props} />;
+}
+function KicadPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="kicad" {...props} />;
+}
+function CadPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="cad" {...props} />;
+}
+function MusicPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="music" {...props} />;
+}
+function VideoPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="video" {...props} />;
+}
+function SettingsPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="settings" {...props} />;
+}
+function LayoutPanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="layout" {...props} />;
+}
+function AppearancePanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="appearance" {...props} />;
+}
+
+export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
+  files: FilesPanelIcon,
+  git: GitPanelIcon,
+  github: GithubPanelIcon,
+  flow: FlowPanelIcon,
+  data: DataPanelIcon,
+  agent: AgentPanelIcon,
+  browser: BrowserPanelIcon,
+  keychain: KeychainPanelIcon,
+  document: DocumentPanelIcon,
+  illustrator: IllustratorPanelIcon,
+  slide: SlidePanelIcon,
+  sheet: SheetPanelIcon,
+  image: ImagePanelIconWrapper,
+  terminal: TerminalPanelIcon,
+  problems: ProblemsPanelIcon,
+  remote: RemotePanelIcon,
+  blender: BlenderPanelIcon,
+  kicad: KicadPanelIcon,
+  cad: CadPanelIcon,
+  music: MusicPanelIcon,
+  video: VideoPanelIcon,
+  settings: SettingsPanelIcon,
+  layout: LayoutPanelIcon,
+  appearance: AppearancePanelIcon,
+};

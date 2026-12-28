@@ -89,7 +89,7 @@ export function FileTree({
   const explorerRevealRequest = useAppStore((state) => state.explorerRevealRequest);
   const revealPath = explorerRevealRequest?.path ?? null;
   const revealNonce = explorerRevealRequest?.nonce;
-  const treeRef = useRef<HTMLDivElement>(null);
+  const treeRef = useRef<HTMLElement>(null);
   // §10 intent prefetch: dwelling on a file row warms its contents
   // (server read cap is 1 MB) so the click opens from cache.
   const intentPrefetch = useRef(createIntentPrefetch()).current;
@@ -634,9 +634,12 @@ export function FileTree({
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: tree-wide drop/paste target; rows are the keyboard path
-    <div
+    // Labelled region: the handlers below are delegation for the rows
+    // inside (type-ahead, tree-wide drop/paste target); rows themselves
+    // are the keyboard-focusable elements.
+    <section
       ref={treeRef}
+      aria-label={compact ? 'Sidebar file explorer' : 'File explorer'}
       className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
       onKeyDown={(event) => {
         // workbench.listKeyboardNavigation: Explorer type-ahead.
@@ -768,6 +771,6 @@ export function FileTree({
         submitDialog={submitDialog}
         pending={create.isPending || rename.isPending || remove.isPending}
       />
-    </div>
+    </section>
   );
 }

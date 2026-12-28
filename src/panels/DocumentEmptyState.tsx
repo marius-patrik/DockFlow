@@ -181,8 +181,8 @@ export function DocumentEmptyState({
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: drop target for document files
-    <div
+    <section
+      aria-label={t('document.title', 'Document')}
       data-context="document"
       className="h-full min-w-0 overflow-y-auto bg-(--main-background)"
       onDragOver={(event) => event.preventDefault()}
@@ -363,6 +363,6 @@ export function DocumentEmptyState({
           </div>
         </EmptyContent>
       </Empty>
-    </div>
+    </section>
   );
 }

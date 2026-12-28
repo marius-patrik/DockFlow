@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -71,12 +71,16 @@ export function CreateTableDialog({
   const [submitted, setSubmitted] = useState(false);
   // Smart default (UX phase 33): each open starts from a fresh
   // suggestion uniquified against the schema, not the last name used.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: suggestion is taken at open time; later table-list refreshes must not overwrite typing
-  useEffect(() => {
-    if (!open) return;
-    setName(suggestTableName(existingTables));
-    setSubmitted(false);
-  }, [open]);
+  // Seeded on the closed→open transition during render, so later
+  // table-list refreshes never overwrite what the user typed.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setName(suggestTableName(existingTables));
+      setSubmitted(false);
+    }
+  }
   const validationMessages = {
     required: t('formFieldRequired'),
     tableNameLabel: 'Table name',

@@ -100,11 +100,11 @@ const Thumbnail = memo(function Thumbnail({
       }`}
     >
       <span
+        aria-hidden="true"
         className="block w-full overflow-hidden rounded-sm bg-white shadow ring-1 ring-black/10"
         style={{ aspectRatio: `1 / ${aspect}` }}
       >
-        {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: thumbnail canvas is not focusable; the button name carries the page */}
-        <canvas ref={canvasRef} className="h-full w-full" aria-hidden="true" />
+        <canvas ref={canvasRef} className="h-full w-full" />
       </span>
       <span className="text-[11px] text-(--shell-foreground)/70">{pageNumber}</span>
     </button>
