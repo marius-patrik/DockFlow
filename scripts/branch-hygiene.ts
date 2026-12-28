@@ -35,7 +35,10 @@
  *      eligible land-all batch PR plus at most the oldest ready
  *      PR into dev (merge commit, never squash; hold/no-auto-merge
  *      opts out) — arming the whole pile under strict protection
- *      only churns, land-all batches drain the rest.
+ *      only churns, land-all batches drain the rest. During the
+ *      client-working freeze (.agents/freeze.json active) only
+ *      batch + fix/process/client PRs arm; feature/held PRs are
+ *      disarmed if re-armed (scripts/client-freeze.ts).
  *
  * Ready signal = PR marked ready-for-review. That is the one
  * human/agent action left; everything else is automatic.
@@ -51,6 +54,7 @@ import {
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
+import { loadClientFreeze } from './client-freeze';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -123,6 +127,7 @@ interface Pr {
   labels: { name: string }[];
   autoMergeRequest: unknown;
   mergeStateStatus?: string;
+  title?: string;
 }
 
 async function openPrs(): Promise<Pr[]> {
@@ -137,7 +142,7 @@ async function openPrs(): Promise<Pr[]> {
     '--limit',
     '500',
     '--json',
-    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
+    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus,title',
   ]);
   if (r.code !== 0)
     throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
@@ -447,7 +452,13 @@ async function ensureDraftPrs(
 }
 
 async function enableAutoMerge(prs: Pr[]) {
-  const { arm, disarm } = planAutoMerge({ prs });
+  const freeze = loadClientFreeze(root);
+  if (freeze.active)
+    console.log(
+      `client-working freeze ACTIVE (.agents/freeze.json): arming only batch + fix/process/client PRs; ` +
+        `held ${freeze.heldPrNumbers.map((n) => `#${n}`).join(', ') || 'none'} disarmed if re-armed`,
+    );
+  const { arm, disarm } = planAutoMerge({ prs, freeze });
   console.log(
     `auto-merge: arm ${arm.length}${arm.length ? ` (${arm.map((n) => `#${n}`).join(', ')})` : ''}` +
       ` (batch PRs + oldest landable), disarm excess ${disarm.length}` +
