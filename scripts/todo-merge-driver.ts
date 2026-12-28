@@ -1,5 +1,5 @@
 /**
- * Git merge driver for `.agents/TODO.md` (see `.gitattributes`):
+ * Git merge driver for `.agents/TODO.md` / `BACKLOG.md` / `DECISIONS.md` (see `.gitattributes`):
  * `bun scripts/todo-merge-driver.ts %O %A %B` — merges rows by item
  * instead of line union, so parallel TODO edits cannot duplicate rows.
  * Installed by scripts/install-hooks.ts (merge.todo.driver config);
