@@ -150,7 +150,7 @@
 - [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed
 - [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area) — pin tab landed 2026-12-27 (context menu + `window.toggle-pin-tab` command, compact sizing setting); middle-click close landed 2026-12-27 (pinned spared, dirty confirm honoured)
 - [x] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent — 2026-12-27 general `editor.previewTabs` setting (theme-managed, VS Code profile enables as data): single preview slot, clean preview replaced on next open, dirty preview never auto-closed, italic tab (`data-preview-tab`), double-click file/tab, edit, or tab context-menu Keep Open makes permanent; pure `src/lib/preview-tabs.ts` unit-tested 8/8
-- [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
+- [x] Tab icons from file icon theme, label with path disambiguation for same-name files — next25: general `disambiguatedTabLabel` (`src/lib/disambiguated-tab-label.ts`, unit-tested incl. uniqueness invariant): short label format prepends parent dirs until unique among open editor/document/pdf tabs, medium/long pass through; DockviewTab wires open panel ids, file icon by basename
 - [x] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option — 2026-12-27 general theme-managed `editor.tabSizing`/`editor.wrapTabs`/`editor.tabHeight` (default/compact/spacious, html data attributes drive CSS, bar = pill + 2x spacing so margins stay uniform; VS Code profile ships fit/off/default as layout data)
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation
 - [x] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout — 2026-12-27 general: 8 presets (single, two/three columns, two/three rows, grid 2x2, two rows right, two columns bottom) as slot data in `src/lib/editor-group-layout.ts`, applied to main-grid groups by `applyEditorGroupLayout` (panels redistributed in tab order, edge/floating untouched), `view.editor-layout-*` commands (palette + rebindable); pure distribution unit-tested
@@ -270,7 +270,7 @@
 
 - [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids)
 - [x] keybindings.json with schema, user overrides over defaults, remove binding (Settings → Keybindings JSON view: VS Code-format document, JSONC comments/trailing commas, schema validation with [index].field errors, `-command` removal, when clauses, unknown/args/duplicate warnings, apply replaces user layer over profile stack, download/import/copy-schema; engine `src/lib/keybindings-json/`, unit tests 11/11)
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; debug/F5, groups mod+1..9, editor-action keys remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
 - [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
@@ -474,8 +474,8 @@
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
 - [x] Setting `files.associations` — 2026-12-27 slice 9 long tail 2 as general `files.associations` comma-separated pattern=language pairs (theme-managed); Code panel language resolution, per-file status-bar override wins, pure engines unit-tested
-- [ ] Setting `files.encoding`
-- [ ] Setting `files.associations`
+- [x] Setting `files.encoding` — already implemented (settings batch 2, EditorPanel consumer); duplicate row ticked next21
+- [x] Setting `files.associations` — already implemented (settings batch 2, EditorPanel consumer); duplicate row ticked next21
 - [x] Setting `files.encoding` — 2026-12-27 slice 9 long tail 3 as general `files.encoding` (theme-managed, codec set utf8/utf8bom/utf16le/be/windows1250/1252/iso88591/2); non-UTF-8 default reads/writes with it until the encoding picker overrides
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
@@ -516,7 +516,7 @@
 - [x] Setting `terminal.integrated.scrollback` — 2026-12-27 slice 9 as general `terminal.scrollback` (capped 100-50000); applied live to xterm
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
-- [ ] Setting `terminal.integrated.tabs.enabled`
+- [x] Setting `terminal.integrated.tabs.enabled` — already implemented (settings batch 3); duplicate row ticked next21
 - [x] Setting `git.autofetch` — 2026-12-27 slice 9 long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast
 - [x] Setting `terminal.integrated.tabs.enabled` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [x] Setting `git.autofetch` — 2026-12-27 settings batch 2 as general `git.autofetch` + `git.autofetchPeriod` (theme-managed; VS Code profile ships true/180s); silent interval fetch while Source Control panel mounted, errors silent
@@ -527,6 +527,10 @@
 - [ ] Setting `git.openRepositoryInParentFolders`
 - [ ] Setting `debug.toolBarLocation`
 - [ ] Setting `debug.openDebug`
+- [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
+- [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (docs/plans/vscode-settings-batch5.md)
+- [x] Setting `debug.toolBarLocation` — next21 settings batch 5
+- [x] Setting `debug.openDebug` — next21 settings batch 5
 - [x] Setting `extensions.autoUpdate` — 2026-12-27 settings batch 4: true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update`; no extension host yet, so nothing updates from it
 - [x] Setting `extensions.ignoreRecommendations` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships false), published as `data-extensions-ignore-recommendations`; no recommendations surface yet
 - [x] Setting `telemetry.telemetryLevel` — 2026-12-27 settings batch 4: off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level`; Dockflow sends no telemetry at any level yet
@@ -534,10 +538,10 @@
 - [x] Setting `workbench.startupEditor` — 2026-12-27 slice 9 as general `general.startPanel` (panel opened on launch, none = empty workspace)
 - [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 slice 9 long tail 7 as general `workbench.walkthroughsOpenOnInstall` (theme-managed); off skips onboarding picker + setup checklist in a fresh empty workspace
 - [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships true); gates first-run welcome extras (profile picker + setup checklist) on the empty workspace
-- [ ] Setting `security.workspace.trust.enabled`
-- [ ] Setting `remote.autoForwardPorts`
+- [x] Setting `security.workspace.trust.enabled` — next21 settings batch 5; no trust prompt yet, resolved data contract
+- [x] Setting `remote.autoForwardPorts` — next21 settings batch 5; no forwarding yet, resolved data contract
 - [x] Setting `chat.commandCenter.enabled` — 2026-12-27 slice 9 long tail 6 as general `chat.commandCenterEnabled` (theme-managed); governs the chat sparkle beside the command centre
-- [ ] Setting `inlineChat.enabled`
+- [x] Setting `inlineChat.enabled` — next21 settings batch 5; no inline chat yet, resolved data contract
 - [x] Setting `editor.inlineSuggest.enabled` — 2026-12-27 slice 9 as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — 2026-12-27 slice 9 long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now
 - [x] Setting `workbench.editor.editorActionsLocation` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorActionsLocation` default/titleBar/hidden (theme-managed); titleBar suppresses the per-panel toolbar fallback, hidden also hides the global toolbar actions
@@ -545,7 +549,7 @@
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — 2026-12-27 slice 9 long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible
 - [x] Setting `explorer.fileNesting.expand` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode
-- [ ] Setting `files.simpleDialog.enable`
+- [x] Setting `files.simpleDialog.enable` — next21 settings batch 5; no simple dialog yet, resolved data contract
 - [x] Setting `workbench.tree.expandMode` — 2026-12-27 slice 9 long tail 5 as general `workbench.treeExpandMode` singleClick/doubleClick (theme-managed); Explorer folders, twistie always single-click
 - [x] Setting `workbench.list.horizontalScrolling` — 2026-12-27 slice 9 long tail 5 as general `workbench.listHorizontalScrolling` (theme-managed); Explorer list scrolls horizontally, names untruncated
 - [x] Setting `editor.mouseWheelZoom` — 2026-12-27 slice 9 as general `editor.mouseWheelZoom` (theme-managed); wired in `useMonacoOptions`
@@ -622,8 +626,8 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `statusBar.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `statusBar.debuggingBackground`
-- [ ] Colour key `statusBar.noFolderBackground`
+- [x] Colour key `statusBar.debuggingBackground` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `statusBar.noFolderBackground` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `statusBarItem.hoverBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `titleBar.activeBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `titleBar.activeForeground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -693,12 +697,12 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `peekView.border` — 2026-12-27 next18 batch 5 (docs/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `peekViewEditor.background` — 2026-12-27 next18 batch 5 (docs/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `peekViewResult.background` — 2026-12-27 next18 batch 5 (docs/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [ ] Colour key `debugToolBar.background`
-- [ ] Colour key `testing.iconPassed`
-- [ ] Colour key `testing.iconFailed`
-- [ ] Colour key `chart.line`
+- [x] Colour key `debugToolBar.background` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconPassed` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconFailed` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chart.line` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `focusBorder` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `contrastBorder`
+- [x] Colour key `contrastBorder` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `selection.background` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
@@ -731,6 +735,14 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.reopenClosedEditor`
 - [x] Command `workbench.action.splitEditor`
 - [x] Command `workbench.action.focusFirstEditorGroup`
+- [x] Command `workbench.action.focusSecondEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusThirdEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusFourthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusFifthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusSixthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusSeventhEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusEighthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusLastEditorGroup` — 2026-12-28 next23 (mod+9)
 - [x] Command `workbench.action.navigateBack` (panel activation history)
 - [x] Command `workbench.action.navigateForward` (panel activation history)
 - [x] Command `editor.action.formatDocument`

@@ -132,6 +132,7 @@ import {
   moveWorkspaceSlot,
   renameWorkspaceSlot,
 } from '@/lib/window-manager/workspace-ops';
+import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
@@ -1502,15 +1503,21 @@ export function activatePanelById(id: string) {
   syncStore();
 }
 
-/** Focus the first editor group: activate its active panel. Edge
- * groups (secondary panel/sidebar) are not editor groups. */
-export function focusFirstEditorGroup(): boolean {
+/** Focus an editor group by 1-based number or 'last': activate its
+ * active panel. Edge groups (secondary panel/sidebar) are not editor
+ * groups. A numbered group that does not exist leaves focus unchanged. */
+export function focusEditorGroup(target: EditorGroupFocusTarget): boolean {
   if (!api) return false;
-  const group = api.groups.find((entry) => !areaOfGroup(entry) && entry.activePanel);
+  const groups = api.groups.filter((entry) => !areaOfGroup(entry) && entry.activePanel);
+  const group = groups[editorGroupFocusIndex(groups.length, target)];
   if (!group?.activePanel) return false;
   group.activePanel.api.setActive();
   syncStore();
   return true;
+}
+
+export function focusFirstEditorGroup(): boolean {
+  return focusEditorGroup(1);
 }
 
 /** Move the active panel into the secondary sidebar. Only plain
