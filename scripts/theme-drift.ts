@@ -69,13 +69,18 @@ export function measureThemeDrift(): string[] {
   const rootVars = cssBlockVars(css, ':root');
   const dark = new Map([...rootVars, ...cssBlockVars(css, '.dark')]);
   const light = cssBlockVars(css, '.light');
+  // Defaults also live outside :root/.light: Tailwind @theme type scale,
+  // html[data-density] bundles, highlight/tab geometry blocks. A var
+  // declared in any index.css block has a CSS default; only a var
+  // declared nowhere is missing.
+  const definedInCss = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
   const drift: string[] = [];
 
   for (const variable of THEME_VARIABLES) {
     const cssDark = dark.get(variable.name);
-    if (cssDark === undefined) {
+    if (cssDark === undefined && !definedInCss.has(variable.name)) {
       drift.push(`missing-css-default ${variable.name}`);
-    } else if (cssDark !== normalize(variable.dark)) {
+    } else if (cssDark !== undefined && cssDark !== normalize(variable.dark)) {
       drift.push(
         `dark-mismatch ${variable.name}: css=${cssDark} registry=${normalize(variable.dark)}`,
       );
