@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { cloneElement, isValidElement, type ReactElement, useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideAnimationsSection } from '@/components/slide/SlideAnimationsSection';
@@ -31,11 +31,15 @@ import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  const control =
+    isValidElement(children) && !(children.props as { id?: string }).id
+      ? cloneElement(children as ReactElement<{ id?: string }>, { id })
+      : children;
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: control is passed as children
-    <label className="flex flex-col gap-1">
+    <label htmlFor={id} className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      {children}
+      {control}
     </label>
   );
 }

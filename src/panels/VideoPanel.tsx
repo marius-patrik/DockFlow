@@ -1254,8 +1254,8 @@ export function VideoPanel() {
     localStorage.setItem('dockflow.video.subtitlePrefs', JSON.stringify(next));
   }, []);
   // Text-subtitle styling + bottom safe-area offset via ::cue + cue line.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-apply when tracks change
   useEffect(() => {
+    void [opened, externalVttUrl]; // trigger only: re-apply when tracks change
     const element = document.createElement('style');
     element.textContent = subtitleCueCss('video[data-dockflow-video]', subtitleStyle);
     document.head.append(element);
@@ -1967,7 +1967,6 @@ export function VideoPanel() {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="relative min-h-0 flex-1">
-          {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
           <video
             ref={videoRef}
             data-dockflow-video="true"

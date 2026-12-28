@@ -224,7 +224,6 @@ export function SettingsPanel() {
 
   const saveMutation = useMutation(trpc.settings.save.mutationOptions());
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mutation object identity is not a real dependency
   const persist = useCallback(
     async (rawNext: SettingsValues, notify: boolean) => {
       const extras = getSettingsValues();
@@ -277,8 +276,7 @@ export function SettingsPanel() {
         toast.add({ title: 'Settings saved', description: 'Stored in this browser.' });
       }
     },
-    // saveMutation is stable enough for this panel's lifetime
-    [session],
+    [session, saveMutation.mutateAsync],
   );
 
   // Account switch: the form reloads that account's own local mirror, so
@@ -299,7 +297,6 @@ export function SettingsPanel() {
   }, [session]);
 
   // On sign-in: server copy wins if newer than the local copy.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: run once per signed-in user; values/localUpdatedAt read at merge time only
   useEffect(() => {
     if (!session || !serverSettings.data) return;
     if (serverAppliedFor.current === session.user.id) return;
@@ -317,7 +314,7 @@ export function SettingsPanel() {
       // Local copy is newer (e.g. edited signed-out): push it up.
       void persist(values, false);
     }
-  }, [session, serverSettings.data]);
+  }, [session, serverSettings.data, localUpdatedAt, persist, values]);
 
   // Refs mirror the latest state so `updateValue` can stay referentially
   // stable: memoized field controls then only re-render when their own

@@ -379,10 +379,13 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 <option value="-2">Until end of slide</option>
               </select>
             </label>
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested */}
-            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <label
+              htmlFor={`slide-anim-duration-${entry.id}`}
+              className="flex flex-col gap-1 text-xs text-muted-foreground"
+            >
               Duration (s)
               <NumericInput
+                id={`slide-anim-duration-${entry.id}`}
                 aria-label="Duration seconds"
                 value={entry.durationMs / 1000}
                 step={0.25}
@@ -391,10 +394,13 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 onChange={(v) => patch({ durationMs: Math.round(v * 1000) })}
               />
             </label>
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested */}
-            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <label
+              htmlFor={`slide-anim-delay-${entry.id}`}
+              className="flex flex-col gap-1 text-xs text-muted-foreground"
+            >
               Delay (s)
               <NumericInput
+                id={`slide-anim-delay-${entry.id}`}
                 aria-label="Delay seconds"
                 value={entry.delayMs / 1000}
                 step={0.25}
@@ -403,10 +409,13 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 onChange={(v) => patch({ delayMs: Math.round(v * 1000) })}
               />
             </label>
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested */}
-            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <label
+              htmlFor={`slide-anim-smooth-start-${entry.id}`}
+              className="flex flex-col gap-1 text-xs text-muted-foreground"
+            >
               Smooth start %
               <NumericInput
+                id={`slide-anim-smooth-start-${entry.id}`}
                 aria-label="Smooth start"
                 value={entry.smoothStartPct}
                 step={5}
@@ -415,10 +424,13 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 onChange={(v) => patch({ smoothStartPct: v })}
               />
             </label>
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: control is nested */}
-            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <label
+              htmlFor={`slide-anim-smooth-end-${entry.id}`}
+              className="flex flex-col gap-1 text-xs text-muted-foreground"
+            >
               Smooth end %
               <NumericInput
+                id={`slide-anim-smooth-end-${entry.id}`}
                 aria-label="Smooth end"
                 value={entry.smoothEndPct}
                 step={5}

@@ -27,6 +27,7 @@ import {
 } from '@/lib/document/chart';
 import { chartSvg } from '@/lib/document/chart-svg';
 import { useTRPCClient } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * Transient Insert > Chart bar (SmartArt/insert-bar pattern, no
@@ -451,66 +452,65 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
                 </tr>
               </thead>
               <tbody>
-                {chart.categories.map((categoryName, categoryIndex) => (
-                  <tr
-                    // biome-ignore lint/suspicious/noArrayIndexKey: category rows are positional (hiddenCategories by index)
-                    key={`${categoryIndex}-${categoryName}`}
-                  >
-                    <td className="p-0.5">
-                      <div className="flex items-center gap-1">
-                        <input
-                          type="checkbox"
-                          aria-label={`${t('document.chartShowCategory', 'Show category')} ${categoryName}`}
-                          checked={!chart.hiddenCategories[categoryIndex]}
-                          onChange={(event) =>
-                            patch({
-                              hiddenCategories: chart.hiddenCategories.map((hidden, index) =>
-                                index === categoryIndex ? !event.target.checked : hidden,
-                              ),
-                            })
-                          }
-                        />
-                        <Input
-                          aria-label={`${t('document.chartCategory', 'Category')} ${categoryIndex + 1}`}
-                          className="h-7 w-24 text-xs"
-                          value={categoryName}
-                          onChange={(event) =>
-                            patch({
-                              categories: chart.categories.map((entry, index) =>
-                                index === categoryIndex ? event.target.value : entry,
-                              ),
-                            })
-                          }
-                        />
-                      </div>
-                    </td>
-                    {chart.series.map((series, seriesIndex) => (
-                      <td key={series.id} className="p-0.5">
-                        <NumericInput
-                          id={`document-chart-cell-${seriesIndex}-${categoryIndex}`}
-                          aria-label={`${series.name} ${categoryName}`}
-                          step={0.01}
-                          className="h-7 w-20 text-xs"
-                          value={series.values[categoryIndex] ?? 0}
-                          onChange={(value) =>
-                            replace(setChartCell(chart, seriesIndex, categoryIndex, value))
-                          }
-                        />
+                {withContentKeys(chart.categories, (categoryName) => categoryName).map(
+                  ({ key, item: categoryName }, categoryIndex) => (
+                    <tr key={key}>
+                      <td className="p-0.5">
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="checkbox"
+                            aria-label={`${t('document.chartShowCategory', 'Show category')} ${categoryName}`}
+                            checked={!chart.hiddenCategories[categoryIndex]}
+                            onChange={(event) =>
+                              patch({
+                                hiddenCategories: chart.hiddenCategories.map((hidden, index) =>
+                                  index === categoryIndex ? !event.target.checked : hidden,
+                                ),
+                              })
+                            }
+                          />
+                          <Input
+                            aria-label={`${t('document.chartCategory', 'Category')} ${categoryIndex + 1}`}
+                            className="h-7 w-24 text-xs"
+                            value={categoryName}
+                            onChange={(event) =>
+                              patch({
+                                categories: chart.categories.map((entry, index) =>
+                                  index === categoryIndex ? event.target.value : entry,
+                                ),
+                              })
+                            }
+                          />
+                        </div>
                       </td>
-                    ))}
-                    <td className="p-0.5">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 px-1 text-xs"
-                        aria-label={t('document.chartRemoveCategory', 'Remove category')}
-                        onClick={() => replace(removeChartCategory(chart, categoryIndex))}
-                      >
-                        ×
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
+                      {chart.series.map((series, seriesIndex) => (
+                        <td key={series.id} className="p-0.5">
+                          <NumericInput
+                            id={`document-chart-cell-${seriesIndex}-${categoryIndex}`}
+                            aria-label={`${series.name} ${categoryName}`}
+                            step={0.01}
+                            className="h-7 w-20 text-xs"
+                            value={series.values[categoryIndex] ?? 0}
+                            onChange={(value) =>
+                              replace(setChartCell(chart, seriesIndex, categoryIndex, value))
+                            }
+                          />
+                        </td>
+                      ))}
+                      <td className="p-0.5">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-1 text-xs"
+                          aria-label={t('document.chartRemoveCategory', 'Remove category')}
+                          onClick={() => replace(removeChartCategory(chart, categoryIndex))}
+                        >
+                          ×
+                        </Button>
+                      </td>
+                    </tr>
+                  ),
+                )}
               </tbody>
             </table>
           </div>
