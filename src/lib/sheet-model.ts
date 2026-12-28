@@ -762,3 +762,17 @@ export function columnLetters(index: number): string {
   }
   return out;
 }
+ * Serialisable Home Font/Alignment/Number format patch (slice 11);
+ * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
+ * the format procedures and cell-style definitions (slice 15).
+  /** Slice-12 shape: SheetFormatPatch kept as a record (see below). */
+  patch: z.record(z.string(), z.unknown()).default({}),
+// Named cell style schema (slices 12/15) is defined above with the
+// format-patch schema; `patch` there is the slice-12 record shape.
+  /** Custom/named cell styles + built-in overrides (slices 12/15). */
+ * Named cell style (slice 12): custom styles and built-in overrides.
+ * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
+ * record here to avoid a model/format import cycle; procedures
+ * validate its shape at the boundary.
+  format: sheetCellStyleFormatSchema.default({}),
+  /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */

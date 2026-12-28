@@ -25,6 +25,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useContextBus } from '@/lib/context-bus';
+import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
   type Conversation,
@@ -205,7 +206,8 @@ function ChatConversation({
   const transport = useMemo(
     () =>
       new DefaultChatTransport<UIMessage>({
-        api: '/api/chat',
+        api: endpointUrl('/api/chat'),
+        credentials: endpointCredentials(),
         prepareSendMessagesRequest: ({ messages, body }) => {
           const request = requestRef.current;
           return {

@@ -83,3 +83,10 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
             <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
               Also needs attention: {extraAttention.join(' · ')}
             </p>
+  const extraAttention = (status.data?.items ?? []).filter(
+    (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+              {extraAttention.map((item) => (
+                <li key={item.id}>
+                  <span className="font-medium text-foreground">{item.label}:</span> {item.detail}
+                </li>
+              ))}

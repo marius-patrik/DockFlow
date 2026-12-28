@@ -1,5 +1,5 @@
 /**
- * Settings form validation (zod schema built from settings.json).
+ * Settings form validation (zod schema built from settings.yaml).
  * Split from settings.ts: only the Settings panel validates, so zod
  * stays out of the shell chunk (perf budget).
  */
@@ -67,7 +67,7 @@ function fieldSchema(field: SettingField): z.ZodType {
 
 let cachedSettingsSchema: z.ZodType<SettingsValues> | null = null;
 
-/** Zod schema for the whole values record, built from settings.json (cached:
+/** Zod schema for the whole values record, built from settings.yaml (cached:
  *  validateSettings runs per keystroke in the Settings form).
  *  Unknown keys are deliberately not flagged: a record written by a
  *  newer build must round-trip through this one without its extra
@@ -92,14 +92,3 @@ export function validateSettings(values: SettingsValues): Record<string, string>
   }
   return errors;
 }
- * Settings form validation (zod schema built from settings.yaml).
-      let schema = z.number();
-        ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')
-        : z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')]);
-    default: {
-      let schema = z.string();
-      if (field.required) schema = schema.min(1, 'Required');
-/** Zod schema for the whole values record, built from settings.yaml (cached:
- *  validateSettings runs per keystroke in the Settings form). */
-/** Returns {fieldKey: message} for invalid values, empty when valid. */
-    if (key && !errors[key]) errors[key] = issue.message;

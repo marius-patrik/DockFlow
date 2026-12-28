@@ -12,6 +12,7 @@ import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
+import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
@@ -156,7 +157,6 @@ export function TerminalPanel() {
     if (renderer !== 'dom') loadWebglRenderer(terminal);
     fitAddon.fit();
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const params = new URLSearchParams();
     if (launch.shell) params.set('shell', launch.shell);
     if (launch.args.length > 0) params.set('args', JSON.stringify(launch.args));
@@ -164,9 +164,7 @@ export function TerminalPanel() {
     const terminalHost = sessionStorage.getItem('dockflow-terminal-host');
     if (terminalHost) params.set('hostId', terminalHost);
     const query = params.toString();
-    const socket = new WebSocket(
-      `${protocol}//${window.location.host}/api/terminal${query ? `?${query}` : ''}`,
-    );
+    const socket = new WebSocket(endpointWsUrl(`/api/terminal${query ? `?${query}` : ''}`));
     socket.binaryType = 'arraybuffer';
     socketRef.current = socket;
 
