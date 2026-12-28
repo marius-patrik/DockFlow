@@ -22,10 +22,7 @@ Form follows function.
   proxy the units set. After unit edits run `ops/ensure-stack.sh`.
 - Schema change = `db:push` on merge + API restart; new procedures =
   API restart. Verify `curl -s http://127.0.0.1:5173/api/health`.
-- Auth is lazy (`getAuth()` in `auth.ts`): importing auth/the tRPC
-  router never requires `DATABASE_URL` (CI smokes enumerate procedures
-  with no `.env`); construction throws without it, and `index.ts`
-  calls `getAuth()` at startup so the server still fails fast.
+- Auth + server config are lazy (`getAuth()`/`getServerConfig()` in `auth.ts`): importing auth/the tRPC router never requires `DATABASE_URL`/`BETTER_AUTH_SECRET`, even in production (CI smokes enumerate procedures with no `.env`); construction/config throw without them, `index.ts` calls both at startup (fail fast).
 - Read-only SQL stays single-statement engine-enforced on every engine;
   internal tables hidden unless owner reveals them. Regression checks:
   `scripts/security-smoke.ts`, `scripts/streaming-caps-smoke.ts`.
