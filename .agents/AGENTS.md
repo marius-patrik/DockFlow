@@ -135,6 +135,11 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `src/lib/geometry-probe/`) measures junctions vs the token, and verify's headless section asserts it per built-in profile (`scripts/geometry-probe-headless.ts`, screenshot per profile).
 - Tab style = shape only; highlight style = active indication, consistent
   across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
+  One highlight token: every active/selected/highlighted surface (tab,
+  sidebar, menu, command, segmented, activity, group, status) defaults to
+  `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
+  no surface-specific active background, bar or solid pill (gate
+  `tests/unit/highlight-token.test.ts`).
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);
