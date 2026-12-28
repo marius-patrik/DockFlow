@@ -1862,7 +1862,7 @@
           "label": "Accent colour",
           "description": "Primary accent used for highlights.",
           "type": "color",
-          "default": "#7c6cf0"
+          "default": "#a3a3a3"
         },
         {
           "key": "appearance.accentPreset",
@@ -4555,7 +4555,7 @@
     {
       "id": "music",
       "title": "Music",
-      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music → Settings and stored here.",
+      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets) are edited in Music → Settings and stored here.",
       "fields": [
         {
           "key": "music.streamQuality",
@@ -4816,13 +4816,6 @@
           "key": "music.customEqPresets",
           "label": "Custom EQ presets (JSON)",
           "description": "Your saved equaliser presets, edited in Music → Settings.",
-          "type": "text",
-          "default": ""
-        },
-        {
-          "key": "music.scrobbleServices",
-          "label": "Scrobble services (JSON)",
-          "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music → Settings. Tokens are never stored here.",
           "type": "text",
           "default": ""
         },
