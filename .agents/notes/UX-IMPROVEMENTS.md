@@ -93,7 +93,12 @@ checked — that is the flip condition for these boxes, TODO row 35).
   unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
 - [ ] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
-  can be tried without setup.
+  can be tried without setup. (Slice: welcome-screen card creates a
+  labelled `Sample workspace/` folder — README, Welcome.md document,
+  Flow.mmd diagram, Tasks.csv table — via files.write, opens README,
+  marker survives reload, one-click delete removes the folder;
+  EN/CS/SK. Seeded demo chat + real database table + screenshot
+  remain, box stays open.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
