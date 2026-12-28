@@ -443,10 +443,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   profiles, keychain (encrypted) with restore verification.
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
-  (Command-palette sign-out warns on dirty files via
+  (Sign-out warns on dirty files via
   `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
-  unit-tested. Remaining: account-menu sign-out path and mirror-leak
-  audit on account switch.)
+  unit-tested — command-palette and account-menu paths both wired
+  (TODO row 47). Remaining: mirror-leak audit on account switch.)
 - [ ] **P2** "Time machine" layout history: step back through workspace
   arrangements.
 
