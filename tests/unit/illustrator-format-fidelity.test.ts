@@ -45,7 +45,8 @@ describe('vector formats §26', () => {
       expect(ids).toContain(id);
     expect(formatEntry('.SVG')?.id).toBe('svg');
     expect(formatEntry('jpg')?.id).toBe('jpeg');
-    expect(legacyStatus('dwg')?.gate).toContain('decision');
+    expect(legacyStatus('dwg')?.read).toBe('partial');
+    expect(legacyStatus('dwg')?.notes).toContain('LibreDWG');
     expect(legacyStatus('svg')).toBeNull();
     expect(formatEntry('nope')).toBeNull();
   });
@@ -131,7 +132,7 @@ describe('vector formats §26', () => {
     expect(bestClipboardFormat('elsewhere').id).toBe('png');
     const placed = placedFileMatrix();
     expect(placed.find((p) => p.format === 'svg')?.editOriginal).toBe(true);
-    expect(placed.find((p) => p.format === 'dwg')?.link).toBe(false);
-    expect(placed.find((p) => p.format === 'dwg')?.notes).toContain('Status-only');
+    expect(placed.find((p) => p.format === 'dwg')?.link).toBe(true);
+    expect(placed.find((p) => p.format === 'dwg')?.notes).toContain('LibreDWG');
   });
 });
