@@ -54,47 +54,10 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import { MODE_CHANNELS, MODE_LABELS } from './colour-panel-modes';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const btn = 'h-7 text-xs';
-const MODE_LABELS: Record<SwatchColorMode, string> = {
-  cmyk: 'CMYK',
-  rgb: 'RGB',
-  hsb: 'HSB',
-  web: 'Web-safe RGB',
-  lab: 'Lab',
-  grayscale: 'Grayscale',
-};
-const MODE_CHANNELS: Record<SwatchColorMode, [string, number, number][]> = {
-  cmyk: [
-    ['C', 0, 100],
-    ['M', 0, 100],
-    ['Y', 0, 100],
-    ['K', 0, 100],
-  ],
-  rgb: [
-    ['R', 0, 255],
-    ['G', 0, 255],
-    ['B', 0, 255],
-  ],
-  web: [
-    ['R', 0, 255],
-    ['G', 0, 255],
-    ['B', 0, 255],
-  ],
-  hsb: [
-    ['H', 0, 360],
-    ['S', 0, 100],
-    ['B', 0, 100],
-  ],
-  lab: [
-    ['L', 0, 100],
-    ['a', -128, 127],
-    ['b', -128, 127],
-  ],
-  grayscale: [['K', 0, 100]],
-};
-
 /**
  * Colour sidebar (parity §8): swatch browser views, colour definition
  * in every mode with spectrum + gamut warning, tint slider, swatch
