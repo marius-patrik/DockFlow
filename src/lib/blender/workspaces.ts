@@ -1278,3 +1278,77 @@ export function blenderResolutionScale(prefs: BlenderWorkspacePreferences): numb
 export function blenderShowGizmos(prefs: BlenderWorkspacePreferences): boolean {
   return prefs.viewport?.showGizmos !== false;
 }
+
+/* settings-dead-b2: viewport/input/navigation/colour prefs wired. */
+
+/** Pixel-ratio cap from viewport quality (stock high = 2) × resolutionScale. */
+export function blenderPixelRatio(prefs: BlenderWorkspacePreferences, dpr: number): number {
+  const cap =
+    prefs.viewport?.quality === 'low' ? 1 : prefs.viewport?.quality === 'medium' ? 1.5 : 2;
+  return Math.min(dpr || 1, cap) * blenderResolutionScale(prefs);
+}
+
+/** Overlay line/point size scale (stock lineWidth 1). */
+export function blenderLineWidth(prefs: BlenderWorkspacePreferences): number {
+  const value = prefs.lineWidth;
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(4, Math.max(0.5, value))
+    : 1;
+}
+
+/** Viewport host font size px (stock 11). */
+export function blenderFontSize(prefs: BlenderWorkspacePreferences): number {
+  const value = prefs.fontSize;
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(24, Math.max(8, value))
+    : 11;
+}
+
+/** Sculpt/lasso sample spacing scale from drag threshold (stock 3px). */
+export function blenderDragThresholdScale(prefs: BlenderWorkspacePreferences): number {
+  const value = prefs.input?.dragThreshold;
+  return typeof value === 'number' && value > 0 ? Math.min(10, Math.max(0.25, value / 3)) : 1;
+}
+
+/** Sculpt dab pressure: tablet pressure off forces full pressure. */
+export function blenderDabPressure(
+  prefs: BlenderWorkspacePreferences,
+  eventPressure: number,
+): number {
+  if (prefs.input?.tabletPressure === false) return 1;
+  return eventPressure > 0 ? eventPressure : 1;
+}
+
+export function blenderZoomToMouse(prefs: BlenderWorkspacePreferences): boolean {
+  return prefs.navigation?.zoomToMouse !== false;
+}
+
+/** Orbit style: trackball frees panning + faster rotate; turntable stock. */
+export function blenderOrbitStyle(prefs: BlenderWorkspacePreferences): {
+  screenSpacePanning: boolean;
+  rotateSpeed: number;
+} {
+  return prefs.navigation?.orbitStyle === 'trackball'
+    ? { screenSpacePanning: true, rotateSpeed: 1.4 }
+    : { screenSpacePanning: false, rotateSpeed: 1 };
+}
+
+/** Tone exposure from colour management (stock exposure 0, gamma 1 = 1). */
+export function blenderToneExposure(prefs: BlenderWorkspacePreferences): number {
+  const exposure = prefs.colourManagement?.exposure ?? 0;
+  const gamma = prefs.colourManagement?.gamma ?? 1;
+  const value = 2 ** exposure * (gamma > 0 ? gamma : 1);
+  return Number.isFinite(value) ? Math.min(8, Math.max(0.125, value)) : 1;
+}
+
+/** Hemisphere intensity per studio light (stock studio-city = 1.2). */
+export function blenderStudioLightIntensity(prefs: BlenderWorkspacePreferences): number {
+  switch (prefs.lights?.studioLight) {
+    case 'studio-forest':
+      return 1.0;
+    case 'studio-sunset':
+      return 1.45;
+    default:
+      return 1.2;
+  }
+}
