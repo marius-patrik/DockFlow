@@ -1,0 +1,129 @@
+import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { pgTable, text } from 'drizzle-orm/pg-core';
+import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
+import { isUuidv7, uuidv7, uuidv7PrimaryKey, uuidv7TimestampMs } from '../../src/db/uuidv7';
+
+/**
+ * Issue #305: UUIDv7 for new user-visible tables. The 33 existing
+ * serial PKs are a ratchet (allowlist in scripts/db-audit.ts) that
+ * only shrinks; new tables use uuidv7PrimaryKey().
+ */
+describe('uuidv7 helper', () => {
+  test('deterministic vector: 48-bit ms + version 7 + variant 10', () => {
+    expect(uuidv7({ now: 1_700_000_000_000, randomBytes: new Uint8Array(16).fill(0xff) })).toBe(
+      '018bcfe5-6800-7fff-bfff-ffffffffffff',
+    );
+    expect(uuidv7({ now: 0, randomBytes: new Uint8Array(16) })).toBe(
+      '00000000-0000-7000-8000-000000000000',
+    );
+  });
+
+  test('generated ids are valid v7, unique, and time-sortable', () => {
+    const ids = Array.from({ length: 100 }, () => uuidv7());
+    for (const id of ids) expect(isUuidv7(id)).toBe(true);
+    expect(new Set(ids).size).toBe(100);
+    const earlier = uuidv7({ now: 1_700_000_000_000 });
+    const later = uuidv7({ now: 1_700_000_001_000 });
+    expect(earlier < later).toBe(true);
+    expect(uuidv7TimestampMs(later)).toBe(1_700_000_001_000);
+  });
+
+  test('rejects v4 and malformed ids', () => {
+    expect(isUuidv7('018bcfe5-6800-4fff-bfff-ffffffffffff')).toBe(false);
+    expect(isUuidv7('018bcfe5-6800-7fff-0fff-ffffffffffff')).toBe(false);
+    expect(isUuidv7('not-a-uuid')).toBe(false);
+    expect(uuidv7TimestampMs('not-a-uuid')).toBeNull();
+  });
+
+  test('rejects out-of-range timestamp and wrong random length', () => {
+    expect(() => uuidv7({ now: -1 })).toThrow(RangeError);
+    expect(() => uuidv7({ now: 2 ** 48 })).toThrow(RangeError);
+    expect(() => uuidv7({ now: 1.5 })).toThrow(RangeError);
+    expect(() => uuidv7({ randomBytes: new Uint8Array(8) })).toThrow(RangeError);
+  });
+
+  test('uuidv7PrimaryKey is a uuid PK defaulting to a fresh v7', () => {
+    const widgets = pgTable('widgets', {
+      id: uuidv7PrimaryKey(),
+      userId: text('user_id').notNull(),
+    });
+    expect(widgets.id.columnType).toBe('PgUUID');
+    expect(widgets.id.primary).toBe(true);
+    expect(widgets.id.name).toBe('id');
+    const generated = widgets.id.defaultFn?.();
+    expect(typeof generated).toBe('string');
+    expect(isUuidv7(generated as string)).toBe(true);
+  });
+});
+
+const table = (name: string, idLine: string) => ({
+  file: 'schema.ts',
+  src: `
+export const ${name} = pgTable(
+  '${name}',
+  {
+    ${idLine}
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('${name}_user_idx').on(table.userId)],
+);
+`,
+});
+
+describe('db-audit UUIDv7 ratchet', () => {
+  test('legacy serial table passes; ratchet is exactly 33', () => {
+    expect(LEGACY_SERIAL_TABLES.length).toBe(33);
+    expect(new Set(LEGACY_SERIAL_TABLES).size).toBe(33);
+    const result = auditDbSources(
+      [table('diagrams', "id: serial('id').primaryKey(),")],
+      ['diagrams'],
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.serialCount).toBe(1);
+  });
+
+  test('new serial / bigserial table fails with the helper named', () => {
+    for (const kind of ['serial', 'bigserial', 'smallserial']) {
+      const result = auditDbSources([table('widgets', `id: ${kind}('id').primaryKey(),`)], []);
+      expect(result.errors.length).toBeGreaterThan(0);
+      expect(result.errors.join('\n')).toContain('uuidv7PrimaryKey()');
+      expect(result.errors.join('\n')).toContain('do not add to the allowlist');
+    }
+  });
+
+  test('swapping a migrated table for a new serial table still fails', () => {
+    // Net serial count unchanged (1) — the allowlist, not just the
+    // count, is the ratchet.
+    const result = auditDbSources(
+      [table('widgets', "id: serial('id').primaryKey(),")],
+      ['diagrams'],
+    );
+    expect(result.errors.join('\n')).toContain('widgets: new serial PK forbidden');
+    expect(result.errors.join('\n')).toContain('diagrams: stale LEGACY_SERIAL_TABLES');
+  });
+
+  test('bare uuid PK (defaultRandom = v4) fails; uuidv7PrimaryKey passes', () => {
+    const v4 = auditDbSources(
+      [table('widgets', "id: uuid('id').primaryKey().defaultRandom(),")],
+      [],
+    );
+    expect(v4.errors.join('\n')).toContain('must be UUIDv7');
+    const v7 = auditDbSources([table('widgets', 'id: uuidv7PrimaryKey(),')], []);
+    expect(v7.errors).toEqual([]);
+    expect(v7.serialCount).toBe(0);
+  });
+
+  test('real schema: 33/33 legacy serial PKs, zero errors', () => {
+    const dir = path.resolve(import.meta.dir, '../../src/db');
+    const sources = readdirSync(dir)
+      .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
+      .map((file) => ({ file, src: readFileSync(path.join(dir, file), 'utf8') }));
+    const result = auditDbSources(sources);
+    expect(result.errors).toEqual([]);
+    expect(result.serialCount).toBe(33);
+    expect(result.tableCount).toBeGreaterThan(33);
+  });
+});

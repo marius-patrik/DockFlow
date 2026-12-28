@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -169,17 +170,17 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
           />
         )}
         {(socket.type === 'color' || socket.type === 'vector') && (
-          <input
-            aria-label={`${socket.name} default colour`}
-            type="color"
+          <ColorPicker
+            compact
+            label={`${socket.name} default colour`}
             value={linearToHex((socket.default as Vec3) ?? [0.8, 0.8, 0.8])}
-            onChange={(e) =>
+            onChange={(value) =>
               onGroupOperator('interface', {
                 groupId: group?.id,
                 side,
                 action: 'update',
                 socket: socket.name,
-                defaultValue: hexToLinear(e.target.value),
+                defaultValue: hexToLinear(value),
               })
             }
           />

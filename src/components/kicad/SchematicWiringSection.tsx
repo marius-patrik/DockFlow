@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { compileNets, type LabelShape, type Schematic } from '@/lib/kicad/schematic';
@@ -255,14 +256,12 @@ export function SchematicWiringSection(props: Props) {
               {net.name} ({net.pins.length} pins)
             </span>
             <span className="flex items-center gap-1">
-              <input
-                type="color"
-                aria-label={`Colour for net ${net.name}`}
+              <ColorPicker
+                compact
+                label={`Colour for net ${net.name}`}
                 value={schematic.netColors[net.name] ?? '#888888'}
-                onChange={(event) =>
-                  run(`Colour net ${net.name}`, () =>
-                    assignNetColor(schematic, net.name, event.target.value),
-                  )
+                onChange={(value) =>
+                  run(`Colour net ${net.name}`, () => assignNetColor(schematic, net.name, value))
                 }
               />
               {schematic.netColors[net.name] && (

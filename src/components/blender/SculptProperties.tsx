@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
 import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
 import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import type { BrushAsset } from '@/lib/blender/brush-assets';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
@@ -315,10 +316,10 @@ export function SculptProperties({
             Mirror {axis}
           </label>
         ))}
-        <label className="flex items-center gap-1">
+        <div className="flex items-center gap-1">
           Paint
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={`#${brush.color
               .map((c) =>
                 Math.round(c * 255)
@@ -326,15 +327,15 @@ export function SculptProperties({
                   .padStart(2, '0'),
               )
               .join('')}`}
-            onChange={(e) => {
-              const hex = e.target.value;
+            onChange={(value) => {
+              const hex = value;
               const color = [1, 3, 5].map(
                 (offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255,
               ) as Vec3;
               set({ color });
             }}
           />
-        </label>
+        </div>
       </div>
       <p className="text-xs font-medium text-muted-foreground">Mask</p>
       <div className="flex flex-wrap gap-1">
