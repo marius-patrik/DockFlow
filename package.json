@@ -36,7 +36,8 @@
     "version:stamp": "bun scripts/app-version.ts --write",
     "github:sync": "bun run scripts/github-sync-branches.ts",
     "github:protection": "bun run scripts/branch-protection.ts",
-    "prepare": "bun scripts/install-hooks.ts"
+    "prepare": "bun scripts/install-hooks.ts",
+    "preflight": "bun run scripts/preflight.ts"
   },
   "type": "module",
   "version": "0.1.2235",

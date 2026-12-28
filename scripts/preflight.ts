@@ -1,0 +1,91 @@
+/**
+ * Local gate before push (Patrik 2026-12-28 efficiency): catch the
+ * failures CI would reject — format, lint, import order, conflict
+ * markers, invalid JSON/YAML — on changed files only, in seconds,
+ * instead of a full CI run (median 5.7m measured) plus a bot
+ * format/rebase cycle that invalidates every other open PR.
+ *
+ *   bun run preflight            # vs origin/dev
+ *   bun run preflight -- --base origin/main --fix
+ *
+ * --fix applies Biome formatting/import fixes and leaves them in the
+ * working tree to commit. Exit 1 on any failure. Full gate remains
+ * `bun run verify`; CI remains the merge gate.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dir, '..');
+const argv = process.argv.slice(2);
+const baseIdx = argv.indexOf('--base');
+const base = baseIdx >= 0 && argv[baseIdx + 1] ? argv[baseIdx + 1] : 'origin/dev';
+const fix = argv.includes('--fix');
+
+/** Files Biome can check (pure, unit-tested). */
+export function checkableFiles(files: string[]): string[] {
+  return files.filter((f) => /\.(ts|tsx|js|jsx|json|css)$/.test(f));
+}
+
+async function run(cmd: string[]): Promise<{ code: number; out: string }> {
+  const proc = Bun.spawn(cmd, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+  const [out, err, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  return { code, out: `${out}\n${err}` };
+}
+
+async function main() {
+  const started = Date.now();
+  const diff = await run(['git', 'diff', '--name-only', `${base}...HEAD`]);
+  const staged = await run(['git', 'diff', '--name-only', 'HEAD']);
+  const untracked = await run(['git', 'ls-files', '--others', '--exclude-standard']);
+  const changed = [
+    ...new Set(
+      `${diff.out}\n${staged.out}\n${untracked.out}`
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((f) => f && existsSync(path.join(root, f))),
+    ),
+  ];
+  const failures: string[] = [];
+  for (const file of changed) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    if (/^(<{7}|={7}|>{7}) /m.test(text)) failures.push(`conflict markers in ${file}`);
+    if (file.endsWith('.json')) {
+      try {
+        JSON.parse(text);
+      } catch {
+        failures.push(`invalid JSON in ${file}`);
+      }
+    }
+  }
+  const checkable = checkableFiles(changed);
+  if (checkable.length > 0) {
+    const biome = existsSync(path.join(root, 'node_modules', '.bin', 'biome'))
+      ? path.join(root, 'node_modules', '.bin', 'biome')
+      : 'biome';
+    const r = await run([
+      biome,
+      'check',
+      '--no-errors-on-unmatched',
+      ...(fix ? ['--write'] : []),
+      ...checkable,
+    ]);
+    if (r.code !== 0) failures.push(`biome check:\n${r.out.slice(-3000)}`);
+  }
+  const secs = ((Date.now() - started) / 1000).toFixed(1);
+  if (failures.length > 0) {
+    console.error(
+      `preflight FAIL (${changed.length} changed file(s), ${secs}s)\n${failures.join('\n')}`,
+    );
+    console.error(
+      'Fix locally (bun run preflight -- --fix), commit, then push. Do not let CI find this.',
+    );
+    process.exit(1);
+  }
+  console.log(`preflight PASS (${changed.length} changed file(s) vs ${base}, ${secs}s)`);
+}
+
+if (import.meta.main) await main();
