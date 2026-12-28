@@ -34,6 +34,21 @@ describe('resolveLocationCrumbs', () => {
     expect(crumbs.at(-1)?.current).toBe(true);
   });
 
+  test('database panel trail extends to the selected schema.table', () => {
+    const crumbs = resolveLocationCrumbs({
+      workspace: 'dockflow',
+      panelId: 'data',
+      panelTitle: 'Database',
+      filePath: null,
+      databaseTable: { schema: 'public', table: 'users' },
+    });
+    expect(crumbs.map((crumb) => crumb.label)).toEqual(['dockflow', 'Database', 'public.users']);
+    expect(crumbs.map((crumb) => crumb.kind)).toEqual(['workspace', 'panel', 'table']);
+    expect(crumbs.filter((crumb) => crumb.current)).toHaveLength(1);
+    expect(crumbs.at(-1)).toMatchObject({ target: 'data', current: true });
+    expect(crumbs[1]?.current).toBe(false);
+  });
+
   test('no active panel leaves the workspace as the current location', () => {
     expect(
       resolveLocationCrumbs({

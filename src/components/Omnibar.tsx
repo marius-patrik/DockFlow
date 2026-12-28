@@ -678,6 +678,7 @@ export function CommandCentre() {
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
   const activePanelId = useAppStore((state) => state.activePanelId);
+  const activeDatabaseTable = useAppStore((state) => state.activeDatabaseTable);
   const workspace = activeRepo.fullName ?? activeRepo.label;
   if (!commandCenter) return null;
   const crumbs = resolveLocationCrumbs({
@@ -685,6 +686,7 @@ export function CommandCentre() {
     panelId: activePanelId,
     panelTitle: activePanelId ? panelTitle(activePanelId) : null,
     filePath: activeFilePathFromPanelId(activePanelId),
+    databaseTable: activePanelId === 'data' ? activeDatabaseTable : null,
   });
   const searchLabel = t('commandCentre.search', {
     defaultValue: 'Search files and commands',

@@ -155,13 +155,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `src/lib/palette/palette-scope.ts`, unit tests palette-scope;
   file/settings/help results already preview path/section. Remaining:
   history/tables/conversations scopes.)
-- [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
+- [x] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
-  (Command centre shows workspace › panel, or workspace › file path
-  segments for an open file; each crumb navigates — workspace/search
-  opens the palette, panel/folder/file focus their surface —
-  `resolveLocationCrumbs`, unit-tested; branch is the status-bar picker.
-  Remaining: database/table name in the trail. TODO row 37.)
+  (Command centre shows workspace › panel, workspace › file path
+  segments for an open file, and workspace › Database › schema.table
+  while a table is selected — the panel mirrors its selection to the
+  store, cleared on unmount/deselect; each crumb navigates —
+  workspace/search opens the palette, panel/folder/file/table focus
+  their surface — `resolveLocationCrumbs`, unit-tested incl. the
+  table trail; branch is the status-bar picker. TODO row 37.)
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
 - [x] **P1** Settings discoverability: every setting searchable by synonym

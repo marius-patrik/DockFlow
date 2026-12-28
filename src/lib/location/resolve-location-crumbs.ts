@@ -5,9 +5,11 @@
  * the file name there, so it would only repeat the last segment).
  * Every crumb carries its one-click navigation target: workspace opens
  * search, a panel crumb focuses that panel, folder segments open
- * Explorer, the file segment focuses its editor tab.
+ * Explorer, the file segment focuses its editor tab. In the Database
+ * panel the trail extends workspace › panel › schema.table, so the
+ * database location answers as precisely as a file path.
  */
-export type LocationCrumbKind = 'workspace' | 'panel' | 'folder' | 'file';
+export type LocationCrumbKind = 'workspace' | 'panel' | 'folder' | 'file' | 'table';
 
 export interface LocationCrumb {
   id: string;
@@ -23,6 +25,8 @@ export interface LocationInput {
   panelId: string | null;
   panelTitle: string | null;
   filePath: string | null;
+  /** Selected table while the Database panel is active, else null. */
+  databaseTable?: { schema: string; table: string } | null;
 }
 
 export function resolveLocationCrumbs(input: LocationInput): LocationCrumb[] {
@@ -50,13 +54,23 @@ export function resolveLocationCrumbs(input: LocationInput): LocationCrumb[] {
     return crumbs;
   }
   if (input.panelId && input.panelTitle) {
+    const table = input.databaseTable ?? null;
     crumbs.push({
       id: `panel:${input.panelId}`,
       kind: 'panel',
       label: input.panelTitle,
       target: input.panelId,
-      current: true,
+      current: table === null,
     });
+    if (table) {
+      crumbs.push({
+        id: `table:${table.schema}.${table.table}`,
+        kind: 'table',
+        label: `${table.schema}.${table.table}`,
+        target: input.panelId,
+        current: true,
+      });
+    }
   } else {
     const workspace = crumbs[0];
     if (workspace) workspace.current = true;
