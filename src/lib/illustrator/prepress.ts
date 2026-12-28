@@ -107,7 +107,10 @@ function nodeArea(node: VectorNode): number {
 
 /** Separations preview data: CMYK process plates + one plate per used
  * spot swatch, with coverage and ink-limit readout (§21). */
-export function separations(doc: VectorDocument): {
+export function separations(
+  doc: VectorDocument,
+  options: { convertSpotToProcess?: boolean | undefined } = {},
+): {
   plates: InkPlate[];
   totalInkMax: number;
   spotNames: string[];
@@ -134,7 +137,7 @@ export function separations(doc: VectorDocument): {
           ? doc.swatches.find((s) => s.id === paint.swatchId)
           : undefined;
       const alpha = item.opacity * node.appearance.opacity;
-      if (swatch?.kind === 'spot') {
+      if (swatch?.kind === 'spot' && !options.convertSpotToProcess) {
         const tint = (item.paint.type === 'solid' ? (item.paint.tint ?? 100) : 100) / 100;
         const plate = spots.get(swatch.name) ?? {
           color: swatch.color,
@@ -239,6 +242,37 @@ export function preflight(
       }
     }
   });
+  const links = linkInventory(doc);
+  for (const link of links) {
+    if (link.status === 'missing')
+      issues.push({
+        severity: 'error',
+        code: 'missing-link',
+        message: `Linked image “${link.name}” (${link.path || 'no path'}) is missing`,
+        nodeId: link.nodeId,
+      });
+    else if (link.status === 'modified')
+      issues.push({
+        severity: 'warning',
+        code: 'modified-link',
+        message: `Linked image “${link.name}” (${link.path || 'no path'}) changed on disk since placement`,
+        nodeId: link.nodeId,
+      });
+    if (link.effectivePpi > 0 && link.effectivePpi < 72)
+      issues.push({
+        severity: 'error',
+        code: 'low-res-image',
+        message: `Image “${link.name}” prints at ${link.effectivePpi} ppi effective (below 72 ppi)`,
+        nodeId: link.nodeId,
+      });
+    else if (link.effectivePpi > 0 && link.effectivePpi < 150)
+      issues.push({
+        severity: 'warning',
+        code: 'low-res-image',
+        message: `Image “${link.name}” prints at ${link.effectivePpi} ppi effective (below 150 ppi)`,
+        nodeId: link.nodeId,
+      });
+  }
   if (options.availableFonts) {
     const available = new Set(options.availableFonts.map((f) => f.toLowerCase()));
     for (const font of fonts) {
@@ -285,8 +319,52 @@ export function preflight(
     info: issues.filter((i) => i.severity === 'info').length,
     fonts: fonts.size,
     plates: sep.plates.length,
+    links: links.length,
+    images: links.length,
   };
   return { issues, ok: summary.errors === 0, summary };
+}
+
+export interface LinkEntry {
+  nodeId: string;
+  name: string;
+  path: string;
+  status: 'ok' | 'modified' | 'missing' | 'embedded';
+  embedded: boolean;
+  format: string;
+  colorSpace: string;
+  naturalWidth: number;
+  naturalHeight: number;
+  placedWidth: number;
+  placedHeight: number;
+  /** Effective print resolution: natural pixels over placed inches. */
+  effectivePpi: number;
+}
+
+/** Placed-image link inventory (§15/§21): every image node with its link
+ * path, health, embedded state and effective ppi at placed size. */
+export function linkInventory(doc: VectorDocument): LinkEntry[] {
+  const links: LinkEntry[] = [];
+  walk(doc.nodes, (node) => {
+    if (node.kind !== 'image') return;
+    const ppiX = node.width > 0 ? node.naturalWidth / (node.width / 72) : 0;
+    const ppiY = node.height > 0 ? node.naturalHeight / (node.height / 72) : 0;
+    links.push({
+      nodeId: node.id,
+      name: node.name,
+      path: node.linkPath ?? '',
+      status: node.embedded ? 'embedded' : (node.linkStatus ?? 'ok'),
+      embedded: node.embedded,
+      format: node.format,
+      colorSpace: node.colorSpace,
+      naturalWidth: node.naturalWidth,
+      naturalHeight: node.naturalHeight,
+      placedWidth: node.width,
+      placedHeight: node.height,
+      effectivePpi: Math.round(Math.min(ppiX, ppiY) * 10) / 10,
+    });
+  });
+  return links;
 }
 
 /** Parse a print range like "1, 3-5, 8" against an artboard count (§21). */
@@ -304,6 +382,25 @@ export function parsePrintRange(range: string, count: number): number[] {
     }
   }
   return [...picked].sort((a, b) => a - b);
+}
+
+export type PrintPlacement =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'middle-left'
+  | 'center'
+  | 'middle-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
+
+export interface ScreeningSettings {
+  mode: 'host' | 'in-rip';
+  resolutionDpi: number;
+  frequencyLpi: number;
+  angleOffset: number;
+  spotFunction: 'round' | 'diamond' | 'ellipse' | 'line' | 'square' | 'cross';
 }
 
 export interface PrintSettings {
@@ -325,9 +422,71 @@ export interface PrintSettings {
   convertSpotToProcess: boolean;
   overprint: 'preserve' | 'discard' | 'simulate';
   flattener: 'high' | 'medium' | 'low';
+  /** Slice-35 fields: optional so stored presets/settings stay valid. */
+  placement?: PrintPlacement | undefined;
+  placementOffsetX?: number | undefined;
+  placementOffsetY?: number | undefined;
+  tileMode?: 'imageable' | 'full' | undefined;
+  imageableMargin?: number | undefined;
+  overprintBlack?: boolean | undefined;
+  screening?: Partial<ScreeningSettings> | undefined;
+  emulsion?: 'up' | 'down' | undefined;
+  polarity?: 'positive' | 'negative' | undefined;
+  printerResolutionDpi?: number | undefined;
 }
 
-export const defaultPrintSettings = (): PrintSettings => ({
+/** PrintSettings with every slice-35 field resolved to a concrete value. */
+export type ResolvedPrintSettings = Omit<
+  PrintSettings,
+  | 'placement'
+  | 'placementOffsetX'
+  | 'placementOffsetY'
+  | 'tileMode'
+  | 'imageableMargin'
+  | 'overprintBlack'
+  | 'screening'
+  | 'emulsion'
+  | 'polarity'
+  | 'printerResolutionDpi'
+> & {
+  placement: PrintPlacement;
+  placementOffsetX: number;
+  placementOffsetY: number;
+  tileMode: 'imageable' | 'full';
+  imageableMargin: number;
+  overprintBlack: boolean;
+  screening: ScreeningSettings;
+  emulsion: 'up' | 'down';
+  polarity: 'positive' | 'negative';
+  printerResolutionDpi: number;
+};
+
+export const defaultScreening = (): ScreeningSettings => ({
+  mode: 'in-rip',
+  resolutionDpi: 2400,
+  frequencyLpi: 150,
+  angleOffset: 0,
+  spotFunction: 'round',
+});
+
+/** Fill slice-35 defaults over any (possibly legacy) print settings. */
+export function resolvePrintSettings(settings: PrintSettings): ResolvedPrintSettings {
+  return {
+    ...settings,
+    placement: settings.placement ?? 'center',
+    placementOffsetX: settings.placementOffsetX ?? 0,
+    placementOffsetY: settings.placementOffsetY ?? 0,
+    tileMode: settings.tileMode ?? 'full',
+    imageableMargin: settings.imageableMargin ?? 36,
+    overprintBlack: settings.overprintBlack ?? false,
+    screening: { ...defaultScreening(), ...settings.screening },
+    emulsion: settings.emulsion ?? 'up',
+    polarity: settings.polarity ?? 'positive',
+    printerResolutionDpi: settings.printerResolutionDpi ?? 2400,
+  };
+}
+
+export const defaultPrintSettings = (): ResolvedPrintSettings => ({
   copies: 1,
   collate: true,
   reverseOrder: false,
@@ -346,6 +505,16 @@ export const defaultPrintSettings = (): PrintSettings => ({
   convertSpotToProcess: false,
   overprint: 'preserve',
   flattener: 'high',
+  placement: 'center',
+  placementOffsetX: 0,
+  placementOffsetY: 0,
+  tileMode: 'full',
+  imageableMargin: 36,
+  overprintBlack: false,
+  screening: defaultScreening(),
+  emulsion: 'up',
+  polarity: 'positive',
+  printerResolutionDpi: 2400,
 });
 
 export interface PrintPage {
@@ -356,13 +525,41 @@ export interface PrintPage {
   mediaWidth: number;
   mediaHeight: number;
   scale: number;
+  /** Trim origin inside the media (points from media left/bottom). */
+  placement: { x: number; y: number };
   tile?: { column: number; row: number; columns: number; rows: number };
+}
+
+/** 9-point placement origin for scaled artwork inside the media (§21). */
+export function placementOrigin(
+  media: { width: number; height: number },
+  artwork: { width: number; height: number },
+  placement: PrintPlacement,
+  offsetX = 0,
+  offsetY = 0,
+): { x: number; y: number } {
+  const [vertical, horizontal] =
+    placement === 'center' ? ['middle', 'center'] : placement.split('-');
+  const x =
+    horizontal === 'left'
+      ? 0
+      : horizontal === 'right'
+        ? media.width - artwork.width
+        : (media.width - artwork.width) / 2;
+  const y =
+    vertical === 'bottom'
+      ? 0
+      : vertical === 'top'
+        ? media.height - artwork.height
+        : (media.height - artwork.height) / 2;
+  return { x: x + offsetX, y: y + offsetY };
 }
 
 /** Print page plan: range, reverse order, fit/custom scale, tiling with
  * overlap (§21). The PDF exporter renders exactly this plan, so print
  * output and PDF export are identical by construction. */
-export function planPrintPages(doc: VectorDocument, settings: PrintSettings): PrintPage[] {
+export function planPrintPages(doc: VectorDocument, input: PrintSettings): PrintPage[] {
+  const settings = resolvePrintSettings(input);
   const mediaWidth =
     settings.orientation === 'landscape'
       ? Math.max(settings.mediaWidth, settings.mediaHeight)
@@ -387,8 +584,13 @@ export function planPrintPages(doc: VectorDocument, settings: PrintSettings): Pr
   const pages: PrintPage[] = [];
   for (const board of boards) {
     if (settings.scaleMode === 'tile') {
-      const stepX = Math.max(10, mediaWidth - settings.tileOverlap);
-      const stepY = Math.max(10, mediaHeight - settings.tileOverlap);
+      // Full-page tiling uses the whole media; imageable tiling keeps each
+      // tile inside the printer imageable area (media minus margin).
+      const margin = settings.tileMode === 'imageable' ? settings.imageableMargin : 0;
+      const tileWidth = Math.max(10, mediaWidth - margin * 2);
+      const tileHeight = Math.max(10, mediaHeight - margin * 2);
+      const stepX = Math.max(10, tileWidth - settings.tileOverlap);
+      const stepY = Math.max(10, tileHeight - settings.tileOverlap);
       const columns = Math.max(1, Math.ceil((board.width - settings.tileOverlap) / stepX));
       const rows = Math.max(1, Math.ceil((board.height - settings.tileOverlap) / stepY));
       for (let row = 0; row < rows; row++) {
@@ -399,12 +601,13 @@ export function planPrintPages(doc: VectorDocument, settings: PrintSettings): Pr
             source: {
               x: board.x + column * stepX,
               y: board.y + row * stepY,
-              width: Math.min(mediaWidth, board.width - column * stepX),
-              height: Math.min(mediaHeight, board.height - row * stepY),
+              width: Math.min(tileWidth, board.width - column * stepX),
+              height: Math.min(tileHeight, board.height - row * stepY),
             },
             mediaWidth,
             mediaHeight,
             scale: 1,
+            placement: { x: margin, y: margin },
             tile: { column, row, columns, rows },
           });
         }
@@ -421,6 +624,13 @@ export function planPrintPages(doc: VectorDocument, settings: PrintSettings): Pr
         mediaWidth,
         mediaHeight,
         scale,
+        placement: placementOrigin(
+          { width: mediaWidth, height: mediaHeight },
+          { width: board.width * scale, height: board.height * scale },
+          settings.placement,
+          settings.placementOffsetX,
+          settings.placementOffsetY,
+        ),
       });
     }
   }
@@ -655,21 +865,26 @@ export function parseXmp(xmp: string): Partial<VectorDocument['metadata']> {
 }
 
 /** Package manifest + human report (§1/§21): fonts, spot colours,
- * artboards, links (none embedded in the model yet — stated plainly). */
+ * artboards and the real placed-image link inventory. */
 export function packageReport(doc: VectorDocument): {
   fonts: string[];
   spotColors: string[];
+  links: LinkEntry[];
   files: string[];
   report: string;
 } {
   const stats = documentStatistics(doc);
   const sep = separations(doc);
   const fonts = stats.fonts as string[];
+  const links = linkInventory(doc);
+  const linkFile = (link: LinkEntry) =>
+    `links/${(link.path.split('/').pop() || link.name).replace(/[^\w. -]+/g, '_')}.txt`;
   const files = [
     `${doc.name}.ai`,
     `${doc.name}.pdf`,
     'package-report.txt',
     ...fonts.map((font) => `fonts/${font}.txt`),
+    ...(links.length ? ['links/link-report.txt', ...links.map(linkFile)] : []),
   ];
   const report = [
     `Dockflow package report — ${doc.name}`,
@@ -679,7 +894,13 @@ export function packageReport(doc: VectorDocument): {
     `Fonts used: ${fonts.length ? fonts.join(', ') : 'none'} (font files are referenced, not embedded; subsetting happens in PDF export)`,
     `Spot colours: ${sep.spotNames.length ? sep.spotNames.join(', ') : 'none'}`,
     `Plates: ${sep.plates.map((p) => p.name).join(', ')} · Max total ink: ${(sep.totalInkMax * 100).toFixed(0)}%`,
-    'Linked images: none in this document model (placed-image links arrive with §15).',
+    links.length
+      ? `Linked images: ${links.length} (${links.filter((l) => l.embedded).length} embedded, ${links.filter((l) => l.status === 'missing').length} missing, ${links.filter((l) => l.status === 'modified').length} modified)`
+      : 'Linked images: none placed in this document.',
+    ...links.map(
+      (link) =>
+        `  - ${link.name}: ${link.embedded ? 'embedded' : link.path || '(no path)'} · ${link.status} · ${link.format} ${link.colorSpace} · ${link.naturalWidth}×${link.naturalHeight}px at ${Math.round(link.placedWidth)}×${Math.round(link.placedHeight)}pt · ${link.effectivePpi} ppi effective`,
+    ),
   ].join('\n');
-  return { fonts, spotColors: sep.spotNames, files, report };
+  return { fonts, spotColors: sep.spotNames, links, files, report };
 }
