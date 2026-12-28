@@ -270,7 +270,8 @@ export function propagateLayoutToSlide(
   if (!layout) return slide;
   const queues = new Map<string, SlidePlaceholder[]>();
   for (const p of layout.placeholders) {
-    const key = p.type === 'title' ? 'title' : p.type === 'body' || p.type === 'text' ? 'body' : 'content';
+    const key =
+      p.type === 'title' ? 'title' : p.type === 'body' || p.type === 'text' ? 'body' : 'content';
     queues.set(key, [...(queues.get(key) ?? []), p]);
   }
   const take = (role: string) => queues.get(role)?.shift();
@@ -286,7 +287,13 @@ export function propagateLayoutToSlide(
       return {
         ...shape,
         ...(placeholder
-          ? { x: placeholder.x, y: placeholder.y, w: placeholder.w, h: placeholder.h, align: placeholder.align }
+          ? {
+              x: placeholder.x,
+              y: placeholder.y,
+              w: placeholder.w,
+              h: placeholder.h,
+              align: placeholder.align,
+            }
           : {}),
         ...(style
           ? {
@@ -306,7 +313,9 @@ export function propagateMaster(deck: SlideDeck, masterId: string): SlideDeck {
   const master = withMasters.masters.find((m) => m.id === masterId);
   if (!master) return withMasters;
   const ids = withMasters.slides
-    .filter((s) => s.masterId === masterId || (!s.masterId && withMasters.activeMasterId === masterId))
+    .filter(
+      (s) => s.masterId === masterId || (!s.masterId && withMasters.activeMasterId === masterId),
+    )
     .map((s) => s.id);
   return applyMaster(withMasters, masterId, ids);
 }
@@ -327,8 +336,26 @@ export function insertLayout(
       placeholders: source
         ? source.placeholders.map((p) => ({ ...structuredClone(p), id: newSlideId() }))
         : [
-            { id: newSlideId(), type: 'title', prompt: 'Click to add title', x: 0.7, y: 0.5, w: 11.9, h: 1.1, fontSize: 40 },
-            { id: newSlideId(), type: 'body', prompt: 'Click to add text', x: 0.7, y: 1.9, w: 11.9, h: 4.5, fontSize: 24 },
+            {
+              id: newSlideId(),
+              type: 'title',
+              prompt: 'Click to add title',
+              x: 0.7,
+              y: 0.5,
+              w: 11.9,
+              h: 1.1,
+              fontSize: 40,
+            },
+            {
+              id: newSlideId(),
+              type: 'body',
+              prompt: 'Click to add text',
+              x: 0.7,
+              y: 1.9,
+              w: 11.9,
+              h: 4.5,
+              fontSize: 24,
+            },
           ],
     });
     return { ...master, layouts: [...master.layouts, layout] };
@@ -547,7 +574,11 @@ export function applyLayoutDefToSlide(
     layoutId: fresh.layoutId,
     background: fresh.background,
     backgroundFill: fresh.backgroundFill,
-    shapes: [...mapped, ...surplus.filter((s) => s.role !== 'none'), ...surplus.filter((s) => s.role === 'none')],
+    shapes: [
+      ...mapped,
+      ...surplus.filter((s) => s.role !== 'none'),
+      ...surplus.filter((s) => s.role === 'none'),
+    ],
   };
   return {
     ...withMasters,
@@ -620,11 +651,7 @@ export function backgroundStyle12(theme: SlideTheme, style: number) {
   }
 }
 
-export function applyMasterTheme(
-  deck: SlideDeck,
-  masterId: string,
-  theme: SlideTheme,
-): SlideDeck {
+export function applyMasterTheme(deck: SlideDeck, masterId: string, theme: SlideTheme): SlideDeck {
   const next = mapMaster(deck, masterId, (master) => ({
     ...master,
     theme,
@@ -683,11 +710,7 @@ export function setDefaultStyle(
 }
 
 /** Apply master default style to a newly inserted shape. */
-export function withDefaultStyle(
-  deck: SlideDeck,
-  masterId: string,
-  shape: SlideShape,
-): SlideShape {
+export function withDefaultStyle(deck: SlideDeck, masterId: string, shape: SlideShape): SlideShape {
   const master = ensureMasters(deck).masters.find((m) => m.id === masterId);
   if (!master) return shape;
   const style =
@@ -803,8 +826,7 @@ export function mastersSummary(deck: SlideDeck) {
       galleryLayoutCount: master.layouts.filter((l) => l.showInGallery).length,
       slideCount: withMasters.slides.filter(
         (s) =>
-          s.masterId === master.id ||
-          (!s.masterId && withMasters.activeMasterId === master.id),
+          s.masterId === master.id || (!s.masterId && withMasters.activeMasterId === master.id),
       ).length,
       unused: !withMasters.slides.some((s) => s.masterId === master.id),
     })),
