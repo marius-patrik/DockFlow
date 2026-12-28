@@ -230,7 +230,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--highlight-color': [
     {
       area: 'index.css',
-      count: 32,
+      count: 36,
     },
   ],
   '--highlight-fill': [
@@ -254,7 +254,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--highlight-solid-foreground': [
     {
       area: 'index.css',
-      count: 4,
+      count: 6,
     },
   ],
   '--highlight-width': [
@@ -346,7 +346,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--input-radius': [
     {
       area: 'index.css',
-      count: 2,
+      count: 3,
     },
   ],
   '--label-fade-width': [
