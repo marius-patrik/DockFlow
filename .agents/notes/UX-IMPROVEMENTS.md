@@ -1258,7 +1258,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Checklist E: find/replace/word-wrap added to the editor-action
   palette catalogue; toolbar gained find, find/replace, go-to-line,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
-  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
+  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.
+  Go-to-symbol fallback: Monaco quick-outline answers from the regex
+  outline for Python/Rust/Go/shell/Markdown when no LSP server is
+  connected, and stays silent when one is — unit tests 4/4;
+  minimap/word-wrap toggles are also palette commands flipping the
+  real `editor.minimap`/`editor.wordWrap` settings, bindable by
+  command id. Remaining: toolbar/shortcut audit per action,
+  screenshot.)
 - [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
   (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
@@ -1266,8 +1273,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   compare — and manual + autosave pause until resolved, so an external
   change is never silently overwritten; unsaved/conflict status item
   beside the tab dirty dot; pure `externalChangeState` verdict tested.)
-- [ ] **P1** Problems panel, formatting on save option, editor settings
-  preview; split-editor sync scroll option.
+- [x] **P1** Problems panel, formatting on save option, editor settings
+  preview; split-editor sync scroll option. (ProblemsPanel collects LSP
+  diagnostics; `editor.formatOnSave` honoured in EditorPanel; live
+  Editor settings preview in Preferences renders sample code with the
+  resolved options — tab size/spaces, wrap, minimap+side, line numbers,
+  whitespace, guides, ligatures, cursor — EN/CS/SK, unit tests 3/3;
+  split sync scroll: `editor.splitSyncScroll` setting, split editors
+  of the same file scroll together with echo suppression, unit
+  tests 3/3.)
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control

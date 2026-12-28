@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { externalChangeState } from '@/lib/editor/external-change-state';
 import { registerEditorActions } from '@/lib/editor-actions';
+import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
 import {
   type CursorState,
   type EditorEncoding,
@@ -20,6 +21,7 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
+import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { editorPanelId } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -736,10 +738,28 @@ export function RealFileEditor({ path }: { path: string }) {
             onMount={(editor, monaco) => {
               editorRef.current = editor;
               registerSnippetCompletions(monaco);
+              registerFallbackDocumentSymbols(monaco);
               publishEditorActions(editor, editorPanelId(path));
               const dispose = registerMonacoClipboard(editor);
               editor.onDidDispose(dispose);
               publishEditorActions(editor, editorPanelId(path));
+              // editor.splitSyncScroll: split editors of the same file
+              // scroll together; the setting is read live so toggling
+              // it applies without remounting.
+              const scrollSync = editorScrollSync.register(path, (scrollTop) => {
+                if (getSettingsValues()['editor.splitSyncScroll'] === true) {
+                  editor.setScrollTop(scrollTop);
+                }
+              });
+              const scrollSub = editor.onDidScrollChange((event) => {
+                if (getSettingsValues()['editor.splitSyncScroll'] === true) {
+                  scrollSync.publish(event.scrollTop);
+                }
+              });
+              editor.onDidDispose(() => {
+                scrollSub.dispose();
+                scrollSync.dispose();
+              });
               const cursorSub = editor.onDidChangeCursorSelection((event) => {
                 const model = editor.getModel();
                 setCursor({

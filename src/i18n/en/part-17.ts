@@ -553,5 +553,9 @@ export default {
       draftText: 'Help me draft a message',
       brainstorm: 'Brainstorm ideas with me',
     },
+    editorPreview: {
+      title: 'Editor preview',
+      label: 'Sample code rendered with the current editor settings',
+    },
   },
 };

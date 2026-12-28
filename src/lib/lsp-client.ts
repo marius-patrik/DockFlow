@@ -41,6 +41,12 @@ const LSP_LANGUAGES: Record<string, string> = {
 
 const clients = new Map<string, Promise<boolean>>();
 const sockets = new Map<string, WebSocket>();
+const connectedServers = new Set<string>();
+
+/** Whether a language server socket is currently open. */
+export function isLspConnected(serverId: string): boolean {
+  return connectedServers.has(serverId);
+}
 
 // A server switch closes every LSP socket: language servers belong
 // to the old server's filesystem and must never answer for the new one.
@@ -48,6 +54,7 @@ onEndpointTeardown(() => {
   for (const socket of sockets.values()) socket.close();
   sockets.clear();
   clients.clear();
+  connectedServers.clear();
 });
 
 /** Registry server id serving a Monaco languageId, or null. */
@@ -97,7 +104,9 @@ async function connect(serverId: string, key: string): Promise<boolean> {
     setTimeout(() => reject(new Error('LSP WebSocket timed out')), 10_000);
   });
   sockets.set(key, socket);
+  connectedServers.add(serverId);
   socket.onclose = () => {
+    connectedServers.delete(serverId);
     clients.delete(key);
     sockets.delete(key);
   };

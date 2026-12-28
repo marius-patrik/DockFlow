@@ -721,5 +721,9 @@ export default {
       draftText: 'Pomoz mi napsat zprávu',
       brainstorm: 'Brainstormuj se mnou nápady',
     },
+    editorPreview: {
+      title: 'Náhled editoru',
+      label: 'Ukázkový kód vykreslený s aktuálním nastavením editoru',
+    },
   },
 };
