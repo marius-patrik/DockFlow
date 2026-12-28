@@ -380,9 +380,26 @@
         {
           "key": "appearance.sidebarCollapsed",
           "label": "Collapse sidebar by default",
-          "description": "Start with the sidebar collapsed to its rail.",
+          "description": "Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "appearance.sidebarCollapseMode",
+          "label": "Sidebar collapse mode",
+          "description": "What a collapsed sidebar shows — nothing at all (no leftover icons), or the icon column. Applies immediately.",
+          "type": "select",
+          "default": "hidden",
+          "options": [
+            {
+              "label": "Hidden completely",
+              "value": "hidden"
+            },
+            {
+              "label": "Icon column",
+              "value": "icons"
+            }
+          ]
         },
         {
           "key": "appearance.sidebarWidth",
@@ -1014,9 +1031,9 @@
         {
           "key": "general.locationSwitcherIconPosition",
           "label": "Location selector icon position",
-          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately.",
+          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately.",
           "type": "select",
-          "default": "right",
+          "default": "left",
           "options": [
             {
               "label": "Right of the label",

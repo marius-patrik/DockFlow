@@ -10,6 +10,7 @@ describe('resolveShellSidebar', () => {
       railOnWindowEdge: true,
       content: 'shell',
       expanded: true,
+      collapsedHidden: false,
     });
   });
 
@@ -64,11 +65,16 @@ describe('resolveShellSidebar', () => {
     ).toBe(256);
   });
 
-  test('collapsed keeps icon column; region-hidden hides content; disabled tabs never win', () => {
+  test('collapsed hides completely by default; icons mode keeps icon column', () => {
     expect(resolveShellSidebar({ sidebarCollapsed: true })).toMatchObject({
       content: 'shell',
       expanded: false,
+      collapsedHidden: true,
     });
+    expect(
+      resolveShellSidebar({ sidebarCollapsed: true, sidebarCollapseMode: 'icons' }),
+    ).toMatchObject({ expanded: false, collapsedHidden: false });
+    expect(resolveShellSidebar({ sidebarCollapseMode: 'hidden' }).collapsedHidden).toBe(false);
     expect(resolveShellSidebar({ sidebarRegionHidden: true }).content).toBe('hidden');
     expect(
       resolveShellSidebar({ secondarySidebarOpen: true, secondarySidebarEnabled: false }).content,
