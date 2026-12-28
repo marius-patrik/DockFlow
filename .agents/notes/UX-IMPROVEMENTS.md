@@ -217,8 +217,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   in 30 s"), action where useful.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
   "Nothing here yet" without a next step.
-- [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
-  within the guide; zero jokes in errors/security.
+- [x] **P2** Personality in low-stakes copy (empty chat, new-tab page)
+  within the guide; zero jokes in errors/security — daily-rotating
+  warm line on the empty Agent chat and the non-private browser
+  new-tab page only, EN/CS/SK (`personality.*`,
+  `src/lib/microcopy/personality-line-key.ts`, unit-tested rotation
+  + locale parity); private tab, errors and security copy stay plain.
 
 ## 5. Typography
 
