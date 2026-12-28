@@ -2740,9 +2740,7 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "options": [
             {
               "label": "80",
@@ -7028,9 +7026,7 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "options": [
             {
               "label": "80",

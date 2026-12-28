@@ -8,6 +8,21 @@ type Doc = RouterOutputs['image']['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
+/**
+ * Pair each item with a content-derived React key, disambiguating
+ * exact duplicates by occurrence. Keeps keys stable across renders
+ * for the same list contents without using the array index as key.
+ */
+function keyedByOccurrence<T>(items: readonly T[], keyOf: (item: T) => string) {
+  const seen = new Map<string, number>();
+  return items.map((item, index) => {
+    const base = keyOf(item);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return { item, index, key: occurrence === 0 ? base : `${base}#${occurrence}` };
+  });
+}
+
 /** Slice 31 panel section: layers & compositing verification (§46) —
  * blend modes, opacity/fill, clipping, groups, blend-if, knockout.
  * All processing is server-side via image.* (auto-MCP). */
@@ -97,6 +112,11 @@ export function LayersSection({ doc }: { doc: Doc }) {
             {report.data.stack.map((layer, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: layer stack is positional, names may repeat
               <li key={`${layer.name}-${index}`}>
+            {keyedByOccurrence(
+              report.data.stack,
+              (layer) => `${layer.name}-${layer.kind}-${layer.group ?? ''}`,
+            ).map(({ item: layer, key }) => (
+              <li key={key}>
                 {layer.name} — {layer.kind}, {layer.blendMode}, opacity {layer.opacity}, fill{' '}
                 {layer.fillOpacity}
                 {layer.clipped ? ', clipped' : ''}

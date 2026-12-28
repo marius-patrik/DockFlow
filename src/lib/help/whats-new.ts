@@ -84,6 +84,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document keyboard shortcuts: full Word shortcut catalogue (file, editing, formatting, paragraph, styles, navigation, selection, insert, fields, tables, outline, review, view, ribbon, symbols) with a Customize Keyboard bar — search, capture-to-assign, remove, reset, conflict resolution, per-template assignments, Windows/macOS labels, ribbon keytips and print key assignments',
     surface: 'Document → View → Keyboard shortcuts',
+      'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
+    surface: 'Remote',
+    target: { kind: 'panel', panelId: 'remote' },
   },
   {
     date: '2026-12-28',
@@ -271,6 +274,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles / Styling / Settings → Appearance',
+    surface: 'Settings → Profiles',
     surface: 'Styling',
   },
   {
@@ -422,6 +426,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
@@ -2206,6 +2216,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
@@ -2279,6 +2294,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts / Repository',
   },
   {
     date: '2026-12-27',

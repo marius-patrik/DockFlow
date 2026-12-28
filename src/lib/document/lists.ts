@@ -4,7 +4,7 @@
  * list styles, heading outline numbering and OOXML abstractNum
  * round-trip. Pure + junk-tolerant; editor attrs stay in list-format.ts.
  */
-import { toAlpha, toRoman, type NumberFormat } from './list-format';
+import { type NumberFormat, toAlpha, toRoman } from './list-format';
 
 export type FollowWith = 'tab' | 'space' | 'nothing';
 export interface ListLevelDef {

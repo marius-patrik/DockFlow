@@ -5,6 +5,7 @@ import {
   materialiseCredential,
   setHostCredential,
 } from '../../src/server/hosts/credential-session';
+
 describe('host credential session', () => {
   test('memory only, per user+host, clearable', () => {
     setHostCredential('u1', 7, { kind: 'password', secret: 'x' });

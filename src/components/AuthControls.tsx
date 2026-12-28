@@ -584,6 +584,11 @@ export function AuthDialog() {
   const signInWithPasskeyRef = useRef(signInWithPasskey);
   signInWithPasskeyRef.current = signInWithPasskey;
   // Conditional UI: offer passkeys from the email field on open.
+  // The ceremony function is recreated every render; calling it via a
+  // ref keeps the effect keyed to open/mode/availability only, so it
+  // does not restart the conditional-mediation request on re-renders.
+  const signInWithPasskeyRef = useRef(signInWithPasskey);
+  signInWithPasskeyRef.current = signInWithPasskey;
   useEffect(() => {
     if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
       void signInWithPasskeyRef.current(true);
