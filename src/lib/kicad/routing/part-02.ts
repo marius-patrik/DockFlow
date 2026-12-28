@@ -7,8 +7,8 @@ import {
   resolveNetClass,
 } from '../board-setup';
 import { newUuid } from '../schematic';
-import type { Point, CornerMode, ViaType } from './part-01';
-import { dist, samePoint, pathLength, routePath, tracksFromPath, placeVia } from './part-01';
+import type { CornerMode, Point, ViaType } from './part-01';
+import { dist, pathLength, placeVia, routePath, samePoint, tracksFromPath } from './part-01';
 
 /** Route, switch layer at a point (automatic via), continue routing. */
 export function routeWithLayerSwitch(

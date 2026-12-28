@@ -2,16 +2,16 @@
 import type { BlenderSceneDocument } from '../scene-types';
 import type { NumericExpressionResult } from './part-01';
 import {
-  INPUT_CATALOGUE,
-  displayChord,
   clamp,
+  displayChord,
+  FUNCTIONS,
+  INPUT_CATALOGUE,
+  inputConflicts,
   normalizeHex,
   normalizeInput,
   resolveChord,
-  inputConflicts,
   searchBindings,
   UNIT_FACTORS,
-  FUNCTIONS,
 } from './part-01';
 
 /** Safe recursive-descent evaluator for numeric fields: arithmetic,

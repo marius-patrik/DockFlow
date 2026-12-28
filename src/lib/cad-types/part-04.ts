@@ -1,4 +1,4 @@
-import type { CadSimulationSelector, CadGenerativeMethod, CadGenerativeLoadCase } from './part-03';
+import type { CadGenerativeLoadCase, CadGenerativeMethod, CadSimulationSelector } from './part-03';
 
 export interface CadGenerativeManufacturing {
   id: string;

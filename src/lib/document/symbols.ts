@@ -7,34 +7,34 @@
  * Contract: docs/plans/document-symbols.md.
  */
 
-/** Split into declaration parts under ./symbols/ so no single file is a god-file. */
-export {
-  SYMBOL_FONTS,
-  SYMBOL_SUBSETS,
-  symbolCatalogue,
-  searchSymbols,
-  SPECIAL_CHARACTERS,
-  EMOJI_CATEGORIES,
-  searchEmoji,
-  RECENT_SYMBOL_LIMIT,
-  normalizeRecentSymbols,
-  pushRecentSymbol,
-  assignSymbolAutoCorrect,
-  normalizeEquation,
-} from './symbols/part-01';
 export type {
-  SymbolFont,
-  SymbolSubset,
-  SymbolEntry,
-  SpecialCharacter,
   EmojiCategory,
   Equation,
   EquationPreset,
+  SpecialCharacter,
+  SymbolEntry,
+  SymbolFont,
+  SymbolSubset,
 } from './symbols/part-01';
+/** Split into declaration parts under ./symbols/ so no single file is a god-file. */
+export {
+  assignSymbolAutoCorrect,
+  EMOJI_CATEGORIES,
+  normalizeEquation,
+  normalizeRecentSymbols,
+  pushRecentSymbol,
+  RECENT_SYMBOL_LIMIT,
+  SPECIAL_CHARACTERS,
+  SYMBOL_FONTS,
+  SYMBOL_SUBSETS,
+  searchEmoji,
+  searchSymbols,
+  symbolCatalogue,
+} from './symbols/part-01';
+export type { InkCandidate, InkPoint, InkStroke } from './symbols/part-02';
 export {
   EQUATION_GALLERY,
   equationPreview,
   equationTypst,
   recognizeInkEquation,
 } from './symbols/part-02';
-export type { InkPoint, InkStroke, InkCandidate } from './symbols/part-02';

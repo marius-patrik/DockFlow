@@ -5,20 +5,20 @@ import type { CadElectronicsLink } from '../cad/electronics-types';
 import type { CadRenderGalleryEntry, CadRenderScene, CadStoryboard } from '../cad/render-types';
 import type { CadViewportState } from '../cad/viewport-types';
 import type {
-  CadSheetMetalRule,
-  CadReferenceGeometry,
-  CadFeature,
-  CadParameter,
-  CadCapturedPosition,
   CadBaseFeature,
-  CadFeatureGroup,
+  CadCapturedPosition,
   CadConfiguration,
+  CadFeature,
+  CadFeatureGroup,
+  CadParameter,
+  CadReferenceGeometry,
+  CadSheetMetalRule,
 } from './part-02';
 import type {
-  CadGenerativeStudy,
-  CadCamTool,
   CadCamOperationTemplate,
   CadCamSetup,
+  CadCamTool,
+  CadGenerativeStudy,
 } from './part-04';
 
 /**

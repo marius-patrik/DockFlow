@@ -31,18 +31,18 @@ import {
 } from '../image-type-shape';
 import { protectedProcedure } from '../procedure';
 import {
-  layerOf,
-  idInput,
-  layerInput,
-  rgbInput,
   filterIdInput,
   filterParamsInput,
-  textParamsInput,
-  pathInput,
-  shapeParamsInput,
   frameParamsInput,
+  idInput,
+  layerInput,
+  layerOf,
   load,
   mutate,
+  pathInput,
+  rgbInput,
+  shapeParamsInput,
+  textParamsInput,
 } from './shared';
 
 export const imageProceduresPart02 = {

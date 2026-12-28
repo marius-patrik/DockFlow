@@ -6,10 +6,10 @@ import type {
   CadDrawingDimension,
   CadDrawingSheet,
 } from '../../cad-types';
-import type { Vec2, DrawingPrimitive } from './part-01';
+import type { DrawingPrimitive, Vec2 } from './part-01';
 import { DRAWING_GDT_SYMBOLS, drawingSheetSize } from './part-01';
 import type { ViewTransform } from './part-02';
-import { dimensionValue, arrow } from './part-03';
+import { arrow, dimensionValue } from './part-03';
 
 export function renderDimension(
   dimension: CadDrawingDimension,

@@ -1,5 +1,5 @@
 /** Part 4 of 4 — split from ../image-access-formats.ts; entry re-exports all parts. */
-import type { DescribableLayer, DescribableDocument } from './part-01';
+import type { DescribableDocument, DescribableLayer } from './part-01';
 import { formatByExtension } from './part-02';
 import type { FidelityFeature } from './part-03';
 

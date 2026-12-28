@@ -2,15 +2,15 @@
 import { z } from 'zod';
 import type { SlideShape } from './part-01';
 import {
-  slideShapeSchema,
-  slideTransitionSchema,
-  slideLayoutSchema,
+  slideBackgroundFillSchema,
+  slideCaptionCueSchema,
   slideCommentSchema,
   slideHeaderFooterSchema,
-  slideBackgroundFillSchema,
-  slideThemeSchema,
-  slideCaptionCueSchema,
+  slideLayoutSchema,
   slideRecordStrokeSchema,
+  slideShapeSchema,
+  slideThemeSchema,
+  slideTransitionSchema,
 } from './part-01';
 
 export const slideRecordingSchema = z.object({

@@ -1,14 +1,14 @@
 /** Part 2 of 2 — split from ../slide-review.ts; entry re-exports all parts. */
 import { commentCounts } from '../slide-comments-text';
-import { type SlideDeck, type SlideReviewRevision } from '../slide-model';
+import type { SlideDeck, SlideReviewRevision } from '../slide-model';
 import {
+  accessibilityCheck,
+  checkSpelling,
+  detectLanguage,
   normalizeReviewSettings,
+  reviewStatistics,
   reviewTexts,
   reviewWords,
-  checkSpelling,
-  reviewStatistics,
-  accessibilityCheck,
-  detectLanguage,
 } from './part-01';
 
 export function compareDecks(

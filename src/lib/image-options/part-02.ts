@@ -1,6 +1,6 @@
 /** Part 2 of 4 — split from ../image-options.ts; entry re-exports all parts. */
 import type { ToolOptionsDef } from './part-01';
-import { t, sel, num, txt, col, selectionFields, brushFields, sampleFields } from './part-01';
+import { brushFields, col, num, sampleFields, sel, selectionFields, t, txt } from './part-01';
 
 export const TOOL_OPTIONS_CATALOGUE: ToolOptionsDef[] = [
   {

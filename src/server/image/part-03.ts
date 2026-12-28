@@ -38,19 +38,19 @@ import {
 import { selectionToPath } from '../image-type-shape';
 import { protectedProcedure } from '../procedure';
 import {
-  HistoryState,
+  b64,
+  type HistoryState,
   historyOptionsOf,
-  layerOf,
   idInput,
   layerInput,
-  b64,
-  rawNum,
-  rawSettingsInput,
-  rawMaskInput,
-  requireAccess,
+  layerOf,
   load,
   loadHistory,
   mutate,
+  rawMaskInput,
+  rawNum,
+  rawSettingsInput,
+  requireAccess,
   store,
   storeHistory,
 } from './shared';

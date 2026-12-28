@@ -7,34 +7,34 @@
  * a silent no-op.
  */
 
+export type {
+  EdgeCase,
+  EdgeGroup,
+  GuardDecision,
+  HealthFinding,
+  HealthInput,
+  HealthLayer,
+  OpenDiagnosis,
+  PsdHeader,
+} from './image-edge-states/part-01';
 /** Split into declaration parts under ./image-edge-states/ so no single file is a god-file. */
 export {
-  EDGE_CASES,
-  searchEdgeCases,
-  edgeSummary,
-  parsePsdHeader,
   diagnoseOpen,
   documentHealth,
+  EDGE_CASES,
+  edgeSummary,
   guardEdit,
-  guardSelection,
   guardFilterOnLayer,
+  guardSelection,
+  parsePsdHeader,
+  searchEdgeCases,
 } from './image-edge-states/part-01';
-export type {
-  EdgeGroup,
-  EdgeCase,
-  PsdHeader,
-  OpenDiagnosis,
-  HealthLayer,
-  HealthInput,
-  HealthFinding,
-  GuardDecision,
-} from './image-edge-states/part-01';
+export type { ConflictLayer, QueuedOp } from './image-edge-states/part-02';
 export {
+  conflictPlan,
   guardBrush,
   historyEdge,
-  saveFailurePlan,
   jobRetryPlan,
   offlineQueuePlan,
-  conflictPlan,
+  saveFailurePlan,
 } from './image-edge-states/part-02';
-export type { QueuedOp, ConflictLayer } from './image-edge-states/part-02';

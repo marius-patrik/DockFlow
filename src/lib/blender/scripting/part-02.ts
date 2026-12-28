@@ -8,7 +8,7 @@ import type {
   BlenderScriptValue,
 } from '../scene-types';
 import {
-  Interpreter,
+  type Interpreter,
   isScriptClass,
   ScriptError,
   ScriptFacade,

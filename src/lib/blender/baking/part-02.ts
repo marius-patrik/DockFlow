@@ -4,29 +4,29 @@ import { hexToLinear, normalizeMaterials } from '../materials';
 import type { BlenderSceneDocument, Vec2, Vec3 } from '../scene-types';
 import { evaluateShaderTree } from '../shader-evaluate';
 import { normalizeUvData, unwrapMesh } from '../uv-unwrap';
-import type { BakeTypeInfo, WorldMesh, ShadePoint, BakeResult } from './part-01';
+import type { BakeResult, BakeTypeInfo, ShadePoint, WorldMesh } from './part-01';
 import {
-  BAKE_TYPE_CATALOGUE,
-  clamp01,
-  normalizeBakeSettings,
-  sub,
   add,
-  scale3,
-  dot,
+  BAKE_TYPE_CATALOGUE,
+  buildBvh,
+  clamp01,
   cross,
+  dot,
+  environmentSampler,
   length,
-  normalize3,
+  materialForFace,
   mix3,
   mul3,
-  rotateEuler,
+  normalize3,
+  normalizeBakeSettings,
   objectMesh,
-  worldMesh,
-  buildBvh,
   occluded,
-  sceneTriangles,
+  rotateEuler,
+  scale3,
   sceneLights,
-  environmentSampler,
-  materialForFace,
+  sceneTriangles,
+  sub,
+  worldMesh,
 } from './part-01';
 
 /** Bake one object into an RGBA byte grid (top row first). */

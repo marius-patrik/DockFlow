@@ -3,51 +3,51 @@
  * hyperlink/action/zoom resolution. Pure, shared by panel, server
  * procedures and smoke tests. No new dependencies. */
 
-/** Split into declaration parts under ./slide-illustrations/ so no single file is a god-file. */
-export {
-  foldText,
-  ICON_CATEGORIES,
-  SLIDE_ICONS,
-  searchIcons,
-  slideIcon,
-  iconSvgMarkup,
-  iconSvgDataUrl,
-  makeIconShape,
-  SMARTART_LAYOUTS,
-  smartArtLayout,
-  smartArtNodes,
-  SMARTART_PALETTE,
-  makeSmartArtShape,
-} from './slide-illustrations/part-01';
 export type {
+  ChartTypeId,
+  ChartTypeInfo,
   IconCategory,
   SlideIcon,
   SmartArtCategory,
   SmartArtLayout,
   SmartArtNode,
-  ChartTypeId,
-  ChartTypeInfo,
 } from './slide-illustrations/part-01';
+/** Split into declaration parts under ./slide-illustrations/ so no single file is a god-file. */
 export {
-  CHART_TYPES,
-  chartTypeInfo,
-  makeGalleryChartShape,
-  chartToGrid,
-  gridToChart,
-  histogramBins,
-  waterfallSteps,
-  quartiles,
-  normaliseLink,
-  resolveLink,
+  foldText,
+  ICON_CATEGORIES,
+  iconSvgDataUrl,
+  iconSvgMarkup,
+  makeIconShape,
+  makeSmartArtShape,
+  SLIDE_ICONS,
+  SMARTART_LAYOUTS,
+  SMARTART_PALETTE,
+  searchIcons,
+  slideIcon,
+  smartArtLayout,
+  smartArtNodes,
+} from './slide-illustrations/part-01';
+export type {
+  ActionVerdict,
+  LinkKind,
+  LinkResolution,
+  LinkVerdict,
+} from './slide-illustrations/part-02';
+export {
   actionVerdict,
+  CHART_TYPES,
+  chartToGrid,
+  chartTypeInfo,
   deckBookmarks,
   deckSections,
-  makeZoomShape,
+  gridToChart,
+  histogramBins,
   illustrationsCatalogue,
-} from './slide-illustrations/part-02';
-export type {
-  LinkKind,
-  LinkVerdict,
-  LinkResolution,
-  ActionVerdict,
+  makeGalleryChartShape,
+  makeZoomShape,
+  normaliseLink,
+  quartiles,
+  resolveLink,
+  waterfallSteps,
 } from './slide-illustrations/part-02';

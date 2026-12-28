@@ -1,5 +1,5 @@
 /** Part 3 of 4 — split from ../image-presets.ts; entry re-exports all parts. */
-import type { PresetContentType, PresetContentItem } from './part-01';
+import type { PresetContentItem, PresetContentType } from './part-01';
 import { PRESET_CONTENT_TYPES, slug } from './part-01';
 import { BUILTIN_PRESET_SETS } from './part-02';
 

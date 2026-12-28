@@ -9,7 +9,7 @@ import type {
   BlenderWorkspaces,
 } from '../scene-types';
 import type { SearchEntry } from './part-01';
-import { WORKSPACES_CATALOGUE, THEME_PRESETS, SEARCH_CATALOGUE } from './part-01';
+import { SEARCH_CATALOGUE, THEME_PRESETS, WORKSPACES_CATALOGUE } from './part-01';
 
 export const BUILTIN_LAYOUTS: [
   string,

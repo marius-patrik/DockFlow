@@ -7,13 +7,13 @@ import {
   serializePrettyLibrary,
 } from '../library-files';
 import { bgaRowLetter } from '../symbol-editor';
-import type { EditorPad, EditableFootprint, PadArrayOptions } from './part-01';
+import type { EditableFootprint, EditorPad, PadArrayOptions } from './part-01';
 import {
-  round,
-  editableFromDef,
   defFromEditable,
-  textGraphic,
+  editableFromDef,
   generateCourtyard,
+  round,
+  textGraphic,
   wizardFootprint,
 } from './part-01';
 

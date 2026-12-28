@@ -9,31 +9,31 @@
  * report backs the panel, MCP agents, unit tests and cad-smoke.
  */
 
-/** Split into declaration parts under ./verification/ so no single file is a god-file. */
-export {
-  CAD_HARNESSES,
-  CAD_FIXTURES,
-  compareMassProperties,
-  compareStepRoundTrip,
-  CAD_FEATURE_MATRIX,
-} from './verification/part-01';
 export type {
+  CadFeatureMatrixEntry,
+  CadFixture,
   CadHarnessId,
   CadVerificationCheck,
   CadVerificationReport,
-  CadFixture,
-  CadFeatureMatrixEntry,
+} from './verification/part-01';
+/** Split into declaration parts under ./verification/ so no single file is a god-file. */
+export {
+  CAD_FEATURE_MATRIX,
+  CAD_FIXTURES,
+  CAD_HARNESSES,
+  compareMassProperties,
+  compareStepRoundTrip,
 } from './verification/part-01';
 export {
+  assemblyHarness,
+  boxOverlapVolume,
+  camHarness,
   compareFeatureMatrix,
+  drawingHarness,
+  runPureVerification,
   sheetMetalHarness,
   simulationHarness,
-  camHarness,
-  drawingHarness,
-  boxOverlapVolume,
-  assemblyHarness,
   sketchSolverHarness,
-  runPureVerification,
-  verificationReport,
   verificationCatalogue,
+  verificationReport,
 } from './verification/part-02';

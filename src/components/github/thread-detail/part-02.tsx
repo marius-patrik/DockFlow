@@ -30,8 +30,8 @@ import {
   useInvalidateGitHub,
 } from '../shared';
 import { CommentTools, EditThread, ThreadMeta } from '../thread-meta';
-import type { ReviewEvent, QueuedReviewComment } from './part-01';
-import { BackBar, useComment, InlineCommentForm, ReviewComments } from './part-01';
+import type { QueuedReviewComment, ReviewEvent } from './part-01';
+import { BackBar, InlineCommentForm, ReviewComments, useComment } from './part-01';
 
 export function ReviewPanel({
   owner,

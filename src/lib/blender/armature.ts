@@ -5,25 +5,25 @@
  * (authoritative) and the panel echo. Contract:
  * docs/plans/blender-armature.md. */
 
+export type { ArmatureOperator, ArmatureOperatorOptions } from './armature/part-01';
 /** Split into declaration parts under ./armature/ so no single file is a god-file. */
 export {
+  ARMATURE_CATALOGUE,
   ARMATURE_DISPLAYS,
   BONE_CONSTRAINT_TYPES,
-  SKIN_MODES,
-  ARMATURE_CATALOGUE,
-  rotateEuler,
-  identityPose,
-  defaultBone,
-  defaultArmature,
-  normalizeArmatures,
   boneHierarchy,
-  mirrorBoneName,
-  selectMirrorBones,
-  selectCollectionBones,
-  evaluateArmature,
   computeSkinWeights,
+  defaultArmature,
+  defaultBone,
   deformVertices,
+  evaluateArmature,
+  identityPose,
+  mirrorBoneName,
   motionPaths,
+  normalizeArmatures,
+  rotateEuler,
+  SKIN_MODES,
+  selectCollectionBones,
+  selectMirrorBones,
 } from './armature/part-01';
-export type { ArmatureOperator, ArmatureOperatorOptions } from './armature/part-01';
 export { applyArmatureOperator } from './armature/part-02';

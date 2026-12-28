@@ -6,23 +6,23 @@
  * never in the client.
  */
 
+export type { ChartData, ChartInfo, ChartPatch, ChartSeriesData } from './sheet-charts/part-01';
 /** Split into declaration parts under ./sheet-charts/ so no single file is a god-file. */
 export {
+  addChartSeries,
   CHART_TYPES,
   chartFamily,
-  isStacked,
-  isPercentStacked,
-  deriveSeries,
-  listCharts,
   createChart,
-  recommendedCharts,
-  updateChart,
   deleteChart,
-  switchChartRowColumn,
-  addChartSeries,
-  setChartSeries,
-  removeChartSeries,
+  deriveSeries,
+  isPercentStacked,
+  isStacked,
+  listCharts,
   niceAxis,
+  recommendedCharts,
+  removeChartSeries,
+  setChartSeries,
+  switchChartRowColumn,
+  updateChart,
 } from './sheet-charts/part-01';
-export type { ChartInfo, ChartPatch, ChartSeriesData, ChartData } from './sheet-charts/part-01';
 export { chartData } from './sheet-charts/part-02';

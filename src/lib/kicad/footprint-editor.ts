@@ -10,48 +10,48 @@
  * Dimensions mm, KiCad convention (x right, y down).
  */
 
-/** Split into declaration parts under ./footprint-editor/ so no single file is a god-file. */
-export {
-  PAD_TYPES,
-  PAD_SHAPES,
-  editableFromDef,
-  editableFromBoardFootprint,
-  defFromEditable,
-  generateCourtyard,
-  generateSilkscreen,
-  polarityMarker,
-  createFootprint,
-  wizardFootprint,
-  bgaBallMap,
-  depopulateBalls,
-} from './footprint-editor/part-01';
-export type {
-  PadType,
-  PadShape,
-  EditorPad,
-  EditableFootprint,
-  CreateFootprintOptions,
-  FootprintWizardKind,
-  FootprintWizardOptions,
-  PadArrayOptions,
-} from './footprint-editor/part-01';
-export {
-  padArrayPads,
-  applyPadArray,
-  builtinEditableFootprints,
-  copyFootprintToLibrary,
-  footprintFromBoardInstance,
-  exportFootprint,
-  importFootprint,
-  exportFootprintLibrary,
-  importFootprintLibrary,
-} from './footprint-editor/part-02';
 export { footprintBounds } from './footprint-bounds';
 export {
   checkFootprint,
   ipc7351Name,
   pinPadMapping,
 } from './footprint-checks';
+export type {
+  CreateFootprintOptions,
+  EditableFootprint,
+  EditorPad,
+  FootprintWizardKind,
+  FootprintWizardOptions,
+  PadArrayOptions,
+  PadShape,
+  PadType,
+} from './footprint-editor/part-01';
+/** Split into declaration parts under ./footprint-editor/ so no single file is a god-file. */
+export {
+  bgaBallMap,
+  createFootprint,
+  defFromEditable,
+  depopulateBalls,
+  editableFromBoardFootprint,
+  editableFromDef,
+  generateCourtyard,
+  generateSilkscreen,
+  PAD_SHAPES,
+  PAD_TYPES,
+  polarityMarker,
+  wizardFootprint,
+} from './footprint-editor/part-01';
+export {
+  applyPadArray,
+  builtinEditableFootprints,
+  copyFootprintToLibrary,
+  exportFootprint,
+  exportFootprintLibrary,
+  footprintFromBoardInstance,
+  importFootprint,
+  importFootprintLibrary,
+  padArrayPads,
+} from './footprint-editor/part-02';
 export {
   footprintLibraryTree,
   searchFootprints,

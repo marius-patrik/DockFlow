@@ -10,12 +10,12 @@ import {
   slidePlaceholderSchema,
 } from '../slide-model';
 import {
-  PLACEHOLDER_TYPES,
-  PROMPTS,
+  backgroundStyle12,
   ensureMasters,
   mapMaster,
+  PLACEHOLDER_TYPES,
+  PROMPTS,
   propagateMaster,
-  backgroundStyle12,
 } from './part-01';
 
 export function applyMasterTheme(deck: SlideDeck, masterId: string, theme: SlideTheme): SlideDeck {

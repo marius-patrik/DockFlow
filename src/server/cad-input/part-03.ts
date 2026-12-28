@@ -1,6 +1,6 @@
 /** Part 3 of 4 — split from ../cad-input.ts; entry re-exports all parts. */
 import { z } from 'zod';
-import { num, featureId, featureName, vec3 } from './part-01';
+import { featureId, featureName, num, vec3 } from './part-01';
 
 export const transformInput = z.object({ translation: vec3, rotation: vec3 });
 

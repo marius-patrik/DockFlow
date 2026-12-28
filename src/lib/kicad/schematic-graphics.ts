@@ -5,28 +5,28 @@
  * heads round-trip through parse/serialize in schematic.ts.
  */
 
+export type {
+  GraphicFill,
+  GraphicOp,
+  GraphicStroke,
+  GraphicTextStyle,
+  PageSetup,
+  SchematicGraphic,
+  TableCell,
+  TitleBlockFields,
+} from './schematic-graphics/part-01';
 /** Split into declaration parts under ./schematic-graphics/ so no single file is a god-file. */
 export {
-  PAPER_SIZES_MM,
   defaultPageSetup,
-  normalizePageSetup,
-  pageDimensions,
   drawingSheetFrame,
   GRAPHIC_HEADS,
-  parseGraphic,
   graphicToSexpr,
+  normalizePageSetup,
+  PAPER_SIZES_MM,
+  pageDimensions,
   pageSetupToSexpr,
+  parseGraphic,
   parsePageSetup,
 } from './schematic-graphics/part-01';
-export type {
-  GraphicTextStyle,
-  GraphicStroke,
-  GraphicFill,
-  TableCell,
-  SchematicGraphic,
-  TitleBlockFields,
-  PageSetup,
-  GraphicOp,
-} from './schematic-graphics/part-01';
-export { applyGraphicOp, graphicHyperlinks, plotSchematic } from './schematic-graphics/part-02';
 export type { PlotSheetOptions } from './schematic-graphics/part-02';
+export { applyGraphicOp, graphicHyperlinks, plotSchematic } from './schematic-graphics/part-02';

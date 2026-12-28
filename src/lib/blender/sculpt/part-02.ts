@@ -3,16 +3,16 @@ import { faceCentroid } from '../mesh-geometry';
 import type { SculptBrush, SculptDab, SculptData } from './part-01';
 import {
   clamp,
+  cloneSculptMesh,
+  dot,
+  neighborLists,
   normalizeSculptBrush,
   sculptFalloffWeight,
-  cloneSculptMesh,
-  vertexNormals,
-  neighborLists,
-  symmetryDabs,
-  sub,
-  dot,
   sculptPressureResponse,
   stabilizeStroke,
+  sub,
+  symmetryDabs,
+  vertexNormals,
 } from './part-01';
 
 /** Apply one brush stroke. Returns a new mesh; input is untouched. */

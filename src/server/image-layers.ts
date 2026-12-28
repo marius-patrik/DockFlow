@@ -6,7 +6,6 @@
  */
 import sharp from 'sharp';
 import {
-  alphaMaskOf,
   applyKnockout,
   blendIfFactor,
   blendRgb,

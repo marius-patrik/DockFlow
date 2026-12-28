@@ -1,19 +1,19 @@
 /** Part 2 of 2 — split from ../sheet-charts.ts; entry re-exports all parts. */
 import { parseA1Range } from '../sheet-a1-range';
 import type { SheetChart, SheetWorkbook, SheetWorksheet } from '../sheet-model';
-import type { ChartSeriesData, ChartData } from './part-01';
+import type { ChartData, ChartSeriesData } from './part-01';
 import {
-  isStacked,
-  isPercentStacked,
   cellValue,
-  isNumber,
-  rangeCells,
-  parseRange,
   findChart,
-  paletteColors,
-  niceAxis,
-  linearRegression,
   fmt,
+  isNumber,
+  isPercentStacked,
+  isStacked,
+  linearRegression,
+  niceAxis,
+  paletteColors,
+  parseRange,
+  rangeCells,
 } from './part-01';
 
 export function computeTrendline(

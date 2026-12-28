@@ -38,10 +38,10 @@ import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import {
   publishEditorActions,
-  useUserSnippets,
-  useEditorOmnibar,
   RealFileEditor,
   UNTITLED_KEY,
+  useEditorOmnibar,
+  useUserSnippets,
 } from './part-01';
 
 /**

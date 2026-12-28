@@ -9,41 +9,41 @@
  * (auto-MCP). Contract: docs/plans/document-smartart.md.
  */
 
-/** Split into declaration parts under ./smartart/ so no single file is a god-file. */
-export {
-  SMARTART_CATEGORIES,
-  SMARTART_LAYOUTS,
-  smartArtLayout,
-  SMARTART_COLOUR_SCHEMES,
-  SMARTART_STYLES,
-  sampleSmartArtItems,
-  normalizeSmartArt,
-  defaultSmartArt,
-  changeSmartArtLayout,
-  resetSmartArt,
-  addSmartArtItem,
-  removeSmartArtItem,
-  moveSmartArtItem,
-  setSmartArtItemLevel,
-  setSmartArtItemText,
-  smartArtToText,
-} from './smartart/part-01';
 export type {
+  DocumentSmartArt,
   SmartArtCategory,
-  SmartArtLayout,
   SmartArtColour,
   SmartArtColourScheme,
-  SmartArtStyle,
-  SmartArtItem,
-  DocumentSmartArt,
-  SmartArtNodeShape,
-  SmartArtNode,
   SmartArtConnector,
   SmartArtGeometry,
+  SmartArtItem,
+  SmartArtLayout,
+  SmartArtNode,
+  SmartArtNodeShape,
+  SmartArtStyle,
+} from './smartart/part-01';
+/** Split into declaration parts under ./smartart/ so no single file is a god-file. */
+export {
+  addSmartArtItem,
+  changeSmartArtLayout,
+  defaultSmartArt,
+  moveSmartArtItem,
+  normalizeSmartArt,
+  removeSmartArtItem,
+  resetSmartArt,
+  SMARTART_CATEGORIES,
+  SMARTART_COLOUR_SCHEMES,
+  SMARTART_LAYOUTS,
+  SMARTART_STYLES,
+  sampleSmartArtItems,
+  setSmartArtItemLevel,
+  setSmartArtItemText,
+  smartArtLayout,
+  smartArtToText,
 } from './smartart/part-01';
 export {
+  smartArtBoxStyle,
   smartArtGeometry,
   smartArtSvg,
   smartArtToShapes,
-  smartArtBoxStyle,
 } from './smartart/part-02';

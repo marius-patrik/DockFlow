@@ -2,7 +2,7 @@
 import { newUuid } from '../schematic';
 import { normalizePageSetup, pageSetupToSexpr } from '../schematic-graphics';
 import { atom, headOf, list, type SExpr, serializeSexpr, str } from '../sexpr';
-import type { BoardGraphic, Board } from './part-01';
+import type { Board, BoardGraphic } from './part-01';
 import { netName } from './part-01';
 import { f } from './part-02';
 

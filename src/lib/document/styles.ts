@@ -9,38 +9,38 @@
  * helpers shared by the editor extension and the Typst serializer.
  */
 
+export type {
+  DocumentStyle,
+  DocumentStyleKind,
+  ResolvedDocumentStyle,
+  StyleCharacter,
+  StyleTextAlign,
+} from './styles/part-01';
 /** Split into declaration parts under ./styles/ so no single file is a god-file. */
 export {
-  DOCUMENT_STYLES,
-  styleCatalogue,
-  documentStyle,
-  normalizeStyleId,
-  isUserStyleId,
-  headingStyleId,
-  resolveDocumentStyle,
-  styleCharacterCss,
-  paragraphStyleCss,
   characterStyleCss,
+  DOCUMENT_STYLES,
+  documentStyle,
+  headingStyleId,
+  isUserStyleId,
+  normalizeStyleId,
+  paragraphStyleCss,
+  resolveDocumentStyle,
+  styleCatalogue,
+  styleCharacterCss,
 } from './styles/part-01';
-export type {
-  DocumentStyleKind,
-  StyleTextAlign,
-  StyleCharacter,
-  DocumentStyle,
-  ResolvedDocumentStyle,
-} from './styles/part-01';
+export type { CapturedFormatting, StyleShortcutEvent } from './styles/part-02';
 export {
-  typstStyleFunction,
-  typstStyleDefinitions,
-  stylesInUse,
-  normalizeCustomStyles,
-  styleFromSelection,
-  styleUpdatedFromSelection,
-  styleDescription,
   customStyleCssRules,
   exportStylesJson,
   importStylesJson,
   mergeImportedStyles,
+  normalizeCustomStyles,
+  styleDescription,
+  styleFromSelection,
   styleShortcutMatches,
+  stylesInUse,
+  styleUpdatedFromSelection,
+  typstStyleDefinitions,
+  typstStyleFunction,
 } from './styles/part-02';
-export type { CapturedFormatting, StyleShortcutEvent } from './styles/part-02';

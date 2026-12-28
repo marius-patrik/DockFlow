@@ -30,7 +30,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
-import { HARMONY_RULES, ColourReadout } from './part-01';
+import { ColourReadout, HARMONY_RULES } from './part-01';
 
 export function SwatchesPanel({
   doc,

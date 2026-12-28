@@ -2,13 +2,13 @@
 import { graphicToSexpr, pageSetupToSexpr } from '../schematic-graphics';
 import { atom, formatNumber, list, type SList, serializeSexpr, str } from '../sexpr';
 import { type SymbolDef, symbolDefToSexpr } from '../symbol-library';
-import type { Schematic, Net } from './part-01';
+import type { Net, Schematic } from './part-01';
 import {
   defaultErcSettings,
   expandBusMembers,
   isBusName,
-  symbolDefFor,
   placedPins,
+  symbolDefFor,
 } from './part-01';
 
 /** Connectivity compiler: pins + wire endpoints + junctions + labels → nets. */

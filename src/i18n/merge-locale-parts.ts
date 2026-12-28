@@ -5,9 +5,7 @@
  * would drop earlier subtrees; later parts win on leaf conflicts,
  * matching duplicate-key semantics in the original single literal.
  */
-export function mergeLocaleParts(
-  ...parts: Record<string, unknown>[]
-): Record<string, unknown> {
+export function mergeLocaleParts(...parts: Record<string, unknown>[]): Record<string, unknown> {
   const merged: Record<string, unknown> = {};
   for (const part of parts) {
     for (const [key, value] of Object.entries(part)) {

@@ -7,13 +7,13 @@ import type {
 } from '../../document-types';
 import { DOCUMENT_STYLES, type DocumentStyle } from '../styles';
 import {
-  EFFECTS_SETS,
   DEFAULT_DOCUMENT_DESIGN,
-  recordOf,
-  textOf,
+  EFFECTS_SETS,
   normalizeDocumentDesign,
-  styleSetOf,
+  recordOf,
   spacingSetOf,
+  styleSetOf,
+  textOf,
 } from './part-01';
 
 /**

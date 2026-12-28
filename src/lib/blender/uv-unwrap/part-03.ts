@@ -1,18 +1,18 @@
 import type { BlenderMesh, BlenderUvMap, Vec2, Vec3 } from '../scene-types';
 import type { UvEditOperator, UvEditOptions } from './part-01';
 import {
-  EPS,
   clamp,
-  normalizeUvData,
-  withUv,
-  uvIslands,
+  dot3,
+  EPS,
   islandBounds,
-  translateIsland,
+  meshBounds,
+  normalize3,
+  normalizeUvData,
   packUvIslands,
   sub3,
-  dot3,
-  normalize3,
-  meshBounds,
+  translateIsland,
+  uvIslands,
+  withUv,
 } from './part-01';
 import { faceArea3d, faceAreaUv } from './part-02';
 

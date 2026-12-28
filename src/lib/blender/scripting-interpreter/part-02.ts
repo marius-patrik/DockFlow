@@ -1,11 +1,11 @@
 /** Part 2 of 4 — split from ../scripting-interpreter.ts; entry re-exports all parts. */
-import type { ScriptBuiltin, ScriptRuntimeValue, Token, Expression, Statement } from './part-01';
+import type { Expression, ScriptBuiltin, ScriptRuntimeValue, Statement, Token } from './part-01';
 import {
-  ScriptFacade,
   isScriptBuiltin,
-  isScriptClosure,
   isScriptClass,
+  isScriptClosure,
   ScriptError,
+  ScriptFacade,
   tokenize,
 } from './part-01';
 

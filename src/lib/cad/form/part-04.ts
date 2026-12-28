@@ -1,25 +1,25 @@
 /** Part 4 of 4 — split from ../form.ts; entry re-exports all parts. */
 import type { CadFormBody, CadFormFeature } from '../../cad-types';
-import type { Vec3, FormNet } from './part-01';
+import type { FormNet, Vec3 } from './part-01';
 import {
-  finite,
-  clampInt,
   add,
-  sub,
-  scale,
+  clampInt,
   dot,
-  length,
   edgeKey,
+  finite,
+  length,
+  scale,
+  sub,
   subdivideFormNet,
 } from './part-01';
 import type { ResolvedForm } from './part-02';
-import { analyzeForm, interpolateFormNet, resolveFormNet, normalizeFormBody } from './part-02';
+import { analyzeForm, interpolateFormNet, normalizeFormBody, resolveFormNet } from './part-02';
 import {
-  formEdges,
-  subdivideFormBody,
   expandFormSymmetry,
+  formEdges,
   interpolateFormBody,
   segmentIntersectsTriangle,
+  subdivideFormBody,
 } from './part-03';
 
 export function trianglesIntersect(first: Vec3[], second: Vec3[]): boolean {

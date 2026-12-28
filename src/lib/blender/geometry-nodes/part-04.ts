@@ -7,8 +7,22 @@ import type {
   BlenderObject,
   BlenderSceneDocument,
 } from '../scene-types';
-import type { GeometryDomain, GeometryValue, FieldContext, FieldValue, SocketValue } from './part-01';
-import { geometryNodeDefinition, geometryFromMesh, cloneGeometry, isGeometry, pointContexts, faceContexts, instanceContexts } from './part-01';
+import type {
+  FieldContext,
+  FieldValue,
+  GeometryDomain,
+  GeometryValue,
+  SocketValue,
+} from './part-01';
+import {
+  cloneGeometry,
+  faceContexts,
+  geometryFromMesh,
+  geometryNodeDefinition,
+  instanceContexts,
+  isGeometry,
+  pointContexts,
+} from './part-01';
 import type { EvalEnv } from './part-02';
 import { realizeGeometry } from './part-02';
 import { evaluateNode } from './part-03';

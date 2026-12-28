@@ -9,8 +9,8 @@ import type {
 } from '../../cad-types';
 import { offsetPolygon } from '../cam';
 import { CamSurfaceModel, geometryBounds } from '../cam-surface';
-import type { Pt, Vec3, CuttingProcess } from './part-01';
-import { clamp, CUTTING_PROCESSES } from './part-01';
+import type { CuttingProcess, Pt, Vec3 } from './part-01';
+import { CUTTING_PROCESSES, clamp } from './part-01';
 
 /** Cut speed (mm/min) + power setting by process/material/thickness. */
 export function cuttingParameters(

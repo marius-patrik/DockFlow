@@ -7,11 +7,18 @@ import type {
   BlenderViewLayer,
 } from '../scene-types';
 import type { RenderOperator } from './part-01';
-import { obj, newId } from './part-01';
+import { newId, obj } from './part-01';
 import type { RenderPlan } from './part-02';
 import { normalizeRender, renderPlan } from './part-02';
 import type { CompositorBuffer, CompositorEvaluation } from './part-03';
-import { metadataStamp, COMPOSITOR_CATALOGUE, makeBuffer, cloneBuffer, mapPixels, evaluateNode } from './part-03';
+import {
+  COMPOSITOR_CATALOGUE,
+  cloneBuffer,
+  evaluateNode,
+  makeBuffer,
+  mapPixels,
+  metadataStamp,
+} from './part-03';
 
 /** Topological compositor evaluation over a capped RGBA buffer.
  * Cycles are reported and broken, never looped. */

@@ -2,7 +2,6 @@ import {
   type SlideDeck,
   type SlideTransition,
   slideTransitionSchema,
-  TRANSITION_KINDS,
   type TransitionKind,
 } from './slide-model';
 

@@ -8,48 +8,48 @@
  * docs/plans/document-accessibility.md.
  */
 
-/** Split into declaration parts under ./accessibility/ so no single file is a god-file. */
-export {
-  A11Y_RULES,
-  A11Y_LANGUAGES,
-  isValidLanguageTag,
-  normalizeA11yMetadata,
-  normalizeA11ySettings,
-  nodeText,
-  normalizeAltText,
-  collectAltTextTargets,
-  applyAltText,
-  generateAltDescription,
-  contrastRatio,
-  headingTree,
-} from './accessibility/part-01';
 export type {
-  A11ySeverity,
-  A11yRule,
   A11yMetadata,
+  A11yRule,
   A11ySettings,
-  AltTextKind,
+  A11ySeverity,
   AltText,
+  AltTextKind,
   AltTextTarget,
   GeneratedAlt,
   HeadingEntry,
   ReadingOrderEntry,
 } from './accessibility/part-01';
+/** Split into declaration parts under ./accessibility/ so no single file is a god-file. */
 export {
-  readingOrder,
-  designateTableHeader,
-  structureTree,
-  parseWebVtt,
-  validateCaptions,
-  announcementFor,
-  accessibilityGate,
-  checkAccessibility,
-  accessibilityCatalogue,
-} from './accessibility/part-02';
+  A11Y_LANGUAGES,
+  A11Y_RULES,
+  applyAltText,
+  collectAltTextTargets,
+  contrastRatio,
+  generateAltDescription,
+  headingTree,
+  isValidLanguageTag,
+  nodeText,
+  normalizeA11yMetadata,
+  normalizeA11ySettings,
+  normalizeAltText,
+} from './accessibility/part-01';
 export type {
-  StructureNode,
-  CaptionCue,
-  AnnouncementEvent,
   A11yIssue,
   A11yReport,
+  AnnouncementEvent,
+  CaptionCue,
+  StructureNode,
+} from './accessibility/part-02';
+export {
+  accessibilityCatalogue,
+  accessibilityGate,
+  announcementFor,
+  checkAccessibility,
+  designateTableHeader,
+  parseWebVtt,
+  readingOrder,
+  structureTree,
+  validateCaptions,
 } from './accessibility/part-02';

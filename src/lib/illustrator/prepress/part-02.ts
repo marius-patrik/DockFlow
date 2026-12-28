@@ -1,13 +1,13 @@
 import { cmykToHex, hexToCmyk } from '../colour';
 import { type Artboard, nodeBounds, nodeSubpaths, type VectorDocument } from '../model';
-import type { LinkEntry, PrintSettings, PrintPage } from './part-01';
+import type { LinkEntry, PrintPage, PrintSettings } from './part-01';
 import {
-  walk,
-  separations,
   linkInventory,
   parsePrintRange,
-  resolvePrintSettings,
   placementOrigin,
+  resolvePrintSettings,
+  separations,
+  walk,
 } from './part-01';
 
 /** Print page plan: range, reverse order, fit/custom scale, tiling with

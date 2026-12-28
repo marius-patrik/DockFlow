@@ -1,8 +1,17 @@
 /** Part 4 of 4 — split from ../cad-input.ts; entry re-exports all parts. */
 import { z } from 'zod';
-import { MAX_DOCUMENT_BYTES, num, featureId, featureName, vec3 } from './part-01';
+import { featureId, featureName, MAX_DOCUMENT_BYTES, num, vec3 } from './part-01';
 import { featureInput } from './part-02';
-import { transformInput, simulationStudyInput, generativeStudyInput, camToolInput, camSetupInput, camTemplateInput, drawingInput, vec3Input } from './part-03';
+import {
+  camSetupInput,
+  camTemplateInput,
+  camToolInput,
+  drawingInput,
+  generativeStudyInput,
+  simulationStudyInput,
+  transformInput,
+  vec3Input,
+} from './part-03';
 
 export const renderSceneInput = z.object({
   id: featureId,

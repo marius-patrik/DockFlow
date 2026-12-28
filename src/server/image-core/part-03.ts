@@ -1,10 +1,22 @@
 import sharp from 'sharp';
 import { omitUndefined } from '../../lib/omit-undefined';
 import { applyFilterRaw } from '../image-filters';
-import type { AdjustmentType, AdjustmentParams, ImageLayer, ImageSelection, ImageDocument } from './part-01';
-import { newId, blankPng } from './part-01';
+import type {
+  AdjustmentParams,
+  AdjustmentType,
+  ImageDocument,
+  ImageLayer,
+  ImageSelection,
+} from './part-01';
+import { blankPng, newId } from './part-01';
 import type { Raw } from './part-02';
-import { rawPng, clamp255, compositeOver, applyAdjustmentPixel, blurredSilhouette } from './part-02';
+import {
+  applyAdjustmentPixel,
+  blurredSilhouette,
+  clamp255,
+  compositeOver,
+  rawPng,
+} from './part-02';
 import { addLayerMask } from './part-04';
 
 export async function renderLayerWithStyles(

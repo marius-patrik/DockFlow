@@ -8,18 +8,18 @@ import {
 } from '../image-filter-gallery';
 import type { FilterId, FilterParams, Raw } from './part-01';
 import {
+  boxKernel,
+  cellFilter,
   clamp,
   clamp01,
+  clouds,
+  convolve,
+  gaussianKernel,
+  medianFilter,
+  remap,
   rng,
   sampleBilinear,
   separable,
-  gaussianKernel,
-  boxKernel,
-  convolve,
-  medianFilter,
-  remap,
-  cellFilter,
-  clouds,
 } from './part-01';
 
 export function filterRaw(

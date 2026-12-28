@@ -7,33 +7,33 @@
  * panel and MCP agents paint identically and deterministically.
  * The sculpt mask protects painting too (masked = locked surface). */
 
-/** Split into declaration parts under ./paint/ so no single file is a god-file. */
-export {
-  PAINT_TOOLS,
-  PAINT_BLEND_MODES,
-  defaultPaintBrush,
-  normalizePaintBrush,
-  paintDataOf,
-  blendChannel,
-  weightToColor,
-  DEFAULT_PALETTE,
-  gradientPaletteColor,
-  applyPaintStroke,
-  PAINT_OPERATORS,
-} from './paint/part-01';
 export type {
-  PaintMode,
-  PaintTool,
   PaintBlendMode,
   PaintBrush,
+  PaintMode,
   PaintOperator,
   PaintOperatorOptions,
+  PaintTool,
 } from './paint/part-01';
+/** Split into declaration parts under ./paint/ so no single file is a god-file. */
+export {
+  applyPaintStroke,
+  blendChannel,
+  DEFAULT_PALETTE,
+  defaultPaintBrush,
+  gradientPaletteColor,
+  normalizePaintBrush,
+  PAINT_BLEND_MODES,
+  PAINT_OPERATORS,
+  PAINT_TOOLS,
+  paintDataOf,
+  weightToColor,
+} from './paint/part-01';
+export type { PaintSample, PaintStatistics, VertexGroupOperator } from './paint/part-02';
 export {
   applyPaintOperator,
-  VERTEX_GROUP_OPERATORS,
   applyVertexGroupOperator,
-  samplePaint,
   paintStatistics,
+  samplePaint,
+  VERTEX_GROUP_OPERATORS,
 } from './paint/part-02';
-export type { VertexGroupOperator, PaintSample, PaintStatistics } from './paint/part-02';

@@ -6,39 +6,39 @@
  * to line/arc segments at an explicit resolution.
  */
 
+export type { SketchHealth, SketchPoint, SketchProfile } from './sketch-geometry/part-01';
 /** Split into declaration parts under ./sketch-geometry/ so no single file is a god-file. */
 export {
-  entityEndpoints,
-  entityMidpoint,
-  entityLength,
-  circleThrough,
   arcSweep,
-  buildLineChain,
-  buildRectangle,
-  buildCircle,
+  breakEntity,
   buildArc,
+  buildCircle,
+  buildConic,
   buildEllipse,
+  buildLineChain,
   buildPolygon,
+  buildRectangle,
   buildSlot,
   buildSpline,
-  buildConic,
-  moveCopyEntities,
-  rotateEntities,
-  mirrorEntities,
+  chamferCorner,
+  circleThrough,
   circularPattern,
-  rectangularPattern,
+  entityEndpoints,
+  entityLength,
+  entityMidpoint,
+  filletCorner,
+  mirrorEntities,
+  moveCopyEntities,
   offsetEntities,
+  rectangularPattern,
+  rotateEntities,
   scaleEntities,
   trimExtendLine,
-  breakEntity,
-  filletCorner,
-  chamferCorner,
 } from './sketch-geometry/part-01';
-export type { SketchPoint, SketchProfile, SketchHealth } from './sketch-geometry/part-01';
+export type { SnapCandidate } from './sketch-geometry/part-02';
 export {
-  sketchHealth,
-  snapCandidates,
   CAD_SKETCH_BUILDERS,
   CAD_SKETCH_TRANSFORMS,
+  sketchHealth,
+  snapCandidates,
 } from './sketch-geometry/part-02';
-export type { SnapCandidate } from './sketch-geometry/part-02';

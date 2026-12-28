@@ -5,6 +5,32 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      '3D Model Performance: scene statistics with instancing draw-call analysis, frame-budget estimate, simplify/streaming/LOD plans, dependency-graph tagging, undo memory budget, simulation/render/bake job queue, texture cache and deterministic scene hash',
+    surface: '3D Model sidebar → Performance & large scenes',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Image Filters verification: blur/distort/noise/pixelate/render/sharpen/stylize/gallery catalogue with server probes, smart-filter stack and fade, availability matrix and composite preview',
+    surface: 'Image panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'PCB canvas navigation: zoom stays anchored under your cursor, drag to box-select (left-to-right contained, right-to-left intersecting), click repeatedly to cycle overlapping pads/footprints/tracks, PageUp/PageDown switch copper layers, Shift+PageUp swaps the routing layer pair, M flips the board view for bottom-side work, and the ratsnest/zone-fill/footprint-text toggles now change the canvas',
+    surface: 'PCB → Board canvas',
+    target: { kind: 'panel', panelId: 'kicad' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Image export extras: export a colour lookup table (.cube/.3dl) baked from your adjustment layers, package a document with its linked assets and a fonts report, and export work paths to Illustrator (.ai/.eps)',
+    surface: 'Image → Package, LUT & paths',
+    target: { kind: 'panel', panelId: 'image' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
     surface: 'Remote',
     target: { kind: 'panel', panelId: 'remote' },
@@ -14,6 +40,20 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     title:
       'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
     surface: 'Vector → Prepress',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Vector web export completed: canvas Slice tool (Shift+K) with per-slice URL/alt/background options, Save for Web colour-table editor with locks, clickable PDF hyperlink annotations, and batch export with live progress and cancel',
+    surface: 'Vector → Export',
+    target: { kind: 'panel', panelId: 'illustrator' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Video subtitle provider: add your own OpenSubtitles API key and account in the Subtitles section — stored server-side on your account, never shown again; search/download state plainly when unconfigured',
+    surface: 'Video sidebar → Subtitles',
+    target: { kind: 'panel', panelId: 'video' },
   },
   {
     date: '2026-12-28',
@@ -180,12 +220,6 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     surface: 'Slide panel',
   },
   {
-    date: '2026-12-28',
-    title:
-      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
-    surface: 'Document → Insert',
-  },
-  {
     date: '2026-12-27',
     title:
       'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
@@ -219,7 +253,6 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
-    surface: 'Settings → Profiles',
     surface: 'Styling',
   },
   {
@@ -461,12 +494,6 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
-    surface: 'Repository',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
   },
@@ -611,41 +638,5 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     title:
       'PCB navigate & inspect: find footprints, nets and text and jump to them, filter selection by item kind with counts, measure with snap, net/length/clearance inspectors, zoom to fit board or selection, ratsnest/zone-fill/footprint-text toggles',
     surface: 'PCB',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'PCB project settings: project net classes, board design-rule constraints, text and graphics defaults, field name templates, pinned libraries, simulation model paths and 3D model search paths, imported and exported with the real .kicad_pro project file',
-    surface: 'PCB',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'PCB schematic directives: swap pins within a placed unit, auto-place the remaining units of a package, place net-class directive labels with custom clearance/track/priority rule parameters, see net assignments and conflicts, and SPICE directives listed separately from net directives',
-    surface: 'PCB',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
-    surface: 'PCB',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Music → Podcasts: chapter lists and transcript search with click-to-seek, retention and auto-download plans, episode queue with remaining time, and speech speed, silence-trim and voice-boost controls',
-    surface: 'Music → Podcasts',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Music → Lyrics: word-by-word karaoke highlighting from enhanced LRC, embedded-tag and sidecar .lrc lyrics, side-by-side translation, romanisation toggle, lyric snippet sharing and checked tag/sidecar save planning',
-    surface: 'Music → Lyrics',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
-    surface: 'Music → Sources',
   },
 ];

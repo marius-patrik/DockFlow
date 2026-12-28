@@ -8,37 +8,37 @@
  * unit-tested, including round-trips through the import parsers.
  */
 
-/** Split into declaration parts under ./export/ so no single file is a god-file. */
-export {
-  CAD_EXPORT_FORMATS,
-  cadExportFormat,
-  exportUnitScale,
-  dxfInsunits,
-  safeExportFilename,
-  exportBodyAppearance,
-  hexToRgb01,
-  triangleNormal,
-  subdivideMeshToMaxEdge,
-  bodiesToStlBinary,
-  bodiesToStlAscii,
-  bodiesToObj,
-  bodiesTo3mfModel,
-} from './export/part-01';
 export type {
+  CadExportBody,
+  CadExportFormat,
   CadExportKind,
   CadExportUnit,
-  CadExportFormat,
-  CadExportBody,
 } from './export/part-01';
+/** Split into declaration parts under ./export/ so no single file is a god-file. */
 export {
-  bodiesToGltf,
-  bodiesToUsda,
-  bodiesToPly,
+  bodiesTo3mfModel,
+  bodiesToObj,
+  bodiesToStlAscii,
+  bodiesToStlBinary,
+  CAD_EXPORT_FORMATS,
+  cadExportFormat,
+  dxfInsunits,
+  exportBodyAppearance,
+  exportUnitScale,
+  hexToRgb01,
+  safeExportFilename,
+  subdivideMeshToMaxEdge,
+  triangleNormal,
+} from './export/part-01';
+export type { CadBomRow } from './export/part-02';
+export {
   arcCentre,
-  sketchesToDxf,
+  bodiesToGltf,
+  bodiesToPly,
+  bodiesToUsda,
   bomRows,
   bomToCsv,
-  parametersTableCsv,
   camToolListCsv,
+  parametersTableCsv,
+  sketchesToDxf,
 } from './export/part-02';
-export type { CadBomRow } from './export/part-02';

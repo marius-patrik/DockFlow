@@ -2,20 +2,20 @@
 import { FIELD_CATALOGUE } from '../fields-catalogue';
 import type { DocumentField, FieldContext } from './part-01';
 import {
+  applyGeneralFormat,
   FIELD_CATEGORIES,
-  normalizeField,
-  parseFieldInstruction,
   formatDatePicture,
   formatNumericPicture,
-  applyGeneralFormat,
+  normalizeField,
+  parseFieldInstruction,
 } from './part-01';
 import {
-  evaluateFormula,
-  property,
-  dateValue,
   compareValues,
-  STATUS_ONLY,
+  dateValue,
+  evaluateFormula,
   HIDDEN,
+  property,
+  STATUS_ONLY,
 } from './part-02';
 
 export function evaluateField(instruction: string, context: FieldContext = {}): string {

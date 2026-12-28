@@ -75,13 +75,13 @@ import {
 } from '../cad-render';
 import { protectedProcedure } from '../procedure';
 import {
-  prepareDesign,
   camModelBounds,
+  ensureRenderMesh,
   findDrawing,
-  recomputeForDrawing,
   findRenderScene,
   findStoryboard,
-  ensureRenderMesh,
+  prepareDesign,
+  recomputeForDrawing,
 } from './shared';
 
 export const cadProceduresPart03 = {

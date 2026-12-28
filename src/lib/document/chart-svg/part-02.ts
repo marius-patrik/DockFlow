@@ -10,7 +10,7 @@ import {
   visibleSeries,
 } from '../chart';
 import type { Plot } from './part-01';
-import { W, H, esc, num, fillFor, labelText, cartesianSvg, pieSvg, radarSvg } from './part-01';
+import { cartesianSvg, esc, fillFor, H, labelText, num, pieSvg, radarSvg, W } from './part-01';
 
 export function funnelSvg(chart: DocumentChart, plot: Plot): string {
   const cats = visibleCategories(chart);

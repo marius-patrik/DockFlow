@@ -5,7 +5,7 @@
  * swatches/graphic styles in <metadata> for round-trip. Server-side via
  * the illustrator router. */
 
-/** Split into declaration parts under ./svg/ so no single file is a god-file. */
-export { parsePathData, importSvg } from './svg/part-01';
 export type { ExportSvgOptions } from './svg/part-01';
+/** Split into declaration parts under ./svg/ so no single file is a god-file. */
+export { importSvg, parsePathData } from './svg/part-01';
 export { exportSvg } from './svg/part-02';

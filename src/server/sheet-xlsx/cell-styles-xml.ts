@@ -105,9 +105,6 @@ const BUILTIN_NUM_FMT_PATTERN: Record<number, string> = Object.fromEntries(
   Object.entries(BUILTIN_NUM_FMT).map(([pattern, id]) => [id, pattern]),
 );
 
-function argb(hex: string): string {
-  return `FF${hex.replace('#', '').toUpperCase()}`;
-}
 function hexFromArgb(value: string | undefined): string | undefined {
   if (!value || !/^[0-9a-fA-F]{8}$/.test(value)) return undefined;
   return `#${value.slice(2).toLowerCase()}`;

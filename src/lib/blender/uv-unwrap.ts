@@ -9,22 +9,22 @@
  * clusters by normal angle. Islands for packing/editing derive
  * from UV connectivity (shared edge + matching corner UVs). */
 
-/** Split into declaration parts under ./uv-unwrap/ so no single file is a god-file. */
-export {
-  normalizeUvData,
-  seamIslands,
-  uvIslands,
-  packUvIslands,
-  generatedCoordinates,
-} from './uv-unwrap/part-01';
 export type {
-  UvUnwrapMethod,
-  UvUnwrapOptions,
-  UvMapOperator,
-  UvSeamOperator,
   UvEditOperator,
   UvEditOptions,
+  UvMapOperator,
+  UvSeamOperator,
+  UvUnwrapMethod,
+  UvUnwrapOptions,
 } from './uv-unwrap/part-01';
-export { unwrapMesh, applyUvMapOperator, applyUvSeamOperator } from './uv-unwrap/part-02';
-export { applyUvEditOperator, uvStatistics, uvLayoutSvg, uvTestGridSvg } from './uv-unwrap/part-03';
+/** Split into declaration parts under ./uv-unwrap/ so no single file is a god-file. */
+export {
+  generatedCoordinates,
+  normalizeUvData,
+  packUvIslands,
+  seamIslands,
+  uvIslands,
+} from './uv-unwrap/part-01';
+export { applyUvMapOperator, applyUvSeamOperator, unwrapMesh } from './uv-unwrap/part-02';
 export type { UvStatistics } from './uv-unwrap/part-03';
+export { applyUvEditOperator, uvLayoutSvg, uvStatistics, uvTestGridSvg } from './uv-unwrap/part-03';

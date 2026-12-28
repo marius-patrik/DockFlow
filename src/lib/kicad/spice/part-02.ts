@@ -1,12 +1,12 @@
 import type {
-  SimAnalysis,
   OptionsPreset,
+  SimAnalysis,
   SimModelAssignment,
   SimProbe,
-  WaveformTrace,
   SimulationResult,
+  WaveformTrace,
 } from './part-01';
-import { parseSpiceValue, formatSpiceValue } from './part-01';
+import { formatSpiceValue, parseSpiceValue } from './part-01';
 
 /** Parse ngspice ASCII raw (`set filetype=ascii; write`). */
 export function parseNgspiceRaw(text: string): SimulationResult {

@@ -5,6 +5,42 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB project settings: project net classes, board design-rule constraints, text and graphics defaults, field name templates, pinned libraries, simulation model paths and 3D model search paths, imported and exported with the real .kicad_pro project file',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic directives: swap pins within a placed unit, auto-place the remaining units of a package, place net-class directive labels with custom clearance/track/priority rule parameters, see net assignments and conflicts, and SPICE directives listed separately from net directives',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Podcasts: chapter lists and transcript search with click-to-seek, retention and auto-download plans, episode queue with remaining time, and speech speed, silence-trim and voice-boost controls',
+    surface: 'Music → Podcasts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Lyrics: word-by-word karaoke highlighting from enhanced LRC, embedded-tag and sidecar .lrc lyrics, side-by-side translation, romanisation toggle, lyric snippet sharing and checked tag/sidecar save planning',
+    surface: 'Music → Lyrics',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
+    surface: 'Music → Sources',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music → Mixes: daily and weekly mixes from your listening, On Repeat, Repeat Rewind, Discover Weekly, Release Radar, Blend with a second taste, decade Time Capsule, focus/workout/chill mood mixes and seed-based Smart Shuffle — play any mix or save it as a playlist',
     surface: 'Music → Mixes',
   },
@@ -600,53 +636,5 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     title:
       'PCB annotation & ERC: annotate the whole hierarchy by first-free or by-sheet numbering with a preview, rename references with duplicate detection, click ERC markers to locate them, exclude markers with a comment, tune rule severities and the pin-conflict matrix, with live ERC from the server as you edit',
     surface: 'PCB',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Vector gradients go deep: draggable stops with midpoint diamonds, on-canvas annotator with the Gradient tool (G), radial focal point, freeform point/line gradients with spread, gradient mesh with the Mesh tool (U) and expand/release, stroke gradients within/along/across, dither, and global/spot stops with tint',
-    surface: 'Vector → Appearance / Gradient',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'UI zoom now spans 50-200% (was 80-150%): the Settings slider and the zoom shortcuts step through 50, 67, 75, 80, 90, 100, 110, 125, 150, 175 and 200 percent, scaling the whole interface independent of browser zoom',
-    surface: 'Settings → Appearance / View zoom commands',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'New Remote tab: connect Dockflow to your Tailscale tailnet (managed client, login or auth key), share it over HTTPS to open on any tailnet device by link or QR, manage peers/exit node/Funnel, and manage SSH hosts in the same place — peers become SSH hosts in one click',
-    surface: 'Remote',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Document Design tab: theme, colour, font, effects, style-set and spacing galleries with live previews, custom theme colours/fonts, save and browse .thmx themes, watermark gallery and custom text/picture watermarks, page colour (fill/gradient/texture/pattern/picture) and page borders, set-as-default for new documents and reset',
-    surface: 'Document → Design',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
-    surface: 'Repository',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Music library health: duplicate groups with a scored keep-best pick, missing files with relink suggestions, corrupt-file quarantine, storage usage against your quota, and backup/restore of tracks and playlists',
-    surface: 'Music → Library health',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Rename, branch-from-issue and create-pull-request dialogs now label their fields and explain an empty name or title (and a base branch equal to the head) instead of a silently disabled button',
-    surface: 'Chat / Repository / Source Control',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Video performance & reliability: startup and seek budgets with sample assessment, live segment-cache usage against its cap, a 4K ladder fallback readout that states its reason, and a transcode cost estimate in CPU-seconds and watt-hours — all in the new Performance & reliability section',
-    surface: 'Video',
   },
 ];

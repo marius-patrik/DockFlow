@@ -5,40 +5,40 @@
  * are KiCad millimetres, Y down on the sheet.
  */
 
+export type {
+  BusAlias,
+  BusEntry,
+  ErcExclusion,
+  ErcSettings,
+  LabelShape,
+  Net,
+  NetClassRuleParams,
+  PlacedSymbol,
+  Schematic,
+  SchematicLabel,
+  SheetInstance,
+  SheetPin,
+  SymbolField,
+  Wire,
+} from './schematic/part-01';
 /** Split into declaration parts under ./schematic/ so no single file is a god-file. */
 export {
   defaultErcSettings,
-  newUuid,
   emptySchematic,
-  parseSchematic,
-  parseRuleParamValue,
   expandBusMembers,
   isBusName,
-  symbolDefFor,
+  newUuid,
+  parseRuleParamValue,
+  parseSchematic,
   placedPins,
+  symbolDefFor,
 } from './schematic/part-01';
-export type {
-  SymbolField,
-  PlacedSymbol,
-  Wire,
-  LabelShape,
-  NetClassRuleParams,
-  SchematicLabel,
-  BusEntry,
-  BusAlias,
-  SheetPin,
-  SheetInstance,
-  ErcExclusion,
-  ErcSettings,
-  Schematic,
-  Net,
-} from './schematic/part-01';
+export type { ErcMarker } from './schematic/part-02';
 export {
   compileNets,
   duplicateReferences,
+  nextReference,
   runErc,
   serializeSchematic,
-  nextReference,
 } from './schematic/part-02';
-export type { ErcMarker } from './schematic/part-02';
 export type { PageSetup, SchematicGraphic } from './schematic-graphics';

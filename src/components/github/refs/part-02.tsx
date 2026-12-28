@@ -22,7 +22,7 @@ import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { prFileStatusLabel } from '../pr-files';
 import { MarkdownBody, relativeTime, selectClassName, splitRepo, UserChip } from '../shared';
-import { useInvalidate, requestFailed } from './part-01';
+import { requestFailed, useInvalidate } from './part-01';
 
 export function CommitDialog({
   fullName,

@@ -2,24 +2,24 @@
 import type { FilterParams } from '../image-filters';
 import type { GalleryFilterId } from './part-01';
 import {
-  clamp,
-  clamp01,
-  lum,
-  rng,
-  noiseField,
-  sample,
-  remap,
-  boxBlur,
   blendField,
-  mapPixels,
-  posterize,
-  saturate,
-  edgeField,
-  smear,
-  paperize,
+  boxBlur,
   cellAverage,
   cellBorders,
+  clamp,
+  clamp01,
+  edgeField,
   embossGray,
+  lum,
+  mapPixels,
+  noiseField,
+  paperize,
+  posterize,
+  remap,
+  rng,
+  sample,
+  saturate,
+  smear,
 } from './part-01';
 
 export function applyGalleryFilterRaw(

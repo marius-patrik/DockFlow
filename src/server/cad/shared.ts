@@ -1,6 +1,6 @@
 /** Shared helpers/inputs for the cad router parts (split from ../cad.ts). */
 import { TRPCError } from '@trpc/server';
-import { cadDesigns } from '../../db/schema';
+import type { cadDesigns } from '../../db/schema';
 import { normalizeStoryboard } from '../../lib/cad/animation';
 import { generateCamToolpaths } from '../../lib/cad/cam';
 import { camSetupSheet, simulateCamToolpaths } from '../../lib/cad/cam-post';

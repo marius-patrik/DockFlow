@@ -1,57 +1,58 @@
 /** Split into declaration parts under ./image-core/ so no single file is a god-file. */
-export {
-  newId,
-  createDocument,
-  blankLayer,
-  applyBrushStroke,
-  BLEND_MODES,
-  openPsd,
-} from './image-core/part-01';
+
 export type {
-  BlendMode,
-  AdjustmentType,
   AdjustmentParams,
-  LayerStyle,
+  AdjustmentType,
+  BlendMode,
+  ImageDocument,
   ImageLayer,
   ImageSelection,
-  ImageDocument,
   ImageSnapshot,
+  LayerStyle,
 } from './image-core/part-01';
 export {
-  savePsd,
-  blendPixelMode,
-  applyAdjustmentPixel,
+  applyBrushStroke,
+  BLEND_MODES,
+  blankLayer,
+  createDocument,
+  newId,
+  openPsd,
+} from './image-core/part-01';
+export {
   ADJUSTMENT_TYPES,
+  applyAdjustmentPixel,
+  blendPixelMode,
   compositePixel,
+  savePsd,
 } from './image-core/part-02';
 export {
-  compositeRaw,
-  exportPng,
   adjustmentLayer,
-  fillLayerFromParams,
-  transformLayer,
+  compositeRaw,
   convertToSmartObject,
-  rasterizeLayer,
+  exportPng,
+  fillLayer,
+  fillLayerFromParams,
+  gradientFill,
   importImage,
+  rasterizeLayer,
   selectionAlpha,
   selectionMask,
-  fillLayer,
-  gradientFill,
+  transformLayer,
 } from './image-core/part-03';
-export {
-  sampleColor,
-  addLayerMask,
-  applyLayerMask,
-  invertLayerMask,
-  duplicateLayer,
-  mergeLayers,
-  cropDocument,
-  resizeImage,
-  resizeCanvas,
-  rotateDocument,
-  trimDocument,
-  adjustLayer,
-  exportImage,
-} from './image-core/part-04';
 export type { ExportFormat } from './image-core/part-04';
+export {
+  addLayerMask,
+  adjustLayer,
+  applyLayerMask,
+  cropDocument,
+  duplicateLayer,
+  exportImage,
+  invertLayerMask,
+  mergeLayers,
+  resizeCanvas,
+  resizeImage,
+  rotateDocument,
+  sampleColor,
+  trimDocument,
+} from './image-core/part-04';
 export type { SmartFilter } from './image-filters';

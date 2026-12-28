@@ -10,15 +10,15 @@ import {
   resizeImage,
 } from '../image-core';
 import { applyFilterToLayer, type FilterId, type FilterParams } from '../image-filters';
-import type { ColorMode, WorkingProfile, RenderingIntent } from './part-01';
+import type { ColorMode, RenderingIntent, WorkingProfile } from './part-01';
 import {
   clamp255,
-  luminance,
-  rgbToCmyk,
-  pngBase64Of,
-  flatLayer,
   convertColorMode,
   convertToProfile,
+  flatLayer,
+  luminance,
+  pngBase64Of,
+  rgbToCmyk,
 } from './part-01';
 
 /** Per-channel + luminance histogram with summary statistics. */

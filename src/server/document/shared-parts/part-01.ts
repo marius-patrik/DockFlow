@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { documentStates } from '../../../db/document-schema';
+import type { documentStates } from '../../../db/document-schema';
 import { BORDER_ART } from '../../../lib/document/design';
 import { applyStyleSet } from '../../../lib/document/style-sets/apply-style-set';
 import { BUILTIN_STYLE_SETS } from '../../../lib/document/style-sets/builtin-style-sets';

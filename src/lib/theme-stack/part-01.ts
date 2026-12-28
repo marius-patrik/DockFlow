@@ -296,7 +296,8 @@ export const builtinLayerLoaders: Record<
     color: (await import('../../../profiles/zed/color.json')).default as ThemeLayerDoc,
     'ui-icons': (await import('../../../profiles/zed/ui-icons.json')).default as ThemeLayerDoc,
     'file-icons': (await import('../../../profiles/zed/file-icons.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../../profiles/zed/context-menu.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../../profiles/zed/context-menu.json'))
+      .default as ThemeLayerDoc,
     keybindings: (await import('../../../profiles/zed/keybindings.json')).default as ThemeLayerDoc,
     video: (await import('../../../profiles/zed/video.json')).default as ThemeLayerDoc,
   }),

@@ -50,18 +50,18 @@ import {
   saveCollaborationState,
   saveVersionSnapshot,
 } from '../image-collaboration';
-import { type ImageDocument } from '../image-core';
+import type { ImageDocument } from '../image-core';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from '../image-workspace';
 import { protectedProcedure } from '../procedure';
 import {
+  collabFor,
   dirFor,
   idInput,
-  publicCollaborationState,
-  requireSharePermission,
-  readDocFile,
   load,
   mutate,
-  collabFor,
+  publicCollaborationState,
+  readDocFile,
+  requireSharePermission,
 } from './shared';
 
 export const imageProceduresPart07 = {

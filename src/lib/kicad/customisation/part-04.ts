@@ -1,5 +1,5 @@
 import { PCB_COMMANDS } from './part-02';
-import type { MeasurementUnit, PcbPreferences, PcbHelpTopic } from './part-03';
+import type { MeasurementUnit, PcbHelpTopic, PcbPreferences } from './part-03';
 import { formatMeasurement } from './part-03';
 
 export const PCB_HELP_TOPICS: PcbHelpTopic[] = [

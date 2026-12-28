@@ -9,7 +9,7 @@
  * Adobe's proprietary algorithms (contract: docs/plans/image-filter-verification.md).
  */
 
+export type { GalleryFilterId } from './image-filter-gallery/part-01';
 /** Split into declaration parts under ./image-filter-gallery/ so no single file is a god-file. */
 export { GALLERY_FILTER_IDS } from './image-filter-gallery/part-01';
-export type { GalleryFilterId } from './image-filter-gallery/part-01';
 export { applyGalleryFilterRaw } from './image-filter-gallery/part-02';

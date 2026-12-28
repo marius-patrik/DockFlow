@@ -3,10 +3,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';
 import {
+  PasswordStrengthMeter,
   ProviderIcon,
   useAvailableProviders,
   usePasskeyEnabled,
-  PasswordStrengthMeter,
 } from './part-01';
 
 /** Global sign-in dialog, mounted once in App and opened via the store. */

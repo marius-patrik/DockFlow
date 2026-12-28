@@ -1,16 +1,16 @@
 /** Part 2 of 2 — split from ../sketch-geometry.ts; entry re-exports all parts. */
 import type { CadSketchEntity } from '../../cad-types';
-import type { SketchPoint, SketchProfile, SketchHealth } from './part-01';
+import type { SketchHealth, SketchPoint, SketchProfile } from './part-01';
 import {
+  arcSweep,
+  circleThrough,
   dist,
   entityEndpoints,
-  entityMidpoint,
   entityLength,
-  circleThrough,
-  arcSweep,
+  entityMidpoint,
   keyOf,
-  segmentIntersection,
   pointInPolygon,
+  segmentIntersection,
 } from './part-01';
 
 export function sketchHealth(entities: CadSketchEntity[], tinyThreshold = 0.01): SketchHealth {

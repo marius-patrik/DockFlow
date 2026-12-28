@@ -18,32 +18,32 @@
  * surface inside the shell customisation layer, exactly like §22–§32.
  */
 
-/** Split into declaration parts under ./image-tools/ so no single file is a god-file. */
-export {
-  TOOL_INVENTORY,
-  searchTools,
-  toolInventorySummary,
-  probeImage,
-  probeFixture,
-  marqueeMask,
-  polygonMask,
-  floodMask,
-  brushDab,
-  gradientRamp,
-  sampleAverage,
-  rulerMeasure,
-  shapeMask,
-  penOp,
-  viewTransform,
-  toolbarOp,
-} from './image-tools/part-01';
 export type {
-  ToolSurface,
-  ToolInventoryEntry,
-  ProbeImage,
   Mask,
   PenAnchor,
+  ProbeImage,
   ToolbarState,
+  ToolInventoryEntry,
   ToolProbeResult,
+  ToolSurface,
+} from './image-tools/part-01';
+/** Split into declaration parts under ./image-tools/ so no single file is a god-file. */
+export {
+  brushDab,
+  floodMask,
+  gradientRamp,
+  marqueeMask,
+  penOp,
+  polygonMask,
+  probeFixture,
+  probeImage,
+  rulerMeasure,
+  sampleAverage,
+  searchTools,
+  shapeMask,
+  TOOL_INVENTORY,
+  toolbarOp,
+  toolInventorySummary,
+  viewTransform,
 } from './image-tools/part-01';
 export { verifyTool, verifyToolInventory } from './image-tools/part-02';

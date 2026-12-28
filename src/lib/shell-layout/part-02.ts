@@ -1,11 +1,11 @@
 /** Part 2 of 2 — split from ../shell-layout.ts; entry re-exports all parts. */
-import type { ShellRegionId, ShellElementInstance, ShellLayoutConfig } from './part-01';
+import type { ShellElementInstance, ShellLayoutConfig, ShellRegionId } from './part-01';
 import {
-  SHELL_REGIONS,
-  withShellRegionVisible,
-  SHELL_ELEMENT_MAP,
   createShellInstance,
   isRecord,
+  SHELL_ELEMENT_MAP,
+  SHELL_REGIONS,
+  withShellRegionVisible,
 } from './part-01';
 
 export function parseInstance(

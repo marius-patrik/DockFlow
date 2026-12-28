@@ -6,43 +6,43 @@
  * DRC, and forward-annotates from a schematic (F8 sync).
  */
 
-/** Split into declaration parts under ./board/ so no single file is a god-file. */
-export {
-  DEFAULT_LAYERS,
-  LAYER_COLOURS,
-  emptyBoard,
-  netIdFor,
-  netName,
-  FOOTPRINT_LIBRARY,
-  instantiateFootprint,
-  padPosition,
-  padLayer,
-  updateBoardFromSchematic,
-  boardFromSchematic,
-  ratsnest,
-  pointSegmentDistance,
-} from './board/part-01';
 export type {
+  BarcodePayload,
+  Board,
+  BoardGraphic,
+  BoardGraphicKind,
+  BoardGroup,
   BoardLayer,
   BoardNet,
-  Pad,
+  BoardSetup,
+  DimensionKind,
+  DimensionPayload,
+  DrcMarker,
   FootprintInstance,
-  BoardGroup,
+  Pad,
   Track,
   Via,
-  ZonePadConnection,
+  Zone,
   ZoneFillMode,
   ZoneIslandRemoval,
   ZoneKeepout,
-  Zone,
-  BoardGraphicKind,
-  DimensionKind,
-  DimensionPayload,
-  BarcodePayload,
-  BoardGraphic,
-  BoardSetup,
-  Board,
-  DrcMarker,
+  ZonePadConnection,
 } from './board/part-01';
-export { runDrc, routePoints, parseBoard } from './board/part-02';
+/** Split into declaration parts under ./board/ so no single file is a god-file. */
+export {
+  boardFromSchematic,
+  DEFAULT_LAYERS,
+  emptyBoard,
+  FOOTPRINT_LIBRARY,
+  instantiateFootprint,
+  LAYER_COLOURS,
+  netIdFor,
+  netName,
+  padLayer,
+  padPosition,
+  pointSegmentDistance,
+  ratsnest,
+  updateBoardFromSchematic,
+} from './board/part-01';
+export { parseBoard, routePoints, runDrc } from './board/part-02';
 export { serializeBoard } from './board/part-03';

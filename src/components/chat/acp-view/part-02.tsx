@@ -25,8 +25,8 @@ import { ChatComposer, MessageScroll } from '../composer';
 import { DraftRestoredNotice } from '../draft-restored-notice';
 import { MessageView, TypingIndicator } from '../message-view';
 import { useChatDraft } from '../use-chat-draft';
-import type { Block, PermissionRequest, Phase, AcpViewProps } from './part-01';
-import { asRecord, applyUpdate, blocksToParts } from './part-01';
+import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
+import { applyUpdate, asRecord, blocksToParts } from './part-01';
 
 export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();

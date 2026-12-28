@@ -1,5 +1,5 @@
 import 'react-diff-view/style/index.css';
-import { type GitDiffSelection } from '@/components/SourceControl';
+import type { GitDiffSelection } from '@/components/SourceControl';
 
 export type SelectedDiff = GitDiffSelection;
 

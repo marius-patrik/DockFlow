@@ -7,49 +7,49 @@
  * and executes the approved ngspice binary (plan §7).
  */
 
-/** Split into declaration parts under ./spice/ so no single file is a god-file. */
-export {
-  parseSpiceValue,
-  formatSpiceValue,
-  BUILTIN_SPICE_MODELS,
-  searchSpiceModels,
-  SIMULATION_SYMBOLS,
-  OPTIONS_PRESETS,
-  analysisDirective,
-  parseDirective,
-  spiceNode,
-  validateSpiceText,
-  buildSpiceNetlist,
-} from './spice/part-01';
 export type {
-  SimModelEntry,
-  SimAnalysis,
-  OptionsPreset,
-  SimModelAssignment,
-  SimProbe,
   NetlistOptions,
   NetlistResult,
-  WaveformTrace,
+  OptionsPreset,
+  SimAnalysis,
+  SimModelAssignment,
+  SimModelEntry,
+  SimProbe,
   SimulationResult,
+  WaveformTrace,
 } from './spice/part-01';
+/** Split into declaration parts under ./spice/ so no single file is a god-file. */
 export {
-  parseNgspiceRaw,
-  operatingPointVoltages,
-  measureTrace,
-  cursorValue,
-  acMagnitudePhase,
-  fftSpectrum,
-  waveformCsv,
-  parameterSweep,
-  seededRandom,
-  monteCarloPlan,
-  diagnoseNgspiceLog,
-  serializeSetup,
-  parseSetup,
-} from './spice/part-02';
+  analysisDirective,
+  BUILTIN_SPICE_MODELS,
+  buildSpiceNetlist,
+  formatSpiceValue,
+  OPTIONS_PRESETS,
+  parseDirective,
+  parseSpiceValue,
+  SIMULATION_SYMBOLS,
+  searchSpiceModels,
+  spiceNode,
+  validateSpiceText,
+} from './spice/part-01';
 export type {
-  TraceMeasurements,
-  SweepPlan,
   ConvergenceDiagnostic,
   SimulationSetup,
+  SweepPlan,
+  TraceMeasurements,
+} from './spice/part-02';
+export {
+  acMagnitudePhase,
+  cursorValue,
+  diagnoseNgspiceLog,
+  fftSpectrum,
+  measureTrace,
+  monteCarloPlan,
+  operatingPointVoltages,
+  parameterSweep,
+  parseNgspiceRaw,
+  parseSetup,
+  seededRandom,
+  serializeSetup,
+  waveformCsv,
 } from './spice/part-02';

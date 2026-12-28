@@ -3,10 +3,10 @@ import type { CadCamTool, CadDesign, CadSketchFeature } from '../../cad-types';
 import type { CadAssemblyEvaluation } from '../assembly';
 import { modelParameters } from '../history';
 import { findMaterial, massGrams } from '../materials';
-import type { CadExportUnit, CadExportBody } from './part-01';
+import type { CadExportBody, CadExportUnit } from './part-01';
 import {
-  exportUnitScale,
   dxfInsunits,
+  exportUnitScale,
   hexToRgb01,
   srgbToLinear,
   transformedPositions,

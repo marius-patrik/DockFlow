@@ -35,7 +35,7 @@ import { nodeSubpaths, normalizeDocument, type VectorDocument } from '../../lib/
 import { addPdfLinkAnnotations } from '../../lib/illustrator/pdf-links';
 import {
   buildXmp,
-  defaultPrintSettings,
+  type defaultPrintSettings,
   planPrintPages,
   printerMarks,
 } from '../../lib/illustrator/prepress';

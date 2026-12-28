@@ -6,11 +6,11 @@ import type {
 } from '../scene-types';
 import { PIE_MENUS, SEARCH_CATALOGUE } from './part-01';
 import {
-  str,
-  normalizeWorkspaces,
   activeWorkspace,
+  normalizeWorkspaces,
   propertiesTabsFor,
   searchMenus,
+  str,
 } from './part-02';
 
 export function serializeLayout(state: BlenderWorkspaces): string {

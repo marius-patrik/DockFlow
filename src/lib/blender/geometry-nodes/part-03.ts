@@ -1,9 +1,41 @@
 import { primitiveMesh } from '../primitive-mesh';
 import type { BlenderGeometryNode, Vec3 } from '../scene-types';
-import type { GeometryDomain, AttributeType, GeometryValue, FieldContext, FieldValue, SocketValue } from './part-01';
-import { MAX_INSTANCES, emptyGeometry, geometryFromMesh, cloneGeometry, hash01, isField, isGeometry, toNumber, toVec3, toBool, pointContexts, faceContexts, instanceContexts, evalField } from './part-01';
+import type {
+  AttributeType,
+  FieldContext,
+  FieldValue,
+  GeometryDomain,
+  GeometryValue,
+  SocketValue,
+} from './part-01';
+import {
+  cloneGeometry,
+  emptyGeometry,
+  evalField,
+  faceContexts,
+  geometryFromMesh,
+  hash01,
+  instanceContexts,
+  isField,
+  isGeometry,
+  MAX_INSTANCES,
+  pointContexts,
+  toBool,
+  toNumber,
+  toVec3,
+} from './part-01';
 import type { EvalEnv } from './part-02';
-import { rotateVec, transformMesh, realizeGeometry, joinGeometries, gridMesh, circleMesh, mathOp, vectorMathOp, fieldOf } from './part-02';
+import {
+  circleMesh,
+  fieldOf,
+  gridMesh,
+  joinGeometries,
+  mathOp,
+  realizeGeometry,
+  rotateVec,
+  transformMesh,
+  vectorMathOp,
+} from './part-02';
 
 export function evaluateNode(
   node: BlenderGeometryNode,

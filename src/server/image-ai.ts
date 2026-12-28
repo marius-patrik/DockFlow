@@ -8,32 +8,33 @@
  * behind the same procedures, so swapping in a gateway/local ONNX model
  * later changes the engine, not the API. */
 
+export type { AiModelInfo, NeuralFilterId, SegmentKind } from './image-ai/part-01';
 /** Split into declaration parts under ./image-ai/ so no single file is a god-file. */
 export {
   AI_MODELS,
-  seedFromPrompt,
-  promptGuardrail,
-  segmentMask,
-  maskCoverage,
-  aiSelect,
   aiRemoveBackground,
-  skyPixels,
+  aiSelect,
   aiSkyReplace,
+  maskCoverage,
   NEURAL_FILTERS,
+  pngOf as aiPngOf,
+  promptGuardrail,
+  rawOf as aiRawOf,
+  seedFromPrompt,
+  segmentMask,
+  skyPixels,
 } from './image-ai/part-01';
-export type { AiModelInfo, SegmentKind, NeuralFilterId } from './image-ai/part-01';
 export {
-  neuralFilterRaw,
-  generativePixels,
-  aiGenerativeFill,
   aiGenerativeExpand,
+  aiGenerativeFill,
   aiUpscale,
+  generativePixels,
+  neuralFilterRaw,
   recordProvenance,
 } from './image-ai/part-02';
 export {
-  provenanceManifest,
-  verifyProvenance,
   embedCredentials,
   extractCredentials,
+  provenanceManifest,
+  verifyProvenance,
 } from './image-ai/part-03';
-export { pngOf as aiPngOf, rawOf as aiRawOf } from './image-ai/part-01';

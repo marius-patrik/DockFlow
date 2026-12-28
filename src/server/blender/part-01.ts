@@ -5,7 +5,7 @@ import { evaluatePointCloudMesh } from '../../lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '../../lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '../../lib/blender/evaluate-volume';
 import { primitiveMesh } from '../../lib/blender/primitive-mesh';
-import { type BlenderObject, type BlenderSceneDocument } from '../../lib/blender/scene-types';
+import type { BlenderObject, BlenderSceneDocument } from '../../lib/blender/scene-types';
 import { animationInput } from '../blender-animation';
 import { armatureInput } from '../blender-armature';
 import { curveInput } from '../blender-curve-input';

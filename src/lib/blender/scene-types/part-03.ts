@@ -2,9 +2,9 @@
 import type { Vec3 } from './part-01';
 import type {
   BlenderDriverType,
+  BlenderFCurve,
   BlenderNlaBlend,
   BlenderNlaExtrapolation,
-  BlenderFCurve,
 } from './part-02';
 
 export interface BlenderAction {

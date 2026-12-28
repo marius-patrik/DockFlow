@@ -21,7 +21,7 @@ import {
   type VectorNode,
 } from '../model';
 import type { RecolorAssignOptions } from './part-01';
-import { clamp, round2, defineColor, colorValues, mapNodePaints, labDistance } from './part-01';
+import { clamp, colorValues, defineColor, labDistance, mapNodePaints, round2 } from './part-01';
 
 export function recolorAssign(
   doc: VectorDocument,

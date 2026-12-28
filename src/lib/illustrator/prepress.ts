@@ -3,36 +3,36 @@
  * preflight, print tiling/marks geometry, colour-mode conversion,
  * document statistics, XMP metadata and the package manifest. */
 
-/** Split into declaration parts under ./prepress/ so no single file is a god-file. */
-export {
-  detectVectorFormat,
-  separations,
-  preflight,
-  linkInventory,
-  parsePrintRange,
-  defaultScreening,
-  resolvePrintSettings,
-  defaultPrintSettings,
-  placementOrigin,
-} from './prepress/part-01';
 export type {
-  VectorFormat,
   InkPlate,
-  PreflightIssue,
   LinkEntry,
+  PreflightIssue,
+  PrintPage,
   PrintPlacement,
-  ScreeningSettings,
   PrintSettings,
   ResolvedPrintSettings,
-  PrintPage,
+  ScreeningSettings,
+  VectorFormat,
 } from './prepress/part-01';
+/** Split into declaration parts under ./prepress/ so no single file is a god-file. */
 export {
-  planPrintPages,
-  printerMarks,
+  defaultPrintSettings,
+  defaultScreening,
+  detectVectorFormat,
+  linkInventory,
+  parsePrintRange,
+  placementOrigin,
+  preflight,
+  resolvePrintSettings,
+  separations,
+} from './prepress/part-01';
+export type { PrinterMark } from './prepress/part-02';
+export {
+  buildXmp,
   convertColorMode,
   documentStatistics,
-  buildXmp,
-  parseXmp,
   packageReport,
+  parseXmp,
+  planPrintPages,
+  printerMarks,
 } from './prepress/part-02';
-export type { PrinterMark } from './prepress/part-02';

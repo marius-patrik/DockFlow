@@ -12,20 +12,20 @@
 
 /** Split into declaration parts under ./cam/ so no single file is a god-file. */
 export {
-  CAM_TOOL_LIBRARY,
-  CAM_MACHINES,
-  CAM_CUTTING_PRESETS,
-  camMaterialGroup,
-  camSpeedsFeeds,
-  normalizeCamTool,
-  camToolsForDesign,
-  exportCamTools,
-  importCamTools,
   applyCamTemplate,
-  resolveStockBounds,
+  CAM_CUTTING_PRESETS,
+  CAM_MACHINES,
+  CAM_TOOL_LIBRARY,
+  camMaterialGroup,
   camSetupHash,
   camSetupStale,
+  camSpeedsFeeds,
+  camToolsForDesign,
+  exportCamTools,
   geometryPolygon,
+  importCamTools,
+  normalizeCamTool,
   offsetPolygon,
+  resolveStockBounds,
 } from './cam/part-01';
 export { generateCamToolpaths } from './cam/part-02';

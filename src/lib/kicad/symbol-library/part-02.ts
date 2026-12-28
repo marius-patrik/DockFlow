@@ -9,8 +9,8 @@ import {
   scalarAt,
   str,
 } from '../sexpr';
-import type { PinElectricalType, SymbolPin, SymbolGraphic, SymbolDef } from './part-01';
-import { symbolUnitCount, pin, quadNand } from './part-01';
+import type { PinElectricalType, SymbolDef, SymbolGraphic, SymbolPin } from './part-01';
+import { pin, quadNand, symbolUnitCount } from './part-01';
 import { graphicToSexpr } from './part-03';
 
 /** Built-in starter library; official KiCad libraries drop in as .kicad_sym. */

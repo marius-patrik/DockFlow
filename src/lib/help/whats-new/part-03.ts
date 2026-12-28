@@ -5,6 +5,54 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector gradients go deep: draggable stops with midpoint diamonds, on-canvas annotator with the Gradient tool (G), radial focal point, freeform point/line gradients with spread, gradient mesh with the Mesh tool (U) and expand/release, stroke gradients within/along/across, dither, and global/spot stops with tint',
+    surface: 'Vector → Appearance / Gradient',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'UI zoom now spans 50-200% (was 80-150%): the Settings slider and the zoom shortcuts step through 50, 67, 75, 80, 90, 100, 110, 125, 150, 175 and 200 percent, scaling the whole interface independent of browser zoom',
+    surface: 'Settings → Appearance / View zoom commands',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'New Remote tab: connect Dockflow to your Tailscale tailnet (managed client, login or auth key), share it over HTTPS to open on any tailnet device by link or QR, manage peers/exit node/Funnel, and manage SSH hosts in the same place — peers become SSH hosts in one click',
+    surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Design tab: theme, colour, font, effects, style-set and spacing galleries with live previews, custom theme colours/fonts, save and browse .thmx themes, watermark gallery and custom text/picture watermarks, page colour (fill/gradient/texture/pattern/picture) and page borders, set-as-default for new documents and reset',
+    surface: 'Document → Design',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music library health: duplicate groups with a scored keep-best pick, missing files with relink suggestions, corrupt-file quarantine, storage usage against your quota, and backup/restore of tracks and playlists',
+    surface: 'Music → Library health',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Rename, branch-from-issue and create-pull-request dialogs now label their fields and explain an empty name or title (and a base branch equal to the head) instead of a silently disabled button',
+    surface: 'Chat / Repository / Source Control',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video performance & reliability: startup and seek budgets with sample assessment, live segment-cache usage against its cap, a 4K ladder fallback readout that states its reason, and a transcode cost estimate in CPU-seconds and watt-hours — all in the new Performance & reliability section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video privacy & safety: network poster/subtitle/CDDB fetching is opt-in and off by default, stream URLs in recents are stored with credentials masked, watch history clears per account, and a parental rating cap with PIN locks higher-rated items — all in the new Privacy & safety section',
     surface: 'Video',
   },
@@ -593,62 +641,5 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Send key setting: make Enter add a line and Cmd/Ctrl+Enter send in chat',
     surface: 'Settings → Chat',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Explore GitHub in-app: trending, topics and Marketplace, plus import any git repository by mirror clone',
-    surface: 'Repository → Explore',
-  },
-  {
-    date: '2026-12-27',
-    title: 'Chat drafts survive switching, closing and reloading — restored with a note',
-    surface: 'Chat',
-  },
-  {
-    date: '2026-12-27',
-    title: 'Notification badge tells the truth: outcomes recorded once, no loading entries',
-    surface: 'Status bar → Notifications',
-  },
-  {
-    date: '2026-12-27',
-    title: 'Optional OS notifications: long tasks banner you when Dockflow is in the background',
-    surface: 'Settings → General',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Search editors: open results as an editor tab with context lines, rerun, and match highlighting when you jump to a result',
-    surface: 'Sidebar Search',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Search view completed: open-editors-only, collapse all, clear/refresh, per-match replace preview and replace-single, smart case',
-    surface: 'Sidebar Search',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Repository wikis in-app: browse, search, edit and see page history without leaving Dockflow',
-    surface: 'Repository → Wiki',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Live dock and activity-bar preview in Settings — placement, size, magnification and labels as you change them',
-    surface: 'Settings → Pinned panels',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
-    surface: 'Settings → General',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Notification preferences per category and quiet hours — warnings and errors still get through',
-    surface: 'Settings → General',
   },
 ];

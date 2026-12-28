@@ -20,15 +20,15 @@ import {
 } from '../model';
 import { applyMatrix, rotateMatrix } from '../path-ops';
 import { effectiveLayerState } from '../structure';
-import type { EvaluatedNode, Context, GroupNodeT } from './part-01';
+import type { Context, EvaluatedNode, GroupNodeT } from './part-01';
 import {
+  evaluateCompoundShape,
+  evaluateLivePaint,
+  evaluateSymbol,
+  mapEvaluatedGeometry,
   maskShapesOf,
   toPathNode,
-  mapEvaluatedGeometry,
   withContext,
-  evaluateSymbol,
-  evaluateLivePaint,
-  evaluateCompoundShape,
 } from './part-01';
 
 export function evaluateEnvelope(

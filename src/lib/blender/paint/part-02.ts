@@ -5,11 +5,11 @@ import type { PaintOperator, PaintOperatorOptions } from './part-01';
 import {
   clamp,
   clampColor,
-  paintDataOf,
   clonePaintMesh,
-  neighborLists,
   ensureGroup,
+  neighborLists,
   normalizeVertex,
+  paintDataOf,
 } from './part-01';
 
 /** Whole-mesh paint operators (Blender Paint/Weights menus). */

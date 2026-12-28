@@ -6,49 +6,49 @@
  * Coordinates are KiCad millimetres, Y up, 1.27 mm grid.
  */
 
-/** Split into declaration parts under ./symbol-editor/ so no single file is a god-file. */
-export {
-  PIN_ELECTRICAL_TYPES,
-  PIN_GRAPHIC_STYLES,
-  defaultFields,
-  editableFromDef,
-  defFromEditable,
-  createSymbol,
-  assignPinsToUnits,
-  unitPins,
-  bgaRowLetter,
-  wizardSymbol,
-  deriveSymbol,
-  resolveSymbol,
-  libraryTree,
-  searchLibrary,
-  builtinEditableSymbols,
-  pinTableTsv,
-} from './symbol-editor/part-01';
 export type {
-  PinGraphicStyle,
-  PinAlternate,
+  CreateSymbolOptions,
+  EditableSymbol,
+  EditorGraphic,
   EditorPin,
   GraphicFill,
   GraphicStrokeStyle,
-  EditorGraphic,
+  LibraryTreeEntry,
+  PinAlternate,
+  PinGraphicStyle,
   SymbolField,
-  EditableSymbol,
-  CreateSymbolOptions,
   WizardKind,
   WizardOptions,
-  LibraryTreeEntry,
 } from './symbol-editor/part-01';
+/** Split into declaration parts under ./symbol-editor/ so no single file is a god-file. */
+export {
+  assignPinsToUnits,
+  bgaRowLetter,
+  builtinEditableSymbols,
+  createSymbol,
+  defaultFields,
+  defFromEditable,
+  deriveSymbol,
+  editableFromDef,
+  libraryTree,
+  PIN_ELECTRICAL_TYPES,
+  PIN_GRAPHIC_STYLES,
+  pinTableTsv,
+  resolveSymbol,
+  searchLibrary,
+  unitPins,
+  wizardSymbol,
+} from './symbol-editor/part-01';
+export type { FieldsTableRow, ParsedPin, SymbolIssue } from './symbol-editor/part-02';
 export {
   applyPinTable,
-  sortPins,
-  parsePinList,
-  symbolFromPinList,
   checkSymbol,
-  fieldsTable,
   copySymbolToLibrary,
   exportSymbolLibrary,
+  fieldsTable,
   importSymbolLibrary,
+  parsePinList,
+  sortPins,
   symbolBounds,
+  symbolFromPinList,
 } from './symbol-editor/part-02';
-export type { ParsedPin, SymbolIssue, FieldsTableRow } from './symbol-editor/part-02';

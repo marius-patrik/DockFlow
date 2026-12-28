@@ -2,11 +2,11 @@
 import type { DocumentTextObject } from './part-01';
 import {
   clamp,
-  text,
-  pick,
-  slugId,
   newTextObjectId,
   normalizeTextObject,
+  pick,
+  slugId,
+  text,
   textBoxCapacity,
 } from './part-01';
 

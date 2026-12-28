@@ -36,7 +36,7 @@ import {
   type WorkflowDraft,
   WorkflowFileDialog,
 } from '../workflow-file';
-import { JobDetail, DispatchDialog } from './part-02';
+import { DispatchDialog, JobDetail } from './part-02';
 
 export function RunIcon({
   status,
