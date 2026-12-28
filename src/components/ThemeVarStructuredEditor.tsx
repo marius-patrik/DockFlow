@@ -17,6 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import type { ThemeVariable } from '@/lib/theme';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
+import { createDefaultShadowLayer } from '@/lib/theme-var-editor/create-default-shadow-layer';
 import { EASING_PRESETS } from '@/lib/theme-var-editor/easing-presets';
 import { FONT_FEATURES } from '@/lib/theme-var-editor/font-features';
 import { parseEasing } from '@/lib/theme-var-editor/parse-easing';
@@ -149,13 +150,7 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
         <Button
           size="sm"
           variant="outline"
-          onClick={() =>
-            onChange(
-              serializeShadow([
-                { inset: false, x: 0, y: 4, blur: 12, spread: 0, color: 'oklch(0 0 0 / 40%)' },
-              ]),
-            )
-          }
+          onClick={() => onChange(serializeShadow([createDefaultShadowLayer(4, 12, 40)]))}
         >
           Custom layers
         </Button>
@@ -192,7 +187,7 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
             </div>
           ))}
           <ColorPicker
-            value={layer.color || 'oklch(0 0 0 / 40%)'}
+            value={layer.color || createDefaultShadowLayer(0, 0, 40).color}
             label="Shadow colour"
             inputClassName="w-44"
             onChange={(color) => patch(index, { color })}
@@ -214,12 +209,7 @@ function ShadowEditor({ value, onChange }: { value: string; onChange: (value: st
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          onClick={() =>
-            update([
-              ...layers,
-              { inset: false, x: 0, y: 2, blur: 6, spread: 0, color: 'oklch(0 0 0 / 30%)' },
-            ])
-          }
+          onClick={() => update([...layers, createDefaultShadowLayer(2, 6, 30)])}
         >
           <Plus className="size-3.5" /> Add layer
         </Button>
