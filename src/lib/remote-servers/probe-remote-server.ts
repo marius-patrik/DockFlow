@@ -72,10 +72,3 @@ export async function probeRemoteServer(
     clearTimeout(timer);
   }
 }
-type FetchFn = (url: string, init: { signal: AbortSignal }) => Promise<{ status: number }>;
- * Test-before-switch health probe against the entry's own origin.
- * Reachability only — it never authenticates and never sends
- * credentials, so a failed probe is reported, not hidden.
-      ok: response.status >= 200 && response.status < 300,
-      status: response.status,
-      error: null,

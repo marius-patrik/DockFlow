@@ -65,6 +65,9 @@ function loadDestination(): ContextDestination {
     const parsed = JSON.parse(
       localStorage.getItem(DESTINATION_KEY) ?? 'null',
     ) as ContextDestination | null;
+    // Legacy stored destinations used kind 'percy' before the assistant
+    // generalisation; migrate them instead of dropping the preference.
+    if (parsed && (parsed.kind as string) === 'percy') return { kind: 'assistant' };
     if (parsed && ['chat', 'assistant', 'acp'].includes(parsed.kind)) return parsed;
   } catch {
     // fall through
@@ -139,6 +142,3 @@ export function sendItemsToComposer(
     }),
   );
 }
-  { kind: 'chat' } | { kind: 'percy' } | { kind: 'acp'; agentId?: string };
-    if (parsed && ['chat', 'percy', 'acp'].includes(parsed.kind)) return parsed;
-  return { kind: 'chat' };
