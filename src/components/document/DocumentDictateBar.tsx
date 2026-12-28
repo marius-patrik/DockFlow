@@ -210,8 +210,8 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          disabled={!draft.trim()}
           onClick={() => {
+            if (!draft.trim()) return;
             applyTranscript(draft);
             setDraft('');
           }}

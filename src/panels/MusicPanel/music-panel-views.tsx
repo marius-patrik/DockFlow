@@ -7,6 +7,7 @@ import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { filterExplicit } from '@/lib/music-settings';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import { promptText } from '@/lib/prompt/prompt-text';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { formatDuration } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 
@@ -235,7 +236,12 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
               className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
             >
               {track.artworkUrl ? (
-                <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
+                <img
+                  src={endpointMediaUrl(track.artworkUrl)}
+                  alt=""
+                  className="size-10 rounded"
+                  loading="lazy"
+                />
               ) : (
                 <Disc3 className="size-10 shrink-0 text-muted-foreground" />
               )}

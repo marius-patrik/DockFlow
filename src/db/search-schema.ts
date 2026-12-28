@@ -1,0 +1,65 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  check,
+  customType,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+import { user } from './auth-schema';
+
+/**
+ * DB slice 7 foundation (PLAN row 120, issue #299): unified full-text
+ * search projection. Source rows stay canonical in their own tables;
+ * `search_chunks` is a rebuildable projection of chunked text, one row
+ * per chunk, tenant-scoped by `user_id` until workspaces land (row 118).
+ * `search_vector` is a generated tsvector (title weighted A, body B) with
+ * a GIN index — writers never set it. pg_trgm fuzzy matching and pgvector
+ * embeddings are later slices (extension/backend picks); the projection
+ * shape does not change when they arrive. Writers/search live in
+ * src/server/search-projection.ts.
+ */
+
+const tsvector = customType<{ data: string }>({
+  dataType() {
+    return 'tsvector';
+  },
+});
+
+export const searchChunks = pgTable(
+  'search_chunks',
+  {
+    id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    entityType: text('entity_type').notNull(),
+    entityId: text('entity_id').notNull(),
+    chunkIndex: integer('chunk_index').notNull(),
+    title: text('title').notNull().default(''),
+    body: text('body').notNull(),
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', coalesce(title, '')), 'A') || setweight(to_tsvector('simple', coalesce(body, '')), 'B')`,
+    ),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('search_chunks_entity_chunk_idx').on(
+      table.userId,
+      table.entityType,
+      table.entityId,
+      table.chunkIndex,
+    ),
+    index('search_chunks_vector_gin_idx').using('gin', table.searchVector),
+    index('search_chunks_user_entity_idx').on(table.userId, table.entityType),
+    check('search_chunks_chunk_index_nonnegative', sql`${table.chunkIndex} >= 0`),
+    check('search_chunks_body_nonempty', sql`length(${table.body}) > 0`),
+  ],
+);
+
+export type SearchChunk = typeof searchChunks.$inferSelect;
+export type NewSearchChunk = typeof searchChunks.$inferInsert;

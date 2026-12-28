@@ -16,6 +16,7 @@ import {
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
 } from '@/lib/palette/settings-field-request';
+import { consumePendingSettingsTab, SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
 import {
   applySettings,
   defaultValues,
@@ -87,23 +88,16 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     firstSectionIdForSurface(SETTINGS_SCHEMA.sections, surface),
   );
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState(() => {
-    try {
-      const pending = sessionStorage.getItem('dockflow.pendingSettingsTab');
-      if (pending) sessionStorage.removeItem('dockflow.pendingSettingsTab');
-      return initialSettingsTab(surface, pending);
-    } catch {
-      return 'form';
-    }
-  });
-  // Command deep-links (general.keybindings / general.select-theme).
+  const [tab, setTab] = useState(() => initialSettingsTab(surface, consumePendingSettingsTab()));
+  // Tab deep-links (general.keybindings / general.select-theme, setup
+  // checklist pick-a-look); a tab only lands on its owning surface.
   useEffect(() => {
     const onTab = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
       if (detail && viewBelongsToSurface(detail, surface)) setTab(detail);
     };
-    window.addEventListener('dockflow:settings-tab', onTab);
-    return () => window.removeEventListener('dockflow:settings-tab', onTab);
+    window.addEventListener(SETTINGS_TAB_EVENT, onTab);
+    return () => window.removeEventListener(SETTINGS_TAB_EVENT, onTab);
   }, [surface]);
   const [searchOpen, setSearchOpen] = useState(false);
   // A change entering a field's dangerous value, held until the user

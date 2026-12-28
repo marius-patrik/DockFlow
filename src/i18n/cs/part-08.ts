@@ -658,7 +658,7 @@ export default {
   settingsAppVersion: 'Verze Dockflow {{version}}',
   data: 'Data',
   database: 'Databáze',
-  chat: 'Chat',
+  chat: 'Agent',
   newChat: 'Nový chat',
   newAgentChat: 'Nový chat s agentem',
   searchChats: 'Hledat konverzace…',

@@ -27,13 +27,14 @@ import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
+import { codiconName, loadCodiconsCss } from '@/lib/icon-pack/codicon-name';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 
 /**
  * Panel icons honour the icon theme (ui-icons.json layer): pack
- * (animated/static), per-panel mapping overrides, custom uploaded SVGs,
+ * (animated/static/codicons), per-panel mapping overrides, custom uploaded SVGs,
  * colour mode/tint, size and stroke. Consumers keep using PANEL_ICONS[id]
  * as a component; resolution happens inside.
  */
@@ -156,6 +157,16 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
           />
         );
       }
+    }
+    if (theme.uiPack === 'codicons') {
+      loadCodiconsCss();
+      return (
+        <i
+          aria-hidden="true"
+          className={cn(`codicon codicon-${codiconName(iconName)}`, props.className)}
+          style={{ fontSize: size, lineHeight: 1, ...colorStyle, ...props.style }}
+        />
+      );
     }
     const isStatic = theme.uiPack === 'static';
     // Never render undefined: an icon name missing from the active pack
