@@ -84,8 +84,8 @@ export default {
       'needs-auth': '{{name}}: sign-in required',
     },
   },
-  percy: 'Percy',
-  percyUnavailable: 'Percy is unavailable for this account.',
+  percy: 'Assistant',
+  percyUnavailable: 'Assistant is unavailable for this account.',
   vectorPrint: {
     title: 'Print & prepress',
     summary: 'Summary',

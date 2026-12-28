@@ -123,7 +123,7 @@ try {
     process.exit(1);
   }
   const sshConfig = `${process.env.HOME}/.ssh/config`;
-  const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+  const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
   const prScript = [
     'export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH',
     `gh pr create --repo marius-patrik/DockFlow --base dev --head ${branch} --title "merge: ${branch} into dev" --body "Integrated via merge-queue: local merged-tree gates green." 2>/dev/null || true`,
