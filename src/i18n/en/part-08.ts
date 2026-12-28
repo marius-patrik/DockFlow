@@ -672,6 +672,8 @@ export default {
   customModel: 'Custom model…',
   messagePlaceholder: 'Ask anything',
   draftRestored: 'Draft restored — it was saved on this device.',
+  formRecovered: 'Recovered what you typed before — it was saved on this device.',
+  formRecoveredDiscard: 'Discard recovered input',
   formErrorSummary: 'Please fix the following:',
   formRequired: 'required',
   formFieldRequired: 'Enter a value.',

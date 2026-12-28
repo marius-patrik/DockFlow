@@ -671,6 +671,8 @@ export default {
   customModel: 'Vlastný model…',
   messagePlaceholder: 'Opýtajte sa čokoľvek',
   draftRestored: 'Koncept obnovený — bol uložený v tomto zariadení.',
+  formRecovered: 'Obnovené, čo ste predtým napísali — bolo to uložené v tomto zariadení.',
+  formRecoveredDiscard: 'Zahodiť obnovený vstup',
   formErrorSummary: 'Opravte prosím nasledujúce:',
   formRequired: 'povinné',
   formFieldRequired: 'Zadajte hodnotu.',
