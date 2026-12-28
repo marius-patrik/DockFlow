@@ -4,10 +4,12 @@ import { cn } from 'cn';
 import { Lock, LockOpen, Pin, PinOff, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useTRPC } from '@/lib/trpc';
 import {
   type GitHubUserRef,
@@ -62,6 +64,26 @@ export function ThreadMeta(props: ThreadMetaProps) {
   const [newLabel, setNewLabel] = useState('');
   const [newLabelColor, setNewLabelColor] = useState('888888');
   const [newMilestone, setNewMilestone] = useState('');
+  const [labelSubmitted, setLabelSubmitted] = useState(false);
+  const [milestoneSubmitted, setMilestoneSubmitted] = useState(false);
+  const labelErrors = labelSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'github-new-label-name',
+          label: t('repository.thread.newLabelName'),
+          message: newLabel.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const milestoneErrors = milestoneSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'github-new-milestone-title',
+          label: t('repository.thread.newMilestoneTitle'),
+          message: newMilestone.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
 
   const done = { onSuccess: invalidate };
   const setLabels = useMutation(
@@ -74,6 +96,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
     trpc.integrations.githubCreateLabel.mutationOptions({
       onSuccess: () => {
         setNewLabel('');
+        setLabelSubmitted(false);
         invalidate();
       },
       onError: githubErrorToast(t('repository.thread.couldNotCreateLabel')),
@@ -122,6 +145,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
     trpc.integrations.githubCreateMilestone.mutationOptions({
       onSuccess: (milestone) => {
         setNewMilestone('');
+        setMilestoneSubmitted(false);
         setMilestone.mutate({ owner, repo, number, milestoneNumber: milestone.number });
       },
       onError: githubErrorToast(t('repository.thread.couldNotCreateMilestone')),
@@ -180,6 +204,23 @@ export function ThreadMeta(props: ThreadMetaProps) {
     props.assignees.flatMap((assignee) => (assignee ? [assignee.login] : [])),
   );
 
+  const submitNewLabel = () => {
+    setLabelSubmitted(true);
+    if (!newLabel.trim()) {
+      focusFormField('github-new-label-name');
+      return;
+    }
+    createLabel.mutate({ owner, repo, name: newLabel.trim(), color: newLabelColor });
+  };
+  const submitNewMilestone = () => {
+    setMilestoneSubmitted(true);
+    if (!newMilestone.trim()) {
+      focusFormField('github-new-milestone-title');
+      return;
+    }
+    createMilestone.mutate({ owner, repo, title: newMilestone.trim() });
+  };
+
   return (
     <section className="grid gap-3 rounded-md border border-border px-3 py-2">
       <div className="grid gap-1.5">
@@ -223,14 +264,32 @@ export function ThreadMeta(props: ThreadMetaProps) {
             </span>
           ) : null}
         </span>
-        <span className="flex flex-wrap items-center gap-1.5">
-          <Input
-            value={newLabel}
-            onChange={(event) => setNewLabel(event.target.value)}
-            placeholder={t('repository.thread.newLabel')}
-            aria-label={t('repository.thread.newLabelName')}
-            className="h-7 w-36 text-xs"
-          />
+        <FormErrorSummary errors={labelErrors} />
+        <span className="flex flex-wrap items-end gap-1.5">
+          <span className="grid gap-1">
+            <label htmlFor="github-new-label-name" className="text-xs font-medium">
+              {t('repository.thread.newLabelName')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="github-new-label-name"
+              value={newLabel}
+              aria-required
+              aria-invalid={labelErrors.length > 0 || undefined}
+              aria-describedby={labelErrors.length > 0 ? 'github-new-label-name-error' : undefined}
+              onChange={(event) => setNewLabel(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submitNewLabel();
+              }}
+              placeholder={t('repository.thread.newLabel')}
+              className="h-7 w-36 text-xs"
+            />
+            {labelErrors[0] ? (
+              <span id="github-new-label-name-error" className="text-xs text-destructive">
+                {labelErrors[0].message}
+              </span>
+            ) : null}
+          </span>
           <Input
             value={newLabelColor}
             onChange={(event) => setNewLabelColor(event.target.value)}
@@ -241,10 +300,8 @@ export function ThreadMeta(props: ThreadMetaProps) {
             size="sm"
             variant="outline"
             className="h-7"
-            disabled={!newLabel.trim() || createLabel.isPending}
-            onClick={() =>
-              createLabel.mutate({ owner, repo, name: newLabel.trim(), color: newLabelColor })
-            }
+            disabled={createLabel.isPending}
+            onClick={submitNewLabel}
           >
             <Plus className="size-3.5" /> {t('repository.thread.label')}
           </Button>
@@ -390,7 +447,8 @@ export function ThreadMeta(props: ThreadMetaProps) {
         <h4 className="text-xs font-medium text-muted-foreground">
           {t('repository.thread.milestone')}
         </h4>
-        <span className="flex flex-wrap items-center gap-1.5 text-xs">
+        <FormErrorSummary errors={milestoneErrors} />
+        <span className="flex flex-wrap items-end gap-1.5 text-xs">
           <select
             aria-label={t('repository.thread.milestone')}
             className={selectClassName}
@@ -425,19 +483,38 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 : ''}
             </span>
           ) : null}
-          <Input
-            value={newMilestone}
-            onChange={(event) => setNewMilestone(event.target.value)}
-            placeholder={t('repository.thread.newMilestone')}
-            aria-label={t('repository.thread.newMilestoneTitle')}
-            className="h-7 w-36 text-xs"
-          />
+          <span className="grid gap-1">
+            <label htmlFor="github-new-milestone-title" className="text-xs font-medium">
+              {t('repository.thread.newMilestoneTitle')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="github-new-milestone-title"
+              value={newMilestone}
+              aria-required
+              aria-invalid={milestoneErrors.length > 0 || undefined}
+              aria-describedby={
+                milestoneErrors.length > 0 ? 'github-new-milestone-title-error' : undefined
+              }
+              onChange={(event) => setNewMilestone(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submitNewMilestone();
+              }}
+              placeholder={t('repository.thread.newMilestone')}
+              className="h-7 w-36 text-xs"
+            />
+            {milestoneErrors[0] ? (
+              <span id="github-new-milestone-title-error" className="text-xs text-destructive">
+                {milestoneErrors[0].message}
+              </span>
+            ) : null}
+          </span>
           <Button
             size="sm"
             variant="outline"
             className="h-7"
-            disabled={!newMilestone.trim() || createMilestone.isPending}
-            onClick={() => createMilestone.mutate({ owner, repo, title: newMilestone.trim() })}
+            disabled={createMilestone.isPending}
+            onClick={submitNewMilestone}
           >
             <Plus className="size-3.5" /> {t('repository.thread.milestone')}
           </Button>
