@@ -170,9 +170,10 @@ export function DataPanel({
 
   const recordStep = (op: string) => {
     if (!recording) return;
-    const params =
+    const params: Record<string, string | number | boolean> | undefined =
       op === 'move' ? { dx: 10, dy: 0 } : op === 'recolor-fill' ? { color: '#e03131' } : undefined;
-    setRecording([...recording, { type: 'op', op, params }]);
+    const step: ActionStep = { type: 'op', op, params };
+    setRecording([...recording, step]);
   };
 
   return (

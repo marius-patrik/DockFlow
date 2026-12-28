@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { DocumentComment, PageSetup } from '@/lib/document';
 import { headerFooterConfig, withHeaderFooter } from '@/lib/document/header-footer';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
 import type { OutlineEntry } from '@/lib/document-outline';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
@@ -47,6 +48,12 @@ interface Props {
   customStyles: DocumentStyle[];
   onCustomStylesChange: (styles: DocumentStyle[]) => void;
   capturedFormatting: CapturedFormatting | null;
+  savedStyleSets: DocumentStyleSet[];
+  activeStyleSetId: string | null;
+  onStyleSetStateChange: (sets: DocumentStyleSet[], activeId: string | null) => void;
+  onClearDirectFormatting: () => void;
+  onClearStyleKeepingDirect: () => void;
+  onInsertStyleSeparator: () => void;
 }
 
 export function DocumentSidebar({
@@ -70,6 +77,12 @@ export function DocumentSidebar({
   customStyles,
   onCustomStylesChange,
   capturedFormatting,
+  savedStyleSets,
+  activeStyleSetId,
+  onStyleSetStateChange,
+  onClearDirectFormatting,
+  onClearStyleKeepingDirect,
+  onInsertStyleSeparator,
 }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
@@ -147,6 +160,12 @@ export function DocumentSidebar({
             currentStyleId={currentStyleId}
             onApplyStyle={onApplyStyle}
             captured={capturedFormatting}
+            savedStyleSets={savedStyleSets}
+            activeStyleSetId={activeStyleSetId}
+            onStyleSetStateChange={onStyleSetStateChange}
+            onClearDirectFormatting={onClearDirectFormatting}
+            onClearStyleKeepingDirect={onClearStyleKeepingDirect}
+            onInsertStyleSeparator={onInsertStyleSeparator}
           />
         ) : null}
 

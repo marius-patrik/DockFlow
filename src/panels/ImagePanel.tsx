@@ -65,6 +65,36 @@ import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
 type Layer = Doc['layers'][number];
+const LAYER_BLEND_MODES = [
+  'normal',
+  'dissolve',
+  'darken',
+  'multiply',
+  'color-burn',
+  'linear-burn',
+  'darker-color',
+  'lighten',
+  'screen',
+  'color-dodge',
+  'linear-dodge',
+  'lighter-color',
+  'overlay',
+  'soft-light',
+  'hard-light',
+  'vivid-light',
+  'linear-light',
+  'pin-light',
+  'hard-mix',
+  'difference',
+  'exclusion',
+  'subtract',
+  'divide',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const;
+type LayerBlendMode = (typeof LAYER_BLEND_MODES)[number];
 const TILE = 256;
 
 /** WebGPU tile renderer: each layer bitmap is split into 256px tile
@@ -2146,39 +2176,14 @@ export function ImagePanel() {
                   updateLayer.mutate({
                     id: docId,
                     layerId: layer.id,
-                    blendMode: e.target.value as Layer['blendMode'],
+                    blendMode:
+                      LAYER_BLEND_MODES.find(
+                        (mode): mode is LayerBlendMode => mode === e.target.value,
+                      ) ?? 'normal',
                   })
                 }
               >
-                {[
-                  'normal',
-                  'dissolve',
-                  'darken',
-                  'multiply',
-                  'color-burn',
-                  'linear-burn',
-                  'darker-color',
-                  'lighten',
-                  'screen',
-                  'color-dodge',
-                  'linear-dodge',
-                  'lighter-color',
-                  'overlay',
-                  'soft-light',
-                  'hard-light',
-                  'vivid-light',
-                  'linear-light',
-                  'pin-light',
-                  'hard-mix',
-                  'difference',
-                  'exclusion',
-                  'subtract',
-                  'divide',
-                  'hue',
-                  'saturation',
-                  'color',
-                  'luminosity',
-                ].map((m) => (
+                {LAYER_BLEND_MODES.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>

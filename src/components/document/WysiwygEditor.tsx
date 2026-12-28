@@ -205,6 +205,9 @@ import {
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
+import { linkedStyleForSelection } from '@/lib/document/style-sets/linked-style-for-selection';
+import { nextStyleId } from '@/lib/document/style-sets/next-style-id';
+import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
 import {
   type CapturedFormatting,
   characterStyleCss,
@@ -217,6 +220,7 @@ import {
   paragraphStyleCss,
   styleCatalogue,
   styleShortcutMatches,
+  stylesInUse,
 } from '@/lib/document/styles';
 import {
   immersiveTransform,
@@ -247,6 +251,12 @@ export interface WysiwygApi {
   editor: Editor;
   applyParagraphStyle: (styleId: string) => void;
   applyCharacterStyle: (styleId: string | null) => void;
+  /** Clear direct formatting, keep styles (§13). */
+  clearDirectFormatting: () => void;
+  /** Clear style to Normal, keep direct formatting (§13). */
+  clearStyleKeepingDirect: () => void;
+  /** Insert a style separator at the cursor (Ctrl+Alt+Enter). */
+  insertStyleSeparator: () => void;
   currentParagraphStyleId: () => string;
   /** Selection formatting for create/update style + inspector. */
   captureFormatting: () => CapturedFormatting;
@@ -625,6 +635,7 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'dropCapLines',
   'dropCapDistanceCm',
   'dropCapFont',
+  'styleSeparator',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'styleId',
@@ -649,6 +660,7 @@ const BOOLEAN_FORMAT_ATTRS = new Set([
   'dontHyphenate',
   'suppressLineNumbers',
   'distributedAlign',
+  'styleSeparator',
   'hangingPunctuation',
   'allowLatinWrap',
 ]);
@@ -1040,6 +1052,9 @@ export function WysiwygEditor({
   const styleActionsRef = useRef<{
     applyParagraphStyle: (styleId: string) => void;
     applyCharacterStyle: (styleId: string | null) => void;
+    clearDirectFormatting: () => void;
+    clearStyleKeepingDirect: () => void;
+    insertStyleSeparator: () => void;
     currentParagraphStyleId: () => string;
     captureFormatting: () => CapturedFormatting;
   } | null>(null);
@@ -1317,6 +1332,9 @@ export function WysiwygEditor({
       editor,
       applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
       applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
+      clearDirectFormatting: () => styleActionsRef.current?.clearDirectFormatting(),
+      clearStyleKeepingDirect: () => styleActionsRef.current?.clearStyleKeepingDirect(),
+      insertStyleSeparator: () => styleActionsRef.current?.insertStyleSeparator(),
       currentParagraphStyleId: () => styleActionsRef.current?.currentParagraphStyleId() ?? 'normal',
       captureFormatting: () =>
         styleActionsRef.current?.captureFormatting() ?? {
@@ -1627,12 +1645,24 @@ export function WysiwygEditor({
       if (!editor) return;
       const style = documentStyle(styleId, catalogueRef.current);
       if (!style || style.kind !== 'paragraph') return;
+      // Linked styles: a partial selection takes the character twin.
+      const { selection } = editor.state;
+      const parentText = selection.$from.parent.textContent;
+      const coversParagraph = selection.empty || selection.to - selection.from >= parentText.length;
+      const effective = linkedStyleForSelection(style, coversParagraph, catalogueRef.current);
+      if (effective.kind === 'character') {
+        editor.chain().focus().setMark('characterStyle', { styleId: effective.id }).run();
+        return;
+      }
       const chain = editor.chain().focus();
       if (editor.isActive('blockquote')) chain.lift('blockquote');
-      if (styleId.startsWith('heading-')) {
-        const level = Number(styleId.slice('heading-'.length)) as 1;
+      const headingLevel = /^heading-([1-9])$/.exec(styleId);
+      if (headingLevel && Number(headingLevel[1]) <= 6) {
+        const level = Number(headingLevel[1]) as 1;
         chain.setHeading({ level }).updateAttributes('heading', { styleId });
       } else {
+        // Heading 7-9 (and every other paragraph style) live on a
+        // paragraph node carrying the style id + outline level.
         chain.setParagraph().updateAttributes('paragraph', { styleId });
       }
       chain.run();
@@ -1696,9 +1726,74 @@ export function WysiwygEditor({
     };
   }, [editor, currentParagraphStyleId]);
 
+  // Clear direct formatting keeps the style; clear style keeps the
+  // direct formatting (§13 semantics, pure-engine equivalents in
+  // lib/document/style-sets).
+  const clearDirectFormatting = useCallback(() => {
+    if (!editor) return;
+    const type = editor.isActive('heading') ? 'heading' : 'paragraph';
+    const cleared = Object.fromEntries(
+      PARAGRAPH_FORMAT_ATTRS.filter((attr) => attr !== 'styleId' && attr !== 'styleSeparator').map(
+        (attr) => [attr, null],
+      ),
+    );
+    const chain = editor
+      .chain()
+      .focus()
+      .updateAttributes(type, { ...cleared, textAlign: null });
+    for (const mark of [
+      'bold',
+      'italic',
+      'underline',
+      'strike',
+      'characterFormat',
+      'textColour',
+      'highlight',
+      'allCaps',
+      'smallCaps',
+    ]) {
+      chain.unsetMark(mark);
+    }
+    chain.run();
+  }, [editor]);
+
+  const clearStyleKeepingDirect = useCallback(() => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .setParagraph()
+      .updateAttributes('paragraph', { styleId: 'normal' })
+      .unsetMark('characterStyle')
+      .run();
+  }, [editor]);
+
+  // Style separator: split at the cursor, hide the paragraph mark so
+  // both styles share one visual line (Ctrl+Alt+Enter).
+  const insertStyleSeparator = useCallback(() => {
+    if (!editor) return;
+    const { selection } = editor.state;
+    if (!selection.empty) return;
+    const parentPos = selection.$from.before(selection.$from.depth);
+    editor.chain().focus().splitBlock().run();
+    const previous = editor.state.doc.nodeAt(parentPos);
+    if (previous) {
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(parentPos, undefined, {
+          ...previous.attrs,
+          styleSeparator: true,
+        }),
+      );
+    }
+    editor.commands.focus();
+  }, [editor]);
+
   styleActionsRef.current = {
     applyParagraphStyle,
     applyCharacterStyle,
+    clearDirectFormatting,
+    clearStyleKeepingDirect,
+    insertStyleSeparator,
     currentParagraphStyleId,
     captureFormatting,
   };
@@ -1787,6 +1882,11 @@ export function WysiwygEditor({
         applyParagraphStyle(headingStyleId(Number(event.code.slice(-1))));
         return;
       }
+      if (mod && event.altKey && event.key === 'Enter') {
+        event.preventDefault();
+        insertStyleSeparator();
+        return;
+      }
       if (mod && event.shiftKey && event.code === 'KeyN') {
         event.preventDefault();
         applyParagraphStyle('normal');
@@ -1805,17 +1905,24 @@ export function WysiwygEditor({
         !editor.isActive('codeBlock') &&
         !editor.isActive('blockquote')
       ) {
-        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
-        if (current?.next && current.next !== current.id) {
+        const currentId = currentParagraphStyleId();
+        const next = nextStyleId(currentId, catalogueRef.current);
+        if (next !== currentId) {
           event.preventDefault();
           editor.chain().focus().splitBlock().run();
-          applyParagraphStyle(current.next);
+          applyParagraphStyle(next);
         }
       }
     };
     dom.addEventListener('keydown', onKeyDown);
     return () => dom.removeEventListener('keydown', onKeyDown);
-  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
+  }, [
+    editor,
+    applyParagraphStyle,
+    applyCharacterStyle,
+    currentParagraphStyleId,
+    insertStyleSeparator,
+  ]);
 
   // Sort selected paragraphs (or the contiguous paragraph run at the
   // cursor), or table rows by their first cell when inside a table.
@@ -1899,6 +2006,7 @@ export function WysiwygEditor({
     ? (() => {
         const chain = () => editor.chain().focus();
         const currentStyleId = currentParagraphStyleId();
+        const stylesInUseSet = stylesInUse(editor.getJSON(), catalogue);
         const currentCharacterStyleId = normalizeStyleId(
           editor.getAttributes('characterStyle').styleId,
           'character',
@@ -1921,8 +2029,8 @@ export function WysiwygEditor({
             submenu: [
               // Quick Styles gallery: paragraph styles first, then
               // character styles, then style commands.
-              ...catalogue
-                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
+                .filter((style) => style.kind === 'paragraph')
                 .map((style) => ({
                   id: `document.style.${style.id}`,
                   label: style.name,
@@ -1946,8 +2054,8 @@ export function WysiwygEditor({
                 checked: editor.isActive('codeBlock'),
                 onSelect: () => chain().toggleCodeBlock().run(),
               },
-              ...catalogue
-                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
+                .filter((style) => style.kind === 'character')
                 .map((style, index) => ({
                   id: `document.character-style.${style.id}`,
                   label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
@@ -1966,6 +2074,22 @@ export function WysiwygEditor({
                 label: t('document.clearStyle', 'Clear style (Normal reset)'),
                 separatorBefore: true,
                 onSelect: () => clearStyle(),
+              },
+              {
+                id: 'document.style.clear-direct',
+                label: t('document.clearDirectFormatting', 'Clear direct formatting (keep style)'),
+                onSelect: () => clearDirectFormatting(),
+              },
+              {
+                id: 'document.style.clear-keep-direct',
+                label: t('document.clearStyleKeepDirect', 'Clear style (keep direct formatting)'),
+                onSelect: () => clearStyleKeepingDirect(),
+              },
+              {
+                id: 'document.style.separator',
+                label: t('document.styleSeparator', 'Style separator'),
+                shortcut: '⌃⌥⏎',
+                onSelect: () => insertStyleSeparator(),
               },
               {
                 id: 'document.style.select-instances',
