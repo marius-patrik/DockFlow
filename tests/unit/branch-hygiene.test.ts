@@ -5,6 +5,7 @@ import {
   mergeableTier,
   planAutoMerge,
   selectAutoMerge,
+  syncExclusions,
 } from '../../scripts/branch-hygiene-classify';
 
 const now = 1_000_000;
@@ -28,6 +29,18 @@ const classify = (branches: BranchInfo[], extra: object = {}) =>
   });
 
 describe('branch-hygiene classify', () => {
+  test('sync excludes deletable merged/ancestor branches, tips sync', () => {
+    const r = classify([
+      branch({ name: 'agent/done', merged: true }),
+      branch({ name: 'agent/slice1', containedBy: ['agent/slice2'] }),
+      branch({ name: 'agent/slice2' }),
+    ]);
+    const excluded = syncExclusions(r);
+    expect([...excluded].sort()).toEqual(['agent/done', 'agent/slice1']);
+    expect(r.tips).toEqual(['agent/slice2']);
+    expect(excluded.has('agent/slice2')).toBe(false);
+  });
+
   test('merged deletable, protected and open-PR kept', () => {
     const r = classify(
       [
@@ -238,7 +251,12 @@ test('branch-hygiene script parses (import has no side effects)', async () => {
 });
 
 test('remote deletes are lease-guarded to the classified sha', async () => {
-  const { deleteRemoteArgs } = await import('../../scripts/branch-hygiene');
+  const { deleteRemoteArgs, draftPrAlreadyExists } = await import('../../scripts/branch-hygiene');
+  expect(
+    draftPrAlreadyExists(
+      'a pull request for branch "agent/x" into branch "dev" already exists:\nhttps://github.com/marius-patrik/DockFlow/pull/666',
+    ),
+  ).toBe(true);
   const remote = new Map([
     ['agent/a', { sha: 'aaa111' }],
     ['agent/b', { sha: 'bbb222' }],
