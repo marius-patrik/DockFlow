@@ -42,19 +42,24 @@ import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
-import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { sheetCalculationProcedures } from './sheet-calculation-procedures';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
+import { sheetChartsProcedures } from './sheet-charts-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
+import { sheetForecastProcedures } from './sheet-forecast-procedures';
 import { sheetFormatProcedures } from './sheet-format-procedures';
 import { sheetLinksProcedures } from './sheet-links-procedures';
 import { sheetOutlineProcedures } from './sheet-outline-procedures';
 import { sheetPageSetupProcedures } from './sheet-page-setup-procedures';
+import { sheetReviewProcedures } from './sheet-review-procedures';
 import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { sheetTablesProcedures } from './sheet-tables-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { sheetThemesProcedures } from './sheet-themes-procedures';
+import { sheetViewProcedures } from './sheet-view-procedures';
+import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -623,6 +628,13 @@ export const sheetRouter = t.router({
   ...sheetThemesProcedures,
   ...sheetAuditProcedures,
   ...sheetCalculationProcedures,
+  // Slices 18/20/21/22/23 (charts, what-if, forecast, review, view):
+  // procedure groups whose router spread was lost in merge union.
+  ...sheetChartsProcedures,
+  ...sheetWhatIfProcedures,
+  ...sheetForecastProcedures,
+  ...sheetReviewProcedures,
+  ...sheetViewProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
