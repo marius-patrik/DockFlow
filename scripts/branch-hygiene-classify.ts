@@ -210,7 +210,7 @@ export function wipDecision(input: { tips: number; dirty: number; limit: number;
 export interface BatchStack {
   branch: string;
   /** Constituent head sha recorded by land-all at batch build. */
-  sha?: string;
+  sha?: string | undefined;
 }
 
 /** Parse the `Stacks:` list land-all writes into a batch PR body. */
@@ -250,7 +250,7 @@ export function planSupersededClose(input: {
   patchEquivalent: Set<number>;
   dirty: Set<string>;
 }): { number: number; headRefName: string; reason: string }[] {
-  const recorded = new Map<string, { batch: number; sha?: string }>();
+  const recorded = new Map<string, { batch: number; sha?: string | undefined }>();
   for (const b of input.mergedBatches)
     for (const s of b.stacks) recorded.set(s.branch, { batch: b.number, sha: s.sha });
   const out: { number: number; headRefName: string; reason: string }[] = [];
