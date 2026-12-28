@@ -28,6 +28,8 @@ export interface MusicQueueState {
   items: MusicQueueItem[];
   currentIndex: number;
   contextLabel: string;
+  /** Slice 43: kind behind contextLabel; absent = other (legacy). */
+  contextKind?: MusicQueueContextKind | undefined;
   shuffle: boolean;
   repeat: MusicRepeat;
 }
@@ -212,7 +214,3 @@ export type MusicQueueItemOrigin = 'context' | 'queued';
 /** Kind of context a queue was built from (slice 43). */
 export type MusicQueueContextKind =
   'album' | 'playlist' | 'artist' | 'radio' | 'library' | 'search' | 'mix' | 'podcast' | 'other';
-  /** Slice 43: context vs explicitly queued; absent = context (legacy). */
-  origin?: MusicQueueItemOrigin;
-  /** Slice 43: kind behind contextLabel; session-level (label persists). */
-  contextKind?: MusicQueueContextKind;
