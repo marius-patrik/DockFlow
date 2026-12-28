@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'Sheet gains workbook Themes: a 24-theme gallery with swatch previews that recolours and refonts the whole workbook, custom theme colours (all 12 slots), heading/body theme fonts, Office/Subtle/Moderate/Intense theme effects, saved custom themes, and saving or browsing .thmx theme files — round-tripping through xlsx',
+    surface: 'Sheet sidebar → Themes',
   },
   {
     date: '2026-12-28',
@@ -240,6 +242,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
     surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
+      'Sheet gains Page Setup & Scale to Fit: orientation, paper size, margin presets and custom margins, fit-to-pages or scale %, print area and repeating print titles, manual row/column page breaks, headers and footers with page/date/file codes and different first or odd/even pages, print gridlines/headings, black-and-white and draft options, and copying the setup to every sheet — all round-tripping through xlsx',
+    surface: 'Sheet sidebar → Page setup',
   },
   {
     date: '2026-12-27',

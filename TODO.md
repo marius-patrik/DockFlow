@@ -199,6 +199,7 @@ order.
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 12 (slice 11 built: 112/742, Home formatting)
+- [ ] **24** Sheet 18 (slice 17 built stacked: 167/687, Page Layout Themes)
 - [ ] **25** Slide 7 (4–6 built stacked: 52/544)
 
 ## 📦 Backlog
@@ -225,6 +226,7 @@ merge.
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 - [ ] **31** Sheet 112/742 — largest
+- [ ] **31** Sheet 167/687 — largest
       backlog; Sort & Filter / Data Tools, Charts
 - [ ] **32** Slide 23/573 merged (52/544 on stack) — Paragraph and
       remaining sections
