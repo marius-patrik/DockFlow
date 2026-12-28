@@ -6503,3 +6503,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   Minimizable fetch and discussion detail directly, shared
   `CommentMinimize` collapsed rendering with peek + reason picker,
   EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.

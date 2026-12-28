@@ -4731,3 +4731,32 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               ) : null}
           <div className="relative">
                   <EditorContent editor={editor} />
+  ContentControlNode,
+  ContentControlProtectionExtension,
+} from '@/components/document/content-control-extension';
+  applyContentControlDesign,
+  DocumentContentControlsBar,
+  loadContentControlsSettings,
+} from '@/components/document/DocumentContentControlsBar';
+  const [contentControlsOpen, setContentControlsOpen] = useState(false);
+      ContentControlNode,
+      ContentControlProtectionExtension,
+    if (editor) {
+      applyFieldDisplay(editor, fieldsSettingsRef.current);
+      applyContentControlDesign(editor, loadContentControlsSettings().designMode);
+      if (styleId.startsWith('heading-')) {
+        const level = Number(styleId.slice('heading-'.length)) as 1;
+        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
+        if (current?.next && current.next !== current.id) {
+          applyParagraphStyle(current.next);
+  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
+              ...catalogue
+                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...catalogue
+                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+                id: 'document.insert.content-controls',
+                label: t('document.contentControls.title', 'Content controls'),
+                checked: contentControlsOpen,
+                onSelect: () => setContentControlsOpen((open) => !open),
+      {contentControlsOpen && editor ? (
+        <DocumentContentControlsBar editor={editor} onClose={() => setContentControlsOpen(false)} />
