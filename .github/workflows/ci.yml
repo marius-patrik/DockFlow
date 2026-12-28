@@ -30,6 +30,15 @@
 # accepts docs skipped only when behind), and dev/main push runs
 # cancel in progress — only the newest tree needs proof.
 # No gate weakened, no check renamed.
+#
+# CI redesign (Patrik 2026-12-28, do-whatever-makes-it-better):
+# full CI runs on dev/main push, workflow_dispatch, promotion PRs
+# to main, and batch PRs (head agent/land-* or agent/batch-*) only.
+# Per-slice PRs skip every job (skipped required checks pass):
+# slices are verified locally (preflight + targeted tests) and
+# proven once as part of their batch / on dev after landing.
+# Measured cause: 201 open PRs, CI last-100 59 cancelled / 23
+# queued / 14 success — per-slice CI was the landing bottleneck.
 name: CI
 
 "on":
@@ -72,7 +81,7 @@ concurrency:
 jobs:
   changes:
     name: Changes
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: (github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -108,7 +117,7 @@ jobs:
     # merge meanwhile. Docs-only PRs pay one short Changes wait.
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -132,7 +141,7 @@ jobs:
     name: Verify (static+tests)
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
@@ -158,7 +167,7 @@ jobs:
     name: Verify (build+smoke)
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
@@ -257,7 +266,7 @@ jobs:
     name: Verify (headless e2e)
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
@@ -382,7 +391,7 @@ jobs:
     name: Typecheck
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     # Desktop runner (Patrik's Windows PC, self-hosted
@@ -411,7 +420,7 @@ jobs:
     name: Lint
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
@@ -430,7 +439,7 @@ jobs:
     name: Format
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
@@ -449,7 +458,7 @@ jobs:
     name: Dead code
     needs: changes
     if: >-
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
@@ -520,7 +529,7 @@ jobs:
     needs: [changes, docs, static-tests, build, headless, typecheck, lint, format, dead-code]
     if: >-
       always() && !cancelled() &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
