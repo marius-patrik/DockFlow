@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path));
 
 const VARS: Record<string, string> = {
   '--account-control-height': '3rem',
@@ -54,14 +55,14 @@ describe('account control size vars (STYLING-ENGINE §M)', () => {
 
   test('profiles ship avatar shape/size as data in both modes, no branches', () => {
     for (const profile of ['macos', 'chatgpt'] as const) {
-      const color = json(`profiles/${profile}/color.json`);
+      const color = yamlDoc(`profiles/${profile}/color.yaml`);
       for (const mode of ['dark', 'light'] as const) {
         expect(color.settings['appearance.themeVars'][mode]['--account-avatar-radius']).toBe(
           '999px',
         );
       }
     }
-    const vscode = json('profiles/vscode/color.json');
+    const vscode = yamlDoc('profiles/vscode/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = vscode.settings['appearance.themeVars'][mode];
       expect(vars['--account-control-height']).toBe('2.5rem');
