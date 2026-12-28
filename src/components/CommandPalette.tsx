@@ -64,10 +64,14 @@ import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnib
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
+import { nextPaletteScope } from '@/lib/palette/next-palette-scope';
 import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
+import { PALETTE_SCOPES, type PaletteScope } from '@/lib/palette/palette-scope';
+import { paletteScopeCounts } from '@/lib/palette/palette-scope-counts';
 import { loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
 import { panelSearchAliases } from '@/lib/palette/panel-search-aliases';
 import { rankPaletteItems } from '@/lib/palette/rank-palette-items';
+import { scopeShowsGroup } from '@/lib/palette/scope-shows-group';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
@@ -111,6 +115,8 @@ export function CommandPalette({
     spec: CommandArgument;
   } | null>(null);
   const [argumentError, setArgumentError] = useState<string | null>(null);
+  // Scoped search chips (UX §2): narrow visible groups, Tab cycles.
+  const [scope, setScope] = useState<PaletteScope>('all');
   useEffect(() => {
     if (open) setUsage(loadPaletteUsage());
   }, [open]);
@@ -118,6 +124,7 @@ export function CommandPalette({
   useEffect(() => {
     if (!open) {
       setInput('');
+      setScope('all');
       setArgumentStep(null);
       setArgumentError(null);
     } else {
@@ -288,6 +295,21 @@ export function CommandPalette({
         ).slice(0, 12)
       : [];
 
+  const signOutVisible = Boolean(session && matches('Sign out'));
+  const scopeCounts = paletteScopeCounts({
+    'panel-actions': panelActions.length,
+    commands: commandItems.length,
+    panels: panelItems.length,
+    layout: layoutItems.length,
+    profiles: profileItems.length,
+    git: gitItems.length,
+    account: signOutVisible ? 1 : 0,
+    settings: settingsItems.length,
+    help: helpItems.length,
+    files: fileResults.length,
+  });
+  const shows = (group: Parameters<typeof scopeShowsGroup>[1]) => scopeShowsGroup(scope, group);
+
   const nothing =
     commandItems.length === 0 &&
     panelActions.length === 0 &&
@@ -298,7 +320,7 @@ export function CommandPalette({
     helpItems.length === 0 &&
     fileResults.length === 0 &&
     profileItems.length === 0 &&
-    !(session && matches('Sign out'));
+    !signOutVisible;
 
   return (
     <CommandDialog
@@ -343,6 +365,11 @@ export function CommandPalette({
             setArgumentError(null);
           }}
           onKeyDown={(event) => {
+            if (!argumentStep && event.key === 'Tab') {
+              event.preventDefault();
+              setScope((current) => nextPaletteScope(current, event.shiftKey ? -1 : 1));
+              return;
+            }
             if (!argumentStep) return;
             if (event.key === 'Escape' || (event.key === 'Backspace' && input === '')) {
               event.preventDefault();
@@ -367,6 +394,37 @@ export function CommandPalette({
             argumentStep ? argumentStep.spec.placeholder : 'Search files, panels and commands…'
           }
         />
+        {!argumentStep ? (
+          <fieldset
+            className="flex flex-wrap items-center gap-1 px-2 pt-1.5"
+            aria-label={t('omnibar.scopeLabel', { defaultValue: 'Search scope' })}
+          >
+            {PALETTE_SCOPES.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                aria-pressed={scope === chip}
+                onClick={() => {
+                  setScope(chip);
+                  document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus();
+                }}
+                className={
+                  scope === chip
+                    ? 'flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 text-caption font-medium text-accent-foreground'
+                    : 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'
+                }
+              >
+                {t(`omnibar.scope.${chip}`, { defaultValue: chip })}
+                {query ? (
+                  <span className="tabular-nums opacity-70">{scopeCounts[chip]}</span>
+                ) : null}
+              </button>
+            ))}
+            <span className="text-caption text-muted-foreground">
+              {t('omnibar.scopeTabHint', { defaultValue: 'Tab to switch scope' })}
+            </span>
+          </fieldset>
+        ) : null}
         {argumentError ? (
           <div className="px-3 pt-1 text-caption text-destructive" role="alert">
             {argumentError}
@@ -379,7 +437,7 @@ export function CommandPalette({
             </CommandEmpty>
           ) : null}
 
-          {panelActions.length > 0 ? (
+          {shows('panel-actions') && panelActions.length > 0 ? (
             <CommandGroup heading={activePanelId ? panelTitle(activePanelId) : 'Panel'}>
               {panelActions.map(({ action, path }) => (
                 <CommandItem
@@ -400,7 +458,7 @@ export function CommandPalette({
             </CommandGroup>
           ) : null}
 
-          {commandItems.length > 0 ? (
+          {shows('commands') && commandItems.length > 0 ? (
             <CommandGroup heading="Commands">
               {commandItems.map((command) => (
                 <CommandItem
@@ -432,7 +490,7 @@ export function CommandPalette({
             </CommandGroup>
           ) : null}
 
-          {panelItems.length > 0 ? (
+          {shows('panels') && panelItems.length > 0 ? (
             <CommandGroup heading="Panels">
               {panelItems.map((id) => {
                 const Icon = PANEL_ICONS[id];
@@ -450,7 +508,7 @@ export function CommandPalette({
             </CommandGroup>
           ) : null}
 
-          {layoutItems.length > 0 ? (
+          {shows('layout') && layoutItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Layout">
@@ -467,7 +525,7 @@ export function CommandPalette({
             </>
           ) : null}
 
-          {profileItems.length > 0 ? (
+          {shows('profiles') && profileItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Profiles">
@@ -502,7 +560,7 @@ export function CommandPalette({
             </>
           ) : null}
 
-          {gitItems.length > 0 ? (
+          {shows('git') && gitItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Git">
@@ -519,7 +577,7 @@ export function CommandPalette({
             </>
           ) : null}
 
-          {session && matches('Sign out') ? (
+          {shows('account') && signOutVisible ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Account">
@@ -536,7 +594,7 @@ export function CommandPalette({
               </CommandGroup>
             </>
           ) : null}
-          {settingsItems.length > 0 ? (
+          {shows('settings') && settingsItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Preferences">
@@ -558,7 +616,7 @@ export function CommandPalette({
               </CommandGroup>
             </>
           ) : null}
-          {helpItems.length > 0 ? (
+          {shows('help') && helpItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading={t('help.searchGroup')}>
@@ -590,7 +648,7 @@ export function CommandPalette({
               </CommandGroup>
             </>
           ) : null}
-          {fileResults.length > 0 ? (
+          {shows('files') && fileResults.length > 0 ? (
             <CommandGroup heading="Files">
               {fileResults.map((result) => (
                 <CommandItem

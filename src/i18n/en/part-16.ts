@@ -265,6 +265,16 @@ export default {
     switchToGlobal: 'Switch to global search',
     terminalPlaceholder: 'Run command in terminal…',
     keychainPlaceholder: 'Search vault…',
+    scopeLabel: 'Search scope',
+    scopeTabHint: 'Tab to switch scope',
+    scope: {
+      all: 'All',
+      commands: 'Commands',
+      panels: 'Panels',
+      files: 'Files',
+      settings: 'Settings',
+      help: 'Help',
+    },
   },
   databasePanel: {
     roleHealthTitle: 'Role separation',

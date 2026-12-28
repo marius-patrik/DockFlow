@@ -265,6 +265,16 @@ export default {
     switchToGlobal: 'Přepnout na globální hledání',
     terminalPlaceholder: 'Spustit příkaz v terminálu…',
     keychainPlaceholder: 'Hledat v trezoru…',
+    scopeLabel: 'Rozsah hledání',
+    scopeTabHint: 'Tab přepne rozsah',
+    scope: {
+      all: 'Vše',
+      commands: 'Příkazy',
+      panels: 'Panely',
+      files: 'Soubory',
+      settings: 'Nastavení',
+      help: 'Nápověda',
+    },
   },
   databasePanel: {
     roleHealthTitle: 'Oddělení rolí',

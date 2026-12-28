@@ -150,7 +150,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   suite; headless screenshot pending.)
 - [ ] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
-  previews.
+  previews. (Scope chips All/Commands/Panels/Files/Settings/Help with
+  per-chip counts, Tab/Shift+Tab cycling, reset on close —
+  `src/lib/palette/palette-scope.ts`, unit tests palette-scope;
+  file/settings/help results already preview path/section. Remaining:
+  history/tables/conversations scopes.)
 - [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
