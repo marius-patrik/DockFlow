@@ -272,7 +272,9 @@ export function DocumentDesignBar({
           <div className="flex flex-wrap items-start gap-4">
             <div className="grid gap-1">
               {COLOUR_FIELDS.map((field) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={field}
                   type="button"
                   onClick={() => setColourField(field)}
@@ -284,7 +286,7 @@ export function DocumentDesignBar({
                   />
                   {t(`document.designColour.${field}`, field)}
                   <span className="text-xs text-muted-foreground">{design.colours[field]}</span>
-                </button>
+                </Button>
               ))}
             </div>
             <HexColorPicker

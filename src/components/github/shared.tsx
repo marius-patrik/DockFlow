@@ -319,7 +319,9 @@ export function ToggleChips<T extends string>({
   return (
     <fieldset className="flex flex-wrap items-center gap-1" aria-label={ariaLabel}>
       {options.map(([option, label]) => (
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           key={option}
           type="button"
           data-highlight-active={value === option || undefined}
@@ -333,7 +335,7 @@ export function ToggleChips<T extends string>({
           )}
         >
           {label}
-        </button>
+        </Button>
       ))}
     </fieldset>
   );

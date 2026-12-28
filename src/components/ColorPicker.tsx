@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useState } from 'react';
 import { HexAlphaColorPicker, HexColorPicker } from 'react-colorful';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cssColorToHex } from '@/lib/color/css-color-to-hex';
@@ -42,7 +43,9 @@ export function ColorPicker({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               disabled={disabled}
               id={compact ? id : undefined}
               type="button"
@@ -60,7 +63,7 @@ export function ColorPicker({
                 className="block size-full rounded-[calc(var(--radius)*0.8)]"
                 style={{ background: value }}
               />
-            </button>
+            </Button>
           }
         />
         <PopoverContent className="w-auto p-3" align="end">

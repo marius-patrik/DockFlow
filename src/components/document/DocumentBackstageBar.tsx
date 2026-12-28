@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
+import { Button } from '@/components/ui/button';
 import {
   addDocumentVersion,
   BACKSTAGE_TEMPLATES,
@@ -327,9 +328,15 @@ export function DocumentBackstageBar({
             ))}
           </select>
         </label>
-        <button type="button" className={buttonClass} onClick={() => fileRef.current?.click()}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => fileRef.current?.click()}
+        >
           {t('document.backstageOpenFile', 'Open local file…')}
-        </button>
+        </Button>
         <input
           ref={fileRef}
           type="file"
@@ -341,10 +348,18 @@ export function DocumentBackstageBar({
             event.target.value = '';
           }}
         />
-        <button type="button" className={buttonClass} onClick={saveCopy}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={saveCopy}
+        >
           {t('document.backstageSaveCopy', 'Save a Copy')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => {
@@ -356,32 +371,36 @@ export function DocumentBackstageBar({
           {finalState.final
             ? t('document.backstageUnmarkFinal', 'Marked as final — undo')
             : t('document.backstageMarkFinal', 'Mark as final')}
-        </button>
+        </Button>
         <span className="text-xs text-muted-foreground">
           {closeDecision(dirty) === 'prompt'
             ? t('document.backstageUnsaved', 'Unsaved changes — closing will prompt')
             : t('document.backstageSaved', 'No unsaved changes')}
         </span>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={t('document.backstageClose', 'Close File')}
           className="ml-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-wrap gap-1">
         {TELL_ME_COMMANDS.slice(0, 5).map((cmd) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={cmd.id}
             type="button"
             className={buttonClass}
             onClick={() => onOpenBar(cmd.id)}
           >
             {t(`document.backstageLink.${cmd.id}`, cmd.label)}
-          </button>
+          </Button>
         ))}
         <input
           aria-label={t('document.backstageTellMe', 'Tell me what you want to do')}
@@ -392,14 +411,16 @@ export function DocumentBackstageBar({
         />
         {tellMeQuery
           ? tellMeResults.map((cmd) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={cmd.id}
                 type="button"
                 className={buttonClass}
                 onClick={() => onOpenBar(cmd.id)}
               >
                 {cmd.label}
-              </button>
+              </Button>
             ))
           : null}
       </div>
@@ -417,7 +438,9 @@ export function DocumentBackstageBar({
             recent.map((item) => (
               <span key={item.id} className="flex items-center gap-1 text-xs">
                 <span className="max-w-40 truncate">{item.title}</span>
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() => persistRecent(togglePinRecent(recent, item.id))}
@@ -425,21 +448,29 @@ export function DocumentBackstageBar({
                   {item.pinned
                     ? t('document.backstageUnpin', 'Unpin')
                     : t('document.backstagePin', 'Pin')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   onClick={() => persistRecent(removeRecentDocument(recent, item.id))}
                 >
                   {t('document.backstageRemove', 'Remove')}
-                </button>
+                </Button>
               </span>
             ))
           )}
           {recent.length ? (
-            <button type="button" className={buttonClass} onClick={() => persistRecent([])}>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={buttonClass}
+              onClick={() => persistRecent([])}
+            >
               {t('document.backstageClearRecent', 'Clear recent')}
-            </button>
+            </Button>
           ) : null}
           <span className="mt-1 text-xs font-medium">
             {t('document.backstageRecovery', 'Recover unsaved documents')}
@@ -454,14 +485,16 @@ export function DocumentBackstageBar({
                 <span className="max-w-40 truncate">
                   {item.title} · {new Date(item.savedAt).toLocaleTimeString()}
                 </span>
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className={buttonClass}
                   disabled={!recoveryNeeded(item, 0)}
                   onClick={() => editor.commands.setContent(item.content)}
                 >
                   {t('document.backstageRestore', 'Restore')}
-                </button>
+                </Button>
               </span>
             ))
           )}
@@ -471,28 +504,38 @@ export function DocumentBackstageBar({
           <span className="text-xs font-medium">
             {t('document.backstageVersions', 'Version history')}
           </span>
-          <button type="button" className={buttonClass} onClick={saveVersion}>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={buttonClass}
+            onClick={saveVersion}
+          >
             {t('document.backstageSaveVersion', 'Save version')}
-          </button>
+          </Button>
           {versions.map((version) => (
             <span key={version.id} className="flex items-center gap-1 text-xs">
               <span className="max-w-40 truncate">
                 {version.label} · {version.wordCount} {t('document.words', 'words')}
               </span>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() => setPreviewId(version.id)}
               >
                 {t('document.backstagePreview', 'Preview')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() => editor.commands.setContent(version.content)}
               >
                 {t('document.backstageRestore', 'Restore')}
-              </button>
+              </Button>
             </span>
           ))}
           {preview ? (
@@ -543,13 +586,15 @@ export function DocumentBackstageBar({
                 </option>
               ))}
             </select>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => templateFileRef.current?.click()}
             >
               {t('document.backstageAddTemplate', 'Add .dotx/.dotm…')}
-            </button>
+            </Button>
             <input
               ref={templateFileRef}
               type="file"
@@ -576,7 +621,9 @@ export function DocumentBackstageBar({
                     ? 'h-28 w-20'
                     : 'h-20 w-14';
               return (
-                <button
+                <Button
+                  variant="outline"
+                  size="icon-sm"
                   key={item.id}
                   type="button"
                   disabled={starter === null}
@@ -598,7 +645,7 @@ export function DocumentBackstageBar({
                     {item.title} · {item.category}
                     {item.custom ? ` · ${t('document.backstageCustom', 'custom')}` : ''}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </span>
@@ -659,9 +706,15 @@ export function DocumentBackstageBar({
               onChange={(event) => setCustomDraft({ ...customDraft, value: event.target.value })}
               className={inputClass}
             />
-            <button type="button" className={buttonClass} onClick={addCustom}>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={buttonClass}
+              onClick={addCustom}
+            >
               {t('document.backstageAddCustom', 'Add property')}
-            </button>
+            </Button>
           </span>
           {customError ? (
             <span className="text-xs text-destructive">
@@ -671,7 +724,9 @@ export function DocumentBackstageBar({
           {custom.map((prop) => (
             <span key={prop.name} className="flex items-center gap-1 text-xs">
               {prop.name} ({prop.type}): {prop.value}
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={buttonClass}
                 onClick={() => {
@@ -681,20 +736,28 @@ export function DocumentBackstageBar({
                 }}
               >
                 {t('document.backstageRemove', 'Remove')}
-              </button>
+              </Button>
             </span>
           ))}
           <span className="flex flex-wrap gap-1">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => setFindings(inspectDocument(editor.getJSON(), properties, custom))}
             >
               {t('document.backstageInspect', 'Inspect Document')}
-            </button>
-            <button type="button" className={buttonClass} onClick={stripPersonalInfo}>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={buttonClass}
+              onClick={stripPersonalInfo}
+            >
               {t('document.backstageRemovePersonal', 'Remove personal information')}
-            </button>
+            </Button>
           </span>
           {findings ? (
             <span className="text-xs text-muted-foreground">
@@ -757,14 +820,16 @@ export function DocumentBackstageBar({
                 {t(`document.backstagePdfOption.${key}`, key)}
               </label>
             ))}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               disabled={pdfErrors.length > 0}
               onClick={() => onOpenBar('print')}
             >
               {t('document.backstagePdfExport', 'Export…')}
-            </button>
+            </Button>
           </span>
           {pdfErrors.length ? (
             <span className="text-xs text-destructive">

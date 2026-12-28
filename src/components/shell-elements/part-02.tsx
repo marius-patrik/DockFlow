@@ -102,7 +102,9 @@ export function AppVersionElement({ region }: ShellElementProps) {
   if (!text) return null;
   return (
     <Tip content={`Dockflow ${APP_VERSION} — open Settings`}>
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         data-app-version=""
         onClick={() => openPanel('settings')}
@@ -111,7 +113,7 @@ export function AppVersionElement({ region }: ShellElementProps) {
         }`}
       >
         {text}
-      </button>
+      </Button>
     </Tip>
   );
 }

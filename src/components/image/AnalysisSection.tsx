@@ -89,25 +89,29 @@ export function AnalysisSection({
         </div>
         <div className="max-h-32 space-y-0.5 overflow-auto">
           {undoEntries.map((state) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={state.entryId}
               type="button"
               className="block w-full rounded px-1 text-left text-xs hover:bg-accent"
               onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}
-            </button>
+            </Button>
           ))}
           <div className="px-1 text-xs font-semibold">Current</div>
           {redoEntries.map((state) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={state.entryId}
               type="button"
               className="block w-full rounded px-1 text-left text-xs opacity-60 hover:bg-accent"
               onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="flex flex-wrap gap-1">

@@ -225,7 +225,9 @@ export function RepoHomeSidebar({
           {data.latestRelease ? (
             <section className="grid gap-1 text-xs">
               <h3 className="text-xs font-semibold">{t('repository.homePage.latestRelease')}</h3>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="text-left hover:underline"
                 onClick={() => navigate({ kind: 'repo', repo: fullName, tab: 'releases' })}
@@ -233,7 +235,7 @@ export function RepoHomeSidebar({
                 {data.latestRelease.name || data.latestRelease.tagName}
                 {data.latestRelease.prerelease ? ` ${t('repository.homePage.prerelease')}` : ''} ·{' '}
                 {relativeTime(data.latestRelease.publishedAt)}
-              </button>
+              </Button>
             </section>
           ) : null}
 
@@ -476,7 +478,9 @@ export function CodeSearchBox({
               {results.data.incomplete ? ` ${t('repository.homePage.incomplete')}` : ''}
             </p>
             {results.data.items.map((item) => (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={`${item.repoFullName}:${item.path}:${item.sha}`}
                 type="button"
                 className="grid gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
@@ -498,7 +502,7 @@ export function CodeSearchBox({
                     {fragment.trim()}
                   </code>
                 ))}
-              </button>
+              </Button>
             ))}
           </div>
         )

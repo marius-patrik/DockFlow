@@ -260,7 +260,9 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
         <div className="flex flex-col gap-1">
           <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(10, 1.25rem)' }}>
             {GRID_CELLS.map(({ row, col, key }) => (
-              <button
+              <Button
+                variant="default"
+                size="default"
                 key={key}
                 type="button"
                 aria-label={t('document.tableSize', {

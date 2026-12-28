@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   type CompoundShapeOp,
   nodeSubpaths,
@@ -157,7 +158,9 @@ export function PathOpsPanel({
       </p>
       <div className="flex flex-wrap gap-1">
         {SHAPE_MODES.map(([op, label]) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             key={op}
             type="button"
             className={btn}
@@ -168,12 +171,14 @@ export function PathOpsPanel({
             }}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex flex-wrap gap-1">
         {PATHFINDERS.map(([op, label]) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             key={op}
             type="button"
             className={btn}
@@ -181,7 +186,7 @@ export function PathOpsPanel({
             onClick={() => onPathfinder(op, options)}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       <Num
@@ -210,20 +215,24 @@ export function PathOpsPanel({
             onCommit={(op) => void compoundAction('change-op', op)}
           />
           <div className="flex flex-wrap gap-1">
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => void compoundAction('expand', compound.compoundShape?.op ?? 'unite')}
             >
               Expand
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               className={btn}
               onClick={() => void compoundAction('release', compound.compoundShape?.op ?? 'unite')}
             >
               Release
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -254,7 +263,9 @@ export function PathOpsPanel({
           {simplify.auto ? ` (auto precision ${Math.round(simplifyPreview.precision)}%)` : ''}
         </p>
       )}
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         disabled={!ids.length}
@@ -271,7 +282,7 @@ export function PathOpsPanel({
         }
       >
         Simplify
-      </button>
+      </Button>
 
       <h3 className={panelHeading}>Average / direction</h3>
       {direction && <p className="text-xs text-muted-foreground">Path direction: {direction}</p>}
@@ -284,7 +295,9 @@ export function PathOpsPanel({
             ['reverse', 'Reverse direction'],
           ] as const
         ).map(([action, label]) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             key={action}
             type="button"
             className={btn}
@@ -296,7 +309,7 @@ export function PathOpsPanel({
             }
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -328,7 +341,9 @@ export function PathOpsPanel({
         onCommit={(columnGutter) => setGrid({ ...grid, columnGutter })}
       />
       {check('Add guides', grid.addGuides, (v) => setGrid({ ...grid, addGuides: v }))}
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         disabled={!ids.length}
@@ -339,11 +354,13 @@ export function PathOpsPanel({
         }
       >
         Split into grid
-      </button>
+      </Button>
 
       <h3 className={panelHeading}>Guides / trim marks</h3>
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           disabled={!ids.length}
@@ -354,8 +371,10 @@ export function PathOpsPanel({
           }
         >
           Make guides
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           disabled={doc.guides.length === 0}
@@ -366,12 +385,14 @@ export function PathOpsPanel({
           }
         >
           Release guides
-        </button>
+        </Button>
       </div>
       <Num label="Trim offset (pt)" value={trimOffset} min={0} onCommit={setTrimOffset} />
       <Num label="Trim length (pt)" value={trimLength} min={0} onCommit={setTrimLength} />
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           disabled={!ids.length}
@@ -387,8 +408,10 @@ export function PathOpsPanel({
           }
         >
           Trim marks (selection)
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           className={btn}
           onClick={() =>
@@ -402,7 +425,7 @@ export function PathOpsPanel({
           }
         >
           Trim marks (artboard)
-        </button>
+        </Button>
       </div>
 
       <h3 className={panelHeading}>Expand gradient</h3>
@@ -413,7 +436,9 @@ export function PathOpsPanel({
         max={256}
         onCommit={setGradientCount}
       />
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         type="button"
         className={btn}
         disabled={!ids.length}
@@ -428,7 +453,7 @@ export function PathOpsPanel({
         }
       >
         Expand gradient to objects
-      </button>
+      </Button>
     </div>
   );
 }

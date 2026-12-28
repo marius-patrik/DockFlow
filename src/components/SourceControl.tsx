@@ -394,7 +394,9 @@ export function SourceControl({
           content={<span className="font-mono text-caption break-all">{path}</span>}
           side="right"
         >
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1.5 text-left',
@@ -415,7 +417,7 @@ export function SourceControl({
             <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-mini">
               {statusLabel}
             </Badge>
-          </button>
+          </Button>
         </Tip>
         <Tip content={stageVerb}>
           <Button
@@ -600,7 +602,9 @@ export function SourceControl({
                 </p>
               ))}
               <div className="flex items-center justify-between gap-2">
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   className="rounded px-1 py-0.5 text-caption text-muted-foreground hover:bg-accent"
                   onClick={() =>
@@ -612,7 +616,7 @@ export function SourceControl({
                   }
                 >
                   Insert template
-                </button>
+                </Button>
                 <span className="font-mono text-caption text-muted-foreground">
                   {(message.split('\n')[0] ?? '').length}/72
                 </span>

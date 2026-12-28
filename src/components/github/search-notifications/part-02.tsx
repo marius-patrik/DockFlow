@@ -195,7 +195,9 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                       item.unread && 'bg-accent/50',
                     )}
                   >
-                    <button
+                    <Button
+                      variant="plain"
+                      size="none"
                       type="button"
                       className="flex min-w-0 flex-1 items-start gap-2 text-left"
                       onClick={() => {
@@ -225,7 +227,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                       {item.unread ? (
                         <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info" />
                       ) : null}
-                    </button>
+                    </Button>
                     <span className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
                       <Button
                         size="sm"

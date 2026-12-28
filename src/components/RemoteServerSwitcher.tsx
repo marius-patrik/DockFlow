@@ -460,7 +460,9 @@ function ManageRemoteServers({
                 className="size-3.5 shrink-0"
                 style={server.color ? { color: server.color } : undefined}
               />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left"
                 aria-label={t('remoteServers.select', { name: server.name })}
@@ -472,7 +474,7 @@ function ManageRemoteServers({
                   {server.origin} · {t(`remoteServers.auth.${server.authMethod}`)} ·{' '}
                   {t(`remoteServers.transport.${server.transport}`)}
                 </span>
-              </button>
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"

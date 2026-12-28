@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gauge, Search, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   MUSIC_PERFORMANCE_BUDGETS,
@@ -141,13 +142,15 @@ export function MusicPerformanceView() {
             placeholder={t('music.searchLibrary')}
             className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm"
             onClick={() => setSubmitted(query)}
           >
             <Search className="size-4" /> {t('music.perfSearchRun')}
-          </button>
+          </Button>
         </div>
         {page.data && (
           <p className="mt-2 text-sm">
@@ -180,7 +183,9 @@ export function MusicPerformanceView() {
               })
             : t('music.perfLoading')}
         </p>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="mt-2 flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm"
           onClick={() =>
@@ -196,7 +201,7 @@ export function MusicPerformanceView() {
           }
         >
           <Trash2 className="size-4" /> {t('music.perfArtworkClear')}
-        </button>
+        </Button>
       </section>
 
       <section>
@@ -209,16 +214,20 @@ export function MusicPerformanceView() {
             placeholder={t('music.perfScanPath')}
             className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             disabled={!scanPath || scanState?.running}
             className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
             onClick={() => void runScan(scanPath, 0)}
           >
             {t('music.perfScanStart')}
-          </button>
+          </Button>
           {checkpoint && !scanState?.running && (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="rounded-md border px-3 py-1.5 text-sm"
               onClick={() => void runScan(checkpoint.path, checkpoint.offset)}
@@ -227,10 +236,12 @@ export function MusicPerformanceView() {
                 offset: checkpoint.offset,
                 total: checkpoint.total,
               })}
-            </button>
+            </Button>
           )}
           {scanState?.running && (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="rounded-md border px-3 py-1.5 text-sm"
               onClick={() => {
@@ -238,7 +249,7 @@ export function MusicPerformanceView() {
               }}
             >
               {t('music.perfScanCancel')}
-            </button>
+            </Button>
           )}
         </div>
         {scanState &&

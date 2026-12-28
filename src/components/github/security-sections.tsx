@@ -496,7 +496,9 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         <div className="grid gap-1">
           {query.data.items.map((advisory) => (
             <div key={advisory.ghsaId} className="min-w-0 rounded-md border border-border">
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 aria-expanded={expanded === advisory.ghsaId}
                 className="flex w-full min-w-0 items-start gap-2 px-3 py-2 text-left hover:bg-accent"
@@ -518,7 +520,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                     })}
                   </span>
                 </span>
-              </button>
+              </Button>
               {expanded === advisory.ghsaId ? (
                 <div className="grid gap-2 border-t border-border px-3 py-2">
                   <MarkdownBody text={advisory.description} empty={t('repository.noDescription')} />

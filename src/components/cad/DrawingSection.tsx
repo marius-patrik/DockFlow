@@ -403,7 +403,9 @@ export function DrawingSection({
                 <span className="truncate">
                   {view.name} · {view.kind} · {scaleLabel(view.scale)} · {view.style}
                 </span>
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={`Remove view ${view.name}`}
                   onClick={() =>
@@ -415,7 +417,7 @@ export function DrawingSection({
                   }
                 >
                   <Trash2 className="size-3" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

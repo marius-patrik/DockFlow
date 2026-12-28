@@ -121,7 +121,9 @@ export function DatePicker({
     >
       <PopoverTrigger
         render={
-          <button
+          <Button
+            variant="outline"
+            size="lg"
             id={id}
             type="button"
             disabled={disabled}
@@ -136,7 +138,7 @@ export function DatePicker({
           >
             <CalendarDays className="size-4 shrink-0 opacity-60" aria-hidden />
             <span className="min-w-0 truncate">{triggerLabel}</span>
-          </button>
+          </Button>
         }
       />
       <PopoverContent
@@ -187,7 +189,9 @@ export function DatePicker({
             const isSelected = day.iso === value;
             const isToday = day.iso === todayIso;
             return (
-              <button
+              <Button
+                variant="default"
+                size="default"
                 key={day.iso}
                 type="button"
                 data-iso={day.iso}
@@ -205,7 +209,7 @@ export function DatePicker({
                 )}
               >
                 {day.dayOfMonth}
-              </button>
+              </Button>
             );
           })}
         </fieldset>

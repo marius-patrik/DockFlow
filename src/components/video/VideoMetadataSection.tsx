@@ -237,7 +237,9 @@ export function VideoMetadataSection({
       {grid ? (
         <div className="grid grid-cols-3 gap-1">
           {(browse.data?.items ?? []).map((item) => (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               key={item.id}
               type="button"
               className={`rounded px-1 py-2 text-left text-xs hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
@@ -251,13 +253,15 @@ export function VideoMetadataSection({
                 {item.rating ? ` · ${item.rating}★` : ''}
                 {item.watched ? ' · watched' : ''}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       ) : (
         <div>
           {(browse.data?.items ?? []).map((item) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={item.id}
               type="button"
               className={`block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
@@ -269,7 +273,7 @@ export function VideoMetadataSection({
                 {item.year ? ` (${item.year})` : ''}
                 {item.height ? ` · ${item.height}p` : ''}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       )}

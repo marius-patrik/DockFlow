@@ -10,9 +10,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   dedupeQueue,
   emptyQueue,
@@ -113,29 +113,37 @@ export function MusicQueueView({
             {t('music.queueUnknownDurations', { count: timing.unknownDurationCount })}
           </p>
         )}
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs underline"
           onClick={() => onQueueChange(shuffleQueue(queue))}
         >
           {t('music.shuffleQueue')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs underline"
           onClick={() => onQueueChange(dedupeQueue(queue))}
         >
           {t('music.dedupe')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs underline"
           disabled={!queue.items.some((item) => item.trackId != null)}
           onClick={onSaveAsPlaylist}
         >
           {t('music.saveAsPlaylist')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="text-xs underline"
           onClick={() =>
@@ -143,21 +151,31 @@ export function MusicQueueView({
           }
         >
           {t('music.clearQueue')}
-        </button>
-        <button type="button" className="text-xs underline" onClick={onBrowse}>
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          className="text-xs underline"
+          onClick={onBrowse}
+        >
           {t('music.browse')}
-        </button>
+        </Button>
         {summary.queuedCount > 0 && (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="text-xs underline"
             onClick={() => onQueueChange(clearQueuedItems(queue))}
           >
             {t('music.queueClearQueued')}
-          </button>
+          </Button>
         )}
         {summary.queuedUpNextCount > 0 && resumeIndex >= 0 && (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="text-xs underline"
             onClick={() => {
@@ -166,7 +184,7 @@ export function MusicQueueView({
             }}
           >
             {t('music.queueReturnToContext')}
-          </button>
+          </Button>
         )}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           <input
@@ -219,7 +237,9 @@ export function MusicQueueView({
             ) : (
               <Disc3 className="size-8 shrink-0 text-muted-foreground" />
             )}
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 flex-1 text-left"
               onClick={() => onPlayItem(index, item)}
@@ -239,30 +259,36 @@ export function MusicQueueView({
                   queue.contextLabel &&
                   ` · ${t('music.queueFromContext', { label: queue.contextLabel })}`}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('music.moveUp')}
               disabled={index === 0}
               onClick={() => onQueueChange(moveQueueItem(queue, index, index - 1))}
             >
               <ChevronUp className="size-4" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('music.moveDown')}
               disabled={index === queue.items.length - 1}
               onClick={() => onQueueChange(moveQueueItem(queue, index, index + 1))}
             >
               <ChevronDown className="size-4" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('music.removeFromQueue')}
               onClick={() => onQueueChange(removeQueueItem(queue, index))}
             >
               <X className="size-4" />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -310,38 +336,52 @@ export function MusicPlaylistView({
           {name} · {tracks.length} ·{' '}
           {formatDuration(tracks.reduce((sum, track) => sum + (track.durationMs ?? 0), 0))}
         </p>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 text-xs underline"
           disabled={!tracks.length}
           onClick={() => onPlay(0)}
         >
           <Play className="size-3" /> {t('music.playAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 text-xs underline"
           onClick={onRename}
         >
           <Pencil className="size-3" /> {t('music.rename')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 text-xs underline"
           onClick={onDuplicate}
         >
           <Copy className="size-3" /> {t('music.duplicate')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex items-center gap-1 text-xs underline"
           onClick={onDelete}
         >
           <Trash2 className="size-3" /> {t('music.delete')}
-        </button>
-        <button type="button" className="text-xs underline" onClick={onBrowse}>
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          className="text-xs underline"
+          onClick={onBrowse}
+        >
           {t('music.browse')}
-        </button>
+        </Button>
       </div>
       {tracks.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('music.playlistEmpty')}</p>
@@ -368,7 +408,9 @@ export function MusicPlaylistView({
             ) : (
               <Disc3 className="size-8 shrink-0 text-muted-foreground" />
             )}
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 flex-1 text-left"
               onClick={() => onPlay(index)}
@@ -377,14 +419,16 @@ export function MusicPlaylistView({
               <span className="block truncate text-xs text-muted-foreground">
                 {track.artist} · {formatDuration(track.durationMs)}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('music.removeFromPlaylist')}
               onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
             >
               <X className="size-4" />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

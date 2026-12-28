@@ -1,5 +1,6 @@
 import { ClipboardPaste, Paintbrush, Scissors, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -55,32 +56,38 @@ export function SlideClipboardPane({
     >
       <div className="flex items-center gap-1 text-sm font-medium">
         <ClipboardPaste className="h-4 w-4" /> {t('slide.clipboard')}
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           type="button"
           className="ml-auto rounded p-1 hover:bg-accent"
           aria-label="Close clipboard pane"
           onClick={onClose}
         >
           <X className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs disabled:opacity-50"
           disabled={history.length === 0}
           onClick={onPasteAll}
         >
           {t('slide.pasteAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs disabled:opacity-50"
           disabled={history.length === 0}
           onClick={onClear}
         >
           {t('slide.clearAll')}
-        </button>
+        </Button>
       </div>
       <label className="text-xs text-muted-foreground">
         {t('slide.defaultPaste')}
@@ -96,7 +103,9 @@ export function SlideClipboardPane({
           ))}
         </select>
       </label>
-      <button
+      <Button
+        variant="secondary"
+        size="sm"
         type="button"
         aria-pressed={painterArmed}
         className={`flex items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${painterArmed ? 'border-[var(--ring)] bg-accent' : ''}`}
@@ -106,7 +115,7 @@ export function SlideClipboardPane({
         <Paintbrush className="h-4 w-4" />
         {t('slide.formatPainter')}
         {painterLocked ? ' (locked)' : painterArmed ? ' (Esc cancels)' : ''}
-      </button>
+      </Button>
       {history.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           Copy or cut shapes, slides or text and they collect here.
@@ -124,32 +133,38 @@ export function SlideClipboardPane({
                 <ClipboardPaste className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               )}
               <span className="min-w-0 flex-1 break-words">{clipboardPreview(payload)}</span>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="rounded p-0.5 hover:bg-accent"
                 aria-label="Remove clipboard item"
                 onClick={() => onRemove(index)}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </div>
             <div className="mt-1 flex flex-wrap gap-1">
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="rounded border px-1.5 py-0.5 text-xs"
                 onClick={() => onPaste(payload, defaultMode)}
               >
                 {t('slide.paste')}
-              </button>
+              </Button>
               {PASTE_MODES.filter((mode) => mode !== defaultMode).map((mode) => (
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   key={mode}
                   type="button"
                   className="rounded border px-1.5 py-0.5 text-xs"
                   onClick={() => onPaste(payload, mode)}
                 >
                   {pasteModeLabel(mode)}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

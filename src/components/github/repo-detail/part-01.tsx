@@ -303,13 +303,15 @@ export function RepoDetail({
           <div className="flex items-center gap-1.5 px-3 pt-2 text-xs">
             <GitBranch className="size-3.5 text-muted-foreground" />
             <span className="text-muted-foreground">{ref ?? info.defaultBranch}</span>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="font-medium hover:underline"
               onClick={() => setPath('')}
             >
               {info.name}
-            </button>
+            </Button>
             {path
               .split('/')
               .filter(Boolean)
@@ -319,13 +321,15 @@ export function RepoDetail({
                   className="flex items-center gap-1.5"
                 >
                   <span className="text-muted-foreground">/</span>
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="hover:underline"
                     onClick={() => setPath(parts.slice(0, index + 1).join('/'))}
                   >
                     {part}
-                  </button>
+                  </Button>
                 </span>
               ))}
           </div>
@@ -337,7 +341,9 @@ export function RepoDetail({
                 <PanelError title={t('repository.couldNotLoadFiles')} error={contents.error} />
               ) : contents.data.kind === 'directory' ? (
                 contents.data.entries.map((entry) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     key={entry.path}
                     type="button"
                     className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
@@ -363,7 +369,7 @@ export function RepoDetail({
                         {entry.size} B
                       </span>
                     ) : null}
-                  </button>
+                  </Button>
                 ))
               ) : (
                 <p className="px-2 text-sm text-muted-foreground">
@@ -453,7 +459,9 @@ export function RepoDetail({
                 </p>
               ) : (
                 issueList.data.items.map((issue, index) => (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="default"
                     key={issue.id}
                     type="button"
                     {...ctxAttrs('github-issue', {
@@ -489,7 +497,7 @@ export function RepoDetail({
                       </span>
                     </span>
                     <StateBadge state={issue.state} />
-                  </button>
+                  </Button>
                 ))
               )}
             </div>
@@ -547,7 +555,9 @@ export function RepoDetail({
                 </p>
               ) : (
                 pullList.data.items.map((pull, index) => (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="default"
                     key={pull.id}
                     type="button"
                     {...ctxAttrs('github-pull', {
@@ -590,7 +600,7 @@ export function RepoDetail({
                       state={'mergedAt' in pull && pull.mergedAt ? 'merged' : pull.state}
                       draft={pull.draft}
                     />
-                  </button>
+                  </Button>
                 ))
               )}
             </div>

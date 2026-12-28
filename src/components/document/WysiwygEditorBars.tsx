@@ -402,7 +402,9 @@ export function WysiwygEditorBars({
         <div className="flex shrink-0 flex-wrap items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
           <div className="flex max-w-56 flex-wrap gap-1">
             {HIGHLIGHT_COLOURS.map(([name, colour]) => (
-              <button
+              <Button
+                variant="outline"
+                size="icon-xs"
                 key={colour}
                 type="button"
                 aria-label={t(`document.highlightColour.${name}`, name)}

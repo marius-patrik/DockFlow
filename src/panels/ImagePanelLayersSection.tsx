@@ -563,7 +563,9 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
             key={layer.id}
             className={`flex items-center gap-1 rounded px-1 py-1 ${layer.id === activeLayer ? 'bg-accent' : ''}`}
           >
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label="Toggle visibility"
               onClick={() =>
@@ -576,8 +578,10 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
               ) : (
                 <EyeOff className="size-4 opacity-50" />
               )}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="min-w-0 flex-1 truncate text-left"
               onClick={() => setActiveLayer(layer.id)}
@@ -599,7 +603,7 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
                           : ''}
               {layer.styles ? ' fx' : ''}
               {layer.maskPngBase64 ? ' ▦' : ''}
-            </button>
+            </Button>
             <select
               aria-label="Blend mode"
               value={layer.blendMode}
@@ -622,7 +626,9 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
                 </option>
               ))}
             </select>
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label="Move layer up"
               onClick={() =>
@@ -630,14 +636,16 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
               }
             >
               ↑
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label="Delete layer"
               onClick={() => docId && deleteLayer.mutate({ id: docId, layerId: layer.id })}
             >
               <Trash2 className="size-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>

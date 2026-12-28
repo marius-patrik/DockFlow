@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { Button } from '@/components/ui/button';
 
 export interface SettingsNavItem {
   id: string;
@@ -30,7 +31,9 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
               {item.group}
             </p>
           ) : null}
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             type="button"
             aria-current={item.active || undefined}
             className={cn(
@@ -53,7 +56,7 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
                 {item.modifiedCount}
               </span>
             ) : null}
-          </button>
+          </Button>
         </div>
       ))}
     </nav>

@@ -176,14 +176,16 @@ export function DocumentReviewBar({
           <span>
             {t('document.reviewSynonyms', 'Synonyms')}:{' '}
             {thesaurus.synonyms.map((word) => (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 key={word}
                 type="button"
                 className="mr-1 underline"
                 onClick={() => editor.chain().focus().insertContent(word).run()}
               >
                 {word}
-              </button>
+              </Button>
             ))}
             {thesaurus.synonyms.length === 0 ? '—' : null}
           </span>

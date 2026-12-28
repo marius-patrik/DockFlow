@@ -251,7 +251,9 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
           </div>
           <div className="max-h-40 space-y-1 overflow-y-auto">
             {group.nodes.map((n) => (
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 key={n.id}
                 type="button"
                 onClick={() => setNodeId(n.id)}
@@ -264,7 +266,7 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                   {n.muted ? ' (muted)' : ''}
                 </span>
                 <span className="text-xs text-muted-foreground">{n.type}</span>
-              </button>
+              </Button>
             ))}
           </div>
           {node && definition && (

@@ -280,7 +280,9 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
         ))}
         <div className="relative mt-3 h-12 w-10">
           <Tip content="Stroke (Alt-click a swatch applies here)">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label="Stroke colour"
               className="absolute right-0 bottom-0 size-7 rounded-sm border-4 bg-transparent"
@@ -294,7 +296,9 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             />
           </Tip>
           <Tip content="Fill">
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label="Fill colour"
               className="absolute top-0 left-0 size-7 rounded-sm border"

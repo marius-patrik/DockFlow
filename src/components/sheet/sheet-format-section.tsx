@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { SHEET_FONTS, SHEET_NUMBER_FORMATS, type SheetFormatPatch } from '@/lib/sheet-format';
 import type { SheetWorkbook } from '@/lib/sheet-model';
@@ -112,30 +113,46 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           aria-label={t('sheet.format.fontSize')}
           placeholder={t('sheet.format.fontSize')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => patch({ fontFamily, fontSize: Number(fontSize) || 11 })}
         >
           {t('sheet.format.apply')}
-        </button>
+        </Button>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" className={btnCls} onClick={() => patch({ fontSizeDelta: 1 })}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ fontSizeDelta: 1 })}
+        >
           {t('sheet.format.fontBigger')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => patch({ fontSizeDelta: -1 })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ fontSizeDelta: -1 })}
+        >
           {t('sheet.format.fontSmaller')}
-        </button>
+        </Button>
         {toggles.map((toggle) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={toggle.label}
             type="button"
             className={btnCls}
             onClick={() => patch(toggle.patch)}
           >
             {t(`sheet.format.${toggle.label}`)}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex gap-1.5">
@@ -146,9 +163,15 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           aria-label={t('sheet.format.fontColor')}
           placeholder={t('sheet.format.fontColor')}
         />
-        <button type="button" className={btnCls} onClick={() => patch({ fontColor })}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ fontColor })}
+        >
           {t('sheet.format.apply')}
-        </button>
+        </Button>
         <input
           className={inputCls}
           value={fillColor}
@@ -156,12 +179,24 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           aria-label={t('sheet.format.fillColor')}
           placeholder={t('sheet.format.fillColor')}
         />
-        <button type="button" className={btnCls} onClick={() => patch({ fillColor })}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ fillColor })}
+        >
           {t('sheet.format.apply')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => patch({ fillColor: null })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ fillColor: null })}
+        >
           {t('sheet.format.noFill')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <select
@@ -187,7 +222,9 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -197,43 +234,57 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           }
         >
           {t('sheet.format.apply')}
-        </button>
+        </Button>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {alignments.map((alignment) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={alignment.label}
             type="button"
             className={btnCls}
             onClick={() => patch(alignment.patch)}
           >
             {t(`sheet.format.${alignment.label}`)}
-          </button>
+          </Button>
         ))}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => merge(wb, range, 'center'))}
         >
           {t('sheet.format.mergeCenter')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => merge(wb, range, 'across'))}
         >
           {t('sheet.format.mergeAcross')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => merge(wb, range, 'cells'))}
         >
           {t('sheet.format.mergeCells')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => run((wb) => unmerge(wb, range))}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => run((wb) => unmerge(wb, range))}
+        >
           {t('sheet.format.unmerge')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.format.numberTitle')}</p>
       <div className="flex gap-1.5">
@@ -249,13 +300,15 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => patch({ numberFormat: customPattern || numberFormat })}
         >
           {t('sheet.format.apply')}
-        </button>
+        </Button>
       </div>
       <input
         className={inputCls}
@@ -265,18 +318,42 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
         placeholder={t('sheet.format.customPattern')}
       />
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" className={btnCls} onClick={() => patch({ numberFormat: 'percent' })}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ numberFormat: 'percent' })}
+        >
           {t('sheet.format.percent')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => patch({ numberFormat: 'comma' })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ numberFormat: 'comma' })}
+        >
           {t('sheet.format.comma')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => patch({ decimalsDelta: 1 })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ decimalsDelta: 1 })}
+        >
           {t('sheet.format.decimalsMore')}
-        </button>
-        <button type="button" className={btnCls} onClick={() => patch({ decimalsDelta: -1 })}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => patch({ decimalsDelta: -1 })}
+        >
           {t('sheet.format.decimalsLess')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <input
@@ -286,7 +363,9 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           aria-label={t('sheet.format.sample')}
           placeholder={t('sheet.format.sample')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -294,7 +373,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           }
         >
           {t('sheet.format.preview')}
-        </button>
+        </Button>
       </div>
       {previewText ? <p className="px-1 text-xs">{previewText}</p> : null}
     </div>

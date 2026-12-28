@@ -25,7 +25,9 @@ export function NewTabPage(props: NewTabPageProps) {
   const EyeOff = BrowserIcons.privateTab;
 
   const tile = (key: string, title: string, url: string) => (
-    <button
+    <Button
+      variant="outline"
+      size="default"
       key={key}
       type="button"
       onClick={() => props.onNavigate(url)}
@@ -45,7 +47,7 @@ export function NewTabPage(props: NewTabPageProps) {
         <span className="block truncate font-medium">{title || displayUrl(url)}</span>
         <span className="block truncate text-caption opacity-60">{displayUrl(url)}</span>
       </span>
-    </button>
+    </Button>
   );
 
   return (
@@ -69,14 +71,16 @@ export function NewTabPage(props: NewTabPageProps) {
 
         {/* No second address input (audit UX 9): the shell omnibar is
             the address bar; this just focuses it. */}
-        <button
+        <Button
+          variant="outline"
+          size="default"
           type="button"
           onClick={() => focusOmnibar()}
           className="flex h-11 w-full items-center gap-3 rounded-(--input-radius) border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
           <BrowserIcons.search className="size-4 shrink-0 opacity-50" />
           <span className="min-w-0 flex-1 truncate">{t('browser.searchOrUrl')}</span>
-        </button>
+        </Button>
 
         {!props.isPrivate && props.savedSession.length > 0 ? (
           <div className="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">

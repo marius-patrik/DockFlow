@@ -235,7 +235,9 @@ export function SetupChecklist({
           const Icon = step.icon;
           return (
             <li key={step.id}>
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 data-setup-step={step.id}
                 data-setup-state={done ? 'done' : next ? 'next' : 'todo'}
@@ -308,7 +310,7 @@ export function SetupChecklist({
                   className="size-5 shrink-0"
                   style={{ color: 'var(--setup-hint-foreground)' }}
                 />
-              </button>
+              </Button>
             </li>
           );
         })}

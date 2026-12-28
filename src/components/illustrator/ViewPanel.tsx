@@ -120,7 +120,9 @@ export function ViewPanel({
           checked={prefs.scrubbyZoom}
           onChange={(v) => setPrefs({ scrubbyZoom: v })}
         />
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="block rounded border p-0"
           aria-label="Navigator thumbnail — click to centre the view, arrow keys to pan"
@@ -168,7 +170,7 @@ export function ViewPanel({
               strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
             />
           </svg>
-        </button>
+        </Button>
         <Num
           label="View rotation °"
           value={prefs.viewRotation}
@@ -520,7 +522,9 @@ export function ViewPanel({
               >
                 {preset.name}
               </Button>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={`Delete ${preset.name}`}
                 className="text-xs"
@@ -529,7 +533,7 @@ export function ViewPanel({
                 }
               >
                 ✕
-              </button>
+              </Button>
             </span>
           ))}
         </div>

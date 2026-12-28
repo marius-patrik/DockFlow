@@ -1,5 +1,6 @@
 import { Moon, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   type AbLoop,
   EQ_FREQUENCIES,
@@ -36,13 +37,27 @@ export function MusicPlaybackControls({
   return (
     <div className="mt-2 flex flex-col gap-2 text-sm">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" aria-label={t('music.seekBack')} onClick={() => onSeekBy(-10)}>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          aria-label={t('music.seekBack')}
+          onClick={() => onSeekBy(-10)}
+        >
           <RotateCcw className="size-4" />
-        </button>
-        <button type="button" aria-label={t('music.seekForward')} onClick={() => onSeekBy(30)}>
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
+          type="button"
+          aria-label={t('music.seekForward')}
+          onClick={() => onSeekBy(30)}
+        >
           <RotateCw className="size-4" />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           aria-label={t('music.mute')}
           aria-pressed={prefs.muted}
@@ -53,7 +68,7 @@ export function MusicPlaybackControls({
           ) : (
             <Volume2 className="size-4" />
           )}
-        </button>
+        </Button>
         <input
           type="range"
           min={0}
@@ -80,14 +95,16 @@ export function MusicPlaybackControls({
             ))}
           </select>
         </label>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-pressed={abLoop.aSec != null}
           className={abLoop.aSec != null ? 'text-primary' : 'text-muted-foreground'}
           onClick={onAbLoop}
         >
           A–B{abLoop.bSec != null ? ' ●' : abLoop.aSec != null ? ' …' : ''}
-        </button>
+        </Button>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           <Moon className="size-4" />
           <select
@@ -134,7 +151,9 @@ export function MusicPlaybackControls({
         </summary>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {Object.keys(EQ_PRESETS).map((name) => (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               key={name}
               type="button"
               aria-pressed={preset === name}
@@ -142,7 +161,7 @@ export function MusicPlaybackControls({
               onClick={() => onPrefs({ ...prefs, eqGains: [...(EQ_PRESETS[name] ?? [])] })}
             >
               {name}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { parseA1Range } from '@/lib/sheet-a1-range';
 import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '@/lib/sheet-function-catalogue';
@@ -76,7 +77,9 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
       </select>
       <div className="max-h-48 overflow-y-auto">
         {results.map((f) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={f.name}
             type="button"
             className={`block w-full rounded-md px-2 py-1 text-left text-xs hover:bg-accent ${
@@ -86,7 +89,7 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
           >
             <span className="font-medium">{f.name}</span>{' '}
             <span className="text-muted-foreground">{f.category}</span>
-          </button>
+          </Button>
         ))}
         {results.length === 0 && (
           <p className="px-2 py-1 text-xs text-muted-foreground">
@@ -107,13 +110,15 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
           onChange={(e) => setCellRef(e.target.value)}
           aria-label={t('sheet.functions.cell')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className="shrink-0 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs hover:bg-accent"
           onClick={insert}
         >
           {t('sheet.functions.insert')}
-        </button>
+        </Button>
       </div>
     </div>
   );

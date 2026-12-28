@@ -119,7 +119,10 @@ if (inSection('docs')) {
 const biome = path.join(root, 'node_modules/.bin/biome');
 if (inSection('code')) {
   await run('format check', [biome, 'format', '.']);
-  await run('lint', [biome, 'check', '.']);
+  // Identical to CI's Lint job: biome check + type-aware
+  // noFloatingPromises (biome.type-aware.json), one definition in
+  // package.json so local verify and CI cannot drift.
+  await run('lint', ['bun', 'run', 'lint']);
   await run('typecheck', ['bun', 'run', 'typecheck']);
 }
 

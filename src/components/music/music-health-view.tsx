@@ -3,6 +3,7 @@ import { HeartPulse } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 
@@ -122,13 +123,15 @@ export function MusicHealthView() {
             />
             {t('music.healthDeepProbe')}
           </label>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => void health.refetch()}
           >
             {t('music.healthRescan')}
-          </button>
+          </Button>
         </div>
         {health.isPending ? (
           <p className="mt-2 text-sm text-muted-foreground">{t('music.loading')}</p>
@@ -218,7 +221,9 @@ export function MusicHealthView() {
                       {formatBytes(group.reclaimableBytes)})
                     </span>
                   </p>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                     disabled={resolveDuplicates.isPending}
@@ -242,7 +247,7 @@ export function MusicHealthView() {
                     }
                   >
                     {t('music.healthKeepBest')}
-                  </button>
+                  </Button>
                 </div>
                 <ul className="mt-1 flex flex-col gap-0.5 text-sm text-muted-foreground">
                   {group.tracks.map((track) =>
@@ -278,7 +283,9 @@ export function MusicHealthView() {
                   {entry.suggestions.length > 0 ? (
                     <div className="mt-1 flex flex-wrap gap-1.5">
                       {entry.suggestions.map((suggestion) => (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           key={suggestion.objectName}
                           type="button"
                           className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
@@ -301,7 +308,7 @@ export function MusicHealthView() {
                         >
                           {t('music.healthRelinkTo', { name: suggestion.objectName })} (
                           {suggestion.reasons.join(', ')})
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   ) : (
@@ -318,7 +325,9 @@ export function MusicHealthView() {
         <section className="rounded-md border p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-sm font-medium">{t('music.healthQuarantine')}</p>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={removeQuarantined.isPending}
@@ -343,7 +352,7 @@ export function MusicHealthView() {
               }
             >
               {t('music.healthQuarantineRemove')}
-            </button>
+            </Button>
           </div>
           <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
             {data.quarantine.map((entry) =>
@@ -361,22 +370,26 @@ export function MusicHealthView() {
         <p className="mb-2 text-sm font-medium">{t('music.healthBackup')}</p>
         <p className="mb-3 text-sm text-muted-foreground">{t('music.healthBackupHint')}</p>
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             disabled={backup.isFetching}
             onClick={() => void downloadBackup()}
           >
             {t('music.healthBackupDownload')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             disabled={restore.isPending}
             onClick={() => restoreRef.current?.click()}
           >
             {t('music.healthRestore')}
-          </button>
+          </Button>
           <input
             ref={restoreRef}
             type="file"

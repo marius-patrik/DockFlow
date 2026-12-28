@@ -364,7 +364,9 @@ export function DocumentStylesPane({
                 style.id === currentStyleId ? 'bg-(--shell-accent)' : ''
               } ${style.hidden ? 'opacity-50' : ''}`}
             >
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="flex min-w-0 flex-1 items-baseline gap-2 px-1 py-0.5 text-left"
                 onClick={() => onApplyStyle(style.id, style.kind)}
@@ -378,7 +380,7 @@ export function DocumentStylesPane({
                   {style.linkedId ? ' ⛓' : ''}
                   {style.latent ? ` · ${t('document.styleLatent', 'latent')}` : ''}
                 </span>
-              </button>
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import {
   breakMediaLink,
   classifyMediaSource,
@@ -164,9 +165,15 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
         />
-        <button type="button" className={buttonClass} onClick={insertUrl}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={insertUrl}
+        >
           {t('slide.mediaInsert', { defaultValue: 'Insert' })}
-        </button>
+        </Button>
       </div>
       {cls && <p className="text-xs text-muted-foreground">{cls.reason}</p>}
       <input
@@ -182,21 +189,35 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
           </p>
         ))}
       <div className="flex flex-wrap gap-1">
-        <button type="button" className={buttonClass} onClick={() => void record(false)}>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => void record(false)}
+        >
           {recording
             ? t('slide.mediaStop', { defaultValue: 'Stop recording' })
             : t('slide.mediaRecordAudio', { defaultValue: 'Record audio' })}
-        </button>
-        <button type="button" className={buttonClass} onClick={() => void record(true)}>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={buttonClass}
+          onClick={() => void record(true)}
+        >
           {t('slide.mediaScreenRecord', { defaultValue: 'Screen recording' })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={buttonClass}
           onClick={() => props.onInsertShape(makeMediaShape('cameo', '', deck))}
         >
           {t('slide.mediaCameo', { defaultValue: 'Cameo' })}
-        </button>
+        </Button>
       </div>
       {status && <p className="text-xs text-muted-foreground">{status}</p>}
 
@@ -294,13 +315,15 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
             />
           </label>
           {selected.mediaPosterDataUrl && (
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={buttonClass}
               onClick={() => patch({ mediaPosterDataUrl: undefined })}
             >
               {t('slide.mediaPosterReset', { defaultValue: 'Reset poster' })}
-            </button>
+            </Button>
           )}
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">
@@ -356,13 +379,15 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
               </select>
             </>
           )}
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={buttonClass}
             onClick={() => patch(breakMediaLink(selected))}
           >
             {t('slide.mediaBreakLink', { defaultValue: 'Break link / remove source' })}
-          </button>
+          </Button>
         </>
       )}
       <p className="text-xs text-muted-foreground">

@@ -194,7 +194,9 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
 
         <div className="flex flex-wrap gap-1">
           {(catalogue.data?.matches ?? []).slice(0, 60).map((hit) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={`${hit.source}:${hit.id}`}
               type="button"
               className="flex flex-col items-center gap-0.5 rounded border p-1 text-mini"
@@ -222,7 +224,7 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
               )}
               <span className="w-full truncate text-center">{hit.name}</span>
               <span className="opacity-60">{hit.source}</span>
-            </button>
+            </Button>
           ))}
         </div>
 

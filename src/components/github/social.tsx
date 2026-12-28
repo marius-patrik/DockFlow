@@ -68,7 +68,9 @@ function RepoRows({
   return (
     <div className="grid gap-0.5 p-2">
       {items.map((repo) => (
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           key={repo.fullName}
           type="button"
           className="grid min-w-0 gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
@@ -99,7 +101,7 @@ function RepoRows({
               </span>
             ) : null}
           </span>
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -119,7 +121,9 @@ function UserRows({
   return (
     <div className="grid gap-0.5 p-2">
       {users.map((user) => (
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           key={user.login}
           type="button"
           className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
@@ -132,7 +136,7 @@ function UserRows({
             </AvatarFallback>
           </Avatar>
           <span className="truncate font-medium">{user.login}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

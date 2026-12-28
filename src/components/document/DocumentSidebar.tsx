@@ -146,7 +146,9 @@ export function DocumentSidebar({
             </p>
           ) : (
             outline.map((entry) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={`${entry.blockIndex}-${entry.text}`}
                 type="button"
                 className="flex w-full items-center rounded-md px-2 py-1 text-left text-xs hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
@@ -154,7 +156,7 @@ export function DocumentSidebar({
                 onClick={() => onOutlineJump(entry)}
               >
                 <span className="truncate">{entry.text}</span>
-              </button>
+              </Button>
             ))
           )
         ) : null}
@@ -260,13 +262,15 @@ export function DocumentSidebar({
                 className={`grid gap-1 rounded-md border border-border p-2 ${comment.resolved ? 'opacity-50' : ''}`}
               >
                 {comment.quote ? (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="default"
                     type="button"
                     className="border-l-2 border-border pl-2 text-left text-caption italic opacity-70 hover:opacity-100"
                     onClick={() => onCommentJump(comment)}
                   >
                     {comment.quote.slice(0, 160)}
-                  </button>
+                  </Button>
                 ) : null}
                 <p className="text-xs">{comment.text}</p>
                 <div className="flex items-center gap-1 text-mini opacity-60">
