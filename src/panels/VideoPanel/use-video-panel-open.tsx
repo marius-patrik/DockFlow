@@ -327,6 +327,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
       setOpened,
       setCurrentPath,
       subtitlePrefsRef.current,
+      selectSubtitleRef.current,
       fadeInStartRef.current,
       displayPrefsRef.current,
       containerRef.current?.requestFullscreen,
