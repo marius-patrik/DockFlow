@@ -264,7 +264,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
   option; Monaco/xterm/diagram/PDF surfaces follow instantly.
 - [ ] **P1** Colour-vision-safe diff/status palettes option
-  (deuteranopia/protanopia/tritanopia presets).
+  (deuteranopia/protanopia/tritanopia presets). Red-green preset live:
+  `appearance.colourVisionSafe` blue/orange diff+status+chart palette;
+  tritanopia preset remains.
 - [ ] **P2** Accent-derived harmonious tints audited across hues — no
   muddy or neon edge cases.
 
