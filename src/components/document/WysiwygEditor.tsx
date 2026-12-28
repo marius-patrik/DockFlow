@@ -110,6 +110,7 @@ import {
 } from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
+import { DocumentVerificationBar } from '@/components/document/DocumentVerificationBar';
 import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
 import {
   autoFormatDocument,
@@ -972,6 +973,7 @@ export function WysiwygEditor({
   const [collaborationOpen, setCollaborationOpen] = useState(false);
   const [formatsOpen, setFormatsOpen] = useState(false);
   const [coreEditingOpen, setCoreEditingOpen] = useState(false);
+  const [verificationOpen, setVerificationOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -4027,6 +4029,12 @@ export function WysiwygEditor({
                 onSelect: () => setCoreEditingOpen((open) => !open),
               },
               {
+                id: 'document.view.verification',
+                label: t('document.verification', 'Verification'),
+                checked: verificationOpen,
+                onSelect: () => setVerificationOpen((open) => !open),
+              },
+              {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
                 checked: viewSettings.split,
@@ -4174,6 +4182,9 @@ export function WysiwygEditor({
       ) : null}
       {coreEditingOpen && editor ? (
         <DocumentCoreEditingBar editor={editor} onClose={() => setCoreEditingOpen(false)} />
+      ) : null}
+      {verificationOpen ? (
+        <DocumentVerificationBar onClose={() => setVerificationOpen(false)} />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
