@@ -43,56 +43,6 @@ export function pickArtworkThumbnailSize(
   return 512;
 }
 
-export interface VirtualWindow {
-  start: number;
-  end: number;
-  offsetTop: number;
-  totalHeight: number;
-}
-
-/**
- * Fixed-row-height virtual window. Junk inputs clamp to a valid
- * window; `end` is exclusive and never exceeds `count`.
- */
-export function virtualWindow(input: {
-  scrollTop: number;
-  viewportHeight: number;
-  rowHeight: number;
-  count: number;
-  overscan?: number;
-}): VirtualWindow {
-  const count = Math.max(0, Math.floor(input.count) || 0);
-  const rowHeight = Math.max(1, input.rowHeight || 1);
-  const viewportHeight = Math.max(0, input.viewportHeight || 0);
-  const overscan = Math.max(0, Math.floor(input.overscan ?? 6) || 0);
-  const totalHeight = count * rowHeight;
-  const scrollTop = Math.min(Math.max(0, input.scrollTop || 0), Math.max(0, totalHeight));
-  const firstVisible = Math.floor(scrollTop / rowHeight);
-  const visibleCount = Math.ceil(viewportHeight / rowHeight) + 1;
-  const start = Math.max(0, Math.min(count, firstVisible - overscan));
-  const end = Math.max(start, Math.min(count, firstVisible + visibleCount + overscan));
-  return { start, end, offsetTop: start * rowHeight, totalHeight };
-}
-
-/** Scroll offset that brings `index` into the viewport (minimal move). */
-export function scrollTopForIndex(input: {
-  index: number;
-  scrollTop: number;
-  viewportHeight: number;
-  rowHeight: number;
-  count: number;
-}): number {
-  const rowHeight = Math.max(1, input.rowHeight || 1);
-  const index = Math.max(0, Math.min(Math.max(0, input.count - 1), Math.floor(input.index) || 0));
-  const top = index * rowHeight;
-  const bottom = top + rowHeight;
-  if (top < input.scrollTop) return top;
-  if (bottom > input.scrollTop + input.viewportHeight) {
-    return Math.max(0, bottom - input.viewportHeight);
-  }
-  return Math.max(0, input.scrollTop || 0);
-}
-
 export interface SearchableTrack {
   id: number;
   title: string;
