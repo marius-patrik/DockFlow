@@ -1,0 +1,5 @@
+kind: file-icons
+label: VS Code file icons
+settings:
+  appearance.fileIconPack: brand
+  appearance.fileIconColorMode: brand

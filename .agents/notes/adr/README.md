@@ -16,7 +16,7 @@
 - [ADR-0010: Tab style = shape only; highlight style = active indication](0010-tab-shape-vs-highlight.md) — Accepted 2026-12-27
 - [ADR-0011: LiteLLM gateway for model providers](0011-litellm-gateway.md) — Accepted 2026-12-27
 - [ADR-0012: ACP for coding agents](0012-acp-agents.md) — Accepted 2026-12-27
-- [ADR-0013: Percy bridge via file mailbox](0013-percy-bridge.md) — Accepted 2026-12-27
+- [ADR-0013: Assistant bridge via file mailbox](0013-assistant-bridge.md) — Accepted 2026-12-27
 - [ADR-0014: Scramjet proxy browser; companion extension deferred](0014-scramjet-browser-deferred-extension.md) — Accepted 2026-12-27
 - [ADR-0015: Keychain: client-side envelope crypto + virtual passkey authenticator](0015-keychain-client-crypto-virtual-authenticator.md) — Accepted 2026-12-27
 - [ADR-0016: Document: Tiptap + Typst backend + pandoc/LaTeX](0016-document-tiptap-typst-pandoc.md) — Accepted 2026-12-27

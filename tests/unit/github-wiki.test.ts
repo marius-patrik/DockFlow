@@ -79,7 +79,7 @@ describe('wiki history parsing', () => {
   test('parses separator-delimited git log output', () => {
     const output =
       'abc1234def\x1fPatrik\x1fpatrik@example.com\x1f2026-12-27T10:00:00+01:00\x1fUpdated Home (markdown)\x1e\n' +
-      '0123456789abcdef\x1fPercy\x1fpercy@localhost\x1f2026-12-26T09:00:00+01:00\x1fCreated Home (markdown)\x1e\n';
+      '0123456789abcdef\x1fAssistant\x1fassistant@localhost\x1f2026-12-26T09:00:00+01:00\x1fCreated Home (markdown)\x1e\n';
     expect(parseWikiHistory(output)).toEqual([
       {
         sha: 'abc1234def',
@@ -90,8 +90,8 @@ describe('wiki history parsing', () => {
       },
       {
         sha: '0123456789abcdef',
-        author: 'Percy',
-        email: 'percy@localhost',
+        author: 'Assistant',
+        email: 'assistant@localhost',
         date: '2026-12-26T09:00:00+01:00',
         message: 'Created Home (markdown)',
       },

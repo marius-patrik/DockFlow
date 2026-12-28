@@ -1,5 +1,5 @@
 import { AppWindow, Columns2, ExternalLink, Lock, PictureInPicture2, Rows2 } from 'lucide-react';
-import { Copy, X } from '@/components/AnimatedIcon';
+import { Copy, FolderOpen, X } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ContextTarget } from '@/lib/context-target';
@@ -9,8 +9,10 @@ import {
   closeOtherPanels,
   closePanelById,
   closePanelsToRight,
+  closeSavedPanels,
   floatPanelById,
   keepEditorTabOpen,
+  openPanel,
   reopenClosedEditor,
   togglePinPanelById,
 } from '@/lib/layout';
@@ -97,7 +99,43 @@ export function buildBuiltinTargetActions(
             },
           ]
         : []),
-      { id: 'tab.close', label: 'Close', icon: X, onSelect: () => closePanelById(id) },
+      // Editor paths are workspace-relative everywhere in the client
+      // (the absolute root never leaves the server), so Copy path and
+      // Copy relative path both copy the stored path — same as the
+      // Explorer's file.copy-path. No faked absolute path.
+      ...(editorPath
+        ? [
+            {
+              id: 'tab.copy-path',
+              label: 'Copy path',
+              icon: Copy,
+              separatorBefore: true,
+              onSelect: () => void writeClipboardText(editorPath, { source: 'File path' }),
+            },
+            {
+              id: 'tab.copy-relative-path',
+              label: 'Copy relative path',
+              icon: Copy,
+              onSelect: () => void writeClipboardText(editorPath, { source: 'File path' }),
+            },
+            {
+              id: 'tab.reveal-in-explorer',
+              label: 'Reveal in Explorer',
+              icon: FolderOpen,
+              onSelect: () => {
+                useAppStore.getState().requestExplorerReveal(editorPath);
+                openPanel('files');
+              },
+            },
+          ]
+        : []),
+      {
+        id: 'tab.close',
+        label: 'Close',
+        icon: X,
+        separatorBefore: Boolean(editorPath),
+        onSelect: () => closePanelById(id),
+      },
       {
         id: 'tab.close-others',
         label: 'Close others',
@@ -107,6 +145,11 @@ export function buildBuiltinTargetActions(
         id: 'tab.close-right',
         label: 'Close to the right',
         onSelect: () => closePanelsToRight(id),
+      },
+      {
+        id: 'tab.close-saved',
+        label: 'Close saved',
+        onSelect: () => closeSavedPanels(id),
       },
     );
   } else if (targetInfo?.type === 'link' && targetInfo.payload.href) {

@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 import { type IconProps, useIconAnimationEnabled } from '@/components/AnimatedIcon';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
 
 /**
  * Image panel glyph: picture frame with sun + mountain (lucide `image`
@@ -15,8 +16,15 @@ const TRIGGER_SELECTOR =
   'button, a, [role="button"], [role="menuitem"], [role="option"], [role="tab"], .group, [data-icon-hover]';
 const SIZE_CLASS = /(?:^|[\s:])(?:size-|[hw]-)/;
 
-export function ImagePanelIcon({ size, className, strokeWidth, style, ...rest }: IconProps) {
-  const enabled = useIconAnimationEnabled();
+export function ImagePanelIcon({
+  size,
+  className,
+  strokeWidth,
+  style,
+  animateOnHover = true,
+  ...rest
+}: IconProps) {
+  const enabled = useIconAnimationEnabled() && animateOnHover;
   const [active, setActive] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
 
@@ -41,22 +49,20 @@ export function ImagePanelIcon({ size, className, strokeWidth, style, ...rest }:
   }, [enabled]);
 
   const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
-  const px = size ?? 24;
   return (
     <span
       ref={rootRef}
+      data-icon=""
       aria-hidden={rest['aria-hidden'] ?? true}
       style={style}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center',
-        sizedByClass && '[&_svg]:size-full!',
+        'inline-flex shrink-0 items-center justify-center [&_svg]:size-full!',
+        !sizedByClass && iconSizeTokenClass(size),
         className,
       )}
     >
       <svg
         viewBox="0 0 24 24"
-        width={px}
-        height={px}
         fill="none"
         stroke="currentColor"
         strokeWidth={strokeWidth ?? 2}

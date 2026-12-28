@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
 import {
@@ -8,7 +9,10 @@ import {
 } from '@/lib/terminal-profiles/shell-integration-state';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
+
 import { parseTerminalArgsParam } from '../../src/server/shell-integration';
 
 describe('terminal.profiles parsing', () => {

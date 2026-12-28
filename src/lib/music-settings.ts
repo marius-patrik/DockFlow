@@ -2,7 +2,7 @@
  * Pure settings & customisation logic for the Music panel (slice 20).
  *
  * The canonical store is the shell settings system: `music.*` fields in
- * settings.json, synced per account (localStorage + Postgres) and
+ * settings.yaml, synced per account (localStorage + Postgres) and
  * editable in Settings → Music as well as the panel's Settings view.
  * This module resolves a raw settings-values record into typed,
  * clamped preferences and owns the list-shaped customisation that a
@@ -68,6 +68,9 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'creation',
   'playlistTools',
   'playlistPages',
+  'mixes',
+  'sources',
+  'lyrics',
   'discover',
   'enrichment',
   'social',

@@ -181,6 +181,108 @@ export const sheetHyperlinkSchema = z.object({
 export type SheetHyperlink = z.infer<typeof sheetHyperlinkSchema>;
 export type SheetHyperlinkKind = SheetHyperlink['kind'];
 
+/** Paper sizes with Excel paper-size codes (slice 16). */
+export const sheetPaperSizeSchema = z.enum([
+  'letter',
+  'tabloid',
+  'legal',
+  'statement',
+  'executive',
+  'a3',
+  'a4',
+  'a5',
+  'b4',
+  'b5',
+  'envelope10',
+  'envelopeDl',
+  'envelopeC5',
+  'envelopeMonarch',
+]);
+export type SheetPaperSize = z.infer<typeof sheetPaperSizeSchema>;
+
+/** Page setup + scale to fit (slice 16, docs/plans/sheet-page-setup.md). */
+export const sheetPageSetupSchema = z.object({
+  orientation: z.enum(['portrait', 'landscape']).default('portrait'),
+  paperSize: sheetPaperSizeSchema.default('letter'),
+  /** Inches, Excel Page Setup > Margins. */
+  margins: z
+    .object({
+      left: z.number().min(0).max(10).default(0.7),
+      right: z.number().min(0).max(10).default(0.7),
+      top: z.number().min(0).max(10).default(0.75),
+      bottom: z.number().min(0).max(10).default(0.75),
+      header: z.number().min(0).max(10).default(0.3),
+      footer: z.number().min(0).max(10).default(0.3),
+    })
+    .default({ left: 0.7, right: 0.7, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 }),
+  /** True: fitToWidth/fitToHeight (0 = as many as needed); false: scale %. */
+  fitToPage: z.boolean().default(false),
+  scale: z.number().int().min(10).max(400).default(100),
+  fitToWidth: z.number().int().min(0).max(1000).default(1),
+  fitToHeight: z.number().int().min(0).max(1000).default(0),
+  pageOrder: z.enum(['downThenOver', 'overThenDown']).default('downThenOver'),
+  /** Absent = automatic (Excel "Auto"). */
+  firstPageNumber: z.number().int().min(0).max(1_000_000).optional(),
+  /** Empty = whole sheet; multiple ranges each print on their own page. */
+  printArea: z.array(sheetRangeSchema).max(256).default([]),
+  printTitles: z
+    .object({
+      rows: z
+        .object({
+          start: z.number().int().min(0).max(1_048_575),
+          end: z.number().int().min(0).max(1_048_575),
+        })
+        .optional(),
+      columns: z
+        .object({
+          start: z.number().int().min(0).max(16_383),
+          end: z.number().int().min(0).max(16_383),
+        })
+        .optional(),
+    })
+    .default({}),
+  /** Manual column breaks: break before this 0-based column index. */
+  columnBreaks: z.array(z.number().int().min(0).max(16_383)).max(16_384).default([]),
+  headerFooter: z
+    .object({
+      oddHeader: z.string().max(1024).default(''),
+      oddFooter: z.string().max(1024).default(''),
+      evenHeader: z.string().max(1024).default(''),
+      evenFooter: z.string().max(1024).default(''),
+      firstHeader: z.string().max(1024).default(''),
+      firstFooter: z.string().max(1024).default(''),
+      differentFirst: z.boolean().default(false),
+      differentOddEven: z.boolean().default(false),
+      scaleWithDoc: z.boolean().default(true),
+      alignWithMargins: z.boolean().default(true),
+    })
+    .default({
+      oddHeader: '',
+      oddFooter: '',
+      evenHeader: '',
+      evenFooter: '',
+      firstHeader: '',
+      firstFooter: '',
+      differentFirst: false,
+      differentOddEven: false,
+      scaleWithDoc: true,
+      alignWithMargins: true,
+    }),
+  printGridlines: z.boolean().default(false),
+  printHeadings: z.boolean().default(false),
+  blackAndWhite: z.boolean().default(false),
+  draft: z.boolean().default(false),
+  comments: z.enum(['none', 'asDisplayed', 'atEnd']).default('none'),
+  errors: z.enum(['displayed', 'blank', 'dash', 'na']).default('displayed'),
+  horizontalCentered: z.boolean().default(false),
+  verticalCentered: z.boolean().default(false),
+  /** View toggles (Page Layout > Sheet Options / View > Show). */
+  showGridLines: z.boolean().default(true),
+  showHeadings: z.boolean().default(true),
+});
+export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
+export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -212,6 +314,8 @@ export const sheetWorksheetSchema = z.object({
   outline: sheetOutlineSchema.default(blankOutline),
   /** Inserted hyperlinks on this sheet (slice 15). */
   hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
+  /** Page setup + scale to fit (slice 16). */
+  pageSetup: sheetPageSetupSchema.default(blankPageSetup),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -309,6 +413,65 @@ export const sheetTableStyleSchema = z.object({
 });
 export type SheetTableStyle = z.infer<typeof sheetTableStyleSchema>;
 
+/** Workbook theme (slice 17, docs/plans/sheet-themes.md). */
+export const sheetThemeColorSlotSchema = z.enum([
+  'lt1',
+  'dk1',
+  'lt2',
+  'dk2',
+  'accent1',
+  'accent2',
+  'accent3',
+  'accent4',
+  'accent5',
+  'accent6',
+  'hlink',
+  'folHlink',
+]);
+export type SheetThemeColorSlot = z.infer<typeof sheetThemeColorSlotSchema>;
+const themeHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const sheetThemeSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  colors: z.object({
+    lt1: themeHex,
+    dk1: themeHex,
+    lt2: themeHex,
+    dk2: themeHex,
+    accent1: themeHex,
+    accent2: themeHex,
+    accent3: themeHex,
+    accent4: themeHex,
+    accent5: themeHex,
+    accent6: themeHex,
+    hlink: themeHex,
+    folHlink: themeHex,
+  }),
+  majorFont: z.string().trim().min(1).max(128),
+  minorFont: z.string().trim().min(1).max(128),
+  effects: z.enum(['office', 'subtle', 'moderate', 'intense']).default('office'),
+});
+export type SheetTheme = z.infer<typeof sheetThemeSchema>;
+export const officeTheme = (): SheetTheme => ({
+  name: 'Office',
+  colors: {
+    lt1: '#ffffff',
+    dk1: '#000000',
+    lt2: '#e7e6e6',
+    dk2: '#44546a',
+    accent1: '#4472c4',
+    accent2: '#ed7d31',
+    accent3: '#a5a5a5',
+    accent4: '#ffc000',
+    accent5: '#5b9bd5',
+    accent6: '#70ad47',
+    hlink: '#0563c1',
+    folHlink: '#954f72',
+  },
+  majorFont: 'Calibri Light',
+  minorFont: 'Calibri',
+  effects: 'office',
+});
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -333,6 +496,10 @@ export const sheetWorkbookSchema = z.object({
   tableStyles: z.array(sheetTableStyleSchema).max(256).default([]),
   /** Recently inserted symbols, most recent first (slice 15). */
   recentSymbols: z.array(z.string().min(1).max(16)).max(64).default([]),
+  /** Workbook theme: colours, fonts, effects (slice 17). */
+  theme: sheetThemeSchema.default(officeTheme),
+  /** Saved custom themes (slice 17); .thmx export covers files. */
+  customThemes: z.array(sheetThemeSchema).max(64).default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -353,6 +520,8 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     cellStyles: [],
     tableStyles: [],
     recentSymbols: [],
+    theme: officeTheme(),
+    customThemes: [],
     sheets: {
       [sheetId]: {
         id: sheetId,
@@ -367,6 +536,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         tables: [],
         outline: blankOutline(),
         hyperlinks: [],
+        pageSetup: blankPageSetup(),
         dataValidations: [],
       },
     },
@@ -390,3 +560,85 @@ export function columnLetters(index: number): string {
   }
   return out;
 }
+ * Serialisable Home Font/Alignment/Number format patch (slice 11);
+ * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
+ * the format procedures and cell-style definitions (slice 15).
+export const sheetFormatPatchSchema = z.object({
+  fontFamily: z.string().max(128).nullable().optional(),
+  fontSize: z.number().min(1).max(409).nullable().optional(),
+  fontSizeDelta: z.number().int().min(-100).max(100).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z
+    .enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting'])
+  strikethrough: z.boolean().optional(),
+  baseline: z.enum(['normal', 'superscript', 'subscript']).optional(),
+  fontColor: z.string().max(16).nullable().optional(),
+  fillColor: z.string().max(16).nullable().optional(),
+  border: z
+      preset: z
+        .enum([
+          'none',
+          'bottom',
+          'top',
+          'left',
+          'right',
+          'all',
+          'outside',
+          'thickBox',
+          'doubleBottom',
+          'inside',
+          'insideHorizontal',
+          'insideVertical',
+        ])
+      style: z
+        .enum([
+          'thin',
+          'hair',
+          'dotted',
+          'dashed',
+          'dashDot',
+          'dashDotDot',
+          'double',
+          'medium',
+          'mediumDashed',
+          'mediumDashDot',
+          'mediumDashDotDot',
+          'slantDashDot',
+          'thick',
+        ])
+      color: z.string().max(16).optional(),
+      edges: z
+          top: z.boolean().optional(),
+          right: z.boolean().optional(),
+          bottom: z.boolean().optional(),
+          left: z.boolean().optional(),
+          diagonalDown: z.boolean().optional(),
+          diagonalUp: z.boolean().optional(),
+  horizontal: z
+    .enum(['left', 'center', 'right', 'justify', 'distributed', 'fill', 'centerContinuous'])
+    .nullable()
+  vertical: z.enum(['top', 'middle', 'bottom', 'justify', 'distributed']).nullable().optional(),
+  wrap: z.boolean().optional(),
+  shrinkToFit: z.boolean().optional(),
+  indent: z.number().int().min(0).max(250).optional(),
+  indentDelta: z.number().int().min(-250).max(250).optional(),
+  orientation: z
+    .union([z.number().min(-90).max(90), z.literal('vertical')])
+    .nullable()
+  textDirection: z.enum(['ltr', 'rtl']).nullable().optional(),
+  numberFormat: z.string().max(512).nullable().optional(),
+  decimalsDelta: z.number().int().min(-30).max(30).optional(),
+  clearFormats: z.boolean().optional(),
+/** Named cell style definition (slice 15, docs/plans/sheet-cell-styles.md). */
+  builtIn: z.boolean().optional(),
+  category: z.string().max(64).optional(),
+  format: sheetFormatPatchSchema.default({}),
+  /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */
+  /** Built-in cell styles deleted from the gallery (slice 15). */
+  deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
+  /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
+  cellStyleAssignments: z
+    .record(z.string(), z.record(z.string().max(32), z.string().max(255)))
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments: {},

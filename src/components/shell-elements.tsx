@@ -19,6 +19,10 @@ import {
 } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   Clock,
   Database,
   FolderOpen,
@@ -46,6 +50,7 @@ import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
 import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
@@ -66,7 +71,6 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -84,7 +88,9 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
+import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
+import { formatAppVersion } from '@/lib/help/format-app-version';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -546,9 +552,11 @@ function PinnedListElement({ region }: ShellElementProps) {
         {/* Omnibar in the activity bar: with the sidebar placement the
             pinned surface is this list, so the field sits above it. */}
         <ActivityBarOmnibar inSidebar />
-        <SidebarMenu>
+        <SidebarMenu data-panel-menu="" style={{ gap: 'var(--panel-menu-row-gap)' }}>
           {pinned.map((id) => {
             const Icon = PANEL_ICONS[id];
+            const active = activePanelId === id;
+            const open = panelIds.includes(id);
             return (
               <SidebarMenuItem key={id}>
                 <SidebarMenuButton
@@ -557,19 +565,74 @@ function PinnedListElement({ region }: ShellElementProps) {
                     label: panelTitle(id),
                   })}
                   {...drag.propsFor(id)}
-                  className="h-7"
+                  data-panel-menu-row={id}
+                  data-highlight-active={active || undefined}
+                  className="relative min-w-0 gap-2.5 overflow-hidden font-normal transition-colors group-data-[collapsible=icon]:justify-center"
+                  style={{
+                    height: 'var(--panel-menu-row-height)',
+                    borderRadius: 'var(--panel-menu-row-radius)',
+                    paddingInline: 'var(--panel-menu-row-padding-x)',
+                    fontSize: 'var(--panel-menu-font-size)',
+                    background: active ? 'var(--panel-menu-active-background)' : undefined,
+                    color: active ? 'var(--panel-menu-active-foreground)' : undefined,
+                    fontWeight: active ? 550 : undefined,
+                  }}
                   tooltip={panelTitle(id)}
-                  isActive={activePanelId === id}
+                  isActive={active}
+                  aria-current={active || undefined}
                   onClick={() => openPanel(id)}
+                  onMouseEnter={(event) => {
+                    if (!active)
+                      event.currentTarget.style.background = 'var(--panel-menu-hover-background)';
+                  }}
+                  onMouseLeave={(event) => {
+                    if (!active) event.currentTarget.style.background = '';
+                  }}
                 >
-                  <Icon size={16} animateOnHover />
-                  <span className="min-w-0 truncate">{panelTitle(id)}</span>
+                  <span
+                    aria-hidden
+                    className={`flex shrink-0 items-center justify-center ${
+                      active ? '' : 'text-muted-foreground'
+                    }`}
+                    style={{
+                      width: 'var(--panel-menu-icon-size)',
+                      height: 'var(--panel-menu-icon-size)',
+                    }}
+                  >
+                    <Icon size={16} animateOnHover />
+                  </span>
+                  {active ? (
+                    <span
+                      aria-hidden
+                      data-panel-menu-indicator=""
+                      className="absolute top-1/2 left-0 -translate-y-1/2 rounded-full group-data-[collapsible=icon]:hidden"
+                      style={{
+                        width: '3px',
+                        height: '55%',
+                        background: 'var(--panel-menu-active-indicator)',
+                      }}
+                    />
+                  ) : null}
+                  <span className="min-w-0 flex-1 truncate">{panelTitle(id)}</span>
+                  {id === 'git' && changedCount > 0 ? (
+                    <span
+                      data-panel-menu-badge=""
+                      className="shrink-0 rounded-full px-1.5 text-[10px] leading-4 font-medium tabular-nums group-data-[collapsible=icon]:hidden"
+                      style={{
+                        background: 'var(--panel-menu-badge-background)',
+                        color: 'var(--panel-menu-badge-foreground)',
+                      }}
+                    >
+                      {changedCount}
+                    </span>
+                  ) : open && !active ? (
+                    <span
+                      aria-hidden
+                      data-panel-menu-open-dot=""
+                      className="size-1.5 shrink-0 rounded-full bg-muted-foreground/60 group-data-[collapsible=icon]:hidden"
+                    />
+                  ) : null}
                 </SidebarMenuButton>
-                {id === 'git' && changedCount > 0 ? (
-                  <SidebarMenuBadge>{changedCount}</SidebarMenuBadge>
-                ) : panelIds.includes(id) ? (
-                  <SidebarMenuBadge>•</SidebarMenuBadge>
-                ) : null}
               </SidebarMenuItem>
             );
           })}
@@ -688,6 +751,30 @@ function EditLayoutButtonElement({ region }: ShellElementProps) {
         <LayoutGrid className="size-3.5" />
         Edit layout
       </Button>
+    </Tip>
+  );
+}
+
+/** App version readout (docs/plans/app-version-display.md): Dockflow
+ *  title bar + VS Code status bar by default (layer data), format from
+ *  general.appVersionFormat, click opens Settings where the version
+ *  always shows. */
+function AppVersionElement({ region }: ShellElementProps) {
+  const format = useSetting<unknown>('general.appVersionFormat');
+  const text = formatAppVersion(format, APP_VERSION);
+  if (!text) return null;
+  return (
+    <Tip content={`Dockflow ${APP_VERSION} — open Settings`}>
+      <button
+        type="button"
+        data-app-version=""
+        onClick={() => openPanel('settings')}
+        className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap tabular-nums hover:text-foreground ${
+          region === 'sidebar' ? 'w-full px-(--tab-spacing) py-1' : ''
+        }`}
+      >
+        {text}
+      </button>
     </Tip>
   );
 }
@@ -955,6 +1042,42 @@ function WindowControlsElement() {
   );
 }
 
+const CHEVRON_ICONS = {
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
+  'chevron-up': ChevronUp,
+  'chevron-down': ChevronDown,
+} as const;
+
+/** Placeable chevron: direction from the element id, action from props
+ *  (inspector-editable); decorative when action is none. */
+function ChevronElement({ instance, region }: ShellElementProps) {
+  const { toggleSidebar } = useSidebar();
+  const Icon = CHEVRON_ICONS[instance.elementId as keyof typeof CHEVRON_ICONS] ?? ChevronRight;
+  const action = instance.props?.action ?? 'toggle-sidebar';
+  const label = instance.props?.text;
+  const onClick =
+    action === 'toggle-sidebar'
+      ? toggleSidebar
+      : action === 'toggle-secondary-sidebar'
+        ? toggleSecondarySidebar
+        : action === 'toggle-secondary-panel'
+          ? toggleSecondaryPanel
+          : undefined;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className={`h-7 gap-1 px-1.5 text-xs ${region === 'sidebar' ? 'w-full justify-start' : ''}`}
+      aria-label={label ?? `Chevron ${instance.elementId.replace('chevron-', '')}`}
+      onClick={onClick}
+    >
+      <Icon className="size-4 shrink-0" />
+      {label ? <span>{label}</span> : null}
+    </Button>
+  );
+}
+
 export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementProps>> = {
   'sidebar-toggle': SidebarToggleElement,
   'secondary-panel-toggle': SecondaryPanelToggleElement,
@@ -963,6 +1086,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'window-title': WindowTitleElement,
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
+  'remote-server-switcher': () => <RemoteServerSwitcher />,
   'repo-selector': ({ region }) => <RepoSelector region={region} />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
@@ -987,6 +1111,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'notifications-status': NotificationsStatusElement,
   'music-status': () => <MusicStatusElement />,
   'active-panel': ActivePanelElement,
+  'app-version': AppVersionElement,
   clock: ClockElement,
   // Separator owns no spacing: region flex gap (1x) is the only separation
   // on both sides; margins here stacked on it (my-1 + gap in the sidebar,
@@ -1002,6 +1127,10 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
       />
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,
+  'chevron-left': ChevronElement,
+  'chevron-right': ChevronElement,
+  'chevron-up': ChevronElement,
+  'chevron-down': ChevronElement,
   label: ({ instance, region }) => (
     <span
       className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''}`}
