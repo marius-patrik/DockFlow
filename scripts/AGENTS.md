@@ -10,7 +10,9 @@ Form follows function.
   gates/baselines/frozen tests to pass your own change is tier 3 —
   flag it, baselines only shrink.
 - Heavy commands (full typecheck/build/e2e) go through
-  `bun scripts/heavy-gate.ts -- <cmd>` (max 2 concurrent); full
+  `bun scripts/heavy-gate.ts -- <cmd>` (max 2 concurrent, plus a
+  load/memory headroom wait via `scripts/load-aware.ts` —
+  `DOCKFLOW_LOAD_*` env, `DOCKFLOW_LOAD_GATE=0` disables); full
   `tsc --noEmit` OOMs under parallel load — scoped tsc + smoke
   scripts are the working verification, say so honestly.
 - Integration is serial: `bun scripts/merge-queue.ts <branch>`

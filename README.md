@@ -224,6 +224,9 @@ a slice lands or its status changes. Binding repo rules live in
 `AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
 secrets or `.env` values.
 
+Security reports: see `SECURITY.md` (private reporting, not public
+issues).
+
 Licence: no licence file yet — the licence choice is pending an owner
 decision, so do not assume reuse rights beyond what GitHub's terms
 allow for viewing and forking.

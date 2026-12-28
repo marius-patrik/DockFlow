@@ -2,7 +2,7 @@
 name = "dockflow"
 version = "0.1.0"
 description = "Dockflow desktop app"
-authors = ["Patrik"]
+authors = ["Dockflow contributors"]
 edition = "2021"
 
 [lib]

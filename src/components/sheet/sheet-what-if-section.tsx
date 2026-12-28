@@ -324,7 +324,7 @@ export function SheetWhatIfSection(props: Props) {
       <div className={headCls}>{t('sheet.whatIf.flashFill', 'Flash Fill')}</div>
       <input
         className={inputCls}
-        placeholder={t('sheet.whatIf.flashExample', 'Example (Patrik Marius → Marius)')}
+        placeholder={t('sheet.whatIf.flashExample', 'Example (Ada Example → Example)')}
         value={flashExample}
         onChange={(e) => setFlashExample(e.target.value)}
       />

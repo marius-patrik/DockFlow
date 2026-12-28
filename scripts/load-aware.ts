@@ -2,15 +2,9 @@
  * Load-aware gate helper (TODO row 112): is this machine quiet enough
  * to start a heavy command (typecheck/build/e2e)?
  *
- * Verified 2026-12-28: scripts/heavy-gate.ts self-gates only on its
- * slot semaphore (DOCKFLOW_HEAVY_SLOTS) — it never looks at system
- * load or memory, so two "allowed" heavy commands can still start on
- * a box already at load 30 with no memory headroom. This helper is
- * the missing check, standalone: wiring it into heavy-gate.ts (wait
- * for load before taking a slot) edits a tier-3 gate file
- * (scripts/risk-tier.ts) and needs human approval. Proposed wiring:
- * in heavy-gate.ts, `await waitForLoad({ timeoutMs })` before
- * acquire(), exit 75 on timeout exactly like a busy slot.
+ * Wired into scripts/heavy-gate.ts: it awaits waitForLoad() before
+ * taking a slot, sharing the --timeout budget, and exits 75 on
+ * overload exactly like a busy slot. Also usable standalone.
  *
  *   bun scripts/load-aware.ts            report + exit 0 ok / 75 overloaded
  *   bun scripts/load-aware.ts --wait 600 poll until ok or 600s elapse

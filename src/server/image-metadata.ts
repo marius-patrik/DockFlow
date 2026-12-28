@@ -121,15 +121,15 @@ export function parseMetadataFile(base64: string) {
 
 const FIXTURE: FileInfo = normaliseFileInfo({
   title: 'Žluťoučký & <kůň>',
-  author: 'Patrik',
+  author: 'Ada Example',
   description: 'Test & popis',
   headline: 'Headline',
   credit: 'Dockflow',
   keywords: ['Praha', 'praha', 'kůň'],
   copyrightStatus: 'copyrighted',
-  copyrightNotice: '© 2026 Patrik',
+  copyrightNotice: '© 2026 Ada Example',
   copyrightUrl: 'https://example.eu/rights',
-  contactEmail: 'patrik@example.eu',
+  contactEmail: 'ada@example.eu',
   contactCity: 'Bratislava',
   rating: 4,
   label: 'Select',
@@ -167,7 +167,7 @@ export async function verifyMetadata(): Promise<{
   add(
     'xmp-basic',
     xmp.title === FIXTURE.title &&
-      xmp.author === 'Patrik' &&
+      xmp.author === 'Ada Example' &&
       xmp.keywords.join(',') === 'Praha,kůň' &&
       xmp.description === 'Test & popis',
     `title/author/keywords round-trip, dedupe folded (${xmp.keywords.join(', ')})`,
@@ -176,7 +176,7 @@ export async function verifyMetadata(): Promise<{
     'xmp-rights-contact',
     xmp.copyrightStatus === 'copyrighted' &&
       xmp.copyrightUrl === FIXTURE.copyrightUrl &&
-      xmp.contactEmail === 'patrik@example.eu' &&
+      xmp.contactEmail === 'ada@example.eu' &&
       xmp.contactCity === 'Bratislava',
     'xmpRights marked + web statement, Iptc4xmpCore contact',
   );
@@ -213,7 +213,7 @@ export async function verifyMetadata(): Promise<{
   add(
     'iptc-iim',
     iptc.title === FIXTURE.title &&
-      iptc.author === 'Patrik' &&
+      iptc.author === 'Ada Example' &&
       iptc.keywords.join(',') === 'Praha,kůň' &&
       iptc.headline === 'Headline' &&
       iptc.copyrightNotice === FIXTURE.copyrightNotice,
