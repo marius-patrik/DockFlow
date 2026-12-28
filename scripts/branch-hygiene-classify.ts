@@ -5,6 +5,7 @@
  * tip of a kept branch. Protected, open-PR head/base, dirty-worktree
  * and current branches are never deletable.
  */
+import { type ClientFreeze, freezeAllowsPr, isBatchBranch, NO_FREEZE } from './client-freeze';
 import { stackRootsToArm } from './pr-stack';
 
 export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
@@ -116,8 +117,7 @@ export function syncExclusions(result: Classification): Set<string> {
 }
 
 /** land-all batch PRs: arming them is land-all's own safety net. */
-export const isBatchPr = (headRefName: string | undefined): boolean =>
-  (headRefName ?? '').startsWith('agent/land-batch-');
+export const isBatchPr = (headRefName: string | undefined): boolean => isBatchBranch(headRefName);
 
 export interface AutoMergePr {
   number: number;
@@ -127,6 +127,7 @@ export interface AutoMergePr {
   labels: { name: string }[];
   autoMergeRequest: unknown;
   mergeStateStatus?: string;
+  title?: string;
 }
 
 /**
@@ -171,13 +172,18 @@ export function mergeableTier(mergeStateStatus: string | undefined): number {
  * single slot refills as PRs land; everything else lands via
  * land-all batches. PRs into other bases are never touched.
  */
-export function planAutoMerge(input: { prs: AutoMergePr[] }): {
+export function planAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFreeze }): {
   arm: number[];
   disarm: number[];
 } {
+  const freeze = input.freeze ?? NO_FREEZE;
+  // Client-working freeze: only batch + fix/process/client PRs
+  // are eligible; feature/held PRs are never armed and are
+  // disarmed below if anything re-armed them.
   const eligible = (pr: AutoMergePr) =>
     pr.baseRefName === 'dev' &&
     !pr.isDraft &&
+    freezeAllowsPr(pr, freeze) &&
     !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge');
   const keeper = input.prs
     .filter((pr) => eligible(pr) && !isBatchPr(pr.headRefName))
@@ -212,7 +218,7 @@ export function planAutoMerge(input: { prs: AutoMergePr[] }): {
 }
 
 /** Ready PRs hygiene should arm auto-merge on (see planAutoMerge). */
-export function selectAutoMerge(input: { prs: AutoMergePr[] }): number[] {
+export function selectAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFreeze }): number[] {
   return planAutoMerge(input).arm;
 }
 

@@ -133,19 +133,28 @@ export function desktopRunner(input: {
   return { labels: DESKTOP_RUNNER, reason: 'desktop runner online and opted in' };
 }
 
-async function desktopRunnerOnline(repo: string): Promise<boolean> {
+/** Pure count: online instances in the desktop runner pool. */
+export function countOnlineRunners(statuses: string[]): number {
+  return statuses.filter((status) => status === 'online').length;
+}
+
+async function desktopRunnersOnline(repo: string): Promise<number> {
+  // Count every pool instance, not just the first: one instance
+  // restarting must not route named jobs back to the saturated
+  // ubuntu queue while its siblings sit idle (measured 2026-12-28:
+  // Changes reported "desktop offline" with 3 runners online).
   const proc = Bun.spawn(
     [
       'gh',
       'api',
       `repos/${repo}/actions/runners`,
       '--jq',
-      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | first // "missing"',
+      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | @tsv',
     ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
   const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return code === 0 && out.trim() === 'online';
+  return code === 0 ? countOnlineRunners(out.trim().split(/\s+/).filter(Boolean)) : 0;
 }
 
 async function compareFiles(
@@ -207,10 +216,11 @@ if (import.meta.main) {
     verdict = { docsOnly: false, behind: false, reason: `classifier error (${String(e)})` };
   }
   // Probe only when opted in: variable false needs no API call.
-  const runnerOnline =
+  const runnersOnline =
     DESKTOP_RUNNER_VAR === 'true' && GITHUB_REPOSITORY
-      ? await desktopRunnerOnline(GITHUB_REPOSITORY).catch(() => false)
-      : false;
+      ? await desktopRunnersOnline(GITHUB_REPOSITORY).catch(() => 0)
+      : 0;
+  const runnerOnline = runnersOnline > 0;
   const route = desktopRunner({
     variable: DESKTOP_RUNNER_VAR,
     eventName: EVENT_NAME,
@@ -219,7 +229,9 @@ if (import.meta.main) {
     runnerOnline,
   });
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
-  console.log(`desktop_runner=${JSON.stringify(route.labels)} — ${route.reason}`);
+  console.log(
+    `desktop_runner=${JSON.stringify(route.labels)} — ${route.reason} (${runnersOnline} online)`,
+  );
   if (GITHUB_OUTPUT)
     appendFileSync(
       GITHUB_OUTPUT,

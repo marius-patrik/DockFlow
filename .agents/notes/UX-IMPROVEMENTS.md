@@ -45,9 +45,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## Definition of production grade (the bar)
 
+Measured by `bun scripts/production-bar.ts` (verify static report;
+`--strict` exits 1 until every criterion's sections are fully
+checked — that is the flip condition for these boxes, TODO row 35).
+
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
+  (TODO row 35: headless half wired — `scripts/e2e-flow.ts` times
+  navigation start to Explorer showing real file content and checks
+  the 60s budget via `firstSuccessVerdict`; guided human run remains,
+  so the box stays open.)
 - [ ] **P0** Every surface has designed empty, loading, error, success,
   offline, signed-out and permission-denied states — accept: state
   matrix (§3) fully checked, screenshot per state.
@@ -85,7 +93,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
 - [ ] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
-  can be tried without setup.
+  can be tried without setup. (Slice: welcome-screen card creates a
+  labelled `Sample workspace/` folder — README, Welcome.md document,
+  Flow.mmd diagram, Tasks.csv table — via files.write, opens README,
+  marker survives reload, one-click delete removes the folder;
+  EN/CS/SK. Seeded demo chat + real database table + screenshot
+  remain, box stays open.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
@@ -112,28 +125,77 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
   preview + undo.
-- [ ] **P2** Personalised start: name/avatar greeting, time-aware
+- [x] **P2** Personalised start: name/avatar greeting, time-aware
   suggestions, keyboard-shortcut of the day (opt-out).
-- [ ] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
-  apps" discovery nudges, local only.
+  (Returning-user launchpad line: account name/avatar, morning/
+  afternoon/evening greeting, one bound shortcut per calendar day,
+  Hide writes `workbench.personalisedStart.enabled` so Preferences
+  re-enables it (legacy localStorage Hide migrates into the
+  setting); EN/CS/SK copy; pure logic in
+  `src/lib/personalised-start/`, unit-tested.)
+- [x] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
+  apps" discovery nudges, local only. (Counted on-device from a
+  monotonic local used-apps record seeded by the panel MRU — the
+  capped MRU alone evicted apps behind file tabs and dropped the
+  count — next unopened app offered as the nudge; nothing leaves
+  the device; unit-tested.)
 
 ## 2. Information architecture & discoverability
 
 - [ ] **P0** Every feature reachable three ways: visible UI, command
   palette, context menu — accept: palette coverage audit lists zero
-  orphan features.
-- [ ] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
+  orphan features. (Palette leg audited: `paletteCoverageOrphans`
+  over every registered panel + settings field lists zero orphans,
+  blender/kicad/cad aliases added — `palette-coverage.test.ts`.
+  Remaining: visible-UI and context-menu legs per feature.)
+- [x] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
-  50 most common intents (test list in verify).
-- [ ] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
+  50 most common intents (test list in verify). (Ranking extracted to
+  `rankPaletteItems`, panel synonyms added — files/settings/chat/
+  passwords — and the 50-intent list passes in
+  `tests/unit/palette-intents.test.ts`; empty query suggests by
+  frecency. Argument prompts: a command declaring `argument` collects
+  its value inline as a palette second step — prompt chip, example
+  placeholder, inline required error, Enter runs, Esc/Backspace goes
+  back — wired for Open file by path and Find in files, unit-tested
+  in `tests/unit/palette-argument.test.ts`. TODO row 37.)
+- [x] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
   item works, disabled items explain why in tooltip, shortcuts shown are
-  the live bindings.
-- [ ] **P1** Search everything from omnibar with scoped chips
+  the live bindings. (`ToolbarAction.disabledReason` renders beside the
+  label in menubar + dropdown — a disabled item cannot show a tooltip —
+  wired for Save and Help-for-this-panel; panel contributions replace
+  globals by id so Save enables where saving works; Cut/Copy/Paste/
+  Select-all now read the live binding; pure `menuHonestyIssues` audit
+  names disabled-without-reason, enabled-without-action and duplicate
+  ids, unit-tested. Verified by typecheck + unit suite; headless
+  screenshot pending.)
+- [x] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
-  previews.
-- [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
+  previews. (Scope chips All/Commands/Panels/Files/Conversations/Tables/
+  History/Settings/Help with
+  per-chip counts, Tab/Shift+Tab cycling, reset on close —
+  `src/lib/palette/palette-scope.ts`, unit tests palette-scope;
+  file/settings/help results already preview path/section.
+  Conversations scope searches Agent conversations by title with
+  updated-date preview and opens the selected conversation. Tables
+  scope searches public-schema database tables with row-estimate
+  preview and opens the selected table in the Database panel
+  (internal tables hidden server-side unless revealed). History
+  scope searches browser history by title/URL with URL preview and
+  reopens the selected page in a Browser tab — every named scope
+  (files/commands/settings/history/tables/conversations) now rides
+  the one omnibar with per-chip counts; unit tests palette-scope,
+  TODO row 37.)
+- [x] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
+  (Command centre shows workspace › panel, workspace › file path
+  segments for an open file, and workspace › Database › schema.table
+  while a table is selected — the panel mirrors its selection to the
+  store, cleared on unmount/deselect; each crumb navigates —
+  workspace/search opens the palette, panel/folder/file/table focus
+  their surface — `resolveLocationCrumbs`, unit-tested incl. the
+  table trail; branch is the status-bar picker. TODO row 37.)
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
   (MRU hold switcher lists open panels most-recent-first; favourites
@@ -170,15 +232,23 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
-- [ ] **P0** Errors: plain-language cause + exact recovery action +
+  (`PanelLoading` now takes a stage label + cancel action and explains
+  itself after 10 s; long-work callers still to adopt stage/cancel.)
+- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
-  retry/reload-panel, shell survives.
+  retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
+  in `PanelStates.tsx`; the panel registry wraps every panel in the
+  boundary; technical message lives only behind Details; copy-report
+  and Retry on both surfaces.)
 - [ ] **P0** Offline/degraded: connection banner with what still works,
   queued actions sync on reconnect, per-panel stale-data badges with
   timestamps.
-- [ ] **P0** Signed-out states explain the benefit and offer sign-in
+- [x] **P0** Signed-out states explain the benefit and offer sign-in
   inline; local-only work remains possible where safe.
+  (`SignInRequired` states the sync benefit and that local panels keep
+  working signed out, with inline sign-in; adopted across panels;
+  EN/CS/SK copy.)
 - [ ] **P1** Success feedback: quiet confirmation (toast or inline check)
   for save/copy/connect/import; destructive success offers Undo.
 - [ ] **P1** Partial-failure states: multi-item operations report
@@ -191,19 +261,39 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 4. Microcopy & voice
 
-- [ ] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
+Voice guide: sentence case everywhere except proper nouns; verbs first
+("Delete file", "Retry this panel"); no blame — state what happened and
+the next step, never what the user did wrong; no jargon without a plain
+explanation beside it, technical detail behind a Details disclosure;
+consistent nouns — a panel is a surface, a tab is its handle, an app is
+a panel kind, the workspace is the whole arrangement; numbers, dates
+and times localised through `Intl` in the active locale; errors answer
+what happened, why, what to do and what was preserved; confirmations
+ask the question in the title, state the consequence in the body and
+label buttons with their outcomes; toasts are past tense and specific;
+personality only in low-stakes copy, never in errors or security. The
+mechanical half is the lint wordlist in
+`src/lib/microcopy/check-voice.ts` (blame, jargon, Yes/No outcomes),
+unit-tested in `tests/unit/microcopy.test.ts`.
+
+- [x] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
   without explanation, consistent nouns (panel/tab/app/workspace),
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
-- [ ] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved").
+- [x] **P0** Error copy template: what happened, why, what to do, what
+  was preserved ("Your draft is saved"). (`composeErrorCopy` in
+  `src/lib/microcopy/`, rendered by the shared `PanelError` surface;
+  unit-tested.)
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields.
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
   no tooltip repeats the visible label verbatim.
-- [ ] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No).
+- [x] **P1** Confirmation dialogs: title is the question, body is the
+  consequence, buttons are the outcomes (never Yes/No). (Shared
+  `requestConfirm` host plus the keychain/chat/browser dialogs audited:
+  question titles, consequence bodies, outcome labels — "Close anyway",
+  "Delete forever", "Fill"; the voice wordlist flags Yes/No.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
   in 30 s"), action where useful.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
@@ -218,20 +308,37 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   audit shows only scale sizes in shell.
 - [x] **P0** Minimum UI text 12 px, body 13–14 px, line-height ≥1.4 for
   prose, ≥1.25 for UI rows; user font-size setting scales the scale.
-- [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
+- [x] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
   mono) with metric-compatible fallbacks; no FOUT layout shift.
+  (Done 2026-12-28: every profile stack is system fonts ending in a
+  generic family — SF Pro/SF Mono, Segoe UI/Cascadia, Georgia serif —
+  so nothing downloads and nothing swaps; gate in
+  `tests/unit/ux-foundations.test.ts`.)
 - [x] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
   hyphenation and truncation with full-text tooltip. (Done 2026-12-28:
   tabular via one base CSS rule + `tests/unit/tabular-numbers.test.ts`;
   `TruncatedText` measures clipping and tooltips full text only when
   clipped, adopted on tab labels + MRU rows; prose hyphenates via
   `src/text-flow.css`.)
-- [ ] **P1** Code/mono typography: ligature setting, editor font picker
+- [x] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
+  (Ligatures live: `editor.fontLigatures`; terminal follows
+  `editor.fontFamily` unless `terminal.fontFamily` overrides —
+  `resolveTerminalFont`, unit-tested. `font` setting type renders a
+  picker for both fields: theme default, curated mono stacks each
+  shown in its own font, custom stack, live preview line with
+  ligature pairs and confusable glyphs — `src/lib/font-picker/`,
+  unit tests `font-picker.test.ts`, EN/CS/SK copy.)
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
-  measure (line length) capped for prose surfaces.
-- [ ] **P2** Optical sizing/letter-spacing per size step; small-caps
-  labels only where the scale defines them.
+  measure (line length) capped for prose surfaces. (Chat markdown
+  headings use one scale and now opt into the 72ch `data-prose`
+  measure in `src/ux-foundations.css`; Document/Settings heading
+  audit remains.)
+- [x] **P2** Optical sizing/letter-spacing per size step; small-caps
+  labels only where the scale defines them. (Done 2026-12-28:
+  `font-optical-sizing: auto`, heading tracking tightens per step,
+  small caps only via the scale-defined `[data-caps="small"]` label
+  style — `src/ux-foundations.css`, gate-tested.)
 
 ## 6. Spacing, layout & visual consistency
 
@@ -243,16 +350,61 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
   vendor components restyled to the system or removed.
 - [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
-  not just shell; touch density auto on coarse pointers.
+  not just shell; touch density auto on coarse pointers. (Touch half
+  done 2026-12-28: coarse pointers adopt ≥40px row/control density at
+  the comfortable default, explicit compact/spacious respected —
+  `src/ux-foundations.css`. Touch mode is now Auto/On/Off
+  (`appearance.touchMode`, default Auto, legacy booleans migrate to
+  the pinned choice): Auto adds the 44px targets + spacing on coarse
+  pointers, Off opts out of both touch blocks. Per-panel
+  verification remains: density vars are consumed from shell CSS,
+  not yet audited panel by panel. Per-panel audit done 2026-12-28
+  (TODO row 41): input/select h-6/7/9/10 and raw <select> heights map
+  onto the density control scale in `src/ux-foundations.css`, list
+  rows opt in via `data-list-row` (Editor recent files adopted), PDF
+  search bar consumes --density-control-height-lg;
+  `bun scripts/density-audit.ts --strict` measures 76 panel files,
+  27 mapped heights, 0 fixed-height bypasses. Screenshot-per-panel
+  evidence remains, box stays open.)
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
-  overlay/scroll-shadow part remains.)
-- [ ] **P1** Dividers/borders: one hairline system; elevation/shadow scale
-  for floating windows, menus, dialogs, dock.
+  overlay part remains; scroll shadows done 2026-12-28 on the shared
+  ScrollArea (38 consumers): edge fades show exactly while content
+  lies beyond the edge (`resolve-scroll-shadow`, unit-tested),
+  native overflow containers still unshadowed; overscroll contained per
+  scroll container so wheeling a list never chains to the panel
+  behind it, `src/ux-foundations.css`.)
+- [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale
+  for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
+  `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
+  by menu/popover/dialog/dock/floating-window vars — gate in
+  `tests/unit/ux-foundations.test.ts`. Elevation adoption completed
+  2026-12-28 (TODO row 41): `--shadow-xs` step added to the scale +
+  theme registry, preview-card joins the popover shape/elevation
+  rules, the generic separator joins the menu-separator hairline
+  tokens, redundant stock shadow utilities leave
+  popover/select/preview-card/toast/sheet so the token is the sole
+  shadow owner, and the unslotted floating surfaces (coach marks,
+  connection banner, omnibar, drag ghost, window-mode
+  indicator/overview, diagram and shapes popovers, terminal chips)
+  consume semantic elevation tokens instead of raw shadow utilities
+  — `tests/unit/elevation-scale.test.ts`.)
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
+  (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
+  radii derive from it; concentric inner tokens
+  `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption: scale
+  steps floor at square (Mono `--radius: 0rem`), segmented trigger and
+  pinned-hover thumbnail derive outer-minus-padding, Dockview/Monaco
+  inner surfaces ride `--radius-sm` (TODO row 41). Remaining nested
+  surfaces keep the box open.)
 - [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
+  (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
+  `--df-hairline` = one device pixel, re-snapped on display/zoom
+  change via resolution media query; `--border-width` consumes it.
+  Remaining: audit surfaces still hardcoding 1px borders/seams and
+  screenshot evidence at 125%/150%, box stays open.)
 
 ## 7. Colour, contrast & theming
 
@@ -266,16 +418,32 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
   never raw palette values.
-- [ ] **P0** Colour is never the only signal: status/diff/dirty/error also
-  carry icon, text or shape.
+- [x] **P0** Colour is never the only signal: status/diff/dirty/error also
+  carry icon, text or shape. (Done 2026-12-28 audit: git decorations
+  carry M/A/D/U letters, toasts/status carry icons + text, diff
+  carries +/-; the tab dirty dot gained an "Unsaved changes" name +
+  tooltip, gate-tested.)
 - [ ] **P1** Theme editor warns live when a custom colour breaks contrast,
-  offers one-click fix; profile stack preview before apply.
+  offers one-click fix; profile stack preview before apply. (Contrast
+  maths exists in `scripts/contrast-audit.ts`; the live editor warning
+  + one-click fix remain — `ColorPicker.tsx` is claimed by the
+  theme-drift branch, not duplicated here.)
 - [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
-  option; Monaco/xterm/diagram/PDF surfaces follow instantly.
-- [ ] **P1** Colour-vision-safe diff/status palettes option
-  (deuteranopia/protanopia/tritanopia presets). Red-green preset live:
-  `appearance.colourVisionSafe` blue/orange diff+status+chart palette;
-  tritanopia preset remains.
+  option; Monaco/xterm/diagram/PDF surfaces follow instantly. (OS
+  following live via `prefers-color-scheme` listener in settings;
+  Monaco/xterm read the resolved theme. Scheduled switch done
+  2026-12-28 (TODO row 41): Theme = Scheduled with light-from /
+  dark-from times (07:00 / 19:00 defaults, junk keeps defaults,
+  inverted night-shift schedules wrap midnight), one timer armed
+  for the exact next boundary — `src/lib/theme-schedule/`,
+  unit-tested. Per-profile scheduled times + screenshot evidence
+  remain, box stays open.)
+- [x] **P1** Colour-vision-safe diff/status palettes option
+  (deuteranopia/protanopia/tritanopia presets).
+  `appearance.colourVisionSafe` is a preset select: red-green
+  (blue/orange, Okabe-Ito) and blue-yellow/tritanopia (cyan/red/
+  magenta, no yellow or blue status colours); the legacy boolean
+  migrates on load (true = red-green).
 - [ ] **P2** Accent-derived harmonious tints audited across hues — no
   muddy or neon edge cases.
 
@@ -288,12 +456,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
+  (Base UI dialog/menu/select primitives trap + restore focus and
+  rove within menus; shell-wide tab-order walk + list roving audit
+  remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-  streaming completion, terminal bell (opt-in).
+  streaming completion, terminal bell (opt-in). (Toasts announce via
+  the Base UI viewport `aria-live="polite"`; sync/save state is a
+  `role="status"` region. Chat streaming completion + opt-in terminal
+  bell announcements remain.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.
@@ -307,7 +481,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open.)
+  text-spacing part remains, box stays open. 2026-12-28:
+  prose-bearing elements wrap under text-spacing overrides and
+  keyboard focus scrolls clear of sticky chrome —
+  `src/ux-foundations.css`.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
@@ -320,7 +497,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Motion system: named durations/easings (enter/exit/move),
   transform/opacity only, 60 fps on panel/tab/menu transitions —
-  accept: frame-time trace in verify.
+  accept: frame-time trace in verify. (Named
+  `--motion-duration-{fast,base,slow}` + ease tokens drive shell
+  transitions, gate-tested 2026-12-28; frame-time trace remains.)
 - [x] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
   (icons, dock magnification, panel transitions, chat streaming) —
   verified 2026-12-27 (UX phase 5, `docs/plans/ux-phase5.md`): one
@@ -330,13 +509,28 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   index.css; resolver truth table unit-tested (5/5). Headless
   screenshot pending a quieter VM.
 - [ ] **P1** Spatial continuity: panels/menus/dialogs animate from their
-  origin (tab, button, dock icon); closing reverses.
-- [ ] **P1** Hover/pressed/selected states on every control within one
-  frame; optimistic pressed feedback before async work.
+  origin (tab, button, dock icon); closing reverses. (Menus, popovers,
+  selects and tooltips animate from their anchor origin
+  (`origin-(--transform-origin)` + side-aware slide/zoom, closing
+  reverses); panel/dock-icon origin remains.)
+- [x] **P1** Hover/pressed/selected states on every control within one
+  frame; optimistic pressed feedback before async work. (Done
+  2026-12-28: `--pressed-scale` defaulted to 1 — no pressed feedback
+  at all; stock is now 0.97 across button/link/summary/role=button/
+  tab/menuitem/option, `touch-action: manipulation` + no tap flash
+  so touch feedback lands in-frame, profiles may restyle inline.
+  Gate-tested.)
 - [ ] **P1** Drag feedback: lift, shadow, insertion line, snap guides,
   cancel returns smoothly; drop targets highlight by validity.
-- [ ] **P2** Subtle ambient motion only where it signals state (streaming
-  caret, recording, sync) — nothing loops decoratively.
+  (Ghost opacity + drop-indicator outline/fill/dashed styles exist;
+  ghost no longer intercepts the pointer and the indicator eases
+  between targets, 2026-12-28. Lift/shadow/snap-guide/cancel audit
+  remains.)
+- [x] **P2** Subtle ambient motion only where it signals state (streaming
+  caret, recording, sync) — nothing loops decoratively. (Done
+  2026-12-28 audit: looping animations are spin/pulse/ping progress
+  and attention signals plus the skeleton shimmer; reduced-motion
+  collapses all of them except the slowed progress spinner.)
 
 ## 10. Performance perception
 
@@ -350,6 +544,19 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure.
+- [ ] **P0** No layout shift: reserved space for async content, images,
+  badges, scrollbars — CLS measured on panel opens. (CLS now measured
+  in verify's latency sequence, shell load through panel opens:
+  `PERF_BUDGET.cls` 0.1, input-caused shifts excluded, unobserved
+  fails; reserved-space audit per surface remains.)
+- [x] **P1** Prefetch on hover/intent (panel chunks, file contents, table
+  schema); idle prefetch never competes with input. (Panel chunks:
+  pinned-app hover/focus + sequential idle scheduler, one chunk per
+  idle period, heavy chunks deferred. File contents/folder listings/
+  table schema+first rows: dwell intent scheduler
+  `src/lib/perf/create-intent-prefetch.ts` — 80 ms dwell, leave
+  cancels, each key loads once, failure retries next dwell; unit
+  tests `intent-prefetch.test.ts`.)
 - [x] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (Panel/sidebar
   skeletons reserve final-layout space; `scripts/latency-check.ts`
@@ -582,8 +789,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   matching with diacritics folding, Help group in the command
   palette deep-linking via the existing `dockflow:help` event;
   offline and signed-out by construction, unit tests 6/6.
-  Remaining: PRD corpus itself is a repo document, not shipped UI
-  copy, so it is not indexed; headless screenshot.)
+  PRD corpus now indexed too (TODO row 51): generated headings +
+  lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
+  sections excluded) ship offline, palette Help group + Help centre
+  Docs section, unit tests 8/8. Remaining: headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
@@ -893,7 +1102,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
   bidi-safe text rendering in chat/document.
 - [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),
-  keyboard-layout-aware shortcut display.
+  keyboard-layout-aware shortcut display. (Shared
+  `normalizeSearchText` folds non-decomposing letters too — ß→ss,
+  ł→l, æ→ae, œ→oe, ø→o — so palette, settings, help, theme and
+  shortcut search all match typed-without-the-layout spellings;
+  palette score ties break by locale collation, numeric-aware.
+  Remaining: keyboard-layout-aware shortcut display.)
 - [ ] **P2** Community translation contribution flow + in-app string
   reporting.
 
@@ -1057,14 +1271,26 @@ Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revo
   apply → restart-preserves-work flow; rollback path. Native offer
   shows current → new version with manifest changelog excerpt,
   signed install, restart restores layout/open work (TODO row 69,
-  stacked on Tauri updater); rollback = previous signed release
-  manifest stays installable from GitHub releases.
-- [ ] **P1** Beta/stable channel setting; feature flags surfaced as
-  "Labs" with per-feature toggles + feedback link. Channel half done:
-  `update.channel` none/stable/insider in Preferences, native launch
-  check honours none and the offer names its channel (TODO row 69);
-  Labs toggles + feedback link remain, box stays open.
-- [ ] **P2** Staged rollout messaging; migration notices with undo.
+  stacked on Tauri updater); rollback: installing records the
+  version being left, post-restart launches offer a bounded
+  (14 days, 3 launches) route back to that exact previous signed
+  release, EN/CS/SK — `src/lib/native-update/*rollback*`, unit
+  tests 4/4.
+- [x] **P1** Beta/stable channel setting; feature flags surfaced as
+  "Labs" with per-feature toggles + feedback link. `update.channel`
+  none/stable/insider in Preferences, native launch check honours
+  none and the offer names its channel; Labs registry
+  (`src/lib/labs/`) mirrors the Preferences → Labs section field for
+  field, each flag a boolean toggle with its own feedback link
+  rendered under its description, first flags palette frecency
+  (gates ranking live), inline chat and simple file dialog
+  (TODO row 69, unit tests 3/3).
+- [x] **P2** Staged rollout messaging; migration notices with undo.
+  (TODO row 69: manifest notes carry `Rollout: N%` + `Migration:`
+  directives; deterministic per-install cohort, deferred installs get
+  staged messaging with install-anyway, migration notices show before
+  install and settings snapshot Undo restores pre-update mirrors —
+  `src/lib/native-update/`, unit tests 5/5.)
 
 ## 23. Measurement & verification (how we know)
 

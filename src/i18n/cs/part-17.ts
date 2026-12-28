@@ -563,6 +563,41 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Alespoň {{count}} znaků',
   },
+  fontPicker: {
+    themeDefault: 'Výchozí podle motivu',
+    custom: 'Vlastní řada…',
+    customLabel: 'Vlastní řada písem',
+    customPlaceholder: "'Moje Mono', monospace",
+  },
+  panelState: {
+    signInBenefit:
+      'Přihlaste se, aby se tento panel načetl a synchronizoval váš pracovní prostor, nastavení a klíčenku. Místní panely fungují i bez přihlášení.',
+    errorTitle: 'Tento panel se nepodařilo načíst',
+    errorFallback: 'Panel se nedokončil načítat.',
+    errorWhat: 'Načítání se zastavilo dřív, než byl panel připravený.',
+    errorActionRetry: 'Zkuste panel znovu, nebo zkopírujte zprávu.',
+    errorActionCopy: 'Zkopírujte zprávu.',
+    errorPreserved: 'Vaše práce jinde v Dockflow zůstává nedotčená.',
+    slowLoading:
+      'Trvá to déle než obvykle. Vaše práce jinde v Dockflow zůstává dostupná, dokud se to nedokončí.',
+    cancelLoading: 'Zrušit načítání',
+  },
+  menuDisabled: {
+    save: 'V tomto panelu není co uložit',
+    helpPanel: 'Pro tento panel zatím není téma nápovědy',
+  },
+  personalisedStart: {
+    morning: 'Dobré ráno',
+    morningNamed: 'Dobré ráno, {{name}}',
+    afternoon: 'Dobré odpoledne',
+    afternoonNamed: 'Dobré odpoledne, {{name}}',
+    evening: 'Dobrý večer',
+    eveningNamed: 'Dobrý večer, {{name}}',
+    discovery: 'Použili jste {{used}} z {{total}} aplikací.',
+    tryApp: 'Vyzkoušet {{app}}',
+    shortcutOfDay: 'Zkratka dne: {{label}}',
+    hide: 'Skrýt',
+  },
   multiStepFlow: {
     stepOf: 'Krok {{current}} z {{total}}',
     back: 'Zpět',

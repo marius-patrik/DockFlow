@@ -465,6 +465,17 @@ export default {
     channelStable: 'Stable channel',
     channelInsider: 'Insider channel',
     failed: 'Update failed — try again next launch',
+    stagedTitle: 'Dockflow {{version}} is rolling out gradually',
+    stagedBody:
+      'This update reaches {{percent}}% of installs first so problems surface early. Your install joins a later stage — or install now anyway.',
+    installAnyway: 'Install now anyway',
+    migrationNotice: 'Migration: {{notice}}',
+    undoMigration: 'Undo migration',
+    migrationUndone: 'Settings restored to before the update',
+    rollbackTitle: 'Dockflow {{version}} is installed',
+    rollbackBody:
+      'Something broken? You can go back to {{previous}} — this opens that exact previous signed release.',
+    rollbackAction: 'Roll back to {{previous}}',
   },
   mruSwitcher: {
     label: 'Switch editor',
@@ -591,6 +602,15 @@ export default {
     hintSidebar: 'Pick a panel from the sidebar, or search everything.',
     hintPalette: 'Search everything from the command palette.',
     percyChat: 'Assistant',
+    sampleTitle: 'Try a sample workspace',
+    sampleHint:
+      'Creates a clearly labelled “Sample workspace” folder with a demo document, diagram and table. Delete it in one click when you are done.',
+    sampleCreate: 'Create sample workspace',
+    sampleDelete: 'Delete sample workspace',
+    sampleCreated: 'Sample workspace created',
+    sampleCreatedHint: 'Open Welcome.md, Flow.mmd and Tasks.csv to try each panel.',
+    sampleDeleted: 'Sample workspace deleted',
+    sampleFailed: 'Sample workspace failed',
   },
   edgeArea: {
     secondaryPanel: 'Secondary panel',

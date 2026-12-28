@@ -197,6 +197,28 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+  - id: labs
+    title: Labs
+    description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.
+    fields:
+      - key: labs.paletteFrecency
+        label: Command palette frecency ranking
+        description: "Experimental: recent and frequent command-palette entries rank higher. Turn off for pure fuzzy-match ranking."
+        type: boolean
+        default: true
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Command%20palette%20frecency%20ranking&labels=labs&body=Labs%20feature%3A%20palette-frecency%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+      - key: inlineChat.enabled
+        label: Inline chat
+        description: "Experimental: enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read."
+        type: boolean
+        default: true
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Inline%20chat&labels=labs&body=Labs%20feature%3A%20inline-chat%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+      - key: files.simpleDialog.enable
+        label: Simple file dialog
+        description: "Experimental: use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read."
+        type: boolean
+        default: false
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Simple%20file%20dialog&labels=labs&body=Labs%20feature%3A%20simple-file-dialog%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
   - id: layout
     title: Layout
     description: "Shell layout: sidebar, secondary areas, pinned apps, omnibar and button placement. Profiles set these; your choices override."
@@ -1000,6 +1022,11 @@ sections:
         description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
         type: boolean
         default: true
+      - key: workbench.personalisedStart.enabled
+        label: Personalised start
+        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
+        type: boolean
+        default: true
       - key: telemetry.telemetryLevel
         label: Telemetry level
         description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
@@ -1093,23 +1120,13 @@ sections:
         description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
         type: boolean
         default: true
-      - key: inlineChat.enabled
-        label: Inline chat
-        description: Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
-      - key: files.simpleDialog.enable
-        label: Simple file dialog
-        description: Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: false
   - id: appearance
     title: Appearance
     description: Theme, density, tabs, icons and motion of the shell.
     fields:
       - key: appearance.theme
         label: Theme
-        description: Colour mode for the whole shell. System follows your OS.
+        description: Colour mode for the whole shell. System follows your OS; Scheduled switches at the times below.
         type: select
         default: dark
         options:
@@ -1119,6 +1136,18 @@ sections:
             value: light
           - label: System
             value: system
+          - label: Scheduled
+            value: scheduled
+      - key: appearance.themeScheduleLightAt
+        label: Scheduled light from
+        description: "Time of day (HH:MM, 24-hour) the Scheduled theme switches to light. Invalid values keep 07:00."
+        type: text
+        default: "07:00"
+      - key: appearance.themeScheduleDarkAt
+        label: Scheduled dark from
+        description: "Time of day (HH:MM, 24-hour) the Scheduled theme switches to dark. Invalid values keep 19:00."
+        type: text
+        default: "19:00"
       - key: appearance.accentColor
         label: Accent colour
         description: Primary accent used for highlights.
@@ -1270,9 +1299,16 @@ sections:
             value: spacious
       - key: appearance.touchMode
         label: Touch mode
-        description: Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.
-        type: boolean
-        default: false
+        description: Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Auto follows the primary pointer (on for touch, off for mouse/trackpad); On and Off pin the choice. Applies immediately.
+        type: select
+        default: auto
+        options:
+          - label: Auto (follow pointer)
+            value: auto
+          - label: On
+            value: "on"
+          - label: Off
+            value: "off"
       - key: appearance.fontSize
         label: UI font size
         description: Base interface font size in pixels.
@@ -1524,9 +1560,16 @@ sections:
         default: false
       - key: appearance.colourVisionSafe
         label: Colour-vision-safe palette
-        description: "Diff and status colours switch from red/green to blue/orange (Okabe-Ito), distinguishable with red-green colour-vision deficiency. Applies immediately and wins over profile theme colours while on."
-        type: boolean
-        default: false
+        description: "Diff, status and chart colours switch to a palette distinguishable with the chosen colour-vision deficiency: red-green (deuteranopia/protanopia) uses blue/orange, blue-yellow (tritanopia) uses cyan/red/magenta with no yellow or blue status colours. Applies immediately and wins over profile theme colours while on."
+        type: select
+        default: off
+        options:
+          - label: "Off"
+            value: off
+          - label: Red-green (deuteranopia / protanopia)
+            value: red-green
+          - label: Blue-yellow (tritanopia)
+            value: blue-yellow
       - key: appearance.animateIcons
         label: Animate icons
         description: Animate icons on hover. Respects your system reduced-motion setting.
@@ -1823,8 +1866,8 @@ sections:
             value: "120"
       - key: editor.fontFamily
         label: Editor font family
-        description: Font stack for code editors. Empty uses the theme monospace font.
-        type: text
+        description: Font for code editors. Theme default uses the theme monospace font.
+        type: font
         default: ""
       - key: editor.fontLigatures
         label: Font ligatures
@@ -2549,8 +2592,8 @@ sections:
         placeholder: /bin/bash
       - key: terminal.fontFamily
         label: Terminal font family
-        description: Font stack for the terminal. Empty uses the theme monospace font.
-        type: text
+        description: Font for the terminal. Theme default follows the editor font.
+        type: font
         default: ""
       - key: terminal.copyOnSelection
         label: Terminal copy on selection

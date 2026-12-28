@@ -173,6 +173,7 @@ svg.lucide.size-4,
   --color-overlay: var(--overlay);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
@@ -648,7 +649,7 @@ body {
   --dv-floating-box-shadow: var(--shadow-lg);
   --dv-overlay-z-index: 40;
   --dv-border-radius: var(--radius);
-  --dv-tab-border-radius: calc(var(--radius) - 4px);
+  --dv-tab-border-radius: var(--radius-sm);
   --dv-sash-color: var(--sash-color);
   /* Accent dragline on hover/drag only; Dockview's default 0.5s
      transition-delay made the line feel absent, so no delay. */
@@ -1484,6 +1485,17 @@ html[data-density-region-main="spacious"] .dockflow-main-card {
 html[data-touch-mode="on"] {
   --min-target-size: 44px;
   --touch-spacing-multiplier: 1.5;
+}
+
+/* Auto touch density (UX checklist §6, TODO row 41): a coarse
+   primary pointer gets touch targets without a settings visit;
+   plugging in a mouse/trackpad (fine primary pointer) returns to
+   the chosen density live, no reload. */
+@media (pointer: coarse) {
+  html[data-touch-mode="auto"] {
+    --min-target-size: 44px;
+    --touch-spacing-multiplier: 1.5;
+  }
 }
 
 /* --- Buttons / toggles -----------------------------------------------------
@@ -4183,6 +4195,7 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   border-style: var(--border-style);
 }
 [data-slot="popover-content"],
+[data-slot="preview-card-content"],
 [data-slot="tooltip-content"] {
   border-radius: var(--popover-radius);
   box-shadow: var(--popover-shadow);
@@ -4757,12 +4770,12 @@ html .monaco-editor .find-widget {
 }
 .monaco-editor .find-widget .monaco-inputbox,
 .monaco-editor .rename-box .rename-input {
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
 }
 .monaco-editor .suggest-widget .monaco-list-row,
 .monaco-editor .monaco-menu .monaco-action-bar .action-item {
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-sm);
 }
 .monaco-editor .monaco-hover .markdown-hover code,
 .monaco-editor .suggest-widget .monaco-list-row .label-name,
@@ -4780,7 +4793,7 @@ html .monaco-editor .find-widget {
 }
 .monaco-editor .editor-widget .monaco-button,
 .monaco-editor .find-widget .button {
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-sm);
 }
 
 /* Agent panel surfaces: registered defaults (column, bubble, composer,
@@ -5096,6 +5109,7 @@ html[data-increase-contrast="on"] {
   border-bottom-right-radius: var(--dialog-radius);
 }
 [data-slot="popover-content"],
+[data-slot="preview-card-content"],
 [data-slot="tooltip-content"] {
   border-radius: var(--popover-radius);
   box-shadow: var(--popover-shadow);

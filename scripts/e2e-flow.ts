@@ -13,6 +13,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { firstSuccessVerdict } from '../src/lib/measurement/first-success-verdict';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { defaultLayoutVerdict } from './e2e-default-layout';
@@ -75,6 +76,7 @@ try {
       authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
   });
 
+  const firstSuccessStart = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
     .locator('button', { hasText: 'Sign in' })
@@ -296,6 +298,7 @@ try {
       console.log(`FAIL diagnostic ${name}: body=[${body}]`);
       console.log(`FAIL diagnostic ${name}: pageErrors=[${pageErrors.join(' | ')}]`);
     }
+    return opened;
   }
 
   // --- Default layout (TODO row 5) -----------------------------------------
@@ -371,7 +374,18 @@ try {
     await showSidebar.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
     await page.waitForTimeout(1200);
   }
-  await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
+  const explorerOpened = await openPanel('Explorer', async () =>
+    (await bodyText()).includes('package.json'),
+  );
+  // Production-grade bar (TODO row 35): timed headless first success —
+  // navigation start to a signed-in panel showing real file content,
+  // inside the 60s budget. The guided human run remains the other
+  // half of the accept condition, so the checklist box stays open.
+  const firstSuccess = firstSuccessVerdict({
+    elapsedMs: Date.now() - firstSuccessStart,
+    succeeded: explorerOpened === true,
+  });
+  check('first success within 60s (headless)', firstSuccess.met, firstSuccess.detail);
   await openPanel('Preferences', async () =>
     page
       .locator('[data-setting-key], input[placeholder*="Search" i]')
