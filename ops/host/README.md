@@ -7,7 +7,7 @@ then this folder is deleted.
 Windows (PowerShell):
 `ops\host\dockflow-host.ps1 install|autostart|start|stop|status|update`
 - `autostart` = Scheduled Task at logon (supervise + health restart)
-  and `Dockflow-Update` every 5 min (ff-only `dev`, install, db:push, restart).
+  and `Dockflow-Update` every 5 min (ff-only `dev`; restart only what changed — client-only via HMR, API only server/db/deps batched 1/10min, db:push only schema, `scripts/classify-update.ts`).
 
 macOS/Linux:
 `ops/host/dockflow-host.sh install|autostart|start|stop|status|update`

@@ -5,6 +5,7 @@ export default {
     hint: "Servers you can log in to with that machine's system login or an SSH key. Selecting one records the choice and tests reachability; signing in to it lands with the endpoint plumbing slice.",
     switch: 'Switch server',
     none: 'No server',
+    thisServer: 'This server',
     empty: 'No servers yet — add one to log in',
     manage: 'Add / manage servers',
     startupTitle: 'Choose a server',
