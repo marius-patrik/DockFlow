@@ -198,3 +198,15 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
     const { animateOnHover, ...iconProps } = props;
         {...iconProps}
         {...(isStatic ? {} : { animateOnHover })}
+  github: ({ size = 24, className, style }: IconProps) => (
+      width={size}
+      height={size}
+const DEFAULT_PANEL_ICON: Record<PanelId | 'editor', string> = {
+  editor: 'file-pen-line',
+function panelIconComponent(panelId: PanelId | 'editor'): AnimatedIcon {
+export const PANEL_ICONS: Record<PanelId | 'editor', AnimatedIcon> = Object.fromEntries(
+  (Object.keys(DEFAULT_PANEL_ICON) as (PanelId | 'editor')[]).map((id) => [
+    id,
+    panelIconComponent(id),
+  ]),
+) as Record<PanelId | 'editor', AnimatedIcon>;

@@ -317,7 +317,12 @@ export const slideShapeSchema = z.object({
   iconId: z.string().max(64).default(''),
   iconColor: z.string().max(32).default('#2563eb'),
   smartArtLayout: z.string().max(64).default(''),
-  smartArtItems: z.array(z.string().max(500)).max(50).default([]),
+  /** Node text; a node may carry grouped sub-level paragraphs as
+   * indented lines (Convert to SmartArt, §2.4). */
+  smartArtItems: z.array(z.string().max(2_000)).max(50).default([]),
+  /** Per-item paragraph level 0-8, parallel to smartArtItems
+   * (empty on graphics inserted before Convert to SmartArt). */
+  smartArtItemLevels: z.array(z.number().int().min(0).max(8)).max(50).default([]),
   /** Links (slice 12, §3.3): hyperlink + action settings + zoom. */
   linkKind: z
     .enum([
@@ -790,7 +795,6 @@ export const slideMasterTextStyleSchema = z.object({
   listType: z.enum(['none', 'bullet', 'number']).default('bullet'),
   bulletChar: z.string().max(8).default('•'),
 });
-export type SlideMasterTextStyle = z.infer<typeof slideMasterTextStyleSchema>;
 
 /** Set-as-default style captured from a shape (text box / shape / line). */
 export const slideDefaultStyleSchema = z.object({
@@ -802,7 +806,6 @@ export const slideDefaultStyleSchema = z.object({
   lineColor: z.string().max(32).default('transparent'),
   lineWidth: z.number().min(0).max(24).default(1.5),
 });
-export type SlideDefaultStyle = z.infer<typeof slideDefaultStyleSchema>;
 
 export const slideMasterSchema = z.object({
   id: z.string().min(1).max(64),
@@ -831,14 +834,12 @@ export const slideHandoutMasterSchema = z.object({
   backgroundFill: slideBackgroundFillSchema.prefault({}),
   placeholders: z.array(slidePlaceholderSchema).max(20).default([]),
 });
-export type SlideHandoutMaster = z.infer<typeof slideHandoutMasterSchema>;
 
 export const slideNotesMasterSchema = z.object({
   theme: slideThemeSchema.prefault({}),
   backgroundFill: slideBackgroundFillSchema.prefault({}),
   placeholders: z.array(slidePlaceholderSchema).max(20).default([]),
 });
-export type SlideNotesMaster = z.infer<typeof slideNotesMasterSchema>;
 
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),

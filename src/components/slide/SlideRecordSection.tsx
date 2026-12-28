@@ -106,7 +106,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
 
   useEffect(
     () => () => {
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current?.getTracks().forEach((track) => {
+        track.stop();
+      });
     },
     [],
   );
@@ -207,7 +209,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       const chunks: Blob[] = [];
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.onstop = () => {
-        stream.getTracks().forEach((track) => track.stop());
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
         download(new Blob(chunks, { type: recorder.mimeType }), 'screen-recording.webm');
       };
       recorder.start();
@@ -446,7 +450,10 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       )}
       {s.teleprompter && (
         <>
-          <div className="max-h-28 overflow-hidden rounded-md border p-2" aria-label="Teleprompter">
+          <section
+            className="max-h-28 overflow-hidden rounded-md border p-2"
+            aria-label="Teleprompter"
+          >
             <div
               style={{
                 transform: `translateY(${-promptScroll}px)`,
@@ -454,9 +461,14 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
                 lineHeight: 1.4,
               }}
             >
-              {lines.length ? lines.map((line, i) => <p key={i}>{line}</p>) : slide.notes}
+              {lines.length
+                ? lines.map((line, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: note lines are positional, text may repeat
+                    <p key={i}>{line}</p>
+                  ))
+                : slide.notes}
             </div>
-          </div>
+          </section>
           <div className="grid grid-cols-2 gap-1">
             <NumericInput
               aria-label="Teleprompter speed"
@@ -621,6 +633,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       </div>
       {slide.recording.captions.map((cue, i) => (
         <input
+          // biome-ignore lint/suspicious/noArrayIndexKey: cues are edited by position, timings may repeat
           key={i}
           className={inputClass}
           aria-label={`Caption ${i + 1}`}

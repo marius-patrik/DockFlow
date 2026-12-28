@@ -394,3 +394,4 @@ export function VideoLibrarySidebar({
     </PanelSidebar>
   );
 }
+            aria-label="Playlist name"

@@ -263,7 +263,9 @@ function probeMergeFlatten(): ProbeResult {
 
 function probeBlendIf(): ProbeResult {
   const src = makeRgba(4, 1);
-  [0, 0.33, 0.66, 1].forEach((v, x) => src.data.set([v, v, v, 1], x * 4));
+  [0, 0.33, 0.66, 1].forEach((v, x) => {
+    src.data.set([v, v, v, 1], x * 4);
+  });
   const dst = solid(4, 1, [0.5, 0.5, 0.5, 1]);
   const factor = blendIfFactor(
     src,

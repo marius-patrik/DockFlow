@@ -168,3 +168,177 @@ describe('print listing, keytips, search', () => {
     expect(searchShortcuts('').length).toBe(DOCUMENT_SHORTCUTS.length);
   });
 });
+  assignShortcutBinding,
+  effectiveBinding,
+  findShortcutConflicts,
+  formatShortcutBinding,
+  hangingIndentAfter,
+  isShortcutOverridden,
+  keyAssignmentsText,
+  keytipsFor,
+  lastEditCycleTarget,
+  lineSpacingForSlug,
+  matchShortcut,
+  normalizeShortcutBinding,
+  normalizeShortcutOverrides,
+  normalizeShortcutTemplateStore,
+  removeShortcutBinding,
+  resetAllShortcutBindings,
+  resetShortcutBinding,
+  shortcutById,
+  shortcutCatalogue,
+  wordBoundaryOffset,
+function mustShortcut(id: string) {
+  const shortcut = shortcutById(id);
+  if (!shortcut) throw new Error(`missing ${id}`);
+  return shortcut;
+}
+  test('every category present, ids unique, labels in EN/CS/SK', () => {
+    const catalogue = shortcutCatalogue();
+    expect(catalogue.total).toBe(DOCUMENT_SHORTCUTS.length);
+    expect(catalogue.total).toBeGreaterThanOrEqual(110);
+    for (const category of SHORTCUT_CATEGORIES) {
+      expect(catalogue.byCategory[category]).toBeGreaterThan(0);
+    expect(new Set(DOCUMENT_SHORTCUTS.map((s) => s.id)).size).toBe(DOCUMENT_SHORTCUTS.length);
+    for (const shortcut of DOCUMENT_SHORTCUTS) {
+      expect(shortcut.id).toBe(`document.${shortcut.slug}`);
+      expect(normalizeShortcutBinding(shortcut.binding)).toBe(shortcut.binding);
+      expect(shortcut.labels.en.length).toBeGreaterThan(0);
+      expect(shortcut.labels.cs.length).toBeGreaterThan(0);
+      expect(shortcut.labels.sk.length).toBeGreaterThan(0);
+  test('Word defaults from the checklist', () => {
+    const binding = (slug: string) => shortcutById(`document.${slug}`)?.binding;
+    expect(binding('file-save-as')).toBe('f12');
+    expect(binding('app-close')).toBe('alt+f4');
+    expect(binding('underline-words')).toBe('mod+shift+w');
+    expect(binding('underline-double')).toBe('mod+shift+d');
+    expect(binding('clear-char-format')).toBe('mod+space');
+    expect(binding('clear-para-format')).toBe('mod+q');
+    expect(binding('grow-font')).toBe('mod+shift+>');
+    expect(binding('hanging-indent')).toBe('mod+t');
+    expect(binding('line-spacing-15')).toBe('mod+5');
+    expect(binding('style-heading-2')).toBe('mod+alt+2');
+    expect(binding('field-date')).toBe('alt+shift+d');
+    expect(binding('footnote')).toBe('mod+alt+f');
+    expect(binding('toc-entry')).toBe('alt+shift+o');
+    expect(binding('field-unlink')).toBe('mod+shift+f9');
+    expect(binding('table-col-end')).toBe('alt+pagedown');
+    expect(binding('outline-show-all')).toBe('alt+shift+a');
+    expect(binding('track-changes')).toBe('mod+shift+e');
+    expect(binding('view-ruler')).toBe('mod+alt+r');
+    expect(binding('ribbon-collapse')).toBe('mod+f1');
+    expect(binding('nbsp')).toBe('mod+shift+space');
+    expect(binding('optional-hyphen')).toBe('mod+-');
+  test('no default conflicts (Alt+Shift+arrows are context-shared)', () => {
+    expect(findShortcutConflicts({})).toEqual([]);
+    expect(matchShortcut('alt+shift+arrowup', {}, 'tables')?.slug).toBe('table-row-up');
+    expect(matchShortcut('alt+shift+arrowup', {}, 'outline')?.slug).toBe('outline-move-up');
+    expect(matchShortcut('alt+shift+arrowdown', {})?.slug).toBe('outline-move-down');
+describe('normalizeShortcutBinding', () => {
+  test('canonicalises modifiers and aliases', () => {
+    expect(normalizeShortcutBinding('Ctrl+Shift+W')).toBe('mod+shift+w');
+    expect(normalizeShortcutBinding('shift+cmd+k')).toBe('mod+shift+k');
+    expect(normalizeShortcutBinding('Option+Return')).toBe('alt+enter');
+    expect(normalizeShortcutBinding('alt')).toBe('alt');
+    expect(normalizeShortcutBinding('F12')).toBe('f12');
+  test('rejects junk', () => {
+    expect(normalizeShortcutBinding('')).toBeNull();
+    expect(normalizeShortcutBinding('mod+shift')).toBeNull();
+    expect(normalizeShortcutBinding('mod+a+b')).toBeNull();
+    expect(normalizeShortcutBinding('banana')).toBeNull();
+describe('overrides: assign / remove / reset / conflicts', () => {
+  test('assign then match; removed binding never matches', () => {
+    const assigned = assignShortcutBinding({}, 'document.bold', 'mod+shift+b');
+    expect(matchShortcut('mod+shift+b', assigned)?.slug).toBe('bold');
+    expect(matchShortcut('mod+b', assigned)).toBeNull();
+    const removed = removeShortcutBinding(assigned, 'document.bold');
+    expect(effectiveBinding(mustShortcut('document.bold'), removed)).toBe('');
+    expect(matchShortcut('mod+shift+b', removed)).toBeNull();
+    expect(isShortcutOverridden(mustShortcut('document.bold'), removed)).toBe(true);
+  test('conflict detection and steal resolution', () => {
+    const conflicted = assignShortcutBinding({}, 'document.bold', 'mod+i');
+    expect(findShortcutConflicts(conflicted)).toEqual([
+      { binding: 'mod+i', commandIds: ['document.bold', 'document.italic'] },
+    const stolen = assignShortcutBinding({}, 'document.bold', 'mod+i', true);
+    expect(findShortcutConflicts(stolen)).toEqual([]);
+    expect(effectiveBinding(mustShortcut('document.italic'), stolen)).toBe('');
+    expect(matchShortcut('mod+i', stolen)?.slug).toBe('bold');
+  test('reset one and reset all keep foreign overrides', () => {
+    const overrides = {
+      'document.bold': 'mod+shift+b',
+      'document.italic': '',
+      'shell.palette': 'mod+k',
+    };
+    expect(resetShortcutBinding(overrides, 'document.bold')).toEqual({
+      'document.italic': '',
+      'shell.palette': 'mod+k',
+    });
+    expect(resetAllShortcutBindings(overrides)).toEqual({ 'shell.palette': 'mod+k' });
+  test('normalize drops unknown ids and invalid bindings', () => {
+      normalizeShortcutOverrides({
+        'document.bold': 'Ctrl+Shift+B',
+        'document.nope': 'mod+b',
+        'document.italic': 'banana',
+        'document.underline': '',
+        other: 42,
+      }),
+    ).toEqual({ 'document.bold': 'mod+shift+b', 'document.underline': '' });
+    expect(normalizeShortcutOverrides(null)).toEqual({});
+    expect(normalizeShortcutOverrides('junk')).toEqual({});
+describe('per-template store', () => {
+  test('junk-tolerant, Normal is the implicit default layer', () => {
+    expect(normalizeShortcutTemplateStore(null)).toEqual({ active: 'Normal', templates: {} });
+    const store = normalizeShortcutTemplateStore({
+      active: 'thesis',
+      templates: {
+        thesis: { 'document.bold': 'mod+shift+b', junk: 'x' },
+        ...Object.fromEntries([['Normal', { 'document.bold': 'mod+b' }]]),
+        '  ': {},
+      },
+    });
+    expect(store.active).toBe('thesis');
+    expect(store.templates).toEqual({ thesis: { 'document.bold': 'mod+shift+b' } });
+    expect(normalizeShortcutTemplateStore({ active: 'ghost', templates: {} }).active).toBe(
+      'Normal',
+describe('labels, print assignments, keytips', () => {
+  test('Windows and macOS labels', () => {
+    expect(formatShortcutBinding('mod+shift+w', 'windows')).toBe('Ctrl+Shift+W');
+    expect(formatShortcutBinding('mod+shift+w', 'macos')).toBe('⌘⇧W');
+    expect(formatShortcutBinding('alt+f4', 'windows')).toBe('Alt+F4');
+    expect(formatShortcutBinding('mod+alt+1', 'macos')).toBe('⌘⌥1');
+    expect(formatShortcutBinding('', 'windows')).toBe('');
+  test('print listing groups by category and skips unassigned', () => {
+    const text = keyAssignmentsText(
+      removeShortcutBinding({}, 'document.bold'),
+      'windows',
+      'en',
+      (category) => category.toUpperCase(),
+    expect(text).toContain('FILE');
+    expect(text).toContain('Ctrl+S');
+    expect(text).not.toContain('Ctrl+B ');
+    expect(text).toContain('Save');
+  test('keytips are unique', () => {
+    const tips = keytipsFor(['File', 'Formatting', 'Fields', 'Find', 'View', 'Review']);
+    expect(new Set(tips).size).toBe(tips.length);
+    expect(tips[0]).toBe('F');
+describe('dispatch helpers', () => {
+  test('line spacing and hanging indent', () => {
+    expect(lineSpacingForSlug('line-spacing-single')).toBe(1);
+    expect(lineSpacingForSlug('line-spacing-double')).toBe(2);
+    expect(lineSpacingForSlug('line-spacing-15')).toBe(1.5);
+    expect(lineSpacingForSlug('bold')).toBeNull();
+    expect(hangingIndentAfter(null, false)).toBe(-1.27);
+    expect(hangingIndentAfter(-1.27, false)).toBeNull();
+    expect(hangingIndentAfter(-1.27, true)).toBeNull();
+  test('Shift+F5 cycles the last three edits', () => {
+    expect(lastEditCycleTarget([], -1)).toBeNull();
+    expect(lastEditCycleTarget([10, 20, 30, 40], -1)).toEqual({ position: 40, index: 0 });
+    expect(lastEditCycleTarget([10, 20, 30, 40], 0)).toEqual({ position: 30, index: 1 });
+    expect(lastEditCycleTarget([10, 20, 30, 40], 2)).toEqual({ position: 40, index: 0 });
+  test('word boundaries', () => {
+    const text = 'hello brave new world';
+    expect(wordBoundaryOffset(text, 0, 1)).toBe(5);
+    expect(wordBoundaryOffset(text, 5, 1)).toBe(11);
+    expect(wordBoundaryOffset(text, 11, -1)).toBe(6);
+    expect(wordBoundaryOffset(text, 21, 1)).toBe(21);
+    expect(wordBoundaryOffset(text, 0, -1)).toBe(0);

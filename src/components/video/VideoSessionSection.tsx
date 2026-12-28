@@ -76,9 +76,13 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
           <option value="allow-all">{t('video.session.allowAll')}</option>
         </select>
       </label>
-      <label className="flex items-center justify-between gap-2 text-sm">
+      <label
+        htmlFor="video-session-duck-level"
+        className="flex items-center justify-between gap-2 text-sm"
+      >
         {t('video.session.duckLevel')}
         <Input
+          id="video-session-duck-level"
           className="w-20"
           type="number"
           min={0}
@@ -100,9 +104,13 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
         </select>
       </label>
       {prefs.sleepMode === 'minutes' ? (
-        <label className="flex items-center justify-between gap-2 text-sm">
+        <label
+          htmlFor="video-session-sleep-minutes"
+          className="flex items-center justify-between gap-2 text-sm"
+        >
           {t('video.session.minutes')}
           <Input
+            id="video-session-sleep-minutes"
             className="w-20"
             type="number"
             min={1}
