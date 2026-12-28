@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
+    surface: 'Repository → landing (scripts/land-all.ts)',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
   },
@@ -78,6 +84,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Icon sizes are consistent everywhere: small, base and large are the only three shared sizes, adjustable in the theme editor and by profile',
     surface: 'Settings → Appearance',
+      'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
+      'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
+    surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',
@@ -174,6 +183,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image gains Layers & compositing: all 27 blend modes verified, opacity vs fill, clipping chains, groups pass-through vs isolated, adjustment scoping, blend-if and knockout — with a live layer-stack report and blend preview processed server-side',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
+    surface: 'Shell',
   },
   {
     date: '2026-12-27',
@@ -1708,7 +1723,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
-    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+    title:
+      'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
   },
   {

@@ -113,7 +113,7 @@ Binaries in `~/workspace/tools/`.
   non-active tab acts on that tab (by-id ops in `src/lib/layout.ts`).
 - **Context menu fully customizable** (`src/lib/context-menu-config.ts`,
   Settings → Context menu): `general.contextMenu` JSON layer (profile
-  folders ship it as `context-menu.json`, a stackable theme layer) filters/
+  folders ship it as `context-menu.yaml`, a stackable theme layer) filters/
   renames/reorders/regroups hook actions per target type (`*` = everywhere;
   group name = submenu, `primary` = top-level; submenu order/renames too)
   and adds custom actions (command/panel/file/url/shell-in-terminal, with
@@ -123,6 +123,11 @@ Binaries in `~/workspace/tools/`.
   (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
 - Apps may have their own sidebars, consistent with the main sidebar.
 - Everything persists localStorage + Postgres per account ("data everywhere").
+  Database target contracts (workspaces as tenant boundary, `nodes`
+  identity + subtypes, RLS, JSONB versioning, generated migrations,
+  outbox/jobs/audit, search projection, content-addressed blobs;
+  slices DB-1…DB-12, decisions D1–D11): `docs/plans/database-contracts.md`
+  (2026-12-28).
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
@@ -393,7 +398,7 @@ reference/history load just-in-time). Update it same-change.
   `bun run test`; pure libs — theme-stack, context-menu config, colour,
   spacing tokens, diagram parser, keychain crypto; always run incl.
   `--quick`), build, dead-code check (knip, config
-  `knip.json`, baseline `knip-baseline.json` for intentional exports —
+  `knip.json`, baseline `knip-baseline.yaml` for intentional exports —
   new dead files/deps/exports fail, shrink baseline when items are deleted),
   smoke tests (`scripts/*-smoke.ts`),
   headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
@@ -447,7 +452,7 @@ reference/history load just-in-time). Update it same-change.
   gotchas only; architecture `docs/agents/architecture.md`, history
   `docs/CHANGELOG-AGENTS.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
-  `strict-plus-baseline.json`): error counts per flag
+  `strict-plus-baseline.yaml`): error counts per flag
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
   a flag at zero gets enabled in `tsconfig.json` and leaves the
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
@@ -459,12 +464,13 @@ reference/history load just-in-time). Update it same-change.
 
 ## Themes / profiles
 
-- Stacking themes (ADR-0024): profile = folder of JSONs in repo
+- Stacking themes (ADR-0024): profile = folder of YAMLs in repo
   `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind.
+  Dockflow-owned repo config/data is YAML; tool-mandated JSON stays (yaml-swap.md).
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/

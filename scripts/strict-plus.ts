@@ -3,7 +3,7 @@
  * flags beyond `strict` are adopted per-flag behind error-count
  * baselines, never big-bang. Each flag not yet in tsconfig.json is
  * measured by running tsc with only that flag added; its error
- * count may only shrink (strict-plus-baseline.json). When a flag
+ * count may only shrink (strict-plus-baseline.yaml). When a flag
  * reaches zero, enable it in tsconfig.json and delete its baseline
  * entry — from then on the normal typecheck enforces it.
  *
@@ -13,9 +13,11 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'strict-plus-baseline.json');
+const baselinePath = path.join(root, 'strict-plus-baseline.yaml');
 export const STRICT_PLUS_FLAGS = [
   'verbatimModuleSyntax',
   'exactOptionalPropertyTypes',
@@ -72,7 +74,7 @@ if (import.meta.main) {
   const flags = STRICT_PLUS_FLAGS.filter((f) => !adopted.has(f) && (!only || f === only));
   for (const flag of adopted) console.log(`ok strict-plus ${flag}: adopted in tsconfig.json`);
   const baseline: Record<string, number> = existsSync(baselinePath)
-    ? (JSON.parse(readFileSync(baselinePath, 'utf8')) as Record<string, number>)
+    ? parseYaml<Record<string, number>>(readFileSync(baselinePath, 'utf8'))
     : {};
   const current: Record<string, number> = {};
   let failed = false;
@@ -96,7 +98,7 @@ if (import.meta.main) {
     }
   }
   if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, `${JSON.stringify({ ...baseline, ...current }, null, 2)}\n`);
+    writeFileSync(baselinePath, stringifyYaml({ ...baseline, ...current }));
     console.log(`strict-plus baseline written: ${JSON.stringify(current)}`);
   }
   process.exit(failed ? 1 : 0);

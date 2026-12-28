@@ -34,6 +34,12 @@ export default defineConfig({
             test: /node_modules[\\/]lucide-animated[\\/]/,
             sideEffects: false,
           },
+          {
+            // Dockflow config/data documents are YAML, imported as raw
+            // text and parsed by src/lib/parse-yaml.ts.
+            test: /\.ya?ml$/,
+            type: 'asset/source',
+          },
         ],
       },
     },

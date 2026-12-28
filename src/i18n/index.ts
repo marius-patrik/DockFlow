@@ -6887,9 +6887,16 @@ export async function ensureLanguage(code: string): Promise<void> {
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
+const detectedLanguage =
+  typeof navigator !== 'undefined'
+    ? navigator.languages
+        ?.map((language) => language.slice(0, 2).toLowerCase())
+        .find((language) => ['en', 'cs', 'sk'].includes(language))
+    : undefined;
+
 void i18n.use(initReactI18next).init({
   resources,
-  lng: 'en',
+  lng: detectedLanguage ?? 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });

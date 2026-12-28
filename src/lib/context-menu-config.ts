@@ -6,7 +6,7 @@ import type { ToolbarAction } from '@/lib/toolbar';
  * Hook contributions (useContextActions / useToolbarContributions) remain
  * the source of actions. This config — stored in settings as
  * `general.contextMenu` (localStorage + Postgres per account) and shipped
- * in profile folders as `context-menu.json`, a stackable theme layer —
+ * in profile folders as `context-menu.yaml`, a stackable theme layer —
  * filters, renames, reorders and regroups them per target type, and adds
  * user-defined custom actions.
  *
