@@ -420,6 +420,9 @@ export default {
     diagramDistributed: 'Selection distributed.',
     openCodeInEditor: 'Open in editor',
     openCodeFailed: 'Could not open code in editor',
+    exportConversation: 'Export conversation as Markdown',
+    exportedConversation: 'Exported “{{title}}” as Markdown',
+    exportConversationFailed: 'Could not export conversation',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',

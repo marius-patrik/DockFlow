@@ -588,6 +588,9 @@ export default {
     diagramDistributed: 'Výběr rozložen.',
     openCodeInEditor: 'Otevřít v editoru',
     openCodeFailed: 'Kód se nepodařilo otevřít v editoru',
+    exportConversation: 'Exportovat konverzaci jako Markdown',
+    exportedConversation: 'Konverzace „{{title}}“ exportována jako Markdown',
+    exportConversationFailed: 'Konverzaci se nepodařilo exportovat',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvětli přiložený kontext',

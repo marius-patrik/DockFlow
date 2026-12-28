@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
+import {
+  conversationExportFilename,
+  conversationMarkdown,
+} from '../../src/lib/panel-ux/conversation-markdown';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
@@ -94,6 +98,26 @@ describe('panel UX helpers (§20)', () => {
       'reviewDiff',
     ]);
     expect(suggestedPrompts(['page', 'issue', 'text'], 3)).toHaveLength(3);
+  });
+
+  test('conversation export renders a Markdown transcript with attachments', () => {
+    const markdown = conversationMarkdown('Příliš žluťoučký', [
+      { role: 'user', parts: [{ type: 'text', text: 'Hello' }] },
+      {
+        role: 'assistant',
+        createdAt: '2026-12-28T21:00:00Z',
+        parts: [
+          { type: 'text', text: 'Hi there' },
+          { type: 'file', filename: 'notes.pdf' },
+        ],
+      },
+    ]);
+    expect(markdown).toContain('# Příliš žluťoučký');
+    expect(markdown).toContain('## You\n\nHello');
+    expect(markdown).toContain('## Assistant · 2026-12-28T21:00:00Z\n\nHi there');
+    expect(markdown).toContain('[Attachment: notes.pdf]');
+    expect(conversationExportFilename('Příliš žluťoučký!')).toBe('prilis-zlutoucky.md');
+    expect(conversationExportFilename('***')).toBe('conversation.md');
   });
 
   test('suggested prompts fall back to generic starters with no context', () => {
