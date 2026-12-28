@@ -82,7 +82,7 @@ describe('todo-table merge', () => {
       expect(scanTodoTable(f, text)).toEqual([]);
       return parseTodoRows(text);
     });
-    expect(all.length).toBeGreaterThan(100);
+    expect(all.length).toBeGreaterThan(50); // 89 after 2026-12-28 backlog audit (86→31)
     expect(new Set(all.map((r) => todoRowNumber(r.cells))).size).toBe(all.length);
     expect(new Set(all.map((r) => todoItemName(r.cells).toLowerCase())).size).toBe(all.length);
     for (const r of all) expect(r.cells[5]).toContain('Issue #');
