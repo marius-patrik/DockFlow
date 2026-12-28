@@ -5817,3 +5817,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   watermark + double first-page border). Partials: picture
   watermark/background and texture/pattern export as fill colour
   (image bytes stay in document state), art border exports dotted.
+
+- 2026-12-27: Code-quality split `src/server/video.ts` (1788 → 29-line
+  barrel) one function per file into `src/server/video/` (31 files:
+  probe/pipeline/segments/snapshots/storyboard/session/router/HTTP
+  handler; `run` renamed `runVideoCommand`). Public API and 157
+  procedure names/order identical to main (diffed live); new helper
+  unit tests 4/4; Biome error-level clean on touched files.
