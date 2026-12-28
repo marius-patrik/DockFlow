@@ -1,14 +1,14 @@
 /**
- * Shell layout edit panel (palette + inspector + region visibility).
- * Lazy-loaded on entering edit mode so the inspector, colour picker and
+ * Shell layout editor content (palette + inspector + region visibility),
+ * hosted by the `layout` Dockview tab (LayoutEditorPanel). Lazy-loaded
+ * with the panel chunk so the inspector, colour picker and
  * settings-schema field map stay out of the shell chunk (perf budget).
- * Rendered inside ShellLayoutProvider's DndContext (portal preserves
- * React context), so palette drags work across regions.
+ * Rendered inside ShellLayoutProvider's DndContext, so palette drags
+ * work across regions wherever the tab is docked or floating.
  */
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
@@ -230,7 +230,7 @@ function Inspector() {
           <div className="grid grid-cols-[72px_1fr] items-center gap-2">
             <Label className="text-xs">Action</Label>
             <Select
-              value={instance.props?.action ?? 'toggle-sidebar'}
+              value={instance.props?.action ?? 'none'}
               onValueChange={(value) =>
                 updateShellInstance(instance.instanceId, {
                   props: { ...instance.props, action: value ?? undefined },
@@ -592,7 +592,7 @@ function GeometryProbeSection() {
 const EDIT_TABS = [
   { id: 'layout', label: 'Layout' },
   { id: 'tab-bar', label: 'Tab bar' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'settings', label: 'Preferences' },
   { id: 'theme', label: 'Theme' },
 ] as const;
 type EditTabId = (typeof EDIT_TABS)[number]['id'];
@@ -632,22 +632,16 @@ function Palette() {
 
 export function ShellEditPanel() {
   const setEditMode = useAppStore((state) => state.setShellEditMode);
-  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const selectedId = useAppStore((state) => state.selectedShellInstance);
   const [tab, setTab] = useState<EditTabId>('layout');
   // Selecting the tab bar (clicking it, or its region-list row) opens
   // its inspector tab.
   const activeTab: EditTabId = selectedId === TAB_BAR_SELECTION_ID ? 'tab-bar' : tab;
-  // Portal to <body>: the panel must never be clipped by the rounded main
-  // card or trapped under a chrome stacking context (titlebar z-20,
-  // floating Dockview groups z-40, menus/dialogs z-50). React context
-  // (DndContext for the palette) still flows through the portal.
-  return createPortal(
-    <div
-      role="dialog"
+  return (
+    <section
       aria-label="Edit shell layout"
       data-shell-edit-panel=""
-      className={`fixed top-3 bottom-3 z-[100] flex w-96 ${sidebarPosition === 'right' ? 'left-3' : 'right-3'} max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-(--popover-radius) border border-border bg-popover text-popover-foreground shadow-xl`}
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-popover text-popover-foreground"
     >
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
         <p className="flex-1 text-sm font-semibold">Edit layout</p>
@@ -718,7 +712,6 @@ export function ShellEditPanel() {
           <ThemeVariablesForm />
         )}
       </div>
-    </div>,
-    document.body,
+    </section>
   );
 }

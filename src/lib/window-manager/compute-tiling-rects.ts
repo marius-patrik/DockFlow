@@ -30,7 +30,8 @@ export function computeTilingRects(
       const rowRects = splitEvenly(rows, area, gap, 'y');
       for (let row = 0; row < rows; row++) {
         const inRow = Math.min(cols, count - row * cols);
-        rects.push(...splitEvenly(inRow, rowRects[row], gap, 'x'));
+        const rowRect = rowRects[row];
+        if (rowRect) rects.push(...splitEvenly(inRow, rowRect, gap, 'x'));
       }
       return rects;
     }
@@ -83,8 +84,10 @@ export function computeTilingRects(
       const rightRects = splitEvenly(rightCount, right, gap, 'y');
       const rects: WindowRect[] = [main];
       for (let index = 0; index < leftCount; index++) {
-        rects.push(leftRects[index]);
-        if (index < rightCount) rects.push(rightRects[index]);
+        const leftRect = leftRects[index];
+        if (leftRect) rects.push(leftRect);
+        const rightRect = rightRects[index];
+        if (index < rightCount && rightRect) rects.push(rightRect);
       }
       return rects;
     }
@@ -101,7 +104,7 @@ export function computeTilingRects(
           break;
         }
         const axis = index % 2 === 0 ? 'x' : 'y';
-        const [first, second] = splitEvenly(2, rest, gap, axis);
+        const [first, second] = splitPair(rest, gap, axis);
         rects.push(first);
         rest = second;
       }
@@ -119,7 +122,7 @@ export function computeTilingRects(
 function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y'): WindowRect[] {
   if (count === 1) return [{ ...area }];
   const firstCount = Math.ceil(count / 2);
-  const [first, second] = splitEvenly(2, area, gap, axis);
+  const [first, second] = splitPair(area, gap, axis);
   const next = axis === 'x' ? 'y' : 'x';
   return [
     ...bspRects(firstCount, first, gap, next),
@@ -136,6 +139,12 @@ function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y')
  * shrinks when the area is too small to hold it, never below zero, so
  * sizes stay non-negative.
  */
+/** Halve an area; both halves always exist for a pair split. */
+function splitPair(area: WindowRect, gap: number, axis: 'x' | 'y'): [WindowRect, WindowRect] {
+  const [first = area, second = area] = splitEvenly(2, area, gap, axis);
+  return [first, second];
+}
+
 function splitEvenly(count: number, area: WindowRect, gap: number, axis: 'x' | 'y'): WindowRect[] {
   const size = axis === 'x' ? area.width : area.height;
   const effectiveGap =

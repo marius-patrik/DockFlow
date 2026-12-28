@@ -38,10 +38,14 @@ export function CoachMarks() {
   const [ready, setReady] = useState(false);
   const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null);
   const [available, setAvailable] = useState<ReadonlySet<string>>(new Set());
+  const [firstRunVisible, setFirstRunVisible] = useState(false);
   const [cardHeight, setCardHeight] = useState(168);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
-  const mark = ready && !zenMode && !shellEditMode ? nextCoachMark(seen, available) : null;
+  const mark =
+    ready && !zenMode && !shellEditMode
+      ? nextCoachMark(seen, available, { suppressed: firstRunVisible })
+      : null;
 
   const persist = useCallback((next: string[]) => {
     setSeen(next);
@@ -60,6 +64,7 @@ export function CoachMarks() {
   useEffect(() => {
     if (seen.length >= COACH_MARK_IDS.length) return;
     const measure = () => {
+      setFirstRunVisible(Boolean(document.querySelector('[data-empty-workspace="welcome"]')));
       const present = new Set<string>();
       for (const elementId of ['omnibar', 'toolbar-actions', 'pinned-list']) {
         if (document.querySelector(`[data-shell-element="${elementId}"]`)) {

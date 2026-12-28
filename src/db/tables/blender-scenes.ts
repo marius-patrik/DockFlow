@@ -1,0 +1,26 @@
+import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
+import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+
+/** Blender editor scenes, per user. `document` is the authoritative
+ * scene document (docs/plans/blender-editor.md §2) as jsonb. */
+export const blenderScenes = pgTable(
+  'blender_scenes',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('blender_scenes', table.schemaVersion),
+  ],
+);
+
+export type BlenderScene = typeof blenderScenes.$inferSelect;
