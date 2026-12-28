@@ -43,7 +43,7 @@ Client (Tauri, `bun run tauri build`, frontend = Rsbuild `dist/`):
 
 | Platform | Runner | Target | Assets |
 | --- | --- | --- | --- |
-| macOS arm64 | macos-14 | aarch64-apple-darwin | `.dmg`, `.app.tar.gz` |
+| macOS arm64 | macos-15-intel (cross-compile; arm64 runners queue-starve) | aarch64-apple-darwin | `.dmg`, `.app.tar.gz` |
 | macOS x64 | macos-15-intel | x86_64-apple-darwin | `.dmg`, `.app.tar.gz` |
 | Windows x64 | windows-2025 | x86_64-pc-windows-msvc | NSIS `.exe`, `.msi` |
 | Windows arm64 | windows-11-arm | aarch64-pc-windows-msvc | NSIS `.exe`, `.msi` |
@@ -57,7 +57,7 @@ not `bun build --compile`):
 | --- | --- | --- |
 | Linux x64 | ubuntu-24.04 | `.tar.gz` |
 | Linux arm64 | ubuntu-24.04-arm | `.tar.gz` |
-| macOS arm64 | macos-14 | `.tar.gz` |
+| macOS arm64 | macos-26 | `.tar.gz` |
 | macOS x64 | macos-15-intel | `.tar.gz` |
 | Windows x64 | windows-2025 | `.zip` |
 | Windows arm64 | windows-11-arm | `.zip` |
@@ -144,11 +144,11 @@ through when they exist and builds unsigned until then:
 
 ## Follow-ups (queued in PLAN.md)
 
-1. First dispatched release + fix whatever the matrix surfaces
-   (Linux arm64 AppImage, macOS x64 Intel runner and Windows arm64
-   are the least
-   exercised paths; CI `Verify` is still red and not a required
-   check, so releases do not gate on it yet).
+1. First dispatched release (2026-12-28): matrix fixes landed —
+   macos-14 runner retired (server macos-26, client arm64
+   cross-compiled on Intel), Windows bun binary copied via
+   `process.execPath`, empty signing env unset so unsigned macOS
+   builds do not attempt codesign with identity "".
 2. Desktop client ↔ server pairing (configurable API base).
 3. Signing: Apple Developer ID + notarisation, Windows
    Authenticode, Tauri updater keys/endpoint.
