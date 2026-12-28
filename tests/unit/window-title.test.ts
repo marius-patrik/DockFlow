@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
+import { readSourceWithParts } from './read-source-with-parts';
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const read = readSourceWithParts;
 type ProfileDoc = {
   settings: {
     'appearance.themeVars': Record<string, Record<string, string>>;

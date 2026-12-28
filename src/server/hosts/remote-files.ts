@@ -29,7 +29,8 @@ export async function remoteList(host: HostInfo, inputPath: string) {
       `if [ -d "$f" ]; then t=directory; else t=file; fi; ` +
       `s=$(stat -c %s -- "$f" 2>/dev/null || stat -f %z "$f" 2>/dev/null || echo 0); ` +
       `m=$(stat -c %Y -- "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null || echo 0); ` +
-      `printf '%s\\t%s\\t%s\\t%s\\0' "$t" "$s" "$m" "$f"; done`,
+      `if [ -L "$f" ]; then l=1; else l=0; fi; ` +
+      `printf '%s\\t%s\\t%s\\t%s\\t%s\\0' "$t" "$s" "$m" "$l" "$f"; done`,
   );
   const entries = out
     .split('\0')

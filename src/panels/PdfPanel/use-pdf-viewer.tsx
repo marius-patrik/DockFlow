@@ -17,6 +17,7 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
+import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
@@ -35,9 +36,6 @@ import {
 } from '@/lib/pdf';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
-
-/** Discrete custom-zoom factors offered in the zoom submenu. */
-const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
   const {
@@ -610,16 +608,18 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
   });
 
   // ---- render ---------------------------------------------------------------
-  if (!session) return <SignInRequired />;
-  if (loadError) {
-    if (isUnauthorized(loadError)) return <SignInRequired />;
-    return (
+  const gate = !session ? (
+    <SignInRequired />
+  ) : loadError ? (
+    isUnauthorized(loadError) ? (
+      <SignInRequired />
+    ) : (
       <PanelError
         title={t('pdf.openFailed', { title, defaultValue: `Could not open ${title}` })}
         error={loadError}
       />
-    );
-  }
+    )
+  ) : null;
 
   const highlightsByPage = new Map<number, PageSearchHighlight[]>();
   searchMatches.forEach((match, index) => {
@@ -633,5 +633,5 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
       annotation,
     ]);
   }
-  return { ...core, uploadFile, highlightsByPage, annotationsByPage, title };
+  return { ...core, uploadFile, highlightsByPage, annotationsByPage, title, gate };
 }

@@ -144,6 +144,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
     playPrevious,
     handlePastedText,
     selectSubtitle,
+    touchHandlers,
     selectSecondarySubtitle,
     reopen,
     takeSnapshot,
@@ -170,7 +171,6 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
     onMouseMoveControls,
     toggleFullscreen,
     updateWindowPrefs,
-    touchHandlers,
   } = ctx;
 
   return (

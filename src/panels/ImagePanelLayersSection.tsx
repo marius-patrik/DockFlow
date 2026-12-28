@@ -35,8 +35,8 @@ import { TypeShapeVerifySection } from '@/components/image/TypeShapeVerifySectio
 import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { Button } from '@/components/ui/button';
+import type { ImagePanelState } from '@/panels/use-image-panel';
 import { hexToRgb, LAYER_BLEND_MODES, type LayerBlendMode } from './image-panel-webgpu';
-import type { ImagePanelState } from './use-image-panel';
 
 export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
   const {

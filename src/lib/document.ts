@@ -314,7 +314,19 @@ export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
     footer: setup.footer,
     pageNumbers: setup.pageNumbers,
     headerFooter: setup.headerFooter,
-    design: setup.design,
+    design: setup.design
+      ? {
+          ...setup.design,
+          pageBorder: {
+            ...setup.design.pageBorder,
+            art: (['stars', 'diamonds', 'leaves', 'hearts', 'waves', 'checks'] as const).includes(
+              setup.design.pageBorder.art as 'stars',
+            )
+              ? (setup.design.pageBorder.art as 'stars')
+              : ('stars' as const),
+          },
+        }
+      : setup.design,
   };
 }
 

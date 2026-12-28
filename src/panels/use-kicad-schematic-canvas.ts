@@ -5,7 +5,7 @@ import { cursorGeometry, rulerTicks, visibleGrid } from '@/lib/kicad/schematic-c
 import { displayReference } from '@/lib/kicad/schematic-symbols';
 import { routeWire } from '@/lib/kicad/schematic-wiring';
 import { symbolGraphicsFor } from '@/lib/kicad/symbol-library';
-import type { KicadPanelState } from './use-kicad-panel-state';
+import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 
 export function useKicadSchematicCanvas(state: KicadPanelState) {
   const {

@@ -213,7 +213,7 @@ async function drainQueue(
 ) {
   // Wait until this job is the next runnable one (serial queue).
   for (;;) {
-    if (job.status === 'cancelled') return;
+    if ((job.status as string) === 'cancelled') return;
     const next = nextRunnableJob(jobs);
     if (next?.id === job.id) break;
     await new Promise((resolve) => setTimeout(resolve, 25));
@@ -269,7 +269,7 @@ export function queueBackgroundTask(
   jobs.push(job);
   void (async () => {
     for (;;) {
-      if (job.status === 'cancelled') return;
+      if ((job.status as string) === 'cancelled') return;
       const next = nextRunnableJob(jobs);
       if (next?.id === job.id) break;
       await new Promise((resolve) => setTimeout(resolve, 25));

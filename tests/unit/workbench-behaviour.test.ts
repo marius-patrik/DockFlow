@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
@@ -9,6 +8,7 @@ import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-option
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import type { SettingField } from '../../src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const KEYS = [
   'workbench.activityBarCompact',
@@ -86,7 +86,7 @@ describe('workbench behaviour settings contract', () => {
   });
 
   test('consumers read the settings, no profile branches', () => {
-    const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    const read = readSourceWithParts;
     expect(read('src/components/PinnedApps.tsx')).toContain('workbench.activityBarCompact');
     expect(read('src/components/FileTree.tsx')).toContain('workbench.listKeyboardNavigation');
     expect(read('src/App.tsx')).toContain('workbench.secondarySideBarDefaultVisibility');

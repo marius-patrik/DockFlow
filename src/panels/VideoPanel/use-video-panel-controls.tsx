@@ -82,9 +82,9 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
     openPath,
     playNext,
     playPrevious,
-    selectSubtitleRef,
     stop,
     applySubtitleSelection,
+    selectSubtitleRef,
   } = ctx;
 
   const selectSubtitle = useCallback(

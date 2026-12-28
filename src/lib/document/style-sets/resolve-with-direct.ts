@@ -38,7 +38,7 @@ export function resolveWithDirect(
   const paragraph = { ...(paragraphStyle?.paragraph as ParagraphFormat) };
   for (const [key, value] of Object.entries(direct.paragraph ?? {})) {
     if (value !== null && value !== undefined) {
-      (paragraph as Record<string, unknown>)[key] = value;
+      (paragraph as unknown as Record<string, unknown>)[key] = value;
     }
   }
   const character: StyleCharacter & { format: CharacterFormat } = {
@@ -47,14 +47,14 @@ export function resolveWithDirect(
   };
   const layerCharacter = (layer: Partial<StyleCharacter> | undefined) => {
     if (!layer) return;
-    for (const key of ['bold', 'italic', 'underline', 'allCaps', 'smallCaps'] as const) {
-      const value = layer[key];
-      if (value !== null && value !== undefined) character[key] = value;
+    for (const key of ['bold', 'italic', 'underline', 'allCaps', 'smallCaps', 'color'] as const) {
+      if (layer[key] !== null && layer[key] !== undefined)
+        (character as unknown as Record<string, unknown>)[key] = layer[key];
     }
     if (layer.color !== null && layer.color !== undefined) character.color = layer.color;
     for (const [key, value] of Object.entries(layer.format ?? {})) {
       if (value !== null && value !== undefined) {
-        Object.assign(character.format, { [key]: value });
+        (character.format as unknown as Record<string, unknown>)[key] = value;
       }
     }
   };

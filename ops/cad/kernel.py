@@ -87,6 +87,7 @@ from OCP.TopAbs import (
     TopAbs_SHELL,
     TopAbs_SOLID,
     TopAbs_VERTEX,
+    TopAbs_WIRE,
 )
 from OCP.TopoDS import TopoDS_Compound
 from OCP.TopExp import TopExp, TopExp_Explorer
@@ -605,6 +606,104 @@ def subshapes(shape, kind):
     shape_map = IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher()
     TopExp.MapShapes_s(shape, kind, shape_map)
     return [shape_map.FindKey(i) for i in range(1, shape_map.Extent() + 1)]
+
+
+def as_wire(shape):
+    """TopoDS_Wire for ThruSections.AddWire: transforms (translated /
+    scaled / on-frame) return a plain TopoDS_Shape, which OCP rejects
+    even when the underlying shape is a wire — cast, or extract the
+    single wire from a compound."""
+    if shape.ShapeType() == TopAbs_WIRE:
+        return TopoDS.Wire(shape)
+    wires = subshapes(shape, TopAbs_WIRE)
+    if len(wires) != 1:
+        raise ValueError(f"expected a single wire, found {len(wires)}")
+    return TopoDS.Wire(wires[0])
+
+
+def wire_from_points(points, close=True):
+    builder = BRepBuilderAPI_MakeWire()
+    pts = [tuple(float(c) for c in point) for point in points]
+    if len(pts) < 2:
+        raise ValueError("wire needs at least two points")
+    count = len(pts) if close else len(pts) - 1
+    for i in range(count):
+        a, b = pts[i], pts[(i + 1) % len(pts)]
+        if math.dist(a, b) > 1e-12:
+            builder.Add(BRepBuilderAPI_MakeEdge(pnt(*a), pnt(*b)).Edge())
+    return builder.Wire()
+
+
+def face_from_points(points):
+    return BRepBuilderAPI_MakeFace(wire_from_points(points), True).Face()
+
+
+def loft_wires(wires, ruled=True):
+    maker = BRepOffsetAPI_ThruSections(False, ruled, 1e-6)
+    for wire in wires:
+        maker.AddWire(as_wire(wire))
+    maker.Build()
+    if not maker.IsDone():
+        raise ValueError("loft failed: sections may be incompatible")
+    return maker.Shape()
+
+
+def shape_centroid(shape):
+    props = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(shape, props)
+    if abs(props.Mass()) < 1e-12:
+        BRepGProp.VolumeProperties_s(shape, props)
+    centre = props.CentreOfMass()
+    return (centre.X(), centre.Y(), centre.Z())
+
+
+def compound_of(shapes):
+    if len(shapes) == 1:
+        return shapes[0]
+    builder = BRep_Builder()
+    compound = TopoDS_Compound()
+    builder.MakeCompound(compound)
+    for shape in shapes:
+        builder.Add(compound, shape)
+    return compound
+
+
+def split_shape_by_plane(shape, point, normal, keep):
+    """Split a sheet/solid by a plane; keep 'positive' (normal side),
+    'negative', or 'both'. Sheets select split faces by centroid —
+    boolean Common of a face with a half-space box keeps the whole
+    face in OCCT, which is how trim silently no-opped."""
+    length = math.sqrt(sum(c * c for c in normal)) or 1.0
+    normal = tuple(c / length for c in normal)
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    span = max(xmax - xmin, ymax - ymin, zmax - zmin, 1.0) * 2 + 10
+    face = BRepBuilderAPI_MakeFace(
+        gp_Pln(pnt(*point), gp_Dir(*normal)), -span, span, -span, span
+    ).Face()
+    splitter = BRepAlgoAPI_Splitter()
+    arguments = List_TopoDS_Shape()
+    arguments.Append(shape)
+    tools = List_TopoDS_Shape()
+    tools.Append(face)
+    splitter.SetArguments(arguments)
+    splitter.SetTools(tools)
+    splitter.Build()
+    if not splitter.IsDone():
+        raise ValueError("split by plane failed")
+    result = splitter.Shape()
+    if keep == "both":
+        return result
+    solids = subshapes(result, TopAbs_SOLID)
+    parts = solids if solids else subshapes(result, TopAbs_FACE)
+    kept = []
+    for part in parts:
+        centre = shape_centroid(part)
+        side = sum((centre[i] - point[i]) * normal[i] for i in range(3))
+        if (keep == "positive" and side >= -1e-7) or (keep == "negative" and side <= 1e-7):
+            kept.append(part)
+    if not kept:
+        raise ValueError("split plane misses the body")
+    return compound_of(kept)
 
 
 def edge_matches(edge, selector):
@@ -1425,7 +1524,7 @@ def loft_tool(feature, sketches):
     for index in range(count):
         maker = BRepOffsetAPI_ThruSections(True, bool(feature.get("ruled")), 1e-6)
         for wires in per_section:
-            maker.AddWire(wires[index])
+            maker.AddWire(as_wire(wires[index]))
         maker.Build()
         if not maker.IsDone():
             raise ValueError("loft failed: sections may be incompatible")
@@ -1518,46 +1617,59 @@ def split_body(shape, feature):
     plane = feature.get("plane", "XY")
     offset = float(feature.get("offset", 0))
     keep = feature.get("keep", "both")
+    if keep not in ("positive", "negative", "both"):
+        raise ValueError(f"unknown split keep mode: {keep}")
     normal = PLANES[plane]
-    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
-    span = max(xmax - xmin, ymax - ymin, zmax - zmin, 1.0) * 2 + 10
-    centre = ((xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2)
-    # Half-space tool: big box on the positive side of the plane.
-    corner = [centre[i] - span / 2 for i in range(3)]
-    size = [span, span, span]
-    axis_index = normal.index(1.0)
-    corner[axis_index] = offset
-    tool = BRepPrimAPI_MakeBox(pnt(*corner), size[0], size[1], size[2]).Shape()
-    if keep == "positive":
-        result = BRepAlgoAPI_Common(shape, tool).Shape()
-    elif keep == "negative":
-        result = BRepAlgoAPI_Cut(shape, tool).Shape()
-    elif keep == "both":
-        # Splitter keeps both sides as separate solids in one compound.
-        face = BRepBuilderAPI_MakeFace(
-            gp_Pln(pnt(*(offset * c for c in normal)), gp_Dir(*normal)),
-            -span,
-            span,
-            -span,
-            span,
-        ).Face()
+    point = tuple(offset * c for c in normal)
+    return split_shape_by_plane(shape, point, normal, keep)
+
+
+def trim_surface_body(shape, feature, sketches, planes=None):
+    """Trim a sheet by plane/face/curve/sketch tool (§5). keepSide
+    inside keeps the tool interior (negative side of the plane
+    normal / inside the loop), outside the rest, both splits."""
+    tool = feature.get("tool")
+    keep_side = feature.get("keepSide", "inside")
+    if tool in ("plane", "face") or feature.get("planePoint"):
+        point = tuple(float(c) for c in feature.get("planePoint", [0, 0, 0]))
+        normal = tuple(float(c) for c in feature.get("planeNormal", [1, 0, 0]))
+        keep = {"inside": "negative", "outside": "positive", "both": "both"}.get(keep_side)
+        if keep is None:
+            raise ValueError(f"unknown trim keepSide: {keep_side}")
+        return split_shape_by_plane(shape, point, normal, keep)
+    if tool == "curve" and feature.get("curve"):
+        tool_face = face_from_points(feature["curve"])
+    elif tool == "sketch":
+        faces = profile_body(feature, sketches, planes)
+        if not faces:
+            raise ValueError("trim sketch has no profile face")
+        tool_face = faces[0]
+        z = float(feature.get("z", 0))
+        if z:
+            tool_face = translated(tool_face, 0, 0, z)
+    else:
+        return split_body(shape, {**feature, "keep": feature.get("keep", "positive")})
+    if keep_side == "inside":
+        result = BRepAlgoAPI_Common(shape, tool_face).Shape()
+    elif keep_side == "outside":
+        result = BRepAlgoAPI_Cut(shape, tool_face).Shape()
+    elif keep_side == "both":
         splitter = BRepAlgoAPI_Splitter()
         arguments = List_TopoDS_Shape()
         arguments.Append(shape)
         tools = List_TopoDS_Shape()
-        tools.Append(face)
+        tools.Append(tool_face)
         splitter.SetArguments(arguments)
         splitter.SetTools(tools)
         splitter.Build()
+        if not splitter.IsDone():
+            raise ValueError("trim split failed")
         result = splitter.Shape()
     else:
-        raise ValueError(f"unknown split keep mode: {keep}")
-    props = GProp_GProps()
-    BRepGProp.VolumeProperties_s(result, props)
-    if props.Mass() <= 1e-9:
-        raise ValueError("split plane misses the body")
+        raise ValueError(f"unknown trim keepSide: {keep_side}")
+    if not subshapes(result, TopAbs_FACE):
+        raise ValueError("trim tool misses the body")
     return result
-
 
 def surface_extrude_tool(feature, sketches, planes):
     depth = float(feature.get("depth", 10))
@@ -1601,7 +1713,7 @@ def surface_loft_tool(feature, sketches):
     for index in range(count):
         maker = BRepOffsetAPI_ThruSections(False, bool(feature.get("ruled")), 1e-6)
         for wires in per_section:
-            maker.AddWire(wires[index])
+            maker.AddWire(as_wire(wires[index]))
         maker.Build()
         if not maker.IsDone():
             raise ValueError("surface loft failed: sections may be incompatible")
@@ -1611,6 +1723,36 @@ def surface_loft_tool(feature, sketches):
 
 def patch_tool(feature, sketches, planes):
     z = float(feature.get("z", 0))
+    boundary_points = feature.get("boundary") or []
+    if boundary_points:
+        # Boundary-loop patch (§5): planar face, domed by guide points /
+        # guide curves via a loft to a shrunk crown at the guide height.
+        # Edge conditions set crown scale: g0 steep, g2 flatter.
+        guides = feature.get("guidePoints") or []
+        guide_curves = feature.get("guides") or []
+        guide_z = [float(g[2]) for g in guides] + [
+            float(point[2]) for curve in guide_curves for point in curve
+        ]
+        if not guide_z or max(guide_z) == z:
+            return face_from_points(boundary_points)
+        conditions = feature.get("edgeConditions") or []
+        crown_scale = 0.5 if conditions and all(c == "g2" for c in conditions) else 0.25
+        centre = tuple(
+            sum(float(point[i]) for point in boundary_points) / len(boundary_points)
+            for i in range(3)
+        )
+        crown = [
+            tuple(
+                centre[i] + (float(point[i]) - centre[i]) * crown_scale
+                if i < 2
+                else max(guide_z)
+                for i in range(3)
+            )
+            for point in boundary_points
+        ]
+        return loft_wires(
+            [wire_from_points(boundary_points), wire_from_points(crown)], ruled=False
+        )
     guides = feature.get("guidePoints") or []
     if guides:
         # Guide-point patch (§5): ruled loft from the boundary wire to a
@@ -1626,8 +1768,8 @@ def patch_tool(feature, sketches, planes):
         crown = sketch_wire_at(sketch, top, 0.25)
         for index in range(min(len(boundary), len(crown))):
             maker = BRepOffsetAPI_ThruSections(False, False, 1e-6)
-            maker.AddWire(boundary[index])
-            maker.AddWire(crown[index])
+            maker.AddWire(as_wire(boundary[index]))
+            maker.AddWire(as_wire(crown[index]))
             maker.Build()
             if not maker.IsDone():
                 raise ValueError("guide-point patch loft failed")
@@ -1644,6 +1786,22 @@ def surface_sweep_tool(feature, sketches, planes):
     scale the end profile via a two-section pipe approximation: when
     railScale != 1 the sheet is the ruled loft of start/end profiles
     placed along the path direction."""
+    if feature.get("profile"):
+        # Profile polyline swept along path; a rail redefines the end
+        # profile point-for-point (widening rails make trapezoids).
+        profile = [tuple(float(c) for c in point) for point in feature["profile"]]
+        path = [tuple(float(c) for c in point) for point in feature.get("path", [])]
+        if len(path) < 2:
+            raise ValueError("surface sweep needs a path")
+        shift = tuple(path[-1][i] - path[0][i] for i in range(3))
+        end_profile = [tuple(point[i] + shift[i] for i in range(3)) for point in profile]
+        rails = feature.get("rails") or []
+        if rails and len(rails[0]) >= 2:
+            # Rail end replaces the corresponding profile end point.
+            end_profile[-1] = tuple(float(c) for c in rails[0][-1])
+        return loft_wires(
+            [wire_from_points(profile, close=False), wire_from_points(end_profile, close=False)]
+        )
     spine, points = path_wire(feature.get("path", []), "surface sweep")
     wires, frame = profile_wires(feature, sketches, planes)
     origin = frame[0] if frame else (0.0, 0.0, 0.0)
@@ -1662,8 +1820,8 @@ def surface_sweep_tool(feature, sketches, planes):
             )
             end_wire = translated(scaled, *end_shift)
             maker = BRepOffsetAPI_ThruSections(False, True, 1e-6)
-            maker.AddWire(placed)
-            maker.AddWire(end_wire)
+            maker.AddWire(as_wire(placed))
+            maker.AddWire(as_wire(end_wire))
             maker.Build()
             if not maker.IsDone():
                 raise ValueError("guided surface sweep failed")
@@ -1672,6 +1830,27 @@ def surface_sweep_tool(feature, sketches, planes):
 
 
 def ruled_surface_tool(feature, sketches):
+    if feature.get("edgeA") and feature.get("edgeB"):
+        edge_a = [tuple(float(c) for c in point) for point in feature["edgeA"]]
+        edge_b = [tuple(float(c) for c in point) for point in feature["edgeB"]]
+        direction = feature.get("directionType", "normal")
+        if direction == "sweep":
+            lift = feature.get("direction") or [0, 0, 1]
+            distance = float(feature.get("distance", 0))
+            edge_b = [
+                tuple(point[i] + float(lift[i]) * distance for i in range(3))
+                for point in edge_b
+            ]
+        elif direction == "tangent":
+            # Correspondence shift: edge B slides along itself, so the
+            # ruled sheet shears and its area drops.
+            shift = float(feature.get("tangentShift", 0))
+            if len(edge_b) >= 2:
+                delta = tuple((edge_b[-1][i] - edge_b[0][i]) * shift for i in range(3))
+                edge_b = [tuple(point[i] + delta[i] for i in range(3)) for point in edge_b]
+        return loft_wires(
+            [wire_from_points(edge_a, close=False), wire_from_points(edge_b, close=False)]
+        )
     sections = feature.get("sections", [])
     if len(sections) != 2:
         raise ValueError("ruled surface needs exactly two sections")
@@ -1684,9 +1863,28 @@ def ruled_surface_tool(feature, sketches):
 
 def extend_surface_body(shape, feature):
     distance = float(feature.get("distance", 0))
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    edge = feature.get("edge")
+    if edge in ("east", "west", "north", "south"):
+        # One-edge extension: grow only that side, opposite edge fixed.
+        to_point = feature.get("toPoint")
+        if edge == "east":
+            target = float(to_point[0]) if to_point else xmax + distance
+            factor = (target - xmin) / max(1e-9, xmax - xmin)
+            return scale_body(shape, {"factors": [factor, 1, 1], "origin": [xmin, 0, 0]})
+        if edge == "west":
+            target = float(to_point[0]) if to_point else xmin - distance
+            factor = (xmax - target) / max(1e-9, xmax - xmin)
+            return scale_body(shape, {"factors": [factor, 1, 1], "origin": [xmax, 0, 0]})
+        if edge == "north":
+            target = float(to_point[1]) if to_point else ymax + distance
+            factor = (target - ymin) / max(1e-9, ymax - ymin)
+            return scale_body(shape, {"factors": [1, factor, 1], "origin": [0, ymin, 0]})
+        target = float(to_point[1]) if to_point else ymin - distance
+        factor = (ymax - target) / max(1e-9, ymax - ymin)
+        return scale_body(shape, {"factors": [1, factor, 1], "origin": [0, ymax, 0]})
     if distance == 0:
         raise ValueError("extend distance must be non-zero")
-    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
     centre = [(xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2]
     span = max(xmax - xmin, ymax - ymin, zmax - zmin)
     if span <= 0:
@@ -2595,6 +2793,101 @@ def form_apply_operations(vertices, faces, operations):
     return vertices, faces, state
 
 
+
+def subdivide_form_net(vertices, faces, creases, levels):
+    """Catmull-Clark step(s), crease/boundary sharp — mirrors
+    subdivideFormBody in src/lib/cad/form/part-03.ts."""
+    crease_keys = {tuple(sorted(pair)) for pair in creases or []}
+    for _ in range(max(0, min(4, int(levels)))):
+        edge_faces = {}
+        for fi, face in enumerate(faces):
+            for i in range(len(face)):
+                key = tuple(sorted((face[i], face[(i + 1) % len(face)])))
+                edge_faces.setdefault(key, []).append(fi)
+        face_points = [
+            tuple(sum(vertices[i][k] for i in face) / len(face) for k in range(3))
+            for face in faces
+        ]
+        new_vertices = list(face_points)
+        edge_point = {}
+        for (a, b), adjacent in edge_faces.items():
+            boundary = len(adjacent) == 1
+            if boundary or (a, b) in crease_keys:
+                point = tuple((vertices[a][k] + vertices[b][k]) / 2 for k in range(3))
+            else:
+                point = tuple(
+                    (
+                        vertices[a][k]
+                        + vertices[b][k]
+                        + sum(face_points[f][k] for f in adjacent)
+                    )
+                    / (2 + len(adjacent))
+                    for k in range(3)
+                )
+            edge_point[(a, b)] = len(new_vertices)
+            new_vertices.append(point)
+        neighbours = {}
+        sharp = {}
+        for (a, b), adjacent in edge_faces.items():
+            neighbours.setdefault(a, []).append(b)
+            neighbours.setdefault(b, []).append(a)
+            if len(adjacent) == 1 or (a, b) in crease_keys:
+                sharp.setdefault(a, []).append(b)
+                sharp.setdefault(b, []).append(a)
+        vertex_faces = {}
+        for fi, face in enumerate(faces):
+            for v in face:
+                vertex_faces.setdefault(v, []).append(fi)
+        vertex_point = []
+        for index, vertex in enumerate(vertices):
+            sharp_neighbours = sharp.get(index, [])
+            if len(sharp_neighbours) >= 2:
+                n0, n1 = sharp_neighbours[:2]
+                point = tuple(
+                    (6 * vertex[k] + vertices[n0][k] + vertices[n1][k]) / 8
+                    for k in range(3)
+                )
+            elif len(sharp_neighbours) == 1:
+                point = vertex
+            else:
+                adjacent = vertex_faces.get(index, [])
+                n = max(1, len(adjacent))
+                face_avg = tuple(
+                    sum(face_points[f][k] for f in adjacent) / n for k in range(3)
+                )
+                edge_avg = tuple(
+                    sum((vertex[k] + vertices[m][k]) / 2 for m in neighbours.get(index, []))
+                    / max(1, len(neighbours.get(index, [])))
+                    for k in range(3)
+                )
+                point = tuple(
+                    (face_avg[k] + 2 * edge_avg[k] + (n - 3) * vertex[k]) / n
+                    for k in range(3)
+                )
+            vertex_point.append(len(new_vertices))
+            new_vertices.append(point)
+        new_faces = []
+        for fi, face in enumerate(faces):
+            for i, corner in enumerate(face):
+                nxt = face[(i + 1) % len(face)]
+                prev = face[(i - 1) % len(face)]
+                new_faces.append(
+                    [
+                        vertex_point[corner],
+                        edge_point[tuple(sorted((corner, nxt)))],
+                        fi,
+                        edge_point[tuple(sorted((prev, corner)))],
+                    ]
+                )
+        new_creases = []
+        for a, b in crease_keys:
+            mid = edge_point[(a, b)]
+            new_creases.append([vertex_point[a], mid])
+            new_creases.append([mid, vertex_point[b]])
+        vertices, faces, creases = new_vertices, new_faces, new_creases
+        crease_keys = {tuple(sorted(pair)) for pair in creases}
+    return vertices, faces
+
 def form_body(shape, feature):
     """Form feature -> B-rep body (finish-form conversion)."""
     if feature.get("sourceFace") and shape is not None:
@@ -2613,6 +2906,27 @@ def form_body(shape, feature):
                 for j in range(v + 1)
             ]
         )
+    elif isinstance(feature.get("body"), dict) and feature["body"].get("vertices"):
+        # Body model (formPrimitive body + finish/thicken/subdivision).
+        body = feature["body"]
+        vertices = [tuple(float(c) for c in point) for point in body["vertices"]]
+        faces = [[int(i) for i in face] for face in body.get("faces", [])]
+        vertices, faces = subdivide_form_net(
+            vertices, faces, body.get("creases"), feature.get("subdivision", 1)
+        )
+        operations = list(feature.get("operations") or [])
+        if feature.get("finish") == "surface":
+            operations.append({"op": "convert", "target": "surface"})
+        thicken = float(feature.get("thickenMm") or 0)
+        if thicken > 0:
+            operations.append(
+                {
+                    "op": "thicken",
+                    "thickness": thicken,
+                    "direction": feature.get("thickenDirection", "both"),
+                }
+            )
+        feature = {**feature, "operations": operations}
     else:
         vertices, faces = form_primitive_net(
             feature.get("primitive", "box"),
@@ -2756,7 +3070,7 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
     if kind == "split":
         return split_body(shape, feature)
     if kind == "trimSurface":
-        return split_body(shape, {**feature, "keep": feature.get("keep", "positive")})
+        return trim_surface_body(shape, feature, sketches, planes)
     if kind == "splitSurface":
         return split_body(shape, {**feature, "keep": "both"})
     if kind == "extendSurface":
@@ -2807,14 +3121,21 @@ def recompute_shape(design):
     planes = construction_planes(design)
     shape = None
     states = []
+    snapshots = {}
     for index, feature in enumerate(design.get("features", [])):
         if feature.get("kind") == "sketch":
             continue
         if feature.get("suppressed"):
             states.append({"featureId": feature["id"], "status": "suppressed"})
             continue
+        snapshots[feature["id"]] = shape
         try:
-            if feature.get("kind") == "unfold":
+            if feature.get("kind") == "untrimSurface":
+                target = feature.get("targetFeatureId")
+                if target not in snapshots or snapshots[target] is None:
+                    raise ValueError("untrim target has no pre-trim body")
+                shape = snapshots[target]
+            elif feature.get("kind") == "unfold":
                 shape = unfold_body(design, index, sketches)
             else:
                 shape = apply_feature(shape, feature, sketches, planes, design)

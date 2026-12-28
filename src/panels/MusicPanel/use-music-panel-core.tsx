@@ -158,7 +158,12 @@ export function useMusicPanelCore() {
     ...trpc.music.catalogueSearch.queryOptions({
       query: submitted,
       limit: 25,
-      sourcePriority: musicSettings.metadataSources,
+      sourcePriority: musicSettings.metadataSources as (
+        | 'deezer'
+        | 'discogs'
+        | 'itunes'
+        | 'musicbrainz'
+      )[],
     }),
     enabled: submitted.length > 0 && Boolean(session),
   });
