@@ -6239,3 +6239,74 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   width: var(--icon-size);
   height: var(--icon-size);
 }
+  /* Icon scale: --icon-size is the base (size-4); the steps derive from
+     it in :root below so one override rescales every icon. */
+  --icon-size-xs: calc(var(--icon-size) * 0.75);
+  --icon-size-xl: calc(var(--icon-size) * 1.5);
+/* Icon size everywhere: lucide SVGs and animated-icon wrappers sized
+   with Tailwind size-* utilities follow --icon-size at the same ratio
+   (size-4 = base). Explicit var sizes (size-(--activitybar-icon-size))
+   and non-icon boxes are untouched; defaults reproduce size-* exactly. */
+[data-icon].size-2 {
+  width: calc(var(--icon-size) * 0.5);
+  height: calc(var(--icon-size) * 0.5);
+[data-icon].size-2\.5 {
+  width: calc(var(--icon-size) * 0.625);
+  height: calc(var(--icon-size) * 0.625);
+[data-icon].size-3 {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+[data-icon].size-5 {
+[data-icon].size-6 {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+[data-icon].size-7 {
+  width: calc(var(--icon-size) * 1.75);
+  height: calc(var(--icon-size) * 1.75);
+[data-icon].size-8 {
+  width: calc(var(--icon-size) * 2);
+  height: calc(var(--icon-size) * 2);
+[data-icon].size-9 {
+  width: calc(var(--icon-size) * 2.25);
+  height: calc(var(--icon-size) * 2.25);
+[data-icon].size-10 {
+  width: calc(var(--icon-size) * 2.5);
+  height: calc(var(--icon-size) * 2.5);
+[data-icon].size-12 {
+  width: calc(var(--icon-size) * 3);
+  height: calc(var(--icon-size) * 3);
+  --empty-state-icon-size: 40px;
+  --activitybar-icon-size: 20px;
+  --empty-state-media-size: var(--empty-state-icon-size);
+  --account-chevron-size: 1rem;
+  /* Setup checklist (flat list, no card) + dialog (docs/plans/setup-panel-redesign.md):
+  --setup-width: 30rem;
+  --setup-title-size: 1.125rem;
+  --setup-label-size: 0.9375rem;
+  --setup-hint-size: 0.875rem;
+  --setup-progress-height: 0.25rem;
+  --setup-row-padding-x: 0.75rem;
+  --setup-row-padding-y: 0.8125rem;
+  --setup-chip-size: 1.5rem;
+  --setup-chip-background: transparent;
+  --setup-chip-done-background: transparent;
+  --setup-chip-done-foreground: var(--primary);
+  --search-icon-size: 1rem;
+  --tabbar-control-icon-size: 1rem;
+  --breadcrumb-separator-size: 12px;
+  --layout-controls-icon-size: 1rem;
+[data-slot="sidebar-group-label"],
+  width: var(--search-icon-size);
+  height: var(--search-icon-size);
+  width: var(--breadcrumb-separator-size);
+  height: var(--breadcrumb-separator-size);
+  /* Same 14px glyph as the tab icon slot. */
+  --tabbar-control-icon-size: 0.875rem;
+  width: var(--activitybar-icon-size);
+  height: var(--activitybar-icon-size);
+  width: var(--empty-state-icon-size);
+  height: var(--empty-state-icon-size);
+  width: var(--activitybar-horizontal-icon-size, 20px);
+  height: var(--activitybar-horizontal-icon-size, 20px);
+  width: var(--layout-controls-icon-size);
+  height: var(--layout-controls-icon-size);
