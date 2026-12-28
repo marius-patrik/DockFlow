@@ -4,6 +4,11 @@ import {
   getActiveRemoteServer,
   subscribeActiveRemoteServer,
 } from './active-endpoint';
+import {
+  getRemoteSessionState,
+  type RemoteSessionState,
+  subscribeRemoteSession,
+} from './connect-remote-server';
 import type { RemoteServerEntry } from './remote-server-types';
 
 /** Active remote server entry, re-rendering the caller on switch. */
@@ -13,6 +18,11 @@ export function useActiveRemoteServer(): RemoteServerEntry | null {
     getActiveRemoteServer,
     getActiveRemoteServer,
   );
+}
+
+/** Session wiring state (connecting/connected/needs-auth/error/TOFU). */
+export function useRemoteSessionState(): RemoteSessionState {
+  return useSyncExternalStore(subscribeRemoteSession, getRemoteSessionState, getRemoteSessionState);
 }
 
 /** Endpoint epoch, for keying provider trees so a switch remounts them. */
