@@ -714,6 +714,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Small forms explain themselves: saving a 3D brush asset with no name, adding a point-cloud attribute with a blank or duplicate name, and registering a CAD add-in with an empty or invalid manifest now show a named error and focus the field instead of a silently disabled button',
+    surface: '3D Model / CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
   },

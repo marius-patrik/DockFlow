@@ -5774,3 +5774,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   labels + required markers, submit explains a blank name
   (summary + inline + focus) instead of disabling; wiring
   pins in form-adoption tests (11/11).
+- 2026-12-27: UX phase 49 form-error adoption wave 7
+  (`docs/plans/ux-phase49.md`): 3D brush-asset save name labelled
+  + blank explained, point-cloud attribute blank/duplicate
+  explained, CAD add-in manifest labelled with blank + server
+  parse errors on the field; shared summary/inline/focus pattern,
+  no new deps/keys. Wiring pins form-adoption 11/11. Also removed
+  a pre-existing duplicate `NumberField` import in
+  PointCloudProperties (local component already existed).

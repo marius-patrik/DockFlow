@@ -261,3 +261,22 @@ describe('UX phase 50 form-error adoption wave 8 wiring', () => {
     expect(source).toContain('video-playlist-name-error');
     expect(source).toContain('<FormErrorSummary errors={playlistErrors} />');
     expect(source).not.toContain('disabled={!playlistName.trim()}');
+describe('UX phase 49 form-error adoption wave 7 wiring', () => {
+  test('brush asset save labels the name and explains blank', async () => {
+    const source = await read('src/components/blender/BrushAssetShelf.tsx');
+    expect(source).toContain('blender-brush-asset-name');
+    expect(source).toContain('<FormErrorSummary errors={errors} />');
+    expect(source).toContain('<RequiredMark />');
+    expect(source).not.toContain('disabled={!name.trim()}');
+  test('point-cloud attribute explains blank and duplicate names', async () => {
+    const source = await read('src/components/blender/PointCloudProperties.tsx');
+    expect(source).toContain('attributeErrors');
+    expect(source).toContain('already exists');
+    expect(source).toContain('<FormErrorSummary errors={attributeErrors} />');
+    expect(source).not.toContain('disabled={!attributeName.trim()}');
+  test('CAD add-in manifest labels the field and surfaces parse errors on it', async () => {
+    const source = await read('src/components/cad/CustomisationSection.tsx');
+    expect(source).toContain('cad-addin-manifest');
+    expect(source).toContain('manifestServerError');
+    expect(source).toContain('<FormErrorSummary errors={manifestErrors} />');
+    expect(source).not.toContain('disabled={!manifest.trim()}');
