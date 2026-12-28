@@ -173,12 +173,10 @@ Form follows function.
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `docs/parity/` — parity means every box checked + verified.
-  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
 - Database parity likewise: `docs/parity/database.md` (191 items, 31 checked /
   160 open at 2026-12-28 audit vs the 2026-12-27 DB design research;
   46 tables, owner-scoped single-user foundation checked, workspaces/
   nodes/RLS/migrations/search/blobs/audit/backup/DB-tests open).
-  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
@@ -763,3 +761,6 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on V
   README; skill `record_dockflow_requests`). Source of truth for asks.
   only, no direct/force push/deletion, admins incl.). Every commit
   pushed at once (`bun scripts/github-push.ts`); queue prepares PR.
+- Everything persists localStorage + Postgres per account ("data everywhere").
+  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
+glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing), `kicad.*` auto-MCP;

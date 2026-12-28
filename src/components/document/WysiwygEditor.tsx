@@ -53,16 +53,7 @@ import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
 import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
-import {
-  ContentControlNode,
-  ContentControlProtectionExtension,
-} from '@/components/document/content-control-extension';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
-import {
-  applyContentControlDesign,
-  DocumentContentControlsBar,
-  loadContentControlsSettings,
-} from '@/components/document/DocumentContentControlsBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
@@ -966,7 +957,6 @@ export function WysiwygEditor({
   >(null);
   const [insertOpen, setInsertOpen] = useState(false);
   const [fieldsOpen, setFieldsOpen] = useState(false);
-  const [contentControlsOpen, setContentControlsOpen] = useState(false);
   const [fieldsSettings, setFieldsSettings] = useState<FieldsSettings>(loadFieldsSettings);
   const fieldsSettingsRef = useRef(fieldsSettings);
   fieldsSettingsRef.current = fieldsSettings;
@@ -1088,8 +1078,6 @@ export function WysiwygEditor({
       EquationNode,
       FieldNode,
       SectionBreakNode,
-      ContentControlNode,
-      ContentControlProtectionExtension,
       CommentMark,
       RevisionMark,
       Highlight.configure({ multicolor: true }),
@@ -1341,10 +1329,7 @@ export function WysiwygEditor({
   editorInstanceRef.current = editor;
 
   useEffect(() => {
-    if (editor) {
-      applyFieldDisplay(editor, fieldsSettingsRef.current);
-      applyContentControlDesign(editor, loadContentControlsSettings().designMode);
-    }
+    if (editor) applyFieldDisplay(editor, fieldsSettingsRef.current);
   }, [editor]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: register once per editor instance; onReady identity is not a dependency
@@ -3703,12 +3688,6 @@ export function WysiwygEditor({
                 onSelect: () => setFieldsOpen((open) => !open),
               },
               {
-                id: 'document.insert.content-controls',
-                label: t('document.contentControls.title', 'Content controls'),
-                checked: contentControlsOpen,
-                onSelect: () => setContentControlsOpen((open) => !open),
-              },
-              {
                 id: 'document.insert.shapes',
                 label: t('document.shapes', 'Shapes'),
                 separatorBefore: true,
@@ -4162,9 +4141,6 @@ export function WysiwygEditor({
           onSettings={setFieldsSettings}
           onClose={() => setFieldsOpen(false)}
         />
-      ) : null}
-      {contentControlsOpen && editor ? (
-        <DocumentContentControlsBar editor={editor} onClose={() => setContentControlsOpen(false)} />
       ) : null}
       {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
       {findMode && editor ? (
@@ -4927,3 +4903,32 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               ) : null}
           <div className="relative">
                   <EditorContent editor={editor} />
+  ContentControlNode,
+  ContentControlProtectionExtension,
+} from '@/components/document/content-control-extension';
+  applyContentControlDesign,
+  DocumentContentControlsBar,
+  loadContentControlsSettings,
+} from '@/components/document/DocumentContentControlsBar';
+  const [contentControlsOpen, setContentControlsOpen] = useState(false);
+      ContentControlNode,
+      ContentControlProtectionExtension,
+    if (editor) {
+      applyFieldDisplay(editor, fieldsSettingsRef.current);
+      applyContentControlDesign(editor, loadContentControlsSettings().designMode);
+      if (styleId.startsWith('heading-')) {
+        const level = Number(styleId.slice('heading-'.length)) as 1;
+        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
+        if (current?.next && current.next !== current.id) {
+          applyParagraphStyle(current.next);
+  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
+              ...catalogue
+                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...catalogue
+                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+                id: 'document.insert.content-controls',
+                label: t('document.contentControls.title', 'Content controls'),
+                checked: contentControlsOpen,
+                onSelect: () => setContentControlsOpen((open) => !open),
+      {contentControlsOpen && editor ? (
+        <DocumentContentControlsBar editor={editor} onClose={() => setContentControlsOpen(false)} />
