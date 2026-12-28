@@ -259,6 +259,14 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     const viewToggles = setup
       ? { showGridLines: setup.showGridLines, showRowColHeaders: setup.showHeadings }
       : {};
+    // Slice 23: per-sheet zoom + workbook view mode ride the sheetView.
+    const zoom = workbook.view?.zooms?.[sheetId];
+    const viewExtras = {
+      ...(zoom && zoom !== 100 ? { zoomScale: zoom } : {}),
+      ...(workbook.view?.mode && workbook.view.mode !== 'normal'
+        ? { view: workbook.view.mode }
+        : {}),
+    };
     if (sheet.freeze && (sheet.freeze.xSplit || sheet.freeze.ySplit)) {
       ws.views = [
         {
@@ -266,10 +274,14 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
           xSplit: sheet.freeze.xSplit,
           ySplit: sheet.freeze.ySplit,
           ...viewToggles,
-        },
+          ...viewExtras,
+        } as never,
       ];
-    } else if (setup && (!setup.showGridLines || !setup.showHeadings)) {
-      ws.views = [{ state: 'normal', ...viewToggles }];
+    } else if (
+      (setup && (!setup.showGridLines || !setup.showHeadings)) ||
+      Object.keys(viewExtras).length
+    ) {
+      ws.views = [{ state: 'normal', ...viewToggles, ...viewExtras } as never];
     }
   }
   for (const defined of computed.definedNames) {
@@ -385,6 +397,21 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
           : (xml as string).replace('</definedNames>', `${element}</definedNames>`);
       });
       zip.file('xl/workbook.xml', xml);
+    }
+  }
+  // View mode (slice 23): ExcelJS drops sheetView/@view, inject it.
+  const viewMode = workbook.view?.mode;
+  if (viewMode && viewMode !== 'normal') {
+    for (const target of sheetTargets) {
+      const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
+      const xml = await zip.file(path)?.async('string');
+      if (!xml) continue;
+      zip.file(
+        path,
+        /<sheetView\b[^>]*\bview="/.test(xml)
+          ? xml.replace(/(<sheetView\b[^>]*\bview=")[^"]*(")/, `$1${viewMode}$2`)
+          : xml.replace(/<sheetView\b/, `<sheetView view="${viewMode}"`),
+      );
     }
   }
   return zip.generateAsync({ type: 'nodebuffer' });
