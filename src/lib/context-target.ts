@@ -51,8 +51,17 @@ export interface ContextTarget {
   type: ContextTargetType;
   /** Human label for the menu header (file name, tab title, …). */
   label?: string | undefined;
-  /** Dockview panel id this target belongs to, when known. */
+  /** Dockview panel id this target belongs to, when known. Resolved
+   * from the click's DOM ancestry (panel content wrapper or tab), never
+   * from whichever panel happens to be active: right-clicking shell
+   * chrome, the sidebar or a dialog must not inherit the active
+   * panel's actions. */
   panelId?: string | undefined;
+  /** True only when the click landed inside that panel's content (or
+   * its tab). Panel contribution menus (export, panel tools) render
+   * only then; a pinned-app icon or sidebar row naming a panel gets
+   * that target's own actions, not the panel's full menu. */
+  inPanelContent?: boolean | undefined;
   payload: Record<string, string>;
   element: HTMLElement | null;
   /**
@@ -125,7 +134,26 @@ export function resolveContextTarget(target: HTMLElement | null): ContextTarget 
       }
     : undefined;
   const resolved = resolveInnerContextTarget(target);
-  return shellElement ? { ...resolved, shellElement } : resolved;
+  const scoped = withPanelScope(target, resolved);
+  return shellElement ? { ...scoped, shellElement } : scoped;
+}
+
+/** Stamp panel scope from DOM ancestry. Panel content wrappers carry
+ * data-panel-id (panel-registry); tabs resolve their own panelId.
+ * Shell regions (sidebar/titlebar/statusbar) are never panel content,
+ * even when they display the active panel's sections. */
+function withPanelScope(target: HTMLElement, resolved: ContextTarget): ContextTarget {
+  if (resolved.type === 'tab') return { ...resolved, inPanelContent: true };
+  const panelHost = target.closest<HTMLElement>('[data-panel-id]');
+  const inShell = Boolean(target.closest('[data-shell-region]'));
+  if (panelHost?.dataset.panelId && !inShell) {
+    return {
+      ...resolved,
+      panelId: panelHost.dataset.panelId,
+      inPanelContent: true,
+    };
+  }
+  return { ...resolved, inPanelContent: false };
 }
 
 function resolveInnerContextTarget(target: HTMLElement): ContextTarget {

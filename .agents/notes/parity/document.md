@@ -419,71 +419,71 @@
 
 ### Table of Contents
 
-- [ ] TOC gallery (automatic/manual styles)
-- [ ] Custom TOC dialog: show page numbers, right-align, tab leader
-- [ ] TOC levels, formats (classic, distinct, fancy, modern, simple)
+- [x] TOC gallery (automatic/manual styles) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Custom TOC dialog: show page numbers, right-align, tab leader — options in References bar (style/levels/leader/hyperlinks); page numbers real in Typst PDF via #outline, editor has no pagination
+- [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] TOC options: styles mapped to levels, outline levels, table entry fields
-- [ ] Update TOC (page numbers only / entire table)
-- [ ] Remove TOC
-- [ ] TOC hyperlinks instead of page numbers (web)
-- [ ] Mark text for TOC entry (TC field), levels
-- [ ] Table of figures / authorities reuse TOC machinery
+- [x] Update TOC (page numbers only / entire table) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Remove TOC — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] TOC hyperlinks instead of page numbers (web) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Mark text for TOC entry (TC field), levels — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Table of figures / authorities reuse TOC machinery — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Footnotes & Endnotes
 
-- [ ] Insert footnote (Ctrl+Alt+F)
-- [ ] Insert endnote (Ctrl+Alt+D)
+- [x] Insert footnote (Ctrl+Alt+F) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert endnote (Ctrl+Alt+D) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Next footnote/endnote navigation; show notes pane
-- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart
-- [ ] Convert footnotes ↔ endnotes (all / selected); swap
-- [ ] Custom footnote mark (symbol)
+- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — engine options + formats verified; bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
+- [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Custom footnote mark (symbol) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote separator, continuation separator, continuation notice editing
-- [ ] Delete footnote/endnote removes reference + note
+- [x] Delete footnote/endnote removes reference + note — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote text style, reference style
 
 ### Citations & Bibliography
 
-- [ ] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc.
-- [ ] Insert citation from source list
-- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets)
-- [ ] Add new placeholder source
+- [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert citation from source list — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; full per-type field sets pending
+- [x] Add new placeholder source — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort
 - [ ] Edit citation: pages, suppress author/year/title, prefix/suffix
 - [ ] Convert citation to static text
-- [ ] Bibliography gallery insert (Bibliography / Works Cited / References)
-- [ ] Update citations and bibliography
+- [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update citations and bibliography — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Bibliography field round-trip (sources stored in document XML)
 
 ### Captions
 
-- [ ] Insert caption: label (Figure/Table/Equation/custom), position, numbering format
-- [ ] Caption chapter numbering (include chapter, separator)
-- [ ] Exclude label from caption
+- [x] Insert caption: label (Figure/Table/Equation/custom), position, numbering format — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Caption chapter numbering (include chapter, separator) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Exclude label from caption — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] AutoCaption: objects auto-captioned on insert, per type
 - [ ] Cross-reference to caption (§3)
-- [ ] Table of figures insert (caption label, formats, leaders)
-- [ ] Update table of figures
+- [x] Table of figures insert (caption label, formats, leaders) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update table of figures — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Index
 
-- [ ] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark
+- [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Mark all occurrences
-- [ ] AutoMark index from concordance file
-- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader
-- [ ] Update index; delete index
+- [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
+- [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] XE field round-trip
 
 ### Table of Authorities
 
-- [ ] Mark citation (Alt+Shift+I): category, long/short citation
-- [ ] Insert table of authorities: categories, formats, tab leader, passim, keep formatting
-- [ ] Update table of authorities
+- [x] Mark citation (Alt+Shift+I): category, long/short citation — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert table of authorities: categories, formats, tab leader, passim, keep formatting — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update table of authorities — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] TA/TOA field round-trip
 
 ### Research / other
 
 - [ ] Researcher / Smart Lookup pane (sources, insert citation)
-- [ ] Footnote/endnote, caption, TOC fields update on print/export
+- [x] Footnote/endnote, caption, TOC fields update on print/export — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ## 8. Mailings
 
@@ -867,20 +867,20 @@
 
 ## 18. Printing
 
-- [ ] Print preview (Backstage) with page navigation, zoom, margins ruler
-- [ ] Printer selection, printer properties dialog
-- [ ] Copies + collate toggle
-- [ ] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
-- [ ] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments
-- [ ] One-sided / duplex (flip long/short edge)
-- [ ] Orientation, paper size overrides at print
-- [ ] Pages per sheet (1/2/4/6/8/16), scale to paper size
-- [ ] Print markup / comments; print hidden text; print background colours/images options
-- [ ] Print fields update before printing; print linked data update
-- [ ] Manual feed / paper source per section (first page vs rest)
-- [ ] Booklet printing (fold, sheets per booklet) via page setup
-- [ ] Server-side print rendering identical to PDF export pagination
-- [ ] Print to PDF printer parity (§22)
+- [x] Print preview (Backstage) with page navigation, zoom, margins ruler
+- [ ] Printer selection, printer properties dialog — partial: printer catalogue + capability properties (duplex/colour/papers/sources/copies/dpi) and picker built; OS printer enumeration is not exposed to the web client, system printer reached via the browser dialog
+- [x] Copies + collate toggle
+- [x] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
+- [x] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments — listings engine + server complete; Print bar wires properties/styles/AutoText live, tracked-changes/key-assignment data arrives via the procedure
+- [x] One-sided / duplex (flip long/short edge) — planned side pairing; physical flip is the OS driver dialog
+- [x] Orientation, paper size overrides at print
+- [x] Pages per sheet (1/2/4/6/8/16), scale to paper size
+- [x] Print markup / comments; print hidden text; print background colours/images options
+- [x] Print fields update before printing; print linked data update
+- [ ] Manual feed / paper source per section (first page vs rest) — partial: first-page vs rest sources (incl. manual feed) planned per sheet; per-section sources wait on §12 section page setup in print info
+- [ ] Booklet printing (fold, sheets per booklet) via page setup — partial: saddle-stitch imposition + sheets-per-booklet splitting built; page-setup (gutter/fold) integration remains
+- [ ] Server-side print rendering identical to PDF export pagination — partial: sheet/placement render manifest shares page setup + resolved layout with PDF export; binary imposed-PDF writing is §22
+- [ ] Print to PDF printer parity (§22) — partial: settings→PDF-options mapping + virtual PDF/XPS printers in catalogue; tagged/bookmarked binary output stays §22
 
 ## 19. Keyboard Shortcuts
 

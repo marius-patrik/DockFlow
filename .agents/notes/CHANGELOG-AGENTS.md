@@ -8,6 +8,12 @@ do not load it as context unless tracing when something changed.
 ## Maintenance log
 
 - 2026-12-27 autonomy item 15: failure recovery (`scripts/failure-recovery.ts`) — transient/model-fixable/permanent/budget classification, capped backoff, changed-approach rule, validated dead-letter records; unit tests + autonomy-smoke checks.
+- 2026-12-28: Passkeys implemented (`@better-auth/passkey@1.7.32`,
+  env `PASSKEY_RP_ID`/`PASSKEY_ORIGIN`, off until set): server plugin
+  + rate limits, `passkey` table (db:push on merge), client plugin,
+  sign-in button + conditional-UI autofill + TOTP-step alternative,
+  Sign-in security dialog list/add/delete. Unit 9/9, bun-build ok
+  server/client/dialog; virtual-authenticator headless owed.
 
 - 2026-12-27: Music slice 8 internet radio: `music_stations` table
   (db:push on merge), Radio Browser directory search/browse
@@ -5740,6 +5746,119 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
+  (§4, off main tip 416524ff since dev lags 105 commits): draft pull
+  axis/flip + parting plane + split-face both-ways (halve, opposite
+  drafts, fuse), combine join/cut/intersect vs primitive tool with
+  keepTool compound, move point-to-point + rotation point, align
+  bbox min/max/centre onto target; `cad.modify.catalogue/
+  resolveDraft/resolveMove/resolveAlign/resolveCombine` (auto-MCP),
+  Draft & modify sidebar section EN/CS/SK, pure
+  `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
+  analytic volumes. 5 parity boxes flipped (533 checked / 185 open
+  of 718).
+- 2026-12-28: CAD parity slice 32 surface depth (§5, stacked on
+  slice 31): surfaceSweep with guide-rail scale, patch edgeCondition
+  + guidePoints dome, ruledSurface direction types, trimSurface
+  keep sides, extendSurface natural/linear, surfaceFillet/Chamfer,
+  splitSurface; pure `src/lib/cad/surface.ts` continuity G0/G1/G2,
+  zebra plan, project/wrap curve, silhouette split line, surface
+  browser; `cad.surface.*` auto-MCP (8 tools), Surface sidebar
+  section EN/CS/SK. Unit 8/8 new + i18n parity, cad-smoke analytic
+  areas. 13 parity boxes flipped (546 checked / 172 open of 718).
+  Honest partials: untrim, boundary fill beyond stitch-to-solid,
+  true tangent/curvature patch solving.
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32): `form` timeline feature with quad control
+  net (vertices/faces/creases/symmetry/displayMode), seven
+  primitives, face/edge/vertex selection, edit-form triad + soft
+  falloff, insert edge/point, Catmull-Clark subdivide, bridge, fill
+  hole, crease/uncrease, weld/merge edges, mirror + circular
+  symmetry expand/clear, thicken, pull to reference, interpolate,
+  face-grid conversion, star/T-junction + self-intersection
+  validation; kernel finish subdivides/facets/sews to solid or
+  surface, thicken wall; `cad.form.*` auto-MCP (11 tools), Form
+  sidebar section EN/CS/SK. Unit 8/8 new + i18n parity, cad-smoke
+  analytic solid/sheet/thicken. 19 parity boxes flipped (565
+  checked / 153 open of 718). Honest partials: T-junction-local
+  insert-edge refinement, trimmed B-rep face conversion,
+  defect-free star/T-junction guarantee.
+- 2026-12-27: Integration verify 7: verify --quick on main HEAD
+  34234fa0: 57 pass/40 fail, of which 29 smoke fails were a
+  mid-run environment break (ENOENT bun after worktree removal),
+  not code. Real fails fixed: --min-target-size root default
+  restored (theme drift + unit), stale style-var tests
+  (breadcrumb quote style, tree guide vars, chrome-control-height
+  token), color-mix hsl test (supported polar space; xyz rejected),
+  video preference catalogue gained networkMetadataFetch +
+  parentalRatingCap (settings.json drift gate), 12 files formatted
+  (format gate green), 13 lint errors fixed (stable keys, section
+  landmarks + EN/CS/SK pageSurface, unused SETTINGS_SCHEMA import,
+  icc forEach returns; lint gate green). Unit 3117 pass/12 fail at
+  base: 6 fixed here, 5 timeouts under parallel load, 1 error.
+  Remaining known: typecheck OOM (exit 137) under load, ratchets
+  over baseline, knip 42 new, coverage 84.33/85.54 above floor,
+  blender/image/music-metadata-depth smokes failing pre-existing.
+  API health verified {"ok":true,"database":"connected"} on
+  3001 + 5173 proxy (flapped during merge/API restarts).
+- 2026-12-27: Integration verify 8 (stacked on verify 7, load
+  43-73): cheap gates re-run — theme drift ok (128 baseline, no new),
+  docs drift ok, import boundaries ok, secret scan 0 findings/3689
+  files, contrast ok. Fixed contrast-audit gate bugs (tier 3, flag
+  review): duplicated report loop printed alias failures as NEW, and
+  --write-baseline would have grown the baseline 35→52 with alias
+  entries; it is now shrink-only and the baseline shrank 35→34
+  (macos/dark window-control pair fixed). Full verify --quick and
+  ratchets did not finish under parallel load (timeout, not a code
+  result); typecheck/knip/smoke debt from verify 7 remains.
+  API health {"ok":true,"database":"connected"} verified.
+- 2026-12-27 login polish + 2FA (Patrik 23:07, `agent/login-polish`,
+  plan `docs/plans/login-2fa.md`): sign-up confirm-password field,
+  zxcvbn strength meter (lazy-loaded, shared keychain scorer),
+  Better Auth `twoFactor` plugin (TOTP + backup codes, email OTP
+  off — no mail sender), `user.two_factor_enabled` + `two_factor`
+  table (**db:push on merge**, already applied to the dev DB),
+  sign-in TOTP/backup-code step, account-menu enrollment dialog
+  (QR + manual key + one-time backup codes), auth rate limits.
+  Passkeys planned only (`@better-auth/passkey` dep + RP ID/origin
+  decision). Verified: unit 6/6, live API flow sign-up → enable →
+  verify → sign-in redirect → verify → session, headless sign-up
+  mismatch + Weak meter + screenshot.
+- 2026-12-27: Document parity §7 References slice: derived TOC
+  (styles/levels/leader/hyperlinks/TC marks), footnotes/endnotes
+  (formats, custom marks, convert/swap), captions (chapter numbering,
+  table of figures), citations + bibliography (APA/MLA/Chicago/
+  Harvard/IEEE/Turabian, sources carried in-document), index
+  (marks, concordance AutoMark), table of authorities (passim);
+  reference nodes, References bar, server `document.references.*`
+  auto-MCP, Typst export (#outline/#footnote/captions/bibliography,
+  compile-verified), EN/CS/SK. Unit 5/5 new. 30 parity boxes flipped
+  (192 checked / 599 remain on this base). Also repaired fused
+  imports in server/document.ts, WysiwygEditor, settings.ts and a
+  fused JSX fragment in DocumentHeaderFooterBar from parallel merges.
+- 2026-12-28: Document §18 Printing slice 18 (stacked on §17):
+  printing engine (`src/lib/document/printing.ts` — printer
+  catalogue/capabilities, settings normalisation, page-range parser
+  incl. section ranges p1s2, job planner with copies/collate,
+  duplex side pairing, pages-per-sheet + booklet saddle-stitch
+  imposition, scale-to-paper, print-what listings, print
+  preparation with field/linked update + hidden-text stripping,
+  render manifest shared with PDF pagination, preview model),
+  `document.printing.*` auto-MCP, Print bar (toolbar + status bar)
+  with Backstage-style preview, EN/CS/SK. 9 parity boxes flipped
+  (336 checked / 453 open on branch); 5 honest partials annotated
+  (OS printer enumeration, per-section sources, booklet page-setup
+  integration, imposed-PDF binary, Print-to-PDF binary parity).
+
+- 2026-12-27: Language-pack format plan (`docs/plans/language-pack-format.md`,
+  TODO 113): Dockflow language packs are VS Code language-pack extensions
+  (`contributes.localizations`, `translations/*.i18n.json`) extended under a
+  `dockflow.localization` manifest block; `package.nls`/`bundle.l10n`
+  import/export, per-key layering, live switching, code-free validator,
+  EN/CS/SK migration. Planning only.
+- 2026-12-27: TODO.md moved to `.agents/TODO.md`; root `plan.md` is a
+  symlink to it (Patrik 22:54). AGENTS.md reference updated; no script
+  referenced the old path.
 - 2026-12-27 desktop tiling slice 7: named layout presets
   (`layout-presets.ts` engine + meta, save/apply/rename/delete,
   overview mini-map cards, `window.save-layout-preset` /

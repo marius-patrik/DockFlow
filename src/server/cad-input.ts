@@ -275,7 +275,16 @@ const featureInput = z.discriminatedUnion('kind', [
     direction: z.enum(['inside', 'outside']).optional(),
     openFaces: z.enum(['top', 'bottom', 'top-bottom', 'none']),
   }),
-  z.object({ ...solidBase, kind: z.literal('draft'), angle: num }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('draft'),
+    angle: num,
+    pullAxis: z.enum(['x', 'y', 'z']).optional(),
+    flip: z.boolean().optional(),
+    partingOffset: num.optional(),
+    split: z.boolean().optional(),
+    angle2: num.optional(),
+  }),
   z.object({
     ...solidBase,
     kind: z.literal('hole'),
@@ -356,6 +365,25 @@ const featureInput = z.discriminatedUnion('kind', [
     rotationAxis: z.enum(['x', 'y', 'z']).optional(),
     rotationAngle: num.optional(),
     copy: z.boolean().optional(),
+    fromPoint: vec3.optional(),
+    toPoint: vec3.optional(),
+    rotationPoint: vec3.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('combine'),
+    operation: z.enum(['join', 'cut', 'intersect']),
+    toolShape: z.enum(['box', 'cylinder', 'sphere', 'cone', 'torus']),
+    toolSize: vec3,
+    toolOrigin: vec3,
+    keepTool: z.boolean().optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('align'),
+    axis: z.enum(['x', 'y', 'z']),
+    face: z.enum(['min', 'max', 'centre']),
+    target: num,
   }),
   z.object({
     ...solidBase,
@@ -456,10 +484,48 @@ const featureInput = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...solidBase,
+    kind: z.literal('surfaceSweep'),
+    sketchId: featureId,
+    path: z.array(vec3).min(2).max(512),
+    railScale: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
     kind: z.literal('patch'),
     sketchId: featureId,
     z: num,
+    edgeCondition: z.enum(['free', 'tangent', 'curvature']).optional(),
+    guidePoints: z.array(vec3).max(512).optional(),
     operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('ruledSurface'),
+    sections: z.array(z.object({ sketchId: featureId, z: num, scale: num.optional() })).length(2),
+    directionType: z.enum(['normal', 'tangent', 'sweep']).optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('trimSurface'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
+    keep: z.enum(['positive', 'negative', 'both']).optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('extendSurface'),
+    distance: num,
+    extensionType: z.enum(['natural', 'linear']).optional(),
+  }),
+  z.object({ ...solidBase, kind: z.literal('surfaceFillet'), radius: num }),
+  z.object({ ...solidBase, kind: z.literal('surfaceChamfer'), distance: num }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('splitSurface'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
   }),
   z.object({
     ...solidBase,
@@ -475,6 +541,31 @@ const featureInput = z.discriminatedUnion('kind', [
     kind: z.literal('thicken'),
     thickness: num,
     side: z.enum(['inside', 'outside', 'both']).optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('form'),
+    body: z.object({
+      vertices: z.array(vec3).max(20000),
+      faces: z.array(z.array(z.number().int().min(0).max(20000)).min(3).max(64)).max(20000),
+      creases: z
+        .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+        .max(20000)
+        .optional(),
+      symmetry: z
+        .union([
+          z.object({ kind: z.literal('mirror'), plane: z.enum(['XY', 'XZ', 'YZ']) }),
+          z.object({ kind: z.literal('circular'), axis: z.enum(['x', 'y', 'z']), count: num }),
+        ])
+        .nullable()
+        .optional(),
+      displayMode: z.enum(['smooth', 'box', 'smoothBox']).optional(),
+    }),
+    finish: z.enum(['solid', 'surface']).optional(),
+    thickenMm: num.optional(),
+    thickenDirection: z.enum(['inside', 'outside', 'both']).optional(),
+    subdivision: num.optional(),
+    operation,
   }),
   z.object({
     ...solidBase,

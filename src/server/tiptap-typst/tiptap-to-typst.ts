@@ -9,6 +9,7 @@ import {
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue, setActiveCatalogue } from './active-catalogue';
 import { resetHeadingLabels } from './active-heading-labels';
+import { setActiveDocument } from './active-references';
 import { blockToTypst } from './block-to-typst';
 
 export interface TypstSerializeResult {
@@ -26,6 +27,7 @@ export function tiptapToTypst(
   try {
     const unsupported = new Set<string>();
     const root = doc as TiptapNode | null;
+    setActiveDocument(root);
     const blocks = (root?.content ?? [])
       .map((node) => blockToTypst(node, unsupported, 0))
       .filter((block) => block.trim().length > 0);
@@ -40,6 +42,7 @@ export function tiptapToTypst(
     const source = [...marker, ...definitions, ...blocks].join('\n\n');
     return { source: `${source}\n`, unsupported: [...unsupported] };
   } finally {
+    setActiveDocument(null);
     setActiveCatalogue(DOCUMENT_STYLES);
   }
 }
