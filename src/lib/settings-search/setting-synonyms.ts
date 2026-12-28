@@ -96,6 +96,8 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'terminal.scrollback': 'history lines buffer historia historie',
   'terminal.bellAnnounce': 'terminal bell announce screen reader accessibility zvonek oznameni',
   'terminal.shell': 'bash zsh fish powershell shell',
+  'terminal.screenReaderMode':
+    'screen reader accessibility voiceover nvda citacka obrazovky ctecka',
   'browser.searchEngine': 'google duckduckgo bing search vyhladavac vyhledavac',
   'browser.homepage': 'home page start page domovska stranka',
   'browser.adBlock': 'adblock ads trackers blocking reklamy',

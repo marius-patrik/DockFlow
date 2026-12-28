@@ -9,6 +9,7 @@ import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
+import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
 import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
@@ -91,6 +92,11 @@ export function TerminalPanel() {
   const profilesSetting = useSetting<string>('terminal.profiles');
   const defaultProfile = useSetting<string>('terminal.defaultProfile');
   const shellIntegration = useSetting<boolean>('terminal.shellIntegration') === true;
+  const screenReaderMode = resolveTerminalScreenReaderMode(
+    useSetting<boolean>('terminal.screenReaderMode'),
+  );
+  const screenReaderModeRef = useRef(screenReaderMode);
+  screenReaderModeRef.current = screenReaderMode;
   const [pickedProfile, setPickedProfile] = useState<string | null>(null);
   const [bell, setBell] = useState(false);
   const [bellCount, setBellCount] = useState(0);
@@ -158,6 +164,7 @@ export function TerminalPanel() {
         Math.max(100, typeof scrollback === 'number' ? scrollback : 5000),
       ),
       smoothScrollDuration: 0,
+      screenReaderMode: screenReaderModeRef.current,
       theme: terminalTheme(),
       ...terminalGeometry(),
     });
@@ -341,6 +348,7 @@ export function TerminalPanel() {
       terminal.options.cursorStyle = cursorStyle;
     }
     terminal.options.cursorBlink = cursorBlink !== false;
+    terminal.options.screenReaderMode = screenReaderMode;
     if (typeof scrollback === 'number') {
       terminal.options.scrollback = Math.min(50000, Math.max(100, scrollback));
     }
@@ -354,7 +362,16 @@ export function TerminalPanel() {
     terminal.options.lineHeight = geometry.lineHeight;
     terminal.options.letterSpacing = geometry.letterSpacing;
     terminal.options.cursorWidth = geometry.cursorWidth;
-  }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars, fontFamilySetting]);
+  }, [
+    fontSize,
+    cursorStyle,
+    cursorBlink,
+    scrollback,
+    resolvedTheme,
+    themeVars,
+    fontFamilySetting,
+    screenReaderMode,
+  ]);
 
   // Custom context-menu shell actions: openPanel('terminal') then this
   // event; queue briefly if the PTY socket is still connecting.

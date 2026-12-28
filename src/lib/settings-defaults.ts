@@ -334,6 +334,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'terminal.defaultProfile': '',
   'terminal.shellIntegration': false,
   'terminal.bellAnnounce': false,
+  'terminal.screenReaderMode': true,
   'workbench.panel.alignment': 'justify',
   'workbench.editor.editorActionsLocation': 'default',
   'workbench.preferredDarkColorTheme': '',
