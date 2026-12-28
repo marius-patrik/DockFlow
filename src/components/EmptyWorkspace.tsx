@@ -6,6 +6,7 @@ import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SetupChecklist } from '@/components/SetupChecklist';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
@@ -142,8 +143,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             {t('launchpad.newDocument')}
           </Button>
           <Button variant="outline" size="sm" onClick={onOpenPalette}>
-            {t('launchpad.search')}{' '}
-            <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
+            {t('launchpad.search')} <ShortcutChips label={paletteBinding} className="ml-1" />
           </Button>
         </div>
         {launchpad.returning ? (
@@ -187,8 +187,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                         <span className="w-full truncate text-sm font-medium">
                           {conversation.title.trim() ||
                             t(
-                              conversation.kind === 'percy'
-                                ? 'launchpad.percyChat'
+                              conversation.kind === 'assistant'
+                                ? 'launchpad.assistantChat'
                                 : 'launchpad.untitledChat',
                             )}
                         </span>
@@ -237,16 +237,26 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
         <span>{t('launchpad.watermarkCommands')}</span>
-        <kbd>{paletteBinding}</kbd>
+        <ShortcutChips label={paletteBinding} />
         <span>{t('launchpad.watermarkFile')}</span>
-        <kbd>{paletteBinding}</kbd>
+        <ShortcutChips label={paletteBinding} />
         <span>{t('launchpad.watermarkTerminal')}</span>
-        <kbd>{terminalBinding}</kbd>
+        <ShortcutChips label={terminalBinding} />
         <span>{t('launchpad.watermarkSidebar')}</span>
-        <kbd>{sidebarBinding}</kbd>
+        <ShortcutChips label={sidebarBinding} />
         <span>{t('launchpad.watermarkZen')}</span>
-        <kbd>{zenBinding}</kbd>
+        <ShortcutChips label={zenBinding} />
       </div>
     </div>
   );
 }
+import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
+  const walkthroughsOpenOnInstall = useSetting('workbench.welcomePage.walkthroughs.openOnInstall');
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center text-(--main-foreground)"
+      <div className="flex max-h-full w-full max-w-3xl flex-col items-center gap-3 overflow-y-auto py-4">
+        <p className="text-2xl font-semibold tracking-tight">
+          <p className="max-w-md text-sm text-balance text-muted-foreground">
+                              conversation.kind === 'percy'
+                                ? 'launchpad.percyChat'
+        ) : welcomeExtrasVisible(walkthroughsOpenOnInstall, launchpad.returning) ? (
+        className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70"

@@ -45,6 +45,20 @@ describe('builtin profiles', () => {
     }
   });
 
+  test('dockflow/macos/windows share the floating-window setup as data', () => {
+    for (const id of ['dockflow', 'macos', 'windows']) {
+      const layout = BUILTIN_PROFILES.find((p) => p.manifest.id === id)?.layers.layout?.settings;
+      expect(layout?.['appearance.floatingCorners']).toBe('rounded');
+      expect(layout?.['appearance.windowControls']).not.toBeUndefined();
+      expect(layout?.['appearance.windowControls']).not.toBe('none');
+      expect(layout?.['appearance.windowMinimizeEffect']).not.toBeUndefined();
+      expect(layout?.['appearance.windowMinimizeEffect']).not.toBe('none');
+      expect(layout?.['general.pinnedDockMinimizeIntoIcon']).toBe(true);
+      expect(layout?.['appearance.material']).not.toBeUndefined();
+      expect(layout?.['appearance.material']).not.toBe('flat');
+    }
+  });
+
   test('layers only set theme-managed keys', () => {
     const managed = new Set(THEME_MANAGED_KEYS);
     for (const profile of BUILTIN_PROFILES) {
@@ -353,3 +367,108 @@ describe('folder import/export + VS Code themes', () => {
     expect(vscodeThemeProfile({})).toBeNull();
   });
 });
+
+describe('stack edits do not leak removed layers', () => {
+  const profile = parseProfileFolder({
+    manifest: { id: 'leaky', label: 'Leaky', stack: ['layout', 'color'] },
+    layers: {
+      layout: {
+        kind: 'layout',
+        label: 'layout',
+        settings: { 'appearance.density': 'compact' },
+      },
+      color: {
+        kind: 'color',
+        label: 'color',
+        settings: { 'appearance.themeVars': { dark: { '--background': '#111111' } } },
+      },
+    },
+  });
+  if (!profile) throw new Error('profile did not parse');
+  const base = {
+    'appearance.density': 'compact',
+    'appearance.themeVars': { dark: { '--background': '#111111' } },
+  };
+  const state = {
+    ...EMPTY_PROFILE_STATE,
+    activeProfileId: 'leaky',
+    userProfiles: [profile],
+    base,
+  };
+
+  test('same-profile stackPatch resets keys the new stack dropped', () => {
+    const patch = stackPatch({ ...base }, { ...state, stack: [] }, []);
+    expect(patch['appearance.density']).toBe('comfortable');
+    expect(patch['appearance.themeVars']).toEqual({});
+  });
+
+  test('resolveThemedValues prunes removed-layer vars, keeps user vars', () => {
+    const values = {
+      'appearance.density': 'compact',
+      'appearance.themeVars': { dark: { '--background': '#111111', '--foreground': '#eeeeee' } },
+    };
+    const effective = resolveThemedValues(values, {
+      ...state,
+      stack: [{ profileId: 'leaky', kind: 'layout' as const, enabled: true }],
+    });
+    expect(effective['appearance.density']).toBe('compact');
+    expect(effective['appearance.themeVars']).toEqual({ dark: { '--foreground': '#eeeeee' } });
+  });
+
+  test('preset-only tweak is a user override', () => {
+    expect(
+      userOverrides(
+        { 'appearance.themeVars': { preset: 'oled', dark: {} } },
+        { 'appearance.themeVars': { preset: 'custom', dark: {} } },
+      ),
+    ).toEqual({ 'appearance.themeVars': { preset: 'oled' } });
+  });
+
+  test('parse dedupes stack kinds, stack refs and user profile ids', () => {
+    const dup = parseProfileFolder({
+      manifest: { id: 'dup', label: 'Dup', stack: ['layout', 'layout', 'color'] },
+      layers: {},
+    });
+    expect(dup?.manifest.stack).toEqual(['layout', 'color']);
+    const parsed = parseProfileState({
+      stack: [
+        { profileId: 'dup', kind: 'layout' },
+        { profileId: 'dup', kind: 'layout', enabled: false },
+      ],
+      userProfiles: [
+        { manifest: { id: 'dup', label: 'First', stack: [] }, layers: {} },
+        { manifest: { id: 'dup', label: 'Second', stack: [] }, layers: {} },
+      ],
+    });
+    expect(parsed.stack).toEqual([{ profileId: 'dup', kind: 'layout', enabled: true }]);
+    expect(parsed.userProfiles.map((entry) => entry.manifest.label)).toEqual(['First']);
+  });
+
+  test('VS Code import drops non-hex colours and classifies by surface', () => {
+    const imported = vscodeThemeProfile({
+      name: 'Pale',
+      colors: {
+        'editor.background': '#FFFFFF',
+        'editor.foreground': 'url(evil)',
+        'sideBar.background': '#eeeeee',
+      },
+    });
+    expect(imported?.layers.color?.settings['appearance.theme']).toBe('light');
+    const vars = (
+      imported?.layers.color?.settings['appearance.themeVars'] as {
+        light: Record<string, string>;
+      }
+    ).light;
+    expect(vars['--background']).toBe('#ffffff');
+    expect(vars['--editor-foreground']).toBeUndefined();
+  });
+
+  test('an unmapped colours file does not block a later theme file', () => {
+    const imported = profileFromFiles({
+      'a.json': JSON.stringify({ colors: { 'unknown.key': '#ffffff' } }),
+      'b.theme': '[Control Panel\\Colors]\nWindow=0 0 0\nWindowText=255 255 255\n',
+    });
+    expect(imported?.layers.color?.settings['appearance.theme']).toBe('dark');
+  });
+});
+      'zed',

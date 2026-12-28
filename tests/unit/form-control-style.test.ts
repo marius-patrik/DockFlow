@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path));
 
 const STOCK: Record<string, string> = {
   '--input-padding-y': '0.25rem',
@@ -51,7 +52,7 @@ describe('form control padding/gap vars (STYLING-ENGINE §C)', () => {
   });
 
   test('VS Code ships tighter form geometry as data in both modes', () => {
-    const color = json('profiles/vscode/color.json');
+    const color = yamlDoc('profiles/vscode/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = color.settings['appearance.themeVars'][mode];
       expect(vars['--input-padding-x']).toBe('0.375rem');
@@ -64,3 +65,5 @@ describe('form control padding/gap vars (STYLING-ENGINE §C)', () => {
     }
   });
 });
+const json = (path: string) => JSON.parse(read(path));
+    const color = json('.data/resourcepacks/vscode/themes/vscode.json');

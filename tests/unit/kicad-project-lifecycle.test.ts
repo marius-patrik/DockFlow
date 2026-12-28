@@ -231,11 +231,11 @@ describe('snapshots, lock, diff, changelog', () => {
   test('lock presence: other writer, stale, self', () => {
     const now = 1_000_000;
     const lock = JSON.stringify({ owner: 'patrik@mac', heartbeat: now - 1000 });
-    expect(lockPresence('a.kicad_pcb', lock, 'percy@vm', now).lockedByOther).toBe(true);
+    expect(lockPresence('a.kicad_pcb', lock, 'assistant@vm', now).lockedByOther).toBe(true);
     expect(lockPresence('a.kicad_pcb', lock, 'patrik@mac', now).lockedByOther).toBe(false);
     const stale = JSON.stringify({ owner: 'patrik@mac', heartbeat: now - 10 * 60_000 });
-    expect(lockPresence('a.kicad_pcb', stale, 'percy@vm', now).stale).toBe(true);
-    expect(lockPresence('a.kicad_pcb', null, 'percy@vm', now).lockedByOther).toBe(false);
+    expect(lockPresence('a.kicad_pcb', stale, 'assistant@vm', now).stale).toBe(true);
+    expect(lockPresence('a.kicad_pcb', null, 'assistant@vm', now).lockedByOther).toBe(false);
   });
 
   test('revision diff names semantic changes; git-diffable formats', () => {

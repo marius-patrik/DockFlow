@@ -103,6 +103,12 @@ import {
   validateShortcutSet,
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
+import { historySummary, searchHistoryCases } from '../lib/image-history';
+import {
+  generatorSummary,
+  normalizeGeneratorHook,
+  searchGeneratorCases,
+} from '../lib/image-generators';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
@@ -152,6 +158,7 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
+import { retouchSummary, searchRetouchCases } from '../lib/image-retouch';
 import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
@@ -361,6 +368,19 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
+import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
+import {
+  documentGeneratorState,
+  exportArtboards,
+  exportAs,
+  exportLayerComps,
+  exportLayersToFiles,
+  generatorPlan,
+  loadGeneratorState,
+  quickExport,
+  runGenerators,
+  saveGeneratorState,
+} from './image-generators';
 import {
   importFromUrl,
   importProbe,
@@ -427,6 +447,13 @@ import {
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
+import {
+  type PreviewRetouchTool,
+  retouchPreview,
+  retouchProbe,
+  retouchReport,
+  verifyRetouch,
+} from './image-retouch-verify';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   rangeReport,
@@ -613,6 +640,20 @@ const layerOf = (doc: ImageDocument, layerId: string) => {
   return layer;
 };
 const idInput = z.object({ id: z.string().max(64) });
+const exportSettingsInput = z.object({
+  format: z.enum(['png', 'jpeg', 'gif', 'svg']).optional(),
+  scale: z.number().min(0.1).max(8).optional(),
+  suffix: z.string().max(60).optional(),
+  quality: z.number().int().min(1).max(100).optional(),
+  transparency: z.boolean().optional(),
+  matte: z.string().max(7).optional(),
+  metadata: z.enum(['none', 'copyright', 'contact', 'all']).optional(),
+  colourSpace: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
+  embedProfile: z.boolean().optional(),
+  trim: z.boolean().optional(),
+  prefix: z.string().max(60).optional(),
+});
+
 const layerInput = z.object({ id: z.string(), layerId: z.string() });
 const rgbInput = z.object({
   r: z.number().int().min(0).max(255),
@@ -6927,6 +6968,261 @@ export const imageRouter = t.router({
         amount: input.amount,
       }),
     ),
+  // --- Slice 36: retouching & repair verification (§51) ---
+  retouchCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchRetouchCases(input?.query ?? ''),
+      summary: retouchSummary(),
+    })),
+  verifyRetouch: protectedProcedure.query(() => verifyRetouch()),
+  retouchProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return retouchProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  retouchReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => retouchReport(await load(ctx.session.user.id, input.id))),
+  retouchPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        tool: z.enum(['spot-heal', 'clone', 'dodge', 'burn', 'sponge', 'dust']),
+        amount: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      retouchPreview(await load(ctx.session.user.id, input.id), {
+        tool: input.tool as PreviewRetouchTool,
+        amount: input.amount,
+      }),
+    ),
+  // --- Slice 37: history, undo & snapshots verification (§52) ---
+  historyCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchHistoryCases(input?.query ?? ''),
+      summary: historySummary(),
+    })),
+  verifyHistory: protectedProcedure.query(() => verifyHistory()),
+  historyProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return historyProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  historyReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => historyReport(await load(ctx.session.user.id, input.id))),
+  historyPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        steps: z.number().int().min(-10).max(10),
+        nonLinear: z.boolean(),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      historyPreview(await load(ctx.session.user.id, input.id), {
+        steps: input.steps,
+        nonLinear: input.nonLinear,
+      }),
+    ),
+
+  // --- Slice 35: generators & asset export (§1) ---
+  generatorCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(async ({ ctx, input }) => {
+      const state = await loadGeneratorState(dirFor(ctx.session.user.id));
+      return {
+        cases: searchGeneratorCases(input?.query ?? ''),
+        summary: generatorSummary(),
+        quickExport: state.quickExport,
+        hooks: state.hooks,
+      };
+    }),
+  generatorPlan: protectedProcedure
+    .input(idInput.extend({ includeHidden: z.boolean().optional() }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const state = await loadGeneratorState(dirFor(ctx.session.user.id));
+      return {
+        ...generatorPlan(doc, input.includeHidden),
+        state: documentGeneratorState(state, doc),
+      };
+    }),
+  setGeneratorsEnabled: protectedProcedure
+    .input(
+      idInput.extend({
+        enabled: z.boolean(),
+        folder: z.string().max(300).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const accountDir = dirFor(ctx.session.user.id);
+      const state = await loadGeneratorState(accountDir);
+      const entry = documentGeneratorState(state, doc);
+      state.documents[doc.id] = {
+        enabled: input.enabled,
+        folder: input.folder ?? entry.folder,
+        lastRunAt: entry.lastRunAt,
+        lastAssets: entry.lastAssets,
+      };
+      await saveGeneratorState(accountDir, state);
+      // Enabling runs the generators immediately (auto-export).
+      const run = input.enabled ? await runGenerators(accountDir, doc) : null;
+      return { state: documentGeneratorState(await loadGeneratorState(accountDir), doc), run };
+    }),
+  runGenerators: protectedProcedure
+    .input(
+      idInput.extend({
+        folder: z.string().max(300).optional(),
+        includeHidden: z.boolean().optional(),
+        queue: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      runGenerators(dirFor(ctx.session.user.id), await load(ctx.session.user.id, input.id), {
+        folder: input.folder,
+        includeHidden: input.includeHidden,
+        queue: input.queue,
+      }),
+    ),
+  exportLayersToFiles: protectedProcedure
+    .input(
+      idInput.extend({
+        settings: exportSettingsInput.optional(),
+        folder: z.string().max(300).optional(),
+        includeHidden: z.boolean().optional(),
+        queue: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      exportLayersToFiles(
+        dirFor(ctx.session.user.id),
+        await load(ctx.session.user.id, input.id),
+        input.settings ?? {},
+        { folder: input.folder, includeHidden: input.includeHidden, queue: input.queue },
+      ),
+    ),
+  exportArtboards: protectedProcedure
+    .input(
+      idInput.extend({
+        settings: exportSettingsInput.optional(),
+        folder: z.string().max(300).optional(),
+        toPdf: z.boolean().optional(),
+        queue: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await exportArtboards(
+          dirFor(ctx.session.user.id),
+          await load(ctx.session.user.id, input.id),
+          input.settings ?? {},
+          { folder: input.folder, toPdf: input.toPdf, queue: input.queue },
+        );
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  exportLayerComps: protectedProcedure
+    .input(
+      idInput.extend({
+        settings: exportSettingsInput.optional(),
+        folder: z.string().max(300).optional(),
+        toPdf: z.boolean().optional(),
+        queue: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await exportLayerComps(
+          dirFor(ctx.session.user.id),
+          await load(ctx.session.user.id, input.id),
+          input.settings ?? {},
+          { folder: input.folder, toPdf: input.toPdf, queue: input.queue },
+        );
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  quickExport: protectedProcedure
+    .input(
+      idInput.extend({
+        settings: exportSettingsInput.optional(),
+        location: z.enum(['assets-folder', 'document-folder', 'custom']).optional(),
+        folder: z.string().max(300).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      quickExport(dirFor(ctx.session.user.id), await load(ctx.session.user.id, input.id), {
+        ...(input.settings ?? {}),
+        location: input.location,
+        folder: input.folder,
+      }),
+    ),
+  exportAs: protectedProcedure
+    .input(
+      idInput.extend({
+        settings: exportSettingsInput.optional(),
+        layerId: z.string().max(64).optional(),
+        artboardId: z.string().max(64).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await exportAs(await load(ctx.session.user.id, input.id), input.settings ?? {}, {
+          layerId: input.layerId,
+          artboardId: input.artboardId,
+        });
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  generatorHooks: protectedProcedure
+    .input(
+      z.object({
+        hooks: z
+          .array(
+            z.object({
+              id: z.string().max(64),
+              name: z.string().max(100).optional(),
+              stage: z.enum(['before-encode', 'after-encode']),
+              action: z.enum([
+                'set-quality',
+                'set-scale',
+                'add-suffix',
+                'strip-metadata',
+                'embed-profile',
+                'skip-format',
+              ]),
+              value: z.string().max(100).optional(),
+              enabled: z.boolean().optional(),
+            }),
+          )
+          .max(32)
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const accountDir = dirFor(ctx.session.user.id);
+      const state = await loadGeneratorState(accountDir);
+      if (input.hooks) {
+        state.hooks = input.hooks
+          .map(normalizeGeneratorHook)
+          .filter((hook): hook is NonNullable<typeof hook> => hook !== null);
+        await saveGeneratorState(accountDir, state);
+      }
+      return { hooks: state.hooks };
+    }),
   verifyMatrices: protectedProcedure
     .input(
       z

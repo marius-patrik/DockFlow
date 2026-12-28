@@ -39,7 +39,10 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   );
   const iconId = props.api.id.startsWith('browser:')
     ? 'browser'
-    : props.api.id.startsWith('document:') || props.api.id.startsWith('pdf:')
+    : props.api.id.startsWith('document:') ||
+        props.api.id.startsWith('pdf:') ||
+        props.api.id === 'editor' ||
+        props.api.id === 'pdf'
       ? 'document'
       : props.api.id;
   const PanelIcon = PANEL_ICONS[iconId as PanelId];

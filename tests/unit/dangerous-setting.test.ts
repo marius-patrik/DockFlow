@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
+
 import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../src/lib/dangerous-setting/setting-danger';
 
@@ -55,3 +59,7 @@ describe('dangerousSettingChange', () => {
     }
   });
 });
+import { ALL_FIELDS } from '../../src/lib/settings-schema';
+    const dangerous = ALL_FIELDS.filter((f) => f.danger);
+      expect(f.danger?.consequence.length ?? 0).toBeGreaterThan(40);
+      if (f.key !== 'clipboard.persist') expect(f.default).not.toBe(f.danger?.when);

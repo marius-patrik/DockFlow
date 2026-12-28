@@ -9,7 +9,7 @@ const shell = readFileSync(
   'utf8',
 );
 const profile = (path: string) =>
-  JSON.parse(readFileSync(new URL(`../../profiles/${path}`, import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL(`../../.data/resourcepacks/${path}`, import.meta.url), 'utf8'));
 
 describe('window backdrop + sidebar material (§D/§M)', () => {
   test('vars registered with stock defaults', () => {
@@ -51,9 +51,9 @@ describe('window backdrop + sidebar material (§D/§M)', () => {
   });
 
   test('profiles express mica/vibrancy as data', () => {
-    expect(profile('windows/layout.json').settings['appearance.material']).toBe('mica');
-    expect(profile('macos/layout.json').settings['appearance.material']).toBe('vibrancy');
-    const mac = profile('macos/color.json').settings['appearance.themeVars'];
+    expect(profile('windows/layouts/windows.json').settings['appearance.material']).toBe('mica');
+    expect(profile('macos/layouts/macos.json').settings['appearance.material']).toBe('vibrancy');
+    const mac = profile('macos/themes/macos.json').settings['appearance.themeVars'];
     for (const mode of ['dark', 'light']) {
       expect(mac[mode]['--sidebar-material-blur']).toBe('20px');
       expect(mac[mode]['--sidebar-material-background']).toContain('transparent');

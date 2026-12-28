@@ -3,9 +3,11 @@ import { jsoncCommentEnd } from './jsonc-comment-end';
 /**
  * JSONC -> JSON: strip `//` and block comments plus trailing commas,
  * never inside string literals. VS Code accepts all three in
- * keybindings.json, so pasted documents parse unchanged.
+ * keybindings.json, so pasted documents parse unchanged. A leading
+ * BOM (some editors write one) is dropped too.
  */
-export function stripJsonc(source: string): string {
+export function stripJsonc(input: string): string {
+  const source = input.startsWith('\uFEFF') ? input.slice(1) : input;
   let out = '';
   let inString = false;
   for (let i = 0; i < source.length; i += 1) {
@@ -28,8 +30,15 @@ export function stripJsonc(source: string): string {
       inString = true;
       out += char;
     } else if (char === ',') {
+      // Trailing comma: only whitespace and comments may intervene
+      // before the closing bracket (`{ "a": 1, /* x */ }`).
       let lookahead = i + 1;
-      while (lookahead < source.length && /\s/.test(source[lookahead])) lookahead += 1;
+      for (;;) {
+        while (lookahead < source.length && /\s/.test(source[lookahead])) lookahead += 1;
+        const commentEnd = jsoncCommentEnd(source, lookahead);
+        if (commentEnd < 0) break;
+        lookahead = commentEnd;
+      }
       if (source[lookahead] !== ']' && source[lookahead] !== '}') out += char;
     } else {
       out += char;

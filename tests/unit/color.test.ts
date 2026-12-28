@@ -108,3 +108,5 @@ describe('rgbaToHex / cssColorToHex / normalizeCssColor', () => {
     expect(normalizeCssColor('garbage', 'also-garbage')).toBe('#000000');
   });
 });
+    // hsl is a supported polar interpolation space: red/blue meet at magenta.
+    expect(parseCssColor('color-mix(in xyz, red, blue)')).toBeNull();

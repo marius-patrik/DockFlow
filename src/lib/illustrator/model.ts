@@ -1235,7 +1235,10 @@ export const strokeItem = (paint: Paint, weight = 1.5): AppearanceItem => ({
   visible: true,
   stroke: defaultStrokeStyle(weight),
 });
-export const solidPaint = (color: string): Paint => ({ type: 'solid', color });
+export const solidPaint = (color: string): Extract<Paint, { type: 'solid' }> => ({
+  type: 'solid',
+  color,
+});
 export const defaultAppearance = (): Appearance => ({
   items: [strokeItem(solidPaint('#1c1c1e')), fillItem(solidPaint('#4f8ff7'))],
   opacity: 1,
