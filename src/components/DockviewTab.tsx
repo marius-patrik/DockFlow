@@ -1,9 +1,11 @@
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Lock, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
@@ -20,6 +22,7 @@ import { useAppStore } from '@/store/app-store';
  * tooltip and the editor dirty dot.
  */
 export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>) {
+  const { t } = useTranslation();
   const tabDisplay = useAppStore((state) => state.tabDisplay);
   const [title, setTitle] = useState(props.api.title ?? props.api.id);
 
@@ -95,14 +98,21 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           if (!shouldCloseOnMiddleClick(event.button, pinned)) return;
           event.preventDefault();
           event.stopPropagation();
-          if (
-            dirty &&
-            getSettingsValues()['general.confirmCloseDirty'] !== false &&
-            !window.confirm(`Close ${label} with unsaved changes?`)
-          ) {
-            return;
-          }
-          closePanelById(props.api.id);
+          void (async () => {
+            if (
+              dirty &&
+              getSettingsValues()['general.confirmCloseDirty'] !== false &&
+              !(await requestConfirm({
+                title: t('confirmDialog.closeDirtyTitle', { label }),
+                description: t('confirmDialog.closeDirtyBody', { label }),
+                actionLabel: t('confirmDialog.closeAnyway'),
+                destructive: true,
+              }))
+            ) {
+              return;
+            }
+            closePanelById(props.api.id);
+          })();
         }}
       >
         {showIcon ? (
@@ -147,14 +157,21 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
-                if (
-                  dirty &&
-                  getSettingsValues()['general.confirmCloseDirty'] !== false &&
-                  !window.confirm(`Close ${label} with unsaved changes?`)
-                ) {
-                  return;
-                }
-                closePanelById(props.api.id);
+                void (async () => {
+                  if (
+                    dirty &&
+                    getSettingsValues()['general.confirmCloseDirty'] !== false &&
+                    !(await requestConfirm({
+                      title: t('confirmDialog.closeDirtyTitle', { label }),
+                      description: t('confirmDialog.closeDirtyBody', { label }),
+                      actionLabel: t('confirmDialog.closeAnyway'),
+                      destructive: true,
+                    }))
+                  ) {
+                    return;
+                  }
+                  closePanelById(props.api.id);
+                })();
               }}
             >
               <X className="size-3" />
