@@ -223,6 +223,7 @@ export default {
       pinNotSet: 'No PIN set.',
       pinVerified: 'PIN verified for this session.',
       pinWrong: 'PIN does not match.',
+      pinTooShort: 'Enter a PIN of 4 to 8 digits.',
       clearHistory: 'Clear watch history',
       historyCleared: 'Watch history cleared ({{count}} items).',
       redactPreview: 'Paste a stream URL to preview redaction…',
