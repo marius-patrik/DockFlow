@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { SheetAuditSection } from '@/components/sheet/sheet-audit-section';
+import { SheetCalculationSection } from '@/components/sheet/sheet-calculation-section';
 import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
@@ -111,6 +112,7 @@ export function SheetPanel() {
       theme: workbook.theme,
       customThemes: workbook.customThemes,
       watches: workbook.watches,
+      calculation: workbook.calculation,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -229,6 +231,11 @@ export function SheetPanel() {
   const addWatchMut = useMutation(trpc.sheet.addWatch.mutationOptions());
   const removeWatchMut = useMutation(trpc.sheet.removeWatch.mutationOptions());
   const setShowFormulasMut = useMutation(trpc.sheet.setShowFormulas.mutationOptions());
+  const setCalculationMut = useMutation(trpc.sheet.setCalculationSettings.mutationOptions());
+  const calculationStatusMut = useMutation(trpc.sheet.calculationStatus.mutationOptions());
+  const calculateNowMut = useMutation(trpc.sheet.calculateNow.mutationOptions());
+  const calculateSheetMut = useMutation(trpc.sheet.calculateSheet.mutationOptions());
+  const calculateFullMut = useMutation(trpc.sheet.calculateFull.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -871,6 +878,24 @@ export function SheetPanel() {
           removeWatch={async (workbook, ref) => removeWatchMut.mutateAsync({ workbook, ref })}
           setShowFormulas={async (workbook, show) =>
             setShowFormulasMut.mutateAsync({ workbook, show })
+          }
+        />
+        <SheetCalculationSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setSettings={async (workbook, patch) =>
+            setCalculationMut.mutateAsync({ workbook, patch })
+          }
+          status={async (workbook) => calculationStatusMut.mutateAsync({ workbook })}
+          calculate={async (workbook, scope) =>
+            scope === 'workbook'
+              ? calculateNowMut.mutateAsync({ workbook })
+              : scope === 'sheet'
+                ? calculateSheetMut.mutateAsync({ workbook })
+                : calculateFullMut.mutateAsync({ workbook })
           }
         />
         <SheetStructureSection
