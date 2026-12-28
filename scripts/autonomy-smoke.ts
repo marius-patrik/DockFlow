@@ -380,14 +380,14 @@ check(
     ahead: 1,
     behind: 5,
     branchFiles: ['src/lib/a.ts'],
-    baseFilesSinceBase: ['TODO.md'],
+    baseFilesSinceBase: ['.agents/TODO.md'],
   });
   const hotOnly = forecastBranch({
     branch: 'agent/b',
     ahead: 1,
     behind: 5,
-    branchFiles: ['TODO.md'],
-    baseFilesSinceBase: ['TODO.md'],
+    branchFiles: ['.agents/TODO.md'],
+    baseFilesSinceBase: ['.agents/TODO.md'],
   });
   const code = forecastBranch({
     branch: 'agent/c',
@@ -401,8 +401,8 @@ check(
     clean.risk === 'clean' && hotOnly.risk === 'low' && code.risk === 'high',
   );
   const pairs = pairwiseOverlap([
-    { branch: 'agent/a', files: ['src/lib/x.ts', 'TODO.md'] },
-    { branch: 'agent/b', files: ['src/lib/x.ts', 'TODO.md'] },
+    { branch: 'agent/a', files: ['src/lib/x.ts', '.agents/TODO.md'] },
+    { branch: 'agent/b', files: ['src/lib/x.ts', '.agents/TODO.md'] },
   ]);
   check(
     'merge-forecast pairwise overlap excludes hot files',
