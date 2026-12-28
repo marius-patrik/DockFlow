@@ -19,3 +19,4 @@ __pycache__/
 
 tests/visual/*.current.png
 tests/visual/*.diff.png
+tests/visual/switch-tour/

@@ -23,6 +23,7 @@
     "test": "bun test tests/unit",
     "test:e2e": "bun run scripts/e2e-flow.ts",
     "verify": "bun run scripts/verify.ts",
+    "visual:switch-tour": "bun scripts/visual-regression.ts --switch-tour",
     "verify:fast": "bun run scripts/verify-fast.ts",
     "dispatch": "bun run scripts/dispatch.ts",
     "merge-queue": "bun run scripts/merge-queue.ts",

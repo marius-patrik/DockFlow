@@ -11,6 +11,10 @@
  *   bun scripts/visual-regression.ts              compare (exit 1 on drift)
  *   bun scripts/visual-regression.ts --surface shell-macos
  *   bun scripts/visual-regression.ts --update --reviewed
+ *   bun scripts/visual-regression.ts --switch-tour
+ *     one session clicks every profile card forward + reverse,
+ *     screenshotting each stop to tests/visual/switch-tour/ and
+ *     proving each profile's seeded tweak is restored (TODO row 67)
  *
  * No new dependency: PNG decode/encode is implemented here for the
  * 8-bit non-interlaced colour types Chrome screenshots produce
@@ -333,6 +337,111 @@ export function profileSeedSettings(profileId: string): string {
   });
 }
 
+/**
+ * Profile switch tour (UX §20 Settings/profiles/themes, TODO row 67):
+ * one signed-out session clicks every built-in profile card on the
+ * welcome picker forward, then back in reverse, screenshotting each
+ * stop. Each profile bucket is seeded with its own editor font size,
+ * so the tour proves live that switching is instant (the clicked card
+ * becomes active in the same session), reversible (the reverse lap
+ * lands back on the first profile) and tweak-preserving (each stop
+ * restores exactly its own seeded font size, never a neighbour's).
+ */
+export interface SwitchTourStep {
+  profileId: string;
+  lap: 'forward' | 'reverse';
+  /** Seeded per-profile tweak the stop must restore. */
+  editorFontSize: number;
+  screenshot: string;
+}
+
+export function switchTourSteps(
+  profileIds: readonly string[] = VISUAL_PROFILE_IDS,
+): SwitchTourStep[] {
+  const fontSize = (index: number) => 13 + index;
+  const forward = profileIds.map((profileId, index) => ({
+    profileId,
+    lap: 'forward' as const,
+    editorFontSize: fontSize(index),
+    screenshot: `tests/visual/switch-tour/forward-${profileId}.png`,
+  }));
+  const reverse = [...profileIds].reverse().map((profileId) => ({
+    profileId,
+    lap: 'reverse' as const,
+    editorFontSize: fontSize(profileIds.indexOf(profileId)),
+    screenshot: `tests/visual/switch-tour/reverse-${profileId}.png`,
+  }));
+  return [...forward, ...reverse];
+}
+
+/** Seed: first profile active, every bucket holding its own tweak. */
+export function switchTourSeedSettings(profileIds: readonly string[] = VISUAL_PROFILE_IDS): string {
+  const first = profileIds[0] ?? 'dockflow';
+  const settingsByProfile: Record<string, Record<string, unknown>> = {};
+  profileIds.forEach((profileId, index) => {
+    settingsByProfile[profileId] = { 'editor.fontSize': 13 + index };
+  });
+  return JSON.stringify({
+    values: {
+      'editor.fontSize': 13,
+      'appearance.profileState': {
+        activeProfileId: first,
+        stack: VISUAL_LAYER_KINDS.map((kind) => ({ profileId: first, kind, enabled: true })),
+        userProfiles: [],
+        base: {},
+        settingsByProfile,
+      },
+    },
+    updatedAt: null,
+  });
+}
+
+export interface SwitchTourObservation {
+  profileId: string;
+  lap: 'forward' | 'reverse';
+  /** Card reporting aria-pressed after the click. */
+  activeProfileId: string | null;
+  /** Live editor.fontSize read from the settings mirror after the click. */
+  editorFontSize: number | null;
+  /** Screenshot frame is a real shell, not a blank/uniform frame. */
+  dominantRatio: number;
+}
+
+export function switchTourVerdict(
+  steps: SwitchTourStep[],
+  observations: SwitchTourObservation[],
+): { ok: boolean; detail: string } {
+  if (observations.length !== steps.length)
+    return {
+      ok: false,
+      detail: `switch tour observed ${observations.length}/${steps.length} stops`,
+    };
+  for (const [index, step] of steps.entries()) {
+    const seen = observations[index];
+    if (!seen || seen.profileId !== step.profileId || seen.lap !== step.lap)
+      return {
+        ok: false,
+        detail: `switch tour stop ${index} is not ${step.lap} ${step.profileId}`,
+      };
+    if (seen.activeProfileId !== step.profileId)
+      return {
+        ok: false,
+        detail: `${step.lap} ${step.profileId}: active card is ${seen.activeProfileId ?? 'none'}`,
+      };
+    if (seen.editorFontSize !== step.editorFontSize)
+      return {
+        ok: false,
+        detail: `${step.lap} ${step.profileId}: editor.fontSize ${seen.editorFontSize ?? 'missing'} != seeded tweak ${step.editorFontSize}`,
+      };
+    if (seen.dominantRatio > 0.995)
+      return { ok: false, detail: `${step.lap} ${step.profileId}: screenshot frame is blank` };
+  }
+  return {
+    ok: true,
+    detail: `switch tour ${steps.length} stops: every profile active on click, tweaks restored both laps, frames non-blank`,
+  };
+}
+
 export interface VisualSurface {
   id: string;
   urlPath: string;
@@ -407,7 +516,101 @@ async function capture(surface: VisualSurface, out: string): Promise<void> {
   if (!existsSync(out)) throw new Error(`screenshot failed: ${out} not written`);
 }
 
+async function captureSwitchTour(): Promise<{ ok: boolean; detail: string }> {
+  const { pwtestDir, resolveChromeBin } = await import('./chrome-bin');
+  const { pathToFileURL } = await import('node:url');
+  const chrome = resolveChromeBin();
+  const playwrightEntry = path.join(pwtestDir(), 'node_modules/playwright-core/index.mjs');
+  if (!chrome || !existsSync(playwrightEntry))
+    throw new Error(`playwright-core/chrome not found under ${pwtestDir()}`);
+  // biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+  const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
+  const base = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173';
+  const steps = switchTourSteps();
+  const observations: SwitchTourObservation[] = [];
+  const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1600, height: 1000 },
+      reducedMotion: 'reduce',
+    });
+    page.setDefaultTimeout(60_000);
+    await page.addInitScript((value: string) => {
+      localStorage.setItem('dockflow.remote-servers.startup-dismissed.v1', '1');
+      localStorage.setItem('dockflow-settings:anonymous', value);
+      localStorage.setItem('dockflow-settings', value);
+    }, switchTourSeedSettings());
+    await page.goto(new URL('/', base).toString(), {
+      waitUntil: 'domcontentloaded',
+      timeout: 180_000,
+    });
+    const dismiss = page.locator('button', { hasText: 'Continue without a server' }).first();
+    if ((await dismiss.count().catch(() => 0)) > 0)
+      await dismiss.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
+    await page
+      .locator('[data-profile-picker]')
+      .first()
+      .waitFor({ state: 'attached', timeout: 60_000 });
+    await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
+    for (const step of steps) {
+      await page.locator(`[data-profile-picker="${step.profileId}"]`).first().click();
+      // Activation is one atomic patch; wait until the card reports
+      // active and the settings mirror carries the restored tweak.
+      await page
+        .waitForFunction(
+          (expected: { profileId: string; editorFontSize: number }) => {
+            const card = document.querySelector(`[data-profile-picker="${expected.profileId}"]`);
+            if (card?.getAttribute('aria-pressed') !== 'true') return false;
+            try {
+              const raw = localStorage.getItem('dockflow-settings:anonymous');
+              const values = raw ? (JSON.parse(raw).values as Record<string, unknown>) : {};
+              return values['editor.fontSize'] === expected.editorFontSize;
+            } catch {
+              return false;
+            }
+          },
+          { profileId: step.profileId, editorFontSize: step.editorFontSize },
+          { timeout: 30_000 },
+        )
+        .catch(() => undefined);
+      await page.waitForTimeout(500);
+      mkdirSync(path.dirname(step.screenshot), { recursive: true });
+      await page.screenshot({ path: step.screenshot });
+      const seen = await page.evaluate(() => {
+        const active = document.querySelector('[data-profile-picker][aria-pressed="true"]');
+        let editorFontSize: number | null = null;
+        try {
+          const raw = localStorage.getItem('dockflow-settings:anonymous');
+          const value = raw ? JSON.parse(raw).values?.['editor.fontSize'] : null;
+          editorFontSize = typeof value === 'number' ? value : null;
+        } catch {
+          editorFontSize = null;
+        }
+        return {
+          activeProfileId: active?.getAttribute('data-profile-picker') ?? null,
+          editorFontSize,
+        };
+      });
+      observations.push({
+        profileId: step.profileId,
+        lap: step.lap,
+        activeProfileId: seen.activeProfileId,
+        editorFontSize: seen.editorFontSize,
+        dominantRatio: dominantColourRatio(decodePng(readFileSync(step.screenshot))),
+      });
+    }
+  } finally {
+    await browser.close();
+  }
+  return switchTourVerdict(steps, observations);
+}
+
 if (import.meta.main) {
+  if (process.argv.includes('--switch-tour')) {
+    const verdict = await captureSwitchTour();
+    console.log(`visual-regression: ${verdict.ok ? 'ok' : 'FAIL'} — ${verdict.detail}`);
+    process.exit(verdict.ok ? 0 : 1);
+  }
   const update = process.argv.includes('--update');
   const reviewed = process.argv.includes('--reviewed');
   if (update && !reviewed) {

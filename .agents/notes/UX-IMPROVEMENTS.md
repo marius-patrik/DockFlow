@@ -924,7 +924,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   per-profile tweaks — editor font size, density, theme-var
   background — made on lap one are restored exactly on the reverse
   lap, `tests/unit/theme-stack.test.ts`. Live switch-tour screenshot
-  set pending desktop verification.)
+  set automated: `bun run visual:switch-tour` clicks every profile
+  card forward + reverse in one signed-out session, screenshots each
+  stop to `tests/visual/switch-tour/` and fails unless each stop is
+  active with its seeded per-profile tweak restored.)
 
 ## 21. Trust, privacy & safety UX
 
