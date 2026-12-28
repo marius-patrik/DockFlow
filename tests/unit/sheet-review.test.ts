@@ -32,6 +32,14 @@ describe('sheet review (slice 22)', () => {
     expect(parseMentions('no mentions')).toEqual([]);
   });
 
+  test('mentions ignore email addresses and trailing sentence punctuation', () => {
+    expect(parseMentions('hi @pmarius. mail foo@bar.com cc (@annie@example.com),')).toEqual([
+      'pmarius',
+      'annie@example.com',
+    ]);
+    expect(parseMentions('@pmarius+tag and @pmarius+tag again')).toEqual(['pmarius+tag']);
+  });
+
   test('previous/next navigation wraps in reading order', () => {
     const wb = blankWorkbook('Review');
     const a = addComment(wb, { sheetId: 'sheet-1', ref: 'A5', author: 'P', text: 'a' }).comment;
@@ -53,6 +61,24 @@ describe('sheet review (slice 22)', () => {
     expect(wb.comments[0].messages[0].text).toBe('legacy');
     expect(convertNotesToComments(wb, {}).converted).toBe(1);
     expect(wb.notes).toHaveLength(0);
+  });
+
+  test('converting notes is atomic when a note points at a deleted sheet', () => {
+    const wb = blankWorkbook('Review');
+    addNote(wb, { sheetId: 'sheet-1', ref: 'C3', author: 'P', text: 'legacy' });
+    wb.notes.push({
+      id: 'orphan',
+      sheetId: 'gone',
+      ref: 'D4',
+      author: 'P',
+      text: 'orphan',
+      visible: false,
+      width: 192,
+      height: 72,
+    });
+    expect(() => convertNotesToComments(wb, {})).toThrow('Unknown sheet gone');
+    expect(wb.comments).toHaveLength(0);
+    expect(wb.notes).toHaveLength(2);
   });
 
   test('workbook statistics count cells, formulas, objects', () => {
@@ -87,7 +113,13 @@ describe('sheet review (slice 22)', () => {
     const before = reviewAccessibility(wb);
     expect(before.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(true);
     expect(before.readingOrder).toEqual(['Sheet1']);
-    setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: 'Sales rising' });
+    setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '   ' });
+    expect(wb.sheets['sheet-1'].charts[0].altText).toBeUndefined();
+    expect(reviewAccessibility(wb).findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(
+      true,
+    );
+    setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '  Sales rising  ' });
+    expect(wb.sheets['sheet-1'].charts[0].altText).toBe('Sales rising');
     const after = reviewAccessibility(wb);
     expect(after.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(false);
   });

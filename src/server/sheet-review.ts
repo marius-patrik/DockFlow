@@ -18,7 +18,11 @@ const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function parseMentions(text: string): string[] {
-  return [...new Set([...text.matchAll(/@([\w.+-]+(?:@[\w-]+(?:\.[\w-]+)+)?)/g)].map((m) => m[1]))];
+  // A mention starts at a word boundary that is not part of an email
+  // address (foo@bar.com is not a mention of bar.com), and trailing
+  // sentence punctuation is not part of the name (@pmarius. -> pmarius).
+  const pattern = /(?:^|[^\w.+-])@([\w]+(?:[.+_-][\w]+)*(?:@[\w-]+(?:\.[\w-]+)+)?)/g;
+  return [...new Set([...text.matchAll(pattern)].map((m) => m[1]))];
 }
 
 function sheetOrThrow(workbook: SheetWorkbook, sheetId: string) {
@@ -150,6 +154,10 @@ export function convertNotesToComments(
 ) {
   const targets = input.id ? workbook.notes.filter((n) => n.id === input.id) : [...workbook.notes];
   if (input.id && targets.length === 0) throw new Error(`Unknown note ${input.id}`);
+  // Validate every target before mutating: a note on a deleted sheet must
+  // not leave earlier notes converted-but-not-removed, or a retry would
+  // duplicate their comments.
+  for (const note of targets) sheetOrThrow(workbook, note.sheetId);
   for (const note of targets)
     addComment(workbook, {
       sheetId: note.sheetId,
@@ -248,7 +256,7 @@ export function reviewAccessibility(workbook: SheetWorkbook) {
   const findings = checkAccessibility(workbook).map((f) => ({ ...f }));
   for (const sheet of Object.values(workbook.sheets))
     for (const chart of sheet.charts)
-      if (!chart.altText)
+      if (!chart.altText?.trim())
         findings.push({
           kind: 'chart-missing-alt-text',
           severity: 'warning' as const,
@@ -268,7 +276,7 @@ export function setChartAltText(
   const sheet = sheetOrThrow(workbook, input.sheetId);
   const chart = sheet.charts.find((c) => c.id === input.chartId);
   if (!chart) throw new Error(`Unknown chart ${input.chartId}`);
-  chart.altText = input.altText || undefined;
+  chart.altText = input.altText.trim() || undefined;
   return { workbook };
 }
 
