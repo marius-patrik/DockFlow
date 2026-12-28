@@ -6,6 +6,8 @@ import type {
   EditSelectMode,
   GizmoMode,
 } from '@/components/blender/BlenderViewport';
+import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
+import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import type { MeshOperator, meshStatistics } from '@/lib/blender/mesh-operators';
 import type { PaintBrush, PaintMode } from '@/lib/blender/paint';
 import type {
