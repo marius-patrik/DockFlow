@@ -252,6 +252,16 @@ sections:
         min: 180
         max: 480
         step: 4
+      - key: appearance.sidebarVisible
+        label: Sidebar
+        description: Show the main sidebar. Off hides it completely (its elements stay placed and reappear when shown again). Applies immediately.
+        type: boolean
+        default: true
+      - key: appearance.titlebarVisible
+        label: Titlebar
+        description: Show the titlebar (menubar, window title and global toolbar). Off hides it completely; panels then render their own toolbars. Applies immediately.
+        type: boolean
+        default: true
       - key: appearance.titlebarPlacement
         label: Titlebar placement
         description: Full width spans over the sidebar; next to sidebar insets it beside the sidebar.
@@ -262,6 +272,11 @@ sections:
             value: full
           - label: Next to sidebar
             value: inset
+      - key: appearance.statusbarVisible
+        label: Status bar
+        description: Show the status bar. Off hides it completely (its elements stay placed and reappear when shown again). Applies immediately.
+        type: boolean
+        default: true
       - key: appearance.statusbarPlacement
         label: Status bar placement
         description: Full width spans under the sidebar; next to sidebar insets it beside the sidebar.

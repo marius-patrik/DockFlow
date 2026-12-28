@@ -116,6 +116,9 @@
         ]
       }
     },
-    "general.pinnedPlacement": "sidebar"
+    "general.pinnedPlacement": "sidebar",
+    "appearance.titlebarVisible": true,
+    "appearance.statusbarVisible": true,
+    "appearance.sidebarVisible": true
   }
 }
