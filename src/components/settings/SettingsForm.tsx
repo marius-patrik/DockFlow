@@ -19,6 +19,7 @@ export function SettingsForm({
   onChange,
   onReset,
   onClearSearch,
+  activeResultKey,
 }: {
   sections: SettingsSection[];
   values: SettingsValues;
@@ -28,6 +29,7 @@ export function SettingsForm({
   onChange: (key: string, value: unknown) => void;
   onReset: (key: string) => void;
   onClearSearch: () => void;
+  activeResultKey?: string | null;
 }) {
   const { t } = useTranslation();
   return (
@@ -91,6 +93,7 @@ export function SettingsForm({
                   value={values[field.key]}
                   error={errors[field.key]}
                   modified={isModified(field.key)}
+                  highlighted={field.key === activeResultKey}
                   onChange={onChange}
                   onReset={onReset}
                 />

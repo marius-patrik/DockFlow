@@ -88,10 +88,10 @@ Form follows function.
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
-  icons|icons-labels. Default Dockflow layout hides the titlebar,
-  sidebar toggle at the status bar's right edge; whenever the global
-  toolbar is not visible (hidden region / not placed) every panel
-  renders its own toolbar (`PanelToolbar`, `general.panelToolbar`
+  icons|icons-labels. Default Dockflow layout shows the titlebar (Patrik 2026-12-28;
+  Settings → Layout `appearance.*Visible` switches mirror hiddenRegions, profiles set
+  them as data), sidebar toggle at status bar's right edge; whenever the global toolbar
+  is not visible every panel renders its own toolbar (`PanelToolbar`, `general.panelToolbar`
   auto|always|never, `--panel-toolbar-*` vars). Contents = focused-target
   actions first (`useToolbarFocus({panelId,key,type,label,actions})` in
   `src/lib/toolbar-focus.ts`, registered by the component owning
