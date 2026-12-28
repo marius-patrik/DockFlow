@@ -65,6 +65,7 @@ import { fuzzyScore } from '@/lib/palette/fuzzy-score';
 import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
 import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
+import { requestSignOut } from '@/lib/session/request-sign-out';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { settingSearchHaystack } from '@/lib/settings-search/setting-search-haystack';
@@ -465,7 +466,10 @@ export function CommandPalette({
                   value="sign-out"
                   onSelect={() =>
                     run('sign-out', () => {
-                      void signOut().then(() => queryClient.invalidateQueries());
+                      void requestSignOut(t, async () => {
+                        await signOut();
+                        await queryClient.invalidateQueries();
+                      });
                     })
                   }
                 >

@@ -442,6 +442,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   with restore verification.)
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
+  (TODO row 47 slice: both sign-out paths — account menu and palette —
+  run `requestSignOut`, which names every dirty file in a confirm dialog
+  and keeps the session on cancel; clean buffers sign out directly.
+  Unsynced-work warning and mirror-leak audit remain, box stays open.)
   (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
   hot-exit buffers, untitled buffer, terminal scrollback, layout
   history; legacy unscoped buffer keys removed unread. Sign-out

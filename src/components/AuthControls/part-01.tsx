@@ -48,6 +48,7 @@ import { AUTH_PASSWORD_MIN_LENGTH } from '@/lib/auth-form/validate-auth-password
 import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { requestSignOut } from '@/lib/session/request-sign-out';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
@@ -123,6 +124,7 @@ export function AccountMenu({
 }: {
   variant?: 'sidebar' | 'bar' | 'activity' | undefined;
 }) {
+  const { t } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
   const [githubDialogOpen, setGithubDialogOpen] = useState(false);
@@ -329,13 +331,15 @@ export function AccountMenu({
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        onClick={async () => {
-          if (getSettingsValues()['clipboard.clearOnLogout'] === true) {
-            clearClipboardHistory(false);
-          }
-          await signOut();
-          await queryClient.invalidateQueries();
-        }}
+        onClick={() =>
+          void requestSignOut(t, async () => {
+            if (getSettingsValues()['clipboard.clearOnLogout'] === true) {
+              clearClipboardHistory(false);
+            }
+            await signOut();
+            await queryClient.invalidateQueries();
+          })
+        }
       >
         <LogOut />
         Sign out
