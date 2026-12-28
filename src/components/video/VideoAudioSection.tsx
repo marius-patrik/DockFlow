@@ -577,6 +577,17 @@ export function VideoAudioSection({
         />
         {state.channelMatrixEnabled ? (
           <div className="mt-1 flex flex-col gap-1">
+            <div className="flex items-center gap-1">
+              <span className="w-6 shrink-0" />
+              {['L', 'R', 'C', 'LFE', 'Ls', 'Rs', 'Lb', 'Rb'].map((channel) => (
+                <span
+                  key={channel}
+                  className="min-w-0 flex-1 text-center text-xs text-muted-foreground"
+                >
+                  {channel}
+                </span>
+              ))}
+            </div>
             {[0, 1].map((row) => (
               <div key={row} className="flex items-center gap-1">
                 <span className="w-6 shrink-0 text-xs text-muted-foreground">
@@ -862,5 +873,3 @@ export function VideoAudioVisualisation({
     />
   );
 }
-                {['L', 'R', 'C', 'LFE', 'Ls', 'Rs', 'Lb', 'Rb'].map((channel, col) => (
-                    key={channel}
