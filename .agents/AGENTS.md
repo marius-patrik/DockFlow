@@ -699,3 +699,13 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   stacks parents first, `keybindings.json` is a layer kind. Icon packs/
   mappings/custom SVGs are settings layers; theme editor has a structured
   control per var shape + where-used index (`scripts/theme-var-usage.ts`).
+  A failed push means not done — report it, never leave commits
+  local-only silently. Never force-push `main`/`dev`.
+- Branch model (Patrik 2026-12-27 23:03): `dev` = integration,
+  `main` = release/promotion only. Worktrees branch off `dev`. ALL
+  merges go through GitHub PRs: slice branch -> PR -> `dev`, promotion
+  PR `dev` -> `main`; no local merge into `dev`/`main` is final, no
+  direct push to either. GitHub `main` + `dev` branch-protected:
+  PR required, no force push, no deletion, admins included.
+  merge-queue verifies the merged tree locally, pushes the branch,
+  opens + merges the PR, then fast-forwards local `dev` to GitHub.

@@ -5818,3 +5818,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   controls, document.sections.* auto-MCP, EN/CS/SK; unit tests 9/9
   new. Parity 304 → 317 checked / 472 open.
 - 2026-12-27 UX phase 47: form-error adoption wave 5 — Database add/rename column + Music smart playlist name (visible labels, required marks, summary + inline error + focus on blank submit, submit no longer disabled for invalid input); contract docs/plans/ux-phase47.md, wiring pins in form-adoption tests. Client-only.
+
+- 2026-12-27 workflow (Patrik 22:43/22:55/23:03): protected `dev`
+  integration branch from `main`, worktrees branch off `dev`, every
+  commit pushed straight to GitHub (`scripts/github-push.ts` via Mac
+  mirror), ALL merges through PRs (slice -> `dev`, promotion
+  `dev` -> `main`), `main` + `dev` branch-protected PR-only.
+  merge-queue now verifies locally, pushes, PR-merges, syncs `dev`.
