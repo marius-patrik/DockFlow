@@ -83,3 +83,29 @@ tunnel port collisions, server version/API mismatch, credential
 storage, account-global active host surprising other clients.
 Fixed means verified in Patrik's live client against two distinct
 servers, not headless checks alone.
+
+## Server config (slice 2B)
+
+The server side of the same contract: a Dockflow server is reachable
+at an operator-chosen origin, configured by env only
+(`src/server/resolve-server-config.ts`, resolved once at startup,
+invalid/unsafe values fail fast):
+
+- `HOST`/`PORT` bind the API server (default loopback `127.0.0.1:3001`;
+  legacy `API_HOST`/`API_PORT` honoured).
+- `PUBLIC_URL` is the client-facing origin (legacy `BETTER_AUTH_URL`);
+  production derives it from `HOST`/`PORT` when unset, dev keeps the
+  Rsbuild origin. Better Auth `baseURL` and `trustedOrigins` derive
+  from it plus loopback and `TRUSTED_ORIGINS` extras.
+- `BETTER_AUTH_SECRET` is required (32+ random chars) in production
+  or on a non-loopback bind; placeholder values refuse startup.
+- Sign-up is `DOCKFLOW_SIGNUP=bootstrap` by default: only the first
+  account (the machine owner) can register, optionally limited to
+  `DOCKFLOW_OWNER_EMAIL`; `closed` refuses all, `open` is legacy.
+  Enforced in the Better Auth user-create hook, so email and social
+  sign-up share the guard.
+- When a built client exists (`CLIENT_DIST`, default `dist`), the
+  API server serves it same-origin with SPA fallback; `/api/*` never
+  falls through to static files.
+- `setup.status` returns only the account item to signed-out
+  callers; gateway/provider/backup/vault state requires sign-in.
