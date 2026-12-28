@@ -1,0 +1,142 @@
+/** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
+import { DiffEditor } from '@monaco-editor/react';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
+import { GitCommitHorizontal } from '@/components/AnimatedIcon';
+import 'react-diff-view/style/index.css';
+import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
+import { HunkReview } from '@/components/source-control/HunkReview';
+import { Tip } from '@/components/Tip';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { useTRPC } from '@/lib/trpc';
+import type { SelectedDiff } from './part-01';
+import { languageFor } from './part-01';
+
+/**
+ * Selected-file badge over the diff: filename first, the muted
+ * directory truncates first (flex-1/min-w-0), full path in the tooltip.
+ */
+export function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
+  const name = selected.path.split('/').pop() ?? selected.path;
+  const dir = selected.path.slice(0, selected.path.length - name.length).replace(/\/$/, '');
+  const state = selected.untracked ? 'untracked' : selected.staged ? 'staged' : 'working tree';
+  return (
+    <Tip content={<span className="font-mono text-[11px] break-all">{selected.path}</span>}>
+      <Badge variant="outline" className="max-w-[min(36rem,60vw)] min-w-0 shrink bg-background/80">
+        <span className="min-w-0 shrink truncate">{name}</span>
+        {dir ? <span className="min-w-0 flex-1 truncate text-muted-foreground">{dir}</span> : null}
+        <span className="shrink-0">· {state}</span>
+      </Badge>
+    </Tip>
+  );
+}
+
+export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | 'word' }) {
+  const monacoTheme = useMonacoTheme();
+  const monacoOptions = useMonacoOptions({ readOnly: true, renderSideBySide: true });
+  const trpc = useTRPC();
+  const diff = useQuery(
+    trpc.git.diff.queryOptions({ path: selected.path, staged: selected.staged }),
+  );
+  const original = useQuery({
+    ...trpc.git.show.queryOptions({ path: selected.path, ref: 'HEAD' }),
+    enabled: view === 'side',
+    retry: false,
+  });
+  const modifiedStaged = useQuery({
+    ...trpc.git.show.queryOptions({ path: selected.path, ref: 'index' }),
+    enabled: view === 'side' && selected.staged,
+    retry: false,
+  });
+  const modifiedWorking = useQuery({
+    ...trpc.files.read.queryOptions({ path: selected.path }),
+    enabled: view === 'side' && !selected.staged,
+    retry: false,
+  });
+
+  const wordDiff = useMemo(() => {
+    if (!diff.data?.diff.trim()) return null;
+    try {
+      const [file] = parseDiff(diff.data.diff);
+      if (!file || file.hunks.length === 0) return null;
+      const tokens = tokenize(file.hunks, {
+        highlight: false,
+        enhancers: [markEdits(file.hunks, { type: 'block' })],
+      });
+      return { file, tokens };
+    } catch {
+      return null;
+    }
+  }, [diff.data]);
+
+  if (view === 'word') {
+    if (diff.isPending) return <PanelLoading label="Loading diff…" />;
+    if (diff.isError) {
+      return (
+        <PanelError
+          title="Could not load diff"
+          error={diff.error}
+          onRetry={() => void diff.refetch()}
+        />
+      );
+    }
+    if (!wordDiff) {
+      return (
+        <PanelEmpty
+          icon={<GitCommitHorizontal />}
+          title="No textual diff"
+          description={
+            selected.untracked
+              ? 'Untracked files have no previous version. The side-by-side view shows the full file.'
+              : 'This change has no text hunks. Try the side-by-side view.'
+          }
+        />
+      );
+    }
+    return (
+      <ScrollArea className="h-full">
+        <div className="p-2 pb-8 text-xs">
+          <Diff
+            viewType="split"
+            diffType={wordDiff.file.type}
+            hunks={wordDiff.file.hunks}
+            tokens={wordDiff.tokens}
+          >
+            {(hunks) => hunks.map((hunk) => <Hunk key={hunk.content} hunk={hunk} />)}
+          </Diff>
+          <HunkReview path={selected.path} staged={selected.staged} />
+        </div>
+      </ScrollArea>
+    );
+  }
+
+  const modified = selected.staged ? modifiedStaged : modifiedWorking;
+  if (original.isPending || modified.isPending) return <PanelLoading label="Loading diff…" />;
+  // An untracked file has no HEAD version by definition; every other
+  // load failure is a real error, never a silently empty diff.
+  const diffError = modified.error ?? (selected.untracked ? null : original.error);
+  if (diffError) {
+    return (
+      <PanelError
+        title="Could not load diff"
+        error={diffError}
+        onRetry={() => {
+          void original.refetch();
+          void modified.refetch();
+        }}
+      />
+    );
+  }
+  return (
+    <DiffEditor
+      original={original.data?.content ?? ''}
+      modified={modified.data?.content ?? ''}
+      language={languageFor(selected.path)}
+      theme={monacoTheme}
+      options={monacoOptions}
+    />
+  );
+}
