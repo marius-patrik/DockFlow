@@ -289,7 +289,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel; canvas surfaces (diagram, PDF, terminal) expose text
   alternatives/summaries.
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
-  forced-colors (Windows HC) mode respected.
+  forced-colors (Windows HC) mode respected. (Forced-colors slice:
+  `src/forced-colors.css` maps every semantic surface var to a system
+  colour, removes shadow/blur depth cues, focus outline + selection +
+  GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
+  text-spacing part remains, box stays open.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
