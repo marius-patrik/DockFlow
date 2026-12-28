@@ -87,6 +87,7 @@ export function GitHubBrowser({
     unread,
     unreadCount,
     connectionState,
+    quotaNotice,
     navigate,
     goHistory,
     interceptLinks,
@@ -282,7 +283,14 @@ export function GitHubBrowser({
         {connectionState === 'offline'
           ? t('panelUx.githubOffline')
           : connectionState === 'rate-limited'
-            ? t('panelUx.githubRateLimited')
+            ? quotaNotice.resetsAt
+              ? t('panelUx.githubRateLimitedUntil', {
+                  quotas: quotaNotice.exhausted
+                    .map((name) => t(`panelUx.githubQuota.${name}`))
+                    .join(', '),
+                  time: new Date(quotaNotice.resetsAt).toLocaleTimeString(),
+                })
+              : t('panelUx.githubRateLimited')
             : t('panelUx.githubError')}
       </div>
     );

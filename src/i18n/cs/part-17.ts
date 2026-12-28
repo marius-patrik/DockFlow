@@ -595,6 +595,9 @@ export default {
       'Vypadá to, že jste offline. Data z GitHubu mohou být zastaralá; připojte se a obnovte.',
     githubRateLimited:
       'Byl dosažen limit požadavků GitHubu. Data mohou být neúplná, dokud se limit neobnoví.',
+    githubRateLimitedUntil:
+      'Kvóta GitHubu ({{quotas}}) je vyčerpaná — obnoví se v {{time}}. Data mohou být do té doby neúplná.',
+    githubQuota: { core: 'základní', search: 'vyhledávání', graphql: 'GraphQL' },
     githubError: 'GitHub se nepodařilo kontaktovat. Obnovte a zkuste to znovu.',
     terminalFind: 'Najít v terminálu',
     terminalFindPlaceholder: 'Najít…',

@@ -920,18 +920,22 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [x] **P0** Signed-out/connect states with exact next step; rate-limit
   and offline states honest. (Checklist J: offline/rate-limited/error
   banner over the GitHub browser from connectivity + quota + query
-  errors; signed-out/connect flow already shipped.)
+  errors; signed-out/connect flow already shipped. Quota slice:
+  banner names exhausted core/search/GraphQL quotas + reset time
+  via `githubQuotaNotice`; search/GraphQL exhaustion classifies
+  rate-limited too.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
-  (Saved filters + triage keys j/k/arrows/Home/End with roving
-  tabindex and Enter-to-open shipped, TODO row 59; create-from-context
-  shipped: issue/PR row context menu opens a follow-up issue prefilled
-  with title + source reference; notifications inbox remains in its
-  own stack, box stays open.)
-  inbox, create issue/PR from context. (TODO row 59: named issue/PR
-  filters save/apply/delete per kind, persisted locally —
-  `src/lib/panel-ux/parse-saved-thread-filters.ts`; keyboard triage,
-  notifications inbox and create-from-context remain.)
-- [ ] **P2** Actions runs viewer with log search.
+  inbox, create issue/PR from context. (Saved filters + triage keys
+  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
+  TODO row 59; create-from-context shipped: issue/PR row context menu
+  opens a follow-up issue prefilled with title + source reference;
+  notifications inbox remains, box stays open.)
+- [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
+  viewer with per-job logs, annotations and download; search filters
+  case-insensitively keeping two context lines and the log's own line
+  numbers, with a matching-line count and clear action —
+  `src/lib/panel-ux/filter-log-lines.ts`, unit tests
+  filter-log-lines; EN/CS/SK copy.)
 
 ### Terminal
 - [x] **P0** Copy/paste/selection/clear/find; link detection; bell
