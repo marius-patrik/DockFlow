@@ -194,4 +194,17 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('0,1', { min: 0.1, max: 8, step: 0.25 })).toBe(0.1);
     expect(commitNumericInput('', { min: 0, max: 250, step: 1 })).toBeNull();
   });
+
+  // Field configs Music/CAD/VS Code Testing render (TODO row 53):
+  // speech speed snaps to twentieths, residency cap and part length
+  // clamp, typed seconds convert to debounce ms, clearing commits
+  // nothing instead of the old 0/fallback mid-edit.
+  test('music/cad/testing fields clamp, convert and keep value on clear', () => {
+    expect(commitNumericInput('1,53', { min: 0.5, max: 3, step: 0.05 })).toBe(1.55);
+    expect(commitNumericInput('10', { min: 50, max: 20000, step: 1 })).toBe(50);
+    expect(commitNumericInput('2cm', { min: 1, max: 500, step: 1, unit: 'mm' })).toBe(20);
+    expect(commitNumericInput('2s', { min: 100, max: 10000, step: 100, unit: 'ms' })).toBe(2000);
+    expect(commitNumericInput('99', { min: 8, max: 32, step: 1, unit: 'px' })).toBe(32);
+    expect(commitNumericInput('', { min: 0.5, max: 3, step: 0.05 })).toBeNull();
+  });
 });

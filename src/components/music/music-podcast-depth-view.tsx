@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import {
   autoDownloadPlan,
   episodeQueuePlan,
@@ -112,18 +113,18 @@ export function MusicPodcastDepthSection({
       </ul>
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <label className="flex items-center gap-1">
+        <div className="flex items-center gap-1">
           {t('music.podcastSpeechSpeed')}
-          <input
-            type="number"
+          <NumericInput
+            aria-label={t('music.podcastSpeechSpeed')}
             min={0.5}
             max={3}
             step={0.05}
             value={speed}
-            onChange={(event) => setSpeed(Number(event.target.value) || 1)}
-            className="w-20 rounded-md border bg-background px-2 py-1"
+            onChange={setSpeed}
+            className="w-20"
           />
-        </label>
+        </div>
         <label className="flex items-center gap-1">
           <input
             type="checkbox"
