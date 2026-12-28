@@ -1,0 +1,31 @@
+# Shared CI provisioning: Bun + dependency cache + frozen install.
+# One definition for every job that needs node_modules, so cache keys
+# and the Bun version cannot drift between jobs.
+name: Bun + dependencies
+description: Set up Bun, restore the install cache, install frozen dependencies.
+
+inputs:
+  bun-version:
+    description: Bun version (keep in sync with package.json "packageManager")
+    required: false
+    default: "1.4.4"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ inputs.bun-version }}
+
+    - name: Cache Bun dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile
