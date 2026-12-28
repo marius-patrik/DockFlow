@@ -168,4 +168,17 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('150%', { step: 1, unit: '%' })).toBe(150);
     expect(commitNumericInput('', { min: 1, max: 30, step: 0.1, unit: 'in' })).toBeNull();
   });
+
+  // Field configs the Illustrator gradient/pattern editors render
+  // (TODO row 53): angle/tile bounds clamp, aspect snaps to tenths,
+  // percent fields parse typed %, clearing commits nothing instead
+  // of the old mid-edit parse.
+  test('illustrator fields clamp, snap and keep value on clear', () => {
+    expect(commitNumericInput('720', { min: -360, max: 360, step: 1 })).toBe(360);
+    expect(commitNumericInput('1,26', { min: 0.1, max: 4, step: 0.1 })).toBe(1.3);
+    expect(commitNumericInput('150%', { min: 0, max: 100, step: 1, unit: '%' })).toBe(100);
+    expect(commitNumericInput('1', { min: 2, max: 2000, step: 1 })).toBe(2);
+    expect(commitNumericInput('99', { min: 1, max: 9, step: 1 })).toBe(9);
+    expect(commitNumericInput('', { min: 0, max: 100, step: 1 })).toBeNull();
+  });
 });

@@ -793,6 +793,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   fallback mid-edit. Remaining: 35 raw number fields in
   Image/KiCad/Illustrator/VS Code/Music/CAD and the theme-var
   editor.
+  Adoption wave 17 (TODO row 53): every Illustrator gradient/pattern
+  numeric field (angle, aspect, focal/stop/midpoint/tint percent,
+  freeform spread and point percent, mesh rows/cols/highlight,
+  pattern tile size, rotation, offsets, copies and fade) renders
+  the shared control through the editors' existing field helpers
+  with their existing bounds; clearing a stop location or tile
+  size no longer commits mid-edit. Remaining: 33 raw number
+  fields in Image/KiCad/VS Code/Music/CAD and the theme-var
+  editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
