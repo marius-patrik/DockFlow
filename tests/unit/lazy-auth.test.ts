@@ -28,4 +28,29 @@ describe('lazy auth construction', () => {
       else process.env.BETTER_AUTH_SECRET = savedSecret;
     }
   });
+
+  // The actual CI smoke path: a fresh process with no DATABASE_URL (and
+  // no .env for Bun to auto-load — cwd is a temp dir) imports the whole
+  // tRPC router and enumerates procedures. A subprocess keeps this
+  // independent of the in-process auth singleton above.
+  test('tRPC router imports and enumerates procedures without DATABASE_URL', () => {
+    const env = { ...process.env };
+    delete env.DATABASE_URL;
+    delete env.BETTER_AUTH_SECRET;
+    const routerPath = `${import.meta.dir}/../../src/server/trpc.ts`;
+    const proc = Bun.spawnSync(
+      [
+        process.execPath,
+        '-e',
+        `const { appRouter } = await import(${JSON.stringify(routerPath)});` +
+          'console.log(Object.keys(appRouter._def.procedures).length);',
+      ],
+      { cwd: '/tmp', env },
+    );
+    expect(proc.exitCode).toBe(0);
+    expect(Number(proc.stdout.toString().trim())).toBeGreaterThan(0);
+    // Importing the full router in a cold subprocess takes seconds and
+    // far longer under parallel-agent load; the default 5s test timeout
+    // flakes.
+  }, 120_000);
 });
