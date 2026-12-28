@@ -6175,7 +6175,7 @@ export default {
       milestone: 'Milestone',
       milestoneFilter: 'Milestone filter',
       draftFilter: 'Draft filter',
-      draftAny: 'Draft: any',
+      draftAny: 'Draft (any)',
       draftOnly: 'Draft only',
       readyOnly: 'Ready only',
       filter: 'Filter',

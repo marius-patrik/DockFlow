@@ -1283,7 +1283,7 @@ export function SlidePanel() {
               )}
             </div>
             {showSettings.presenterView && (
-              <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto rounded bg-neutral-900 p-3 text-white">
+              <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto rounded bg-foreground p-3 text-background">
                 <div className="text-sm">
                   {formatShowClock(showElapsed)} · {new Date().toLocaleTimeString()} ·{' '}
                   {presenter.position}/{presenter.total}

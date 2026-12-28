@@ -205,7 +205,7 @@ function SortableElement({
         <button
           type="button"
           aria-label={`Drag ${def?.label ?? instance.elementId}`}
-          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-[9px] font-medium whitespace-nowrap text-primary-foreground shadow active:cursor-grabbing"
+          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow active:cursor-grabbing"
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
@@ -233,7 +233,7 @@ function SortableElement({
         } ${editMode ? 'pointer-events-none' : ''}`}
       >
         {collapsedSidebar && editMode && !COLLAPSED_VISIBLE.has(instance.elementId) ? (
-          <span className="truncate px-1 py-1 text-[10px] text-muted-foreground">{def?.label}</span>
+          <span className="truncate px-1 py-1 text-mini text-muted-foreground">{def?.label}</span>
         ) : (
           <Renderer region={region} instance={instance} />
         )}
@@ -273,7 +273,7 @@ export function ShellRegion({
       } ${editMode && isOver ? 'bg-primary/5' : ''} ${className}`}
     >
       {editMode ? (
-        <span className="pointer-events-none absolute top-0 left-1 z-30 -translate-y-1/2 rounded bg-primary px-1 text-[9px] font-medium tracking-wide text-primary-foreground uppercase">
+        <span className="pointer-events-none absolute top-0 left-1 z-30 -translate-y-1/2 rounded bg-primary px-1 text-micro font-medium tracking-wide text-primary-foreground uppercase">
           {label}
         </span>
       ) : null}
@@ -288,7 +288,7 @@ export function ShellRegion({
         ))}
       </SortableContext>
       {editMode && instances.length === 0 ? (
-        <span className="px-2 py-1 text-[11px] text-muted-foreground italic">
+        <span className="px-2 py-1 text-caption text-muted-foreground italic">
           Drop elements here
         </span>
       ) : null}

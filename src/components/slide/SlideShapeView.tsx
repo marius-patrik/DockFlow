@@ -520,7 +520,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
   const content = (
     <>
       {shape.kind === 'image' && shape.picturePlaceholder && !shape.imageDataUrl && (
-        <div className="flex h-full w-full items-center justify-center border-2 border-dashed border-gray-400 bg-gray-100 text-gray-500">
+        <div className="flex h-full w-full items-center justify-center border-2 border-dashed border-border bg-muted text-muted-foreground">
           <span style={{ fontSize: 16 * fontScale }}>▦ {shape.text || 'Click to add picture'}</span>
         </div>
       )}

@@ -303,7 +303,7 @@ export function CommandPalette({
     >
       <Command shouldFilter={false}>
         {omnibarContribution ? (
-          <div className="flex items-center gap-1.5 px-2 pt-1.5 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 px-2 pt-1.5 text-caption text-muted-foreground">
             <span className="flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 font-medium text-accent-foreground">
               <Search size={14} />
               {t('omnibar.global', { defaultValue: 'Global' })}

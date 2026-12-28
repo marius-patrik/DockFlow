@@ -397,7 +397,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
               return (
                 <div key={suggestion.id}>
                   {groupHeading ? (
-                    <p className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-muted-foreground">
+                    <p className="px-2 pt-1.5 pb-0.5 text-caption font-medium text-muted-foreground">
                       {groupHeading}
                     </p>
                   ) : null}
@@ -638,7 +638,7 @@ export function CommandCentre() {
           type="button"
           onClick={() => openGlobalPalette()}
           aria-label={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
-          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-[13px] text-muted-foreground hover:text-foreground"
+          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-sm text-muted-foreground hover:text-foreground"
         >
           <Search className="size-3.5 shrink-0" />
           <span className="min-w-0 truncate">{workspace}</span>

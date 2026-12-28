@@ -532,7 +532,7 @@ function PinnedListElement({ region }: ShellElementProps) {
               >
                 <Icon size={16} animateOnHover />
                 {id === 'git' && changedCount > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-[9px] leading-3 text-primary-foreground">
+                  <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-micro leading-3 text-primary-foreground">
                     {changedCount}
                   </span>
                 ) : panelIds.includes(id) ? (
@@ -617,7 +617,7 @@ function PinnedListElement({ region }: ShellElementProps) {
                   {id === 'git' && changedCount > 0 ? (
                     <span
                       data-panel-menu-badge=""
-                      className="shrink-0 rounded-full px-1.5 text-[10px] leading-4 font-medium tabular-nums group-data-[collapsible=icon]:hidden"
+                      className="shrink-0 rounded-full px-1.5 text-mini leading-4 font-medium tabular-nums group-data-[collapsible=icon]:hidden"
                       style={{
                         background: 'var(--panel-menu-badge-background)',
                         color: 'var(--panel-menu-badge-foreground)',
