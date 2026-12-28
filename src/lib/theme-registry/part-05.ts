@@ -6,8 +6,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Radius scale (STYLING-ENGINE §G): derived from --radius by default,
   // each step independently overridable; Tailwind rounded-* utilities
   // resolve through these vars (@theme inline in index.css).
-  length('Shape', 'radius-sm', 'Radius small', 'calc(var(--radius) - 4px)', 0, 2, 0.0625, 'rem'),
-  length('Shape', 'radius-md', 'Radius medium', 'calc(var(--radius) - 2px)', 0, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'radius-sm',
+    'Radius small',
+    'max(0px, calc(var(--radius) - 4px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'radius-md',
+    'Radius medium',
+    'max(0px, calc(var(--radius) - 2px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
   length('Shape', 'radius-lg', 'Radius large', 'var(--radius)', 0, 2, 0.0625, 'rem'),
   length('Shape', 'radius-xl', 'Radius XL', 'calc(var(--radius) + 4px)', 0, 2.5, 0.0625, 'rem'),
   length('Shape', 'radius-2xl', 'Radius 2XL', 'calc(var(--radius) + 8px)', 0, 3, 0.0625, 'rem'),
@@ -449,10 +467,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   {
     group: 'Controls',
     name: '--segmented-trigger-radius',
-    label: 'Segmented trigger radius',
+    label: 'Segmented trigger radius (concentric)',
     type: 'text',
-    dark: 'var(--radius-md)',
-    light: 'var(--radius-md)',
+    dark: 'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
+    light: 'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
   },
   color(
     'Controls',

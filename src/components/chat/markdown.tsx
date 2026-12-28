@@ -389,5 +389,9 @@ export function Markdown({
     );
   }
 
-  return <div className="flex min-w-0 flex-col gap-2.5 break-words">{blocks}</div>;
+  return (
+    <div data-prose className="flex min-w-0 flex-col gap-2.5 break-words">
+      {blocks}
+    </div>
+  );
 }
