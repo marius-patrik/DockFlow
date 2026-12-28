@@ -618,6 +618,7 @@ svg.lucide.size-40,
      the chrome surface density — never by the forms surface, so form
      density cannot shrink the bars. --min-target-size is 24px stock
      (WCAG 2.2 AA), 44px in touch mode. */
+  --min-target-size: 24px;
   --chrome-control-height: 1.75rem;
   --min-target-size: 24px;
   --chrome-element-height: max(

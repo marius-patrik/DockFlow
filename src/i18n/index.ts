@@ -7068,3 +7068,8 @@ syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);
 
 export default i18n;
+        percyChat: 'Percy',
+      percy: 'Percy',
+      percyUnavailable: 'Percy is unavailable for this account.',
+        pageSurface: 'Document page',
+  lng: 'en',
