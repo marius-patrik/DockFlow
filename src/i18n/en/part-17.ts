@@ -418,6 +418,8 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    voiceBlocked: 'Allow the microphone in your browser site settings, then try again.',
+    voiceNotHeard: 'Speak a little closer to the microphone, then try again.',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',

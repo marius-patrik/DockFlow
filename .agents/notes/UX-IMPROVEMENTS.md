@@ -859,13 +859,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail.
-- [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:
+- [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
   — generic starters with no context, deduped and capped, EN/CS/SK,
   picking fills the composer draft for review and never sends;
-  `src/lib/panel-ux/suggested-prompts.ts`, unit tests in
-  `tests/unit/panel-ux.test.ts`. Remaining: voice input.)
+  `src/lib/panel-ux/suggested-prompts.ts`. Voice input: the shared
+  composer carries a mic where Web Speech recognition exists —
+  interim words live, final transcripts appended to the draft for
+  review and never sent, recognition locale follows the UI language,
+  blocked/not-heard states explain themselves EN/CS/SK, no mic where
+  recognition is absent; `src/components/chat/voice-dictation.tsx`,
+  unit tests in `tests/unit/panel-ux.test.ts`.)
 
 ### Browser
 - [ ] **P0** Address bar: lock/identity, search vs URL clarity, history

@@ -590,6 +590,8 @@ export default {
     diagramConnected: 'Tvary prepojené.',
     diagramAligned: 'Výber zarovnaný.',
     diagramDistributed: 'Výber rozložený.',
+    voiceBlocked: 'Povoľte mikrofón v nastaveniach webu v prehliadači a skúste to znova.',
+    voiceNotHeard: 'Hovorte o niečo bližšie k mikrofónu a skúste to znova.',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',
