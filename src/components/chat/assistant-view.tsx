@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -19,6 +20,7 @@ import { type Conversation, useConversationHistory } from './api';
 import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
 import { DraftRestoredNotice } from './draft-restored-notice';
 import { MessageView, TypingIndicator } from './message-view';
+import { SuggestedPrompts } from './suggested-prompts';
 import { useChatDraft } from './use-chat-draft';
 
 /**
@@ -246,6 +248,11 @@ export function AssistantView({
                   : t('assistantUnavailable')}
               </EmptyDescription>
             </EmptyHeader>
+            {!draft ? (
+              <EmptyContent>
+                <SuggestedPrompts onPick={setDraft} />
+              </EmptyContent>
+            ) : null}
           </Empty>
         ) : (
           messages.map((message) => (
