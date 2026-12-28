@@ -145,3 +145,12 @@ direct/relay/idle/offline). Panel shows health warnings, cert
 domains, and per-peer direct address or DERP relay, traffic,
 tags, shared-node and last-seen. `remote.tailscaleBugReport`
 runs `bugreport` and returns/copies the support ID. EN/CS/SK.
+
+## Slice 6 additions
+
+`remote.tailscaleUpdateCheck` runs `tailscale update --dry-run` only —
+reporting an available client update never installs one. Output is
+parsed tolerantly (`parse-update-check.ts`: current/latest versions,
+updateAvailable true/false, unknown stays null rather than faking
+up-to-date). Panel diagnostics gains a Check-for-updates button with a
+plain toast result. EN/CS/SK.

@@ -1367,7 +1367,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     );
     const drop = await caller.dropPlan({ fileNames: ['a.bmp', 'b.heic'] });
     assert(
-      drop.plan[0].action === 'open-as-document' && drop.plan[1].action === 'status',
+      drop.plan[0].action === 'open-as-document' && drop.plan[1].action === 'open-as-document',
       'drop plan honest',
     );
   } finally {

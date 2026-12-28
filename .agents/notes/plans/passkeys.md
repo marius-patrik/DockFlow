@@ -1,12 +1,13 @@
 # Passkey support (WebAuthn) — plan
 
 Status: implemented 2026-12-28 — Patrik approved D1 (install
-`@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin, off until
-set). Slices 1-3 built in this branch; merge needs `db:push`
-(additive `passkey` table) + API restart + hard-reload, and
-`PASSKEY_RP_ID`/`PASSKEY_ORIGIN` set in `.env` to enable UI.
-Headless virtual-authenticator ceremony not yet run (load/ENOSPC
-/tmp); verify after merge on the ts.net origin.
+`@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin). Row 150
+slice: RP config also derives from the deployment's single https
+trusted origin (desktop Tailscale Serve origin enables passkeys with
+zero extra env) or a localhost PUBLIC_URL, explicit env validated
+fail-closed (`src/server/resolve-passkey-config.ts`); the client
+shows passkey UI only on origins the ceremony accepts. Enrol +
+verify ceremony on the desktop origin outstanding.
 2FA (TOTP + backup codes) is implemented on `agent/login-polish`
 (`.agents/notes/plans/login-2fa.md`); this plan stacks on that branch
 (`agent/passkey-plan`) and covers passkeys only.

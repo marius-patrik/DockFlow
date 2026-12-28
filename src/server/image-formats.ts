@@ -27,6 +27,7 @@ import {
   newId,
   savePsd,
 } from './image-core';
+import { decodeExternalImage, needsExternalDecoder } from './image-decoders';
 
 /**
  * Slice 14 server side: accessibility preferences persistence (§25,
@@ -178,6 +179,14 @@ export async function importDocumentFormat(
       .toBuffer({ resolveWithObject: true });
     img = { width: info.width, height: info.height, data: new Uint8Array(data) };
     void meta;
+  }
+  if (!img && needsExternalDecoder(format)) {
+    const decoded = await decodeExternalImage(format, buffer);
+    const { data, info } = await sharp(decoded)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    img = { width: info.width, height: info.height, data: new Uint8Array(data) };
   }
   if (!img) {
     const { data, info } = await sharp(buffer)

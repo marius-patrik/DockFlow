@@ -7,7 +7,7 @@ box in `.agents/notes/parity/` checked + verified. Keep current same-change.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `.agents/notes/parity/` — parity means every box checked + verified.
   checklists in `.agents/notes/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `.agents/notes/plans/document-content-controls.md`).
-- Database parity likewise: `.agents/notes/parity/database.md` (191 items, 31 checked /
+- DB programme (the actual database, not the editor): `.agents/notes/parity/database.md` (191 items, 31 checked /
   160 open at 2026-12-28 audit vs the 2026-12-27 DB design research;
   46 tables, owner-scoped single-user foundation checked, workspaces/
   nodes/RLS/migrations/search/blobs/audit/backup/DB-tests open).

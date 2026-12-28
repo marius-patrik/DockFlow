@@ -276,8 +276,15 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    or db importing either; one allowlisted server-only lib file
    (`src/lib/blender/export-gltf.ts` → `node:zlib`) in
    `import-boundaries-baseline.json`, shrink-only. Type-aware lint
-   (typescript-eslint type-checked rules) still pending Patrik's
-   dependency pick; Biome stays formatter + fast lint.
+   spike DONE 2026-12-28 (Patrik approved): no new dependency —
+   Biome's nursery `noFloatingPromises` (types domain) measured
+   7 findings across src/scripts/tests (3,745 files, ~24s), all 7
+   fixed (void IIFEs, exitFullscreen catch, illustrator renderer
+   catch). Gate: `bun run lint:type-aware`
+   (`biome.type-aware.json` extends base, rule = error), kept out
+   of the default fast lint because type-aware analysis costs
+   ~24s; typescript-eslint rejected (second linter + TS 7 has no
+   JS compiler API). Wiring into CI verify is the follow-up.
 5. **Worktree-by-default dispatch** — DONE: `scripts/dispatch.ts`
    (slot + worktree + `.slot.env`, no shared-checkout mode; slot claim
    creates the worktree by default, `--no-worktree` explicit opt-out),

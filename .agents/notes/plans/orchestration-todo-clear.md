@@ -61,7 +61,7 @@ DB (programme row 34 sliced, not one row):
 - 115 schema_version JSONB; 116 audit_events + outbox;
   117 agent-chat seq/cursors; 118 workspaces + RLS + cross-tenant
   tests (approved 13:59); 119 nodes identity + playlist joins;
-  120 search projection; 122 UUIDv7 ratchet; 130 DB parity checklist
+  120 search projection; 122 UUIDv7 ratchet; 130 DB programme checklist
   closes when slices land
 
 Anyone:
