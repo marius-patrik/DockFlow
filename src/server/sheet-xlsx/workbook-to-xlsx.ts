@@ -7,6 +7,7 @@ import { themeToXml } from '../../lib/sheet-theme-xml';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
+import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
 
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const computed = withComputedValues(workbook);
@@ -275,7 +276,8 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
   const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
-  return postProcessPageSetup(computed, buffer);
+  // Named cell styles (slice 15) inject after page-setup post-processing.
+  return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
 }
 
 /**
@@ -356,14 +358,3 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
   }
   return zip.generateAsync({ type: 'nodebuffer' });
 }
-import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
-      ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
-  const buffer = await wb.xlsx.writeBuffer();
-  return injectCellStylesIntoXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
-import { addCellStylesToXlsx } from './cell-styles-xml';
-  return addCellStylesToXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
-  return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
-  const styled = await addCellStylesToXlsx(buffer, workbook);
-  return postProcessPageSetup(computed, styled);
-  const processed = await postProcessPageSetup(computed, buffer);
-  return addCellStylesToXlsx(processed, workbook);

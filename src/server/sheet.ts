@@ -620,9 +620,7 @@ export const sheetRouter = t.router({
   ...sheetLinksProcedures,
   ...sheetPageSetupProcedures,
   ...sheetThemesProcedures,
-  ...sheetCellStyleProcedures,
   ...sheetAuditProcedures,
-  ...sheetCellStyleProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

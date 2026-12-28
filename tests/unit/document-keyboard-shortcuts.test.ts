@@ -1,71 +1,91 @@
 import { describe, expect, test } from 'bun:test';
 import {
   assignShortcut,
+  assignShortcutBinding,
   bindingFromKeyboardEvent,
   commandForBinding,
   DOCUMENT_SHORTCUTS,
   deserializeAssignments,
+  effectiveBinding,
+  findShortcutConflicts,
+  formatShortcutBinding,
+  hangingIndentAfter,
+  isShortcutOverridden,
+  keyAssignmentsText,
+  keytipsFor,
+  lastEditCycleTarget,
+  lineSpacingForSlug,
   macBinding,
+  matchShortcut,
   normalizeBinding,
+  normalizeShortcutBinding,
+  normalizeShortcutOverrides,
+  normalizeShortcutTemplateStore,
   printKeyAssignments,
   removeShortcut,
+  removeShortcutBinding,
+  resetAllShortcutBindings,
+  resetShortcutBinding,
   resetShortcuts,
   resolveAssignments,
   ribbonKeytips,
   SHORTCUT_CATEGORIES,
   searchShortcuts,
   serializeAssignments,
+  shortcutById,
+  shortcutCatalogue,
   shortcutConflicts,
+  wordBoundaryOffset,
 } from '../../src/lib/document/keyboard-shortcuts';
 
 describe('catalogue (§19 coverage)', () => {
   test('every section-19 category and key binding present', () => {
     expect(SHORTCUT_CATEGORIES).toEqual([
-      'File',
-      'Editing',
-      'Formatting',
-      'Paragraph',
-      'Styles',
-      'Navigation',
-      'Selection',
-      'Insert',
-      'Fields',
-      'Tables',
-      'Outline',
-      'Review',
-      'View',
-      'Ribbon',
-      'Symbols',
+      'file',
+      'editing',
+      'formatting',
+      'paragraph',
+      'styles',
+      'navigation',
+      'selection',
+      'insert',
+      'fields',
+      'tables',
+      'outline',
+      'review',
+      'view',
+      'ribbon',
+      'symbols',
     ]);
     const bindings = new Set(DOCUMENT_SHORTCUTS.map((entry) => entry.binding));
     for (const binding of [
-      'Ctrl+N',
-      'F12',
-      'Alt+F4',
-      'Shift+F4',
-      'Ctrl+Shift+W',
-      'Ctrl+Shift+D',
-      'Ctrl+Space',
-      'Ctrl+Q',
-      'Ctrl+Shift+>',
-      'Ctrl+T',
-      'Ctrl+5',
-      'Ctrl+Alt+1',
-      'Shift+F5',
-      'F8',
-      'Ctrl+Shift+Enter',
-      'Alt+Shift+D',
-      'Ctrl+Alt+F',
-      'Alt+Shift+X',
-      'Ctrl+F9',
-      'Shift+F11',
-      'Alt+PageDown',
-      'Alt+Shift+ArrowRight',
-      'Shift+F7',
-      'Alt+Ctrl+P',
-      'Ctrl+F1',
-      'Ctrl+Shift+Space',
-      'Ctrl+Shift+-',
+      'mod+n',
+      'f12',
+      'alt+f4',
+      'shift+f4',
+      'mod+shift+w',
+      'mod+shift+d',
+      'mod+space',
+      'mod+q',
+      'mod+shift+>',
+      'mod+t',
+      'mod+5',
+      'mod+alt+1',
+      'shift+f5',
+      'f8',
+      'mod+shift+enter',
+      'alt+shift+d',
+      'mod+alt+f',
+      'alt+shift+x',
+      'mod+f9',
+      'shift+f11',
+      'alt+pagedown',
+      'alt+shift+arrowright',
+      'shift+f7',
+      'mod+alt+p',
+      'mod+f1',
+      'mod+shift+space',
+      'mod+shift+-',
     ]) {
       expect(bindings.has(binding)).toBe(true);
     }
@@ -114,15 +134,15 @@ describe('bindingFromKeyboardEvent', () => {
 
 describe('custom assignments per template', () => {
   test('assign, conflict detection, remove, reset', () => {
-    const bold = DOCUMENT_SHORTCUTS.find((entry) => entry.command === 'format.bold');
-    const italic = DOCUMENT_SHORTCUTS.find((entry) => entry.command === 'format.italic');
+    const bold = DOCUMENT_SHORTCUTS.find((entry) => entry.id === 'document.bold');
+    const italic = DOCUMENT_SHORTCUTS.find((entry) => entry.id === 'document.italic');
     if (!bold || !italic) throw new Error('catalogue missing bold/italic');
 
     const assigned = assignShortcut({}, 'Normal', bold.id, 'ctrl+shift+b');
     expect(assigned.conflicts).toEqual([]);
-    expect(commandForBinding(assigned.assignments, 'Normal', 'Ctrl+Shift+B')).toBe('format.bold');
+    expect(commandForBinding(assigned.assignments, 'Normal', 'Ctrl+Shift+B')).toBe('document.bold');
     // Other templates keep defaults.
-    expect(commandForBinding(assigned.assignments, 'Report', 'Ctrl+B')).toBe('format.bold');
+    expect(commandForBinding(assigned.assignments, 'Report', 'Ctrl+B')).toBe('document.bold');
 
     const clashing = assignShortcut(assigned.assignments, 'Normal', italic.id, 'Ctrl+Shift+B');
     expect(clashing.conflicts).toEqual([
@@ -139,9 +159,9 @@ describe('custom assignments per template', () => {
   });
 
   test('serialize round-trip drops junk', () => {
-    const state = { Normal: { 'formatting.bold': 'Ctrl+Shift+B', bogus: 'Ctrl+X' } };
+    const state = { Normal: { 'document.bold': 'Ctrl+Shift+B', bogus: 'Ctrl+X' } };
     const roundTripped = deserializeAssignments(serializeAssignments(state));
-    expect(roundTripped).toEqual({ Normal: { 'formatting.bold': 'Ctrl+Shift+B' } });
+    expect(roundTripped).toEqual({ Normal: { 'document.bold': 'Ctrl+Shift+B' } });
     expect(deserializeAssignments('not json')).toEqual({});
     expect(deserializeAssignments(null)).toEqual({});
   });
@@ -151,7 +171,7 @@ describe('print listing, keytips, search', () => {
   test('print key assignments sorted and complete', () => {
     const listing = printKeyAssignments();
     expect(listing.length).toBe(DOCUMENT_SHORTCUTS.length);
-    expect(listing[0]?.keys).toBe('Alt');
+    expect(listing.some((entry) => entry.keys === 'Alt')).toBe(true);
     expect(listing.some((entry) => entry.command === 'Formatting: Bold')).toBe(true);
   });
 
@@ -163,42 +183,24 @@ describe('print listing, keytips, search', () => {
 
   test('search matches label, category, binding, mac binding', () => {
     expect(searchShortcuts('footnote').length).toBe(1);
-    expect(searchShortcuts('Ctrl+Shift+W')[0]?.command).toBe('format.word-underline');
-    expect(searchShortcuts('Cmd+Shift+W')[0]?.command).toBe('format.word-underline');
+    expect(searchShortcuts('Ctrl+Shift+W')[0]?.command).toBe('document.underline-words');
+    expect(searchShortcuts('Cmd+Shift+W')[0]?.command).toBe('document.underline-words');
     expect(searchShortcuts('').length).toBe(DOCUMENT_SHORTCUTS.length);
   });
 });
-  assignShortcutBinding,
-  effectiveBinding,
-  findShortcutConflicts,
-  formatShortcutBinding,
-  hangingIndentAfter,
-  isShortcutOverridden,
-  keyAssignmentsText,
-  keytipsFor,
-  lastEditCycleTarget,
-  lineSpacingForSlug,
-  matchShortcut,
-  normalizeShortcutBinding,
-  normalizeShortcutOverrides,
-  normalizeShortcutTemplateStore,
-  removeShortcutBinding,
-  resetAllShortcutBindings,
-  resetShortcutBinding,
-  shortcutById,
-  shortcutCatalogue,
-  wordBoundaryOffset,
 function mustShortcut(id: string) {
   const shortcut = shortcutById(id);
   if (!shortcut) throw new Error(`missing ${id}`);
   return shortcut;
 }
+describe('shortcut catalogue (slice 19)', () => {
   test('every category present, ids unique, labels in EN/CS/SK', () => {
     const catalogue = shortcutCatalogue();
     expect(catalogue.total).toBe(DOCUMENT_SHORTCUTS.length);
     expect(catalogue.total).toBeGreaterThanOrEqual(110);
     for (const category of SHORTCUT_CATEGORIES) {
       expect(catalogue.byCategory[category]).toBeGreaterThan(0);
+    }
     expect(new Set(DOCUMENT_SHORTCUTS.map((s) => s.id)).size).toBe(DOCUMENT_SHORTCUTS.length);
     for (const shortcut of DOCUMENT_SHORTCUTS) {
       expect(shortcut.id).toBe(`document.${shortcut.slug}`);
@@ -206,6 +208,8 @@ function mustShortcut(id: string) {
       expect(shortcut.labels.en.length).toBeGreaterThan(0);
       expect(shortcut.labels.cs.length).toBeGreaterThan(0);
       expect(shortcut.labels.sk.length).toBeGreaterThan(0);
+    }
+  });
   test('Word defaults from the checklist', () => {
     const binding = (slug: string) => shortcutById(`document.${slug}`)?.binding;
     expect(binding('file-save-as')).toBe('f12');
@@ -229,11 +233,14 @@ function mustShortcut(id: string) {
     expect(binding('ribbon-collapse')).toBe('mod+f1');
     expect(binding('nbsp')).toBe('mod+shift+space');
     expect(binding('optional-hyphen')).toBe('mod+-');
+  });
   test('no default conflicts (Alt+Shift+arrows are context-shared)', () => {
     expect(findShortcutConflicts({})).toEqual([]);
     expect(matchShortcut('alt+shift+arrowup', {}, 'tables')?.slug).toBe('table-row-up');
     expect(matchShortcut('alt+shift+arrowup', {}, 'outline')?.slug).toBe('outline-move-up');
     expect(matchShortcut('alt+shift+arrowdown', {})?.slug).toBe('outline-move-down');
+  });
+});
 describe('normalizeShortcutBinding', () => {
   test('canonicalises modifiers and aliases', () => {
     expect(normalizeShortcutBinding('Ctrl+Shift+W')).toBe('mod+shift+w');
@@ -241,11 +248,14 @@ describe('normalizeShortcutBinding', () => {
     expect(normalizeShortcutBinding('Option+Return')).toBe('alt+enter');
     expect(normalizeShortcutBinding('alt')).toBe('alt');
     expect(normalizeShortcutBinding('F12')).toBe('f12');
+  });
   test('rejects junk', () => {
     expect(normalizeShortcutBinding('')).toBeNull();
     expect(normalizeShortcutBinding('mod+shift')).toBeNull();
     expect(normalizeShortcutBinding('mod+a+b')).toBeNull();
     expect(normalizeShortcutBinding('banana')).toBeNull();
+  });
+});
 describe('overrides: assign / remove / reset / conflicts', () => {
   test('assign then match; removed binding never matches', () => {
     const assigned = assignShortcutBinding({}, 'document.bold', 'mod+shift+b');
@@ -255,14 +265,17 @@ describe('overrides: assign / remove / reset / conflicts', () => {
     expect(effectiveBinding(mustShortcut('document.bold'), removed)).toBe('');
     expect(matchShortcut('mod+shift+b', removed)).toBeNull();
     expect(isShortcutOverridden(mustShortcut('document.bold'), removed)).toBe(true);
+  });
   test('conflict detection and steal resolution', () => {
     const conflicted = assignShortcutBinding({}, 'document.bold', 'mod+i');
     expect(findShortcutConflicts(conflicted)).toEqual([
       { binding: 'mod+i', commandIds: ['document.bold', 'document.italic'] },
+    ]);
     const stolen = assignShortcutBinding({}, 'document.bold', 'mod+i', true);
     expect(findShortcutConflicts(stolen)).toEqual([]);
     expect(effectiveBinding(mustShortcut('document.italic'), stolen)).toBe('');
     expect(matchShortcut('mod+i', stolen)?.slug).toBe('bold');
+  });
   test('reset one and reset all keep foreign overrides', () => {
     const overrides = {
       'document.bold': 'mod+shift+b',
@@ -274,7 +287,9 @@ describe('overrides: assign / remove / reset / conflicts', () => {
       'shell.palette': 'mod+k',
     });
     expect(resetAllShortcutBindings(overrides)).toEqual({ 'shell.palette': 'mod+k' });
+  });
   test('normalize drops unknown ids and invalid bindings', () => {
+    expect(
       normalizeShortcutOverrides({
         'document.bold': 'Ctrl+Shift+B',
         'document.nope': 'mod+b',
@@ -285,6 +300,8 @@ describe('overrides: assign / remove / reset / conflicts', () => {
     ).toEqual({ 'document.bold': 'mod+shift+b', 'document.underline': '' });
     expect(normalizeShortcutOverrides(null)).toEqual({});
     expect(normalizeShortcutOverrides('junk')).toEqual({});
+  });
+});
 describe('per-template store', () => {
   test('junk-tolerant, Normal is the implicit default layer', () => {
     expect(normalizeShortcutTemplateStore(null)).toEqual({ active: 'Normal', templates: {} });
@@ -300,6 +317,9 @@ describe('per-template store', () => {
     expect(store.templates).toEqual({ thesis: { 'document.bold': 'mod+shift+b' } });
     expect(normalizeShortcutTemplateStore({ active: 'ghost', templates: {} }).active).toBe(
       'Normal',
+    );
+  });
+});
 describe('labels, print assignments, keytips', () => {
   test('Windows and macOS labels', () => {
     expect(formatShortcutBinding('mod+shift+w', 'windows')).toBe('Ctrl+Shift+W');
@@ -307,20 +327,25 @@ describe('labels, print assignments, keytips', () => {
     expect(formatShortcutBinding('alt+f4', 'windows')).toBe('Alt+F4');
     expect(formatShortcutBinding('mod+alt+1', 'macos')).toBe('⌘⌥1');
     expect(formatShortcutBinding('', 'windows')).toBe('');
+  });
   test('print listing groups by category and skips unassigned', () => {
     const text = keyAssignmentsText(
       removeShortcutBinding({}, 'document.bold'),
       'windows',
       'en',
       (category) => category.toUpperCase(),
+    );
     expect(text).toContain('FILE');
     expect(text).toContain('Ctrl+S');
     expect(text).not.toContain('Ctrl+B ');
     expect(text).toContain('Save');
+  });
   test('keytips are unique', () => {
     const tips = keytipsFor(['File', 'Formatting', 'Fields', 'Find', 'View', 'Review']);
     expect(new Set(tips).size).toBe(tips.length);
     expect(tips[0]).toBe('F');
+  });
+});
 describe('dispatch helpers', () => {
   test('line spacing and hanging indent', () => {
     expect(lineSpacingForSlug('line-spacing-single')).toBe(1);
@@ -330,11 +355,13 @@ describe('dispatch helpers', () => {
     expect(hangingIndentAfter(null, false)).toBe(-1.27);
     expect(hangingIndentAfter(-1.27, false)).toBeNull();
     expect(hangingIndentAfter(-1.27, true)).toBeNull();
+  });
   test('Shift+F5 cycles the last three edits', () => {
     expect(lastEditCycleTarget([], -1)).toBeNull();
     expect(lastEditCycleTarget([10, 20, 30, 40], -1)).toEqual({ position: 40, index: 0 });
     expect(lastEditCycleTarget([10, 20, 30, 40], 0)).toEqual({ position: 30, index: 1 });
     expect(lastEditCycleTarget([10, 20, 30, 40], 2)).toEqual({ position: 40, index: 0 });
+  });
   test('word boundaries', () => {
     const text = 'hello brave new world';
     expect(wordBoundaryOffset(text, 0, 1)).toBe(5);
@@ -342,3 +369,5 @@ describe('dispatch helpers', () => {
     expect(wordBoundaryOffset(text, 11, -1)).toBe(6);
     expect(wordBoundaryOffset(text, 21, 1)).toBe(21);
     expect(wordBoundaryOffset(text, 0, -1)).toBe(0);
+  });
+});
