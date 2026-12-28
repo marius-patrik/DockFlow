@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  defaultPreferences as blenderDefaults,
   blenderResolutionScale,
   blenderShowGizmos,
-  defaultPreferences as blenderDefaults,
 } from '../../src/lib/blender/workspaces';
 import {
   cadRecoveryIntervalMs,
   DEFAULT_CAD_PREFERENCES,
   snapSketchPoint,
 } from '../../src/lib/cad/customisation';
-import { imageWheelZooms, resolveImageCanvasColour } from '../../src/lib/image-workspace';
 import {
   loadVectorPreferences,
   nudgeDistance,
@@ -17,6 +16,7 @@ import {
   vectorCanvasCursor,
 } from '../../src/lib/illustrator/preferences';
 import { defaultVectorPreferences } from '../../src/lib/illustrator/workspace';
+import { imageWheelZooms, resolveImageCanvasColour } from '../../src/lib/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,
@@ -39,8 +39,12 @@ describe('settings dead keys group B wiring', () => {
 
   test('cad autosaveIntervalSec recovery interval', () => {
     expect(cadRecoveryIntervalMs(DEFAULT_CAD_PREFERENCES)).toBe(300_000);
-    expect(cadRecoveryIntervalMs({ ...DEFAULT_CAD_PREFERENCES, autosaveIntervalSec: 0 })).toBeNull();
-    expect(cadRecoveryIntervalMs({ ...DEFAULT_CAD_PREFERENCES, autosaveIntervalSec: 60 })).toBe(60_000);
+    expect(
+      cadRecoveryIntervalMs({ ...DEFAULT_CAD_PREFERENCES, autosaveIntervalSec: 0 }),
+    ).toBeNull();
+    expect(cadRecoveryIntervalMs({ ...DEFAULT_CAD_PREFERENCES, autosaveIntervalSec: 60 })).toBe(
+      60_000,
+    );
   });
 
   test('pcb snapToPins nearest pin, reducedMotion, touchTargetScale', () => {
@@ -52,11 +56,17 @@ describe('settings dead keys group B wiring', () => {
     expect(nearestPinSnap({ x: 5, y: 5 }, pins, 1.27)).toBeNull();
     expect(nearestPinSnap({ x: 0, y: 0 }, pins, 0)).toBeNull();
     expect(resolvePcbReducedMotion(DEFAULT_PCB_PREFERENCES, true)).toBe(true);
-    expect(resolvePcbReducedMotion({ ...DEFAULT_PCB_PREFERENCES, reducedMotion: 'full' }, true)).toBe(false);
-    expect(resolvePcbReducedMotion({ ...DEFAULT_PCB_PREFERENCES, reducedMotion: 'reduce' }, false)).toBe(true);
+    expect(
+      resolvePcbReducedMotion({ ...DEFAULT_PCB_PREFERENCES, reducedMotion: 'full' }, true),
+    ).toBe(false);
+    expect(
+      resolvePcbReducedMotion({ ...DEFAULT_PCB_PREFERENCES, reducedMotion: 'reduce' }, false),
+    ).toBe(true);
     expect(pcbTouchTargetMinHeightPx(DEFAULT_PCB_PREFERENCES)).toBe(28);
     expect(pcbTouchTargetMinHeightPx({ ...DEFAULT_PCB_PREFERENCES, touchTargetScale: 2 })).toBe(56);
-    expect(pcbTouchTargetMinHeightPx({ ...DEFAULT_PCB_PREFERENCES, touchTargetScale: 99 })).toBe(70);
+    expect(pcbTouchTargetMinHeightPx({ ...DEFAULT_PCB_PREFERENCES, touchTargetScale: 99 })).toBe(
+      70,
+    );
   });
 
   test('vector keyboardIncrement/canvasColor/preciseCursors', () => {
