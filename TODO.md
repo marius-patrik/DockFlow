@@ -224,6 +224,8 @@ order.
 - [ ] **15** Document next (§15 Lists built on
       `agent/document-lists` stacked on tables: 330/461; §16 Equations next;
       §5/§7/§8/§12/§13 stacks merge-pending)
+- [ ] **15** Document next (§12 Sections built merge-pending:
+      317/472; §13 Styles & Style Sets next)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **17** 3D 39 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking + 36 scripting/add-ons + 37 workspaces/editors + 38 keyboard/mouse/input built stacked; §21 performance/large scenes next)
@@ -299,8 +301,8 @@ merge.
       presence transport), flip compound clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–38 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
-- [ ] **35** Document 162/627 merged (192/599 on stack) — §8
-      Mailings, §9 Review, sections
+- [ ] **35** Document 304/485 merged (317/472 on stack) — §13
+      Styles, §14 Tables, §15 Lists
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision

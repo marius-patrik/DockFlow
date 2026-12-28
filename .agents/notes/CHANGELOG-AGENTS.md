@@ -5809,3 +5809,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.lists.*` auto-MCP, gallery submenu, EN/CS/SK. Parity
   318 -> 330 checked / 461 open. In-table/caption numbering wiring
   stays open.
+- 2026-12-27: Document §12 Sections (docs/plans/document-sections.md):
+  pure engine src/lib/document/sections.ts (Word sectPr semantics,
+  insert/delete/start-type/link-to-previous with unlink-copies,
+  per-section page numbering with even/odd filler, Typst clauses,
+  docx sectPr generate/parse round-trip, master-document
+  subdocument ops), sectionBreak block node, Layout → Breaks section
+  controls, document.sections.* auto-MCP, EN/CS/SK; unit tests 9/9
+  new. Parity 304 → 317 checked / 472 open.
