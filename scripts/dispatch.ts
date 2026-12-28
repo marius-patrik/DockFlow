@@ -7,6 +7,7 @@
  * filled in. Integration is the mirror: scripts/merge-queue.ts.
  *
  * Usage: bun scripts/dispatch.ts <task-slug> [--stack-on <branch>]
+ *        bun scripts/dispatch.ts --check --running <n>  (capacity watchdog)
  *
  * Dependent work stacks (Patrik 2026-12-28, native GitHub PR stacks):
  * --stack-on <parent-branch> branches off the parent tip and the PR
@@ -21,6 +22,15 @@ import { admissionDecision as pileAdmissionDecision } from './landing-policy';
 import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '..');
+// Capacity check (Patrik 2026-12-28 21:23): --check delegates to the
+// watchdog — exit 1 with refill assignments while running < cap.
+if (process.argv[2] === '--check') {
+  const proc = Bun.spawnSync(
+    ['bun', 'scripts/capacity-watchdog.ts', '--check', ...process.argv.slice(3)],
+    { cwd: root, stdout: 'inherit', stderr: 'inherit' },
+  );
+  process.exit(proc.exitCode ?? 1);
+}
 const task = process.argv[2];
 const stackAt = process.argv.indexOf('--stack-on');
 const stackOn = stackAt >= 0 ? process.argv[stackAt + 1] : undefined;

@@ -311,6 +311,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   >25 files (human deep review), 3 gates/CI/secrets/AGENTS/ADR/frozen
   tests (human-only decision, agent drafts). Never edit gates, CI,
   `tests/acceptance/` or baselines to make your own change pass.
+- **Capacity at max, enforced** (Patrik 2026-12-28 21:23): coordinators keep running = load-aware cap (default 8/VM) at all times; refill in the same turn a slot finishes, never wait to be prodded. `bun scripts/dispatch.ts --check --running <n>` exits 1 with concrete TODO refill assignments while below cap (Percy odd rows + integration, Annie even rows; dependent rows stack on the active branch sharing their files); 5-min `dockflow-capacity.timer` writes `.capacity-status.json`. Status counts are measured and reconciled (TODO = active + unclaimed + blocked/other) before quoting.
 - Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- bun run
   typecheck` (max 2 concurrent; editing/reading unlimited).
 - Branch model (Patrik 2026-12-28, do whatever makes it better):

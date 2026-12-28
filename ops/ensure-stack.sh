@@ -70,8 +70,8 @@ render_unit() {
 }
 
 
-# Install/refresh + enable the branch sync (5 min) and branch hygiene
-# (30 min) timers. Independent of the serving stack: merged-branch
+# Install/refresh + enable the branch sync (5 min), capacity watchdog
+# (5 min) and branch hygiene (30 min) timers. Independent of the serving stack: merged-branch
 # cleanup and local=remote enforcement must run on any checkout host,
 # including when the app stack itself is stopped/served elsewhere.
 install_branch_timers() {
@@ -85,6 +85,19 @@ install_branch_timers() {
     rm -f "$tmp"
   done
   "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
+  # Capacity watchdog (Patrik 2026-12-28 21:23): 5-min timer writing
+  # .capacity-status.json with refill assignments; coordinators spawn
+  # them and dispatch --check exits 1 while below cap.
+  for unit in dockflow-capacity.service dockflow-capacity.timer; do
+    tmp=$(mktemp)
+    render_unit "$OPS_DIR/systemd/$unit" > "$tmp"
+    if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
+      cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
+      "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload
+    fi
+    rm -f "$tmp"
+  done
+  "$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-capacity.timer >/dev/null 2>&1 || true
   # Runner worktree pinned to origin/dev (ops/branch-hygiene.sh
   # self-updates it); bootstrap once.
   RUNNER=$DOCKFLOW_BRANCH_HYGIENE_RUNNER
@@ -122,7 +135,8 @@ if [ "${1:-}" = "--render-only" ]; then
     render_unit "$OPS_DIR/systemd/$unit.service" > "$out/$unit.service"
   done
   for unit in dockflow-branch-sync.service dockflow-branch-sync.timer \
-    dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
+    dockflow-branch-hygiene.service dockflow-branch-hygiene.timer \
+    dockflow-capacity.service dockflow-capacity.timer; do
     render_unit "$OPS_DIR/systemd/$unit" > "$out/$unit"
   done
   for unit in dockflow-backup.service dockflow-backup.timer; do

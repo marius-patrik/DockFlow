@@ -10,6 +10,7 @@ apps/native/gen/
 .postgres-data/
 .data/user-profiles/
 .slot.env
+.capacity-status.json
 .venv-litellm/
 data/
 .data/user-profiles/
