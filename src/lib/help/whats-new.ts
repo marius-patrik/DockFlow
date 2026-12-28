@@ -26,7 +26,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
     surface: 'Vector → Prepress',
   },
-  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
+  {
+    date: '2026-12-28',
+    title:
+      'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle',
+    surface: 'Sheet → Formula Auditing',
+    target: { kind: 'panel', panelId: 'sheet' },
+  },
   {
     date: '2026-12-28',
     title:
@@ -84,12 +90,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
-    surface: 'CAD',
-  },
-  {
-    date: '2026-12-28',
-    title:
       'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
     surface: 'Slide',
   },
@@ -138,7 +138,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
+      'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit faces, edges or vertices with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
     surface: 'CAD',
   },
   {
@@ -159,6 +159,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
     surface: 'Document → Insert',
   },
