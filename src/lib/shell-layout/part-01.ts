@@ -451,6 +451,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     id: `chevron-${direction}`,
     label: `Chevron ${direction}`,
     description: `Placeable chevron pointing ${direction}; decorative by default (never collapses anything), action editable in the inspector.`,
+    description: `Decorative chevron pointing ${direction}; inspector can assign an action (toggle sidebar / secondary areas).`,
     allowedRegions: ALL,
     multi: true,
   })),
