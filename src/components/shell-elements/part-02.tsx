@@ -1,4 +1,4 @@
-import { Minus, PanelBottom, PanelLeft, PanelRight, PanelTop, Square } from 'lucide-react';
+import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import {
   ChevronDown,
@@ -7,9 +7,6 @@ import {
   ChevronUp,
   Clock,
   LayoutGrid,
-  Maximize2,
-  Minimize,
-  X,
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
@@ -42,13 +39,7 @@ import {
 import { APP_VERSION } from '@/lib/help/app-version';
 import { formatAppVersion } from '@/lib/help/format-app-version';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import {
-  closeActivePanel,
-  maximizeActivePanel,
-  openPanel,
-  toggleSecondaryPanel,
-  toggleSecondarySidebar,
-} from '@/lib/layout';
+import { openPanel, toggleSecondaryPanel, toggleSecondarySidebar } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
@@ -296,97 +287,6 @@ export function SecondarySidebarToggleElement({ region }: ShellElementProps) {
   );
 }
 
-/**
- * Window controls (appearance.windowControls: macos / windows / custom /
- * none). Functional layout controls, not decoration: close closes the
- * active panel, minimise toggles the sidebar, maximise maximises/restores
- * the active panel group. ONE renderer for every style: macOS traffic
- * lights and Windows caption buttons are parameter presets (variable
- * bundles in index.css keyed off html[data-window-controls], pinned as
- * data by the macos/windows profile colour layers), never separate
- * components. Every painted dimension/colour/order is a registered
- * --window-control-* theme var (lib/theme.ts): button box, disc, glyph,
- * hover/disabled states and flex order. The only preset datum CSS cannot
- * express is the maximise glyph choice, in the table below. Close/
- * maximise with no panel open are visibly inert (muted, tooltip says why)
- * instead of silently doing nothing.
- */
-export const WINDOW_CONTROL_PRESETS = {
-  macos: { maximizeGlyph: Maximize2 },
-  windows: { maximizeGlyph: Square },
-  custom: { maximizeGlyph: Maximize2 },
-} as const;
-
-export function WindowControlsElement() {
-  const style = useSetting<string>('appearance.windowControls');
-  const { toggleSidebar, state: sidebarState } = useSidebar();
-  const activePanelId = useAppStore((state) => state.activePanelId);
-  const [maximized, setMaximized] = useState(false);
-  useKeybindingsVersion();
-  if (style !== 'macos' && style !== 'windows' && style !== 'custom') return null;
-  const hasPanel = activePanelId !== null;
-  const sidebarLabel = sidebarState === 'collapsed' ? 'Show sidebar' : 'Hide sidebar';
-  const controls = [
-    {
-      id: 'close',
-      label: hasPanel ? 'Close panel' : 'Close panel (no panel open)',
-      shortcut: bindingLabel('window.close-panel'),
-      disabled: !hasPanel,
-      pressed: undefined as boolean | undefined,
-      onClick: () => {
-        if (hasPanel) closeActivePanel();
-      },
-      glyph: X,
-    },
-    {
-      id: 'minimize',
-      label: sidebarLabel,
-      shortcut: bindingLabel('view.toggle-sidebar'),
-      disabled: false,
-      pressed: sidebarState === 'collapsed',
-      onClick: toggleSidebar,
-      glyph: Minus,
-    },
-    {
-      id: 'maximize',
-      label: hasPanel
-        ? maximized
-          ? 'Restore panel'
-          : 'Maximize panel'
-        : 'Maximize panel (no panel open)',
-      shortcut: bindingLabel('window.maximize'),
-      disabled: !hasPanel,
-      pressed: maximized,
-      onClick: () => {
-        if (!hasPanel) return;
-        maximizeActivePanel();
-        setMaximized((value) => !value);
-      },
-      glyph: maximized ? Minimize : WINDOW_CONTROL_PRESETS[style].maximizeGlyph,
-    },
-  ];
-  return (
-    <span className="window-controls-cluster group/window-controls">
-      {controls.map(({ id, label, shortcut, disabled, pressed, onClick, glyph: Glyph }) => (
-        <Tip key={id} content={label} shortcut={shortcut || undefined}>
-          <button
-            type="button"
-            data-window-control={id}
-            aria-label={label}
-            aria-disabled={disabled || undefined}
-            aria-pressed={pressed}
-            onClick={onClick}
-          >
-            <span data-window-control-disc>
-              <Glyph />
-            </span>
-          </button>
-        </Tip>
-      ))}
-    </span>
-  );
-}
-
 export const CHEVRON_ICONS = {
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
@@ -450,7 +350,6 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'sidebar-toggle': SidebarToggleElement,
   'secondary-panel-toggle': SecondaryPanelToggleElement,
   'secondary-sidebar-toggle': SecondarySidebarToggleElement,
-  'window-controls': () => <WindowControlsElement />,
   'window-title': WindowTitleElement,
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,

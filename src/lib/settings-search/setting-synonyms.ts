@@ -64,8 +64,6 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.tabStyle': 'tab shape pills rounded karty tvar',
   'appearance.highlightStyle': 'selection highlight active zvyraznenie zvyrazneni',
   'appearance.mainCorners': 'rounded corners radius rohy zaoblenie zaobleni',
-  'appearance.windowControls':
-    'traffic lights minimise minimize maximise maximize close buttons mac windows ovladacie prvky',
   'appearance.motion': 'animation animations transitions pohyb animacie animace',
   'appearance.windowMinimizeEffect':
     'minimize minimise genie scale window animation minimalizovat minimalizacia',

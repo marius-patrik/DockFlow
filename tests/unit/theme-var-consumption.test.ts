@@ -16,9 +16,6 @@ describe('theme var consumption (P0 #26)', () => {
   test('previously dead vars are wired at their surfaces', () => {
     expect(read('src/components/AuthControls/part-01.tsx')).toContain('w-(--account-menu-width)');
     expect(read('src/components/SetupChecklist.tsx')).toContain('var(--setup-checklist-gap)');
-    expect(read('src/index.css')).toContain(
-      'padding-inline: var(--window-control-cluster-padding-inline)',
-    );
     expect(read('src/lib/build-monaco-widget-colors.ts')).toContain(
       "'diffEditorGutter.insertedLineBackground': diffGutterInsert",
     );

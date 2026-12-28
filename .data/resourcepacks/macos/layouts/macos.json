@@ -13,7 +13,6 @@
     "appearance.statusbarPlacement": "inset",
     "appearance.mainCorners": "rounded",
     "appearance.floatingCorners": "rounded",
-    "appearance.windowControls": "macos",
     "appearance.toastPosition": "top-right",
     "general.omnibarLocation": "hidden",
     "general.secondaryPanelEnabled": false,
@@ -24,14 +23,6 @@
       "version": 6,
       "regions": {
         "titlebar": [
-          {
-            "instanceId": "titlebar-window-controls",
-            "elementId": "window-controls",
-            "flexGrow": 0,
-            "flexShrink": 1,
-            "flexBasis": "auto",
-            "align": "auto"
-          },
           {
             "instanceId": "titlebar-menubar",
             "elementId": "menubar",

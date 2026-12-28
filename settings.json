@@ -2507,31 +2507,6 @@
           ]
         },
         {
-          "key": "appearance.windowControls",
-          "label": "Window controls",
-          "description": "Functional window controls in the titlebar: close panel, toggle sidebar, maximise/restore panel. macOS and Windows are parameter presets over one --window-control-* theme-variable set (button box, disc, glyph, order, hover/disabled); Custom uses the variable defaults so every value is yours. Place the Window controls element in shell layout edit mode.",
-          "type": "select",
-          "default": "custom",
-          "options": [
-            {
-              "label": "None",
-              "value": "none"
-            },
-            {
-              "label": "macOS traffic lights",
-              "value": "macos"
-            },
-            {
-              "label": "Windows buttons",
-              "value": "windows"
-            },
-            {
-              "label": "Custom (theme variables)",
-              "value": "custom"
-            }
-          ]
-        },
-        {
           "key": "appearance.motion",
           "label": "Motion",
           "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Durations/easings are --motion-* theme variables; reduced/off and OS reduced-motion always win over them. Applies immediately.",

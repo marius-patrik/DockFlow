@@ -17,7 +17,6 @@ describe('default Dockflow layout', () => {
     const ids = (region: 'titlebar' | 'statusbar' | 'sidebar') =>
       config.regions[region].map((instance) => instance.elementId);
     expect(ids('titlebar')).toEqual([
-      'window-controls',
       'window-title',
       'menubar',
       'window-title',
