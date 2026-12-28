@@ -95,7 +95,9 @@ try {
         .catch(() => false)
     ) {
       // Account does not exist yet: switch to sign-up and create it.
-      await domClick(page.getByRole('button', { name: /Create account/i }).last());
+      // Exact toggle label: /Create account/i also matches the
+      // onboarding card behind the dialog.
+      await domClick(page.getByRole('button', { name: 'New here? Create account', exact: true }));
       await page.waitForTimeout(800);
       const name = page.locator('#auth-name');
       if (await name.isVisible().catch(() => false)) await name.fill('E2E Test');
@@ -108,12 +110,35 @@ try {
         .catch(() => undefined);
     }
   }
-  const signedIn = !(await page
-    .getByRole('button', { name: 'Sign in', exact: true })
-    .last()
-    .isVisible()
-    .catch(() => false));
-  check('sign in with test account', signedIn);
+  // Session truth, not button visibility (a hidden Sign in button in a
+  // collapsed sidebar false-passed this check while signed out).
+  const sessionEmail = await page
+    .evaluate(async () => {
+      const session = await (await fetch('/api/auth/get-session')).json();
+      return session?.user?.email as string | undefined;
+    })
+    .catch(() => undefined);
+  check('sign in with test account', sessionEmail === EMAIL, sessionEmail ?? 'no session');
+
+  // Explorer/Terminal need host access (docs/plans/host-access.md),
+  // which new accounts start without. On a fresh database (CI) the
+  // test account is the first user = machine owner, so it can grant
+  // itself through the same admin mutation Settings uses; on a
+  // long-lived database the owner grants it once and this is a no-op
+  // 403. Either way the panel checks below fail honestly if the
+  // grant is missing.
+  await page
+    .evaluate(async () => {
+      const session = await (await fetch('/api/auth/get-session')).json();
+      const userId = session?.user?.id as string | undefined;
+      if (!userId) return;
+      await fetch('/api/trpc/admin.setHostAccess?batch=1', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ 0: { userId, hostAccess: true } }),
+      });
+    })
+    .catch(() => undefined);
 
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
