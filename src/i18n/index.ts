@@ -2373,12 +2373,7 @@ export const resources = {
         settingsDeletePreset: 'Delete preset',
         settingsPresetName: 'Preset name for current EQ',
         settingsSavePreset: 'Save current EQ',
-        settingsScrobble: 'Scrobble services',
-        settingsScrobbleHint:
-          'Connect Last.fm, ListenBrainz or Libre.fm. A service scrobbles once it is enabled, named and credentialed; tokens are never stored in settings.',
-        settingsUsername: 'Username',
         settingsEnabled: 'Enabled',
-        settingsScrobbleActive: '{{count}} service(s) ready to scrobble',
         settingsLibraryRoots: 'Library roots',
         settingsLibraryRootsHint:
           'Workspace folders scanned into the library on the schedule above.',
