@@ -11,8 +11,8 @@ import {
   isShellRegionHidden,
   parseShellLayout,
 } from '@/lib/shell-layout';
-import packageJson from '../../package.json';
 import tauriConf from '../../apps/native/tauri.conf.json';
+import packageJson from '../../package.json';
 
 // Built-in profiles ship as resource packs; the layout layer is YAML.
 const layoutDoc = (pack: string) =>
