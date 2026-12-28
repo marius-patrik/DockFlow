@@ -190,6 +190,8 @@ export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[
   ],
   layout: [
     { id: 'layout.save', label: 'Save layout' },
+    { id: 'layout.undo', label: 'Previous layout' },
+    { id: 'layout.redo', label: 'Next layout' },
     { id: 'layout.reset', label: 'Reset layout (close all)' },
     { id: 'layout.edit-shell', label: 'Edit shell layout' },
   ],

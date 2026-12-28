@@ -791,4 +791,38 @@ export default {
     cameoShape: 'Cameo shape',
     moveTabRight: 'Move tab right',
   },
+  dataLoss: {
+    bufferRecovered: 'Unsaved changes recovered',
+    scrollbackRecovered: '— scrollback recovered from the previous session —',
+    movedToTrash: 'Moved to trash',
+    trashKept: '{{path}} is kept in the trash for 30 days.',
+    undo: 'Undo',
+    restored: 'Restored',
+    renamed: 'Renamed',
+    discardSnapshot: 'Changes discarded — snapshot kept in the trash for 30 days.',
+    discardUntrackedBody:
+      '{{path}} will be moved to the trash, where it is kept for 30 days and can be restored.',
+    discardStagedBody:
+      'Staged and working-tree changes to {{path}} will be discarded, restoring the HEAD version. A snapshot is kept in the trash for 30 days.',
+    discardWorktreeBody:
+      'Working-tree changes to {{path}} will be discarded (any staged copy is kept). A snapshot is kept in the trash for 30 days.',
+    syncSaved: 'All changes saved to your account',
+    syncSyncing: 'Syncing to your account…',
+    syncOffline: 'Offline — changes are saved locally and retry on reconnect',
+    syncConflict: 'Sync conflict — a newer copy exists on the server; local copy kept',
+    syncConflictChoose: 'Sync conflict — choose which settings copy to keep',
+    syncConflictTitle: 'Settings changed on the server',
+    syncConflictBody:
+      'Another tab or device saved newer settings. Your copy here is unchanged until you choose; these settings differ:',
+    syncConflictSetting: 'Setting',
+    syncConflictMine: 'Mine',
+    syncConflictServer: 'Server',
+    syncConflictKeepMine: 'Keep mine',
+    syncConflictUseServer: 'Use server',
+    layoutUndo: 'Previous layout',
+    layoutRedo: 'Next layout',
+    layoutRestored: 'Layout restored',
+    layoutNoEarlier: 'No earlier layout in history',
+    layoutNoLater: 'No later layout in history',
+  },
 };

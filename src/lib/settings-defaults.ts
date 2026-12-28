@@ -14,6 +14,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.prefetchStrategy': 'pinned',
   'general.confirmDestructive': true,
   'general.confirmCloseDirty': true,
+  'general.trashRetentionDays': 30,
   'general.notifySuccess': true,
   'general.notifyInfo': true,
   'general.notifyWarning': true,

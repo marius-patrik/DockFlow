@@ -51,9 +51,10 @@ import {
   SHELL_REGION_VISIBILITY_KEYS,
   SHELL_REGIONS,
 } from '@/lib/shell-layout';
+import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 export {
@@ -75,6 +76,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const title = surfaceTitle(surface);
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const { data: session } = useSession();
   const adminStatus = useQuery({
     ...trpc.admin.status.queryOptions(),
@@ -192,10 +194,12 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         const userId = session.user.id;
         settingsSaveQueue.enqueue(async () => {
           if (!isCurrentAccount(epoch)) return;
-          const result = await saveMutation.mutateAsync({
-            data: next,
-            baseUpdatedAt: settingsServerUpdatedAt() ?? undefined,
-          });
+          const result = await saveSettingsWithConflictChoice(
+            (baseUpdatedAt) => saveMutation.mutateAsync({ data: next, baseUpdatedAt }),
+            () => client.settings.get.query(),
+            next,
+            settingsServerUpdatedAt() ?? undefined,
+          );
           noteSettingsServerUpdatedAt(result.updatedAt);
           if (!isCurrentAccount(epoch)) return;
           saveLocalSettings(next, result.updatedAt, userId);
@@ -215,7 +219,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         toast.add({ title: `${title} saved`, description: 'Stored in this browser.' });
       }
     },
-    [session, saveMutation.mutateAsync, title],
+    [session, saveMutation.mutateAsync, title, client],
   );
 
   // Account switch: the form reloads that account's own local mirror, so

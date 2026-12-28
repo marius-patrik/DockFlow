@@ -13,6 +13,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.prefetchStrategy': 'preload performance speed rychlost',
   'general.confirmDestructive': 'delete warning prompt ask confirmation potvrdenie potvrzeni',
   'general.confirmCloseDirty': 'unsaved warning prompt discard neulozene neulozene',
+  'general.trashRetentionDays': 'trash retention deleted recover days kos smazane obnovit dni',
   'appearance.sidebarPosition': 'side panel left right bocny panel',
   'appearance.sidebarCollapsed': 'hide sidebar rail skryt',
   'appearance.sidebarWidth': 'side panel width sirka',

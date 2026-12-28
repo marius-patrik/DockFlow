@@ -746,49 +746,93 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [ ] **P0** Autosave everywhere with visible saved/saving/unsaved state;
   dirty indicators on tabs, documents, settings, diagrams.
+  (Editor autosave modes + tab dirty dot + statusbar sync element
+  saved/syncing/offline/conflict, now EN/CS/SK; settings/layout save
+  queues report into it. Remaining: per-surface saved state on
+  documents/diagrams/settings themselves.)
 - [ ] **P0** Undo/redo for every mutation class: file delete/rename/move,
   git discard, DB row edit/delete, keychain delete (trash), settings
   change, layout change, profile switch, context-menu edit — accept:
   undo matrix checked; `mod+z` scope is the focused surface.
+  (Matrix now: file delete → trash + Undo toast, rename/move → Undo
+  toast, git discard → trash snapshot + Undo toast, keychain delete →
+  trash, layout change → history step back/forward. DB row edit/delete now Undo-toast
+  (inverse values / snapshot re-insert). Remaining: settings change,
+  profile switch, context-menu edit,
+  `mod+z` scope audit.)
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
-  actions. (Typed-confirmation mechanism done: `requireTypedText` on
-  `requestConfirm`, host arms only on exact match EN/CS/SK,
-  unit-tested; GitHub discussion/branch/tag/review-comment deletes
-  migrated off native `window.confirm`. Remaining: adopt typed
-  confirmation at vault/account irreversible actions and audit every
-  destructive call site for consequence + reversibility copy.)
+  actions.
+  (Delete/discard confirmations name the path, consequence and trash
+  reversibility EN/CS/SK. Typed-confirmation mechanism done:
+  `requireTypedText` on `requestConfirm`, host arms only on exact
+  match EN/CS/SK, unit-tested; GitHub discussion/branch/tag/
+  review-comment deletes migrated off native `window.confirm`.
+  Remaining: adopt typed confirmation at vault/account irreversible
+  actions and audit every destructive surface against this copy rule.)
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
-  (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
-  conversation across Chat/ACP/Percy composers, account-scoped
-  localStorage, debounced write + flush on unmount/pagehide,
-  clear-on-send writes through so sent text never resurrects,
-  "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
-  unsaved editor buffers, terminal scrollback, form inputs.)
-  (Phase 8: reload/close confirms while editor files are dirty, so the
-  window-close path no longer loses edits silently; buffer restore
-  itself remains.)
+  (Chat drafts done phase 27; editor hot-exit buffers now
+  account-scoped with 30-day expiry + "Unsaved changes recovered"
+  notice EN/CS/SK, untitled buffer account-scoped, terminal
+  scrollback persisted account-scoped — 500 lines/128k chars, 7-day
+  expiry, recovered banner in-terminal. Generic form inputs:
+  `useFormRecovery` + `src/lib/form-recovery/` persist text fields
+  account-scoped (7-day expiry, caps, secret-named fields never
+  stored), restore with a "recovered" notice + discard, clear on
+  submit; adopted in GitHub create issue/pull and new-file forms.
+  Remaining: adopt in the remaining long forms.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
+  (Statusbar sync element covers saved/syncing/offline/conflict
+  EN/CS/SK; layout conflict retry keeps the local copy. Settings
+  conflicts now surface a diff/choice dialog from the sync element
+  (TODO row 47): a stale base no longer 409s every later save, an
+  identical server copy adopts its base as already-synced, and a
+  genuine difference lists each disagreeing key with local/server
+  values for Keep mine / Use server — neither side overwritten
+  before the choice, EN/CS/SK, unit tests in
+  `tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
+  and screenshot evidence, so the box stays open.)
 - [ ] **P1** Version history for documents/diagrams/settings/profiles
   with restore; trash with retention setting for files/keychain/chats.
+  (File trash: delete/discard payloads kept 30 days with list/restore
+  procedures and opportunistic purge; keychain trash exists.
+  Retention is the `general.trashRetentionDays` setting (1–365,
+  default 30, server purge honours it per account).
+  Remaining: chat trash, version history for
+  documents/diagrams/profiles; settings history in flight in group D.)
 - [ ] **P1** Backup/export: one-click export of workspace data, settings,
   profiles, keychain (encrypted) with restore verification.
+  (Server backup/restore with checksum manifest + drill in
+  `ops/backup.md`; keychain encrypted export/import exists.
+  One-click in-app local export landed (TODO row 47): Help centre
+  Export backup downloads every local Dockflow entry (settings,
+  layout, profiles, panel state) as one dated JSON with a manifest;
+  secret-looking keys are excluded and counted, never exported —
+  unit tests 2/2, EN/CS/SK. Restore verification landed (TODO row
+  47): Help centre Restore backup verifies the manifest before
+  writing anything, refuses secret/foreign keys even in a crafted
+  file (counted), confirms count + date, restores and reloads —
+  round-trip unit tests, EN/CS/SK. Remaining: server workspace
+  data in the same export, so the box stays open.)
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
-  (Sign-out warns on dirty files via
-  `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
-  unit-tested — command-palette and account-menu paths both wired
-  (TODO row 47). Remaining: mirror-leak audit on account switch.)
+  (TODO row 47 slice: both sign-out paths — account menu and palette —
+  run `requestSignOut`, which names every dirty file in a confirm dialog
+  and keeps the session on cancel; clean buffers sign out directly.
+  Unsynced-work warning and mirror-leak audit remain, box stays open.)
+  (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
+  hot-exit buffers, untitled buffer, terminal scrollback, layout
+  history; legacy unscoped buffer keys removed unread.)
 - [x] **P2** "Time machine" layout history: step back through workspace
   arrangements. (TODO row 47 slice: every distinct arrangement saved
   is recorded in a capped local ring (`src/lib/layout-history/`,
   consecutive duplicates collapse, recording after stepping back
-  truncates the forward branch like undo); View menu Previous/Next
-  arrangement steps through it, toasting the position ("Arrangement
-  2 of 5") or explaining at either end; stepped arrangements persist
+  truncates the forward branch like undo); View menu and Layout
+  context-menu Previous/Next arrangement step through it, toasting the
+  position or explaining at either end; stepped arrangements persist
   as current without re-recording. Unit tests in
   `tests/unit/layout-history.test.ts`.)
 
