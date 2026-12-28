@@ -73,7 +73,8 @@ export const RETOUCH_CASES: RetouchCase[] = [
     id: 'red-eye',
     group: 'Repair',
     title: 'Red Eye pupil size + darken amount',
-    detail: 'Red-dominance pupil detection; pupil size and darken amount scale the correction toward the green/blue average.',
+    detail:
+      'Red-dominance pupil detection; pupil size and darken amount scale the correction toward the green/blue average.',
     status: 'handled',
     procedure: probe,
   },
@@ -99,7 +100,8 @@ export const RETOUCH_CASES: RetouchCase[] = [
     id: 'sponge',
     group: 'Tone tools',
     title: 'Sponge saturate/desaturate + vibrance toggle',
-    detail: 'Flow-weighted saturation scaling; vibrance toggle weights muted colours more than already-saturated ones.',
+    detail:
+      'Flow-weighted saturation scaling; vibrance toggle weights muted colours more than already-saturated ones.',
     status: 'handled',
     procedure: probe,
   },

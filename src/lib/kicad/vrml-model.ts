@@ -80,7 +80,7 @@ class Parser {
   }
 
   private parseNode(): VrmlNode | null {
-    let token = this.peek();
+    const token = this.peek();
     if (token === 'DEF') {
       this.take();
       const name = this.take() ?? '';
@@ -136,7 +136,11 @@ class Parser {
       if (strings.length) return strings;
       return numbers;
     }
-    if (token === 'DEF' || token === 'USE' || (token !== undefined && /^[A-Za-z]/.test(token) && token !== 'TRUE' && token !== 'FALSE')) {
+    if (
+      token === 'DEF' ||
+      token === 'USE' ||
+      (token !== undefined && /^[A-Za-z]/.test(token) && token !== 'TRUE' && token !== 'FALSE')
+    ) {
       const node = this.parseNode();
       return node ? [node] : [];
     }
@@ -189,7 +193,22 @@ function transformMatrix(node: VrmlNode): Mat4 {
   const center = numbers(node, 'center');
   let m = identity();
   const translate = (x: number, y: number, z: number): Mat4 => [
-    1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z, 0, 0, 0, 1,
+    1,
+    0,
+    0,
+    x,
+    0,
+    1,
+    0,
+    y,
+    0,
+    0,
+    1,
+    z,
+    0,
+    0,
+    0,
+    1,
   ];
   m = multiply(m, translate(t[0] ?? 0, t[1] ?? 0, t[2] ?? 0));
   if (center.length >= 3) m = multiply(m, translate(center[0]!, center[1]!, center[2]!));
@@ -201,14 +220,25 @@ function transformMatrix(node: VrmlNode): Mat4 {
     const sn = Math.sin(angle);
     const ic = 1 - c;
     m = multiply(m, [
-      c + x * x * ic, x * y * ic - z * sn, x * z * ic + y * sn, 0,
-      y * x * ic + z * sn, c + y * y * ic, y * z * ic - x * sn, 0,
-      z * x * ic - y * sn, z * y * ic + x * sn, c + z * z * ic, 0,
-      0, 0, 0, 1,
+      c + x * x * ic,
+      x * y * ic - z * sn,
+      x * z * ic + y * sn,
+      0,
+      y * x * ic + z * sn,
+      c + y * y * ic,
+      y * z * ic - x * sn,
+      0,
+      z * x * ic - y * sn,
+      z * y * ic + x * sn,
+      c + z * z * ic,
+      0,
+      0,
+      0,
+      0,
+      1,
     ]);
   }
-  if (s.length >= 3)
-    m = multiply(m, [s[0]!, 0, 0, 0, 0, s[1]!, 0, 0, 0, 0, s[2]!, 0, 0, 0, 0, 1]);
+  if (s.length >= 3) m = multiply(m, [s[0]!, 0, 0, 0, 0, s[1]!, 0, 0, 0, 0, s[2]!, 0, 0, 0, 0, 1]);
   if (center.length >= 3) m = multiply(m, translate(-center[0]!, -center[1]!, -center[2]!));
   return m;
 }
@@ -216,7 +246,11 @@ function transformMatrix(node: VrmlNode): Mat4 {
 const rgbToHex = (rgb: number[]): string =>
   `#${rgb
     .slice(0, 3)
-    .map((v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0'))
+    .map((v) =>
+      Math.max(0, Math.min(255, Math.round(v * 255)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
     .join('')}`;
 
 /** Tessellate a VRML primitive (y-up local space) into vertices/faces. */
@@ -269,9 +303,7 @@ function primitiveGeometry(node: VrmlNode): { vertices: Vec3[]; faces: ModelMesh
     vertices.push([0, height / 2, 0]);
     for (let seg = 0; seg < segments; seg += 1) {
       const next = (seg + 1) % segments;
-      faces.push(
-        ...triangulatePolygon(vertices, [seg * 2, next * 2, next * 2 + 1, seg * 2 + 1]),
-      );
+      faces.push(...triangulatePolygon(vertices, [seg * 2, next * 2, next * 2 + 1, seg * 2 + 1]));
       faces.push(...triangulatePolygon(vertices, [bottomCenter, next * 2, seg * 2]));
       if (topRadius > 0)
         faces.push(...triangulatePolygon(vertices, [topCenter, seg * 2 + 1, next * 2 + 1]));

@@ -5,8 +5,6 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
-import { getAuth } from './auth';
-import { auth, serverConfig } from './auth';
 import { getAuth, serverConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
@@ -29,7 +27,6 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
-const port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
 // lazy so importing the router (CI smokes, no .env) never throws.
 getAuth();

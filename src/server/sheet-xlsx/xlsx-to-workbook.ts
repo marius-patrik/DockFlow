@@ -11,6 +11,7 @@ import {
 } from '../../lib/sheet-model';
 import { paperSizeFromCode } from '../../lib/sheet-page-setup';
 import { themeFromXml } from '../../lib/sheet-theme-xml';
+import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 import { parseCellStylesFromXlsx } from './parse-cell-styles-from-xlsx';
@@ -402,7 +403,11 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     if (/print_(area|titles)/i.test(entry.name)) continue;
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
-  const parsedStyles = await parseCellStylesFromXlsx(bytes).catch(() => null);
+  const parsedStyles =
+    (await parseCellStylesFromXlsx(bytes).catch(() => null)) ??
+    (await readCellStylesFromXlsx(bytes)
+      .then((namedStyles) => ({ ...namedStyles, deletedBuiltInCellStyles: [] as string[] }))
+      .catch(() => null));
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
   return {
     definedNames,
@@ -445,13 +450,3 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
   };
 }
-import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
-import { readCellStylesFromXlsx } from './cell-styles-xml';
-  const namedStyles = await readCellStylesFromXlsx(bytes);
-  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
-  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
-    const sheetId = sheetOrder[Number(index)];
-    if (sheetId) cellStyleAssignments[sheetId] = assignments;
-    cellStyles: namedStyles.cellStyles,
-    deletedBuiltInCellStyles: [],
-    cellStyleAssignments,

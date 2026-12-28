@@ -4,35 +4,91 @@
  * list styles, heading outline numbering and OOXML abstractNum
  * round-trip. Pure + junk-tolerant; editor attrs stay in list-format.ts.
  */
-import { toAlpha, toRoman, type NumberFormat } from './list-format';
+import { type NumberFormat, toAlpha, toRoman } from './list-format';
 
 export type FollowWith = 'tab' | 'space' | 'nothing';
 export interface ListLevelDef {
   format: string; // template with %1..%9
   style: NumberFormat | 'bullet' | 'none';
-  bullet: string; bulletFont: string; bulletSizePt: number; bulletColour: string;
+  bullet: string;
+  bulletFont: string;
+  bulletSizePt: number;
+  bulletColour: string;
   pictureBullet: string | null;
-  indentCm: number; hangingCm: number; follow: FollowWith;
-  linkedStyle: string | null; restartAfter: number | null; legal: boolean;
+  indentCm: number;
+  hangingCm: number;
+  follow: FollowWith;
+  linkedStyle: string | null;
+  restartAfter: number | null;
+  legal: boolean;
 }
-export interface MultilevelDef { id: string; name: string; levels: ListLevelDef[] }
-export interface ListStyle { id: string; name: string; builtin: boolean; def: MultilevelDef }
+export interface MultilevelDef {
+  id: string;
+  name: string;
+  levels: ListLevelDef[];
+}
+export interface ListStyle {
+  id: string;
+  name: string;
+  builtin: boolean;
+  def: MultilevelDef;
+}
 
 const lvl = (i: number, patch: Partial<ListLevelDef> = {}): ListLevelDef => ({
-  format: `%${i + 1}.`, style: 'decimal', bullet: '•', bulletFont: 'Symbol',
-  bulletSizePt: 11, bulletColour: '#000000', pictureBullet: null,
-  indentCm: 0.63 * (i + 1), hangingCm: 0.63, follow: 'tab',
-  linkedStyle: null, restartAfter: i === 0 ? null : i - 1, legal: false, ...patch,
+  format: `%${i + 1}.`,
+  style: 'decimal',
+  bullet: '•',
+  bulletFont: 'Symbol',
+  bulletSizePt: 11,
+  bulletColour: '#000000',
+  pictureBullet: null,
+  indentCm: 0.63 * (i + 1),
+  hangingCm: 0.63,
+  follow: 'tab',
+  linkedStyle: null,
+  restartAfter: i === 0 ? null : i - 1,
+  legal: false,
+  ...patch,
 });
-const mk = (id: string, name: string, fn: (i: number) => Partial<ListLevelDef>): MultilevelDef =>
-  ({ id, name, levels: Array.from({ length: 9 }, (_, i) => lvl(i, fn(i))) });
+const mk = (id: string, name: string, fn: (i: number) => Partial<ListLevelDef>): MultilevelDef => ({
+  id,
+  name,
+  levels: Array.from({ length: 9 }, (_, i) => lvl(i, fn(i))),
+});
 
 export const MULTILEVEL_GALLERY: MultilevelDef[] = [
-  mk('legal', 'Legal', (i) => ({ legal: true, format: Array.from({length:i+1},(_,j)=>`%${j+1}`).join('.') + '.' })),
-  mk('headings', 'Headings linked', (i) => ({ linkedStyle: `Heading ${i + 1}`, format: Array.from({length:i+1},(_,j)=>`%${j+1}`).join('.') + '.' })),
-  mk('outline', 'Outline', (i) => ({ style: (['upperRoman','upperAlpha','decimal','lowerAlpha','decimalParen','lowerRoman','lowerAlpha','decimal','lowerAlpha'] as const)[i], format: `%${i + 1}.` })),
-  mk('bullets', 'Bullets', (i) => ({ style: 'bullet', bullet: ['•','○','▪'][i % 3], format: '' })),
-  mk('decimal', 'Decimal multilevel', (i) => ({ format: Array.from({length:i+1},(_,j)=>`%${j+1}`).join('.') + '.' })),
+  mk('legal', 'Legal', (i) => ({
+    legal: true,
+    format: Array.from({ length: i + 1 }, (_, j) => `%${j + 1}`).join('.') + '.',
+  })),
+  mk('headings', 'Headings linked', (i) => ({
+    linkedStyle: `Heading ${i + 1}`,
+    format: Array.from({ length: i + 1 }, (_, j) => `%${j + 1}`).join('.') + '.',
+  })),
+  mk('outline', 'Outline', (i) => ({
+    style: (
+      [
+        'upperRoman',
+        'upperAlpha',
+        'decimal',
+        'lowerAlpha',
+        'decimalParen',
+        'lowerRoman',
+        'lowerAlpha',
+        'decimal',
+        'lowerAlpha',
+      ] as const
+    )[i],
+    format: `%${i + 1}.`,
+  })),
+  mk('bullets', 'Bullets', (i) => ({
+    style: 'bullet',
+    bullet: ['•', '○', '▪'][i % 3],
+    format: '',
+  })),
+  mk('decimal', 'Decimal multilevel', (i) => ({
+    format: Array.from({ length: i + 1 }, (_, j) => `%${j + 1}`).join('.') + '.',
+  })),
 ];
 
 const num = (v: unknown, d: number, lo: number, hi: number) =>
@@ -43,21 +99,51 @@ export function normalizeMultilevel(raw: unknown): MultilevelDef {
   const r = (raw ?? {}) as Record<string, unknown>;
   const levels = Array.isArray(r.levels) ? r.levels : [];
   return {
-    id: str(r.id, 'custom'), name: str(r.name, 'Custom list'),
+    id: str(r.id, 'custom'),
+    name: str(r.name, 'Custom list'),
     levels: Array.from({ length: 9 }, (_, i) => {
-      const l = (levels[i] ?? {}) as Record<string, unknown>; const base = lvl(i);
-      return { ...base,
+      const l = (levels[i] ?? {}) as Record<string, unknown>;
+      const base = lvl(i);
+      return {
+        ...base,
         format: str(l.format, base.format, 32),
-        style: (['decimal','decimalParen','lowerAlpha','upperAlpha','lowerRoman','upperRoman','padded','bullet','none'] as const).includes(l.style as never) ? l.style as ListLevelDef['style'] : base.style,
-        bullet: str(l.bullet, base.bullet, 4), bulletFont: str(l.bulletFont, base.bulletFont),
+        style: (
+          [
+            'decimal',
+            'decimalParen',
+            'lowerAlpha',
+            'upperAlpha',
+            'lowerRoman',
+            'upperRoman',
+            'padded',
+            'bullet',
+            'none',
+          ] as const
+        ).includes(l.style as never)
+          ? (l.style as ListLevelDef['style'])
+          : base.style,
+        bullet: str(l.bullet, base.bullet, 4),
+        bulletFont: str(l.bulletFont, base.bulletFont),
         bulletSizePt: num(l.bulletSizePt, base.bulletSizePt, 6, 72),
-        bulletColour: /^#[0-9a-f]{6}$/i.test(String(l.bulletColour)) ? String(l.bulletColour) : base.bulletColour,
-        pictureBullet: typeof l.pictureBullet === 'string' && l.pictureBullet.startsWith('data:image/') ? l.pictureBullet.slice(0, 200000) : null,
-        indentCm: num(l.indentCm, base.indentCm, 0, 10), hangingCm: num(l.hangingCm, base.hangingCm, 0, 5),
-        follow: (['tab','space','nothing'] as const).includes(l.follow as never) ? l.follow as FollowWith : 'tab',
+        bulletColour: /^#[0-9a-f]{6}$/i.test(String(l.bulletColour))
+          ? String(l.bulletColour)
+          : base.bulletColour,
+        pictureBullet:
+          typeof l.pictureBullet === 'string' && l.pictureBullet.startsWith('data:image/')
+            ? l.pictureBullet.slice(0, 200000)
+            : null,
+        indentCm: num(l.indentCm, base.indentCm, 0, 10),
+        hangingCm: num(l.hangingCm, base.hangingCm, 0, 5),
+        follow: (['tab', 'space', 'nothing'] as const).includes(l.follow as never)
+          ? (l.follow as FollowWith)
+          : 'tab',
         linkedStyle: typeof l.linkedStyle === 'string' ? l.linkedStyle.slice(0, 64) : null,
-        restartAfter: typeof l.restartAfter === 'number' ? Math.min(8, Math.max(0, Math.round(l.restartAfter))) : base.restartAfter,
-        legal: l.legal === true };
+        restartAfter:
+          typeof l.restartAfter === 'number'
+            ? Math.min(8, Math.max(0, Math.round(l.restartAfter)))
+            : base.restartAfter,
+        legal: l.legal === true,
+      };
     }),
   };
 }
@@ -65,12 +151,18 @@ export function normalizeMultilevel(raw: unknown): MultilevelDef {
 function styled(style: ListLevelDef['style'], v: number, legal: boolean): string {
   if (legal) return String(v).padStart(2, '0');
   switch (style) {
-    case 'lowerAlpha': return toAlpha(v);
-    case 'upperAlpha': return toAlpha(v).toUpperCase();
-    case 'lowerRoman': return toRoman(v).toLowerCase();
-    case 'upperRoman': return toRoman(v);
-    case 'padded': return String(v).padStart(2, '0');
-    default: return String(v);
+    case 'lowerAlpha':
+      return toAlpha(v);
+    case 'upperAlpha':
+      return toAlpha(v).toUpperCase();
+    case 'lowerRoman':
+      return toRoman(v).toLowerCase();
+    case 'upperRoman':
+      return toRoman(v);
+    case 'padded':
+      return String(v).padStart(2, '0');
+    default:
+      return String(v);
   }
 }
 /** Marker for item at `path` (1-based counters per level). */
@@ -85,22 +177,36 @@ export function levelMarker(def: MultilevelDef, path: number[]): string {
   });
 }
 
-export interface NumberingState { mode: 'new' | 'continue' | 'set'; value: number; resumed: boolean }
+export interface NumberingState {
+  mode: 'new' | 'continue' | 'set';
+  value: number;
+  resumed: boolean;
+}
 export function applyNumberingValue(prev: number, input: Partial<NumberingState>): NumberingState {
   const mode = input.mode === 'continue' || input.mode === 'set' ? input.mode : 'new';
-  const value = mode === 'continue' ? Math.max(0, prev) + 1
-    : Math.min(9999, Math.max(0, Math.round(input.value ?? 1)));
+  const value =
+    mode === 'continue'
+      ? Math.max(0, prev) + 1
+      : Math.min(9999, Math.max(0, Math.round(input.value ?? 1)));
   return { mode, value, resumed: mode === 'continue' };
 }
 
-export interface ListItem { text: string; level: number }
+export interface ListItem {
+  text: string;
+  level: number;
+}
 export function promoteDemote(items: ListItem[], index: number, dir: 1 | -1): ListItem[] {
-  return items.map((it, i) => i === index
-    ? { ...it, level: Math.min(8, Math.max(0, it.level + dir)) } : it);
+  return items.map((it, i) =>
+    i === index ? { ...it, level: Math.min(8, Math.max(0, it.level + dir)) } : it,
+  );
 }
 
-export const BUILTIN_LIST_STYLES: ListStyle[] = MULTILEVEL_GALLERY.map((def) =>
-  ({ id: def.id, name: def.name, builtin: true, def }));
+export const BUILTIN_LIST_STYLES: ListStyle[] = MULTILEVEL_GALLERY.map((def) => ({
+  id: def.id,
+  name: def.name,
+  builtin: true,
+  def,
+}));
 export function upsertListStyle(styles: ListStyle[], style: ListStyle): ListStyle[] {
   const clean = { ...style, builtin: false, def: normalizeMultilevel(style.def) };
   return [...styles.filter((s) => s.id !== clean.id), clean].slice(0, 50);
@@ -117,25 +223,55 @@ export function outlineNumber(headings: Array<{ level: number }>, legal = false)
     counters[l] += 1;
     for (let i = l + 1; i < 9; i++) counters[i] = 0;
     for (let i = 0; i < l; i++) if (!counters[i]) counters[i] = 1;
-    return counters.slice(0, l + 1).map((v) => legal ? String(v).padStart(2, '0') : v).join('.');
+    return counters
+      .slice(0, l + 1)
+      .map((v) => (legal ? String(v).padStart(2, '0') : v))
+      .join('.');
   });
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const NUMFMT: Record<string, string> = { decimal: 'decimal', decimalParen: 'decimal', lowerAlpha: 'lowerLetter', upperAlpha: 'upperLetter', lowerRoman: 'lowerRoman', upperRoman: 'upperRoman', padded: 'decimalZero', bullet: 'bullet', none: 'none' };
-export function abstractNumXml(def: MultilevelDef, abstractId = 0, overrides: Record<number, number> = {}): string {
-  const levels = def.levels.map((l, i) =>
-    `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${NUMFMT[l.style]}"/>` +
-    (l.restartAfter !== null ? `<w:lvlRestart w:val="${l.restartAfter + 1}"/>` : '') +
-    `<w:lvlText w:val="${esc(l.style === 'bullet' ? l.bullet : l.format)}"/>` +
-    `<w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${Math.round(l.indentCm * 567)}" w:hanging="${Math.round(l.hangingCm * 567)}"/></w:pPr>` +
-    `<w:rPr><w:rFonts w:ascii="${esc(l.bulletFont)}"/><w:color w:val="${l.bulletColour.slice(1)}"/><w:sz w:val="${Math.round(l.bulletSizePt * 2)}"/></w:rPr></w:lvl>`).join('');
-  const ov = Object.entries(overrides).map(([lvlIdx, start]) =>
-    `<w:lvlOverride w:ilvl="${lvlIdx}"><w:startOverride w:val="${start}"/></w:lvlOverride>`).join('');
-  return `<w:abstractNum w:abstractNumId="${abstractId}"><w:name w:val="${esc(def.name)}"/>${levels}</w:abstractNum>` +
-    `<w:num w:numId="${abstractId + 1}"><w:abstractNumId w:val="${abstractId}"/>${ov}</w:num>`;
+const NUMFMT: Record<string, string> = {
+  decimal: 'decimal',
+  decimalParen: 'decimal',
+  lowerAlpha: 'lowerLetter',
+  upperAlpha: 'upperLetter',
+  lowerRoman: 'lowerRoman',
+  upperRoman: 'upperRoman',
+  padded: 'decimalZero',
+  bullet: 'bullet',
+  none: 'none',
+};
+export function abstractNumXml(
+  def: MultilevelDef,
+  abstractId = 0,
+  overrides: Record<number, number> = {},
+): string {
+  const levels = def.levels
+    .map(
+      (l, i) =>
+        `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${NUMFMT[l.style]}"/>` +
+        (l.restartAfter !== null ? `<w:lvlRestart w:val="${l.restartAfter + 1}"/>` : '') +
+        `<w:lvlText w:val="${esc(l.style === 'bullet' ? l.bullet : l.format)}"/>` +
+        `<w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${Math.round(l.indentCm * 567)}" w:hanging="${Math.round(l.hangingCm * 567)}"/></w:pPr>` +
+        `<w:rPr><w:rFonts w:ascii="${esc(l.bulletFont)}"/><w:color w:val="${l.bulletColour.slice(1)}"/><w:sz w:val="${Math.round(l.bulletSizePt * 2)}"/></w:rPr></w:lvl>`,
+    )
+    .join('');
+  const ov = Object.entries(overrides)
+    .map(
+      ([lvlIdx, start]) =>
+        `<w:lvlOverride w:ilvl="${lvlIdx}"><w:startOverride w:val="${start}"/></w:lvlOverride>`,
+    )
+    .join('');
+  return (
+    `<w:abstractNum w:abstractNumId="${abstractId}"><w:name w:val="${esc(def.name)}"/>${levels}</w:abstractNum>` +
+    `<w:num w:numId="${abstractId + 1}"><w:abstractNumId w:val="${abstractId}"/>${ov}</w:num>`
+  );
 }
-export function parseAbstractNumXml(xml: string): { def: MultilevelDef; overrides: Record<number, number> } {
+export function parseAbstractNumXml(xml: string): {
+  def: MultilevelDef;
+  overrides: Record<number, number>;
+} {
   const name = /<w:name w:val="([^"]*)"/.exec(xml)?.[1] ?? 'Imported list';
   const rev = Object.fromEntries(Object.entries(NUMFMT).map(([k, v]) => [v, k]));
   const levels: unknown[] = [];
@@ -143,11 +279,18 @@ export function parseAbstractNumXml(xml: string): { def: MultilevelDef; override
     const body = m[2];
     levels[Number(m[1])] = {
       style: rev[/<w:numFmt w:val="([^"]+)"/.exec(body)?.[1] ?? 'decimal'] ?? 'decimal',
-      format: /<w:lvlText w:val="([^"]*)"/.exec(body)?.[1]?.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&') ?? '',
+      format:
+        /<w:lvlText w:val="([^"]*)"/
+          .exec(body)?.[1]
+          ?.replace(/&quot;/g, '"')
+          .replace(/&lt;/g, '<')
+          .replace(/&amp;/g, '&') ?? '',
       bullet: /<w:lvlText w:val="([^"]*)"/.exec(body)?.[1] ?? '•',
       indentCm: Number(/w:left="(\d+)"/.exec(body)?.[1] ?? 357) / 567,
       hangingCm: Number(/w:hanging="(\d+)"/.exec(body)?.[1] ?? 357) / 567,
-      restartAfter: /<w:lvlRestart w:val="(\d+)"/.test(body) ? Number(/<w:lvlRestart w:val="(\d+)"/.exec(body)![1]) - 1 : null,
+      restartAfter: /<w:lvlRestart w:val="(\d+)"/.test(body)
+        ? Number(/<w:lvlRestart w:val="(\d+)"/.exec(body)![1]) - 1
+        : null,
     };
   }
   const overrides: Record<number, number> = {};

@@ -128,9 +128,9 @@ import {
   normalizeShowSettings,
   presenterModel,
   rehearseKeep,
+  type ShowInkStroke,
   showKeyAction,
   showSequence,
-  type ShowInkStroke,
 } from '@/lib/slide-show';
 import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import {
@@ -164,7 +164,9 @@ export function SlidePanel() {
   const [presentStep, setPresentStep] = useState(0);
   const [zoomReturn, setZoomReturn] = useState<number | null>(null);
   const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
-  const [showTool, setShowTool] = useState<'arrow' | 'pen' | 'highlighter' | 'laser' | 'eraser'>('arrow');
+  const [showTool, setShowTool] = useState<'arrow' | 'pen' | 'highlighter' | 'laser' | 'eraser'>(
+    'arrow',
+  );
   const [showInk, setShowInk] = useState<ShowInkStroke[]>([]);
   const [showPaused, setShowPaused] = useState(false);
   const [showAllSlides, setShowAllSlides] = useState(false);
@@ -174,7 +176,10 @@ export function SlidePanel() {
   const [rehearsing, setRehearsing] = useState(false);
   const [showElapsed, setShowElapsed] = useState(0);
   const showStartedRef = useRef(0);
-  const rehearseRef = useRef<{ timings: Record<number, number>; slideStarted: number }>({ timings: {}, slideStarted: 0 });
+  const rehearseRef = useRef<{ timings: Record<number, number>; slideStarted: number }>({
+    timings: {},
+    slideStarted: 0,
+  });
   const inkStrokeRef = useRef<ShowInkStroke | null>(null);
   const touchRef = useRef<number | null>(null);
   const [sorter, setSorter] = useState(false);
@@ -425,6 +430,26 @@ export function SlidePanel() {
   const visibleIndexes = useMemo(() => showSequence(deck), [deck]);
   const showSettings = normalizeShowSettings(deck.showSettings);
   const clickSteps = useMemo(() => clickStepCount(slide), [slide]);
+  const endShow = useCallback(() => {
+    if (rehearsing) {
+      const timings = {
+        ...rehearseRef.current.timings,
+        [slideIndex]: Date.now() - rehearseRef.current.slideStarted,
+      };
+      if (window.confirm('Keep rehearsed timings?')) {
+        mutate(
+          rehearseKeep(deckRef.current, { timings, totalMs: Date.now() - showStartedRef.current }),
+        );
+      }
+      setRehearsing(false);
+    } else if (showInk.length && window.confirm('Keep ink annotations?')) {
+      mutate(keepShowInk(deckRef.current, showInk));
+    }
+    setShowInk([]);
+    setPresenting(false);
+    setBlankScreen(null);
+  }, [rehearsing, showInk, slideIndex, mutate]);
+
   const presentAdvance = useCallback(
     (direction: 1 | -1) => {
       if (direction === 1 && presentStep < clickSteps) {
@@ -448,26 +473,17 @@ export function SlidePanel() {
         endShow();
       }
     },
-    [presentStep, clickSteps, visibleIndexes, slideIndex, zoomReturn, showSettings.loop, showSettings.type],
+    [
+      presentStep,
+      clickSteps,
+      visibleIndexes,
+      slideIndex,
+      zoomReturn,
+      showSettings.loop,
+      showSettings.type,
+      endShow,
+    ],
   );
-
-  const endShow = useCallback(() => {
-    if (rehearsing) {
-      const timings = {
-        ...rehearseRef.current.timings,
-        [slideIndex]: Date.now() - rehearseRef.current.slideStarted,
-      };
-      if (window.confirm('Keep rehearsed timings?')) {
-        mutate(rehearseKeep(deckRef.current, { timings, totalMs: Date.now() - showStartedRef.current }));
-      }
-      setRehearsing(false);
-    } else if (showInk.length && window.confirm('Keep ink annotations?')) {
-      mutate(keepShowInk(deckRef.current, showInk));
-    }
-    setShowInk([]);
-    setPresenting(false);
-    setBlankScreen(null);
-  }, [rehearsing, showInk, slideIndex, mutate]);
 
   const startPresent = useCallback(
     (fromBeginning: boolean) => {
@@ -512,10 +528,24 @@ export function SlidePanel() {
   );
 
   useEffect(() => {
-    if (!presenting || showPaused || !showSettings.useTimings || showSettings.advanceMode !== 'timings' || slide.transition.advanceAfterMs <= 0) return;
+    if (
+      !presenting ||
+      showPaused ||
+      !showSettings.useTimings ||
+      showSettings.advanceMode !== 'timings' ||
+      slide.transition.advanceAfterMs <= 0
+    )
+      return;
     const timer = setTimeout(() => presentAdvance(1), slide.transition.advanceAfterMs);
     return () => clearTimeout(timer);
-  }, [presenting, slide, presentAdvance, showPaused, showSettings.useTimings, showSettings.advanceMode]);
+  }, [
+    presenting,
+    slide,
+    presentAdvance,
+    showPaused,
+    showSettings.useTimings,
+    showSettings.advanceMode,
+  ]);
 
   // Transition sound in present mode (slice 16): built-in synth or
   // custom file; loop until the next slide's sound replaces it.
@@ -583,20 +613,35 @@ export function SlidePanel() {
         return;
       }
       if (presenting) {
-        if (/^[0-9]$/.test(e.key)) { setTypedNumber((v) => v + e.key); return; }
+        if (/^[0-9]$/.test(e.key)) {
+          setTypedNumber((v) => v + e.key);
+          return;
+        }
         if (e.key === 'Enter' && typedNumber) {
           const target = jumpToSlideNumber(deck, typedNumber);
-          if (target !== null) { setSlideIndex(target); setPresentStep(0); }
+          if (target !== null) {
+            setSlideIndex(target);
+            setPresentStep(0);
+          }
           setTypedNumber('');
           return;
         }
         const action = showKeyAction(e.key, e.ctrlKey || e.metaKey);
         if (showSettings.type === 'kiosk' && action !== 'end') return;
-        if (action === 'next') { if (rehearsing) { rehearseRef.current.timings[slideIndex] = Date.now() - rehearseRef.current.slideStarted; rehearseRef.current.slideStarted = Date.now(); } presentAdvance(1); }
-        else if (action === 'previous') presentAdvance(-1);
-        else if (action === 'first') { setSlideIndex(visibleIndexes[0]); setPresentStep(0); }
-        else if (action === 'last') { setSlideIndex(visibleIndexes[visibleIndexes.length - 1]); setPresentStep(99); }
-        else if (action === 'black') setBlankScreen(blankScreen === 'black' ? null : 'black');
+        if (action === 'next') {
+          if (rehearsing) {
+            rehearseRef.current.timings[slideIndex] = Date.now() - rehearseRef.current.slideStarted;
+            rehearseRef.current.slideStarted = Date.now();
+          }
+          presentAdvance(1);
+        } else if (action === 'previous') presentAdvance(-1);
+        else if (action === 'first') {
+          setSlideIndex(visibleIndexes[0]);
+          setPresentStep(0);
+        } else if (action === 'last') {
+          setSlideIndex(visibleIndexes[visibleIndexes.length - 1]);
+          setPresentStep(99);
+        } else if (action === 'black') setBlankScreen(blankScreen === 'black' ? null : 'black');
         else if (action === 'white') setBlankScreen(blankScreen === 'white' ? null : 'white');
         else if (action === 'pause') setShowPaused((v) => !v);
         else if (action === 'pen') setShowTool('pen');
@@ -1869,9 +1914,18 @@ export function SlidePanel() {
     const presenter = presenterModel(deck, slideIndex);
     const captions = captionText(deck, slideIndex);
     const toolButton = (tool: typeof showTool, label: string) => (
-      <button key={tool} type="button" aria-pressed={showTool === tool}
+      <button
+        key={tool}
+        type="button"
+        aria-pressed={showTool === tool}
         className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
-        onClick={(e) => { e.stopPropagation(); setShowTool(tool); }}>{label}</button>
+        onClick={(e) => {
+          e.stopPropagation();
+          setShowTool(tool);
+        }}
+      >
+        {label}
+      </button>
     );
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
@@ -1880,15 +1934,25 @@ export function SlidePanel() {
         className="flex h-full flex-col p-4"
         style={{ background: blankScreen ?? '#000000', cursor: pointerHidden ? 'none' : undefined }}
         onClick={(e) => {
-          if (e.ctrlKey) { setShowTool('laser'); return; }
-          if (!blankScreen && showTool === 'arrow' && slide.transition.advanceOnClick) presentAdvance(1);
+          if (e.ctrlKey) {
+            setShowTool('laser');
+            return;
+          }
+          if (!blankScreen && showTool === 'arrow' && slide.transition.advanceOnClick)
+            presentAdvance(1);
         }}
-        onWheel={(e) => { if (Math.abs(e.deltaY) > 40) presentAdvance(e.deltaY > 0 ? 1 : -1); }}
-        onTouchStart={(e) => { touchRef.current = e.touches[0]?.clientX ?? null; }}
+        onWheel={(e) => {
+          if (Math.abs(e.deltaY) > 40) presentAdvance(e.deltaY > 0 ? 1 : -1);
+        }}
+        onTouchStart={(e) => {
+          touchRef.current = e.touches[0]?.clientX ?? null;
+        }}
         onTouchEnd={(e) => {
-          const start = touchRef.current; touchRef.current = null;
+          const start = touchRef.current;
+          touchRef.current = null;
           const end = e.changedTouches[0]?.clientX ?? start;
-          if (start !== null && end !== null && Math.abs(end - start) > 50) presentAdvance(end < start ? 1 : -1);
+          if (start !== null && end !== null && Math.abs(end - start) > 50)
+            presentAdvance(end < start ? 1 : -1);
         }}
         onContextMenu={(e) => e.preventDefault()}
       >
@@ -1896,56 +1960,123 @@ export function SlidePanel() {
           Slide {presenter.position} of {presenter.total}: {presenter.title}
         </div>
         {!blankScreen && (
-          <div className={`flex min-h-0 flex-1 gap-4 ${showSettings.presenterView ? '' : 'items-center justify-center'}`}>
-            <div key={slide.id} className="relative w-full max-w-[1600px] self-center"
+          <div
+            className={`flex min-h-0 flex-1 gap-4 ${showSettings.presenterView ? '' : 'items-center justify-center'}`}
+          >
+            <div
+              key={slide.id}
+              className="relative w-full max-w-[1600px] self-center"
               style={showZoom ? { transform: 'scale(1.6)', transformOrigin: 'center' } : undefined}
               onPointerDown={(e) => {
-                if (showTool !== 'pen' && showTool !== 'highlighter' && showTool !== 'eraser') return;
+                if (showTool !== 'pen' && showTool !== 'highlighter' && showTool !== 'eraser')
+                  return;
                 const r = e.currentTarget.getBoundingClientRect();
-                const point = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+                const point = {
+                  x: (e.clientX - r.left) / r.width,
+                  y: (e.clientY - r.top) / r.height,
+                };
                 if (showTool === 'eraser') {
-                  setShowInk((ink) => ink.filter((stroke) => stroke.slideIndex !== slideIndex ||
-                    !stroke.points.some((pt) => Math.hypot(pt.x - point.x, pt.y - point.y) < 0.05)));
+                  setShowInk((ink) =>
+                    ink.filter(
+                      (stroke) =>
+                        stroke.slideIndex !== slideIndex ||
+                        !stroke.points.some(
+                          (pt) => Math.hypot(pt.x - point.x, pt.y - point.y) < 0.05,
+                        ),
+                    ),
+                  );
                   return;
                 }
-                inkStrokeRef.current = { slideIndex, tool: showTool, color: showTool === 'pen' ? '#ef4444' : '#facc15', points: [point] };
+                inkStrokeRef.current = {
+                  slideIndex,
+                  tool: showTool,
+                  color: showTool === 'pen' ? '#ef4444' : '#facc15',
+                  points: [point],
+                };
               }}
               onPointerMove={(e) => {
                 if (!inkStrokeRef.current) return;
                 const r = e.currentTarget.getBoundingClientRect();
-                inkStrokeRef.current.points.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
-                setShowInk((ink) => [...ink.filter((x) => x !== inkStrokeRef.current), inkStrokeRef.current as ShowInkStroke]);
+                inkStrokeRef.current.points.push({
+                  x: (e.clientX - r.left) / r.width,
+                  y: (e.clientY - r.top) / r.height,
+                });
+                setShowInk((ink) => [
+                  ...ink.filter((x) => x !== inkStrokeRef.current),
+                  inkStrokeRef.current as ShowInkStroke,
+                ]);
               }}
-              onPointerUp={() => { inkStrokeRef.current = null; }}
+              onPointerUp={() => {
+                inkStrokeRef.current = null;
+              }}
             >
               {renderSlide(slide, slideIndex, false)}
-              <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                {showInk.filter((stroke) => stroke.slideIndex === slideIndex).map((stroke, i) => (
-                  <polyline key={i} fill="none" stroke={stroke.color}
-                    strokeWidth={stroke.tool === 'pen' ? 0.4 : 1.2} strokeOpacity={stroke.tool === 'pen' ? 1 : 0.5}
-                    points={stroke.points.map((pt) => `${pt.x * 100},${pt.y * 100}`).join(' ')} />
-                ))}
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {showInk
+                  .filter((stroke) => stroke.slideIndex === slideIndex)
+                  .map((stroke) => (
+                    <polyline
+                      key={`${stroke.slideIndex}:${stroke.tool}:${stroke.color}:${stroke.points[0]?.x ?? 0},${stroke.points[0]?.y ?? 0}`}
+                      fill="none"
+                      stroke={stroke.color}
+                      strokeWidth={stroke.tool === 'pen' ? 0.4 : 1.2}
+                      strokeOpacity={stroke.tool === 'pen' ? 1 : 0.5}
+                      points={stroke.points.map((pt) => `${pt.x * 100},${pt.y * 100}`).join(' ')}
+                    />
+                  ))}
               </svg>
               {captions && (
-                <div className={`absolute inset-x-0 ${showSettings.captionPosition === 'top' ? 'top-2' : 'bottom-2'} mx-auto w-fit max-w-[90%] rounded bg-black/80 px-3 py-1 text-center text-white ${showSettings.captionFontSize === 'large' ? 'text-2xl' : showSettings.captionFontSize === 'small' ? 'text-sm' : 'text-lg'}`}>
+                <div
+                  className={`absolute inset-x-0 ${showSettings.captionPosition === 'top' ? 'top-2' : 'bottom-2'} mx-auto w-fit max-w-[90%] rounded bg-black/80 px-3 py-1 text-center text-white ${showSettings.captionFontSize === 'large' ? 'text-2xl' : showSettings.captionFontSize === 'small' ? 'text-sm' : 'text-lg'}`}
+                >
                   {captions}
                 </div>
               )}
             </div>
             {showSettings.presenterView && (
               <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto rounded bg-neutral-900 p-3 text-white">
-                <div className="text-sm">{formatShowClock(showElapsed)} · {new Date().toLocaleTimeString()} · {presenter.position}/{presenter.total}</div>
+                <div className="text-sm">
+                  {formatShowClock(showElapsed)} · {new Date().toLocaleTimeString()} ·{' '}
+                  {presenter.position}/{presenter.total}
+                </div>
                 {presenter.nextIndex !== null && (
-                  <div><div className="mb-1 text-xs opacity-70">Next</div>
-                    {renderSlide(deck.slides[presenter.nextIndex], presenter.nextIndex, false)}</div>
+                  <div>
+                    <div className="mb-1 text-xs opacity-70">Next</div>
+                    {renderSlide(deck.slides[presenter.nextIndex], presenter.nextIndex, false)}
+                  </div>
                 )}
                 <div className="whitespace-pre-wrap text-sm">{presenter.notes || 'No notes'}</div>
-                <button type="button" className="rounded border px-2 py-1 text-xs" onClick={(e) => { e.stopPropagation(); setShowAllSlides((v) => !v); }}>See all slides</button>
+                <button
+                  type="button"
+                  className="rounded border px-2 py-1 text-xs"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowAllSlides((v) => !v);
+                  }}
+                >
+                  See all slides
+                </button>
                 {showAllSlides && (
                   <div className="grid grid-cols-3 gap-1">
                     {presenter.sequence.map((i) => (
-                      <button key={i} type="button" className="rounded border p-1 text-xs"
-                        onClick={(e) => { e.stopPropagation(); setSlideIndex(i); setPresentStep(0); setShowAllSlides(false); }}>{i + 1}</button>
+                      <button
+                        key={i}
+                        type="button"
+                        className="rounded border p-1 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSlideIndex(i);
+                          setPresentStep(0);
+                          setShowAllSlides(false);
+                        }}
+                      >
+                        {i + 1}
+                      </button>
                     ))}
                   </div>
                 )}
@@ -1953,17 +2084,92 @@ export function SlidePanel() {
             )}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-1 pt-2 text-white" onClick={(e) => e.stopPropagation()}>
-          {toolButton('arrow', 'Arrow')}{toolButton('pen', 'Pen')}{toolButton('highlighter', 'Highlighter')}
-          {toolButton('laser', 'Laser')}{toolButton('eraser', 'Eraser')}
-          <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => setBlankScreen(blankScreen === 'black' ? null : 'black')}>Black</button>
-          <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => setBlankScreen(blankScreen === 'white' ? null : 'white')}>White</button>
-          <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => setShowPaused((v) => !v)}>{showPaused ? 'Resume' : 'Pause'}</button>
-          <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => setShowZoom((v) => !v)}>Zoom</button>
-          <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => presentAdvance(-1)}>Previous</button>
-          <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => presentAdvance(1)}>Next</button>
-          <span className="text-xs">{rehearsing ? `Rehearsing ${formatShowClock(showElapsed)}` : `${presenter.position}/${presenter.total}`}{typedNumber ? ` · go to ${typedNumber}` : ''}</span>
-          <button type="button" className="ml-auto rounded border px-2 py-1 text-xs" onClick={endShow}>End show</button>
+        <div
+          role="toolbar"
+          aria-label="Presentation tools"
+          className="flex flex-wrap items-center gap-1 pt-2 text-white"
+        >
+          {toolButton('arrow', 'Arrow')}
+          {toolButton('pen', 'Pen')}
+          {toolButton('highlighter', 'Highlighter')}
+          {toolButton('laser', 'Laser')}
+          {toolButton('eraser', 'Eraser')}
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              setBlankScreen(blankScreen === 'black' ? null : 'black');
+            }}
+          >
+            Black
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              setBlankScreen(blankScreen === 'white' ? null : 'white');
+            }}
+          >
+            White
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowPaused((v) => !v);
+            }}
+          >
+            {showPaused ? 'Resume' : 'Pause'}
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowZoom((v) => !v);
+            }}
+          >
+            Zoom
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              presentAdvance(-1);
+            }}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              presentAdvance(1);
+            }}
+          >
+            Next
+          </button>
+          <span className="text-xs">
+            {rehearsing
+              ? `Rehearsing ${formatShowClock(showElapsed)}`
+              : `${presenter.position}/${presenter.total}`}
+            {typedNumber ? ` · go to ${typedNumber}` : ''}
+          </span>
+          <button
+            type="button"
+            className="ml-auto rounded border px-2 py-1 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              endShow();
+            }}
+          >
+            End show
+          </button>
         </div>
       </div>
     );
@@ -2246,7 +2452,10 @@ export function SlidePanel() {
         }}
         onReplaceDeck={(next) => mutate(next)}
         onPresent={(fromBeginning) => startPresent(fromBeginning)}
-        onRehearse={() => { setRehearsing(true); startPresent(true); }}
+        onRehearse={() => {
+          setRehearsing(true);
+          startPresent(true);
+        }}
         onOpenPresentation={(id) => void openDeck(id)}
         onSavedCopy={(id, updatedAt) => {
           setDeckId(id);
@@ -2258,15 +2467,3 @@ export function SlidePanel() {
     </div>
   );
 }
-const LOCAL_KEY = 'dockflow-slide-deck';
-function loadLocal(): SlideDeck {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) return slideDeckSchema.parse(JSON.parse(raw));
-  } catch {
-    /* fresh deck */
-  return blankDeck();
-  const [deck, setDeck] = useState<SlideDeck>(loadLocal);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));

@@ -3,7 +3,7 @@ import { KeyRound, Link2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, SquarePen } from '@/components/AnimatedIcon';
-import { focusFormField, FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError, PanelLoading } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';

@@ -620,7 +620,6 @@ svg.lucide.size-40,
      (WCAG 2.2 AA), 44px in touch mode. */
   --min-target-size: 24px;
   --chrome-control-height: 1.75rem;
-  --min-target-size: 24px;
   --chrome-element-height: max(
     var(--min-target-size),
     round(var(--chrome-control-height, 1.75rem), 1px)

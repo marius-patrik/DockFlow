@@ -15,11 +15,11 @@ import {
   orderedTimeline,
   parseFfmetadataChapters,
   removeSkipMarker,
+  type SkipMarker,
   sceneIndex,
   searchChapters,
   selectEdition,
   upsertSkipMarker,
-  type SkipMarker,
 } from '../../src/lib/video-chapters';
 
 const RAW = [
@@ -94,7 +94,14 @@ describe('video chapters (§14)', () => {
     expect(upsertSkipMarker([], { ...manual, endSec: 10 }).errors.length).toBeGreaterThan(0);
     const detected: SkipMarker[] = [
       { id: 'd1', kind: 'intro', startSec: 95, endSec: 720, label: 'Intro', source: 'chapter' },
-      { id: 'd2', kind: 'credits', startSec: 2520, endSec: 2700, label: 'Credits', source: 'chapter' },
+      {
+        id: 'd2',
+        kind: 'credits',
+        startSec: 2520,
+        endSec: 2700,
+        label: 'Credits',
+        source: 'chapter',
+      },
     ];
     const merged = mergeSkipMarkers(detected, added.markers);
     expect(merged.map((m) => m.id)).toEqual(['m1', 'd2']);

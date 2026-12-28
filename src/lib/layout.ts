@@ -141,6 +141,7 @@ import {
 
 export * from '@/lib/layout/panel-registry';
 export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
+export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
@@ -150,7 +151,6 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { SecondaryPanelLocation, SecondarySidebarSide };
 export { windowIndexAtPoint };
 

@@ -669,6 +669,7 @@ export function FileTree({
           </span>
           {entry.symlink ? (
             <span
+              role="img"
               className="ml-auto shrink-0 text-[10px] text-muted-foreground"
               aria-label="Symbolic link"
             >
@@ -1076,6 +1077,7 @@ function DirectoryNode({
       </span>
       {entry.symlink ? (
         <span
+          role="img"
           className="ml-auto shrink-0 text-[10px] text-muted-foreground"
           aria-label="Symbolic link"
         >
@@ -1174,14 +1176,3 @@ function NestedFileNode({
     </div>
   );
 }
-              decorationsColors &&
-                decorationFor(entry.path) &&
-                (decorationFor(entry.path) === 'U'
-                  ? 'text-success'
-                  : decorationFor(entry.path) === 'D'
-                    ? 'text-destructive line-through'
-                    : 'text-warning'),
-          initialOpen={fileNestingExpand}
-  initialOpen = false,
-  initialOpen?: boolean;
-  const [open, setOpen] = useState(initialOpen);

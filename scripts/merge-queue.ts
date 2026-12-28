@@ -117,7 +117,9 @@ try {
     stderr: 'inherit',
   });
   if ((await push.exited) !== 0) {
-    console.error('merge-queue: GitHub push FAILED — branch is local only, push before reporting done');
+    console.error(
+      'merge-queue: GitHub push FAILED — branch is local only, push before reporting done',
+    );
     process.exit(1);
   }
   const sshConfig = `${process.env.HOME}/.ssh/config`;

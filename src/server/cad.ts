@@ -176,8 +176,6 @@ import { createCadExportRouter } from './cad-export';
 import { cadFormRouter } from './cad-form';
 import { cadHistoryRouter } from './cad-history';
 import { cadHoleThreadRouter } from './cad-hole-thread';
-import { cadModifyRouter } from './cad-modify';
-import { cadSurfaceRouter } from './cad-surface';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -198,6 +196,7 @@ import {
   storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadModifyRouter } from './cad-modify';
 import { cadPatternRouter } from './cad-pattern';
 import {
   cadRenderJobs,
@@ -209,6 +208,7 @@ import {
   storyboardRenderOptions,
 } from './cad-render';
 import { cadSketchRouter } from './cad-sketch';
+import { cadSurfaceRouter } from './cad-surface';
 import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
 import { cadViewportRouter } from './cad-viewport';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -2613,5 +2613,3 @@ export const cadRouter = t.router({
       ),
   }),
 });
-import { cadSurfaceRouter } from './cad-surfaces';
-  /** Surfaces (§5): creation + boundary editing catalogue/resolution. */

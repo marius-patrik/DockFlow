@@ -25,6 +25,21 @@ import type { Slide, SlideAnimationEntry, SlideDeck, SlideShape } from '@/lib/sl
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass = 'rounded-md border px-2 py-1 text-left text-sm hover:bg-accent';
 
+/**
+ * Pair each item with a content-derived React key, disambiguating
+ * exact duplicates by occurrence. Keeps keys stable across renders
+ * for the same list contents without using the array index as key.
+ */
+function keyedByOccurrence<T>(items: readonly T[], keyOf: (item: T) => string) {
+  const seen = new Map<string, number>();
+  return items.map((item, index) => {
+    const base = keyOf(item);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return { item, index, key: occurrence === 0 ? base : `${base}#${occurrence}` };
+  });
+}
+
 export interface SlideAnimationsSectionProps {
   deck: SlideDeck;
   slide: Slide;
@@ -61,18 +76,26 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
     });
 
   // Animation Painter: next different selection receives the copy.
+  // Keyed to the selected shape id only: painting replaces the slide
+  // (and the selected shape object), so depending on slide/selected/
+  // replaceSlide would re-run the painter after its own write. The
+  // latest slide/replaceSlide are read through refs instead.
+  const selectedId = selected?.id;
+  const slideRef = useRef(slide);
+  slideRef.current = slide;
+  const replaceSlideRef = useRef(replaceSlide);
+  replaceSlideRef.current = replaceSlide;
   useEffect(() => {
     const painter = painterRef.current;
-    if (!painter || !selected || selected.id === painter.fromId) return;
-    replaceSlide(paintAnimations(slide, painter.fromId, selected.id));
+    if (!painter || !selectedId || selectedId === painter.fromId) return;
+    replaceSlideRef.current(paintAnimations(slideRef.current, painter.fromId, selectedId));
     if (!painter.locked) {
       painterRef.current = null;
       setPainterArmed(false);
     } else {
       painterRef.current = { fromId: painter.fromId, locked: true };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected?.id]);
+  }, [selectedId]);
 
   const pane = animationPane(slide);
   const timing = animationTimingSummary(slide);
@@ -618,41 +641,43 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   Remove point
                 </button>
               </div>
-              {entry.pathPoints.map((point, i) => (
-                <div key={i} className="flex items-center gap-1 text-xs">
-                  <span className="w-6">{i + 1}</span>
-                  <NumericInput
-                    aria-label={`Point ${i + 1} x`}
-                    value={point.x}
-                    step={0.25}
-                    onChange={(v) =>
-                      replaceSlide(
-                        patchAnimation(
-                          slide,
-                          selected.id,
-                          entry.id,
-                          editMotionPath(entry, { op: 'move', index: i, x: v, y: point.y }),
-                        ),
-                      )
-                    }
-                  />
-                  <NumericInput
-                    aria-label={`Point ${i + 1} y`}
-                    value={point.y}
-                    step={0.25}
-                    onChange={(v) =>
-                      replaceSlide(
-                        patchAnimation(
-                          slide,
-                          selected.id,
-                          entry.id,
-                          editMotionPath(entry, { op: 'move', index: i, x: point.x, y: v }),
-                        ),
-                      )
-                    }
-                  />
-                </div>
-              ))}
+              {keyedByOccurrence(entry.pathPoints, () => `${entry.id}-point`).map(
+                ({ item: point, index: i, key }) => (
+                  <div key={key} className="flex items-center gap-1 text-xs">
+                    <span className="w-6">{i + 1}</span>
+                    <NumericInput
+                      aria-label={`Point ${i + 1} x`}
+                      value={point.x}
+                      step={0.25}
+                      onChange={(v) =>
+                        replaceSlide(
+                          patchAnimation(
+                            slide,
+                            selected.id,
+                            entry.id,
+                            editMotionPath(entry, { op: 'move', index: i, x: v, y: point.y }),
+                          ),
+                        )
+                      }
+                    />
+                    <NumericInput
+                      aria-label={`Point ${i + 1} y`}
+                      value={point.y}
+                      step={0.25}
+                      onChange={(v) =>
+                        replaceSlide(
+                          patchAnimation(
+                            slide,
+                            selected.id,
+                            entry.id,
+                            editMotionPath(entry, { op: 'move', index: i, x: point.x, y: v }),
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                ),
+              )}
             </div>
           )}
         </>
