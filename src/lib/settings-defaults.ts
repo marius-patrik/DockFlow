@@ -133,7 +133,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.material': 'liquid-glass',
   'appearance.reduceTransparency': false,
   'appearance.increaseContrast': false,
-  'appearance.colourVisionSafe': false,
+  'appearance.colourVisionSafe': 'off',
   'appearance.animateIcons': true,
   'appearance.tooltipsEnabled': true,
   'appearance.tooltipDelay': 400,

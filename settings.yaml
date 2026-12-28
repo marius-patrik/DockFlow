@@ -1545,9 +1545,16 @@ sections:
         default: false
       - key: appearance.colourVisionSafe
         label: Colour-vision-safe palette
-        description: "Diff and status colours switch from red/green to blue/orange (Okabe-Ito), distinguishable with red-green colour-vision deficiency. Applies immediately and wins over profile theme colours while on."
-        type: boolean
-        default: false
+        description: "Diff, status and chart colours switch to a palette distinguishable with the chosen colour-vision deficiency: red-green (deuteranopia/protanopia) uses blue/orange, blue-yellow (tritanopia) uses cyan/red/magenta with no yellow or blue status colours. Applies immediately and wins over profile theme colours while on."
+        type: select
+        default: off
+        options:
+          - label: "Off"
+            value: off
+          - label: Red-green (deuteranopia / protanopia)
+            value: red-green
+          - label: Blue-yellow (tritanopia)
+            value: blue-yellow
       - key: appearance.animateIcons
         label: Animate icons
         description: Animate icons on hover. Respects your system reduced-motion setting.

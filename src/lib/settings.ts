@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
+import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import {
   DENSITY_REGIONS,
@@ -362,7 +363,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     'appearance.colourVisionSafe' in values
       ? values['appearance.colourVisionSafe']
       : previousValues['appearance.colourVisionSafe'];
-  document.documentElement.dataset.colourVision = colourVisionRaw === true ? 'on' : 'off';
+  document.documentElement.dataset.colourVision = resolveColourVisionPreset(colourVisionRaw);
 
   const tabStyleRaw =
     'appearance.tabStyle' in values

@@ -75,7 +75,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',
   'appearance.increaseContrast': 'contrast accessibility viditelnost kontrast',
   'appearance.colourVisionSafe':
-    'colour vision colorblind colourblind deuteranopia protanopia diff status palette farboslepost barvoslepost',
+    'colour vision colorblind colourblind deuteranopia protanopia tritanopia red-green blue-yellow diff status palette farboslepost barvoslepost',
   'appearance.animateIcons': 'animated icons motion ikony',
   'appearance.tooltipsEnabled': 'tooltips hints hover popisky napoveda',
   'appearance.tooltipDelay': 'tooltip hover delay wait oneskorenie zpozdeni',

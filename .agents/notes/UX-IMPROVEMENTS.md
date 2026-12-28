@@ -321,10 +321,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   option; Monaco/xterm/diagram/PDF surfaces follow instantly. (OS
   following live via `prefers-color-scheme` listener in settings;
   Monaco/xterm read the resolved theme. Scheduled switch remains.)
-- [ ] **P1** Colour-vision-safe diff/status palettes option
-  (deuteranopia/protanopia/tritanopia presets). Red-green preset live:
-  `appearance.colourVisionSafe` blue/orange diff+status+chart palette;
-  tritanopia preset remains.
+- [x] **P1** Colour-vision-safe diff/status palettes option
+  (deuteranopia/protanopia/tritanopia presets).
+  `appearance.colourVisionSafe` is a preset select: red-green
+  (blue/orange, Okabe-Ito) and blue-yellow/tritanopia (cyan/red/
+  magenta, no yellow or blue status colours); the legacy boolean
+  migrates on load (true = red-green).
 - [ ] **P2** Accent-derived harmonious tints audited across hues — no
   muddy or neon edge cases.
 
