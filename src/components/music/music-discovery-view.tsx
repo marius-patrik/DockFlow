@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
 import { MUSIC_HOME_SECTIONS, normaliseSections, orderHomeSections } from '@/lib/music-settings';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 
@@ -41,7 +42,11 @@ function TrackRow({
       onClick={() => onPlay([track.id], track.title)}
     >
       {track.artworkUrl ? (
-        <img src={track.artworkUrl} alt="" className="size-8 rounded object-cover" />
+        <img
+          src={endpointMediaUrl(track.artworkUrl)}
+          alt=""
+          className="size-8 rounded object-cover"
+        />
       ) : (
         <span className="flex size-8 items-center justify-center rounded bg-muted">
           <Play className="size-3.5" />
