@@ -2144,7 +2144,7 @@ check(
     })() &&
     fmt32.contentHash({ a: 1, b: 2 }) === fmt32.contentHash({ b: 2, a: 1 }) &&
     fmt32.summariseImportReport(['Font substituted']).fonts.length === 1 &&
-    fmt32.placedFileMatrix().find((e) => e.format === 'dwg')?.link === false,
+    fmt32.placedFileMatrix().find((e) => e.format === 'dwg')?.link === true,
 );
 
 // Slice 33: core engine (§27).

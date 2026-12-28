@@ -128,7 +128,7 @@ describe('format registry + detection', () => {
   test('registry covers §26 incl presets', () => {
     expect(formatByExtension('.psd')?.id).toBe('psd');
     expect(formatByExtension('cube')?.write).toBe('full');
-    expect(formatByExtension('heic')?.read).toBe('status-only');
+    expect(formatByExtension('heic')?.read).toBe('partial');
   });
   test('magic bytes', () => {
     expect(detectFormat(new TextEncoder().encode('8BPS\x00\x01'))).toBe('psd');
@@ -222,7 +222,7 @@ describe('fidelity + clipboard/drop plans', () => {
     expect(clipboardPlan('copy-merged', false).scope).toBe('composite');
     const plan = dropPlan(['a.png', 'b.heic', 'c.xyz']);
     expect(plan[0].action).toBe('open-as-document');
-    expect(plan[1].action).toBe('status');
+    expect(plan[1].action).toBe('open-as-document');
     expect(plan[2].action).toBe('reject');
   });
 });

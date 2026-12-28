@@ -1,5 +1,6 @@
 import { primitiveMesh } from '../primitive-mesh';
 import type { BlenderGeometryNode, Vec3 } from '../scene-types';
+import { evaluatePrimitiveNode } from './evaluate-primitive-node';
 import type {
   AttributeType,
   FieldContext,
@@ -26,9 +27,7 @@ import {
 } from './part-01';
 import type { EvalEnv } from './part-02';
 import {
-  circleMesh,
   fieldOf,
-  gridMesh,
   joinGeometries,
   mathOp,
   realizeGeometry,
@@ -63,6 +62,9 @@ export function evaluateNode(
   };
   const prop = (name: string, fallback: string): string =>
     typeof node.props[name] === 'string' ? (node.props[name] as string) : fallback;
+
+  const primitive = evaluatePrimitiveNode(node.type, { scalar, vector });
+  if (primitive) return primitive;
 
   switch (node.type) {
     case 'groupInput': {
@@ -334,61 +336,6 @@ export function evaluateNode(
         Green: fieldOf((ctx) => toVec3(evalField(v, ctx))[1]),
         Blue: fieldOf((ctx) => toVec3(evalField(v, ctx))[2]),
       };
-    }
-    case 'cube': {
-      const size = vector('Size', [1, 1, 1]);
-      return {
-        Mesh: geometryFromMesh(transformMesh(primitiveMesh('cube'), [0, 0, 0], [0, 0, 0], size)),
-      };
-    }
-    case 'grid':
-      return {
-        Mesh: geometryFromMesh(
-          gridMesh(vector('Size', [1, 1, 1]), scalar('Vertices X', 3), scalar('Vertices Y', 3)),
-        ),
-      };
-    case 'uvSphere': {
-      const r = scalar('Radius', 0.5) * 2;
-      return {
-        Mesh: geometryFromMesh(
-          transformMesh(primitiveMesh('sphere'), [0, 0, 0], [0, 0, 0], [r, r, r]),
-        ),
-      };
-    }
-    case 'cylinder': {
-      const r = scalar('Radius', 0.5) * 2;
-      return {
-        Mesh: geometryFromMesh(
-          transformMesh(
-            primitiveMesh('cylinder'),
-            [0, 0, 0],
-            [0, 0, 0],
-            [r, scalar('Depth', 1), r],
-          ),
-        ),
-      };
-    }
-    case 'cone': {
-      const r = scalar('Radius', 0.5) * 2;
-      return {
-        Mesh: geometryFromMesh(
-          transformMesh(primitiveMesh('cone'), [0, 0, 0], [0, 0, 0], [r, scalar('Depth', 1), r]),
-        ),
-      };
-    }
-    case 'circle':
-      return { Mesh: geometryFromMesh(circleMesh(scalar('Vertices', 32), scalar('Radius', 0.5))) };
-    case 'points': {
-      const count = Math.max(0, Math.min(MAX_INSTANCES, Math.floor(scalar('Count', 10))));
-      const spacing = vector('Spacing', [0.5, 0, 0]);
-      const vertices: Vec3[] = Array.from({ length: count }, (_, i) => [
-        spacing[0] * i,
-        spacing[1] * i,
-        spacing[2] * i,
-      ]);
-      const g = geometryFromMesh({ vertices, faces: [] });
-      g.attributes.id = { domain: 'point', type: 'int', values: vertices.map((_, i) => i) };
-      return { Points: g };
     }
     case 'joinGeometry':
       return {

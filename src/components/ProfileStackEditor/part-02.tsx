@@ -139,7 +139,7 @@ export function ProfileStackEditor() {
     if (target < 0 || target >= state.stack.length) return;
     const stack = [...state.stack];
     [stack[index], stack[target]] = [stack[target], stack[index]];
-    applyStack(stack);
+    void applyStack(stack);
   };
 
   const saveCurrentAsProfile = () => {

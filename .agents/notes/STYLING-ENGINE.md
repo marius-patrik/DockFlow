@@ -957,9 +957,8 @@ dock items are the unchecked §N/§H/§F boxes above.
   editors instead of free text (`ThemeVarStructuredEditor`, §A)
 - [x] Window backdrop tint follows accent/wallpaper (mica)
 - [x] Minimize effect choice (genie/scale/none) for floating
-  windows (`appearance.windowMinimizeEffect`, theme-managed;
-  macOS genie / Windows scale / VS Code none as profile data;
-  `src/lib/window-minimize/`, gate `tests/unit/window-minimize.test.ts`)
+  windows (`appearance.windowMinimizeEffect`, theme-managed, tiled +
+  floating, restore reverses; gate `tests/unit/window-minimize.test.ts`)
 - [x] Preview-tab italic toggle (no preview/ephemeral tabs yet)
 - [x] Breadcrumb height/font vars (no breadcrumb UI exists yet;
   lands with that element)
