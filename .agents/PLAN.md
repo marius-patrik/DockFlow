@@ -4,7 +4,7 @@ canonical: .agents/PLAN.md
 symlink: PLAN.md
 sections: [TODO, BACKLOG, DECISIONS]
 self-maintaining: true
-rows: 208
+rows: 211
 updated: 2026-12-28
 ---
 
@@ -14,7 +14,7 @@ updated: 2026-12-28
 
 **Self-maintaining:** every slice/agent completion, merge, new request, decision and orchestration change updates this file in the same change — row status/counts/branch, section placement, and this frontmatter when rules or orchestration change.
 
-**Orchestration:** Fixes first, nothing new started (Patrik 2026-12-28 17:06–17:09 CET): every planned fix, audit, infra/landing/verification item and completion/repair of already-implemented surfaces gets done, then Patrik tests the client. TODO holds exactly that work; everything else — new implementation, new apps/parity, new features, plans for new things — is BACKLOG and does not start until TODO clears and Patrik has tested the client. DECISIONS holds approval-gated rows only. Client exit criteria: desktop up, health green, sign-in works, panels render signed in, console clean, default layout/Appearance/Preferences/omnibar/sidebar correct. Active: yes only on TODO fix rows with a live branch/agent. Work partitions by files across agents/VMs with a single integrator for merge order; landing batches through `bun run land` speculative by default; done means merged to `dev`, dev green, live client verified panel by panel, PLAN row updated/removed, branch/worktree cleaned, local branches matching GitHub. Efficiency: local `bun run preflight` before push, batch landing, duplicate-CI and auto-rebase churn off (PR #464). Release: `main` promotion with green CI, version = total commit count.
+**Orchestration:** Fixes first, nothing new started (Patrik 2026-12-28 17:06–17:09 CET): every planned fix, audit, infra/landing/verification item and completion/repair of already-implemented surfaces gets done, then Patrik tests the client. TODO holds exactly that work; everything else — new implementation, new apps/parity, new features, plans for new things — is BACKLOG and does not start until TODO clears and Patrik has tested the client. DECISIONS holds approval-gated rows only. Client exit criteria: desktop up, health green, sign-in works, panels render signed in, console clean, default layout/Appearance/Preferences/omnibar/sidebar correct. Active: yes only on TODO fix rows with a live branch/agent. Work partitions by files across agents/VMs with a single integrator for merge order; landing batches through `bun run land` speculative by default; done means merged to `dev`, dev green, live client verified panel by panel, PLAN row updated/removed, branch/worktree cleaned, local branches matching GitHub. Efficiency: local `bun run preflight` before push, batch landing, duplicate-CI and auto-rebase churn off (PR #464). Release: `main` promotion with green CI, version = total commit count. Decisions 2026-12-28 23:55–23:58 CET: dev protection future deferred (direct-push dev meanwhile), WIP cap number deferred, Cordis and multipackage plans reviewed with approval deferred, GitHub sign-in supports all options (own OAuth public client_id, PAT, gh device flow), self-hosting is primary and the server runs anywhere, a hosted instance is BACKLOG future work and not a primary target.
 
 **Answering:** a todo/backlog/decisions answer reads the complete PLAN file and presents the relevant section or sections in full.
 
@@ -28,7 +28,7 @@ updated: 2026-12-28
 
 **Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item and renumbers 1..N, and the merge-artefacts gate enforces section placement and sequential numbers.
 
-**Counts (2026-12-28):** 208 open rows = 51 TODO + 108 BACKLOG + 49 DECISIONS. One row is one task (Patrik 2026-12-28 21:21 CET): no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
+**Counts (2026-12-28):** 211 open rows = 51 TODO + 112 BACKLOG + 48 DECISIONS. One row is one task (Patrik 2026-12-28 21:21 CET): no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
 
 ## TODO
 
@@ -198,57 +198,60 @@ updated: 2026-12-28
 | 157. Video OpenSubtitles key wiring | P3 | no | — | `.agents/notes/parity/video.md` | Key is DECISIONS · Issue #289 · Frozen 2026-12-28: no app parity until TODO fixes clear and Patrik tests the client |
 | 158. Verify museic background lock swipe | P2 | no | — | `~/workspace/projects/museic` | Installed v0.1.0 · Issue #253 · Frozen 2026-12-28: no app parity until TODO fixes clear and Patrik tests the client |
 | 159. Renew museic free-team signing | P2 | no | — | `~/workspace/projects/museic` | Signing expiry renewal · Issue #253 · Frozen 2026-12-28: no app parity until TODO fixes clear and Patrik tests the client |
+| 160. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
+| 161. GitHub sign-in PAT option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
+| 162. GitHub sign-in gh device flow option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Decided 2026-12-28 23:57 CET: support all options, current flow kept · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
+| 163. Hosted Dockflow instance | P3 | no | — | `ops/host/`, `ops/ensure-stack.sh` | Future only, not primary target (Patrik 2026-12-28 23:58 CET): self-hosting is primary, server runs anywhere · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
 
 ## DECISIONS
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 160. Provide Google OAuth client in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 161. Provide AI provider key in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 162. Provide DOCKFLOW_MCP_TOKEN in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 163. Provide OPENSUBTITLES_API_KEY in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 164. Approve Apple sign-in developer account | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 165. Approve verified HTTPS domain for Apple | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
-| 166. Decide Annie coordination role | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 167. Decide Annie merge publish delete gates | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 168. Decide Annie standards exact meaning | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 169. Decide life school context import | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 170. Decide frozen private-agents access | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
-| 171. Approve multipackage D1 linker | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan only · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 172. Approve multipackage D2 cadence | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan only · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 173. Approve multipackage D3 publishing | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan only · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 174. Approve multipackage D4 third-party plugins | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan only · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 175. Approve multipackage workspace plan | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan only · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 176. Decide MIDI tracker TAK scope | P1 | no | — | `.agents/notes/parity/music.md` | Keys in .env never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
-| 177. Provide Chromaprint AcoustID key | P1 | no | — | `.agents/notes/parity/music.md` | Keys in .env never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
-| 178. Provide scrobble service keys | P1 | no | — | `.agents/notes/parity/music.md` | Keys in .env never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
-| 179. Approve companion browser extension | P1 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Issue #333 · Needs Patrik approval — do not implement until approved |
-| 180. Approve GitHub D1 OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Plan written 2026-12-28 · Issue #509 · Needs Patrik approval — do not implement until approved |
-| 181. Approve GitHub D2 token source | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Plan written 2026-12-28 · Issue #509 · Needs Patrik approval — do not implement until approved |
-| 182. Approve GitHub D3 CI release route | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Plan written 2026-12-28 · Issue #509 · Needs Patrik approval — do not implement until approved |
-| 183. Approve host update D1 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Needs Patrik approval — do not implement until approved |
-| 184. Approve host update D2 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Needs Patrik approval — do not implement until approved |
-| 185. Approve host update D3 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Needs Patrik approval — do not implement until approved |
-| 186. Approve Project Management app plan | P0 | no | — | `.agents/notes/parity/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Issue #300 · Needs Patrik approval — do not implement until approved |
-| 187. Approve game-dev D1 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 188. Approve game-dev D2 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 189. Approve game-dev D3 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 190. Approve game-dev D4 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 191. Approve game-dev D5 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 192. Approve game-dev D6 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 193. Approve game-dev D7 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 194. Approve game-dev D8 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
-| 195. Approve language pack canonical payload | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
-| 196. Approve language pack distribution | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
-| 197. Approve language pack RTL approach | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
-| 198. Approve language pack ICU approach | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
-| 199. Approve Cordis D1 dependency spike | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan written 2026-12-28 · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 200. Approve Cordis D2 third-party plugins | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan written 2026-12-28 · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 201. Approve Cordis D3 enable scope | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan written 2026-12-28 · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 202. Approve Cordis D4 composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan written 2026-12-28 · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 203. Approve Cordis D5 cadence | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan written 2026-12-28 · Issue #570 · Needs Patrik approval — do not implement until approved |
-| 204. Provide Apple signing secrets | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
-| 205. Provide Windows signing secrets | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
-| 206. Provide updater signing secrets | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
-| 207. Approve desktop client-server pairing | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
-| 208. Approve release assets all platforms | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
+| 164. Provide Google OAuth client in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 165. Provide AI provider key in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 166. Provide DOCKFLOW_MCP_TOKEN in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 167. Provide OPENSUBTITLES_API_KEY in .env | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 168. Approve Apple sign-in developer account | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 169. Approve verified HTTPS domain for Apple | P1 | no | — | Dockflow `.env` | Keys never in chat · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 170. Decide Annie coordination role | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 171. Decide Annie merge publish delete gates | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 172. Decide Annie standards exact meaning | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 173. Decide life school context import | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 174. Decide frozen private-agents access | P1 | no | — | Annie connection | Patrik confirmed identity target 2026-12-28 · Issue #318 · Needs Patrik approval — do not implement until approved |
+| 175. Approve multipackage D1 linker | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 176. Approve multipackage D2 cadence | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 177. Approve multipackage D3 publishing | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 178. Approve multipackage D4 third-party plugins | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 179. Approve multipackage workspace plan | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
+| 180. Decide MIDI tracker TAK scope | P1 | no | — | `.agents/notes/parity/music.md` | Keys in .env never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
+| 181. Provide Chromaprint AcoustID key | P1 | no | — | `.agents/notes/parity/music.md` | Keys in .env never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
+| 182. Provide scrobble service keys | P1 | no | — | `.agents/notes/parity/music.md` | Keys in .env never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
+| 183. Approve companion browser extension | P1 | no | — | `.agents/notes/plans/browser-keychain-trust-boundary.md` | Issue #333 · Needs Patrik approval — do not implement until approved |
+| 184. Approve host update D1 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Needs Patrik approval — do not implement until approved |
+| 185. Approve host update D2 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Needs Patrik approval — do not implement until approved |
+| 186. Approve host update D3 decision | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Needs Patrik approval — do not implement until approved |
+| 187. Approve Project Management app plan | P0 | no | — | `.agents/notes/parity/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Issue #300 · Needs Patrik approval — do not implement until approved |
+| 188. Approve game-dev D1 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 189. Approve game-dev D2 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 190. Approve game-dev D3 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 191. Approve game-dev D4 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 192. Approve game-dev D5 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 193. Approve game-dev D6 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 194. Approve game-dev D7 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 195. Approve game-dev D8 decision | P0 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/notes/parity/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved |
+| 196. Approve language pack canonical payload | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
+| 197. Approve language pack distribution | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
+| 198. Approve language pack RTL approach | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
+| 199. Approve language pack ICU approach | P0 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Needs Patrik approval — do not implement until approved |
+| 200. Approve Cordis D1 dependency spike | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 201. Approve Cordis D2 third-party plugins | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 202. Approve Cordis D3 enable scope | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 203. Approve Cordis D4 composition | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 204. Approve Cordis D5 cadence | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Plan reviewed 2026-12-28 23:56 CET, approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
+| 205. Provide Apple signing secrets | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
+| 206. Provide Windows signing secrets | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
+| 207. Provide updater signing secrets | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
+| 208. Approve desktop client-server pairing | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
+| 209. Approve release assets all platforms | P0 | no | — | `.github/workflows/release.yml`, `apps/native/` | Release v4121 published · Issue #338 · Needs Patrik approval — do not implement until approved |
+| 210. Decide dev branch protection future | P1 | no | — | `scripts/branch-protection.ts` | Deferred 2026-12-28 23:55 CET; direct-push dev meanwhile, revisit later · Issue #279 · Needs Patrik approval — do not implement until approved |
+| 211. Decide WIP cap number | P1 | no | — | `scripts/dispatch.ts` | Deferred 2026-12-28 23:56 CET; production capped by landing rate meanwhile · Issue #307 · Needs Patrik approval — do not implement until approved |
