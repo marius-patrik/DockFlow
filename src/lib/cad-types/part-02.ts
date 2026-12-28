@@ -93,8 +93,10 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
  * Ruled surface (§5): between two section sketches (`sections`) or
  * between two edge polylines (`edgeA`/`edgeB`, slice 32).
  */
-interface CadRuledSurfaceFeatureBase extends CadSolidFeatureBase {
+export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   kind: 'ruledSurface';
+  /** Exactly one source: two sketch `sections`, or `edgeA`+`edgeB`
+   * polylines (kernel warns and skips when neither is usable). */
   sections?: Array<{ sketchId: string; z: number; scale?: number | undefined }> | undefined;
   edgeA?: Array<[number, number, number]> | undefined;
   edgeB?: Array<[number, number, number]> | undefined;
@@ -105,22 +107,16 @@ interface CadRuledSurfaceFeatureBase extends CadSolidFeatureBase {
   tangentShift?: number | undefined;
   operation: CadBooleanOperation;
 }
-export type CadRuledSurfaceFeature =
-  | (CadRuledSurfaceFeatureBase & {
-      sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
-    })
-  | (CadRuledSurfaceFeatureBase & {
-      edgeA: Array<[number, number, number]>;
-      edgeB: Array<[number, number, number]>;
-    });
 
 /**
  * Trim the sheet body (§5): by an origin plane (`plane`/`offset`,
  * keeping one/both sides) or by curve/sketch/face/plane tool
  * (`tool`, slice 32).
  */
-interface CadTrimSurfaceFeatureBase extends CadSolidFeatureBase {
+export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   kind: 'trimSurface';
+  /** Exactly one mode: `plane`+`offset`, or a `tool` (kernel warns
+   * and skips when neither is usable). */
   plane?: 'XY' | 'XZ' | 'YZ' | undefined;
   offset?: number | undefined;
   keep?: CadSurfaceKeep | undefined;
@@ -134,9 +130,6 @@ interface CadTrimSurfaceFeatureBase extends CadSolidFeatureBase {
   planePoint?: [number, number, number] | undefined;
   planeNormal?: [number, number, number] | undefined;
 }
-export type CadTrimSurfaceFeature =
-  | (CadTrimSurfaceFeatureBase & { plane: 'XY' | 'XZ' | 'YZ'; offset: number })
-  | (CadTrimSurfaceFeatureBase & { tool: CadTrimTool });
 
 /** Untrim: restore the boundary before the named trim (parity §5). */
 export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
@@ -210,6 +203,8 @@ export type CadFormOperation =
   | { op: 'mergeEdges'; a: [number, number]; b: [number, number] }
   | {
       op: 'symmetry';
+      /** Exactly one mode: `plane`+`offset`, or a `tool` (kernel warns
+       * and skips when neither is usable). */
       plane?: 'XY' | 'XZ' | 'YZ' | undefined;
       offset?: number | undefined;
       clear?: boolean | undefined;
