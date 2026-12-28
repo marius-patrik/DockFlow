@@ -24,6 +24,13 @@ export function rankPaletteItems<T>(
       };
     })
     .filter((entry): entry is { item: T; score: number } => entry.score !== null)
-    .sort((a, b) => b.score - a.score)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        labelOf(a.item).localeCompare(labelOf(b.item), undefined, {
+          sensitivity: 'base',
+          numeric: true,
+        }),
+    )
     .map((entry) => entry.item);
 }

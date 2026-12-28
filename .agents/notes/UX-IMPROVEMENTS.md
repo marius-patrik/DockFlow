@@ -813,7 +813,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
   bidi-safe text rendering in chat/document.
 - [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),
-  keyboard-layout-aware shortcut display.
+  keyboard-layout-aware shortcut display. (Shared
+  `normalizeSearchText` folds non-decomposing letters too — ß→ss,
+  ł→l, æ→ae, œ→oe, ø→o — so palette, settings, help, theme and
+  shortcut search all match typed-without-the-layout spellings;
+  palette score ties break by locale collation, numeric-aware.
+  Remaining: keyboard-layout-aware shortcut display.)
 - [ ] **P2** Community translation contribution flow + in-app string
   reporting.
 
