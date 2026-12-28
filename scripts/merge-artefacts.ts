@@ -31,6 +31,7 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { isTodoPath, parseTodoRows, todoItemKey } from './todo-table';
 
 export interface ArtefactFinding {
   rule: string;
@@ -578,11 +579,53 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
   return findings;
 }
 
+// --- Canonical TODO table: duplicate rows ----------------------------------
+// Union merges fused whole older copies of .agents/TODO.md into the file
+// (332 rows, 141 duplicates, 2026-12-28). One table, unique numbers,
+// unique items — anything else is a merge artefact, never intentional.
+export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
+  const findings: ArtefactFinding[] = [];
+  const headers = text.split('\n').filter((l) => /^\| # \| Item \|/.test(l)).length;
+  if (headers !== 1)
+    findings.push({
+      rule: 'todo-duplicate-table',
+      path: filePath,
+      line: 1,
+      detail: `${headers} TODO table headers, expected exactly 1 (union merge fused copies?)`,
+    });
+  const byNumber = new Map<string, number>();
+  const byItem = new Map<string, number>();
+  for (const row of parseTodoRows(text)) {
+    const [num, item] = row.cells;
+    const firstNum = byNumber.get(num);
+    if (firstNum !== undefined)
+      findings.push({
+        rule: 'todo-duplicate-number',
+        path: filePath,
+        line: row.line,
+        detail: `row number ${num} also used at line ${firstNum} (numbers are globally unique)`,
+      });
+    else byNumber.set(num, row.line);
+    const key = todoItemKey(item);
+    const firstItem = byItem.get(key);
+    if (firstItem !== undefined)
+      findings.push({
+        rule: 'todo-duplicate-item',
+        path: filePath,
+        line: row.line,
+        detail: `duplicate item also at line ${firstItem}: ${item.slice(0, 80)}`,
+      });
+    else byItem.set(key, row.line);
+  }
+  return findings;
+}
+
 // --- Scan ------------------------------------------------------------------
 export function scanText(filePath: string, text: string): ArtefactFinding[] {
   const findings = scanConflictMarkers(filePath, text);
   if (filePath.endsWith('whats-new.ts')) findings.push(...scanWhatsNew(filePath, text));
   if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
+  if (isTodoPath(filePath)) findings.push(...scanTodoTable(filePath, text));
   return findings;
 }
 
@@ -603,6 +646,7 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     const text = buffer.toString('utf8');
     findings.push(...findConflictMarkers(relPath, text));
     if (relPath.toLowerCase().endsWith('.json')) findings.push(...checkJsonText(relPath, text));
+    if (isTodoPath(relPath)) findings.push(...scanTodoTable(relPath, text));
     if (relPath === WHATS_NEW_PATH || relPath.endsWith(`/${WHATS_NEW_PATH}`))
       findings.push(...checkWhatsNewText(relPath, text));
   }
