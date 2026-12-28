@@ -94,15 +94,15 @@ import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatFidelityProcedures } from './illustrator-format-fidelity';
-import { illustratorI18nProcedures } from './illustrator-i18n';
-import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
+import { illustratorI18nProcedures } from './illustrator-i18n';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
 import { illustratorPatternProcedures } from './illustrator-patterns';
 import { illustratorPreferencesProcedures } from './illustrator-preferences';
+import { illustratorPrintProcedures } from './illustrator-print';
 import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
@@ -110,8 +110,10 @@ import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
+import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
+import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -1016,10 +1018,6 @@ export const illustratorRouter = t.router({
   ...illustratorFormatFidelityProcedures,
   ...illustratorCoreProcedures,
   ...illustratorVerificationProcedures,
-});
-import { illustratorPrintProcedures } from './illustrator-print';
-  clipperPromise ??= import(
-    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
-    'clipper2-wasm/dist/es/clipper2z.js'
-  ).then((m) => (m.default as () => Promise<ClipperModule>)());
   ...illustratorPrintProcedures,
+  ...illustratorWebDepthProcedures,
+});

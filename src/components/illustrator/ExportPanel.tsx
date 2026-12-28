@@ -492,6 +492,85 @@ export function ExportPanel({
       </section>
 
       <section className={panelSection}>
+        <h3 className={panelHeading}>Web depth</h3>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!selected}
+            onClick={() =>
+              run('Slice from selection', async () => {
+                if (!selected) return;
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'slice-from-drag',
+                  document: doc,
+                  from: { x: selected.x, y: selected.y },
+                  to: { x: selected.x + selected.width, y: selected.y + selected.height },
+                });
+                if (result.document) onDoc(result.document as VectorDocument);
+                onStatus(result.slice ? `Slice ${result.slice.name} created` : 'Slice too small');
+              })
+            }
+          >
+            Slice selection
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run('Auto slices', async () => {
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'auto-slices',
+                  document: doc,
+                });
+                setReport([`${result.slices?.length ?? 0} auto slice(s) complement user slices`]);
+              })
+            }
+          >
+            Auto slices
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run('PDF links', async () => {
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'pdf-links',
+                  document: doc,
+                });
+                setReport(
+                  (result.annotations ?? []).map(
+                    (a) => `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`,
+                  ),
+                );
+                onStatus(`${result.annotations?.length ?? 0} PDF link annotation(s)`);
+              })
+            }
+          >
+            PDF link annotations
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run('Colour table', async () => {
+                const result = await client.illustrator.webDepthOp.mutate({
+                  op: 'colour-table',
+                  palette: ['#ff0000', '#00ff00', '#0000ff'],
+                });
+                setReport((result.table ?? []).map((e) => `${e.colour} count ${e.count}`));
+              })
+            }
+          >
+            Colour table
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {doc.slices.length} slice(s) · slice tool, colour-table editing, PDF links and batch
+          progress via webDepthOp.
+        </p>
+      </section>
+      <section className={panelSection}>
         <h3 className={panelHeading}>Export history</h3>
         {doc.exportHistory.length === 0 && (
           <p className="text-xs text-muted-foreground">No exports yet.</p>
