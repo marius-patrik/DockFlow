@@ -4,16 +4,9 @@ import { mergeRecoveredTranslations } from '@/lib/i18n-parity/merge-recovered-tr
 import type { TranslationTree } from '@/lib/i18n-parity/flatten-translations';
 
 const main: TranslationTree = {
-/** Slovak translations — lazy-loaded by ensureLanguage (perf budget: no locale ships in the initial chunk). */
-/** Slovak translations — lazy-loaded by ensureLanguage (perf budget: no locale ships in the initial chunk).
- *
- * Recovered 2026-12-28 from land-batch union-merge fusion (PR #145):
- * main tree + orphan section tails that sat after the export (and
- * shadowed duplicate sections inside the main tree) merged back at
- * their true paths, EN/CS/SK in full parity. Never union-merge this
- * file; resolve conflicts semantically section by section.
- */
-export default {
+/* Recovered from land-batch union-merge fusion (PR #145): main tree +
+ * recovered section tails below, merged at their true paths. Never
+ * union-merge this file; resolve conflicts semantically section by section. */
   surfaceIntro: {
     gotIt: 'Rozumiem',
     learnMore: 'Viac informácií',
@@ -371,6 +364,7 @@ export default {
     overprintBlack: 'Pretlač čiernej',
     savePreset: 'Uložiť predvoľbu',
     noSelection: 'Vyberte objekt na úpravu atribútov',
+  },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a upratovanie',
     defaultName: 'Návrhový blok',
@@ -2713,6 +2707,7 @@ export default {
       dryRun: 'Skúšobný beh',
       prune: 'Vyčistiť',
       pruned: 'Vyčistené',
+    },
     radioSeeded: 'Rádio zo semienka',
     radioSeedSong: 'Rádio podľa skladby',
     radioSeedArtist: 'Rádio podľa interpreta',
@@ -3113,6 +3108,7 @@ export default {
     },
     chapters: {
       title: 'Kapitoly, záložky a edície',
+      intro:
         'Pomenované menu kapitol a navigácia, vyhradené klávesové skratky kapitol, ručné značky preskočenia, kombinovaný index scén a výber edície MKV s časovými osami radených kapitol.',
       position: 'Pozícia (sekundy)',
       positionPlaceholder: '800',
@@ -3128,6 +3124,7 @@ export default {
       playable: 'prehrateľná',
       missingSegments: 'chýbajúce segmenty',
       selected: 'vybraná',
+  },
   },
   problems: {
     title: 'Problémy',
@@ -3958,6 +3955,7 @@ export default {
         themed: 'Štýly buniek podľa motívu',
         numberFormat: 'Formát čísla',
         custom: 'Vlastné',
+    },
     },
     tables: {
       title: "Tabuľky",
@@ -8326,9 +8324,11 @@ export default {
       accent6: 'Zvýraznenie 6',
       hyperlink: 'Hypertextový odkaz',
       followedHyperlink: 'Navštívený odkaz',
+    },
     designFont: {
       heading: 'Písmo nadpisov',
       body: 'Písmo textu',
+    },
     designBackgroundKind: {
       none: 'Žiadna',
       fill: 'Výplň',
@@ -8336,12 +8336,14 @@ export default {
       texture: 'Textura',
       pattern: 'Vzorka',
       picture: 'Obrázek',
+    },
     designBorderKind: {
       solid: 'Plná',
       double: 'Dvojitá',
       dashed: 'Čiarkovaná',
       dotted: 'Bodkovaná',
       art: 'Ozdobná',
+    },
     shortcuts: 'Klávesové skratky',
     shortcutsSearch: 'Hľadať skratky…',
     shortcutsTemplate: 'Šablóna',
@@ -8393,6 +8395,7 @@ export default {
         'building-block-gallery': 'Galéria stavebných blokov',
         group: 'Skupina',
       },
+  },
   },
   omnibar: {
     backToPanel: 'Späť na vstup panela',
@@ -9687,6 +9690,7 @@ const recoveredSk: TranslationTree[] = [
       updateDescription:
         'Heslo pre {{username}} na {{host}} sa zmenilo. Aktualizovať uložené prihlásenie?',
       updateTitle: 'Aktualizovať uložené heslo?',
+    },
     cancel: 'Zrušiť',
     category: {
       all: 'Všetky položky',
@@ -9695,6 +9699,7 @@ const recoveredSk: TranslationTree[] = [
       other: 'Ostatné',
       trash: 'Kôš',
       types: 'Typy',
+    },
     changePassword: 'Zmeniť heslo trezoru',
     changePasswordDescription:
       'Položky zostávajú šifrované rovnakým kľúčom trezoru; mení sa len jeho zabalenie. Kľúč na obnovenie ďalej funguje.',
@@ -9713,6 +9718,7 @@ const recoveredSk: TranslationTree[] = [
       submit: 'Vytvoriť trezor',
       title: 'Vytvorte svoj trezor',
       tooShort: 'Použite aspoň 10 znakov.',
+    },
     decryptFailures: '{{count}} položiek sa nepodarilo dešifrovať',
     deleteForever: 'Zmazať navždy',
     deleteForeverDescription: '„{{title}}“ bude trvalo zmazané. Túto akciu nemožno vrátiť.',
@@ -9734,6 +9740,7 @@ const recoveredSk: TranslationTree[] = [
         'CSV nie je šifrované. Exportujte len na dôveryhodnom zariadení a súbor po importe inam zmažte.',
       plaintextWarningTitle: 'Ktokoľvek s týmto súborom má vaše heslá',
       title: 'Export',
+    },
     favourite: 'Obľúbené',
     field: {
       account: 'Účet',
@@ -9770,6 +9777,7 @@ const recoveredSk: TranslationTree[] = [
       urls: 'Weby (jeden na riadok)',
       username: 'Používateľské meno',
       website: 'Web',
+    },
     generator: {
       avoidAmbiguous: 'Vyhnúť sa nejednoznačným (Il1O0)',
       copy: 'Kopírovať vygenerované heslo',
@@ -9784,6 +9792,7 @@ const recoveredSk: TranslationTree[] = [
       uppercase: 'Veľké písmená A–Z',
       use: 'Použiť heslo',
       words: 'Slová',
+    },
     hibp: {
       badge: 'Prelomené',
       breached: '{{count}} hesiel nájdených v únikoch',
@@ -9792,6 +9801,7 @@ const recoveredSk: TranslationTree[] = [
       checkAll: 'Skontrolovať heslá na úniky',
       clean: 'Žiadne prelomené heslá',
       notBreached: 'Nie je v únikoch',
+    },
     hide: 'Skryť',
     hideSidebar: 'Skryť bočný panel kategórií',
     import: {
@@ -9802,12 +9812,16 @@ const recoveredSk: TranslationTree[] = [
       failed: 'Import zlyhal',
       title: 'Import',
       wrongPassword: 'Zlé heslo exportu alebo poškodený súbor',
+    },
     importExport: {
+      description:
         'Importujte export Bitwarden JSON alebo CSV, alebo exportujte tento trezor. Šifrované exporty potrebujú vlastné heslo.',
       title: 'Import / export',
+    },
     key: {
       api: 'API kľúč / token',
       ssh: 'SSH kľúč',
+    },
     lockNow: 'Zamknúť trezor',
     moveToTrash: 'Presunúť do koša',
     newItem: 'Nová položka',
@@ -9842,6 +9856,7 @@ const recoveredSk: TranslationTree[] = [
       settings: 'Jednorazové heslo (TOTP/HOTP)',
       showQr: 'Zobraziť QR',
       stopCamera: 'Zastaviť kameru',
+    },
     passkey: {
       create: 'Vytvoriť passkey',
       createDescription:
@@ -9855,6 +9870,7 @@ const recoveredSk: TranslationTree[] = [
       lockedTitle: 'Trezor je zamknutý',
       signIn: 'Prihlásiť sa',
       site: 'Web',
+    },
     password: 'Heslo trezoru',
     passwordChanged: 'Heslo trezoru zmenené',
     recovery: {
@@ -9872,6 +9888,7 @@ const recoveredSk: TranslationTree[] = [
       useInstead: 'Zabudnuté heslo? Použiť kľúč na obnovenie',
       usePassword: 'Použiť namiesto toho heslo trezoru',
       wrongKey: 'Tento kľúč na obnovenie nesúhlasí.',
+    },
     restore: 'Obnoviť',
     reveal: 'Zobraziť',
     save: 'Uložiť',
@@ -9886,6 +9903,7 @@ const recoveredSk: TranslationTree[] = [
       veryStrong: 'Veľmi silné',
       veryWeak: 'Veľmi slabé',
       weak: 'Slabé',
+    },
     title: 'Kľúčenka',
     type: {
       card: 'Karty',
@@ -9895,15 +9913,18 @@ const recoveredSk: TranslationTree[] = [
       note: 'Bezpečné poznámky',
       otp: 'Jednorazové kódy',
       passkey: 'Passkey',
+    },
     unfavourite: 'Odobrať z obľúbených',
     unlock: {
       description: 'Zadajte heslo trezoru na dešifrovanie položiek.',
       submit: 'Odomknúť',
       title: 'Trezor zamknutý',
       wrongPassword: 'Zlé heslo trezoru.',
+    },
     untitled: 'Bez názvu',
     updatedAt: 'Aktualizované {{date}}',
     working: 'Pracujem…',
+  },
   greasePencil: {
     title: 'Grease Pencil',
     add_blank: 'Pridať prázdny',
@@ -9915,6 +9936,7 @@ const recoveredSk: TranslationTree[] = [
     frame: 'Snímka',
     layers: 'Vrstvy',
     materials: 'Materiály',
+  },
   imageGenerators: {
     title: 'Generátory a export',
     enable: 'Povoliť generátory pre tento dokument',
@@ -9941,6 +9963,7 @@ const recoveredSk: TranslationTree[] = [
     hooks: 'Háky pipeline',
     noAssets:
       'Zatiaľ žiadne generátorové vrstvy - pomenujte vrstvu napr. hero.png alebo 200% hero.jpg-80',
+  },
   remoteServers: {
     title: 'Vzdialené servery',
     hint: 'Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber sa uloží a otestuje sa dostupnosť; samotné prihlásenie príde s napojením endpointov.',
@@ -9986,10 +10009,13 @@ const recoveredSk: TranslationTree[] = [
     auth: {
       'ssh-key': 'SSH kľúč',
       'system-login': 'Systémové prihlásenie',
+    },
     transport: {
       direct: 'Priamy',
       tailscale: 'Tailscale',
       'ssh-forward': 'SSH forward',
+    },
+  },
   vectorPrint: {
     title: 'Tlač a predtlačová príprava',
     summary: 'Súhrn',
@@ -10003,6 +10029,7 @@ const recoveredSk: TranslationTree[] = [
     savePreset: 'Uložiť predvoľbu',
     noSelection: 'Vyberte objekt na úpravu atribútov',
   },
+},
   { music: {
     sleepEndOfContext: 'Koniec albumu/playlistu', replayGain: 'Normalizácia', replayGainOff: 'Vypnuté', replayGainTrack: 'Skladba', replayGainAlbum: 'Album', preamp: 'Predzosilnenie', bass: 'Basy', treble: 'Výšky', balance: 'Vyváženie', mono: 'Mono', nightMode: 'Nočný režim', introSkip: 'Sekundy náhľadu', remaining: 'zostáva',
     radioDirectory: 'Adresár Radio Browser', freeSources: 'Zdroje zadarmo', search: 'Hľadať', remoteHint: 'Legálne katalógy zadarmo v jednom hľadaní: Internet Archive a Audius streamujú hneď, Jamendo sa pripojí s bezplatným client id, Bandcamp/SoundCloud/Free Music Archive sa otvárajú na svojich weboch. Licencia a atribúcia sú pri každej skladbe; sťahovanie len tam, kde to licencia dovoľuje.', remoteSources: 'Zdroje', remoteReady: 'Pripravené', remoteLinkOut: 'Externý odkaz', remoteNeedsKey: 'Vyžaduje {{env}} v .env', remoteSearchThere: 'Hľadať tam', remoteSearchPlaceholder: 'Hľadať v katalógoch zadarmo + vašej knižnici…', remoteResults: 'Výsledky', remoteNoResults: 'V povolených zdrojoch zadarmo sa nič nenašlo.', remoteLocal: 'Lokálne', remoteBrowse: 'Prechádzať', remoteCollection: 'Kolekcia', remoteLicenceUnknown: 'Licencia neuvedená', remoteDownload: 'Stiahnuť do knižnice', remoteDownloaded: '{{title}} stiahnuté do vašej knižnice', remoteOpenSource: 'Otvoriť stránku zdroja', remoteNoFile: 'V tejto položke nie je prehrateľný súbor', residency: 'Umiestnenie', residencyHint: 'Každá kópia každej nahrávky v jednej knižnici: toto zariadenie, server, vzdialené streamy, relay z vašich ďalších zariadení a YouTube. Prehrávanie vyberie najlepšiu kópiu dostupnú tu.', residencyUsage: 'Úložisko podľa umiestnenia', residencyMultiCopy: '{{count}} skladieb s viacerými kópiami', residencyUnavailableCount: '{{count}} tu nedostupných', residencyClientEstimate: 'Úložisko tohto zariadenia', residencyEmpty: 'Žiadne skladby nezodpovedajú tomuto filtru úložiska.', residencyPreferred: 'Preferovaná kópia', residencyAddCopy: 'Pridať kópiu', residencyAddFailed: 'Kópiu sa nepodarilo pridať', residencyUriPlaceholder: 'URL alebo cesta kópie…', residencyLossless: 'bezstratové', residencyKind_client: 'Toto zariadenie', residencyKind_server: 'Server', residencyKind_remote: 'Vzdialené', residencyKind_relay: 'Relay', residencyKind_youtube: 'YouTube', residencyFilter_all: 'Všetko', residencyFilter_this_device: 'Toto zariadenie', residencyFilter_server: 'Server', residencyFilter_remote: 'Vzdialené', residencyFilter_multi_copy: 'Viac kópií', residencyFilter_unavailable: 'Tu nedostupné', residencyAvailability_available: 'dostupné', residencyAvailability_offline: 'zariadenie offline', residencyAvailability_permission_needed: 'chýba oprávnenie', residencyAvailability_missing: 'chýba', residencyAvailability_unknown: 'neznáme', catalogue: 'Katalóg', pages: 'Stránky', pagesHint: 'Stránky albumov, umelcov, žánrov a skladateľov nad vašou knižnicou, s filtrami, stĺpcami, priečinkami a abecedným posuvníkom.', pagesAlbumArtists: 'Umelci albumov', pagesTrackArtists: 'Umelci skladieb', pagesChip_lossless: 'Bezstratové', pagesChip_favourites: 'Obľúbené', pagesChip_downloaded: 'Stiahnuté', pagesChip_explicit: 'Explicitné', pagesChip_clean: 'Čisté', pagesDensity: 'Hustota mriežky', pagesDensityCompact: 'Kompaktná', pagesDensityComfortable: 'Pohodlná', pagesDensityLarge: 'Veľká', pagesColumn_title: 'Názov', pagesColumn_artist: 'Umelec', pagesColumn_album: 'Album', pagesColumn_year: 'Rok', pagesColumn_duration: 'Dĺžka', pagesColumn_plays: 'Prehratia', pagesColumn_rating: 'Hodnotenie', pagesColumn_bitrate: 'Bitrate', pagesColumn_format: 'Formát', pagesColumn_bpm: 'BPM', pagesColumn_key: 'Tónina', pagesColumn_size: 'Veľkosť', pagesColumn_path: 'Cesta', pagesEmpty: 'V knižnici zatiaľ žiadni umelci.', pagesTopTracks: 'Najlepšie skladby', pagesAlbums: 'Albumy, single a EP', pagesAppearsOn: 'Hosťuje na', pagesSimilar: 'Podobní vo vašej knižnici', pagesDisc: 'Disk', pagesMoreByArtist: 'Ďalšie od tohto umelca', pagesFiltered: 'Filtrované skladby', pagesFolders: 'Priečinky', pagesFoldersEmpty: 'Zatiaľ žiadne umiestnenia v priečinkoch — importujte z priečinka.', pagesPlayFolder: 'Prehrať priečinok', catalogueHint: 'Každá skladba, vlastnená aj nie: MusicBrainz, Deezer a iTunes zlúčené a deduplikované, Discogs sa pripojí s tokenom. Stránky umelcov nesú celú diskografiu; zoznam prianí stráži, čo chcete, kým sa neobjaví zdroj.', catalogueProviderReady: 'pripravené', catalogueProviderNeedsKey: 'vyžaduje {{env}} v .env', catalogueArtistPlaceholder: 'Meno umelca…', catalogueAliases: 'Tiež známy ako', catalogueGroup_album: 'Albumy', catalogueGroup_ep: 'EP', catalogueGroup_single: 'Single', catalogueGroup_other: 'Ostatné', catalogueNoArtist: 'Umelec v katalógu nenájdený.', catalogueWishlist: 'Zoznam prianí', catalogueWishlistOwned: '{{count}} teraz vlastnené', catalogueWishlistEmpty: 'Zatiaľ nič — srdiečkujte katalógový album alebo skladbu.', catalogueAddWishlist: 'Pridať do zoznamu prianí', catalogueRemoveWishlist: 'Odobrať zo zoznamu prianí', catalogueOwned: 'Vlastnené', catalogueWanted: 'Hľadané', 
@@ -10063,6 +10090,7 @@ const recoveredSk: TranslationTree[] = [
         doubleBottom: "Dvojité dolné",
         inside: "Vnútorné",
         none: "Bez orámovania",
+      },
       title: 'Štýly buniek',
       range: 'Oblasť (napr. A1:B2)',
       refresh: 'Obnoviť',
@@ -10085,10 +10113,12 @@ const recoveredSk: TranslationTree[] = [
         themed: 'Štýly buniek podľa motívu',
         numberFormat: 'Formát čísla',
         custom: 'Vlastné',
+      },
+    },
     layoutSectionBreaksNote:
       'Zlomy oddielov prídu s viacerými oddielmi; zlomy strany/stĺpca platia teraz.',
-};;
-  vectorPrint: {
+  } },
+  { vectorPrint: {
     title: 'Tlač a predtlačová príprava',
     summary: 'Súhrn',
     presets: 'Predvoľby tlače',
@@ -10099,8 +10129,7 @@ const recoveredSk: TranslationTree[] = [
     overprintBlack: 'Pretlač čiernej',
     savePreset: 'Uložiť predvoľbu',
     noSelection: 'Vyberte objekt na úpravu atribútov',
-      },
-  } } },
+  } },
   { document: {
   } },
   {
@@ -10141,10 +10170,11 @@ const recoveredSk: TranslationTree[] = [
     remove: "Odobrať {{name}}",
     moveUp: "Posunúť {{name}} nahor",
     moveDown: "Posunúť {{name}} nadol",
-  },
+  } },
   { sheet: { styles: {
       title: 'Štýly buniek',
       range: 'Oblasť (napr. A1:B2)',
+    },
     connected: 'Pripojené k {{name}}',
     needsAuth: '{{name}} pripojený — pokračujte prihlásením na tomto serveri',
     disconnect: 'Odpojiť (tento origin)',
@@ -10185,6 +10215,7 @@ const recoveredSk: TranslationTree[] = [
       'next-page': 'Ďalšia strana',
       'even-page': 'Párna strana',
       'odd-page': 'Nepárna strana',
+    },
     viewOptions: 'View options…',
     viewFocusEdit: 'Edit in read mode',
     viewVerticalRuler: 'Vertical ruler',
@@ -10259,8 +10290,10 @@ const recoveredSk: TranslationTree[] = [
       playable: "prehrateľná",
       missingSegments: "chýbajúce segmenty",
       selected: "vybraná",
-      'Čistenie by odstránilo {{wires}} vodičov, {{labels}} popiskov, {{junctions}} spojov, {{noConnects}} značiek nezapojené',
+      cleanupSummary:
+        'Čistenie by odstránilo {{wires}} vodičov, {{labels}} popiskov, {{junctions}} spojov, {{noConnects}} značiek nezapojené',
 
+    },
     size: 'Veľkosť (mm)',
     segments: 'Segmenty',
     selectionId: 'Index výberu',
@@ -10400,6 +10433,7 @@ const recoveredSk: TranslationTree[] = [
       heading: 'Písmo nadpisov',
       body: 'Písmo textu',
 
+    },
     title: 'Vzdialené servery',
     hint: 'Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber pripojí tohto klienta k danému serveru; prihlásite sa priamo na ňom.',
     switch: 'Prepnúť server',
@@ -10436,6 +10470,7 @@ const recoveredSk: TranslationTree[] = [
     remove: 'Odobrať {{name}}',
     moveUp: 'Posunúť {{name}} nahor',
     moveDown: 'Posunúť {{name}} nadol',
+  },
   kicadView3d: {
     explode: 'Rozložiť',
     paste: 'pasta',
@@ -10464,6 +10499,7 @@ const recoveredSk: TranslationTree[] = [
     measureDistance: 'vzdialenosť {{value}} mm',
     modelDiagnostics: '{{reference}}: {{message}}',
     aria: '3D pohľad PCB — ťahaním otáčajte, shift+ťahanie posúva, koliesko zoomuje, kliknutím na súčiastku krížovo sonduje',
+  },
   editorBlameUncommitted: 'Zatiaľ nepotvrdené',
   testingView: {
     title: 'Testovanie',
@@ -10489,6 +10525,7 @@ const recoveredSk: TranslationTree[] = [
     summary: 'Nájdených testov: {{total}}, preskočených: {{skipped}}',
     truncated: '(hľadanie skrátené)',
     empty: 'V tomto pracovnom priestore sa nenašli žiadne testy.',
+  },
   cadSurfaces: {
     title: 'Plochy',
     hint: 'Ťahanie s vodiacimi krivkami, záplata s podmienkami hrán a vodidlami, typy smeru priamkovej plochy, orez, zrušenie orezu, predĺženie.',
@@ -10551,6 +10588,7 @@ const recoveredSk: TranslationTree[] = [
     deleteGroup: 'Rozoskupiť',
     units: {
       auto: 'Automaticky (zo súboru)',
+    },
     hint: 'Riadiaca sieť T-spline: primitíva, triáda úprav s mäkkým doznievaním, topológia, symetria, dokončenie na teleso alebo plochu.',
     thicken: 'Stena zosilnenia (mm)',
     display_box: 'Box (riadiaca sieť)',
@@ -10564,18 +10602,24 @@ const recoveredSk: TranslationTree[] = [
       component: 'Komponent',
       face: 'Plocha',
       edge: 'Hrana',
+    },
     auth: {
       'ssh-key': 'SSH kľúč',
       'system-login': 'Systémové prihlásenie',
+    },
     transport: {
       direct: 'Priamy',
       tailscale: 'Tailscale',
       'ssh-forward': 'SSH forward',
+    },
+  },
   mruSwitcher: {
     label: 'Prepnúť editor',
     unsaved: 'Neuložené zmeny',
+      summary:
         '{{ready}} pripravené · {{partial}} čiastočne · {{host}} hostiteľ · {{statusOnly}} len stav',
       title: 'Video kodeky',
+      intro:
         'Každá rodina video kodekov, či ju klient dekóduje priamo, alebo server transparentne transkóduje, a poctivý stav tam, kde je dekódovanie čiastočné.',
       summary:
         '{{playable}} prehrateľných · {{partial}} čiastočných · {{clientCommon}} bežne dekódovateľných klientom',
@@ -10587,6 +10631,7 @@ const recoveredSk: TranslationTree[] = [
       verdict: '{{label}} → {{action}} · {{bitDepth}} bitov · {{chroma}}',
       hdr: 'HDR: {{kind}} ({{mode}}).',
       title: 'Kontajnery a formáty',
+      intro:
         'Každá rodina kontajnerov, jej cesta prehrávania a poctivý stav tam, kde prehrávanie nie je vstavané. Rozpoznanie ffprobe má prednosť pred príponou.',
       summary: '{{playable}} prehrateľných · {{partial}} čiastočných · {{statusOnly}} len stav',
       name: 'Názov súboru alebo URL',
@@ -10625,6 +10670,7 @@ const recoveredSk: TranslationTree[] = [
       addBookmark: 'Pridať záložku na časovú os',
         live: 'živé',
         partial: 'čiastočné',
+      intro:
         'Každá rodina audio kodekov, či ju klient dekóduje priamo, alebo server transparentne transkóduje, pravidlá downmixu a výberu stopy a poctivý stav Atmos/DTS:X a passthrough.',
       title: 'Štýly',
       range: 'Oblasť (napr. A1:B4)',
@@ -10964,6 +11010,7 @@ const recoveredSk: TranslationTree[] = [
     mastersNotes: 'Notes Master',
     mastersNotesTheme: 'Use master theme for notes',
   },
+  {
   'image.title': 'Image',
   'image.paintingVerify.title': 'Overenie maľovania a štetca',
   'image.paintingVerify.search': 'Hľadať kontroly maľovania/štetca',
@@ -15392,10 +15439,12 @@ const recoveredSk: TranslationTree[] = [
         bottom: "Legenda dole",
         top: "Legenda hore",
         left: "Legenda vľavo",
+      },
       emptyMode: {
         gap: "Prázdne: medzera",
         zero: "Prázdne: nula",
         span: "Prázdne: spojiť",
+      },
       types: {
         column: "Zoskupený stĺpcový",
         columnStacked: "Skladaný stĺpcový",
@@ -15415,26 +15464,11 @@ const recoveredSk: TranslationTree[] = [
         scatter: "Bodový",
         scatterLines: "Bodový s rovnými čiarami",
         scatterSmooth: "Bodový s hladkými čiarami",
-    themes: 
-    designTab: 
-    designColour: 
-    designFont: heading: 'Písmo nadpisov', body: 'Písmo textu' ,
-    designBackgroundKind: 
-    designBorderKind: 
-    queueContext: 
-    audioCodecs: 
-  slide: 
-  workbenchCommands: 
-  video: title: 'Video' ,
-  sheet: title: 'Sheet', saved: 'Zošit uložený' ,
-  vectorPrint: 
-      'Zlomy oddielov prídu s viacerými oddielmi; zlomy strany/stĺpca platia teraz.',;;
-    auth: "ssh-key": "SSH kľúč", "system-login": "Systémové prihlásenie" ,
-    transport: "direct": "Priamy", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
-  } } },
+      },
+    },
+  } },
   { slide: { selectionPane: 'Tabla výberu', wholeWord: 'Celé slovo', selectObjects: 'Vybrať objekty', draftAny: 'Koncept: ľubovoľný', textBox: 'Textové pole' } },
-];
-export default mergeRecoveredTranslations(main, recoveredSk);
+  {
   none: 'žiadny',
   vectorPrint: {
     title: 'Tlač a predtlačová príprava',
@@ -15475,6 +15509,7 @@ export default mergeRecoveredTranslations(main, recoveredSk);
     snippetsFailed: 'Používateľské úryvky sa nepodarilo otvoriť',
     uiZoom:
       'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
+  },
   remoteServers: {
     title: 'Vzdialené servery',
     hint: 'Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber sa uloží a otestuje sa dostupnosť; samotné prihlásenie príde s napojením endpointov.',
@@ -15503,6 +15538,7 @@ export default mergeRecoveredTranslations(main, recoveredSk);
       direct: 'Priamy',
       tailscale: 'Tailscale',
       'ssh-forward': 'SSH forward',
+    },
     sshHostname: 'SSH hostname (voliteľné)',
     sshUsername: 'Systémový používateľ (voliteľné)',
     sshPort: 'SSH port',
@@ -15520,6 +15556,7 @@ export default mergeRecoveredTranslations(main, recoveredSk);
     remove: 'Odobrať {{name}}',
     moveUp: 'Posunúť {{name}} nahor',
     moveDown: 'Posunúť {{name}} nadol',
+  },
   cadSurfaces: {
     title: 'Plochy',
     hint: 'Ťahanie s vodiacimi krivkami, záplata s podmienkami hrán a vodidlami, typy smeru priamkovej plochy, orez, zrušenie orezu, predĺženie.',
@@ -15550,4 +15587,6 @@ export default mergeRecoveredTranslations(main, recoveredSk);
     edge_west: 'Západ',
   },
   'imageGenerators.noAssets': 'Zatiaľ žiadne generátorové vrstvy - pomenujte vrstvu napr. hero.png alebo 200% hero.jpg-80',
-};
+  },
+];
+export default mergeRecoveredTranslations(main, recoveredSk);

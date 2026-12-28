@@ -4,16 +4,9 @@ import { mergeRecoveredTranslations } from '@/lib/i18n-parity/merge-recovered-tr
 import type { TranslationTree } from '@/lib/i18n-parity/flatten-translations';
 
 const main: TranslationTree = {
-/** Czech translations — lazy-loaded by ensureLanguage (perf budget: no locale ships in the initial chunk). */
-/** Czech translations — lazy-loaded by ensureLanguage (perf budget: no locale ships in the initial chunk).
- *
- * Recovered 2026-12-28 from land-batch union-merge fusion (PR #145):
- * main tree + orphan section tails that sat after the export (and
- * shadowed duplicate sections inside the main tree) merged back at
- * their true paths, EN/CS/SK in full parity. Never union-merge this
- * file; resolve conflicts semantically section by section.
- */
-export default {
+/* Recovered from land-batch union-merge fusion (PR #145): main tree +
+ * recovered section tails below, merged at their true paths. Never
+ * union-merge this file; resolve conflicts semantically section by section. */
   surfaceIntro: {
     gotIt: 'Rozumím',
     learnMore: 'Více informací',
@@ -370,6 +363,7 @@ export default {
     overprintBlack: 'Přetisk černé',
     savePreset: 'Uložit předvolbu',
     noSelection: 'Vyberte objekt pro úpravu atributů',
+  },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a úklid',
     defaultName: 'Návrhový blok',
@@ -2708,6 +2702,7 @@ export default {
       dryRun: 'Zkušební běh',
       prune: 'Vyčistit',
       pruned: 'Vyčištěno',
+    },
     radioSeeded: 'Rádio ze semínka',
     radioSeedSong: 'Rádio podle skladby',
     radioSeedArtist: 'Rádio podle interpreta',
@@ -3107,6 +3102,7 @@ export default {
     },
     chapters: {
       title: 'Kapitoly, záložky a edice',
+      intro:
         'Pojmenované menu kapitol a navigace, vyhrazené klávesové zkratky kapitol, ruční značky přeskočení, kombinovaný index scén a výběr edice MKV s časovými osami řazených kapitol.',
       position: 'Pozice (sekundy)',
       positionPlaceholder: '800',
@@ -3122,6 +3118,7 @@ export default {
       playable: 'přehratelná',
       missingSegments: 'chybějící segmenty',
       selected: 'vybrána',
+  },
   },
   problems: {
     title: 'Problémy',
@@ -3944,6 +3941,7 @@ export default {
         titlesHeadings: 'Nadpisy a záhlaví',
         themed: 'Styly buněk podle motivu',
         numberFormat: 'Formát čísla',
+    },
     },
     tables: {
       title: "Tabulky",
@@ -8285,9 +8283,11 @@ export default {
       accent6: 'Zvýraznění 6',
       hyperlink: 'Hypertextový odkaz',
       followedHyperlink: 'Navštívený odkaz',
+    },
     designFont: {
       heading: 'Písmo nadpisů',
       body: 'Písmo textu',
+    },
     designBackgroundKind: {
       none: 'Žádná',
       fill: 'Výplň',
@@ -8295,12 +8295,14 @@ export default {
       texture: 'Textura',
       pattern: 'Vzorek',
       picture: 'Obrázek',
+    },
     designBorderKind: {
       solid: 'Plná',
       double: 'Dvojitá',
       dashed: 'Čárkovaná',
       dotted: 'Tečkovaná',
       art: 'Ozdobná',
+    },
     shortcuts: 'Klávesové zkratky',
     shortcutsSearch: 'Hledat zkratky…',
     shortcutsTemplate: 'Šablona',
@@ -8352,6 +8354,7 @@ export default {
         'building-block-gallery': 'Galerie stavebních bloků',
         group: 'Skupina',
       },
+  },
   },
   omnibar: {
     backToPanel: 'Zpět na vstup panelu',
@@ -9170,6 +9173,7 @@ const recoveredCs: TranslationTree[] = [
       updateDescription:
         'Heslo pro {{username}} na {{host}} se změnilo. Aktualizovat uložené přihlášení?',
       updateTitle: 'Aktualizovat uložené heslo?',
+    },
     cancel: 'Zrušit',
     category: {
       all: 'Všechny položky',
@@ -9178,6 +9182,7 @@ const recoveredCs: TranslationTree[] = [
       other: 'Ostatní',
       trash: 'Koš',
       types: 'Typy',
+    },
     changePassword: 'Změnit heslo trezoru',
     changePasswordDescription:
       'Položky zůstávají šifrované stejným klíčem trezoru; mění se jen jeho zabalení. Klíč pro obnovení dál funguje.',
@@ -9196,6 +9201,7 @@ const recoveredCs: TranslationTree[] = [
       submit: 'Vytvořit trezor',
       title: 'Vytvořte svůj trezor',
       tooShort: 'Použijte alespoň 10 znaků.',
+    },
     decryptFailures: '{{count}} položek se nepodařilo dešifrovat',
     deleteForever: 'Smazat navždy',
     deleteForeverDescription: '„{{title}}“ bude trvale smazáno. Tuto akci nelze vrátit.',
@@ -9217,6 +9223,7 @@ const recoveredCs: TranslationTree[] = [
         'CSV není šifrované. Exportujte jen na důvěryhodném zařízení a soubor po importu jinam smažte.',
       plaintextWarningTitle: 'Kdokoli s tímto souborem má vaše hesla',
       title: 'Export',
+    },
     favourite: 'Oblíbené',
     field: {
       account: 'Účet',
@@ -9253,6 +9260,7 @@ const recoveredCs: TranslationTree[] = [
       urls: 'Weby (jeden na řádek)',
       username: 'Uživatelské jméno',
       website: 'Web',
+    },
     generator: {
       avoidAmbiguous: 'Vyhnout se nejednoznačným (Il1O0)',
       copy: 'Kopírovat vygenerované heslo',
@@ -9267,6 +9275,7 @@ const recoveredCs: TranslationTree[] = [
       uppercase: 'Velká písmena A–Z',
       use: 'Použít heslo',
       words: 'Slova',
+    },
     hibp: {
       badge: 'Prolomeno',
       breached: '{{count}} hesel nalezeno v únicích',
@@ -9275,6 +9284,7 @@ const recoveredCs: TranslationTree[] = [
       checkAll: 'Zkontrolovat hesla na úniky',
       clean: 'Žádná prolomená hesla',
       notBreached: 'Není v únicích',
+    },
     hide: 'Skrýt',
     hideSidebar: 'Skrýt postranní panel kategorií',
     import: {
@@ -9285,12 +9295,16 @@ const recoveredCs: TranslationTree[] = [
       failed: 'Import selhal',
       title: 'Import',
       wrongPassword: 'Špatné heslo exportu nebo poškozený soubor',
+    },
     importExport: {
+      description:
         'Importujte export Bitwarden JSON nebo CSV, nebo exportujte tento trezor. Šifrované exporty potřebují vlastní heslo.',
       title: 'Import / export',
+    },
     key: {
       api: 'API klíč / token',
       ssh: 'SSH klíč',
+    },
     lockNow: 'Zamknout trezor',
     moveToTrash: 'Přesunout do koše',
     newItem: 'Nová položka',
@@ -9325,6 +9339,7 @@ const recoveredCs: TranslationTree[] = [
       settings: 'Jednorázové heslo (TOTP/HOTP)',
       showQr: 'Zobrazit QR',
       stopCamera: 'Zastavit kameru',
+    },
     passkey: {
       create: 'Vytvořit passkey',
       createDescription:
@@ -9338,6 +9353,7 @@ const recoveredCs: TranslationTree[] = [
       lockedTitle: 'Trezor je zamčený',
       signIn: 'Přihlásit se',
       site: 'Web',
+    },
     password: 'Heslo trezoru',
     passwordChanged: 'Heslo trezoru změněno',
     recovery: {
@@ -9355,6 +9371,7 @@ const recoveredCs: TranslationTree[] = [
       useInstead: 'Zapomenuté heslo? Použít klíč pro obnovení',
       usePassword: 'Použít místo toho heslo trezoru',
       wrongKey: 'Tento klíč pro obnovení nesouhlasí.',
+    },
     restore: 'Obnovit',
     reveal: 'Zobrazit',
     save: 'Uložit',
@@ -9369,6 +9386,7 @@ const recoveredCs: TranslationTree[] = [
       veryStrong: 'Velmi silné',
       veryWeak: 'Velmi slabé',
       weak: 'Slabé',
+    },
     title: 'Klíčenka',
     type: {
       card: 'Karty',
@@ -9378,15 +9396,18 @@ const recoveredCs: TranslationTree[] = [
       note: 'Bezpečné poznámky',
       otp: 'Jednorázové kódy',
       passkey: 'Passkey',
+    },
     unfavourite: 'Odebrat z oblíbených',
     unlock: {
       description: 'Zadejte heslo trezoru pro dešifrování položek.',
       submit: 'Odemknout',
       title: 'Trezor zamčený',
       wrongPassword: 'Špatné heslo trezoru.',
+    },
     untitled: 'Bez názvu',
     updatedAt: 'Aktualizováno {{date}}',
     working: 'Pracuji…',
+  },
   workbenchCommands: {
     runTask: 'Spustit úlohu: {{label}}',
     symbol: 'Symbol: {{name}}',
@@ -13508,6 +13529,7 @@ const recoveredCs: TranslationTree[] = [
     savePreset: 'Uložit předvolbu',
     noSelection: 'Vyberte objekt pro úpravu atributů',
   },
+},
   { music: {
     sleepEndOfContext: 'Konec alba/playlistu', replayGain: 'Normalizace', replayGainOff: 'Vypnuto', replayGainTrack: 'Skladba', replayGainAlbum: 'Album', preamp: 'Předzesílení', bass: 'Basy', treble: 'Výšky', balance: 'Vyvážení', mono: 'Mono', nightMode: 'Noční režim', introSkip: 'Sekundy náhledu', remaining: 'zbývá',
     radioDirectory: 'Adresář Radio Browser', freeSources: 'Zdroje zdarma', search: 'Hledat', remoteHint: 'Legální katalogy zdarma v jednom hledání: Internet Archive a Audius streamují hned, Jamendo se připojí s bezplatným client id, Bandcamp/SoundCloud/Free Music Archive se otevírají na svých webech. Licence a atribuce jsou u každé skladby; stahování jen tam, kde to licence dovoluje.', remoteSources: 'Zdroje', remoteReady: 'Připraveno', remoteLinkOut: 'Externí odkaz', remoteNeedsKey: 'Vyžaduje {{env}} v .env', remoteSearchThere: 'Hledat tam', remoteSearchPlaceholder: 'Hledat v katalozích zdarma + vaší knihovně…', remoteResults: 'Výsledky', remoteNoResults: 'V povolených zdrojích zdarma nic nenalezeno.', remoteLocal: 'Lokální', remoteBrowse: 'Procházet', remoteCollection: 'Kolekce', remoteLicenceUnknown: 'Licence neuvedena', remoteDownload: 'Stáhnout do knihovny', remoteDownloaded: '{{title}} staženo do vaší knihovny', remoteOpenSource: 'Otevřít stránku zdroje', remoteNoFile: 'V této položce není přehratelný soubor', residency: 'Umístění', residencyHint: 'Každá kopie každé nahrávky v jedné knihovně: toto zařízení, server, vzdálené streamy, relay z vašich dalších zařízení a YouTube. Přehrávání vybere nejlepší kopii dostupnou zde.', residencyUsage: 'Úložiště podle umístění', residencyMultiCopy: '{{count}} skladeb s více kopiemi', residencyUnavailableCount: '{{count}} zde nedostupných', residencyClientEstimate: 'Úložiště tohoto zařízení', residencyEmpty: 'Žádné skladby neodpovídají tomuto filtru úložiště.', residencyPreferred: 'Preferovaná kopie', residencyAddCopy: 'Přidat kopii', residencyAddFailed: 'Kopii se nepodařilo přidat', residencyUriPlaceholder: 'URL nebo cesta kopie…', residencyLossless: 'bezztrátové', residencyKind_client: 'Toto zařízení', residencyKind_server: 'Server', residencyKind_remote: 'Vzdálené', residencyKind_relay: 'Relay', residencyKind_youtube: 'YouTube', residencyFilter_all: 'Vše', residencyFilter_this_device: 'Toto zařízení', residencyFilter_server: 'Server', residencyFilter_remote: 'Vzdálené', residencyFilter_multi_copy: 'Více kopií', residencyFilter_unavailable: 'Zde nedostupné', residencyAvailability_available: 'dostupné', residencyAvailability_offline: 'zařízení offline', residencyAvailability_permission_needed: 'chybí oprávnění', residencyAvailability_missing: 'chybí', residencyAvailability_unknown: 'neznámé', catalogue: 'Katalog', pages: 'Stránky', pagesHint: 'Stránky alb, umělců, žánrů a skladatelů nad vaší knihovnou, s filtry, sloupci, složkami a abecedním posuvníkem.', pagesAlbumArtists: 'Umělci alb', pagesTrackArtists: 'Umělci skladeb', pagesChip_lossless: 'Bezztrátové', pagesChip_favourites: 'Oblíbené', pagesChip_downloaded: 'Staženo', pagesChip_explicit: 'Explicitní', pagesChip_clean: 'Čisté', pagesDensity: 'Hustota mřížky', pagesDensityCompact: 'Kompaktní', pagesDensityComfortable: 'Pohodlná', pagesDensityLarge: 'Velká', pagesColumn_title: 'Název', pagesColumn_artist: 'Umělec', pagesColumn_album: 'Album', pagesColumn_year: 'Rok', pagesColumn_duration: 'Délka', pagesColumn_plays: 'Přehrání', pagesColumn_rating: 'Hodnocení', pagesColumn_bitrate: 'Bitrate', pagesColumn_format: 'Formát', pagesColumn_bpm: 'BPM', pagesColumn_key: 'Tónina', pagesColumn_size: 'Velikost', pagesColumn_path: 'Cesta', pagesEmpty: 'V knihovně zatím žádní umělci.', pagesTopTracks: 'Nejlepší skladby', pagesAlbums: 'Alba, singly a EP', pagesAppearsOn: 'Hostuje na', pagesSimilar: 'Podobní ve vaší knihovně', pagesDisc: 'Disk', pagesMoreByArtist: 'Další od tohoto umělce', pagesFiltered: 'Filtrované skladby', pagesFolders: 'Složky', pagesFoldersEmpty: 'Zatím žádná umístění ve složkách — importujte ze složky.', pagesPlayFolder: 'Přehrát složku', catalogueHint: 'Každá skladba, vlastněná i ne: MusicBrainz, Deezer a iTunes sloučené a deduplikované, Discogs se připojí s tokenem. Stránky umělců nesou celou diskografii; seznam přání hlídá, co chcete, dokud se neobjeví zdroj.', catalogueProviderReady: 'připraveno', catalogueProviderNeedsKey: 'vyžaduje {{env}} v .env', catalogueArtistPlaceholder: 'Jméno umělce…', catalogueAliases: 'Také znám jako', catalogueGroup_album: 'Alba', catalogueGroup_ep: 'EP', catalogueGroup_single: 'Singly', catalogueGroup_other: 'Ostatní', catalogueNoArtist: 'Umělec v katalogu nenalezen.', catalogueWishlist: 'Seznam přání', catalogueWishlistOwned: '{{count}} nyní vlastněno', catalogueWishlistEmpty: 'Zatím nic — srdíčkujte katalogové album nebo skladbu.', catalogueAddWishlist: 'Přidat do seznamu přání', catalogueRemoveWishlist: 'Odebrat ze seznamu přání', catalogueOwned: 'Vlastněno', catalogueWanted: 'Hledáno', 
@@ -13568,6 +13590,7 @@ const recoveredCs: TranslationTree[] = [
         doubleBottom: "Dvojité dolní",
         inside: "Vnitřní",
         none: "Bez ohraničení",
+      },
       title: 'Styly buněk',
       range: 'Oblast (např. A1:B2)',
       refresh: 'Obnovit',
@@ -13590,9 +13613,12 @@ const recoveredCs: TranslationTree[] = [
         themed: 'Styly buněk podle motivu',
         numberFormat: 'Formát čísla',
         custom: 'Vlastní',
+      },
+    },
     layoutSectionBreaksNote:
       'Konce oddílů přijdou s více oddíly; konce stránky/sloupce platí nyní.',
-};;
+  } },
+  { document: {
     reviewComparePlaceholder: 'Vložte revidovaný text k porovnání…',
     reviewCompare: 'Porovnat',
     reviewProtect: 'Omezit úpravy',
@@ -13610,6 +13636,7 @@ const recoveredCs: TranslationTree[] = [
       comments: 'Comments',
       revisions: 'Revisions',
       'form-filling': 'Vyplňování formuláře',
+    },
     arrangeLayoutOptions: 'Možnosti rozložení',
     arrangeEmpty: 'Vložte obrázek, tvar, graf nebo tabulku pro uspořádání.',
     arrangePosition: 'Pozice',
@@ -13624,6 +13651,7 @@ const recoveredCs: TranslationTree[] = [
       'bottom-left': 'Vlevo dole s obtékáním',
       'bottom-centre': 'Dole uprostřed s obtékáním',
       'bottom-right': 'Vpravo dole s obtékáním',
+    },
     arrangeWrap: 'Obtékání textu',
     arrangeWrapMode: {
       inline: 'Rovnoběžně s textem',
@@ -13633,12 +13661,14 @@ const recoveredCs: TranslationTree[] = [
       'top-bottom': 'Nahoře a dole',
       behind: 'Za textem',
       front: 'Před textem',
+    },
     arrangeWrapSide: 'Strana obtékání',
     arrangeWrapSideMode: {
       both: 'Obě strany',
       left: 'Pouze vlevo',
       right: 'Pouze vpravo',
       largest: 'Pouze největší',
+    },
     arrangeBringFront: 'Přenést do popředí',
     arrangeBringForward: 'Přenést blíž',
     arrangeSendBackward: 'Přenést dál',
@@ -13655,6 +13685,7 @@ const recoveredCs: TranslationTree[] = [
       top: 'Nahoru',
       middle: 'Doprostřed',
       bottom: 'Dolů',
+    },
     arrangeRelative: {
       margin: 'Okraj',
       page: 'Stránka',
@@ -13662,6 +13693,7 @@ const recoveredCs: TranslationTree[] = [
       character: 'Znak',
       paragraph: 'Odstavec',
       line: 'Řádek',
+    },
     arrangeOffsetCm: 'Posun (cm)',
     arrangeDistance: 'Vzdálenost od textu (cm)',
     arrangeWrapPoints: 'Body obtékání (x,y;…)',
@@ -13671,6 +13703,7 @@ const recoveredCs: TranslationTree[] = [
     arrangeAlignTarget: {
       selected: 'Vybrané objekty',
       margin: 'Okraje',
+    },
     arrangeDistributeH: 'Rozmístit vodorovně',
     arrangeDistributeV: 'Rozmístit svisle',
     arrangeGroup: 'Seskupit',
@@ -13694,12 +13727,14 @@ const recoveredCs: TranslationTree[] = [
       margins: 'Okraje',
       paper: 'Papír',
       layout: 'Rozložení',
+    },
     layoutColumnPreset: {
       one: 'Jeden',
       two: 'Dva',
       three: 'Tři',
       left: 'Levý',
       right: 'Pravý',
+    },
     insertTable: 'Vložit tabulku',
     tableColumns: 'Sloupce',
     tableRows: 'Řádky',
@@ -13716,6 +13751,7 @@ const recoveredCs: TranslationTree[] = [
       invoice: 'Faktura',
       agenda: 'Program schůzky',
       comparison: 'Porovnání',
+    },
     tableSeparator: 'Oddělit text podle',
     tableSepParagraphs: 'Odstavce',
     tableSepTabs: 'Tabulátory',
@@ -13733,6 +13769,7 @@ const recoveredCs: TranslationTree[] = [
       'medium-shading': 'Střední stínování',
       'medium-grid': 'Střední mřížka',
       'dark-list': 'Tmavý seznam',
+    },
     tableOptHeader: 'Řádek záhlaví',
     tableOptTotal: 'Řádek součtů',
     tableOptBandedRows: 'Pruhované řádky',
@@ -13759,6 +13796,7 @@ const recoveredCs: TranslationTree[] = [
       outline: 'Osnova',
       bullets: 'Odrážky',
       decimal: 'Desetinný víceúrovňový',
+    },
     pictureFromFile: 'Obrázek ze souboru',
     pictureFromClipboard: 'Ze schránky',
     pictureFromCamera: 'Z fotoaparátu',
@@ -13796,6 +13834,7 @@ const recoveredCs: TranslationTree[] = [
       flowchart: 'Vývojový diagram',
       'stars-banners': 'Hvězdy a pásy',
       callouts: 'Popisky',
+    },
     iconSearch: 'Hledat ikony',
     shapeLockDrawing: 'Zamknout režim kreslení',
     shapeText: 'Text tvaru',
@@ -13850,6 +13889,7 @@ const recoveredCs: TranslationTree[] = [
       select: 'Vybrat',
       lasso: 'Laso',
       eraser: 'Guma',
+    },
     drawEraser: 'Guma',
     drawRuler: 'Pravítko',
     drawRulerAngle: 'Úhel°',
@@ -13887,6 +13927,7 @@ const recoveredCs: TranslationTree[] = [
       soft: 'Měkký okraj',
       inline: 'V řádku',
       square: 'Čtvercové',
+    },
     smartArt: 'SmartArt',
     smartArtCategoryName: {
       list: 'Seznam',
@@ -13897,6 +13938,7 @@ const recoveredCs: TranslationTree[] = [
       matrix: 'Matice',
       pyramid: 'Pyramida',
       picture: 'Obrázek',
+    },
     smartArtLayout: 'Rozložení',
     smartArtColours: 'Barvy',
     smartArtTextPane: 'Textové podokno',
@@ -13923,6 +13965,7 @@ const recoveredCs: TranslationTree[] = [
       polished: 'Leštěné',
       intense: 'Intenzivní',
       outline: 'Obrysové',
+    },
     chart: 'Graf',
     chartType: 'Typ',
     chartTitle: 'Název grafu',
@@ -14081,6 +14124,7 @@ const recoveredCs: TranslationTree[] = [
       presentation: 'Prezentace',
       image: 'Obrázek',
       package: 'Balíček',
+    },
     chartCategoryName: {
       column: 'Sloupcový',
       bar: 'Pruhový',
@@ -14091,6 +14135,7 @@ const recoveredCs: TranslationTree[] = [
       statistical: 'Statistický',
       hierarchy: 'Hierarchický',
       other: 'Ostatní',
+    },
     chartOption: {
       value: 'Hodnota',
       percent: 'Procenta',
@@ -14101,6 +14146,7 @@ const recoveredCs: TranslationTree[] = [
       currency: 'Měna',
       primary: 'Primární',
       secondary: 'Sekundární',
+    },
     shapeOption: {
       none: 'Žádná',
       dash: 'Čárkování',
@@ -14118,6 +14164,7 @@ const recoveredCs: TranslationTree[] = [
       shadowed: 'Se stínem',
       glowing: 'Zářící',
       '': 'Vlastní',
+    },
     apply: 'Použít',
     removeLink: 'Odebrat odkaz',
     linkHyperlink: 'Hypertextový odkaz',
@@ -14160,11 +14207,13 @@ const recoveredCs: TranslationTree[] = [
       equation: 'Rovnice',
       figure: 'Obrázek',
       'numbered-item': 'Číslovaná položka',
+    },
     xrefModeName: {
       full: 'Celý titulek',
       'label-number': 'Pouze popisek a číslo',
       'text-only': 'Pouze text',
       'above-below': 'Výše/níže',
+    },
     coverTemplateSample: 'Název · Autor · Datum',
     coverTemplate: {
       classic: 'Klasická',
@@ -14173,6 +14222,7 @@ const recoveredCs: TranslationTree[] = [
       report: 'Zpráva',
       proposal: 'Návrh',
       academic: 'Akademická',
+    },
     dictate: 'Diktovat',
     dictateLanguage: 'Jazyk diktování',
     dictateStart: 'Začít diktovat',
@@ -14200,6 +14250,7 @@ const recoveredCs: TranslationTree[] = [
       formality: 'Formálnost',
       vocabulary: 'Slovní zásoba',
       punctuation: 'Interpunkce',
+    },
     autoCorrect: 'Automatické opravy',
     autoCorrectCapitalize: 'Velké písmeno na začátku vět',
     autoCorrectDays: 'Velké písmeno u názvů dnů',
@@ -14255,6 +14306,7 @@ const recoveredCs: TranslationTree[] = [
       graphic: 'Grafika',
       object: 'Objekt',
       comment: 'Komentář',
+    },
     findPlaceholderText: 'Najít…',
     findCount: '{{current}} z {{total}}',
     findPrevious: 'Najít předchozí',
@@ -14345,6 +14397,7 @@ const recoveredCs: TranslationTree[] = [
       pdf: 'PDF',
       typst: 'Typst',
       wysiwyg: 'Editor',
+    },
     'new': 'Nový dokument',
     noComments: 'Zatím žádné komentáře.',
     noOutline: 'Zatím žádné nadpisy. Přidejte nadpis pro osnovu.',
@@ -14481,6 +14534,7 @@ const recoveredCs: TranslationTree[] = [
       styles: 'Styly',
       autotext: 'Položky automatického textu',
       'key-assignments': 'Přiřazení kláves',
+    },
     printDuplex: 'Strany',
     printOneSided: 'Jednostranně',
     printFlipLong: 'Oboustranně, překlápět po dlouhé hraně',
@@ -14506,6 +14560,7 @@ const recoveredCs: TranslationTree[] = [
       'tray-2': 'Zásobník 2',
       'manual-feed': 'Ruční podávání',
       envelope: 'Podavač obálek',
+    },
     printBooklet: 'Brožura (skládání)',
     printSheetsPerBooklet: 'Listů na brožuru (0 = všechny)',
     printSummary:
@@ -14517,6 +14572,7 @@ const recoveredCs: TranslationTree[] = [
     printSideOption: {
       front: 'přední',
       back: 'zadní',
+    },
     printBlank: 'prázdná',
     printPageNo: 'Stránka {{page}}',
     printPrev: 'Předchozí',
@@ -14546,6 +14602,7 @@ const recoveredCs: TranslationTree[] = [
       'roman-upper': 'I, II, III',
       'letter-lower': 'a, b, c',
       'letter-upper': 'A, B, C',
+    },
     hfStartAt: 'Začít od (prázdné = pokračovat)',
     hfChapterNumbering: 'Zahrnout číslo kapitoly',
     hfChapterSeparator: 'Oddělovač',
@@ -14577,6 +14634,7 @@ const recoveredCs: TranslationTree[] = [
       'footer-author-page': 'Autor a stránka',
       'bottom-right': 'Dole vpravo',
       'top-right': 'Nahoře vpravo',
+    },
     pageSetup: 'Stránka',
     pages: 'Strany',
     paper: 'Velikost papíru',
@@ -14596,6 +14654,7 @@ const recoveredCs: TranslationTree[] = [
       blank: 'Prázdný dokument',
       letter: 'Dopis',
       resume: 'Životopis',
+    },
     title: 'Dokument',
     unsaved: 'Neuloženo',
     upload: 'Nahrát dokument',
@@ -14615,6 +14674,7 @@ const recoveredCs: TranslationTree[] = [
       watermark: 'Vodoznak',
       background: 'Barva stránky',
       borders: 'Ohraničení stránky',
+    },
     designHeaderFooter: 'Návrhy záhlaví/zápatí',
     designSetDefault: 'Nastavit jako výchozí',
     designSetDefaultDone: 'Nastaveno jako výchozí pro nové dokumenty.',
@@ -14637,9 +14697,11 @@ const recoveredCs: TranslationTree[] = [
       accent6: 'Zvýraznění 6',
       hyperlink: 'Hypertextový odkaz',
       followedHyperlink: 'Navštívený odkaz',
+    },
     designFont: {
       heading: 'Písmo nadpisů',
       body: 'Písmo textu',
+    },
     designDefaultSize: 'Výchozí velikost pt',
     designWatermarkRemove: 'Odebrat vodoznak',
     designWatermarkText: 'Text',
@@ -14657,6 +14719,7 @@ const recoveredCs: TranslationTree[] = [
       fill: 'Výplň',
       texture: 'Textura',
       pattern: 'Vzorek',
+    },
     designPattern: 'Vzorek',
     designAngle: 'Úhel°',
     designBackgroundPicture: 'Obrázek…',
@@ -14666,6 +14729,7 @@ const recoveredCs: TranslationTree[] = [
     designBorderStyle: 'Styl',
     designBorderKind: {
       art: 'Ozdobná',
+    },
     designBorderArt: 'Ozdoba',
     designBorderWidth: 'Šířka pt',
     designBorderOffset: 'Odsazení od okraje pt',
@@ -14704,6 +14768,8 @@ const recoveredCs: TranslationTree[] = [
       view: 'Zobrazení',
       ribbon: 'Pás karet',
       symbols: 'Symboly',
+    },
+  },
   omnibar: {
     backToPanel: 'Zpět na vstup panelu',
     browserPlaceholder: 'Hledat nebo zadat adresu…',
@@ -14725,6 +14791,7 @@ const recoveredCs: TranslationTree[] = [
     settingsPlaceholder: 'Hledat nastavení…',
     switchToGlobal: 'Přepnout na globální hledání',
     terminalPlaceholder: 'Spustit příkaz v terminálu…',
+  },
   databasePanel: {
     roleHealthTitle: 'Oddělení rolí',
     roleHealthToggle: 'Stav oddělení rolí',
@@ -14746,11 +14813,13 @@ const recoveredCs: TranslationTree[] = [
     roleWarningMigrationUrlSameUser: 'migrační a aplikační URL sdílejí uživatele',
     roleWarningPanelMissing: 'role panelu chybí',
     roleWarningPanelPrivileged: 'role panelu je privilegovaná nebo se může přihlašovat',
+  },
   terminalPanel: {
     newWithProfile: 'Nový terminál: {{name}}',
     newDefault: 'Nový terminál: Výchozí',
     clear: 'Vyčistit terminál',
     exitCode: 'návratový kód {{code}}',
+  },
   pdf: {
     addNote: 'Přidat poznámku',
     annotationLocalOnly: 'Poznámka uložena lokálně',
@@ -14761,6 +14830,7 @@ const recoveredCs: TranslationTree[] = [
     copySelection: 'Kopírovat výběr',
     download: 'Stáhnout PDF',
     editNote: 'Upravit poznámku',
+    emptyHint:
       'Přetáhněte sem PDF, nahrajte ho, nebo otevřete soubor z pracovního prostoru či URL.',
     fitPage: 'Přizpůsobit stránce',
     fitWidth: 'Přizpůsobit šířce',
@@ -14803,6 +14873,7 @@ const recoveredCs: TranslationTree[] = [
     zoom: 'Přiblížení',
     zoomIn: 'Přiblížit',
     zoomOut: 'Oddálit',
+  },
   'keychain.autofill.notNow': 'Teď ne',
   'keychain.autofill.save': 'Uložit přihlášení',
   'keychain.autofill.saveDescription': 'Uložit přihlášení pro {{username}} na {{host}} do trezoru?',
@@ -15056,8 +15127,7 @@ const recoveredCs: TranslationTree[] = [
     overprintBlack: 'Přetisk černé',
     savePreset: 'Uložit předvolbu',
     noSelection: 'Vyberte objekt pro úpravu atributů',
-      },
-  } } },
+  } },
   { document: {
   } },
   {
@@ -15099,9 +15169,11 @@ const recoveredCs: TranslationTree[] = [
     moveUp: "Posunout {{name}} nahoru",
     moveDown: "Posunout {{name}} dolů",
   },
+},
   { sheet: { styles: {
       title: 'Styly buněk',
       range: 'Oblast (např. A1:B2)',
+    },
     connected: 'Připojeno k {{name}}',
     needsAuth: '{{name}} připojen — pokračujte přihlášením na tomto serveru',
     disconnect: 'Odpojit (tento origin)',
@@ -15142,6 +15214,7 @@ const recoveredCs: TranslationTree[] = [
       'next-page': 'Další stránka',
       'even-page': 'Sudá stránka',
       'odd-page': 'Lichá stránka',
+    },
     viewOptions: 'View options…',
     viewFocusEdit: 'Edit in read mode',
     viewVerticalRuler: 'Vertical ruler',
@@ -15217,8 +15290,11 @@ const recoveredCs: TranslationTree[] = [
       playable: "přehratelná",
       missingSegments: "chybějící segmenty",
       selected: "vybrána",
+    },
+    cleanupSummary:
       'Čištění by odstranilo {{wires}} vodičů, {{labels}} popisků, {{junctions}} spojů, {{noConnects}} značek nezapojeno',
 
+    },
     size: 'Velikost (mm)',
     segments: 'Segmenty',
     selectionId: 'Index výběru',
@@ -15358,6 +15434,9 @@ const recoveredCs: TranslationTree[] = [
       heading: 'Písmo nadpisů',
       body: 'Písmo textu',
 
+    },
+  },
+  {
   greasePencil: {
     title: 'Grease Pencil',
     add_blank: 'Přidat prázdný',
@@ -15369,6 +15448,7 @@ const recoveredCs: TranslationTree[] = [
     frame: 'Snímek',
     layers: 'Vrstvy',
     materials: 'Materiály',
+  },
   imageGenerators: {
     title: 'Generátory a export',
     enable: 'Povolit generátory pro tento dokument',
@@ -15394,6 +15474,7 @@ const recoveredCs: TranslationTree[] = [
     hooks: 'Háky pipeline',
     noAssets:
       'Zatím žádné generátorové vrstvy - pojmenujte vrstvu např. hero.png nebo 200% hero.jpg-80',
+  },
   percy: 'Percy',
   percyUnavailable: 'Percy není pro tento účet dostupný.',
   'image.retouchVerify.title': 'Ověření retuše a oprav',
@@ -15472,6 +15553,7 @@ const recoveredCs: TranslationTree[] = [
       tailscale: 'Tailscale',
       'ssh-forward': 'SSH forward',
   },
+  },
   vectorPrint: {
     title: 'Tisk a předtisková příprava',
     summary: 'Souhrn',
@@ -15484,6 +15566,7 @@ const recoveredCs: TranslationTree[] = [
     overprintBlack: 'Přetisk černé',
     savePreset: 'Uložit předvolbu',
     noSelection: 'Vyberte objekt pro úpravu atributů',
+  },
   kicadView3d: {
     explode: 'Rozložit',
     paste: 'pasta',
@@ -15512,6 +15595,7 @@ const recoveredCs: TranslationTree[] = [
     measureDistance: 'vzdálenost {{value}} mm',
     modelDiagnostics: '{{reference}}: {{message}}',
     aria: '3D pohled PCB — táhnutím otáčejte, shift+táhnutí posouvá, kolečko zoomuje, kliknutím na součástku křížově sondá',
+  },
   editorBlameUncommitted: 'Zatím nepotvrzeno',
   testingView: {
     title: 'Testování',
@@ -15537,6 +15621,7 @@ const recoveredCs: TranslationTree[] = [
     summary: 'Nalezeno testů: {{total}}, přeskočeno: {{skipped}}',
     truncated: '(hledání zkráceno)',
     empty: 'V tomto pracovním prostoru nebyly nalezeny žádné testy.',
+  },
   cadSurfaces: {
     title: 'Plochy',
     hint: 'Tažení s vodícími křivkami, záplata s podmínkami hran a vodítky, typy směru přímkové plochy, ořez, zrušení ořezu, prodloužení.',
@@ -15599,6 +15684,7 @@ const recoveredCs: TranslationTree[] = [
     deleteGroup: 'Rozeskupit',
     units: {
       auto: 'Automaticky (ze souboru)',
+    },
     hint: 'Řídicí síť T-spline: primitiva, triáda úprav s měkkým dozníváním, topologie, symetrie, dokončení na těleso nebo plochu.',
     thicken: 'Stěna zesílení (mm)',
     display_box: 'Box (řídicí síť)',
@@ -15612,6 +15698,7 @@ const recoveredCs: TranslationTree[] = [
       component: 'Komponenta',
       face: 'Plocha',
       edge: 'Hrana',
+    },
     auth: {
       'ssh-key': 'SSH klíč',
       'system-login': 'Systémové přihlášení',
@@ -15621,11 +15708,15 @@ const recoveredCs: TranslationTree[] = [
       direct: 'Přímý',
       tailscale: 'Tailscale',
       'ssh-forward': 'SSH forward',
+    },
+  },
   mruSwitcher: {
     label: 'Přepnout editor',
     unsaved: 'Neuložené změny',
+      summary:
         '{{ready}} připraveno · {{partial}} částečně · {{host}} hostitel · {{statusOnly}} jen stav',
       title: 'Video kodeky',
+      intro:
         'Každá rodina video kodeků, zda ji klient dekóduje přímo, nebo server transparentně transkóduje, a poctivý stav tam, kde je dekódování částečné.',
       summary:
         '{{playable}} přehratelných · {{partial}} částečných · {{clientCommon}} běžně dekódovatelných klientem',
@@ -15637,6 +15728,7 @@ const recoveredCs: TranslationTree[] = [
       verdict: '{{label}} → {{action}} · {{bitDepth}} bitů · {{chroma}}',
       hdr: 'HDR: {{kind}} ({{mode}}).',
       title: 'Kontejnery a formáty',
+      intro:
         'Každá rodina kontejnerů, její cesta přehrávání a poctivý stav tam, kde přehrávání není vestavěné. Rozpoznání ffprobe má přednost před příponou.',
       summary: '{{playable}} přehratelných · {{partial}} částečných · {{statusOnly}} jen stav',
       name: 'Název souboru nebo URL',
@@ -15675,6 +15767,7 @@ const recoveredCs: TranslationTree[] = [
       addBookmark: 'Přidat záložku na časovou osu',
         live: 'živé',
         partial: 'částečné',
+      intro:
         'Každá rodina audio kodeků, zda ji klient dekóduje přímo, nebo server transparentně transkóduje, pravidla downmixu a výběru stopy a poctivý stav Atmos/DTS:X a passthrough.',
       title: 'Styly',
       range: 'Oblast (např. A1:B4)',
@@ -15782,47 +15875,58 @@ const recoveredCs: TranslationTree[] = [
       symbolSearch: 'Hledat symboly (název nebo U+00A9)',
       recent: 'Nedávné:',
       'new': 'Nový',
+    },
     immersiveWidth: {
       narrow: 'Narrow',
       moderate: 'Moderate',
       wide: 'Wide',
+    },
     immersiveSpacingOption: {
       normal: 'Normal',
       loose: 'Loose',
       'very-loose': 'Velmi volné',
+    },
     navTab: {
       headings: 'Nadpisy',
       pages: 'Stránky',
       results: 'Výsledky',
+    },
     reviewMarkup: {
       simple: 'Simple',
       all: 'All markup',
       none: 'No markup',
       original: 'Original',
+    },
     arrangeAlignTarget: {
       selected: 'Vybrané objekty',
       margin: 'Okraje',
+    },
     layoutSetupTab: {
       margins: 'Okraje',
       paper: 'Papír',
       layout: 'Rozložení',
+    },
     layoutColumnPreset: {
       one: 'Jeden',
       two: 'Dva',
       three: 'Tři',
       left: 'Levý',
       right: 'Pravý',
+    },
     listGallery: {
       legal: 'Právní',
       headings: 'Propojené s nadpisy',
       bullets: 'Odrážky',
       decimal: 'Desetinný víceúrovňový',
+    },
     drawTool: {
       ink: 'Inkoust',
       select: 'Vybrat',
       lasso: 'Laso',
       eraser: 'Guma',
+    },
     'new': 'Nový dokument',
+  },
   'imageGenerators.noAssets':
     'Zatím žádné generátorové vrstvy - pojmenujte vrstvu např. hero.png nebo 200% hero.jpg-80',
     cellStyles: {
@@ -15863,10 +15967,12 @@ const recoveredCs: TranslationTree[] = [
         bottom: "Legenda dole",
         top: "Legenda nahoře",
         left: "Legenda vlevo",
+      },
       emptyMode: {
         gap: "Prázdné: mezera",
         zero: "Prázdné: nula",
         span: "Prázdné: spojit",
+      },
       types: {
         column: "Seskupený sloupcový",
         columnStacked: "Skládaný sloupcový",
@@ -15886,28 +15992,13 @@ const recoveredCs: TranslationTree[] = [
         scatter: "Bodový",
         scatterLines: "Bodový s rovnými čarami",
         scatterSmooth: "Bodový s hladkými čarami",
-    themes: 
-    designTab: 
-    designColour: 
-    designFont: heading: 'Písmo nadpisů', body: 'Písmo textu' ,
-    designBackgroundKind: 
-    designBorderKind: 
-    queueContext: 
-    audioCodecs: 
-  slide: 
-  workbenchCommands: 
-  video: title: 'Video' ,
-  sheet: title: 'Sheet', saved: 'Sešit uložen' ,
-  vectorPrint: 
-      'Konce oddílů přijdou s více oddíly; konce stránky/sloupce platí nyní.',;;
-    auth: "ssh-key": "SSH klíč", "system-login": "Systémové přihlášení" ,
-    transport: "direct": "Přímý", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
-  } } },
+      },
+    },
+  } },
   { slide: { selectionPane: 'Podokno výběru', wholeWord: 'Celé slovo', selectObjects: 'Vybrat objekty', draftAny: 'Koncept: libovolný', textBox: 'Textové pole' } },
   { document: { designBackgroundKind: { picture: 'Obrázek' } } },
-];
-export default mergeRecoveredTranslations(main, recoveredCs);
-    },
+  {
+  remoteServers: {
     sshHostname: 'SSH hostname (volitelné)',
     sshUsername: 'Systémový uživatel (volitelné)',
     sshPort: 'SSH port',
@@ -15955,4 +16046,6 @@ export default mergeRecoveredTranslations(main, recoveredCs);
     edge_east: 'Východ',
     edge_west: 'Západ',
   },
-};
+  },
+];
+export default mergeRecoveredTranslations(main, recoveredCs);
