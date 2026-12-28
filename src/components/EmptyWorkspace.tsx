@@ -187,8 +187,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                         <span className="w-full truncate text-sm font-medium">
                           {conversation.title.trim() ||
                             t(
-                              conversation.kind === 'percy'
-                                ? 'launchpad.percyChat'
+                              conversation.kind === 'assistant'
+                                ? 'launchpad.assistantChat'
                                 : 'launchpad.untitledChat',
                             )}
                         </span>

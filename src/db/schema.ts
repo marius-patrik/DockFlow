@@ -157,7 +157,7 @@ export type DbConnection = typeof dbConnections.$inferSelect;
 /**
  * Chat conversations for the Chat panel. `kind` is 'chat' (LiteLLM gateway),
  * 'acp' (coding agent over the Agent Client Protocol, `agentId` = preset id)
- * or 'percy' (file bridge to Percy). `model` is the LiteLLM model name for
+ * or 'assistant' (file bridge to Assistant). `model` is the LiteLLM model name for
  * kind 'chat'. Title starts empty and is auto-filled from the first user
  * message when the client does not set one.
  */
