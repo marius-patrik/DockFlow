@@ -3,9 +3,11 @@ import {
   openTypeFeatures,
   typstUnderlineDash,
 } from '../../lib/document/character-format';
-import { contentControlTypst } from '../../lib/document/content-controls';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
-import { formatCitation, normalizeSource } from '../../lib/document/references';
+import {
+  formatCitation,
+  normalizeSource,
+} from '../../lib/document/references';
 import { equationTypst, normalizeEquation } from '../../lib/document/symbols';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
@@ -40,13 +42,9 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   }
   if (node.type === 'citation') {
     const source = normalizeSource(node.attrs?.source);
-    const style = (
-      ['apa', 'mla', 'chicago', 'harvard', 'ieee', 'turabian'].includes(
-        String(node.attrs?.style ?? ''),
-      )
-        ? String(node.attrs?.style)
-        : 'apa'
-    ) as never;
+    const style = (['apa','mla','chicago','harvard','ieee','turabian'].includes(String(node.attrs?.style ?? ''))
+      ? String(node.attrs?.style)
+      : 'apa') as never;
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     const rendered = formatCitation(source, style, {
       pages: String(node.attrs?.pages ?? '') || undefined,
@@ -58,11 +56,6 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   if (node.type === 'tocEntryMark' || node.type === 'indexMark' || node.type === 'authorityMark') {
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     return `#metadata("dockflow-${node.type}:${marker}");`;
-  }
-  if (node.type === 'contentControl') {
-    // Structured document tag: metadata marker carries the full
-    // model, the box renders the value (never the placeholder).
-    return contentControlTypst(node.attrs?.control);
   }
   if (node.type === 'image') {
     const src = String(node.attrs?.src ?? '');
@@ -249,3 +242,16 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   }
   return out;
 }
+import { contentControlTypst } from '../../lib/document/content-controls';
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
+import { formatCitation, normalizeSource } from '../../lib/document/references';
+    const style = (
+      ['apa', 'mla', 'chicago', 'harvard', 'ieee', 'turabian'].includes(
+        String(node.attrs?.style ?? ''),
+      )
+        ? String(node.attrs?.style)
+        : 'apa'
+    ) as never;

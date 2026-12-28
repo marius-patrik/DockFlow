@@ -471,4 +471,3 @@ describe('stack edits do not leak removed layers', () => {
     expect(imported?.layers.color?.settings['appearance.theme']).toBe('dark');
   });
 });
-      'zed',

@@ -9,12 +9,23 @@
  * and glTF / VRML export — one evaluated form, no second geometry path.
  */
 import type { Board, FootprintInstance } from './board';
+import { boxMesh, meshBounds, type ModelMesh, transformModelMesh, type Vec3 } from './model-mesh';
+import { exportStepMeshes } from './step-model';
 
-export type Vec3 = [number, number, number];
+export type { Vec3 } from './model-mesh';
 
 export interface SceneBox {
   id: string;
-  kind: 'substrate' | 'copper' | 'silk' | 'paste' | 'component' | 'placeholder' | 'via';
+  kind:
+    | 'substrate'
+    | 'copper'
+    | 'silk'
+    | 'paste'
+    | 'component'
+    | 'placeholder'
+    | 'via'
+    | 'model'
+    | 'enclosure';
   /** Centre in mm; z = 0 is the board top surface, board extends to -thickness. */
   center: Vec3;
   size: Vec3;
@@ -24,6 +35,9 @@ export interface SceneBox {
   reference?: string | undefined;
   layer?: string | undefined;
   side?: 'top' | 'bottom' | undefined;
+  /** Placed triangulated geometry for kind model/enclosure (world mm). */
+  mesh?: ModelMesh | undefined;
+  opacity?: number | undefined;
 }
 
 export interface View3dOptions {
@@ -49,6 +63,68 @@ export interface View3dOptions {
         }
       >
     | undefined;
+  /** Parsed STEP/VRML meshes per reference (slice 41); replaces the box. */
+  modelMeshes?: Record<string, ModelMesh[]> | undefined;
+  /** Enclosure reference overlay (slice 41), transparent by default. */
+  enclosure?:
+    | { meshes: ModelMesh[]; opacity?: number | undefined; offset?: Vec3 | undefined }
+    | undefined;
+}
+
+/** Presentation settings (slice 41): lighting, background, render mode. */
+export interface View3dPresentation {
+  /** fast = flat shaded; quality = high-quality shaded + shadow/AO approx. */
+  mode: 'fast' | 'quality';
+  lightAzimuth: number;
+  lightElevation: number;
+  lightIntensity: number;
+  ambient: number;
+  shadows: boolean;
+  reflections: boolean;
+  background: string;
+  backgroundGradient: string | null;
+  axes: boolean;
+  boundingBoxes: boolean;
+}
+
+export const DEFAULT_PRESENTATION: View3dPresentation = {
+  mode: 'quality',
+  lightAzimuth: -35,
+  lightElevation: 55,
+  lightIntensity: 1,
+  ambient: 0.35,
+  shadows: true,
+  reflections: true,
+  background: '#101014',
+  backgroundGradient: '#1c1c22',
+  axes: false,
+  boundingBoxes: false,
+};
+
+const clamp = (value: number, min: number, max: number, fallback: number) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+const hexOr = (value: unknown, fallback: string) =>
+  typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+
+/** Junk-tolerant normalisation of persisted presentation settings. */
+export function normalizePresentation(input: unknown): View3dPresentation {
+  const raw = (input ?? {}) as Partial<View3dPresentation>;
+  return {
+    mode: raw.mode === 'fast' ? 'fast' : 'quality',
+    lightAzimuth: clamp(raw.lightAzimuth ?? Number.NaN, -360, 360, DEFAULT_PRESENTATION.lightAzimuth),
+    lightElevation: clamp(raw.lightElevation ?? Number.NaN, -90, 90, DEFAULT_PRESENTATION.lightElevation),
+    lightIntensity: clamp(raw.lightIntensity ?? Number.NaN, 0, 3, DEFAULT_PRESENTATION.lightIntensity),
+    ambient: clamp(raw.ambient ?? Number.NaN, 0, 1, DEFAULT_PRESENTATION.ambient),
+    shadows: raw.shadows !== false,
+    reflections: raw.reflections !== false,
+    background: hexOr(raw.background, DEFAULT_PRESENTATION.background),
+    backgroundGradient:
+      raw.backgroundGradient === null
+        ? null
+        : hexOr(raw.backgroundGradient, DEFAULT_PRESENTATION.backgroundGradient!),
+    axes: raw.axes === true,
+    boundingBoxes: raw.boundingBoxes === true,
+  };
 }
 
 export interface BoardScene {
@@ -248,8 +324,108 @@ export function buildBoardScene(board: Board, options: View3dOptions = {}): Boar
         side: top ? 'top' : 'bottom',
       });
     }
+  if (options.showPaste !== false)
+    for (const fp of board.footprints)
+      for (const pad of fp.pads) {
+        const pasteLayer = pad.layers.find((layer) => layer.endsWith('Paste'));
+        if (!pasteLayer) continue;
+        const [rx, ry] = rotate(pad.x, pad.y, fp.angle);
+        const top = pasteLayer.startsWith('F.');
+        boxes.push({
+          id: `paste:${fp.uuid}:${pad.number}`,
+          kind: 'paste',
+          center: [fp.x + rx, fp.y + ry, top ? 0.06 : -thickness - 0.06],
+          size: [pad.width * 0.9, pad.height * 0.9, 0.12],
+          angle: fp.angle,
+          colour: '#9ca3af',
+          reference: fp.reference,
+          layer: pasteLayer,
+          side: top ? 'top' : 'bottom',
+        });
+      }
   if (options.showComponents !== false)
-    for (const fp of board.footprints) boxes.push(componentBox(fp, options, thickness));
+    for (const fp of board.footprints) {
+      const meshes = options.modelMeshes?.[fp.reference];
+      if (!meshes?.length || options.models?.[fp.reference]?.missing) {
+        boxes.push(componentBox(fp, options, thickness));
+        continue;
+      }
+      const model = options.models?.[fp.reference];
+      const side = fp.layer.startsWith('B.') ? 'bottom' : 'top';
+      const explode = (options.explode ?? 0) * 12;
+      for (const [index, mesh] of meshes.entries()) {
+        const adjusted = transformModelMesh(mesh, {
+          ...(model?.scale ? { scale: model.scale } : {}),
+          ...(model?.rotation ? { rotation: model.rotation } : {}),
+          ...(model?.offset ? { offset: model.offset } : {}),
+        });
+        const placed: ModelMesh = {
+          ...adjusted,
+          vertices: adjusted.vertices.map((v) => {
+            const [rx, ry] = rotate(v[0], -v[1], fp.angle);
+            return [
+              fp.x + rx,
+              fp.y + ry,
+              side === 'top' ? v[2] + explode : -thickness - v[2] - explode,
+            ] as Vec3;
+          }),
+        };
+        const bounds = meshBounds([placed])!;
+        boxes.push({
+          id: `model:${fp.uuid}:${index}`,
+          kind: 'model',
+          center: [
+            (bounds.min[0] + bounds.max[0]) / 2,
+            (bounds.min[1] + bounds.max[1]) / 2,
+            (bounds.min[2] + bounds.max[2]) / 2,
+          ],
+          size: [
+            bounds.max[0] - bounds.min[0],
+            bounds.max[1] - bounds.min[1],
+            bounds.max[2] - bounds.min[2],
+          ],
+          angle: 0,
+          colour: placed.colour ?? '#26262b',
+          reference: fp.reference,
+          layer: fp.layer,
+          side,
+          mesh: placed,
+          ...(placed.opacity !== undefined ? { opacity: placed.opacity } : {}),
+        });
+      }
+    }
+  if (options.enclosure?.meshes.length) {
+    const offset = options.enclosure.offset ?? [0, 0, 0];
+    const opacity = options.enclosure.opacity ?? 0.35;
+    for (const [index, mesh] of options.enclosure.meshes.entries()) {
+      const placed: ModelMesh = {
+        ...mesh,
+        opacity,
+        vertices: mesh.vertices.map(
+          (v) => [v[0] + offset[0], -v[1] + offset[1], v[2] + offset[2]] as Vec3,
+        ),
+      };
+      const bounds = meshBounds([placed])!;
+      boxes.push({
+        id: `enclosure:${index}`,
+        kind: 'enclosure',
+        center: [
+          (bounds.min[0] + bounds.max[0]) / 2,
+          (bounds.min[1] + bounds.max[1]) / 2,
+          (bounds.min[2] + bounds.max[2]) / 2,
+        ],
+        size: [
+          bounds.max[0] - bounds.min[0],
+          bounds.max[1] - bounds.min[1],
+          bounds.max[2] - bounds.min[2],
+        ],
+        angle: 0,
+        colour: placed.colour ?? '#64748b',
+        mesh: placed,
+        opacity,
+      });
+    }
+  }
   let maxZ = 0;
   let minZ = -thickness;
   for (const box of boxes) {
@@ -280,7 +456,9 @@ export function componentCollisions(
   options: View3dOptions & { minClearance?: number } = {},
 ): Collision[] {
   const scene = buildBoardScene(board, { ...options, showCopper: false, showSilk: false });
-  const parts = scene.boxes.filter((b) => b.kind === 'component' || b.kind === 'placeholder');
+  const parts = scene.boxes.filter(
+    (b) => b.kind === 'component' || b.kind === 'placeholder' || b.kind === 'model',
+  );
   const aabb = (box: SceneBox) => {
     const corners = [
       [-1, -1],
@@ -324,6 +502,78 @@ export function componentCollisions(
         result.push({ a: a.reference ?? a.id, b: b.reference ?? b.id, overlap: 0, clearance });
     }
   return result;
+}
+
+/**
+ * Cross-probe target for a clicked 3D model: the footprint to highlight
+ * on the board and the schematic symbol path/reference to highlight.
+ */
+export function crossProbeTarget(
+  board: Board,
+  reference: string,
+): { reference: string; footprintUuid: string; symbolPath: string | null } | null {
+  const fp = board.footprints.find((entry) => entry.reference === reference);
+  if (!fp) return null;
+  return { reference, footprintUuid: fp.uuid, symbolPath: fp.symbolPath ?? null };
+}
+
+export interface ExportStepOptions extends View3dOptions {
+  includeComponents?: boolean | undefined;
+  /** When set, only these references are exported as components. */
+  onlyReferences?: string[] | undefined;
+  excludeReferences?: string[] | undefined;
+  projectName?: string | undefined;
+}
+
+/**
+ * Board STEP export (AP214 faceted): substrate plus component bodies —
+ * parsed model meshes when supplied, estimated boxes otherwise —
+ * with include/exclude reference filtering. STEP y is negated from
+ * board y (board y down, STEP y up).
+ */
+export function exportBoardStep(board: Board, options: ExportStepOptions = {}): string {
+  const scene = buildBoardScene(board, {
+    ...options,
+    showCopper: false,
+    showSilk: false,
+    showPaste: false,
+    showComponents: options.includeComponents !== false,
+  });
+  const only = options.onlyReferences ? new Set(options.onlyReferences) : null;
+  const exclude = new Set(options.excludeReferences ?? []);
+  const meshes: ModelMesh[] = [];
+  for (const box of scene.boxes) {
+    if (box.kind === 'enclosure') continue;
+    if (box.reference && only && !only.has(box.reference)) continue;
+    if (box.reference && exclude.has(box.reference)) continue;
+    const source =
+      box.mesh ??
+      boxMesh(
+        box.reference ?? box.id,
+        box.center,
+        box.size,
+        box.colour,
+      );
+    // Rotate box bodies by the footprint angle; meshes are pre-placed.
+    const rotated = box.mesh
+      ? source
+      : {
+          ...source,
+          vertices: source.vertices.map((v) => {
+            const [rx, ry] = rotate(v[0] - box.center[0], v[1] - box.center[1], box.angle);
+            return [box.center[0] + rx, box.center[1] + ry, v[2]] as Vec3;
+          }),
+        };
+    meshes.push({
+      ...rotated,
+      name: box.reference ?? box.id,
+      vertices: rotated.vertices.map((v) => [v[0], -v[1], v[2]] as Vec3),
+      faces: rotated.faces.map(
+        (face) => [face[0], face[2], face[1]] as [number, number, number],
+      ),
+    });
+  }
+  return exportStepMeshes(meshes, options.projectName ?? 'dockflow');
 }
 
 export function measure3d(a: Vec3, b: Vec3) {
@@ -400,9 +650,75 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
   });
   const posBytes = new Float32Array(positions);
   const idxBytes = new Uint16Array(indices);
-  const buffer = new Uint8Array(posBytes.byteLength + idxBytes.byteLength);
-  buffer.set(new Uint8Array(posBytes.buffer), 0);
-  buffer.set(new Uint8Array(idxBytes.buffer), posBytes.byteLength);
+  // Model/enclosure meshes get their own geometry appended to the buffer.
+  const meshBoxes = scene.boxes.filter((box) => box.mesh);
+  const chunks: Uint8Array[] = [
+    new Uint8Array(posBytes.buffer),
+    new Uint8Array(idxBytes.buffer),
+  ];
+  const accessors: unknown[] = [
+    {
+      bufferView: 0,
+      componentType: 5126,
+      count: 24,
+      type: 'VEC3',
+      min: [-0.5, -0.5, -0.5],
+      max: [0.5, 0.5, 0.5],
+    },
+    { bufferView: 1, componentType: 5123, count: 36, type: 'SCALAR' },
+  ];
+  const bufferViews: unknown[] = [
+    { buffer: 0, byteOffset: 0, byteLength: posBytes.byteLength },
+    { buffer: 0, byteOffset: posBytes.byteLength, byteLength: idxBytes.byteLength },
+  ];
+  let byteOffset = posBytes.byteLength + idxBytes.byteLength;
+  const meshGeometry = new Map<string, { position: number; indices: number }>();
+  for (const box of meshBoxes) {
+    const mesh = box.mesh!;
+    const meshPositions = new Float32Array(mesh.vertices.length * 3);
+    mesh.vertices.forEach((v, i) => {
+      meshPositions[i * 3] = v[0] / 1000;
+      meshPositions[i * 3 + 1] = v[2] / 1000;
+      meshPositions[i * 3 + 2] = -v[1] / 1000;
+    });
+    const flat = mesh.faces.flatMap((face) => [face[0], face[2], face[1]]);
+    const wide = mesh.vertices.length > 65535;
+    const meshIndices = wide ? new Uint32Array(flat) : new Uint16Array(flat);
+    const bounds = meshBounds([mesh])!;
+    const positionAccessor = accessors.length;
+    bufferViews.push({
+      buffer: 0,
+      byteOffset,
+      byteLength: meshPositions.byteLength,
+    });
+    accessors.push({
+      bufferView: bufferViews.length - 1,
+      componentType: 5126,
+      count: mesh.vertices.length,
+      type: 'VEC3',
+      min: [bounds.min[0] / 1000, bounds.min[2] / 1000, -bounds.max[1] / 1000],
+      max: [bounds.max[0] / 1000, bounds.max[2] / 1000, -bounds.min[1] / 1000],
+    });
+    byteOffset += meshPositions.byteLength;
+    chunks.push(new Uint8Array(meshPositions.buffer));
+    const indexAccessor = accessors.length;
+    bufferViews.push({ buffer: 0, byteOffset, byteLength: meshIndices.byteLength });
+    accessors.push({
+      bufferView: bufferViews.length - 1,
+      componentType: wide ? 5125 : 5123,
+      count: flat.length,
+      type: 'SCALAR',
+    });
+    byteOffset += meshIndices.byteLength;
+    chunks.push(new Uint8Array(meshIndices.buffer));
+    meshGeometry.set(box.id, { position: positionAccessor, indices: indexAccessor });
+  }
+  const buffer = new Uint8Array(byteOffset);
+  let writeAt = 0;
+  for (const chunk of chunks) {
+    buffer.set(chunk, writeAt);
+    writeAt += chunk.byteLength;
+  }
   let binary = '';
   for (const byte of buffer) binary += String.fromCharCode(byte);
   const materials = new Map<string, number>();
@@ -417,7 +733,9 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
     }
     return materials.get(colour)!;
   };
-  const nodes = scene.boxes.map((box) => {
+  const materialMeshCount = () => materialList.length;
+  const boxNodes = scene.boxes.filter((box) => !box.mesh);
+  const nodes: unknown[] = boxNodes.map((box) => {
     const a = (box.angle * Math.PI) / 180;
     return {
       name: box.reference ?? box.id,
@@ -428,9 +746,35 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
       scale: [box.size[0] / 1000, box.size[2] / 1000, box.size[1] / 1000],
     };
   });
-  const meshes = materialList.map((_, i) => ({
-    primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: i }],
-  }));
+  const meshes: unknown[] = [];
+  // Cube meshes are material-indexed; built after materialFor settles.
+  const meshNodeStart = nodes.length;
+  for (const box of meshBoxes) {
+    const geometry = meshGeometry.get(box.id)!;
+    nodes.push({
+      name: box.reference ?? box.id,
+      mesh: -1, // patched below once cube mesh count is known
+      _geometry: geometry,
+      _material: materialFor(box.colour),
+    });
+  }
+  for (let i = 0; i < materialMeshCount(); i += 1)
+    meshes.push({ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: i }] });
+  for (let i = meshNodeStart; i < nodes.length; i += 1) {
+    const node = nodes[i] as { mesh: number; _geometry: { position: number; indices: number }; _material: number };
+    node.mesh = meshes.length;
+    meshes.push({
+      primitives: [
+        {
+          attributes: { POSITION: node._geometry.position },
+          indices: node._geometry.indices,
+          material: node._material,
+        },
+      ],
+    });
+    delete (node as Record<string, unknown>)._geometry;
+    delete (node as Record<string, unknown>)._material;
+  }
   return JSON.stringify({
     asset: { version: '2.0', generator: 'Dockflow PCB 3D' },
     scene: 0,
@@ -438,21 +782,8 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
     nodes,
     meshes,
     materials: materialList,
-    accessors: [
-      {
-        bufferView: 0,
-        componentType: 5126,
-        count: 24,
-        type: 'VEC3',
-        min: [-0.5, -0.5, -0.5],
-        max: [0.5, 0.5, 0.5],
-      },
-      { bufferView: 1, componentType: 5123, count: 36, type: 'SCALAR' },
-    ],
-    bufferViews: [
-      { buffer: 0, byteOffset: 0, byteLength: posBytes.byteLength },
-      { buffer: 0, byteOffset: posBytes.byteLength, byteLength: idxBytes.byteLength },
-    ],
+    accessors,
+    bufferViews,
     buffers: [
       {
         byteLength: buffer.byteLength,
@@ -462,17 +793,33 @@ export function exportGltf(board: Board, options: View3dOptions = {}): string {
   });
 }
 
-/** VRML97 export (metres, y-up like KiCad's VRML output). */
+/**
+ * VRML97 export in KiCad's convention: millimetres, y-up
+ * (board x -> x, board z -> y, board y -> -z). Model/enclosure meshes
+ * export as IndexedFaceSet; boxes as Box geometry.
+ */
 export function exportVrml(board: Board, options: View3dOptions = {}): string {
   const scene = buildBoardScene(board, options);
-  const lines = ['#VRML V2.0 utf8', '# Dockflow PCB 3D export'];
+  const lines = ['#VRML V2.0 utf8', '# Dockflow PCB 3D export (mm, KiCad convention)'];
+  const f = (v: number) => (Math.round(v * 1000) / 1000).toString();
   for (const box of scene.boxes) {
     const [r, g, b] = hexToRgb(box.colour);
+    const transparency = box.opacity !== undefined ? ` transparency ${f(1 - box.opacity)}` : '';
+    const appearance =
+      `appearance Appearance { material Material { diffuseColor ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}${transparency} } }`;
+    if (box.mesh) {
+      const points = box.mesh.vertices.map((v) => `${f(v[0])} ${f(v[2])} ${f(-v[1])}`).join(' ');
+      const index = box.mesh.faces.map((face) => `${face[0]} ${face[2]} ${face[1]} -1`).join(' ');
+      lines.push(
+        `Shape { ${appearance} geometry IndexedFaceSet { coord Coordinate { point [ ${points} ] } coordIndex [ ${index} ] } } # ${box.reference ?? box.id}`,
+      );
+      continue;
+    }
     const a = (box.angle * Math.PI) / 180;
     lines.push(
-      `Transform { translation ${box.center[0] / 1000} ${box.center[2] / 1000} ${-box.center[1] / 1000}` +
-        ` rotation 0 1 0 ${a} children [ Shape { appearance Appearance { material Material { diffuseColor ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} } }` +
-        ` geometry Box { size ${box.size[0] / 1000} ${box.size[2] / 1000} ${box.size[1] / 1000} } } ] } # ${box.reference ?? box.id}`,
+      `Transform { translation ${f(box.center[0])} ${f(box.center[2])} ${f(-box.center[1])}` +
+        ` rotation 0 1 0 ${a} children [ Shape { ${appearance}` +
+        ` geometry Box { size ${f(box.size[0])} ${f(box.size[2])} ${f(box.size[1])} } } ] } # ${box.reference ?? box.id}`,
     );
   }
   return lines.join('\n');
