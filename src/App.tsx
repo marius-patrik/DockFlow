@@ -39,6 +39,8 @@ import {
   openClipboardManager,
   useClipboardManagerOpen,
 } from '@/lib/clipboard';
+import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
@@ -1501,6 +1503,15 @@ function DelayedTooltipProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // Endpoint plumbing (remote-server-login slice 2A): a server switch
+  // remounts the provider tree below, so the query cache and tRPC
+  // client are rebuilt against the new server and nothing cached
+  // from the old server can render under the new one.
+  const endpointEpoch = useEndpointEpoch();
+  return <AppProviders key={endpointEpoch} />;
+}
+
+function AppProviders() {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -1519,7 +1530,7 @@ export default function App() {
   );
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
-      links: [httpBatchLink({ url: '/api/trpc' })],
+      links: [httpBatchLink({ url: endpointUrl('/api/trpc'), fetch: endpointFetch })],
     }),
   );
 

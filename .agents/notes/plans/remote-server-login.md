@@ -1,6 +1,11 @@
 # Remote server login — plan & contract
 
-Status: slice 1 (client registry model + endpoint derivation + tests).
+Status: slice 1 (registry model) + slice 2A (endpoint plumbing:
+active-endpoint store, auth/tRPC/WS/SSE/relative-`/api` derivation,
+per-server cache/mirror namespaces, switch teardown/epoch,
+health/version handshake). Switcher UI and server config are
+separate tracks; nothing selects a server yet, so same-origin
+behaviour is unchanged until slice 3 wires selection.
 Requirement (Patrik, 2026-12-28): to fix the host shell, the user logs
 in from the client to any remote environment — wherever the server
 runs — via the actual system login or an SSH key; multiple servers
@@ -49,11 +54,17 @@ remote servers (`src/lib/remote-servers/`):
 
 1. **Registry model** (this change): pure types, junk-tolerant
    normalisation, endpoint derivation, SSH login target, unit tests.
-2. **Endpoint plumbing**: auth client, tRPC link, watch/LSP/terminal
-   WebSockets and every relative `/api/*` call derive from the
-   active entry; query cache keyed/reset per server id so data
-   never leaks across servers; health/version handshake before a
-   switch completes.
+2. **Endpoint plumbing** (slice 2A, this change): auth client
+   (fetch-time origin rewrite), tRPC link, watch/LSP/terminal
+   WebSockets, ACP SSE, chat transport and every relative `/api/*`
+   call derive from the active entry (`active-endpoint.ts`); a
+   switch bumps the endpoint epoch, runs teardown (LSP sockets
+   close, session refetches), remounts the provider tree with a
+   fresh query cache, and namespaces mirrors/caches `serverId:userId`
+   (same-origin keeps legacy keys); `handshakeRemoteServer` probes
+   `/api/health` credential-free before a switch, version optional
+   until the server reports one. Remaining: server-relative URLs
+   inside tRPC payloads (e.g. artwork) and M3U export paths.
 3. **Server switcher UI**: selection at startup and in the shell
    (ordinary shell element), add/edit/delete/test/import from
    `~/.ssh/config`, EN/CS/SK, empty-registry first-run state that
