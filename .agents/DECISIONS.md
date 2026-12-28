@@ -4,7 +4,7 @@ Split from `.agents/TODO.md` 2026-12-28 (Patrik). Holds items that need Patrik's
 
 Planning/research items are P1 and need Patrik approval (`needs-patrik-approval` label) — do not implement until approved.
 
-Updated 2026-12-28 14:07 after Patrik decision round 13:40-14:07: 6 rows here (51/59/61 deferred, 63/91/106 pending); approved rows moved to BACKLOG, decided/closed rows (60/62/105) removed.
+Updated 2026-12-28 14:07 after Patrik decision round 13:40-14:07: 6 rows here (51/59/61 deferred, 63/91/106 pending); approved rows moved to TODO (P0, batch reconciliation), decided/closed rows (60/62/105) removed.
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
