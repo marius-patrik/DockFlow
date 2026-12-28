@@ -862,11 +862,11 @@ Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,
 soft body/cloth/fluid, IK solving/animation, rendering, quadriflow/retopology.
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-33 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (314 checked / 174 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-40 in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (343 checked / 145 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
-or server-DB residency, queue/playlists/smart playlists, library
+or server-DB residency, queue/playlists/smart playlists + dynamic mixes (daily/weekly/on-repeat/discover/release-radar/blend/time-capsule/mood/smart-shuffle, slice 38), library sources & ingestion (source catalogue, drag-and-drop classification/import, incremental scan diff, watch coalescing, chunked-upload plan, Subsonic/Jellyfin/WebDAV/S3 config validation, share access model, slice 39), lyrics depth (enhanced word-synced karaoke, embedded/sidecar lyrics, translation alignment, romanisation, snippet sharing, save planning, slice 40), podcast depth (Podcasting 2.0 chapters, SRT/VTT/JSON transcripts with search + click-to-seek, retention/auto-download plans, episode queue, speech parameters, audiobook progress, slice 41), radio depth (song/artist/genre/mood seeded radio with artist spacing + endless refill, ICY artwork lookup, recording plan, slice 42), library
 browsing/history/statistics/export, WebAudio EQ/speed/A-B loop/sleep
 timer, and metadata power (album artist/composer/genre/year/track/disc/
 rating/BPM/key tags, single + batch editor, genre/composer/year views),
