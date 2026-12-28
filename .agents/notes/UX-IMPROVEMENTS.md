@@ -858,7 +858,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
 - [ ] **P1** Agent permission requests: exact action, scope, remember
-  choice, audit trail.
+  choice, audit trail. (TODO row 63: ACP requests show the exact tool
+  title + raw input, every option carries its scope — this once vs
+  remembered always allow/reject — from the option kind with a label
+  fallback, remembered choices explain they apply to later requests,
+  EN/CS/SK; `src/lib/panel-ux/permission-option-scope.ts`, unit tests
+  in `tests/unit/panel-ux.test.ts`. Remaining: audit trail.)
 - [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text

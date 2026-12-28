@@ -590,6 +590,16 @@ export default {
     diagramConnected: 'Tvary prepojené.',
     diagramAligned: 'Výber zarovnaný.',
     diagramDistributed: 'Výber rozložený.',
+    permissionTitle: 'Vyžadované povolenie',
+    permissionWants: '{{agent}} chce spustiť nástroj.',
+    permissionCancel: 'Zrušiť',
+    permissionScopeAllowOnce: 'Len tentoraz',
+    permissionScopeAllowAlways: 'Zapamätané: vždy povoliť',
+    permissionScopeRejectOnce: 'Tentoraz odmietnuť',
+    permissionScopeRejectAlways: 'Zapamätané: vždy odmietnuť',
+    permissionScopeUnknown: 'Rozsah určuje agent',
+    permissionRememberNote:
+      'Zapamätané voľby platia pre ďalšie požiadavky tohto agenta, kým ich v agentovi nezmeníte.',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',

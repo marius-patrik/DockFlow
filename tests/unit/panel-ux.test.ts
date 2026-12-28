@@ -4,6 +4,7 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { permissionOptionScope } from '../../src/lib/panel-ux/permission-option-scope';
 import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
@@ -98,5 +99,25 @@ describe('panel UX helpers (§20)', () => {
 
   test('suggested prompts fall back to generic starters with no context', () => {
     expect(suggestedPrompts([])).toEqual(['planTask', 'explainTopic', 'draftText', 'brainstorm']);
+  });
+  test('permission options state their scope and remembered choices', () => {
+    expect(permissionOptionScope('allow_once')).toEqual({
+      scope: 'allow-once',
+      remembered: false,
+      labelKey: 'permissionScopeAllowOnce',
+    });
+    expect(permissionOptionScope('allow_always').remembered).toBe(true);
+    expect(permissionOptionScope('reject_always').scope).toBe('reject-always');
+    expect(permissionOptionScope('reject-once').scope).toBe('reject-once');
+  });
+
+  test('permission scope falls back to the option label, then unknown', () => {
+    expect(permissionOptionScope(undefined, 'Always allow').scope).toBe('allow-always');
+    expect(permissionOptionScope(undefined, 'Deny this time').scope).toBe('reject-once');
+    expect(permissionOptionScope('custom', 'Proceed')).toEqual({
+      scope: 'unknown',
+      remembered: false,
+      labelKey: 'permissionScopeUnknown',
+    });
   });
 });

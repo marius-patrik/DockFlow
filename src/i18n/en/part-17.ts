@@ -418,6 +418,16 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    permissionTitle: 'Permission requested',
+    permissionWants: '{{agent}} wants to run a tool.',
+    permissionCancel: 'Cancel',
+    permissionScopeAllowOnce: 'This once only',
+    permissionScopeAllowAlways: 'Remembered: always allow',
+    permissionScopeRejectOnce: 'Reject this once',
+    permissionScopeRejectAlways: 'Remembered: always reject',
+    permissionScopeUnknown: 'Scope set by the agent',
+    permissionRememberNote:
+      'Choices marked remembered apply to later requests from this agent until you change them in the agent.',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',
