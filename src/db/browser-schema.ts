@@ -1,5 +1,8 @@
+import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -67,14 +70,20 @@ export const browserDownloads = pgTable(
     /** Path relative to the project root, always under downloads/. */
     path: text('path').notNull(),
     mimeType: text('mime_type'),
-    sizeBytes: integer('size_bytes'),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }),
     /** 'downloading' | 'complete' | 'failed' */
     status: text('status').notNull().default('downloading'),
     error: text('error'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     completedAt: timestamp('completed_at', { withTimezone: true }),
   },
-  (table) => [index('browser_downloads_user_idx').on(table.userId, table.createdAt)],
+  (table) => [
+    index('browser_downloads_user_idx').on(table.userId, table.createdAt),
+    check(
+      'browser_downloads_size_bytes_nonneg',
+      sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
+    ),
+  ],
 );
 
 /**
