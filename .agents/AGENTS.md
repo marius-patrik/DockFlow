@@ -68,7 +68,7 @@ Binaries in `~/workspace/tools/`.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
-  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist.
+  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid — ux-phase54/55).
 - **Consistent, polished, unified, powerful** (Patrik 2026-12-27): every
   surface follows the same systems (hooks, spacing token, highlight style,
   context targets, omnibar contributions); polish is a requirement, not a
