@@ -468,10 +468,6 @@ export function eraserAlpha(currentAlpha: number, tip: number, opacity: number):
   return clamp01(currentAlpha) * (1 - clamp01(tip) * clamp01(opacity));
 }
 
-export function blockEraserContains(point: BrushPoint, centre: BrushPoint, size: number): boolean {
-  return Math.abs(point.x - centre.x) <= size / 2 && Math.abs(point.y - centre.y) <= size / 2;
-}
-
 export function toleranceMatch(a: Rgb, b: Rgb, tolerance: number): boolean {
   return (
     Math.abs(a.r - b.r) <= tolerance &&

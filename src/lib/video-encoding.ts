@@ -226,9 +226,6 @@ export const VIDEO_ENCODERS: EncoderEntry[] = [
 export function encoderByFfmpeg(name: string | null): EncoderEntry | null {
   return VIDEO_ENCODERS.find((e) => e.ffmpeg === name) ?? null;
 }
-export function muxerByContainer(container: string): MuxerEntry | null {
-  return MUXERS.find((m) => m.container === container) ?? null;
-}
 
 export interface EncodingOptions {
   rateControl?: RateControl | null;
