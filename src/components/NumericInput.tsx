@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Input } from '@/components/ui/input';
@@ -20,7 +20,7 @@ import { formatNumericInput } from '@/lib/numeric-input/format-numeric-input';
  * `null` and the placeholder shows while unset.
  */
 type NumericInputChromeProps = {
-  id: string;
+  id?: string | undefined;
   min?: number | undefined;
   max?: number | undefined;
   step?: number | undefined;
@@ -64,7 +64,7 @@ export function OptionalNumericInput(
 }
 
 function NumericInputField({
-  id,
+  id: idProp,
   value,
   onChange,
   allowEmpty,
@@ -85,6 +85,8 @@ function NumericInputField({
   allowEmpty: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
   const field = { min, max, step, unit };
   const formatted =
     value === null ? '' : formatNumericInput(value, { locale: i18n.language, step });
