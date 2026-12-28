@@ -37,6 +37,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.locationSwitcherIconPosition':
     'location selector switcher icon position right left navigator umiestnenie umisteni ikona',
   'general.toolbarLabels': 'toolbar text labels icons popisky',
+  'general.appVersionFormat': 'version about release build verzia verze cislo verze',
   'general.panelToolbar': 'toolbar per panel fallback nastrojova lista',
   'general.centeredLayout': 'center centre zen focus writing centred vycentrovane',
   'general.zenCenterLayout': 'zen focus centre center',

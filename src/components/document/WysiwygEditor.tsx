@@ -976,6 +976,7 @@ export function WysiwygEditor({
   const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
+  const [mailingsOpen, setMailingsOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
   const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
@@ -1097,7 +1098,7 @@ export function WysiwygEditor({
           const mark = view.state.schema.marks.revision?.create({
             id: `rev-${Date.now().toString(36)}`,
             kind: 'insert',
-            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '',
             createdAt: Date.now(),
             detail: '',
           });
@@ -3381,6 +3382,12 @@ export function WysiwygEditor({
                 onSelect: () => setShapesTab('icons'),
               },
               {
+                id: 'document.insert.mailings',
+                label: t('document.mailings', 'Mailings'),
+                checked: mailingsOpen,
+                onSelect: () => setMailingsOpen(true),
+              },
+              {
                 id: 'document.insert.drawing',
                 label: t('document.drawCanvas', 'Drawing canvas'),
                 checked: drawOpen,
@@ -4036,6 +4043,9 @@ export function WysiwygEditor({
       ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
+      ) : null}
+      {mailingsOpen && editor ? (
+        <DocumentMailingsBar editor={editor} onClose={() => setMailingsOpen(false)} />
       ) : null}
       {drawOpen && editor ? (
         <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
