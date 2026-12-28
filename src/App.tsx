@@ -42,6 +42,11 @@ import {
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
+const RemoteServerStartupGate = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((m) => ({
+    default: m.RemoteServerStartupGate,
+  })),
+);
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
@@ -1428,6 +1433,9 @@ function DockflowShell() {
       {zenMode ? null : <FloatingOmnibar />}
       {zenMode ? null : <ConnectionBanner />}
       <CoachMarks />
+      <Suspense fallback={null}>
+        <RemoteServerStartupGate />
+      </Suspense>
       <ClipboardSync />
       <MruSwitcher />
       <WindowOverview />
@@ -1534,9 +1542,16 @@ export default function App() {
   );
 }
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
+  applyTabBarPosition,
+  type TabBarPosition,
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  // Layout edit mode guarantees every chrome surface is present and
+  // selectable: zen/hidden/collapsed state shows as badges in the
+  // editor, never by removing the surface being edited.
+  const chromeHidden = zenMode && !shellEditMode;
   const pinnedPlacement = usePinnedPlacement();
   const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
   // Vertical pinned surfaces (activity bar / side edge dock) sit in the
@@ -1554,6 +1569,13 @@ import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
   // general.prefetchStrategy picks pinned (default) / recents / all / off.
       prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
         : 'pinned';
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+  }, [tabBarPosition, layoutReady]);
   // Secondary sidebar side setting applies live (moves its tabs;
   // independent of the main sidebar's side).
       isSecondarySidebarSide(secondarySidebarSideSetting) &&
@@ -1564,12 +1586,101 @@ import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
     if (typeof secondarySidebarWidthSetting === 'number') {
       setSecondarySidebarWidth(secondarySidebarWidthSetting);
   }, [secondarySidebarWidthSetting]);
+        open={shellEditMode || sidebarOpen}
+          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
+          {chromeHidden ? null : <PinnedAppsHost position="top" />}
+            {pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+            {chromeHidden ? null : <AppSidebar />}
+              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
+              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
+            {!pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+          {chromeHidden ? null : <PinnedAppsHost />}
+          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
+      {chromeHidden ? null : <FloatingOmnibar />}
+      {chromeHidden ? null : <ConnectionBanner />}
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
+        // A 409 means the stored layout moved past our base (another
+        // tab/device, or our own earlier save): re-read the current
+        // base and retry this blob against it silently instead of
+        // surfacing a conflict for a layout the user is looking at.
+        const result = await saveWithConflictRetry(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
+          layoutBaseRef.current,
+import { WindowModeIndicator } from '@/components/WindowModeIndicator';
+  toggleWindowMode,
+  applyLayoutPresetByIndex,
+  cycleDisplayZones,
+  moveActivePanelToAdjacentDisplayZone,
+  saveLayoutPreset,
+  snapActivePanelToDisplayZone,
+  cycleWindowFocusModeSetting,
+  navigateFocusHistory,
+  stackWindowById,
+        id: 'window.raise',
+        label: 'Raise window',
+        defaultBinding: 'mod+alt+pageup',
+          if (id) stackWindowById(id, 'raise');
+        id: 'window.lower',
+        label: 'Lower window',
+        defaultBinding: 'mod+alt+pagedown',
+          if (id) stackWindowById(id, 'lower');
+        id: 'window.bring-to-front',
+        label: 'Bring window to front',
+        defaultBinding: 'mod+alt+shift+pageup',
+          if (id) stackWindowById(id, 'front');
+        id: 'window.send-to-back',
+        label: 'Send window to back',
+        defaultBinding: 'mod+alt+shift+pagedown',
+          if (id) stackWindowById(id, 'back');
+        id: 'window.focus-back',
+        label: 'Focus previous window (history)',
+        defaultBinding: 'mod+alt+,',
+        handler: () => navigateFocusHistory(-1),
+        id: 'window.focus-forward',
+        label: 'Focus next window (history)',
+        defaultBinding: 'mod+alt+.',
+        handler: () => navigateFocusHistory(1),
+        id: 'window.move-mode',
+        label: 'Move window mode (arrows/hjkl, Enter to exit)',
+        defaultBinding: 'mod+alt+shift+m',
+        handler: () => toggleWindowMode('move'),
+        id: 'window.resize-mode',
+        label: 'Resize window mode (arrows/hjkl, Enter to exit)',
+        defaultBinding: 'mod+alt+shift+r',
+        handler: () => toggleWindowMode('resize'),
+        id: 'window.cycle-focus-mode',
+        label: 'Cycle window focus mode',
+        handler: () => cycleWindowFocusModeSetting(),
+        id: 'window.save-layout-preset',
+        label: 'Save layout preset',
+        handler: () => saveLayoutPreset(),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+          id: `window.apply-layout-preset-${n}`,
+          label: `Apply layout preset ${n}`,
+          handler: () => applyLayoutPresetByIndex(n - 1),
+        id: 'window.cycle-display-zones',
+        label: 'Cycle display zones layout',
+        handler: () => cycleDisplayZones(),
+        id: 'window.move-to-next-display',
+        label: 'Move window to next display zone',
+        defaultBinding: 'mod+alt+shift+]',
+        handler: () => moveActivePanelToAdjacentDisplayZone(1),
+        id: 'window.move-to-previous-display',
+        label: 'Move window to previous display zone',
+        defaultBinding: 'mod+alt+shift+[',
+        handler: () => moveActivePanelToAdjacentDisplayZone(-1),
+      ...[1, 2, 3, 4].map((n) =>
+          id: `window.snap-to-display-${n}`,
+          label: `Snap window to display zone ${n}`,
+          handler: () => snapActivePanelToDisplayZone(n - 1),
             {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
                     pinnedTabs={{
                       enabled: true,
                       compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
                       contextMenuItem: false,
             {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+      <WindowModeIndicator />
 import i18n from '@/i18n';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { APP_VERSION } from '@/lib/help/app-version';

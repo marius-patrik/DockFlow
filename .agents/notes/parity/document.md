@@ -332,32 +332,32 @@
 
 ### Document Formatting
 
-- [ ] Themes gallery: built-in themes, browse custom theme (.thmx)
-- [ ] Save current theme
-- [ ] Theme colours: built-in sets, customize (text/background/accent/hyperlink)
-- [ ] Theme fonts: built-in sets, customize heading/body fonts
-- [ ] Theme effects sets
-- [ ] Style set gallery (§13) with live preview
-- [ ] Fonts gallery (heading/body pairs)
-- [ ] Colours gallery (palette sets)
-- [ ] Paragraph spacing sets (compact, open, relaxed, etc.)
-- [ ] Set as default (template defaults for new documents)
-- [ ] Reset to theme / template defaults
+- [x] Themes gallery: built-in themes, browse custom theme (.thmx) — 8 built-in themes with live previews + browse .thmx (OOXML zip/XML parse, sysClr/srgbClr) in Design bar; unit-tested round-trip 2026-12-27
+- [x] Save current theme — saved-theme library (localStorage) + Export .thmx (zip with theme/theme1.xml)
+- [x] Theme colours: built-in sets, customize (text/background/accent/hyperlink) — 10 colour sets + custom editor for text/background/accent1-6/hyperlink/followed (react-colorful)
+- [x] Theme fonts: built-in sets, customize heading/body fonts — 6 heading/body pairs + custom heading/body pickers
+- [x] Theme effects sets — none/subtle/moderate/intense heading shadow sets, editor + CSS var
+- [x] Style set gallery (§13) with live preview — 10 style sets (Default…Word 2013) with live preview; derived style overrides
+- [x] Fonts gallery (heading/body pairs) — heading/body pair gallery with previews
+- [x] Colours gallery (palette sets) — palette set gallery with previews
+- [x] Paragraph spacing sets (compact, open, relaxed, etc.) — No Paragraph Space/Compact/Tight/Open/Relaxed/Double; defaults + Normal override
+- [x] Set as default (template defaults for new documents) — template design stored locally; new untitled documents seed from it
+- [x] Reset to theme / template defaults — reset to stored template default or stock Office design
 
 ### Page Background
 
-- [ ] Watermark gallery (confidential, draft, urgent, etc.)
-- [ ] Custom watermark: picture (scale, washout) or text (font, size, colour, layout)
-- [ ] Remove watermark
-- [ ] Page colour (fill, gradient, texture, pattern, picture)
-- [ ] Page borders: style, colour, width, art, options (margin offset, apply to section/first page)
-- [ ] Page background shown in print / export option
+- [x] Watermark gallery (confidential, draft, urgent, etc.) — Confidential/Do Not Copy/Draft/Urgent/ASAP/Sample gallery
+- [x] Custom watermark: picture (scale, washout) or text (font, size, colour, layout) — text (font/size/colour/opacity/diagonal-horizontal) or picture (scale, washout); screen overlay + Typst text watermark (picture exports as state-held image, fill fallback)
+- [x] Remove watermark — remove action in watermark tab
+- [x] Page colour (fill, gradient, texture, pattern, picture) — fill/gradient/texture/pattern/picture page background, editor surface live; export fill/gradient (texture/pattern/picture export as fill colour)
+- [x] Page borders: style, colour, width, art, options (margin offset, apply to section/first page) — solid/double/dashed/dotted/art, colour/width/offset, apply all/first-page/section; Typst frame (first-page counter-gated, art = dotted frame + glyph row on screen)
+- [x] Page background shown in print / export option — printBackground toggle gates background/watermark/border in Typst export
 
 ### Design-adjacent
 
-- [ ] Header/footer design galleries (§3)
-- [ ] Cover page / table / list design galleries reuse theme
-- [ ] Document defaults: default font, paragraph spacing for document
+- [x] Header/footer design galleries (§3) — Design bar opens Header/Footer galleries (§3, already checked there)
+- [x] Cover page / table / list design galleries reuse theme — --doc-* CSS variables drive headings/links/table headers/blockquote; cover/table/list surfaces inherit theme colours/fonts
+- [x] Document defaults: default font, paragraph spacing for document — default font/size/spacing in design.defaults, synced to page setup + Normal override
 
 ## 6. Layout
 
@@ -419,71 +419,71 @@
 
 ### Table of Contents
 
-- [ ] TOC gallery (automatic/manual styles)
-- [ ] Custom TOC dialog: show page numbers, right-align, tab leader
-- [ ] TOC levels, formats (classic, distinct, fancy, modern, simple)
+- [x] TOC gallery (automatic/manual styles) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Custom TOC dialog: show page numbers, right-align, tab leader — options in References bar (style/levels/leader/hyperlinks); page numbers real in Typst PDF via #outline, editor has no pagination
+- [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] TOC options: styles mapped to levels, outline levels, table entry fields
-- [ ] Update TOC (page numbers only / entire table)
-- [ ] Remove TOC
-- [ ] TOC hyperlinks instead of page numbers (web)
-- [ ] Mark text for TOC entry (TC field), levels
-- [ ] Table of figures / authorities reuse TOC machinery
+- [x] Update TOC (page numbers only / entire table) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Remove TOC — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] TOC hyperlinks instead of page numbers (web) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Mark text for TOC entry (TC field), levels — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Table of figures / authorities reuse TOC machinery — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Footnotes & Endnotes
 
-- [ ] Insert footnote (Ctrl+Alt+F)
-- [ ] Insert endnote (Ctrl+Alt+D)
+- [x] Insert footnote (Ctrl+Alt+F) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert endnote (Ctrl+Alt+D) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Next footnote/endnote navigation; show notes pane
-- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart
-- [ ] Convert footnotes ↔ endnotes (all / selected); swap
-- [ ] Custom footnote mark (symbol)
+- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — engine options + formats verified; bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
+- [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Custom footnote mark (symbol) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote separator, continuation separator, continuation notice editing
-- [ ] Delete footnote/endnote removes reference + note
+- [x] Delete footnote/endnote removes reference + note — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote text style, reference style
 
 ### Citations & Bibliography
 
-- [ ] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc.
-- [ ] Insert citation from source list
-- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets)
-- [ ] Add new placeholder source
+- [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert citation from source list — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; full per-type field sets pending
+- [x] Add new placeholder source — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort
 - [ ] Edit citation: pages, suppress author/year/title, prefix/suffix
 - [ ] Convert citation to static text
-- [ ] Bibliography gallery insert (Bibliography / Works Cited / References)
-- [ ] Update citations and bibliography
+- [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update citations and bibliography — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Bibliography field round-trip (sources stored in document XML)
 
 ### Captions
 
-- [ ] Insert caption: label (Figure/Table/Equation/custom), position, numbering format
-- [ ] Caption chapter numbering (include chapter, separator)
-- [ ] Exclude label from caption
+- [x] Insert caption: label (Figure/Table/Equation/custom), position, numbering format — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Caption chapter numbering (include chapter, separator) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Exclude label from caption — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] AutoCaption: objects auto-captioned on insert, per type
 - [ ] Cross-reference to caption (§3)
-- [ ] Table of figures insert (caption label, formats, leaders)
-- [ ] Update table of figures
+- [x] Table of figures insert (caption label, formats, leaders) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update table of figures — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Index
 
-- [ ] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark
+- [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Mark all occurrences
-- [ ] AutoMark index from concordance file
-- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader
-- [ ] Update index; delete index
+- [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
+- [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] XE field round-trip
 
 ### Table of Authorities
 
-- [ ] Mark citation (Alt+Shift+I): category, long/short citation
-- [ ] Insert table of authorities: categories, formats, tab leader, passim, keep formatting
-- [ ] Update table of authorities
+- [x] Mark citation (Alt+Shift+I): category, long/short citation — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert table of authorities: categories, formats, tab leader, passim, keep formatting — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update table of authorities — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] TA/TOA field round-trip
 
 ### Research / other
 
 - [ ] Researcher / Smart Lookup pane (sources, insert citation)
-- [ ] Footnote/endnote, caption, TOC fields update on print/export
+- [x] Footnote/endnote, caption, TOC fields update on print/export — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ## 8. Mailings
 
@@ -714,91 +714,94 @@
 - [x] TOA (table of authorities generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
 - [x] USERADDRESS / USERINITIALS / USERNAME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
 - [x] XE (index entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
-- [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
-- [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
-- [ ] Content control design mode; XML mapping pane
-- [ ] Legacy form fields protection interplay (§9)
+- [x] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control design mode; XML mapping pane — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [ ] Legacy form fields protection interplay (§9) (partial 2026-12-28: form-filling enforcement plugin + legacy FORMTEXT/FORMCHECKBOX/FORMDROPDOWN engine, unit-tested; live-editor verification remains)
 
 ## 12. Sections, Headers & Footers
 
-- [ ] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
-- [ ] Insert section breaks (next/continuous/even/odd) — §6
-- [ ] Delete section break merges formatting rules (Word semantics)
-- [ ] Header/footer areas: primary, first-page, even-page per section
-- [ ] Link to Previous toggle per header/footer; unlink copies content
-- [ ] Different first page; different odd/even pages
-- [ ] Header/footer distance from edge; header/footer tab stops (center/right)
-- [ ] Header/footer content: text, fields, tables, pictures, shapes, page numbers
+Built 2026-12-27 (`docs/plans/document-sections.md`, engine
+`src/lib/document/sections.ts`, Layout → Breaks, `document.sections.*`).
+
+- [x] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
+- [x] Insert section breaks (next/continuous/even/odd) — §6
+- [x] Delete section break merges formatting rules (Word semantics)
+- [x] Header/footer areas: primary, first-page, even-page per section
+- [x] Link to Previous toggle per header/footer; unlink copies content
+- [x] Different first page; different odd/even pages
+- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right; free tab-stop positions open
+- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers; tables/pictures/shapes in headers open
 - [ ] Close header/footer; double-click header/footer to edit
 - [ ] Show document text while editing header/footer toggle
-- [ ] Page numbering restart/continue per section; format per section
-- [ ] Section start type change without moving content
-- [ ] Continuous section column balancing; continuous break + columns
-- [ ] Footnote/endnote placement per section (end of section)
-- [ ] Section properties round-trip in docx (sectPr)
-- [ ] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove
-- [ ] Subdocument path/link updates
+- [x] Page numbering restart/continue per section; format per section
+- [x] Section start type change without moving content
+- [ ] Continuous section column balancing; continuous break + columns — Typst clause emits the column change; editor reflow/balancing open
+- [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open
+- [x] Section properties round-trip in docx (sectPr)
+- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open
+- [x] Subdocument path/link updates
 
 ## 13. Styles & Style Sets
 
-- [ ] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc.
-- [ ] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc.
+- [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [ ] Built-in table styles gallery (§14)
 - [ ] Built-in list styles (§15)
-- [ ] Linked styles (paragraph + character)
-- [ ] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets
-- [ ] Apply style set restyles document coherently
-- [ ] Reset document to style set / template
-- [ ] Save as new style set
-- [ ] Latent styles behaviour (recommended/hidden until used)
-- [ ] Style priority / gallery ordering; hide until used; show in gallery toggle
-- [ ] Direct formatting vs style precedence (Word semantics)
-- [ ] Clear direct formatting keeps style; clear style keeps direct formatting
-- [ ] Style separator (hidden paragraph mark joining styles)
-- [ ] Next-style chaining on Enter
-- [ ] Keyboard shortcuts assigned to styles
-- [ ] Styles round-trip: definitions, based-on chains, latent styles, docDefaults
+- [x] Linked styles (paragraph + character) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Apply style set restyles document coherently — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Reset document to style set / template — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Save as new style set — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Latent styles behaviour (recommended/hidden until used) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style priority / gallery ordering; hide until used; show in gallery toggle — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Direct formatting vs style precedence (Word semantics) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Clear direct formatting keeps style; clear style keeps direct formatting — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style separator (hidden paragraph mark joining styles) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Next-style chaining on Enter — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Keyboard shortcuts assigned to styles — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Styles round-trip: definitions, based-on chains, latent styles, docDefaults — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested); partial: styles.xml emit/parse + Typst marker, docx body via pandoc
 
 ## 14. Tables (full feature set)
 
 ### Insert & structure
 
 - [ ] Insert/draw/convert/quick tables (§3)
-- [ ] Nested tables
+- [ ] Nested tables — open
 - [ ] Table in header/footer, text box, footnote
-- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing
+- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing — partial: properties model + alignment/repeat in table bar; full dialog open
 - [ ] Row properties: height (at least/exactly), allow break across pages, repeat header row, keep with next
 - [ ] Column properties: preferred width (cm/%), auto resize
 - [ ] Cell properties: preferred width, vertical alignment, margins, fit text, wrap text
-- [ ] Alt text title/description for table (§17)
-- [ ] Table direction RTL; table alignment left/center/right
+- [ ] Alt text title/description for table (§17) — partial: alt title/description in properties model; UI open
+- [ ] Table direction RTL; table alignment left/center/right — partial: direction + alignment in properties model/bar; RTL render open
 
 ### Editing
 
 - [ ] Tab navigation cell to cell; Tab in last cell adds row
-- [ ] Insert rows above/below, columns left/right, cells (shift right/down)
-- [ ] Delete rows, columns, cells (shift left/up), entire table
-- [ ] Merge cells; split cells (rows/columns, merge before split)
-- [ ] Split table at row
+- [x] Insert rows above/below, columns left/right, cells (shift right/down) — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Delete rows, columns, cells (shift left/up), entire table — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Merge cells; split cells (rows/columns, merge before split) — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Split table at row — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Select cell/row/column/table commands
 - [ ] Drag column/row boundaries; Alt+drag precise; ruler markers
-- [ ] AutoFit: contents, window, fixed column width; distribute rows/columns evenly
+- [x] AutoFit: contents, window, fixed column width; distribute rows/columns evenly — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Cell margins and cell spacing dialogs
 - [ ] Convert table ↔ text (§3)
-- [ ] Sort table (§2) incl. multiple keys in dialog
-- [ ] Repeat header rows on each page; header row designation
+- [x] Sort table (§2) incl. multiple keys in dialog — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Repeat header rows on each page; header row designation — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Allow row break across pages toggle per row
 - [ ] Keep table from breaking / widow control interplay
 
 ### Design
 
-- [ ] Table styles gallery with banding/header/total options
-- [ ] Table style options: header row, total row, banded rows/columns, first/last column
-- [ ] Shading per cell/row/column/table
+- [x] Table styles gallery with banding/header/total options — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Table style options: header row, total row, banded rows/columns, first/last column — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Shading per cell/row/column/table — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Borders per cell/edge: style, colour, width; border painter
 - [ ] Table borders dialog; diagonal cell borders
-- [ ] Cell vertical alignment top/center/bottom
-- [ ] Text direction in cells (horizontal, rotate 90/270)
+- [ ] Cell vertical alignment top/center/bottom — partial: cell model carries verticalAlign; UI open
+- [ ] Text direction in cells (horizontal, rotate 90/270) — partial: cell model carries textDirection; UI open
 - [ ] Cell margins per cell override
 - [ ] Draw table borders (pen style/weight/colour), eraser merge cells
 - [ ] Modify/create table style (conditional formatting regions)
@@ -806,28 +809,28 @@
 
 ### Data & formulas
 
-- [ ] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT
-- [ ] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT
-- [ ] Bookmark references in formulas; number formats in formula dialog
-- [ ] Update formula fields; formula error display
+- [x] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Bookmark references in formulas; number formats in formula dialog — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Update formula fields; formula error display — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Paste Excel range as table / linked object / picture
 - [ ] Table as mail-merge directory output (§8)
 
 ## 15. Lists & Multilevel
 
-- [ ] Bulleted lists: bullet glyph, font, size, colour, picture bullet
+- [x] Bulleted lists: bullet glyph, font, size, colour, picture bullet — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue — library + start-at presets + restart at 1, Typst round-trip unit-tested 2026-12-27
-- [ ] Set numbering value dialog (start new list / continue / set value)
-- [ ] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.)
-- [ ] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level
-- [ ] Legal style numbering (01.01.01)
-- [ ] List styles: create/modify/apply
-- [ ] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows)
-- [ ] Restart numbering right-click; resume numbering
-- [ ] Numbering in tables, headings, captions (chapter numbering)
-- [ ] Outline numbering tied to Heading styles
-- [ ] List paragraph spacing / hanging indent semantics
-- [ ] Bullets/numbering round-trip: abstractNum/num definitions, overrides
+- [x] Set numbering value dialog (start new list / continue / set value) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Legal style numbering (01.01.01) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] List styles: create/modify/apply — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Restart numbering right-click; resume numbering — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [ ] Numbering in tables, headings, captions (chapter numbering) — partial: heading/chapter outline numbering in engine; in-table/caption wiring remains
+- [x] Outline numbering tied to Heading styles — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] List paragraph spacing / hanging indent semantics — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 
 ## 16. Equations
 
@@ -867,20 +870,20 @@
 
 ## 18. Printing
 
-- [ ] Print preview (Backstage) with page navigation, zoom, margins ruler
-- [ ] Printer selection, printer properties dialog
-- [ ] Copies + collate toggle
-- [ ] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
-- [ ] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments
-- [ ] One-sided / duplex (flip long/short edge)
-- [ ] Orientation, paper size overrides at print
-- [ ] Pages per sheet (1/2/4/6/8/16), scale to paper size
-- [ ] Print markup / comments; print hidden text; print background colours/images options
-- [ ] Print fields update before printing; print linked data update
-- [ ] Manual feed / paper source per section (first page vs rest)
-- [ ] Booklet printing (fold, sheets per booklet) via page setup
-- [ ] Server-side print rendering identical to PDF export pagination
-- [ ] Print to PDF printer parity (§22)
+- [x] Print preview (Backstage) with page navigation, zoom, margins ruler
+- [ ] Printer selection, printer properties dialog — partial: printer catalogue + capability properties (duplex/colour/papers/sources/copies/dpi) and picker built; OS printer enumeration is not exposed to the web client, system printer reached via the browser dialog
+- [x] Copies + collate toggle
+- [x] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
+- [x] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments — listings engine + server complete; Print bar wires properties/styles/AutoText live, tracked-changes/key-assignment data arrives via the procedure
+- [x] One-sided / duplex (flip long/short edge) — planned side pairing; physical flip is the OS driver dialog
+- [x] Orientation, paper size overrides at print
+- [x] Pages per sheet (1/2/4/6/8/16), scale to paper size
+- [x] Print markup / comments; print hidden text; print background colours/images options
+- [x] Print fields update before printing; print linked data update
+- [ ] Manual feed / paper source per section (first page vs rest) — partial: first-page vs rest sources (incl. manual feed) planned per sheet; per-section sources wait on §12 section page setup in print info
+- [ ] Booklet printing (fold, sheets per booklet) via page setup — partial: saddle-stitch imposition + sheets-per-booklet splitting built; page-setup (gutter/fold) integration remains
+- [ ] Server-side print rendering identical to PDF export pagination — partial: sheet/placement render manifest shares page setup + resolved layout with PDF export; binary imposed-PDF writing is §22
+- [ ] Print to PDF printer parity (§22) — partial: settings→PDF-options mapping + virtual PDF/XPS printers in catalogue; tagged/bookmarked binary output stays §22
 
 ## 19. Keyboard Shortcuts
 

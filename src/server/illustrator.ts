@@ -1017,3 +1017,9 @@ export const illustratorRouter = t.router({
   ...illustratorCoreProcedures,
   ...illustratorVerificationProcedures,
 });
+import { illustratorPrintProcedures } from './illustrator-print';
+  clipperPromise ??= import(
+    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
+    'clipper2-wasm/dist/es/clipper2z.js'
+  ).then((m) => (m.default as () => Promise<ClipperModule>)());
+  ...illustratorPrintProcedures,

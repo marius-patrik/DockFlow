@@ -381,6 +381,20 @@ export const slideShapeSchema = z.object({
   cameoEffect: z.enum(['none', 'blurBackground', 'softEdges', 'grayscale']).default('none'),
   /** Design (slice 15, §5): master/background graphic, hideable per slide. */
   backgroundGraphic: z.boolean().default(false),
+  /** View (slice 21, §11.3): per-object grayscale/B&W print setting. */
+  grayscaleSetting: z
+    .enum([
+      'automatic',
+      'grayscale',
+      'lightGrayscale',
+      'inverseGrayscale',
+      'black',
+      'white',
+      'blackWithGrayscaleFill',
+      'whiteWithBlackFill',
+      'dontShow',
+    ])
+    .default('automatic'),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 export type SlideAnimationEntry = z.infer<typeof slideAnimationEntrySchema>;
@@ -617,6 +631,106 @@ export const slideRecordSettingsSchema = z.object({
 });
 export type SlideRecordSettings = z.infer<typeof slideRecordSettingsSchema>;
 
+/** Review settings (slice 20, §10): proofing, accessibility, comments,
+ * compare, ink, restrict editing, editor pane. */
+export const slideReviewSettingsSchema = z.object({
+  proofingLanguage: z.string().max(35).default('en'),
+  detectLanguage: z.boolean().default(true),
+  checkSpelling: z.boolean().default(true),
+  checkGrammar: z.boolean().default(true),
+  checkContextualSpelling: z.boolean().default(true),
+  checkRepeatedWords: z.boolean().default(true),
+  keepAccessibilityCheckerRunning: z.boolean().default(false),
+  showComments: z.boolean().default(true),
+  hideInk: z.boolean().default(false),
+  restrictEditing: z.boolean().default(false),
+  blockedAuthors: z.array(z.string().max(200)).max(100).default([]),
+  customDictionary: z.array(z.string().max(100)).max(2_000).default([]),
+  ignoreAllWords: z.array(z.string().max(100)).max(2_000).default([]),
+  autoCorrect: z
+    .array(z.object({ from: z.string().max(100), to: z.string().max(200) }))
+    .max(500)
+    .default([]),
+  editorClarity: z.boolean().default(true),
+  editorConciseness: z.boolean().default(true),
+  editorFormality: z.boolean().default(true),
+  compareTracking: z.boolean().default(false),
+  translateFrom: z.string().max(35).default('en'),
+  translateTo: z.string().max(35).default('cs'),
+});
+export type SlideReviewSettings = z.infer<typeof slideReviewSettingsSchema>;
+
+/** One merged change from Compare (slice 20, §10). */
+export const slideReviewRevisionSchema = z.object({
+  id: z.string().min(1).max(64),
+  kind: z.enum(['insertion', 'deletion', 'formatting', 'slide']).default('insertion'),
+  slideId: z.string().max(64).default(''),
+  slideIndex: z.number().int().min(0).max(500).default(0),
+  shapeId: z.string().max(64).default(''),
+  before: z.string().max(4_000).default(''),
+  after: z.string().max(4_000).default(''),
+  author: z.string().max(200).default(''),
+  status: z.enum(['pending', 'accepted', 'rejected']).default('pending'),
+});
+export type SlideReviewRevision = z.infer<typeof slideReviewRevisionSchema>;
+
+/** One drawing guide (slice 21, §11.3). */
+export const slideGuideSchema = z.object({
+  id: z.string().min(1).max(64),
+  orientation: z.enum(['horizontal', 'vertical']).default('vertical'),
+  positionIn: z.number().min(-20).max(40).default(0),
+  color: z.string().max(32).default('#ff0000'),
+});
+export type SlideGuide = z.infer<typeof slideGuideSchema>;
+
+/** View settings (slice 21, §11): presentation/master views, panes,
+ * ruler/grid/guides, zoom, colour mode, sections, chrome. */
+export const slideViewSettingsSchema = z.object({
+  mode: z
+    .enum([
+      'normal',
+      'outline',
+      'sorter',
+      'notesPage',
+      'reading',
+      'slideShow',
+      'slideMaster',
+      'handoutMaster',
+      'notesMaster',
+    ])
+    .default('normal'),
+  showNotesPane: z.boolean().default(true),
+  notesPaneHeightPx: z.number().int().min(40).max(600).default(120),
+  showCommentsPane: z.boolean().default(false),
+  showRuler: z.boolean().default(false),
+  showGridlines: z.boolean().default(false),
+  showGuides: z.boolean().default(true),
+  snapToGrid: z.boolean().default(true),
+  snapToGuides: z.boolean().default(true),
+  snapToShapes: z.boolean().default(true),
+  gridSpacingIn: z.number().min(0.01).max(5).default(0.1),
+  displayGridOnScreen: z.boolean().default(false),
+  gridDefaultForNew: z.boolean().default(false),
+  guides: z.array(slideGuideSchema).max(200).default([]),
+  zoomPercent: z.number().int().min(10).max(400).default(100),
+  fitToWindow: z.boolean().default(true),
+  sorterZoomPercent: z.number().int().min(10).max(400).default(100),
+  colorMode: z.enum(['color', 'grayscale', 'blackAndWhite']).default('color'),
+  outlineShowFormatting: z.boolean().default(true),
+  outlineCollapsedLevels: z.array(z.number().int().min(0).max(8)).max(9).default([]),
+  collapsedSections: z.array(z.string().max(100)).max(100).default([]),
+  statusBarNotes: z.boolean().default(true),
+  statusBarComments: z.boolean().default(true),
+  ribbonDisplay: z
+    .enum(['autoHide', 'showTabs', 'showTabsAndCommands'])
+    .default('showTabsAndCommands'),
+  quickAccessPosition: z.enum(['above', 'below', 'hidden']).default('above'),
+  taskPaneDock: z.enum(['right', 'left', 'floating', 'hidden']).default('right'),
+  officeTheme: z.enum(['colorful', 'darkGray', 'black', 'white', 'system']).default('system'),
+  windowArrangement: z.enum(['cascade', 'tile', 'split']).default('tile'),
+});
+export type SlideViewSettings = z.infer<typeof slideViewSettingsSchema>;
+
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),
   background: z.string().max(32).default('#ffffff'),
@@ -711,6 +825,11 @@ export const slideDeckSchema = z.object({
   showSettings: slideShowSettingsSchema.prefault({}),
   /** Record/export settings (slice 19, §9). */
   recordSettings: slideRecordSettingsSchema.prefault({}),
+  /** Review settings + compare revisions (slice 20, §10). */
+  reviewSettings: slideReviewSettingsSchema.prefault({}),
+  reviewRevisions: z.array(slideReviewRevisionSchema).max(2_000).default([]),
+  /** View settings (slice 21, §11). */
+  viewSettings: slideViewSettingsSchema.prefault({}),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;

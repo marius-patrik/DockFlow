@@ -114,9 +114,6 @@ function baseVars(mode: 'dark' | 'light'): Map<string, string> {
     for (const block of css.matchAll(re)) {
       for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi))
         vars.set(decl[1], decl[2].trim());
-      for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-        vars.set(decl[1], decl[2].trim());
-      }
     }
   }
   return vars;
@@ -150,8 +147,15 @@ function auditProfile(
     if (bg[3] < 1 && bgVar !== '--background') {
       const surfaceRaw = vars.get('--background');
       const surface = surfaceRaw ? parseColor(surfaceRaw, vars) : null;
-      if (surface)
-        bg = bg.map((v, i) => (i < 3 ? v * bg?.[3] + surface[i] * (1 - bg?.[3]) : 1)) as Rgba;
+      if (surface) {
+        const alpha = bg[3];
+        bg = [
+          bg[0] * alpha + surface[0] * (1 - alpha),
+          bg[1] * alpha + surface[1] * (1 - alpha),
+          bg[2] * alpha + surface[2] * (1 - alpha),
+          1,
+        ];
+      }
     }
     const r = ratio(fg, bg);
     if (r < threshold)
@@ -170,14 +174,20 @@ function auditProfile(
     // (--activitybar-inactive-foreground on --activitybar-background).
     const base = rawBase.replace(/-inactive$/, '');
     if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
-    const bgVar = vars.has(`${base}-background`)
-      ? `${base}-background`
-      : vars.has(`${base}-button-background`) &&
-          parseColor(vars.get(`${base}-button-background`)!, vars)?.[3]
-        ? `${base}-button-background`
-        : vars.has(base)
-          ? base
-          : '--background';
+    // Inactive activity-bar icons sit on the activity-bar surface, not
+    // the app background (a profile may paint that bar a saturated
+    // colour/gradient while the app background stays light).
+    const bgVar =
+      fgVar === '--activitybar-inactive-foreground'
+        ? '--activitybar-background'
+        : vars.has(`${base}-background`)
+          ? `${base}-background`
+          : vars.has(`${base}-button-background`) &&
+              parseColor(vars.get(`${base}-button-background`)!, vars)?.[3]
+            ? `${base}-button-background`
+            : vars.has(base)
+              ? base
+              : '--background';
     const soft = /inactive|muted|placeholder|disabled/.test(fgVar);
     check(fgVar, bgVar, soft ? 3 : 4.5);
     if (fgVar === '--muted-foreground') check(fgVar, '--background', 4.5);
@@ -233,18 +243,31 @@ if (fixed.length)
   console.log(
     `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
   );
-for (const f of all) {
-  console.log(
-    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
-  );
-}
-if (fixed.length) {
-  console.log(
-    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
-  );
-}
 if (fresh.length) {
   console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
   process.exit(1);
 }
 console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);
+ * pinned in contrast-baseline.json (only shrinks); new failures fail
+    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+const packsDir = path.join(root, '.data', 'resourcepacks');
+for (const name of readdirSync(packsDir).sort()) {
+  const file = path.join(packsDir, name, 'themes', `${name}.json`);
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+    `${JSON.stringify(
+      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+      null,
+      2,
+    )}\n`,
+  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
+  const file = path.join(profilesDir, name, 'color.json');
+  // Shrink-only: keep baseline keys that still fail, with current ratios.
+  // Alias failures (same colours as a pinned pair) are not added, so
+  // writing the baseline can never grow it.
+  const pinnedKeys = new Set(baseline.map((f) => f.key));
+  const kept = all.filter((f) => pinnedKeys.has(f.key));
+      kept.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+    `contrast-audit: baseline written (${kept.length} pinned failures, was ${baseline.length})`,
+const aliasCount = all.filter((f) => !pinned.has(f.key)).length;
+console.log(`contrast-audit: ok (${all.length - aliasCount} pinned, ${aliasCount} alias, 0 new)`);

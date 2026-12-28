@@ -30,7 +30,7 @@ import {
   parseDvdVtsIfo,
   parseMpls,
 } from '../lib/video-disc-navigation';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hasHostAccess } from './host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -813,7 +813,7 @@ export async function stopCapture(
 export async function handleCaptureRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/video/capture/')) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   if (!(await hasHostAccess(session.user.id)))
     return Response.json({ error: 'host access required' }, { status: 403 });

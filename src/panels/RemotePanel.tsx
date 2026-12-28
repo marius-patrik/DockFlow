@@ -72,7 +72,7 @@ export function RemotePanel() {
     queryClient.invalidateQueries(trpc.remote.pathFilter());
     queryClient.invalidateQueries(trpc.hosts.pathFilter());
   };
-  const onError = (error: Error) => toast.add({ title: error.message });
+  const onError = (error: { message: string }) => toast.add({ title: error.message });
   const install = useMutation(
     trpc.remote.tailscaleInstall.mutationOptions({ onSuccess: invalidate, onError }),
   );
@@ -333,7 +333,7 @@ export function RemotePanel() {
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span
-                  className={`inline-block size-2 rounded-full ${ts.loggedIn ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                  className={`inline-block size-2 rounded-full ${ts.loggedIn ? 'bg-success' : 'bg-muted-foreground'}`}
                 />
                 <span className="font-medium">
                   {ts.loggedIn
@@ -757,7 +757,7 @@ export function RemotePanel() {
                           className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
                         >
                           <span
-                            className={`inline-block size-2 rounded-full ${peer.online ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                            className={`inline-block size-2 rounded-full ${peer.online ? 'bg-success' : 'bg-muted-foreground'}`}
                           />
                           <span className="font-medium">{peer.hostname}</span>
                           <span className="text-muted-foreground">{peer.dnsName}</span>

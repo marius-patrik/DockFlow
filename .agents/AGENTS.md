@@ -12,7 +12,7 @@ Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
 Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
 `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-every commit pushed straight to GitHub (Patrik 2026-12-27).
+every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
 
 ## Stack
 
@@ -74,7 +74,8 @@ Binaries in `~/workspace/tools/`.
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-
+- **Design principle** (Patrik 2026-12-28):
+Form follows function.
 - **Dependency choices: discuss first.** Before adding features, propose
   dependencies with trade-offs and ask. Never pick libraries unilaterally.
   Inherent deps of an explicit "add all" install are OK; flag them.
@@ -122,7 +123,7 @@ Binaries in `~/workspace/tools/`.
   Built-in sections are ToolbarAction lists with stable ids
   (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere").
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `docs/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new tables, jsonb payloads + promoted columns).
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
@@ -172,18 +173,24 @@ Binaries in `~/workspace/tools/`.
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `docs/parity/` — parity means every box checked + verified.
+  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
+- Database parity likewise: `docs/parity/database.md` (191 items, 31 checked /
+  160 open at 2026-12-28 audit vs the 2026-12-27 DB design research;
+  46 tables, owner-scoped single-user foundation checked, workspaces/
+  nodes/RLS/migrations/search/blobs/audit/backup/DB-tests open).
+  checklists in `docs/parity/` — parity means every box checked + verified. Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `docs/plans/document-content-controls.md`).
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
   placement align/distribute/arrange/arrays + properties/swap/groups/halos, 3D viewer scene/collision/
-glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing), `kicad.*` auto-MCP;
+glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing, project home recent/tree/gallery/title-block, schematic canvas pan/zoom-to-cursor/grid/snap-override/cursor/rulers, schematic clipboard copy/cut/paste-special + drag-keep-connections), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slices 1–28 live 2026-12-27:
   mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing, UV unwrapping/editing (seam unfold, smart/projections/lightmap/follow-quads, island pack/edit, multiple maps, glTF TEXCOORD_0), materials (data-blocks/slots/face assignment, full Principled BSDF, library, preview, glTF KHR extensions), shader nodes (60+ catalogue, graph operators, deterministic evaluation driving Principled/viewport/glTF), image data-blocks + texture paint slots (generated/uploaded/packed images, channel layer stack, UV painting, glTF baseColorTexture), baking (14 types UV-space, BVH shadow/AO, selected-to-active/cage/UDIM, bake-all), shader node groups (typed interface, create-from-selection, nested flattening, JSON append/link), world + light shader nodes (world data-blocks/active world/mist, Background/Sky/volume, Light Path ray split, Emission/Light Falloff/IES node lights, viewport + bake environment), geometry nodes core (node-group data-blocks + geometryNodes modifier with exposed inputs, 56-node catalogue, point/face/instance fields, distribute/instance/realize, named attributes + spreadsheet + warnings), particles & hair core (per-object emitter/hair systems, seeded emission, Newtonian/keyed physics, children/kink, groom brushes, bake, convert curves/point-cloud)
+  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing, UV unwrapping/editing (seam unfold, smart/projections/lightmap/follow-quads, island pack/edit, multiple maps, glTF TEXCOORD_0), materials (data-blocks/slots/face assignment, full Principled BSDF, library, preview, glTF KHR extensions), shader nodes (60+ catalogue, graph operators, deterministic evaluation driving Principled/viewport/glTF), image data-blocks + texture paint slots (generated/uploaded/packed images, channel layer stack, UV painting, glTF baseColorTexture), baking (14 types UV-space, BVH shadow/AO, selected-to-active/cage/UDIM, bake-all), shader node groups (typed interface, create-from-selection, nested flattening, JSON append/link), world + light shader nodes (world data-blocks/active world/mist, Background/Sky/volume, Light Path ray split, Emission/Light Falloff/IES node lights, viewport + bake environment), geometry nodes core (node-group data-blocks + geometryNodes modifier with exposed inputs, 56-node catalogue, point/face/instance fields, distribute/instance/realize, named attributes + spreadsheet + warnings), particles & hair core (per-object emitter/hair systems, seeded emission, Newtonian/keyed physics, children/kink, groom brushes, bake, convert curves/point-cloud), grease pencil core (slice 36 §14: layered keyframed strokes, draw/fill/erase/edit operators, materials, onion skinning, interpolation, convert curve/mesh, glTF ribbon fallback; sculpt/modifiers/FX/line-art/SVG-PDF slice 37)
   — all server-side (`src/lib/blender/`), viewport echo + glTF
   export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
@@ -414,7 +421,6 @@ reference/history load just-in-time). Update it same-change.
   `curl -s http://127.0.0.1:5173/api/health`.
 
 ## Autonomy & gates (research applied 2026-12-27; plan: `docs/plans/autonomy.md`)
-
 - Bottleneck is verification/integration: deterministic gates first, LLM review second, human only for irreversible risk.
 - Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only
   auto-merge, 1 ordinary (agent review + skim), 2 schema/auth/deps/
@@ -428,8 +434,18 @@ reference/history load just-in-time). Update it same-change.
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
   only, no direct/force push/deletion, admins incl.; `main` requires
-  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, auto-update/rebase workflows, `docs/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
-  (`bun scripts/github-push.ts`); queue prepares PR.
+  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, CI auto-rebases conflict-free dev/main PRs + bot-pushes Biome formatting, `.agents/notes/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
+  (`bun scripts/github-push.ts`). Branch hygiene is automatic
+  (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts`
+  runs every 30 min (GitHub workflow remote half + VM systemd timer
+  local half, runner worktree pinned to `origin/dev`) — syncs
+  local<->remote, deletes merged/ancestor/duplicate branches +
+  clean worktrees, draft-PRs orphan tips, auto-merges ready PRs
+  into `dev` (`hold`/`no-auto-merge` label opts out). Ready signal
+  = PR ready-for-review; draft = WIP, never lands itself. WIP limit
+  24 tips+dirty enforced in `scripts/dispatch.ts` (integration tasks
+  exempt); one tip per stack — extending a stack deletes its ancestor
+  branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
@@ -452,7 +468,7 @@ reference/history load just-in-time). Update it same-change.
   a flag at zero gets enabled in `tsconfig.json` and leaves the
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
 - Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/
-  tests/profiles) add local gotchas only; this file stays binding.
+  tests/.data/resourcepacks) add local gotchas only; this file stays binding.
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
@@ -460,7 +476,7 @@ reference/history load just-in-time). Update it same-change.
 ## Themes / profiles
 
 - Stacking themes (ADR-0024): profile = folder of JSONs in repo
-  `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
+  `.data/resourcepacks/<pack>/` (built-ins: languages/layouts/profiles/icons/{file,ui}/themes, files named per pack, multiple options each) or settings record + `.data/user-profiles/` mirror
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
@@ -470,6 +486,11 @@ reference/history load just-in-time). Update it same-change.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
   filter/features/length-expression, raw escape) + where-used index
   (`scripts/theme-var-usage.ts`).
+- A profile painting a light palette in both modes must pin the
+  foreground vars too (`--card-foreground`, `--dock-foreground`, …),
+  or dark-mode defaults render near-white on beige (windows-xp, fixed
+  2026-12-28); every `--*` a profile sets is registered + has a CSS
+  default (theme-drift gate), incl. stock `--min-target-size: 24px`.
 
 ## Maintenance log
 
@@ -699,6 +720,31 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   stacks parents first, `keybindings.json` is a layer kind. Icon packs/
   mappings/custom SVGs are settings layers; theme editor has a structured
   control per var shape + where-used index (`scripts/theme-var-usage.ts`).
+  A failed push means not done — report it, never leave commits
+  local-only silently. Never force-push `main`/`dev`.
+- Branch model (Patrik 2026-12-27 23:03): `dev` = integration,
+  `main` = release/promotion only. Worktrees branch off `dev`. ALL
+  merges go through GitHub PRs: slice branch -> PR -> `dev`, promotion
+  PR `dev` -> `main`; no local merge into `dev`/`main` is final, no
+  direct push to either. GitHub `main` + `dev` branch-protected:
+  PR required, no force push, no deletion, admins included.
+  merge-queue verifies the merged tree locally, pushes the branch,
+  opens + merges the PR, then fast-forwards local `dev` to GitHub.
+  contributions come only from a click inside that panel's content
+  (`data-panel-id` ancestry, stamped by panel-registry) or its tab —
+  never the active panel, so sidebar/chrome/dialog/layout-edit clicks
+  show no panel menu; secondary groups stay in
+  Per-scope `sections`/`hiddenSections`/`rootSections` order, hide and
+  flatten menu sections (`resolveContextMenuSections`); clipboard always
+  renders at root in every profile and cannot be hidden or demoted to a
+  submenu (Patrik 2026-12-28) — a target's own cut/copy/paste replace the
+  generic duplicates. Windows/macOS/VS Code `context-menu.json` layers
+  replicate their native menus as data (contract
+  `.agents/notes/plans/context-menu-profiles.md`).
+  tests/profiles) add local gotchas only; this file stays binding.
+  `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
+- **`.agents/TODO.md` is the canonical todo list** (root `plan.md` symlinks to it; Patrik 21:46, format 22:01, moved 22:54):
+  checklists in `docs/parity/` — parity means every box checked + verified. Document app includes code mode (former Code panel merged 2026-12-28; legacy `editor` tab/pin/start migrate, `editor:<path>` file tabs stay; contract `.agents/notes/plans/document-code-merge.md`).
 - **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:56): numbered sections, lettered entries, stable IDs (1a, 2b…; moves keep ID, never reused), emojis on section headers only, one Active + Decisions section. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 - Tab style = shape only; highlight style = active indication, consistent across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word)
