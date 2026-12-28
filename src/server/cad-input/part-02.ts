@@ -360,7 +360,7 @@ export const featureInput = z.discriminatedUnion('kind', [
     guidePoints: z.array(vec3).max(512).optional(),
     boundary: z.array(vec3).max(1000).optional(),
     edgeConditions: z
-      .array(z.enum(['g0', 'g1', 'g2']))
+      .array(z.enum(['free', 'tangent', 'curvature', 'g0', 'g1', 'g2']))
       .max(1000)
       .optional(),
     guides: z.array(z.array(vec3).max(1000)).max(16).optional(),

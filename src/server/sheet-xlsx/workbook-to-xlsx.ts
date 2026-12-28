@@ -57,7 +57,7 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
         totalsRow: table.totalRow,
         style: {
           theme: themeMatch
-            ? `TableStyle${themeMatch[1] === 'light' ? 'Light' : themeMatch[1] === 'dark' ? 'Dark' : 'Medium'}${themeMatch[2]}`
+            ? (`TableStyle${themeMatch[1] === 'light' ? 'Light' : themeMatch[1] === 'dark' ? 'Dark' : 'Medium'}${themeMatch[2]}` as 'TableStyleMedium2')
             : 'TableStyleMedium2',
           showRowStripes: table.options.bandedRows,
           showColumnStripes: table.options.bandedColumns,

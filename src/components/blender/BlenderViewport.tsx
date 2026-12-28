@@ -47,7 +47,7 @@ export type {
   EditSelectMode,
   GizmoMode,
 } from './BlenderViewportMesh';
-export { displayMesh, evaluatedMesh } from './BlenderViewportMesh';
+export { displayMesh } from './BlenderViewportMesh';
 
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the
@@ -690,7 +690,7 @@ export function BlenderViewport(props: BlenderViewportProps) {
       if (renderer) {
         const prefs = normalizeWorkspaces(doc).preferences;
         renderer.setPixelRatio(blenderPixelRatio(prefs, window.devicePixelRatio));
-        renderer.toneMappingExposure = blenderToneExposure(prefs);
+        Object.assign(renderer, { toneMappingExposure: blenderToneExposure(prefs) });
         if (orbit) {
           orbit.zoomToCursor = blenderZoomToMouse(prefs);
           const style = blenderOrbitStyle(prefs);

@@ -1,10 +1,8 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { gitHubRouteUrl, parseGitHubUrl } from '../src/lib/github-route';
-import { openSealedGitHubSecret, sealGitHubSecret } from '../src/server/github-sealed-box';
-
-
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { gitHubRouteUrl, parseGitHubUrl } from '../src/lib/github-route';
+import { openSealedGitHubSecret, sealGitHubSecret } from '../src/server/github-sealed-box';
 
 /** Read a module plus its god-file split parts (foo.tsx + foo/part-*). */
 async function readSourceText(rel: string): Promise<string> {
@@ -78,10 +76,9 @@ check(
 );
 check(
   'pagination contract: repos procedure paginates',
-  await readSourceText('../src/server/github/repo-procedures.ts')
-    .then((source) =>
-      source.includes('octokit.paginate(octokit.rest.repos.listForAuthenticatedUser'),
-    ),
+  await readSourceText('../src/server/github/repo-procedures.ts').then((source) =>
+    source.includes('octokit.paginate(octokit.rest.repos.listForAuthenticatedUser'),
+  ),
 );
 check(
   'no external window.open in GitHub surfaces',
@@ -140,34 +137,34 @@ check(
 
 check(
   'slice3 procedures present',
-  await readSourceText('../src/server/github-actions.ts')
-    .then((src) =>
-      [
-        'githubWorkflows',
-        'githubWorkflowDispatchInputs',
-        'githubSetWorkflowState',
-        'githubDispatchWorkflow',
-        'githubRerunWorkflowRun',
-        'githubCancelWorkflowRun',
-        'githubDeleteWorkflowRun',
-        'githubJobLogs',
-        'githubJobAnnotations',
-        'githubRunArtifacts',
-        'githubDownloadArtifact',
-        'githubActionsCaches',
-        'githubRunners',
-        'githubCreateRelease',
-        'githubUpdateRelease',
-        'githubDeleteRelease',
-        'githubGenerateReleaseNotes',
-        'githubDownloadReleaseAsset',
-      ].every((n) => src.includes(n)),
-    ),
+  await readSourceText('../src/server/github-actions.ts').then((src) =>
+    [
+      'githubWorkflows',
+      'githubWorkflowDispatchInputs',
+      'githubSetWorkflowState',
+      'githubDispatchWorkflow',
+      'githubRerunWorkflowRun',
+      'githubCancelWorkflowRun',
+      'githubDeleteWorkflowRun',
+      'githubJobLogs',
+      'githubJobAnnotations',
+      'githubRunArtifacts',
+      'githubDownloadArtifact',
+      'githubActionsCaches',
+      'githubRunners',
+      'githubCreateRelease',
+      'githubUpdateRelease',
+      'githubDeleteRelease',
+      'githubGenerateReleaseNotes',
+      'githubDownloadReleaseAsset',
+    ].every((n) => src.includes(n)),
+  ),
 );
 check(
   'slice3 procedures wired into integrations router',
-  await readSourceText('../src/server/trpc.ts')
-    .then((src) => src.includes('...githubActionsProcedures')),
+  await readSourceText('../src/server/trpc.ts').then((src) =>
+    src.includes('...githubActionsProcedures'),
+  ),
 );
 
 check(
@@ -183,9 +180,7 @@ check('reserved path is not a profile', parseGitHubUrl('https://github.com/prici
 check(
   'slice4 procedures present and wired',
   await Promise.all(
-    ['../src/server/github-social.ts', '../src/server/trpc.ts'].map((path) =>
-      readSourceText(path),
-    ),
+    ['../src/server/github-social.ts', '../src/server/trpc.ts'].map((path) => readSourceText(path)),
   ).then(
     ([src, trpc]) =>
       [
@@ -208,9 +203,7 @@ check(
 check(
   'slice5 procedures present and wired',
   await Promise.all(
-    ['../src/server/github-refs.ts', '../src/server/trpc.ts'].map((path) =>
-      readSourceText(path),
-    ),
+    ['../src/server/github-refs.ts', '../src/server/trpc.ts'].map((path) => readSourceText(path)),
   ).then(
     ([src, trpc]) =>
       [

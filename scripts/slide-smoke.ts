@@ -185,6 +185,7 @@ assert(table.table, 'table shape has table data');
 table.table.rows[1][0] = 'Alpha cell';
 const chart = makeChartShape();
 deck.slides[0].transition = {
+  ...deck.slides[0].transition,
   kind: 'fade',
   durationMs: 900,
   advanceOnClick: true,
@@ -243,7 +244,13 @@ deck.showSlideNumber = true;
 deck.slides.push({
   ...createSlideFromLayout('section', deck),
   hidden: true,
-  transition: { kind: 'push', durationMs: 600, advanceOnClick: false, advanceAfterMs: 0 },
+  transition: {
+    ...createSlideFromLayout('section', deck).transition,
+    kind: 'push',
+    durationMs: 600,
+    advanceOnClick: false,
+    advanceAfterMs: 0,
+  },
 });
 assert(visibleSlideIndexes(deck).join() === '0', 'hidden slide skipped in show');
 assert(countSlideTextMatches(deck, 'alpha') === 1, 'find counts table cells');
@@ -454,7 +461,7 @@ const fontDeck = {
   slides: [{ ...pitch.slides[0], shapes: [fontShape] }, ...pitch.slides.slice(1)],
 };
 assert(missingFonts(fontDeck)[0]?.family === 'Papyrus', 'missing font report');
-const fontBack = await importPptxToDeck(await exportDeckToPptx(fontDeck));
+const fontBack = await importPptxToDeck(await exportDeckToPptx(fontDeck), 'smoke.pptx');
 const fontRoundTrip = fontBack.slides[0].shapes.find((sh) => sh.text === 'Formatted');
 assert(fontRoundTrip?.baseline === 'super', 'pptx superscript round-trip');
 assert(fontRoundTrip?.charSpacingPt === 1.5, 'pptx char spacing round-trip');
@@ -493,7 +500,7 @@ const paraDeck = {
   ...pitch,
   slides: [{ ...pitch.slides[0], shapes: [paraShape] }, ...pitch.slides.slice(1)],
 };
-const paraBack = await importPptxToDeck(await exportDeckToPptx(paraDeck));
+const paraBack = await importPptxToDeck(await exportDeckToPptx(paraDeck), 'smoke.pptx');
 const paraRoundTrip = paraBack.slides[0].shapes.find((sh) => sh.text.startsWith('First'));
 assert(paraRoundTrip?.listType === 'number', 'pptx numbering round-trip');
 assert(paraRoundTrip?.numberStyle === 'lowerAlphaParen', 'pptx number style round-trip');
@@ -515,7 +522,7 @@ const bulletDeck = {
   ...pitch,
   slides: [{ ...pitch.slides[0], shapes: [bulletShape] }, ...pitch.slides.slice(1)],
 };
-const bulletBack = await importPptxToDeck(await exportDeckToPptx(bulletDeck));
+const bulletBack = await importPptxToDeck(await exportDeckToPptx(bulletDeck), 'smoke.pptx');
 const bulletRoundTrip = bulletBack.slides[0].shapes.find((sh) => sh.text.startsWith('Alpha'));
 assert(bulletRoundTrip?.listType === 'bullet', 'pptx bullet round-trip');
 assert(bulletRoundTrip?.bulletChar === '➢', 'pptx bullet char round-trip');
@@ -558,7 +565,7 @@ const drawDeck = {
   ...pitch,
   slides: [{ ...pitch.slides[0], shapes: [chevron] }, ...pitch.slides.slice(1)],
 };
-const drawBack = await importPptxToDeck(await exportDeckToPptx(drawDeck));
+const drawBack = await importPptxToDeck(await exportDeckToPptx(drawDeck), 'smoke.pptx');
 const drawRoundTrip = drawBack.slides[0].shapes.find((sh) => sh.text === 'Go');
 assert(drawRoundTrip?.geometry === 'chevron', 'pptx geometry round-trip');
 assert(drawRoundTrip?.fillType === 'gradient', 'pptx gradient round-trip');
@@ -609,7 +616,7 @@ const insertDeck = {
   ...pitch,
   slides: [{ ...pitch.slides[0], shapes: [drawn, sheet, replacedPic] }, ...pitch.slides.slice(1)],
 };
-const insertBack = await importPptxToDeck(await exportDeckToPptx(insertDeck));
+const insertBack = await importPptxToDeck(await exportDeckToPptx(insertDeck), 'smoke.pptx');
 const insertBackTable = insertBack.slides[0].shapes.find((sh) => sh.kind === 'table');
 assert(insertBackTable?.table?.colWidthsIn.length === 2, 'pptx drawn table col widths round-trip');
 const backImage = insertBack.slides[0].shapes.find((sh) => sh.kind === 'image');
@@ -650,7 +657,7 @@ const inkDeck = {
   ...pitch,
   slides: [{ ...pitch.slides[0], shapes: [stroke, rectStroke] }, ...pitch.slides.slice(1)],
 };
-const inkBack = await importPptxToDeck(await exportDeckToPptx(inkDeck));
+const inkBack = await importPptxToDeck(await exportDeckToPptx(inkDeck), 'smoke.pptx');
 const backInk = inkBack.slides[0].shapes.filter((sh) => sh.kind === 'ink');
 assert(backInk.length === 2 && backInk[0].inkPoints.length >= 2, 'pptx ink custGeom round-trip');
 
@@ -679,7 +686,7 @@ const illDeck = {
   ],
 };
 const illBytes = await exportDeckToPptx(illDeck as never);
-const illBack = await importPptxToDeck(illBytes);
+const illBack = await importPptxToDeck(illBytes, 'smoke.pptx');
 assert(
   illBack.slides[0].shapes.some((sh) => sh.kind === 'icon' && sh.iconId === 'target'),
   'pptx icon round-trip',
@@ -729,7 +736,7 @@ assert(
   'header/footer resolves',
 );
 const textBytes = await exportDeckToPptx(textDeck as never);
-const textBack = await importPptxToDeck(textBytes);
+const textBack = await importPptxToDeck(textBytes, 'smoke.pptx');
 assert(
   textBack.slides[0].shapes.some((sh) => sh.text.includes('a²')),
   'pptx equation professional form exported',
@@ -817,7 +824,7 @@ const trXml = await trZip.file('ppt/slides/slide1.xml')?.async('string');
 assert(trXml?.includes('p14:morph') ?? false, 'pptx morph extension exported');
 assert(trXml?.includes('xmlns:mc=') ?? false, 'pptx mc namespace declared');
 assert(trXml?.includes('name="whoosh"') ?? false, 'pptx transition sound exported');
-const trBack = await importPptxToDeck(trBytes);
+const trBack = await importPptxToDeck(trBytes, 'smoke.pptx');
 assert(trBack.slides[0].transition.kind === 'morph', 'pptx morph round-trip');
 assert(trBack.slides[0].transition.sound === 'whoosh', 'pptx sound round-trip');
 const wipeDeck = applyTransition(pitch as never, 0, {
@@ -826,7 +833,7 @@ const wipeDeck = applyTransition(pitch as never, 0, {
   direction: 'bottomRight',
   durationMs: 800,
 });
-const wipeBack = await importPptxToDeck(await exportDeckToPptx(wipeDeck as never));
+const wipeBack = await importPptxToDeck(await exportDeckToPptx(wipeDeck as never), 'smoke.pptx');
 assert(
   wipeBack.slides[0].transition.kind === 'wipe' &&
     wipeBack.slides[0].transition.direction === 'bottomRight',
@@ -875,7 +882,7 @@ const animZip = await JSZip.loadAsync(animBytes);
 const animXml = await animZip.file('ppt/slides/slide1.xml')?.async('string');
 assert(animXml?.includes('presetClass="emph"') ?? false, 'pptx emphasis preset exported');
 assert(animXml?.includes('presetClass="path"') ?? false, 'pptx path preset exported');
-const animBack = await importPptxToDeck(animBytes);
+const animBack = await importPptxToDeck(animBytes, 'smoke.pptx');
 const backAnims = effectiveAnimations(animBack.slides[0].shapes[0] as never);
 assert(
   backAnims.map((a) => a.category).join(',') === 'entrance,emphasis,path,exit',

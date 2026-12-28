@@ -27,8 +27,6 @@ import {
 import { pollWatchedFiles, pumpLspStderr, pumpLspStdout } from './session-io';
 import { spawnLanguageServer } from './spawn-server';
 
-export { applyTextChange } from './session-documents';
-
 import {
   compareEditsDescending,
   type WorkspaceEditLike,

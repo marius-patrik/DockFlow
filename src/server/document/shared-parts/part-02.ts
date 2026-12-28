@@ -254,7 +254,7 @@ export const printingProcedures = t.router({
       }),
     )
     .query(({ input }) => {
-      const data = (input.data ?? {}) as Parameters<typeof printWhatContent>[1];
+      const data = (input.data ?? {}) as NonNullable<Parameters<typeof printWhatContent>[1]>;
       if (input.what === 'styles' && input.doc !== undefined && !data.styles) {
         data.styles = extractPrintStyles(input.doc);
       }

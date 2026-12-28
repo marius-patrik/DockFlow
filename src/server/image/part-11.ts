@@ -299,7 +299,9 @@ export const imageProceduresPart11 = {
     .query(({ input }) => ({
       summary: exportExtrasSummary(),
       cases: searchExportExtrasCases(input?.query ?? ''),
-      lutFormats: (['cube', '3dl', 'look', 'icc'] as const).map(lutFormatStatus),
+      lutFormats: (['cube', '3dl', 'look', 'icc'] as const).map((format) =>
+        lutFormatStatus(format),
+      ),
     })),
   exportColourLookup: protectedProcedure
     .input(
