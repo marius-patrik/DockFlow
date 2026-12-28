@@ -41,6 +41,7 @@ import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
+import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
 
 export {
   consumePendingGitDiff,
@@ -53,7 +54,7 @@ import { useKeyCommand } from '@/lib/keybindings';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { useTRPC } from '@/lib/trpc';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 type ChangeKind = 'staged' | 'unstaged' | 'untracked';
@@ -120,8 +121,37 @@ export function SourceControl({
     toast.add({ title: 'Git operation failed', description: error.message });
   const mutationOptions = { onSuccess: invalidateGit, onError };
 
-  const stage = useMutation(trpc.git.stage.mutationOptions(mutationOptions));
-  const unstage = useMutation(trpc.git.unstage.mutationOptions(mutationOptions));
+  const stage = useMutation(trpc.git.stage.mutationOptions());
+  const unstage = useMutation(trpc.git.unstage.mutationOptions());
+
+  /**
+   * Optimistic stage/unstage (§10): lists move on click, reconcile
+   * against the refetched status on settle, and roll back to the
+   * pre-click snapshot with an explanation if git refuses.
+   */
+  const runStage = async (direction: 'stage' | 'unstage', paths: string[]): Promise<boolean> => {
+    const statusKey = trpc.git.status.queryKey();
+    await queryClient.cancelQueries({ queryKey: statusKey });
+    const previous = queryClient.getQueryData<RouterOutputs['git']['status']>(statusKey);
+    if (previous) {
+      queryClient.setQueryData(statusKey, applyOptimisticStage(previous, paths, direction));
+    }
+    try {
+      await (direction === 'stage' ? stage : unstage).mutateAsync({ paths });
+      return true;
+    } catch (error) {
+      if (previous) queryClient.setQueryData(statusKey, previous);
+      const verb = direction === 'stage' ? 'Stage' : 'Unstage';
+      const names = paths.length === 1 ? paths[0] : `${paths.length} files`;
+      toast.add({
+        title: `${verb} failed — ${names} moved back`,
+        description: error instanceof Error ? error.message : String(error),
+      });
+      return false;
+    } finally {
+      await invalidateGit();
+    }
+  };
   const discard = useMutation(
     trpc.git.discard.mutationOptions({
       onSuccess: async () => {
@@ -171,7 +201,7 @@ export function SourceControl({
     if (first) return focusFormField(first);
     const text = message.trim();
     if (stagedPaths.length === 0 && smartCommit && allPaths.length > 0) {
-      await stage.mutateAsync({ paths: allPaths });
+      if (!(await runStage('stage', allPaths))) return;
     }
     commit.mutate({ message: text });
   };
@@ -216,14 +246,14 @@ export function SourceControl({
           label: 'Unstage',
           icon: Minus,
           separatorBefore: true,
-          onSelect: () => unstage.mutate({ paths: [path] }),
+          onSelect: () => void runStage('unstage', [path]),
         }
       : {
           id: 'git.stage',
           label: STAGE_VERB[kind],
           icon: Plus,
           separatorBefore: true,
-          onSelect: () => stage.mutate({ paths: [path] }),
+          onSelect: () => void runStage('stage', [path]),
         },
     {
       id: 'git.copy-path',
@@ -363,11 +393,7 @@ export function SourceControl({
             className="size-6 shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             aria-label={`${stageVerb} ${path}`}
             disabled={busy}
-            onClick={() =>
-              kind === 'staged'
-                ? unstage.mutate({ paths: [path] })
-                : stage.mutate({ paths: [path] })
-            }
+            onClick={() => void runStage(kind === 'staged' ? 'unstage' : 'stage', [path])}
           >
             {kind === 'staged' ? <Minus className="size-3.5" /> : <Plus className="size-3.5" />}
           </Button>
@@ -457,8 +483,13 @@ export function SourceControl({
             'Staged',
             staged.length,
             staged.length > 0
-              ? groupAction('Unstage all', () =>
-                  unstage.mutate({ paths: staged.map((item) => item.path) }),
+              ? groupAction(
+                  'Unstage all',
+                  () =>
+                    void runStage(
+                      'unstage',
+                      staged.map((item) => item.path),
+                    ),
                 )
               : null,
             staged.map((item) => changeRow(item.path, item.status, 'staged')),
@@ -467,8 +498,13 @@ export function SourceControl({
             'Changes',
             unstaged.length,
             unstaged.length > 0
-              ? groupAction('Stage all', () =>
-                  stage.mutate({ paths: unstaged.map((item) => item.path) }),
+              ? groupAction(
+                  'Stage all',
+                  () =>
+                    void runStage(
+                      'stage',
+                      unstaged.map((item) => item.path),
+                    ),
                 )
               : null,
             unstaged.map((item) => changeRow(item.path, item.status, 'unstaged')),
@@ -477,7 +513,7 @@ export function SourceControl({
             'Untracked',
             untracked.length,
             untracked.length > 0
-              ? groupAction('Add all', () => stage.mutate({ paths: untracked }))
+              ? groupAction('Add all', () => void runStage('stage', untracked))
               : null,
             untracked.map((path) => changeRow(path, '?', 'untracked')),
           )}
