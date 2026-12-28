@@ -474,9 +474,3 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
   );
 }
 // inspector instead of switching tabs while editing; dragging it
-// toward an edge moves it there (appearance.tabBarPosition).
-const found = findShellInstance(useAppStore.getState().shellLayout, normalizeDragId(overId));
-const overFound = findShellInstance(
-  useAppStore.getState().shellLayout,
-  normalizeDragId(String(over.id)),
-);
