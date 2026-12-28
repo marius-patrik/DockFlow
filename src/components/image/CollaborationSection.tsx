@@ -1,7 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { focusFormField } from '@/components/FormErrorSummary';
+import { CollabRequiredField } from '@/components/image/collab-required-field';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -32,6 +36,7 @@ export function CollaborationSection({
   activeLayer: string | null;
   onDone: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const state = useQuery(trpc.image.collaborationState.queryOptions({ id: doc.id }));
   const shared = useQuery(trpc.image.sharedWithMe.queryOptions());
@@ -63,6 +68,7 @@ export function CollaborationSection({
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [versionLabel, setVersionLabel] = useState('');
   const [libraryName, setLibraryName] = useState('');
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
   const [log, setLog] = useState<string[]>([]);
   const [queuedComments, setQueuedComments] = useState<QueuedComment[]>(() => {
     try {
@@ -166,6 +172,27 @@ export function CollaborationSection({
     }
   };
 
+  const fieldErrors = (fieldId: string, label: string, value: string) =>
+    submitted[fieldId]
+      ? validateRequiredText([{ fieldId, label, value }], t('formFieldRequired'))
+      : [];
+  const inviteErrors = fieldErrors('image-collab-invite-email', 'Invite email', inviteEmail);
+  const redeemErrors = fieldErrors('image-collab-redeem-token', 'Share token', redeemToken);
+  const commentErrors = fieldErrors('image-collab-comment-body', 'Pin comment', commentBody);
+  const replyErrors = fieldErrors('image-collab-reply-body', 'Reply', replyBody);
+  const libraryErrors = fieldErrors('image-collab-library-name', 'Library name', libraryName);
+  // Blank submit explains itself (summary + inline + focus) instead of
+  // a silently disabled button; valid submit clears the submitted flag.
+  const guardSubmit = (fieldId: string, value: string, run: () => void) => {
+    if (!value.trim()) {
+      setSubmitted((prev) => ({ ...prev, [fieldId]: true }));
+      focusFormField(fieldId);
+      return;
+    }
+    setSubmitted((prev) => ({ ...prev, [fieldId]: false }));
+    run();
+  };
+
   const submitComment = () => {
     const queued = { x: commentX / 100, y: commentY / 100, body: commentBody };
     addComment.mutate(
@@ -180,6 +207,39 @@ export function CollaborationSection({
       },
     );
   };
+
+  const submitInvite = () =>
+    guardSubmit('image-collab-invite-email', inviteEmail, () =>
+      invite.mutate({
+        id: doc.id,
+        email: inviteEmail.trim(),
+        role: inviteRole,
+        expiresDays: 30,
+      }),
+    );
+  const submitRedeem = () =>
+    guardSubmit('image-collab-redeem-token', redeemToken, () =>
+      redeem.mutate({ id: doc.id, token: redeemToken.trim() }),
+    );
+  const submitReply = (commentId: string) =>
+    guardSubmit('image-collab-reply-body', replyBody, () => {
+      reply.mutate({ id: doc.id, commentId, body: replyBody });
+      setReplyBody('');
+      setReplyTo(null);
+    });
+  const submitLibrary = (collab: NonNullable<typeof state.data>) =>
+    guardSubmit('image-collab-library-name', libraryName, () =>
+      shareLibrary.mutate({
+        id: doc.id,
+        name: libraryName.trim(),
+        kind: 'library',
+        visibility: 'team',
+        sharedWith: collab.state.invites
+          .filter((i) => i.status === 'accepted')
+          .map((i) => ({ email: i.email, role: i.role })),
+        itemCount: doc.layers.length,
+      }),
+    );
 
   const data = state.data;
   const cached = (() => {
@@ -254,13 +314,15 @@ export function CollaborationSection({
 
             <div>
               <div className={labelCls}>Invite to edit / view / comment</div>
-              <div className={rowCls}>
-                <input
-                  className={inputCls}
-                  placeholder="email@example.com"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                />
+              <CollabRequiredField
+                id="image-collab-invite-email"
+                label="Invite email"
+                value={inviteEmail}
+                onChange={setInviteEmail}
+                onSubmit={submitInvite}
+                errors={inviteErrors}
+                placeholder="email@example.com"
+              >
                 <select
                   aria-label="Invite role"
                   className={inputCls}
@@ -274,19 +336,12 @@ export function CollaborationSection({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!inviteEmail.trim()}
-                  onClick={() =>
-                    invite.mutate({
-                      id: doc.id,
-                      email: inviteEmail.trim(),
-                      role: inviteRole,
-                      expiresDays: 30,
-                    })
-                  }
+                  disabled={invite.isPending}
+                  onClick={submitInvite}
                 >
                   Invite
                 </Button>
-              </div>
+              </CollabRequiredField>
               {data.state.invites.map((i) => (
                 <div key={i.id} className={rowCls}>
                   <span>
@@ -338,45 +393,51 @@ export function CollaborationSection({
 
             <div>
               <div className={labelCls}>Share for review</div>
-              <div className={rowCls}>
-                <select
-                  aria-label="Link role"
-                  className={inputCls}
-                  value={linkRole}
-                  onChange={(e) => setLinkRole(e.target.value as typeof linkRole)}
-                >
-                  <option value="commenter">Can comment</option>
-                  <option value="viewer">Can view</option>
-                </select>
+              <CollabRequiredField
+                id="image-collab-redeem-token"
+                label="Share token"
+                value={redeemToken}
+                onChange={setRedeemToken}
+                onSubmit={submitRedeem}
+                errors={redeemErrors}
+                placeholder="Paste share token"
+                inputClassName="w-40"
+                before={
+                  <>
+                    <select
+                      className={inputCls}
+                      value={linkRole}
+                      onChange={(e) => setLinkRole(e.target.value as typeof linkRole)}
+                    >
+                      <option value="commenter">Can comment</option>
+                      <option value="viewer">Can view</option>
+                    </select>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        createLink.mutate({
+                          id: doc.id,
+                          role: linkRole,
+                          allowGuestComment: linkRole === 'commenter',
+                          expiresDays: 30,
+                        })
+                      }
+                    >
+                      Create share link
+                    </Button>
+                  </>
+                }
+              >
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() =>
-                    createLink.mutate({
-                      id: doc.id,
-                      role: linkRole,
-                      allowGuestComment: linkRole === 'commenter',
-                      expiresDays: 30,
-                    })
-                  }
-                >
-                  Create share link
-                </Button>
-                <input
-                  className={`${inputCls} w-40`}
-                  placeholder="Paste share token"
-                  value={redeemToken}
-                  onChange={(e) => setRedeemToken(e.target.value)}
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!redeemToken.trim()}
-                  onClick={() => redeem.mutate({ id: doc.id, token: redeemToken.trim() })}
+                  disabled={redeem.isPending}
+                  onClick={submitRedeem}
                 >
                   Redeem
                 </Button>
-              </div>
+              </CollabRequiredField>
               {shareToken && (
                 <div className="break-all text-xs opacity-80">Token (shown once): {shareToken}</div>
               )}
@@ -404,38 +465,49 @@ export function CollaborationSection({
               <div className={labelCls}>
                 Comments ({data.comments.unresolved} unresolved / {data.comments.total})
               </div>
-              <div className={rowCls}>
-                <NumericInput
-                  id={`${uid}-pin-x`}
-                  className={`${inputCls} w-14`}
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={commentX}
-                  onChange={setCommentX}
-                  aria-label="Pin X percent"
-                />
-                <NumericInput
-                  id={`${uid}-pin-y`}
-                  className={`${inputCls} w-14`}
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={commentY}
-                  onChange={setCommentY}
-                  aria-label="Pin Y percent"
-                />
-                <input
-                  className={`${inputCls} min-w-40 flex-1`}
-                  placeholder="Pin comment… @mention"
-                  value={commentBody}
-                  onChange={(e) => setCommentBody(e.target.value)}
-                />
+              <CollabRequiredField
+                id="image-collab-comment-body"
+                label="Pin comment"
+                value={commentBody}
+                onChange={setCommentBody}
+                onSubmit={() =>
+                  guardSubmit('image-collab-comment-body', commentBody, submitComment)
+                }
+                errors={commentErrors}
+                placeholder="Pin comment… @mention"
+                inputClassName="min-w-40 flex-1"
+                before={
+                  <>
+                    <NumericInput
+                      id={`${uid}-pin-x`}
+                      className={`${inputCls} w-14`}
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={commentX}
+                      onChange={setCommentX}
+                      aria-label="Pin X percent"
+                    />
+                    <NumericInput
+                      id={`${uid}-pin-y`}
+                      className={`${inputCls} w-14`}
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={commentY}
+                      onChange={setCommentY}
+                      aria-label="Pin Y percent"
+                    />
+                  </>
+                }
+              >
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!commentBody.trim()}
-                  onClick={submitComment}
+                  disabled={addComment.isPending}
+                  onClick={() =>
+                    guardSubmit('image-collab-comment-body', commentBody, submitComment)
+                  }
                 >
                   Add pin
                 </Button>
@@ -451,7 +523,7 @@ export function CollaborationSection({
                     Flush {queuedComments.length} queued
                   </Button>
                 )}
-              </div>
+              </CollabRequiredField>
               {[...data.state.comments]
                 .sort((a, b) => Number(a.resolved) - Number(b.resolved))
                 .map((c) => (
@@ -487,25 +559,26 @@ export function CollaborationSection({
                       </div>
                     ))}
                     {replyTo === c.id && (
-                      <div className={`${rowCls} pl-4`}>
-                        <input
-                          className={`${inputCls} min-w-40 flex-1`}
-                          placeholder="Reply…"
+                      <div className="pl-4">
+                        <CollabRequiredField
+                          id="image-collab-reply-body"
+                          label="Reply"
                           value={replyBody}
-                          onChange={(e) => setReplyBody(e.target.value)}
-                        />
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={!replyBody.trim()}
-                          onClick={() => {
-                            reply.mutate({ id: doc.id, commentId: c.id, body: replyBody });
-                            setReplyBody('');
-                            setReplyTo(null);
-                          }}
+                          onChange={setReplyBody}
+                          onSubmit={() => submitReply(c.id)}
+                          errors={replyErrors}
+                          placeholder="Reply…"
+                          inputClassName="min-w-40 flex-1"
                         >
-                          Send reply
-                        </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={reply.isPending}
+                            onClick={() => submitReply(c.id)}
+                          >
+                            Send reply
+                          </Button>
+                        </CollabRequiredField>
                       </div>
                     )}
                   </div>
@@ -557,33 +630,24 @@ export function CollaborationSection({
 
             <div>
               <div className={labelCls}>Shared libraries &amp; presets</div>
-              <div className={rowCls}>
-                <input
-                  className={inputCls}
-                  placeholder="Library name"
-                  value={libraryName}
-                  onChange={(e) => setLibraryName(e.target.value)}
-                />
+              <CollabRequiredField
+                id="image-collab-library-name"
+                label="Library name"
+                value={libraryName}
+                onChange={setLibraryName}
+                onSubmit={() => submitLibrary(data)}
+                errors={libraryErrors}
+                placeholder="Library name"
+              >
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!libraryName.trim()}
-                  onClick={() =>
-                    shareLibrary.mutate({
-                      id: doc.id,
-                      name: libraryName.trim(),
-                      kind: 'library',
-                      visibility: 'team',
-                      sharedWith: data.state.invites
-                        .filter((i) => i.status === 'accepted')
-                        .map((i) => ({ email: i.email, role: i.role })),
-                      itemCount: doc.layers.length,
-                    })
-                  }
+                  disabled={shareLibrary.isPending}
+                  onClick={() => submitLibrary(data)}
                 >
                   Share with team
                 </Button>
-              </div>
+              </CollabRequiredField>
               {libraries.data?.map((l) => (
                 <div key={l.id} className="text-xs opacity-80">
                   {l.name} · {l.kind} · {l.visibility} · {l.itemCount} items

@@ -603,7 +603,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   over budget warns, past 4x regression multiple fails; unit tests
   `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
-  send; rollback with explanation on failure.
+  send; rollback with explanation on failure. (Stage/unstage done:
+  Source Control lists move on click via pure
+  `src/lib/git-status/apply-optimistic-stage.ts`, reconcile against
+  the refetched status on settle, roll back to the pre-click
+  snapshot with a named explanation toast when git refuses; unit
+  tests `optimistic-stage.test.ts`. Save rides the revisioned
+  save queue; pin/reorder are local-state instant. Remaining:
+  send-path optimistic echo + rollback audit.)
 - [ ] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (CLS now measured
   in verify's latency sequence, shell load through panel opens:
@@ -636,7 +643,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/components/ui/progress.tsx`, unit-tested. Remaining: adopt it at
   every long-task call site.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
-  streaming text renders per-token without reflow storms.
+  streaming text renders per-token without reflow storms. (TODO row
+  45: streaming Markdown splits into memoised blocks —
+  `src/lib/markdown/split-markdown-blocks.ts` — so appended tokens
+  re-render only the tail block, earlier blocks byte-identical;
+  loose lists/blockquotes/fences stay whole; unit tests 7/7 incl.
+  append-stability invariant. Remaining: instant-echo/caret audit.)
 
 ## 11. Responsive & window behaviour
 
@@ -782,7 +794,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
-  at 14 px.
+  at 14 px. (TODO row 49: animated glyph now honours the caller's
+  strokeWidth via `--icon-stroke-width` instead of lucide-animated's
+  hard-coded 2, so weight no longer jumps when the animated set swaps
+  in for the static glyph — `src/lib/icon-stroke-style.ts`, unit tests
+  `tests/unit/icon-stroke-style.test.ts`. File icons at 14px: brand
+  colours now clamp into a luminance band holding ≥3:1 against both
+  white and near-black surfaces, so near-black marks (Bun, Rust) stay
+  visible on dark and pale marks (JavaScript, Drizzle) on light, hue
+  preserved, explicit tints untouched —
+  `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
+  `tests/unit/legible-icon-colour.test.ts`. Remaining: optical-size
+  screenshot evidence, animation-meaning audit.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   docs/plans/ux-phase24.md: `general.soundEnabled` off by default,
@@ -793,8 +816,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
-- [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
-  every surface; custom cursors only in canvas editors.
+- [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
+  every surface; custom cursors only in canvas editors. (TODO row 49:
+  systemic base-layer rules in `src/index.css` — actionable controls
+  point, text fields/contenteditable take the I-beam, draggables grab/
+  grabbing, resize handles + separators show their axis, disabled and
+  aria-disabled controls say not-allowed; shared Button/Input no longer
+  hide the disabled cursor behind pointer-events-none. Utilities still
+  win for menus/handles; canvas editors keep custom cursors. Unit tests
+  `tests/unit/cursor-affordances.test.ts`.)
 
 ## 15. Settings UX
 
@@ -1426,7 +1456,11 @@ Boxes flip only with verification evidence named in the same change.
   Phase 55, .agents/notes/plans/ux-phase55.md: adoption wave 13 —
   Document open-by-path/URL and new style-set name (visible labels,
   blank explained, Enter submits); silent-disabled submits 102 → 99
-  measured; wiring pins in form-adoption tests.
+  measured; wiring pins in form-adoption tests.)
+  Phase 57, .agents/notes/plans/ux-phase57.md: adoption wave 15 —
+  image collaboration invite/redeem/comment/reply/library forms
+  (visible labels, blank explained, Enter submits); silent-disabled
+  submits 107 → 102 measured, ratchet baseline 108 → 103.
   Phase 59, .agents/notes/plans/ux-phase59.md: adoption wave 17 —
   Document symbols AutoCorrect assign + equation actions (visible
   labels, blank/no-symbol explained, Enter submits).

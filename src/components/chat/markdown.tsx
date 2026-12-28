@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { CodeBlock } from '@/components/hairline/code-block';
+import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
@@ -205,7 +206,7 @@ const HEADING_CLASSES = [
   'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
 ];
 
-export function Markdown({
+function MarkdownBlock({
   text,
   streaming = false,
 }: {
@@ -392,6 +393,37 @@ export function Markdown({
   return (
     <div data-prose className="flex min-w-0 flex-col gap-2.5 break-words">
       {blocks}
+    </div>
+  );
+}
+
+/**
+ * Memoised per block: while streaming, appended tokens change only
+ * the tail block, so earlier blocks keep their rendered output
+ * instead of re-parsing the whole message per token (UX §10).
+ * Only the tail block carries the streaming flag (unclosed fence,
+ * code-block streaming chrome).
+ */
+const MemoMarkdownBlock = memo(MarkdownBlock);
+
+export function Markdown({
+  text,
+  streaming = false,
+}: {
+  text: string;
+  streaming?: boolean | undefined;
+}) {
+  const blocks = splitMarkdownBlocks(text);
+  return (
+    <div className="flex min-w-0 flex-col gap-2.5 break-words">
+      {blocks.map((block, index) => (
+        <MemoMarkdownBlock
+          // biome-ignore lint/suspicious/noArrayIndexKey: blocks only append while streaming, position keeps the tail mounted across tokens
+          key={`md-block-${index}`}
+          text={block}
+          streaming={streaming && index === blocks.length - 1}
+        />
+      ))}
     </div>
   );
 }

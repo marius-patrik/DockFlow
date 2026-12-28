@@ -1,10 +1,16 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pause, Play, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
+import { validateWatchJoinCode } from '@/lib/validate-watch-join-code';
 import { watchDriftAction } from '@/lib/video-sout';
 
 /** Watch together (§21/§32): create a room from the open file (the
@@ -30,12 +36,14 @@ export function VideoWatchSection({
   currentPath: string;
   lastSoutUrl: string | null;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [code, setCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [seekSec, setSeekSec] = useState('');
   const [chatText, setChatText] = useState('');
   const [localPosition, setLocalPosition] = useState('');
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
 
   const room = useQuery(
     trpc.video.watchRoomState.queryOptions(
@@ -84,42 +92,93 @@ export function VideoWatchSection({
     if (room.isError && code) setCode('');
   }, [room.isError, code]);
 
+  const joinErrors = submitted.join
+    ? validateWatchJoinCode(joinCode, {
+        label: t('video.watch.roomCode'),
+        required: t('formFieldRequired'),
+        tooShort: t('video.watch.roomCodeTooShort'),
+      })
+    : [];
+  const chatErrors = submitted.chat
+    ? validateRequiredText(
+        [{ fieldId: 'video-watch-chat', label: t('video.watch.chatMessage'), value: chatText }],
+        t('formFieldRequired'),
+      )
+    : [];
+
+  const submitJoin = () => {
+    setSubmitted((prev) => ({ ...prev, join: true }));
+    const errors = validateWatchJoinCode(joinCode, {
+      label: t('video.watch.roomCode'),
+      required: t('formFieldRequired'),
+      tooShort: t('video.watch.roomCodeTooShort'),
+    });
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    join.mutate({ code: joinCode.trim() });
+  };
+
+  const submitChat = () => {
+    if (!data) return;
+    setSubmitted((prev) => ({ ...prev, chat: true }));
+    const errors = validateRequiredText(
+      [{ fieldId: 'video-watch-chat', label: t('video.watch.chatMessage'), value: chatText }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    chat.mutate({ code: data.code, text: chatText.trim() });
+  };
+
   return (
     <section className="flex flex-col gap-2 border-t pt-3" aria-label="Watch together">
       <h4 className="flex items-center gap-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         <Users className="size-3.5" /> Watch together
       </h4>
       {!data ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!currentPath || create.isPending}
-            onClick={() =>
-              create.mutate({
-                path: currentPath,
-                title: currentPath.split('/').pop() ?? currentPath,
-                streamUrl: lastSoutUrl,
-              })
-            }
-          >
-            Create room
-          </Button>
-          <Input
-            className="w-28 uppercase"
-            value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            placeholder="Room code"
-            aria-label="Watch room code"
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={joinCode.trim().length < 4 || join.isPending}
-            onClick={() => join.mutate({ code: joinCode.trim() })}
-          >
-            Join
-          </Button>
+        <div className="grid gap-2">
+          <FormErrorSummary errors={joinErrors} />
+          <div className="flex flex-wrap items-end gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!currentPath || create.isPending}
+              onClick={() =>
+                create.mutate({
+                  path: currentPath,
+                  title: currentPath.split('/').pop() ?? currentPath,
+                  streamUrl: lastSoutUrl,
+                })
+              }
+            >
+              Create room
+            </Button>
+            <span className="grid gap-1">
+              <Label htmlFor="video-watch-join-code" className="text-xs">
+                {t('video.watch.roomCode')}
+                <RequiredMark />
+              </Label>
+              <Input
+                id="video-watch-join-code"
+                aria-required
+                aria-invalid={joinErrors[0] ? true : undefined}
+                aria-describedby={joinErrors[0] ? 'video-watch-join-code-error' : undefined}
+                className="w-28 uppercase"
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                placeholder={t('video.watch.roomCode')}
+                onKeyDown={(e) => e.key === 'Enter' && submitJoin()}
+              />
+              {joinErrors[0] ? (
+                <span id="video-watch-join-code-error" className="text-xs text-destructive">
+                  {joinErrors[0].message}
+                </span>
+              ) : null}
+            </span>
+            <Button size="sm" variant="outline" disabled={join.isPending} onClick={submitJoin}>
+              Join
+            </Button>
+          </div>
         </div>
       ) : (
         <>
@@ -221,25 +280,34 @@ export function VideoWatchSection({
               </li>
             ))}
           </ul>
-          <div className="flex gap-2">
-            <Input
-              value={chatText}
-              onChange={(e) => setChatText(e.target.value)}
-              placeholder="Message the room…"
-              aria-label="Watch room chat message"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && chatText.trim())
-                  chat.mutate({ code: data.code, text: chatText.trim() });
-              }}
-            />
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!chatText.trim() || chat.isPending}
-              onClick={() => chat.mutate({ code: data.code, text: chatText.trim() })}
-            >
-              Send
-            </Button>
+          <div className="grid gap-2">
+            <FormErrorSummary errors={chatErrors} />
+            <div className="flex items-end gap-2">
+              <span className="grid flex-1 gap-1">
+                <Label htmlFor="video-watch-chat" className="text-xs">
+                  {t('video.watch.chatMessage')}
+                  <RequiredMark />
+                </Label>
+                <Input
+                  id="video-watch-chat"
+                  aria-required
+                  aria-invalid={chatErrors[0] ? true : undefined}
+                  aria-describedby={chatErrors[0] ? 'video-watch-chat-error' : undefined}
+                  value={chatText}
+                  onChange={(e) => setChatText(e.target.value)}
+                  placeholder="Message the room…"
+                  onKeyDown={(e) => e.key === 'Enter' && submitChat()}
+                />
+                {chatErrors[0] ? (
+                  <span id="video-watch-chat-error" className="text-xs text-destructive">
+                    {chatErrors[0].message}
+                  </span>
+                ) : null}
+              </span>
+              <Button size="sm" variant="outline" disabled={chat.isPending} onClick={submitChat}>
+                Send
+              </Button>
+            </div>
           </div>
         </>
       )}

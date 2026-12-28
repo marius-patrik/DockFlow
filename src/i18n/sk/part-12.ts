@@ -174,6 +174,8 @@ export default {
       usedAgo: 'použité {{time}}',
       deleteDeployKeyAria: 'Zmazať nasadzovací kľúč {{title}}',
       deployKeyTitlePlaceholder: 'Názov',
+      deployKeyLabel: 'Verejný kľúč',
+      deployKeyTooShort: 'Zadajte celý verejný kľúč.',
       readOnly: 'Len na čítanie',
       addDeployKey: 'Pridať nasadzovací kľúč',
       deployKeyAdded: 'Nasadzovací kľúč pridaný',

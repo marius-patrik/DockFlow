@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -28,6 +30,7 @@ import {
   ToggleRow,
   useInvalidateGitHub,
 } from './shared';
+import { validateDeployKey } from './validate-deploy-key';
 
 /** Deploy keys, Pages, moderation and danger zone (parity slice 7, §16). */
 
@@ -40,6 +43,31 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
   const [title, setTitle] = useState('');
   const [key, setKey] = useState('');
   const [readOnly, setReadOnly] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? validateDeployKey({
+        title,
+        key,
+        titleLabel: t('repository.settingsPage.deployKeyTitlePlaceholder'),
+        keyLabel: t('repository.settingsPage.deployKeyLabel'),
+        requiredMessage: t('formFieldRequired'),
+        keyTooShortMessage: t('repository.settingsPage.deployKeyTooShort'),
+      })
+    : [];
+  const submit = () => {
+    setSubmitted(true);
+    const [first] = validateDeployKey({
+      title,
+      key,
+      titleLabel: t('repository.settingsPage.deployKeyTitlePlaceholder'),
+      keyLabel: t('repository.settingsPage.deployKeyLabel'),
+      requiredMessage: t('formFieldRequired'),
+      keyTooShortMessage: t('repository.settingsPage.deployKeyTooShort'),
+    });
+    if (first) return focusFormField(first.fieldId);
+    setSubmitted(false);
+    create.mutate({ ...base, title: title.trim(), key: key.trim(), readOnly });
+  };
   const create = useMutation(
     trpc.integrations.githubCreateDeployKey.mutationOptions({
       onSuccess: () => {
@@ -96,32 +124,65 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
           </Button>
         </div>
       ))}
+      <FormErrorSummary errors={errors} />
       <div className="grid gap-2">
-        <Input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder={t('repository.settingsPage.deployKeyTitlePlaceholder')}
-          className="h-7"
-        />
-        <Textarea
-          value={key}
-          onChange={(event) => setKey(event.target.value)}
-          placeholder="ssh-ed25519 AAAA…"
-          rows={2}
-        />
+        <div className="grid gap-1 text-xs text-muted-foreground">
+          <label htmlFor="deploy-key-title">
+            {t('repository.settingsPage.deployKeyTitlePlaceholder')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="deploy-key-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && submit()}
+            aria-required="true"
+            aria-invalid={errors.some((e) => e.fieldId === 'deploy-key-title') || undefined}
+            aria-describedby={
+              errors.some((e) => e.fieldId === 'deploy-key-title')
+                ? 'deploy-key-title-error'
+                : undefined
+            }
+            className="h-7"
+          />
+          {errors.find((e) => e.fieldId === 'deploy-key-title') ? (
+            <p id="deploy-key-title-error" className="text-destructive">
+              {errors.find((e) => e.fieldId === 'deploy-key-title')?.message}
+            </p>
+          ) : null}
+        </div>
+        <div className="grid gap-1 text-xs text-muted-foreground">
+          <label htmlFor="deploy-key-key">
+            {t('repository.settingsPage.deployKeyLabel')}
+            <RequiredMark />
+          </label>
+          <Textarea
+            id="deploy-key-key"
+            value={key}
+            onChange={(event) => setKey(event.target.value)}
+            placeholder="ssh-ed25519 AAAA…"
+            rows={2}
+            aria-required="true"
+            aria-invalid={errors.some((e) => e.fieldId === 'deploy-key-key') || undefined}
+            aria-describedby={
+              errors.some((e) => e.fieldId === 'deploy-key-key')
+                ? 'deploy-key-key-error'
+                : undefined
+            }
+          />
+          {errors.find((e) => e.fieldId === 'deploy-key-key') ? (
+            <p id="deploy-key-key-error" className="text-destructive">
+              {errors.find((e) => e.fieldId === 'deploy-key-key')?.message}
+            </p>
+          ) : null}
+        </div>
         <ToggleRow
           label={t('repository.settingsPage.readOnly')}
           checked={readOnly}
           onChange={setReadOnly}
         />
         <div className="flex justify-end">
-          <Button
-            size="sm"
-            disabled={!title.trim() || key.trim().length < 20 || create.isPending}
-            onClick={() =>
-              create.mutate({ ...base, title: title.trim(), key: key.trim(), readOnly })
-            }
-          >
+          <Button size="sm" disabled={create.isPending} onClick={submit}>
             <Plus className="size-4" /> {t('repository.settingsPage.addDeployKey')}
           </Button>
         </div>
@@ -161,6 +222,26 @@ export function PagesSettings({ fullName }: { fullName: string }) {
     }),
   );
   const site = pages.data?.site;
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? validateRequiredText(
+        [{ fieldId: 'pages-branch', label: t('repository.settingsPage.branch'), value: branch }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submit = () => {
+    setSubmitted(true);
+    if (!branch.trim()) return focusFormField('pages-branch');
+    setSubmitted(false);
+    upsert.mutate({
+      ...base,
+      create: !site,
+      buildType: 'legacy',
+      sourceBranch: branch.trim(),
+      sourcePath: path,
+      cname: site ? cname.trim() || null : undefined,
+    });
+  };
 
   return (
     <SettingsSection
@@ -193,15 +274,28 @@ export function PagesSettings({ fullName }: { fullName: string }) {
           {t('repository.settingsPage.pagesNotEnabled')}
         </p>
       ) : null}
+      <FormErrorSummary errors={errors} />
       <div className="flex flex-wrap items-end gap-2">
         <div className="grid gap-1 text-xs text-muted-foreground">
-          {t('repository.settingsPage.branch')}
+          <label htmlFor="pages-branch">
+            {t('repository.settingsPage.branch')}
+            <RequiredMark />
+          </label>
           <Input
-            aria-label={t('repository.settingsPage.branch')}
+            id="pages-branch"
             value={branch}
             onChange={(event) => setBranch(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && submit()}
+            aria-required="true"
+            aria-invalid={errors.length > 0 || undefined}
+            aria-describedby={errors.length > 0 ? 'pages-branch-error' : undefined}
             className="h-7 w-36"
           />
+          {errors[0] ? (
+            <p id="pages-branch-error" className="text-destructive">
+              {errors[0].message}
+            </p>
+          ) : null}
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.folder')}
@@ -226,20 +320,7 @@ export function PagesSettings({ fullName }: { fullName: string }) {
             />
           </div>
         ) : null}
-        <Button
-          size="sm"
-          disabled={!branch.trim() || upsert.isPending}
-          onClick={() =>
-            upsert.mutate({
-              ...base,
-              create: !site,
-              buildType: 'legacy',
-              sourceBranch: branch.trim(),
-              sourcePath: path,
-              cname: site ? cname.trim() || null : undefined,
-            })
-          }
-        >
+        <Button size="sm" disabled={upsert.isPending} onClick={submit}>
           {site
             ? t('repository.settingsPage.savePagesSource')
             : t('repository.settingsPage.enablePages')}
@@ -331,6 +412,19 @@ export function DangerZone({ fullName }: { fullName: string }) {
   const [newOwner, setNewOwner] = useState('');
   const [confirm, setConfirm] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [transferSubmitted, setTransferSubmitted] = useState(false);
+  const transferErrors = transferSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'transfer-new-owner',
+            label: t('repository.settingsPage.newOwnerPlaceholder'),
+            value: newOwner,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
   const update = useMutation(
     trpc.integrations.githubUpdateRepoSettings.mutationOptions({
       onSuccess: invalidate,
@@ -349,6 +443,12 @@ export function DangerZone({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.settingsPage.transferFailed')),
     }),
   );
+  const submitTransfer = () => {
+    setTransferSubmitted(true);
+    if (!newOwner.trim()) return focusFormField('transfer-new-owner');
+    setTransferSubmitted(false);
+    transfer.mutate({ ...base, newOwner: newOwner.trim() });
+  };
   const remove = useMutation(
     trpc.integrations.githubDeleteRepo.mutationOptions({
       onSuccess: () => {
@@ -388,6 +488,7 @@ export function DangerZone({ fullName }: { fullName: string }) {
               : t('repository.settingsPage.archive')}
           </Button>
         </div>
+        <FormErrorSummary errors={transferErrors} />
         <div className="flex flex-wrap items-center gap-2">
           <p className="min-w-0 flex-1 text-sm">
             {t('repository.settingsPage.transferTitle')}
@@ -395,17 +496,32 @@ export function DangerZone({ fullName }: { fullName: string }) {
               {t('repository.settingsPage.transferDesc')}
             </span>
           </p>
-          <Input
-            value={newOwner}
-            onChange={(event) => setNewOwner(event.target.value)}
-            placeholder={t('repository.settingsPage.newOwnerPlaceholder')}
-            className="h-7 w-44"
-          />
+          <div className="grid gap-1 text-xs text-muted-foreground">
+            <label htmlFor="transfer-new-owner">
+              {t('repository.settingsPage.newOwnerPlaceholder')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="transfer-new-owner"
+              value={newOwner}
+              onChange={(event) => setNewOwner(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitTransfer()}
+              aria-required="true"
+              aria-invalid={transferErrors.length > 0 || undefined}
+              aria-describedby={transferErrors.length > 0 ? 'transfer-new-owner-error' : undefined}
+              className="h-7 w-44"
+            />
+            {transferErrors[0] ? (
+              <p id="transfer-new-owner-error" className="text-destructive">
+                {transferErrors[0].message}
+              </p>
+            ) : null}
+          </div>
           <Button
             size="sm"
             variant="outline"
-            disabled={!newOwner.trim() || transfer.isPending}
-            onClick={() => transfer.mutate({ ...base, newOwner: newOwner.trim() })}
+            disabled={transfer.isPending}
+            onClick={submitTransfer}
           >
             {t('repository.settingsPage.transfer')}
           </Button>
