@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path));
 
 const VARS = [
   ['--tab-preview-font-style', 'italic'],
@@ -34,7 +35,7 @@ describe('preview tab label vars (STYLING-ENGINE §O)', () => {
   });
 
   test('VS Code profile ships italic preview tabs as data in both modes', () => {
-    const color = json('profiles/vscode/color.json');
+    const color = yamlDoc('profiles/vscode/color.yaml');
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>

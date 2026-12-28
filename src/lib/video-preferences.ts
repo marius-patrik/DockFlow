@@ -1,7 +1,7 @@
 /**
  * Video slice 16 (parity §17 Preferences): the full VLC preference
  * areas as one typed catalogue. Every preference is a canonical
- * `video.*` settings key (settings.json "video" section, synced per
+ * `video.*` settings key (settings.yaml "video" section, synced per
  * account localStorage + Postgres) and theme-managed, so a profile
  * ships its defaults as a `video.json` layer over the shared settings
  * system — no profile special cases. This module is the pure engine:

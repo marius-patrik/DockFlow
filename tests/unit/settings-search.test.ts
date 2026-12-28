@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
+
 import { normalizeSearchText } from '../../src/lib/palette/normalize-search-text';
 import { matchesSectionQuery } from '../../src/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '../../src/lib/settings-search/matches-setting-query';

@@ -1,0 +1,8 @@
+{
+  "kind": "file-icons",
+  "label": "Zed file icons",
+  "settings": {
+    "appearance.fileIconPack": "brand",
+    "appearance.fileIconColorMode": "brand"
+  }
+}
