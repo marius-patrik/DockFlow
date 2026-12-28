@@ -43,6 +43,11 @@ name: CI
     # marking ready must trigger the first full run.
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      desktop_trial:
+        description: Also run the desktop-runner trial job (non-required)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -374,7 +379,16 @@ jobs:
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    # Desktop runner (Patrik's Windows PC, self-hosted
+    # patrik-desktop-dockflow) is opt-in via the repo variable
+    # DOCKFLOW_DESKTOP_RUNNER=true — unset/false keeps ubuntu.
+    # Typecheck only: it is the heaviest named job (~43s) and one
+    # runner serialises, so moving all four named jobs would queue
+    # them behind each other. Fork PRs ALWAYS stay on ubuntu
+    # (head.repo check): untrusted code never runs on the desktop.
+    # Enable the variable only while the runner is online, else
+    # Typecheck queues waiting for it.
+    runs-on: ${{ vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "Windows", "X64", "dockflow-desktop"]') || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -442,6 +456,39 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - name: Dead code
         run: bun run dead-code
+
+  # Desktop-runner trial (non-required, workflow_dispatch opt-in):
+  # proves bun/tsc/biome and LF line endings on Patrik's Windows
+  # runner before DOCKFLOW_DESKTOP_RUNNER routes Typecheck there.
+  # Not in the Verify aggregator's needs; never a required check.
+  desktop-trial:
+    name: Desktop runner trial
+    if: github.event_name == 'workflow_dispatch' && inputs.desktop_trial
+    runs-on: [self-hosted, Windows, X64, dockflow-desktop]
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Validate bun, install, tsc, biome, line endings
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun --version
+          bun install --frozen-lockfile
+          bun run typecheck
+          bunx biome --version
+          # .gitattributes forces eol=lf; any CRLF in the working
+          # tree means the checkout did not honour it.
+          if git ls-files --eol | grep -q 'w/crlf'; then
+            echo "::error::CRLF files in working tree:"
+            git ls-files --eol | grep 'w/crlf' | head -n 20
+            exit 1
+          fi
+          echo "desktop trial: bun + tsc + biome + LF endings OK"
 
   # Required status check. Green only when every shard + named job
   # succeeded — or, for docs-only changes, when the docs shard
