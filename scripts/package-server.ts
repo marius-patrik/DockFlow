@@ -1,6 +1,6 @@
 /**
  * Stage and archive a Dockflow server release asset
- * (docs/plans/release-assets.md): Bun runtime binary + bundled
+ * (.agents/notes/plans/release-assets.md): Bun runtime binary + bundled
  * server.js + web client (dist/) + runtime files + native sidecars.
  *
  * Why not `bun build --compile`: compiled executables cannot resolve
@@ -133,7 +133,7 @@ if (import.meta.main) {
   copyIfExists(path.join(root, '.env.example'), path.join(staging, '.env.example'), missing);
   copyIfExists(path.join(root, 'README.md'), path.join(staging, 'README.md'), missing);
   copyIfExists(
-    path.join(root, 'docs/plans/release-assets.md'),
+    path.join(root, '.agents/notes/plans/release-assets.md'),
     path.join(staging, 'RELEASE.md'),
     missing,
   );

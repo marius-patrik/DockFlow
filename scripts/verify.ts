@@ -11,7 +11,7 @@
  * missing Chrome/dev server into a failure instead of a skip, so a
  * green CI run always includes the unit + e2e tests. Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See docs/plans/test-floor.md.
+ * screenshot. See .agents/notes/plans/test-floor.md.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
@@ -81,13 +81,12 @@ async function git(args: string[]): Promise<string> {
 }
 
 // --- Docs presence + freshness -------------------------------------------
-// Notes live in .agents/notes/; root `docs` is a symlink to it (Patrik 2026-12-27).
-// Filesystem checks may use docs/, but git pathspecs need the real path.
-const docFiles = ['AGENTS.md', 'docs/PRD.md', 'docs/adr/README.md'];
+// Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
+const docFiles = ['.agents/AGENTS.md', '.agents/notes/PRD.md', '.agents/notes/adr/README.md'];
 for (const f of docFiles) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }
-const adrCount = globSync('docs/adr/[0-9]*.md', { cwd: root }).length;
+const adrCount = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).length;
 record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 
 // Freshness: commits since docs (PRD/ADR/AGENTS) were last touched.
@@ -97,7 +96,6 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
     'status',
     '--porcelain',
     '--',
-    'AGENTS.md',
     '.agents/AGENTS.md',
     '.agents/notes/PRD.md',
     '.agents/notes/adr',
@@ -110,7 +108,6 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
       '-1',
       '--format=%H',
       '--',
-      'AGENTS.md',
       '.agents/AGENTS.md',
       '.agents/notes/PRD.md',
       '.agents/notes/adr',
@@ -129,7 +126,7 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 }
 
 // --- Parity counts (informational; parity itself is not a gate yet) -----
-// Every docs/parity/*.md discovered by listing, plus the styling/UX
+// Every .agents/notes/parity/*.md discovered by listing, plus the styling/UX
 // checklists (scripts/parity-count.ts, §Y).
 {
   const counts = collectParityCounts(root);
@@ -150,7 +147,7 @@ await run('typecheck', ['bun', 'run', 'typecheck']);
 // --- Unit tests (pure libs; fast, always run incl. --quick) --------------
 await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
 
-// --- Frozen acceptance tests (docs/plans/autonomy.md): spec-derived,
+// --- Frozen acceptance tests (.agents/notes/plans/autonomy.md): spec-derived,
 // hash-pinned in tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
 {
@@ -181,7 +178,7 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
   });
 }
 
-// --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
+// --- Quality ratchets + docs drift (.agents/notes/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
 // Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
 // of the files tests import may only rise; baseline coverage-baseline.yaml.
@@ -205,7 +202,7 @@ await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
 await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
 // Styling DRY ratchet: hardcoded typography/spacing/icon values that
 // bypass the shared tokens may only shrink; baseline never raises
-// (docs/plans/styling-ratchet-gate.md).
+// (.agents/notes/plans/styling-ratchet-gate.md).
 await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
 // Settings dead keys: every settings.yaml key must be consumed in src/
 // outside definition/defaults/i18n, or allowlisted with a reason in

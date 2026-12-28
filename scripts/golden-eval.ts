@@ -1,10 +1,10 @@
 /**
- * Golden eval runner (docs/plans/autonomy.md item 6): scripted scoring
- * of docs/eval/golden-tasks.md. The runner does not dispatch agents —
+ * Golden eval runner (.agents/notes/plans/autonomy.md item 6): scripted scoring
+ * of .agents/notes/eval/golden-tasks.md. The runner does not dispatch agents —
  * attempts are run per the protocol in golden-tasks.md (fresh context,
  * task brief, scorer != implementer) and recorded as a results JSON;
  * this script validates completeness, aggregates, detects regression
- * vs the previous run, and appends to docs/eval/runs.md.
+ * vs the previous run, and appends to .agents/notes/eval/runs.md.
  *
  * Usage:
  *   bun scripts/golden-eval.ts --template > results.json
@@ -217,8 +217,8 @@ if (import.meta.main) {
     const i = args.indexOf(name);
     return i >= 0 ? args[i + 1] : undefined;
   };
-  const tasksPath = flag('--tasks') ?? path.join(root, 'docs/eval/golden-tasks.md');
-  const runsPath = flag('--runs') ?? path.join(root, 'docs/eval/runs.md');
+  const tasksPath = flag('--tasks') ?? path.join(root, '.agents/notes/eval/golden-tasks.md');
+  const runsPath = flag('--runs') ?? path.join(root, '.agents/notes/eval/runs.md');
   const tasks = parseGoldenTasks(readFileSync(tasksPath, 'utf8'));
   if (args.includes('--template')) {
     console.log(JSON.stringify(templateResults(tasks), null, 2));
