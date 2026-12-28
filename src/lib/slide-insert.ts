@@ -5,6 +5,7 @@ import {
   type Slide,
   type SlideDeck,
   type SlideShape,
+  slideSchema,
 } from './slide-model';
 import { blankTransition } from './slide-transitions';
 
@@ -490,7 +491,7 @@ export function buildPhotoAlbumDeck(
 ): SlideDeck {
   const deck = blankDeck();
   deck.title = options.title || 'Photo album';
-  const titleSlide: Slide = {
+  const titleSlide: Slide = slideSchema.parse({
     id: newSlideId(),
     background: '#111827',
     notes: '',
@@ -519,7 +520,7 @@ export function buildPhotoAlbumDeck(
         align: 'center',
       }),
     ],
-  };
+  });
   const slides: Slide[] = [titleSlide];
   const cols = options.perSlide === 4 ? 2 : options.perSlide;
   const rowsPerSlide = options.perSlide === 4 ? 2 : 1;
@@ -565,21 +566,23 @@ export function buildPhotoAlbumDeck(
         );
       }
     });
-    slides.push({
-      id: newSlideId(),
-      background: '#ffffff',
-      notes: '',
-      layout: 'blank',
-      hidden: false,
-      transition: {
-        ...blankTransition(),
-        kind: 'fade',
-        durationMs: 700,
-        advanceOnClick: true,
-        advanceAfterMs: 0,
-      },
-      shapes,
-    });
+    slides.push(
+      slideSchema.parse({
+        id: newSlideId(),
+        background: '#ffffff',
+        notes: '',
+        layout: 'blank',
+        hidden: false,
+        transition: {
+          ...blankTransition(),
+          kind: 'fade',
+          durationMs: 700,
+          advanceOnClick: true,
+          advanceAfterMs: 0,
+        },
+        shapes,
+      }),
+    );
   }
   deck.slides = slides;
   return deck;

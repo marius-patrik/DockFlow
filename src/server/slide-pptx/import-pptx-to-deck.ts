@@ -5,6 +5,7 @@ import {
   type SlideDeck,
   type SlideShape,
   slideDeckSchema,
+  slideSchema,
 } from '../../lib/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
@@ -81,15 +82,17 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     }
     const spids = [...xml.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => Number(m[1])).slice(1);
     parseAnimations(xml, shapes, spids);
-    slides.push({
-      id: newSlideId(),
-      background: bg ? `#${bg[1].toLowerCase()}` : '#ffffff',
-      notes: await readNotes(zip, path, relsXml),
-      layout: 'title-content',
-      hidden: Boolean(hiddenSlides[index]) || /<p:sld[^>]*show="0"/.test(xml),
-      transition: parseTransition(xml),
-      shapes,
-    });
+    slides.push(
+      slideSchema.parse({
+        id: newSlideId(),
+        background: bg ? `#${bg[1].toLowerCase()}` : '#ffffff',
+        notes: await readNotes(zip, path, relsXml),
+        layout: 'title-content',
+        hidden: Boolean(hiddenSlides[index]) || /<p:sld[^>]*show="0"/.test(xml),
+        transition: parseTransition(xml),
+        shapes,
+      }),
+    );
   }
   if (slides.length === 0) throw new Error('No slides found in .pptx');
   const core = await read('docProps/core.xml');
