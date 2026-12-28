@@ -27,7 +27,7 @@ describe('yaml documents', () => {
       settings: { 'general.language': 'en', 'appearance.zoom': 1.25, on: true, none: null },
       nested: [{ key: 'a:b', list: [1, 2, 3] }],
     };
-    expect(parseYaml(stringifyYaml(value))).toEqual(value);
+    expect(parseYaml<typeof value>(stringifyYaml(value))).toEqual(value);
   });
 
   test('stringify ends with a newline and keeps long strings unwrapped', () => {

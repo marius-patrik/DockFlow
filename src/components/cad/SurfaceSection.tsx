@@ -38,6 +38,7 @@ import type {
   CadSurfaceKeep,
   CadTrimKeepSide,
 } from '@/lib/cad-types';
+import type { CadPatchNamedEdgeCondition } from '@/lib/cad-types/part-01';
 
 type SurfaceSectionProps = {
   design: CadDesign;
@@ -70,7 +71,7 @@ export function SurfaceSection(props: SurfaceSectionProps) {
 function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
   const { t } = useTranslation();
   const [railScale, setRailScale] = useState(1.5);
-  const [edgeCondition, setEdgeCondition] = useState<CadPatchEdgeCondition>('tangent');
+  const [edgeCondition, setEdgeCondition] = useState<CadPatchNamedEdgeCondition>('tangent');
   const [guideHeight, setGuideHeight] = useState(8);
   const [directionType, setDirectionType] = useState<CadRuledDirectionType>('normal');
   const [plane, setPlane] = useState<(typeof SURFACE_PLANES)[number]>('XY');
@@ -86,7 +87,7 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
   const secondSketchId = sketches[1]?.id ?? sketchId;
   const continuity = continuityReport({ angleDeg: angle, curvatureDelta: 0.005 });
   const zebra = zebraPlan({});
-  const browser = surfaceBrowser(design.features as unknown as Array<Record<string, unknown>>);
+  const browser = surfaceBrowser(design.features.map((entry) => ({ ...entry })));
   const sweep = resolveSurface({
     kind: 'surfaceSweep',
     path: [
@@ -115,7 +116,7 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
           <select
             className={selectClass}
             value={edgeCondition}
-            onChange={(e) => setEdgeCondition(e.target.value as CadPatchEdgeCondition)}
+            onChange={(e) => setEdgeCondition(e.target.value as CadPatchNamedEdgeCondition)}
           >
             {PATCH_EDGE_CONDITIONS.map((v) => (
               <option key={v} value={v}>

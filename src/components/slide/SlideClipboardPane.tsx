@@ -15,7 +15,7 @@ const MODE_LABELS: Record<PasteMode, string> = {
   'unformatted-text': 'Unformatted text',
 };
 
-function pasteModeLabel(mode: PasteMode): string {
+export function pasteModeLabel(mode: PasteMode): string {
   return MODE_LABELS[mode];
 }
 

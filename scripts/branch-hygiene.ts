@@ -70,7 +70,7 @@ async function run(
   cmd: string[],
   opts: { cwd?: string } = {},
 ): Promise<{ code: number; out: string }> {
-  let proc: ReturnType<typeof Bun.spawn>;
+  let proc: Bun.Subprocess<'ignore', 'pipe', 'pipe'>;
   try {
     proc = Bun.spawn(cmd, {
       cwd: opts.cwd ?? root,

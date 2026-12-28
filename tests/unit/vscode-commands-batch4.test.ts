@@ -39,11 +39,9 @@ describe('vscode commands batch 4', () => {
   });
 
   test('VS Code keymap binds batch-4 commands as profile data', () => {
-    const layout = parseYaml(
+    const layout = parseYaml<{ settings: Record<string, Record<string, string>> }>(
       readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
-    ) as {
-      settings: Record<string, Record<string, string>>;
-    };
+    );
     const keymap = layout.settings['keybindings.overrides'];
     expect(keymap['workbench.view.extensions']).toBe('mod+shift+x');
     expect(keymap['workbench.action.files.openFolder']).toBe('mod+k mod+o');

@@ -151,8 +151,9 @@ describe('slide animations', () => {
   test('units, triggers, copy to slide', () => {
     const { deck, slide } = slideWith();
     const next = addAnimation(slide, 'a', 'entrance', 'fade');
-    const entry = effectiveAnimations(next.shapes[0] as never)[0] as never;
     const a = next.shapes[0] as NonNullable<(typeof next.shapes)[number]>;
+    const entry = effectiveAnimations(a)[0];
+    if (!entry) throw new Error('animation entry missing');
     expect(animationUnits(a, { ...entry, sequence: 'by-word' })).toEqual([
       'Hello',
       'brave',
@@ -164,11 +165,13 @@ describe('slide animations', () => {
     ).toContain('Second');
     expect(validateTrigger(next, { ...entry, triggerKind: 'bookmark' })).toContain('bookmark');
     const copied = copyAnimationsToSlide(
-      { ...deck, slides: [next, deck.slides[1] as never] },
+      { ...deck, slides: [next, deck.slides[1] as NonNullable<(typeof deck.slides)[number]>] },
       0,
       1,
       'a',
     );
-    expect(effectiveAnimations(copied.slides[1]?.shapes[0] as never)).toHaveLength(1);
+    const copiedShape = copied.slides[1]?.shapes[0];
+    if (!copiedShape) throw new Error('copied shape missing');
+    expect(effectiveAnimations(copiedShape)).toHaveLength(1);
   });
 });

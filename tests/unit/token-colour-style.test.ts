@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
+
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -64,7 +69,9 @@ describe('token-colour vars (STYLING-ENGINE §T)', () => {
   });
 
   test('VS Code profile ships Dark/Light Modern hex as data, both modes', () => {
-    const profile = parseYaml(read('.data/resourcepacks/vscode/profiles/color.yaml'));
+    const profile = parseYaml<ProfileColorDoc>(
+      read('.data/resourcepacks/vscode/profiles/color.yaml'),
+    );
     const vars = profile.settings['appearance.themeVars'];
     for (const [name, [, dark, light]] of Object.entries(VARS)) {
       expect(vars.dark[`--${name}`]).toBe(dark);

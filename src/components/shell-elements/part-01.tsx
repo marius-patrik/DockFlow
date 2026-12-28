@@ -495,13 +495,13 @@ export function PinnedListElement({ region }: ShellElementProps) {
                 aria-label={panelTitle(id)}
                 onClick={() => openPanel(id)}
               >
-                <Icon size={16} animateOnHover />
+                <Icon className="size-4" animateOnHover />
                 {id === 'git' && changedCount > 0 ? (
                   <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-micro leading-3 text-primary-foreground">
                     {changedCount}
                   </span>
                 ) : panelIds.includes(id) ? (
-                  <span className="absolute right-0.5 bottom-0.5 size-1 rounded-full bg-primary" />
+                  <span className="absolute right-0.5 bottom-0.5 size-1.5 rounded-full bg-primary" />
                 ) : null}
               </Button>
             </Tip>
@@ -564,7 +564,7 @@ export function PinnedListElement({ region }: ShellElementProps) {
                       height: 'var(--icon-size)',
                     }}
                   >
-                    <Icon size={16} animateOnHover />
+                    <Icon className="size-4" animateOnHover />
                   </span>
                   {active ? (
                     <span

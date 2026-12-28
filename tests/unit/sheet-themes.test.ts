@@ -52,7 +52,13 @@ function workbook(): SheetWorkbook {
     },
   ];
   wb.styles = { shared: { ff: 'Calibri', bg: { rgb: '#5b9bd5' } } };
-  wb.cellStyles = [{ name: 'Mine', patch: { fillColor: '#4472c4', fontFamily: 'Calibri Light' } }];
+  wb.cellStyles = [
+    {
+      name: 'Mine',
+      format: { fillColor: '#4472c4', fontFamily: 'Calibri Light' },
+      patch: { fillColor: '#4472c4', fontFamily: 'Calibri Light' },
+    },
+  ];
   wb.tableStyles = [
     { name: 'T', headerFill: '#4472c4', headerColor: '#ffffff', bandFill: '#ddebf7' },
   ];
@@ -114,7 +120,7 @@ describe('sheet themes', () => {
     expect(sheetOf(next).tabColor).toBe(facet.colors.accent1);
     expect(sheetOf(next).conditionalFormats[0]?.style.bg).toBe(facet.colors.accent4);
     expect((next.styles.shared as { bg: { rgb: string } }).bg.rgb).toBe(facet.colors.accent5);
-    expect(next.cellStyles[0]?.patch.fillColor).toBe(facet.colors.accent1);
+    expect(next.cellStyles[0]?.patch?.fillColor).toBe(facet.colors.accent1);
     expect(next.tableStyles[0]?.headerFill).toBe(facet.colors.accent1);
     // Original workbook unchanged (pure).
     expect(workbook().theme.name).toBe('Office');

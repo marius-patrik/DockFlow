@@ -635,6 +635,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 <div key={i} className="flex items-center gap-1 text-xs">
                   <span className="w-6">{i + 1}</span>
                   <NumericInput
+                    id={`slide-anim-point-${i}-x`}
                     aria-label={`Point ${i + 1} x`}
                     value={point.x}
                     step={0.25}
@@ -650,6 +651,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                     }
                   />
                   <NumericInput
+                    id={`slide-anim-point-${i}-y`}
                     aria-label={`Point ${i + 1} y`}
                     value={point.y}
                     step={0.25}

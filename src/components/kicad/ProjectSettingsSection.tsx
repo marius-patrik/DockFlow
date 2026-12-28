@@ -128,6 +128,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
               <div key={key} className="flex flex-col gap-0.5 text-xs">
                 {t(`kicadProjectSettings.${label}`)}
                 <NumericInput
+                  id={`kicad-net-class-${cls.name}-${key}`}
                   value={cls[key]}
                   onChange={(value) =>
                     setSettings(
@@ -178,6 +179,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
             <div key={key} className="flex flex-col gap-0.5 text-xs">
               {t(`kicadProjectSettings.${label}`)}
               <NumericInput
+                id={`kicad-constraint-${key}`}
                 value={settings.constraints[key]}
                 onChange={(value) =>
                   setSettings({
@@ -197,6 +199,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
           <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.schematicTextSize')}
             <NumericInput
+              id="kicad-schematic-text-size"
               value={settings.schematicDefaults.textSizeMm}
               onChange={(value) =>
                 setSettings({
@@ -209,6 +212,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
           <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.schematicLineThickness')}
             <NumericInput
+              id="kicad-schematic-line-thickness"
               value={settings.schematicDefaults.lineThickness}
               onChange={(value) =>
                 setSettings({
@@ -221,6 +225,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
           <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.boardTextSize')}
             <NumericInput
+              id="kicad-board-text-size"
               value={settings.boardDefaults.textSizeMm}
               onChange={(value) =>
                 setSettings({
@@ -233,6 +238,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
           <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.boardLineWidth')}
             <NumericInput
+              id="kicad-board-line-width"
               value={settings.boardDefaults.lineWidthMm}
               onChange={(value) =>
                 setSettings({

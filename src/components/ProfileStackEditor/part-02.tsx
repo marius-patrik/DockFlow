@@ -679,7 +679,7 @@ export function ProfileStackEditor() {
                 className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
                 onClick={() => setMapIcon(name)}
               >
-                <Icon size={16} /> {name}
+                <Icon className="size-4" /> {name}
               </button>
             );
           })}

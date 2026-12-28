@@ -16,7 +16,7 @@ import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetViewSection } from '@/components/sheet/sheet-view-section';
 import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
 import { toast } from '@/components/ui/toast';
-import { blankWorkbook } from '@/lib/sheet-model';
+import { blankWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { SheetSidebarSections } from './SheetPanel/sidebar-sections';
 import { useSheetPanel } from './SheetPanel/use-sheet-panel';
 
@@ -341,48 +341,87 @@ export function SheetPanel() {
           actions={{
             applyStyle: async (workbook, range, styleName) =>
               applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
-            upsert: async (workbook, styleName, format, protection) =>
-              upsertNamedCellStyleMut.mutateAsync({
+            upsert: async (workbook, styleName, format, protection) => {
+              const result = await upsertNamedCellStyleMut.mutateAsync({
                 workbook,
                 name: styleName,
                 format,
                 protection,
-              }),
-            duplicate: async (workbook, sourceName, styleName) =>
-              duplicateNamedCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
-            remove: async (workbook, styleName) =>
-              deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName }),
-            fromSelection: async (workbook, range, styleName, protection) =>
-              cellStyleFromSelectionMut.mutateAsync({
+              });
+              return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+            },
+            duplicate: async (workbook, sourceName, styleName) => {
+              const result = await duplicateNamedCellStyleMut.mutateAsync({
+                workbook,
+                sourceName,
+                name: styleName,
+              });
+              return {
+                workbook: sheetWorkbookSchema.parse(result.workbook),
+                name: result.name,
+              };
+            },
+            remove: async (workbook, styleName) => {
+              const result = await deleteNamedCellStyleMut.mutateAsync({
+                workbook,
+                name: styleName,
+              });
+              return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+            },
+            fromSelection: async (workbook, range, styleName, protection) => {
+              const result = await cellStyleFromSelectionMut.mutateAsync({
                 workbook,
                 range,
                 name: styleName,
                 protection,
-              }),
-            merge: async (workbook, sourceWorkbook, onConflict) =>
-              mergeNamedCellStylesMut.mutateAsync({ workbook, source: sourceWorkbook, onConflict }),
+              });
+              return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+            },
+            merge: async (workbook, sourceWorkbook, onConflict) => {
+              const result = await mergeNamedCellStylesMut.mutateAsync({
+                workbook,
+                source: sourceWorkbook,
+                onConflict,
+              });
+              return {
+                workbook: sheetWorkbookSchema.parse(result.workbook),
+                added: result.added,
+                skipped: result.skipped,
+                overwritten: result.overwritten,
+                renamed: result.renamed,
+              };
+            },
           }}
           modifyCellStyle={async (workbook, styleName, patch) => {
             const catalogue = await queryClient.fetchQuery(
               trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
             );
             const existing = catalogue.styles.find((style) => style.name === styleName);
-            return upsertNamedCellStyleMut.mutateAsync({
+            const result = await upsertCellStyleMut.mutateAsync({
               workbook,
               name: styleName,
-              format: { ...(existing?.format ?? existing?.patch), ...patch },
+              patch: { ...(existing?.format ?? {}), ...patch },
             });
+            return { workbook: sheetWorkbookSchema.parse(result.workbook) };
           }}
           mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
           mergeFromWorkbook={async (workbook, sourceId, onConflict) => {
             const source = await queryClient.fetchQuery(
               trpc.sheet.get.queryOptions({ id: sourceId }),
             );
-            return mergeNamedCellStylesMut.mutateAsync({
+            const result = await mergeCellStylesMut.mutateAsync({
               workbook,
-              source: source.workbook,
-              onConflict,
+              source: sheetWorkbookSchema.parse(source.workbook),
+              overwrite: onConflict === 'overwrite',
             });
+            return {
+              workbook: sheetWorkbookSchema.parse(result.workbook),
+              outcomes: [
+                ...result.added.map((name) => ({ name, action: 'added' })),
+                ...result.skipped.map((name) => ({ name, action: 'skipped' })),
+                ...result.overwritten.map((name) => ({ name, action: 'overwritten' })),
+              ],
+            };
           }}
           catalogue={async (workbook) =>
             queryClient.fetchQuery(
@@ -392,12 +431,17 @@ export function SheetPanel() {
           applyStyle={async (workbook, range, styleName) =>
             applyCellStyleMut.mutateAsync({ workbook, range, styleName })
           }
-          upsert={async (workbook, options) =>
-            upsertNamedCellStyleMut.mutateAsync({ workbook, ...options })
-          }
-          deleteStyle={async (workbook, styleName) =>
-            deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName })
-          }
+          upsert={async (workbook, options) => {
+            const result = await upsertNamedCellStyleMut.mutateAsync({ workbook, ...options });
+            return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+          }}
+          deleteStyle={async (workbook, styleName) => {
+            const result = await deleteNamedCellStyleMut.mutateAsync({
+              workbook,
+              name: styleName,
+            });
+            return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+          }}
           fromSelection={async (workbook, range, styleName) =>
             cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
           }
@@ -405,11 +449,15 @@ export function SheetPanel() {
             const source = await queryClient.fetchQuery(
               trpc.sheet.get.queryOptions({ id: sourceId }),
             );
-            return mergeNamedCellStylesMut.mutateAsync({
+            const result = await mergeNamedCellStylesMut.mutateAsync({
               workbook,
-              source: source.workbook,
+              source: sheetWorkbookSchema.parse(source.workbook),
               onConflict,
             });
+            return {
+              workbook: sheetWorkbookSchema.parse(result.workbook),
+              outcomes: result.outcomes,
+            };
           }}
         />
         <SheetSidebarSections {...core} />
@@ -509,7 +557,7 @@ export function SheetPanel() {
             setDirty(true);
           }}
           run={async (action, workbook, input) =>
-            reviewMutations[action].mutateAsync({ workbook, ...input } as never)
+            reviewMutations[action].mutateAsync({ workbook, ...input } as never) as Promise<never>
           }
         />
         <SheetViewSection
@@ -519,7 +567,7 @@ export function SheetPanel() {
             setDirty(true);
           }}
           run={async (action, workbook, input) =>
-            viewMutations[action].mutateAsync({ workbook, ...input } as never)
+            viewMutations[action].mutateAsync({ workbook, ...input } as never) as Promise<never>
           }
         />
         <SheetRulesSection

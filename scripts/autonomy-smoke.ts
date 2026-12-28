@@ -413,7 +413,7 @@ check(
 // Merge-artefact gate (autonomy item 17): markers assembled at runtime
 // so this file passes its own gate.
 {
-  const marker = '<'.repeat(7) + ' HEAD';
+  const marker = `${'<'.repeat(7)} HEAD`;
   check(
     'merge-artefacts flags conflict marker + duplicate JSON key',
     scanArtefacts('src/x.ts', `a\n${marker}\nb`).length === 1 &&

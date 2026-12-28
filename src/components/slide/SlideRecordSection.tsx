@@ -470,6 +470,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           </section>
           <div className="grid grid-cols-2 gap-1">
             <NumericInput
+              id="slide-record-teleprompter-speed"
               aria-label="Teleprompter speed"
               value={s.teleprompterSpeed}
               min={0.25}
@@ -478,6 +479,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
               onChange={(v) => set({ teleprompterSpeed: v })}
             />
             <NumericInput
+              id="slide-record-teleprompter-font-size"
               aria-label="Teleprompter font size"
               value={s.teleprompterFontSize}
               min={12}
@@ -697,6 +699,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         {t('slide.cameoSlide', { defaultValue: 'Cameo on this slide' })}
       </label>
       <NumericInput
+        id="slide-record-seconds-per-slide"
         aria-label="Seconds per slide"
         value={s.secondsPerSlide}
         min={1}

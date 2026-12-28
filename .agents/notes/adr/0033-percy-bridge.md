@@ -1,6 +1,6 @@
-# ADR-0013: Percy bridge via file mailbox
+# ADR-0033: Percy bridge via file mailbox (superseded)
 
-- Status: Accepted 2026-12-27
+- Status: Superseded by [ADR-0013](0013-assistant-bridge.md) (generalised assistant bridge); renumbered 0013→0033 on 2026-12-28 to resolve the duplicate ADR number
 - Date: 2026-12-27 (backfilled from AGENTS.md/README/git history)
 
 ## Context

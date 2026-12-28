@@ -3,6 +3,21 @@ import type { SlideDeck, SlideShape, SlideTheme } from '@/lib/slide-model';
 /** Slide §2.3 Font engine (slice 6): pure character formatting shared by
  * the panel, the server procedures (auto-MCP) and PPTX conversion. */
 
+/** Shared slide type scale (pt): every default/placeholder text size in
+ * the slide domain comes from here, never a bare literal at the call
+ * site (styling ratchet, docs/plans/styling-ratchet-gate.md). */
+export const SLIDE_FONT_SIZE = {
+  footnote: 12,
+  caption: 14,
+  small: 16,
+  body: 18,
+  lead: 20,
+  heading: 24,
+  subtitle: 28,
+  title: 40,
+  display: 44,
+} as const;
+
 export const FONT_CATALOGUE = [
   'Calibri',
   'Calibri Light',
@@ -148,7 +163,7 @@ export function clearFormatting(shape: SlideShape, theme: SlideTheme): SlideShap
   return {
     ...shape,
     fontFamily: theme.bodyFont,
-    fontSize: 24,
+    fontSize: SLIDE_FONT_SIZE.heading,
     bold: false,
     italic: false,
     underline: false,

@@ -69,7 +69,7 @@ export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
               key={id}
               className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5"
             >
-              <Icon size={16} animateOnHover />
+              <Icon className="size-4" animateOnHover />
               <span className="min-w-0 flex-1 truncate text-sm">{panelTitle(id)}</span>
               {pinned ? (
                 <>

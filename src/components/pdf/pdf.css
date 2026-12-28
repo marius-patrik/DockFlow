@@ -16,7 +16,7 @@
   inset: 0;
   overflow: clip;
   opacity: 1;
-  line-height: 1;
+  line-height: var(--leading-flat);
   letter-spacing: normal;
   word-spacing: normal;
   -webkit-text-size-adjust: none;

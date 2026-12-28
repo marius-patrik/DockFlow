@@ -26,7 +26,7 @@ import {
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle } from '@/lib/kicad/manufacturing';
-import type { CornerMode, RouterMode, ViaType } from '@/lib/kicad/routing';
+import type { CornerMode, RouterMode, ViaSize, ViaType } from '@/lib/kicad/routing';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -84,6 +84,16 @@ export function useBoardEditorState({
   const [routerMode, setRouterMode] = useState<RouterMode>('highlight');
   const [viaType, setViaType] = useState<ViaType>('through');
   const [routeWidth, setRouteWidth] = useState(0.25);
+  const [viaSize, setViaSize] = useState<ViaSize>(() => ({
+    diameter: board.setup.viaSize,
+    drill: board.setup.viaDrill,
+  }));
+  const [diffPairSize, setDiffPairSize] = useState({ width: 0.2, gap: 0.2 });
+  const [snapToPads, setSnapToPads] = useState(true);
+  const [optimize, setOptimize] = useState(true);
+  const [removeRedundant, setRemoveRedundant] = useState(true);
+  const [netColour, setNetColour] = useState<string | null>(null);
+  const [isolatedNet, setIsolatedNet] = useState(false);
   const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
   const trpc = useTRPC();
   const refillZonesMutation = useMutation(trpc.kicad.zones.refill.mutationOptions());
@@ -346,6 +356,20 @@ export function useBoardEditorState({
     setViaType,
     routeWidth,
     setRouteWidth,
+    viaSize,
+    setViaSize,
+    diffPairSize,
+    setDiffPairSize,
+    snapToPads,
+    setSnapToPads,
+    optimize,
+    setOptimize,
+    removeRedundant,
+    setRemoveRedundant,
+    netColour,
+    setNetColour,
+    isolatedNet,
+    setIsolatedNet,
     zonePoints,
     setZonePoints,
     trpc,

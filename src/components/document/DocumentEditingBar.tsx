@@ -132,7 +132,7 @@ export function DocumentEditingBar({
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={16} />
+          <HoverAnimatedIcon icon={XIcon} className="size-4" />
         </Button>
       </div>
 
@@ -328,7 +328,7 @@ export function DocumentEditingBar({
                   }
                   onClick={() => toggleDocumentObjectHidden(editor, object)}
                 >
-                  {object.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                  {object.hidden ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
                 </Button>
                 <Button
                   size="sm"
@@ -337,7 +337,7 @@ export function DocumentEditingBar({
                   aria-label={t('document.moveUp', 'Move up')}
                   onClick={() => moveDocumentObject(editor, object, -1)}
                 >
-                  <ArrowUp size={14} />
+                  <ArrowUp className="size-3.5" />
                 </Button>
                 <Button
                   size="sm"
@@ -346,7 +346,7 @@ export function DocumentEditingBar({
                   aria-label={t('document.moveDown', 'Move down')}
                   onClick={() => moveDocumentObject(editor, object, 1)}
                 >
-                  <ArrowDown size={14} />
+                  <ArrowDown className="size-3.5" />
                 </Button>
               </div>
             ))

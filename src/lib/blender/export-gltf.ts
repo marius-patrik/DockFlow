@@ -352,9 +352,7 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
             ? evaluateMetaballFamilyMesh(document, object, true)
             : object.kind === 'volume' && object.volume
               ? evaluateVolumeMesh(object.volume)
-              : object.kind === 'greasePencil' && object.greasePencil
-                ? greasePencilMesh(object.greasePencil, 1)
-                : null;
+              : null;
     if (!object.mesh && !curveMesh && (object.kind !== 'primitive' || !object.primitive)) continue;
     const baseMesh =
       object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
@@ -560,6 +558,66 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       ],
     });
   }
+  // Grease Pencil data-blocks are document-level (not objects):
+  // export each as a ribbon-mesh node (glTF has no stroke type).
+  const meshIndexByGreasePencil = new Map<string, number>();
+  for (const greasePencil of document.greasePencils ?? []) {
+    const geometry = meshGeometry(greasePencilMesh(greasePencil, 1));
+    if (geometry.positions.length === 0 || geometry.indices.length === 0) continue;
+    const posView = addBuffer(Buffer.from(new Float32Array(geometry.positions).buffer), 34962);
+    const normView = addBuffer(Buffer.from(new Float32Array(geometry.normals).buffer), 34962);
+    const idxView = addBuffer(Buffer.from(new Uint32Array(geometry.indices).buffer), 34963);
+    const posAccessor = accessors.length;
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < geometry.positions.length; i += 3) {
+      for (let axis = 0; axis < 3; axis++) {
+        const value = geometry.positions[i + axis] as number;
+        min[axis] = Math.min(min[axis] as number, value);
+        max[axis] = Math.max(max[axis] as number, value);
+      }
+    }
+    accessors.push({
+      bufferView: posView,
+      componentType: 5126,
+      count: geometry.positions.length / 3,
+      type: 'VEC3',
+      min,
+      max,
+    });
+    accessors.push({
+      bufferView: normView,
+      componentType: 5126,
+      count: geometry.normals.length / 3,
+      type: 'VEC3',
+    });
+    accessors.push({
+      bufferView: idxView,
+      componentType: 5125,
+      count: geometry.indices.length,
+      type: 'SCALAR',
+    });
+    materials.push({
+      name: `${greasePencil.name} Material`,
+      pbrMetallicRoughness: {
+        baseColorFactor: [0, 0, 0, 1],
+        metallicFactor: 0,
+        roughnessFactor: 0.8,
+      },
+    });
+    meshIndexByGreasePencil.set(greasePencil.id, meshes.length);
+    meshes.push({
+      name: greasePencil.name,
+      primitives: [
+        {
+          // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
+          attributes: { POSITION: posAccessor, NORMAL: posAccessor + 1 },
+          indices: posAccessor + 2,
+          material: materials.length - 1,
+        },
+      ],
+    });
+  }
   const cameras: unknown[] = [];
   const cameraIndexByObject = new Map<string, number>();
   for (const object of document.objects) {
@@ -642,7 +700,6 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
           ? { dockflowAreaLight: object.light }
           : {}),
         ...(object.kind === 'speaker' && object.speaker ? { dockflowSpeaker: object.speaker } : {}),
-        ...(object.kind === 'greasePencil' ? { dockflowGreasePencil: 'ribbon-mesh-fallback' } : {}),
         ...(object.kind === 'empty' && object.empty ? { dockflowEmpty: object.empty } : {}),
         ...(object.kind === 'volume' && object.volume
           ? {
@@ -674,15 +731,29 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       },
     };
   });
-  const roots = document.objects
-    .filter((o) => !o.parentId || !nodeIndexByObject.has(o.parentId))
-    .map((o) => nodeIndexByObject.get(o.id));
+  const greasePencilNodes = (document.greasePencils ?? [])
+    .filter((greasePencil) => meshIndexByGreasePencil.has(greasePencil.id))
+    .map((greasePencil) => ({
+      name: greasePencil.name,
+      mesh: meshIndexByGreasePencil.get(greasePencil.id),
+      extras: {
+        dockflowKind: 'greasePencil',
+        dockflowId: greasePencil.id,
+        dockflowGreasePencil: 'ribbon-mesh-fallback',
+      },
+    }));
+  const roots = [
+    ...document.objects
+      .filter((o) => !o.parentId || !nodeIndexByObject.has(o.parentId))
+      .map((o) => nodeIndexByObject.get(o.id)),
+    ...greasePencilNodes.map((_, i) => nodes.length + i),
+  ];
   const buffer = Buffer.concat(bufferChunks);
   return JSON.stringify({
     asset: { version: '2.0', generator: 'Dockflow Blender editor' },
     scene: 0,
     scenes: [{ name, nodes: roots }],
-    nodes,
+    nodes: [...nodes, ...greasePencilNodes],
     meshes,
     cameras,
     ...(lights.length > 0

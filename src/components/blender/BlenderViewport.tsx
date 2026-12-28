@@ -203,7 +203,7 @@ export function BlenderViewport(props: BlenderViewportProps) {
         const particleSignature = JSON.stringify(
           (doc.particleSystems ?? []).filter((system) => system.objectId === object.id),
         );
-        const signature = `${stateRef.current.particleFrame ?? 30}:${particleSignature}:${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.greasePencil ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${stateRef.current.particleFrame ?? 30}:${particleSignature}:${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.kind === 'greasePencil' ? (doc.greasePencils ?? object.greasePencil ?? null) : null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -690,7 +690,8 @@ export function BlenderViewport(props: BlenderViewportProps) {
       if (renderer) {
         const prefs = normalizeWorkspaces(doc).preferences;
         renderer.setPixelRatio(blenderPixelRatio(prefs, window.devicePixelRatio));
-        Object.assign(renderer, { toneMappingExposure: blenderToneExposure(prefs) });
+        if ('toneMappingExposure' in renderer)
+          renderer.toneMappingExposure = blenderToneExposure(prefs);
         if (orbit) {
           orbit.zoomToCursor = blenderZoomToMouse(prefs);
           const style = blenderOrbitStyle(prefs);

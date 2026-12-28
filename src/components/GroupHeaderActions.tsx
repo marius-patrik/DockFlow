@@ -63,7 +63,7 @@ function NewTabMenu({
               className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
               onPointerDown={(event) => event.stopPropagation()}
             >
-              <Plus className="size-4" strokeWidth={1.75} />
+              <Plus className="size-4" />
             </button>
           }
         />
@@ -74,14 +74,14 @@ function NewTabMenu({
           <DropdownMenuItem onClick={() => openPanelInGroup('document', group)}>
             {(() => {
               const Icon = PANEL_ICONS.document;
-              return <Icon size={16} animateOnHover />;
+              return <Icon className="size-4" animateOnHover />;
             })()}
             New document / code file
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
             {(() => {
               const Icon = PANEL_ICONS.flow;
-              return <Icon size={16} animateOnHover />;
+              return <Icon className="size-4" animateOnHover />;
             })()}
             New diagram
           </DropdownMenuItem>
@@ -93,7 +93,7 @@ function NewTabMenu({
             const Icon = PANEL_ICONS[id];
             return (
               <DropdownMenuItem key={id} onClick={() => openPanelInGroup(id, group)}>
-                <Icon size={16} animateOnHover />
+                <Icon className="size-4" animateOnHover />
                 {panelTitle(id)}
               </DropdownMenuItem>
             );
@@ -220,21 +220,15 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       data-group-id={group.id}
     >
       {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}
-      {button(
-        'Split right',
-        <Columns2 className="size-4" strokeWidth={1.75} />,
-        () => split('right'),
-        { disabled: !canSplit },
-      )}
-      {button(
-        'Split below',
-        <Rows2 className="size-4" strokeWidth={1.75} />,
-        () => split('below'),
-        { disabled: !canSplit },
-      )}
+      {button('Split right', <Columns2 className="size-4" />, () => split('right'), {
+        disabled: !canSplit,
+      })}
+      {button('Split below', <Rows2 className="size-4" />, () => split('below'), {
+        disabled: !canSplit,
+      })}
       {button(
         'Float group',
-        <PictureInPicture2 className="size-4" strokeWidth={1.75} />,
+        <PictureInPicture2 className="size-4" />,
         // floatGroup (not containerApi.addFloatingGroup): Dockview
         // silently refuses edge groups, so the secondary panel could
         // never float; the helper routes its panels via a grid group.
@@ -243,11 +237,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       )}
       {button(
         maximized ? 'Restore group' : 'Maximize group',
-        maximized ? (
-          <Minimize className="size-4" strokeWidth={1.75} />
-        ) : (
-          <Maximize className="size-4" strokeWidth={1.75} />
-        ),
+        maximized ? <Minimize className="size-4" /> : <Maximize className="size-4" />,
         () => (maximized ? api.exitMaximized() : api.maximize()),
         { active: maximized, disabled: panels.length === 0 && !maximized },
       )}
@@ -260,7 +250,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
           : edgeArea === 'sidebar'
             ? 'Close secondary sidebar'
             : 'Close group',
-        <X className="size-4" strokeWidth={1.75} />,
+        <X className="size-4" />,
         closeGroup,
         {
           destructive: true,

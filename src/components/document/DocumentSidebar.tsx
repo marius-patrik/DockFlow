@@ -121,7 +121,7 @@ export function DocumentSidebar({
             aria-selected={tab === id}
             onClick={() => onTabChange(id)}
           >
-            <HoverAnimatedIcon icon={icon} size={14} />
+            <HoverAnimatedIcon icon={icon} className="size-3.5" />
             <span className="truncate">{label}</span>
             {id === 'comments' && comments.filter((c) => !c.resolved).length > 0 ? (
               <span className="text-[10px] opacity-60">
@@ -406,7 +406,7 @@ export function DocumentSidebar({
               />
               {t('document.pageNumbers', 'Page numbers')}
             </label>
-            <p className="text-[11px] leading-snug opacity-60">
+            <p className="text-[11px] leading-ui opacity-60">
               {t(
                 'document.pageSetupHint',
                 'Page setup drives the Typst template for PDF export and the editor page shape.',

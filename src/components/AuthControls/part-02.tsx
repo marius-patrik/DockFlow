@@ -1,4 +1,5 @@
 /** Part 2 of 2 — split from ../AuthControls.tsx; entry re-exports all parts. */
+
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';

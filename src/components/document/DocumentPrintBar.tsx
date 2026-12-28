@@ -216,7 +216,7 @@ export function DocumentPrintBar({
           onClick={onClose}
           className="rounded p-1 hover:bg-muted"
         >
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </button>
       </div>
 

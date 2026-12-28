@@ -69,10 +69,12 @@
   --tracking-header: 0.025em;
   --tracking-label: 0em;
   --tracking-body: 0em;
+  --tracking-code: 0.2em;
   --leading-ui: 1.4;
   --leading-prose: 1.625;
   --leading-code: 1.5;
   --leading-list: 1.45;
+  --leading-flat: 1;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
   /* Icon scale: exactly three shared tokens (docs/plans/icon-size-tokens.md).
@@ -81,6 +83,8 @@
   --icon-size: 1rem;
 }
 :root {
+  --tracking-code: 0.2em;
+  --leading-flat: 1;
   --icon-size-sm: calc(var(--icon-size) * 0.875);
   --icon-size-lg: calc(var(--icon-size) * 1.25);
 }
@@ -112,40 +116,17 @@ svg.lucide.size-4,
   width: var(--icon-size);
   height: var(--icon-size);
 }
-svg.lucide.size-4\.5,
-[data-icon].size-4\.5,
-svg.lucide.size-5,
-[data-icon].size-5,
-svg.lucide.size-6,
-[data-icon].size-6,
-svg.lucide.size-7,
-[data-icon].size-7,
-svg.lucide.size-8,
-[data-icon].size-8,
-svg.lucide.size-9,
-[data-icon].size-9,
-svg.lucide.size-10,
-[data-icon].size-10,
-svg.lucide.size-12,
-[data-icon].size-12,
-svg.lucide.size-14,
-[data-icon].size-14,
-svg.lucide.size-16,
-[data-icon].size-16,
-svg.lucide.size-20,
-[data-icon].size-20,
-svg.lucide.size-24,
-[data-icon].size-24,
-svg.lucide.size-28,
-[data-icon].size-28,
-svg.lucide.size-32,
-[data-icon].size-32,
-svg.lucide.size-40,
-[data-icon].size-40,
-svg.lucide.size-44,
-[data-icon].size-44,
-svg.lucide.size-48,
-[data-icon].size-48 {
+/* Large bucket: any other size-* step (>= size-4.5) without enumerating
+   every step; explicit token classes size-(--icon-size*) pass through. */
+:where(svg.lucide, [data-icon])[class*="size-"]:not([class*="size-("]):not(
+  .size-1,
+  .size-1\.5,
+  .size-2,
+  .size-2\.5,
+  .size-3,
+  .size-3\.5,
+  .size-4
+) {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
 }
@@ -483,7 +464,7 @@ svg.lucide.size-48,
   --border-style: solid;
   --label-fade-width: 0px;
   --badge-min-size: 14px;
-  --badge-font-size: 9px;
+  --badge-font-size: var(--text-micro);
   --badge-offset-x: 4px;
   --badge-offset-y: 6px;
   --badge-radius: var(--radius-full);
@@ -932,12 +913,12 @@ svg.lucide.size-48,
   );
   --palette-group-header-padding-x: 0.5rem;
   --palette-group-header-padding-y: 0.375rem;
-  --palette-group-header-font-size: 0.75rem;
+  --palette-group-header-font-size: var(--text-caption);
   --palette-group-header-color: var(--muted-foreground);
   --palette-group-header-font-weight: 500;
   --palette-group-header-text-transform: none;
   --palette-shortcut-color: var(--muted-foreground);
-  --palette-shortcut-font-size: 0.75rem;
+  --palette-shortcut-font-size: var(--text-caption);
   --palette-shortcut-background: transparent;
   --palette-shortcut-radius: 0.25rem;
   --palette-shortcut-padding-x: 0px;
@@ -955,7 +936,7 @@ svg.lucide.size-48,
   --tooltip-radius: var(--radius-md);
   --tooltip-padding-x: 0.75rem;
   --tooltip-padding-y: 0.375rem;
-  --tooltip-font-size: 0.75rem;
+  --tooltip-font-size: var(--text-caption);
   --tooltip-shadow: none;
   --toast-width: 24rem;
   --toast-radius: 1rem;
@@ -1006,7 +987,7 @@ svg.lucide.size-48,
   --kbd-radius: var(--radius-sm);
   --kbd-background: var(--muted);
   --kbd-foreground: var(--muted-foreground);
-  --kbd-font-size: 0.75rem;
+  --kbd-font-size: var(--text-caption);
   --kbd-font-weight: 500;
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
@@ -1108,7 +1089,7 @@ svg.lucide.size-48,
   --breadcrumb-padding-x: 8px;
   --breadcrumb-gap: 2px;
   --breadcrumb-font: inherit;
-  --breadcrumb-font-size: 12px;
+  --breadcrumb-font-size: var(--text-xs);
   --breadcrumb-font-weight: 400;
   --breadcrumb-foreground: var(--muted-foreground);
   --breadcrumb-active-foreground: var(--foreground);
@@ -1219,16 +1200,16 @@ svg.lucide.size-48,
   --dirty-indicator-radius: 999px;
   --dirty-indicator-rotation: 0deg;
   --status-error-background: color-mix(in oklch, var(--destructive) 10%, var(--card));
-  --status-error-foreground: var(--destructive);
+  --status-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --status-error-border: color-mix(in oklch, var(--destructive) 40%, var(--border));
   --status-warning-background: color-mix(in oklch, var(--warning) 12%, var(--card));
-  --status-warning-foreground: var(--warning);
+  --status-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
   --status-warning-border: color-mix(in oklch, var(--warning) 45%, var(--border));
   --status-info-background: color-mix(in oklch, var(--info) 10%, var(--card));
-  --status-info-foreground: var(--info);
+  --status-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --status-info-border: color-mix(in oklch, var(--info) 40%, var(--border));
   --status-success-background: color-mix(in oklch, var(--success) 10%, var(--card));
-  --status-success-foreground: var(--success);
+  --status-success-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --status-success-border: color-mix(in oklch, var(--success) 40%, var(--border));
   --font-feature-settings: normal;
   --font-sidebar: var(--font-sans);
@@ -3061,7 +3042,7 @@ html[data-touch-mode="on"] {
   letter-spacing: var(--window-title-letter-spacing);
   text-transform: var(--window-title-transform);
   opacity: var(--window-title-opacity);
-  line-height: 1;
+  line-height: var(--leading-flat);
 }
 
 /* Editor breadcrumb bar (§T): geometry/colours from --breadcrumb-*
@@ -3074,7 +3055,7 @@ html[data-touch-mode="on"] {
   font-size: var(--breadcrumb-font-size);
   font-weight: var(--breadcrumb-font-weight);
   color: var(--breadcrumb-foreground);
-  line-height: 1;
+  line-height: var(--leading-flat);
 }
 [data-editor-breadcrumbs] [data-breadcrumb-segment] {
   gap: var(--breadcrumb-gap);
@@ -3409,8 +3390,8 @@ html {
   border: none;
   box-shadow: none;
   font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: 1;
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-flat);
 }
 /* Target the tab's own flex row, NOT .dv-tab > div: Dockview-React
    wraps tab content in .dv-react-part (h/w 100%), so the child
@@ -3429,7 +3410,7 @@ html {
   padding-inline: var(--tab-spacing);
 }
 .dv-tab .dockflow-tab-content > span {
-  line-height: 1;
+  line-height: var(--leading-flat);
 }
 /* Tab width bounds + group header surface (STYLING-ENGINE §O):
    defaults (0 / none / tab colours / 0 border) reproduce stock;
@@ -4396,7 +4377,7 @@ html.light {
     [data-slot="menubar-radio-item"]
   )[aria-checked="true"]:not([data-variant="destructive"])
 ):not([data-shell-element]) {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 /* The indicator rules below replace box-shadow (killing the old sidebar
    bar and shadow focus rings), so keyboard focus gets an inset outline
@@ -4946,7 +4927,7 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
   border-radius: var(--activitybar-start-radius);
   width: var(--activitybar-start-width);
   gap: 6px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-style: italic;
 }
 .activitybar-start-button:hover {
@@ -5641,7 +5622,7 @@ html .monaco-editor .find-widget {
 :root {
   --chat-column-width: 48rem;
   --chat-font-size: 0.875rem;
-  --chat-line-height: 1.625;
+  --chat-line-height: var(--leading-prose);
   --chat-user-bubble-background: color-mix(in oklch, var(--primary) 10%, transparent);
   --chat-user-bubble-radius: 1rem;
   --chat-user-bubble-padding-x: 0.875rem;
@@ -6283,33 +6264,45 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --input-background: transparent;
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
-  --error-foreground: var(--destructive);
-  --list-highlight-foreground: var(--ring);
+  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
   --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
   --menu-selection-background: var(--accent);
   --quick-input-list-focus-background: var(--accent);
   --notification-center-header-background: var(--card);
   --breadcrumb-focus-foreground: var(--foreground);
   --tree-indent-guides-stroke: var(--border);
-  --git-decoration-modified-foreground: var(--warning);
-  --git-decoration-deleted-foreground: var(--destructive);
-  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --git-decoration-deleted-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --git-decoration-ignored-foreground: var(--muted-foreground);
-  --git-decoration-conflicting-foreground: var(--destructive);
-  --git-decoration-added-foreground: var(--success);
+  --git-decoration-conflicting-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --editor-inactive-selection-background: color-mix(
     in oklch,
     var(--editor-selection) 45%,
     transparent
   );
   --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
-  --editor-whitespace-foreground: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  --editor-whitespace-foreground: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--foreground)
+  );
   --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
   --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
   --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
-  --editor-error-foreground: var(--destructive);
-  --editor-warning-foreground: var(--warning);
-  --editor-info-foreground: var(--info);
+  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --editor-gutter-background: var(--editor-background);
   --editor-gutter-modified-background: var(--info);
   --editor-gutter-added-background: var(--success);
@@ -6388,8 +6381,8 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --input-background: transparent;
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
-  --error-foreground: var(--destructive);
-  --list-highlight-foreground: var(--ring);
+  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
   --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
   --menu-selection-background: var(--accent);
   --quick-input-list-focus-background: var(--accent);
@@ -6397,25 +6390,37 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --breadcrumb-foreground: var(--muted-foreground);
   --breadcrumb-focus-foreground: var(--foreground);
   --tree-indent-guides-stroke: var(--border);
-  --git-decoration-modified-foreground: var(--warning);
-  --git-decoration-deleted-foreground: var(--destructive);
-  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --git-decoration-deleted-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --git-decoration-ignored-foreground: var(--muted-foreground);
-  --git-decoration-conflicting-foreground: var(--destructive);
-  --git-decoration-added-foreground: var(--success);
+  --git-decoration-conflicting-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --editor-inactive-selection-background: color-mix(
     in oklch,
     var(--editor-selection) 45%,
     transparent
   );
   --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
-  --editor-whitespace-foreground: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  --editor-whitespace-foreground: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--foreground)
+  );
   --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
   --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
   --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
-  --editor-error-foreground: var(--destructive);
-  --editor-warning-foreground: var(--warning);
-  --editor-info-foreground: var(--info);
+  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --editor-gutter-background: var(--editor-background);
   --editor-gutter-modified-background: var(--info);
   --editor-gutter-added-background: var(--success);

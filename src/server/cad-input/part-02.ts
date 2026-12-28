@@ -354,9 +354,9 @@ export const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('patch'),
-    sketchId: featureId.optional(),
-    z: num.optional(),
-    edgeCondition: z.enum(['free', 'tangent', 'curvature', 'g0', 'g1', 'g2']).optional(),
+    sketchId: featureId,
+    z: num,
+    edgeCondition: z.enum(['free', 'tangent', 'curvature']).optional(),
     guidePoints: z.array(vec3).max(512).optional(),
     boundary: z.array(vec3).max(1000).optional(),
     edgeConditions: z
@@ -417,10 +417,8 @@ export const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('form'),
-    primitive: z
-      .enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe'])
-      .optional(),
-    size: vec3.optional(),
+    primitive: z.enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe']),
+    size: vec3,
     origin: vec3.optional(),
     segments: z.tuple([num, num]).optional(),
     sourceFace: z.enum(['top', 'bottom']).optional(),

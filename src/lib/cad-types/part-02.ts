@@ -18,6 +18,7 @@ import type {
   CadMirrorFeature,
   CadMoveFeature,
   CadPatchEdgeCondition,
+  CadPatchNamedEdgeCondition,
   CadPatternFeature,
   CadPipeFeature,
   CadPrimitiveFeature,
@@ -54,9 +55,9 @@ import type { CadTransform } from './part-03';
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
   /** Legacy sketch patch: closed sketch profile at height `z`. */
-  sketchId?: string | undefined;
-  z?: number | undefined;
-  edgeCondition?: CadPatchEdgeCondition | undefined;
+  sketchId: string;
+  z: number;
+  edgeCondition?: CadPatchNamedEdgeCondition | undefined;
   guidePoints?: Array<[number, number, number]> | undefined;
   /**
    * Slice 32: with `boundary` set the patch instead fills that closed
@@ -94,6 +95,8 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
  */
 export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   kind: 'ruledSurface';
+  /** Exactly one source: two sketch `sections`, or `edgeA`+`edgeB`
+   * polylines (kernel warns and skips when neither is usable). */
   sections?: Array<{ sketchId: string; z: number; scale?: number | undefined }> | undefined;
   edgeA?: Array<[number, number, number]> | undefined;
   edgeB?: Array<[number, number, number]> | undefined;
@@ -112,6 +115,8 @@ export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
  */
 export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   kind: 'trimSurface';
+  /** Exactly one mode: `plane`+`offset`, or a `tool` (kernel warns
+   * and skips when neither is usable). */
   plane?: 'XY' | 'XZ' | 'YZ' | undefined;
   offset?: number | undefined;
   keep?: CadSurfaceKeep | undefined;
@@ -198,6 +203,8 @@ export type CadFormOperation =
   | { op: 'mergeEdges'; a: [number, number]; b: [number, number] }
   | {
       op: 'symmetry';
+      /** Exactly one mode: `plane`+`offset`, or a `tool` (kernel warns
+       * and skips when neither is usable). */
       plane?: 'XY' | 'XZ' | 'YZ' | undefined;
       offset?: number | undefined;
       clear?: boolean | undefined;
@@ -224,8 +231,8 @@ export type CadFormOperation =
  */
 export interface CadFormFeature extends CadSolidFeatureBase {
   kind: 'form';
-  primitive?: CadFormPrimitive | undefined;
-  size?: [number, number, number] | undefined;
+  primitive: CadFormPrimitive;
+  size: [number, number, number];
   origin?: [number, number, number] | undefined;
   segments?: [number, number] | undefined;
   sourceFace?: 'top' | 'bottom' | undefined;

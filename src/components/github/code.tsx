@@ -303,7 +303,7 @@ export function FileDetail({
           </ScrollArea>
         ) : mode === 'raw' ? (
           <ScrollArea className="h-full">
-            <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-relaxed">
+            <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-prose">
               {data.binary ? t('repository.code.binaryNoRaw') : text}
             </pre>
           </ScrollArea>
@@ -369,7 +369,7 @@ export function FileDetail({
                 ) : (
                   <pre
                     key={`code-${cell.source}`}
-                    className="overflow-auto rounded-md border border-border bg-muted/30 px-3 py-2 font-mono text-xs leading-relaxed"
+                    className="overflow-auto rounded-md border border-border bg-muted/30 px-3 py-2 font-mono text-xs leading-prose"
                   >
                     {cell.source}
                   </pre>

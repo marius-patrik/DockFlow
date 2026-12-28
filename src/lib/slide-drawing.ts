@@ -1,3 +1,4 @@
+import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   makeSlideShape,
   newSlideId,
@@ -9,10 +10,7 @@ import type { AlignMode } from './slide-operations';
 import { type GalleryShape, SHAPE_GALLERY_BASIC } from './slide-shape-gallery-basic';
 import { SHAPE_GALLERY_EXTENDED } from './slide-shape-gallery-extended';
 
-export {
-  type GalleryShape,
-  SHAPE_CATEGORIES,
-} from './slide-shape-gallery-basic';
+export { type GalleryShape, SHAPE_CATEGORIES } from './slide-shape-gallery-basic';
 
 /** Drawing (slice 8, §2.5 Home): shape gallery, quick styles, fill /
  * outline / effects projection, align / distribute / rotate / group.
@@ -57,7 +55,7 @@ export function makeGalleryShape(preset: string, theme: SlideTheme): SlideShape 
     y: 2.8,
     w: 2.5,
     h: isLine ? 0.05 : 1.6,
-    fontSize: 18,
+    fontSize: SLIDE_FONT_SIZE.body,
     color: '#ffffff',
     fontFamily: theme.bodyFont,
     fill: isLine ? 'transparent' : theme.accent,

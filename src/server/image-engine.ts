@@ -275,14 +275,15 @@ export function queueBackgroundTask(
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
     job.status = 'running';
+    const isCancelled = () => job.status === 'cancelled';
     try {
       const result = await run({
-        cancelled: () => (job.status as string) === 'cancelled',
+        cancelled: isCancelled,
         progress: (value) => {
           job.progress = Math.min(1, Math.max(0, value));
         },
       });
-      if ((job.status as string) === 'cancelled') return;
+      if (isCancelled()) return;
       const payload = JSON.stringify(result ?? null);
       jobResults.set(job.id, {
         name: `${label}.json`,
@@ -293,7 +294,7 @@ export function queueBackgroundTask(
       job.status = 'done';
       job.finishedAt = new Date().toISOString();
     } catch (error) {
-      if ((job.status as string) === 'cancelled') return;
+      if (isCancelled()) return;
       job.status = 'failed';
       job.error = error instanceof Error ? error.message : String(error);
       job.finishedAt = new Date().toISOString();

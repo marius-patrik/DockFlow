@@ -3042,6 +3042,8 @@ check(
       id: 'fo33',
       kind: 'form',
       name: 'Form box',
+      primitive: 'box',
+      size: [40, 40, 40],
       body: formBox,
       finish: 'solid',
       subdivision: 1,
@@ -3058,6 +3060,8 @@ check(
       id: 'fo33b',
       kind: 'form',
       name: 'Form sheet',
+      primitive: 'plane',
+      size: [40, 40, 0],
       body: formPrimitive('plane', 40, 2).body,
       finish: 'surface',
       subdivision: 1,
@@ -3074,6 +3078,8 @@ check(
       id: 'fo33c',
       kind: 'form',
       name: 'Form thick',
+      primitive: 'plane',
+      size: [40, 40, 0],
       body: formPrimitive('plane', 40, 2).body,
       finish: 'solid',
       thickenMm: 3,
@@ -3249,7 +3255,7 @@ check(
         transform: { translation: [30, 0, 0], rotation: [0, 0, 0] },
       },
     ],
-  } as never;
+  } as unknown as CadDesign;
   const rows = reconcileBodies(bodiesDesign, twoBodies.bodies ?? []);
   check(
     'per-body material mass',

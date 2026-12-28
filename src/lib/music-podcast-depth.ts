@@ -386,7 +386,7 @@ export function audiobookPlan(input: {
   const positionSec = Math.min(durationSec, Math.max(0, input.positionSec));
   const speed = Math.min(3, Math.max(0.5, input.speed ?? 1));
   const chapters: PodcastChapter[] = (input.chapters ?? [])
-    .map((raw) => {
+    .map((raw): PodcastChapter | null => {
       const startSec = finiteNumber(raw.startSec ?? raw.start_time);
       if (startSec === null || startSec < 0) return null;
       const endSec = finiteNumber(raw.endSec ?? raw.end_time);
@@ -402,8 +402,8 @@ export function audiobookPlan(input: {
         title: title.trim().slice(0, 300),
         imageUrl: '',
         linkUrl: '',
-        toc: true as boolean,
-      } satisfies PodcastChapter;
+        toc: true,
+      };
     })
     .filter((chapter): chapter is PodcastChapter => chapter !== null)
     .sort((a, b) => a.startSec - b.startSec);

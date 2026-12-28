@@ -579,6 +579,8 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
 
 /** Patch edge continuity: named (free/tangent/curvature) and G-continuity spellings. */
 export type CadPatchEdgeCondition = 'free' | 'tangent' | 'curvature' | 'g0' | 'g1' | 'g2';
+/** Named continuity for a patch's single edgeCondition (server schema). */
+export type CadPatchNamedEdgeCondition = 'free' | 'tangent' | 'curvature';
 export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
 export type CadSurfaceKeep = 'positive' | 'negative' | 'both';
 export type CadSurfaceExtensionType = 'natural' | 'linear';

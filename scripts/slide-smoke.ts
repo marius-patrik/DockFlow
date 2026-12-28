@@ -108,7 +108,12 @@ import {
   mediaInventory,
   parseWebVtt,
 } from '../src/lib/slide-media';
-import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
+import {
+  blankDeck,
+  makeSlideShape,
+  makeSlideTransition,
+  slideDeckSchema,
+} from '../src/lib/slide-model';
 import {
   alignShapeToSlide,
   arrangeShape,
@@ -184,13 +189,12 @@ const table = makeTableShape(3, 2);
 assert(table.table, 'table shape has table data');
 table.table.rows[1][0] = 'Alpha cell';
 const chart = makeChartShape();
-deck.slides[0].transition = {
-  ...deck.slides[0].transition,
+deck.slides[0].transition = makeSlideTransition({
   kind: 'fade',
   durationMs: 900,
   advanceOnClick: true,
   advanceAfterMs: 5000,
-};
+});
 deck.slides[0].shapes.push(
   makeSlideShape({
     kind: 'ellipse',
@@ -244,13 +248,7 @@ deck.showSlideNumber = true;
 deck.slides.push({
   ...createSlideFromLayout('section', deck),
   hidden: true,
-  transition: {
-    ...createSlideFromLayout('section', deck).transition,
-    kind: 'push',
-    durationMs: 600,
-    advanceOnClick: false,
-    advanceAfterMs: 0,
-  },
+  transition: makeSlideTransition({ kind: 'push', durationMs: 600, advanceOnClick: false }),
 });
 assert(visibleSlideIndexes(deck).join() === '0', 'hidden slide skipped in show');
 assert(countSlideTextMatches(deck, 'alpha') === 1, 'find counts table cells');

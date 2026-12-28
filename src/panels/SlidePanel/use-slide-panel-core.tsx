@@ -10,22 +10,10 @@ import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideIn
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { clickStepCount } from '@/lib/slide-animations';
-import {
-  PASTE_MODES,
-  type PasteMode,
-  pastePayload,
-  pushClipboardHistory,
-  type SlideClipboardPayload,
-  type SlideFormatPaint,
-  serializeClipboardPayload,
-  shapesPayload,
-  slidesPayload,
-} from '@/lib/slide-clipboard';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
 import { createSlideFromLayout } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import { deleteSlides } from '@/lib/slide-operations';
 import {
   captionText,
   keepShowInk,
@@ -38,7 +26,6 @@ import { transitionSound } from '@/lib/slide-transitions';
 import { useTRPC } from '@/lib/trpc';
 
 export const RECOVERY_KEY = 'dockflow-slide-recovery';
-export const PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
 
 export function useSlidePanelCore() {
   const { t } = useTranslation();
@@ -83,14 +70,6 @@ export function useSlidePanelCore() {
     locked: boolean;
   } | null>(null);
   const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
-  const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
-  const [clipboardOpen, setClipboardOpen] = useState(false);
-  const [defaultPasteMode, setDefaultPasteModeState] = useState<PasteMode>(() => {
-    const stored = localStorage.getItem(PASTE_MODE_KEY);
-    return PASTE_MODES.includes(stored as PasteMode) ? (stored as PasteMode) : 'keep-source';
-  });
-  const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
-  const [pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
   const [zoom, setZoom] = useState(1);
   const [editingPrefs, setEditingPrefs] = useState<SlideEditingPrefs>(loadEditingPrefs);
   const [findQuery, setFindQuery] = useState('');
@@ -239,75 +218,6 @@ export function useSlidePanelCore() {
     if (!repeatAction || !selectedId) return;
     mutateShape(selectedId, repeatAction.patch);
   }, [mutateShape, repeatAction, selectedId]);
-
-  const copyPayload = useCallback((payload: SlideClipboardPayload) => {
-    setClipboardHistory((history) => pushClipboardHistory(history, payload));
-    void navigator.clipboard?.writeText(serializeClipboardPayload(payload)).catch(() => {});
-  }, []);
-  const doPaste = useCallback(
-    (payload: SlideClipboardPayload, mode: PasteMode = defaultPasteMode) => {
-      const result = pastePayload(deckRef.current, slideIndex, payload, mode);
-      mutate(result.deck);
-      setSlideIndex(result.slideIndex);
-      setSelectedId(result.selectedShapeId);
-      setPasteOptions(payload);
-    },
-    [defaultPasteMode, mutate, slideIndex],
-  );
-  const copySelection = useCallback(() => {
-    const current = deckRef.current;
-    if (selected) copyPayload(shapesPayload([selected], current.theme));
-    else {
-      const indexes = selectedSlides.length > 0 ? selectedSlides : [slideIndex];
-      copyPayload(
-        slidesPayload(
-          indexes.map((i) => current.slides[i]),
-          current.theme,
-        ),
-      );
-    }
-  }, [copyPayload, selected, selectedSlides, slideIndex]);
-  const cutSelection = useCallback(() => {
-    copySelection();
-    if (selected) {
-      mutateSlide((sl) => ({ ...sl, shapes: sl.shapes.filter((sh) => sh.id !== selected.id) }));
-      setSelectedId(null);
-    } else if (deckRef.current.slides.length > 1) {
-      const indexes = selectedSlides.length > 0 ? selectedSlides : [slideIndex];
-      mutate(deleteSlides(deckRef.current, indexes));
-      setSelectedSlides([]);
-      setSlideIndex(Math.max(0, slideIndex - 1));
-    }
-  }, [copySelection, mutate, mutateSlide, selected, selectedSlides, slideIndex]);
-  const pasteFromHistory = useCallback(() => {
-    const payload = clipboardHistory[0];
-    if (payload) doPaste(payload);
-    else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
-  }, [clipboardHistory, doPaste]);
-
-  const clipboard = {
-    copySelection,
-    cutSelection,
-    pasteFromHistory,
-    copyPayload,
-    doPaste,
-    pasteAll: () => {
-      for (const payload of [...clipboardHistory].reverse()) doPaste(payload);
-    },
-    clipboardHistory,
-    setClipboardHistory,
-    clipboardOpen,
-    setClipboardOpen,
-    defaultPasteMode,
-    setDefaultPasteMode: (mode: PasteMode) => {
-      setDefaultPasteModeState(mode);
-      localStorage.setItem(PASTE_MODE_KEY, mode);
-    },
-    painter,
-    setPainter,
-    pasteOptions,
-    setPasteOptions,
-  };
 
   const save = useCallback(async () => {
     if (!session) return;
@@ -579,10 +489,6 @@ export function useSlidePanelCore() {
     setTransitionPainter,
     selectedSlides,
     setSelectedSlides,
-    clipboardHistory,
-    setClipboardHistory,
-    painter,
-    setPainter,
     zoom,
     setZoom,
     editingPrefs,
@@ -619,15 +525,10 @@ export function useSlidePanelCore() {
     redo,
     historyJump,
     repeatLast,
-    doPaste,
-    copySelection,
-    cutSelection,
-    pasteFromHistory,
     save,
     addSlide,
     visibleIndexes,
     showSettings,
-    clipboard,
     presenter,
     captions,
     endShow,
