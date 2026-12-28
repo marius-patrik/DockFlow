@@ -3,14 +3,19 @@
  * that with like one script"). Serially lands every unmerged stack
  * tip into dev through a PR:
  *
- *   bun run land            # land all stack tips
+ *   bun run land            # land all stack tips (BATCHED by default)
+ *   bun run land --serial   # one PR per stack (old behaviour)
  *   bun run land --dry-run  # list tips / skipped, change nothing
  *   bun run land --limit 5  # land at most 5 stacks
  *   bun run land --only agent/foo,agent/bar
  *   bun run land --no-cleanup --skip-verify
  *   bun run land --batches 8   # max efficiency (Patrik 2026-12-28)
  *
- * Batch mode: clean stack tips are size-balanced into N batches;
+ * Batch mode is the DEFAULT (Patrik 2026-12-28 efficiency): serial
+ * landing under strict dev invalidates every other PR per merge and
+ * each re-runs full CI (median 5.7m). Default 4 batches, capped by
+ * tip count; --batches N overrides, --serial/--batches 0 opts out.
+ * Clean stack tips are size-balanced into N batches;
  * N batch branches off origin/dev pre-merge their tips in PARALLEL
  * worktrees (same union resolution; a failed tip is aborted and
  * reported, its batch continues), then batches land serially via
@@ -68,7 +73,19 @@ const cleanupLanded = flag('--cleanup-landed');
 const limit = Number(opt('--limit') ?? '0') || Number.POSITIVE_INFINITY;
 const only = (opt('--only') ?? '').split(',').filter(Boolean);
 const base = opt('--base') ?? 'dev';
-const batches = Number(opt('--batches') ?? opt('--parallel') ?? '0') || 0;
+const serial = flag('--serial');
+/** Default batch count when --batches is absent (pure, unit-tested). */
+export function defaultBatches(
+  tipCount: number,
+  requested: number | null,
+  serialFlag: boolean,
+): number {
+  if (serialFlag || requested === 0 || tipCount <= 1) return 0;
+  return Math.min(requested ?? 4, tipCount);
+}
+const batchesArg = opt('--batches') ?? opt('--parallel');
+const batchesRequested = batchesArg === undefined ? null : Number(batchesArg) || 0;
+let batches = 0; // resolved in main() once tip count is known
 const sshConfig = path.join(homedir(), '.ssh/config');
 const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
 const repoSlug = 'marius-patrik/DockFlow';
@@ -550,6 +567,27 @@ async function buildBatch(
     else failed.push(tip);
   }
   if (!skipVerify && landed.length > 0) {
+    // Local gate: format/lint-fix changed files in the batch and commit
+    // here, so no bot format push / CI format failure cycle follows.
+    const biome = [
+      path.join(dir, 'node_modules', '.bin', 'biome'),
+      path.join(root, 'node_modules', '.bin', 'biome'),
+    ].find((b) => existsSync(b));
+    const changed = lines(
+      (await git(['diff', '--name-only', `${baseRef}...HEAD`], dir)).out,
+    ).filter((f) => /\.(ts|tsx|js|jsx|json|css)$/.test(f) && existsSync(path.join(dir, f)));
+    if (biome && changed.length > 0) {
+      await run(
+        [biome, 'check', '--write', '--no-errors-on-unmatched', ...changed.slice(0, 400)],
+        dir,
+      );
+      const dirty = lines((await git(['status', '--porcelain'], dir)).out);
+      if (dirty.length > 0) {
+        await git(['add', '-A'], dir);
+        await git(['commit', '-m', 'style: biome format (land batch local gate)'], dir);
+        console.log(`  ${branch}: local gate formatted ${dirty.length} file(s)`);
+      }
+    }
     const problem = await verify(dir, branch, baseRef);
     if (problem) console.log(`  ${branch}: verify: ${problem} (batch still lands; CI gates)`);
   }
@@ -745,6 +783,7 @@ async function main() {
     `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
       `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,
   );
+  batches = defaultBatches(selected.length, batchesRequested, serial);
   const listing = await pool(selected, 16, async (t) => {
     const ahead = (await git(['rev-list', '--count', `${baseRef}..${t}`])).out.trim();
     const dir = wts.get(t);
