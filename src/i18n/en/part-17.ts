@@ -452,5 +452,10 @@ export default {
     exportPageCsv: 'Export page (CSV)',
     exportPageJson: 'Export page (JSON)',
     exportPageDone: 'Exported {{count}} rows to {{file}}',
+    dbConnecting: 'Connecting…',
+    dbConnectionFailed: 'Connection failed',
+    dbConnected: 'Connected',
+    dbConnectedBuiltin: 'Connected · built-in',
+    dbSsl: 'SSL',
   },
 };

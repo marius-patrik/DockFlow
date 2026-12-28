@@ -853,14 +853,16 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P2** Command blocks (Warp-style) with per-command actions.
 
 ### Database
-- [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
+- [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
   destructive SQL confirmation with row-count preview. (TODO row 61:
   `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE;
   writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
   honouring general.confirmDestructive; read-only never prompts.
   Row-count preview: `sqlRowCountPreview` counts each named table
   read-only before the confirm, EN/CS/SK, failed counts stated.
-  Remaining: connection-state audit.)
+  Connection state explicit in the sidebar (`databaseConnectionState`:
+  connecting/failed/connected + SSL in every state, built-in named,
+  EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,

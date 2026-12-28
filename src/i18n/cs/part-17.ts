@@ -620,5 +620,10 @@ export default {
     exportPageCsv: 'Exportovat stránku (CSV)',
     exportPageJson: 'Exportovat stránku (JSON)',
     exportPageDone: 'Exportováno {{count}} řádků do {{file}}',
+    dbConnecting: 'Připojování…',
+    dbConnectionFailed: 'Připojení selhalo',
+    dbConnected: 'Připojeno',
+    dbConnectedBuiltin: 'Připojeno · vestavěná',
+    dbSsl: 'SSL',
   },
 };
