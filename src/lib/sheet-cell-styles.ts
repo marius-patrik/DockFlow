@@ -838,3 +838,31 @@ function formatPatchFromStyleObject(style: Record<string, unknown>): SheetFormat
       reapplyToAssigned(next, stored);
       overwritten.push(existing.name);
   return { workbook: next, added, skipped, overwritten, renamed };
+type BorderEdgeName = 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp';
+// Encoded border keys (tl_br/bl_tr are the wire names) -> patch edge names.
+const BORDER_EDGE_KEYS: ReadonlyArray<readonly [string, BorderEdgeName]> = [
+  ['t', 'top'],
+  ['r', 'right'],
+  ['b', 'bottom'],
+  ['l', 'left'],
+  ['tl_br', 'diagonalDown'],
+  ['bl_tr', 'diagonalUp'],
+];
+function borderPatchFromStyleObject(
+  style: Record<string, unknown>,
+): SheetFormatPatch['border'] | undefined {
+  if (!bd || !Object.keys(bd).length) return undefined;
+  const edges: Partial<Record<BorderEdgeName, boolean>> = {};
+  let borderStyle: SheetBorderStyle | undefined;
+  let borderColor: string | undefined;
+  for (const [key, name] of BORDER_EDGE_KEYS) {
+    const edge = bd[key];
+    if (!edge?.s) continue;
+    edges[name] = true;
+    borderStyle ??= BORDER_BY_CODE[edge.s];
+    borderColor ??= edge.cl?.rgb;
+  return Object.keys(edges).length ? { edges, style: borderStyle, color: borderColor } : undefined;
+function applyAlignmentPatch(style: Record<string, unknown>, patch: SheetFormatPatch): void {
+  const border = borderPatchFromStyleObject(style);
+  if (border) patch.border = border;
+  applyAlignmentPatch(style, patch);
