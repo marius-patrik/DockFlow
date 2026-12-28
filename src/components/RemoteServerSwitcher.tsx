@@ -30,9 +30,9 @@ import {
   recheckRemoteSession,
   restorePersistedRemoteServer,
 } from '@/lib/remote-servers/connect-remote-server';
+import { currentOriginServer } from '@/lib/remote-servers/current-origin-server';
 import { probeRemoteServer } from '@/lib/remote-servers/probe-remote-server';
 import {
-  activeRemoteServer,
   moveRemoteServer,
   removeRemoteServer,
   selectRemoteServer,
@@ -47,6 +47,7 @@ import type {
   RemoteServerEntry,
   RemoteServerRegistry,
 } from '@/lib/remote-servers/remote-server-types';
+import { shouldAutoOpenServerPicker } from '@/lib/remote-servers/should-auto-open-server-picker';
 import { forgetKnownHostKey } from '@/lib/remote-servers/ssh-login/known-host-keys';
 import {
   useActiveRemoteServer,
@@ -152,6 +153,11 @@ export function RemoteServerSwitcher() {
   const { registry, commit } = useRemoteServerRegistry();
   const [manageOpen, setManageOpen] = useState(false);
   const active = useActiveRemoteServer();
+  // Seeded/selected current origin is this server: status names it
+  // even though the seed is not made active (needs-auth trap).
+  const thisServer =
+    active ??
+    currentOriginServer(registry, typeof location === 'undefined' ? null : location.origin);
   const session = useRemoteSessionState();
   const chooseEntry = useChooseRemoteServer(commit);
 
@@ -182,7 +188,7 @@ export function RemoteServerSwitcher() {
           }
         >
           <Globe className="size-3.5" style={active?.color ? { color: active.color } : undefined} />
-          <span>{active?.name ?? t('remoteServers.none')}</span>
+          <span>{thisServer?.name ?? t('remoteServers.none')}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -190,7 +196,7 @@ export function RemoteServerSwitcher() {
             <DropdownMenuItem disabled>{t('remoteServers.empty')}</DropdownMenuItem>
           ) : (
             <DropdownMenuRadioGroup
-              value={active?.id ?? ''}
+              value={thisServer?.id ?? ''}
               onValueChange={(value) => void choose(value)}
             >
               {registry.servers.map((server) => (
@@ -270,7 +276,10 @@ export function RemoteServerStartupGate() {
   useEffect(() => {
     void restorePersistedRemoteServer();
   }, []);
-  const needsSelection = !activeRemoteServer(registry);
+  const needsSelection = shouldAutoOpenServerPicker(
+    registry,
+    typeof location === 'undefined' ? null : location.origin,
+  );
   if (dismissed || !needsSelection) return null;
 
   const dismiss = () => {
