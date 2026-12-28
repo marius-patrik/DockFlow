@@ -78,9 +78,13 @@ tracked feature-by-feature where that matters (`.agents/notes/parity/`).
    WCAG 2.2 AA, full keyboard operation, undo/data-loss protection,
    in-app help. The exhaustive prioritised checklist with acceptance
    criteria is `.agents/notes/UX-IMPROVEMENTS.md` (206 items, P0/P1/P2, screenshot
-   audit evidence); boxes flip only with verification. Ultracustomizable
-   is a feature: production polish works across all profiles/themes/
-   placements and never removes customisation.
+   audit evidence); boxes flip only with verification. Everything is
+   configurable (Patrik 2026-12-29): ultracustomizable is a feature —
+   every visual/behavioural value is user-configurable through settings +
+   theme registry, one setting/token applied consistently on every
+   surface; production polish works across all profiles/themes/placements
+   and never removes customisation. A setting that changes nothing, or a
+   style applied on only some surfaces, is a bug.
 
 ## 4. Shell / UX requirements
 

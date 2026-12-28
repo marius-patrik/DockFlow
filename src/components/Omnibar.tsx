@@ -274,7 +274,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
   );
   const barClass = cn(
-    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] hover:bg-(--omnibar-hover-background) text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets
     // the shell element's flex settings (wrapper + inner flex-1 in
     // ShellLayout) actually stretch or compress the bar in any region.
@@ -477,9 +477,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     disabled={suggestion.disabled}
                     className={cn(
                       'flex w-full items-center gap-2 rounded-(--panel-menu-row-radius) px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',
-                      index === highlighted
-                        ? 'bg-accent text-accent-foreground'
-                        : 'hover:bg-accent/60',
+                      index === highlighted ? '' : 'hover:bg-accent/60',
                     )}
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseEnter={() => setHighlighted(index)}

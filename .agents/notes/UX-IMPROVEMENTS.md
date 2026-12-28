@@ -1082,15 +1082,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
   Docs section, unit tests 8/8. Remaining: headless screenshot.)
-- [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
+- [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
   Settings, Files, Source Control, GitHub, Agent, Browser, Terminal,
   Document, Sheet — derived from the topic registry; open-the-panel
   action, tick-off steps reusing topic copy, progress + complete
   state, reset, persisted on device, EN/CS/SK, unit tests 3/3.
-  Remaining: topics/tutorials for the remaining panels (media, CAD,
-  PCB, 3D, Remote, Problems, Appearance); screenshot.)
+  Batch B: topics/tutorials now cover every registered panel —
+  Image, Slide, Vector, Problems, Remote, 3D, PCB, CAD, Music,
+  Video and Layout added with EN/CS/SK copy; tests assert every
+  PANEL_IDS entry resolves to a topic and a tutorial, i18n parity
+  green. Screenshot: workspace/screenshots/ux-batch-b/tutorials.png.)
 
 ## 17. Auth & account UX
 

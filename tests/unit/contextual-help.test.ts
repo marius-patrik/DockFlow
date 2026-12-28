@@ -1,28 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { CONTEXTUAL_HELP_TOPICS, contextualHelpTopic } from '../../src/lib/help/contextual-help';
+import { PANEL_IDS } from '../../src/lib/layout/panel-ids';
 
 describe('contextual help topics', () => {
-  test('the complex surfaces resolve to a topic', () => {
-    for (const panelId of [
-      'keychain',
-      'data',
-      'flow',
-      'settings',
-      'files',
-      'git',
-      'github',
-      'agent',
-      'browser',
-      'terminal',
-      'document',
-      'sheet',
-    ] as const) {
+  test('every registered panel resolves to a topic', () => {
+    for (const panelId of PANEL_IDS) {
       expect(contextualHelpTopic(panelId)?.panelId ?? '').toBe(panelId);
     }
   });
 
   test('topic-less and per-instance panels resolve to null', () => {
-    expect(contextualHelpTopic('music')).toBeNull();
     expect(contextualHelpTopic('editor:src/App.tsx')).toBeNull();
     expect(contextualHelpTopic('browser:abc')).toBeNull();
     expect(contextualHelpTopic('document:notes.md')).toBeNull();
