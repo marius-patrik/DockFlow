@@ -127,6 +127,7 @@ export const githubGistProcedures = {
     }),
 
   /** A file with content: null deletes that file from the gist. */
+
   githubUpdateGist: protectedProcedure
     .input(
       z.object({
@@ -207,6 +208,4 @@ export const githubGistProcedures = {
         createdAt: data.created_at,
       };
     }),
-
-  // --- Organizations and teams ----------------------------------------------
 };

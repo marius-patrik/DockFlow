@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { NOT_MINIMIZED } from '../../lib/github-comment-minimize';
 import { omitUndefined } from '../../lib/omit-undefined';
+import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { bodyInput, ownerInput, ownerRepoInput, pageInput } from './github-inputs';
@@ -64,6 +66,10 @@ export const githubIssueProcedures = {
           per_page: 100,
         }),
       );
+      const minimized = await fetchCommentMinimizedStates(
+        (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+        comments.map((comment) => comment.node_id),
+      );
       return {
         number: issue.number,
         title: issue.title,
@@ -81,11 +87,13 @@ export const githubIssueProcedures = {
         closedAt: issue.closed_at,
         comments: comments.slice(0, 500).map((comment) => ({
           id: comment.id,
+          nodeId: comment.node_id ?? null,
           body: comment.body ?? '',
           author: mapUser(comment.user),
           createdAt: comment.created_at,
           updatedAt: comment.updated_at,
           url: comment.html_url,
+          ...(minimized.get(comment.node_id) ?? NOT_MINIMIZED),
         })),
       };
     }),
@@ -145,6 +153,7 @@ export const githubIssueProcedures = {
     }),
 
   /** Comment on an issue or a pull request (same GitHub endpoint). */
+
   githubComment: protectedProcedure
     .input(
       ownerRepoInput.extend({
