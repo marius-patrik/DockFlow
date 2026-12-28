@@ -4,8 +4,8 @@ Status: **plan only, awaiting Patrik's approval to implement**
 (rewritten 2026-12-28 to Patrik's shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319,
-DECISIONS row 91. Plugin runtime/lifecycle/cooperation contract:
-`cordis-plugin-system.md` (TODO row 197, issue #570) — core boots
+DECISIONS row 61. Plugin runtime/lifecycle/cooperation contract:
+`cordis-plugin-system.md` (TODO row 45, issue #570) — core boots
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 
@@ -274,7 +274,7 @@ and agent slices that stop colliding in one manifest.
 - Import scan proves the moved package's manifest: every
   imported dep declared, every declared dep imported.
 - Docs same-change: this plan's step status, AGENTS.md
-  architecture, TODO/DECISIONS row 91, ops/systemd/CI paths.
+  architecture, TODO/DECISIONS row 60, ops/systemd/CI paths.
 
 ## Risks and mitigations
 

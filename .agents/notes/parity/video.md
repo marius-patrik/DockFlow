@@ -14,7 +14,7 @@
 > that lands + verifies the item, and note the verification method/date
 > if it is not obvious (e.g. `— verified 2026-12-27 vs fixture mkv`).
 >
-> Plan + contract: `docs/plans/video-player.md`. Items naming VLC
+> Plan + contract: `.agents/notes/plans/video-player.md`. Items naming VLC
 > services/protocols are parity targets served by Dockflow equivalents
 > (server ffmpeg pipeline), verified by behaviour, not by VLC branding.
 > "And more" items (§32) are Dockflow extensions beyond VLC.
@@ -30,7 +30,7 @@
   remux vs transcode decision, rendition ladder, subtitle/audio track
   selection state of record, watch position, and every operation in this
   list execute server-side (ADR-0017; tiers in
-  `docs/plans/video-player.md`).
+  `.agents/notes/plans/video-player.md`).
 - **Client capability probe is data, not processing**: the client reports
   `canPlayType`/`MediaSource.isTypeSupported`/display HDR facts; the
   server picks the pipeline from them.

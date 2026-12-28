@@ -96,7 +96,13 @@ async function git(args: string[]): Promise<string> {
 
 // --- Docs presence + freshness -------------------------------------------
 // Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
-const docFiles = ['.agents/AGENTS.md', '.agents/PRD.md', '.agents/notes/adr/README.md'];
+const docFiles = [
+  '.agents/AGENTS.md',
+  '.agents/PRD.md',
+  '.agents/PLAN.md',
+  'PLAN.md',
+  '.agents/notes/adr/README.md',
+];
 for (const f of inSection('docs') ? docFiles : []) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }

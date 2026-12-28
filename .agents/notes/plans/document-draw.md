@@ -1,6 +1,6 @@
 # Document Draw (Word parity §4) — contract
 
-Status: built (2026-12-27); §4 Draw 17/18 boxes checked, docx-package InkML embedding remains. Parity: `docs/parity/document.md` §4 Draw
+Status: built (2026-12-27); §4 Draw 17/18 boxes checked, docx-package InkML embedding remains. Parity: `.agents/notes/parity/document.md` §4 Draw
 (18 boxes). No new dependencies; no profile special cases.
 
 ## Model (`src/lib/document/draw.ts`, pure engine)

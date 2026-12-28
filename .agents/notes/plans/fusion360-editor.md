@@ -188,7 +188,7 @@ viewport colours follow theme stack with CAD overrides;
 Customisation sections; 317 parity boxes checked, unit tests 15/15
 + cad-smoke checks); slice 17 landed 2026-12-27 (Accessibility §18
 complete + i18n §19 core, contract
-`docs/plans/cad-accessibility-i18n.md`: prefs + design/component/
+`.agents/notes/plans/cad-accessibility-i18n.md`: prefs + design/component/
 render alt text persist with the design, colour-independent state
 descriptors, viridis/cividis/monochrome colour maps with labelled
 legends, viewport WCAG contrast check + high-contrast palette,
@@ -201,7 +201,7 @@ diagnostics, live language switch; `cad.accessibility*` auto-MCP;
 panel Accessibility section, EN/CS/SK `cadA11y.*` strings; 335
 parity boxes checked, unit tests 13/13 + cad-smoke checks); slice 18
 landed 2026-12-27 (Verification §20 complete, contract
-`docs/plans/cad-verification.md`: fixture corpus bracket/housing/
+`.agents/notes/plans/cad-verification.md`: fixture corpus bracket/housing/
 gear-blank/sheet-tray with analytic volume/area/centroid references,
 mass-properties + STEP round-trip + 19-kind feature-matrix kernel
 harnesses, pure assembly/sheet-metal/simulation/CAM/drawing/
@@ -215,7 +215,7 @@ true HDRI image-based lighting, gallery share links, per-instance
 mesh attribution for component-level animation rendering; CAM B-rep
 face/profile picking, body-mesh additive slicing.
 Implementation tracked in
-`docs/parity/fusion360.md` (720 items). Positive statements only;
+`.agents/notes/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and
 land only after his decision (repo rule: discuss dependencies first).
@@ -226,7 +226,7 @@ Dockflow contains a complete parametric CAD editor: sketch → solid/surface/
 form/sheet-metal modelling → assemblies with joints → simulation,
 generative design, CAM, drawings, render, animation — one design document,
 workspaces as panel modes, full Fusion 360 feature parity measured by
-`docs/parity/fusion360.md`. The design document, its history, and every
+`.agents/notes/parity/fusion360.md`. The design document, its history, and every
 computation live on the server; the client renders a tessellated viewport
 and captures input (ADR-0017 server-processing rule).
 
@@ -607,7 +607,7 @@ trade-offs stated; Patrik picks, then an ADR records the decision.
 
 ## Sequencing slices
 
-Implementation works through `docs/parity/fusion360.md` top-down; slices
+Implementation works through `.agents/notes/parity/fusion360.md` top-down; slices
 below order the dependency-heavy foundations so each slice ships a usable
 editor. Sketch + extrude first, per plan.
 

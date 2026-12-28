@@ -1,7 +1,7 @@
 # Music formats & codecs (slice 28)
 
 Contract for the Formats & codecs parity section
-(`docs/parity/music.md`), previously 0 checked despite playback and
+(`.agents/notes/parity/music.md`), previously 0 checked despite playback and
 quality transcodes existing since slices 1/19.
 
 ## Pure engine — `src/lib/music-formats.ts`

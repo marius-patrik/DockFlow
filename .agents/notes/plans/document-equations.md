@@ -1,6 +1,6 @@
 # Document — Equations (§16)
 
-Contract for the §16 Equations slice of `docs/parity/document.md`.
+Contract for the §16 Equations slice of `.agents/notes/parity/document.md`.
 Disjoint from merge-pending §5 Design, §7 References, §8 Mailings,
 §12 Sections, §13 Style Sets, §14 Tables and §15 Lists stacks: this
 slice touches only the equation engine, the Symbols bar equation tab,

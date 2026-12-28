@@ -1,6 +1,6 @@
 # Styling §W — profile inheritance + per-profile keybindings layer
 
-Contract for the last two §W boxes in `docs/STYLING-ENGINE.md`. General
+Contract for the last two §W boxes in `.agents/notes/STYLING-ENGINE.md`. General
 customisation only: inheritance and keybindings are profile-folder data
 over the shared stack machinery, never profile-identity branches.
 

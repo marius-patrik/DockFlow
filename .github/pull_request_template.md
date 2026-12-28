@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What changed and why. Link the TODO/BACKLOG/DECISIONS row (`.agents/TODO.md`, `.agents/BACKLOG.md`, `.agents/DECISIONS.md`) or issue. -->
+<!-- What changed and why. Link the PLAN row (`.agents/PLAN.md` TODO/BACKLOG/DECISIONS section) or issue. -->
 
 - TODO row / issue:
 - Base branch: `dev`
@@ -20,7 +20,7 @@
 - [ ] Targeted tests: `bun test <path>`
 - [ ] `bun run lint` / format on touched files
 - [ ] UI change: screenshot or live check attached, or marked not verified live
-- [ ] Owning `.agents/TODO.md` / `BACKLOG.md` / `DECISIONS.md` row updated in this change (status/counts/branch)
+- [ ] Owning `.agents/PLAN.md` row updated in this change (status/counts/branch)
 - [ ] Docs updated in this change (`README.md` / `AGENTS.md` / `docs/`)
       where behaviour, architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff

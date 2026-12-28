@@ -1,6 +1,6 @@
 # CAD §1 Documents & Projects — slice 19 contract
 
-Parity: `docs/parity/fusion360.md` §1 "Documents and projects" (27 boxes,
+Parity: `.agents/notes/parity/fusion360.md` §1 "Documents and projects" (27 boxes,
 1 checked before this slice — §1 was skipped while §§3–20 landed; the
 checklist's top-down rule makes it the next block).
 

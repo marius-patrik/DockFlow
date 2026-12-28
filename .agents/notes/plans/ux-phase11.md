@@ -1,6 +1,6 @@
 # UX phase 11 — UI zoom levels
 
-Contract for the §11 P1 box in `docs/UX-IMPROVEMENTS.md`: "Zoom levels
+Contract for the §11 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Zoom levels
 (UI scale 80–150%) as a setting + shortcuts, independent of browser
 zoom; layout survives each step."
 

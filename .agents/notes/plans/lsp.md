@@ -46,7 +46,7 @@ Real language intelligence everywhere code appears, from one system:
   go-to-definition, find-references, rename, code actions, symbols,
   hover/type info, formatting. No bespoke per-agent plumbing.
 - **Any host**: servers run where the code lives — Local or the
-  selected SSH host (docs/plans/ssh-hosts.md) — so paths, toolchains,
+  selected SSH host (.agents/notes/plans/ssh-hosts.md) — so paths, toolchains,
   venvs and `node_modules` resolve exactly as on that machine.
 
 ## Principles

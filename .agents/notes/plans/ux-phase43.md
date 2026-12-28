@@ -1,6 +1,6 @@
 # UX phase 43 — numeric-input adoption wave 10
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`:
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`:
 phases 32–42 covered Settings, smart defaults, port/table fields,
 Document bars, Keychain OTP, Slide/Vector inspectors, CAD sections,
 the optional variant, Document Picture/Chart and CAD optional/panel

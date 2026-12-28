@@ -1,6 +1,6 @@
 # KiCad placement depth — slice 37 contract
 
-Status: built (2026-12-27), parity 409/122. Parity: `docs/parity/kicad.md` §5
+Status: built (2026-12-27), parity 409/122. Parity: `.agents/notes/parity/kicad.md` §5
 "Placement" remainder — footprint properties (reference/value/fields/
 DNP/exclude flags), update footprint from library (per footprint/all),
 change footprint keeping position/nets, edit footprint in footprint

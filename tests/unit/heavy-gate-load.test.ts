@@ -41,7 +41,7 @@ async function runGate(env: Record<string, string>, timeoutSec = 1) {
   return { code, stdout, stderr };
 }
 
-describe('heavy-gate load wiring (row 112)', () => {
+describe('heavy-gate load wiring (row 12)', () => {
   test('overloaded box: exits 75 and never runs the command', async () => {
     // Load ceiling 0 + memory floor above any real value: overloaded
     // regardless of the host's current load.

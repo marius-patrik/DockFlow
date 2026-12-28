@@ -1,6 +1,6 @@
 # UX phase 35 — numeric-input adoption wave 2 (Document bars + Keychain OTP)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("the long tail of panel numeric fields"), after phase 34 shared the
 `NumericInput` component and adopted it in the port fields and the
 Document insert-table bar.

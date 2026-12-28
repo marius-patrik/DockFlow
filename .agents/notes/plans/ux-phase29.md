@@ -2,7 +2,7 @@
 
 Contract for §18 Forms P0 "Autocomplete/inputmode/autocapitalize
 correct per field (email, URL, code, search); paste never blocked"
-in `docs/UX-IMPROVEMENTS.md`. Phases 23–28 covered notifications,
+in `.agents/notes/UX-IMPROVEMENTS.md`. Phases 23–28 covered notifications,
 draft recovery and the composer send key; this phase fixes the
 keyboard/autofill contract of every shared text field at once.
 

@@ -9,7 +9,7 @@ Patrik: 'what exactly cant you have full parity bro just write down all the feat
 
 ## Decision
 
-`docs/parity/{sheet,slide,document}.md`: 854 + 596 + 789 = 2,239 checkboxes grouped by ribbon area incl. file-format round-trip, collaboration, accessibility, printing, macros/VBA status. Parity = every box checked + verified; implementation top-down; boxes flip only after verification, no partial/stub checks. Server-processing architecture stated in each doc.
+`.agents/notes/parity/{sheet,slide,document}.md`: 854 + 596 + 789 = 2,239 checkboxes grouped by ribbon area incl. file-format round-trip, collaboration, accessibility, printing, macros/VBA status. Parity = every box checked + verified; implementation top-down; boxes flip only after verification, no partial/stub checks. Server-processing architecture stated in each doc.
 
 ## Consequences
 

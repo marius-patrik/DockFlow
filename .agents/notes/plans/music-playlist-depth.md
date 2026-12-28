@@ -1,6 +1,6 @@
 # Music playlist depth (slice 37)
 
-Contract for closing Playlists boxes in `docs/parity/music.md`.
+Contract for closing Playlists boxes in `.agents/notes/parity/music.md`.
 No new dependencies, no profile special cases.
 
 ## Model

@@ -1,6 +1,6 @@
 # KiCad routing remainder (slice 42)
 
-Parity: `docs/parity/kicad.md` §5 Design rules / Routing. Custom design
+Parity: `.agents/notes/parity/kicad.md` §5 Design rules / Routing. Custom design
 rules landed slice 35; this slice closes the placement/routing remainder
 that was panel- or canvas-pending after slice 23.
 

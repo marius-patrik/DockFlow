@@ -1,7 +1,7 @@
 # Music dynamic mixes (slice 38)
 
 Contract for closing the Smart playlists & rules dynamic-mix boxes in
-`docs/parity/music.md`. No new dependencies, no profile special cases.
+`.agents/notes/parity/music.md`. No new dependencies, no profile special cases.
 
 ## Engine (`src/lib/music-dynamic-mixes.ts`, pure)
 

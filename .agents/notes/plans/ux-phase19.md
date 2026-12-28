@@ -1,6 +1,6 @@
 # UX phase 19 — localised relative/absolute time and file sizes
 
-Contract for the §19 P0 box in `docs/UX-IMPROVEMENTS.md`: "Dates/
+Contract for the §19 P0 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Dates/
 times/numbers/currency/file sizes localised; relative times with
 absolute tooltip; timezone shown where ambiguous."
 

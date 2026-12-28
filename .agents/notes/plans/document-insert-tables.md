@@ -1,7 +1,7 @@
 # Document Insert > Tables (Word parity §3)
 
 Status: implemented 2026-12-27. Contract for the Tables remainder of
-`docs/parity/document.md` §3 (the grid picker already existed; the full
+`.agents/notes/parity/document.md` §3 (the grid picker already existed; the full
 §14 table feature set, Draw Table and embedded Excel objects stay open).
 
 ## Engine — `src/lib/document/insert-tables.ts` (pure, no tiptap imports)

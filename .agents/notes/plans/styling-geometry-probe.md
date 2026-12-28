@@ -1,7 +1,7 @@
 # Styling slice: live geometry probe (§X authoring + §Y assertions)
 
 Status: implemented 2026-12-27 (branch `agent/styling-geometry-probe`).
-Checklist: `docs/STYLING-ENGINE.md` §X "Live geometry probe overlay
+Checklist: `.agents/notes/STYLING-ENGINE.md` §X "Live geometry probe overlay
 (spacing measurements) in edit mode"; §Y geometry assertions and §C
 verify gate are the headless follow-up — this slice builds the shared
 measurement engine both consume.

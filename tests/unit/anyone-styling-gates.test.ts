@@ -12,7 +12,7 @@ function sourceFiles(dir: string): string[] {
     .filter((file) => !vendor.some((prefix) => file.startsWith(prefix)));
 }
 
-describe('anyone + styling gates (rows 26/102)', () => {
+describe('anyone + styling gates (rows 16/21)', () => {
   const files = sourceFiles('src');
   test('no hardcoded /home/hatch in app source', () => {
     const offenders = files.filter((file) =>

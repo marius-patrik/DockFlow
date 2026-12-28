@@ -1,6 +1,6 @@
 # Image slice 21 — Camera Raw panel-by-panel verification (§36)
 
-Contract for Photoshop parity §36 (`docs/parity/photoshop.md`): every Camera
+Contract for Photoshop parity §36 (`.agents/notes/parity/photoshop.md`): every Camera
 Raw panel exists as data with its controls mapped to develop settings, the
 missing panel features are real server pixel work, and each panel is
 verified against a deterministic reference photo.

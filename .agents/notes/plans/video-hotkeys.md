@@ -4,7 +4,7 @@ Status: implemented (slice 24; parity 254/474).
 
 ## Goal
 
-Every VLC default hotkey in `docs/parity/video.md` §27 is a real,
+Every VLC default hotkey in `.agents/notes/parity/video.md` §27 is a real,
 rebindable Dockflow command scoped to the Video panel, replacing the
 hard-coded keydown handler in `use-video-playback.ts`. One catalogue is
 the source of truth for the panel, the sidebar reference, the server

@@ -1,6 +1,6 @@
 # Plan + contract: Music MCP & automation (slice 23)
 
-Status: implemented 2026-12-27 (see `docs/plans/music-app.md`).
+Status: implemented 2026-12-27 (see `.agents/notes/plans/music-app.md`).
 
 The whole `music.*` tRPC surface already auto-projects as MCP tools
 (ADR-0028). This slice closes the remaining MCP & automation parity

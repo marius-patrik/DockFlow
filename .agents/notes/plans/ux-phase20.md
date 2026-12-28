@@ -1,6 +1,6 @@
 # UX phase 20 — localised numbers, percents and absolute dates
 
-Contract for the remaining §19 P0 box in `docs/UX-IMPROVEMENTS.md`:
+Contract for the remaining §19 P0 box in `.agents/notes/UX-IMPROVEMENTS.md`:
 "Dates/times/numbers/currency/file sizes localised; relative times
 with absolute tooltip; timezone shown where ambiguous." Phase 19
 closed relative/absolute time and file sizes and annotated the

@@ -1,6 +1,6 @@
 # PCB slice 29 — schematic hierarchy
 
-Status: done (2026-12-27), parity 330 → 343 checked / 188 open (13 boxes flipped). Parity: `docs/parity/kicad.md` §2
+Status: done (2026-12-27), parity 330 → 343 checked / 188 open (13 boxes flipped). Parity: `.agents/notes/parity/kicad.md` §2
 "Labels and hierarchy" + sheet navigator, cross-sheet net highlight,
 annotation per sheet instance.
 

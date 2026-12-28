@@ -1,6 +1,6 @@
 # UX phase 31 — form summary adoption: connection, table, host forms
 
-Contract for the §18 Forms P0 remainder in `docs/UX-IMPROVEMENTS.md`:
+Contract for the §18 Forms P0 remainder in `.agents/notes/UX-IMPROVEMENTS.md`:
 phase 30 built the shared summary/required-mark components and wired
 the auth dialog; this phase adopts them in the other multi-field
 forms whose submit buttons silently disable instead of explaining.

@@ -6,7 +6,7 @@ const ROOT = path.join(import.meta.dir, '..', '..');
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), 'utf8');
 const config = JSON.parse(read('apps/native/tauri.conf.json'));
 
-describe('tauri desktop config (row 111)', () => {
+describe('tauri desktop config (row 31)', () => {
   test('identity, window and build wiring are coherent', () => {
     expect(config.productName).toBe('Dockflow');
     // Reverse-DNS identifier; changing it is a distribution decision
@@ -16,7 +16,7 @@ describe('tauri desktop config (row 111)', () => {
     expect(config.build.frontendDist).toBe('../../dist');
     expect(config.build.beforeBuildCommand).toContain('build');
     // Dev URL stays loopback: the desktop shell never points at a
-    // hardcoded remote origin by default (anyone programme, row 102).
+    // hardcoded remote origin by default (anyone programme, row 21).
     expect(new URL(config.build.devUrl).hostname).toBe('127.0.0.1');
     const [window] = config.app.windows;
     expect(window.title).toBe('Dockflow');

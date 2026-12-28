@@ -1,10 +1,12 @@
+---
+title: Dockflow AGENTS
+canonical: .agents/AGENTS.md
+role: rules, conventions, gotchas; self-maintaining: true; updated: 2026-12-28
+---
+
 # AGENTS.md — Dockflow
 
-Self-maintaining: **every agent that changes this repo updates this file in the
-same change** when it adds a panel/feature, changes architecture/conventions,
-discovers a gotcha, or fixes a bug class worth not repeating. Keep it short and
-accurate; delete stale lines instead of appending contradictions. Date entries
-that may age. Do not record secrets, tokens, or personal data here.
+**Self-maintaining frontmatter:** this file holds the rules; every agent updates it same-change for panels/features, architecture/conventions, gotchas and bug classes. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root symlink). Short, accurate, positive-only; date ageing entries; secrets/personal data stay out.
 
 ## What this is
 
@@ -47,9 +49,14 @@ Binaries in `~/workspace/tools/`.
   feature/system, write the plan + contracts (types, APIs, JSON schemas,
   hook interfaces, persistence, migration) in `.agents/notes/plans/` or ADR; build
   against the contract; update contract when reality changes.
-- **Docs positive-only and always current** (Patrik 2026-12-28): contracts, rules and docs state what the system is/does now, with current facts and next actions, kept up to date in the same change. Past info that is useless now is removed, not kept — no changelogs, maintenance logs, dated one-off reports, raw evidence or superseded sections; git history is the record. Judgement rule (gate rule below), applied same-change; no string-matching gate. Verify script enforces freshness.
-- **`.agents/TODO.md` + `.agents/BACKLOG.md` + `.agents/DECISIONS.md` are the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; split 2026-12-28):
-  one table per file, columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the file is the section. Split rule: DECISIONS = decisions awaiting Patrik; TODO = P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET); BACKLOG = frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row — no app parity work until the P0 categories are done, then move backlog rows into TODO as work proceeds. Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
+- **Docs positive-only and always current** (Patrik 2026-12-28): PLAN, PRD,
+  AGENTS, README, notes and plans state what the system is and does, with
+  current facts and next actions. Past info that is useless now is removed,
+  not kept: no changelogs, maintenance logs, dated one-off audit/review
+  reports, raw evidence dumps or superseded sections in artefacts — git
+  history is the record. Stale/negative framing gets rewritten in the same
+  change, never appended to. Agents apply this by judgement in the same change; no string-matching gate.
+- **`.agents/PLAN.md` is the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; one file 2026-12-28 15:02 CET, root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: DECISIONS = decisions awaiting Patrik (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs Patrik approval — do not implement until approved` marker, Active: no, and lives in DECISIONS — gate-enforced); TODO = fixes, audits, infra, landing, verification and completing/repairing already-implemented surfaces, client fully working — all planned fixes get done and nothing new is started, then Patrik tests the client (Patrik 2026-12-28 17:09 CET); BACKLOG = everything else: new implementation, new apps/parity, new features and plans for new things, carrying the `New implementation — BACKLOG until TODO fixes clear` marker, Active: no, gate-enforced — backlog rows move into TODO one programme at a time only after TODO clears and Patrik has tested the client, marker off same-change. Priority P0/P1/P2/P3 shared; numbers are sequential position 1..N in file order across all sections (Patrik 2026-12-28 15:54 CET — every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task** (Patrik 2026-12-28 21:21 CET): no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify, anything bigger explodes into constituent task rows same-change; Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -322,8 +329,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 - Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
   elsewhere; rule added only after the same mistake twice); coverage
   floor only rises (`scripts/coverage-ratchet.ts`). Binding rules +
-  gotchas only; architecture `.agents/notes/agents/architecture.md`, history
-  `.agents/notes/CHANGELOG-AGENTS.md`.
+  gotchas only; architecture `.agents/notes/agents/architecture.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
   `strict-plus-baseline.json`): error counts per flag
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
@@ -342,7 +348,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only: multipackage tree (row 91) + Cordis runtime contract `.agents/notes/plans/cordis-plugin-system.md` (row 197, core boots plugin-absent, manifest projection, typed services, runtime disable/remove/add; approval-gated). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `.agents/notes/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only: multipackage tree (DECISIONS row 55) + Cordis runtime contract `.agents/notes/plans/cordis-plugin-system.md` (DECISIONS row 64, core boots plugin-absent, manifest projection, typed services, runtime disable/remove/add; approval-gated). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/

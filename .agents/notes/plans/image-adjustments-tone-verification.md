@@ -1,6 +1,6 @@
 # Image slice 35 — Adjustments & Tone Verification (§50)
 
-Contract for parity §50 in `docs/parity/photoshop.md`, verifying the
+Contract for parity §50 in `.agents/notes/parity/photoshop.md`, verifying the
 §11 Colour, Tone & Adjustments surface. Follows the slice 30–34
 pattern: catalogue as data, pure engine, server probes, panel
 section, auto-MCP procedures. No new dependencies, no profile

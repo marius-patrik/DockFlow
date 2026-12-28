@@ -1,7 +1,7 @@
 # Styling §X — dock/rail preview in Settings
 
 Contract (2026-12-27). Status: implemented 2026-12-27
-(branch `agent/styling-dock-preview`). Checklist: `docs/STYLING-ENGINE.md` §X
+(branch `agent/styling-dock-preview`). Checklist: `.agents/notes/STYLING-ENGINE.md` §X
 ("Dock/rail preview in settings (miniature surface)").
 
 ## Behaviour
