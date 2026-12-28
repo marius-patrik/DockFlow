@@ -572,6 +572,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'var(--chrome-element-height)',
     light: 'var(--chrome-element-height)',
   },
+  // ONE uniform inline spacing inside every tab, every style/display
+  // mode/density: edge→icon = icon→text = text→close = close→edge.
+  // Pill subtracts its 1px border from the padding (see pill rule in
+  // index.css). 1.5x --shell-spacing is the one documented multiple,
+  // shared with sidebar menu/label inline inset.
   {
     group: 'Tabs',
     name: '--tab-spacing',
