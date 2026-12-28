@@ -12,10 +12,14 @@ import {
   Upload,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
 import type { QueueItem } from '@/lib/video-open';
@@ -75,6 +79,7 @@ export function VideoPlaylistSection(props: {
   onEnqueueTargets: (targets: string[]) => void;
   onPlayNextTargets: (targets: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
@@ -89,6 +94,7 @@ export function VideoPlaylistSection(props: {
   const [metaArtist, setMetaArtist] = useState('');
   const [metaAlbum, setMetaAlbum] = useState('');
   const [addTarget, setAddTarget] = useState('');
+  const [addSubmitted, setAddSubmitted] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
   const bookmarkImportRef = useRef<HTMLInputElement>(null);
 
@@ -215,6 +221,39 @@ export function VideoPlaylistSection(props: {
     ];
   });
 
+  const addErrors = addSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'video-queue-add-target', label: 'File, folder or URL', value: addTarget }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const requireAddTarget = (): boolean => {
+    setAddSubmitted(true);
+    const first = firstFormErrorFieldId(
+      validateRequiredText(
+        [{ fieldId: 'video-queue-add-target', label: 'File, folder or URL', value: addTarget }],
+        t('formFieldRequired'),
+      ),
+    );
+    if (first) {
+      focusFormField(first);
+      return false;
+    }
+    return true;
+  };
+  const submitEnqueue = () => {
+    if (!requireAddTarget()) return;
+    props.onEnqueueTargets([addTarget.trim()]);
+    setAddTarget('');
+    setAddSubmitted(false);
+  };
+  const submitPlayNext = () => {
+    if (!requireAddTarget()) return;
+    props.onPlayNextTargets([addTarget.trim()]);
+    setAddTarget('');
+    setAddSubmitted(false);
+  };
+
   const exportPlaylist = async (format: 'm3u' | 'xspf') => {
     if (activeId === null) return;
     const result = await queryClient
@@ -278,36 +317,35 @@ export function VideoPlaylistSection(props: {
           Clear queue
         </Button>
       </div>
+      <FormErrorSummary errors={addErrors} />
+      <label htmlFor="video-queue-add-target" className="text-xs text-muted-foreground">
+        File, folder or URL
+        <RequiredMark />
+      </label>
       <div className="flex gap-1">
         <Input
+          id="video-queue-add-target"
+          aria-required
+          aria-invalid={addErrors[0] ? true : undefined}
+          aria-describedby={addErrors[0] ? 'video-queue-add-target-error' : undefined}
           value={addTarget}
           onChange={(event) => setAddTarget(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && submitEnqueue()}
           placeholder="File, folder or URL"
           aria-label="Add to queue target"
         />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!addTarget.trim()}
-          onClick={() => {
-            props.onEnqueueTargets([addTarget.trim()]);
-            setAddTarget('');
-          }}
-        >
+        <Button size="sm" variant="outline" onClick={submitEnqueue}>
           Enqueue
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!addTarget.trim()}
-          onClick={() => {
-            props.onPlayNextTargets([addTarget.trim()]);
-            setAddTarget('');
-          }}
-        >
+        <Button size="sm" variant="outline" onClick={submitPlayNext}>
           Play next
         </Button>
       </div>
+      {addErrors[0] ? (
+        <p id="video-queue-add-target-error" className="text-xs text-destructive">
+          {addErrors[0].message}
+        </p>
+      ) : null}
       {props.queue.length > 0 ? (
         <div className="max-h-48 overflow-y-auto rounded border">
           {props.queue.map((item, index) => (
