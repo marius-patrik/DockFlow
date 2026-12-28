@@ -477,9 +477,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     disabled={suggestion.disabled}
                     className={cn(
                       'flex w-full items-center gap-2 rounded-(--panel-menu-row-radius) px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',
-                      index === highlighted
-                        ? 'bg-accent text-accent-foreground'
-                        : 'hover:bg-accent/60',
+                      index === highlighted ? '' : 'hover:bg-accent/60',
                     )}
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseEnter={() => setHighlighted(index)}
