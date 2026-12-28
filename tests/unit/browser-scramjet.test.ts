@@ -3,8 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { browserFrameName } from '../../src/lib/browser-engine/browser-frame-name';
 import { ASSET_FILES } from '../../src/server/browser/browser-assets';
+import { fetchErrorStatus } from '../../src/server/browser/fetch-error-status';
+import { frameFetchResult } from '../../src/server/browser/frame-fetch-result';
 import { handleBrowserRequest } from '../../src/server/browser/handle-browser-request';
 import { upstreamFetch } from '../../src/server/browser/upstream-fetch';
+import { PayloadTooLargeError } from '../../src/server/read-body-with-cap';
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -104,5 +107,81 @@ describe('browser upstream fetch', () => {
     } finally {
       server.stop(true);
     }
+  });
+});
+
+describe('browser fetch transport framing', () => {
+  test('metadata frames into the body, however large the header set', () => {
+    // YouTube-scale headers: ~12 KB JSON, ~16 KB base64 — as a
+    // response header that overflowed Node's 16 KB header limit in
+    // the dev proxy and failed the fetch as 500/502.
+    const headers: [string, string][] = [
+      ['content-security-policy', 'x'.repeat(14000)],
+      ...Array.from({ length: 7 }, (_, i): [string, string] => [
+        'set-cookie',
+        `cookie-${i}=${'y'.repeat(400)}; Path=/; Secure`,
+      ]),
+    ];
+    const body = new TextEncoder().encode('<html>youtube</html>');
+    const framed = frameFetchResult({
+      status: 200,
+      statusText: 'OK',
+      headers,
+      body: body.buffer as ArrayBuffer,
+      finalUrl: 'https://www.youtube.com/',
+    });
+    const metadataLength = new DataView(framed.buffer).getUint32(0, false);
+    expect(metadataLength).toBeGreaterThan(16_384);
+    const metadata = JSON.parse(
+      new TextDecoder().decode(framed.subarray(4, 4 + metadataLength)),
+    ) as { status: number; headers: [string, string][]; finalUrl: string };
+    expect(metadata.status).toBe(200);
+    expect(metadata.headers).toEqual(headers);
+    expect(metadata.finalUrl).toBe('https://www.youtube.com/');
+    expect(new TextDecoder().decode(framed.subarray(4 + metadataLength))).toBe(
+      '<html>youtube</html>',
+    );
+  });
+
+  test('empty body frames cleanly', () => {
+    const framed = frameFetchResult({
+      status: 204,
+      statusText: 'No Content',
+      headers: [],
+      body: new ArrayBuffer(0),
+      finalUrl: 'https://example.com/',
+    });
+    const metadataLength = new DataView(framed.buffer).getUint32(0, false);
+    expect(framed.length).toBe(4 + metadataLength);
+  });
+
+  test('server sends no metadata headers; transport parses the frame', () => {
+    const handler = read('src/server/browser/handle-browser-request.ts');
+    expect(handler).not.toContain('x-dockflow-headers');
+    expect(handler).toContain("'x-dockflow-frame': '1'");
+    const transport = read('public/scramjet/transport.js');
+    expect(transport).toContain("response.headers.get('x-dockflow-frame') === '1'");
+    expect(transport).toContain('getUint32(0, false)');
+  });
+
+  test('transport asset version stays in sync between SW and inject', () => {
+    const sw = read('public/scramjet/sw.js');
+    const inject = read('public/scramjet/inject.js');
+    const version = sw.match(/transport\.js\?v=(\d+)/)?.[1];
+    expect(version).toBeDefined();
+    expect(inject).toContain(`transport.js?v=${version}`);
+    expect(inject).not.toContain('transport.js?v=2');
+  });
+
+  test('fetch failures map to graceful statuses, never 500', () => {
+    expect(fetchErrorStatus(new Error('reset'), false)).toBe(502);
+    expect(fetchErrorStatus(new Error('reset'), true)).toBe(499);
+    const abort = new Error('aborted');
+    abort.name = 'AbortError';
+    expect(fetchErrorStatus(abort, false)).toBe(499);
+    const timeout = new Error('timed out');
+    timeout.name = 'TimeoutError';
+    expect(fetchErrorStatus(timeout, false)).toBe(504);
+    expect(fetchErrorStatus(new PayloadTooLargeError(1024), false)).toBe(413);
   });
 });
